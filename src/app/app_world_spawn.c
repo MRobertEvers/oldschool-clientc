@@ -1,0 +1,1210 @@
+/*
+ * The spawn machinery: model build, lighting, and the spawn task.
+ *
+ * One translation unit of the App layer. Everything here may read and write
+ * `struct App`; what crosses to another unit of the layer is declared in
+ * app/app_internal.h, and nothing outside the layer may include either.
+ */
+
+#include "app/app_internal.h"
+#include "mem/torirs_mem.h"
+
+
+/* Has this npc id already been reported as unavailable?  16384 bits is 2KB and
+ * covers the whole npc id space of every revision here (osrs239 tops out near
+ * 13000); an id past the end warns every time rather than being dropped. */
+enum
+{
+    APP_NPC_WARN_BITS = 16384
+};
+
+/* Private to this unit, declared up front so definition order is free. */
+static bool
+app_model_zbuffer_kernels_enabled(void);
+static int
+app_warn_once_npc(int npc_id);
+static int
+app_world_spawn_npc_unknown(
+    struct App* app,
+    int npc_id,
+    int base_npc_id,
+    int tile_x,
+    int tile_z,
+    int level);
+static enum ToriRS_TaskStep
+SpawnContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
+static void
+SpawnContinuation_Free(struct ToriRS_Task* task);
+
+static struct RS_ContinuationDef const k_SpawnContinuation = {
+    .name = "SpawnContinuation",
+    .vtable = { .step = SpawnContinuation_Step, .free = SpawnContinuation_Free },
+};
+
+struct SpawnContinuation*
+app_spawn_continuation_new(
+    struct App* app,
+    enum AppSpawnKind kind,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    struct SpawnContinuation* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+    assert(task);
+    task->app = app;
+    /* Single capture point for every spawn kind: the enqueue happens while the
+     * addressing SET_ACTIVE_WORLD is still in force. */
+    task->view = WorldviewRegistry_Active(&app->worldviews);
+    task->kind = kind;
+    task->tile_x = tile_x;
+    task->tile_z = tile_z;
+    task->level = level;
+    return task;
+}
+/*
+ * SPAWNING things into the world -- building the model an entity will be drawn
+ * with, putting the entity in the scene, and the task that waits for whatever
+ * the cache has not handed over yet.
+ *
+ * A unity fragment of app.c, not a module. It is textually part of app.c's
+ * translation unit and included at exactly the point it was cut from, so every
+ * helper here stays static and every App field it reads stays where it was.
+ * The split is for the reader: a spawn is one story, from "the server said
+ * there is an npc here" to "there is a lit, posed, scaled model in the scene",
+ * and it reads better as one.
+ *
+ * Two ordering rules live in here and are commented where they bite. A model
+ * is recoloured BEFORE it is lit, because lighting bakes face colours into
+ * per-vertex shaded ones and a swap afterwards is a no-op. And a resize is
+ * RECORDED rather than applied, because the reference resizes after animating
+ * and applying it early puts every keyframe's authored-size translations
+ * against a shrunken model -- which is what threw Xarpus into the air above his
+ * own arena.
+ *
+ * What has left: the multinpc rung/shell rule (the shell moves it) is
+ * ToriRS_NpctypeEntityFacts', and the placement op menu is
+ * WorldEntity_SceneryApplyPlacementOps'. Both are rules about cache records
+ * and neither needed an App.
+ *
+ * @see src/app.c
+ */
+
+/**
+ * Which npcs were imported from a z-buffered client.
+ *
+ * What that then MEANS for the render is
+ * app_model_apply_import_render_flags' answer, not this one's: the face
+ * priorities always go, and the depth-tested kernels are separately switchable
+ * (see app_model_zbuffer_kernels_enabled). This function only identifies the
+ * models; it does not decide how they are resolved.
+ *
+ * The content says so, per npc, with the `zbuffer_model` param -- see
+ * OSRS-Content/.../minigame_rs2012_qbd/configs/rs2012_qbd.param. The client
+ * reads it off the npc type it already has (ToriRS_Npctype::zbuffer_model), so
+ * nothing here has to know which npcs those are: adding one is a content edit
+ * and a repack, not a client change.
+ *
+ * TORIRS_ZBUFFER_NPCS overrides the content entirely -- a comma list of npc ids
+ * to treat as imported instead, or the empty string for nobody. That is the A/B
+ * knob: it takes the decision away from the config without editing it.
+ *
+ * Per npc rather than globally because that is the unit of the question. The
+ * goblin standing next to the dragon was authored for a painter's sort and
+ * paying a depth test for it buys nothing.
+ *
+ * A model carrying TORIDRAW_MODEL_FLAG_ZBUFFER also has its face priorities
+ * dropped by the sort -- see the flag's own comment. The two cannot both decide
+ * a pixel, and a priority would win.
+ */
+bool
+app_npc_wants_zbuffer(
+    int npc_id,
+    struct ToriRS_Npctype const* npctype)
+{
+    char const* list = getenv("TORIRS_ZBUFFER_NPCS");
+    if( !list )
+        return npctype && npctype->zbuffer_model != 0;
+    return ToriRS_EnvIdListHas(list, npc_id);
+}
+
+/**
+ * Are the depth-tested kernels switched on for the models that ask for them?
+ *
+ * On by default: an imported model's parts genuinely interpenetrate and the
+ * depth test is the only thing that resolves them correctly.
+ *
+ * TORIRS_MODEL_ZBUFFER=0 leaves those models the OTHER half of the opt-in --
+ * their face priorities still dropped (TORIDRAW_MODEL_FLAG_NO_FACE_PRIORITY),
+ * which is right for them either way, but resolved by the painter's sort. That
+ * is the A/B knob for the reported QBD symptom, where faces on the Queen and
+ * the other rs2012 npcs blink out at some camera angles: a per-pixel reject
+ * looks nothing like a bad sort, so splitting the two halves says which one is
+ * doing it without editing content or reverting code.
+ */
+static bool
+app_model_zbuffer_kernels_enabled(void)
+{
+    char const* off = getenv("TORIRS_MODEL_ZBUFFER");
+    return !(off && *off && *off == '0');
+}
+
+/**
+ * Stamp the render policy for a model imported from a z-buffered client.
+ *
+ * `imported` is the content's `zbuffer_model` answer (app_npc_wants_zbuffer).
+ * Written both ways because the model may be a cache copy of one that was
+ * stamped under a different npc id.
+ */
+void
+app_model_apply_import_render_flags(
+    struct ToriDraw_Model* model,
+    bool imported)
+{
+    uint8_t const both =
+        (uint8_t)(TORIDRAW_MODEL_FLAG_ZBUFFER | TORIDRAW_MODEL_FLAG_NO_FACE_PRIORITY);
+    assert(model);
+    model->flags &= (uint8_t)~both;
+    if( !imported )
+        return;
+    model->flags |= TORIDRAW_MODEL_FLAG_NO_FACE_PRIORITY;
+    if( app_model_zbuffer_kernels_enabled() )
+        model->flags |= TORIDRAW_MODEL_FLAG_ZBUFFER;
+}
+
+/**
+ * Stamp whether the rev-241 depth buffer draws this model in two passes,
+ * colour then depth (TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS): every player's
+ * body, a transmogged one included, and an npc's whose type carries opcode 147
+ * (ToriRS_Npctype::zbuf_off) [class52 / class77.method1206]. Only the
+ * rszbuffered tables read it.
+ *
+ * Written both ways, for the reason app_model_apply_import_render_flags is:
+ * the model may be a cache copy of one stamped for another npc id.
+ */
+void
+app_model_apply_rszbuf_two_pass(
+    struct ToriDraw_Model* model,
+    bool two_pass)
+{
+    assert(model);
+    if( two_pass )
+        model->flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
+    else
+        model->flags &= (uint8_t)~TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
+}
+
+struct ToriDraw_Model*
+app_world_build_model(
+    struct App* app,
+    const int* model_ids,
+    int count,
+    const struct AppModelRecolorSpec* recolors,
+    int scale_xz,
+    int scale_y,
+    int light_actor,
+    int light_contrast,
+    int light_ambient)
+{
+    /* Every part the caller named: a server's body customisation sends up to
+     * 255 (FAULTS E12), and a fixed 16 here dropped the rest unseen. Sixteen
+     * fit on the stack; more take a frame buffer, freed before returning. */
+    struct ToriDraw_Model* parts_local[16];
+    struct ToriDraw_Model** parts = parts_local;
+    struct ToriDraw_Model* model = NULL;
+    int part_count = 0;
+
+    if( count > (int)(sizeof(parts_local) / sizeof(parts_local[0])) )
+    {
+        parts = ToriMem_Alloc(ToriMem_Frame(), (size_t)count * sizeof(*parts));
+        assert(parts);
+    }
+    for( int i = 0; i < count; i++ )
+    {
+        struct ToriRS_Model* rs = CacheProvider_ModelGet(app->provider, model_ids[i]);
+        struct ToriDraw_Model* part = rs ? ToriDraw_ModelFromToriRS(rs) : NULL;
+        if( part )
+            parts[part_count++] = part;
+    }
+    if( part_count > 1 )
+    {
+        model = ToriDraw_ModelMerge(parts, part_count);
+        for( int i = 0; i < part_count; i++ )
+            ToriDraw_ModelFree(parts[i]);
+    }
+    else if( part_count == 1 )
+        model = parts[0];
+    if( parts != parts_local )
+        ToriMem_Free(ToriMem_Frame(), parts);
+    if( !model )
+        return NULL;
+
+    /* Recolor before lighting: lighting bakes face colors into per-vertex
+     * shaded colors, so a swap afterwards would be a no-op (same order as
+     * scenery apply_transforms and the obj icon path in the scene bridge). */
+    if( recolors )
+    {
+        if( recolors->has_tint )
+            ToriDraw_ModelSetAllFaceColors(model, (hsl16_t)recolors->tint);
+        for( int i = 0; i < recolors->recolor_count; i++ )
+            ToriDraw_ModelRecolor(model, recolors->recolors_from[i], recolors->recolors_to[i]);
+        for( int i = 0; i < recolors->retexture_count; i++ )
+            ToriDraw_ModelRetexture(
+                model, recolors->retextures_from[i], recolors->retextures_to[i]);
+        /* Swapped-in ids are new to the loader's registry — see
+         * ToriDraw_ModelNoteTextureWants. */
+        if( recolors->retexture_count > 0 )
+            ToriDraw_ModelNoteTextureWants(model);
+    }
+
+    /*
+     * Recorded, not applied: the reference resizes the model AFTER animating it
+     * (NpcType.getModel), and the animation is applied to the bind pose this
+     * function is about to capture. Applying it here instead put every
+     * keyframe's translations and ORIGIN pivots -- authored at full size --
+     * against a shrunken model, which is what threw Xarpus (resizeh/resizev 64)
+     * into the air above his arena. ToriDraw_ModelApplyPostTransforms below puts
+     * this instance into render scale for the un-animated case; every pose
+     * re-applies it.
+     *
+     * Lighting therefore also runs at the authored size, which is where the
+     * reference lights its cached base too.
+     */
+    ToriDraw_ModelSetPostResize(model, scale_xz, scale_xz, scale_y);
+
+    /* HD-only textures off before lighting — ModelData.light()'s isSd gate.
+     * Without this, every face whose material is HD-only keeps a texture id,
+     * lighting stores 0–127 lightness (not HSL16), and the software raster
+     * skips the face when the texture map has no entry. Steel titan (30469)
+     * is entirely HD-textured (materials 238/288/241, all valid=0). */
+    ToriDraw_ModelDropNonSdTextures(app->provider, model);
+    ToriDraw_ModelNoteTextureWants(model);
+
+    {
+        struct ToriDraw_ModelHandle hnd;
+        memset(&hnd, 0, sizeof(hnd));
+        hnd.kind = TORIDRAWMK_MODEL;
+        hnd.u.model.model = model;
+        if( light_actor )
+            ToriDraw_LightModelActor(hnd, light_contrast, light_ambient);
+        else
+            ToriDraw_LightModelScene(hnd, light_contrast, light_ambient);
+    }
+    /* Capture first: the bind pose is the authored-size model. */
+    ToriDraw_ModelCaptureOriginalVertices(model);
+    ToriDraw_ModelApplyPostTransforms(model);
+    ToriDraw_ModelSetBoundsCylinder(model);
+    return model;
+}
+
+/* Is every model the type names resident? A body that is not is expected
+ * while its load is on the wire (game/task_entity_assets.c), and then the
+ * spawn and the retype mount nothing rather than report a failure. */
+int
+app_world_npc_models_resident(
+    struct App* app,
+    struct ToriRS_Npctype const* npctype)
+{
+    int ready = 1;
+
+    assert(app);
+    assert(npctype);
+    /* Every part asked for that is missing (CacheProvider_ModelReady), not
+     * only the first. */
+    for( int i = 0; i < npctype->models_count; i++ )
+        if( npctype->models[i] >= 0 && !CacheProvider_ModelReady(app->provider, npctype->models[i]) )
+            ready = 0;
+    return ready;
+}
+
+/*
+ * The lit/transformed base for an npc type, cached like the spotanim path
+ * (Client-TS NpcType model cache, 30 entries).
+ *
+ * Every input app_world_build_model consumes here -- part models, recolours,
+ * retextures, the two scales, ambient/contrast -- is read off the npctype, and
+ * the npc type lighting switch (app->feature_facts) is resolved once during
+ * feature setup and never rewritten, so the npc id alone identifies the result. Without
+ * this an npc walking into view paid a full merge + recolour + scale +
+ * DropNonSdTextures + per-vertex light + bounds + vertex capture EVERY time,
+ * even though the source models were already resident: one server tick's worth
+ * of arrivals was ~13ms of a 20ms frame.
+ *
+ * Returns an owned mutable instance -- the scene animates it in place, so the
+ * cache keeps its own copy and never hands out the base. Render flags are
+ * deliberately left off the cached base; the callers set TORIDRAW_MODEL_FLAG_
+ * ZBUFFER per npc id after this returns.
+ */
+struct ToriDraw_Model*
+app_world_build_npc_model(
+    struct App* app,
+    int npc_id,
+    struct ToriRS_Npctype* npctype)
+{
+    struct ToriDraw_Model* model;
+
+    assert(app && npctype);
+
+    model = TorirsModelInstCache_CopyGet(
+        &app->model_inst_cache, TORIRS_MODEL_INST_NPC, (int64_t)npc_id);
+    if( model )
+    {
+        return model;
+    }
+
+    {
+        struct AppModelRecolorSpec recolors = {
+            .recolors_from = npctype->recolors_from,
+            .recolors_to = npctype->recolors_to,
+            .recolor_count = npctype->recolor_count,
+            .retextures_from = npctype->retextures_from,
+            .retextures_to = npctype->retextures_to,
+            .retexture_count = npctype->retexture_count,
+        };
+
+        /* The type's recolour-all (npc config opcode 42): every face that
+         * colour in place of the per-colour list (rev-242 deob
+         * class454.method10217, no override); the retextures still apply. */
+        if( npctype->has_recolor_all )
+        {
+            recolors.has_tint = true;
+            recolors.tint = npctype->recolor_all;
+            recolors.recolor_count = 0;
+        }
+        model = app_world_build_model(
+            app,
+            npctype->models,
+            npctype->models_count,
+            &recolors,
+            npctype->width_scale,
+            npctype->height_scale,
+            APP_LIGHT_ACTOR,
+            ToriRS_FeatureFacts_NpcTypeAmbientContrast(&app->feature_facts) ? npctype->contrast : 0,
+            ToriRS_FeatureFacts_NpcTypeAmbientContrast(&app->feature_facts) ? npctype->ambient : 0);
+    }
+    if( !model )
+        return NULL;
+
+    {
+        struct ToriDraw_Model* base_copy = ToriDraw_ModelCopy(model);
+        if( base_copy )
+            TorirsModelInstCache_Put(
+                &app->model_inst_cache, TORIRS_MODEL_INST_NPC, (int64_t)npc_id, base_copy);
+    }
+    return model;
+}
+
+/*
+ * The body an npc's server customisation draws over its type (deob
+ * Statics.method9204 / method9224): the override's models when it sent them,
+ * else the type's; the type's source colours and textures, each replaced by
+ * the override's value at that index when it sent one (an index past the
+ * override's list keeps the type's); scaled and lit as the type. Cached like
+ * the type's own base, under the type id and the override's serial, as the
+ * reference keys it (`id | serial << 16`): two overrides of one type never
+ * share a model, and an override never reads the type's plain body. NULL
+ * while a model it names is not resident (the caller wants them).
+ */
+struct ToriDraw_Model*
+app_world_build_npc_override_model(
+    struct App* app,
+    int npc_id,
+    struct ToriRS_Npctype* npctype,
+    struct WorldNpcOverride const* o)
+{
+    struct ToriDraw_Model* model;
+    int64_t key;
+    int* recolors_to = NULL;
+    int* retextures_to = NULL;
+
+    assert(app);
+    assert(npctype);
+    assert(o);
+    assert(o->active);
+    assert(npc_id >= 0);
+    key = World_NpcBodyModelKey(npc_id, o);
+    model = TorirsModelInstCache_CopyGet(&app->model_inst_cache, TORIRS_MODEL_INST_NPC, key);
+    if( model )
+        return model;
+
+    if( npctype->recolor_count > 0 )
+    {
+        recolors_to = ToriMem_Alloc(ToriMem_Frame(), (size_t)npctype->recolor_count * sizeof(int));
+        assert(recolors_to);
+        for( int i = 0; i < npctype->recolor_count; i++ )
+            recolors_to[i] = World_NpcOverrideRecolour(o, i, npctype->recolors_to[i]);
+    }
+    if( npctype->retexture_count > 0 )
+    {
+        retextures_to = ToriMem_Alloc(ToriMem_Frame(), (size_t)npctype->retexture_count * sizeof(int));
+        assert(retextures_to);
+        for( int i = 0; i < npctype->retexture_count; i++ )
+            retextures_to[i] = World_NpcOverrideRetexture(o, i, npctype->retextures_to[i]);
+    }
+    {
+        struct AppModelRecolorSpec recolors = {
+            .recolors_from = npctype->recolors_from,
+            .recolors_to = recolors_to,
+            .recolor_count = npctype->recolor_count,
+            .retextures_from = npctype->retextures_from,
+            .retextures_to = retextures_to,
+            .retexture_count = npctype->retexture_count,
+        };
+
+        int const all = World_NpcRecolourAll(o, npctype->has_recolor_all ? npctype->recolor_all : -1);
+
+        /* A recolour-all, the V4 form's or else the type's (opcode 42):
+         * every face that colour, and the per-colour list is not applied
+         * (rev-242 deob class454.method10217); the retextures still are. */
+        if( all >= 0 )
+        {
+            recolors.has_tint = true;
+            recolors.tint = all;
+            recolors.recolor_count = 0;
+        }
+        model = app_world_build_model(
+            app,
+            o->models_sent ? o->models : npctype->models,
+            o->models_sent ? o->model_count : npctype->models_count,
+            &recolors,
+            npctype->width_scale,
+            npctype->height_scale,
+            APP_LIGHT_ACTOR,
+            ToriRS_FeatureFacts_NpcTypeAmbientContrast(&app->feature_facts) ? npctype->contrast : 0,
+            ToriRS_FeatureFacts_NpcTypeAmbientContrast(&app->feature_facts) ? npctype->ambient : 0);
+    }
+    ToriMem_Free(ToriMem_Frame(), retextures_to);
+    ToriMem_Free(ToriMem_Frame(), recolors_to);
+    if( !model )
+        return NULL;
+    {
+        struct ToriDraw_Model* base_copy = ToriDraw_ModelCopy(model);
+        if( base_copy )
+            TorirsModelInstCache_Put(&app->model_inst_cache, TORIRS_MODEL_INST_NPC, key, base_copy);
+    }
+    return model;
+}
+
+/* Build the drawable model for a spotanim (reference SpotType.getTempModel2 +
+ * MapSpotAnim.getTempModel static transforms): a single model, recoloured/
+ * retextured, resized, angle-rotated and lit with the config ambient/contrast.
+ * The seq animation itself is bound onto the element and stepped per-tick by
+ * app_world_tick_animations (the projectile path), so only the static
+ * transforms are baked here. SYNCHRONOUS — the model must already be resident.
+ * Returns an owned model or NULL. */
+struct ToriDraw_Model*
+app_world_build_spotanim_model(
+    struct App* app,
+    const struct ToriRS_Spotanimtype* spot)
+{
+    struct ToriDraw_Model* cached;
+    struct ToriDraw_Model* model;
+    int retextured = 0;
+    int64_t key;
+
+    assert(spot);
+    /* Key by spotanim id — transforms are baked into the cached base, matching
+     * Client-TS SpotType.modelCache keyed on spot id. */
+    key = (int64_t)spot->id;
+    cached = TorirsModelInstCache_CopyGet(&app->model_inst_cache, TORIRS_MODEL_INST_SPOT, key);
+    if( cached )
+        return cached;
+
+    {
+        struct ToriRS_Model* rs = CacheProvider_ModelGet(app->provider, spot->model);
+        model = rs ? ToriDraw_ModelFromToriRS(rs) : NULL;
+    }
+    if( !model )
+        return NULL;
+
+    /* Every stated pair, in order (SpotAnimationDefinition.getModel loops the
+     * whole list). A source of 0 is a real colour or texture id, not "unset". */
+    for( int i = 0; i < spot->recol_count; i++ )
+        ToriDraw_ModelRecolor(model, spot->recol_s[i], spot->recol_d[i]);
+    for( int i = 0; i < spot->retex_count; i++ )
+    {
+        ToriDraw_ModelRetexture(model, spot->retex_s[i], spot->retex_d[i]);
+        retextured = 1;
+    }
+    if( retextured )
+        ToriDraw_ModelNoteTextureWants(model);
+
+    /* Recorded rather than applied, for the reason app_world_build_model gives:
+     * MapSpotAnim.getModel animates the copy and only then resizes it. */
+    ToriDraw_ModelSetPostResize(model, spot->resizeh, spot->resizeh, spot->resizev);
+
+    /* The angle too: SpotAnimationDefinition.getModel poses the frame first
+     * and only then turns the result (rotateY90Ccw per quarter). Baked into
+     * the base, a frame's translations ran along the unturned axes, so every
+     * _90/_180/_270 variant of a classic-frame graphic drew its moving parts
+     * off its tile -- Ocellus's floor cracks, four turns of one model and
+     * one seq, stood beside the lines they belong to (2026-10-21). */
+    if( spot->angle != 0 )
+        ToriDraw_ModelSetPostOrient(model, spot->angle / 90);
+
+    ToriDraw_ModelDropNonSdTextures(app->provider, model);
+    ToriDraw_ModelNoteTextureWants(model);
+
+    {
+        struct ToriDraw_ModelHandle hnd;
+        memset(&hnd, 0, sizeof(hnd));
+        hnd.kind = TORIDRAWMK_MODEL;
+        hnd.u.model.model = model;
+        ToriDraw_LightModelActor(hnd, spot->contrast, spot->ambient);
+    }
+    ToriDraw_ModelCaptureOriginalVertices(model);
+    ToriDraw_ModelApplyPostTransforms(model);
+    ToriDraw_ModelSetBoundsCylinder(model);
+
+    /* Cache the lit base; return a copy so the scene owns a mutable instance. */
+    {
+        struct ToriDraw_Model* base_copy = ToriDraw_ModelCopy(model);
+        if( base_copy )
+            TorirsModelInstCache_Put(
+                &app->model_inst_cache, TORIRS_MODEL_INST_SPOT, key, base_copy);
+    }
+    return model;
+}
+
+/* A player on a tile, drawn as `model` (owned from here). The ready seq is
+ * bound when it is resident (app_world_apply_seq: at once, or by a load-queue
+ * task). Returns the world player-pool index, or -1 when the scene has no
+ * element left for it. */
+static int
+app_world_spawn_player_drawn_as(
+    struct App* app,
+    struct ToriDraw_Model* model,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    int world_x = tile_x * 128 + 64;
+    int world_z = tile_z * 128 + 64;
+    int world_y;
+    int element_id;
+
+    int idx;
+
+    assert(app);
+    assert(model);
+    world_y = app_world_height(app, world_x, world_z, level);
+    element_id = app_world_scene_element_create(
+        app, TORIDRAW_ELEMENT_KIND_PLAYER, model, world_x, world_y, world_z);
+    if( element_id < 0 )
+        return -1;
+    app_world_apply_seq(app, element_id, APP_PLAYER_SEQ_READY);
+    ToriDraw_SceneElementSetAnimExternal(app->scene, element_id, true);
+
+    /* The default kit's stance set, as the headless client spawns one too. */
+    idx = World_PlayerSpawn(
+        app->world, element_id, level, tile_x, tile_z, RS_EntityApply_PlayerSpawnIdle());
+    {
+        struct WorldEntity_Player* player = World_EntityPoolGet(&app->world->entities.player, idx);
+        if( player )
+            player->server_pid = -1;
+    }
+    TORIRS_LOG("spawn_player: element=%d tile=%d,%d level=%d\n", element_id, tile_x, tile_z, level);
+    app_sync_textures(app);
+    RedrawRequest_Raise(&app->redraw_request);
+    return idx;
+}
+
+/* Hotkey 9 body: default player model on the hovered tile. SYNCHRONOUS —
+ * the appearance kit must be resident (SpawnContinuation awaits).
+ * Returns the world player-pool index, or -1. */
+int
+app_world_spawn_player_now(
+    struct App* app,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    int scene_model_id;
+    struct ToriDraw_ModelHandle reg;
+    struct ToriDraw_Model* copy;
+
+    scene_model_id = UITreeSceneBridge_EnsurePlayerModel(&app->bridge);
+    if( scene_model_id <= 0 )
+    {
+        TORIRS_LOG("spawn_player: player model unavailable\n");
+        return -1;
+    }
+    reg = ToriDraw_SceneModelGet(app->scene, scene_model_id);
+    if( !ToriDraw_ModelKindIsFull(reg.kind) || !reg.u.model.model )
+        return -1;
+    copy = ToriDraw_ModelCopy(reg.u.model.model);
+    assert(copy);
+    ToriDraw_ModelSetBoundsCylinder(copy);
+    ToriDraw_ModelCaptureOriginalVertices(copy);
+    return app_world_spawn_player_drawn_as(app, copy, tile_x, tile_z, level);
+}
+
+/*
+ * A player PLAYER_INFO adds: it exists at once and draws nothing until its
+ * appearance's body is resident (app_world_reconcile_player_body mounts it
+ * then). Not the default kit: the reference draws no body for a player with
+ * no appearance, and waiting for that kit on the main queue held every
+ * packet behind the add (the fetch was purely visual).
+ */
+int
+app_world_spawn_synced_player_now(
+    struct App* app,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    struct ToriDraw_Model* empty = ToriDraw_ModelNew(0, 0, 0);
+
+    assert(empty);
+    ToriDraw_ModelSetBoundsCylinder(empty);
+    return app_world_spawn_player_drawn_as(app, empty, tile_x, tile_z, level);
+}
+
+static int
+app_warn_once_npc(int npc_id)
+{
+    static uint32_t seen[APP_NPC_WARN_BITS / 32];
+
+    if( npc_id < 0 || npc_id >= APP_NPC_WARN_BITS )
+        return 0;
+    if( seen[npc_id / 32] & (1u << (npc_id % 32)) )
+        return 1;
+    seen[npc_id / 32] |= (1u << (npc_id % 32));
+    return 0;
+}
+
+/* The rung/shell rule is ToriRS_NpctypeEntityFacts'. This is the spelling
+ * that resolves the shell: the wire sends the multinpc's own id, and the cache
+ * is where the record for it lives. */
+void
+app_npc_entity_facts(
+    struct App* app,
+    int base_npc_id,
+    struct ToriRS_Npctype const* drawn,
+    struct ToriRS_NpcEntityFacts* out)
+{
+    assert(app);
+    ToriRS_NpctypeEntityFacts(
+        drawn,
+        base_npc_id >= 0 ? CacheProvider_NpctypeGet(app->provider, base_npc_id) : NULL,
+        out);
+}
+
+/* Hotkey 8 body: npc on the hovered tile. SYNCHRONOUS — the npc config and
+ * its models must be resident (SpawnContinuation awaits them first).
+ *
+ * `npc_id` is the type whose MODEL is drawn (a multinpc rung, once resolved);
+ * `base_npc_id` is the id the wire sent, and is what `app_npc_entity_facts`
+ * fills the entity's own facts from. Pass -1 when there is no separate
+ * shell.
+ *
+ * Returns the world npc-pool index, or -1. */
+int
+app_world_spawn_npc_now(
+    struct App* app,
+    int npc_id,
+    int base_npc_id,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    struct ToriRS_NpcEntityFacts facts;
+    struct ToriRS_Npctype* npctype;
+    struct ToriDraw_Model* model;
+    int size;
+    int world_x, world_z, world_y;
+    int element_id;
+    int idx;
+    /* TORIRS_SPAWN_BREAKDOWN=<us>: split one npc spawn when it exceeds <us>.
+     * TORIRS_SPAWN_LOG=1: restore the old per-spawn narration line. */
+    static int bd_us = -1;
+    static int spawn_log = -1;
+    uint64_t bd_t0, bd_t;
+    uint64_t bd_model = 0, bd_elem = 0, bd_world = 0, bd_seq = 0, bd_tex = 0, bd_log = 0;
+    extern uint64_t PlatformWindow_TicksUs(void);
+
+    if( bd_us < 0 )
+    {
+        char const* v = getenv("TORIRS_SPAWN_BREAKDOWN");
+        bd_us = (v && v[0]) ? atoi(v) : 0;
+        spawn_log = getenv("TORIRS_SPAWN_LOG") ? 1 : 0;
+    }
+    bd_t0 = bd_us ? PlatformWindow_TicksUs() : 0;
+
+    npctype = CacheProvider_NpctypeGet(app->provider, npc_id);
+    if( !npctype )
+    {
+        /* Once per id. The server re-sends the same missing npc every time the
+         * player walks back into its zone, and on Windows an unbuffered stderr
+         * write costs milliseconds -- see the spawn narration below. Which ids
+         * are unavailable is the whole diagnostic; the repeat count is not.
+         *
+         * The npc still EXISTS, drawing nothing (FAULTS E11): refusing it
+         * left its slot in the tracked list resolving to no entity, so every
+         * later op the server sent for it was dropped for the rest of the
+         * session. The reference decodes an absent record as the type's
+         * defaults (one tile, no model, no stances). */
+        if( !app_warn_once_npc(npc_id) )
+            TORIRS_LOG("spawn_npc: npc %d unavailable\n", npc_id);
+        return app_world_spawn_npc_unknown(app, npc_id, base_npc_id, tile_x, tile_z, level);
+    }
+
+    bd_t = bd_us ? PlatformWindow_TicksUs() : 0;
+    if( npctype->models_count <= 0 )
+    {
+        /*
+         * A model-less npc is legal content, not a broken record.
+         *
+         * The reference client builds the entity straight off the wire and only
+         * resolves a model at draw time, where a null model skips the body and
+         * leaves the entity otherwise intact (rev239 deob: the npc add path
+         * constructs and registers unconditionally; Renderable.draw returns
+         * early on a null model). OldSchool ships such npcs deliberately --
+         * `invisible_npc_softblocking`, `hw22_trick_ghost_invis` -- as pure
+         * server-side markers that still carry hitsplats, overhead text and
+         * collision.
+         *
+         * Rejecting them here dropped the entity entirely: no element, so no
+         * entry in the npc pool, so every later NPC_INFO mask for that slot
+         * resolved to -1 and was discarded. An empty model keeps the entity in
+         * the world and draws nothing; its zeroed bounds cylinder gives
+         * height 0, which anchors overlays at the marker's own tile.
+         */
+        model = ToriDraw_ModelNew(0, 0, 0);
+        if( model )
+            ToriDraw_ModelSetBoundsCylinder(model);
+    }
+    else if( !app_world_npc_models_resident(app, npctype) )
+    {
+        /* The body is still on the wire: the same empty placeholder, without
+         * the error below -- this is the expected state between the packet
+         * and NpcBodyLand, not a failure. */
+        model = ToriDraw_ModelNew(0, 0, 0);
+        if( model )
+            ToriDraw_ModelSetBoundsCylinder(model);
+    }
+    else
+    {
+        model = app_world_build_npc_model(app, npc_id, npctype);
+    }
+    if( bd_us )
+        bd_model = PlatformWindow_TicksUs() - bd_t;
+    if( !model )
+    {
+        /* Same rationale as the models_count<=0 branch above: a missing
+         * model must not drop the entity itself, or every later NPC_INFO
+         * mask for this slot resolves to -1 and is silently discarded for
+         * the rest of the session, with no retry (npc_add only fires once
+         * per spawn). This path is reached on a transient/real model-load
+         * failure -- large multi-part npcs like QBD are the most exposed --
+         * so register an empty placeholder and keep going; that degrades to
+         * an invisible npc instead of erasing it outright. */
+        TORIRS_ERR("spawn_npc: npc %d models failed to load\n", npc_id);
+        model = ToriDraw_ModelNew(0, 0, 0);
+        if( model )
+            ToriDraw_ModelSetBoundsCylinder(model);
+        if( !model )
+            return -1;
+    }
+    /* Set explicitly both ways. Models arrive from ToriDraw_ModelFromToriRS with
+     * no render flags, so the opt-in is this line and nothing else; clearing is
+     * still written out because this model may be a cache copy of one that was
+     * opted in earlier under a different npc id. */
+    app_model_apply_import_render_flags(model, app_npc_wants_zbuffer(npc_id, npctype));
+    app_model_apply_rszbuf_two_pass(model, npctype->zbuf_off);
+
+    app_npc_entity_facts(app, base_npc_id, npctype, &facts);
+    size = facts.size;
+    world_x = tile_x * 128 + size * 64;
+    world_z = tile_z * 128 + size * 64;
+    world_y = app_world_height(app, world_x, world_z, level);
+    bd_t = bd_us ? PlatformWindow_TicksUs() : 0;
+    element_id = app_world_scene_element_create(
+        app, TORIDRAW_ELEMENT_KIND_NPC, model, world_x, world_y, world_z);
+    if( element_id < 0 )
+        return -1;
+    ToriDraw_SceneElementSetAnimExternal(app->scene, element_id, true);
+    if( bd_us )
+        bd_elem = PlatformWindow_TicksUs() - bd_t;
+
+    bd_t = bd_us ? PlatformWindow_TicksUs() : 0;
+    {
+        /* Config movement anims (dat1 has no turn/run for npcs). */
+        struct WorldEntityFacet_IdleAnimations idle = {
+            .readyanim = facts.readyanim,
+            .walkanim = facts.walkanim,
+            /* The whole movement set, straight across. The Client-TS
+             * left/right crossing (Client.ts 8460-8462) is done once, in the
+             * dat1 type conversion, because rev-239 has no such swap: here
+             * `walkanim_r` already means "the step toward a higher yaw" in
+             * both eras (torirs_npctype_from_rscache.c). */
+            .turnanim = facts.turnanim,
+            .turnanim_r = facts.turnanim_r,
+            .runanim = facts.runanim,
+            .walkanim_b = facts.walkanim_b,
+            .walkanim_r = facts.walkanim_r,
+            .walkanim_l = facts.walkanim_l,
+            .runanim_b = facts.runanim_b,
+            .runanim_r = facts.runanim_r,
+            .runanim_l = facts.runanim_l,
+            .crawlanim = facts.crawlanim,
+            .crawlanim_b = facts.crawlanim_b,
+            .crawlanim_r = facts.crawlanim_r,
+            .crawlanim_l = facts.crawlanim_l,
+            .idle_anim_restart = npctype->idle_anim_restart ? 1 : 0,
+        };
+        idx = World_NpcSpawn(app->world, element_id, npc_id, level, tile_x, tile_z, size, idle);
+    }
+    {
+        struct WorldEntity_NPC* npc = World_EntityPoolGet(&app->world->entities.npc, idx);
+        assert(npc);
+        npc->server_slot = -1;
+        /* The shell, before anything snapshots the npc (FAULTS E2). */
+        if( base_npc_id >= 0 )
+            npc->base_npc_id = base_npc_id;
+    }
+    if( bd_us )
+        bd_world = PlatformWindow_TicksUs() - bd_t;
+
+    bd_t = bd_us ? PlatformWindow_TicksUs() : 0;
+    app_world_apply_seq(app, element_id, facts.readyanim);
+    if( bd_us )
+        bd_seq = PlatformWindow_TicksUs() - bd_t;
+    /* Spawn does not carry menu data; the minimenu rows read it off the
+     * entity, so copy name/actions/level from the config here. */
+    {
+        /* The shared rule (game/rs_entity_apply.h), the headless client's too,
+         * from the type and facts this spawn already holds: a fresh lookup
+         * could miss (App_WorldNpcTypeRecord answers 0), and that 0 was only
+         * asserted, so a release build saw an unwritten record. */
+        struct RS_EntityNpcType record;
+
+        app_npc_type_record(&facts, npctype, &record);
+        RS_EntityApply_NpcSpawned(app->world, idx, &record);
+    }
+    /* Was unconditional. stderr is unbuffered, so this is a synchronous write
+     * per npc arrival on the packet-apply path -- and npcs arrive in bursts of
+     * 20+ when the player crosses into a populated zone. Gated behind its own
+     * switch so the cost stays measurable (spawn_bd's `log` column). */
+    bd_t = bd_us ? PlatformWindow_TicksUs() : 0;
+    if( spawn_log )
+        TORIRS_LOG(
+            "spawn_npc: npc=%d element=%d tile=%d,%d level=%d size=%d recolors=%d "
+            "retextures=%d\n",
+            npc_id,
+            element_id,
+            tile_x,
+            tile_z,
+            level,
+            size,
+            npctype->recolor_count,
+            npctype->retexture_count);
+    if( bd_us )
+        bd_log = PlatformWindow_TicksUs() - bd_t;
+
+    bd_t = bd_us ? PlatformWindow_TicksUs() : 0;
+    app_sync_textures(app);
+    if( bd_us )
+    {
+        uint64_t total;
+
+        bd_tex = PlatformWindow_TicksUs() - bd_t;
+        total = PlatformWindow_TicksUs() - bd_t0;
+        if( total >= (uint64_t)bd_us )
+            TORIRS_LOG(
+                "spawn_bd: npc=%d total %llu model %llu elem %llu world %llu seq %llu "
+                "log %llu tex %llu (us)\n",
+                npc_id,
+                (unsigned long long)total,
+                (unsigned long long)bd_model,
+                (unsigned long long)bd_elem,
+                (unsigned long long)bd_world,
+                (unsigned long long)bd_seq,
+                (unsigned long long)bd_log,
+                (unsigned long long)bd_tex);
+    }
+    RedrawRequest_Raise(&app->redraw_request);
+    return idx;
+}
+
+/* An npc whose config the cache does not have: it exists, one tile, no
+ * stances, no model -- what the reference decodes an absent record as. */
+static int
+app_world_spawn_npc_unknown(
+    struct App* app,
+    int npc_id,
+    int base_npc_id,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    struct ToriDraw_Model* empty = ToriDraw_ModelNew(0, 0, 0);
+    struct WorldEntityFacet_IdleAnimations idle;
+    int world_x = tile_x * 128 + 64;
+    int world_z = tile_z * 128 + 64;
+    int element_id;
+    int idx;
+
+    assert(empty);
+    ToriDraw_ModelSetBoundsCylinder(empty);
+    element_id = app_world_scene_element_create(
+        app,
+        TORIDRAW_ELEMENT_KIND_NPC,
+        empty,
+        world_x,
+        app_world_height(app, world_x, world_z, level),
+        world_z);
+    if( element_id < 0 )
+        return -1;
+    memset(&idle, 0xff, sizeof(idle));
+    idle.idle_anim_restart = 0;
+    idx = World_NpcSpawn(app->world, element_id, npc_id, level, tile_x, tile_z, 1, idle);
+    {
+        struct WorldEntity_NPC* npc = World_EntityPoolGet(&app->world->entities.npc, idx);
+        assert(npc);
+        npc->server_slot = -1;
+        if( base_npc_id >= 0 )
+            npc->base_npc_id = base_npc_id;
+    }
+    RedrawRequest_Raise(&app->redraw_request);
+    return idx;
+}
+
+/* The npc at `idx` is finished -- in the pool with its name, facts, shell and
+ * (for a synced npc) server slot: tell the drive ring and the plugins. */
+void
+App_WorldNpcSpawnAnnounce(
+    struct App* app,
+    int idx)
+{
+    struct WorldEntity_NPC* spawned;
+
+    assert(app);
+    assert(app->world);
+    spawned = World_EntityPoolGet(&app->world->entities.npc, idx);
+    assert(spawned);
+    /* DRIVE_STAMP: npc_spawn -- a=npc slot b=npc_id c,d=scene tile. The server slot, as the
+     * comment always said (it stamped the pool index, FAULTS E10); -1 for an
+     * npc no server named (the editor's previews, the hotkey). Unconditional
+     * -- the ring is present in every build, unlike the plugin-host snapshot
+     * below, which stays gated on app->plugins. */
+    /* c/d: the scene tile it was added on, once its add record placed it. */
+    APP_DRIVE_EVENT(
+        app,
+        RS_EVENT_NPC_SPAWN,
+        spawned->server_slot,
+        spawned->npc_id,
+        spawned->pathing.route_x[0],
+        spawned->pathing.route_z[0]);
+    if( app->plugins )
+    {
+        struct ToriRS_NpcSnapshot snap;
+        app_plugin_fill_npc(app, spawned, &snap);
+        PluginHost_NpcSpawn(app->plugins, &snap);
+    }
+}
+
+/* The editor's and the hotkey's spawn: the entity, announced at once (no
+ * server slot to wait for). */
+int
+app_world_spawn_npc_announced(
+    struct App* app,
+    int npc_id,
+    int base_npc_id,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    int idx = app_world_spawn_npc_now(app, npc_id, base_npc_id, tile_x, tile_z, level);
+
+    if( idx >= 0 )
+        App_WorldNpcSpawnAnnounce(app, idx);
+    return idx;
+}
+
+
+/*
+ * The spawns no packet makes -- the developer hotkeys' player, npc and ground
+ * item, and a plugin's object -- wait only for what they draw: a load-queue
+ * task each (app_spawn_continuation), never the main queue, so nothing a later
+ * packet reads waits behind a model. The body reads top to bottom: wait for
+ * the parts, exit if cancelled (a logout) or no longer wanted (the view's
+ * scene was replaced: a hotkey's tile is the old scene's), then apply.
+ */
+static bool
+app_spawn_wanted(struct SpawnContinuation* self)
+{
+    if( RS_Continuation_Cancelled(&self->cont) )
+        return false;
+    /* A plugin object re-resolves its record by handle when it applies. */
+    if( self->kind == APP_SPAWN_PLUGIN_OBJECT )
+        return true;
+    return App_ContinuationWorld(self->app, &self->cont, "spawn") != NULL;
+}
+
+/* Count one part the spawn waits for on its join: a load of its own task
+ * through the assets table, so the spawn's step does not decode it. */
+static void
+app_spawn_await_part(
+    struct SpawnContinuation* self,
+    struct AssetKey key)
+{
+    (void)Assets_Await(self->app->assets, key, &self->cont.join);
+}
+
+static enum ToriRS_TaskStep
+SpawnContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
+{
+    struct SpawnContinuation* self = RS_CONTINUATION_OF(struct SpawnContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
+    struct App* app = self->app;
+
+    PT_BEGIN(&self->cont.pt);
+
+    if( self->kind == APP_SPAWN_PLAYER )
+    {
+        {
+            (void)Task_Spawn(&row->task, CreateTask_PlayerAppearanceLoad(app->provider), &row->spawned);
+            TASK_AWAIT_TASKS(row, row->spawned);
+        }
+        app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_SEQUENCE, APP_PLAYER_SEQ_READY, 0));
+        TASK_AWAIT_ASSETS(row, row->join);
+        if( !app_spawn_wanted(self) )
+            PT_EXIT(&self->cont.pt);
+        app_world_spawn_player_now(app, self->tile_x, self->tile_z, self->level);
+    }
+    else if( self->kind == APP_SPAWN_NPC )
+    {
+        /* npc_id is the requested/wrapper id; model_id temporarily carries
+         * this player's selected child so developer/content spawns follow the
+         * same multiNpc path as NPC_INFO. */
+        {
+            (void)Task_Spawn(&row->task, CreateTask_NpcMultiLoad(app, self->npc_id, &self->model_id), &row->spawned);
+            TASK_AWAIT_TASKS(row, row->spawned);
+        }
+        if( !app_spawn_wanted(self) )
+            PT_EXIT(&self->cont.pt);
+        {
+            int effective = self->model_id >= 0 ? self->model_id : self->npc_id;
+            int idx = app_world_spawn_npc_announced(
+                app, effective, self->npc_id, self->tile_x, self->tile_z, self->level);
+            struct WorldEntity_NPC* npc =
+                idx >= 0 ? World_EntityPoolGet(&app->world->entities.npc, idx) : NULL;
+            if( npc )
+            {
+                npc->base_npc_id = self->npc_id;
+                npc->multinpc_hidden = self->model_id < 0;
+            }
+        }
+    }
+    else if( self->kind == APP_SPAWN_OBJ )
+    {
+        app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_CONFIG, self->obj_id, ASSET_CONFIG_OBJ));
+        TASK_AWAIT_ASSETS(row, row->join);
+        {
+            struct ToriRS_Objtype* obj = CacheProvider_ObjtypeGet(app->provider, self->obj_id);
+            if( obj && obj->inventory_model_id > 0 )
+                self->model_id = obj->inventory_model_id;
+        }
+        if( self->model_id > 0 )
+        {
+            app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+            TASK_AWAIT_ASSETS(row, row->join);
+            if( !app_spawn_wanted(self) )
+                PT_EXIT(&self->cont.pt);
+            /* The applicator resolves the cursor itself, so re-arm it with the
+             * view captured at enqueue for the duration of the call. The view
+             * can have died while the task was parked (a despawned boat takes
+             * its late drops with it) — that is the guard, not a contract. */
+            if( WorldviewRegistry_IsLive(&app->worldviews, self->view) )
+            {
+                int prev_view = WorldviewRegistry_Active(&app->worldviews);
+                WorldviewRegistry_SetActive(&app->worldviews, self->view);
+                App_WorldObjStackAdd(app, self->tile_x, self->tile_z, self->level, self->obj_id, 1);
+                WorldviewRegistry_SetActive(&app->worldviews, prev_view);
+            }
+        }
+        else
+            TORIRS_LOG("spawn_obj: obj %d has no inventory model\n", self->obj_id);
+    }
+    else if( self->kind == APP_SPAWN_PLUGIN_OBJECT )
+    {
+        /*
+         * Same asset chain as a spotanim, resolved through whichever source
+         * the object named. Every step re-reads the record through its handle
+         * rather than caching a pointer across the awaits: a plugin may have
+         * destroyed the object, or restated its model, while this was parked.
+         */
+        {
+            struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
+            self->spotanim_id =
+                (obj && obj->source == TORIRS_HOST_MODEL_SPOTANIM) ? obj->model_id : -1;
+        }
+        if( self->spotanim_id >= 0 )
+            app_spawn_await_part(
+                self, AssetKey_Make(ASSET_KIND_CONFIG, self->spotanim_id, ASSET_CONFIG_SPOTANIM));
+        TASK_AWAIT_ASSETS(row, row->join);
+        {
+            struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
+            self->model_id = obj ? app_plugin_object_model_id(app, obj) : -1;
+            self->seq_id = obj ? app_plugin_object_seq_id(app, obj) : -1;
+        }
+        /* Together, through the assets table: the loads are their own tasks,
+         * so this one's step is the apply alone. */
+        if( self->model_id >= 0 )
+            app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+        if( self->seq_id >= 0 )
+            app_spawn_await_part(self, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+        TASK_AWAIT_ASSETS(row, row->join);
+        if( !app_spawn_wanted(self) )
+        {
+            /* Its record still says a load is on its way: a later sync asks
+             * again. */
+            struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
+            if( obj )
+                obj->load_pending = 0;
+            PT_EXIT(&self->cont.pt);
+        }
+        app_plugin_object_materialize_now(app, self->plugin_object);
+    }
+
+    PT_END(&self->cont.pt);
+}
+
+static void
+SpawnContinuation_Free(struct ToriRS_Task* task)
+{
+    struct SpawnContinuation* self = RS_CONTINUATION_OF(struct SpawnContinuation, task);
+
+    App_ContinuationRelease(self->app, &self->cont);
+    ToriMem_Free(ToriMem_Process(), self);
+}
+
+void
+app_spawn_continuation(
+    struct App* app,
+    struct SpawnContinuation* task)
+{
+    /* Each developer spawn is its own target: two hotkey presses are two
+     * spawns. */
+    static uint32_t spawn_serial;
+
+    assert(app);
+    assert(task);
+    assert(task->app == app);
+    if( task->kind == APP_SPAWN_PLUGIN_OBJECT )
+        App_WorkWhenHere(
+            app,
+            &task->cont,
+            &k_SpawnContinuation,
+            APP_CONTINUATION_SPAWN_PLUGIN_OBJECT,
+            RS_PendingKey_Id(task->plugin_object, 0),
+            -1);
+    else
+        App_WorkWhenHere(
+            app, &task->cont, &k_SpawnContinuation, APP_CONTINUATION_SPAWN, RS_PendingKey_Id((int)++spawn_serial, 0), task->view);
+}
+

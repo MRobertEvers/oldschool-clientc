@@ -1,4 +1,7 @@
+#include "telemetry/telemetry.h"
 #include "engine/proctex/proctex_internal.h"
+#include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include <stdio.h>
@@ -10,7 +13,7 @@
  */
 int32_t PROCTEX_SINE[256];
 int32_t PROCTEX_COSINE[256];
-int8_t PROCTEX_INV_SQRT[32896];
+int8_t* PROCTEX_INV_SQRT;
 static bool proctex_tables_ready = false;
 
 static void
@@ -18,6 +21,10 @@ proctex_init_trig(void)
 {
     if( proctex_tables_ready )
         return;
+    /* Made with the first generator, not a 32 KB static: a revision with no
+     * procedural textures never asks. */
+    PROCTEX_INV_SQRT = ToriMem_Alloc(ToriMem_Render(), PROCTEX_INV_SQRT_COUNT);
+    assert(PROCTEX_INV_SQRT);
     for( int i = 0; i < 256; i++ )
     {
         double d = ((double)i / 255.0) * 6.283185307179586;
@@ -132,8 +139,7 @@ ProcTexGenerator_New(
 
     proctex_init_trig();
 
-    gen = calloc(1, sizeof(*gen));
-    assert(gen);
+    gen = ToriMem_Calloc(ToriMem_Render(), 1, sizeof(*gen));
     gen->sprite_fn = sprite_fn;
     gen->texture_fn = texture_fn;
     gen->user = user;
@@ -149,27 +155,27 @@ proctex_free_caches(struct ProcTexGenerator* gen)
         for( int i = 0; i < gen->cache_count; i++ )
         {
             for( int p = 0; p < 3; p++ )
-                free(gen->caches[i].plane[p]);
-            free(gen->caches[i].done);
+                ToriMem_Free(ToriMem_Render(), gen->caches[i].plane[p]);
+            ToriMem_Free(ToriMem_Render(), gen->caches[i].done);
         }
-        free(gen->caches);
+        ToriMem_Free(ToriMem_Render(), gen->caches);
         gen->caches = NULL;
     }
     if( gen->tables )
     {
         for( int i = 0; i < gen->cache_count; i++ )
-            free(gen->tables[i]);
-        free(gen->tables);
+            ToriMem_Free(ToriMem_Render(), gen->tables[i]);
+        ToriMem_Free(ToriMem_Render(), gen->tables);
         gen->tables = NULL;
     }
     if( gen->aux )
     {
         for( int i = 0; i < gen->cache_count; i++ )
-            free(gen->aux[i]);
-        free(gen->aux);
+            ToriMem_Free(ToriMem_Render(), gen->aux[i]);
+        ToriMem_Free(ToriMem_Render(), gen->aux);
         gen->aux = NULL;
     }
-    free(gen->visiting);
+    ToriMem_Free(ToriMem_Render(), gen->visiting);
     gen->visiting = NULL;
     gen->cache_count = 0;
 }
@@ -180,9 +186,18 @@ ProcTexGenerator_Free(struct ProcTexGenerator* gen)
     if( !gen )
         return;
     proctex_free_caches(gen);
-    free(gen->h_gradient);
-    free(gen->v_gradient);
-    free(gen);
+    ToriMem_Free(ToriMem_Render(), gen->h_gradient);
+    ToriMem_Free(ToriMem_Render(), gen->v_gradient);
+    ToriMem_Free(ToriMem_Render(), gen);
+}
+
+void
+ProcTexGenerator_Shutdown(void)
+{
+    ToriMem_Free(ToriMem_Render(), PROCTEX_INV_SQRT);
+    PROCTEX_INV_SQRT = NULL;
+    proctex_tables_ready = false;
+    proctex_permutations_free();
 }
 
 /* --- setup ----------------------------------------------------------------------------- */
@@ -201,8 +216,8 @@ proctex_setup(
 
     if( gen->width != size )
     {
-        free(gen->h_gradient);
-        gen->h_gradient = malloc((size_t)size * sizeof(int32_t));
+        ToriMem_Free(ToriMem_Render(), gen->h_gradient);
+        gen->h_gradient = ToriMem_Alloc(ToriMem_Render(), (size_t)size * sizeof(int32_t));
         assert(gen->h_gradient);
         for( int i = 0; i < size; i++ )
             gen->h_gradient[i] = (i << 12) / size;
@@ -214,8 +229,8 @@ proctex_setup(
     }
     if( gen->height != size )
     {
-        free(gen->v_gradient);
-        gen->v_gradient = malloc((size_t)size * sizeof(int32_t));
+        ToriMem_Free(ToriMem_Render(), gen->v_gradient);
+        gen->v_gradient = ToriMem_Alloc(ToriMem_Render(), (size_t)size * sizeof(int32_t));
         assert(gen->v_gradient);
         for( int i = 0; i < size; i++ )
             gen->v_gradient[i] = (i << 12) / size;
@@ -235,25 +250,28 @@ proctex_setup(
 
     proctex_free_caches(gen);
     gen->cache_count = texture->operation_count;
-    gen->caches =
-        calloc((size_t)(gen->cache_count > 0 ? gen->cache_count : 1), sizeof(*gen->caches));
-    gen->tables =
-        calloc((size_t)(gen->cache_count > 0 ? gen->cache_count : 1), sizeof(*gen->tables));
-    gen->visiting = calloc((size_t)(gen->cache_count > 0 ? gen->cache_count : 1), 1);
-    gen->aux = calloc((size_t)(gen->cache_count > 0 ? gen->cache_count : 1), sizeof(*gen->aux));
-    assert(gen->visiting);
-    assert(gen->aux);
-    if( !gen->caches || !gen->tables )
-        return false;
+    gen->caches = ToriMem_Calloc(
+        ToriMem_Render(),
+        (size_t)(gen->cache_count > 0 ? gen->cache_count : 1),
+        sizeof(*gen->caches));
+    gen->tables = ToriMem_Calloc(
+        ToriMem_Render(),
+        (size_t)(gen->cache_count > 0 ? gen->cache_count : 1),
+        sizeof(*gen->tables));
+    gen->visiting =
+        ToriMem_Calloc(ToriMem_Render(), (size_t)(gen->cache_count > 0 ? gen->cache_count : 1), 1);
+    gen->aux = ToriMem_Calloc(
+        ToriMem_Render(), (size_t)(gen->cache_count > 0 ? gen->cache_count : 1), sizeof(*gen->aux));
 
     for( int i = 0; i < gen->cache_count; i++ )
     {
         int planes = texture->operations[i].is_monochrome ? 1 : 3;
-        gen->caches[i].done = calloc((size_t)size, 1);
+        gen->caches[i].done = ToriMem_Calloc(ToriMem_Render(), (size_t)size, 1);
         assert(gen->caches[i].done);
         for( int p = 0; p < planes; p++ )
         {
-            gen->caches[i].plane[p] = calloc((size_t)size * (size_t)size, sizeof(int32_t));
+            gen->caches[i].plane[p] =
+                ToriMem_Calloc(ToriMem_Render(), (size_t)size * (size_t)size, sizeof(int32_t));
             assert(gen->caches[i].plane[p]);
         }
     }
@@ -379,7 +397,7 @@ proctex_curve_table(
     if( gen->tables[op_index] )
         return gen->tables[op_index];
 
-    table = malloc(257 * sizeof(int32_t));
+    table = ToriMem_Alloc(ToriMem_Render(), 257 * sizeof(int32_t));
     assert(table);
     proctex_curve_markers(op, markers, &count);
 
@@ -529,7 +547,7 @@ proctex_gradient_table(
     if( gen->tables[op_index] )
         return gen->tables[op_index];
 
-    table = calloc(257, sizeof(int32_t));
+    table = ToriMem_Calloc(ToriMem_Render(), 257, sizeof(int32_t));
     assert(table);
 
     /*
@@ -1070,10 +1088,8 @@ proctex_eval(
          * the graph evaluable so the rest of the texture can be inspected, while the count
          * lets the caller refuse to publish the image. It is never a claim of correctness.
          */
-        if( gen->unsupported_count == 0 && getenv("TORIRS_PROCTEX_DEBUG") )
-            fprintf(
-                stderr,
-                "  proctex %d: op %d type %d (%s) has no evaluator — flat grey\n",
+        if( gen->unsupported_count == 0 && ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+            TORIRS_LOG("  proctex %d: op %d type %d (%s) has no evaluator — flat grey\n",
                 gen->tex->id,
                 op_index,
                 op->type,
@@ -1099,10 +1115,8 @@ fail:
      * value and bumps unsupported_count): it means a dependency the graph needs is genuinely
      * absent — a missing input wiring, or a sprite/texture the host could not resolve. Worth
      * naming, because the two look identical from the caller's `render failed`. */
-    if( getenv("TORIRS_PROCTEX_DEBUG") )
-        fprintf(
-            stderr,
-            "  proctex: op %d type %d (%s) REFUSED at line %d (inputs=%d)\n",
+    if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+        TORIRS_ERR("  proctex: op %d type %d (%s) REFUSED at line %d (inputs=%d)\n",
             op_index,
             op->type,
             RSCache_ProcTexOpName(op->type),
@@ -1134,10 +1148,8 @@ ProcTexGenerator_Render(
     assert(out_argb);
     if( texture->operation_count <= 0 || texture->colour_op < 0 )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
-            fprintf(
-                stderr,
-                "  proctex %d: no output — %d operations, colour_op %d\n",
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+            TORIRS_LOG("  proctex %d: no output — %d operations, colour_op %d\n",
                 texture->id,
                 texture->operation_count,
                 texture->colour_op);
@@ -1145,8 +1157,8 @@ ProcTexGenerator_Render(
     }
     if( !proctex_setup(gen, texture, size, brightness) )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
-            fprintf(stderr, "  proctex %d: setup failed at size %d\n", texture->id, size);
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+            TORIRS_ERR("  proctex %d: setup failed at size %d\n", texture->id, size);
         return false;
     }
 
@@ -1202,8 +1214,8 @@ ProcTexGenerator_Render(
         /* An operation is wired, directly or through a chain, to its own output. The format
          * cannot express that meaningfully and nothing in the cache validates it, so it is a
          * property of the record rather than of this port. */
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
-            fprintf(stderr, "  proctex %d: operation graph has a cycle\n", texture->id);
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+            TORIRS_LOG("  proctex %d: operation graph has a cycle\n", texture->id);
         return false;
     }
 

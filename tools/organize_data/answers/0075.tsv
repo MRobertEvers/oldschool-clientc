@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	4851	cert_zogre_coffinkey	quests/quest_zogreflesheaters	zogreflesheaters.obj	medium	base item zogre_coffinkey follows
+obj	28814	cert_zombie_axe_broken	stay	-	high	cert/placeholder of unfiled base
+obj	30322	cert_zombie_helmet	stay	-	high	cert/placeholder of unfiled base
+obj	30325	cert_zombie_helmet_broken	stay	-	high	cert/placeholder of unfiled base
+obj	34728	cert_zoryas_tome_uncharged	stay	-	high	cert/placeholder of unfiled base
+obj	32886	chain	general	chain.obj	medium	used by many features
+obj	21439	champion_cape	quests/quest_championschallenge	championschallenge.obj	medium	Leon d'Cour champion cape
+obj	22320	champion_lamp	stay	-	medium	unclear origin of lamp
+obj	6798	champions_challenge_earthwarrior	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6799	champions_challenge_ghoul	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6800	champions_challenge_giant	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6801	champions_challenge_goblin	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6802	champions_challenge_hobgoblin	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6808	champions_challenge_human	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6803	champions_challenge_imp	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6804	champions_challenge_jogre	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6805	champions_challenge_lesserdemon	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6806	champions_challenge_skeleton	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	6807	champions_challenge_zombie	quests/quest_championschallenge	championschallenge.obj	medium	stem champions_challenge scrolls
+obj	11995	chaoselepet	bosses/boss_wilderness_singles	bosses.obj	medium	chaos elemental pet
+obj	973	charcoal	general	charcoal.obj	medium	used by many quests and skills
+obj	5755	chefs_delight	skill_cooking	cooking.obj	medium	cooking product
+obj	20205	chefs_hat_gold	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	7474	chickenquest_brulee_mixture	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7475	chickenquest_brulee_mixture_cinamon	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7473	chickenquest_brulee_mixture_egg	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7476	chickenquest_brulee_mixture_supreme	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7472	chickenquest_cinamon	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7466	chickenquest_cornflour	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7470	chickenquest_cornflour_milky_mixture	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7478	chickenquest_dragon_coin	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7477	chickenquest_evil_chicken_egg	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7471	chickenquest_milky_mixture	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7468	chickenquest_pot_cornflour	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	7465	chickenquest_vanilla_pod	quests/quest_recipefordisaster	recipefordisaster.obj	high	evil chicken subquest; scripts
+obj	34437	chihuahua_tan_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34515	chihuahua_tan_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34441	chihuahua_toasted_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34519	chihuahua_toasted_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34439	chihuahua_white_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34517	chihuahua_white_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	4244	chinacup_empty	quests/quest_ghostsahoy	ghostsahoy.obj	high	scripts ghostsahoy; stem
+obj	4245	chinacup_of_nettletea	quests/quest_ghostsahoy	ghostsahoy.obj	high	scripts ghostsahoy; stem
+obj	4246	chinacup_of_nettletea_milky	quests/quest_ghostsahoy	ghostsahoy.obj	high	scripts ghostsahoy; stem
+obj	7226	chompy_burned	quests/quest_chompybird	chompybird.obj	medium	chompy bird hunting
+obj	7228	chompy_cooked	quests/quest_chompybird	chompybird.obj	medium	chompy bird hunting
+obj	13071	chompybird_pet	quests/quest_chompybird	chompybird.obj	medium	chompy bird hunting
+obj	962	christmas_cracker	seasonal	seasonal.obj	medium	holiday item
+obj	13660	chronicle	general	chronicle.obj	medium	teleport item family
+obj	13658	chronicle_tele_card	general	chronicle.obj	medium	teleport item family
+obj	5763	cider	general	cider.obj	medium	used by many features
+obj	25712	clan_cloak_black	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25715	clan_cloak_blue	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25717	clan_cloak_green	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25719	clan_cloak_lightblue	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25714	clan_cloak_orange	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25720	clan_cloak_pink	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25716	clan_cloak_red	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25718	clan_cloak_yellow	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25721	clan_vexillum_black	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25724	clan_vexillum_blue	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25726	clan_vexillum_green	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25728	clan_vexillum_lightblue	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25723	clan_vexillum_orange	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25729	clan_vexillum_pink	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25725	clan_vexillum_red	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	25727	clan_vexillum_yellow	areas/area_clan_hall	clan_hall.obj	medium	clan items; stem clan_hall
+obj	13195	clanwars_oddskull_skull	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12659	clanwars_teamcape_1	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12675	clanwars_teamcape_2	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12673	clanwars_teamcape_1_dali	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12660	clanwars_teamcape_1_goaty	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12668	clanwars_teamcape_1_handlebar	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12661	clanwars_teamcape_1_long	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12662	clanwars_teamcape_1_medium	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12663	clanwars_teamcape_1_moustache	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12671	clanwars_teamcape_1_moustache4	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12669	clanwars_teamcape_1_mutton	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12670	clanwars_teamcape_1_muttonfull	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12664	clanwars_teamcape_1_none	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12665	clanwars_teamcape_1_short	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12666	clanwars_teamcape_1_short2	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12667	clanwars_teamcape_1_split	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12674	clanwars_teamcape_1_vizier	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12672	clanwars_teamcape_1_waxed	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12689	clanwars_teamcape_2_dali	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12676	clanwars_teamcape_2_goaty	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12684	clanwars_teamcape_2_handlebar	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12677	clanwars_teamcape_2_long	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12678	clanwars_teamcape_2_medium	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12679	clanwars_teamcape_2_moustache	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12687	clanwars_teamcape_2_moustache4	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12685	clanwars_teamcape_2_mutton	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12686	clanwars_teamcape_2_muttonfull	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12680	clanwars_teamcape_2_none	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12681	clanwars_teamcape_2_short	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12682	clanwars_teamcape_2_short2	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12683	clanwars_teamcape_2_split	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12690	clanwars_teamcape_2_vizier	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	12688	clanwars_teamcape_2_waxed	minigames/game_clanwars	clanwars.obj	medium	stem clanwars
+obj	23413	climbing_boots_g	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	8790	cloth	general	cloth.obj	medium	used by many features
+obj	19695	clue_hunter_boots	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	19697	clue_hunter_cloak	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	19689	clue_hunter_garb	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	19691	clue_hunter_gloves	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	19693	clue_hunter_trousers	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	20249	clueless_scroll	minigames/game_trail	trail.obj	medium	treasure trail reward
+obj	23071	cluequest_casket	quests/quest_xmarksthespot	xmarksthespot.obj	high	scripts xmarksthespot; stem
+obj	23067	cluequest_clue1	quests/quest_xmarksthespot	xmarksthespot.obj	high	scripts xmarksthespot; stem
+obj	23068	cluequest_clue2	quests/quest_xmarksthespot	xmarksthespot.obj	high	scripts xmarksthespot; stem
+obj	23069	cluequest_clue3	quests/quest_xmarksthespot	xmarksthespot.obj	high	scripts xmarksthespot; stem
+obj	23070	cluequest_clue4	quests/quest_xmarksthespot	xmarksthespot.obj	high	scripts xmarksthespot; stem
+obj	23072	cluequest_lamp	quests/quest_xmarksthespot	xmarksthespot.obj	high	scripts xmarksthespot; stem
+obj	30311	coa_base_key	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30310	coa_base_plans	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30314	coa_canopic_jar_complete	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+npc	4589	vc_jimmy_dazzler	quests/quest_ratcatchers	ratcatchers.npc	high	script ratcatchers; belongs to quest
+obj	30315	coa_canopic_jar_liquid_heart	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30312	coa_canopic_jar_oil	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30313	coa_canopic_jar_oil_berries	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30316	coa_code_key	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30317	coa_decoder_strips	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30318	coa_mahjarrat_notes_1	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30319	coa_mahjarrat_notes_2	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+loc	58717	camphor_tree_5	skill_farming	farming.loc	high	farming patch locs
+obj	30308	coa_mastaba_key_1	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30309	coa_mastaba_key_2	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	30307	coa_start_message	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	28816	coa_stone_tablet_1	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	28817	coa_stone_tablet_2	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	28818	coa_stone_tablet_3	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+obj	28819	coa_stone_tablet_4	quests/quest_curseofarrav	curseofarrav.obj	high	stem coa; scripts curseofarrav
+loc	58871	cotton_3_watered	skill_farming	farming.loc	high	farming patch locs
+obj	12019	coal_bag	skill_mining	mining.obj	medium	mining item
+obj	24480	coal_bag_open	skill_mining	mining.obj	medium	mining item
+obj	25627	coal_bag_dummy	skill_mining	mining.obj	medium	mining item
+obj	5974	coconut	skill_farming	farming.obj	medium	coconut farming products
+obj	5976	coconut_half	skill_farming	farming.obj	medium	coconut farming products
+obj	5978	coconut_shell	skill_farming	farming.obj	medium	coconut farming products
+obj	995	coins	general	coins.obj	high	currency used everywhere
+loc	32393	ds2_tomb_stairs	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2
+obj	996	coins_2	general	coins.obj	high	currency used everywhere
+obj	997	coins_3	general	coins.obj	high	currency used everywhere
+obj	998	coins_4	general	coins.obj	high	currency used everywhere
+obj	999	coins_5	general	coins.obj	high	currency used everywhere
+obj	1000	coins_25	general	coins.obj	high	currency used everywhere
+obj	1001	coins_100	general	coins.obj	high	currency used everywhere
+obj	1002	coins_250	general	coins.obj	high	currency used everywhere
+loc	20489	lotr_ruins_door_5a	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71 tarn razorlor
+obj	1003	coins_1000	general	coins.obj	high	currency used everywhere
+obj	1004	coins_10000	general	coins.obj	high	currency used everywhere
+obj	34604	coins_and_platinum	general	coins.obj	high	currency used everywhere
+obj	34606	coins_and_platinum_high	general	coins.obj	high	currency used everywhere
+obj	34605	coins_and_platinum_mid	general	coins.obj	high	currency used everywhere
+obj	22711	collection_log	interface_collection	collection.obj	medium	collection log items
+obj	30589	collection_log_adamant	interface_collection	collection.obj	medium	collection log items
+loc	33686	snapegrass_6_diseased	skill_farming	farming.loc	high	farming patch locs
+obj	30585	collection_log_black	interface_collection	collection.obj	medium	collection log items
+obj	30579	collection_log_bronze	interface_collection	collection.obj	medium	collection log items
+obj	30593	collection_log_dragon	interface_collection	collection.obj	medium	collection log items
+obj	30595	collection_log_gilded	interface_collection	collection.obj	medium	collection log items
+obj	30581	collection_log_iron	interface_collection	collection.obj	medium	collection log items
+obj	30587	collection_log_mithril	interface_collection	collection.obj	medium	collection log items
+obj	30591	collection_log_rune	interface_collection	collection.obj	medium	collection log items
+obj	30583	collection_log_steel	interface_collection	collection.obj	medium	collection log items
+obj	30615	collection_overview_dummy_clue	interface_collection	collection.obj	medium	collection log items
+obj	30607	collection_staff_adamant	interface_collection	collection.obj	medium	collection log items
+obj	30603	collection_staff_black	interface_collection	collection.obj	medium	collection log items
+obj	30597	collection_staff_bronze	interface_collection	collection.obj	medium	collection log items
+obj	30611	collection_staff_dragon	interface_collection	collection.obj	medium	collection log items
+obj	30613	collection_staff_gilded	interface_collection	collection.obj	medium	collection log items
+obj	30599	collection_staff_iron	interface_collection	collection.obj	medium	collection log items
+obj	30605	collection_staff_mithril	interface_collection	collection.obj	medium	collection log items
+obj	30609	collection_staff_rune	interface_collection	collection.obj	medium	collection log items
+obj	30601	collection_staff_steel	interface_collection	collection.obj	medium	collection log items
+obj	34447	collie_bw_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34525	collie_bw_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34443	collie_choco_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34521	collie_choco_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34445	collie_merle_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	34523	collie_merle_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects
+obj	28958	colosseum_passionate_supporter_note	minigames/minigame_colosseum	colosseum.obj	high	used by colosseum npc
+obj	12835	community_hween	seasonal	seasonal.obj	medium	holiday item
+obj	24905	con_contract_bookcase_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24903	con_contract_bookcase_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24902	con_contract_bookcase_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24904	con_contract_bookcase_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24901	con_contract_cabinet_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24899	con_contract_cabinet_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24898	con_contract_cabinet_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24900	con_contract_cabinet_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24933	con_contract_chair_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24931	con_contract_chair_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24930	con_contract_chair_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24932	con_contract_chair_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24937	con_contract_cupboard_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24935	con_contract_cupboard_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24934	con_contract_cupboard_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24936	con_contract_cupboard_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24929	con_contract_drawer_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24927	con_contract_drawer_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24926	con_contract_drawer_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24928	con_contract_drawer_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24913	con_contract_dresser_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24911	con_contract_dresser_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24910	con_contract_dresser_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24912	con_contract_dresser_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24925	con_contract_large_bed_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24923	con_contract_large_bed_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24922	con_contract_large_bed_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24924	con_contract_large_bed_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24921	con_contract_medium_bed_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24919	con_contract_medium_bed_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24918	con_contract_medium_bed_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24920	con_contract_medium_bed_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24917	con_contract_shelves_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24915	con_contract_shelves_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24914	con_contract_shelves_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24916	con_contract_shelves_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24897	con_contract_table_large_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24895	con_contract_table_large_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24894	con_contract_table_large_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24896	con_contract_table_large_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24893	con_contract_table_medium_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24891	con_contract_table_medium_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24890	con_contract_table_medium_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24892	con_contract_table_medium_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24889	con_contract_table_small_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24887	con_contract_table_small_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24886	con_contract_table_small_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24888	con_contract_table_small_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24909	con_contract_wardrobe_mahogany	skill_construction	construction.obj	high	construction contract/outfit
+obj	24907	con_contract_wardrobe_oak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24906	con_contract_wardrobe_regular	skill_construction	construction.obj	high	construction contract/outfit
+obj	24908	con_contract_wardrobe_teak	skill_construction	construction.obj	high	construction contract/outfit
+obj	24878	construction_boots	skill_construction	construction.obj	high	construction contract/outfit
+obj	24872	construction_hat	skill_construction	construction.obj	high	construction contract/outfit
+obj	24874	construction_shirt	skill_construction	construction.obj	high	construction contract/outfit
+obj	24884	construction_supply_crate	skill_construction	construction.obj	high	construction contract/outfit
+obj	24876	construction_trousers	skill_construction	construction.obj	high	construction contract/outfit
+obj	10585	contact_kaleef_scroll	quests/quest_contact	contact.obj	high	stem contact; scripts
+obj	10586	contact_lantern	quests/quest_contact	contact.obj	high	stem contact; scripts
+obj	4291	cooked_chicken_undead	skill_cooking	cooking.obj	medium	cooking product
+obj	29077	cooked_lizard	skill_cooking	cooking.obj	medium	cooking product
+obj	4293	cooked_meat_undead	skill_cooking	cooking.obj	medium	cooking product
+obj	24785	cooked_mystery_meat	skill_cooking	cooking.obj	medium	cooking product
+obj	977	cooking_pot	skill_cooking	cooking.obj	medium	cooking product
+obj	31481	coral_elkhorn	skill_farming	farming.obj	medium	coral farming products
+obj	13327	charity_leader_helper	stay	-	high	no home evidence
+obj	29963	chichilihui_rose	stay	-	high	no home evidence
+obj	29947	chilhuac_red	stay	-	high	no home evidence
+obj	11910	chocolate_strawberry	stay	-	high	no home evidence
+obj	28276	chromium_ingot	stay	-	high	no home evidence
+obj	30860	cooled_infernal_chunk	stay	-	high	no home evidence
+obj	21263	coppers_collar	stay	-	high	no home evidence

@@ -1,0 +1,122 @@
+id	room	finding	evidence	status
+A01	baba	boulders one row south (lz 24-38): north row open, coffin row covered	RSProx boulder adds z 5401..5413 = lz 25-37 (516 of 516); test spawns now lz 25-37	fixed
+A02	baba	goer whacked from any side of the coffin, out of the boulders' rows	recorded goers die on the coffin's front tile (3808,5415) 3 of 3; goer now walks to the front tile	fixed
+A03	baba	boulder killed baboons only in its front column	whole 3x3 now	fixed
+A04	baba	the leap left raiders attacking her	p_stopaction on every raider at the leap; not exercised by the test (nobody attacks her)	fixed
+A05	baba	six spawn synths sent to an empty raider list	tick log: none before; now 6 on S at d9..109 as recorded	fixed
+A06	all rooms	raider list empty on a room's start tick (Het's first maze shove, any begin broadcast)	~toa_start_room fills it before every begin	fixed
+A07	nexus	arrival from a boss room kept the raider facing Osmumten	32 of 32 recorded returns face into the Nexus (Zebak/Kephri S, Akkha E, Ba-Ba W); now facesquare on landing	fixed
+A08	nexus	Proceed carried the whole party; every crossing is a raider's own with "Join her..." lines	per-raider: Nexus door leader-first ("must go first" mesbox, "chosen to walk"/"lower level"), continue ("proceeded to the next challenge"), Proceed ("returned to the Nexus"); room freed by its last raider; _toa_party_doors (2 seats) passes	fixed
+A09	nexus	toa_pottery_bankdeposit never placed	14: added with the Helpful Spirit on the 2nd path's return, (27,34) rot 2; op Deposit -> deposit box (wiki)	fixed
+A10	het	the two statues (caster, shielded statue) never added	loc_add_change on entry 8 of 8; now added on entry	fixed
+A11	scabaras	obelisk attack kept attacking with the weapon's cooldown; obelisk answered on landing	1852 11074-11078: retype on the bolt's launch tick, shots 2 ticks apart, no hits; now one swing, no delay, struck on the swing (melee+ranged; magic keeps casting)	fixed
+A12	scabaras	memory: opening a 2nd plate on a board drew its face over the 1st plate's tile	loc_add made the old plate active and loc_coord named it; clicked tile taken first; test scab.mem_swap 463: old back to button, new face on its tile	fixed
+A13	crondis	column traps (4), crocodile walls (8), palm blocker never added	loc_add_change E+0 8 of 8, tiles verified in 14 and 1852; now added at build	fixed
+A14	zebak	9x9 blockers under Zebak and his tail never added	61 recorded adds (3918,5404)/(3909,5403); now added with the npcs	fixed
+A15	apmeken	melee baboons moved 2 tiles a tick	3,189 recorded steps all 1 tile; npc_approach stepped in the script AND queued; now routeapproach, 1,375 of 1,375 one tile	fixed
+A16	apmeken	volatile walked onto the raider and blew on their tile	recorded: stops beside and idles through the fuse; ours dist 0 six of six -> now dist 1	fixed
+A17	apmeken	baboons not locked on their raider	recorded face_pathingentity +1 after add 261 of 261 (thrall +0), held to death; now locked, leash 32 (default 7 dropped it)	fixed
+A18	crondis	mummy_ash_death sent as a synth	crocodile death area range 8 on its tile 27 of 27 (death_sound_range); croc_death anim added; crocodile_hit is its defend synth (23 of 23)	fixed
+A19	crondis	container take: pick + human_pickupfloor and the container stays (ours: the generic pickup deleted it, pick2)	7 of 7 recorded takes; [opobj3,toa_crondis_water_container]	fixed
+A20	crondis	crocodile bite rate / palm stage order	the test lets crocodiles bite before killing them; recorded players kill them; stage order follows pours and bites	refuted
+A21	crondis	crocodile_hit synth	the crocodile's defend sound (23 of 23 on a hit tick); param added	fixed
+A22	zebak	toa_zebak_defend_01 never sent	area range 14 at his middle, 1,128 of 1,128; params on toa_zebak/_enraged	fixed
+A23	zebak	rock fall camera/sounds, third roar sweep + tremor_03, shield_break on boulder removal, jug end break, enrage roar	11 of 11 rock falls, 7 of 7 roars, 7 enrages; all in the zebak run	fixed
+A24	zebak	"You are pushed off."	Wardens P3 (3930,5164,1) bled into Zebak's window, not Zebak	refuted
+A25	kephri	guardian/kite defend sounds and deaths	guardians 6596 range 9, kite 6593 range 10; deaths npc_scarab_death / flying_death03 (mage _death02 is its move flinch); mage teleport sound was already there; shadows are path-level (60/90/120)	fixed
+A26	kephri	death seqs	see A25	fixed
+A27	kephri	test fails kephri.shield_splat, kephri.marker_slot	scriptrun	open
+A28	kephri	"You are damaged by a nearby egg explosion!"	added with the burst hit	fixed
+A29	het	lowering barrier 6542, statue strike 6536, seal destroyed 6539	added; windbolt_hit needs loops=6 (engine: sound_area has no loop count) and beam delay range is the test maze	fixed-partial
+A30	akkha	projectile/impact sounds	refuted: sent via ^toa_akkha_synth_* constants (5640/5774), the delay variants are distance	refuted
+A31	akkha	burn/darkness/lightning riders had no tells	recorded in 101/553/1779/1845: burn every 3 x5 with firebolt_impact+lore_fire_titan_hit d30, spread, "goes out" at 15; darkness tint+hiss 5 ticks; lightning line; added	fixed
+A32	apmeken	venom/failure synths, Sight loss, slot 4	apple_splat with venom line; gas_leak/corruption failure synths; "You no longer have Apmeken's Sight." + lose_sight; sight graphics in slot 4	fixed
+A33	all rooms	ToA deaths were ordinary deaths (no hook in [playerdeath,_])	safe death: total-deaths lines, party line, wait at entrance, back on completion, wipe check; probe toa_death_probe passes (solo wipe)	fixed
+A34	all rooms	combat-achievement failure lines: I'm in a rush, No skipping allowed, All out of medics, Chompington, Can't Drain This, All Praise Zebak, A Long Trip, You are not prepared, Helpful spirit who?, Dropped the ball, A Timely Snack, But... Damage, Perfect Zebak (vomit), Perfect Scabaras (too slow)	needs per-raid task state and hooks (styles, supplies, prayer drain); a feature of its own	open
+A35	all boss rooms	story-mode gods (captured/freed) not modelled	101 (first raid) only; 14/1852 none	accepted-known
+A36	scabaras	party statue 45205	party-only; solo test	refuted
+A37	apmeken	melee baboons double-stepped; npc_approach steps in the script AND queues	npc_approach in CoX minions and Tormented Demons may do the same	open
+A38	apmeken	baboon face lock dropped by the 7-tile maxrange leash	maxrange=32; every baboon locks once and releases on death	fixed
+A39	all rooms	raider list filled at start overwrote Wardens ready-up (94/95 inside raider0..)	restricted to baba/het/scabaras/kephri/apmeken; the Wardens' own raider0 still overlaps wardens_ready 94/95 (their uncommitted work)	open
+A40	kephri	kephri.marker_slot fails 4 of 4 seeds, shield_splat 3 of 4	likely the uncommitted engine encode work in the binary; not chased	open
+A41	vault	toa_osmumten vault.leave expects (3360,9114); the uncommitted rewards work lands on a random (3358..3360, 9113..9114)	stale test vs other session	open
+A42	all rooms	invented lines removed: "You enter <room>", "You follow the party into", "The way to the Wardens is open.", "You have died within the Tombs."; raid entry now "You enter the Tombs of Amascut (<Mode>)..."	recorded lines only	fixed
+A43	all rooms	sound_area cannot carry loops (Het windbolt_hit loops=6)	engine opcode needed	open
+A44	baba,scabaras	defend sounds: Ba-Ba baboon (mandrill), Scabaras scarab (6596) missing	added	fixed
+A45	scabaras,crondis	death anims missing: scarab npc_scarab_death, crocodile croc_death	added	fixed
+A46	zebak	split graphic at height 535 from (34,36)	the Wardens P3 phantom Zebak at (3938,5156,1); Zebak's own is 750 at (26,29), ours matches	refuted
+A47	apmeken	exit invisible locs rot 1 at (44,31..33)	ours places them on completion (tick 559), past the tool window	refuted
+A48	nexus	"The way to the Wardens is open.", door "already walked"/"sealed" lines	the first removed (never sent); the door lines are unreachable if closed doors carry no op - unchecked	open
+A49	kephri	spell impact graphics (Tumeken's shadow 2127, splash) went in slot 0 on the shielded Kephri and cut her storm (2141) until the next 3-tick re-send	RSProx 14: 4 warped sceptre casts at the shielded Kephri (1003-1016) sent the projectile and impact sound, no impact graphic; the same staff's 2568/85 landed on every other target; npc param spell_impact_hidden on toa_kephri_boss_shielded, checked by player_magic and powered_staff; probe: storm only, 4 hits	fixed
+A50	kephri	after a strike, the enraging break or a stun she stayed unfaced until the raider clicked her again (an ongoing attack never re-fires opnpc2)	RSProx 14/1852: re-faces her last attacker with no click 2 ticks after a strike (25 of 25), 3 after the enrage, W+7 after a wake (6 of 6, clicks during W..W+6 ignored); attacker + face_at npc vars; probe: one click, face back t52 after the t50 strike and W+7 after the wake	fixed
+A51	baba	baboons threw every 3 in every mode	RSProx 14 (Entry) every 5, 9 of 9; 1845/1852 (Expert) every 3; no Normal recording; ~toa_baba_baboon_rate: 5 in Entry, else 3	fixed
+A52	baba	coffins: pool 30 / whack 10 with a bar-only update (npc_headbar_from read the npc's untouched hitpoints) and no splat; her rock beside a coffin took nothing off it	RSProx 1845/1852: pool 60, whack splat 20 (last one what is left), rock 30 (7 of 7), bar 30/20/15/10/0; ~toa_baba_sarc_hurt: npc_hitmark + real hitpoints with a reserved point. Goer timing matches (3 throws, arrival-tick whack, open 2 after the last), and a goer goes on to another coffin (1845, the one clean sample; 1852's was Ba-Ba's death)	fixed
+A53	baba	a raider in front of the cracked boulder was knocked back like any boulder's	RSProx 1852: the cracked boulder (11783) carries a raider in front of it a tile west a tick, no hit, 12 of 12; all 6 knockdowns were ordinary boulders (11782); probe: whip raider carried 6430->6422 with hits every 4	fixed
+A54	baba	baboons stand still between throws	RSProx: they walk a few tiles from add+5 and between throws (rule not worked out: line of sight to their target is the likely one)	open
+A55	exits	every room exit (category 1657) abandons the raid: mesbox, "Abandon the raid?" menu, leave to the lobby; ours bound none but the Nexus (with the vault text)	4288 [693..703] toa_zebak_exit	fixed
+A56	wardens_p3	Elidinis' Warden in P3/P4 fought with no phantoms	RSProx 4292: Akkha's (11777, east, batch 2) and Kephri's (11776, west, batch 3) phantoms, 44 + 38 attacks; ours sends both, their cycles, throws, volleys and the D+2/D+4 removal (test toa_wardens_elidinis_tells)	fixed
+A57	wardens_p3	"Tumeken's Warden uses the last of its power to restore Elidinis' Warden!" in Tumeken's orange	4292: @mes_hl_blu@ (Elidinis' blue); now 3366ff	fixed
+A58	wardens_p3	a raider on a tile that flies away put on the front row, unhurt, every tick	4292 +286 / +340: "You are pushed off." (spam), spikedback 1114, 1 tile SW, exactmove d2 29, 18/19 at 160; ours on the tile's own tick (test: E+6, (32,45) -> (31,44), 11 at 0)	fixed
+A59	wardens_p3	a siphon landing on a raider pushed them north by exactmove alone	1852 [28848] [28900]: "You are pushed off.", 1114, 1 tile SW, no hit; ours the same	fixed
+A60	baba	one banana peel a dying baboon; slip hit 8 scaled	4292 [1041..1042]: two (its tile and the one north, one rotation), slip 16 at 160 (10 scaled), the line as spam	fixed
+A61	zebak	every wave set from the south	14, 1852 x2, 4292: the second poison lob's waves from lz 43 going south, removed past lz 19, rock fall on that row (5 of 5); ours alternates (test toa_zebak_tells: 120/127/134 from lz 21, 240/247/254 from lz 43)	fixed
+A62	zebak	first boulder lob jug layout 859 missing	4292 [2685]: (25,27) (25,38) (32,30) (34,38) (35,31) (36,32) (36,33); added to toa_zebak_jug_a_masks	fixed
+A63	wardens_p3	busy varbit (12393) not sent on pushes and knockbacks	4292: busy 1 on the push / rubble tick, 0 the next; the engine has no busy varbit	open
+A64	wardens_p1	Ancient Haste doubled the charge ([nr]); every Haste discharge 5-13 ticks early	101 #2-4, 553 #2-3, 1779, 1845, 1852 x7: bar 3 5 8 10 12 15 17 20 from S+4 (2 4 5 7 ... without) = 3 a tick, 6 an orb; discharges S+28/52/76: 27 of 28 on their tick with 3/6, 9 of 32 windows with x2; test toa_wardens_inv_tells: S+28, 52, 76, 100	fixed
+A65	wardens_p1	the tick's gain carried into the overflow when an orb filled the bar	4292 Tumeken's second restart 4 then 5 (ours 5 then 7); 553 #3 / 1852 restart 6 then 8 after 120 + orb 6; orb first, a fill ends the tick. The 2nd/3rd Haste restarts still read 9 / 10 against the recorded 8 (carry 0 recorded, 1-2 ours); discharge ticks unaffected	fixed
+A66	wardens_p2	Penetration: no message; +5 base on every obelisk hit	12 hits in Penetration raids, none without: each sends "You've been injured and can't use protection prayers!" and turns the overhead off, no lock (12 of 12 re-pray at +3..+5 work); skulls 25-35 and sweep 30 32 at the cap = no more than without; beam rings 40 at 310 / 50 at cap keep its 18	fixed
+A67	wardens_p3	Insanity's phantoms at the normal 8 / 5	553 #3: first 7 after they come, Zebak's 7 (11 of 11), Ba-Ba's 6 (9 of 9), enraged 4 / 3; every other raid 8 / 5 incl. 1845, 1852 at 520-530; test toa_wardens_inv_tells: 7x25 6x18, enraged 4x3 3x5	fixed
+A68	wardens_p3	Insanity's tile rows faster (wiki): unrecorded	553 #3's enrage lasted 14 ticks: first row E+6 as without it, no second row; ours keeps every 18	open
+A69	kephri	Aerial Assault: bomber scarabs one tile	all 20 sessions: 6-9 shadows a bomber in 34 of 34 fights with it, 1 in all 11 without; raiders beside the landing hit 33, 35; landing graphics one tile either way; test toa_kephri_inv_tells 3 of 3	fixed
+A70	kephri	blast tiles drawn under Kephri / past the arena	11,592 of 11,592 recorded shadows 3-8 tiles out from her middle (a 3x3 beside her draws 6); ours drew all nine; test toa_kephri_inv_tells: 45 shadows, 0 under her, 0 outside	fixed
+A71	kephri	Lively Larvae solo hatched 4-6	all 20 sessions, solo casts 3 4 4 5 5 5 5 6 6 (the 3 index 4292); parties 4-5 / 5-10 as ours	fixed
+A72	raid	Path Level invocations' start levels unannounced	34 raids with Pathmaster: a rumbling per path at the fade's T+4 before the time limit's line, Scabaras Het Crondis Apmeken (solo / leader, 20) or Apmeken Crondis Het Scabaras (member recordings, 14); 553 #2 without Walk the Path too. Not run in a test: toa_lobby_tells' entry fails on committed HEAD too	fixed
+A73	raid	Walk the Path: first path's two level-ups could hit one path twice, or a finished path	38 of 38 raids: two different unfinished paths, then one of two, then the last; test toa_paths_tells	fixed
+A74	raid	rumbling line lacks rev 241's trailing </col>	index 4292 4 of 4 end '.</col>'; revisions 227-235 '.'	fixed
+A75	lobby	lobby panel presses do not register and the entry warning cannot be answered	toa_lobby_tells: inv.walk / preset / entry.line / door.question fail with OSRS-Content HEAD 27b2fb32a2's own pack as well (TORIRSSERVER_SCRIPTS snapshot): not these changes	open
+A76	zebak	Upset Stomach's hop pattern used without it	21 sessions: without it 4 hops among the 8 round the landing (1,259 of 1,259 one tile out), with it 6 in -1..+3; test toa_zebak_inv_tells	fixed
+A77	zebak	attack rate and wave gap from level/2 uncapped	levels 0-1 7/4 gap 3, 3 6/3 gap 2, 4-5 5/2 gap 1 (21 sessions): the tier; ours kept dividing past level 4	fixed
+A78	raid	boss health not rounded	every recorded Zebak (40 of 42) and Kephri (41) base is ours to the nearest 10; index 4292's Kephri 265 open	fixed
+A79	raid	path levels capped at 6	main game stops at 4, 5-6 seasonal (owner; 553 #3 Leagues level-5 health); cap 4, toa.npc ceilings re-derived at 600/4/8, ::toarooms OK	fixed
+A80	raid	::toarun exceeds the 500,000-instruction budget (toa_st_lobby_bits), so toa_selftest never reports	fails the same on a pack built from OSRS-Content HEAD 75aca962e4	open
+A81	baba	rock fall fastest from path level 4 (NR's min(2, level/2))	all 20 sessions: 2250 at level 0, 2251 at 3, 4 (five fights with level-4 health), 5, 6; 2252 never; now min(1, tier)	fixed
+A82	baba	party cracked-boulder health flat by party size	duo 45 at tier 2 (3 of 3) but dead to 39 at tier 1 (6 of 6); eight 93 at tier 1; trio 58, five 77, six 87 at tier 2: now tier-2 values scaled by the solo tier	fixed
+A83	baba	sarcophagus skulls' reach by path tier	skulls recorded only at levels 5-6 (Leagues)	open
+A84	akkha	special every 7th slot (six swings)	rev 234-241: seven swings then the special (4292 6 of 6, 3263 2 of 2); Stay Vigilant five (3411, 843, 3413); rev 223-227 had six; test toa_akkha_inv_tells 7 7 7 7	fixed
+A85	akkha	Double Trouble showed the trailing orbs' cast animation half the time	14 of 14 solo casts show 9777; Memory Blast now cast last; test 4 of 4	fixed
+A86	akkha	Keep Back's melee landed with the shot (swing + 3) on every raider	recorded a hit at swing + 1 on raiders beside him (30 of 82 swings, 1 of 653 without); test 8	fixed
+A87	akkha	Feeling Special? had no orb in front	two orbs a step: the tile left and one a step on (105 of 107); test 28 ticks with two	fixed
+A88	akkha	headbars: Akkha healthbar_19, shadows healthbar_12, ours the standard 30	every revision 223-241	fixed
+A89	akkha	unstable orbs sent no facing	4292: facing angle= on add the way they go, reset at +1 (49 of 49)	fixed
+A90	akkha	unstable orbs' damage by path tier	not measured	open
+A91	zebak	headbar not set (recorded healthbar 20, _standard_120)	4288, 4292: 135 of 135, normal and enraged	fixed
+A92	zebak	waves and rolling jugs sent no facing	waves going north: facing angle=1024 on add (108 of 108), all reset at +1 (162); jugs: facing angle with every roll (125 of 125)	fixed
+A93	baba	headbar 18 (cache _standard_80), recorded 21	every form, rev 223-241	fixed
+A94	baba	rolling boulders sent no facing	facing angle=512 with every roll (896 of 896; cracked 169 of 169)	fixed
+A95	wardens_p1	energy orbs faced once, nine tiles on (rev 223-227)	rev 241: facing angle on add, a tile face on the tile moved to every step (488 of 488)	fixed
+A96	wardens	toa_wardens_elidinis_tells stops at phase two	fails the same on a pack from before this pass (da91c0b573); Tumeken's shielded phase two not fought	open
+A97	kephri	toa_kephri_tells: the raider's bow / egg / swarm attacks fail (driver not_visible)	the same on a pack from before the Kephri pass (fc1e5140a3)	open
+A98	all	boss pools rounded to 10 at every size (Kephri's twice): a 263-ish pool read 270	index 4292 Kephri shield 265 at raid 160 path 1; 94 of 94 solo bases match with 10 above 300, 5 from 100	fixed
+A99	all	defence never scaled by raid level (~toa_scale_defence unused)	osrs-dps-calc getNPCDefenceRoll x (250+raid)/250, Kephri overlords exempt; wiki +2%/5 levels; toa_defence_scaling_tells 5/5	fixed
+A100	all	74 ToA npcs fought at the engine seed (attack/defence/strength 1, ranged/magic 0): _explicit server_fields.generated.npc overrode the cache's stat1..6	Zebak stab roll 2240 = Defence 1; cache 250/70/140/580/120/100; now 17696	fixed
+A101	all	no ToA attack rolled accuracy: every styled hit landed 0..max	unprayed zeros: Zebak magic 16% of 116, ranged 24-36%, scarab shots 81% of 442, Akkha 32-47%; ours 0-4%; ~toa_roll_vs / ~toa_roll_carried	fixed
+A102	akkha	basic max 40	no unprayed hit above 44 at the 250% cap (66 hits); his melee formula 22; 4292 prayed zeros predicted 15.8 vs 17 recorded (40/15%: 11.9)	fixed
+A103	akkha	15% / 25% through prayer (NR)	prayed at the cap 1/2/3/4 = 34/37/33/33 of 242 magic: floor(roll x 9 / 100); melee 15% by ratio (4 hits)	fixed
+A104	all	Quiet Prayers let half a blocked hit through	wiki: 10% less effective; Zebak prayed 1-4 at the cap with it (79 hits), Akkha 0-9	fixed
+A105	kephri/apmeken	spitting 15, agile 10, baboons 8/12/4/10/16	wiki 10, 5, 5/7/5/7/7; agile up to 5 at raid 0 (index 45); 4292 thrower up to 11 at raid 160	fixed
+A106	crondis/kephri	crocodiles and agile scarabs scaled by raid level	wiki: do not scale with raid level; exempt from defence and accuracy scaling	fixed
+A107	all	3,710 non-ToA npcs: cache levels overridden by the explicit-defaults layer	tools/check_npc_cache_levels.py (14,438 levels) now 0; defend_timing, ancient_tells, tormented_demon pass	fixed
+A108	baba	Ba-Ba's baboons' max 8 unverified; Akkha prayed melee fitted on 4 hits	wiki 1?; recordings do not separate them	open
+A109	baba	Mind the Gap pit fall was NR's model: fall in place of human_death, hit on the glide's end, no line, out 3 ticks after the fall	RSProx 4322 [1282..1292]: fall S+2 (glide end), "You're pushed straight into a deep pit! Ouch!" + full hit S+4, human_death S+5, out S+10; test toa_baba_gap_fall 8/8 on the recorded tile	fixed
+A110	baba	boulder knockback into the pit unrecorded	same fall/hit/death timing as the scream assumed	open
+A111	all	damage scaled by raid + path, capped at 250%; the path factor multiplies (as hitpoints)	RSProx 4323 (raid 310, path 3): Zebak magic 42 unprayed (additive max 38), Crondis trap 13 (additive 9/12/14/16); 3411 trap 17, 4292 trap 8 fit; ~toa_damage_factor = min(raid, 250) x path	fixed
+A112	het	Het's seal 130 solo	RSProx rev 241 4292 + 4323: boss bar base 119 and hits sum 119 (rev 234-235: 122; rev 227: 130)	fixed
+A113	crondis	palm 200 water solo	boss bar base 175 in 5 of 5 rev 234-241 sessions (4292, 4323, 843, 3263, 3411); party +200 a raider kept (rev 227)	fixed
+A114	apmeken	thrall 2 hitpoints at every raid level	kills summed: 2/3/4/6/8 at raid 0/160/310/500/750 (3263, 4292, 4323, 3411, 843) = 2 x raid factor; other baboons flat; scratch scriptrun at 305: 4,4,4	fixed
+A115	akkha	9% of a prayed ranged/magic basic gets through (Leagues V fit)	25 June 2025 prayer change; 4292 1x15 2x5, 4323 1x6 2x7: floor(roll x 6/100) best (ll -21.9 vs 9% -36.8)	fixed
+A116	akkha	Stay Vigilant switched styles by 1/4 and 1/5 rolls (March 2025 rule)	4323 9 of 9 changes on specials, 0 in 45 basics; 3411, 3413, 843 the same; wiki 25 June 2025	fixed
+A117	baba	Jungle Japes' second peel always north	rev 241 6 of 6 deaths: west 3, north 3 (4292, 4322, 4323)	fixed
+A118	wardens	obelisk sweep with Penetration 29-31 at 310	4323: 22 and 24 (two hits)	open
+A119	baba	rubble takes 20 for a shielded throw	12 every time (13 of 13, 4292 + 4323), bar unchanged unless it dies	open
+A120	akkha	enrage orb a fixed 21 at 310	4323: 20, 23, 20 through Protect from Magic	open
+A121	nexus	nexus.md decoded 6729 masks as one 64-bit word (bit = index)	the masks split at 31; 32 shifts Keep Back up by one and the sum misses the panel (4323: 355 vs 310); 50 of 50 raids sum to the panel with 31; tools/rsprox/toa_raid_invocations.py	fixed

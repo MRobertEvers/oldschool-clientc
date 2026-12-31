@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	5252	palm_tree_seed_2	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5253	palm_tree_seed_3	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5254	palm_tree_seed_4	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5255	palm_tree_seed_5	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5289	palm_tree_seed	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5972	papaya	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5248	papaya_seed_2	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5249	papaya_seed_3	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5250	papaya_seed_4	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5251	papaya_seed_5	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+loc	7620	dwellberry_bush_3_diseased	skill_farming	farming.loc	high	diseased farming patch loc
+obj	5288	papaya_tree_seed	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	970	papyrus	general	general.obj	medium	shared by many quests
+obj	972	papyrus_used	general	general.obj	medium	shared by many quests
+obj	11634	pattern_bannana_dummy	skill_slayer	slayer.obj	medium	slayer rewards dbrow
+obj	11548	pattern_basket_empty_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11599	pattern_bass_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11543	pattern_beer_dummy	areas/area_clan_hall	clan_hall.obj	medium	used by clan_medieval seqs
+obj	11552	pattern_candle_lantern_unlit_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11606	pattern_cod_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11542	pattern_cup_of_tea_dummy	areas/area_clan_hall	clan_hall.obj	medium	used by clan_medieval seqs
+obj	11647	pattern_fruit_blast_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11553	pattern_hammer_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+inv	10	helmetshop	areas/barbarian_village	barbarian_village.inv	high	LostCity barbarian_village inv
+obj	11578	pattern_harpoon_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11604	pattern_herring_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11526	pattern_lime_dummy	stay	-	high	dummy with no owner evidence
+obj	11645	pattern_onion_seed_4_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11600	pattern_pike_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11527	pattern_pineapple_chunks_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11628	pattern_plain_pizza_dummy	stay	-	high	dummy with no owner evidence
+obj	11550	pattern_redberry_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11640	pattern_reward	stay	-	high	dummy with no owner evidence
+obj	11547	pattern_sack_empty_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11574	pattern_salmon_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11605	pattern_sardine_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11601	pattern_shark_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11549	pattern_strawberry_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11603	pattern_swordfish_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11551	pattern_tinderbox_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11580	pattern_trout_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	11646	pattern_unlit_candle_dummy	skill_construction	construction.obj	high	skill_feature_construction dbrow
+obj	12011	paydirt	minigames/minigame_motherlode	motherlode.obj	high	script folder motherlode
+obj	6883	peach	minigames/minigame_mta	mta.obj	medium	script folder mta only
+obj	13229	pegasian_crystal	stay	-	medium	enum use only
+obj	12703	penancepet	minigames/minigame_barbarianassault	barbarianassault.obj	medium	Penance pet
+obj	29892	pendant_of_ates_empty	general	general.obj	medium	script folder general
+obj	29893	pendant_of_ates	general	general.obj	medium	script folder general
+obj	10592	peng_bongos	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10594	peng_book	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10593	peng_cowbell	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10600	peng_id	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10597	peng_report_1	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10598	peng_report_2	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10599	peng_report_3	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10595	peng_suit_unwound	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	10596	peng_suit_wound	quests/quest_coldwar	coldwar.obj	high	stem peng_; coldwar scripts
+obj	12428	penguin_mask	trail	trail.obj	medium	clue reward dbrow
+obj	31817	perildance_bitter	sailing	cargo_crates_bas.obj	high	sailing script and cargo dbrow
+obj	7934	pest_field_ration	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	8843	pest_interface_staffs	stay	-	high	unnamed, no pest evidence
+obj	11666	pest_seal_8	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11667	pest_seal_7	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11668	pest_seal_6	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11669	pest_seal_5	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11670	pest_seal_4	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11671	pest_seal_3	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11672	pest_seal_2	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	11673	pest_seal_1	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	20475	pest_void_knight_gloves_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	24182	pest_void_knight_gloves_trouver	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	33492	pest_void_knight_gloves_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	33494	pest_void_knight_gloves_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	20473	pest_void_knight_mace_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	20469	pest_void_knight_robes_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	24179	pest_void_knight_robes_trouver	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	33484	pest_void_knight_robes_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	33486	pest_void_knight_robes_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	20465	pest_void_knight_top_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	24177	pest_void_knight_top_trouver	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	33476	pest_void_knight_top_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	33478	pest_void_knight_top_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	20693	phoenixpet	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts
+obj	24484	phoenixpet_blue	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts
+obj	24483	phoenixpet_green	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts
+obj	24486	phoenixpet_purple	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts
+obj	24485	phoenixpet_white	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts
+obj	22523	pickpocket_coin_pouch_ham	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	4625	pickpocket_guide_desert_bandit	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	10998	pickpocket_guide_dorgesh	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3243	pickpocket_guide_farmer	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	6781	pickpocket_guide_feud_arabian_guard1	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	6782	pickpocket_guide_feud_arabian_guard2	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	6780	pickpocket_guide_feud_egyptian_doorman	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	4295	pickpocket_guide_fham	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3686	pickpocket_guide_fremennik_citizen	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3257	pickpocket_guide_gnome	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3249	pickpocket_guide_guard	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3259	pickpocket_guide_hero	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3251	pickpocket_guide_knight	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3241	pickpocket_guide_man	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	5068	pickpocket_guide_master_farmer	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	4297	pickpocket_guide_mham	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3255	pickpocket_guide_paladin	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	32897	pickpocket_guide_pirate	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3247	pickpocket_guide_rogue	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	21278	pickpocket_guide_tzhaar	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	32896	pickpocket_guide_villager	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	24702	pickpocket_guide_vyre	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3245	pickpocket_guide_warrior	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	3253	pickpocket_guide_watchman	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	28821	pickpocket_guide_wealthy_citizen	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	6105	pickpocket_guide_woodelf	skill_thieving	thieving.obj	high	thieving pickpocket guide
+obj	31665	pillarvial	skill_herblore	herblore.obj	high	herblore dbrow
+obj	5244	pineapple_seed_2	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5245	pineapple_seed_3	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5246	pineapple_seed_4	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5247	pineapple_seed_5	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	5287	pineapple_tree_seed	skill_farming	farming.obj	high	farming seed/fruit; scripts skill_farming
+obj	1013	pink_skirt	general	general.obj	medium	many quests and shops use it
+obj	7130	pirate_bandana_blue	general	general.obj	medium	shop and patchy_data shared
+obj	7136	pirate_bandana_brown	general	general.obj	medium	shop and patchy_data shared
+obj	8924	pirate_bandana_eyepatch	general	general.obj	medium	shop and patchy_data shared
+obj	8926	pirate_bandana_eyepatch_blue	general	general.obj	medium	shop and patchy_data shared
+obj	8927	pirate_bandana_eyepatch_brown	general	general.obj	medium	shop and patchy_data shared
+obj	8925	pirate_bandana_eyepatch_red	general	general.obj	medium	shop and patchy_data shared
+obj	7124	pirate_bandana_red	general	general.obj	medium	shop and patchy_data shared
+obj	7112	pirate_bandanna	general	general.obj	medium	shop and patchy_data shared
+obj	7114	pirate_boots	general	general.obj	medium	shop and patchy_data shared
+obj	7956	pirate_casket	quests/quest_hunt	hunt.obj	high	hunt quest script
+obj	8929	pirate_crabclaw_hook	general	general.obj	medium	shop and patchy_data shared
+obj	11282	pirate_hat_berret_mime_mask	general	general.obj	medium	shop and patchy_data shared
+obj	11280	pirate_hat_cavalier_highway_mask	general	general.obj	medium	shop and patchy_data shared
+obj	8928	pirate_hat_eyepatch	general	general.obj	medium	shop and patchy_data shared
+obj	7116	pirate_legs	general	general.obj	medium	shop and patchy_data shared
+obj	7132	pirate_legs_blue	general	general.obj	medium	shop and patchy_data shared
+obj	7138	pirate_legs_brown	general	general.obj	medium	shop and patchy_data shared
+obj	7126	pirate_legs_red	general	general.obj	medium	shop and patchy_data shared
+obj	7110	pirate_torso	general	general.obj	medium	shop and patchy_data shared
+obj	7128	pirate_torso_blue	general	general.obj	medium	shop and patchy_data shared
+obj	7134	pirate_torso_brown	general	general.obj	medium	shop and patchy_data shared
+obj	7122	pirate_torso_red	general	general.obj	medium	shop and patchy_data shared
+obj	12412	piratehat_eyepatch	general	general.obj	medium	shop and patchy_data shared
+obj	7957	piratetreasure_apron	quests/quest_hunt	hunt.obj	high	hunt quest script
+obj	13430	piscarilius_bucket_sandworms	skill_fishing	fishing.obj	medium	sandworm bait; fishing/hunter scripts
+obj	13429	piscarilius_fresh_fish	skill_thieving	thieving.obj	medium	piscarilius thieving stolen items
+obj	13432	piscarilius_pack_sandworms	skill_fishing	fishing.obj	medium	sandworm bait; fishing/hunter scripts
+obj	13431	piscarilius_sandworms	skill_fishing	fishing.obj	medium	sandworm bait; fishing/hunter scripts
+obj	13438	piscarilius_stolen_box	skill_thieving	thieving.obj	medium	piscarilius thieving stolen items
+obj	13436	piscarilius_stolen_circlet	skill_thieving	thieving.obj	medium	piscarilius thieving stolen items
+obj	13437	piscarilius_stolen_heirloom	skill_thieving	thieving.obj	medium	piscarilius thieving stolen items
+obj	13434	piscarilius_stolen_pendant	skill_thieving	thieving.obj	medium	piscarilius thieving stolen items
+obj	13435	piscarilius_stolen_ring	skill_thieving	thieving.obj	medium	piscarilius thieving stolen items
+obj	21774	piscquest_documents	quests/quest_queenofthieves	queenofthieves.obj	high	queenofthieves scripts
+obj	21775	piscquest_favour_scroll	quests/quest_queenofthieves	queenofthieves.obj	high	queenofthieves scripts
+obj	12516	pith_helmet	trail	trail.obj	medium	clue reward dbrow
+obj	17408	placeholder_100_jubbly_meat_cooked	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17407	placeholder_100_jubbly_meat_raw	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17403	placeholder_100goblin_compromise_mush	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17406	placeholder_100goblin_dyed_oranges	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17404	placeholder_100goblin_soggy_bread	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17405	placeholder_100goblin_spicey_maggots	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17376	placeholder_100guide_bucket_milk	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17375	placeholder_100guide_egg	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17373	placeholder_100guide_guidecake	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17374	placeholder_100guide_guidecake_uncooked	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	17377	placeholder_100guide_pot_flour	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; Recipe for Disaster
+obj	25329	placeholder_20th_anniversary_boots	seasonal	seasonal.obj	medium	event/holiday item
+obj	25327	placeholder_20th_anniversary_bottom	seasonal	seasonal.obj	medium	event/holiday item
+obj	25335	placeholder_20th_anniversary_cape	seasonal	seasonal.obj	medium	event/holiday item
+obj	25331	placeholder_20th_anniversary_gloves	seasonal	seasonal.obj	medium	event/holiday item
+obj	25323	placeholder_20th_anniversary_hat	seasonal	seasonal.obj	medium	event/holiday item
+obj	25339	placeholder_20th_anniversary_icon	seasonal	seasonal.obj	medium	event/holiday item
+obj	25337	placeholder_20th_anniversary_mask	seasonal	seasonal.obj	medium	event/holiday item
+obj	25333	placeholder_20th_anniversary_necklace	seasonal	seasonal.obj	medium	event/holiday item
+obj	25325	placeholder_20th_anniversary_top	seasonal	seasonal.obj	medium	event/holiday item
+obj	33087	placeholder_25th_anniversary_hat	seasonal	seasonal.obj	medium	event/holiday item
+obj	33081	placeholder_25th_anniversary_helmet	seasonal	seasonal.obj	medium	event/holiday item
+obj	33083	placeholder_25th_anniversary_tabard_1	seasonal	seasonal.obj	medium	event/holiday item
+obj	33085	placeholder_25th_anniversary_tabard_2	seasonal	seasonal.obj	medium	event/holiday item
+obj	23341	placeholder_3a_druidic_bottoms	trail	trail.obj	medium	third age clue reward
+obj	23347	placeholder_3a_druidic_cloak	trail	trail.obj	medium	third age clue reward
+obj	23338	placeholder_3a_druidic_top	trail	trail.obj	medium	third age clue reward
+obj	20016	placeholder_3a_pickaxe	skill_combat	combat.obj	high	base lives in skill_combat
+obj	21212	placeholder_4th_birthday_hat	seasonal	seasonal.obj	medium	event/holiday item
+obj	22040	placeholder_ablenkian_escape	stay	-	high	no family or placement evidence
+obj	25777	placeholder_abyssal_ashes	skill_prayer	prayer.obj	medium	bones/ashes prayer
+obj	18633	placeholder_abyssal_bludgeon_1	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	18634	placeholder_abyssal_bludgeon_2	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	18635	placeholder_abyssal_bludgeon_3	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	26810	placeholder_abyssal_blue_dye	stay	-	high	no family or placement evidence
+obj	26808	placeholder_abyssal_green_dye	stay	-	high	no family or placement evidence
+obj	26823	placeholder_abyssal_lantern	stay	-	high	no family or placement evidence
+obj	26845	placeholder_abyssal_lantern_blisterwood	stay	-	high	no family or placement evidence
+obj	26847	placeholder_abyssal_lantern_magic	stay	-	high	no family or placement evidence
+obj	26841	placeholder_abyssal_lantern_maple	stay	-	high	no family or placement evidence
+obj	26825	placeholder_abyssal_lantern_normal	stay	-	high	no family or placement evidence
+obj	26827	placeholder_abyssal_lantern_normal_blue	stay	-	high	no family or placement evidence
+obj	26835	placeholder_abyssal_lantern_normal_green	stay	-	high	no family or placement evidence
+obj	26833	placeholder_abyssal_lantern_normal_purple	stay	-	high	no family or placement evidence
+obj	26829	placeholder_abyssal_lantern_normal_red	stay	-	high	no family or placement evidence
+obj	26831	placeholder_abyssal_lantern_normal_white	stay	-	high	no family or placement evidence
+obj	26837	placeholder_abyssal_lantern_oak	stay	-	high	no family or placement evidence
+obj	26849	placeholder_abyssal_lantern_redwood	stay	-	high	no family or placement evidence
+obj	26839	placeholder_abyssal_lantern_willow	stay	-	high	no family or placement evidence
+obj	26843	placeholder_abyssal_lantern_yew	stay	-	high	no family or placement evidence
+obj	26814	placeholder_abyssal_needle	stay	-	high	no family or placement evidence
+obj	26793	placeholder_abyssal_pearl	stay	-	high	no family or placement evidence
+obj	26812	placeholder_abyssal_red_dye	stay	-	high	no family or placement evidence
+obj	26902	placeholder_abyssalpet	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	18637	placeholder_abyssalsire_book	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	15312	placeholder_abyssalsire_pet	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	34387	placeholder_abyssalsire_unsired	bosses/boss_abyssal_sire	abyssal_sire.obj	high	Abyssal Sire drops and pet
+obj	17949	placeholder_achey_tree_logs	skill_woodcutting	woodcutting.obj	medium	woodcutting drop/product
+obj	15270	placeholder_acne_potion	stay	-	high	no family or placement evidence
+obj	13759	placeholder_acorn	stay	-	high	no family or placement evidence
+obj	14597	placeholder_adamant_arrow_p	skill_fletching	fletching.obj	medium	fletching product
+obj	18226	placeholder_adamant_arrowheads	skill_fletching	fletching.obj	medium	fletching product
+obj	32653	cargo_crate_coral_port_roberts	sailing	cargo_crates_bas.obj	high	port task cargo crate
+obj	31913	placeholder_adamant_cannonball	cannon	cannon.obj	low	cannonball variant
+obj	31927	placeholder_adamant_chainshot_cannonball	cannon	cannon.obj	low	cannonball variant
+obj	14539	placeholder_adamant_dart_tip	skill_fletching	fletching.obj	medium	fletching product
+obj	31941	placeholder_adamant_incendiary_cannonball	cannon	cannon.obj	low	cannonball variant
+obj	19579	placeholder_adamant_javelin_head	skill_fletching	fletching.obj	medium	fletching product
+obj	14588	placeholder_adamant_litarrow	skill_fletching	fletching.obj	medium	fletching product
+obj	20460	placeholder_adamant_parryingdagger_broken	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	14763	placeholder_adamant_pickaxe	skill_combat	combat.obj	high	base lives in skill_combat
+obj	23394	placeholder_adamant_platebody_h1	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	23397	placeholder_adamant_platebody_h2	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	23400	placeholder_adamant_platebody_h3	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+loc	33707	celastrus_tree_2_diseased	skill_farming	farming.loc	high	diseased farming patch loc
+obj	23403	placeholder_adamant_platebody_h4	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	23406	placeholder_adamant_platebody_h5	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	29459	placeholder_adamant_seed	skill_farming	farming.obj	medium	farming seed/crop
+obj	14587	placeholder_adamant_unlitarrow	skill_fletching	fletching.obj	medium	fletching product
+obj	13892	placeholder_adamantite_bar	skill_smithing	smithing.obj	medium	smithed bar
+obj	16240	placeholder_adamantite_ore	skill_mining	mining.obj	medium	mined ore
+obj	19185	placeholder_admiral_pie	skill_cooking	cooking.obj	medium	cooking product
+obj	27395	placeholder_adventurers_boots_t1	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27403	placeholder_adventurers_boots_t2	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27411	placeholder_adventurers_boots_t3	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27443	placeholder_adventurers_cape	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	8840	pest_void_knight_robes	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem pest_; void knight gear
+obj	27393	placeholder_adventurers_hood_t1	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27401	placeholder_adventurers_hood_t2	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27409	placeholder_adventurers_hood_t3	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27391	placeholder_adventurers_legs_t1	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27399	placeholder_adventurers_legs_t2	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27407	placeholder_adventurers_legs_t3	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27389	placeholder_adventurers_top_t1	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27397	placeholder_adventurers_top_t2	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27405	placeholder_adventurers_top_t3	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	27413	placeholder_adventurers_vambraces	skill_combat	combat.obj	medium	gear; base lives in skill_combat
+obj	22828	placeholder_aerial_fishing_bluegill	skill_fishing	fishing.obj	medium	fishing item
+loc	26083	kr_camelot_metalgateopenl	areas/area_camelot	camelot.loc	medium	stem kr_camelot
+obj	22831	placeholder_aerial_fishing_common_tench	skill_fishing	fishing.obj	medium	fishing item

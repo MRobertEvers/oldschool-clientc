@@ -1,15 +1,22 @@
+#include "mem/torimem_rscache.h"
+#include "mem/torirs_mem.h"
 #include "audio/torirs_music.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/torirs_sound_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sample_decode.h"
+#include "task/kinds/task_song_unpack.h"
+#include "engine/store_read.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 #define RS2012_QBD_SONG_ID 1118
 #define RS2012_AWOKEN_SONG_ID 1119
@@ -17,9 +24,6 @@
 
 /*
  * Make a song playable: the track, its instruments, and their samples.
- *
- * This is the longest load chain in the client, and it is a chain rather than a
- * fan-out because each step names the next:
  *
  *   1. the track archive (index 6, or 11 for a jingle) unpacks to a MIDI file
  *      *and* an instrument manifest -- which banked programs it uses and which
@@ -35,9 +39,170 @@
  * typically plays a dozen of them; loading all 128 would be several times the
  * memory and a much longer wait before the first bar.
  *
- * Every loop counter lives in the task struct: a protothread's locals do not
- * survive a yield, and this yields once per cache read.
+ * ## Two tasks, because there are two things
+ *
+ * Only two of those arrows are dependencies: the track names the instruments,
+ * an instrument names its samples. The instruments are a SET, one sub-task a
+ * member (Task_Spawn) waited for once at the end. The samples are a set too,
+ * and are decoded by sealed tasks the song awaits.
+ *
+ * That is also why neither carries a walk cursor. A loop that waits
+ * in the middle of itself has to keep every loop variable in the task, because
+ * a protothread forgets its locals at each yield -- which is where this file's
+ * previous 28 fields came from, first as a frame cursor and then as a survey
+ * with prefetch waves bolted beside it. The loops below queue tasks and do not
+ * wait, so their variables are ordinary locals and the structs stay small.
+ *
+ * Speed is unchanged by that: every sibling of a fan-out queues its read in
+ * the same pass, so all of an instrument's samples go onto the wire in one
+ * batch exactly as a prefetch wave did. A cold twelve-instrument track is four
+ * round trips -- track, setup, all instruments, all samples -- against the
+ * forty-four it once walked one at a time.
+ *
+ * ## The heavy halves
+ *
+ * These tasks run on the asset queue, which is drained every frame and pays its
+ * processor time out of that frame, so a task there must wait, then do a
+ * little. Two things here are not a little:
+ *
+ *  - the track's unpack (RSCache_MusicSongNewDecode): up to 2.9 ms of CPU for
+ *    the largest osrs239 track natively, several times that in wasm. It is a
+ *    sealed task (task/kinds/task_song_unpack.h) that reads the track itself;
+ *  - decoding the samples: a Vorbis sample is up to 8 ms of CPU natively, a
+ *    rendered percussion effect up to 0.7 ms (one whole sample was a 15-16 ms
+ *    step in wasm, which aborted a strict web session at login). It is a
+ *    sealed task (task/kinds/task_sample_decode.h) for every
+ *    TASK_SAMPLES_MAX samples, sliced here or done on the worker. Each sample
+ *    goes into the bank as it comes, and the song is installed after the last:
+ *    a song starts with every sample ready.
+ *
+ * A patch (0.01 ms) is decoded where it is read.
  */
+
+/* --- one instrument ------------------------------------------------------ */
+
+struct Task_Dat2MusicPatchLoad
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Dat2BuildCache* bc;
+    struct ToriRS_MusicPlayer* player;
+    /** The song's manifest, for which notes THIS track plays on this patch.
+     *  Borrowed: the song is parked on the join that counts us. */
+    const struct RSCache_MusicSong* song;
+    int patch_index;
+    int patch_id;
+    struct RSCache_MusicPatch* patch;
+    struct StoreRead read;
+    /** The patch was already in the bank; we neither own nor install it. A
+     *  later song can still play notes the earlier one never touched, which
+     *  is why a resident patch is walked again rather than skipped. */
+    bool borrowed;
+    bool rs2012_audio;
+    bool* failed;
+};
+
+static enum ToriRS_TaskStep
+Task_Dat2MusicPatchLoad_Step(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_Pass* pass)
+{
+    struct Task_Dat2MusicPatchLoad* task = (struct Task_Dat2MusicPatchLoad*)task_base;
+    struct RSCache_Dat2DiskArchive const* archive;
+    struct ToriRS_SoundBankPatch* slot;
+
+    PT_BEGIN(&task->pt);
+
+    slot = ToriRS_SoundBank_FindPatch(&task->player->bank, task->patch_id);
+    if( slot )
+    {
+        task->borrowed = true;
+        task->patch = slot->patch;
+    }
+    else
+    {
+        TASK_AWAIT_STORE(
+            task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id));
+        archive = StoreRead_Dat2(&task->read);
+        if( archive )
+            task->patch = RSCache_MusicPatchNewDecode(archive->data, archive->data_size);
+        StoreRead_End(&task->read);
+        if( !task->patch )
+        {
+            /* A song naming a patch this cache does not carry is ordinary;
+             * for the two raw rev-727 tracks it is not. */
+            if( task->rs2012_audio )
+                *task->failed = true;
+            PT_EXIT(&task->pt);
+        }
+    }
+
+    if( task->borrowed )
+        PT_EXIT(&task->pt);
+
+    if( ToriRS_SoundBank_AddPatch(&task->player->bank, task->patch_id, task->patch) )
+        task->patch = NULL; /* the bank owns it now; our Free must not */
+
+    PT_END(&task->pt);
+}
+
+static void
+Task_Dat2MusicPatchLoad_Free(struct ToriRS_Task* task_base)
+{
+    struct Task_Dat2MusicPatchLoad* task = (struct Task_Dat2MusicPatchLoad*)task_base;
+
+    /* Only what we decoded ourselves and never handed over. */
+    if( !task->borrowed )
+        RSCache_MusicPatchFree(task->patch);
+    ToriMem_Free(ToriMem_Assets(), task);
+}
+
+static struct ToriRS_TaskVTable Task_Dat2MusicPatchLoad_VTable = {
+    .step = Task_Dat2MusicPatchLoad_Step,
+    .free = Task_Dat2MusicPatchLoad_Free,
+};
+
+static struct ToriRS_Task*
+create_patch_load(
+    struct Dat2BuildCache* bc,
+    struct ToriRS_MusicPlayer* player,
+    const struct RSCache_MusicSong* song,
+    int patch_index,
+    bool rs2012_audio,
+    bool* failed)
+{
+    struct Task_Dat2MusicPatchLoad* task;
+
+    assert(bc);
+    assert(player);
+    assert(song);
+    assert(failed);
+    assert(patch_index >= 0);
+    assert(patch_index < song->patch_count);
+
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_Dat2MusicPatchLoad_VTable;
+    strcpy(task->task.name, "Dat2MusicPatchLoad");
+    task->bc = bc;
+    task->player = player;
+    task->song = song;
+    task->patch_index = patch_index;
+    task->patch_id = song->patches[patch_index].patch_id;
+    task->rs2012_audio = rs2012_audio;
+    task->failed = failed;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
+/* --- one song ------------------------------------------------------------ */
+
+/* The bank's table for a sample: it keys samples by table and id. */
+static int
+sample_table(struct TaskSampleId sample)
+{
+    return sample.effect ? TORIRS_SOUNDBANK_TABLE_EFFECTS : TORIRS_SOUNDBANK_TABLE_MUSIC;
+}
 
 struct Task_Dat2MusicLoad
 {
@@ -52,336 +217,208 @@ struct Task_Dat2MusicLoad
 
     struct RSCache_MusicSong* song;
 
-    /*
-     * Walk state.
-     *
-     * `patch_id` is here and not a loop local for the reason the header states
-     * and this file got wrong once: a protothread resumes by jumping to a label
-     * *inside* the loop body, so a declaration-with-initialiser above the yield
-     * is skipped and the variable holds whatever was on the stack. Every patch
-     * then installs under one garbage id, the soundbank collapses to a single
-     * slot, and the song plays with one instrument or none at all.
-     */
-    int patch_index;
-    int patch_id;
-    int note_index;
-    int pending_sample_table;
-    int pending_sample_id;
-    struct RSCache_MusicPatch* pending_patch;
-    bool pending_patch_borrowed;
-
     /** These two raw rev-727 tracks must decode against setup 14:16000. */
     bool rs2012_audio;
+    bool failed;
+    bool setup_said;
+
+    /** Instruments still loading. */
+    int pending;
+    struct SealedAnswer unpacked;
+
+    /** The samples the song plays that the bank did not hold, and how each
+     *  TASK_SAMPLES_MAX of them that are decoded together ended. */
+    struct TaskSampleId* samples;
+    int sample_count;
+    struct SealedAnswer* decoded;
 
     int retained[TORIRS_MUSIC_MAX_PATCHES];
     int retained_count;
-
-    bool failed;
 };
 
-/** Widen a sound-effect render (8-bit unsigned) into the bank's 16-bit form. */
-static int16_t*
-widen_effect(
-    const struct RSCache_SoundPcm* pcm)
+/* A decoded sample into the bank, unless another song's put it there
+ * meanwhile. A percussion render that came out empty is not kept. Takes `part`. */
+static void
+install_sample(
+    void* user,
+    struct TaskParcel* part)
 {
-    int16_t* out = malloc((size_t)pcm->sample_count * sizeof(int16_t));
+    struct Task_Dat2MusicLoad* const task = user;
+    struct TaskSampleDecodeOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskSampleDecodeOut);
+    int const table = sample_table(out->sample);
+    int16_t* samples = NULL;
 
-    assert(out);
-    for( int i = 0; i < pcm->sample_count; i++ )
-        out[i] = (int16_t)(((int)pcm->samples[i] - 128) << 8);
-    return out;
-}
-
-/** Decode the percussion sample at `id` out of the sound-effect table. */
-static bool
-add_effect_sample(
-    struct Task_Dat2MusicLoad* task,
-    struct RSCache_Dat2DiskArchive* archive,
-    int id)
-{
-    const struct RSCache* profile = CacheProvider_Profile(&task->bc->base);
-    struct RSCache_SoundEffect* effect;
-    struct RSCache_SoundPcm pcm;
-    int16_t* widened;
-    bool ok = false;
-
-    assert(archive);
-    effect = RSCache_SoundEffectNewDecode(profile, archive->data, archive->data_size);
-    if( !effect )
-        return false;
-    memset(&pcm, 0, sizeof(pcm));
-    if( RSCache_SoundEffectRender(profile, effect, &pcm) && pcm.sample_count > 0 )
+    if( out->result == TASK_SAMPLE_NO_SETUP && !task->setup_said )
     {
-        widened = widen_effect(&pcm);
-        if( widened )
-            ok = ToriRS_SoundBank_AddSample(
-                     &task->player->bank,
-                     TORIRS_SOUNDBANK_TABLE_EFFECTS,
-                     id,
-                     widened,
-                     pcm.sample_count,
-                     pcm.sample_rate,
-                     0,
-                     pcm.sample_count,
-                     false) != NULL;
+        task->setup_said = true;
+        if( task->rs2012_audio )
+            TORIRS_ERR("music: rev-727 setup index 14:%d is absent or invalid for QBD song %d\n",
+                RS2012_SAMPLE_SETUP_ID, task->song_id);
+        else
+            TORIRS_LOG("music: no Vorbis setup (index 14 archive 0); samples will be absent\n");
     }
-    RSCache_SoundPcmRelease(&pcm);
-    RSCache_SoundEffectFree(effect);
-    return ok;
-}
-
-/** Decode a Vorbis music sample against the shared setup. */
-static bool
-add_music_sample(
-    struct Task_Dat2MusicLoad* task,
-    struct RSCache_Dat2DiskArchive* archive,
-    int id)
-{
-    struct RSCache_AudioSample* sample;
-    bool ok;
-
-    const struct RSCache_VorbisSetup* setup = task->rs2012_audio
-                                                  ? task->player->rs2012_vorbis_setup
-                                                  : task->player->vorbis_setup;
-
-    if( !archive || !setup )
-        return false;
-    sample = RSCache_VorbisSampleNewDecode(
-        setup, archive->data, archive->data_size);
-    if( !sample )
-        return false;
-    ok = ToriRS_SoundBank_AddSample(
-             &task->player->bank,
-             TORIRS_SOUNDBANK_TABLE_MUSIC,
-             id,
-             sample->samples,
-             sample->sample_count,
-             sample->sample_rate,
-             sample->loop_start,
-             sample->loop_end,
-             sample->loop) != NULL;
-    if( ok )
-        sample->samples = NULL; /* ownership moved into the bank */
-    RSCache_AudioSampleFree(sample);
-    return ok;
-}
-
-/**
- * Next note of the current patch that still needs a sample.
- *
- * Returns false when the patch is fully covered. Writes the table and id of the
- * sample to fetch.
- */
-static bool
-next_missing_sample(
-    struct Task_Dat2MusicLoad* task,
-    const struct RSCache_MusicSong* song,
-    const struct RSCache_MusicPatch* patch,
-    int* out_table,
-    int* out_id)
-{
-    for( ; task->note_index < 128; task->note_index++ )
+    if( out->result != TASK_SAMPLE_DECODED || (out->sample.effect && out->sample_count == 0) ||
+        ToriRS_SoundBank_FindSample(&task->player->bank, table, out->sample.id) )
     {
-        int note = task->note_index;
-        int id;
-        int table;
-
-        if( !RSCache_MusicSongPatchUsesNote(&song->patches[task->patch_index], note) )
-            continue;
-        id = RSCache_MusicPatchNoteSampleId(patch, note);
-        if( id < 0 )
-            continue;
-        table = RSCache_MusicPatchNoteIsMusicSample(patch, note)
-                    ? TORIRS_SOUNDBANK_TABLE_MUSIC
-                    : TORIRS_SOUNDBANK_TABLE_EFFECTS;
-        if( ToriRS_SoundBank_FindSample(&task->player->bank, table, id) )
-            continue;
-        *out_table = table;
-        *out_id = id;
-        return true;
+        TaskParcel_Free(part);
+        return;
     }
-    return false;
+    if( out->sample_count > 0 )
+        samples = ToriMem_Memdup(ToriMem_Assets(), TASK_PARCEL_READ_AT(part, out->samples, int16_t),
+            (size_t)out->sample_count * sizeof(int16_t));
+    /* The bank takes the samples, kept or not. */
+    (void)ToriRS_SoundBank_AddSample(&task->player->bank, table, out->sample.id, samples, out->sample_count,
+        out->sample_rate, out->loop_start, out->loop_end, out->loop != 0);
+    TaskParcel_Free(part);
 }
 
-static int
-Task_Dat2MusicLoad_Run(
+/* Every sample the song's instruments play that the bank does not hold, each
+ * once: instruments share samples, and only the song sees the whole set
+ * (asked for by instrument it was 58 reads where 13 were wanted). */
+static void
+list_samples(struct Task_Dat2MusicLoad* task)
+{
+    struct RSCache_MusicSong const* const song = task->song;
+
+    if( song->patch_count <= 0 )
+        return;
+    task->samples = ToriMem_Alloc(ToriMem_Assets(), (size_t)song->patch_count * 128u * sizeof(*task->samples));
+    assert(task->samples);
+    for( int i = 0; i < song->patch_count && i < TORIRS_MUSIC_MAX_PATCHES; i++ )
+    {
+        struct ToriRS_SoundBankPatch* const slot =
+            ToriRS_SoundBank_FindPatch(&task->player->bank, song->patches[i].patch_id);
+
+        for( int note = 0; slot && note < 128; note++ )
+        {
+            struct TaskSampleId sample;
+            bool listed = false;
+
+            if( !RSCache_MusicSongPatchUsesNote(&song->patches[i], note) )
+                continue;
+            sample.id = RSCache_MusicPatchNoteSampleId(slot->patch, note);
+            if( sample.id < 0 )
+                continue;
+            sample.effect = !RSCache_MusicPatchNoteIsMusicSample(slot->patch, note);
+            /* Keyed on both: percussion and pitched samples share an id space
+             * only by accident. */
+            for( int k = 0; k < task->sample_count && !listed; k++ )
+                listed = task->samples[k].effect == sample.effect && task->samples[k].id == sample.id;
+            if( listed || ToriRS_SoundBank_FindSample(&task->player->bank, sample_table(sample), sample.id) )
+                continue;
+            task->samples[task->sample_count++] = sample;
+        }
+    }
+}
+
+static void
+start_decodes(struct Task_Dat2MusicLoad* task)
+{
+    int batches;
+    /* Foreign samples cannot be decoded with OSRS archive 0. */
+    int const setup_id = task->rs2012_audio ? RS2012_SAMPLE_SETUP_ID : 0;
+
+    if( task->sample_count == 0 )
+        return;
+    batches = (task->sample_count + TASK_SAMPLES_MAX - 1) / TASK_SAMPLES_MAX;
+    task->decoded = ToriMem_Calloc(ToriMem_Assets(), (size_t)batches, sizeof(*task->decoded));
+    assert(task->decoded);
+    for( int i = 0; i < batches; i++ )
+    {
+        int const first = i * TASK_SAMPLES_MAX;
+        int const left = task->sample_count - first;
+
+        Task_Spawn(&task->task,
+            CreateTask_SealedParts(task->bc->base.task_workers, TASK_KIND_SAMPLE_DECODE, 0,
+                TaskSampleDecode_In(CacheProvider_Profile(&task->bc->base), setup_id, &task->samples[first],
+                    left < TASK_SAMPLES_MAX ? left : TASK_SAMPLES_MAX),
+                install_sample, task, &task->decoded[i]),
+            &task->pending);
+    }
+}
+
+static enum ToriRS_TaskStep
+Task_Dat2MusicLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2MusicLoad* task = (struct Task_Dat2MusicLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
 
     /* 1. the track itself. */
-    RSCache_IO_Dat2MusicLoad(io, 0, task->song_table, task->song_id);
-    PT_YIELD(&task->pt);
-    archive = RSCache_IO_Dat2MusicDecode(io, 0, task->song_table);
-    if( !archive )
-    {
-        task->failed = true;
-        goto done;
-    }
-    task->song = RSCache_MusicSongNewDecode(archive->data, archive->data_size);
-    RSCache_Dat2DiskArchiveFree(archive);
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.task_workers, TASK_KIND_SONG_UNPACK, 0,
+            TaskSongUnpack_In(task->song_table, task->song_id), &task->unpacked));
+    part = task->unpacked.part;
+    if( part )
+        task->song = TaskSongUnpack_Open(part);
+    else
+        TORIRS_LOG("music: song %d did not load\n", task->song_id);
+    TaskParcel_Free(part);
     if( !task->song )
     {
-        fprintf(stderr, "music: song %d did not unpack\n", task->song_id);
         task->failed = true;
         goto done;
     }
 
-    /* 2. the matching shared Vorbis setup, once per session. Foreign samples
-     * cannot be decoded with OSRS archive 0 and must never replace it. */
-    if( task->rs2012_audio && !task->player->rs2012_vorbis_setup )
-    {
-        RSCache_IO_Dat2MusicLoad(
-            io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, RS2012_SAMPLE_SETUP_ID);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
-        if( archive )
+    /*
+     * 2. Every instrument the song names.
+     *
+     * Bounded by what the bank will hold: a song naming more patches than
+     * TORIRS_MUSIC_MAX_PATCHES cannot retain them all, and queuing loads for
+     * instruments that can never be installed is work thrown away.
+     */
+    for( int i = 0; i < task->song->patch_count && i < TORIRS_MUSIC_MAX_PATCHES; i++ )
+        Task_Spawn(
+            &task->task,
+            create_patch_load(
+                task->bc, task->player, task->song, i, task->rs2012_audio, &task->failed),
+            &task->pending);
+    TASK_AWAIT_TASKS(task, task->pending);
+
+    /* 3. Every sample those instruments play, and the setup the pitched ones
+     * need, each into the bank as it comes. */
+    list_samples(task);
+    start_decodes(task);
+    TASK_AWAIT_TASKS(task, task->pending);
+
+    /* A required sample that did not land fails the whole track: only the two
+     * raw rev-727 tracks have no rendition worth playing without one. */
+    for( int i = 0; task->rs2012_audio && i < task->sample_count; i++ )
+        if( !task->samples[i].effect &&
+            !ToriRS_SoundBank_FindSample(&task->player->bank, TORIRS_SOUNDBANK_TABLE_MUSIC, task->samples[i].id) )
         {
-            task->player->rs2012_vorbis_setup =
-                RSCache_VorbisSetupNewDecode(archive->data, archive->data_size);
-            RSCache_Dat2DiskArchiveFree(archive);
-        }
-        if( !task->player->rs2012_vorbis_setup )
-        {
-            fprintf(stderr,
-                    "music: rev-727 setup index 14:%d is absent or invalid for QBD song %d\n",
-                    RS2012_SAMPLE_SETUP_ID, task->song_id);
+            TORIRS_ERR("music: rev-727 QBD sample %d is absent or invalid\n", task->samples[i].id);
             task->failed = true;
-            goto done;
         }
-    }
-    else if( !task->rs2012_audio && !task->player->vorbis_setup )
+
+    /*
+     * 4. What actually landed. The instruments installed themselves and their
+     * samples are in now, so each one can be bound and held; the song only
+     * has to hold what it is playing, which it can read back out of the bank
+     * because it has known the ids since step 1.
+     */
+    for( int i = 0; i < task->song->patch_count && i < TORIRS_MUSIC_MAX_PATCHES; i++ )
     {
-        RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, 0);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
-        if( archive )
+        int const patch_id = task->song->patches[i].patch_id;
+        struct ToriRS_SoundBankPatch* slot =
+            ToriRS_SoundBank_FindPatch(&task->player->bank, patch_id);
+        if( !slot )
         {
-            task->player->vorbis_setup =
-                RSCache_VorbisSetupNewDecode(archive->data, archive->data_size);
-            RSCache_Dat2DiskArchiveFree(archive);
+            /* Ordinary for an OSRS cache that simply lacks the record; fatal
+             * for the two rev-727 tracks, which have no silent-instrument
+             * rendition worth playing. */
+            if( task->rs2012_audio )
+                task->failed = true;
+            continue;
         }
-        if( !task->player->vorbis_setup )
-            fprintf(stderr, "music: no Vorbis setup (index 14 archive 0); samples will be absent\n");
-    }
-
-    /* 3 and 4. Each patch, then each sample its used notes reference. */
-    for( task->patch_index = 0;
-         !task->failed && task->patch_index < task->song->patch_count;
-         task->patch_index++ )
-    {
-        task->patch_id = task->song->patches[task->patch_index].patch_id;
-
         if( task->retained_count >= TORIRS_MUSIC_MAX_PATCHES )
             break;
-        struct ToriRS_SoundBankPatch* resident =
-            ToriRS_SoundBank_FindPatch(&task->player->bank, task->patch_id);
-        task->pending_patch_borrowed = resident != NULL;
-        if( resident )
-        {
-            /* A later song can use different notes of the same patch. Walk its
-             * note manifest again and load any samples the earlier song did not
-             * need; QBD 1119 -> 1118 is exactly this case. */
-            task->pending_patch = resident->patch;
-        }
-        else
-        {
-            RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_PATCHES, task->patch_id);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_PATCHES);
-            if( !archive )
-            {
-                if( task->rs2012_audio ) task->failed = true;
-                continue;
-            }
-            task->pending_patch = RSCache_MusicPatchNewDecode(archive->data, archive->data_size);
-            RSCache_Dat2DiskArchiveFree(archive);
-            if( !task->pending_patch )
-            {
-                if( task->rs2012_audio ) task->failed = true;
-                continue;
-            }
-        }
-
-        for( task->note_index = 0; !task->failed && task->note_index < 128; )
-        {
-            if( !next_missing_sample(
-                    task,
-                    task->song,
-                    task->pending_patch,
-                    &task->pending_sample_table,
-                    &task->pending_sample_id) )
-                break;
-
-            RSCache_IO_Dat2MusicLoad(
-                io,
-                0,
-                task->pending_sample_table == TORIRS_SOUNDBANK_TABLE_MUSIC
-                    ? RSCACHE_DAT2_TABLE_MUSIC_SAMPLES
-                    : RSCACHE_DAT2_TABLE_SOUND_EFFECTS,
-                task->pending_sample_id);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2MusicDecode(
-                io,
-                0,
-                task->pending_sample_table == TORIRS_SOUNDBANK_TABLE_MUSIC
-                    ? RSCACHE_DAT2_TABLE_MUSIC_SAMPLES
-                    : RSCACHE_DAT2_TABLE_SOUND_EFFECTS);
-            if( task->pending_sample_table == TORIRS_SOUNDBANK_TABLE_MUSIC )
-            {
-                bool added = add_music_sample(task, archive, task->pending_sample_id);
-                if( task->rs2012_audio && !added )
-                {
-                    fprintf(stderr,
-                            "music: rev-727 QBD sample %d is absent or invalid\n",
-                            task->pending_sample_id);
-                    task->failed = true;
-                }
-            }
-            else
-                add_effect_sample(task, archive, task->pending_sample_id);
-            RSCache_Dat2DiskArchiveFree(archive);
-            /* Whether or not it landed, move past this note: a sample the cache
-             * does not have would otherwise be requested forever. */
-            task->note_index++;
-        }
-
-        /* A required foreign sample failed after the patch was decoded (or
-         * borrowed).  Do not retain or publish that incomplete patch: doing
-         * so would make a later retry appear resident while one of its notes
-         * is still unresolved. */
-        if( task->failed )
-        {
-            if( !task->pending_patch_borrowed )
-                RSCache_MusicPatchFree(task->pending_patch);
-            task->pending_patch = NULL;
-            task->pending_patch_borrowed = false;
-            break;
-        }
-
-        if( task->pending_patch_borrowed )
-        {
-            struct ToriRS_SoundBankPatch* slot =
-                ToriRS_SoundBank_FindPatch(&task->player->bank, task->patch_id);
-            ToriRS_SoundBank_ResolvePatch(&task->player->bank, slot);
-            ToriRS_SoundBank_RetainPatch(&task->player->bank, task->patch_id);
-            task->retained[task->retained_count++] = task->patch_id;
-        }
-        else if( ToriRS_SoundBank_AddPatch(
-                     &task->player->bank, task->patch_id, task->pending_patch) )
-        {
-            struct ToriRS_SoundBankPatch* slot =
-                ToriRS_SoundBank_FindPatch(&task->player->bank, task->patch_id);
-            ToriRS_SoundBank_ResolvePatch(&task->player->bank, slot);
-            ToriRS_SoundBank_RetainPatch(&task->player->bank, task->patch_id);
-            task->retained[task->retained_count++] = task->patch_id;
-        }
-        task->pending_patch = NULL;
-        task->pending_patch_borrowed = false;
+        ToriRS_SoundBank_ResolvePatch(&task->player->bank, slot);
+        ToriRS_SoundBank_RetainPatch(&task->player->bank, patch_id);
+        task->retained[task->retained_count++] = patch_id;
     }
 
 done:
@@ -413,15 +450,16 @@ Task_Dat2MusicLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2MusicLoad* task = (struct Task_Dat2MusicLoad*)task_base;
 
-    /* A task killed mid-walk still owns whatever it had decoded. */
+    /* A task freed mid-load, which is with its queue and so with all it
+     * started, still owns the song it decoded. */
+    ToriMem_Free(ToriMem_Assets(), task->decoded);
+    ToriMem_Free(ToriMem_Assets(), task->samples);
     RSCache_MusicSongFree(task->song);
-    if( !task->pending_patch_borrowed )
-        RSCache_MusicPatchFree(task->pending_patch);
-    free(task);
+    ToriMem_Free(ToriMem_Assets(), task);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2MusicLoad_VTable = {
-    .run = Task_Dat2MusicLoad_Run,
+    .step = Task_Dat2MusicLoad_Step,
     .free = Task_Dat2MusicLoad_Free,
 };
 
@@ -439,7 +477,7 @@ CreateTask_Dat2MusicLoad(
     if( song_id < 0 )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2MusicLoad_VTable;
     strcpy(task->task.name, "Dat2MusicLoad");

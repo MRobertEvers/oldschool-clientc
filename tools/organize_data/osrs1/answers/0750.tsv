@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	6	npc_6	npc	woman.npc	medium	generic creature, many areas
+npc	9	npc_9	npc	guard.npc	low	generic guard, many areas
+npc	12	npc_12	npc	barbarian.npc	medium	generic creature, many areas
+npc	20	npc_20	npc	paladin.npc	medium	generic creature, many areas
+npc	22	npc_22	npc	forester.npc	medium	generic creature, many areas
+npc	27	npc_27	npc	archer.npc	low	generic creature, many areas
+npc	32	npc_32	npc	guard.npc	low	generic guard, many areas
+npc	38	npc_38	npc	shipyard_worker.npc	low	generic creature, many areas
+npc	40	npc_40	npc	shark.npc	medium	generic creature, many areas
+npc	41	npc_41	npc	chicken.npc	medium	generic creature, many areas
+npc	42	npc_42	npc	sheep.npc	medium	generic creature, many areas
+npc	43	npc_43	npc	sheep.npc	medium	generic creature, many areas
+npc	44	npc_44	npc	terror_bird.npc	medium	generic creature, many areas
+npc	45	npc_45	npc	terror_bird.npc	medium	generic creature, many areas
+npc	47	npc_47	npc	rat.npc	medium	generic creature, many areas
+npc	51	npc_51	npc	baby_dragon.npc	medium	generic creature, many areas
+npc	55	npc_55	npc	blue_dragon.npc	medium	generic creature, many areas
+npc	61	npc_61	npc	spider.npc	medium	generic creature, many areas
+npc	62	npc_62	npc	spider.npc	medium	generic creature, many areas
+npc	72	npc_72	npc	troll.npc	medium	generic creature, many areas
+npc	74	npc_74	npc	zombie.npc	medium	generic creature, many areas
+npc	75	npc_75	npc	zombie.npc	medium	generic creature, many areas
+npc	78	npc_78	npc	giant_bat.npc	medium	generic creature, many areas
+npc	81	npc_81	npc	cow.npc	medium	generic creature, many areas
+npc	84	npc_84	npc	black_demon.npc	medium	generic creature, many areas
+npc	86	npc_86	npc	rat.npc	medium	generic creature, many areas
+npc	87	npc_87	npc	rat.npc	medium	generic creature, many areas
+npc	90	npc_90	npc	skeleton.npc	medium	generic creature, many areas
+npc	91	npc_91	npc	skeleton.npc	medium	generic creature, many areas
+npc	92	npc_92	npc	skeleton.npc	medium	generic creature, many areas
+npc	96	npc_96	npc	wolf.npc	medium	generic creature, many areas
+npc	97	npc_97	npc	wolf.npc	medium	generic creature, many areas
+npc	100	npc_100	npc	goblin.npc	medium	generic creature, many areas
+npc	101	npc_101	npc	goblin.npc	medium	generic creature, many areas
+npc	103	npc_103	npc	ghost.npc	medium	generic creature, many areas
+npc	104	npc_104	npc	ghost.npc	medium	generic creature, many areas
+npc	107	npc_107	npc	scorpion.npc	medium	generic creature, many areas
+npc	110	npc_110	npc	fire_giant.npc	medium	generic creature, many areas
+npc	111	npc_111	npc	ice_giant.npc	medium	generic creature, many areas
+npc	114	npc_114	npc	ogre.npc	medium	generic creature, many areas
+npc	115	npc_115	npc	ogre.npc	medium	generic creature, many areas
+npc	116	npc_116	npc	cyclops.npc	medium	generic creature, many areas
+npc	119	npc_119	npc	chaos_dwarf.npc	medium	generic creature, many areas
+npc	120	npc_120	npc	dwarf.npc	medium	generic creature, many areas
+npc	121	npc_121	npc	dwarf.npc	medium	generic creature, many areas
+npc	122	npc_122	npc	hobgoblin.npc	medium	generic creature, many areas
+npc	123	npc_123	npc	hobgoblin.npc	medium	generic creature, many areas
+npc	131	npc_131	npc	penguin.npc	medium	generic creature, many areas
+npc	132	npc_132	npc	monkey.npc	medium	generic creature, many areas
+npc	142	npc_142	npc	wolf.npc	medium	generic creature, many areas
+npc	146	npc_146	npc	seabird.npc	medium	generic creature, many areas
+npc	147	npc_147	npc	seabird.npc	medium	generic creature, many areas
+npc	148	npc_148	npc	seabird.npc	medium	generic creature, many areas
+npc	150	npc_150	npc	seabird.npc	medium	generic creature, many areas
+npc	152	npc_152	npc	npc.npc	low	near ids only
+npc	170	npc_170	npc	man.npc	medium	generic creature, many areas
+npc	172	npc_172	npc	dark_wizard.npc	medium	generic creature, many areas
+npc	174	npc_174	npc	dark_wizard.npc	medium	generic creature, many areas
+npc	178	npc_178	npc	black_knight.npc	medium	generic creature, many areas
+npc	179	npc_179	npc	black_knight.npc	medium	generic creature, many areas
+npc	188	npc_188	npc	monk_of_zamorak.npc	medium	generic creature, many areas
+npc	189	npc_189	npc	monk_of_zamorak.npc	medium	generic creature, many areas
+npc	190	npc_190	npc	monk_of_zamorak.npc	medium	generic creature, many areas
+npc	200	npc_200	areas/area_wilderness	wilderness.npc	low	Lord Daquarius; wilderness fortress
+npc	206	npc_206	npc	guard.npc	low	generic guard, many areas
+npc	214	npc_214	npc	peasant.npc	low	generic creature, many areas
+npc	215	npc_215	npc	peasant.npc	low	generic creature, many areas
+npc	222	npc_222	npc	monk.npc	low	generic creature, many areas
+npc	226	npc_226	areas/area_seers	seers.npc	low	near seers ids
+npc	231	npc_231	npc	forester.npc	medium	generic creature, many areas
+npc	233	npc_233	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	234	npc_234	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	235	npc_235	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	236	npc_236	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	239	npc_239	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	240	npc_240	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	241	npc_241	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	242	npc_242	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	243	npc_243	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	244	npc_244	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	245	npc_245	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	246	npc_246	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	248	npc_248	quests/quest_arthur	quest_arthur.npc	medium	Camelot knights; Merlin crystal cast
+npc	253	npc_253	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	254	npc_254	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	255	npc_255	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	256	npc_256	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	257	npc_257	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	258	npc_258	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	259	npc_259	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	262	npc_262	quests/quest_arena	quest_arena.npc	high	Khazard cast; near arena
+npc	272	npc_272	quests/quest_ikov	quest_ikov.npc	medium	Lucien/Armadyl guardian; temple of ikov
+npc	273	npc_273	quests/quest_ikov	quest_ikov.npc	medium	Lucien/Armadyl guardian; temple of ikov
+npc	274	npc_274	quests/quest_ikov	quest_ikov.npc	medium	Lucien/Armadyl guardian; temple of ikov
+npc	275	npc_275	quests/quest_ikov	quest_ikov.npc	medium	Lucien/Armadyl guardian; temple of ikov
+npc	281	npc_281	npc	monk.npc	low	generic creature, many areas
+npc	289	npc_289	quests/quest_sheepherder	quest_sheepherder.npc	medium	Halgrive/diseased sheep; near sheepherder
+npc	292	npc_292	quests/quest_sheepherder	quest_sheepherder.npc	medium	Halgrive/diseased sheep; near sheepherder
+npc	293	npc_293	quests/quest_sheepherder	quest_sheepherder.npc	medium	Halgrive/diseased sheep; near sheepherder
+npc	294	npc_294	quests/quest_sheepherder	quest_sheepherder.npc	medium	Halgrive/diseased sheep; near sheepherder
+npc	295	npc_295	quests/quest_sheepherder	quest_sheepherder.npc	medium	Halgrive/diseased sheep; near sheepherder
+npc	300	npc_300	areas/area_wizard_tower	wizard_tower.npc	medium	Sedridor; rune essence tower
+npc	309	npc_309	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	310	npc_310	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	311	npc_311	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	312	npc_312	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	313	npc_313	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	314	npc_314	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	315	npc_315	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	316	npc_316	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	317	npc_317	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	318	npc_318	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	319	npc_319	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	320	npc_320	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	321	npc_321	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	322	npc_322	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	323	npc_323	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	324	npc_324	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	325	npc_325	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	326	npc_326	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	327	npc_327	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	328	npc_328	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	329	npc_329	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	330	npc_330	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	331	npc_331	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	332	npc_332	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	333	npc_333	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	334	npc_334	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	335	npc_335	skill_fishing	fishing.npc	low	near fishing spots ids
+npc	337	npc_337	quests/quest_biohazard	quest_biohazard.npc	medium	near biohazard ids
+npc	339	npc_339	quests/quest_biohazard	quest_biohazard.npc	medium	near biohazard ids
+npc	340	npc_340	quests/quest_biohazard	quest_biohazard.npc	medium	near biohazard ids
+npc	341	npc_341	quests/quest_biohazard	quest_biohazard.npc	medium	near biohazard ids
+npc	344	npc_344	quests/quest_biohazard	quest_biohazard.npc	low	Ardougne guards; near biohazard ids
+npc	345	npc_345	quests/quest_biohazard	quest_biohazard.npc	low	Ardougne guards; near biohazard ids
+npc	346	npc_346	quests/quest_biohazard	quest_biohazard.npc	low	Ardougne guards; near biohazard ids
+npc	347	npc_347	areas/area_ardougne_west	ardougne_west.npc	medium	mourners; near ardougne west
+npc	348	npc_348	areas/area_ardougne_west	ardougne_west.npc	medium	mourners; near ardougne west
+npc	357	npc_357	areas/area_ardougne_west	ardougne_west.npc	medium	mourners; near ardougne west
+npc	368	npc_368	quests/quest_biohazard	quest_biohazard.npc	low	Ardougne guards; near biohazard ids
+npc	370	npc_370	areas/area_ardougne_west	ardougne_west.npc	medium	mourners; near ardougne west
+npc	371	npc_371	areas/area_ardougne_west	ardougne_west.npc	medium	mourners; near ardougne west
+npc	372	npc_372	areas/area_ardougne_west	ardougne_west.npc	medium	mourners; near ardougne west
+npc	374	npc_374	npc	ogre.npc	medium	generic creature, many areas
+npc	381	npc_381	areas/area_karamja	karamja.npc	low	near karamja ids
+npc	385	npc_385	quests/quest_scorpcatcher	quest_scorpcatcher.npc	medium	Kharid scorpion Pick-up
+npc	386	npc_386	quests/quest_scorpcatcher	quest_scorpcatcher.npc	medium	Kharid scorpion Pick-up
+npc	387	npc_387	quests/quest_scorpcatcher	quest_scorpcatcher.npc	medium	Kharid scorpion Pick-up
+npc	391	npc_391	npc	troll.npc	medium	generic creature, many areas
+npc	392	npc_392	npc	troll.npc	medium	generic creature, many areas
+npc	393	npc_393	npc	troll.npc	medium	generic creature, many areas
+npc	394	npc_394	npc	troll.npc	medium	generic creature, many areas
+npc	395	npc_395	npc	troll.npc	medium	generic creature, many areas
+npc	396	npc_396	npc	troll.npc	medium	generic creature, many areas
+npc	398	npc_398	quests/quest_legends	quest_legends.npc	medium	Legends guard
+npc	399	npc_399	quests/quest_legends	quest_legends.npc	medium	Legends guard
+npc	403	npc_403	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	404	npc_404	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	405	npc_405	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	406	npc_406	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	407	npc_407	macro_events	macro_events.npc	low	Strange plant Pick; macro
+npc	408	npc_408	macro_events	macro_events.npc	low	Strange plant Attack; macro
+npc	411	npc_411	npc	swarm.npc	low	Swarm; generic
+npc	413	npc_413	quests/quest_fairytale2	fairytale2.npc	low	Rock Golem; names fairytale2
+npc	414	npc_414	quests/quest_fairytale2	fairytale2.npc	low	Rock Golem; names fairytale2
+npc	415	npc_415	quests/quest_fairytale2	fairytale2.npc	low	Rock Golem; names fairytale2
+npc	416	npc_416	quests/quest_fairytale2	fairytale2.npc	low	Rock Golem; names fairytale2
+npc	417	npc_417	quests/quest_fairytale2	fairytale2.npc	low	Rock Golem; names fairytale2
+npc	418	npc_418	quests/quest_fairytale2	fairytale2.npc	low	Rock Golem; names fairytale2
+npc	419	npc_419	npc	zombie.npc	medium	generic creature, many areas
+npc	420	npc_420	npc	zombie.npc	medium	generic creature, many areas
+npc	421	npc_421	npc	zombie.npc	medium	generic creature, many areas
+npc	422	npc_422	npc	zombie.npc	medium	generic creature, many areas
+npc	423	npc_423	npc	zombie.npc	medium	generic creature, many areas
+npc	424	npc_424	npc	zombie.npc	medium	generic creature, many areas
+npc	425	npc_425	npc	shade.npc	medium	generic creature, many areas
+npc	426	npc_426	npc	shade.npc	medium	generic creature, many areas
+npc	427	npc_427	npc	shade.npc	medium	generic creature, many areas
+npc	428	npc_428	npc	shade.npc	medium	generic creature, many areas
+npc	429	npc_429	npc	shade.npc	medium	generic creature, many areas
+npc	430	npc_430	npc	shade.npc	medium	generic creature, many areas
+npc	431	npc_431	quests/quest_dreammentor	dreammentor.npc	low	near dreammentor; names dreammentor
+npc	432	npc_432	quests/quest_dreammentor	dreammentor.npc	medium	Cyrisus; near dreammentor
+npc	433	npc_433	quests/quest_dreammentor	dreammentor.npc	medium	Cyrisus; near dreammentor
+npc	434	npc_434	quests/quest_dreammentor	dreammentor.npc	medium	Cyrisus; near dreammentor
+npc	438	npc_438	quests/quest_zanaris	quest_zanaris.npc	low	Tree spirit; lost city
+npc	439	npc_439	quests/quest_zanaris	quest_zanaris.npc	low	Tree spirit; lost city
+npc	440	npc_440	quests/quest_zanaris	quest_zanaris.npc	low	Tree spirit; lost city
+npc	441	npc_441	quests/quest_zanaris	quest_zanaris.npc	low	Tree spirit; lost city
+npc	442	npc_442	quests/quest_zanaris	quest_zanaris.npc	low	Tree spirit; lost city
+npc	443	npc_443	quests/quest_zanaris	quest_zanaris.npc	low	Tree spirit; lost city
+npc	450	npc_450	npc	seabird.npc	medium	generic creature, many areas
+npc	451	npc_451	npc	seabird.npc	medium	generic creature, many areas
+npc	463	npc_463	areas/area_port_khazard	port_khazard.npc	medium	Murphy port khazard shipyard
+npc	464	npc_464	areas/area_port_khazard	port_khazard.npc	medium	Murphy port khazard shipyard
+npc	465	npc_465	areas/area_port_khazard	port_khazard.npc	medium	Murphy port khazard shipyard
+npc	466	npc_466	areas/area_port_khazard	port_khazard.npc	medium	Murphy port khazard shipyard
+npc	467	npc_467	npc	shark.npc	medium	generic creature, many areas
+npc	468	npc_468	npc	shark.npc	medium	generic creature, many areas
+npc	475	npc_475	quests/quest_tree	quest_tree.npc	medium	Khazard trooper; tree gnome village
+npc	476	npc_476	quests/quest_tree	quest_tree.npc	medium	Khazard trooper; tree gnome village
+npc	488	npc_488	quests/quest_itgronigen	quest_itgronigen.npc	high	Observatory professor; near itgronigen
+npc	491	npc_491	quests/quest_itgronigen	quest_itgronigen.npc	low	near itgronigen ids
+npc	494	npc_494	interface_bank	bank.npc	medium	Banker Bank op
+npc	495	npc_495	interface_bank	bank.npc	medium	Banker Bank op
+npc	503	npc_503	quests/quest_zombiequeen	zombiequeen.npc	medium	near zombiequeen ids
+npc	524	npc_524	areas/area_varrock	varrock.npc	medium	general store keepers; near varrock
+npc	525	npc_525	areas/area_varrock	varrock.npc	medium	general store keepers; near varrock
+npc	526	npc_526	areas/area_varrock	varrock.npc	medium	general store keepers; near varrock
+npc	527	npc_527	areas/area_varrock	varrock.npc	medium	general store keepers; near varrock
+npc	546	npc_546	areas/area_varrock	varrock.npc	medium	Zaff/Thessalia varrock shops
+npc	548	npc_548	areas/area_varrock	varrock.npc	medium	Zaff/Thessalia varrock shops
+npc	558	npc_558	areas/area_port_sarim	port_sarim.npc	medium	Gerrant fishing shop port sarim
+npc	569	npc_569	areas/area_ardougne_east	ardougne_east.npc	medium	ardougne market traders
+npc	570	npc_570	areas/area_ardougne_east	ardougne_east.npc	medium	ardougne market traders
+npc	572	npc_572	areas/area_ardougne_east	ardougne_east.npc	medium	ardougne market traders
+npc	573	npc_573	areas/area_ardougne_east	ardougne_east.npc	medium	ardougne market traders
+npc	574	npc_574	areas/area_ardougne_east	ardougne_east.npc	medium	ardougne market traders
+npc	589	npc_589	areas/area_ardougne_east	ardougne_east.npc	medium	ardougne market traders
+npc	606	npc_606	quests/quest_squire	squire.npc	medium	Squire; knights sword
+npc	608	npc_608	quests/quest_blackknight	quest_blackknight.npc	medium	Sir Amik Varze
+npc	617	npc_617	quests/quest_itexam	itexam.npc	high	Student; near itexam ids
+npc	623	npc_623	minigames/game_gnomeball	gnomeball.npc	high	Gnome baller; gnomeball
+npc	624	npc_624	minigames/game_gnomeball	gnomeball.npc	high	Gnome baller; gnomeball
+npc	627	npc_627	minigames/game_gnomeball	gnomeball.npc	high	Gnome baller; gnomeball
+npc	628	npc_628	minigames/game_gnomeball	gnomeball.npc	high	Gnome baller; gnomeball
+npc	631	npc_631	minigames/game_gnomeball	gnomeball.npc	high	Gnome baller; gnomeball
+npc	632	npc_632	minigames/game_gnomeball	gnomeball.npc	high	Gnome baller; gnomeball
+npc	646	npc_646	areas/area_varrock	varrock.npc	medium	museum curator/palace; varrock
+npc	647	npc_647	areas/area_varrock	varrock.npc	medium	museum curator/palace; varrock
+npc	648	npc_648	areas/area_varrock	varrock.npc	medium	museum curator/palace; varrock
+npc	651	npc_651	npc	monk.npc	low	generic creature, many areas
+npc	653	npc_653	quests/quest_zanaris	quest_zanaris.npc	medium	Fairy Queen; near zanaris
+npc	657	npc_657	areas/entrana	entrana.npc	medium	Monk of Entrana
+npc	658	npc_658	areas/entrana	entrana.npc	medium	Monk of Entrana
+npc	674	npc_674	quests/quest_grandtree	quest_grandtree.npc	medium	grand tree shipyard; near grandtree
+npc	675	npc_675	quests/quest_grandtree	quest_grandtree.npc	medium	grand tree shipyard; near grandtree
+npc	677	npc_677	npc	black_demon.npc	medium	generic creature, many areas
+npc	681	npc_681	quests/quest_inaidofthemyreque	myreque2.npc	medium	held vampyre; names inaidofthemyreque
+npc	684	npc_684	minigames/game_ranging	ranging.npc	high	Tower Advisor; ranging guild
+npc	685	npc_685	minigames/game_ranging	ranging.npc	high	Tower Advisor; ranging guild
+npc	686	npc_686	minigames/game_ranging	ranging.npc	high	Tower Advisor; ranging guild
+npc	687	npc_687	minigames/game_ranging	ranging.npc	high	Tower Advisor; ranging guild
+npc	697	npc_697	quests/quest_seaslug	seaslug.npc	medium	Holgart; near fishing platform
+npc	698	npc_698	quests/quest_seaslug	seaslug.npc	medium	Holgart; near fishing platform
+npc	699	npc_699	quests/quest_seaslug	seaslug.npc	medium	Holgart; near fishing platform
+npc	700	npc_700	quests/quest_seaslug	seaslug.npc	medium	Holgart; near fishing platform
+npc	709	npc_709	npc	imp.npc	medium	generic creature, many areas
+npc	710	npc_710	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	711	npc_711	quests/quest_elena	elena.npc	medium	plague city cast; near elena

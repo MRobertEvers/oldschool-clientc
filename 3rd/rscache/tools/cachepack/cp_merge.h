@@ -2,31 +2,19 @@
 #define RSCACHE_TOOLS_CACHEPACK_CP_MERGE_H
 
 /*
- * One record from two layers.
+ * A pack's records, each from the ONE block that states it.
  *
- * `configs/all.npc` (rank 0) is the machine export from the cache; a file under `server/scripts` of the same extension (rank 1) is what a person
- * authored on top. Today they have two readers that never meet — rank 0 is read
- * only by `cachepack pack`, rank 1 only by `mock230_content.c` — which is the
- * problem `docs/CONTENT_ARCHITECTURE.md` §3.5 calls the deepest in the toolchain.
- * Merging them is what lets one encoder see the whole record.
+ * A record is stated once, whole, in one file the pack's list names
+ * (`pack/<world>/<type>.packsources`, docs/PACK_REVCONFIG.md): the packer reads
+ * every listed file, takes each block as the whole record, and refuses a name a
+ * second block states, naming both places. There is no layering: no file's
+ * block overrides another's, whatever folder either is in. A world that changes
+ * a revision's record names the world's file holding it in place of the
+ * revision's.
  *
- * Four rules, each because something can currently go wrong quietly:
- *
- *   1. **Order is rank, then path**, never `readdir` order. `cp_walk` supplies it;
- *      `cp_assets.h` records the same lesson for archive members.
- *   2. **Merge per key, not per block.** `[goblin]` in `lumbridge.npc` states 8
- *      keys; the 16 in `all.npc` — models, anims, name — must survive. Replacing
- *      the block would blank every goblin.
- *   3. **A later rank overrides a single-valued key; the same rank stating one
- *      twice is an error**, not last-wins.
- *   4. **`param` is a map, not a single.** It is keyed by param name, so a later
- *      rank overrides *that* param and leaves the others. Treating it as a single
- *      would drop a record's whole param table; treating it as a list would
- *      duplicate an entry the cache already states.
- *
- * Measured on this tree: for npc the two layers share exactly one key (`param`),
- * so the merge is very nearly a union. That is a property of the content, not a
- * guarantee — rule 3 is what catches it changing.
+ * Inside a block every line is kept, in order: a key stated twice is two lines
+ * (a seq's frames, an obj's params, a dbrow's column tuples), never one line
+ * overriding another.
  */
 
 #include "cp_text.h"
@@ -35,10 +23,10 @@ struct CP_MergedLine
 {
     char* key;
     char* value;
-    /** Which rank stated it, for reporting who won. */
-    int rank;
     /** The file it came from, borrowed. */
     const char* origin;
+    /** Its line in that file (cachepack organize says which lines it wrote). */
+    int line_no;
 };
 
 struct CP_MergedRecord
@@ -47,18 +35,10 @@ struct CP_MergedRecord
     struct CP_MergedLine* lines;
     int count;
     int capacity;
-    /** 1 when any rank above 0 contributed a key. */
-    int overlaid;
-    /**
-     * The rank of the layer that first declared the block.
-     *
-     * Not derivable from the lines, which is the whole reason it is here: 3,280 of
-     * this cache's enums decode to a `[enum_0]` with **no keys at all**, so
-     * "does any line have rank 0" answers no for a record the cache certainly
-     * states. Getting that wrong made every empty record look tree-added and
-     * dropped them from the pack.
-     */
-    int origin_rank;
+    /** The file whose block states it, borrowed, and the block's `[name]`
+     *  line there: the other place a second statement is refused with. */
+    const char* origin;
+    int line_no;
 };
 
 /** One open-addressing slot: the name's hash, and its index in `records` + 1
@@ -69,8 +49,15 @@ struct CP_MergeIndexSlot
     int record_plus_one;
 };
 
+struct CP_KeySpec;
+struct RSCache_Register;
+
 struct CP_MergeSet
 {
+    /** The type's key table (cachepack.h CP_KeySpec) and field register
+     *  (rscache_register.h), or NULL: what cp_merge_client_key asks. */
+    const struct CP_KeySpec* keys;
+    const struct RSCache_Register* fields;
     struct CP_MergedRecord* records;
     int count;
     int capacity;
@@ -87,53 +74,26 @@ struct CP_MergeSet
      */
     struct CP_MergeIndexSlot* index;
     int index_capacity;
-    /** Records whose keys came from more than one layer. */
-    int overlaid_count;
-    /**
-     * Keys rank 0 states more than once in any one block — the type's
-     * multi-valued keys, learned from the machine export.
-     *
-     * Held per *type*, not per record, because a record can exist only at rank 1:
-     * the server allocates its own enums and params (bases 5995 and 2634), and
-     * `displaymessage_enum` has no rank-0 block to learn `val`'s arity from.
-     */
-    char** multi;
-    int multi_count;
-    int multi_capacity;
-
-    /*
-     * Every key rank 0 states, at any arity.
-     *
-     * Arity is learned from rank 0, which works only for keys rank 0 uses. The
-     * two layers do not share a vocabulary: a dbrow's values are `values=` in
-     * the machine export and `data=` in the authored tree, so `data` appears
-     * nowhere at rank 0 and its arity can never be observed there. Eight
-     * authored files repeat it — the areas' coord_pair rows, trawler, the
-     * Legends zones — and every one was rejected as an ambiguous duplicate.
-     *
-     * So the rule is split by what rank 0 knows. A key rank 0 states is one
-     * rank 0 has an opinion about, and a rank-1 repeat of a key it calls
-     * single-valued is the real ambiguity the check exists for. A key rank 0
-     * never states is one the authored layer alone defines, and a repeat there
-     * is a list — the same conclusion `learn_arity` would have drawn.
-     */
-    char** seen0;
-    int seen0_count;
-    int seen0_capacity;
 };
 
+/** 1 when `key` is one the client reads: the type's key table encodes it, or
+ *  a register field the client reads (`client = native`, `text = param`). */
+int
+cp_merge_client_key(
+    const struct CP_MergeSet* set,
+    const char* key);
+
 /**
- * Fold `file` into `set` at `rank`.
+ * Add every block of `file` to `set`, each as a whole record. `origin` names
+ * the file. Nothing about a record is decided by where its file lives.
  *
- * Blocks are matched by name. A block the set has not seen is appended; one it has
- * is merged per key. Returns 0 on a rule violation (a duplicate key at the same
- * rank), having reported it.
+ * Returns 0, having said so naming both files and lines, when a block's name
+ * is one the set already holds: a record is stated once, in one listed file.
  */
 int
 cp_merge_add(
     struct CP_MergeSet* set,
     const struct CP_ConfigFile* file,
-    int rank,
     const char* origin);
 
 /** The merged record named `debugname`, or NULL. */

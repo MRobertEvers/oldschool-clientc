@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Assert the Ancient Curses lane is unreachable in a flag-off build.
+"""Assert the Ancient Curses are unreachable outside the torirs_extras world.
 
-The lane is gated three ways and this checks all three, because each fails
+The curses are gated three ways and this checks all three, because each fails
 differently and two of them fail silently:
 
   1. every ServerScript entry point opens with a ^curses_enabled test, so a
      flag-off script pack can be loaded and still do nothing;
-  2. the lane's client half lives under ported/, which the ordinary content
-     walk skips, so it enters a cache only through stage_curses_overlay.py;
-  3. the lane's prefix appears nowhere in the base tree, so a flag-off bake
-     cannot name a curses record even by accident.
+  2. the curses' records and scripts are files the torirs_extras world's lists
+     name (its `curses*` record files, its own scripts), which only that
+     world's pack revconfig reads;
+  3. no script another world's list names (pack/<world>/script.packsources)
+     states a curses name: a world's files are whatever its lists name, so a
+     script is the torirs_extras world's alone when no other list names it.
 
 A zero-check pass is a vacuous pass — the count is printed and a run that
 verified nothing exits non-zero. That is the lesson recorded against the
-Summoning lane's own isolation checker, and it applies verbatim here.
+Summoning port's own isolation checker (tools/check_summoning_isolation.py),
+and it applies verbatim here.
 """
 
 from __future__ import annotations
@@ -23,9 +26,12 @@ import re
 import sys
 from pathlib import Path
 
-CLIENT_LANE = Path("ported") / "rs558_ancient_curses"
-SERVER_LANE = Path("server/scripts") / "ported_rs558_ancient_curses"
-# A symbol that could only be this lane's. Two families of false positive have
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_lists  # noqa: E402
+
+# The world whose lists may name the curses scripts.
+WORLD = "torirs_extras"
+# A symbol that could only be this port's. Two families of false positive have
 # to be excluded and both are real records in this tree:
 #
 #   ~cc_curses_solved   The Corsair Curse quest — has an underscore before the
@@ -36,9 +42,9 @@ SERVER_LANE = Path("server/scripts") / "ported_rs558_ancient_curses"
 #
 # What is left is `^curse_*` constants, `~curse_*`/`~curses_*` procs, `%curse_*`
 # varps, and `curses_*` record names.
-LANE_SYMBOL = re.compile(r"[~^%]curses?_|(?<![A-Za-z0-9_])curses_")
+CURSES_SYMBOL = re.compile(r"[~^%]curses?_|(?<![A-Za-z0-9_])curses_")
 
-# Entry points: anything the engine or another lane can call into. Procs that
+# Entry points: anything the engine or another port can call into. Procs that
 # are only reachable from an already-gated proc do not need their own test, but
 # these do.
 GATED_ENTRY_POINTS = (
@@ -73,6 +79,17 @@ def proc_body(text: str, header: str) -> str | None:
     return rest[: end.start()] if end else rest
 
 
+def listed_worlds(tree: Path) -> list[str]:
+    """meta.ini's `[worlds] list`."""
+    m = re.search(r"(?ms)^\[worlds\].*?^list\s*=\s*(.*?)$", (tree / "meta.ini").read_text())
+    return m.group(1).split() if m else []
+
+
+def script_list(tree: Path, world: str) -> list[str]:
+    """The files pack/<world>/script.packsources names."""
+    return world_lists.listed(str(tree), world, "script")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--tree", type=Path, required=True)
@@ -83,25 +100,26 @@ def main() -> int:
     failures: list[str] = []
     checks = 0
 
-    client = tree / CLIENT_LANE
-    server = tree / SERVER_LANE
-    for path in (client, server):
-        checks += 1
-        if not path.is_dir():
-            failures.append(f"missing lane directory: {path}")
-
-    # 1. provenance must exist, or the stager refuses to run at all
+    # The world's own scripts: the ones its list names and torirs' does not.
+    content = str(tree)
+    base = set(script_list(tree, "torirs"))
+    own_scripts = [p for p in script_list(tree, WORLD) if p.endswith(".rs2") and p not in base]
     checks += 1
-    if not (client / "ANCIENT_CURSES.md").is_file():
-        failures.append(f"missing provenance: {client / 'ANCIENT_CURSES.md'}")
+    if not own_scripts:
+        failures.append(f"pack/{WORLD}/script.packsources names no script of its own")
+    for kind in ("obj", "varp", "varbit"):
+        checks += 1
+        if not [p for p in world_lists.listed(content, WORLD, kind)
+                if p.rsplit("/", 1)[-1].startswith("curses")]:
+            failures.append(f"pack/{WORLD}/{kind}.packsources names no curses* record file")
 
+    # 1. the port's translation ledger
     checks += 1
     if not (tree / "port/curses_558.map").is_file():
         failures.append("missing translation ledger: port/curses_558.map")
 
     # 2. every entry point fails closed
-    server_text = "\n".join(
-        p.read_text() for p in sorted(server.rglob("*.rs2"))) if server.is_dir() else ""
+    server_text = "\n".join((tree / p).read_text() for p in own_scripts)
     for header in GATED_ENTRY_POINTS:
         checks += 1
         body = proc_body(server_text, header)
@@ -118,37 +136,29 @@ def main() -> int:
         elif "~curses_active" not in body and "^curses_enabled" not in body:
             failures.append(f"shared-caller proc does not fail closed: {header}")
 
-    # 3. the lane's prefix must not appear in the base content tree. Shared
-    #    files legitimately CALL the lane, so those calls are what we allow and
-    #    a stray record name is what we forbid.
-    allowed_callers = {
-        tree / "server/scripts/skill_prayer/scripts/prayer.rs2",
-        tree / "server/scripts/skill_combat/combat_stats.rs2",
-        tree / "server/scripts/player/death.rs2",
-        # Berserker lengthens the stat-restore interval, so the shared timer
-        # names the lane. Guarded by ^curses_enabled like every other caller.
-        tree / "server/scripts/player/scripts/stat_restore.rs2",
-        # The npc->player deflect sites, twins of the one in combat_stats.rs2.
-        # Player-dealt damage funnels through one proc; npc-dealt damage does
-        # not, so each style's own script has to report its blocked hit.
-        # ~curse_deflect_reflect fails closed, which is checked above.
-        tree / "server/scripts/skill_combat/scripts/npc_combat_magic.rs2",
-        tree / "server/scripts/skill_combat/scripts/npc_combat_ranged.rs2",
-        tree / "pack/varp.server",
-    }
-    for path in sorted(tree.rglob("*.rs2")):
-        if CLIENT_LANE.as_posix() in path.as_posix():
-            continue
-        if SERVER_LANE.as_posix() in path.as_posix():
+    # 3. no file another world's script list names states a curses name. The
+    #    official scripts that CALL the curses (prayer, combat_stats, death,
+    #    stat_restore, npc_combat_magic/_ranged) are files only torirs_extras's
+    #    list names; any file another world's list names is a leak.
+    listed: dict[str, set[str]] = {}
+    for world in listed_worlds(tree):
+        listed[world] = set(script_list(tree, world))
+    others = set().union(*(names for w, names in listed.items() if w != WORLD)) if listed else set()
+    for rel in sorted(set().union(*listed.values()) if listed else set()):
+        path = tree / rel
+        if not rel.endswith(".rs2") or not path.is_file():
             continue
         # Anchored at a word boundary, or every mention of The Corsair Curse
         # matches: that quest's `~cc_curses_solved` contains the prefix but is
-        # not this lane. Sigils count as boundaries, bare underscores do not.
-        if not LANE_SYMBOL.search(path.read_text()):
+        # not this port. Sigils count as boundaries, bare underscores do not.
+        # A comment names nothing a build can reach (prayer.rs2's note on
+        # `^curse_count`), so only code is searched.
+        code = re.sub(r"//[^\n]*", "", path.read_text())
+        if not CURSES_SYMBOL.search(code):
             continue
         checks += 1
-        if path not in allowed_callers:
-            failures.append(f"curses name leaked into a non-lane script: {path}")
+        if rel in others:
+            failures.append(f"curses name in a script another world's list names: {rel}")
 
     print(f"check_curses_isolation: {checks} check(s)")
     if checks < 10:
@@ -158,7 +168,7 @@ def main() -> int:
         print(f"  FAIL {message}", file=sys.stderr)
     if failures:
         return 1
-    print("check_curses_isolation: lane is gated and does not leak")
+    print("check_curses_isolation: the curses are gated and do not leak")
     return 0
 
 

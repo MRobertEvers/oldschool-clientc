@@ -1,29 +1,20 @@
 #include "uitree_builder.h"
+#include "mem/torirs_mem.h"
+
+#include "revconfig/revconfig.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
-void
-UITreeBuilder_Init(
+static void
+uitree_builder_init(
     struct UITreeBuilder* builder,
     struct CacheProvider* provider,
     struct UITree* tree,
     struct InvManager* invs,
-    struct RS_CS2Host* host,
-    char const* ini_path)
-{
-    UITreeBuilder_InitEx(builder, provider, tree, invs, host, ini_path, NULL);
-}
-
-void
-UITreeBuilder_InitEx(
-    struct UITreeBuilder* builder,
-    struct CacheProvider* provider,
-    struct UITree* tree,
-    struct InvManager* invs,
-    struct RS_CS2Host* host,
     char const* ini_path,
     char const* cache_ini_path)
 {
@@ -36,7 +27,6 @@ UITreeBuilder_InitEx(
     builder->provider = provider;
     builder->tree = tree;
     builder->invs = invs;
-    builder->host = host;
     /* 0 is a real interface group, so "unset" has to be spelled out. Callers
      * that boot an interface set this after Init (see App_OpenRootInterface). */
     builder->root_interface_id = -1;
@@ -48,18 +38,61 @@ UITreeBuilder_InitEx(
 }
 
 void
+UITreeBuilder_InitCS1(
+    struct UITreeBuilder* builder,
+    struct CacheProvider* provider,
+    struct UITree* tree,
+    struct InvManager* invs,
+    char const* ini_path,
+    char const* cache_ini_path)
+{
+    uitree_builder_init(builder, provider, tree, invs, ini_path, cache_ini_path);
+    builder->scripts = UITREE_BUILDER_SCRIPTS_CS1;
+}
+
+void
+UITreeBuilder_InitCS2(
+    struct UITreeBuilder* builder,
+    struct CacheProvider* provider,
+    struct UITree* tree,
+    struct InvManager* invs,
+    struct RS_CS2Host* host,
+    char const* ini_path,
+    char const* cache_ini_path)
+{
+    assert(host);
+    uitree_builder_init(builder, provider, tree, invs, ini_path, cache_ini_path);
+    builder->scripts = UITREE_BUILDER_SCRIPTS_CS2;
+    builder->host = host;
+}
+
+void
 UITreeBuilder_Free(struct UITreeBuilder* builder)
 {
     assert(builder);
-    free(builder->sprites);
-    free(builder->fonts);
-    free(builder->onloads);
+    ToriMem_Free(ToriMem_Ui(), builder->sprites);
+    ToriMem_Free(ToriMem_Ui(), builder->fonts);
+    ToriMem_Free(ToriMem_Ui(), builder->onloads);
     builder->sprites = NULL;
     builder->fonts = NULL;
     builder->onloads = NULL;
     builder->sprite_count = builder->sprite_cap = 0;
     builder->font_count = builder->font_cap = 0;
     builder->onload_count = builder->onload_cap = 0;
+}
+
+void
+UITreeBuilder_SetActive(struct UITreeBuilder* builder)
+{
+    assert(builder);
+    builder->active = 1;
+}
+
+int
+UITreeBuilder_Active(struct UITreeBuilder const* builder)
+{
+    assert(builder);
+    return builder->active;
 }
 
 static void*
@@ -73,7 +106,7 @@ grow(
     if( *count < *cap )
         return ptr;
     int n = *cap == 0 ? 8 : *cap * 2;
-    void* p = realloc(ptr, (size_t)n * elem);
+    void* p = ToriMem_Realloc(ToriMem_Ui(), ptr, (size_t)n * elem);
     assert(p);
     *cap = n;
     return p;
@@ -163,9 +196,7 @@ UITreeBuilder_AddOnLoad(
     e->script_id = script_id;
     if( argc > UITREE_BUILDER_ONLOAD_ARGV_MAX )
     {
-        fprintf(
-            stderr,
-            "UITreeBuilder: onload argc %d truncated to %d (component 0x%x)\n",
+        TORIRS_ERR("UITreeBuilder: onload argc %d truncated to %d (component 0x%x)\n",
             argc,
             UITREE_BUILDER_ONLOAD_ARGV_MAX,
             (unsigned)component_id);
@@ -208,7 +239,14 @@ UITreeBuilder_ResolveSpriteRef(
             nlen = sizeof(name) - 1;
         memcpy(name, ref, nlen);
         name[nlen] = '\0';
-        atlas = atoi(bracket + 1);
+        /* The index is a revconfig number like any other, so `sprite[0x0A]`
+         * reads the same as `sprite[10]`; what follows it has to be the ']'. */
+        char const* end = NULL;
+        if( !revconfig_parse_int_expr(bracket + 1, &end, &atlas) || *end != ']' )
+        {
+            TORIRS_ERR("uitree_builder: bad atlas index in sprite ref '%s'\n", ref);
+            atlas = -1;
+        }
     }
     else
     {
@@ -241,8 +279,22 @@ UITreeBuilder_ResolveFontName(
     assert(name);
     for( int i = 0; i < builder->font_count; i++ )
     {
-        if( strcmp(builder->fonts[i].name, name) == 0 )
+        if( strcmp(builder->fonts[i].name, name) != 0 )
+            continue;
+        /*
+         * The two eras address a font differently, and both spellings are a
+         * scene slot.
+         *
+         * dat1 pins its four title-jagfile fonts into fixed slots 0-3 and says
+         * so with cache_font_id. dat2 has no such table: there the fonts-table
+         * ARCHIVE id is the slot, which is why an OldSchool [font:] section
+         * carries only archive_id -- and why resolving by name has to fall
+         * through to it. Returning cache_font_id alone answered -1 for every
+         * dat2 profile, so a widget naming a font by name drew nothing.
+         */
+        if( builder->fonts[i].cache_font_id >= 0 )
             return builder->fonts[i].cache_font_id;
+        return builder->fonts[i].archive_id;
     }
     return -1;
 }

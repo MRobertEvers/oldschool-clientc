@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	14185	voice_of_yama_3op	minigames/minigame_chasm_of_fire	yama.npc	medium	Voice of Yama; existing yama.npc
+npc	1138	w_ardougnecitizen6	areas/area_ardougne_west	ardougne_west.npc	high	stem w_ardougne; LostCity ardougne_west man
+npc	4268	w_ardougnecitizen1	areas/area_ardougne_west	ardougne_west.npc	high	stem w_ardougne; LostCity ardougne_west man
+npc	4269	w_ardougnecitizen2	areas/area_ardougne_west	ardougne_west.npc	high	stem w_ardougne; LostCity ardougne_west man
+npc	4272	w_ardougnecitizen5	areas/area_ardougne_west	ardougne_west.npc	high	stem w_ardougne; LostCity ardougne_west man
+npc	13613	warguild_ghommal_npc	minigames/minigame_warriorsguild	warriorsguild.npc	high	stem warguild_; placed warriorsguild; scripts
+npc	13614	warguild_laidee	minigames/minigame_warriorsguild	warriorsguild.npc	medium	stem warguild_
+npc	13617	warguild_yadech_npc	minigames/minigame_warriorsguild	warriorsguild.npc	medium	stem warguild_
+npc	7920	warrens_citizen_2	areas/area_kourend_underground	kourend_underground.npc	medium	stem warrens_; placed area_kourend_underground
+npc	7917	warrens_pirate_1	areas/area_kourend_underground	kourend_underground.npc	medium	stem warrens_; placed area_kourend_underground
+npc	11991	wbr_voidwakermaker	minigames/minigame_wildy_bosses	wildy_bosses.npc	medium	stem wbr_; Voidwaker wilderness boss reward
+npc	13625	wgs_armadyl_guardian_female_multi	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	5783	wgs_armadyl_guardian_male_multi	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13559	wgs_cyrisus_melee	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13517	wgs_hunting_broav	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13626	wgs_idria_multinpc	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13569	wgs_movario_teleporting	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13560	wgs_slayer_master_1_tureal	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13561	wgs_slayer_master_2_mazchna	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13562	wgs_slayer_master_5_duradel	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13555	wgs_spy2_vis	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; existing wgs.npc
+npc	13548	wgs_surok	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; script whileguthixsleeps
+npc	7943	wild_cave_trader	minigames/game_bountyhunter	bountyhunter.npc	medium	Emblem Trader; bounty hunter rewards
+npc	2199	wilderness_capeseller_5	areas/area_wilderness	wilderness.npc	medium	placed area_wilderness; cape shop
+npc	2200	wilderness_capeseller_6	areas/edgeville	edgeville.npc	medium	placed area_edgeville; scripts areas/edgeville
+npc	6601	wilderness_golem_rune_rock	skill_mining	mining.npc	medium	Runite rocks mining node
+npc	10381	wildy_hub_acolyte3	areas/area_wilderness	wilderness.npc	medium	stem wildy_hub; square 48_56 wilderness edge
+npc	10382	wildy_hub_refugee1	areas/area_wilderness	wilderness.npc	medium	stem wildy_hub; sibling refugees placed
+npc	10383	wildy_hub_refugee2	areas/area_wilderness	wilderness.npc	medium	stem wildy_hub; square 48_56 wilderness edge
+npc	10384	wildy_hub_refugee3	areas/area_wilderness	wilderness.npc	medium	stem wildy_hub; square 48_56 wilderness edge
+npc	10385	wildy_hub_refugee4	areas/area_wilderness	wilderness.npc	medium	stem wildy_hub; square 48_56 wilderness edge
+npc	2108	wise_old_man	stay	-	medium	generic cast across several quests
+npc	8410	wise_young_man	stay	-	medium	no placement; unclear owner
+npc	2111	wom_cutscene_1	quests/quest_swansong	swansong.npc	medium	sibling wom_cutscene_2 used by swan_
+npc	2112	wom_cutscene_2	quests/quest_swansong	swansong.npc	medium	used by swan_multioutside and swan_wom_office
+npc	8409	wom_dead	stay	-	low	no placement; unclear owner
+npc	2659	wom_fakeplayer1	stay	-	low	no placement; unclear owner
+npc	2660	wom_fakeplayer2	stay	-	low	no placement; unclear owner
+npc	2661	wom_fakeplayer3	stay	-	low	no placement; unclear owner
+npc	2662	wom_fakeplayer4	stay	-	low	no placement; unclear owner
+npc	2113	wom_inactive	quests/quest_swansong	swansong.npc	medium	used by swan_wom_draynor
+npc	2121	wom_olivia	stay	-	low	no placement; unclear owner
+npc	2110	wom_original	stay	-	low	no placement; unclear owner
+npc	16850	wotw_betty_child	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; dbrow quest_writingsonthewall
+npc	16851	wotw_betty_cutscene	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16852	wotw_betty_cutscene_hooded	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16853	wotw_betty_cutscene_pre_reveal	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16854	wotw_betty_cutscene_revealed	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16855	wotw_betty_cutscene_revealed_dead	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16845	wotw_betty_lands_end	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; dbrow quest_writingsonthewall
+npc	16874	wotw_farmer	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16875	wotw_forester	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16861	wotw_hudson_child	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16862	wotw_hudson_cutscene	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16873	wotw_monk	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16866	wotw_soldier_child_1	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16871	wotw_soldier_child_2	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16867	wotw_soldier_cutscene_1	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16872	wotw_soldier_cutscene_2	quests/quest_writingsonthewall	writingsonthewall.npc	high	stem wotw_; Writing on the Wall cast
+npc	16324	wyrmscraig_clothier	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16325	wyrmscraig_noble_1	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16326	wyrmscraig_noble_2	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16295	wyrmscraig_shop_keeper	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16323	wyrmscraig_smith	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16327	wyrmscraig_villager_1	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16328	wyrmscraig_villager_2	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16329	wyrmscraig_villager_3	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16296	wyrmscraig_wyrm01	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	16297	wyrmscraig_wyrm01_walk	areas/area_wyrmscraig	wyrmscraig.npc	medium	stem wyrmscraig_; one settlement family
+npc	6801	wyvern_cave_pieve	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.npc	medium	stem wyvern_cave; Skeletal Wyvern cave
+npc	6799	wyvern_cave_steve	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.npc	medium	stem wyvern_cave; Skeletal Wyvern cave
+npc	16633	xarth_pet	areas/area_guthixian_archive	guthixian_archive.npc	medium	stem xarth_; tfa_xarth family
+npc	11258	xm21_snowman_ring_tempy	stay	-	high	seasonal Christmas 2021 variant; no placement
+npc	11257	xm21_snowman_ring_thermy	stay	-	high	seasonal Christmas 2021 variant; no placement
+npc	11256	xm21_snowman_ring_traditional	stay	-	high	seasonal Christmas 2021 variant; no placement
+npc	12604	xmas_waitress_transmog	stay	-	high	seasonal Christmas npc; no placement
+npc	124	yama_throne_occupied	minigames/minigame_chasm_of_fire	yama.npc	high	stem yama_; existing yama.npc
+npc	16394	yorkie_brown	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16466	yorkie_brown_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16432	yorkie_shelter	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16414	yorkie_wander	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16395	yorkie_white	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16467	yorkie_white_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16396	yorkie_yellow	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16468	yorkie_yellow_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	9052	zalcano_instructor	bosses/boss_zalcano	zalcano.npc	medium	stem zalcano_; placed prifddinas
+npc	7481	zeah_defence_pure	stay	-	low	Hopleez; no placement or refs
+npc	7000	zeah_dock_captain_janaway	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	6997	zeah_dock_dark_wizard	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	6999	zeah_dock_parking_attendant	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7002	zeah_dock_passenger_01	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7003	zeah_dock_passenger_02	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7006	zeah_dock_passenger_05	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7007	zeah_dock_passenger_06	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7008	zeah_dock_passenger_07	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7009	zeah_dock_passenger_08	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7011	zeah_dock_passenger_10	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; square 27_57 beside dock
+npc	7014	zeah_dock_passenger_13	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; square 27_57 beside dock
+npc	6998	zeah_dock_pirate1	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	7015	zeah_dock_rng_monk	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; siblings placed piscarilius
+npc	7001	zeah_dock_worker	areas/area_piscarilius	piscarilius.npc	high	stem zeah_dock; placed area_piscarilius
+npc	6876	zeah_general_central	areas/area_shayzien	shayzien.npc	medium	placed 24_57 beside Shayzien squares
+npc	7471	zeah_magoro	areas/area_hosidius	hosidius.npc	medium	placed area_hosidius; ferry ops
+npc	7482	zeah_raids_captain	minigames/minigame_cox	cox.npc	medium	raids captain; Chambers of Xeric transport
+npc	7472	zeah_ranger	areas/area_shayzien	shayzien.npc	medium	placed 24_57 beside Shayzien squares
+npc	10731	zeah_ranger_2	areas/area_shayzien	shayzien.npc	medium	Shayzien lizardfighter models; sibling ranger
+npc	4728	zep_multi_piccard	quests/quest_enlightenedjourney	enlightenedjourney.npc	high	stem zep_; scripts enlightenedjourney
+npc	4715	zep_piccard	quests/quest_enlightenedjourney	enlightenedjourney.npc	high	stem zep_; dbrow quest_enlightenedjourney
+npc	13347	zuma_teomat_vis	quests/quest_perilousmoons	perilousmoons.npc	medium	pmoon_zuma models; Perilous Moons cast
+obj	23339	3a_druidic_bottoms	trail	trail.obj	medium	3rd age clue reward
+obj	23345	3a_druidic_cloak	trail	trail.obj	medium	3rd age clue reward
+obj	23336	3a_druidic_top	trail	trail.obj	medium	3rd age clue reward
+obj	29801	amulet_of_rancour	bosses/boss_araxxor	araxxor.obj	medium	araxyte venom Araxxor reward
+obj	11828	armadyl_chestplate	areas/area_godwars	godwars.obj	high	scripts area_godwars; godwars_unique dbrow
+obj	11826	armadyl_helmet	areas/area_godwars	godwars.obj	high	scripts area_godwars; godwars_unique dbrow
+obj	11830	armadyl_skirt	areas/area_godwars	godwars.obj	high	scripts area_godwars; godwars_unique dbrow
+obj	4712	barrows_ahrim_body	minigames/minigame_barrows	barrows.obj	high	stem barrows_; script minigame_barrows
+obj	30447	barrows_ahrim_body_ornament	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30521	barrows_ahrim_body_ornament_100	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30527	barrows_ahrim_body_ornament_75	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30533	barrows_ahrim_body_ornament_50	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30539	barrows_ahrim_body_ornament_25	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30445	barrows_ahrim_head_ornament	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30519	barrows_ahrim_head_ornament_100	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30525	barrows_ahrim_head_ornament_75	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30531	barrows_ahrim_head_ornament_50	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	32715	cargo_crate_logs_prifddinas	sailing	cargo_crates_bas.obj	high	stem cargo_crate_; existing cargo_crates_bas.obj
+obj	30537	barrows_ahrim_head_ornament_25	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	4714	barrows_ahrim_legs	minigames/minigame_barrows	barrows.obj	high	stem barrows_; script minigame_barrows
+obj	30449	barrows_ahrim_legs_ornament	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30523	barrows_ahrim_legs_ornament_100	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30529	barrows_ahrim_legs_ornament_75	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30535	barrows_ahrim_legs_ornament_50	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30541	barrows_ahrim_legs_ornament_25	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	30568	barrows_ahrim_weapon_ornament	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; ornament variant
+obj	4736	barrows_karil_body	minigames/minigame_barrows	barrows.obj	high	stem barrows_; script minigame_barrows
+obj	4738	barrows_karil_legs	minigames/minigame_barrows	barrows.obj	high	stem barrows_; script minigame_barrows
+varp	6058	varp_hc_stockmarket_rank44	player	varp_defaults.varp	medium	family varp_hc_stockmarket_rank in player
+obj	5575	basic_tk_body	quests/quest_wanted	wanted.obj	high	stem basic_tk_; single script quest_wanted
+obj	5574	basic_tk_helm	quests/quest_wanted	wanted.obj	high	stem basic_tk_; scripts wanted and recruitmentdrive
+obj	5576	basic_tk_legs	quests/quest_wanted	wanted.obj	high	stem basic_tk_; single script quest_wanted
+obj	9674	basic_tk_rank2_body	quests/quest_wanted	wanted.obj	medium	stem basic_tk_; Temple Knight rank family
+obj	9672	basic_tk_rank2_helm	quests/quest_wanted	wanted.obj	medium	stem basic_tk_; Temple Knight rank family
+obj	9676	basic_tk_rank2_legs	quests/quest_wanted	wanted.obj	medium	stem basic_tk_; Temple Knight rank family
+obj	9678	basic_tk_rank2_plateskirt	quests/quest_wanted	wanted.obj	medium	stem basic_tk_; Temple Knight rank family
+obj	31248	belles_folly	general	belles_folly.obj	medium	single weapon; no owner feature
+obj	28067	bh_barbassault_penance_fighter_torso_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_; bounty hunter corrupted variant
+obj	28069	bh_barbassault_penance_fighter_torso_corrupted_trouver	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_; bounty hunter corrupted variant
+loc	42523	tobquest_crypt_entrance	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; single script nightatthetheatre
+obj	28039	bh_dragon_claws_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_; bounty hunter corrupted variant
+obj	28057	bh_dragon_med_helm_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_; bounty hunter corrupted variant
+obj	28063	bh_dragon_plateskirt_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_; bounty hunter corrupted variant
+obj	28070	bh_fris_kingly_helm_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_; bounty hunter corrupted variant
+obj	33716	blisterwood_stake	skill_combat	combat.obj	medium	single script skill_combat; ranged ammo dbrow
+obj	29022	blood_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29067	blood_moon_chestplate_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29043	blood_moon_chestplate_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29028	blood_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29073	blood_moon_helm_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+npc	16670	tfa_moia_minion	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; single script area_guthixian_archive
+obj	29047	blood_moon_helm_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29025	blood_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29070	blood_moon_tassets_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29045	blood_moon_tassets_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	25404	bloodbark_body	skill_combat	combat.obj	high	single script skill_combat; stem bloodbark
+obj	25407	bloodbark_gauntlets	skill_combat	combat.obj	high	single script skill_combat; stem bloodbark
+obj	25410	bloodbark_greaves	skill_combat	combat.obj	high	single script skill_combat; stem bloodbark
+obj	25413	bloodbark_helm	skill_combat	combat.obj	high	single script skill_combat; stem bloodbark
+obj	25416	bloodbark_legs	skill_combat	combat.obj	high	single script skill_combat; stem bloodbark
+obj	22951	boots_of_brimstone	minigames/minigame_karuulm	karuulm.obj	high	single script minigame_karuulm
+obj	32750	cargo_crate_cocktails_ruins_of_unkah	sailing	cargo_crates_bas.obj	high	stem cargo_crate_; existing cargo_crates_bas.obj
+obj	29846	br_blood_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29848	br_blood_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29847	br_blood_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29850	br_dual_macuahuitl	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons weapon variant; br_ set
+obj	29840	br_eclipse_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29842	br_eclipse_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29841	br_eclipse_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29843	br_frost_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29845	br_frost_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	29844	br_frost_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set variant
+obj	33460	br_xbows_crossbow_dragon	general	dragon_crossbow.obj	low	generic dragon crossbow; br_ meaning unclear
+obj	11335	brut_dragon_full_helm	general	dragon_armour.obj	medium	generic dragon armour family
+obj	31575	camphor_blowpipe	general	camphor_blowpipe.obj	medium	scripts across combat and general
+obj	30696	castlewars_bolt	minigames/minigame_castlewars	castlewars.obj	high	stem castlewars_
+obj	11899	castlewars_range_top	minigames/minigame_castlewars	castlewars.obj	high	stem castlewars_; cw_shop dbrow
+obj	31106	confliction_gauntlets	general	confliction_gauntlets.obj	medium	single script general; skill dbrows
+obj	29605	deadman_ags	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	28537	deadman_blighted_ags	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29599	deadman_blighted_dark_bow	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	28534	deadman_blighted_dragon_claws	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	28547	deadman_blighted_tumekens_shadow	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	28549	deadman_blighted_tumekens_shadow_uncharged	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	28540	deadman_blighted_twisted_bow	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29602	deadman_blighted_volatile_staff	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29611	deadman_darkbow	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	33038	deadman_dogsword	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29615	deadman_ma2_guthix_cape	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29617	deadman_ma2_saradomin_cape	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29613	deadman_ma2_zamorak_cape	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	29609	deadman_nightmare_staff_volatile	minigames/minigame_deadman	deadman.obj	high	stem deadman_
+obj	22954	devout_boots	minigames/minigame_karuulm	karuulm.obj	medium	Karuulm slayer boots set with brimstone
+obj	28951	dizanas_quiver_charged	minigames/minigame_colosseum	colosseum.obj	high	Colosseum reward; colosseum scripts
+obj	28953	dizanas_quiver_charged_trouver	minigames/minigame_colosseum	colosseum.obj	high	Colosseum reward family
+obj	28955	dizanas_quiver_infinite	minigames/minigame_colosseum	colosseum.obj	high	Colosseum reward; script minigame_colosseum
+obj	28957	dizanas_quiver_infinite_trouver	minigames/minigame_colosseum	colosseum.obj	high	Colosseum reward family
+obj	28947	dizanas_quiver_uncharged	minigames/minigame_colosseum	colosseum.obj	high	Colosseum reward; script minigame_colosseum
+obj	28949	dizanas_quiver_uncharged_trouver	minigames/minigame_colosseum	colosseum.obj	high	Colosseum reward family
+obj	21946	dragon_bolts_enchanted_diamond	skill_combat	combat.obj	high	single script skill_combat; ammo dbrow
+obj	21948	dragon_bolts_enchanted_dragonstone	skill_combat	combat.obj	high	single script skill_combat
+obj	21942	dragon_bolts_enchanted_emerald	skill_combat	combat.obj	high	single script skill_combat
+obj	21934	dragon_bolts_enchanted_jade	skill_combat	combat.obj	high	single script skill_combat
+obj	21950	dragon_bolts_enchanted_onyx	skill_combat	combat.obj	high	single script skill_combat
+obj	21932	dragon_bolts_enchanted_opal	skill_combat	combat.obj	high	single script skill_combat
+obj	21936	dragon_bolts_enchanted_pearl	skill_combat	combat.obj	high	single script skill_combat
+obj	21944	dragon_bolts_enchanted_ruby	skill_combat	combat.obj	high	scripts skill_combat; ammo dbrow
+obj	21940	dragon_bolts_enchanted_sapphire	skill_combat	combat.obj	high	single script skill_combat
+obj	21938	dragon_bolts_enchanted_topaz	skill_combat	combat.obj	high	single script skill_combat
+obj	11840	dragon_boots	general	dragon_armour.obj	medium	scripts across cox, godwars, drop tables
+obj	21892	dragon_platebody	general	dragon_armour.obj	medium	generic dragon armour family
+obj	4585	dragon_plateskirt	general	dragon_armour.obj	medium	scripts across four features
+obj	30957	earthbound_tecpatl	skill_combat	combat.obj	medium	single script skill_combat
+obj	28945	echo_boots	general	echo_boots.obj	medium	scripts combat and general
+obj	29004	eclipse_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29049	eclipse_moon_chestplate_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29031	eclipse_moon_chestplate_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29010	eclipse_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29055	eclipse_moon_helm_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29035	eclipse_moon_helm_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29007	eclipse_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29052	eclipse_moon_tassets_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	29033	eclipse_moon_tassets_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moon armour set; Perilous Moons reward
+obj	20520	elderchaos_bottom	drop_tables	drop_tables.obj	medium	single script drop_tables; chaos druid drop
+obj	27117	elderchaos_bottom_pretty	drop_tables	drop_tables.obj	medium	stem elderchaos; keep family together
+obj	24664	ancestral_hat_twisted	minigames/minigame_cox	cox.obj	medium	stem ancestral_; twisted variant of cox unique
+obj	21018	ancestral_hat	minigames/minigame_cox	cox.obj	high	stem ancestral_; script minigame_cox; cox unique dbrow
+obj	21024	ancestral_robe_bottom	minigames/minigame_cox	cox.obj	high	stem ancestral_; script minigame_cox; cox unique dbrow
+obj	24668	ancestral_robe_bottom_twisted	minigames/minigame_cox	cox.obj	medium	stem ancestral_; twisted variant of cox unique
+obj	21021	ancestral_robe_top	minigames/minigame_cox	cox.obj	high	stem ancestral_; script minigame_cox; cox unique dbrow
+obj	24666	ancestral_robe_top_twisted	minigames/minigame_cox	cox.obj	medium	stem ancestral_; twisted variant of cox unique
+obj	32879	aquanite_hopper	general	aquanite_hopper.obj	low	skill dbrows only; no owning feature
+obj	22109	avas_assembler	general	avas_assembler.obj	medium	scripts across lost property, general_use, combat
+obj	27374	avas_assembler_masori	general	avas_assembler.obj	medium	same family as avas_assembler
+obj	31088	avernic_treads	general	avernic_treads.obj	medium	skill dbrows only; no owning feature
+obj	31093	avernic_treads_magic	general	avernic_treads.obj	medium	same family as avernic_treads
+obj	31097	avernic_treads_max	general	avernic_treads.obj	medium	single script general; avernic family
+obj	31091	avernic_treads_melee	general	avernic_treads.obj	medium	same family as avernic_treads
+obj	31095	avernic_treads_melee_magic	general	avernic_treads.obj	medium	same family as avernic_treads
+obj	31094	avernic_treads_melee_ranged	general	avernic_treads.obj	medium	same family as avernic_treads
+obj	31092	avernic_treads_ranged	general	avernic_treads.obj	medium	same family as avernic_treads
+obj	31096	avernic_treads_ranged_magic	general	avernic_treads.obj	medium	same family as avernic_treads
+obj	11836	bandos_boots	areas/area_godwars	godwars.obj	high	single script area_godwars; godwars_unique dbrow
+obj	11832	bandos_chestplate	areas/area_godwars	godwars.obj	high	scripts area_godwars; godwars_unique dbrow
+obj	11834	bandos_skirt	areas/area_godwars	godwars.obj	high	scripts area_godwars; godwars_unique dbrow
+obj	10551	barbassault_penance_fighter_torso	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault_; Penance Fighter torso
+npc	10568	tempoross_harpoonfish_fishingspot_south	skill_fishing	fishing.npc	medium	fishing spot goes to skill folder; real data

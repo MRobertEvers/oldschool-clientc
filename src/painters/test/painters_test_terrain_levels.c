@@ -3,7 +3,7 @@
  * per-tile terrain-mesh set.
  *
  * Reference semantics (rev-239 class112 + Client-TS, verified side by side in
- * docs/ORANGE_WEDGE.md §14): FLOFLAG_VIS_BELOW lowers a tile's DRAW LEVEL to 0
+ * docs/ORANGE_WEDGE.md §14, in git history): FLOFLAG_VIS_BELOW lowers a tile's DRAW LEVEL to 0
  * — the reference's renderLevel (method4161), our visible_gte_level — and
  * nothing else. The mesh stays on its own level's tile and pops in its own
  * traversal slot, after the tile below fully retires. The level mask (roof
@@ -25,6 +25,7 @@
  *
  * Build/run: make -C src test-painters-terrain-levels
  */
+#include "painters/test/painters_test_planes.h"
 #include "painters/painters.h"
 /* For scenery_sort_ready_batch — the reference batch order is unit-tested on
  * the helper directly (see test_ready_batch_sorts_by_far_corner). */
@@ -86,6 +87,7 @@ static struct Painter*
 make_painter(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     assert(p && "painter_new");
     painter_set_draw_distance(p, SCENE);
     return p;
@@ -137,7 +139,7 @@ entity_emits(
         struct PaintersElementCommand* c = &buf->commands[i];
         if( c->_bf_kind != PNTR_CMD_ELEMENT )
             continue;
-        if( (int)c->_entity._bf_entity != entity )
+        if( painter_command_element_id(c) != entity )
             continue;
         if( first_index && *first_index < 0 )
             *first_index = i;
@@ -158,21 +160,15 @@ apply_link_below_for_column(
     int sx,
     int sz)
 {
-    struct PaintersTile parked = *painter_tile_at(painter, sx, sz, 0);
     int level;
 
-    for( level = 0; level < LEVELS - 1; level++ )
-        painter_tile_copyto(painter, sx, sz, level + 1, sx, sz, level);
-
-    *painter_tile_at(painter, sx, sz, 3) = parked;
-    painters_tile_set_paintgrid_level(painter_tile_at(painter, sx, sz, 3), 3);
-    painter_tile_set_bridge(painter, sx, sz, 0, sx, sz, 3);
+    painter_tile_push_down_column(painter, sx, sz);
 
     /*
      * The draw-level pass is part of the same LINK_BELOW handling and must not
-     * be left out: `painter_tile_copyto` deliberately does NOT move
-     * visible_gte_level, so without this the pushed-down deck keeps the source
-     * level's value and a level-0 mask hides the tile it just became. The
+     * be left out: `painter_tile_push_down_column` carries each tile's
+     * visible_gte_level with it unchanged, so without this the pushed-down deck
+     * keeps the source level's value and a level-0 mask hides the tile it just became. The
      * builder recomputes it for every grid level from the SOURCE level's
      * settings — `src = g < 3 ? g + 1 : 0` under a bridge — which is what puts
      * the deck at draw level 0.
@@ -192,7 +188,7 @@ apply_link_below_for_column(
  * Both references move the whole tile record rather than its parts —
  * Client-TS `World.pushDown` reassigns the `Square` objects (which own
  * groundDecor, walls, locs and ground), and `class112.method3884` relinks the
- * per-tile arrays wholesale. Ours is `painter_tile_copyto`, which copies the
+ * per-tile arrays wholesale. Ours is `painter_tile_push_down_column`, which moves the
  * struct. A decor left behind on the level it came from would be drawn at the
  * wrong depth, or under a mask that hides it entirely — the same class of
  * defect VIS_BELOW had. 45,536 ground-decor locs sit on LINK_BELOW columns in
@@ -212,9 +208,9 @@ test_link_below_carries_ground_decor(void)
     painter_add_ground_decor(p, 4, 4, 1, deck_entity);
     apply_link_below_for_column(p, 4, 4);
 
-    expect(painter_tile_at(p, 4, 4, 0)->ground_decor >= 0,
+    expect(painters_test_tile(p, 4, 4, 0).ground_decor >= 0,
            "grid level 0 now holds a ground decor");
-    expect(painter_tile_at(p, 4, 4, 1)->ground_decor < 0,
+    expect(painters_test_tile(p, 4, 4, 1).ground_decor < 0,
            "and cache level 1's slot no longer does");
 
     /* And it reaches the command stream: the deck is what the player walks on,
@@ -224,8 +220,7 @@ test_link_below_carries_ground_decor(void)
     expect(entity_emits(buf, deck_entity, &deck_index) == 1,
            "the decor is emitted exactly once, from the pushed-down tile");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -257,8 +252,7 @@ test_bridge_underpass_draws_no_decor(void)
     expect(entity_emits(buf, under_entity, NULL) == 0,
            "the underpass decor is not emitted (reference class112:792-812)");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -296,13 +290,12 @@ test_vis_below_reveals_the_tiles_ground_decor(void)
     expect(entity_emits(buf, plain_entity, NULL) == 0,
            "an unflagged neighbour's level-1 decor stays masked away");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
 /*
- * The Inferno glyph-wall case, docs/ORANGE_WEDGE.md §24: a multi-tile loc
+ * The Inferno glyph-wall case, docs/ORANGE_WEDGE.md §24 (git history): a multi-tile loc
  * must NOT hold the static 1x1 locs on its own farther footprint tiles
  * hostage.
  *
@@ -358,8 +351,7 @@ test_stack_base_does_not_defer_static_locs(void)
     if( wall_i >= 0 && obj_i >= 0 )
         expect(obj_i < wall_i, "the dynamic 1x1 draws before the wall too — no containment");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -378,7 +370,6 @@ test_ready_batch_sorts_by_far_corner(void)
     /* All three share tile (4,4): the wall covers it, the 1x1s sit on it. */
     int wall = painter_add_normal_scenery_ex(p, 2, 4, 0, 910, 3, 4, 0, 0); /* far corner z=7 */
     int near_1x1 = painter_add_normal_scenery_ex(p, 4, 4, 0, 911, 1, 1, 0, 0);
-    struct PaintersTile* tile = painter_tile_at(p, 4, 4, 0);
     struct TilePaint tp = { 0 };
     int order[3];
     int count = 0;
@@ -387,14 +378,14 @@ test_ready_batch_sorts_by_far_corner(void)
 
     printf("the chain sorts farthest-corner-first, once per paint, spans riding along\n");
 
-    for( int32_t sn = tile->scenery_head; sn != -1; sn = p->scenery_pool[sn].next )
+    for( int32_t sn = painters_test_tile(p, 4, 4, 0).scenery_head; sn != -1; sn = p->scenery_pool[sn].next )
         if( p->scenery_pool[sn].element_idx == wall )
             span_of_wall_before = p->scenery_pool[sn].span;
 
     /* Camera (4,1): keys — wall max(4-2,4-4)+max(1-4,7-1)=2+6=8;
      * near_1x1 0+3=3. Wall must come first. */
-    scenery_chain_sort_once(p, tile, &tp, 4, 1);
-    for( int32_t sn = tile->scenery_head; sn != -1 && count < 3;
+    scenery_chain_sort_once(p, painters_test_tile(p, 4, 4, 0).scenery_head, &tp, 4, 1);
+    for( int32_t sn = painters_test_tile(p, 4, 4, 0).scenery_head; sn != -1 && count < 3;
          sn = p->scenery_pool[sn].next )
     {
         order[count++] = p->scenery_pool[sn].element_idx;
@@ -409,14 +400,14 @@ test_ready_batch_sorts_by_far_corner(void)
     /* Idempotence: reverse the chain payloads by hand, call again — the latch
      * must make it a no-op. */
     {
-        int32_t head = tile->scenery_head;
+        int32_t head = painters_test_tile(p, 4, 4, 0).scenery_head;
         int16_t e0 = p->scenery_pool[head].element_idx;
         p->scenery_pool[head].element_idx =
             p->scenery_pool[p->scenery_pool[head].next].element_idx;
         p->scenery_pool[p->scenery_pool[head].next].element_idx = e0;
     }
-    scenery_chain_sort_once(p, tile, &tp, 4, 1);
-    expect((int)p->scenery_pool[tile->scenery_head].element_idx == near_1x1,
+    scenery_chain_sort_once(p, painters_test_tile(p, 4, 4, 0).scenery_head, &tp, 4, 1);
+    expect((int)p->scenery_pool[painters_test_tile(p, 4, 4, 0).scenery_head].element_idx == near_1x1,
            "second call is a no-op — no re-sort within one paint");
 
     painter_free(p);
@@ -492,8 +483,7 @@ test_emission_is_from_own_level_and_ordered(void)
     if( n0 == 1 && n1 == 1 )
         expect(i0 < i1, "mesh 0 first, mesh 1 after — the floor above draws on top");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -517,8 +507,7 @@ test_empty_set_emits_nothing(void)
     n = terrain_emits(buf, 4, 4, 1, NULL);
     expect(n == 0, "no command for the emptied level");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -570,8 +559,7 @@ test_depth_collector_emits_visible_models_once(void)
     expect(entity_emits(buf, scenery, NULL) == 1,
            "opposite camera still emits scenery once");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -607,8 +595,7 @@ test_flagged_tile_survives_a_level_mask(void)
     expect(terrain_emits(buf, 6, 4, 1, NULL) == 0,
            "an unflagged neighbour's mesh 1 is still masked away");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 }
 
@@ -624,7 +611,7 @@ test_flagged_tile_survives_a_level_mask(void)
  * quadrant) before the queue drains and the next seed is taken. The box then
  * paints one corner at a time and the distance sequence restarts at ~2R three
  * times — a near tile of the first quadrant emitted ahead of a far tile of the
- * next. See docs/painter_bucket_vs_world3d.md, "Why the bulk push".
+ * next. See docs/archive/2026-06/painter_bucket_vs_world3d.md, "Why the bulk push".
  */
 static void
 test_bucket_emits_one_globally_distance_ordered_sweep(void)
@@ -632,6 +619,7 @@ test_bucket_emits_one_globally_distance_ordered_sweep(void)
 #define ORDER_SCENE 24
 #define ORDER_CAM 12
     struct Painter* p = painter_new(ORDER_SCENE, ORDER_SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, ORDER_SCENE);
     struct PaintersBuffer* buf = painter_buffer_new();
     int prev = -1;
     int runs = 1;
@@ -671,15 +659,14 @@ test_bucket_emits_one_globally_distance_ordered_sweep(void)
         printf("       (%d monotone runs over %d tiles: the box painted %d corners in turn)\n",
                runs, emitted, runs);
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 #undef ORDER_SCENE
 #undef ORDER_CAM
 }
 
 /*
- * The QBD arena seam, docs/qbd_toridraw_streaks_debug.md "platform strip".
+ * The QBD arena seam, docs/archive/2026-08/qbd_toridraw_streaks_debug.md "platform strip".
  *
  * The arena floor is two 12x18 plane-0 locs that meet on one column, and the
  * camera can come to rest on that column. A tile with `sx == camera_sx` is
@@ -697,7 +684,12 @@ test_bucket_emits_one_globally_distance_ordered_sweep(void)
  * ground running up over the platform.
  *
  * What makes the wait unnecessary: the blocking loc reaches CLOSER to the eye
- * than the tile being held, so it is drawn nearer than that tile regardless.
+ * than the tile being held, so it is drawn nearer than that tile regardless —
+ * and it lies BESIDE the seam column's line of sight, not behind it (the
+ * lateral gate, bucket_gate_blocks). The two floor tiles diagonally in front
+ * of each loc's near corner, (13,7) and (19,7), are a different case: the loc
+ * is behind them along the view ray, so the reference order (loc first, then
+ * their floor) is the right one, and the sweep is allowed to dip there.
  */
 static void
 test_seam_between_two_large_locs_keeps_the_sweep(void)
@@ -706,14 +698,14 @@ test_seam_between_two_large_locs_keeps_the_sweep(void)
 #define SEAM_CAM_X 16
 #define SEAM_CAM_Z 4
     struct Painter* p = painter_new(SEAM_SCENE, SEAM_SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SEAM_SCENE);
     struct PaintersBuffer* buf = painter_buffer_new();
     const int west_loc = 1300;
     const int east_loc = 1301;
     int east_i = -1;
-    int prev = -1;
-    int runs = 1;
     int emitted = 0;
-    int worst_after_east = -1;
+    int seam_after_east = 0;
+    int late_beside_or_behind = 0;
     int x, z;
 
     printf("a floor column on the seam of two large locs still sweeps farthest-first\n");
@@ -743,32 +735,108 @@ test_seam_between_two_large_locs_keeps_the_sweep(void)
         tx = (int)buf->commands[i]._terrain._bf_terrain_x;
         tz = (int)buf->commands[i]._terrain._bf_terrain_z;
         d = abs(tx - SEAM_CAM_X) + abs(tz - SEAM_CAM_Z);
-        if( prev >= 0 && d > prev )
-            runs++;
-        prev = d;
         emitted++;
-        if( east_i >= 0 && i > east_i && d > worst_after_east )
-            worst_after_east = d;
+        if( east_i < 0 || i < east_i )
+            continue;
+        /* The defect: the seam column's own floor, under the west loc and
+         * farther out than the east loc's release ring (5), emitted after
+         * it. The two seam tiles at rings 4 and 5 are nearer than or level
+         * with the loc and rightly follow it. */
+        if( tx == SEAM_CAM_X && tz >= 8 && tz <= 23 && d > 5 )
+            seam_after_east++;
+        /* Anything farther than the east loc's release ring (5) that is
+         * beside or behind the locs' rows. Rows south of the locs (tz < 8)
+         * are in front of them along the view ray and may legitimately wait. */
+        if( d > 5 && tz >= 8 )
+        {
+            late_beside_or_behind++;
+            printf("       (floor (%d,%d) d=%d emitted after the east loc)\n", tx, tz, d);
+        }
     }
 
     expect(emitted > 0, "the box emitted terrain at all");
-    expect(runs == 1, "terrain distance never increases across the seam");
-    if( runs != 1 )
-        printf("       (%d monotone runs over %d tiles: the seam column ran late)\n",
-               runs, emitted);
-    /* The east loc's nearest footprint tile is (17,8), five rings out. Nothing
-     * farther than that may still be waiting when it is drawn. */
-    expect(worst_after_east <= 5,
-           "no floor farther than the east loc's own ring is emitted after it");
-    if( worst_after_east > 5 )
-        printf("       (floor at distance %d emitted after the east loc)\n", worst_after_east);
+    expect(east_i >= 0, "the east loc is emitted");
+    expect(seam_after_east == 0, "the seam column's floor all precedes the east loc");
+    if( seam_after_east )
+        printf("       (%d seam tiles ran late)\n", seam_after_east);
+    expect(late_beside_or_behind == 0,
+           "no floor beside or behind the locs, farther than the east loc's ring, follows it");
 
-    free(buf->commands);
-    free(buf);
+    painter_buffer_free(buf);
     painter_free(p);
 #undef SEAM_SCENE
 #undef SEAM_CAM_X
 #undef SEAM_CAM_Z
+}
+
+/*
+ * The other half of the seam exception's contract (2026-08-19, ToB Xarpus /
+ * Maiden): a large loc that sits BEHIND a tile along the view ray must still
+ * be emitted before that tile's ground, however near the loc's nearest corner
+ * reaches in Manhattan terms.
+ *
+ * Eye at (16,4) looking up +z. A 6x5 loc at x[10,15] z[28,32] has its nearest
+ * footprint tile (15,28) at ring 25, but the floor directly in front of its
+ * z=28 row — (10..13, 27), rings 26..29 — is nearer the eye in depth and sits
+ * under the loc on screen. Every floor tile in the loc's x band with z < 28
+ * must therefore be emitted AFTER the loc. The first seam exception relaxed
+ * those tiles' north gate (the loc "reached nearer"), painted them first, and
+ * the loc's tall far part landed on top of them.
+ */
+static void
+test_loc_behind_a_tile_in_depth_is_emitted_first(void)
+{
+#define BEHIND_SCENE 32
+#define BEHIND_CAM_X 16
+#define BEHIND_CAM_Z 4
+    struct Painter* p = painter_new(BEHIND_SCENE, BEHIND_SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, BEHIND_SCENE);
+    struct PaintersBuffer* buf = painter_buffer_new();
+    const int ledge = 1400;
+    int ledge_i = -1;
+    int floor_before_ledge = 0;
+    int floor_in_front = 0;
+    int x, z;
+
+    printf("a loc behind a tile along the view ray is emitted before that tile's floor\n");
+    painter_set_draw_distance(p, BEHIND_SCENE);
+    for( x = 0; x < BEHIND_SCENE; x++ )
+        for( z = 0; z < BEHIND_SCENE; z++ )
+        {
+            painter_tile_set_terrain_levels(p, x, z, 0, 1u << 0);
+            painter_tile_set_terrain_levels(p, x, z, 1, 0);
+            painter_tile_set_terrain_levels(p, x, z, 2, 0);
+            painter_tile_set_terrain_levels(p, x, z, 3, 0);
+        }
+    painter_add_normal_scenery_ex(p, 10, 28, 0, ledge, 6, 5, 0, PNTR_SCENERY_STACK_BASE);
+
+    painter_paint_bucket(p, buf, BEHIND_CAM_X, BEHIND_CAM_Z, 0);
+
+    expect(entity_emits(buf, ledge, &ledge_i) == 1, "the ledge is emitted exactly once");
+    for( int i = 0; i < buf->command_count; i++ )
+    {
+        int tx, tz;
+        if( buf->commands[i]._bf_kind != PNTR_CMD_TERRAIN )
+            continue;
+        tx = (int)buf->commands[i]._terrain._bf_terrain_x;
+        tz = (int)buf->commands[i]._terrain._bf_terrain_z;
+        if( tx < 10 || tx > 15 || tz >= 28 || tz < BEHIND_CAM_Z )
+            continue;
+        floor_in_front++;
+        if( ledge_i >= 0 && i < ledge_i )
+            floor_before_ledge++;
+    }
+    expect(floor_in_front > 0, "the box emitted the floor in front of the ledge");
+    expect(floor_before_ledge == 0, "no floor in front of the ledge is emitted before it");
+    if( floor_before_ledge )
+        printf("       (%d of %d floor tiles in front of the ledge emitted before it)\n",
+               floor_before_ledge, floor_in_front);
+
+    painter_buffer_free(buf);
+    painter_free(p);
+#undef BEHIND_SCENE
+#undef BEHIND_CAM_X
+#undef BEHIND_CAM_Z
 }
 
 int
@@ -787,6 +855,7 @@ main(void)
     test_ready_batch_sorts_by_far_corner();
     test_bucket_emits_one_globally_distance_ordered_sweep();
     test_seam_between_two_large_locs_keeps_the_sweep();
+    test_loc_behind_a_tile_in_depth_is_emitted_first();
 
     if( g_failures )
     {

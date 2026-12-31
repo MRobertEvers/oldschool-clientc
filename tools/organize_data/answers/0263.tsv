@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	14291	pest_watchtower_support_mid	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; placed pestcontrol
+loc	14295	pest_watchtower_support_right_shape8_top_corner	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; placed pestcontrol
+loc	14292	pest_watchtower_support_shape8	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; placed pestcontrol
+loc	14293	pest_watchtower_support_shape8_straight	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; placed pestcontrol
+loc	14294	pest_watchtower_support_shape8_top_corner	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; placed pestcontrol
+loc	26821	pet_icon	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east
+loc	5788	pew_lumbridge	areas/lumbridge	lumbridge.loc	high	stem lumbridge; placed lumbridge
+loc	12140	pew_varrock	areas/varrock	varrock.loc	medium	stem varrock
+loc	11669	phasmatys_barrel	areas/area_port_phasmatys	port_phasmatys.loc	medium	stem phasmatys
+loc	40700	phoenix_burnt_grass_1	stay	-	medium	scattered placement; unclear area
+loc	23730	sos_death_door_face_mirr_open	doors	doors.loc	medium	follows owner doors; no area
+loc	40701	phoenix_burnt_grass_2	stay	-	medium	scattered placement; unclear area
+loc	40702	phoenix_burnt_grass_3	stay	-	medium	scattered placement; unclear area
+loc	40703	phoenix_burnt_grass_4	stay	-	medium	scattered placement; unclear area
+loc	680	piano_a	general	piano.loc	high	placed in several areas
+loc	681	piano_normal	general	piano.loc	high	placed in several areas
+loc	796	pier	general	pier.loc	high	pier family; many areas
+loc	797	pier2	general	pier.loc	high	pier family; many areas
+loc	798	pier3	general	pier.loc	high	pier family; many areas
+loc	800	pier2_edge	general	pier.loc	high	pier family; many areas
+loc	812	pier2_edge_hillskew_mirror	general	pier.loc	high	pier family; many areas
+loc	802	pier2_edge_mirror	general	pier.loc	high	pier family; many areas
+loc	810	pier2_hillskew_edge	general	pier.loc	high	pier family; many areas
+loc	801	pier3_edge	general	pier.loc	high	pier family; many areas
+loc	803	pier3_edge_mirror	general	pier.loc	high	pier family; many areas
+loc	811	pier3_hillskew_edge	general	pier.loc	high	pier family; many areas
+loc	808	pier_broken	general	pier.loc	high	pier family; many areas
+loc	809	pier_broken_mirror	general	pier.loc	high	pier family; many areas
+loc	815	pier_edge	general	pier.loc	high	pier family; many areas
+loc	10837	pier_edge_mirror	general	pier.loc	high	pier family; many areas
+loc	804	pier_half	general	pier.loc	high	pier family; many areas
+loc	805	pier_half2	general	pier.loc	high	pier family; many areas
+loc	807	pier_half2_mirror	general	pier.loc	high	pier family; many areas
+loc	806	pier_half_mirror	general	pier.loc	high	pier family; many areas
+loc	799	pier_hillskew	general	pier.loc	high	pier family; many areas
+loc	5242	pier_ladder_inactive	areas/area_fishing_platform	fishing_platform.loc	medium	placed fishing platform
+loc	814	pier_rail	general	pier.loc	high	pier family; many areas
+loc	9511	pier_rail_broke	general	pier.loc	high	pier family; many areas
+loc	9139	pier_rail_double	general	pier.loc	high	pier family; many areas
+loc	5611	pier_rail_tall	general	pier.loc	high	pier family; many areas
+loc	5612	pier_rail_tall2	general	pier.loc	high	pier family; many areas
+loc	5906	pier_rail_tall3	general	pier.loc	high	pier family; many areas
+loc	816	pier_shadow_on_water	general	pier.loc	high	pier family; many areas
+loc	58589	pile_fish01_default01	stay	-	medium	unplaced; no evidence
+loc	33407	pile_of_buckets	stay	-	medium	unplaced; no evidence
+loc	54932	pillar_alchemist01_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54847	pillar_aldarin01_city01_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54848	pillar_aldarin01_city01_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52527	pillar_civitas01_city01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52530	pillar_civitas01_city02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52532	pillar_civitas01_city03	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52534	pillar_civitas01_city04	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52539	pillar_civitas01_city05	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52528	pillar_civitas01_city01_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52529	pillar_civitas01_city01_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52531	pillar_civitas01_city02_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52535	pillar_civitas01_city04_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52537	pillar_civitas01_city04_higher02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52536	pillar_civitas01_city04_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52538	pillar_civitas01_city04_lower02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52543	pillar_civitas01_city05_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52544	pillar_civitas01_city05_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52545	pillar_civitas01_city05_lower01_notes01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52546	pillar_civitas01_city05_lower01_notes02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52542	pillar_civitas01_city05_small	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52548	pillar_civitas01_city06_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52549	pillar_civitas01_city06_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52490	pillar_civitas01_colosseum01	minigames/minigame_colosseum	colosseum.loc	medium	stem colosseum; placed colosseum
+loc	52492	pillar_civitas01_colosseum01_small01	minigames/minigame_colosseum	colosseum.loc	medium	stem colosseum; placed colosseum
+loc	52116	pillar_civitas01_museum01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52118	pillar_civitas01_museum03	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52550	pillar_civitas01_palace01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52560	pillar_civitas01_palace05	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52565	pillar_civitas01_palace07	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+npc	3039	goblin_unarmed_melee_in_3	npc	goblin.npc	medium	generic goblin; real data
+loc	52559	pillar_civitas01_palace04_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52561	pillar_civitas01_palace05_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52562	pillar_civitas01_palace05_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52564	pillar_civitas01_palace06_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52569	pillar_civitas01_palace08_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52568	pillar_civitas01_palace08_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52401	pillar_civitas01_temple01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	44207	pillar_column_osmumten01	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44208	pillar_column_osmumten02	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44209	pillar_column_osmumten03	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44210	pillar_column_osmumten04	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	56319	pillar_demonic01_spike	general	pillar_demonic.loc	medium	placed in two areas
+loc	56320	pillar_demonic01_spike01	general	pillar_demonic.loc	medium	placed in two areas
+obj	32967	cargo_crate_books_port_piscarilius_1	sailing	cargo_crates_bas.obj	high	cargo crate; name family sailing
+loc	56321	pillar_demonic01_spike02	general	pillar_demonic.loc	medium	placed in two areas
+loc	56322	pillar_demonic01_spike03	general	pillar_demonic.loc	medium	placed in two areas
+loc	56323	pillar_demonic01_spike04	general	pillar_demonic.loc	medium	placed in two areas
+loc	60903	pillar_drakan01_ruined01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60904	pillar_drakan01_ruined02	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60905	pillar_drakan01_ruined03	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61452	pillar_drakan02_broken01	stay	-	medium	drakan stem; area unclear
+loc	61450	pillar_drakan02_default01	stay	-	medium	drakan stem; area unclear
+loc	61451	pillar_drakan02_default02	stay	-	medium	drakan stem; area unclear
+loc	61526	pillar_drakan02_default01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	name says darkmeyer
+loc	47322	pillar_museum01_tall01	stay	-	medium	unplaced museum pillar
+loc	48432	pillar_strangler01_city01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48434	pillar_strangler01_city02	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48436	pillar_strangler01_city03	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48438	pillar_strangler01_city04	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48433	pillar_strangler01_city01_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48435	pillar_strangler01_city02_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48437	pillar_strangler01_city03_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48439	pillar_strangler01_city04_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48418	pillar_strangler01_symbol01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48420	pillar_strangler01_symbol02	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48422	pillar_strangler01_symbol03	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48424	pillar_strangler01_symbol04	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48419	pillar_strangler01_symbol01_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48421	pillar_strangler01_symbol02_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48423	pillar_strangler01_symbol03_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48425	pillar_strangler01_symbol04_damaged01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48444	pillar_strangler01_temple01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48445	pillar_strangler01_temple02	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48446	pillar_strangler01_temple03	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48447	pillar_strangler01_temple04	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48426	pillar_strangler02_broken01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48427	pillar_strangler02_broken02	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48428	pillar_strangler02_broken03	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48429	pillar_strangler02_broken04	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48440	pillar_strangler02_city01_broken01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48441	pillar_strangler02_city01_broken02	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48442	pillar_strangler02_city01_broken03	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48443	pillar_strangler02_city01_broken04	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48430	pillar_strangler02_rubble01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48431	pillar_strangler02_rubble02	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	48452	pillar_strangler05_ruined01	areas/area_stranglewood	stranglewood.loc	medium	strangler stem; placed stranglewood
+loc	44204	pillar_support01_osmumten01	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44205	pillar_support01_osmumten02	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44129	pillar_swamp_desert01	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44130	pillar_swamp_desert02	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44131	pillar_swamp_desert03	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	44132	pillar_swamp_desert04	areas/area_desert	desert.loc	high	osmumten/desert stem; placed desert
+loc	54411	pillar_twilight01_combined02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54417	pillar_twilight01_combined04	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54406	pillar_twilight01_palace01_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54407	pillar_twilight01_palace01_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54409	pillar_twilight01_palace02_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54410	pillar_twilight01_palace02_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54412	pillar_twilight01_palace03_higher01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54413	pillar_twilight01_palace03_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54416	pillar_twilight01_palace04_lower01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57510	pillar_zema01_city01_broken02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57574	pillar_zema01_overgrown01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57575	pillar_zema01_overgrown02	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57576	pillar_zema01_overgrown001_3x3	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57577	pillar_zema01_overgrown02_3x3	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57578	pillar_zema01_trunk01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	20874	pillory_railing_wall	general	pillory.loc	high	placed in several areas
+loc	20875	pillory_railing_wall_center	general	pillory.loc	high	placed in several areas
+loc	55094	pillow_aldarin01_default01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	55095	pillow_aldarin01_stack01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	54446	pillow_twilight01_default	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57205	pillow_varlamore01_blue01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52436	pillow_varlamore01_default01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57207	pillow_varlamore01_orange01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	52437	pillow_varlamore01_stack01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57206	pillow_varlamore01_stack01_blue01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	57208	pillow_varlamore01_stack01_orange01	areas/area_varlamore	varlamore.loc	medium	varlamore stem; placed varlamore
+loc	9302	pinball_chicane_lft	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9304	pinball_chicane_middle	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9303	pinball_chicane_rht	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9300	pinball_first_track	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+varp	1011	varp_vm_displays	areas/varrock	varrock.varp	medium	vm_ varbits; varrock museum
+loc	9298	pinball_high_purple_wall	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9312	pinball_large_buzzer_quarter_blue	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9311	pinball_large_buzzer_quarter_green	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9296	pinball_low_purple_wall	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9297	pinball_low_purple_wall_filler	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	8995	pinball_post_coal	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9259	pinball_post_essence	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9080	pinball_post_fishing	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	8994	pinball_post_iron	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	8983	pinball_post_tree	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9307	pinball_purple_low_wall_end	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9308	pinball_roof_top	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9309	pinball_roof_top_decor	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9310	pinball_roof_top_diag	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9301	pinball_side_loop	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	9299	pinball_tunnel_hole	macro_pinball	macro_pinball.loc	high	pinball macro event objects
+loc	1261	pineneedles	areas/varrock	varrock.loc	medium	placed varrock only
+loc	876	pipe+drain	general	pipe.loc	medium	placed in several areas
+loc	11409	pipe_with_rope	stay	-	medium	unplaced; no evidence
+loc	11410	pipe_with_rope_anim	stay	-	medium	unplaced; no evidence
+loc	61440	pipes_drakan01_lab01	stay	-	medium	drakan stem; area unclear
+loc	61439	pipes_drakan01_wallpipes01	stay	-	medium	drakan stem; area unclear
+loc	27499	mature_juniper_tree	skill_woodcutting	woodcutting.loc	high	tree; juniper table owner woodcutting
+loc	61441	pipes_drakan02_lab01	stay	-	medium	drakan stem; area unclear
+loc	61442	pipes_drakan03_lab0	stay	-	medium	drakan stem; area unclear
+loc	61443	pipes_drakan03_lab0_offset	stay	-	medium	drakan stem; area unclear
+loc	60059	pirate_barrel	stay	-	medium	pirate props; scattered, no owner
+loc	60062	pirate_chain	stay	-	medium	pirate props; scattered, no owner
+loc	60054	pirate_crate_1	stay	-	medium	pirate props; scattered, no owner
+loc	60060	pirate_crate_empty	stay	-	medium	pirate props; scattered, no owner
+loc	60052	pirate_fish_table	stay	-	medium	pirate props; scattered, no owner
+loc	60053	pirate_fish_table_offset	stay	-	medium	pirate props; scattered, no owner
+loc	60049	pirate_lighthouse_barrels	stay	-	medium	pirate props; scattered, no owner
+loc	60057	pirate_sacks	stay	-	medium	pirate props; scattered, no owner
+loc	60058	pirate_sacks_2	stay	-	medium	pirate props; scattered, no owner
+loc	60056	pirate_sacks_knife	stay	-	medium	pirate props; scattered, no owner
+loc	60055	pirate_sea_grave	stay	-	medium	pirate props; scattered, no owner
+loc	60061	pirate_torture_table	stay	-	medium	pirate props; scattered, no owner
+loc	15037	piratetreasure_bamboo_fence	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15038	piratetreasure_bamboo_fence2	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15035	piratetreasure_bar_wall	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15036	piratetreasure_bar_wall_window	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15040	piratetreasure_counter	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15042	piratetreasure_hanging_apron	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15034	piratetreasure_mosquito_door	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15033	piratetreasure_mosquito_wall	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15041	piratetreasure_picnicbench	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15039	piratetreasure_stool	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	15044	piratetreasure_wooden_table_small	quests/quest_piratestreasure	piratestreasure.loc	medium	stem piratetreasure; Karamja bar
+loc	27694	piscarilius_bank_rope_left	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27695	piscarilius_bank_rope_right	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27693	piscarilius_bank_rope_middle	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27696	piscarilius_bank_stairs	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27758	piscarilius_barrel	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27663	piscarilius_bed_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27664	piscarilius_bed_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27665	piscarilius_bed_03	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27666	piscarilius_bed_wooden_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27667	piscarilius_bed_wooden_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27668	piscarilius_bed_wooden_03	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27672	piscarilius_bed_wooden_04	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27669	piscarilius_bed_wooden_double_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27670	piscarilius_bed_wooden_double_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27671	piscarilius_bed_wooden_double_03	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58019	piscarilius_bed_wooden_double_large_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58020	piscarilius_bed_wooden_double_large_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58021	piscarilius_bed_wooden_double_large_03	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27726	piscarilius_bookcase	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27771	piscarilius_burglary_drawers_n	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27776	piscarilius_burglary_drawers_nw	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27773	piscarilius_burglary_drawers_s	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27772	piscarilius_burglary_drawers_se	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27774	piscarilius_burglary_drawers_sw	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27775	piscarilius_burglary_drawers_w	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27681	piscarilius_chair_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27682	piscarilius_chair_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27683	piscarilius_chair_03	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27684	piscarilius_chair_04	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27554	piscarilius_cooling_chest_open	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27754	piscarilius_crate_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	53924	luc2_mov_spiral_stairs	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	single script folder wgs
+loc	27755	piscarilius_crate_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27756	piscarilius_crate_03	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27757	piscarilius_crate_04	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27703	piscarilius_cupboard_01	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27704	piscarilius_cupboard_02	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27674	piscarilius_drawers_large	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27673	piscarilius_drawers_small	areas/area_piscarilius	piscarilius.loc	high	stem piscarilius; placed piscarilius

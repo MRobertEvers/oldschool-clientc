@@ -1,3 +1,5 @@
+#include "mem/torirs_mem.h"
+#include "mem/torimem_rscache.h"
 #include "js5.h"
 #include <assert.h>
 
@@ -14,6 +16,8 @@
 
 #define JS5_REQUEST_BUCKETS 4096u
 #define JS5_HANDSHAKE_BYTES 21u
+#define JS5_HANDSHAKE_BYTES_NO_SEEDS 5u
+#define JS5_REVISION_NO_SEEDS 1u
 #define JS5_PACKET_BYTES 4u
 #define JS5_RESPONSE_HEADER_BYTES 8u
 #define JS5_NETWORK_BLOCK_BYTES 512u
@@ -85,6 +89,8 @@ struct Js5Archive
     bool optional;
     bool master_present;
     bool reference_ready;
+    /** Invalidated with its table resident; the new table has not landed. */
+    bool reprime_pending;
     bool empty;
     bool scanning;
     bool ready;
@@ -119,6 +125,9 @@ struct Js5Client
 
     enum Js5State state;
     enum Js5Error last_error;
+    /* The archive and group the terminal error was about (-1: none). */
+    int error_archive;
+    int error_group;
     uint8_t handshake_status;
     uint8_t xor_key;
     uint16_t current_port;
@@ -158,6 +167,16 @@ struct Js5Client
     struct Js5Request* response_request;
 
     struct Js5Request* requests[JS5_REQUEST_BUCKETS];
+    /*
+     * How many requests the hash holds, and how many archives are still
+     * scanning their groups. Js5ClientTick runs on every IO pump -- several
+     * times a frame -- and with a warm cache both answers are zero for the
+     * whole session; without them every tick walked all 4096 buckets and all
+     * 256 archives to find nothing (3.5% of the Moto X's frame thread in
+     * Varrock, 2026-12-03).
+     */
+    uint32_t request_count;
+    uint32_t scanning_count;
     struct Js5RequestQueue urgent_queue;
     struct Js5RequestQueue normal_queue;
     uint32_t inflight_urgent;
@@ -196,11 +215,7 @@ static char*
 js5_string_duplicate(const char* value)
 {
     assert(value);
-    size_t size = strlen(value) + 1u;
-    char* copy = (char*)malloc(size);
-    assert(copy);
-    memcpy(copy, value, size);
-    return copy;
+    return ToriMem_Strdup(ToriMem_Net(), value);
 }
 
 static uint32_t
@@ -302,6 +317,7 @@ js5_request_hash_insert(struct Js5Client* client, struct Js5Request* request)
     uint32_t bucket = js5_request_hash(request->key);
     request->hash_next = client->requests[bucket];
     client->requests[bucket] = request;
+    client->request_count++;
 }
 
 static void
@@ -315,6 +331,8 @@ js5_request_hash_remove(struct Js5Client* client, struct Js5Request* request)
         {
             *link = request->hash_next;
             request->hash_next = NULL;
+            assert(client->request_count > 0u);
+            client->request_count--;
             return;
         }
         link = &(*link)->hash_next;
@@ -385,14 +403,7 @@ js5_completion_push(
     bool from_network)
 {
     struct Js5CompletionNode* node =
-        (struct Js5CompletionNode*)malloc(sizeof(struct Js5CompletionNode));
-    if( !node )
-    {
-        client->last_error = JS5_ERROR_NO_MEMORY;
-        client->state = JS5_STATE_FAILED;
-        return;
-    }
-    memset(node, 0, sizeof(*node));
+        (struct Js5CompletionNode*)ToriMem_Calloc(ToriMem_Net(), 1, sizeof(struct Js5CompletionNode));
     node->value.kind = kind;
     node->value.error = error;
     node->value.archive = (uint16_t)archive;
@@ -420,6 +431,8 @@ js5_terminal_error(
         client->stream = NULL;
     }
     client->last_error = error;
+    client->error_archive = archive;
+    client->error_group = group;
     client->state = JS5_STATE_FAILED;
     js5_completion_push(
         client,
@@ -440,7 +453,7 @@ js5_release_storage_data(struct Js5Client* client, uint8_t* data)
     if( client->storage.release_raw )
         client->storage.release_raw(client->storage_user, data);
     else
-        free(data);
+        free(data); /* torimem-bare: an adapter without release_raw hands out libc memory (js5.h) */
 }
 
 static void*
@@ -544,19 +557,14 @@ Js5ClientNew(
     const struct Js5StorageOps* storage,
     void* storage_user)
 {
-    if( !config || !config->host || !config->host[0] || config->revision == 0u ||
-        config->primary_port == 0u )
+    assert(config);
+    if( !config->host || !config->host[0] || config->revision == 0u || config->primary_port == 0u )
         return NULL;
 
-    struct Js5Client* client = (struct Js5Client*)calloc(1u, sizeof(struct Js5Client));
-    assert(client);
+    struct Js5Client* client =
+        (struct Js5Client*)ToriMem_Calloc(ToriMem_Net(), 1u, sizeof(struct Js5Client));
     client->config = *config;
     client->host = js5_string_duplicate(config->host);
-    if( !client->host )
-    {
-        free(client);
-        return NULL;
-    }
     client->config.host = client->host;
     client->transport_user = transport_user;
     client->storage_user = storage_user;
@@ -578,8 +586,8 @@ Js5ClientNew(
     if( !client->transport.open || !client->transport.poll_connect || !client->transport.read ||
         !client->transport.write || !client->transport.close )
     {
-        free(client->host);
-        free(client);
+        ToriMem_Free(ToriMem_Net(), client->host);
+        ToriMem_Free(ToriMem_Net(), client);
         return NULL;
     }
 
@@ -620,11 +628,16 @@ js5_archive_clear(struct Js5Client* client, struct Js5Archive* archive)
 {
     if( archive->reference )
         RSCache_ReferenceTableFree(archive->reference);
-    free(archive->group_states);
+    ToriMem_Free(ToriMem_Net(), archive->group_states);
     if( client->groups_total >= archive->total_groups )
         client->groups_total -= archive->total_groups;
     if( client->groups_valid >= archive->valid_groups )
         client->groups_valid -= archive->valid_groups;
+    if( archive->scanning )
+    {
+        assert(client->scanning_count > 0u);
+        client->scanning_count--;
+    }
     memset(archive, 0, sizeof(*archive));
 }
 
@@ -635,7 +648,7 @@ Js5ClientFree(struct Js5Client* client)
         return;
     if( client->stream )
         client->transport.close(client->transport_user, client->stream);
-    free(client->response_data);
+    ToriMem_Free(ToriMem_Net(), client->response_data);
 
     for( unsigned bucket = 0u; bucket < JS5_REQUEST_BUCKETS; bucket++ )
     {
@@ -643,7 +656,7 @@ Js5ClientFree(struct Js5Client* client)
         while( request )
         {
             struct Js5Request* next = request->hash_next;
-            free(request);
+            ToriMem_Free(ToriMem_Net(), request);
             request = next;
         }
     }
@@ -654,10 +667,10 @@ Js5ClientFree(struct Js5Client* client)
     {
         struct Js5CompletionNode* node = client->completion_first;
         client->completion_first = node->next;
-        free(node);
+        ToriMem_Free(ToriMem_Net(), node);
     }
-    free(client->host);
-    free(client);
+    ToriMem_Free(ToriMem_Net(), client->host);
+    ToriMem_Free(ToriMem_Net(), client);
 }
 
 static bool
@@ -680,7 +693,7 @@ js5_request_destroy(struct Js5Client* client, struct Js5Request* request)
     else if( request->state == JS5_REQUEST_INFLIGHT_URGENT && client->inflight_urgent > 0u )
         client->inflight_urgent--;
     js5_request_hash_remove(client, request);
-    free(request);
+    ToriMem_Free(ToriMem_Net(), request);
 }
 
 static struct Js5Request*
@@ -700,8 +713,8 @@ js5_request_new(
     if( existing )
         return existing;
 
-    struct Js5Request* request = (struct Js5Request*)calloc(1u, sizeof(*request));
-    assert(request);
+    struct Js5Request* request =
+        (struct Js5Request*)ToriMem_Calloc(ToriMem_Net(), 1u, sizeof(*request));
     request->key = key;
     request->expected_crc = crc;
     request->expected_version = version;
@@ -760,8 +773,7 @@ js5_request_promote(struct Js5Client* client, struct Js5Request* request)
         return true;
     }
 
-    urgent = (struct Js5Request*)calloc(1u, sizeof(*urgent));
-    assert(urgent);
+    urgent = (struct Js5Request*)ToriMem_Calloc(ToriMem_Net(), 1u, sizeof(*urgent));
     urgent->key = request->key;
     urgent->expected_crc = request->expected_crc;
     urgent->expected_version = request->expected_version;
@@ -792,8 +804,8 @@ static bool
 js5_group_listed(const struct Js5Archive* archive, int group)
 {
     return archive->reference && group >= 0 && group < archive->reference->archive_count &&
-           archive->reference->archives[group].index >= 0 &&
-           archive->reference->archives[group].children.count > 0;
+           RSCache_ReferenceTableHasArchive(archive->reference, group) &&
+           RSCache_ReferenceTableChildCount(archive->reference, group) > 0;
 }
 
 static void
@@ -882,19 +894,20 @@ js5_decode_reference(
 
     struct RSCache_Dat2DiskArchive packed;
     memset(&packed, 0, sizeof(packed));
-    packed.data = (char*)malloc(container_size);
-    assert(packed.data);
+    /* lib:rscache: DecryptDecompress replaces this buffer with its own on
+     * success, so either way rscache's group owns what is freed below. */
+    packed.data = (char*)RSCACHE_MALLOC(container_size);
     memcpy(packed.data, raw, container_size);
     packed.data_size = (int)container_size;
     if( !RSCache_ArchiveDecryptDecompress(&packed, NULL) )
     {
-        free(packed.data);
+        RSCACHE_FREE(packed.data);
         return NULL;
     }
 
     struct RSCache_ReferenceTable* table =
         RSCache_ReferenceTableNewDecode(packed.data, packed.data_size);
-    free(packed.data);
+    RSCACHE_FREE(packed.data);
     if( !table )
         return NULL;
     if( (uint32_t)table->version != expected_version ||
@@ -906,8 +919,13 @@ js5_decode_reference(
     for( int index = 0; index < table->id_count; index++ )
     {
         int group = table->ids[index];
-        if( group < 0 || group > UINT16_MAX || group >= table->archive_count ||
-            table->archives[group].index < 0 || table->archives[group].children.count < 0 )
+        /* A group past 65535 is listed (a world's own models are numbered
+         * from 100000: torirs_extras) though this wire's 16-bit group cannot
+         * ask for it: refusing the whole table refused every login to that
+         * world (2026-12-13). Such groups are skipped by the fill and refused
+         * by Js5ClientRequestGroup, one at a time. */
+        if( group < 0 || group >= table->archive_count ||
+            !RSCache_ReferenceTableHasArchive(table, group) || RSCache_ReferenceTableChildCount(table, group) < 0 )
         {
             RSCache_ReferenceTableFree(table);
             return NULL;
@@ -930,15 +948,15 @@ js5_reference_apply(
     uint8_t* states = NULL;
     if( table->archive_count > 0 )
     {
-        states = (uint8_t*)calloc((size_t)table->archive_count, sizeof(uint8_t));
-        assert(states);
+        states = (uint8_t*)ToriMem_Calloc(
+            ToriMem_Net(), (size_t)table->archive_count, sizeof(uint8_t));
     }
 
     uint32_t total = 0u;
     for( int index = 0; index < table->id_count; index++ )
     {
         int group = table->ids[index];
-        if( table->archives[group].children.count > 0 )
+        if( RSCache_ReferenceTableChildCount(table, group) > 0 )
         {
             states[group] = JS5_GROUP_MISSING;
             total++;
@@ -947,10 +965,13 @@ js5_reference_apply(
 
     if( archive->reference )
         RSCache_ReferenceTableFree(archive->reference);
-    free(archive->group_states);
+    ToriMem_Free(ToriMem_Net(), archive->group_states);
     archive->reference = table;
     archive->group_states = states;
     archive->reference_ready = true;
+    archive->reprime_pending = false;
+    if( !archive->scanning )
+        client->scanning_count++;
     archive->scanning = true;
     archive->scan_position = 0;
     archive->total_groups = total;
@@ -1037,12 +1058,11 @@ js5_validate_local_group(struct Js5Client* client, int archive_id, int group)
         return 0;
     }
 
-    const struct RSCache_ReferenceTableArchive* metadata = &archive->reference->archives[group];
     bool valid = RSCache_ArchiveRawValidate(
         data,
         size,
-        (uint32_t)metadata->crc,
-        (uint32_t)metadata->version,
+        (uint32_t)RSCache_ReferenceTableCrc(archive->reference, group),
+        (uint32_t)RSCache_ReferenceTableVersion(archive->reference, group),
         NULL);
     js5_release_storage_data(client, data);
     if( !valid )
@@ -1062,13 +1082,14 @@ js5_queue_group_request(
     bool demanded)
 {
     struct Js5Archive* archive = &client->archives[archive_id];
-    const struct RSCache_ReferenceTableArchive* metadata = &archive->reference->archives[group];
+    uint32_t const metadata_crc = (uint32_t)RSCache_ReferenceTableCrc(archive->reference, group);
+    uint32_t const metadata_version = (uint32_t)RSCache_ReferenceTableVersion(archive->reference, group);
     struct Js5Request* request =
         js5_request_find(client, ((uint32_t)archive_id << 16u) | (uint32_t)group);
     if( request )
     {
-        request->expected_crc = (uint32_t)metadata->crc;
-        request->expected_version = (uint32_t)metadata->version;
+        request->expected_crc = metadata_crc;
+        request->expected_version = metadata_version;
         request->demanded = request->demanded || demanded;
         if( priority == JS5_PRIORITY_URGENT && !js5_request_promote(client, request) )
             return NULL;
@@ -1082,8 +1103,8 @@ js5_queue_group_request(
             JS5_REQUEST_KIND_GROUP,
             archive_id,
             group,
-            (uint32_t)metadata->crc,
-            (uint32_t)metadata->version,
+            metadata_crc,
+            metadata_version,
             priority,
             demanded,
             false);
@@ -1222,7 +1243,11 @@ Js5ClientRequestGroup(
     int group,
     enum Js5Priority priority)
 {
-    if( !client || archive_id < 0 || archive_id >= 255 || group < 0 || group > UINT16_MAX ||
+    assert(client);
+    if( archive_id < 0 ||
+        archive_id >= 255 ||
+        group < 0 ||
+        group > UINT16_MAX ||
         (priority != JS5_PRIORITY_NORMAL && priority != JS5_PRIORITY_URGENT) ||
         client->state == JS5_STATE_FAILED )
         return JS5_REQUEST_ERROR;
@@ -1305,6 +1330,8 @@ Js5ClientRequestGroup(
 static void
 js5_resolve_waiting_requests(struct Js5Client* client)
 {
+    if( client->request_count == 0u )
+        return;
     for( unsigned bucket = 0u; bucket < JS5_REQUEST_BUCKETS; bucket++ )
     {
         struct Js5Request* request = client->requests[bucket];
@@ -1368,6 +1395,8 @@ js5_scan_local(struct Js5Client* client)
 {
     uint32_t budget = client->config.local_scan_budget;
     unsigned archives_visited = 0u;
+    if( client->scanning_count == 0u )
+        return;
     while( budget > 0u && archives_visited < JS5_ARCHIVE_COUNT )
     {
         int archive_id = client->scan_archive;
@@ -1384,6 +1413,10 @@ js5_scan_local(struct Js5Client* client)
             if( !js5_group_listed(archive, group) ||
                 archive->group_states[group] == JS5_GROUP_READY )
                 continue;
+            /* Past the wire's 16-bit group: not fetched (see
+             * js5_decode_reference); what is on disk is used as it is. */
+            if( group > UINT16_MAX )
+                continue;
             int local = js5_validate_local_group(client, archive_id, group);
             if( local < 0 )
                 return;
@@ -1394,6 +1427,8 @@ js5_scan_local(struct Js5Client* client)
         }
         if( archive->scan_position >= archive->reference->archive_count )
         {
+            assert(client->scanning_count > 0u);
+            client->scanning_count--;
             archive->scanning = false;
             js5_try_archive_ready(client, archive_id);
             if( client->state == JS5_STATE_FAILED )
@@ -1405,7 +1440,7 @@ js5_scan_local(struct Js5Client* client)
 static void
 js5_response_reset(struct Js5Client* client)
 {
-    free(client->response_data);
+    ToriMem_Free(ToriMem_Net(), client->response_data);
     client->response_data = NULL;
     client->response_size = 0u;
     client->response_position = 0u;
@@ -1655,7 +1690,7 @@ js5_response_finish(struct Js5Client* client)
     client->failure_streak = 0u;
     client->last_error = JS5_ERROR_NONE;
     client->response_request = NULL;
-    free(client->response_data);
+    ToriMem_Free(ToriMem_Net(), client->response_data);
     client->response_data = NULL;
     client->response_size = 0u;
     client->response_position = 0u;
@@ -1686,8 +1721,7 @@ js5_response_begin(struct Js5Client* client)
     if( !request )
         return false;
 
-    uint8_t* response = (uint8_t*)malloc(response_size);
-    assert(response);
+    uint8_t* response = (uint8_t*)ToriMem_Alloc(ToriMem_Net(), response_size);
     response[0] = compression;
     memcpy(response + 1u, client->response_header + 4u, 4u);
     client->response_data = response;
@@ -1757,7 +1791,11 @@ js5_prepare_handshake(struct Js5Client* client)
     for( unsigned index = 0u; index < 4u; index++ )
         js5_write_u32(client->tx_buffer + 5u + index * 4u, client->config.seeds[index]);
     client->tx_kind = JS5_TX_HANDSHAKE;
-    client->tx_size = JS5_HANDSHAKE_BYTES;
+    /* Old School's launch build (revision 1, Client.js5connect) ends the
+     * handshake at the revision: p1(15) p4(1), and no seeds. Every later
+     * revision this tree speaks (221 on) sends the seeds behind it. */
+    client->tx_size = client->config.revision == JS5_REVISION_NO_SEEDS ? JS5_HANDSHAKE_BYTES_NO_SEEDS
+                                                                        : JS5_HANDSHAKE_BYTES;
     client->tx_position = 0u;
     client->state = JS5_STATE_HANDSHAKE_WRITE;
 }
@@ -2108,7 +2146,7 @@ Js5ClientNextCompletion(struct Js5Client* client, struct Js5Completion* completi
     if( !client->completion_first )
         client->completion_last = NULL;
     *completion = node->value;
-    free(node);
+    ToriMem_Free(ToriMem_Net(), node);
     return true;
 }
 
@@ -2117,10 +2155,11 @@ Js5ClientGetProgress(const struct Js5Client* client, struct Js5Progress* progres
 {
     assert(progress);
     memset(progress, 0, sizeof(*progress));
-    if( !client )
-        return;
+    assert(client);
     progress->state = client->state;
     progress->last_error = client->last_error;
+    progress->error_archive = client->last_error != JS5_ERROR_NONE ? client->error_archive : -1;
+    progress->error_group = client->last_error != JS5_ERROR_NONE ? client->error_group : -1;
     progress->current_port = client->current_port;
     progress->handshake_status = client->handshake_status;
     progress->xor_key = client->xor_key;
@@ -2154,6 +2193,105 @@ Js5ClientLastError(const struct Js5Client* client)
 }
 
 bool
+Js5ClientReprimePending(
+    const struct Js5Client* client,
+    int archive_id)
+{
+    assert(client);
+    assert(archive_id >= 0);
+    assert(archive_id < 255);
+    return client->state != JS5_STATE_FAILED && client->archives[archive_id].reprime_pending;
+}
+
+bool
+Js5ClientInvalidateArchive(struct Js5Client* client, int archive_id)
+{
+    assert(client);
+    assert(archive_id >= 0);
+    assert(archive_id < 255);
+    if( client->state == JS5_STATE_FAILED )
+        return false;
+    struct Js5Archive* archive = &client->archives[archive_id];
+    /* Nothing of it is resident yet: the boot's own master and reference
+     * requests will read what the server serves now. */
+    if( !archive->registered || archive->empty || !archive->reference_ready )
+        return true;
+
+    /* 1. No response may land against the old expectation: one already on
+     *    the wire would fail its CRC (and four of those are terminal). A
+     *    disconnect re-queues every request in flight; the next tick
+     *    reconnects. */
+    bool on_wire = client->inflight_normal != 0u || client->inflight_urgent != 0u ||
+                   client->tx_request != NULL || client->response_request != NULL;
+    if( on_wire )
+        js5_disconnect(client, JS5_ERROR_NONE);
+
+    /* 2. Its queued group requests carry the old CRC: they wait for the new
+     *    reference (js5_resolve_waiting_requests re-queues them with its
+     *    entries). */
+    for( unsigned bucket = 0u; bucket < JS5_REQUEST_BUCKETS; bucket++ )
+    {
+        for( struct Js5Request* request = client->requests[bucket]; request;
+             request = request->hash_next )
+        {
+            if( request->kind != JS5_REQUEST_KIND_GROUP || request->archive != archive_id )
+                continue;
+            if( request->state == JS5_REQUEST_QUEUED_NORMAL )
+                js5_queue_remove(&client->normal_queue, request);
+            else if( request->state == JS5_REQUEST_QUEUED_URGENT )
+                js5_queue_remove(&client->urgent_queue, request);
+            else
+                continue;
+            request->state = JS5_REQUEST_WAIT_METADATA;
+        }
+    }
+
+    /* 3. The archive goes back to waiting for its reference table. Its group
+     *    states are forgotten, so no group reads as READY off the old table;
+     *    the table itself is replaced when the new one installs
+     *    (js5_reference_apply), which re-validates every local group against
+     *    it: a group the server rewrote no longer matches its stored copy and
+     *    is fetched again (and overwritten on disk by install_group). */
+    client->references_ready--;
+    client->groups_total -= archive->total_groups;
+    client->groups_valid -= archive->valid_groups;
+    if( archive->ready )
+    {
+        archive->ready = false;
+        client->archives_ready--;
+    }
+    if( archive->group_states && archive->reference )
+        memset(archive->group_states, JS5_GROUP_UNKNOWN, (size_t)archive->reference->archive_count);
+    archive->reference_ready = false;
+    archive->reprime_pending = true;
+    if( archive->scanning )
+    {
+        assert(client->scanning_count > 0u);
+        client->scanning_count--;
+    }
+    archive->scanning = false;
+    archive->master_present = false;
+    archive->total_groups = 0u;
+    archive->valid_groups = 0u;
+
+    /* 4. A fresh master: its entry for this archive names the new reference
+     *    table's CRC and version (js5_process_master -> 
+     *    js5_process_registered_archive, which tries the stored table first
+     *    and, when that no longer matches, requests it). */
+    client->master_ready = false;
+    return js5_request_new(
+               client,
+               JS5_REQUEST_KIND_MASTER,
+               255,
+               255,
+               0u,
+               0u,
+               JS5_PRIORITY_URGENT,
+               false,
+               false) != NULL;
+}
+
+bool
 Js5ClientArchiveReady(const struct Js5Client* client, int archive)
 {
     return client && archive >= 0 && archive < 255 && client->archives[archive].ready;
@@ -2177,7 +2315,10 @@ Js5ClientMetadataReady(const struct Js5Client* client)
 bool
 Js5ClientGroupReady(const struct Js5Client* client, int archive, int group)
 {
-    if( !client || archive < 0 || archive >= 255 || group < 0 ||
+    assert(client);
+    if( archive < 0 ||
+        archive >= 255 ||
+        group < 0 ||
         !js5_group_listed(&client->archives[archive], group) )
         return false;
     return client->archives[archive].group_states[group] == JS5_GROUP_READY;
@@ -2190,8 +2331,8 @@ Js5ClientReferenceMetadata(
     uint32_t* crc,
     uint32_t* version)
 {
-    if( !client || archive < 0 || archive >= 255 ||
-        !client->archives[archive].master_present )
+    assert(client);
+    if( archive < 0 || archive >= 255 || !client->archives[archive].master_present )
         return false;
     if( crc )
         *crc = client->archives[archive].reference_crc;
@@ -2209,15 +2350,16 @@ Js5ClientGroupMetadata(
     uint32_t* version,
     bool* ready)
 {
-    if( !client || archive < 0 || archive >= 255 || group < 0 ||
+    assert(client);
+    if( archive < 0 ||
+        archive >= 255 ||
+        group < 0 ||
         !js5_group_listed(&client->archives[archive], group) )
         return false;
-    const struct RSCache_ReferenceTableArchive* metadata =
-        &client->archives[archive].reference->archives[group];
     if( crc )
-        *crc = (uint32_t)metadata->crc;
+        *crc = (uint32_t)RSCache_ReferenceTableCrc(client->archives[archive].reference, group);
     if( version )
-        *version = (uint32_t)metadata->version;
+        *version = (uint32_t)RSCache_ReferenceTableVersion(client->archives[archive].reference, group);
     if( ready )
         *ready = client->archives[archive].group_states[group] == JS5_GROUP_READY;
     return true;

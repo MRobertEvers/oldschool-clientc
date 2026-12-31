@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	50791	wotw_bed_lands_end_body	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50792	wotw_bed_lands_end_body_inspect	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50790	wotw_bed_lands_end_normal	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63315	wotw_bed_piscarilius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63316	wotw_bed_shayzien	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63318	wotw_bed_shayzien_body	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63317	wotw_bed_shayzien_normal	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50797	wotw_blood_floor_vis	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63327	wotw_blood_hideout	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63328	wotw_blood_hideout_inspect	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50807	wotw_blood_hosidius_floor	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50793	wotw_blood_lands_end	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50796	wotw_blood_lands_end_floor	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50795	wotw_blood_lands_end_inspect	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50794	wotw_blood_lands_end_vis	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63309	wotw_blood_piscarilius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50818	wotw_blood_piscarilius_floor	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63310	wotw_blood_piscarilius_inspect	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63320	wotw_blood_shayzien	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63319	wotw_blood_shayzien_floor	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63321	wotw_blood_shayzien_inspect	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63311	wotw_blood_wall_piscarilius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63312	wotw_blood_wall_piscarilius_hidden	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63313	wotw_blood_wall_piscarilius_vis	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50799	wotw_butcher_bed_lands_end	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50808	wotw_compost_bin_hosidius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50819	wotw_drawers_piscarilius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63308	wotw_drawers_piscarilius_bloody	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63307	wotw_drawers_piscarilius_normal	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50809	wotw_drink_shelves_hosidius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63322	wotw_drink_shelves_shayzien	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63326	wotw_hideout_ladder	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63323	wotw_hideout_trapdoor	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63325	wotw_hideout_trapdoor_bush	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	63324	wotw_hideout_trapdoor_vis	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50801	wotw_hosidius_back_door	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50802	wotw_hosidius_door_open	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50800	wotw_hosidius_front_door	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50803	wotw_hosidius_window	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50812	wotw_piscarilius_cell_wall	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50813	wotw_piscarilius_cell_wall_blocked	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50814	wotw_piscarilius_cell_wall_unblocked	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50811	wotw_piscarilius_ladder_bottom	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50798	wotw_shelves_lands_end	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50804	wotw_table_hosidius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50805	wotw_table_hosidius_body	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50806	wotw_table_hosidius_normal	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	32427	wrath_altar_falloff1	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32428	wrath_altar_falloff2	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32429	wrath_altar_falloff3	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32431	wrath_altar_falloff5	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32432	wrath_altar_falloff6	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32433	wrath_altar_falloff7	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32435	wrath_altar_falloff9	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32436	wrath_altar_falloff_10	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	32438	wrath_altar_falloff_12	skill_runecraft	runecraft.loc	medium	wrath altar scenery
+loc	60014	wrecked_boat	stay	-	medium	no area known
+loc	51369	wyrmscraig_bank_chest_notbuilt	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62257	wyrmscraig_basement_shortcut	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62277	wyrmscraig_cathedral_barrel_tap	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62253	wyrmscraig_cathedral_candle_table	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62252	wyrmscraig_cathedral_candle_wall	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62278	wyrmscraig_cathedral_chair	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62271	wyrmscraig_cathedral_crate	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62272	wyrmscraig_cathedral_crates	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62246	wyrmscraig_cathedral_lightray01	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62247	wyrmscraig_cathedral_pew_broken01	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62248	wyrmscraig_cathedral_pew_broken02	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62249	wyrmscraig_cathedral_pew_broken03	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62250	wyrmscraig_cathedral_pew_broken_climb	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62251	wyrmscraig_cathedral_pew_broken_exit	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62279	wyrmscraig_cathedral_roofkit01	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62280	wyrmscraig_cathedral_roofkit02	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62281	wyrmscraig_cathedral_roofkit03	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62282	wyrmscraig_cathedral_roofkit04	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62283	wyrmscraig_cathedral_roofkit05	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62284	wyrmscraig_cathedral_roofkit06	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62285	wyrmscraig_cathedral_roofkit07	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62286	wyrmscraig_cathedral_roofkit08	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62287	wyrmscraig_cathedral_roofkit09	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62288	wyrmscraig_cathedral_roofkit10	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62289	wyrmscraig_cathedral_roofkit11	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62290	wyrmscraig_cathedral_roofkit12	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62291	wyrmscraig_cathedral_roofkit13	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62292	wyrmscraig_cathedral_roofkit14	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62293	wyrmscraig_cathedral_roofkit15	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62294	wyrmscraig_cathedral_roofkit16	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62295	wyrmscraig_cathedral_roofkit17	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62296	wyrmscraig_cathedral_roofkit18	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62297	wyrmscraig_cathedral_roofkit19	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62298	wyrmscraig_cathedral_roofkit20	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62299	wyrmscraig_cathedral_roofkit21	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62300	wyrmscraig_cathedral_roofkit22	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62301	wyrmscraig_cathedral_roofkit23	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62302	wyrmscraig_cathedral_roofkit24	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62303	wyrmscraig_cathedral_roofkit25	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62304	wyrmscraig_cathedral_roofkit26	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62305	wyrmscraig_cathedral_roofkit27	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62306	wyrmscraig_cathedral_roofkit28	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62307	wyrmscraig_cathedral_roofkit29	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62308	wyrmscraig_cathedral_roofkit30	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62309	wyrmscraig_cathedral_roofkit31	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62310	wyrmscraig_cathedral_roofkit32	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62311	wyrmscraig_cathedral_roofkit33	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62312	wyrmscraig_cathedral_roofkit34	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62313	wyrmscraig_cathedral_roofkit35	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62314	wyrmscraig_cathedral_roofkit36	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62315	wyrmscraig_cathedral_roofkit37	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62316	wyrmscraig_cathedral_roofkit38	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62317	wyrmscraig_cathedral_roofkit39	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62318	wyrmscraig_cathedral_roofkit40	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62319	wyrmscraig_cathedral_roofkit41	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62320	wyrmscraig_cathedral_roofkit42	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62321	wyrmscraig_cathedral_roofkit43	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62322	wyrmscraig_cathedral_roofkit44	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62323	wyrmscraig_cathedral_roofkit45	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62324	wyrmscraig_cathedral_roofkit46	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62325	wyrmscraig_cathedral_roofkit47	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62326	wyrmscraig_cathedral_roofkit48	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62327	wyrmscraig_cathedral_roofkit49	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62328	wyrmscraig_cathedral_roofkit50	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62329	wyrmscraig_cathedral_roofkit51	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62330	wyrmscraig_cathedral_roofkit52	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62331	wyrmscraig_cathedral_roofkit53	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62332	wyrmscraig_cathedral_roofkit54	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62333	wyrmscraig_cathedral_roofkit55	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62334	wyrmscraig_cathedral_roofkit56	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62335	wyrmscraig_cathedral_roofkit57	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62336	wyrmscraig_cathedral_roofkit58	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62337	wyrmscraig_cathedral_roofkit59	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62338	wyrmscraig_cathedral_roofkit60	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62339	wyrmscraig_cathedral_roofkit61	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62340	wyrmscraig_cathedral_roofkit62	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62341	wyrmscraig_cathedral_roofkit63	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62342	wyrmscraig_cathedral_roofkit64	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62273	wyrmscraig_cathedral_shelf	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62274	wyrmscraig_cathedral_shelf2	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62275	wyrmscraig_cathedral_shelf3	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62276	wyrmscraig_cathedral_shelf4	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62255	wyrmscraig_cathedral_spiralstairs	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62254	wyrmscraig_cathedral_spiralstairstop	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62426	wyrmscraig_cathedral_spiralstairstop_proxy	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62258	wyrmscraig_cathedral_throne	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62259	wyrmscraig_cathedral_throne_floor	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62227	wyrmscraig_cathedral_wallkit01	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62229	wyrmscraig_cathedral_wallkit02	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62228	wyrmscraig_cathedral_wallkit01a	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62230	wyrmscraig_cathedral_wallkit02a	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62231	wyrmscraig_cathedral_wallkit02a_mirror	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62232	wyrmscraig_cathedral_wallkit02b	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62233	wyrmscraig_cathedral_wallkit02b_mirror	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62234	wyrmscraig_cathedral_wallkit02c	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62235	wyrmscraig_cathedral_wallkit02c_mirror	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62236	wyrmscraig_cathedral_wallkit02d	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62237	wyrmscraig_cathedral_wallkit02d_mirror	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62238	wyrmscraig_cathedral_wallkit02e	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62239	wyrmscraig_cathedral_wallkit02e_mirror	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62240	wyrmscraig_cathedral_wallkit02f	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62241	wyrmscraig_cathedral_wallkit02g	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62219	wyrmscraig_cave_entrance	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62217	wyrmscraig_cave_entrance_sailable	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62220	wyrmscraig_cave_exit	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62218	wyrmscraig_cave_exit_sailable	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62256	wyrmscraig_cave_shortcut	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62222	wyrmscraig_cave_waterfall	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62269	wyrmscraig_cavern_lore_bones	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62263	wyrmscraig_cliff_shortcut_blockage	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62264	wyrmscraig_cliff_shortcut_blockage_vis	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62267	wyrmscraig_cliff_shortcut_bottom	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62265	wyrmscraig_cliff_shortcut_top	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62266	wyrmscraig_cliff_shortcut_top_vis	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62270	wyrmscraig_crafting_tent	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62268	wyrmscraig_lore_note_stalagmite	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	51370	wyrmscraig_rose	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62260	wyrmscraig_stepping_stone_1	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62261	wyrmscraig_stepping_stone_2	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62262	wyrmscraig_stepping_stone_3	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62216	wyrmscraig_sunstone01	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	62221	wyrmscraig_wall_deposit	areas/area_wyrmscraig	wyrmscraig.loc	high	stem wyrmscraig; declared area
+loc	10606	wyvern_blankwall_for_minimap	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55901	wyvern_cave_coldmud_pillar_dark01	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	50709	wyvern_cave_coldmud_stalagmite_falloff2	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	53228	wyvern_cave_coldmud_stalagmite_falloff3	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37580	wyvern_cave_coldmud_stalagmite_large2	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	41413	wyvern_cave_coldmud_stalagmite_medium	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	41414	wyvern_cave_coldmud_stalagmite_medium2	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	41415	wyvern_cave_coldmud_stalagmite_small	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	50707	wyvern_cave_coldmud_stalagmite_small2	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55976	wyvern_cave_rocks_brownmud_1x1_1	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55977	wyvern_cave_rocks_brownmud_1x1_2	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55978	wyvern_cave_rocks_brownmud_1x1_3	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10588	wyvern_cave_wall	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55904	wyvern_cave_wall_brownmud	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55974	wyvern_cave_wall_brownmud_transition	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55975	wyvern_cave_wall_brownmud_transition_m	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55902	wyvern_cave_wall_cap	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55903	wyvern_cave_wall_cap_m	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37568	wyvern_cave_wall_coldmud	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37573	wyvern_cave_wall_coldmud_lamp_single	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37566	wyvern_cave_wall_coldmud_transition	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37567	wyvern_cave_wall_coldmud_transition_m	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55906	wyvern_cave_walltop_brownmud	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55973	wyvern_cave_walltop_brownmud_concave	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	55908	wyvern_cave_walltop_brownmud_transition	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37569	wyvern_cave_walltop_coldmud	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37572	wyvern_cave_walltop_coldmud_concave	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	37571	wyvern_cave_walltop_coldmud_transition	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10605	wyvern_dangersign	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10592	wyvern_dugupsoil_1	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10593	wyvern_dugupsoil_2	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10594	wyvern_dugupsoil_3	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10604	wyvern_icicle_big	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10603	wyvern_icicle_falloff	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10602	wyvern_icicle_standard	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10590	wyvern_rocks_1	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10591	wyvern_rocks_1_large	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10596	wyvern_snow_cave_entrance	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10595	wyvern_snow_cave_exit	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	8728	wyvern_steps_model	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10597	wyvern_underground_top	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	10599	wyvern_underground_top5_higher	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	high	stem wyvern; placed ice cave
+loc	17062	xbows_beach_to_island_tree_basic	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17063	xbows_beach_to_island_tree_grappled	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17053	xbows_castle_walls_archesa	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17054	xbows_castle_walls_archesa_m	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17055	xbows_castle_walls_archesb	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17086	xbows_cave_wall_a	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17087	xbows_cave_wall_b	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17031	xbows_dwarf_market	areas/area_keldagrim	keldagrim.loc	medium	crossbow stall; placed keldagrim
+loc	17033	xbows_dwarf_market_crate	areas/area_keldagrim	keldagrim.loc	medium	crossbow stall; placed keldagrim
+loc	17032	xbows_dwarf_market_wall	areas/area_keldagrim	keldagrim.loc	medium	crossbow stall; placed keldagrim
+loc	17050	xbows_fai_falador_castle_arches_hillskew	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17049	xbows_fai_falador_castle_walls_hillskew	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17082	xbows_inside_wall_a	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17083	xbows_inside_wall_a_mirror	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17084	xbows_inside_wall_b	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17085	xbows_inside_wall_b_mirror	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17079	xbows_inv_floor	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	58610	xbows_inv_floor_noblock	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17036	xbows_jungletree_basic	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17074	xbows_jungletree_karamja_basic	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17076	xbows_jungletree_karamja_rope_grappled	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17077	xbows_jungletree_karamja_rope_grappled_m	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17075	xbows_jungletree_karamja_rope_tied	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17038	xbows_jungletree_rope_grappled	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17037	xbows_jungletree_rope_tied	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17056	xbows_peninsular_north_tree_basic	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17058	xbows_peninsular_north_tree_grappled	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17057	xbows_peninsular_north_tree_tied	skill_agility	agility.loc	medium	grapple shortcut family xbows
+loc	17059	xbows_peninsular_south_tree_basic	skill_agility	agility.loc	medium	grapple shortcut family xbows

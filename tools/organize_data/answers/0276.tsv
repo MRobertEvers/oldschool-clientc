@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	1195	rareflower_blue	general	flowers.loc	medium	flowers in many areas
+loc	27117	rareflower_purple	general	flowers.loc	medium	flowers in many areas
+loc	1197	rareflower_yellow	general	flowers.loc	medium	flowers in many areas
+loc	1193	rareflowers_1	general	flowers.loc	medium	flowers in many areas
+loc	1196	rareflowers_blue	general	flowers.loc	medium	flowers in many areas
+loc	27118	rareflowers_purple	general	flowers.loc	medium	flowers in many areas
+loc	1198	rareflowers_yellow	general	flowers.loc	medium	flowers in many areas
+loc	50003	rat_boss_corpse02	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50004	rat_boss_corpse01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	14203	rat_boss_entrance	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	14204	rat_boss_exit	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	14205	rat_boss_food_pile	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	14206	rat_boss_food_pile2	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50001	rat_boss_roots01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50002	rat_boss_roots02	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50007	rat_boss_roots01_ground01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50008	rat_boss_roots02_ground01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50009	rat_boss_roots03_ground01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50010	rat_boss_roots04_ground01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50005	rat_boss_thornskit01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	50006	rat_boss_thornskit02	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	46908	rat_boss_waterfall_foam01	areas/area_misthalin_underground	misthalin_underground.loc	medium	all placed 51_154 misthalin underground
+loc	5613	ratbarrow	areas/lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10351	ratcatchers_rathole_empty	quests/quest_ratcatchers	ratcatchers.loc	high	stem ratcatchers; placed ardougne underground
+loc	29629	rc_zmi_crater_lava	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29630	rc_zmi_crater_lava_big	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29628	rc_zmi_dungeon_blackback	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29626	rc_zmi_dungeon_wall_crack_entrance	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29627	rc_zmi_dungeon_wall_crack_entrance_exit	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29634	rc_zmi_dungeon_wall_double_corner	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29632	rc_zmi_lavabubbles	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	29633	rc_zmi_lavabubbles_large	areas/area_ourania_altar	ourania_altar.loc	high	zmi stem; placed ourania altar
+loc	26161	rcu_abyssal_boils_1	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26162	rcu_abyssal_boils_2	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26163	rcu_abyssal_boils_3	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26164	rcu_abyssal_boils_1_dark	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26165	rcu_abyssal_boils_2_dark	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26166	rcu_abyssal_boils_3_dark	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	43827	rcu_abyssal_bush	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	43828	rcu_abyssal_bush_inactive	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26149	rcu_abyssal_energy_apocalypse	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26159	rcu_abyssal_exit_hole	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26174	rcu_abyssal_splat_1	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26176	rcu_abyssal_splat_2	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26177	rcu_abyssal_splat_3	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26167	rcu_abyssal_tendrils	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26169	rcu_abyssal_tendrils_corner	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26168	rcu_abyssal_tendrils_falloff	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	43826	rcu_abyssal_tendrils_inactive	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26170	rcu_abyssal_veins	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26172	rcu_abyssal_veins2	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26173	rcu_abyssal_veins2_mirror	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26171	rcu_abyssal_veins_mirror	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26150	rcu_abyssal_wall	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26153	rcu_abyssal_wall_bulge	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26152	rcu_abyssal_wall_test	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26154	rcu_abyssalwall_top	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26157	rcu_abyssalwall_top5_outer	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26158	rcu_abyssalwall_top5_outer2	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	26156	rcu_abyssalwall_top_outer	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	25381	rcu_blankmodel	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	25384	rcu_outer_entrance	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+npc	4163	surok_king	quests/quest_whatliesbelow	whatliesbelow.npc	high	single script folder what lies below
+loc	25382	rcu_outer_entrance_active_inner	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	25383	rcu_outer_entrance_blocksquare	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	27055	rcu_overseer_to_abyss	areas/area_abyss	abyss.loc	high	rcu abyssal; placed abyss
+loc	7388	rd_bench2_half	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7385	rd_chair	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7281	rd_chicken_normal	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7357	rd_crate	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7355	rd_dangersign	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7370	rd_dugupsoil_1	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7371	rd_dugupsoil_2	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7372	rd_dugupsoil_3	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7358	rd_falador_dungeon_wall	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7359	rd_falloff_1	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7360	rd_falloff_2	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7361	rd_falloff_3	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7362	rd_falloff_4	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7364	rd_falloff_6	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7366	rd_falloff_8	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7368	rd_falloff_10	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7369	rd_falloff_11	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7278	rd_fox_fat	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7277	rd_fox_normal	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7273	rd_portal_room1_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7289	rd_portal_room2_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7316	rd_portal_room3_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7319	rd_portal_room4_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7322	rd_portal_room5_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7325	rd_portal_room6_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7353	rd_portal_room7_exit	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7284	rd_sack_full	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7285	rd_sack_empty	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7341	rd_shelves_back	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7386	rd_skewsteps	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7387	rd_skewsteps_corner	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7343	rd_stone_door_basic	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7345	rd_stone_door_opened	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7344	rd_stone_door_spade	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7356	rd_whiteknight_wallshield	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	7331	rd_wooden_table	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	rd_ stem; recruitment drive rooms square 38_77
+loc	60528	red_coral01_1x1	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed 44_139 unquiet ocean underground
+loc	60529	red_coral01_2x2	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed 44_139 unquiet ocean underground
+loc	60530	red_coral01_3x2	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed 44_139 unquiet ocean underground
+loc	26186	red_fire	stay	-	medium	generic fire, lostcity ambiguous
+loc	60210	red_rock_crate02	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60212	red_rock_crate03	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60208	red_rock_crate01_single01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60209	red_rock_crate01_stacked01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60211	red_rock_crate02_wide	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60220	red_rock_floor_cloth01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60213	red_rock_pallet01_bag01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60214	red_rock_pallet02_bag01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60215	red_rock_pallet02_leaning01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60216	red_rock_pallet02_leaning01_offset_x	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60217	red_rock_pallet02_leaning01_offset_z	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60218	red_rock_rubbish01	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60219	red_rock_rubbish02	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60204	red_rock_table01_1x1	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60205	red_rock_table01_1x2	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	60206	red_rock_table01_1x3	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+obj	191	2dosepotionofzamorak	skill_herblore	potions.obj	high	lostcity herblore potions
+loc	60207	red_rock_table01_2x3	areas/area_red_rock	red_rock.loc	high	stem red_rock; stem table
+loc	2013	red_worm_corner	areas/area_seers	mcgrubors_wood.loc	high	lostcity file and placement seers
+loc	63330	redbed	quests/quest_viking	viking.loc	medium	lostcity viking only
+loc	1830	redcurtainedposhbigwindow	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east high
+loc	1188	redflower	general	flowers.loc	medium	flowers in many areas
+loc	34061	redwood_tree_1_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34130	redwood_tree_1_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+varp	2711	varp_hpbar_hud_info_3	player	hpbar_hud.varp	medium	name family player
+loc	34062	redwood_tree_2_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34131	redwood_tree_2_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34063	redwood_tree_3_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34132	redwood_tree_3_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34064	redwood_tree_4_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34133	redwood_tree_4_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34065	redwood_tree_5_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34134	redwood_tree_5_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34067	redwood_tree_6_0_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34136	redwood_tree_6_0_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34068	redwood_tree_6_0_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34137	redwood_tree_6_0_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34069	redwood_tree_6_0_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34138	redwood_tree_6_0_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34070	redwood_tree_6_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34139	redwood_tree_6_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34071	redwood_tree_6_0_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34140	redwood_tree_6_0_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34072	redwood_tree_6_0_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34141	redwood_tree_6_0_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34073	redwood_tree_6_0_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34142	redwood_tree_6_0_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34074	redwood_tree_6_0_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34143	redwood_tree_6_0_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34076	redwood_tree_7_0_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34145	redwood_tree_7_0_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34077	redwood_tree_7_0_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34146	redwood_tree_7_0_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34078	redwood_tree_7_0_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34147	redwood_tree_7_0_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34079	redwood_tree_7_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34148	redwood_tree_7_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34080	redwood_tree_7_0_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34149	redwood_tree_7_0_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34081	redwood_tree_7_0_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34150	redwood_tree_7_0_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34082	redwood_tree_7_0_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34151	redwood_tree_7_0_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34083	redwood_tree_7_0_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34152	redwood_tree_7_0_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34084	redwood_tree_7_1_1_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34153	redwood_tree_7_1_1_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34085	redwood_tree_7_1_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34154	redwood_tree_7_1_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34086	redwood_tree_7_1_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34155	redwood_tree_7_1_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34087	redwood_tree_7_1_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34156	redwood_tree_7_1_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34088	redwood_tree_7_1_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34157	redwood_tree_7_1_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34089	redwood_tree_7_1_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34158	redwood_tree_7_1_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34090	redwood_tree_7_1_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34159	redwood_tree_7_1_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34091	redwood_tree_7_1_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	10204	dagexp_ladder10	areas/area_waterbirth_island	waterbirth_island.loc	medium	ladder placed waterbirth island
+loc	34160	redwood_tree_7_1_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34092	redwood_tree_7_1_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34161	redwood_tree_7_1_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34094	redwood_tree_8_0_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34163	redwood_tree_8_0_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34095	redwood_tree_8_0_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34164	redwood_tree_8_0_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34096	redwood_tree_8_0_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34165	redwood_tree_8_0_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34097	redwood_tree_8_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34166	redwood_tree_8_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34098	redwood_tree_8_0_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34167	redwood_tree_8_0_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	40932	evergreen_vsnowy	skill_woodcutting	woodcutting.loc	high	tree; normal_tree_table owner
+loc	34099	redwood_tree_8_0_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34168	redwood_tree_8_0_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34100	redwood_tree_8_0_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34169	redwood_tree_8_0_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34101	redwood_tree_8_0_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34170	redwood_tree_8_0_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34102	redwood_tree_8_1_1_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34171	redwood_tree_8_1_1_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34103	redwood_tree_8_1_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34172	redwood_tree_8_1_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34104	redwood_tree_8_1_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34173	redwood_tree_8_1_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34105	redwood_tree_8_1_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34174	redwood_tree_8_1_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34106	redwood_tree_8_1_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34175	redwood_tree_8_1_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34107	redwood_tree_8_1_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34176	redwood_tree_8_1_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34108	redwood_tree_8_1_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34177	redwood_tree_8_1_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34109	redwood_tree_8_1_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34178	redwood_tree_8_1_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34110	redwood_tree_8_1_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34179	redwood_tree_8_1_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34112	redwood_tree_9_0_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34181	redwood_tree_9_0_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34113	redwood_tree_9_0_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34182	redwood_tree_9_0_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34114	redwood_tree_9_0_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34183	redwood_tree_9_0_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34115	redwood_tree_9_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34184	redwood_tree_9_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34116	redwood_tree_9_0_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34185	redwood_tree_9_0_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34117	redwood_tree_9_0_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34186	redwood_tree_9_0_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34118	redwood_tree_9_0_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34187	redwood_tree_9_0_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34119	redwood_tree_9_0_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34188	redwood_tree_9_0_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34120	redwood_tree_9_1_1_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34189	redwood_tree_9_1_1_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34121	redwood_tree_9_1_2_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34190	redwood_tree_9_1_2_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34122	redwood_tree_9_1_3_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34191	redwood_tree_9_1_3_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34123	redwood_tree_9_1_4_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34192	redwood_tree_9_1_4_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34124	redwood_tree_9_1_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34193	redwood_tree_9_1_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34125	redwood_tree_9_1_6_dead	skill_farming	farming.loc	high	farming redwood patch loc
+npc	16810	finlay	areas/lumbridge	lumbridge.npc	high	single script folder lumbridge
+loc	34194	redwood_tree_9_1_6_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34126	redwood_tree_9_1_7_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34195	redwood_tree_9_1_7_diseased	skill_farming	farming.loc	high	farming redwood patch loc

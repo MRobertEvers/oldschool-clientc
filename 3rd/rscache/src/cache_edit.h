@@ -11,6 +11,10 @@ struct RSCache_Dat2Edit;
 
 struct RSCache_Dat2Edit* RSCache_Dat2EditNew(struct RSCache_Dat2Disk* disk);
 void RSCache_Dat2EditFree(struct RSCache_Dat2Edit* edit);
+/** What the commit writes each group with (RSCACHE_ARCHIVE_COMPRESSION_*;
+ *  default gzip). A cache only this process reads back (a packer's stand-in)
+ *  can take none: nothing is compressed to be decompressed again. */
+void RSCache_Dat2EditSetCompression(struct RSCache_Dat2Edit* edit, int compression);
 
 bool RSCache_Dat2EditPutFile(struct RSCache_Dat2Edit* edit, int table_id, int archive_id,
                              int file_id, const uint8_t* data, uint32_t size);

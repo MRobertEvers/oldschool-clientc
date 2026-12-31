@@ -1,4 +1,6 @@
 #include "cs2_lossless.h"
+#include <assert.h>
+#include "../rscache_alloc.h"
 
 #include <limits.h>
 #include <stdlib.h>
@@ -25,6 +27,7 @@ RSCache_CS2_LosslessHash(const char* data, size_t length)
 static bool
 cs2_lossless_strings_equal(const char* left, const char* right)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !left || !right )
         return left == right;
     return strcmp(left, right) == 0;
@@ -35,13 +38,16 @@ RSCache_CS2_LosslessEqual(
     const struct RSCache_CS2_Script* left,
     const struct RSCache_CS2_Script* right)
 {
-    if( !left || !right || left->script_id != right->script_id ||
+    assert(left);
+    assert(right);
+    if( left->script_id != right->script_id ||
         left->local_int_count != right->local_int_count ||
         left->local_string_count != right->local_string_count ||
         left->local_long_count != right->local_long_count ||
         left->int_argument_count != right->int_argument_count ||
         left->string_argument_count != right->string_argument_count ||
-        left->long_argument_count != right->long_argument_count || left->op_count != right->op_count ||
+        left->long_argument_count != right->long_argument_count ||
+        left->op_count != right->op_count ||
         left->switch_table_count != right->switch_table_count ||
         !cs2_lossless_strings_equal(left->signature, right->signature) )
         return false;
@@ -105,6 +111,7 @@ cs2_lossless_put_u64(struct RSCache_CS2_StrBuf* out, uint64_t value)
 static bool
 cs2_lossless_put_string(struct RSCache_CS2_StrBuf* out, const char* text)
 {
+    /* null-sentinel: NULL is encoded as UINT32_MAX */
     if( !text )
     {
         cs2_lossless_put_u32(out, UINT32_MAX);
@@ -124,7 +131,9 @@ RSCache_CS2_LosslessEncode(
     const struct RSCache_CS2_Script* script,
     struct RSCache_CS2_StrBuf* out)
 {
-    if( !script || !out || script->op_count < 0 || script->switch_table_count < 0 )
+    assert(script);
+    assert(out);
+    if( script->op_count < 0 || script->switch_table_count < 0 )
         return false;
     cs2_lossless_put_u32(out, CS2_LOSSLESS_MAGIC);
     cs2_lossless_put_u32(out, (uint32_t)script->script_id);
@@ -233,7 +242,7 @@ cs2_lossless_get_string(struct cs2_lossless_reader* reader)
         reader->failed = true;
         return NULL;
     }
-    char* text = (char*)malloc((size_t)length + 1);
+    char* text = (char*)RSCACHE_MALLOC((size_t)length + 1);
     if( !text )
     {
         reader->failed = true;
@@ -244,7 +253,7 @@ cs2_lossless_get_string(struct cs2_lossless_reader* reader)
     text[length] = '\0';
     if( reader->failed )
     {
-        free(text);
+        RSCACHE_FREE(text);
         return NULL;
     }
     return text;
@@ -258,8 +267,8 @@ RSCache_CS2_LosslessDecode(
 {
     if( end )
         *end = text;
-    if( !text || !out )
-        return false;
+    assert(text);
+    assert(out);
     memset(out, 0, sizeof(*out));
     struct RSCache_CS2_Script* script = &out->script;
     RSCache_CS2_ScriptInit(script);
@@ -282,10 +291,10 @@ RSCache_CS2_LosslessDecode(
     if( !reader.failed )
     {
         script->op_count = (int)op_count;
-        script->opcodes = (uint16_t*)calloc(op_count, sizeof(*script->opcodes));
-        script->int_operands = (int*)calloc(op_count, sizeof(*script->int_operands));
-        script->long_operands = (int64_t*)calloc(op_count, sizeof(*script->long_operands));
-        script->string_operands = (char**)calloc(op_count, sizeof(*script->string_operands));
+        script->opcodes = (uint16_t*)RSCACHE_CALLOC(op_count, sizeof(*script->opcodes));
+        script->int_operands = (int*)RSCACHE_CALLOC(op_count, sizeof(*script->int_operands));
+        script->long_operands = (int64_t*)RSCACHE_CALLOC(op_count, sizeof(*script->long_operands));
+        script->string_operands = (char**)RSCACHE_CALLOC(op_count, sizeof(*script->string_operands));
         if( !script->opcodes || !script->int_operands || !script->long_operands ||
             !script->string_operands )
             reader.failed = true;

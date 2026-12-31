@@ -105,7 +105,7 @@
     },
     {
       "name": "Launch to_bin.js",
-      "program": "${workspaceFolder}/docs/to_bin.js",
+      "program": "${workspaceFolder}/docs/archive/2025-06/to_bin.js",
       "request": "launch",
       "cwd": "${workspaceFolder}/docs",
       "skipFiles": [
@@ -340,7 +340,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/src/torirs",
       "args": ["--manifest",
-       "manifest_osrs230.ini",
+       "manifests/manifest_osrs243.ini",
        "--user",
        "debugcc",
        "--pass",

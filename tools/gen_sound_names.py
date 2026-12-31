@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate `pack/4_soundeffects.pack` — real names for the sound effects.
+"""Generate `pack/<rev>/4_soundeffects.pack` — real names for the sound effects.
 
     tools/gen_sound_names.py --write
     tools/gen_sound_names.py --report        what changed, and what stayed numeric
@@ -10,7 +10,7 @@ The sound-effect namespace was `synth_0`, `synth_1`, ... — the id spelled back
 at itself. A namespace whose names carry no information is not a namespace, and
 it cost this project two concrete things:
 
-  - **The port's safety net.** `tools/port_weapon_fx.py` mediates every
+  - **The port's safety net.** `port_weapon_fx.py` (since retired) mediated every
     animation it carries from another server through a *name* that must resolve
     in this cache, because ids do not survive a tree change. Sounds had no names
     to mediate through, so weapon sound overlays were blocked outright
@@ -58,7 +58,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKITEXT = ROOT / "docs/audio/osrs_wiki_sound_ids.wikitext"
-PACK = ROOT / "OSRS-Content/osrs239-content/pack/4_soundeffects.pack"
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+PACK = Path(name_ids.tree_pack(str(ROOT / "OSRS-Content/osrs-content"))) / "4_soundeffects.pack"
 
 
 def parse_wiki(path):
@@ -89,6 +91,11 @@ def sanitise(names):
     return out
 
 
+# What follows each line's name (` hashname(..)`, ` file("osrs243/..")`),
+# by id: a rename keeps it, so the group keeps its bytes' path.
+SUFFIX = {}
+
+
 def existing_pack(path):
     rows = {}
     if not path.exists():
@@ -96,8 +103,10 @@ def existing_pack(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         if "=" in line:
             k, v = line.split("=", 1)
+            words = v.strip().split(None, 1)
             try:
-                rows[int(k)] = v.strip()
+                rows[int(k)] = words[0] if words else ""
+                SUFFIX[int(k)] = " " + words[1] if len(words) > 1 else ""
             except ValueError:
                 pass
     return rows
@@ -138,7 +147,7 @@ def main():
 
     if args.write:
         PACK.write_text(
-            "\n".join("%d=%s" % (i, new[i]) for i in sorted(new)) + "\n",
+            "\n".join("%d=%s%s" % (i, new[i], SUFFIX.get(i, "")) for i in sorted(new)) + "\n",
             encoding="utf-8",
         )
         print("wrote %s" % PACK, file=sys.stderr)

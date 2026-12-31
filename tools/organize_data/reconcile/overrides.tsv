@@ -1,0 +1,663 @@
+type	id	name	old_home_folder	new_home_folder	new_home_file	why
+npc	1319	flyinghorse_bartender	areas/area_burthorpe	areas/area_ardougne_east	ardougne_east.npc	P0 LostCity name match areas/area_ardougne_east
+npc	2888	khazard_shopkeeper	areas/area_port_khazard	areas/area_ardougne_east	ardougne_east.npc	P0 LostCity name match areas/area_ardougne_east
+npc	5313	rpdt_employee	quests/quest_totem	areas/area_ardougne_east	ardougne_east.npc	P0 LostCity name match areas/area_ardougne_east
+npc	3207	gem_merchant	stay	areas/area_ardougne_east	ardougne_east.npc	P0 LostCity name match areas/area_ardougne_east [stay->home: ruling requires, P7]
+npc	1028	barbarian_guard	npc	areas/area_barbarian_outpost	barbarian_outpost.npc	P0 LostCity name match areas/area_barbarian_outpost
+npc	2153	gunnjorn	stay	areas/area_barbarian_outpost	barbarian_outpost.npc	P0 LostCity name match areas/area_barbarian_outpost [stay->home: ruling requires, P7]
+npc	4640	irena	quests/quest_desertrescue	areas/area_desert	desert.npc	P0 LostCity name match areas/area_desert
+npc	5081	traiborn	areas/area_wizard_tower	areas/draynor	draynor.npc	P0 LostCity name match areas/area_draynor
+npc	5066	bailey	quests/quest_seaslug	areas/area_fishing_platform	fishing_platform.npc	P0 LostCity name match areas/area_fishing_platform
+npc	4913	gnome_brimstail	quests/quest_theeyesofglouphrie	areas/area_gnome	gnome.npc	P0 LostCity name match areas/area_gnome
+npc	6085	gnomeballer	minigames/game_gnomeball	areas/area_gnome	gnome.npc	P0 LostCity name match areas/area_gnome
+npc	4625	trufitus	quests/quest_junglepotion	areas/area_karamja	karamja.npc	P0 LostCity name match areas/area_karamja
+npc	4075	grandpa_jack	quests/quest_fishingcompo	areas/area_seers	seers.npc	P0 LostCity name match areas/area_seers
+npc	3258	druid	stay	areas/area_taverly	taverly.npc	P0 LostCity name match areas/area_taverly [stay->home: ruling requires, P7]
+npc	7798	gaius	stay	areas/area_taverly	taverly.npc	P0 LostCity name match areas/area_taverly [stay->home: ruling requires, P7]
+inv	8	clotheshop	shop/varrock	areas/varrock	varrock.inv	P0 LostCity name match areas/area_varrock
+npc	5037	romeo	quests/quest_romeojuliet	areas/varrock	varrock.npc	P0 LostCity name match areas/area_varrock
+npc	4365	grew	quests/quest_itwatchtower	areas/area_yanille	yanille.npc	P0 LostCity name match areas/area_yanille
+npc	4374	scared_skavid	quests/quest_itwatchtower	areas/area_yanille	yanille.npc	P0 LostCity name match areas/area_yanille
+npc	4380	skavidtalker5	quests/quest_itwatchtower	areas/area_yanille	yanille.npc	P0 LostCity name match areas/area_yanille
+npc	4381	enclave_guard	quests/quest_itwatchtower	areas/area_yanille	yanille.npc	P0 LostCity name match areas/area_yanille
+npc	4923	achietties	stay	areas/heroes_guild	heroes_guild.npc	P0 LostCity name match areas/areas_heroes_guild [stay->home: ruling requires, P7]
+npc	4924	helemos	stay	areas/heroes_guild	heroes_guild.npc	P0 LostCity name match areas/areas_heroes_guild [stay->home: ruling requires, P7]
+npc	2633	werewolfbanker	areas/area_canifis	interface_bank	interface_bank.npc	P0 LostCity name match interface_bank
+npc	3090	kharidbanker1	areas/area_alkharid	interface_bank	interface_bank.npc	P0 LostCity name match interface_bank
+npc	3091	kharidbanker2	areas/area_alkharid	interface_bank	interface_bank.npc	P0 LostCity name match interface_bank
+npc	284	gull1	stay	minigames/game_trawler	trawler.npc	P0 LostCity name match minigames/game_trawler [stay->home: ruling requires, P7]
+npc	285	gull2	stay	minigames/game_trawler	trawler.npc	P0 LostCity name match minigames/game_trawler [stay->home: ruling requires, P7]
+npc	4219	gossipy_man	quests/quest_kingsransom	quests/quest_murder	quest_murder.npc	P0 LostCity name match quests/quest_murder
+npc	4532	caveguide6	quests/quest_upass	quests/quest_regicide	quest_regicide.npc	P0 LostCity name match quests/quest_regicide
+npc	100	horror_rockcrab	quests/quest_horror	quests/quest_viking	quest_viking.npc	P0 LostCity name match quests/quest_viking
+npc	101	horror_rockcrab_inactive	quests/quest_horror	quests/quest_viking	quest_viking.npc	P0 LostCity name match quests/quest_viking
+npc	3910	unicorn_foal_1	npc	quests/quest_viking	quest_viking.npc	P0 LostCity name match quests/quest_viking
+npc	3908	brownbear_cub_1	stay	quests/quest_viking	quest_viking.npc	P0 LostCity name match quests/quest_viking [stay->home: ruling requires, P7]
+npc	3909	brownbear_cub_2	stay	quests/quest_viking	quest_viking.npc	P0 LostCity name match quests/quest_viking [stay->home: ruling requires, P7]
+npc	3911	black_unicorn_foal	stay	quests/quest_viking	quest_viking.npc	P0 LostCity name match quests/quest_viking [stay->home: ruling requires, P7]
+npc	15723	myq6_vyrewatch_elite_1_postquest	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15724	myq6_vyrewatch_elite_1_postquest_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15725	myq6_vyrewatch_elite_2_postquest	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15726	myq6_vyrewatch_elite_2_postquest_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15854	myq6_ivan_follower	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15855	myq6_ivan_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15856	myq6_ivan_deposit	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15861	myq6_ivan_defence	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15862	myq6_ivan_defence_done	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15863	myq6_ivan_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15864	myq6_ivan_combat_done	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15877	myq6_veliaf_follower	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15878	myq6_veliaf_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15884	myq6_veliaf_manor_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15885	myq6_veliaf_manor_combat_done	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15886	myq6_veliaf_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15887	myq6_veliaf_combat_done	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15892	myq6_safalaan_postquest	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15894	myq6_safalaan_postquest_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15899	myq6_safalaan_ivan_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15900	myq6_safalaan_ivan_fight_escape	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15901	myq6_safalaan_ivan_cutscene_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15902	myq6_safalaan_veliaf_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15903	myq6_vanescula_castle_prison	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15904	myq6_vanescula_castle_entry_hall	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15905	myq6_vanescula_sangvesti	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15906	myq6_vanescula_sugadinti_hideout	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15907	myq6_vanescula_castle_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15908	myq6_vanescula_postquest	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15909	myq6_vanescula_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15910	myq6_vanescula_hideout_trapped_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15911	myq6_vanescula_injured_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15912	myq6_vanescula_unconscious	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15913	myq6_vanescula_cutscene_trapped	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15914	myq6_vanescula_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15915	myq6_vanescula_cutscene_passthru_all	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15916	myq6_vanescula_cutscene_vampyre	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15917	myq6_vanescula_cutscene_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15918	myq6_vanescula_cutscene_vampyre_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15919	myq6_lowerniel_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15920	myq6_lowerniel_cutscene_sitting	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15921	myq6_lowerniel_cutscene_spear	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15922	myq6_lowerniel_cutscene_spear_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15923	myq6_lowerniel_cutscene_spear_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15924	myq6_lowerniel_cutscene_no_wing	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15925	myq6_lowerniel_cutscene_no_wing_spear	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15926	myq6_lowerniel_portal_cutscene_no_wing_spear	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15927	myq6_lowerniel_portal_cutscene_wing	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15928	myq6_lowerniel_portal_cutscene_blood	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15929	myq6_lowerniel_cutscene_wing_restored	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15930	myq6_lowerniel_cutscene_final	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15931	myq6_lowerniel_cutscene_crawl	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15932	myq6_lowerniel_cutscene_bridge_nospear	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15933	myq6_lowerniel_cutscene_bridge	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15934	myq6_lowerniel_cutscene_bridge_summoning	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15935	myq6_lowerniel_post_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15936	myq6_lowerniel_hurt	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15937	myq6_efaritay_sugadinti_hideout	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15938	myq6_efaritay_graveyard	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15939	myq6_efaritay_graveyard_alt	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15940	myq6_efaritay_postquest	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15941	myq6_efaritay_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15942	myq6_efaritay_weapon_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15943	myq6_efaritay_postquest_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15944	myq6_efaritay_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15945	myq6_efaritay_cutscene_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15946	myq6_efaritay_cutscene_trapped	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15947	myq6_efaritay_cutscene_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15948	myq6_efaritay_cutscene_weapon_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15949	myq6_efaritay_cutscene_weapon_1_casting_spell	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15950	myq6_efaritay_cutscene_unknown	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15951	myq6_efaritay_cutscene_unknown_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15952	myq6_efaritay_cutscene_weapon_unknown_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15953	myq6_efaritay_sugadinti_bridge	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15966	myq6_nylocas_queen_castle_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15967	myq6_nylocas_queen_vis	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15968	myq6_nylocas_queen_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15969	myq6_nylocas_queen_cutscene_passthru_all	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15970	myq6_nylocas_1_castle_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15971	myq6_nylocas_2_castle_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15972	myq6_nylocas_3_castle_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15973	myq6_nylocas_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15974	myq6_nylocas_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15975	myq6_nylocas_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15976	myq6_theatre_nylocas_melee	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15977	myq6_theatre_nylocas_ranged	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15978	myq6_theatre_nylocas_magic	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15979	myq6_theatre_nylocas_big_melee	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15980	myq6_theatre_nylocas_big_ranged	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15981	myq6_theatre_nylocas_big_magic	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15982	myq6_nylocas_boss_spawning	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15983	myq6_nylocas_boss_melee	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15984	myq6_nylocas_boss_magic	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15985	myq6_nylocas_boss_ranged	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15986	myq6_maiden_spawning	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15987	myq6_maiden_100	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15988	myq6_maiden_70	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15989	myq6_maiden_50	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15990	myq6_maiden_30	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15991	myq6_maiden_dying_a	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15992	myq6_maiden_dying_b	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15993	myq6_maiden_elemental	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15994	myq6_maiden_blood_slug	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15995	myq6_wyrd_graveyard	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15996	myq6_wyrd_post_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15997	myq6_wyrd_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15998	myq6_wyrd_cutscene_booth	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	15999	myq6_wyrd_stage_2_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16000	myq6_wyrd_stage_2_cutscene_injured	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16001	myq6_wyrd_stage_2_cutscene_injured_inactive	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16002	myq6_wyrd_stage_2_portal_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16003	myq6_wyrd_stage_3_cutscene_transition	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16004	myq6_wyrd_stage_3_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16023	myq6_aranei_m1_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16024	myq6_aranei_m2_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16025	myq6_aranei_m3_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16026	myq6_aranei_m4_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16027	myq6_aranei_m5_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16028	myq6_aranei_m6_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16029	myq6_aranei_f1_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16030	myq6_aranei_f2_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16031	myq6_aranei_f3_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16032	myq6_aranei_f4_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16033	myq6_aranei_f5_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16034	myq6_aranei_f6_weapon	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16120	myq6_jovkai_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16121	myq6_myrmel_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16125	myq6_vyrewatch_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16126	myq6_vyrewatch_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16127	myq6_vyrewatch_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16128	myq6_vyrewatch_4	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16129	myq6_vyrewatch_5	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16130	myq6_vyrewatch_1_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16131	myq6_vyrewatch_2_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16132	myq6_vyrewatch_3_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16133	myq6_vyrewatch_4_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16134	myq6_vyrewatch_5_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16135	myq6_vyrewatch_5_cutscene_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16136	myq6_vyrewatch_elite	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16137	myq6_vyrewatch_elite_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16138	myq6_defending_ivan_vyrewatch_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16139	myq6_defending_ivan_vyrewatch_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16140	myq6_defending_ivan_vyrewatch_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16141	myq6_defending_ivan_vyrewatch_4	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16142	myq6_defending_ivan_vyrewatch_5	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16143	myq6_defending_ivan_bloodveld	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16144	myq6_defending_ivan_vyrewatch_elite_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16145	myq6_defending_ivan_vyrewatch_elite_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16146	myq6_defending_ivan_vyrewatch_elite_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16147	myq6_defending_ivan_vyrewatch_elite_4	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16148	myq6_vyrelord	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16154	myq6_zamorak_monk_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16155	myq6_zamorak_monk_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16156	myq6_zamorak_monk_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16163	myq6_lab_slave_1_op	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16164	myq6_lab_slave_2_op	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16165	myq6_lab_slave_3_op	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16166	myq6_lab_slave_4_op	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16167	myq6_lab_slave_5_op	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16168	myq6_lab_slave_6_op	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16169	myq6_lab_slave_1_noop	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16170	myq6_lab_slave_2_noop	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16171	myq6_lab_slave_3_noop	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16172	myq6_lab_slave_4_noop	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16173	myq6_lab_slave_5_noop	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16174	myq6_lab_slave_6_noop	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16177	myq6_veliaf_combat_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16178	myq6_efaritay_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16179	myq6_efaritay_combat_gielinor	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16180	myq6_efaritay_pre_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16182	myq6_ivan_combat_drakan	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16191	myq6_aranei_m1_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16192	myq6_aranei_m2_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16193	myq6_aranei_m3_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16194	myq6_aranei_m4_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16195	myq6_aranei_m5_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16196	myq6_aranei_m6_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16197	myq6_aranei_f1_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16198	myq6_aranei_f2_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16199	myq6_aranei_f3_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16200	myq6_aranei_f4_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16201	myq6_aranei_f5_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16202	myq6_aranei_f6_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16204	myq6_lowerniel_final_combat	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16209	myq6_lowerniel_combat_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16210	myq6_lowerniel_combat_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16211	myq6_lowerniel_combat_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16241	myq6_bridge_defence_lowerniel	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16242	myq6_bridge_defence_sarei	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16243	myq6_bridge_defence_aranei_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16244	myq6_bridge_defence_aranei_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16245	myq6_bridge_defence_aranei_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16246	myq6_bridge_defence_aranei_4	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16247	myq6_bridge_defence_aranei_5	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16248	myq6_bridge_defence_aranei_6	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16249	myq6_bridge_defence_aranei_7	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16250	myq6_bridge_defence_aranei_8	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16251	myq6_bridge_defence_portal	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16252	myq6_bridge_defence_portal_cutscene	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16254	myq6_entry_hall_defence_efaritay	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16256	myq6_entry_hall_defence_aranei_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16257	myq6_entry_hall_defence_aranei_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16258	myq6_entry_hall_defence_aranei_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16259	myq6_entry_hall_defence_aranei_4	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16260	myq6_entry_hall_defence_aranei_5	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16261	myq6_entry_hall_defence_aranei_6	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16262	myq6_entry_hall_defence_aranei_injured_1	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16263	myq6_entry_hall_defence_aranei_injured_2	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16264	myq6_entry_hall_defence_aranei_injured_3	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16265	myq6_entry_hall_defence_aranei_injured_4	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16266	myq6_entry_hall_defence_aranei_injured_5	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	16267	myq6_entry_hall_defence_aranei_injured_6	areas/area_vampyrium	quests/quest_bloodmoonrises	bloodmoonrises.npc	P1 R01 ^myq6_
+npc	13720	vmq3_ruin_guard_1	quests/quest_finaldawn	quests/quest_heartofdarkness	heartofdarkness.npc	P1 R02 ^vmq3_
+npc	13721	vmq3_ruin_guard_2	quests/quest_finaldawn	quests/quest_heartofdarkness	heartofdarkness.npc	P1 R02 ^vmq3_
+npc	13729	vmq3_cultist_1_cutscene	quests/quest_finaldawn	quests/quest_heartofdarkness	heartofdarkness.npc	P1 R02 ^vmq3_
+npc	13730	vmq3_cultist_2_cutscene	quests/quest_finaldawn	quests/quest_heartofdarkness	heartofdarkness.npc	P1 R02 ^vmq3_
+npc	13772	vmq3_itzla_tower_trials_combat_ready	quests/quest_finaldawn	quests/quest_heartofdarkness	heartofdarkness.npc	P1 R02 ^vmq3_
+npc	13786	vmq3_itzla_ruins	quests/quest_finaldawn	quests/quest_heartofdarkness	heartofdarkness.npc	P1 R02 ^vmq3_
+npc	16370	corgi_tan	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16371	corgi_yellow	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16372	corgi_toasted	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16402	corgi_wander	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16420	corgi_shelter	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16445	corgi_tan_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16446	corgi_yellow_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16447	corgi_toasted_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16488	dogq_chase	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16489	dogq_chase_post	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16490	dogq_black_lab	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16495	dog_stray_clean	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16504	dogq_dog_stray	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16515	dogq_puppy_one	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16517	dogq_puppy_three	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16518	dogq_puppy_one_noop	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16520	dogq_puppy_three_noop	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16523	dogq_goblin_picklenose	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16524	dogq_goblin_toetaller	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16525	dogq_banker	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16526	dogq_ge_guard	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16527	dogq_outlaw1	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16528	dogq_outlaw2	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16529	dogq_dog_stray_combat	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16530	dogq_dog_stray_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16531	dogq_puppy_one_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16533	dogq_puppy_three_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16534	dogq_goblin_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16535	dogq_outlaw1_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16536	dogq_outlaw2_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	16538	dogq_chase_cutscene	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 R06 ^(dogq_|corgi_|greyhound_|labrador_|dog_
+npc	13043	cam_torum_bartender	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13048	cam_torum_guard_1	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13049	cam_torum_guard_2	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13050	cam_torum_guard_3	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13051	cam_torum_guard_1_north	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13052	cam_torum_guard_2_north	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13053	cam_torum_guard_3_north	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13054	cam_torum_guard_1_south	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13055	cam_torum_guard_2_south	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13056	cam_torum_guard_3_south	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13057	cam_torum_guard_1_east	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13058	cam_torum_guard_2_east	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13059	cam_torum_guard_3_east	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13060	cam_torum_guard_1_west	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13061	cam_torum_guard_2_west	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13062	cam_torum_guard_3_west	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13083	cam_torum_child_m_1	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13084	cam_torum_child_m_2	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13085	cam_torum_child_f_1	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13086	cam_torum_child_f_2	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	13876	cam_torum_seer	areas/area_varlamore	areas/area_cam_torum	cam_torum.npc	P1 R10 ^cam_torum_
+npc	8423	my2arm_ambassador_multi	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8424	my2arm_ambassador	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8425	my2arm_mother	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8434	my2arm_mushroom	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8436	my2arm_mushroom_throneroom	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8437	my2arm_mushroom_outside	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8438	my2arm_dontknowwhat	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8440	my2arm_dontknowwhat_stunned	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8441	my2arm_dontknowwhat_throneroom	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8444	my2arm_sentry_root_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8445	my2arm_sentry_root_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8446	my2arm_sentry_icicle_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8447	my2arm_sentry_icicle_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8448	my2arm_sentry_driftwood_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8449	my2arm_sentry_driftwood_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8450	my2arm_sentry_pebble_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8451	my2arm_sentry_pebble_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8452	my2arm_sentry_goatpoo_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8453	my2arm_sentry_goatpoo_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8456	my2arm_sentry_butterfly	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8457	my2arm_sentry_butterfly_fakespectator	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8458	my2arm_sentry_butterfly_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8459	my2arm_sentry_butterfly_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8460	my2arm_sentry_oddstone	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8461	my2arm_sentry_oddstone_fakespectator	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8462	my2arm_sentry_oddstone_background	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8463	my2arm_sentry_oddstone_patrolling	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8469	my2arm_entry_postquest	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8470	my2arm_flashback_troll_1	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8471	my2arm_flashback_troll_2	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8472	my2arm_flashback_troll_3	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8473	my2arm_flashback_troll_4	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8474	my2arm_flashback_dwarf_1	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8475	my2arm_flashback_dwarf_2	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8476	my2arm_flashback_dwarf_3	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	8478	my2arm_mother_battle	quests/quest_myarmsbigadventure	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	P1 R11 ^my2arm_
+npc	1136	mourner_slave_pickaxe	quests/quest_upass	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	5292	mourning_arianwyn	quests/quest_mourningsendparti	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	8771	mourner_hideout_slave_guard_vis	areas/area_ardougne_west	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	8772	mourner_slave_pickaxe_vis	quests/quest_upass	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	8773	mourner_slave_spade_vis	quests/quest_upass	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	8774	mourner_slave_no_tools_vis	quests/quest_upass	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	9016	mourner_hideout_head_mourner_vis	areas/area_ardougne_west	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	9017	mourner_hideout_guard_vis	areas/area_ardougne_west	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	9018	mourner_hideout_gnome_guard_vis	areas/area_ardougne_west	quests/quest_mourningsendpartii	mend2.npc	P1 R13 ^(mourning_arianwyn|mourning_deathalter_
+npc	7671	skotizo_pet	bosses/boss_skotizo	minigames/minigame_skotizo	skotizo.npc	P1 R14 ^(skotizo_|cata_boss|cata_wanderer)
+npc	395	hosidius_mess_cat	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	396	hosidius_mess_jon	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6927	hosidius_servery_waiter_n	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6928	hosidius_servery_waiter_s	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6929	hosidius_servery_diner_south_1	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6930	hosidius_servery_diner_south_2	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6931	hosidius_servery_diner_south_3	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6932	hosidius_servery_diner_south_4	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6933	hosidius_servery_diner_north_1	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6934	hosidius_servery_diner_north_2	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6935	hosidius_servery_diner_north_3	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	6936	hosidius_servery_diner_north_4	areas/area_piscarilius	areas/area_hosidius	hosidius.npc	P1 R15 ^hosidius_
+npc	10568	tempoross_harpoonfish_fishingspot_south	skill_fishing	minigames/minigame_tempoross	tempoross.npc	P1 R19 ^tempoross_
+obj	20936	raids_vial_twisted_strong_4	skill_herblore	minigames/minigame_cox	cox.obj	P1 R23 ^raids_vial_
+obj	20978	raids_vial_xericaid_2	skill_herblore	minigames/minigame_cox	cox.obj	P1 R23 ^raids_vial_
+npc	3904	sailing_shipyard_worker_11	quests/quest_grandtree	sailing	sailing.npc	P1 R30 ^(sailing_shipyard_worker_|sailing_trans
+npc	3905	sailing_shipyard_worker_12	quests/quest_grandtree	sailing	sailing.npc	P1 R30 ^(sailing_shipyard_worker_|sailing_trans
+npc	1327	sailing_transport_tyras_guard	quests/quest_regicide	transport_charter	trader_stan.npc	P1 R31 ^sailing_transport_tyras_guard$
+npc	5733	ii_impling_circle_drawer	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	5737	ii_lost_impling	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9390	ii_rare_impling_precursor_maze	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9391	ii_uncommon_impling_precursor	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9392	ii_common_impling_precursor	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9394	ii_maze_blocking_timer	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9395	ii_maze_gate_timer	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9396	ii_impling_adder	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	9397	ii_crop_circle_npc	quests/quest_impetuousimpulses	minigames/minigame_puropuro	puropuro.npc	P1 misnamed folder: quests/quest_impetuousimpulses -> minigames/minigame_puropuro
+npc	112	dog_wild	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	113	dog_wild_2	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	5544	gub_musa_child_1	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	5545	gub_musa_child_2	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	5546	gub_musa_child_3	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	6543	gub_musa_multi_child_1	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	6544	gub_musa_multi_child_2	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	6545	gub_musa_multi_child_3	areas/karamja	areas/area_karamja	karamja.npc	P1 spelling: areas/karamja -> areas/area_karamja
+npc	2954	trail_hard	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	2955	trail_hard2	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	7307	trail_zaros_wizard	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	7308	trail_zaros_range	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	7309	trail_zaros_melee	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	7310	trail_cabbage_mage	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	7979	trail_mimic_noncombat	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	8633	trail_mimic_combat	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	8635	trail_mimic_spawn_melee	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	8636	trail_mimic_spawn_ranger	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	8637	trail_mimic_spawn_mage	minigames/game_trail	trail	trail.npc	P1 twin folders: minigames/game_trail -> trail
+npc	16471	crab_maincrab_start	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16472	crab_maincrab_blushing	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16473	crab_maincrab_start_nomove	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16474	crab_maincrab_end	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16479	crab_maincrab_cutscene	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16480	crab_crab_cutscene	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16481	crab_crab_cutscene_endcrab	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16482	crab_crab_cutscene_dancing	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16483	crab_bandcrab	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16485	crab_penguin	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16817	crab_flotsam_1	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16818	crab_flotsam_2	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16819	crab_flotsam_3	quests/quest_crab	quests/quest_crabquest	crabquest.npc	P1 twin folders: quests/quest_crab -> quests/quest_crabquest
+npc	16364	chihuahua_tan	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16365	chihuahua_white	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16366	chihuahua_toasted	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16367	collie_choco	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16368	collie_merle	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16369	collie_bw	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16398	chihuahua_wander	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16400	collie_wander	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16416	chihuahua_shelter	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16418	collie_shelter	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16439	chihuahua_tan_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16440	chihuahua_white_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16441	chihuahua_toasted_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16442	collie_choco_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16443	collie_merle_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	16444	collie_bw_puppy	quests/quest_dogq	quests/quest_ruffsituation	ruffsituation.npc	P1 twin folders: quests/quest_dogq -> quests/quest_ruffsituation
+npc	8276	slepe_sister3	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9505	slepe_jester_child	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9506	slepe_thief_child	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9510	slepe_thief	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9767	slepe_bartender_carl	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9768	slepe_bartender_roy	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9773	slepe_kroy_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9774	slepe_damien_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9775	slepe_crombwick_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9776	slepe_monk_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9778	slepe_poor_man1_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9779	slepe_poor_man2_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9780	slepe_poor_woman1_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9781	slepe_poor_woman2_vis	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9824	slepe_kroy	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9828	slepe_poor_man1	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9830	slepe_poor_man2	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	9834	slepe_poor_woman2	quests/quest_sinsofthefather	areas/area_slepe	slepe.npc	P1/P2 R09 ^slepe_
+npc	6765	mm2_monkey_banker	areas/area_ape_atoll	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	6803	mm2_maniacal_monkey	areas/area_ape_atoll	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	7119	mm2_monkey_archer_maze	areas/area_ape_atoll	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	7144	mm2_demon_gorilla_1_melee	minigames/minigame_gorilla	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	7145	mm2_demon_gorilla_1_ranged	minigames/minigame_gorilla	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	7146	mm2_demon_gorilla_1_magic	minigames/minigame_gorilla	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	7150	mm2_tortured_gorilla_1	minigames/minigame_gorilla	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+npc	7151	mm2_tortured_gorilla_2	minigames/minigame_gorilla	quests/quest_monkeymadnessii	monkeymadnessii.npc	P1/P2 R12 ^mm2_
+loc	56507	vmq4_janus_house_front_door_right	doors	quests/quest_finaldawn	finaldawn.loc	P1/P4 R03 ^vmq4_
+npc	13315	varlamore_thieving_house_urchin_a	areas/area_varlamore	skill_thieving	thieving.npc	P1/P5 R17 ^varlamore_thieving_
+npc	11428	skillpet_runecrafting_gotr	minigames/minigame_gotr	skill_runecraft	runecraft.npc	P1/P5 R18 ^skillpet_runecrafting_gotr$
+npc	16944	raeun	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16948	raeun_fremennik_sailor_1_chained	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16949	raeun_fremennik_sailor_2_chained	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16950	raeun_fremennik_sailor_3_chained	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16951	raeun_fremennik_sailor_1_free_me	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16952	raeun_fremennik_sailor_2_free_me	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16953	raeun_fremennik_sailor_3_free_me	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16954	raeun_fremennik_sailor_1_combat	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16955	raeun_fremennik_sailor_2_combat	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16956	raeun_fremennik_sailor_3_combat	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16957	raeun_fremennik_sailor_1_chains_to_attack	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16958	raeun_fremennik_sailor_2_chains_to_attack	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16959	raeun_fremennik_sailor_3_chains_to_attack	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16964	raeun_fremennik_sailor_1_chained_overworld	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16965	raeun_fremennik_sailor_2_chained_overworld	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+npc	16966	raeun_fremennik_sailor_3_chained_overworld	stay	quests/quest_graveyard	graveyard.npc	P1/P7 R07 ^(graveyard_|raeun) [stay->home: ruling requires, P7]
+loc	11988	100_osman_door_summer_open	stay	quests/quest_recipefordisaster	recipefordisaster.loc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1182	100guide_twocats_unferth_bald	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1183	100guide_gertrude	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1184	100guide_kinglathas	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1185	100guide_deal_pete	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1186	100guide_roving_bowyer	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1187	100guide_hetty	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1188	100guide_gronigen	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1189	100guide_feud_ali_m	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1190	100guide_ahoy_velorina	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	1191	100guide_reldo_normal	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	3389	100_pirate	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	3393	100_lumbridge_guide	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	3394	100_agrith_dave	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	11561	100_selim	stay	quests/quest_recipefordisaster	recipefordisaster.npc	P1/P7 R08 ^(100_|100guide_|hundred_) [stay->home: ruling requires, P7]
+npc	15012	trr_floopa_vis	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15026	trr_pirate_1_background	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15027	trr_pirate_2_background	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15028	trr_pirate_3_background	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15029	trr_pirate_4_background	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15030	trr_pirate_1_background_vis	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15031	trr_pirate_2_background_vis	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15032	trr_pirate_3_background_vis	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15033	trr_pirate_4_background_vis	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15672	trr_pirate_1_noop	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15673	trr_pirate_2_noop	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15674	trr_pirate_3_noop	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15675	trr_pirate_4_noop	quests/quest_troubledtortugans	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_
+npc	15015	trr_theodore_paxton_vis	stay	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_ [stay->home: ruling requires, P7]
+npc	15017	trr_spencer_brentwood_vis	stay	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_ [stay->home: ruling requires, P7]
+npc	15020	trr_spencer_brentwood_diving_vis	stay	quests/quest_redreef	redreef.npc	P1/P7 R16 ^trr_ [stay->home: ruling requires, P7]
+obj	23619	br_morrigans_javelin	skill_combat	areas/area_last_man_standing	last_man_standing.obj	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra
+obj	33460	br_xbows_crossbow_dragon	general	areas/area_last_man_standing	last_man_standing.obj	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra
+npc	7320	br_host	stay	areas/area_last_man_standing	last_man_standing.npc	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra [stay->home: ruling requires, P7]
+npc	8721	br_reward_shopkeeper	stay	areas/area_last_man_standing	last_man_standing.npc	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra [stay->home: ruling requires, P7]
+npc	10371	br_wizard_casual	stay	areas/area_last_man_standing	last_man_standing.npc	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra [stay->home: ruling requires, P7]
+npc	10372	br_wizard_highstakes	stay	areas/area_last_man_standing	last_man_standing.npc	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra [stay->home: ruling requires, P7]
+npc	10373	br_wizard_competitive	stay	areas/area_last_man_standing	last_man_standing.npc	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra [stay->home: ruling requires, P7]
+obj	20784	br_dragon_claws	stay	areas/area_last_man_standing	last_man_standing.obj	P1/P7 R32 ^(br_(host|reward_shopkeeper|wizard_|dra [stay->home: ruling requires, P7]
+npc	136	poh_ogre	areas/area_yanille	skill_construction	construction.npc	P3 R34 ^poh_
+npc	2128	poh_snake_pet_orange	minigames/minigame_zulrah	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	2129	poh_snake_pet_blue	minigames/minigame_zulrah	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	2182	poh_skillpet_mining_amethyst	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	3077	poh_phoenix_pet_green	minigames/minigame_wintertodt	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	3078	poh_phoenix_pet_blue	minigames/minigame_wintertodt	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	3079	poh_phoenix_pet_white	minigames/minigame_wintertodt	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	3080	poh_phoenix_pet_purple	minigames/minigame_wintertodt	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	3102	poh_garden_supplier	areas/area_falador	skill_construction	construction.npc	P3 R34 ^poh_
+npc	5537	poh_vetion_pet_2	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	5907	poh_chaos_elemental_pet	bosses/boss_wilderness_singles	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	6653	poh_kq_pet_flying	areas/area_kalphite	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	6655	poh_smoke_pet	minigames/minigame_thermy	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	6719	poh_skillpet_hunter_grey	skill_hunter	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	6720	poh_skillpet_hunter_black	skill_hunter	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	6721	poh_skillpet_hunter_gold	skill_hunter	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	6817	poh_skillpet_fish_tempoross	skill_fishing	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7338	poh_skillpet_runecrafting_air	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7339	poh_skillpet_runecrafting_mind	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7340	poh_skillpet_runecrafting_water	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7341	poh_skillpet_runecrafting_earth	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7342	poh_skillpet_runecrafting_body	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7343	poh_skillpet_runecrafting_cosmic	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7344	poh_skillpet_runecrafting_chaos	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7345	poh_skillpet_runecrafting_nature	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7346	poh_skillpet_runecrafting_law	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7347	poh_skillpet_runecrafting_death	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7348	poh_skillpet_runecrafting_soul	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7349	poh_skillpet_runecrafting_astral	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7350	poh_skillpet_runecrafting_blood	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7440	poh_skillpet_mining_tin	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7441	poh_skillpet_mining_copper	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7442	poh_skillpet_mining_iron	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7443	poh_skillpet_mining_blurite	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7444	poh_skillpet_mining_silver	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7445	poh_skillpet_mining_coal	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7446	poh_skillpet_mining_gold	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7447	poh_skillpet_mining_mithril	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7448	poh_skillpet_mining_granite	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7449	poh_skillpet_mining_adamantite	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7450	poh_skillpet_mining_runite	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7736	poh_skillpet_mining_lovakite	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7737	poh_skillpet_mining_elemental	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7738	poh_skillpet_mining_daeyalt	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	7890	poh_dusk_pet	minigames/minigame_grotesque	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8008	poh_corppet	bosses/boss_corp	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8009	poh_zuk_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8024	poh_skillpet_runecrafting_wrath	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8183	poh_nightmare_pet_parasite	bosses/boss_nightmare	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8196	poh_dogadile_pet	minigames/minigame_cox	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8197	poh_tekton_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8198	poh_vanguard_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8199	poh_vasa_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8200	poh_vespula_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8482	poh_smoke_pet_old	minigames/minigame_thermy	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8518	poh_hydra_pet_electric	minigames/minigame_hydra	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8519	poh_hydra_pet_fire	minigames/minigame_hydra	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8520	poh_hydra_pet_extinguished	minigames/minigame_hydra	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	8730	poh_gauntlet_pet_corrupt	minigames/minigame_gauntlet	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9492	poh_skillpet_farming_crystal	skill_farming	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9493	poh_skillpet_farming_dragon	skill_farming	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9494	poh_skillpet_farming_herb	skill_farming	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9495	poh_skillpet_farming_lily	skill_farming	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9496	poh_skillpet_farming_redwood	skill_farming	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9511	poh_tekton_enraged_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9512	poh_vespula_flying_pet	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9638	poh_skillpet_agility_dark	skill_agility	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9850	poh_skillpet_thieving_panda	skill_thieving	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	9851	poh_skillpet_thieving_tanuki	skill_thieving	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10620	poh_jadpet_inferno	minigames/minigame_inferno	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10650	poh_mole_pet_naked	bosses/boss_giantmole	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10761	poh_verzik_pet_maiden	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10762	poh_verzik_pet_bloat	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10763	poh_verzik_pet_nylocas	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10764	poh_verzik_pet_sotetseg	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	10765	poh_verzik_pet_xarpus	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11157	poh_menagerie_sarachnispet_orange	minigames/minigame_sarachnis	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11158	poh_menagerie_sarachnispet_blue	minigames/minigame_sarachnis	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11401	poh_skillpet_runecrafting_gotr	skill_runecraft	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11653	poh_warden_pet_elidinis	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11840	poh_warden_pet_akkha	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11841	poh_warden_pet_baba	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11842	poh_warden_pet_kephri	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11843	poh_warden_pet_zebak	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11844	poh_warden_pet_tumeken_destroyed	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11845	poh_warden_pet_elidinis_destroyed	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11981	poh_venenatis_pet_legacy	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11982	poh_callisto_pet_legacy	bosses/boss_wilderness_singles	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11983	poh_vetion_pet_legacy	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	11984	poh_vetion_pet_2_legacy	skill_construction	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12006	poh_muspah_pet_melee	bosses/boss_muspah	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12007	poh_muspah_pet_shielded	bosses/boss_muspah	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12170	poh_skillpet_wc_oak	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12171	poh_skillpet_wc_willow	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12172	poh_skillpet_wc_maple	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12173	poh_skillpet_wc_yew	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12174	poh_skillpet_wc_magic	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12175	poh_skillpet_wc_redwood	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12176	poh_skillpet_wc_teak	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12177	poh_skillpet_wc_mahogany	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12178	poh_skillpet_wc_arctic	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12547	poh_skillpet_wc_pheasant	forestry	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	12548	poh_skillpet_wc_fox	forestry	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	13682	poh_araxxor_pet_cute	bosses/boss_araxxor	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	14032	poh_skillpet_agility_bone	skill_agility	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15051	poh_skillpet_mining_lead	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15052	poh_skillpet_mining_rubium	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15053	poh_skillpet_mining_nickel	skill_mining	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15054	poh_skillpet_wc_camphor	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15055	poh_skillpet_wc_ironwood	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15056	poh_skillpet_wc_jatoba	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+npc	15057	poh_skillpet_wc_rosewood	skill_woodcutting	skill_construction	poh_pets.npc	P3 R34 ^poh_
+obj	13087	nzone_crystal_halberd_400	skill_combat	minigames/minigame_nightmarezone	nightmarezone.obj	P4 R20 ^(nzone_crystal_halberd_400)$
+obj	4512	castlewars_shield_3	skill_combat	minigames/minigame_castlewars	castlewars.obj	P4 R21 ^(castlewars_shield_3)$
+obj	4961	barrows_torag_weapon_25	skill_combat	minigames/minigame_barrows	barrows.obj	P4 R22 ^(barrows_torag_weapon_25)$
+loc	13475	swan_opendoor_r	doors	quests/quest_swansong	swansong.loc	P4 R24 ^(swan_opendoor_r)$
+loc	14753	wild_doubledoor_open_l	doors	areas/area_wilderness	wilderness.loc	P4 R27 ^(wild_doubledoor_open_l)$
+inv	261	keldagrim_warhammer_shop	shop/keldagrim	areas/area_keldagrim	keldagrim.inv	P4 R28 ^(keldagrim_warhammer_shop)$
+npc	3199	candle_maker	shop/catherby	areas/area_catherby	catherby.npc	P4 shop/<town> npc goes to town area (shop/catherby)
+npc	3200	arhein	shop/catherby	areas/area_catherby	catherby.npc	P4 shop/<town> npc goes to town area (shop/catherby)
+npc	4317	caleb_fitzharmon_1op	shop/catherby	areas/area_catherby	catherby.npc	P4 shop/<town> npc goes to town area (shop/catherby)
+npc	5433	caleb_fitzharmon_2ops	shop/catherby	areas/area_catherby	catherby.npc	P4 shop/<town> npc goes to town area (shop/catherby)
+npc	5904	dwarven_shopkeeper	shop/dwarven_mine	areas/area_dwarven_mines	dwarven_mines.npc	P4 shop/<town> npc goes to town area (shop/dwarven_mine)
+npc	1164	cave_monk	shop/entrana	areas/entrana	entrana.npc	P4 shop/<town> npc goes to town area (shop/entrana)
+npc	3214	cassie	shop/falador	areas/area_falador	falador.npc	P4 shop/<town> npc goes to town area (shop/falador)
+npc	820	wormbrain	shop/port_sarim	areas/port_sarim	port_sarim.npc	P4 shop/<town> npc goes to town area (shop/port_sarim)
+npc	2892	brian	shop/port_sarim	areas/port_sarim	port_sarim.npc	P4 shop/<town> npc goes to town area (shop/port_sarim)
+npc	5905	betty	shop/port_sarim	areas/port_sarim	port_sarim.npc	P4 shop/<town> npc goes to town area (shop/port_sarim)
+inv	860	fortis_shop_silk	shop/civitas_illa_fortis	areas/area_varlamore	varlamore.inv	P4/P1 R26 ^(fortis_door_double_l_open|fortis_shop_
+loc	52606	fortis_door_double_l_open	doors	areas/area_varlamore	varlamore.loc	P4/P1 R26 ^(fortis_door_double_l_open|fortis_shop_
+npc	8037	myths_guild_cape_seller	shop/myths_guild	areas/area_myths_guild	myths_guild.npc	P4/P1 R29 ^(myths_guild_cape_seller)$
+npc	13688	amoxliatl_ice_block	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	13795	brutal_blue_dragon_tapoyauik	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	13902	aldarin_child_f_1	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	13903	aldarin_child_m_1	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	13917	aldarin_bartender	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	14046	amoxliatl_pet	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	14103	blue_dragon_tapoyauik_1	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	14104	blue_dragon_tapoyauik_2	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	14654	auburn_child_f_1	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	14655	auburn_child_m_1	areas/area_varlamore	areas/area_varlamore	varlamore.npc	P6 file named for unrelated family (configs/gemstone_crab.npc)
+npc	4255	clerk	areas/area_ardougne_west	areas/area_ardougne_west	ardougne_west.npc	P6 file named for unrelated family (configs/mourner.npc)
+npc	4527	chadwell	areas/area_ardougne_west	areas/area_ardougne_west	ardougne_west.npc	P6 file named for unrelated family (configs/mourner.npc)
+npc	8967	carla_vis	areas/area_ardougne_west	areas/area_ardougne_west	ardougne_west.npc	P6 file named for unrelated family (configs/mourner.npc)
+npc	8968	clerk2	areas/area_ardougne_west	areas/area_ardougne_west	ardougne_west.npc	P6 file named for unrelated family (configs/mourner.npc)
+npc	8969	headmourner_vis	areas/area_ardougne_west	areas/area_ardougne_west	ardougne_west.npc	P6 file named for unrelated family (configs/mourner.npc)
+npc	13128	hg_bank_buffalo	skill_hunter	skill_hunter	hunter.npc	P6 file named for unrelated family (configs/quetzal_transport.npc)
+npc	15446	sailing_npc_boat_charter_1	transport_charter	transport_charter	transport_charter.npc	P6 file named for unrelated family (configs/trader_stan.npc)
+npc	15447	sailing_npc_boat_charter_2	transport_charter	transport_charter	transport_charter.npc	P6 file named for unrelated family (configs/trader_stan.npc)
+npc	15448	sailing_npc_boat_charter_3	transport_charter	transport_charter	transport_charter.npc	P6 file named for unrelated family (configs/trader_stan.npc)
+npc	15449	sailing_npc_boat_charter_4	transport_charter	transport_charter	transport_charter.npc	P6 file named for unrelated family (configs/trader_stan.npc)

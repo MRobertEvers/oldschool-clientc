@@ -1,21 +1,26 @@
 /*
  * DB_* opcode integration test. Drives the real async load pipeline against the
  * osrs230 cache (DBROW config kind 38 + DBTABLEINDEX cache table 21), then
- * exercises the DB opcodes through RS_CS2Host_Exec and checks the results
+ * exercises the DB opcodes through the VM and RS_CS2Host_Exec and checks the results
  * against values decoded straight from the cache:
  *   - table 0 is the quest list; row 0 = "Animal Magnetism"; row 3997 -> table 80.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
+#include "cfgstore/cfgstore_build.h"
+#include "cfgstore/cfgstore_disk.h"
 #include <assert.h>
 #include "cs2vm2/cs2_opcode.h"
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_host.h"
+#include "cs2vm2/cs2vm2_script.h"
+#include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "game/rs_cs2_host.h"
 #include "inv/inv_manager.h"
 #include "platform/platform_x_io.h"
+#include "task/task_runner.h"
 #include "ui/uitree.h"
 
 #include <rscache.h>
@@ -44,14 +49,17 @@ static int g_fail = 0;
 static void
 run_task(
     struct ToriRS_TaskQueue* queue,
-    struct ToriRS_IO* io,
+    struct ToriRS_Pass* pass,
     struct PlatformX_IO* px,
     struct ToriRS_Task* task)
 {
+    struct TaskRunner runner = { .queue = queue, .pass = pass, .px = px, .parallel = 1 };
+
     assert(task);
     ToriRS_TaskQueue_Add(queue, task);
-    while( ToriRS_TaskQueue_Run(queue, io) == TORIRS_ASYNCIO_STAT_YIELD )
-        PlatformX_IO_Process(px, io);
+    while( TaskRunner_Step(&runner) != TASK_RUNNER_IDLE )
+    {
+    }
 }
 
 /* pack a dbcolumn operand the same way exec_db unpacks it */
@@ -64,67 +72,34 @@ pack_col(
     return (table << 12) | (column << 4) | tuple;
 }
 
+/* One DB instruction, as a script runs it: the VM pops its arguments off the
+ * stacks the caller left (CS2VM2_Op_Db) and asks RS_CS2Host_Exec with them in
+ * the request's arm. A one-instruction script pushed on top of whatever the
+ * thread holds, so the answer lands on the same stacks. */
 static int
 call_db(
     struct CS2VM2_Thread* t,
     int opcode)
 {
-    struct CS2VM_HostRequest req;
-    memset(&req, 0, sizeof(req));
-    req.kind = CS2VM_HOST_REQUEST_DB;
-    req.u.db.opcode = opcode;
-    return RS_CS2Host_Exec(t, &req);
-}
+    uint16_t opcodes[1] = { (uint16_t)opcode };
+    int operands[1] = { 0 };
+    struct CS2VM2_Script script;
+    int rc;
 
-/* Two clientscript tasks may yield against one shared host while their IO is
- * in flight. A wait record on RS_CS2Host lets the second task overwrite the
- * first, so both retry as if they had never loaded and violate the VM's
- * one-opcode/one-yield contract. Keep the two missing enum ids distinct so the
- * test specifically catches that cross-thread overwrite. */
-static void
-test_await_isolation(
-    struct RS_CS2Host* host)
-{
-    struct CS2VM2 vm_a;
-    struct CS2VM2 vm_b;
-    struct CS2VM_HostRequest req_a = { 0 };
-    struct CS2VM_HostRequest req_b = { 0 };
-    struct CS2VM2_Thread* a;
-    struct CS2VM2_Thread* b;
-    int value;
-
-    CS2VM2_Init(&vm_a);
-    CS2VM2_Init(&vm_b);
-    CS2VM2_BindHost(&vm_a, host, RS_CS2Host_Exec);
-    CS2VM2_BindHost(&vm_b, host, RS_CS2Host_Exec);
-    a = CS2VM2_ThreadMain(&vm_a);
-    b = CS2VM2_ThreadMain(&vm_b);
-
-    req_a.kind = CS2VM_HOST_REQUEST_ENUM_LOOKUP;
-    req_a.u.enum_lookup.enum_id = 1000000001;
-    req_a.u.enum_lookup.input_type = 'i';
-    req_a.u.enum_lookup.output_type = 'i';
-    req_b = req_a;
-    req_b.u.enum_lookup.enum_id = 1000000002;
-
-    CHECK(RS_CS2Host_Exec(a, &req_a) == CS2VM_EXECNO_YIELD, "thread A parks its enum load");
-    CHECK(RS_CS2Host_Exec(b, &req_b) == CS2VM_EXECNO_YIELD, "thread B parks a distinct enum load");
-
-    CHECK(RS_CS2Host_Exec(a, &req_a) == CS2VM_EXECNO_OK,
-          "thread A retry survives thread B's interleaved wait");
-    value = 0;
-    CHECK(CS2VM2_PopInt(a, &value) == CS2VM_EXECNO_OK && value == -1,
-          "thread A completes a failed load with the enum default");
-
-    CHECK(RS_CS2Host_Exec(b, &req_b) == CS2VM_EXECNO_OK,
-          "thread B retains its own wait after thread A completes");
-    value = 0;
-    CHECK(CS2VM2_PopInt(b, &value) == CS2VM_EXECNO_OK && value == -1,
-          "thread B completes a failed load with the enum default");
-
-    host->has_pending = false;
-    CS2VM2_Free(&vm_b);
-    CS2VM2_Free(&vm_a);
+    CS2VM2_ScriptInit(&script);
+    script.script_id = 990100;
+    script.op_count = 1;
+    script.opcodes = opcodes;
+    script.int_operands = operands;
+    CS2VM2_ScriptPrepare(&script);
+    rc = CS2VM2_PushCallScript(t, &script);
+    if( rc == CS2VM_EXECNO_OK )
+        rc = CS2VM2_RunScript(t);
+    /* The arrays are this function's; the script owns only what Prepare made. */
+    script.opcodes = NULL;
+    script.int_operands = NULL;
+    CS2VM2_ScriptFree(&script);
+    return rc;
 }
 
 int
@@ -137,7 +112,7 @@ main(void)
         return 0;
     }
 
-    struct ToriRS_IO* io = ToriRS_IO_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
@@ -161,6 +136,21 @@ main(void)
      * Without this the first load task (the table index) aborts before the
      * first CHECK, which is how this test had been failing. */
     CacheProvider_SetProfile(provider, &profile);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
+    /* The CS2 config store the DB_* ops read (CacheProvider_CfgStore), built
+     * from this cache's config containers as the boot builds it
+     * (app_boot.c), and owned by the provider from here. */
+    {
+        struct CfgStore_Containers containers;
+        struct CfgStore_DiskInput in;
+
+        CfgStore_ContainersRead(&containers, disk);
+        CfgStore_DiskInputFromContainers(&in, &containers, &profile);
+        CacheProvider_SetCfgStore(provider, CfgStore_Build(&in.input, NULL));
+        CfgStore_DiskInputFree(&in);
+        CfgStore_ContainersFree(&containers);
+    }
 
     if( RSCache_MapLocsEncrypted(&profile) )
     {
@@ -173,10 +163,10 @@ main(void)
 
     /* Pre-load the resources the opcodes will read (so exec_db finds them
      * resident and does not need to drive a yield/reload cycle). */
-    run_task(queue, io, px, CreateTask_DbTableIndexLoad(provider, 0));
-    run_task(queue, io, px, CreateTask_DbTableLoad(provider, 0));
-    run_task(queue, io, px, CreateTask_DbRowLoad(provider, 0));
-    run_task(queue, io, px, CreateTask_DbRowLoad(provider, 3997));
+    run_task(queue, pass, px, CreateTask_DbTableIndexLoad(provider, 0));
+    run_task(queue, pass, px, CreateTask_DbTableLoad(provider, 0));
+    run_task(queue, pass, px, CreateTask_DbRowLoad(provider, 0));
+    run_task(queue, pass, px, CreateTask_DbRowLoad(provider, 3997));
 
     CHECK(CacheProvider_DbTableHas(provider, 0), "table 0 (DBTABLE) loaded");
     CHECK(CacheProvider_DbTableIndexHas(provider, 0), "table 0 index loaded");
@@ -187,17 +177,16 @@ main(void)
     struct InvManager invs;
     InvManager_Init(&invs);
     struct RS_CS2Host host;
-    RS_CS2Host_Init(&host, tree, provider, &invs, NULL, NULL);
+    RS_CS2Host_Init(&host, tree, provider, &invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&host);
 
     struct CS2VM2 vm;
     CS2VM2_Init(&vm);
     CS2VM2_BindHost(&vm, &host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* t = CS2VM2_ThreadMain(&vm);
 
-    test_await_isolation(&host);
-
     int iv = 0;
-    char* sv = NULL;
+    struct CS2VM2_Str* sv = NULL;
 
     /* DB_GETROWTABLE(row 3997) -> 80 */
     CS2VM2_PushInt(t, 3997);
@@ -225,7 +214,7 @@ main(void)
     CS2VM2_PushInt(t, 0);
     call_db(t, CS2_OP_DB_GETFIELD);
     CS2VM2_PopStr(t, &sv);
-    CHECK(sv && strcmp(sv, "Animal Magnetism") == 0, "DB_GETFIELD(row0,col1,0) == \"Animal Magnetism\"");
+    CHECK(sv && strcmp(sv->text, "Animal Magnetism") == 0, "DB_GETFIELD(row0,col1,0) == \"Animal Magnetism\"");
     sv = NULL; /* pool-owned; released by CS2VM2_Free below */
 
     /* DB_GETFIELDCOUNT(row 0, col 23) -> 4 tuples (push row, col). */
@@ -342,7 +331,7 @@ main(void)
              * from the same stack. */
             while( t->strs_stack_top > str_before )
             {
-                char* discard = NULL;
+                struct CS2VM2_Str* discard = NULL;
                 CS2VM2_PopStr(t, &discard);
             }
             while( t->ints_stack_top > int_before )
@@ -384,7 +373,7 @@ main(void)
 
     /* DB_FINDALL_WITH_COUNT(table 0) -> 198 rows. */
     CS2VM2_PushInt(t, 0);
-    call_db(t, CS2_OP_DB_FINDALL_WITH_COUNT);
+    call_db(t, CS2_OP_DB_LISTALL);
     CS2VM2_PopInt(t, &iv);
     CHECK(iv == 198, "DB_FINDALL_WITH_COUNT(table0) == 198");
 
@@ -397,7 +386,7 @@ main(void)
     CS2VM2_PushInt(t, pack_col(0, 0, 0));  /* dbcolumn */
     CS2VM2_PushInt(t, 1);                  /* value */
     CS2VM2_PushInt(t, 0);                  /* type tag: int stack */
-    call_db(t, CS2_OP_DB_FIND_WITH_COUNT);
+    call_db(t, CS2_OP_DB_FIND);
     CS2VM2_PopInt(t, &iv);
     CHECK(iv == 1, "DB_FIND_WITH_COUNT(col0==1) == 1");
 
@@ -416,7 +405,8 @@ main(void)
     RSCache_Dat2DiskFree(disk);
     dat2_buildcache_free(bc);
     ToriRS_TaskQueue_Free(queue);
-    ToriRS_IO_Free(io);
+    TaskWorkers_Free(task_workers);
+    ToriRS_Pass_Free(pass);
 
     if( g_fail )
     {

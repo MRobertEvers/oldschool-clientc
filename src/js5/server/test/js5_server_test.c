@@ -6,6 +6,8 @@
 #endif
 #endif
 
+#include "mem/torirs_mem.h"
+#include <assert.h>
 #include "js5/server/js5_server_cache.h"
 #include "js5/server/js5_server_session.h"
 
@@ -27,7 +29,20 @@
 #include <unistd.h>
 #endif
 
-#define JS5_TEST_REVISION 239u
+/* The revision a default session serves, as the session's own default says
+ * (Js5ServerSessionConfigInit): the server's revision moves with the client's
+ * (242, then 243), and a number written here went stale with the first move
+ * (241 while the default was 242, af171cb1b), so every session the test
+ * handshook as "the current client" was told it was out of date. */
+static uint32_t
+js5_test_revision(void)
+{
+    struct Js5ServerSessionConfig config;
+
+    Js5ServerSessionConfigInit(&config);
+    return config.revision;
+}
+#define JS5_TEST_REVISION js5_test_revision()
 #define JS5_TEST_MASTER_ARCHIVE 255u
 #define JS5_TEST_MASTER_GROUP 255u
 
@@ -117,7 +132,8 @@ remove_test_cache_directory(const char* target)
     };
     char path[1024];
 
-    if( !target || !target[0] )
+    assert(target);
+    if( !target[0] )
         return;
     for( size_t index = 0u; index < sizeof(names) / sizeof(names[0]); index++ )
     {
@@ -194,8 +210,8 @@ make_integrity_reference(
     if( !table.archives )
         return false;
     for( int index = 0; index < table.archive_count; index++ )
-        table.archives[index].index = -1;
-    table.archives[group].index = 0;
+        RSCache_ReferenceTableSetHasArchive(&table, index, false);
+    RSCache_ReferenceTableSetHasArchive(&table, group, true);
     table.archives[group].crc = (int)group_crc;
     table.archives[group].version = (int)group_version;
     table.archives[group].children.count = 1;
@@ -317,7 +333,7 @@ test_cache_master(struct TestContext* context, struct Js5ServerCache* cache)
             response[2] == 0xffu && memcmp(response + 3u, blob.data, blob.size) == 0);
 
 cleanup:
-    free(response);
+    ToriMem_Free(ToriMem_ServerNet(), response);
     Js5ServerBlobFree(&blob);
     return ok;
 }
@@ -392,7 +408,7 @@ test_fragmentation_and_modes(struct TestContext* context, struct Js5ServerCache*
     CHECK(context, stats.responses_served == 1u && stats.bytes_sent == expected_size + 1u);
 
 cleanup:
-    free(expected);
+    ToriMem_Free(ToriMem_ServerNet(), expected);
     Js5ServerSessionFree(session);
     return ok;
 }
@@ -423,7 +439,7 @@ test_handshake_statuses(struct TestContext* context, struct Js5ServerCache* cach
     Js5ServerSessionGetStats(session, &stats);
     CHECK(
         context,
-        stats.state == JS5_SERVER_SESSION_CLOSED && stats.client_revision == 238u &&
+        stats.state == JS5_SERVER_SESSION_CLOSED && stats.client_revision == JS5_TEST_REVISION - 1u &&
             Js5ServerSessionWantsClose(session));
     Js5ServerSessionFree(session);
     session = NULL;
@@ -441,6 +457,67 @@ test_handshake_statuses(struct TestContext* context, struct Js5ServerCache* cach
             output_size == 1u && output[0] == 7u);
     CHECK(context, Js5ServerSessionConsumeOutput(session, 1u, 13u) == 0);
     CHECK(context, Js5ServerSessionWantsClose(session));
+    Js5ServerSessionFree(session);
+    session = NULL;
+
+    /* --cache-for: a revision the server lists beside its own is accepted and
+     * served; one it does not list is still out of date. */
+    {
+        struct Js5ServerSessionAlternate alternate = { JS5_TEST_REVISION - 18u, cache };
+
+        Js5ServerSessionConfigInit(&config);
+        config.alternates = &alternate;
+        config.alternate_count = 1u;
+        session = Js5ServerSessionNew(cache, &config, 20u);
+        CHECK(context, session != NULL);
+        make_handshake(handshake, JS5_TEST_REVISION - 18u);
+        CHECK(context, Js5ServerSessionFeed(session, handshake, sizeof(handshake), 21u) == 0);
+        CHECK(
+            context,
+            Js5ServerSessionPeekOutput(session, &output, &output_size) == 1 &&
+                output_size == 1u && output[0] == 0u);
+        CHECK(context, Js5ServerSessionConsumeOutput(session, 1u, 22u) == 0);
+        Js5ServerSessionGetStats(session, &stats);
+        CHECK(context, stats.state == JS5_SERVER_SESSION_ACTIVE);
+        Js5ServerSessionFree(session);
+
+        session = Js5ServerSessionNew(cache, &config, 30u);
+        CHECK(context, session != NULL);
+        make_handshake(handshake, JS5_TEST_REVISION - 17u);
+        CHECK(context, Js5ServerSessionFeed(session, handshake, sizeof(handshake), 31u) == 0);
+        CHECK(
+            context,
+            Js5ServerSessionPeekOutput(session, &output, &output_size) == 1 &&
+                output_size == 1u && output[0] == 6u);
+    }
+
+    /* Revision 1 (OldSchool's 2013 launch build) sends p1 15 + p4 1 and no
+     * seeds: five bytes are the whole handshake, answered at once, and the
+     * next byte is already a request. */
+    {
+        struct Js5ServerSessionAlternate alternate = { 1u, cache };
+        uint8_t first[9] = { 15u, 0u, 0u, 0u, 1u, 2u, 0u, 0u, 0u };
+
+        Js5ServerSessionFree(session);
+        Js5ServerSessionConfigInit(&config);
+        config.alternates = &alternate;
+        config.alternate_count = 1u;
+        session = Js5ServerSessionNew(cache, &config, 40u);
+        CHECK(context, session != NULL);
+        CHECK(context, Js5ServerSessionFeed(session, first, 5u, 41u) == 0);
+        Js5ServerSessionGetStats(session, &stats);
+        CHECK(context, stats.state == JS5_SERVER_SESSION_ACTIVE && stats.client_revision == 1u);
+        CHECK(
+            context,
+            Js5ServerSessionPeekOutput(session, &output, &output_size) == 1 &&
+                output_size == 1u && output[0] == 0u);
+        CHECK(context, Js5ServerSessionConsumeOutput(session, 1u, 42u) == 0);
+        /* A logged-in request follows straight on: read as a request, not
+         * as the rest of a 21-byte handshake. */
+        CHECK(context, Js5ServerSessionFeed(session, first + 5u, 4u, 43u) == 0);
+        Js5ServerSessionGetStats(session, &stats);
+        CHECK(context, stats.state == JS5_SERVER_SESSION_ACTIVE);
+    }
 
 cleanup:
     Js5ServerSessionFree(session);
@@ -518,8 +595,8 @@ test_priority_and_duplicates(
 
 cleanup:
     Js5ServerSessionFree(session);
-    free(master);
-    free(reference);
+    ToriMem_Free(ToriMem_ServerNet(), master);
+    ToriMem_Free(ToriMem_ServerNet(), reference);
     return ok;
 }
 
@@ -850,7 +927,7 @@ test_cache_integrity_rejection(struct TestContext* context)
 cleanup:
     Js5ServerBlobFree(&blob);
     Js5ServerCacheFree(cache);
-    free(reference);
+    free(reference); /* make_integrity_reference's, not a server response */
     free(group);
     remove_test_cache_directory(target);
     return ok;
@@ -901,14 +978,14 @@ main(int argc, char** argv)
             found_big = true;
             response = NULL;
         }
-        free(response);
+        ToriMem_Free(ToriMem_ServerNet(), response);
         if( found_reference && found_big )
             break;
     }
     if( !found_reference || !found_big )
     {
         fprintf(stderr, "js5_server_test: canonical cache lacks required reference fixtures\n");
-        free(big_response);
+        ToriMem_Free(ToriMem_ServerNet(), big_response); /* a server response */
         Js5ServerCacheFree(cache);
         return 2;
     }
@@ -924,7 +1001,7 @@ main(int argc, char** argv)
     test_missing_group(&context, cache);
     test_cache_integrity_rejection(&context);
 
-    free(big_response);
+    ToriMem_Free(ToriMem_ServerNet(), big_response); /* a server response */
     Js5ServerCacheFree(cache);
     if( context.failures != 0 )
     {

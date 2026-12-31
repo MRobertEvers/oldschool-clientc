@@ -1,0 +1,5 @@
+folder	what it is	records	merges / proposals
+quests/quest_piratestreasure	Pirate's Treasure quest: piratetreasure_ Musa Point warehouse shelves and bar locs (dbrow quest_piratestreasure names it)	5	renames proposal 0047 quests/quest_piratetreasure
+areas/area_tapoyauik	Tapoyauik cave: tapo_ and tapoyauik_ rubble and ledges, snow stalagmites on the same squares	7	proposal 0047 (unchanged, new)
+minigames/game_trail	Treasure trails (LostCity game_trail): reverses round 1, taxonomy.md now merges `trail` into it	47 (36 raw `trail` + 11 round-1 moves)	merges `trail`; round-1 "MERGED AWAY minigames/game_trail" is void
+areas/area_dungeon	Taverly dungeon in LostCity naming (areas/area_taverly/dungeon): reverses round-1 alias; spelling row only, 3 records	3	merges areas/taverly/dungeon via area_spellings.tsv

@@ -53,10 +53,10 @@ bench_painter: $(SOURCES) painter_common.h Makefile
 	$(CC) $(CFLAGS) -DBENCH_ITERS=$(BENCH_ITERS) $(SOURCES) $(LDFLAGS) -o $@
 
 fuzz_real: $(FUZZ_SOURCES) Makefile
-	$(CC) $(CFLAGS) $(CPPFLAGS) -DTORIRS_PERF_DISABLE $(FUZZ_SOURCES) $(LDFLAGS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(FUZZ_SOURCES) $(LDFLAGS) -o $@
 
 bench_real: $(REAL_BENCH_SOURCES) Makefile
-	$(CC) $(CFLAGS) $(CPPFLAGS) -DTORIRS_PERF_DISABLE $(REAL_BENCH_SOURCES) $(LDFLAGS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(REAL_BENCH_SOURCES) $(LDFLAGS) -o $@
 
 cullspan_test: cullspan_test.c $(SRC_DIR)/painters/painters_cullspan.u.c \
 		$(SRC_DIR)/painters/painters.h Makefile

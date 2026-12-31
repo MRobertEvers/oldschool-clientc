@@ -1,11 +1,15 @@
+#include "telemetry/telemetry.h"
+#include "mem/torirs_mem.h"
+#include "mem/torimem_toridraw.h"
 #include "game/rs_worldmap_render.h"
 
+#include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
 #include "engine/uitree_scene_bridge.h"
 #include "engine/world_builder/world_decode_tile.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -17,6 +21,7 @@
 #include "osrs/palette.h"
 #include "toridraw_scene.h"
 #include "toridraw_sprite.h"
+#include "log/torirs_log.h"
 
 #define WORLDMAP_TILES 64
 /*
@@ -28,8 +33,17 @@
  * and 8 down, plus the ring a pan crosses into — so 128 slots, with a byte
  * budget doing the real limiting since a slot costs 16 KB at that zoom and 1 MB
  * at the highest.
+ *
+ * That 765-pixel surface is the desktop's fixed frame. A phone held upright at
+ * its full pixel size shows about a thousand regions at the lowest zoom, and a
+ * zoom step holds a second bake of each as the stand-in while the new one
+ * comes in. At 512 slots -- the same as the visit list -- the pool filled with
+ * regions on screen, and every bake evicted one the frame was drawing: the far
+ * zoom flickered. So the pool is larger than the visit list
+ * (RS_WORLDMAP_VISITS_MAX), and neither eviction below takes a region drawn
+ * this frame.
  */
-#define WORLDMAP_REGION_SLOTS 512
+#define WORLDMAP_REGION_SLOTS 2560
 /* The reference caps its rendered-region cache at 48 MB; same here. At the
  * lowest zoom a region is 16 KB, so the whole world fits; at the highest a
  * region is 1 MB and about 48 stay resident, which still covers a screen. */
@@ -56,31 +70,16 @@
  * requests, which reads as the map freezing with tiles missing in plain sight.
  *
  * Two things keep the queue bounded. This cap, sized to what the runner can
- * actually retire, and worldmap_request_once below, which makes each asset be
- * asked for exactly once — an asset already in flight is not yet "has", so
- * without it every frame re-queued the same few hundred locs.
+ * actually retire, and the assets table (engine/asset_requests.h), which
+ * holds the one load in flight per asset -- an asset already in flight is not
+ * yet "has", so without it every frame re-queued the same few hundred locs --
+ * and the back-off a load that came back empty waits out before it is asked
+ * again (worldmap_want).
  *
  * The caller asks for regions nearest the view centre first, so the allowance
  * goes to what is being looked at.
  */
 #define WORLDMAP_LOADS_PER_FRAME 24
-
-/*
- * Ids already asked for, so nothing is queued twice: open addressing, keys are
- * (kind << 28) | id stored +1 so zero means empty. When it fills past three
- * quarters it is simply cleared — everything in it has either landed (in which
- * case the "has" checks skip it anyway) or was dropped by a failed load, which
- * is then retried once.
- */
-#define WORLDMAP_REQUESTED_SLOTS 8192
-
-enum WorldMapRequestKind
-{
-    WORLDMAP_REQUEST_LOC = 0,
-    WORLDMAP_REQUEST_UNDERLAY,
-    WORLDMAP_REQUEST_FLOTYPE,
-    WORLDMAP_REQUEST_TEXTURE,
-};
 
 /* Icons per region. A dense region (a city) runs to a few dozen; the cap keeps
  * the pool flat rather than growable, and overflow only drops icons that would
@@ -122,11 +121,24 @@ struct RS_WorldMapRender
     struct RS_WorldMapRegionSlot slots[WORLDMAP_REGION_SLOTS];
     struct RS_WorldMapPending pending[WORLDMAP_REGION_SLOTS];
     unsigned long clock;
+    /** `clock` when the frame began: a slot stamped after it was drawn this
+     *  frame, and is never evicted for a bake in the same frame. */
+    unsigned long frame_clock;
     size_t baked_bytes;
     int bakes_this_frame;
     int loads_this_frame;
-    int requested[WORLDMAP_REQUESTED_SLOTS];
-    int requested_count;
+    /* Regions whose tiles were asked for this frame (RS_WorldMapRender_RegionSprite),
+     * held to the bake allowance: see there. */
+    int tiles_this_frame;
+    /* WORLDMAP_BAKES_PER_FRAME / WORLDMAP_LOADS_PER_FRAME unless an owner
+     * that bakes cheaply set its own (RS_WorldMapRender_SetFrameBudget). */
+    int bakes_budget;
+    int loads_budget;
+    /* Frames begun (RS_WorldMapRender_BeginFrame). */
+    unsigned long frame;
+    /* What the floors, locs, textures and tiles are wanted from: one load in
+     * flight per asset, its attempts and its back-off are the table's. */
+    struct Assets* assets;
     int stat_bakes;
     int stat_no_source;
     int stat_no_geography;
@@ -135,11 +147,17 @@ struct RS_WorldMapRender
 };
 
 struct RS_WorldMapRender*
-RS_WorldMapRender_New(void)
+RS_WorldMapRender_New(struct Assets* assets)
 {
-    struct RS_WorldMapRender* render = calloc(1, sizeof(*render));
+    struct RS_WorldMapRender* render;
+
+    assert(assets);
+    render = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*render));
     assert(render);
+    render->assets = assets;
     render->mapscene_scene_id = -1;
+    render->bakes_budget = WORLDMAP_BAKES_PER_FRAME;
+    render->loads_budget = WORLDMAP_LOADS_PER_FRAME;
     for( int i = 0; i < WORLDMAP_REGION_SLOTS; i++ )
     {
         render->slots[i].key = -1;
@@ -152,22 +170,26 @@ void
 RS_WorldMapRender_BeginFrame(struct RS_WorldMapRender* render)
 {
     assert(render);
+    render->frame++;
+    render->frame_clock = render->clock;
     render->bakes_this_frame = 0;
     render->loads_this_frame = 0;
+    render->tiles_this_frame = 0;
     /* TORIRS_WORLDMAP_STATS=1: running totals of why regions did not draw.
      * Counters that stop moving while the surface is blank say the pool has
      * jammed; ones that keep moving say it is merely still loading. */
-    if( getenv("TORIRS_WORLDMAP_STATS") )
+    /* Telemetry's worldmap source (alias TORIRS_WORLDMAP_STATS): a branch a
+     * frame, where this was a getenv. The line stays developer narration
+     * (TORIRS_LOG), as it was. */
+    if( TORI_TELEM_ON(WORLDMAP) )
     {
         static int frame = 0;
         if( ++frame % 300 == 0 )
-            fprintf(
-                stderr,
-                "worldmap stats: bakes=%d no_source=%d no_geography=%d waiting=%d budget=%d "
-                "bytes=%zu requested=%d\n",
+            TORIRS_LOG("worldmap stats: bakes=%d no_source=%d no_geography=%d waiting=%d budget=%d "
+                "bytes=%zu wanted=%d\n",
                 render->stat_bakes, render->stat_no_source, render->stat_no_geography,
                 render->stat_waiting, render->stat_budget, render->baked_bytes,
-                render->requested_count);
+                Assets_Count(render->assets, ASSET_KIND_COUNT));
     }
 }
 
@@ -176,14 +198,27 @@ RS_WorldMapRender_SetMapScenes(
     struct RS_WorldMapRender* render,
     int mapscene_scene_id)
 {
-    if( render )
-        render->mapscene_scene_id = mapscene_scene_id;
+    assert(render);
+    render->mapscene_scene_id = mapscene_scene_id;
+}
+
+void
+RS_WorldMapRender_SetFrameBudget(
+    struct RS_WorldMapRender* render,
+    int bakes_per_frame,
+    int loads_per_frame)
+{
+    assert(render);
+    assert(bakes_per_frame > 0);
+    assert(loads_per_frame > 0);
+    render->bakes_budget = bakes_per_frame;
+    render->loads_budget = loads_per_frame;
 }
 
 void
 RS_WorldMapRender_Free(struct RS_WorldMapRender* render)
 {
-    free(render);
+    ToriMem_Free(ToriMem_Process(), render);
 }
 
 void
@@ -431,7 +466,7 @@ worldmap_overlay_rgb(
         hsl = palette_rgb_to_hsl16(overlay->rgb_color & 0xFFFFFF);
     }
 
-    return g_hsl16_to_rgb_table[terrain_adjust_lightness(hsl, 96) & 0xFFFF] & 0xFFFFFF;
+    return g_hsl16_to_pixel_table[terrain_adjust_lightness(hsl, 96) & 0xFFFF] & 0xFFFFFF;
 }
 
 /* =========================================================================
@@ -589,6 +624,10 @@ worldmap_bake_region(
 {
     int stride = WORLDMAP_TILES * scale;
     int planes = geography->planes > 0 ? geography->planes : 1;
+    /* The last overlay's colour: a run of water or road is one flo, and the
+     * colour is a lookup, a palette conversion and a lightness adjust. */
+    int memo_overlay_id = -2;
+    int memo_overlay_rgb = background;
 
     for( int tile_x = 0; tile_x < WORLDMAP_TILES; tile_x++ )
     {
@@ -608,7 +647,13 @@ worldmap_bake_region(
             }
 
             int shape = geography->overlay_shape[0][index];
-            int overlay_rgb = worldmap_overlay_rgb(provider, overlay_id, background);
+            int overlay_rgb;
+            if( overlay_id != memo_overlay_id )
+            {
+                memo_overlay_id = overlay_id;
+                memo_overlay_rgb = worldmap_overlay_rgb(provider, overlay_id, background);
+            }
+            overlay_rgb = memo_overlay_rgb;
             if( overlay_id > -1 && shape == 0 )
             {
                 worldmap_fill_tile(pixels, stride, px, py, scale, overlay_rgb);
@@ -654,7 +699,13 @@ worldmap_bake_region(
                 int px = tile_x * scale;
                 int py = (WORLDMAP_TILES - 1 - tile_y) * scale;
                 int shape = geography->overlay_shape[plane][index];
-                int overlay_rgb = worldmap_overlay_rgb(provider, overlay_id, background);
+                int overlay_rgb;
+                if( overlay_id != memo_overlay_id )
+                {
+                    memo_overlay_id = overlay_id;
+                    memo_overlay_rgb = worldmap_overlay_rgb(provider, overlay_id, background);
+                }
+                overlay_rgb = memo_overlay_rgb;
                 if( shape == 0 )
                     worldmap_fill_tile(pixels, stride, px, py, scale, overlay_rgb);
                 else
@@ -842,6 +893,12 @@ worldmap_slot_bytes(struct RS_WorldMapRegionSlot const* slot)
  * full. Evicting on a frame that still needs the victim is what makes regions
  * flicker, so the pool is sized to hold a whole screen and the byte budget below
  * is what actually reclaims, dropping the oldest until the total fits.
+ *
+ * Neither eviction takes a slot drawn this frame (stamped after `frame_clock`).
+ * When every slot is on screen there is nothing to take, and the claim answers
+ * -1: the bake waits, and the region keeps drawing what it had (its stand-in
+ * at another zoom, or nothing) rather than knocking a neighbour off the screen
+ * for the next frame to bake back.
  */
 static int
 worldmap_slot_claim(
@@ -849,7 +906,7 @@ worldmap_slot_claim(
     struct ToriDraw_Scene* scene,
     size_t incoming_bytes)
 {
-    int oldest = 0;
+    int oldest = -1;
     int claimed = -1;
 
     for( int i = 0; i < WORLDMAP_REGION_SLOTS; i++ )
@@ -859,26 +916,31 @@ worldmap_slot_claim(
             claimed = i;
             break;
         }
-        if( render->slots[i].stamp < render->slots[oldest].stamp )
+        if( render->slots[i].stamp > render->frame_clock )
+            continue;
+        if( oldest < 0 || render->slots[i].stamp < render->slots[oldest].stamp )
             oldest = i;
     }
 
     if( claimed < 0 )
     {
+        if( oldest < 0 )
+            return -1;
         claimed = oldest;
         render->baked_bytes -= worldmap_slot_bytes(&render->slots[claimed]);
         render->slots[claimed].key = -1;
     }
 
-    /* Budget eviction: never touch a slot drawn this frame (the caller stamps
-     * every visible region before any bake), so this can only reclaim regions
-     * that have scrolled away. */
+    /* Budget eviction: only regions that have scrolled away. Over budget with
+     * nothing off screen to drop, the bake goes ahead over the limit; the next
+     * frame that leaves something behind pays it back. */
     while( render->baked_bytes + incoming_bytes > WORLDMAP_REGION_BUDGET_BYTES )
     {
         int victim = -1;
         for( int i = 0; i < WORLDMAP_REGION_SLOTS; i++ )
         {
-            if( i == claimed || render->slots[i].key < 0 )
+            if( i == claimed || render->slots[i].key < 0 ||
+                render->slots[i].stamp > render->frame_clock )
                 continue;
             if( victim < 0 || render->slots[i].stamp < render->slots[victim].stamp )
                 victim = i;
@@ -900,39 +962,29 @@ worldmap_slot_claim(
  * a black region for as long as it stays in the pool. Queue whatever is missing
  * and report it; the caller retries next frame.
  */
-/** True the first time an id is asked for; false every time after. */
+/**
+ * Want `key` from the assets table if a load of it is due: none in flight, no
+ * back-off running, not remembered failed. True when this started a load.
+ * `budgeted`: it counts against the frame's load allowance and is not asked
+ * for once that is spent (the floors and locs; a region's tiles are not: they
+ * have an allowance of their own, tiles_this_frame).
+ */
 static bool
-worldmap_request_once(
+worldmap_want(
     struct RS_WorldMapRender* render,
-    enum WorldMapRequestKind kind,
-    int id)
+    struct AssetKey key,
+    bool budgeted)
 {
-    int key;
-    uint32_t slot;
-
-    if( id < 0 )
+    assert(render);
+    assert(render->assets);
+    if( budgeted && render->loads_this_frame >= render->loads_budget )
         return false;
-
-    if( render->requested_count * 4 >= WORLDMAP_REQUESTED_SLOTS * 3 )
-    {
-        memset(render->requested, 0, sizeof(render->requested));
-        render->requested_count = 0;
-    }
-
-    key = (int)(((uint32_t)kind << 28) | ((uint32_t)id & 0x0FFFFFFFu)) + 1;
-    slot = ((uint32_t)key * 2654435761u) % WORLDMAP_REQUESTED_SLOTS;
-    for( int probe = 0; probe < WORLDMAP_REQUESTED_SLOTS; probe++ )
-    {
-        int* entry = &render->requested[(slot + (uint32_t)probe) % WORLDMAP_REQUESTED_SLOTS];
-        if( *entry == key )
-            return false;
-        if( *entry == 0 )
-        {
-            *entry = key;
-            render->requested_count++;
-            return true;
-        }
-    }
+    if( !Assets_Due(render->assets, key) )
+        return false;
+    if( Assets_Want(render->assets, key) != ASSET_STATE_LOADING )
+        return false;
+    if( budgeted )
+        render->loads_this_frame++;
     return true;
 }
 
@@ -940,11 +992,16 @@ static bool
 worldmap_floors_ready(
     struct RS_WorldMapRender* render,
     struct CacheProvider* provider,
-    struct ToriRS_TaskQueue* queue,
     struct RSCache_WorldMapGeography const* geography)
 {
     bool ready = true;
     int planes = geography->planes > 0 ? geography->planes : 1;
+    /* The last id of each kind found resident: neighbouring tiles share
+     * floors and a region repeats a few locs, so most tiles skip the lookup
+     * (the editor's overview checks every region of the surface at once). */
+    int resident_loc = -1;
+    int resident_underlay = -1;
+    int resident_overlay = -1;
 
     /* Locs too: they decide wall colour and carry the map element ids the icon
      * pass reads back, and both are baked in — a loc that arrives after the bake
@@ -957,19 +1014,16 @@ worldmap_floors_ready(
             for( int item = 0; item < list->count; item++ )
             {
                 int loc_id = list->items[item].loc_id;
-                if( loc_id < 0 || CacheProvider_LocationHas(provider, loc_id) )
+                if( loc_id < 0 || loc_id == resident_loc )
                     continue;
-                ready = false;
-                if( render->loads_this_frame < WORLDMAP_LOADS_PER_FRAME &&
-                    worldmap_request_once(render, WORLDMAP_REQUEST_LOC, loc_id) )
+                if( CacheProvider_LocationHas(provider, loc_id) )
                 {
-                    struct ToriRS_Task* task = CreateTask_LocLoad(provider, loc_id);
-                    if( task && queue )
-                    {
-                        ToriRS_TaskQueue_Add(queue, task);
-                        render->loads_this_frame++;
-                    }
+                    resident_loc = loc_id;
+                    continue;
                 }
+                ready = false;
+                (void)worldmap_want(
+                    render, AssetKey_Make(ASSET_KIND_CONFIG, loc_id, ASSET_CONFIG_LOC), true);
             }
         }
     }
@@ -977,19 +1031,16 @@ worldmap_floors_ready(
     for( int i = 0; i < RSCACHE_WORLDMAP_TILE_AREA; i++ )
     {
         int underlay_id = (int)geography->underlay[i] - 1;
-        if( underlay_id < 0 || CacheProvider_UnderlayHas(provider, underlay_id) )
+        if( underlay_id < 0 || underlay_id == resident_underlay )
             continue;
-        ready = false;
-        if( render->loads_this_frame < WORLDMAP_LOADS_PER_FRAME &&
-            worldmap_request_once(render, WORLDMAP_REQUEST_UNDERLAY, underlay_id) )
+        if( CacheProvider_UnderlayHas(provider, underlay_id) )
         {
-            struct ToriRS_Task* task = CreateTask_UnderlayLoad(provider, underlay_id);
-            if( task && queue )
-            {
-                ToriRS_TaskQueue_Add(queue, task);
-                render->loads_this_frame++;
-            }
+            resident_underlay = underlay_id;
+            continue;
         }
+        ready = false;
+        (void)worldmap_want(
+            render, AssetKey_Make(ASSET_KIND_CONFIG, underlay_id, ASSET_CONFIG_UNDERLAY), true);
     }
 
     for( int plane = 0; plane < planes; plane++ )
@@ -998,21 +1049,13 @@ worldmap_floors_ready(
         {
             int overlay_id = (int)geography->overlay[plane][i] - 1;
             struct ToriRS_Flotype* overlay;
-            if( overlay_id < 0 )
+            if( overlay_id < 0 || overlay_id == resident_overlay )
                 continue;
             if( !CacheProvider_FlotypeHas(provider, overlay_id) )
             {
                 ready = false;
-                if( render->loads_this_frame < WORLDMAP_LOADS_PER_FRAME &&
-                    worldmap_request_once(render, WORLDMAP_REQUEST_FLOTYPE, overlay_id) )
-                {
-                    struct ToriRS_Task* task = CreateTask_FlotypeLoad(provider, overlay_id);
-                    if( task && queue )
-                    {
-                        ToriRS_TaskQueue_Add(queue, task);
-                        render->loads_this_frame++;
-                    }
-                }
+                (void)worldmap_want(
+                    render, AssetKey_Make(ASSET_KIND_CONFIG, overlay_id, ASSET_CONFIG_FLOTYPE), true);
                 continue;
             }
             /* A textured overlay is coloured from its texture's average, so the
@@ -1020,18 +1063,12 @@ worldmap_floors_ready(
             overlay = CacheProvider_FlotypeGet(provider, overlay_id);
             if( !overlay || overlay->texture < 0 ||
                 CacheProvider_TextureHas(provider, overlay->texture) )
-                continue;
-            ready = false;
-            if( render->loads_this_frame < WORLDMAP_LOADS_PER_FRAME &&
-                worldmap_request_once(render, WORLDMAP_REQUEST_TEXTURE, overlay->texture) )
             {
-                struct ToriRS_Task* task = CreateTask_TextureLoad(provider, overlay->texture);
-                if( task && queue )
-                {
-                    ToriRS_TaskQueue_Add(queue, task);
-                    render->loads_this_frame++;
-                }
+                resident_overlay = overlay_id;
+                continue;
             }
+            ready = false;
+            (void)worldmap_want(render, AssetKey_Make(ASSET_KIND_TEXTURE, overlay->texture, 0), true);
         }
     }
 
@@ -1098,8 +1135,8 @@ worldmap_wait_for_floors(
 }
 
 /** Every compositemap record that lands on this map surface region. */
-static int
-worldmap_region_sources(
+int
+RS_WorldMapRender_RegionSources(
     struct ToriRS_WorldMapArea const* area,
     int region_x,
     int region_y,
@@ -1122,7 +1159,6 @@ RS_WorldMapRender_RegionSprite(
     struct RS_WorldMapRender* render,
     struct CacheProvider* provider,
     struct ToriDraw_Scene* scene,
-    struct ToriRS_TaskQueue* queue,
     struct ToriRS_WorldMapArea const* area,
     int region_x,
     int region_y,
@@ -1145,9 +1181,7 @@ RS_WorldMapRender_RegionSprite(
     assert(render);
     assert(provider);
     assert(scene);
-
-    if( !area )
-        return -1;
+    assert(area);
 
     if( pixels_per_tile < 1 )
         pixels_per_tile = 1;
@@ -1178,7 +1212,7 @@ RS_WorldMapRender_RegionSprite(
          * without re-reading the cache — re-requesting them every frame would
          * flood the queue and starve the regions a pan just exposed. */
         if( render->slots[slot].complete ||
-            render->bakes_this_frame >= WORLDMAP_BAKES_PER_FRAME )
+            render->bakes_this_frame >= render->bakes_budget )
             return WORLDMAP_REGION_SCENE_BASE | slot;
         geography = CacheProvider_WorldMapGeographyGet(provider, key);
         if( !geography )
@@ -1188,7 +1222,7 @@ RS_WorldMapRender_RegionSprite(
             render->slots[slot].complete = true;
             return WORLDMAP_REGION_SCENE_BASE | slot;
         }
-        if( !worldmap_floors_ready(render, provider, queue, geography) &&
+        if( !worldmap_floors_ready(render, provider, geography) &&
             worldmap_wait_for_floors(render, key) )
             return WORLDMAP_REGION_SCENE_BASE | slot;
         /* Assets are in (or the wait ran out): bake over the same slot. */
@@ -1196,7 +1230,7 @@ RS_WorldMapRender_RegionSprite(
 
     if( slot < 0 )
     {
-        source_count = worldmap_region_sources(
+        source_count = RS_WorldMapRender_RegionSources(
             area, region_x, region_y, sources, (int)(sizeof(sources) / sizeof(sources[0])));
         if( source_count == 0 )
         {
@@ -1207,15 +1241,30 @@ RS_WorldMapRender_RegionSprite(
         geography = CacheProvider_WorldMapGeographyGet(provider, key);
         if( !geography )
         {
-            struct ToriRS_Task* task =
-                CreateTask_WorldMapGeographyLoad(provider, key, sources, source_count);
-            if( task && queue )
-                ToriRS_TaskQueue_Add(queue, task);
+            /* Through the table: a load in flight is not yet "has", and a
+             * load whose read failed publishes nothing, so it is asked for
+             * again once its back-off is over.
+             *
+             * No more regions a frame than can bake in one (bakes_budget),
+             * nearest the view first (the caller's order). A region's tiles
+             * are one archive read, decompressed, a tile stream parsed and a
+             * ground PNG decoded, and the frame that first draws an opened
+             * map sees every region on screen at once: 42 at the desktop's
+             * size. In the browser every one of those reads is answered from
+             * memory inside the same pump and decompressed on the game thread,
+             * so asking for all of them made that one frame 16 ms of
+             * App_RunOnce, 14 of it these loads (median of ten loads, Chrome,
+             * logs/taskq/worldmap_first_draw/NOTES.md; 15 ms natively). The
+             * bakes go bakes_budget a frame regardless, so tiles asked for
+             * sooner than that only wait in the provider's cache. */
+            if( render->tiles_this_frame < render->bakes_budget &&
+                worldmap_want(render, AssetKey_Make(ASSET_KIND_WORLDMAP_GEOGRAPHY, key, 0), false) )
+                render->tiles_this_frame++;
             render->stat_no_geography++;
             return -1;
         }
 
-        complete = worldmap_floors_ready(render, provider, queue, geography);
+        complete = worldmap_floors_ready(render, provider, geography);
         if( !complete && worldmap_wait_for_floors(render, key) )
         {
             render->stat_waiting++;
@@ -1225,7 +1274,7 @@ RS_WorldMapRender_RegionSprite(
         /* Zooming out asks for hundreds of regions at once. Baking them all in
          * one frame freezes the client for seconds, so only a few start per
          * frame and the rest come in over the next ones. */
-        if( render->bakes_this_frame >= WORLDMAP_BAKES_PER_FRAME )
+        if( render->bakes_this_frame >= render->bakes_budget )
         {
             render->stat_budget++;
             return -1;
@@ -1235,18 +1284,25 @@ RS_WorldMapRender_RegionSprite(
     {
         complete = true; /* the resident-slot path above only falls through when ready */
     }
+    size = WORLDMAP_TILES * pixels_per_tile;
+    if( slot < 0 )
+    {
+        slot = worldmap_slot_claim(render, scene, (size_t)size * size * sizeof(uint32_t));
+        /* Every slot is on screen this frame: wait, drawing the stand-in. */
+        if( slot < 0 )
+        {
+            render->stat_budget++;
+            return -1;
+        }
+    }
+    else
+        render->baked_bytes -= worldmap_slot_bytes(&render->slots[slot]);
     render->bakes_this_frame++;
     worldmap_pending_clear(render, key);
     render->stat_bakes++;
-
-    size = WORLDMAP_TILES * pixels_per_tile;
-    if( slot < 0 )
-        slot = worldmap_slot_claim(render, scene, (size_t)size * size * sizeof(uint32_t));
-    else
-        render->baked_bytes -= worldmap_slot_bytes(&render->slots[slot]);
     render->slots[slot].icon_count = 0;
 
-    pixels = calloc((size_t)size * size, sizeof(*pixels));
+    pixels = TORIDRAW_CALLOC((size_t)size * size, sizeof(*pixels)); /* Owned by the sprite */
     assert(pixels);
     {
         struct ToriDraw_Sprite** map_scenes = NULL;
@@ -1273,13 +1329,10 @@ RS_WorldMapRender_RegionSprite(
     if( complete )
         CacheProvider_WorldMapGeographyRelease(provider, key);
 
+    /* NULL only for an empty size, and a region is never one. */
     sprite = ToriDraw_SpriteNewFromArgbOwned(pixels, size, size);
-    if( !sprite )
-    {
-        free(pixels);
-        return -1;
-    }
-    sprite_list = malloc(sizeof(*sprite_list));
+    assert(sprite);
+    sprite_list = TORIDRAW_MALLOC(sizeof(*sprite_list)); /* SceneSpriteAdd frees it */
     assert(sprite_list);
     sprite_list[0] = sprite;
 
@@ -1293,10 +1346,8 @@ RS_WorldMapRender_RegionSprite(
     render->slots[slot].complete = complete;
     render->baked_bytes += worldmap_slot_bytes(&render->slots[slot]);
 
-    if( getenv("TORIRS_WORLDMAP_DEBUG") )
-        fprintf(
-            stderr,
-            "worldmap: baked region %d,%d area=%d scale=%d slot=%d\n",
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
+        TORIRS_LOG("worldmap: baked region %d,%d area=%d scale=%d slot=%d\n",
             region_x,
             region_y,
             area->id,
@@ -1306,4 +1357,99 @@ RS_WorldMapRender_RegionSprite(
     if( out_size )
         *out_size = size;
     return WORLDMAP_REGION_SCENE_BASE | slot;
+}
+
+int
+RS_WorldMapRender_RegionPixels(
+    struct RS_WorldMapRender* render,
+    struct CacheProvider* provider,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_WorldMapArea const* area,
+    int region_x,
+    int region_y,
+    int pixels_per_tile,
+    uint32_t* out_pixels,
+    bool* out_complete,
+    struct RS_WorldMapRegionIcon* out_icons,
+    int icon_capacity,
+    int* out_icon_count)
+{
+    struct ToriRS_WorldMapRegionSource sources[64];
+    struct RSCache_WorldMapGeography* geography;
+    struct RS_WorldMapRegionSlot slot;
+    struct ToriDraw_Sprite** map_scenes = NULL;
+    int map_scene_count = 0;
+    int source_count;
+    int key;
+    bool complete;
+
+    assert(render);
+    assert(provider);
+    assert(area);
+    assert(out_pixels);
+    assert(out_complete);
+    assert(pixels_per_tile >= 1);
+    assert(pixels_per_tile <= 8);
+    assert(icon_capacity >= 0);
+    assert(out_icons || icon_capacity == 0);
+    assert(out_icon_count);
+
+    *out_complete = false;
+    *out_icon_count = 0;
+    source_count = RS_WorldMapRender_RegionSources(
+        area, region_x, region_y, sources, (int)(sizeof(sources) / sizeof(sources[0])));
+    if( source_count == 0 )
+        return -1;
+
+    key = CacheProvider_WorldMapGeographyKey(area->id, region_x, region_y);
+    geography = CacheProvider_WorldMapGeographyGet(provider, key);
+    if( !geography )
+    {
+        (void)worldmap_want(render, AssetKey_Make(ASSET_KIND_WORLDMAP_GEOGRAPHY, key, 0), false);
+        render->stat_no_geography++;
+        return 0;
+    }
+
+    /* The budget first: checking a region's floors walks all its tiles, and
+     * a frame asked for the whole surface would spend itself checking
+     * regions it then has no bake left for. */
+    if( render->bakes_this_frame >= render->bakes_budget )
+    {
+        render->stat_budget++;
+        return 0;
+    }
+    complete = worldmap_floors_ready(render, provider, geography);
+    if( !complete && worldmap_wait_for_floors(render, key) )
+    {
+        render->stat_waiting++;
+        return 0;
+    }
+    render->bakes_this_frame++;
+    worldmap_pending_clear(render, key);
+    render->stat_bakes++;
+
+    if( scene && render->mapscene_scene_id > 0 )
+        map_scenes = ToriDraw_SceneSpriteGet(scene, render->mapscene_scene_id, &map_scene_count);
+    /* A slot of its own for the icons the locs carry, copied out: the
+     * pool's slots are the game map's. */
+    memset(&slot, 0, sizeof(slot));
+    slot.key = -1;
+    worldmap_bake_region(
+        provider,
+        geography,
+        area->background_colour & 0xFFFFFF,
+        pixels_per_tile,
+        out_pixels,
+        &slot,
+        map_scenes,
+        map_scenes ? map_scene_count : 0);
+    for( int i = 0; i < slot.icon_count && i < icon_capacity; i++ )
+        out_icons[i] = slot.icons[i];
+    *out_icon_count = slot.icon_count < icon_capacity ? slot.icon_count : icon_capacity;
+    /* Released once used: the table holds no entry for a landed asset, so
+     * the next need asks for it again at once. */
+    if( complete )
+        CacheProvider_WorldMapGeographyRelease(provider, key);
+    *out_complete = complete;
+    return 1;
 }

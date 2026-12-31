@@ -2,6 +2,8 @@
 #define VARC_MANAGER_H
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 /*
  * VarC (client variable) store — the CS2 "varcInt" / "varcString" address
@@ -27,6 +29,17 @@ struct VarCManager
 
     char** strings; /* each entry heap-allocated (strdup); NULL = "" */
     int string_count;
+
+    /*
+     * The long arm (CS2 51/52, OSRS >= 237). The reference keeps one map per
+     * varc id holding an Integer, a Long or a String (deob class96.field1363),
+     * so an int and a long write REPLACE each other: a long read of an int-held
+     * id widens the int (method3252), an int read of a long-held id answers -1
+     * (method3222). `long_set[id]` says the id currently holds a long.
+     */
+    int64_t* longs;
+    unsigned char* long_set;
+    int long_count;
 
     VarCManager_ChangeFn change_fn;
     void* change_userdata;
@@ -73,8 +86,48 @@ VarCManager_SetString(
     int id,
     const char* value);
 
+/** Read varc `id` as a long: the long it holds, else its int widened (-1 when
+ *  unset), per the reference's single varc map. */
+int64_t
+VarCManager_GetLong(
+    const struct VarCManager* mgr,
+    int id);
+
+/** Write varc `id` as a long; its int arm reads -1 from then on. Fires
+ *  change_fn (as a non-string change) on a real change. */
+void
+VarCManager_SetLong(
+    struct VarCManager* mgr,
+    int id,
+    int64_t value);
+
 /** Unset every int and clear every string (fires change_fn per changed id). */
 void
 VarCManager_ResetAll(struct VarCManager* mgr);
+/* --- session checkpoint (replay/replay_checkpoint.h) ---------------------
+ * A private copy of every varc int, string and long. Restore replaces them
+ * whole and fires no change callback. */
+struct VarCManager*
+VarCManager_CheckpointTake(struct VarCManager const* mgr);
+
+void
+VarCManager_CheckpointRestore(
+    struct VarCManager* mgr,
+    struct VarCManager const* cp);
+
+/** Accepts NULL. */
+void
+VarCManager_CheckpointFree(struct VarCManager* cp);
+
+size_t
+VarCManager_CheckpointBytes(struct VarCManager const* cp);
+
+/** 1 when equal; else 0 and the first difference in `why`. */
+int
+VarCManager_CheckpointEqual(
+    struct VarCManager const* a,
+    struct VarCManager const* b,
+    char* why,
+    int why_cap);
 
 #endif /* VARC_MANAGER_H */

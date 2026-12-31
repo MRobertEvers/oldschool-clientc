@@ -1,16 +1,18 @@
+#include "telemetry/telemetry.h"
 #include "engine/dat1/dat1_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/texture_palette_bake.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 #include "toridraw_types.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Dat1 textures live in the CONFIGS "textures" jagfile as "<id>.dat" images
@@ -51,13 +53,15 @@ struct Task_Dat1TextureLoad
  * it belongs in (crop_width/crop_height at crop_x/crop_y) — e.g. texture 17 is
  * a 122x124 image inside the 128x128 texture. Expand it back so the baker sees
  * a square texture; untouched border stays palette index 0 (transparent).
- * Returns an owned index buffer of crop_width * crop_height.
+ * Returns an index buffer of crop_width * crop_height, owned by `mem`.
  */
 static uint8_t*
-task_dat1_texture_expand_crop(const struct RSCache_Dat1Pix8* pix8)
+task_dat1_texture_expand_crop(
+    struct ToriMem_Group* mem,
+    const struct RSCache_Dat1Pix8* pix8)
 {
-    uint8_t* canvas = calloc((size_t)pix8->crop_width * (size_t)pix8->crop_height, 1);
-    assert(canvas);
+    uint8_t* canvas =
+        ToriMem_Calloc(mem, (size_t)pix8->crop_width * (size_t)pix8->crop_height, 1);
 
     for( int y = 0; y < pix8->height; y++ )
     {
@@ -76,9 +80,12 @@ task_dat1_texture_expand_crop(const struct RSCache_Dat1Pix8* pix8)
 }
 
 static struct ToriRS_Texture*
-task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
+task_dat1_texture_decode(
+    struct Dat1BuildCache* bc,
+    int texture_id,
+    struct ToriMem_Group* mem)
 {
-    struct RSCache_FileListDat* jagfile = dat1_buildcache_get_textures_jagfile(task->bc);
+    struct RSCache_FileListDat* jagfile;
     struct RSCache_Dat1Pix8* pix8;
     struct ToriRS_Texture* texture;
     uint8_t* canvas;
@@ -89,9 +96,12 @@ task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
     int animation_direction;
     int animation_speed;
 
+    assert(bc);
+    assert(mem);
+    jagfile = dat1_buildcache_get_textures_jagfile(bc);
     assert(jagfile);
 
-    snprintf(name, sizeof(name), "%d.dat", task->texture_id);
+    snprintf(name, sizeof(name), "%d.dat", texture_id);
     data_idx = RSCache_FileListDatFindFileByName(jagfile, name);
     index_idx = RSCache_FileListDatFindFileByName(jagfile, "index.dat");
     if( data_idx < 0 || index_idx < 0 )
@@ -109,13 +119,23 @@ task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
     /* The canvas, not the trimmed image, is the texture: 64px textures stay 64
      * and 128px stay 128 (the renderer picks its u/v shift per texture). */
     dest_size = pix8->crop_width == 64 ? 64 : 128;
-    dat1_texture_anim_params(task->texture_id, &animation_direction, &animation_speed);
+    /* [lowmem] texture_size=64: the reference halves a 128 texture in
+     * low-memory mode (Pix3D.unpackTextures, halveSize). */
+    if( bc->base.texture_size_max == 64 )
+        dest_size = 64;
+    dat1_texture_anim_params(texture_id, &animation_direction, &animation_speed);
+    /* [lowmem] texture_anim=0: Client.textureRunAnims returns at once under
+     * lowMem, so water (24) and lava (17) stand still. Baked with no scroll,
+     * every renderer draws them still -- the shader lanes read the speed too. */
+    if( bc->base.texture_anim_off )
+    {
+        animation_direction = 0;
+        animation_speed = 0;
+    }
 
-    if( getenv("TORIRS_TEX_DEBUG") )
-        fprintf(
-            stderr,
-            "dat1_tex: id=%d %dx%d crop=%dx%d at %d,%d palette=%d dest=%d\n",
-            task->texture_id,
+    if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
+        TORIRS_LOG("dat1_tex: id=%d %dx%d crop=%dx%d at %d,%d palette=%d dest=%d\n",
+            texture_id,
             pix8->width,
             pix8->height,
             pix8->crop_width,
@@ -125,12 +145,7 @@ task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
             pix8->palette_count,
             dest_size);
 
-    canvas = task_dat1_texture_expand_crop(pix8);
-    if( !canvas )
-    {
-        RSCache_Dat1Pix8Free(pix8);
-        return NULL;
-    }
+    canvas = task_dat1_texture_expand_crop(mem, pix8);
 
     texture = ToriRS_TextureBakeIndexed(
         canvas,
@@ -142,45 +157,87 @@ task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
         animation_direction,
         animation_speed,
         0);
-    free(canvas);
+    ToriMem_Free(mem, canvas);
     RSCache_Dat1Pix8Free(pix8);
     return texture;
 }
 
-static int
-Task_Dat1TextureLoad_Run(
+/*
+ * [memory] lowmem=1: the archive is 762 KB decoded on LostCity 289 and its
+ * every texture baked at 64x64 is 200 KB, and nothing evicts a baked texture
+ * before the provider is torn down. So bake them all once and drop the archive
+ * rather than keep both. Ids are dense from 0 (Pix3D.unpackTextures walks
+ * 0..49); "index.dat" is the one file that is not a texture.
+ */
+void
+Dat1_TexturesBakeAllAndRelease(
+    struct Dat1BuildCache* bc,
+    struct ToriMem_Group* mem)
+{
+    struct RSCache_FileListDat* jagfile;
+    int baked = 0;
+
+    assert(bc);
+    assert(mem);
+    jagfile = dat1_buildcache_get_textures_jagfile(bc);
+    assert(jagfile);
+
+    for( int texture_id = 0; texture_id < jagfile->file_count; texture_id++ )
+    {
+        char name[16];
+        struct ToriRS_Texture* texture;
+
+        if( CacheProvider_TextureHas(&bc->base, texture_id) )
+            continue;
+        snprintf(name, sizeof(name), "%d.dat", texture_id);
+        if( RSCache_FileListDatFindFileByName(jagfile, name) < 0 )
+            continue;
+        texture = task_dat1_texture_decode(bc, texture_id, mem);
+        if( !texture )
+        {
+            TORIRS_ERR("Failed to decode dat1 texture %d\n", texture_id);
+            continue;
+        }
+        CacheProvider_TextureAdd(&bc->base, texture_id, texture);
+        baked++;
+    }
+
+    if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
+        TORIRS_LOG("dat1_tex: lowmem baked %d, archive released\n", baked);
+    dat1_buildcache_set_textures_jagfile(bc, NULL);
+}
+
+static enum ToriRS_TaskStep
+Task_Dat1TextureLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1TextureLoad* task = (struct Task_Dat1TextureLoad*)task_base;
     struct ToriRS_Texture* torirs_texture = NULL;
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TEXTURES));
     if( !dat1_buildcache_get_textures_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_TEXTURES);
-        PT_YIELD(&task->pt);
-
-        jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_TEXTURES);
-        if( !jagfile )
-        {
-            fprintf(
-                stderr,
-                "Failed to decode dat1 textures jagfile for texture %d\n",
-                task->texture_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_textures_jagfile(task->bc, jagfile);
+        TORIRS_ERR("Failed to decode dat1 textures jagfile for texture %d\n",
+            task->texture_id);
+        PT_EXIT(&task->pt);
     }
 
-    torirs_texture = task_dat1_texture_decode(task);
+    /* Low memory: the preload normally did this already; a cache whose
+     * preload skipped the archive lands here instead. */
+    if( task->bc->base.lowmem )
+    {
+        Dat1_TexturesBakeAllAndRelease(task->bc, ToriRS_TaskMem(&task->task));
+        PT_EXIT(&task->pt);
+    }
+
+    torirs_texture =
+        task_dat1_texture_decode(task->bc, task->texture_id, ToriRS_TaskMem(&task->task));
     if( !torirs_texture )
     {
-        fprintf(stderr, "Failed to decode dat1 texture %d\n", task->texture_id);
+        TORIRS_ERR("Failed to decode dat1 texture %d\n", task->texture_id);
         PT_EXIT(&task->pt);
     }
 
@@ -192,11 +249,11 @@ Task_Dat1TextureLoad_Run(
 static void
 Task_Dat1TextureLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat1TextureLoad_VTable = {
-    .run = Task_Dat1TextureLoad_Run,
+    .step = Task_Dat1TextureLoad_Step,
     .free = Task_Dat1TextureLoad_Free,
 };
 
@@ -212,7 +269,7 @@ CreateTask_Dat1TextureLoad(
     if( CacheProvider_TextureHas(provider, texture_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat1TextureLoad_VTable;
     strncpy(task->task.name, "Dat1TextureLoad", sizeof(task->task.name) - 1);

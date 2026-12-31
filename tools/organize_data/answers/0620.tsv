@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	2108	varp_2108	skill_farming	farming.varp	medium	near ids farming agree
+varp	2109	varp_2109	skill_farming	farming.varp	medium	near ids farming agree
+varp	2110	varp_2110	skill_farming	farming.varp	medium	near ids farming agree
+varp	2127	varp_2127	skill_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2128	varp_2128	skill_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2129	varp_2129	skill_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2130	varp_2130	skill_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2131	varp_2131	skill_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2152	varp_2152	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2153	varp_2153	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2154	varp_2154	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2155	varp_2155	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2156	varp_2156	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2157	varp_2157	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2158	varp_2158	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2159	varp_2159	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2160	varp_2160	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2161	varp_2161	interface_farming	farming.varp	low	near ids only; name stem of neighbours
+varp	2162	varp_2162	interface_farming	farming.varp	medium	near ids farming agree
+varp	2163	varp_2163	interface_farming	farming.varp	medium	near ids farming agree
+varp	2164	varp_2164	interface_farming	farming.varp	medium	near ids farming agree
+varp	2165	varp_2165	interface_farming	farming.varp	medium	near ids farming agree
+varp	2166	varp_2166	interface_farming	farming.varp	medium	near ids farming agree
+varp	2167	varp_2167	interface_farming	farming.varp	medium	near ids farming agree
+varp	2168	varp_2168	interface_farming	farming.varp	medium	near ids farming agree
+varp	2169	varp_2169	interface_farming	farming.varp	medium	near ids farming agree
+varp	2170	varp_2170	interface_farming	farming.varp	medium	near ids farming agree
+varp	2171	varp_2171	interface_farming	farming.varp	medium	near ids farming agree
+varp	2191	varp_2191	interface_farming	farming.varp	medium	near ids farming agree
+varp	2198	varp_2198	interface_farming	farming.varp	medium	near ids farming agree
+varp	2199	varp_2199	interface_farming	farming.varp	medium	near ids farming agree
+varp	2200	varp_2200	interface_farming	farming.varp	medium	near ids farming agree
+varp	2203	varp_2203	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2204	varp_2204	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2205	varp_2205	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2206	varp_2206	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2207	varp_2207	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2208	varp_2208	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2209	varp_2209	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2210	varp_2210	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2211	varp_2211	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2212	varp_2212	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2213	varp_2213	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2214	varp_2214	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2215	varp_2215	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2216	varp_2216	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2217	varp_2217	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2218	varp_2218	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2219	varp_2219	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2220	varp_2220	minigames/game_trail	trail.varp	medium	near ids trail agree
+varp	2222	varp_2222	interface_collection	collection_kc.varp	low	near ids collection agree
+varp	2225	varp_2225	minigames/minigame_mta	mta.varp	low	near ids mta agree
+varp	2226	varp_2226	minigames/minigame_mta	mta.varp	low	near ids mta agree
+varp	2230	varp_2230	minigames/minigame_mta	mta.varp	low	near ids mta agree
+varp	2232	varp_2232	quests/quest_insearchofknowledge	insearchofknowledge.varp	low	near ids insearchofknowledge agree
+varp	2235	varp_2235	interface_collection	collection_kc.varp	low	near ids collection agree
+varp	2240	varp_2240	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2241	varp_2241	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2242	varp_2242	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2243	varp_2243	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2244	varp_2244	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2245	varp_2245	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2246	varp_2246	skill_herblore	herblore.varp	medium	near ids herblore agree
+varp	2257	varp_2257	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2258	varp_2258	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2259	varp_2259	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2260	varp_2260	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2261	varp_2261	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2262	varp_2262	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2263	varp_2263	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2264	varp_2264	quests/quest_songoftheelves	songoftheelves.varp	low	near ids only; name stem of neighbours
+varp	2278	varp_2278	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2279	varp_2279	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2280	varp_2280	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2281	varp_2281	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2282	varp_2282	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2283	varp_2283	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2284	varp_2284	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2297	varp_2297	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2298	varp_2298	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2299	varp_2299	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2300	varp_2300	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2304	varp_2304	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2308	varp_2308	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2310	varp_2310	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2316	varp_2316	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2317	varp_2317	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2318	varp_2318	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2319	varp_2319	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2321	varp_2321	quests/quest_songoftheelves	songoftheelves.varp	medium	near ids songoftheelves agree
+varp	2323	varp_2323	general	misc.varp	low	near ids general agree
+varp	2324	varp_2324	general	misc.varp	low	near ids general agree
+varp	2325	varp_2325	general	misc.varp	low	near ids general agree
+varp	2326	varp_2326	general	misc.varp	low	near ids general agree
+varp	2327	varp_2327	general	misc.varp	low	near ids general agree
+varp	2328	varp_2328	general	misc.varp	low	near ids general agree
+varp	2329	varp_2329	general	misc.varp	low	near ids general agree
+varp	2330	varp_2330	general	misc.varp	low	near ids general agree
+varp	2331	varp_2331	general	misc.varp	low	near ids general agree
+varp	2332	varp_2332	general	misc.varp	low	near ids general agree
+varp	2337	varp_2337	minigames/minigame_gauntlet	gauntlet.varp	medium	near ids gauntlet agree
+varp	2339	varp_2339	minigames/minigame_gauntlet	gauntlet.varp	medium	near ids gauntlet agree
+varp	2341	varp_2341	areas/area_prifddinas	prifddinas.varp	low	near ids prifddinas agree
+varp	2342	varp_2342	areas/area_prifddinas	prifddinas.varp	low	near ids prifddinas agree
+varp	2349	varp_2349	areas/area_prifddinas	prifddinas.varp	low	near ids prifddinas agree
+varp	2351	varp_2351	areas/area_prifddinas	prifddinas.varp	low	near ids prifddinas agree
+varp	2355	varp_2355	minigames/minigame_gauntlet	gauntlet.varp	medium	near ids gauntlet agree
+varp	2374	varp_2374	minigames/game_trawler	trawler.varp	low	near ids trawler agree
+varp	2375	varp_2375	minigames/game_trawler	trawler.varp	low	near ids trawler agree
+varp	2381	varp_2381	minigames/game_trawler	trawler.varp	low	near ids trawler agree
+varp	2596	varp_2596	quests/quest_fremennikexiles	fremennikexiles.varp	medium	near ids fremennikexiles agree
+varp	2600	varp_2600	quests/quest_fremennikexiles	fremennikexiles.varp	medium	near ids fremennikexiles agree
+varp	2602	varp_2602	quests/quest_fremennikexiles	fremennikexiles.varp	medium	near ids fremennikexiles agree
+varp	2604	varp_2604	seasonal	seasonal.varp	low	near ids seasonal agree
+varp	2605	varp_2605	seasonal	seasonal.varp	low	near ids seasonal agree
+varp	2634	varp_2634	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2644	varp_2644	seasonal	seasonal.varp	low	near ids seasonal agree
+varp	2645	varp_2645	seasonal	seasonal.varp	low	near ids seasonal agree
+varp	2646	varp_2646	seasonal	seasonal.varp	low	near ids seasonal agree
+varp	2653	varp_2653	bosses/boss_nightmare	nightmare.varp	low	near ids nightmare agree
+varp	2665	varp_2665	bosses/boss_nightmare	nightmare.varp	low	near ids only; name stem of neighbours
+varp	2669	varp_2669	bosses/boss_nightmare	nightmare.varp	low	near ids only; name stem of neighbours
+varp	2670	varp_2670	bosses/boss_nightmare	nightmare.varp	low	near ids only; name stem of neighbours
+varp	2678	varp_2678	skill_construction	construction.varp	low	near ids construction agree
+varp	2679	varp_2679	skill_construction	construction.varp	low	near ids construction agree
+varp	2680	varp_2680	skill_construction	construction.varp	low	near ids construction agree
+varp	2681	varp_2681	skill_construction	construction.varp	low	near ids construction agree
+varp	2682	varp_2682	skill_construction	construction.varp	low	near ids construction agree
+varp	2683	varp_2683	skill_construction	construction.varp	low	near ids construction agree
+varp	2685	varp_2685	skill_construction	construction.varp	low	near ids construction agree
+varp	2688	varp_2688	tutorial	tutorial.varp	low	near ids tutorial agree
+varp	2689	varp_2689	tutorial	tutorial.varp	low	near ids tutorial agree
+varp	2693	varp_2693	player	player.varp	low	near ids player agree
+varp	2694	varp_2694	player	player.varp	low	near ids player agree
+varp	2695	varp_2695	player	player.varp	low	near ids player agree
+varp	2697	varp_2697	player	player.varp	low	near ids player agree
+varp	2698	varp_2698	player	player.varp	low	near ids player agree
+varp	2699	varp_2699	player	player.varp	low	near ids player agree
+varp	2700	varp_2700	player	player.varp	low	near ids player agree
+varp	2701	varp_2701	player	player.varp	low	near ids player agree
+varp	2702	varp_2702	player	player.varp	low	near ids player agree
+varp	2703	varp_2703	player	player.varp	low	near ids player agree
+varp	2704	varp_2704	player	player.varp	low	near ids player agree
+varp	2705	varp_2705	player	player.varp	low	near ids player agree
+varp	2706	varp_2706	player	player.varp	low	near ids player agree
+varp	2707	varp_2707	player	player.varp	low	near ids player agree
+varp	2708	varp_2708	player	player.varp	low	near ids player agree
+varp		varp_torirs_bryophyta_active	minigames/minigame_bryophyta	bryophyta.varp	medium	named; its users and name family
+varp	2709	varp_2709	player	player.varp	low	near ids player agree
+varp	2713	varp_2713	quests/quest_sinsofthefather	sinsofthefather.varp	low	near ids only; name stem of neighbours
+varp	2717	varp_2717	quests/quest_sinsofthefather	sinsofthefather.varp	medium	near ids sinsofthefather agree
+varp	2718	varp_2718	quests/quest_sinsofthefather	sinsofthefather.varp	medium	near ids sinsofthefather agree
+varp	2719	varp_2719	quests/quest_sinsofthefather	sinsofthefather.varp	medium	near ids sinsofthefather agree
+varp	2737	varp_2737	minigames/minigame_sepulchre	sepulchre.varp	medium	near ids sepulchre agree
+varp	2301	varp_sote_light_ithell_a	quests/quest_songoftheelves	songoftheelves.varp	medium	named; its users and name family
+varp	2740	varp_2740	minigames/minigame_sepulchre	sepulchre.varp	low	near ids only; name stem of neighbours
+varp	2744	varp_2744	interface_equipment	quiver.varp	low	near ids equipment agree
+varp	2745	varp_2745	interface_equipment	quiver.varp	low	near ids equipment agree
+varp	2746	varp_2746	interface_equipment	quiver.varp	low	near ids equipment agree
+varp	2774	varp_2774	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp		varp_torirs_gg_dawn_dead	minigames/minigame_grotesque	grotesque.varp	medium	named; its users and name family
+varp	2775	varp_2775	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2776	varp_2776	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2777	varp_2777	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2778	varp_2778	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2780	varp_2780	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2781	varp_2781	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2782	varp_2782	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2783	varp_2783	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2784	varp_2784	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2785	varp_2785	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2786	varp_2786	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2787	varp_2787	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2788	varp_2788	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2789	varp_2789	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2790	varp_2790	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2793	varp_2793	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2794	varp_2794	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2795	varp_2795	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2796	varp_2796	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2798	varp_2798	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2799	varp_2799	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2800	varp_2800	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2847	varp_2847	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2848	varp_2848	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2849	varp_2849	seasonal	seasonal.varp	medium	near ids seasonal agree
+varp	2857	varp_2857	interface_settings_side	settings_side.varp	medium	near ids settings_side agree
+varp	2858	varp_2858	interface_settings_side	settings_side.varp	medium	near ids settings_side agree
+varp	2865	varp_2865	minigames/minigame_soul_wars	soul_wars.varp	medium	near ids soul_wars agree
+varp	2866	varp_2866	minigames/minigame_soul_wars	soul_wars.varp	medium	near ids soul_wars agree
+varp	2867	varp_2867	minigames/minigame_soul_wars	soul_wars.varp	medium	near ids soul_wars agree
+varp	2868	varp_2868	minigames/minigame_soul_wars	soul_wars.varp	medium	near ids soul_wars agree
+varp	2869	varp_2869	minigames/minigame_soul_wars	soul_wars.varp	medium	near ids soul_wars agree
+varp	2870	varp_2870	minigames/minigame_soul_wars	soul_wars.varp	medium	near ids soul_wars agree
+varp	2884	varp_2884	minigames/game_sledracing	sledracing.varp	low	near ids sledracing agree
+varp	2895	varp_2895	minigames/minigame_puropuro	puropuro.varp	low	near ids puropuro agree
+varp	2896	varp_2896	minigames/minigame_puropuro	puropuro.varp	low	near ids puropuro agree
+varp	2897	varp_2897	minigames/minigame_puropuro	puropuro.varp	low	near ids puropuro agree
+varp	2901	varp_2901	areas/area_last_man_standing	last_man_standing.varp	low	near ids last_man_standing agree
+varp	2917	varp_2917	player	player.varp	low	near ids player agree
+varp	2918	varp_2918	player	player.varp	low	near ids player agree
+varp	2919	varp_2919	player	player.varp	low	near ids player agree
+varp	2923	varp_2923	quests	misc.varp	low	near ids quests agree
+varp	2927	varp_2927	minigames/game_shootingstars	shootingstars.varp	low	near ids shootingstars agree
+varp	2928	varp_2928	minigames/game_shootingstars	shootingstars.varp	low	near ids shootingstars agree
+varp	2929	varp_2929	minigames/game_shootingstars	shootingstars.varp	low	near ids shootingstars agree
+varp	2930	varp_2930	minigames/game_shootingstars	shootingstars.varp	low	near ids shootingstars agree
+varp	2931	varp_2931	minigames/game_shootingstars	shootingstars.varp	low	near ids shootingstars agree
+varp	2932	varp_2932	minigames/game_shootingstars	shootingstars.varp	low	near ids shootingstars agree
+varp	2935	varp_2935	minigames/minigame_tempoross	tempoross.varp	low	near ids only; name stem of neighbours
+varp	1058	varp_nzone_perm_1	minigames/minigame_nightmarezone	nightmarezone.varp	medium	named; its users and name family
+varp	2936	varp_2936	minigames/minigame_tempoross	tempoross.varp	low	near ids only; name stem of neighbours
+varp	2949	varp_2949	interface_collection	collection_kc.varp	medium	near ids collection agree
+varp	2958	varp_2958	areas/area_camdozaal	camdozaal.varp	medium	near ids camdozaal agree
+varp	2959	varp_2959	areas/area_camdozaal	camdozaal.varp	medium	near ids camdozaal agree
+varp	2960	varp_2960	areas/area_camdozaal	camdozaal.varp	medium	near ids camdozaal agree
+varp	2963	varp_2963	minigames/game_trawler	trawler.varp	low	near ids trawler agree
+varp	2976	varp_2976	interface_music	music.varp	low	near ids music agree
+varp	2977	varp_2977	interface_music	music.varp	low	near ids music agree
+varp	3020	varp_3020	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3022	varp_3022	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3030	varp_3030	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3033	varp_3033	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3034	varp_3034	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3035	varp_3035	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3036	varp_3036	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3037	varp_3037	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3038	varp_3038	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3039	varp_3039	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	174	varp_marketthief	quests/quest_losttribe	losttribe.varp	medium	named; its users and name family
+varp	3040	varp_3040	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3041	varp_3041	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3042	varp_3042	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3043	varp_3043	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3044	varp_3044	interface_friends	friendchat.varp	medium	near ids friends agree
+varp		varp_torirs_shop_sell	shop	shop.varp	medium	named; its users and name family
+varp	3045	varp_3045	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3046	varp_3046	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3047	varp_3047	interface_friends	friendchat.varp	medium	near ids friends agree
+varp	3056	varp_3056	quests/quest_nightatthetheatre	nightatthetheatre.varp	low	near ids nightatthetheatre agree
+varp	3059	varp_3059	minigames/minigame_tob	tob.varp	low	near ids only; name stem of neighbours
+varp	3065	varp_3065	quests/quest_kingdomdivided	kingdomdivided.varp	low	near ids only; name stem of neighbours
+varp	3070	varp_3070	quests/quest_kingdomdivided	kingdomdivided.varp	low	near ids only; name stem of neighbours
+varp	3071	varp_3071	quests/quest_kingdomdivided	kingdomdivided.varp	low	near ids only; name stem of neighbours
+varp	3114	varp_3114	skill_slayer	slayer.varp	low	near ids slayer agree
+varp	3133	varp_3133	interface_combat_achievements	ca.varp	medium	near ids combat_achievements agree
+varp	3148	varp_3148	interface_combat_achievements	ca.varp	medium	near ids combat_achievements agree
+varp	3149	varp_3149	interface_combat_achievements	ca.varp	medium	near ids combat_achievements agree
+varp	3161	varp_3161	interface_chrome	chrome.varp	medium	near ids chrome agree
+varp	3162	varp_3162	interface_chrome	chrome.varp	medium	near ids chrome agree
+varp	3176	varp_3176	minigames/minigame_deadman	deadman.varp	medium	near ids deadman agree
+varp	3188	varp_3188	seasonal	seasonal.varp	low	near ids seasonal agree
+varp	3266	varp_3266	areas/area_godwars	godwars.varp	low	near ids godwars agree
+varp	3267	varp_3267	areas/area_godwars	godwars.varp	low	near ids godwars agree
+varp	3268	varp_3268	areas/area_godwars	godwars.varp	low	near ids godwars agree
+varp	3270	varp_3270	areas/area_godwars	godwars.varp	low	near ids only; name stem of neighbours

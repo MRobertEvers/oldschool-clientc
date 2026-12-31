@@ -151,7 +151,80 @@ struct SSVM_Script
     int32_t* line_pcs;
     int32_t* line_numbers;
     uint16_t line_count;
+
+    /** Where a variable operand (PUSH/POP of VARP, VARBIT, VARN, VARS) keeps
+     *  its secondary-player flag: SSVM_VAR_SECONDARY_BIT_NARROW in a pack from
+     *  compiler version 27, SSVM_VAR_SECONDARY_BIT otherwise. Not in the
+     *  script's bytes: the provider sets it from the pack's header. 0 (a script
+     *  assembled in memory) reads as the current layout. */
+    uint8_t var_secondary_bit;
+
+    /**
+     * The locals' source names, for the debugger: `[int_local_count +
+     * string_local_count]`, the int slots first, each owned and without the
+     * `$`. NULL when the pack carried no `script.dbg` (a LostCity corpus, an
+     * older build); one entry is NULL when the slot had no name.
+     *
+     * Not part of the LostCity bytecode, so SSVM_ScriptEncode never writes
+     * it: it travels in a sidecar (SSVM_ScriptLocalNamesFormat / Parse).
+     */
+    char** local_names;
 };
+
+/*
+ * A variable operand: the variable's id and, set apart from it, the flag that
+ * says it is the SECONDARY player's (`.%name`).
+ *
+ * Compiler version 27 (LostCity's, and this tree's before 32-bit ids) put the
+ * flag at bit 16 over a 16-bit id. Ids are 32-bit on the server now and a
+ * server-only one starts at 0x01000000, so the flag is at bit 30 and the id is
+ * every bit below it. Decode with these and nothing else: a mask written at a
+ * call site is how an id gets narrowed back to 16 bits.
+ */
+#define SSVM_VAR_SECONDARY_BIT 30
+#define SSVM_VAR_SECONDARY_BIT_NARROW 16
+/** The largest variable id an operand carries (2^30 - 1). */
+#define SSVM_VAR_ID_MAX ((int32_t)((1u << SSVM_VAR_SECONDARY_BIT) - 1u))
+
+/** The operand layout a pack's compiler version calls for. */
+static inline uint8_t
+SSVM_VarSecondaryBitFor(int32_t compiler_version)
+{
+    return compiler_version == 27 ? SSVM_VAR_SECONDARY_BIT_NARROW : SSVM_VAR_SECONDARY_BIT;
+}
+
+static inline int
+ssvm_var_bit(const struct SSVM_Script* script)
+{
+    return script->var_secondary_bit ? script->var_secondary_bit : SSVM_VAR_SECONDARY_BIT;
+}
+
+/** The variable id a var op's operand names. */
+static inline int32_t
+SSVM_VarOperandId(
+    const struct SSVM_Script* script,
+    int32_t operand)
+{
+    return (int32_t)((uint32_t)operand & ((1u << ssvm_var_bit(script)) - 1u));
+}
+
+/** 1 when the var op addresses the SECONDARY player's variable. */
+static inline int
+SSVM_VarOperandSecondary(
+    const struct SSVM_Script* script,
+    int32_t operand)
+{
+    return (int)(((uint32_t)operand >> ssvm_var_bit(script)) & 1u);
+}
+
+/** The operand the current compiler writes for variable `id`. */
+static inline int32_t
+SSVM_VarOperandMake(
+    int32_t id,
+    int secondary)
+{
+    return (int32_t)((uint32_t)id | (secondary ? (1u << SSVM_VAR_SECONDARY_BIT) : 0u));
+}
 
 /**
  * Decode one script body.
@@ -187,8 +260,52 @@ SSVM_ScriptEncode(
     size_t* out_length,
     struct SSVM_Error* err);
 
+struct ToriMem_Group;
+
+/** Free a script whose fields came from server:scripts -- every script
+ *  SSVM_ScriptDecode filled. NULL ok. */
 void
 SSVM_ScriptFree(struct SSVM_Script* script);
+
+/** Free a script whose fields all came from `group`. The compiler builds its
+ *  scripts in ToriMem_Compiler() and frees them with this. NULL ok. */
+void
+SSVM_ScriptFreeIn(
+    struct ToriMem_Group* group,
+    struct SSVM_Script* script);
+
+/**
+ * The local names as one line of sidecar text, `a,b\tc`: the int locals
+ * comma-separated, a tab, then the string locals. An unnamed slot is empty.
+ * Writes at most `capacity` bytes (NUL included) and returns the length the
+ * whole text needs, excluding the NUL; 0 when the script has no names.
+ */
+size_t
+SSVM_ScriptLocalNamesFormat(
+    const struct SSVM_Script* script,
+    char* out,
+    size_t capacity);
+
+/**
+ * Attach names parsed from `text` (`length` bytes, the format above) to a
+ * script, allocated in `group`. Replaces any names it had. Returns 0, and
+ * leaves the script without names, when the text does not hold exactly
+ * int_local_count + string_local_count entries -- a sidecar from another
+ * build -- so a mismatched sidecar shows `$i0`, never a wrong name.
+ */
+int
+SSVM_ScriptLocalNamesParse(
+    struct ToriMem_Group* group,
+    struct SSVM_Script* script,
+    const char* text,
+    size_t length);
+
+/** The source name of an int (`is_string` 0) or string local, or NULL. */
+const char*
+SSVM_ScriptLocalName(
+    const struct SSVM_Script* script,
+    int is_string,
+    int slot);
 
 /** Source line for a pc, or 0 when there is no line table. */
 int32_t

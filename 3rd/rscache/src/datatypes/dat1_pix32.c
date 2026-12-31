@@ -1,4 +1,5 @@
 #include "dat1_pix32.h"
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
@@ -13,7 +14,7 @@ RSCache_Dat1Pix32New(
     int index_data_size,
     int sprite_idx)
 {
-    struct RSCache_Dat1Pix32* pix32 = malloc(sizeof(struct RSCache_Dat1Pix32));
+    struct RSCache_Dat1Pix32* pix32 = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1Pix32));
     if( !pix32 )
         return NULL;
     memset(pix32, 0, sizeof(struct RSCache_Dat1Pix32));
@@ -23,22 +24,22 @@ RSCache_Dat1Pix32New(
     RSCache_BufferInit(&databuf, (uint8_t*)data, (uint32_t)data_size);
     RSCache_BufferInit(&indexbuf, (uint8_t*)index_data, (uint32_t)index_data_size);
 
-    indexbuf.position = g2(&databuf);
-    int draw_width = g2(&indexbuf);
-    int draw_height = g2(&indexbuf);
+    indexbuf.position = g2_12(&databuf);
+    int draw_width = g2_12(&indexbuf);
+    int draw_height = g2_12(&indexbuf);
 
     int palette_count = g1(&indexbuf);
-    int* palette = malloc(palette_count * sizeof(int));
+    int* palette = RSCACHE_MALLOC(palette_count * sizeof(int));
     if( !palette )
     {
-        free(pix32);
+        RSCACHE_FREE(pix32);
         return NULL;
     }
     memset(palette, 0, palette_count * sizeof(int));
     // The first color (0) is reserved for transparency
     for( int i = 0; i < palette_count - 1; i++ )
     {
-        int color = g3(&indexbuf);
+        int color = g3_123(&indexbuf);
         // black (0) would become transparent, make it black (1) so it's visible
         if( color == 0 )
             color = 1;
@@ -49,29 +50,29 @@ RSCache_Dat1Pix32New(
     for( int i = 0; i < sprite_idx; i++ )
     {
         indexbuf.position += 2;
-        databuf.position += g2(&indexbuf) * g2(&indexbuf);
+        databuf.position += g2_12(&indexbuf) * g2_12(&indexbuf);
         indexbuf.position++;
     }
 
     if( databuf.position > databuf.size || indexbuf.position > indexbuf.size )
     {
-        free(palette);
-        free(pix32);
+        RSCACHE_FREE(palette);
+        RSCACHE_FREE(pix32);
         return NULL;
     }
 
     int crop_x = g1(&indexbuf);
     int crop_y = g1(&indexbuf);
-    int width = g2(&indexbuf);
-    int height = g2(&indexbuf);
+    int width = g2_12(&indexbuf);
+    int height = g2_12(&indexbuf);
     int pixel_order = g1(&indexbuf);
     int pixel_count = width * height;
 
-    int* pixels = malloc(pixel_count * sizeof(int));
+    int* pixels = RSCACHE_MALLOC(pixel_count * sizeof(int));
     if( !pixels )
     {
-        free(palette);
-        free(pix32);
+        RSCACHE_FREE(palette);
+        RSCACHE_FREE(pix32);
         return NULL;
     }
     memset(pixels, 0, pixel_count * sizeof(int));
@@ -80,9 +81,9 @@ RSCache_Dat1Pix32New(
     {
         if( databuf.position + pixel_count > databuf.size )
         {
-            free(palette);
-            free(pixels);
-            free(pix32);
+            RSCACHE_FREE(palette);
+            RSCACHE_FREE(pixels);
+            RSCACHE_FREE(pix32);
             return NULL;
         }
         for( int i = 0; i < pixel_count; i++ )
@@ -100,9 +101,9 @@ RSCache_Dat1Pix32New(
                 int pixel_index = g1(&databuf);
                 if( pixel_index < 0 || pixel_index >= palette_count )
                 {
-                    free(palette);
-                    free(pixels);
-                    free(pix32);
+                    RSCACHE_FREE(palette);
+                    RSCACHE_FREE(pixels);
+                    RSCACHE_FREE(pix32);
                     return NULL;
                 }
                 pixels[x + y * width] = palette[pixel_index];
@@ -110,7 +111,7 @@ RSCache_Dat1Pix32New(
         }
     }
 
-    free(palette);
+    RSCACHE_FREE(palette);
 
     pix32->pixels = pixels;
     pix32->draw_width = draw_width;
@@ -128,6 +129,6 @@ RSCache_Dat1Pix32Free(struct RSCache_Dat1Pix32* pix32)
 {
     if( !pix32 )
         return;
-    free(pix32->pixels);
-    free(pix32);
+    RSCACHE_FREE(pix32->pixels);
+    RSCACHE_FREE(pix32);
 }

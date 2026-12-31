@@ -90,13 +90,10 @@ lc_config_record(
     enum RSCache_Type type,
     int config_kind,
     int id,
-    struct Tool_Bytes* out,
-    int* out_group_revision)
+    struct Tool_Bytes* out)
 {
     assert(ctx && out);
     memset(out, 0, sizeof(*out));
-    if( out_group_revision )
-        *out_group_revision = 0;
 
     struct RSCache_RecordAddress addr = RSCache_RecordAddressFor(&ctx->src->profile, type);
     int table;
@@ -122,9 +119,6 @@ lc_config_record(
         RSCache_Dat2DiskArchiveFree(archive);
         return 0;
     }
-    if( out_group_revision )
-        *out_group_revision = archive->revision;
-
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !files )
@@ -485,7 +479,8 @@ lc_export_model(
         return -1;
     }
 
-    struct RSCache_Model* model = RSCache_ModelNewDecode(bytes.data, bytes.size);
+    struct RSCache_Model* model =
+        RSCache_ModelNewDecodeProfile(&ctx->src->profile, bytes.data, bytes.size);
     tool_bytes_free(&bytes);
     if( !model )
     {
@@ -497,7 +492,7 @@ lc_export_model(
      * Version-13+ models store vertices at 4x and owe the reference's
      * `scaleDown(2)`.
      *
-     * `RSCache_ModelNewDecode` deliberately does NOT apply it — the shift drops
+     * The model decoder deliberately does NOT apply it — the shift drops
      * two bits and rscache's validation bar is a byte-exact round-trip — so the
      * decoder records `format_version` and every consumer applies the shift
      * itself. The engine's own adaptor does exactly this
@@ -716,9 +711,7 @@ frame_name(
     int lc_frame_id)
 {
     const struct LC_Pack* pack = &ctx->packs->packs[LC_PACK_ANIM];
-    if( lc_frame_id < 0 || lc_frame_id >= pack->capacity )
-        return NULL;
-    return pack->names[lc_frame_id];
+    return lc_pack_name(pack, lc_frame_id);
 }
 
 /*
@@ -741,8 +734,9 @@ lc_apply_rig_map(
 {
     int repaired = 0;
 
-    if( !ctx->has_rig_map || !fm )
+    if( !ctx->has_rig_map )
         return;
+    assert(fm);
     if( ctx->rig_framemap_count > 0 )
     {
         int wanted = 0;
@@ -1175,7 +1169,7 @@ lc_export_npc(
             lc_str_addf(
                 cfg,
                 "readyanim=%s\n",
-                ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+                lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
     if( npc->walking_animation > 0 )
     {
@@ -1184,7 +1178,7 @@ lc_export_npc(
             lc_str_addf(
                 cfg,
                 "walkanim=%s\n",
-                ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+                lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
 
     if( npc->combat_level > 0 )
@@ -1323,7 +1317,7 @@ lc_export_obj(
         return existing;
 
     struct Tool_Bytes rec;
-    if( !lc_config_record(ctx, RSCACHE_TYPE_OBJ, RSCACHE_DAT2_CONFIG_KIND_OBJECT, src_obj_id, &rec, NULL) )
+    if( !lc_config_record(ctx, RSCACHE_TYPE_OBJ, RSCACHE_DAT2_CONFIG_KIND_OBJECT, src_obj_id, &rec) )
     {
         lc_out_warn(ctx->out, "obj %d: not in source cache", src_obj_id);
         return -1;
@@ -1462,14 +1456,12 @@ lc_export_spotanim(
     }
 
     struct Tool_Bytes bytes;
-    int revision = 0;
     if( !lc_config_record(
             ctx,
             RSCACHE_TYPE_SPOTANIM,
             RSCACHE_DAT2_CONFIG_KIND_SPOTANIM,
             src_spotanim_id,
-            &bytes,
-            &revision) )
+            &bytes) )
     {
         lc_out_warn(ctx->out, "spotanim %d: not in source cache", src_spotanim_id);
         return -1;
@@ -1511,7 +1503,7 @@ lc_export_spotanim(
     {
         int seq = lc_export_seq(ctx, spot->anim, NULL);
         if( seq >= 0 )
-            lc_str_addf(cfg, "anim=%s\n", ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+            lc_str_addf(cfg, "anim=%s\n", lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
 
     if( spot->resizeh > 0 && spot->resizeh != 128 && spot->resizeh <= 512 )
@@ -1525,7 +1517,7 @@ lc_export_spotanim(
     if( spot->contrast != 0 )
         lc_str_addf(cfg, "contrast=%d\n", spot->contrast);
 
-    for( int i = 0; i < spot->recol_count && i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
+    for( int i = 0; i < spot->recol_count; i++ )
     {
         lc_str_addf(cfg, "recol%ds=%d\n", i + 1, lc_hsl16_to_rgb15(spot->recol_s[i]));
         lc_str_addf(cfg, "recol%dd=%d\n", i + 1, lc_hsl16_to_rgb15(spot->recol_d[i]));

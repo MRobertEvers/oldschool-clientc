@@ -1,4 +1,5 @@
 #include "blendmap.h"
+#include "mem/torirs_mem.h"
 
 #include "osrs/palette.h"
 
@@ -39,11 +40,12 @@ blendmap_new(
     int height,
     int levels)
 {
-    struct Blendmap* blendmap = malloc(sizeof(struct Blendmap));
+    struct Blendmap* blendmap = ToriMem_Alloc(ToriMem_Scene(), sizeof(struct Blendmap));
     memset(blendmap, 0, sizeof(struct Blendmap));
-    blendmap->underlaymap = malloc(width * height * levels * sizeof(uint32_t));
+    blendmap->underlaymap =
+        ToriMem_Alloc(ToriMem_Scene(), width * height * levels * sizeof(uint32_t));
     memset(blendmap->underlaymap, 0, width * height * levels * sizeof(uint32_t));
-    blendmap->blendmap = malloc(width * height * levels * sizeof(int32_t));
+    blendmap->blendmap = ToriMem_Alloc(ToriMem_Scene(), width * height * levels * sizeof(int32_t));
     memset(blendmap->blendmap, 0, width * height * levels * sizeof(int32_t));
     blendmap->width = width;
     blendmap->height = height;
@@ -60,9 +62,9 @@ blendmap_new(
 void
 blendmap_free(struct Blendmap* blendmap)
 {
-    free(blendmap->underlaymap);
-    free(blendmap->blendmap);
-    free(blendmap);
+    ToriMem_Free(ToriMem_Scene(), blendmap->underlaymap);
+    ToriMem_Free(ToriMem_Scene(), blendmap->blendmap);
+    ToriMem_Free(ToriMem_Scene(), blendmap);
 }
 
 void
@@ -100,7 +102,6 @@ blendmap_get_blended_hsl16(
 void
 blendmap_build(struct Blendmap* blendmap)
 {
-    struct RSCacheDat2A_MapFloor* tile = NULL;
 
     struct HSL hsl;
     int size_x = blendmap->width;
@@ -134,19 +135,6 @@ blendmap_build(struct Blendmap* blendmap)
 
                     if( underlay_rgb > 0 )
                     {
-                        // struct FlotypeEntry* flotype_entry = NULL;
-                        // int search_id = underlay_id - 1;
-                        // flotype_entry = (struct FlotypeEntry*)dashmap_search(
-                        //     config_underlay_map, &search_id, DASHMAP_FIND);
-                        // assert(flotype_entry != NULL);
-
-                        // hsl = palette_rgb_to_hsl24(flotype_entry->flotype->rgb_color);
-
-                        // struct RSCacheDat2A_ConfigUnderlay* entry = (struct
-                        // CacheConfigUnderlay*)configmap_get(
-                        //     config_underlay_map, underlay_id - 1);
-                        // assert(entry != NULL);
-
                         hsl = palette_rgb_to_hsl24(underlay_rgb);
 
                         chroma[zi] += hsl.chroma;
@@ -166,19 +154,6 @@ blendmap_build(struct Blendmap* blendmap)
 
                     if( underlay_rgb > 0 )
                     {
-                        // struct FlotypeEntry* flotype_entry = NULL;
-                        // int search_id = underlay_id - 1;
-                        // flotype_entry = (struct FlotypeEntry*)dashmap_search(
-                        //     config_underlay_map, &search_id, DASHMAP_FIND);
-                        // assert(flotype_entry != NULL);
-
-                        // hsl = palette_rgb_to_hsl24(flotype_entry->flotype->rgb_color);
-
-                        // struct RSCacheDat2A_ConfigUnderlay* entry = (struct
-                        // CacheConfigUnderlay*)configmap_get(
-                        //     config_underlay_map, underlay_id - 1);
-                        // assert(entry != NULL);
-
                         hsl = palette_rgb_to_hsl24(underlay_rgb);
 
                         chroma[zi] -= hsl.chroma;
@@ -194,7 +169,6 @@ blendmap_build(struct Blendmap* blendmap)
             if( xi < 0 || xi >= size_x )
                 continue;
 
-            int running_hues = 0;
             int running_sat = 0;
             int running_light = 0;
             int running_luminance = 0;
@@ -254,4 +228,13 @@ blendmap_build(struct Blendmap* blendmap)
     }
 
     blendmap->status = BLENDMAP_STATUS_BLENDED;
+}
+
+void
+blendmap_drop_underlays(struct Blendmap* blendmap)
+{
+    assert(blendmap);
+    assert(blendmap->status == BLENDMAP_STATUS_BLENDED);
+    ToriMem_Free(ToriMem_Scene(), blendmap->underlaymap);
+    blendmap->underlaymap = NULL;
 }

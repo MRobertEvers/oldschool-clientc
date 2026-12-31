@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	48374	tree_strangler02_infected01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48378	tree_strangler02_infected02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48383	tree_strangler02_infected03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48384	tree_strangler02_infected04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48386	tree_strangler02_infected05	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48387	tree_strangler02_infected06	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48388	tree_strangler02_infected07	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48391	tree_strangler02_infected08	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48392	tree_strangler02_infected09	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48393	tree_strangler02_infected10	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48394	tree_strangler02_infected11	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48395	tree_strangler02_infected12	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48375	tree_strangler02_infected01_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48376	tree_strangler02_infected01_tilted02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48377	tree_strangler02_infected01_tilted03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48380	tree_strangler02_infected02_alt	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48379	tree_strangler02_infected02_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48381	tree_strangler02_infected02_tilted01_alt	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48382	tree_strangler02_infected02_tilted02_alt	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48385	tree_strangler02_infected04_alt	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48389	tree_strangler02_infected07_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48390	tree_strangler02_infected07_tilted02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48396	tree_strangler03_dead01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48398	tree_strangler03_dead02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48397	tree_strangler03_dead01_large01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48399	tree_strangler04_broken01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48401	tree_strangler04_broken02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48402	tree_strangler04_broken03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48404	tree_strangler04_broken04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48400	tree_strangler04_broken01_large	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48403	tree_strangler04_broken03_large	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48405	tree_strangler05_stripped01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48406	tree_strangler05_stripped02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48407	tree_strangler05_stripped03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48408	tree_strangler05_stripped04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48409	tree_strangler05_stripped05	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48410	tree_strangler05_stripped06	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48411	tree_strangler05_stripped07	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48412	tree_strangler05_stripped08	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	9715	tree_with_vines	stay	-	high	no placement, generic name
+loc	1971	treedoorroof	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1956	treewall1_lvl1	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1961	treewall1_lvl2	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1972	treewall1_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1980	treewall1_lvl1door	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1981	treewall1_lvl2door	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1957	treewall1b_lvl1	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1962	treewall1b_lvl2	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1960	treewall5_lvl1	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1965	treewall5_lvl2	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1966	treewall5_lvl3	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1975	treewall5_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1958	treewall5a_lvl1	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1963	treewall5a_lvl2	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1973	treewall5a_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1959	treewall5b_lvl1	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1964	treewall5b_lvl2	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1974	treewall5b_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1976	treewallbranch1_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1977	treewallbranch2_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1978	treewallbranch3_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	1979	treewallbranch4_lvl4	areas/area_gnome	gnome.loc	high	stem treewall; placed gnome stronghold
+loc	567	tribalstatue	stay	-	medium	unplaced, no refs
+loc	33211	troll_mountain_goat	stay	-	medium	unplaced, no evidence
+loc	5035	troll_romance_rocknoblock	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5036	troll_romance_treenoblock	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	1744	troll_stronghold_interior_door_perm_open	areas/area_trollheim	trollheim.loc	medium	placed trollheim
+loc	6472	trollrescue_iceslide1	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	6473	trollrescue_iceslide2	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	6474	trollrescue_iceslide3	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	6475	trollrescue_iceslide4	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	6476	trollrescue_iceslide5	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	6477	trollrescue_iceslide6	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	5037	trollrescue_icy_rock_big	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	5038	trollrescue_icy_rock_medium	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	5039	trollrescue_icy_rock_small	quests/quest_troll	quest_troll.loc	medium	stem trollrescue; troll quest
+loc	5026	trollromance_dugupsoil_1	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5027	trollromance_dugupsoil_2	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5028	trollromance_dugupsoil_3	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5029	trollromance_rockslide1	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5030	trollromance_rockslide2	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5031	trollromance_rockslide3	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5032	trollromance_rockslide4	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5033	trollromance_rockslide5	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5034	trollromance_rockslide6	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5017	trollromance_snow_cavewall_face1	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5021	trollromance_snow_cavewall_face1_shorter	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5018	trollromance_snow_cavewall_top	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5019	trollromance_snow_cavewall_top5	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5023	trollromance_snow_cavewall_top5_shorter	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5020	trollromance_snow_cavewall_top_higher	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5024	trollromance_snow_cavewall_top_higher_shorter	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	5022	trollromance_snow_cavewall_top_shorter	quests/quest_troll_love	quest_troll_love.loc	high	stem trollromance; stem table
+loc	58496	trr_coral_dredger_1	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58497	trr_coral_dredger_2	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58498	trr_coral_dredger_3	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58499	trr_coral_dredger_broken	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58501	trr_coral_dredger_fixed	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	60645	trr_diving_bell	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58508	trr_pier_support_corner_outside01a	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58511	trr_pier_support_corner_outside01b	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58514	trr_pier_support_corner_outside01c	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58517	trr_pier_support_corner_outside01d	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58506	trr_pier_support_pillar01a	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58509	trr_pier_support_pillar01b	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58512	trr_pier_support_pillar01c	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58515	trr_pier_support_pillar01d	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58507	trr_pier_support_straight01a	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58510	trr_pier_support_straight01b	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58513	trr_pier_support_straight01c	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58516	trr_pier_support_straight01d	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	60674	trr_rocks_big01	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	60675	trr_rocks_big02	quests/quest_redreef	redreef.loc	high	stem trr_; ruling redreef
+loc	58449	tt_hunting_plant_01	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58452	tt_hunting_plant_02	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58458	tt_hunting_plant_04	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58464	tt_hunting_plant_06	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58451	tt_hunting_plant_01_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58450	tt_hunting_plant_01_op	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58454	tt_hunting_plant_02_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58453	tt_hunting_plant_02_op	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58457	tt_hunting_plant_03_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58456	tt_hunting_plant_03_op	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58460	tt_hunting_plant_04_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58459	tt_hunting_plant_04_op	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58463	tt_hunting_plant_05_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58462	tt_hunting_plant_05_op	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58466	tt_hunting_plant_06_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58465	tt_hunting_plant_06_op	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58470	tt_hunting_rocks_02	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58473	tt_hunting_trail_1	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58476	tt_hunting_trail_2	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58479	tt_hunting_trail_3	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58482	tt_hunting_trail_4	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58485	tt_hunting_trail_5	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58488	tt_hunting_trail	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58474	tt_hunting_trail_1_corner	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58475	tt_hunting_trail_1_corner_mirror	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58477	tt_hunting_trail_2_corner	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58478	tt_hunting_trail_2_corner_mirror	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58480	tt_hunting_trail_3_corner	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58481	tt_hunting_trail_3_corner_mirror	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58483	tt_hunting_trail_4_corner	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58484	tt_hunting_trail_4_corner_mirror	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58486	tt_hunting_trail_5_corner	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58487	tt_hunting_trail_5_corner_mirror	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58489	tt_hunting_trail_corner	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58490	tt_hunting_trail_corner_mirror	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58440	tt_lair_entrance_blocked	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58441	tt_lair_entrance_clear	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58443	tt_lair_exit_fight	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58444	tt_pearl_mooring_point_fight	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58431	tt_repair_crates_broken	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58430	tt_repair_crates_broken_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58434	tt_repair_crates_coco_broken	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58433	tt_repair_crates_coco_broken_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58435	tt_repair_crates_coco_fixed	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58432	tt_repair_crates_fixed	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58427	tt_repair_stall_coco_broken	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58426	tt_repair_stall_coco_broken_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58429	tt_repair_stall_krill_broken	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58428	tt_repair_stall_krill_broken_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58437	tt_repair_wall_broken	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58436	tt_repair_wall_broken_noop	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	58438	tt_repair_wall_fixed	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tt_; repair and hunting
+loc	2695	ttcellclimbrock2	stay	-	medium	unplaced, no quest folder
+loc	2696	ttcellclimbrock3	stay	-	medium	unplaced, no quest folder
+loc	2697	ttcellclimbrock4	stay	-	medium	unplaced, no quest folder
+loc	22503	ttrek_starved_1_fed	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22497	ttrek_starved_1_stage_1	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22498	ttrek_starved_1_stage_2	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22499	ttrek_starved_1_stage_3	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22500	ttrek_starved_1_stage_1_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22501	ttrek_starved_1_stage_2_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22502	ttrek_starved_1_stage_3_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22510	ttrek_starved_2_fed	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22504	ttrek_starved_2_stage_1	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22505	ttrek_starved_2_stage_2	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22506	ttrek_starved_2_stage_3	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22507	ttrek_starved_2_stage_1_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22508	ttrek_starved_2_stage_2_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22509	ttrek_starved_2_stage_3_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22517	ttrek_starved_3_fed	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22511	ttrek_starved_3_stage_1	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22512	ttrek_starved_3_stage_2	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22513	ttrek_starved_3_stage_3	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22514	ttrek_starved_3_stage_1_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22515	ttrek_starved_3_stage_2_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22516	ttrek_starved_3_stage_3_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22524	ttrek_starved_4_fed	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22518	ttrek_starved_4_stage_1	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22519	ttrek_starved_4_stage_2	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22520	ttrek_starved_4_stage_3	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22521	ttrek_starved_4_stage_1_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22522	ttrek_starved_4_stage_2_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22523	ttrek_starved_4_stage_3_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22531	ttrek_starved_5_fed	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22525	ttrek_starved_5_stage_1	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22526	ttrek_starved_5_stage_2	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22527	ttrek_starved_5_stage_3	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22528	ttrek_starved_5_stage_1_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22529	ttrek_starved_5_stage_2_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	22530	ttrek_starved_5_stage_3_to_well	minigames/minigame_templetrek	templetrek.loc	high	stem ttrek; sick villagers
+loc	37960	tut2_bank_door_open	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37959	tut2_bankbooth	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	30168	tut2_bookcase1	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	31899	tut2_bookcase2	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	34688	tut2_bookcase3	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37725	tut2_bookcase4	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37727	tut2_bookcase5	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37944	tut2_copperrock	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37971	tut2_dead_tree	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37973	tut2_dead_tree2	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37974	tut2_dead_tree2_noop	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37972	tut2_dead_tree_noop	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37946	tut2_empty_rock	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37947	tut2_furnace	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37939	tut2_nav_table	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37970	tut2_oak_noop	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37962	tut2_prayer_door	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37945	tut2_tinrock	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37968	tut2_tree2_noop	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	37966	tut2_tree_noop	tutorial	tutorial.loc	high	stem tut2_; tutorial island
+loc	33165	tutor_bond_icon	general	tutor_icon.loc	medium	icons in lumbridge and varrock
+loc	33162	tutor_danger_icon	general	tutor_icon.loc	medium	icons in lumbridge and varrock
+loc	33164	tutor_deadman_icon	general	tutor_icon.loc	medium	icons in lumbridge and varrock
+loc	33163	tutor_ironman_icon	general	tutor_icon.loc	medium	icons in lumbridge and varrock
+loc	33150	tutor_main_icon	general	tutor_icon.loc	medium	icons in lumbridge and varrock
+loc	55126	twig_brackentop_full01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55127	twig_brackentop_broken01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51820	twig_savannah_full01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51821	twig_savannah_broken01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	56558	twilight_bunk_bed	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56559	twilight_bunk_bed_mirror	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56587	twilight_chair_default01	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56562	twilight_dugupsoil01	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56563	twilight_dugupsoil02	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56564	twilight_dugupsoil03	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56560	twilight_palace_wallkit01_hangar01	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56561	twilight_palace_wallkit01_hangar02	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	54428	twilight_podium_support_corner	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	54429	twilight_podium_support_side	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56594	twilight_shackle01_default01	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56590	twilight_shelf01	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56591	twilight_shelf02	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56592	twilight_shelf03	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56593	twilight_shelf04	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56569	twilight_shelf02_books01	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	56570	twilight_shelf02_books02	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table
+loc	54427	twilight_shrine	quests/quest_twilightspromise	twilightspromise.loc	high	stem twilight_; stem table

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	33584	arcquest_hunting_tree_stump_noop	stay	-	medium	unplaced; arcquest stem unknown
+loc	17561	area_sanguine_ghetto_pots1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed Meiyerditch
+loc	17562	area_sanguine_ghetto_pots2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed Meiyerditch
+loc	17765	area_sanguine_gothic_grandfatherclock	areas/area_darkmeyer	darkmeyer.loc	low	sanguine gothic tileset; unplaced
+loc	3186	arena_hospital_operating_table	minigames/minigame_mta	mta.loc	medium	stem arena_hospital; placed MTA square
+loc	3187	arena_hospital_operating_table_used	minigames/minigame_mta	mta.loc	medium	stem arena_hospital; placed MTA square
+loc	3183	arena_hospital_shelves1	minigames/minigame_mta	mta.loc	high	stem arena_hospital; placed only MTA
+loc	3184	arena_hospital_shelves2	minigames/minigame_mta	mta.loc	high	stem arena_hospital; placed only MTA
+loc	3185	arena_hospital_shelves3	minigames/minigame_mta	mta.loc	high	stem arena_hospital; placed only MTA
+loc	51835	avium_cabbage01	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Varlamore
+loc	51836	avium_cabbage02	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Varlamore
+loc	51790	avium_rockslide01	areas/area_varlamore	varlamore.loc	medium	stem avium Savannah
+loc	51791	avium_rockslide02	areas/area_varlamore	varlamore.loc	medium	stem avium Savannah
+loc	51792	avium_rockslide03	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Varlamore
+loc	51793	avium_rockslide04	areas/area_varlamore	varlamore.loc	medium	stem avium Savannah
+loc	51794	avium_rockslide_muddy01	areas/area_varlamore	varlamore.loc	medium	stem avium Savannah
+loc	51795	avium_rockslide_muddy02	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Tlati
+loc	51796	avium_rockslide_muddy03	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Varlamore
+loc	51797	avium_rockslide_muddy04	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Tlati
+loc	51833	avium_scarecrow01	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Varlamore
+loc	51834	avium_scarecrow02	areas/area_varlamore	varlamore.loc	medium	stem avium Savannah
+loc	51839	avium_wheat01_wild	areas/area_varlamore	varlamore.loc	medium	stem avium; placed Varlamore
+loc	278	backsail_hoisted	general	hoisted_sail.loc	medium	same sail scenery on several squares
+loc	630	bakerymarket	stay	-	medium	unplaced generic stall
+loc	23558	balancing_rope_mid	minigames/game_agilityarena	agilityarena.loc	medium	LostCity game_agilityarena display match
+loc	8141	bankboothclosed_end_right	interface_bank	bank.loc	medium	LostCity interface_bank bank_booth
+loc	8142	bankboothclosed_end_left	interface_bank	bank.loc	medium	LostCity interface_bank bank_booth
+loc	961	banknoticeboard	general	banknoticeboard.loc	medium	same scenery in several areas
+loc	20260	barbassault_egg_launcher_box_empty	minigames/minigame_barbarianassault	barbarianassault.loc	high	stem barbassault; accepted minigame
+loc	20262	barbassault_egg_launcher_box_full	minigames/minigame_barbarianassault	barbarianassault.loc	high	stem barbassault; accepted minigame
+loc	20261	barbassault_egg_launcher_box_half_full	minigames/minigame_barbarianassault	barbarianassault.loc	high	stem barbassault; accepted minigame
+loc	885	barpumps	general	barpumps.loc	high	same scenery in many areas and scripts
+loc	16499	barrack_obstical_net	stay	-	low	one unplaced-area square; no refs
+loc	57783	barracuda_market_stall_empty	sailing	sailing.loc	low	stem barracuda; Sailing trials
+loc	57787	barracuda_market_stall_bakery	sailing	sailing.loc	low	stem barracuda; Sailing trials
+loc	20716	barrows_torch	minigames/minigame_barrows	barrows.loc	medium	stem barrows
+loc	7712	redberry_bush_fullygrown_dead	skill_farming	farming.loc	high	farming bush patch use; family farming
+loc	1100	barstool	general	barstool.loc	high	same scenery in many areas
+loc	1101	barstool_white	general	barstool.loc	high	same scenery in many areas
+loc	875	bath	general	bath.loc	high	same scenery in many areas
+loc	689	bathmirror	general	bath.loc	high	same scenery in many areas
+loc	57689	bathmirror_small	general	bath.loc	medium	bath mirror family
+loc	871	bathpipes	general	bath.loc	high	same scenery in many areas
+loc	690	bathscreen	general	bath.loc	high	same scenery in many areas
+loc	1852	bay_window	areas/area_yanille	yanille.loc	medium	placed one Yanille square
+loc	43992	bcs_chemisty_table_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	stem bcs; quest scripts
+loc	43991	bcs_chemisty_table_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	stem bcs; quest scripts
+loc	44003	bcs_necropolis_entry_climbable	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	stem bcs; necropolis entry
+loc	44004	bcs_necropolis_entry_noclimbable	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	stem bcs; necropolis entry
+loc	43988	bcs_stepping_stone	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	stem bcs; placed desert
+loc	707	bell	general	bell.loc	medium	scripts of several quests
+loc	708	bell_mechanism	general	bell.loc	low	bell family; unplaced
+loc	709	bell_rope	general	bell.loc	low	bell family; unplaced
+loc	47450	bh_crane	stay	-	low	stem bh unclear; square unknown
+loc	47451	bh_portcullis	stay	-	low	stem bh unclear; square unknown
+loc	698	bigegg	general	bigegg.loc	high	same scenery in many areas
+loc	403	biggravestone	stay	-	medium	generic; no placement
+loc	11401	bigweb_slashed_shape1	stay	-	medium	generic web; no placement
+loc	41451	bim_rubble_1	stay	-	medium	stem bim unknown; no placement
+loc	41453	bim_rubble_2	stay	-	medium	stem bim unknown; no placement
+loc	41457	bim_supply_cart	stay	-	medium	stem bim unknown; no placement
+loc	19171	biohazardlooserailing	areas/area_seers	seers.loc	medium	LostCity seers mcgrubors_wood; stem biohazard
+loc	9143	blast_furnace_sink	minigames/minigame_blastfurnace	blastfurnace.loc	medium	stem blast_furnace; blastfurnace script
+loc	28590	blast_mining_wheel	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj
+loc	59928	boatkit_helm01	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59981	boatkit_helm01_pirate	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59953	boatkit_helm01_swamp	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59910	boatkit_mast_frontmast_hoisted	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	58051	boatkit_mast_frontmast_hoisted_pandemonium01	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	58052	boatkit_mast_frontmast_hoisted_pandemonium02	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59969	boatkit_mast_frontmast_hoisted_pirate	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59916	boatkit_mast_frontmast_hoisted_red_reef	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59944	boatkit_mast_frontmast_hoisted_swamp	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59911	boatkit_mast_middlemast_hoisted	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59970	boatkit_mast_middlemast_hoisted_pirate	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59917	boatkit_mast_middlemast_hoisted_red_reef	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	5014	trollromance_piste_exit_tunnel_bottom	quests/quest_troll_love	quest_troll_love.loc	medium	stem trollromance; maplink tunnel
+loc	59945	boatkit_mast_middlemast_hoisted_swamp	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59915	boatkit_mast_rearmast_hoisted	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59974	boatkit_mast_rearmast_hoisted_pirate	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59921	boatkit_mast_rearmast_hoisted_red_reef	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59946	boatkit_mast_rearmast_hoisted_swamp	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59905	boatkit_shiphull_figurehead01	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59965	boatkit_shiphull_figurehead01_pirate	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	59940	boatkit_shiphull_figurehead01_swamp	sailing	sailing.loc	medium	boatkit ship part; sailing
+loc	42298	bones_bright_default01	general	bones.loc	high	same scenery in many areas
+loc	42299	bones_bright_default02	general	bones.loc	high	same scenery in many areas
+loc	42300	bones_bright_default03	general	bones.loc	high	same scenery in many areas
+loc	42301	bones_bright_default04	general	bones.loc	high	same scenery in many areas
+loc	42302	bones_dark_default01	general	bones.loc	high	same scenery in many areas
+loc	42303	bones_dark_default02	general	bones.loc	high	same scenery in many areas
+loc	42304	bones_dark_default03	general	bones.loc	high	same scenery in many areas
+loc	42305	bones_dark_default04	general	bones.loc	high	same scenery in many areas
+loc	1583	bordedupdoor	areas/area_ardougne_east	doors.loc	medium	placed East Ardougne; door
+loc	10790	boulder1	general	boulder.loc	high	same scenery in many areas
+loc	10791	boulder2	general	boulder.loc	high	same scenery in many areas
+loc	10793	boulder4	general	boulder.loc	high	same scenery in many areas
+loc	359	boxes	general	boxes.loc	high	same scenery in many areas and scripts
+loc	361	boxes3	general	boxes.loc	high	same scenery in many areas and scripts
+loc	40938	br_cart	areas/area_last_man_standing	last_man_standing.loc	medium	stem br; battle royale arena
+loc	40942	br_gallows	areas/area_last_man_standing	last_man_standing.loc	high	stem br; placed Last Man Standing
+loc	29064	br_scoreboard	areas/area_last_man_standing	last_man_standing.loc	medium	stem br; battle royale scoreboard
+loc	29083	br_stepping_stone	areas/area_last_man_standing	last_man_standing.loc	medium	stem br; battle royale arena
+loc	55128	brackentop_rockslide01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	55129	brackentop_rockslide02	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	55130	brackentop_rockslide03	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	55131	brackentop_rockslide04	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	22271	brain_boat_loc_cannon	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; placed Harmony Island
+loc	22272	brain_boat_loc_cannon_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; placed Harmony Island
+loc	22302	brain_farm_fullstyle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain
+loc	22300	brain_farm_wheat	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; placed Harmony Island
+loc	22419	brain_mill	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; placed Harmony Island
+loc	22420	brain_millbase_empty	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; flour multi loc
+loc	22421	brain_millbase_flour	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; flour multi loc
+loc	22418	brain_millsail	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; placed Harmony Island
+loc	22422	brain_milltop1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; placed Harmony Island
+loc	17028	ladder_broken	quests/quest_dragon	quest_dragon.loc	high	LostCity quest_dragon; dragon script
+loc	22154	brain_mon_range	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain
+loc	22430	brain_sack_full	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain; placed Harmony Island
+loc	22098	brain_secret_room_lower_crumble_middle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; multi loc
+loc	22099	brain_secret_room_lower_crumbled_middle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; multi loc
+loc	22473	brain_wheat	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain
+loc	22475	brain_wheat_small	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain
+loc	22476	brain_wheat_smallest	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain
+loc	22474	brain_wheat_tall	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	stem brain
+loc	15873	brew_hopper_blue	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15874	brew_hopper_blue_burning_1	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15875	brew_hopper_blue_burning_2	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15876	brew_hopper_blue_damaged_1	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15877	brew_hopper_blue_damaged_2	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15880	brew_hopper_blue_destroyed	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15878	brew_hopper_blue_wet_1	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15879	brew_hopper_blue_wet_2	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15847	brew_hopper_red	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15848	brew_hopper_red_burning_1	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15849	brew_hopper_red_burning_2	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15850	brew_hopper_red_damaged_1	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15851	brew_hopper_red_damaged_2	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15854	brew_hopper_red_destroyed	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15852	brew_hopper_red_wet_1	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	15853	brew_hopper_red_wet_2	quests/quest_rumdeal	rumdeal.loc	medium	brew hopper; Rum Deal brewing
+loc	16012	brew_land_step_2	quests/quest_rumdeal	rumdeal.loc	medium	brew stepping stone; same square as hoppers
+loc	16013	brew_stepping_stone	quests/quest_rumdeal	rumdeal.loc	medium	brew stepping stone; same square as hoppers
+loc	30201	brimhaven_backdoor_exit	areas/area_brimhaven	brimhaven.loc	high	stem brimhaven; placed Karamja high
+loc	34346	brimstone_crude_torch	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone
+loc	60011	brittle_isle_cave	stay	-	medium	one square, no area evidence
+loc	327	broken_cart_wheel	general	cart.loc	medium	same scenery in several areas
+loc	1613	broken_timber1	stay	-	medium	generic; no placement
+loc	1614	broken_timber2	stay	-	medium	generic; no placement
+loc	906	bullmountedhead	general	bullmountedhead.loc	high	same scenery in many areas
+loc	1162	bullrushes	general	bullrushes.loc	high	same scenery in many areas
+loc	5539	bullrushes2	general	bullrushes.loc	high	same scenery in many areas
+loc	5540	bullrushes3	general	bullrushes.loc	high	same scenery in many areas
+loc	5541	bullrushes4	general	bullrushes.loc	high	same scenery in many areas
+loc	5542	bullrushes5	general	bullrushes.loc	high	same scenery in many areas
+loc	12878	burgh_crates_small2	areas/area_burgh_de_rott	burgh_de_rott.loc	high	stem burgh; placed Burgh de Rott
+loc	18354	slug2_dongeon_ruin_exit	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2; slugmenace script
+loc	12742	burgh_inn_crumble_wall_rubble	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_inn
+loc	12739	burgh_inn_rubble_blocked	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_inn
+loc	12740	burgh_inn_rubble_cleared	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_inn
+loc	12746	burgh_inn_rubble_rock	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_inn
+loc	12889	burgh_smashedchair	areas/area_burgh_de_rott	burgh_de_rott.loc	high	stem burgh; placed Burgh de Rott
+loc	12894	burgh_tree_stump	areas/area_burgh_de_rott	burgh_de_rott.loc	high	stem burgh; placed Burgh de Rott
+loc	346	cabinet	general	cabinet.loc	high	same scenery in many areas and scripts
+loc	347	cabinet2	general	cabinet.loc	high	same scenery in many areas
+loc	397	cabinet2_dark	general	cabinet.loc	medium	cabinet2 dark variant
+loc	837	cabinet_axes	general	cabinet.loc	high	same scenery in many areas
+loc	836	cabinet_bows	general	cabinet.loc	high	same scenery in many areas
+loc	24229	cabinet_bows_offset_for_falador_castle_wall	areas/area_falador	falador.loc	medium	name Falador castle wall; placed Falador
+loc	839	cabinet_bows_white	general	cabinet.loc	high	same scenery in many areas
+loc	61483	cabinet_drakan01_default01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan
+loc	61418	cabinet_drakan01_lab01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan
+loc	58925	cabinet_offset1	areas/area_ardougne_east	ardougne_east.loc	medium	placed one East Ardougne square
+loc	60959	cabinet_sangvesti01_empty01	areas/area_vampyrium	vampyrium.loc	medium	stem sangvesti; sibling placed Vampyrium
+loc	61030	cabinet_sangvesti01_broken01	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed Vampyrium
+loc	61031	cabinet_sangvesti01_broken02	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed Vampyrium
+loc	60960	cabinet_sangvesti01_contents01	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed Vampyrium
+loc	60961	cabinet_sangvesti01_contents02	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed Vampyrium
+loc	60962	cabinet_sangvesti01_contents03	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed Vampyrium
+loc	834	cabinet_swords	general	cabinet.loc	high	same scenery in many areas
+loc	51557	cam_torum_market_empty	areas/area_cam_torum	cam_torum.loc	high	stem cam_torum; ruling area_cam_torum
+loc	51559	cam_torum_market_bakery	areas/area_cam_torum	cam_torum.loc	high	stem cam_torum; placed Cam Torum
+loc	24322	canafis_inn_barstool	areas/area_canifis	canifis.loc	medium	stem canafis inn
+loc	24323	canafis_inn_barstool_tall	areas/area_canifis	canifis.loc	medium	stem canafis inn
+loc	24350	canafis_stepladder	areas/area_canifis	canifis.loc	medium	stem canafis
+loc	821	cannon	cannon	cannon.loc	medium	cannon system; mcannon and sailing scripts
+loc	822	cannonballs	cannon	cannon.loc	medium	cannon system; ammo scenery
+loc	699	carcass	general	carcass.loc	high	same scenery in many areas
+loc	737	carcass_burnt	general	carcass.loc	high	same scenery in many areas
+loc	46719	carnillean_dog_grave_novis	quests/quest_hazeelcult	quest_hazeelcult.loc	low	Carnillean stem; grave multi loc
+loc	307	cart	general	cart.loc	high	same scenery in many areas and scripts
+loc	5579	cart_hay	general	cart.loc	medium	cart family
+loc	5578	cart_with_dome_roof	general	cart.loc	medium	cart family
+loc	61661	castle_drakan_clock_big_hand	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61658	castle_drakan_clock_both_hands	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61659	castle_drakan_clock_both_hands_noop	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+obj	10292	trail_heraldic_helm_4_rune	trail	trail.obj	medium	stem trail; clue reward helm
+loc	61660	castle_drakan_clock_small_hand	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61720	castle_drakan_kitchen_sink_full	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61721	castle_drakan_kitchen_sink_empty	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61726	castle_drakan_larder_cabinet	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61725	castle_drakan_larder_sink_collapsed	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61724	castle_drakan_larder_sink_plugged	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61723	castle_drakan_larder_sink_unplugged	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61753	castle_drakan_searchable_cabinet	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	61614	castle_drakan_wall_destroyed	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan; accepted area
+loc	4382	castlewars_catapult_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars; placed Castle Wars
+loc	4386	castlewars_catapult_saradomin_broken	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars
+loc	4905	castlewars_catapult_saradomin_burning	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars
+loc	4381	castlewars_catapult_zamorak	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars; placed Castle Wars
+loc	4385	castlewars_catapult_zamorak_broken	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars
+loc	4904	castlewars_catapult_zamorak_burning	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars
+loc	4484	castlewars_scoreboard	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars; placed Castle Wars
+loc	4411	castlewars_steping_stone	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars; placed Castle Wars
+loc	28901	cata_grass_active1	minigames/minigame_catacombs	catacombs.loc	medium	stem cata; catacombs
+loc	28904	cata_grass_active2	minigames/minigame_catacombs	catacombs.loc	medium	stem cata; catacombs
+loc	10354	cata_hole_hidden	minigames/minigame_catacombs	catacombs.loc	medium	stem cata; cata hole multi locs
+loc	671	catapult	general	catapult.loc	medium	scripts of several quests; many squares
+loc	12579	cave_bolder1	stay	-	medium	one square, no area evidence
+loc	727	cave_exit	areas/area_wilderness	wilderness.loc	medium	placed Wilderness underground
+loc	47355	cave_mountain01_default01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore and Quidamortem
+loc	47356	cave_mountain01_default02	areas/area_varlamore	varlamore.loc	medium	cave_mountain01 family; Varlamore
+loc	57641	cave_mountain01_default03	areas/area_varlamore	varlamore.loc	medium	cave_mountain01 family; Varlamore
+loc	47357	cave_mountain01_water01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	47358	cave_mountain01_water02	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	57216	cave_rock01_entrance01_colosseum	minigames/minigame_colosseum	colosseum.loc	low	name colosseum; near Colosseum square
+loc	51873	cave_rock01_entrance01_emerald_hideout	areas/area_varlamore	varlamore.loc	low	Varlamore hideout entrance
+loc	52808	cave_rock01_entrance01_mountain01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	51872	cave_rock01_entrance01_sapphire_caverns	areas/area_varlamore	varlamore.loc	low	Varlamore caverns entrance
+loc	41558	cavekit_imcando_hole01	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed Camdozaal
+loc	56905	cavekit_tonali01_rock01_falloff01_ledge01_active	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed Varlamore underground
+loc	41588	cavekit_waterfall_camdozaal	areas/area_camdozaal	camdozaal.loc	high	stem camdozaal; placed Camdozaal
+loc	51034	cavekit_waterfall_imcando01	areas/area_camdozaal	camdozaal.loc	medium	stem imcando
+loc	51035	cavekit_waterfall_imcando02	areas/area_camdozaal	camdozaal.loc	medium	stem imcando
+loc	11174	caverocks1	general	caverocks.loc	high	same scenery in many areas
+loc	11175	caverocks2	general	caverocks.loc	high	same scenery in many areas
+obj	25159	4dose_castlewars_skill_potion	minigames/minigame_castlewars	castlewars.obj	medium	name castlewars brew
+loc	12580	cavetempledoor_statue	quests/quest_upass	quest_upass.loc	medium	LostCity quest_upass display
+loc	55988	cavewall_shortcut_royal_titans_east	bosses/boss_royal_titans	royal_titans.loc	medium	stem royal_titans; accepted boss
+loc	55989	cavewall_shortcut_royal_titans_west	bosses/boss_royal_titans	royal_titans.loc	medium	stem royal_titans; accepted boss
+loc	53251	cavewall_shortcut_wyvern_east	skill_agility	agility.loc	medium	shortcut enum_4077 use
+loc	42507	cavewall_shortcut_wyvern_south	skill_agility	agility.loc	medium	shortcut enum_4077 use
+loc	53250	cavewall_shortcut_wyvern_west	skill_agility	agility.loc	medium	shortcut enum_4077 use
+loc	34964	cavewalltunnel_to_temple_noop	quests/quest_upass	quest_upass.loc	low	sibling cavewalltunnel_upass; unplaced
+loc	35940	cavewalltunnel_upass_nogo	quests/quest_upass	quest_upass.loc	high	stem upass; LostCity quest_upass
+loc	659	charred_bones	general	bones.loc	medium	same scenery in many areas
+loc	12240	chickenquest_bones_small_01	stay	-	medium	chickenquest stem unknown; square unmapped
+loc	12241	chickenquest_bones_small_02	stay	-	medium	chickenquest stem unknown; square unmapped
+loc	12242	chickenquest_bones_small_03	stay	-	medium	chickenquest stem unknown; square unmapped
+loc	12253	chickenquest_chamber_entrance	stay	-	medium	chickenquest stem unknown; square unmapped
+loc	19039	chinchompa_jungle_cave_entrance	areas/area_feldip_hills	feldip_hills.loc	medium	placed Feldip Hills; chinchompa cave
+loc	19037	chinchompa_jungle_cave_exit	areas/area_feldip_hills	feldip_hills.loc	medium	chinchompa cave pair; Feldip underground
+loc	3376	chompybird_rockbench	quests/quest_chompybird	quest_chompybird.loc	high	stem chompybird; quest folder
+loc	3372	chompybird_spitroast	quests/quest_chompybird	quest_chompybird.loc	high	stem chompybird; quest folder
+loc	3382	chompybird_spitroast_chicken	quests/quest_chompybird	quest_chompybird.loc	high	stem chompybird; quest folder
+loc	3383	chompybird_spitroast_chicken_c	quests/quest_chompybird	quest_chompybird.loc	high	stem chompybird; quest folder

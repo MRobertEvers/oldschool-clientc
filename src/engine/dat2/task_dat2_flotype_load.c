@@ -1,15 +1,17 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_flotype_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 struct Task_Dat2FlotypeLoad
 {
@@ -17,12 +19,13 @@ struct Task_Dat2FlotypeLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int flo_id;
+    struct StoreRead read;
 };
 
-static int
-Task_Dat2FlotypeLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2FlotypeLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2FlotypeLoad* task = (struct Task_Dat2FlotypeLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -35,14 +38,15 @@ Task_Dat2FlotypeLoad_Run(
      * load entirely instead of re-decompressing it per id. */
     if( !dat2_buildcache_overlay_get(task->bc, task->flo_id) )
     {
-        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_OVERLAY);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_OVERLAY);
+        TASK_AWAIT_STORE(
+            task,
+            &task->bc->base,
+            &task->read,
+            TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OVERLAY));
+        archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {
-            fprintf(
-                stderr, "Failed to decode dat2 overlay config group for flo %d\n", task->flo_id);
+            TORIRS_ERR("Failed to decode dat2 overlay config group for flo %d\n", task->flo_id);
             PT_EXIT(&task->pt);
         }
 
@@ -53,14 +57,16 @@ Task_Dat2FlotypeLoad_Run(
     rscache_overlay = dat2_buildcache_overlay_get(task->bc, task->flo_id);
     if( !rscache_overlay )
     {
-        fprintf(stderr, "Failed to load dat2 overlay %d\n", task->flo_id);
+        /* Not in the decoded group: a lookup miss (the editor's palette
+         * probes ids past the records), not a load failure. */
+        TORIRS_LOG("dat2 overlay %d: no such record\n", task->flo_id);
         PT_EXIT(&task->pt);
     }
 
     torirs_flotype = ToriRS_FlotypeFromRSCacheOverlay(task->flo_id, rscache_overlay);
     if( !torirs_flotype )
     {
-        fprintf(stderr, "Failed to convert dat2 overlay %d\n", task->flo_id);
+        TORIRS_ERR("Failed to convert dat2 overlay %d\n", task->flo_id);
         PT_EXIT(&task->pt);
     }
 
@@ -72,11 +78,11 @@ Task_Dat2FlotypeLoad_Run(
 static void
 Task_Dat2FlotypeLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2FlotypeLoad_VTable = {
-    .run = Task_Dat2FlotypeLoad_Run,
+    .step = Task_Dat2FlotypeLoad_Step,
     .free = Task_Dat2FlotypeLoad_Free,
 };
 
@@ -94,7 +100,7 @@ CreateTask_Dat2FlotypeLoad(
     if( CacheProvider_FlotypeHas(provider, flo_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2FlotypeLoad_VTable;
     strcpy(task->task.name, "Dat2FlotypeLoad");

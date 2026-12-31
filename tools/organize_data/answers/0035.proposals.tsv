@@ -1,0 +1,3 @@
+minigames/minigame_pvptutorial	The PvP tutorial (Pete Kayer): 75 pvptut_* npcs (tutor, bosses, sparring partners) are one self-contained feature.
+areas/area_red_rock	Red Rock (Sailing port): red_rock_* captain, engineer, sailors and workers (10 records) share one stem.
+minigames/minigame_roguesden	Rogues' Den minigame: roguesden_* guards, mazemaster and trader (5 records).

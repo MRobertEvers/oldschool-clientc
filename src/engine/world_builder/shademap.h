@@ -7,7 +7,9 @@
 
 struct Shademap2
 {
-    int* map;
+    /* A shade is 0..255 (the reference's byte levelShademap): 50 under a
+     * wall, at most 30 under a sized loc, 127 at the scene edge. */
+    uint8_t* map;
     int width;
     int height;
     int levels;
@@ -21,6 +23,15 @@ shademap2_new(
 
 void
 shademap2_free(struct Shademap2* shademap);
+
+/** One corner's shade, outright (deob rl4.method11046's `= 127`). */
+void
+shademap2_set(
+    struct Shademap2* shademap,
+    int sx,
+    int sz,
+    int level,
+    int shade);
 
 bool
 shademap2_in_bounds(

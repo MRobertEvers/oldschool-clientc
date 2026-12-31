@@ -1,4 +1,6 @@
 #include "trspk_modelarena.h"
+#include "trspk_full.h"
+#include "../trspk_alloc.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -22,6 +24,16 @@ align_vertex_base(
     return cur;
 }
 
+/* The page a slot must not cross: the lane's, and never more than a VBO
+ * page (core/trspk_vbo.h), whose vertices are contiguous only inside one.
+ * Every lane's page is a power of two of at least TRSPK_PAGE_VERTICES, so
+ * aligning to the smaller keeps both. */
+static uint32_t
+arena_page(const struct TRSPK_ModelArena* arena)
+{
+    return arena->page_size < TRSPK_PAGE_VERTICES ? arena->page_size : TRSPK_PAGE_VERTICES;
+}
+
 static void
 move_vertices(
     struct TRSPK_VBO* vbo,
@@ -32,32 +44,10 @@ move_vertices(
     if( count == 0u || dst == src )
         return;
 
-    switch( vbo->format )
-    {
-    case TRSPK_VERTEX_FORMAT_WEBGL1:
-        memmove(
-            &vbo->vertices.as_webgl1[dst],
-            &vbo->vertices.as_webgl1[src],
-            count * sizeof(struct TRSPK_VertexWebGL1));
-        break;
-    case TRSPK_VERTEX_FORMAT_OPENGL3:
-        memmove(
-            &vbo->vertices.as_opengl3[dst],
-            &vbo->vertices.as_opengl3[src],
-            count * sizeof(struct TRSPK_VertexOpenGl3));
-        break;
-    case TRSPK_VERTEX_FORMAT_D3D9:
-        memmove(
-            &vbo->vertices.as_d3d9[dst],
-            &vbo->vertices.as_d3d9[src],
-            count * sizeof(struct TRSPK_VertexD3D9));
-        break;
-    default:
-        assert(false && "Unsupported vertex format");
-        break;
-    }
-
-    trspk_vbo_set_dirty(vbo);
+    trspk_vbo_move(vbo, dst, src, count);
+    /* What moved, not the whole buffer: a compaction's upload is the
+     * relocated span, from the first hole to the new end. */
+    trspk_vbo_mark_dirty_range(vbo, dst, count);
 }
 
 static void
@@ -70,14 +60,118 @@ move_triangles(
     if( tri_count == 0u || dst_tri == src_tri )
         return;
 
-    assert(tri->config != NULL);
-    assert(dst_tri + tri_count <= tri->cap);
-    assert(src_tri + tri_count <= tri->cap);
+    assert(tri->cap > 0u);
+    trspk_triangles_move(tri, dst_tri, src_tri, tri_count);
+}
 
-    memmove(
-        &tri->config[dst_tri],
-        &tri->config[src_tri],
-        tri_count * sizeof(int));
+/*
+ * The (element_id, pose_id) index.
+ *
+ * trspk_modelarena_find is called once per model bake and used to scan every
+ * slot in the arena, so a frame that rebakes N models did O(N^2) slot visits.
+ * The index is a bucket table of slot indices chained through the slots'
+ * own lookup_next field: one word per slot, no per-entry allocation, and
+ * nothing to keep in step when the arena compacts, because compaction sorts
+ * pointers and never changes a slot's index or its keys.
+ */
+
+static uint32_t
+lookup_hash(int element_id, int pose_id)
+{
+    /* Both keys are small non-negative integers and pose_id varies fastest,
+     * so they are mixed rather than concatenated -- otherwise every pose of
+     * one element lands in a handful of adjacent buckets. */
+    uint32_t h = (uint32_t)element_id * 2654435761u;
+    h ^= (uint32_t)pose_id * 2246822519u;
+    h ^= h >> 15;
+    return h;
+}
+
+static void
+lookup_rebuild(struct TRSPK_ModelArena* arena, uint32_t min_buckets)
+{
+    uint32_t buckets = arena->lookup_bucket_count ? arena->lookup_bucket_count : 64u;
+    uint32_t i;
+
+    while( buckets < min_buckets )
+        buckets *= 2u;
+
+    if( buckets != arena->lookup_bucket_count || arena->lookup_buckets == NULL )
+    {
+        uint32_t* grown =
+            (uint32_t*)TRSPK_REALLOC(arena->lookup_buckets, buckets * sizeof(uint32_t));
+        assert(grown != NULL);
+        arena->lookup_buckets = grown;
+        arena->lookup_bucket_count = buckets;
+    }
+
+    for( i = 0u; i < arena->lookup_bucket_count; ++i )
+        arena->lookup_buckets[i] = TRSPK_MODELSLOT_NULL_IDX;
+
+    for( i = 0u; i < arena->slot_count; ++i )
+    {
+        struct TRSPK_ModelSlot* slot = &arena->slots[i];
+        uint32_t bucket;
+        if( !trspk_modelslot_is_alive(slot) )
+        {
+            slot->lookup_next = TRSPK_MODELSLOT_NULL_IDX;
+            continue;
+        }
+        bucket = lookup_hash(slot->element_id, slot->pose_id) &
+            (arena->lookup_bucket_count - 1u);
+        slot->lookup_next = arena->lookup_buckets[bucket];
+        arena->lookup_buckets[bucket] = i;
+    }
+}
+
+static void
+lookup_insert(struct TRSPK_ModelArena* arena, uint32_t slot_index)
+{
+    struct TRSPK_ModelSlot* slot = &arena->slots[slot_index];
+    uint32_t bucket;
+
+    /* Keep the table at no more than one entry per bucket on average; the
+     * chains stay short and find stays a couple of probes. */
+    if( arena->lookup_bucket_count == 0u || arena->slot_count > arena->lookup_bucket_count )
+    {
+        lookup_rebuild(arena, arena->slot_count * 2u);
+        return; /* the rebuild inserted every live slot, this one included */
+    }
+
+    bucket = lookup_hash(slot->element_id, slot->pose_id) &
+        (arena->lookup_bucket_count - 1u);
+    slot->lookup_next = arena->lookup_buckets[bucket];
+    arena->lookup_buckets[bucket] = slot_index;
+}
+
+static void
+lookup_remove(struct TRSPK_ModelArena* arena, uint32_t slot_index)
+{
+    struct TRSPK_ModelSlot* slot = &arena->slots[slot_index];
+    uint32_t bucket;
+    uint32_t cur;
+    uint32_t prev = TRSPK_MODELSLOT_NULL_IDX;
+
+    if( arena->lookup_bucket_count == 0u )
+        return;
+
+    bucket = lookup_hash(slot->element_id, slot->pose_id) &
+        (arena->lookup_bucket_count - 1u);
+    cur = arena->lookup_buckets[bucket];
+    while( cur != TRSPK_MODELSLOT_NULL_IDX )
+    {
+        if( cur == slot_index )
+        {
+            if( prev == TRSPK_MODELSLOT_NULL_IDX )
+                arena->lookup_buckets[bucket] = slot->lookup_next;
+            else
+                arena->slots[prev].lookup_next = slot->lookup_next;
+            slot->lookup_next = TRSPK_MODELSLOT_NULL_IDX;
+            return;
+        }
+        prev = cur;
+        cur = arena->slots[cur].lookup_next;
+    }
 }
 
 static void
@@ -93,7 +187,7 @@ ensure_slot_capacity(
         new_cap *= 2u;
 
     struct TRSPK_ModelSlot* grown =
-        (struct TRSPK_ModelSlot*)realloc(arena->slots, new_cap * sizeof(struct TRSPK_ModelSlot));
+        (struct TRSPK_ModelSlot*)TRSPK_REALLOC(arena->slots, new_cap * sizeof(struct TRSPK_ModelSlot));
     assert(grown != NULL);
     arena->slots = grown;
     arena->slot_capacity = new_cap;
@@ -105,7 +199,13 @@ alloc_slot(struct TRSPK_ModelArena* arena)
     if( arena->free_head != TRSPK_MODELSLOT_NULL_IDX )
     {
         const uint32_t idx = arena->free_head;
-        arena->free_head = arena->slots[idx].next_free;
+        const struct TRSPK_ModelSlot* slot = &arena->slots[idx];
+        arena->free_head = slot->next_free;
+        /* gc has not reclaimed this slot's range yet (it would have set
+         * vertex_base to UINT32_MAX), and the caller is about to overwrite
+         * the only record of it. */
+        if( slot->vertex_base != UINT32_MAX )
+            arena->orphaned_vertices += slot->vertex_count;
         return idx;
     }
 
@@ -123,6 +223,14 @@ free_slot(
     assert(slot_index < arena->slot_count);
 
     struct TRSPK_ModelSlot* slot = &arena->slots[slot_index];
+    /* Before the flags are cleared: the bucket is derived from the keys,
+     * and a dead slot must not stay reachable from the index. */
+    lookup_remove(arena, slot_index);
+    if( trspk_modelslot_is_alive(slot) )
+    {
+        assert(arena->live_vertices >= slot->vertex_count);
+        arena->live_vertices -= slot->vertex_count;
+    }
     slot->flags = 0u;
     slot->next_free = arena->free_head;
     arena->free_head = slot_index;
@@ -188,14 +296,14 @@ trspk_modelarena_create(
     assert(triangles != NULL);
     assert(page_size > 0u);
 
-    struct TRSPK_ModelArena* arena = (struct TRSPK_ModelArena*)malloc(sizeof(struct TRSPK_ModelArena));
+    struct TRSPK_ModelArena* arena = (struct TRSPK_ModelArena*)TRSPK_MALLOC(sizeof(struct TRSPK_ModelArena));
     assert(arena != NULL);
     memset(arena, 0, sizeof(struct TRSPK_ModelArena));
 
     if( initial_slot_capacity == 0u )
         initial_slot_capacity = TRSPK_MODELARENA_INIT_SLOT_CAP;
 
-    arena->slots = (struct TRSPK_ModelSlot*)calloc(
+    arena->slots = (struct TRSPK_ModelSlot*)TRSPK_CALLOC(
         initial_slot_capacity, sizeof(struct TRSPK_ModelSlot));
     assert(arena->slots != NULL);
 
@@ -216,14 +324,14 @@ trspk_modelarena_create_chain16(
 {
     assert(chain != NULL);
 
-    struct TRSPK_ModelArena* arena = (struct TRSPK_ModelArena*)malloc(sizeof(struct TRSPK_ModelArena));
+    struct TRSPK_ModelArena* arena = (struct TRSPK_ModelArena*)TRSPK_MALLOC(sizeof(struct TRSPK_ModelArena));
     assert(arena != NULL);
     memset(arena, 0, sizeof(struct TRSPK_ModelArena));
 
     if( initial_slot_capacity == 0u )
         initial_slot_capacity = TRSPK_MODELARENA_INIT_SLOT_CAP;
 
-    arena->slots = (struct TRSPK_ModelSlot*)calloc(
+    arena->slots = (struct TRSPK_ModelSlot*)TRSPK_CALLOC(
         initial_slot_capacity, sizeof(struct TRSPK_ModelSlot));
     assert(arena->slots != NULL);
 
@@ -241,8 +349,9 @@ trspk_modelarena_free(struct TRSPK_ModelArena* arena)
     if( arena == NULL )
         return;
 
-    free(arena->slots);
-    free(arena);
+    TRSPK_FREE(arena->lookup_buckets);
+    TRSPK_FREE(arena->slots);
+    TRSPK_FREE(arena);
 }
 
 uint32_t
@@ -275,7 +384,8 @@ trspk_modelarena_load(
     {
         assert(arena->vbo != NULL);
 
-        uint32_t base = align_vertex_base(arena->write_cursor, vertex_count, arena->page_size);
+        trspk_check_room("vertices of a model", vertex_count, TRSPK_POSE_MAX_VERTICES);
+        uint32_t base = align_vertex_base(arena->write_cursor, vertex_count, arena_page(arena));
         if( base > arena->write_cursor )
             trspk_vbo_growby(arena->vbo, base - arena->write_cursor);
 
@@ -293,11 +403,14 @@ trspk_modelarena_load(
     }
 
     slot->vertex_count = vertex_count;
+    arena->live_vertices += vertex_count;
     slot->tri_count = tri_count;
     slot->element_id = element_id;
     slot->pose_id = pose_id;
     slot->flags = TRSPK_MODELSLOT_FLAG_ALIVE;
     slot->next_free = TRSPK_MODELSLOT_NULL_IDX;
+    slot->lookup_next = TRSPK_MODELSLOT_NULL_IDX;
+    lookup_insert(arena, slot_index);
 
     return slot_index;
 }
@@ -353,12 +466,22 @@ trspk_modelarena_find(
 {
     assert(arena != NULL);
 
-    for( uint32_t i = 0u; i < arena->slot_count; ++i )
+    if( arena->lookup_bucket_count == 0u )
+        return TRSPK_MODELSLOT_NULL_IDX;
+
     {
-        const struct TRSPK_ModelSlot* slot = &arena->slots[i];
-        if( trspk_modelslot_is_alive(slot) && slot->element_id == element_id &&
-            slot->pose_id == pose_id )
-            return i;
+        const uint32_t bucket = lookup_hash(element_id, pose_id) &
+            (arena->lookup_bucket_count - 1u);
+        uint32_t cur = arena->lookup_buckets[bucket];
+
+        while( cur != TRSPK_MODELSLOT_NULL_IDX )
+        {
+            const struct TRSPK_ModelSlot* slot = &arena->slots[cur];
+            if( trspk_modelslot_is_alive(slot) && slot->element_id == element_id &&
+                slot->pose_id == pose_id )
+                return cur;
+            cur = slot->lookup_next;
+        }
     }
 
     return TRSPK_MODELSLOT_NULL_IDX;
@@ -372,11 +495,37 @@ trspk_modelarena_clear(struct TRSPK_ModelArena* arena)
     arena->slot_count = 0u;
     arena->free_head = TRSPK_MODELSLOT_NULL_IDX;
     arena->write_cursor = 0u;
+    arena->orphaned_vertices = 0u;
+    arena->live_vertices = 0u;
+
+    /* Every bucket head names a slot that no longer exists. Leaving them
+     * would let find hand back a slot index from the previous scene. */
+    {
+        uint32_t i;
+        for( i = 0u; i < arena->lookup_bucket_count; ++i )
+            arena->lookup_buckets[i] = TRSPK_MODELSLOT_NULL_IDX;
+    }
 
     if( arena->vbo_chain != NULL )
         trspk_vbochain16_reset(arena->vbo_chain);
     else if( arena->vbo != NULL )
         trspk_vbo_reset(arena->vbo);
+}
+
+void
+trspk_modelarena_release(struct TRSPK_ModelArena* arena)
+{
+    assert(arena != NULL);
+    trspk_modelarena_clear(arena);
+    if( arena->vbo_chain != NULL )
+    {
+        for( uint32_t i = 0u; i < arena->vbo_chain->page_count; ++i )
+            trspk_vbo_release(arena->vbo_chain->pages[i]);
+    }
+    else if( arena->vbo != NULL )
+        trspk_vbo_release(arena->vbo);
+    if( arena->tri != NULL )
+        trspk_triangles_free(arena->tri);
 }
 
 struct TRSPK_ModelArenaGCResult
@@ -402,8 +551,9 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
     /* Replacing the most recently baked pose is the common retained-renderer
      * path.  Reclaim that dead tail without allocating or sorting the entire
      * arena.  A dead slot below the live extent is a real interior hole and
-     * needs the full compaction below. */
-    bool has_interior_hole = false;
+     * needs the full compaction below, and so does an orphaned range, which
+     * no slot -- dead or alive -- points at any more. */
+    bool has_interior_hole = arena->orphaned_vertices > 0u;
     for( uint32_t i = 0u; i < arena->slot_count; ++i )
     {
         const struct TRSPK_ModelSlot* slot = &arena->slots[i];
@@ -422,7 +572,16 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
         return result;
     }
 
-    struct TRSPK_ModelSlot** alive = (struct TRSPK_ModelSlot**)malloc(
+    /* A compaction moves the live slots past the first hole, and the renderer sends
+     * them to the GPU again. So it waits until the holes are more than what lives, and
+     * is then whole: what is moved is no more than what was loaded since the last one,
+     * and the arena never spans more than twice what lives in it. Holes cost memory
+     * only until then: nothing draws from a dead range, and loads keep appending at the
+     * cursor. */
+    if( (uint64_t)arena->write_cursor <= arena->live_vertices * 2u )
+        return result;
+
+    struct TRSPK_ModelSlot** alive = (struct TRSPK_ModelSlot**)TRSPK_MALLOC(
         arena->slot_count * sizeof(struct TRSPK_ModelSlot*));
     assert(alive != NULL);
 
@@ -443,7 +602,7 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
     {
         struct TRSPK_ModelSlot* slot = alive[i];
         const uint32_t compacted_base = align_vertex_base(
-            write_cursor, slot->vertex_count, arena->page_size);
+            write_cursor, slot->vertex_count, arena_page(arena));
 
         if( slot->vertex_base != compacted_base )
         {
@@ -465,15 +624,14 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
         write_cursor = compacted_base + slot->vertex_count;
     }
 
-    free(alive);
+    TRSPK_FREE(alive);
 
     arena->write_cursor = write_cursor;
+    arena->orphaned_vertices = 0u;
     if( arena->vbo->vertex_count > write_cursor )
         arena->vbo->vertex_count = write_cursor;
 
-    if( result.did_compact )
-        trspk_vbo_set_dirty(arena->vbo);
-
+    /* Each move marked its own span dirty (move_vertices). */
     discard_reclaimed_slot_ranges(arena);
 
     return result;
@@ -503,7 +661,7 @@ trspk_modelarena_rebuild(
         return;
     }
 
-    saved = (struct TRSPK_ModelSlot*)malloc(saved_count * sizeof(struct TRSPK_ModelSlot));
+    saved = (struct TRSPK_ModelSlot*)TRSPK_MALLOC(saved_count * sizeof(struct TRSPK_ModelSlot));
     assert(saved != NULL);
 
     uint32_t write = 0u;
@@ -525,7 +683,7 @@ trspk_modelarena_rebuild(
         rebuild_fn(arena, slot_index, user_data);
     }
 
-    free(saved);
+    TRSPK_FREE(saved);
 }
 
 void

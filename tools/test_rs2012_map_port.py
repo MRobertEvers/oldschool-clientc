@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Structural acceptance test for the RS2012 QBD/TD whole-map lane.
+"""Structural acceptance test for the torirs_extras world's RS2012 QBD/TD maps.
 
 The byte codecs have their own C round-trip suite. This test holds the port's
-cross-file contract: inventory -> manifest -> import ledger -> rewritten jl2,
-plus widened floor bands, map archive metadata and preservation of OSRS auxiliary
-members on the three identity squares that already exist in the base tree.
+cross-file contract: the rev-727 source inventory -> the world's loc records and
+pins (its lists' rs2012.loc) -> its jl2 (maps/torirs_extras), plus its floor
+records, its maps index pack (pack/torirs_extras/5_maps.pack) and preservation
+of OSRS auxiliary members on the three identity squares that already exist in
+the base tree.
 """
 
 from __future__ import annotations
@@ -12,7 +14,14 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import sys
 from pathlib import Path
+
+import config_text
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import name_ids  # noqa: E402
+import torirs_extras_world as world  # noqa: E402
 
 
 SQUARES = (
@@ -38,7 +47,9 @@ SQUARES = (
     "40_90",
 )
 BASE_EXTRA_SQUARES = {"39_90", "39_91", "40_90"}
-UNDERLAY_BASE = 242
+# The world's floor pins (pack/torirs_extras/{underlay,overlay}.pack); a
+# .jm2 writes a floor as its id + 1.
+UNDERLAY_BASE = 1100
 OVERLAY_BASE = 1000
 SOURCE_ARCHIVES = {
     "22_99": (7174, 7175, (470121283, 1782907695, -131030477, -446458785)),
@@ -100,7 +111,7 @@ PLACEMENT_LEVEL_OVERRIDES = {
 # model back by the same amount, so the drawn geometry does not shift a single
 # unit -- only the footprint the painter orders it by.  Both slabs are
 # `blockwalk=0 blockrange=0` and both collision writers gate on
-# `blocks_walk != 0` (world_collision.u.c, mock230_scene.c), so neither the walk
+# `blocks_walk != 0` (world_collision.u.c, torirs_server_scene.c), so neither the walk
 # map nor the collision map sees any of it.
 #
 # Keyed by the source placement identity, like the level overrides, so an import
@@ -112,6 +123,30 @@ PLACEMENT_ANCHOR_OVERRIDES = {
     ("22_99", 70836, 22, 24, 10, 0): (21, 24, 12, 18),  # west 12x18 slab
     ("22_99", 70839, 34, 24, 10, 0): (33, 24, 12, 18),  # east 12x18 slab
 }
+
+# The other four states of those same two slabs. 70836/70839 are the intact
+# floor the map places; 70837/70840 light the seams and 70838/70841 open the
+# stairwell hole, and the encounter script `loc_add`s them onto the map slabs'
+# own (tile, level, shape) so each one REPLACES the floor rather than stacking a
+# second one on the arena. That makes them subject to the same origin invariant
+# as the map placements -- and to a second one a map diff cannot see at all,
+# because their anchor lives in a script constant rather than in the .jl2.
+#
+# Both drifted apart once already: the anchor override above moved the map a
+# tile west in Aug 2026 and the script kept adding at the source coordinate on
+# the wrong plane, so the completed arena wore two floors. Nothing downstream
+# reported it.
+#
+# source_id -> constant names of the anchor the script places it on.
+SCRIPT_PLACED_FLOOR_STATES = {
+    70837: ("rs2012_qbd_floor_west_lx", "rs2012_qbd_floor_west_lz"),
+    70838: ("rs2012_qbd_floor_west_lx", "rs2012_qbd_floor_west_lz"),
+    70840: ("rs2012_qbd_floor_east_lx", "rs2012_qbd_floor_east_lz"),
+    70841: ("rs2012_qbd_floor_east_lx", "rs2012_qbd_floor_east_lz"),
+}
+# Every one of the six is 12x18 at rev 727; §16 of LARGE_LOCS_PAINTER.md has the
+# per-model overhang that decides which of them also needs the length.
+FLOOR_STATE_SOURCE_SIZE = (12, 18)
 
 
 def read_inventory(
@@ -173,31 +208,13 @@ def read_inventory(
     return square_counts, square_metadata, locs, underlays, overlays, placements
 
 
-def manifest_locs(path: Path) -> set[int]:
-    section = ""
-    found: set[int] = set()
-    for raw in path.read_text().splitlines():
-        line = raw.split(";", 1)[0].strip()
-        if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1]
-        elif section == "export:loc" and re.match(r"^\d+=", line):
-            found.add(int(line.split("=", 1)[0]))
-    return found
-
-
-def ledger_locs(path: Path) -> tuple[dict[int, int], set[int]]:
-    mapping: dict[int, int] = {}
-    destinations: set[int] = set()
-    with path.open(newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            if row["kind"] != "loc":
-                continue
-            source, dest = int(row["source_id"]), int(row["dest_id"])
-            assert source not in mapping, f"duplicate ledger loc {source}"
-            assert dest not in destinations, f"duplicate destination loc {dest}"
-            mapping[source] = dest
-            destinations.add(dest)
-    return mapping, destinations
+def loc_token(token: str, pins: dict[str, int], by_id: dict[int, str]) -> str:
+    """A `.jl2` loc: a name, or an id the world's loc table pins. Returns the name."""
+    if token.isdigit():
+        assert int(token) in by_id, f"loc {token} is no pinned loc of the world"
+        return by_id[int(token)]
+    assert token in pins, f"loc {token} is not pinned in the world's loc.pack"
+    return token
 
 
 def config_blocks(path: Path) -> list[str]:
@@ -208,7 +225,7 @@ def config_fields(path: Path) -> dict[str, dict[str, str]]:
     """Every `[name]` block's key=value pairs. Last value wins, as the packer reads it."""
     blocks: dict[str, dict[str, str]] = {}
     current: dict[str, str] | None = None
-    for raw in path.read_text().splitlines():
+    for raw in config_text.read_lines(path):
         line = raw.split("//", 1)[0].strip()
         if not line:
             continue
@@ -233,6 +250,15 @@ def pack_rows(path: Path) -> dict[int, str]:
     return rows
 
 
+def names_rows(path: Path, prefix: str) -> dict[int, str]:
+    """The world's `<kind>.names` lines naming `prefix` records: the map port
+    pins every floor it adds (`id=name`), so every such line has its id."""
+    rows = [(ident, name) for ident, name in name_ids.read_table(str(path))
+            if name.startswith(prefix)]
+    assert all(ident is not None for ident, _name in rows), f"{path}: an unpinned floor"
+    return {ident: name for ident, name in rows}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
@@ -240,8 +266,8 @@ def main() -> int:
     args = parser.parse_args()
 
     repo = args.repo.resolve()
-    tree = repo / "OSRS-Content/osrs239-content"
-    lane = tree / "ported/rs2012_qbd_td"
+    tree = world.content()
+    maps = world.assets(tree, "maps")
     inventory_path = args.inventory or repo / "build/rs2012_map_inventory.tsv"
     square_counts, square_metadata, source_locs, underlays, overlays, placements = read_inventory(inventory_path)
     assert set(square_counts) == set(SQUARES), "inventory square set drifted"
@@ -249,22 +275,27 @@ def main() -> int:
     for square, links in ROUTE_LINKS.items():
         assert links <= set(placements[square]), f"Grotworm route link drifted in {square}"
 
-    manifest = manifest_locs(repo / "ports/rs2012_qbd_td.ini")
-    assert source_locs <= manifest, f"manifest missing {sorted(source_locs - manifest)}"
-    ledger, destination_locs = ledger_locs(tree / "port/rs2012_qbd_td.map")
-    assert source_locs <= ledger.keys(), f"ledger missing {sorted(source_locs - ledger.keys())}"
+    # Every source loc is a world record, pinned: rs2012_loc_<source id>.
+    loc_cfg = config_fields(world.file(tree, "rs2012.loc"))
+    pins = world.pinned(tree, "loc")
+    by_id = {ident: name for name, ident in pins.items()}
+    missing = sorted(l for l in source_locs if f"rs2012_loc_{l}" not in loc_cfg)
+    assert not missing, f"world has no loc record for {missing}"
+    unpinned = sorted(l for l in source_locs if f"rs2012_loc_{l}" not in pins)
+    assert not unpinned, f"world loc.names does not pin {unpinned}"
 
-    map_pack = pack_rows(lane / "pack/5_maps.pack")
+    map_pack = {ident: name.split()[0] for ident, name in
+                pack_rows(world.pack_dir(tree) / "5_maps.pack").items()}
     actual_loc_lines = 0
-    seen_destination_locs: set[int] = set()
+    seen_destination_locs: set[str] = set()
     seen_level_overrides: set[tuple[str, int, int, int, int, int]] = set()
     seen_anchor_overrides: set[tuple[str, int, int, int, int, int]] = set()
     for square in SQUARES:
         x, z = map(int, square.split("_"))
         assert map_pack[(x << 8) | z] == f"m{square}"
 
-        jm2 = lane / f"maps/m{square}.jm2"
-        jl2 = lane / f"maps/m{square}.jl2"
+        jm2 = maps / f"m{square}.jm2"
+        jl2 = maps / f"m{square}.jl2"
         assert "==== MAP ====" in jm2.read_text()
         loc_text = jl2.read_text()
         assert "==== LOC ====" in loc_text
@@ -279,10 +310,10 @@ def main() -> int:
         for line, source_record in zip(loc_lines, placements[square], strict=True):
             left, right = line.split(":", 1)
             level, local_x, local_z = map(int, left.split())
-            loc_id, shape, angle = map(int, right.split())
+            token, shape, angle = right.split()
+            loc_name, shape, angle = loc_token(token, pins, by_id), int(shape), int(angle)
             assert 0 <= level <= 3 and 0 <= local_x <= 63 and 0 <= local_z <= 63
             assert 0 <= shape <= 63 and 0 <= angle <= 3
-            assert loc_id in destination_locs, f"unmapped loc {loc_id} in {square}"
             source_id, src_level, src_x, src_z, src_shape, src_angle = source_record
             override_key = (square, source_id, src_x, src_z, src_shape, src_angle)
             expected_level = PLACEMENT_LEVEL_OVERRIDES.get(override_key, src_level)
@@ -300,8 +331,9 @@ def main() -> int:
                 src_shape,
                 src_angle,
             ), f"placement geometry drifted in {square}"
-            assert loc_id == ledger[source_id], f"placement id was not ledger-remapped in {square}"
-            seen_destination_locs.add(loc_id)
+            assert loc_name == f"rs2012_loc_{source_id}", (
+                f"placement of source loc {source_id} names {loc_name} in {square}")
+            seen_destination_locs.add(loc_name)
 
         terrain_text = jm2.read_text()
         for value in re.findall(r"(?:^|\s)u(\d+)", terrain_text, re.MULTILINE):
@@ -309,17 +341,17 @@ def main() -> int:
         for value in re.findall(r"(?:^|\s)o(\d+);", terrain_text, re.MULTILINE):
             assert OVERLAY_BASE + 1 <= int(value) <= OVERLAY_BASE + len(overlays)
 
-        members = pack_rows(lane / f"maps/m{square}.filepack")
+        members = pack_rows(maps / f"m{square}.filepack")
         assert members[0] == f"m{square}.jm2" and members[1] == f"m{square}.jl2"
         if square in BASE_EXTRA_SQUARES:
             assert set(members) >= {0, 1, 2, 3, 4}, f"base members lost for {square}"
             for member_id in (2, 3, 4):
-                assert (tree / "maps" / members[member_id]).is_file()
+                assert (maps / members[member_id]).is_file()
         else:
             assert set(members) == {0, 1}
 
     assert actual_loc_lines == sum(square_counts.values()) == 55_187
-    assert seen_destination_locs <= destination_locs
+    assert seen_destination_locs <= {f"rs2012_loc_{l}" for l in source_locs}
     assert seen_level_overrides == set(PLACEMENT_LEVEL_OVERRIDES), "QBD hand level override missing"
     assert seen_anchor_overrides == set(PLACEMENT_ANCHOR_OVERRIDES), "slab anchor override missing"
 
@@ -330,7 +362,6 @@ def main() -> int:
     # that the model ORIGIN is byte-identical to what the source placement gave
     # it. Asserted here because nothing downstream would notice a half-tile
     # slide -- it looks like content, not like a bug.
-    loc_cfg = config_fields(lane / "configs/rs2012.loc")
     for (square, source_id, src_x, src_z, _shape, _angle), (
         new_x,
         new_z,
@@ -350,20 +381,74 @@ def main() -> int:
             f"{square} loc {source_id}: offsetz does not cancel the anchor move "
             f"(model origin would shift {new_z * 128 + 64 * length + offset_z - (src_z * 128 + 64 * src_length)} units)"
         )
-    assert len(config_blocks(lane / "configs/rs2012.underlay")) == len(underlays) == 12
-    assert len(config_blocks(lane / "configs/rs2012.overlay")) == len(overlays) == 12
-    assert len(pack_rows(lane / "pack/underlay.alloc")) == len(underlays)
-    assert len(pack_rows(lane / "pack/overlay.alloc")) == len(overlays)
-    assert pack_rows(lane / "pack/underlay.alloc") == {
+    # Same invariant for the four floor states the encounter script places, plus
+    # the one the .jl2 cannot express: the script must add them on the map
+    # slabs' anchor and plane, or the wire gives them their own slot and the
+    # arena keeps both floors.
+    constants = {
+        match.group(1): int(match.group(2))
+        for match in re.finditer(
+            r"^\^(\w+)\s*=\s*(-?\d+)$",
+            world.file(tree, "rs2012_qbd.constant").read_text(),
+            re.MULTILINE,
+        )
+    }
+    session = world.file(tree, "rs2012_qbd_session.rs2").read_text()
+    src_width, src_length = FLOOR_STATE_SOURCE_SIZE
+    for (square, source_id, src_x, src_z, _shape, _angle), (
+        map_x,
+        map_z,
+        _w,
+        _l,
+    ) in PLACEMENT_ANCHOR_OVERRIDES.items():
+        assert (src_width, src_length) == (_w, _l), f"floor slab {source_id} is not 12x18 at source"
+    for source_id, (lx_name, lz_name) in SCRIPT_PLACED_FLOOR_STATES.items():
+        anchor_x, anchor_z = constants[lx_name], constants[lz_name]
+        assert (anchor_x, anchor_z) in {
+            (x, z) for x, z, _w, _l in PLACEMENT_ANCHOR_OVERRIDES.values()
+        }, f"loc {source_id} is placed on ({anchor_x},{anchor_z}), which no floor slab is anchored on"
+        block = loc_cfg[f"rs2012_loc_{source_id}"]
+        width = int(block.get("width", 1))
+        length = int(block.get("length", 1))
+        offset_x = int(block.get("offsetx", 0))
+        offset_z = int(block.get("offsetz", 0))
+        # The state and the slab it replaces are the same picture, so they must
+        # land on the same origin: the source placement's, one tile east.
+        assert anchor_x * 128 + 64 * width + offset_x == (anchor_x + 1) * 128 + 64 * src_width, (
+            f"loc {source_id}: footprint/offset move the art off the slab it replaces"
+        )
+        assert anchor_z * 128 + 64 * length + offset_z == anchor_z * 128 + 64 * src_length, (
+            f"loc {source_id}: offsetz does not cancel the length bump"
+        )
+        # A state added on the arena level lands beside the slab, not on it.
+        assert (
+            f"~rs2012_qbd_floor_coord(^{lx_name}, ^{lz_name}), rs2012_loc_{source_id}" in session
+            or f"rs2012_loc_{source_id}" not in session
+        ), f"loc {source_id} is placed without ~rs2012_qbd_floor_coord"
+    assert constants["rs2012_qbd_floor_level"] != constants["rs2012_qbd_arena_level"], (
+        "the floor slabs are map-placed on plane 0; the arena level is the actors' plane"
+    )
+
+    assert len(config_blocks(world.file(tree, "rs2012.underlay"))) == len(underlays) == 12
+    assert len(config_blocks(world.file(tree, "rs2012.overlay"))) == len(overlays) == 12
+    underlay_names = names_rows(world.table(tree, "underlay"), "rs2012_")
+    overlay_names = names_rows(world.table(tree, "overlay"), "rs2012_")
+    assert len(underlay_names) == len(underlays)
+    assert len(overlay_names) == len(overlays)
+    assert set(overlay_names) == set(range(OVERLAY_BASE, OVERLAY_BASE + len(overlays)))
+    assert underlay_names == {
         **{UNDERLAY_BASE + index: f"rs2012_underlay_{source}" for index, source in enumerate(
             (52, 54, 65, 81, 89, 93, 98, 102, 107, 162, 163)
         )},
         UNDERLAY_BASE + 11: "rs2012_underlay_6",
     }, "existing floor allocations shifted instead of appending"
 
-    base_rows = (lane / "BASE_PLACEMENTS.tsv").read_text().splitlines()
-    assert base_rows[1].split("\t")[:7] == ["46_50", "0", "44", "36", "70792", "10", "0"]
-    assert 70792 in manifest and ledger[70792] in destination_locs
+    # The surface entrance: the tree's square m46_50 plus the one loc, in the
+    # world's own copy of the square (by name or by its pinned id).
+    surface = (maps / "m46_50.jl2").read_text().splitlines()
+    assert {f"0 44 36: {token} 10 0" for token in ("rs2012_loc_70792", str(pins["rs2012_loc_70792"]))} \
+        & set(surface), "surface entrance placement drifted in m46_50"
+    assert map_pack[(46 << 8) | 50] == "m46_50"
 
     print(
         "rs2012 map port: PASS "

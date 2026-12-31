@@ -1,16 +1,17 @@
 #include "engine/cache_provider.h"
+#include "mem/torirs_mem.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/torirs_font_from_rscache.h"
 #include "engine/torirs_types.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 struct Task_Dat1FontLoadByName
 {
@@ -22,39 +23,28 @@ struct Task_Dat1FontLoadByName
     int cache_font_id;
 };
 
-static int
-Task_Dat1FontLoadByName_Run(
+static enum ToriRS_TaskStep
+Task_Dat1FontLoadByName_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1FontLoadByName* task = (struct Task_Dat1FontLoadByName*)task_base;
     struct ToriRS_Font* font = NULL;
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
     if( !dat1_buildcache_get_title_fonts_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* title_jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS);
-        PT_YIELD(&task->pt);
-
-        title_jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS);
-        if( !title_jagfile )
-        {
-            fprintf(
-                stderr, "Failed to decode dat1 title jagfile for font %s\n", task->font_name);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_title_fonts_jagfile(task->bc, title_jagfile);
+        TORIRS_ERR("Failed to decode dat1 title jagfile for font %s\n", task->font_name);
+        PT_EXIT(&task->pt);
     }
 
     font = ToriRS_FontFromDat1Jagfile(
         dat1_buildcache_get_title_fonts_jagfile(task->bc), task->font_name);
     if( !font )
     {
-        fprintf(stderr, "Failed to decode dat1 font %s\n", task->font_name);
+        TORIRS_ERR("Failed to decode dat1 font %s\n", task->font_name);
         PT_EXIT(&task->pt);
     }
 
@@ -66,11 +56,11 @@ Task_Dat1FontLoadByName_Run(
 static void
 Task_Dat1FontLoadByName_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat1FontLoadByName_VTable = {
-    .run = Task_Dat1FontLoadByName_Run,
+    .step = Task_Dat1FontLoadByName_Step,
     .free = Task_Dat1FontLoadByName_Free,
 };
 
@@ -91,7 +81,7 @@ CreateTask_Dat1FontLoadByName(
     if( CacheProvider_FontHas(provider, cache_font_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat1FontLoadByName_VTable;
     strcpy(task->task.name, "Dat1FontLoadByName");

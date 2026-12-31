@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -18,13 +20,9 @@ REPO = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=REPO / "OSRS-Content/osrs239-content/server/scripts/build_summoning",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4")
     args = parser.parse_args()
 
@@ -39,8 +37,8 @@ def main() -> int:
 
     for label, path in (
         ("client", args.client),
-        ("cache", args.cache / "main_file_cache.dat2"),
-        ("script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
@@ -54,12 +52,11 @@ def main() -> int:
     bmp = args.out / "skill_guide.bmp"
     log_path = args.out / "skill_guide.log"
     with tempfile.TemporaryDirectory(prefix="summoning_phase4_saves_") as saves:
-        env = os.environ.copy()
+        world.seed_save(saves, args.manifest)
+        env = world.client_env(args.pair, world.content())
         env.update(
             {
-                "MOCK230_SAVES": saves,
-                "MOCK230_SCRIPTS": str(args.scripts.resolve()),
-                "MOCK230_CACHE": str(args.cache.resolve()),
+                "TORIRSSERVER_SAVES": saves,
                 "SDL_VIDEODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "520",
                 "TORIRS_EXIT_BMP": str(bmp.resolve()),
@@ -70,7 +67,7 @@ def main() -> int:
                 # Finish by selecting the Summoning Scrolls subsection. This
                 # makes the final tree and object-icon trace prove the packed
                 # scroll records, rather than only the Overview fallback icon.
-                "TORIRS_SIM_CLICK_AT": "150,536,186;230,525,460,1;260,525,475;360,80,92",
+                "TORIRS_SIM_CLICK_AT": "150,576,186;230,566,460,1;260,566,475;360,80,92",
                 "TORIRS_OBJICON_DEBUG": "1",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_MINIMENU_DEBUG": "1",
@@ -80,7 +77,7 @@ def main() -> int:
         result = subprocess.run(
             [
                 str(args.client),
-                str(args.cache),
+                str(args.pair.resolve() / "client"),
                 "--manifest",
                 str(args.manifest),
                 "--soft3d",
@@ -104,12 +101,14 @@ def main() -> int:
         "this build has no embedded server" not in result.stdout,
         "client was built without the embedded mock server",
     )
-    expect("released 536,186" in result.stdout, "Stats tab click did not execute")
-    expect("move 525,460 right=1" in result.stdout, "Summoning menu did not open")
-    expect("released 525,475" in result.stdout, "Summoning guide menu row was not selected")
+    expect("released 576,186" in result.stdout, "Stats tab click did not execute")
+    expect("move 566,460 right=1" in result.stdout, "Summoning menu did not open")
+    expect("released 566,475" in result.stdout, "Summoning guide menu row was not selected")
+    # 243's stats cells name "View <skill> guide" as op1 (the 239 port's
+    # interface had it at op2).
     expect(
-        "clickdbg: send op2 target=0x1400022 sub=-1 state=2" in result.stdout,
-        "Summoning cell did not send IF_BUTTON2",
+        "clickdbg: send op1 target=0x1400022 sub=-1 state=2" in result.stdout,
+        "Summoning cell did not send IF_BUTTON1",
     )
     expect("860<<16|0" in result.stdout, "server did not mount the guide")
     # The final tree is dumped after the Summoning Scrolls subsection click.

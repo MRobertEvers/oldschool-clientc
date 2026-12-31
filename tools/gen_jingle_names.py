@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Generate `pack/11_musicjingles.pack` — real names for the jingles.
+"""Generate `pack/<rev>/11_musicjingles.pack` — real names for the jingles.
 
     tools/gen_jingle_names.py --write
     tools/gen_jingle_names.py --report        what changed, and what stayed numeric
 
 ## Why this exists
 
-`pack/11_musicjingles.pack` was `jingle_0` ... `jingle_314` — the id spelled
-back at itself. `docs/SKILLING_SOUNDS.md` §6 filed this as genuinely blocked,
+`pack/<rev>/11_musicjingles.pack` was `jingle_0` ... `jingle_314` — the id spelled
+back at itself. `docs/archive/2026-08/SKILLING_SOUNDS.md` §6 filed this as genuinely blocked,
 for a reason `tools/gen_sound_names.py` did not have to deal with: JS5 index 11
 (music jingles), unlike index 6 (music tracks) or index 4 (sound effects),
 carries **no name hashes at all** in this cache's reference table (`flags & 1`
@@ -67,7 +67,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKI_TSV = ROOT / "docs/audio/osrs_wiki_jingle_ids.tsv"
-PACK = ROOT / "OSRS-Content/osrs239-content/pack/11_musicjingles.pack"
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+PACK = Path(name_ids.tree_pack(str(ROOT / "OSRS-Content/osrs-content"))) / "11_musicjingles.pack"
 NAMES_TSV = ROOT / "docs/audio/jingle_names.tsv"
 AUDIOPROBE = ROOT / "3rd/rscache/tools/audioprobe/audioprobe"
 CACHE = ROOT / "cache.osrs239"
@@ -104,6 +106,11 @@ def sanitise(names):
     return out
 
 
+# What follows each line's name (` hashname(..)`, ` file("osrs243/..")`),
+# by id: a rename keeps it, so the group keeps its bytes' path.
+SUFFIX = {}
+
+
 def existing_pack(path):
     rows = {}
     if not path.exists():
@@ -111,8 +118,10 @@ def existing_pack(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         if "=" in line:
             k, v = line.split("=", 1)
+            words = v.strip().split(None, 1)
             try:
-                rows[int(k)] = v.strip()
+                rows[int(k)] = words[0] if words else ""
+                SUFFIX[int(k)] = " " + words[1] if len(words) > 1 else ""
             except ValueError:
                 pass
     return rows
@@ -275,7 +284,7 @@ def main():
 
     if args.write:
         PACK.write_text(
-            "\n".join("%d=%s" % (i, new[i]) for i in sorted(new)) + "\n",
+            "\n".join("%d=%s%s" % (i, new[i], SUFFIX.get(i, "")) for i in sorted(new)) + "\n",
             encoding="utf-8",
         )
         print("wrote %s" % PACK, file=sys.stderr)

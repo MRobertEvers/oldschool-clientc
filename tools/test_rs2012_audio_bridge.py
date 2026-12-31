@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
-"""Fail-loud contract checks for the rev-727 QBD audio bridge."""
+"""Fail-loud contract checks for the torirs_extras world's rev-727 QBD audio bridge.
+
+The bridge is the world's: its index packs (configs/torirs_extras/
+{4_soundeffects,6_musictracks,14_musicsamples,15_musicpatches}.pack), its
+assets (synth/, songs/, samples/, patches/torirs_extras/) and, with --pair,
+the client half of a torirs_extras pair, decoded with audioprobe.
+"""
 
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
-import os
 import subprocess
+import sys
 from pathlib import Path
+
+import config_text
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
 
 # The C runtime is always this repository's; the content tree is whichever one
-# is being baked, which is not necessarily the submodule -- MOCK230_CONTENT_DIR
-# selects it. The `ported/rs2012_qbd_td` lane this bridge is about lives only in
-# a tree that carries it, and a hardcoded tree without one does not fail
-# helpfully: parse_pack falls back to the tree-wide pack/ and reports the whole
-# cache's 12010 sound effects against an expectation of 29.
+# is being baked (TORIRSSERVER_CONTENT_DIR, else the submodule).
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_TREE = REPO / "OSRS-Content" / "osrs239-content"
 DEFAULT_AUDIOPROBE = REPO / "3rd/rscache/tools/audioprobe/audioprobe"
 
 
@@ -28,22 +33,14 @@ def require(condition: bool, message: str) -> None:
 
 
 def parse_pack(root: Path, name: str) -> dict[int, str]:
-    lane_pack = root / "ported" / "rs2012_qbd_td" / "pack"
-    path = (lane_pack if lane_pack.is_dir() else root / "pack") / name
+    """The world's rs2012 rows of one index pack: {archive id: asset path
+    relative to the kind's folder}. The world's packs carry the curses' and
+    summoning's rows too; the bridge is the rs2012 ones."""
+    path = world.pack_dir(root) / name
     require(path.is_file(), f"missing {path}")
-    rows: dict[int, str] = {}
-    values: set[str] = set()
-    for number, raw in enumerate(path.read_text().splitlines(), 1):
-        line = raw.split("#", 1)[0].split(";", 1)[0].strip()
-        if not line:
-            continue
-        require("=" in line, f"{path}:{number}: malformed row")
-        ident_text, value = line.split("=", 1)
-        ident = int(ident_text)
-        require(ident not in rows, f"{path}:{number}: duplicate archive {ident}")
-        require(value not in values, f"{path}:{number}: duplicate payload {value}")
-        rows[ident] = value
-        values.add(value)
+    rows = {ident: stem for ident, stem in world.pack_files(root, name).items()
+            if stem.startswith(f"{world.WORLD}/rs2012_")}
+    require(len(set(rows.values())) == len(rows), f"{path}: duplicate payload")
     return rows
 
 
@@ -63,12 +60,12 @@ def verify_tree(root: Path) -> None:
 
     require(len(synths) == 29, f"expected 29 synth archives, got {len(synths)}")
     require(set(songs) == {1118, 1119}, f"song ids drifted: {sorted(songs)}")
-    require(patches == {1157: "ported/rs2012_qbd_td/rs2012_patch_1157"},
+    require(patches == {1157: f"{world.WORLD}/rs2012_patch_1157"},
             f"patch closure drifted: {patches}")
     require(len(samples) == 107, f"expected setup + 106 samples, got {len(samples)}")
-    require(samples.get(16000) == "ported/rs2012_qbd_td/rs2012_sample_setup_727",
+    require(samples.get(16000) == f"{world.WORLD}/rs2012_sample_setup_727",
             "foreign setup is not index 14:16000")
-    require(samples.get(17000) == "ported/rs2012_qbd_td/rs2012_sample_6249",
+    require(samples.get(17000) == f"{world.WORLD}/rs2012_sample_6249",
             "colliding source sample 6249 is not remapped to 17000")
     require(6249 not in samples, "unsafe index-14 archive 6249 mapping survived")
     require(16029 not in synths, "misclassified index-4 source 6249 survived")
@@ -90,23 +87,23 @@ def verify_tree(root: Path) -> None:
                     f"{pack_name} archive {ident} has no non-empty payload: {path}")
 
     fixed = {
-        root / "songs/ported/rs2012_qbd_td/rs2012_song_1118.jmid":
+        world.assets(root, "songs") / "rs2012_song_1118.jmid":
             (40, "08a2ec4740fb55fc178bfdb72baf70236a27c2692f7d9a340231f275213d4253"),
-        root / "songs/ported/rs2012_qbd_td/rs2012_song_1119.jmid":
+        world.assets(root, "songs") / "rs2012_song_1119.jmid":
             (29, "436117f6ba1ddc55d0e5567ffb36f2bcfc2768cfc60754602accc753cdedc0ab"),
-        root / "patches/ported/rs2012_qbd_td/rs2012_patch_1157.patch":
+        world.assets(root, "patches") / "rs2012_patch_1157.patch":
             (290, "640ae787ce97e68bf81b2d3d16aeb8829dc5aab72619a7492bdf9ae70e0b04e7"),
-        root / "samples/ported/rs2012_qbd_td/rs2012_sample_setup_727.sample":
+        world.assets(root, "samples") / "rs2012_sample_setup_727.sample":
             (3208, "877ed15883f5909d931b68764d07c034a72fada3efb25288ec40d1913036353e"),
     }
     for path, (size, sha256) in fixed.items():
         require(path.stat().st_size == size, f"unexpected size for {path}")
         require(digest(path) == sha256, f"SHA-256 mismatch for {path}")
 
-    lane_configs = root / "ported/rs2012_qbd_td/configs"
-    configs = lane_configs if lane_configs.is_dir() else root / "configs"
+    # The world's rs2012 records: the QBD's and the Tormented Demons' files.
     seq_ids: list[int] = []
-    for line in (configs / "rs2012.seq").read_text().splitlines():
+    for line in (line for path in world.listed(root, "seq", "rs2012")
+                 for line in config_text.read_lines(path)):
         if line.startswith("sound="):
             seq_ids.append(int(line.split(",", 2)[1]))
     require(len(seq_ids) == 184, f"expected 184 sequence sound events, got {len(seq_ids)}")
@@ -118,7 +115,8 @@ def verify_tree(root: Path) -> None:
             "sequence contains an unresolved sound id")
 
     loc_ids: list[int] = []
-    for line in (configs / "rs2012.loc").read_text().splitlines():
+    for line in (line for path in world.listed(root, "loc", "rs2012")
+                 for line in config_text.read_lines(path)):
         if line.startswith("soundid=") or line.startswith("soundrandom"):
             loc_ids.append(int(line.split("=", 1)[1]))
     require(len(loc_ids) == 103 and len(set(loc_ids)) == 72,
@@ -130,20 +128,7 @@ def verify_tree(root: Path) -> None:
 
 
 def verify_authority(tree: Path) -> None:
-    ledger = tree / "port/rs2012_qbd_td.map"
-    counts: dict[str, int] = {}
-    with ledger.open(newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            counts[row["kind"]] = counts.get(row["kind"], 0) + 1
-            if row["kind"] == "sample" and row["source_id"] == "6249":
-                require(row["dest_id"] == "17000", "ledger does not remap sample 6249")
-    for kind, expected in {"synth": 29, "song": 2, "sample": 106,
-                           "sample_setup": 1, "patch": 1}.items():
-        require(counts.get(kind) == expected,
-                f"ledger {kind} count {counts.get(kind, 0)} != {expected}")
-
-    session = (tree / "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
-               "rs2012_qbd_session.rs2").read_text()
+    session = world.file(tree, "rs2012_qbd_session.rs2").read_text()
     awoken = session.index("midi_song(1119);")
     combat = session.index("if ($expected = 1) midi_song(1118);")
     require(awoken < combat, "QBD music dispatch order is not 1119 then 1118")
@@ -152,11 +137,15 @@ def verify_authority(tree: Path) -> None:
 
     sound_runtime = (REPO / "src/engine/dat2/task_dat2_sound_load.c").read_text()
     music_runtime = (REPO / "src/engine/dat2/task_dat2_music_load.c").read_text()
+    # A high sound id that is no synth decodes as a rev-727 recorded sample
+    # with the foreign setup (a worker decode); a QBD song's samples choose
+    # that setup instead of OSRS archive 0.
     require("RS2012_SAMPLE_SETUP_ID 16000" in sound_runtime and
-            "ToriRS_SoundFromRSCacheSample" in sound_runtime,
+            "TaskSampleDecode_In(CacheProvider_Profile(&task->bc->base), RS2012_SAMPLE_SETUP_ID"
+            in sound_runtime,
             "recorded-effect runtime fallback is missing")
     require("RS2012_SAMPLE_SETUP_ID 16000" in music_runtime and
-            "rs2012_vorbis_setup" in music_runtime,
+            "return task->rs2012_audio ? RS2012_SAMPLE_SETUP_ID : 0;" in music_runtime,
             "QBD music runtime setup selection is missing")
 
 
@@ -222,35 +211,28 @@ def verify_composed_cache(cache: Path, audioprobe: Path, revision: str,
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--content", type=Path, default=None,
-                        help="OSRS-Content tree carrying ported/rs2012_qbd_td "
-                             "(default: $MOCK230_CONTENT_DIR, else the submodule)")
-    parser.add_argument("--staged", type=Path,
-                        help="also verify a tree produced by stage_rs2012_overlay.py")
-    parser.add_argument("--cache", type=Path,
-                        help="also decode the closure from a composed dat2 cache")
+                        help="content root (default: $TORIRSSERVER_CONTENT_DIR, else the submodule)")
+    parser.add_argument("--pair", type=Path, default=None,
+                        help="also decode the closure from this torirs_extras pair's client "
+                             f"(e.g. {world.DEFAULT_PAIR.relative_to(REPO)})")
     parser.add_argument("--audioprobe", type=Path, default=DEFAULT_AUDIOPROBE,
-                        help="audioprobe binary used with --cache")
-    parser.add_argument("--revision", default="osrs239",
-                        help="cache profile passed to audioprobe (default: osrs239)")
+                        help="audioprobe binary used with --pair")
+    parser.add_argument("--revision", default="osrs243",
+                        help="cache profile passed to audioprobe (default: osrs243)")
     args = parser.parse_args()
 
-    tree = args.content or os.environ.get("MOCK230_CONTENT_DIR") or DEFAULT_TREE
-    tree = Path(tree).resolve()
+    tree = world.content(args.content)
     require(tree.is_dir(), f"no content tree at {tree}")
-    require((tree / "ported/rs2012_qbd_td").is_dir(),
-            f"{tree} has no ported/rs2012_qbd_td lane; point --content or "
-            "MOCK230_CONTENT_DIR at a tree that carries it")
+    require((world.pack_dir(tree) / f"pack_revconfig_{world.WORLD}.ini").is_file(),
+            f"{tree} has no {world.WORLD} world")
 
     verify_tree(tree)
     verify_authority(tree)
-    checks = ["source"]
-    if args.staged is not None:
-        verify_tree(args.staged.resolve())
-        checks.append("staged")
-    if args.cache is not None:
-        verify_composed_cache(
-            args.cache.resolve(), args.audioprobe.resolve(), args.revision, tree)
-        checks.append("composed cache: 106/106 samples, songs 1118/1119, patch 1157 decoded")
+    checks = ["world source"]
+    if args.pair is not None:
+        client, _server = world.pair(args.pair)
+        verify_composed_cache(client, args.audioprobe.resolve(), args.revision, tree)
+        checks.append("pair client: 106/106 samples, songs 1118/1119, patch 1157 decoded")
     print(
         "rs2012 audio bridge: PASS "
         f"({'; '.join(checks)}; assets: 29 synths, 106 samples + setup, "

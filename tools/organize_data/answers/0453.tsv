@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	16892	varbit_rag_quest_3_gatestone_1	quests/quest_ragandboneman	quest_ragandboneman.varbit	medium	stem rag; script ragandboneman
+varbit	16893	varbit_rag_quest_3_gatestone_2	quests/quest_ragandboneman	quest_ragandboneman.varbit	medium	stem rag; script ragandboneman
+varbit	16894	varbit_rag_quest_3_gatestone_3	quests/quest_ragandboneman	quest_ragandboneman.varbit	medium	stem rag; script ragandboneman
+varbit	16895	varbit_rag_quest_3_gatestone_4	quests/quest_ragandboneman	quest_ragandboneman.varbit	medium	stem rag; script ragandboneman
+varbit	16883	varbit_rag_quest_3_wizard_progress	quests/quest_ragandboneman	quest_ragandboneman.varbit	medium	stem rag; script ragandboneman
+varbit	2047	varbit_rag_wine	quests/quest_ragandboneman	quest_ragandboneman.varbit	medium	stem rag; script ragandboneman
+varbit	16184	varbit_raids_book_houndmaster_read	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	16191	varbit_raids_book_tekton_read	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	16188	varbit_raids_book_vanguard_read	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	16192	varbit_raids_book_vasanistirio_read	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	16189	varbit_raids_book_vespula_read	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	6385	varbit_raids_challenge_mode	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5428	varbit_raids_client_channelmember	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	12285	varbit_raids_client_highestcombat	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5432	varbit_raids_client_indungeon	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5423	varbit_raids_client_isleader	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5457	varbit_raids_client_needsrewardbook	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5431	varbit_raids_client_partyscore	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5424	varbit_raids_client_partysize	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	9540	varbit_raids_client_partysize_scaled	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5425	varbit_raids_client_progress	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5456	varbit_raids_client_rewardindicator	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5421	varbit_raids_guide_travel_unlock	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	27	varbit_raids_itemloss_warning	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5426	varbit_raids_lobby_mincombat	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5427	varbit_raids_lobby_minskilltotal	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5433	varbit_raids_lobby_partysize	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5408	varbit_raids_map_pool_selected	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	3288	varbit_raids_remember_last_partytype	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	9541	varbit_raids_remember_last_scaling	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	9539	varbit_raids_scaling	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	5509	varbit_raids_sharedstorage_warning_dismissed	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	6386	varbit_raids_timer	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	3459	varbit_raids_usingprivatestorage	minigames/minigame_cox	minigame_cox.varbit	high	stem raids; script cox
+varbit	3413	varbit_ramble_lumberjack_drop	minigames/minigame_templetrek	minigame_templetrek.varbit	high	script templetrek
+varbit	3412	varbit_ramble_npcs_visible	minigames/minigame_templetrek	minigame_templetrek.varbit	high	script templetrek
+varbit	16794	varbit_randj_lamp_used	quests	quests.varbit	low	script quests only
+varbit	9586	varbit_rat_boss_biologist_npc	stay	-	high	only npc/loc users, no home
+varbit	1422	varbit_ratcatch_cathas_expressed	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	1410	varbit_ratcatch_catknowsdrill	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	14605	varbit_ratcatch_guards_caught	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	1421	varbit_ratcatch_music_len	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	1423	varbit_ratcatch_ometer	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	1405	varbit_ratcatch_ratholes	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	1404	varbit_ratcatch_var	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	1403	varbit_ratcatch_withdrawfrom_kingrat	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	stem ratcatch; script ratcatchers
+varbit	607	varbit_rc_no_tally_required_air	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	13782	varbit_rc_no_tally_required_blood	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	612	varbit_rc_no_tally_required_body	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	616	varbit_rc_no_tally_required_chaos	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	613	varbit_rc_no_tally_required_cosmic	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	617	varbit_rc_no_tally_required_death	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	610	varbit_rc_no_tally_required_earth	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	611	varbit_rc_no_tally_required_fire	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	614	varbit_rc_no_tally_required_law	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	608	varbit_rc_no_tally_required_mind	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	615	varbit_rc_no_tally_required_nature	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	609	varbit_rc_no_tally_required_water	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	6220	varbit_rc_no_tally_required_wrath	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	625	varbit_rcu_abyssal_generator	skill_runecraft	skill_runecraft.varbit	high	script skill_runecraft
+varbit	626	varbit_rcu_abyssal_warning	quests/quest_entertheabyss	quest_entertheabyss.varbit	medium	script entertheabyss
+varbit	2315	varbit_rcu_essencespot_aubury	quests/quest_entertheabyss	quest_entertheabyss.varbit	medium	script entertheabyss
+varbit	2317	varbit_rcu_essencespot_brimstail	quests/quest_entertheabyss	quest_entertheabyss.varbit	medium	script entertheabyss
+varbit	2316	varbit_rcu_essencespot_cromperty	quests/quest_entertheabyss	quest_entertheabyss.varbit	medium	script entertheabyss
+varbit	2318	varbit_rcu_essencespot_wizardsguild	quests/quest_entertheabyss	quest_entertheabyss.varbit	medium	script entertheabyss
+varbit	2314	varbit_rcu_essencespot_wizardstower	quests/quest_entertheabyss	quest_entertheabyss.varbit	medium	script entertheabyss
+varbit	682	varbit_rd_chickleft	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	683	varbit_rd_chickright	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	680	varbit_rd_foxleft	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	681	varbit_rd_foxright	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	678	varbit_rd_got_copore	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	673	varbit_rd_got_copsulph	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	674	varbit_rd_got_gypsum	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	676	varbit_rd_got_n2o	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	675	varbit_rd_got_salt	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	677	varbit_rd_got_tin	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	671	varbit_rd_got_vinegar	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	672	varbit_rd_got_water	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	684	varbit_rd_grainleft	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	685	varbit_rd_grainright	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	688	varbit_rd_gypsum_in_tin	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	657	varbit_rd_main	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	687	varbit_rd_react_on_spade	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	659	varbit_rd_room1_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	670	varbit_rd_room1_initiated	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	691	varbit_rd_room1_intro_chat	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	660	varbit_rd_room2_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	661	varbit_rd_room3_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	662	varbit_rd_room4_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	663	varbit_rd_room5_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	664	varbit_rd_room6_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	690	varbit_rd_room6_hint1	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	686	varbit_rd_room6_stone_door	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	665	varbit_rd_room7_complete	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	658	varbit_rd_room_order	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	679	varbit_rd_spare_water	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	692	varbit_rd_spoke_to_tiffy	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	666	varbit_rd_templock_1	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	667	varbit_rd_templock_2	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	689	varbit_rd_water_in_tin	quests/quest_recruitmentdrive	quest_recruitmentdrive.varbit	high	stem rd; script recruitmentdrive
+varbit	8456	varbit_regicide_barrel_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8460	varbit_regicide_catapult_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8449	varbit_regicide_chemist_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8445	varbit_regicide_down_well	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8455	varbit_regicide_fuse_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8447	varbit_regicide_given_rabbit	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8448	varbit_regicide_had_tar	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8444	varbit_regicide_koftik_food	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8459	varbit_regicide_naphtha_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8458	varbit_regicide_quicklime_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8453	varbit_regicide_read_book	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8446	varbit_regicide_seen_guard	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	8457	varbit_regicide_sulphur_chat	quests/quest_regicide	quest_regicide.varbit	high	stem regicide; script regicide
+varbit	11509	varbit_reldo_met	areas/varrock	varrock.varbit	medium	script areas/varrock
+varbit	4607	varbit_resizable_stone_arrangement	player	player.varbit	high	single script player
+varbit	2130	varbit_restless_ghost_altar_var	quests/quest_priest	quest_priest.varbit	high	script priest; loc users
+varbit	2129	varbit_restless_ghost_coffin_var	quests/quest_priest	quest_priest.varbit	high	script priest; loc users
+varbit	2128	varbit_restless_ghost_skeleton_var	quests/quest_priest	quest_priest.varbit	high	script priest; loc users
+varbit	13673	varbit_rick_has_opened_shop	areas/area_wizard_tower	area_wizard_tower.varbit	medium	follows npc telecrystal_wizard
+varbit	15454	varbit_river_fishing_is_fishing	skill_fishing	skill_fishing.varbit	medium	fishing click zone locs
+varbit	911	varbit_roguetrader_blackjacks	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	914	varbit_roguetrader_cheapflights	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	912	varbit_roguetrader_clothes	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	917	varbit_roguetrader_justobt_runes	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	913	varbit_roguetrader_runes	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	922	varbit_roguetrader_stallvar	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	12163	varbit_roguetrader_sudoku_game_difficulty	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	12161	varbit_roguetrader_sudoku_puzzleid	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	12162	varbit_roguetrader_sudoku_selectedrune	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	934	varbit_roguetrader_sudokutranspose	quests/quest_thefeud	quest_thefeud.varbit	high	script thefeud
+varbit	1838	varbit_romjul_juliet_visible	quests/quest_romeojuliet	quest_romeojuliet.varbit	high	stem romjul; script romeojuliet
+varbit	253	varbit_rotatingpillarfixed	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
+varbit	3928	varbit_route_bridgecomplete	quests/quest_routequest	quest_routequest.varbit	high	stem route; script routequest
+varbit	10367	varbit_route_hideout_npcs	quests/quest_routequest	quest_routequest.varbit	high	stem route; script routequest
+varbit	16793	varbit_routequest_plank_dialogue	quests/quest_routequest	quest_routequest.varbit	high	stem route; script routequest
+varbit	174	varbit_routequestionsanswered	quests/quest_routequest	quest_routequest.varbit	high	stem route; script routequest
+varbit	173	varbit_routequestionscorrect	quests/quest_routequest	quest_routequest.varbit	high	stem route; script routequest
+varbit	9051	varbit_roving_bowyer	quests/quest_rovingelves	quest_rovingelves.varbit	high	stem roving; script rovingelves
+varbit	9050	varbit_roving_female_woodelf	quests/quest_rovingelves	quest_rovingelves.varbit	high	stem roving; script rovingelves
+varbit	9052	varbit_roving_update_female_woodelf	quests/quest_rovingelves	quest_rovingelves.varbit	high	stem roving; script rovingelves
+varbit	2156	varbit_royal_coalinengine	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2142	varbit_royal_etc	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2162	varbit_royal_etc_knowaboutteens	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2158	varbit_royal_etc_totalitemsreturned	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2160	varbit_royal_etc_unsureaboutsoldiers	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2144	varbit_royal_etc_villagers_aboutthefts	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2155	varbit_royal_lift_platformattop	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2146	varbit_royal_liftstage	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2157	varbit_royal_meddlingkids_cutscene	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2141	varbit_royal_misc	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2149	varbit_royal_misc_diarychapter1read	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2150	varbit_royal_misc_diarychapter2read	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2151	varbit_royal_misc_diarychapter3read	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2152	varbit_royal_misc_diarychapter4read	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2153	varbit_royal_misc_diarychapter5read	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2161	varbit_royal_misc_knowaboutteens	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2148	varbit_royal_misc_numberofchapters	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2147	varbit_royal_misc_ropeloc	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2159	varbit_royal_misc_unsureaboutsoldiers	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2145	varbit_royal_misc_usedminingprop	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2143	varbit_royal_misc_villagers_aboutthefts	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2154	varbit_royal_noticed_fires	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	2140	varbit_royal_quest	quests/quest_royaltrouble	quest_royaltrouble.varbit	high	stem royal; script royaltrouble
+varbit	1624	varbit_rune_pouch_quantity_1	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	1625	varbit_rune_pouch_quantity_2	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	1626	varbit_rune_pouch_quantity_3	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	14286	varbit_rune_pouch_quantity_4	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	29	varbit_rune_pouch_type_1	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	1622	varbit_rune_pouch_type_2	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	1623	varbit_rune_pouch_type_3	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	14285	varbit_rune_pouch_type_4	skill_magic	skill_magic.varbit	medium	scripts skill_magic and general
+varbit	13132	varbit_runinvert_mode	areas/area_guthixian_archive	area_guthixian_archive.varbit	medium	single script guthixian_archive
+varbit	19149	varbit_sailing_boarded_boat_name_2	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19150	varbit_sailing_boarded_boat_name_3	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19272	varbit_sailing_boat_1_brazier	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19271	varbit_sailing_boat_1_flag	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19273	varbit_sailing_boat_1_hotspot_0	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19274	varbit_sailing_boat_1_hotspot_1	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19275	varbit_sailing_boat_1_hotspot_2	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19276	varbit_sailing_boat_1_hotspot_3	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19277	varbit_sailing_boat_1_hotspot_4	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19278	varbit_sailing_boat_1_hotspot_5	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19279	varbit_sailing_boat_1_hotspot_6	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19280	varbit_sailing_boat_1_hotspot_7	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19281	varbit_sailing_boat_1_hotspot_8	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19282	varbit_sailing_boat_1_hotspot_9	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19283	varbit_sailing_boat_1_hotspot_10	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	20207	varbit_sailing_boat_1_hotspot_11	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	20208	varbit_sailing_boat_1_hotspot_12	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19267	varbit_sailing_boat_1_hull	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19266	varbit_sailing_boat_1_keel	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19258	varbit_sailing_boat_1_owned	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19260	varbit_sailing_boat_1_port	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19268	varbit_sailing_boat_1_sail	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	13313	varbit_sailing_boat_1_sail_pattern	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19269	varbit_sailing_boat_1_steering	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19270	varbit_sailing_boat_1_teleport_focus	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19284	varbit_sailing_boat_1_trim	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19259	varbit_sailing_boat_1_type	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19310	varbit_sailing_boat_2_brazier	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19309	varbit_sailing_boat_2_flag	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19311	varbit_sailing_boat_2_hotspot_0	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19312	varbit_sailing_boat_2_hotspot_1	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19313	varbit_sailing_boat_2_hotspot_2	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19314	varbit_sailing_boat_2_hotspot_3	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19315	varbit_sailing_boat_2_hotspot_4	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19316	varbit_sailing_boat_2_hotspot_5	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19317	varbit_sailing_boat_2_hotspot_6	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19318	varbit_sailing_boat_2_hotspot_7	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19319	varbit_sailing_boat_2_hotspot_8	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19320	varbit_sailing_boat_2_hotspot_9	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19321	varbit_sailing_boat_2_hotspot_10	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	20211	varbit_sailing_boat_2_hotspot_11	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	20212	varbit_sailing_boat_2_hotspot_12	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19305	varbit_sailing_boat_2_hull	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19304	varbit_sailing_boat_2_keel	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19296	varbit_sailing_boat_2_owned	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19298	varbit_sailing_boat_2_port	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19306	varbit_sailing_boat_2_sail	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	13314	varbit_sailing_boat_2_sail_pattern	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19307	varbit_sailing_boat_2_steering	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19308	varbit_sailing_boat_2_teleport_focus	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19322	varbit_sailing_boat_2_trim	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19297	varbit_sailing_boat_2_type	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19348	varbit_sailing_boat_3_brazier	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19347	varbit_sailing_boat_3_flag	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19349	varbit_sailing_boat_3_hotspot_0	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19350	varbit_sailing_boat_3_hotspot_1	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19351	varbit_sailing_boat_3_hotspot_2	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19352	varbit_sailing_boat_3_hotspot_3	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19353	varbit_sailing_boat_3_hotspot_4	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19354	varbit_sailing_boat_3_hotspot_5	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19355	varbit_sailing_boat_3_hotspot_6	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19356	varbit_sailing_boat_3_hotspot_7	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19357	varbit_sailing_boat_3_hotspot_8	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19358	varbit_sailing_boat_3_hotspot_9	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19359	varbit_sailing_boat_3_hotspot_10	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	20215	varbit_sailing_boat_3_hotspot_11	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	20216	varbit_sailing_boat_3_hotspot_12	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19343	varbit_sailing_boat_3_hull	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19342	varbit_sailing_boat_3_keel	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19334	varbit_sailing_boat_3_owned	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19336	varbit_sailing_boat_3_port	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19344	varbit_sailing_boat_3_sail	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	13315	varbit_sailing_boat_3_sail_pattern	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19345	varbit_sailing_boat_3_steering	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19346	varbit_sailing_boat_3_teleport_focus	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19360	varbit_sailing_boat_3_trim	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19335	varbit_sailing_boat_3_type	sailing	sailing.varbit	high	stem sailing; script sailing
+varbit	19386	varbit_sailing_boat_4_brazier	sailing	sailing.varbit	high	stem sailing; script sailing

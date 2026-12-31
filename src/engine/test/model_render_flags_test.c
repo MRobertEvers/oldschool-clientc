@@ -87,16 +87,15 @@ CacheProvider_TextureIsSd(struct CacheProvider* provider, int texture_id)
 struct Source
 {
     struct ToriRS_Model model;
-    gc_vertexint_t vx[MAX_VERTICES];
-    gc_vertexint_t vy[MAX_VERTICES];
-    gc_vertexint_t vz[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) gc_vertexint_t vx[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) gc_vertexint_t vy[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) gc_vertexint_t vz[MAX_VERTICES];
     gc_faceint_t fa[MAX_FACES];
     gc_faceint_t fb[MAX_FACES];
     gc_faceint_t fc[MAX_FACES];
     gc_hsl16_t ca[MAX_FACES];
     gc_hsl16_t cb[MAX_FACES];
     gc_hsl16_t cc[MAX_FACES];
-    int infos[MAX_FACES];
     uint8_t priorities[(MAX_FACES + 1) / 2];
     struct ToriRS_BoundsCylinder bounds;
     /* Which faces belong to the emblem, by index into the model. */
@@ -118,7 +117,7 @@ source_init(struct Source* s)
     s->model.face_colors_a = s->ca;
     s->model.face_colors_b = s->cb;
     s->model.face_colors_c = s->cc;
-    s->model.face_infos = s->infos;
+    s->model.face_infos = NULL; /* every face type 0 */
     s->model.face_priorities = s->priorities;
     s->model.bounds_cylinder = &s->bounds;
 
@@ -172,7 +171,6 @@ source_add_face(struct Source* s, int a, int b, int c, int hsl, int prio)
     s->ca[at] = (gc_hsl16_t)hsl;
     s->cb[at] = (gc_hsl16_t)hsl;
     s->cc[at] = TORIDRAWHSL16_FLAT;
-    s->infos[at] = 0;
     s->model.face_count = at + 1;
     source_set_priority(s, at, prio);
     return at;
@@ -254,8 +252,8 @@ static struct ToriDraw_Camera
 camera(void)
 {
     struct ToriDraw_Camera cam = {
-        .proj_mode = TORIDRAW_PROJ_MODE_SCALE,
-        .proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT,
+        .projection_mode = TORIDRAW_PROJECTION_MODE_SCALE,
+        .projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT,
         .near_plane_z = 50,
     };
     return cam;
@@ -377,7 +375,7 @@ main(void)
         return 2;
     }
 
-    emblem_rgb = (toripixel_t)g_hsl16_to_rgb_table[HSL_EMBLEM];
+    emblem_rgb = (toripixel_t)g_hsl16_to_pixel_table[HSL_EMBLEM];
 
     /* 2. As converted: the priority wins over depth. */
     count = sort_faces(scene, hnd);

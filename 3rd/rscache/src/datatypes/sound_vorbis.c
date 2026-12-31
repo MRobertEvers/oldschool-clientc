@@ -1,8 +1,14 @@
 #include "sound_vorbis.h"
+#include "../forms/sound/sound_slots.h"
+#include "../rscache_alloc.h"
 
+#include <assert.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Byte-identical on every target, the browser included: no FMA. */
+#include "../rscache_fp_exact_begin.h"
 
 /* math.h only promises M_PI under _GNU_SOURCE / POSIX; MSVC never defines it. */
 #ifndef M_PI
@@ -85,7 +91,7 @@ bits_read(
             b->overrun = true;
             return value;
         }
-        value += ((b->data[b->byte_pos] >> b->bit_pos) & mask) << shift;
+        value += (int)((uint32_t)((b->data[b->byte_pos] >> b->bit_pos) & mask) << shift);
         b->bit_pos = 0;
         b->byte_pos++;
         shift += avail;
@@ -99,7 +105,7 @@ bits_read(
             b->overrun = true;
             return value;
         }
-        value += ((b->data[b->byte_pos] >> b->bit_pos) & mask) << shift;
+        value += (int)((uint32_t)((b->data[b->byte_pos] >> b->bit_pos) & mask) << shift);
         b->bit_pos += count;
     }
     return value;
@@ -229,7 +235,7 @@ codebook_build_tree(struct vorbis_codebook* book)
     int available[33];
     int next_free = 0;
 
-    codewords = calloc((size_t)(book->entries > 0 ? book->entries : 1), sizeof(int));
+    codewords = RSCACHE_CALLOC((size_t)(book->entries > 0 ? book->entries : 1), sizeof(int));
     if( !codewords )
         return false;
     memset(available, 0, sizeof(available));
@@ -243,7 +249,7 @@ codebook_build_tree(struct vorbis_codebook* book)
 
         if( length == 0 )
             continue;
-        bit = 1 << (32 - length);
+        bit = (int)(1u << (32 - length)); /* length 1: bit 31 */
         candidate = available[length];
         codewords[i] = candidate;
         if( (candidate & bit) != 0 )
@@ -259,7 +265,7 @@ codebook_build_tree(struct vorbis_codebook* book)
                 int mask;
                 if( candidate != held )
                     break;
-                mask = 1 << (32 - j);
+                mask = (int)(1u << (32 - j));
                 if( (held & mask) != 0 )
                 {
                     available[j] = available[j - 1];
@@ -277,10 +283,10 @@ codebook_build_tree(struct vorbis_codebook* book)
     }
 
     book->huffman_size = 8;
-    book->huffman = calloc((size_t)book->huffman_size, sizeof(int));
+    book->huffman = RSCACHE_CALLOC((size_t)book->huffman_size, sizeof(int));
     if( !book->huffman )
     {
-        free(codewords);
+        RSCACHE_FREE(codewords);
         return false;
     }
 
@@ -312,10 +318,10 @@ codebook_build_tree(struct vorbis_codebook* book)
                 int* grown;
                 while( node >= grown_size )
                     grown_size *= 2;
-                grown = realloc(book->huffman, (size_t)grown_size * sizeof(int));
+                grown = RSCACHE_REALLOC(book->huffman, (size_t)grown_size * sizeof(int));
                 if( !grown )
                 {
-                    free(codewords);
+                    RSCACHE_FREE(codewords);
                     return false;
                 }
                 memset(grown + book->huffman_size, 0,
@@ -329,18 +335,18 @@ codebook_build_tree(struct vorbis_codebook* book)
             next_free = node + 1;
     }
 
-    free(codewords);
+    RSCACHE_FREE(codewords);
     return true;
 }
 
 static void
 codebook_release(struct vorbis_codebook* book)
 {
-    free(book->lengths);
-    free(book->multiplicands);
-    free(book->vectors);
-    free(book->vector_pool);
-    free(book->huffman);
+    RSCACHE_FREE(book->lengths);
+    RSCACHE_FREE(book->multiplicands);
+    RSCACHE_FREE(book->vectors);
+    RSCACHE_FREE(book->vector_pool);
+    RSCACHE_FREE(book->huffman);
     memset(book, 0, sizeof(*book));
 }
 
@@ -356,7 +362,7 @@ codebook_decode(
     book->entries = bits_read(bits, 24);
     if( book->dimensions <= 0 || book->entries <= 0 || book->entries > (1 << 24) )
         return false;
-    book->lengths = calloc((size_t)book->entries, sizeof(int));
+    book->lengths = RSCACHE_CALLOC((size_t)book->entries, sizeof(int));
     if( !book->lengths )
         return false;
 
@@ -409,7 +415,7 @@ codebook_decode(
         if( lookup_values <= 0 )
             return false;
 
-        book->multiplicands = calloc((size_t)lookup_values, sizeof(int));
+        book->multiplicands = RSCACHE_CALLOC((size_t)lookup_values, sizeof(int));
         if( !book->multiplicands )
             return false;
         for( int i = 0; i < lookup_values; i++ )
@@ -418,8 +424,8 @@ codebook_decode(
             return false;
 
         book->vector_pool =
-            calloc((size_t)book->entries * (size_t)book->dimensions, sizeof(float));
-        book->vectors = calloc((size_t)book->entries, sizeof(float*));
+            RSCACHE_CALLOC((size_t)book->entries * (size_t)book->dimensions, sizeof(float));
+        book->vectors = RSCACHE_CALLOC((size_t)book->entries, sizeof(float*));
         if( !book->vector_pool || !book->vectors )
             return false;
         for( int i = 0; i < book->entries; i++ )
@@ -549,14 +555,14 @@ floor_release(struct vorbis_floor* floor)
     if( floor->class_subbook )
     {
         for( int i = 0; i < floor->class_count; i++ )
-            free(floor->class_subbook[i]);
-        free(floor->class_subbook);
+            RSCACHE_FREE(floor->class_subbook[i]);
+        RSCACHE_FREE(floor->class_subbook);
     }
-    free(floor->partition_class);
-    free(floor->class_dimensions);
-    free(floor->class_subclasses);
-    free(floor->class_masterbook);
-    free(floor->x_list);
+    RSCACHE_FREE(floor->partition_class);
+    RSCACHE_FREE(floor->class_dimensions);
+    RSCACHE_FREE(floor->class_subclasses);
+    RSCACHE_FREE(floor->class_masterbook);
+    RSCACHE_FREE(floor->x_list);
     memset(floor, 0, sizeof(*floor));
 }
 
@@ -574,7 +580,7 @@ floor_decode(
         return false; /* only floor type 1 exists in this corpus */
 
     floor->partition_count = bits_read(bits, 5);
-    floor->partition_class = calloc((size_t)(floor->partition_count + 1), sizeof(int));
+    floor->partition_class = RSCACHE_CALLOC((size_t)(floor->partition_count + 1), sizeof(int));
     if( !floor->partition_class )
         return false;
     for( int i = 0; i < floor->partition_count; i++ )
@@ -587,10 +593,10 @@ floor_decode(
     floor->class_count = class_max;
     if( class_max > 0 )
     {
-        floor->class_dimensions = calloc((size_t)class_max, sizeof(int));
-        floor->class_subclasses = calloc((size_t)class_max, sizeof(int));
-        floor->class_masterbook = calloc((size_t)class_max, sizeof(int));
-        floor->class_subbook = calloc((size_t)class_max, sizeof(int*));
+        floor->class_dimensions = RSCACHE_CALLOC((size_t)class_max, sizeof(int));
+        floor->class_subclasses = RSCACHE_CALLOC((size_t)class_max, sizeof(int));
+        floor->class_masterbook = RSCACHE_CALLOC((size_t)class_max, sizeof(int));
+        floor->class_subbook = RSCACHE_CALLOC((size_t)class_max, sizeof(int*));
         if( !floor->class_dimensions || !floor->class_subclasses || !floor->class_masterbook ||
             !floor->class_subbook )
             return false;
@@ -606,7 +612,7 @@ floor_decode(
         if( subclasses != 0 )
             floor->class_masterbook[i] = bits_read(bits, 8);
         subbook_count = 1 << subclasses;
-        floor->class_subbook[i] = calloc((size_t)subbook_count, sizeof(int));
+        floor->class_subbook[i] = RSCACHE_CALLOC((size_t)subbook_count, sizeof(int));
         if( !floor->class_subbook[i] )
             return false;
         for( int j = 0; j < subbook_count; j++ )
@@ -621,7 +627,7 @@ floor_decode(
         return false;
 
     floor->x_count = x_count;
-    floor->x_list = calloc((size_t)x_count, sizeof(int));
+    floor->x_list = RSCACHE_CALLOC((size_t)x_count, sizeof(int));
     if( !floor->x_list )
         return false;
     floor->x_list[0] = 0;
@@ -893,7 +899,7 @@ struct vorbis_residue
 static void
 residue_release(struct vorbis_residue* residue)
 {
-    free(residue->books);
+    RSCACHE_FREE(residue->books);
     memset(residue, 0, sizeof(*residue));
 }
 
@@ -913,7 +919,7 @@ residue_decode(
     if( residue->partition_size <= 0 || residue->classifications <= 0 )
         return false;
 
-    cascade = calloc((size_t)residue->classifications, sizeof(int));
+    cascade = RSCACHE_CALLOC((size_t)residue->classifications, sizeof(int));
     if( !cascade )
         return false;
     for( int i = 0; i < residue->classifications; i++ )
@@ -925,15 +931,15 @@ residue_decode(
         cascade[i] = high << 3 | low;
     }
 
-    residue->books = calloc((size_t)residue->classifications * 8, sizeof(int));
+    residue->books = RSCACHE_CALLOC((size_t)residue->classifications * 8, sizeof(int));
     if( !residue->books )
     {
-        free(cascade);
+        RSCACHE_FREE(cascade);
         return false;
     }
     for( int i = 0; i < residue->classifications * 8; i++ )
         residue->books[i] = (cascade[i >> 3] & 1 << (i & 7)) != 0 ? bits_read(bits, 8) : -1;
-    free(cascade);
+    RSCACHE_FREE(cascade);
     return !bits->overrun;
 }
 
@@ -950,8 +956,8 @@ struct vorbis_mapping
 static void
 mapping_release(struct vorbis_mapping* mapping)
 {
-    free(mapping->floor_of_submap);
-    free(mapping->residue_of_submap);
+    RSCACHE_FREE(mapping->floor_of_submap);
+    RSCACHE_FREE(mapping->residue_of_submap);
     memset(mapping, 0, sizeof(*mapping));
 }
 
@@ -970,8 +976,8 @@ mapping_decode(
     if( mapping->submap_count <= 0 || mapping->submap_count > 16 )
         return false;
 
-    mapping->floor_of_submap = calloc((size_t)mapping->submap_count, sizeof(int));
-    mapping->residue_of_submap = calloc((size_t)mapping->submap_count, sizeof(int));
+    mapping->floor_of_submap = RSCACHE_CALLOC((size_t)mapping->submap_count, sizeof(int));
+    mapping->residue_of_submap = RSCACHE_CALLOC((size_t)mapping->submap_count, sizeof(int));
     if( !mapping->floor_of_submap || !mapping->residue_of_submap )
         return false;
     for( int i = 0; i < mapping->submap_count; i++ )
@@ -1016,10 +1022,10 @@ struct RSCache_VorbisSetup
 static void
 window_tables_release(struct vorbis_window_tables* tables)
 {
-    free(tables->twiddle_a);
-    free(tables->twiddle_b);
-    free(tables->twiddle_c);
-    free(tables->bit_reverse);
+    RSCACHE_FREE(tables->twiddle_a);
+    RSCACHE_FREE(tables->twiddle_b);
+    RSCACHE_FREE(tables->twiddle_c);
+    RSCACHE_FREE(tables->bit_reverse);
     memset(tables, 0, sizeof(*tables));
 }
 
@@ -1035,10 +1041,10 @@ window_tables_build(
 
     if( n < 8 )
         return false;
-    tables->twiddle_a = calloc((size_t)half, sizeof(float));
-    tables->twiddle_b = calloc((size_t)half, sizeof(float));
-    tables->twiddle_c = calloc((size_t)quarter, sizeof(float));
-    tables->bit_reverse = calloc((size_t)eighth, sizeof(int));
+    tables->twiddle_a = RSCACHE_CALLOC((size_t)half, sizeof(float));
+    tables->twiddle_b = RSCACHE_CALLOC((size_t)half, sizeof(float));
+    tables->twiddle_c = RSCACHE_CALLOC((size_t)quarter, sizeof(float));
+    tables->bit_reverse = RSCACHE_CALLOC((size_t)eighth, sizeof(int));
     if( !tables->twiddle_a || !tables->twiddle_b || !tables->twiddle_c || !tables->bit_reverse )
         return false;
 
@@ -1089,7 +1095,7 @@ RSCache_VorbisSetupFree(struct RSCache_VorbisSetup* setup)
         mapping_release(&setup->mappings[i]);
     window_tables_release(&setup->window[0]);
     window_tables_release(&setup->window[1]);
-    free(setup);
+    RSCACHE_FREE(setup);
 }
 
 struct RSCache_VorbisSetup*
@@ -1101,9 +1107,10 @@ RSCache_VorbisSetupNewDecode(
     struct vorbis_bits bits;
     int count;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
-    setup = calloc(1, sizeof(*setup));
+    assert(data);
+    setup = RSCACHE_CALLOC(1, sizeof(*setup));
     if( !setup )
         return NULL;
     bits_init(&bits, (const uint8_t*)data, data_size);
@@ -1708,16 +1715,16 @@ RSCache_AudioSampleNew(
 
     if( sample_count < 0 )
         return NULL;
-    sample = calloc(1, sizeof(*sample));
+    sample = RSCACHE_CALLOC(1, sizeof(*sample));
     if( !sample )
         return NULL;
     sample->sample_rate = sample_rate;
     sample->sample_count = sample_count;
     sample->loop_end = sample_count;
-    sample->samples = calloc((size_t)(sample_count > 0 ? sample_count : 1), sizeof(int16_t));
+    sample->samples = RSCACHE_CALLOC((size_t)(sample_count > 0 ? sample_count : 1), sizeof(int16_t));
     if( !sample->samples )
     {
-        free(sample);
+        RSCACHE_FREE(sample);
         return NULL;
     }
     return sample;
@@ -1728,8 +1735,8 @@ RSCache_AudioSampleFree(struct RSCache_AudioSample* sample)
 {
     if( !sample )
         return;
-    free(sample->samples);
-    free(sample);
+    RSCACHE_FREE(sample->samples);
+    RSCACHE_FREE(sample);
 }
 
 static int
@@ -1741,30 +1748,61 @@ read_be32(
                  ((uint32_t)data[offset + 2] << 8) | (uint32_t)data[offset + 3]);
 }
 
-struct RSCache_AudioSample*
-RSCache_VorbisSampleNewDecode(
+/*
+ * A sample decode in steps (RSCache_VorbisSampleDecodeNew): what the one-call
+ * decode keeps in locals across its packet loop, kept here between steps.
+ */
+struct RSCache_VorbisSampleDecode
+{
+    const uint8_t* bytes; /* borrowed: the caller keeps the blob alive */
+    int data_size;
+    int cursor;
+    int packet;
+    int packet_count;
+    int written;
+    int out_capacity;
+    float* out;
+    struct vorbis_stream stream;
+    struct RSCache_AudioSample* sample;
+    /* Where the samples go: the sample's own, or the caller's (Into). */
+    int16_t* samples;
+    bool finished;
+    bool failed;
+};
+
+void
+RSCache_VorbisSampleDecodeFree(struct RSCache_VorbisSampleDecode* decode)
+{
+    if( !decode )
+        return;
+    RSCACHE_FREE(decode->stream.work);
+    RSCACHE_FREE(decode->stream.previous);
+    RSCACHE_FREE(decode->stream.classifications);
+    RSCACHE_FREE(decode->out);
+    RSCache_AudioSampleFree(decode->sample);
+    RSCACHE_FREE(decode);
+}
+
+struct RSCache_VorbisSampleDecode*
+RSCache_VorbisSampleDecodeNew(
     const struct RSCache_VorbisSetup* setup,
     const char* data,
     int data_size)
 {
     const uint8_t* bytes = (const uint8_t*)data;
-    struct RSCache_AudioSample* sample = NULL;
-    struct vorbis_stream stream;
-    float* out = NULL;
-    int out_capacity;
-    int cursor = 0;
+    struct RSCache_VorbisSampleDecode* decode;
     int sample_rate;
     int sample_count;
     int loop_start;
     int loop_end;
     bool loop = false;
     int packet_count;
-    int written = 0;
     int max_partitions = 0;
 
-    memset(&stream, 0, sizeof(stream));
-    if( !setup || !data || data_size < 20 )
+    if( data_size < 20 )
         return NULL;
+    assert(setup);
+    assert(data);
 
     sample_rate = read_be32(bytes, 0);
     sample_count = read_be32(bytes, 4);
@@ -1776,22 +1814,34 @@ RSCache_VorbisSampleNewDecode(
         loop = true;
     }
     packet_count = read_be32(bytes, 16);
-    cursor = 20;
 
     if( sample_rate <= 0 || sample_count < 0 || sample_count > (1 << 27) || packet_count < 0 ||
         packet_count > (1 << 22) )
         return NULL;
 
-    sample = RSCache_AudioSampleNew(sample_rate, sample_count);
-    if( !sample )
+    decode = RSCACHE_CALLOC(1, sizeof(*decode));
+    if( !decode )
         return NULL;
-    sample->loop_start = loop_start;
-    sample->loop_end = loop_end;
-    sample->loop = loop;
+    decode->bytes = bytes;
+    decode->data_size = data_size;
+    decode->cursor = 20;
+    decode->packet_count = packet_count;
 
-    stream.setup = setup;
-    stream.work = calloc((size_t)setup->blocksize_long, sizeof(float));
-    stream.previous = calloc((size_t)setup->blocksize_long, sizeof(float));
+    decode->sample = RSCACHE_CALLOC(1, sizeof(*decode->sample));
+    if( !decode->sample )
+    {
+        RSCache_VorbisSampleDecodeFree(decode);
+        return NULL;
+    }
+    decode->sample->sample_rate = sample_rate;
+    decode->sample->sample_count = sample_count;
+    decode->sample->loop_start = loop_start;
+    decode->sample->loop_end = loop_end;
+    decode->sample->loop = loop;
+
+    decode->stream.setup = setup;
+    decode->stream.work = RSCACHE_CALLOC((size_t)setup->blocksize_long, sizeof(float));
+    decode->stream.previous = RSCACHE_CALLOC((size_t)setup->blocksize_long, sizeof(float));
     for( int i = 0; i < setup->residue_count; i++ )
     {
         const struct vorbis_residue* residue = &setup->residues[i];
@@ -1800,78 +1850,149 @@ RSCache_VorbisSampleNewDecode(
         if( partitions > max_partitions )
             max_partitions = partitions;
     }
-    stream.classifications_size = max_partitions > 0 ? max_partitions : 1;
-    stream.classifications = calloc((size_t)stream.classifications_size, sizeof(int));
-    out_capacity = setup->blocksize_long;
-    out = calloc((size_t)out_capacity, sizeof(float));
-    if( !stream.work || !stream.previous || !stream.classifications || !out )
-        goto fail;
-
-    for( int i = 0; i < packet_count; i++ )
+    decode->stream.classifications_size = max_partitions > 0 ? max_partitions : 1;
+    decode->stream.classifications =
+        RSCACHE_CALLOC((size_t)decode->stream.classifications_size, sizeof(int));
+    decode->out_capacity = setup->blocksize_long;
+    decode->out = RSCACHE_CALLOC((size_t)decode->out_capacity, sizeof(float));
+    if( !decode->stream.work || !decode->stream.previous || !decode->stream.classifications ||
+        !decode->out )
     {
+        RSCache_VorbisSampleDecodeFree(decode);
+        return NULL;
+    }
+    return decode;
+}
+
+const struct RSCache_AudioSample*
+RSCache_VorbisSampleDecodeHead(const struct RSCache_VorbisSampleDecode* decode)
+{
+    assert(decode);
+    return decode->sample;
+}
+
+void
+RSCache_VorbisSampleDecodeInto(
+    struct RSCache_VorbisSampleDecode* decode,
+    int16_t* samples)
+{
+    assert(decode);
+    assert(samples);
+    assert(!decode->samples);
+    decode->samples = samples;
+}
+
+bool
+RSCache_VorbisSampleDecodeStep(
+    struct RSCache_VorbisSampleDecode* decode,
+    int frame_budget)
+{
+    int produced_this_step = 0;
+
+    assert(decode);
+    assert(frame_budget > 0);
+    if( decode->finished )
+        return true;
+    if( !decode->samples )
+    {
+        int const count = decode->sample->sample_count;
+
+        decode->sample->samples = RSCACHE_CALLOC((size_t)(count > 0 ? count : 1), sizeof(int16_t));
+        assert(decode->sample->samples);
+        decode->samples = decode->sample->samples;
+    }
+
+    /* At least one packet a step, then packets until the budget is met. */
+    while( decode->packet < decode->packet_count &&
+           (produced_this_step == 0 || produced_this_step < frame_budget) )
+    {
+        const uint8_t* bytes = decode->bytes;
         int length = 0;
         int chunk;
         int produced;
 
         do
         {
-            if( cursor >= data_size )
+            if( decode->cursor >= decode->data_size )
                 goto fail;
-            chunk = bytes[cursor++];
+            chunk = bytes[decode->cursor++];
             length += chunk;
         } while( chunk >= 255 );
-        if( length < 0 || cursor + length > data_size )
+        if( length < 0 || decode->cursor + length > decode->data_size )
             goto fail;
 
-        produced = vorbis_decode_packet(&stream, bytes + cursor, length, out, out_capacity);
-        cursor += length;
+        produced = vorbis_decode_packet(
+            &decode->stream, bytes + decode->cursor, length, decode->out, decode->out_capacity);
+        decode->cursor += length;
+        decode->packet++;
         if( produced < 0 )
             goto fail;
-        for( int j = 0; j < produced && written < sample_count; j++ )
+        for( int j = 0; j < produced && decode->written < decode->sample->sample_count; j++ )
         {
-            int value = (int)(out[j] * 32768.0f);
+            int value = (int)(decode->out[j] * 32768.0f);
             if( value > 32767 )
                 value = 32767;
             if( value < -32768 )
                 value = -32768;
-            sample->samples[written++] = (int16_t)value;
+            decode->samples[decode->written++] = (int16_t)value;
         }
+        /* A packet that produced nothing (the first) still counts as work. */
+        produced_this_step += produced > 0 ? produced : 1;
     }
-
-    free(stream.work);
-    free(stream.previous);
-    free(stream.classifications);
-    free(out);
-    return sample;
+    if( decode->packet >= decode->packet_count )
+    {
+        decode->finished = true;
+        /* A stream shorter than its header says ends in silence. */
+        memset(decode->samples + decode->written, 0,
+            (size_t)(decode->sample->sample_count - decode->written) * sizeof(*decode->samples));
+    }
+    return decode->finished;
 
 fail:
-    free(stream.work);
-    free(stream.previous);
-    free(stream.classifications);
-    free(out);
-    RSCache_AudioSampleFree(sample);
-    return NULL;
+    decode->finished = true;
+    decode->failed = true;
+    return true;
 }
 
+struct RSCache_AudioSample*
+RSCache_VorbisSampleDecodeTake(struct RSCache_VorbisSampleDecode* decode)
+{
+    struct RSCache_AudioSample* sample;
+
+    assert(decode);
+    assert(decode->finished);
+    if( decode->failed )
+        return NULL;
+    sample = decode->sample;
+    decode->sample = NULL;
+    return sample;
+}
+
+struct RSCache_AudioSample*
+RSCache_VorbisSampleNewDecode(
+    const struct RSCache_VorbisSetup* setup,
+    const char* data,
+    int data_size)
+{
+    struct RSCache_VorbisSampleDecode* decode = RSCache_VorbisSampleDecodeNew(setup, data, data_size);
+    struct RSCache_AudioSample* sample;
+
+    if( !decode )
+        return NULL;
+    while( !RSCache_VorbisSampleDecodeStep(decode, 1 << 30) )
+        ;
+    sample = RSCache_VorbisSampleDecodeTake(decode);
+    RSCache_VorbisSampleDecodeFree(decode);
+    return sample;
+}
+
+/* The packaging is a form: src/forms/sound/vorbis_embedded_v1.c. */
 struct RSCache_AudioSample*
 RSCache_VorbisEffectSampleNewDecode(
     const char* data,
     int data_size)
 {
-    struct RSCache_VorbisSetup* setup;
-    struct RSCache_AudioSample* sample;
-    int setup_size;
-
-    if( !data || data_size < 8 )
-        return NULL;
-    setup_size = read_be32((const uint8_t*)data, 0);
-    if( setup_size <= 0 || setup_size > data_size - 4 )
-        return NULL;
-    setup = RSCache_VorbisSetupNewDecode(data + 4, setup_size);
-    if( !setup )
-        return NULL;
-    sample =
-        RSCache_VorbisSampleNewDecode(setup, data + 4 + setup_size, data_size - 4 - setup_size);
-    RSCache_VorbisSetupFree(setup);
-    return sample;
+    return vorbis_embedded_v1_decode(data, data_size);
 }
+
+#include "../rscache_fp_exact_end.h"

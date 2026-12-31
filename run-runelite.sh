@@ -2,13 +2,21 @@
 # Run a boot manifest's world under the REAL OldSchool client: RuneLite, driving
 # the recompiled deob gamepack, against this repo's mock server.
 #
-#   ./run-runelite.sh                            manifest_osrs239.ini
-#   ./run-runelite.sh manifest_osrs239_rs2012.ini
+#   ./run-runelite.sh                            manifests/manifest_osrs239.ini
+#   ./run-runelite.sh manifests/manifest_osrs243.ini
 #   ./run-runelite.sh --stop | --status
 #   ./run-runelite.sh -- --developer-mode        args after -- go to RuneLite
+#   ./run-runelite.sh --live                     the live world: the NUC on the LAN
+#   ./run-runelite.sh --live=public              the live world through the public
+#                                                proxy (away from home)
+#   ./run-runelite.sh --live=<address>           the live world at another LAN address
+#
+# Live, sign in from the ToriRS sidebar panel (the plugin, tools/torirs_runelite/
+# torirs-plugin): it opens Chrome at the approval page, where the sign-in form is
+# the browser's own, so its password filler fills it.
 #
 # This is run-live.sh's counterpart: the same manifest selects the same cache,
-# the same lane bake and the same server script pack, and the only thing that
+# the same content bake and the same server script pack, and the only thing that
 # changes is which client draws the pixels. run-live.sh builds src/torirs and
 # (for osrs230/osrs239) links the server into it; here the client is a JVM
 # process that cannot be linked into anything, so the server runs beside it and
@@ -20,14 +28,18 @@
 #
 #   the gamepack     Deobfuscator/instr/src recompiled into an injected-client
 #                    jar. Checked for changes on every run and rebuilt when its
-#                    sources moved; then gated on instr/tools/verify_api.py,
-#                    because a dropped accessor is an AbstractMethodError inside
-#                    a plugin hours away from this build.
+#                    sources moved; then gated on instr/tools/verify_api.py and
+#                    instr/tools/verify_static_init.py. Both guard the same
+#                    thing: something the decompiler changed that javac accepts.
+#                    A dropped accessor is an AbstractMethodError inside a
+#                    plugin hours away from this build; a forward-referenced
+#                    static initialiser is a zero-length array that crashes
+#                    whenever the field is finally used.
 #   the RSA modulus  compiled into that jar. It has to be the manifest's
 #                    rsa_mod, which is the mock server's public key -- otherwise
 #                    the login block is encrypted to a key nothing here holds
 #                    and login fails with no useful message on either side.
-#   mock230          the world AND the JS5 cache server, on one socket (the
+#   ToriRSServer          the world AND the JS5 cache server, on one socket (the
 #                    client picks with its first byte: 14 game, 15 JS5).
 #   a jav_config     RuneLite takes no server address. It takes
 #                    `--jav_config=<URL>` and reads `codebase` out of it to
@@ -36,7 +48,7 @@
 #
 # The manifest's [net:boot] port is NOT the game port for an embed manifest --
 # there it is a placeholder for a transport that never binds (see
-# manifest_osrs239.ini). An OldSchool client cannot be handed an arbitrary port
+# manifests/manifest_osrs239.ini). An OldSchool client cannot be handed an arbitrary port
 # either: it derives one from the jav_config world id, as 40000 + world_id when
 # the environment is nonzero, and the fixed 43594 when it is zero. So an embed
 # manifest runs on 43594 (GAME_PORT= overrides) and only a transport=tcp
@@ -73,6 +85,7 @@ DO_BUILD_DEOB=auto
 DO_RECLAIM=yes
 SKIP_PREPARE="${TORIRS_NO_PREPARE:-0}"
 WANT_CLIENT=yes
+LIVE_HOST=''
 RL_ARGS=()
 
 # The header block, however long it has become — a line range goes stale the
@@ -87,6 +100,8 @@ while [ $# -gt 0 ]; do
         --build)      DO_BUILD_DEOB=force; shift ;;
         --no-build)   DO_BUILD_DEOB=never; shift ;;
         --keep)       DO_RECLAIM=no; shift ;;
+        --live)       LIVE_HOST=${TORIRS_RL_LIVE:-192.168.1.150}; shift ;;
+        --live=*)     LIVE_HOST=${1#--live=}; shift ;;
         --help|-h)    usage; exit 0 ;;
         -*)           echo "run-runelite: unknown option: $1 (try --help)" >&2; exit 1 ;;
         *)
@@ -98,7 +113,7 @@ ACTION=${ACTION:-run}
 
 # The default the header advertises, and the one everything below is verified
 # against. Any manifest whose [net:boot] rev is osrs239 works the same way.
-MANIFEST=${MANIFEST:-manifest_osrs239.ini}
+MANIFEST=${MANIFEST:-manifests/manifest_osrs242.ini}
 
 say()  { printf '%s\n' "$*"; }
 warn() { printf 'run-runelite: %s\n' "$*" >&2; }
@@ -139,9 +154,52 @@ SERVER_SCRIPTS=$(manifest_path "$RAW_SERVER_SCRIPTS")
 # The gamepack is one revision of one client. A manifest for any other era does
 # not become playable by pointing this launcher at it -- the cache format, the
 # packet numbering and the interface layouts all move together -- so say so here
-# rather than letting it fail as a login timeout.
-[ "$REV" = "osrs239" ] || die "this launcher is the revision-239 deob gamepack;
-    '$MANIFEST' is rev '$REV'. Use ./run-live.sh for it."
+# rather than letting it fail as a login timeout. Each revision is a deob tree
+# and the RuneLite release that shipped that client
+# (Deobfuscator/instr/NEW_REVISION.md brings up the next one):
+#
+#   osrs239  RuneLite 1.12.33  instr/src (hand-repaired, built by instr/build.sh)
+#   osrs242  RuneLite 1.13.6   instr/revisions/242 (regenerated by instr/tools/regen.sh)
+case "$REV" in
+    osrs239) INSTR_REV=239; RL_VERSION=${RL_VERSION:-1.12.33} ;;
+    osrs242) INSTR_REV=242; RL_VERSION=${RL_VERSION:-1.13.6} ;;
+    *) die "there is no deob gamepack for '$REV' ('$MANIFEST'): this launcher has
+    osrs239 and osrs242. Use ./run-live.sh for it." ;;
+esac
+CLIENT_REV=${REV#osrs}
+
+# LIVE: the gated ToriRS world on the NUC (TORIRS_RL_LIVE=<host|public>, or
+# --live). Nothing is started or prepared here. The client's sockets become
+# WebSockets carrying the cookies the ToriRS plugin signs in for
+# (Deobfuscator instr/revisions/242/instrumentation/TorirsNet.java reads them at
+# every connect): the sign-in gate's ticket, and through the public proxy the
+# IaP's session too. Both are approved in the browser (RFC 8628 device codes),
+# whose page is always the public https host: the gate's cookie is Secure, and
+# a browser keeps it from https only.
+LIVE_HOST=${TORIRS_RL_LIVE:-$LIVE_HOST}
+LIVE_PROPS=()
+if [ -n "$LIVE_HOST" ]; then
+    [ "$INSTR_REV" = 242 ] || die "--live needs the 242 gamepack (the 239 one has no gate transport)"
+    SKIP_PREPARE=1
+    LIVE_PAGE=${TORIRS_GATE_PAGE:-https://torirs.mrobertevers.com}
+    if [ "$LIVE_HOST" = public ]; then
+        GAME_HOST=torirs.mrobertevers.com
+        LIVE_WS=${TORIRS_WS:-wss://torirs.mrobertevers.com/ws}
+        LIVE_GATE=${TORIRS_GATE_BASE:-https://torirs.mrobertevers.com}
+        LIVE_PROPS=(-Dtorirs.iap="${TORIRS_IAP:-https://auth.mrobertevers.com}")
+    else
+        GAME_HOST=$LIVE_HOST
+        LIVE_WS=${TORIRS_WS:-ws://$LIVE_HOST:43594/ws}
+        LIVE_GATE=${TORIRS_GATE_BASE:-http://$LIVE_HOST:8088}
+    fi
+    LIVE_PROPS+=(-Dtorirs.ws="$LIVE_WS" -Dtorirs.gate.api="$LIVE_GATE" -Dtorirs.gate.page="$LIVE_PAGE")
+    # The world serves the torirs pair's client (pack/torirs: the pristine cache
+    # plus the world's own records and files). The client is seeded from the
+    # pristine one and fetches the groups whose CRC the server's reference
+    # tables disagree with -- into a directory of its own, so the local lane's
+    # copy never holds the live world's groups.
+    CACHEDIR=${CACHEDIR:-torirs242_live}
+fi
 [ -d "$CACHE_DIR" ] || die "no cache at '$CACHE_DIR' (the manifest's [cache:boot] dir=)"
 
 # ------------------------------------------------------------------- endpoint
@@ -154,7 +212,7 @@ else
     GAME_PORT=${GAME_PORT:-43594}
 fi
 GAME_HOST=${GAME_HOST:-${HOST:-127.0.0.1}}
-# `localhost` resolves to ::1 first on this machine and mock230 binds IPv4
+# `localhost` resolves to ::1 first on this machine and ToriRSServer binds IPv4
 # loopback only, so the manifest's spelling would cost a connection refused.
 if [ "$GAME_HOST" = localhost ]; then GAME_HOST=127.0.0.1; fi
 
@@ -183,21 +241,34 @@ esac
 # The client keeps its own on-disk cache under ~/jagexcache/<cachedir>, and a
 # client of one revision reading a cache another wrote fails on the first
 # archive whose format moved -- so never 'oldschool' (the live client's), and
-# never one lane's directory for another lane's bake. The pristine cache keeps
+# never one cache's directory for another cache's bake. The pristine cache keeps
 # the name RUNNING.md and run-osrs239.sh already seeded, so the common case
 # reuses a copy that is already on disk.
 case "$(basename "$CACHE_DIR")" in
     cache.osrs239) CACHEDIR=${CACHEDIR:-torirs239} ;;
-    *) CACHEDIR=${CACHEDIR:-torirs239_$(basename "$CACHE_DIR" | sed 's/^cache\.osrs239\.//; s/^cache\.//; s/[^A-Za-z0-9_.-]/_/g')} ;;
+    cache.osrs242) CACHEDIR=${CACHEDIR:-torirs242} ;;
+    *) CACHEDIR=${CACHEDIR:-torirs${CLIENT_REV}_$(basename "$CACHE_DIR" | sed 's/^cache\.osrs[0-9]*\.//; s/^cache\.//; s/[^A-Za-z0-9_.-]/_/g')} ;;
 esac
 SEEDED="$HOME/jagexcache/$CACHEDIR/LIVE"
 
 RUNDIR=${RUNDIR:-$ROOT/build/run-runelite}
 DEOB=${DEOB_REPO:-$HOME/Documents/git_repos/Deobfuscator}
-RL_REPO=${RL_REPO:-$HOME/.runelite/repository2}
-RL_VERSION=${RL_VERSION:-1.12.33}
-INSTR_JAR=${INJECTED_CLIENT_JAR:-$DEOB/instr/build/out/injected-client-$RL_VERSION-instr.jar}
-PATCHED_DIR=${PATCHED_DIR:-$ROOT/build/rl239}
+RL_VERSION_U=$(printf '%s' "$RL_VERSION" | tr . _)
+if [ "$INSTR_REV" = 239 ]; then
+    RL_REPO=${RL_REPO:-$HOME/.runelite/repository2}
+    INSTR_JAR=${INJECTED_CLIENT_JAR:-$DEOB/instr/build/out/injected-client-$RL_VERSION-instr.jar}
+    # what instr/build.sh compiles from, for the staleness test
+    DEOB_SOURCES="$DEOB/instr/src $DEOB/instr/prebuilt $DEOB/instr/build.sh"
+else
+    # A repository of this release's jars alone (tools/torirs_runelite/fetch_repository.py):
+    # ~/.runelite/repository2 holds every release RuneLite ever ran, side by side.
+    RL_REPO=${RL_REPO:-$ROOT/build/runelite-$RL_VERSION/repository2}
+    INSTR_JAR=${INJECTED_CLIENT_JAR:-$DEOB/instr/build$INSTR_REV/out/injected-client-$RL_VERSION-instr.jar}
+    # what instr/tools/regen.sh regenerates the tree from
+    DEOB_SOURCES="$DEOB/instr/revisions/$INSTR_REV $DEOB/instr/tools $DEOB/instr/build.sh"
+fi
+DEOB_TMP=$DEOB/tmp/deob_run_rl$RL_VERSION_U
+PATCHED_DIR=${PATCHED_DIR:-$ROOT/build/rl$CLIENT_REV}
 PATCHED_CLIENT=$PATCHED_DIR/client-$RL_VERSION.jar
 JAVA_HOME=${JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home}
 
@@ -261,27 +332,27 @@ esac
 # first (what everyone commits to), then checkouts under build/. This is the one
 # thing duplicated from that file, because the bake below is a child process and
 # cannot export a variable back to this one.
-content_tree_has_lanes() {
-    [ -d "$1/ported/scape2009_summoning" ] && [ -d "$1/ported/rs2012_qbd_td" ]
+content_tree_ok() {
+    [ -f "$1/meta.ini" ] && [ -d "$1/pack" ]
 }
-if [ -z "${MOCK230_CONTENT_DIR:-}" ]; then
-    for candidate in OSRS-Content/osrs239-content build/*/osrs239-content; do
-        if content_tree_has_lanes "$candidate"; then
-            MOCK230_CONTENT_DIR=$(cd "$candidate" && pwd)
+if [ -z "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
+    for candidate in OSRS-Content/osrs-content build/*/osrs-content; do
+        if content_tree_ok "$candidate"; then
+            TORIRSSERVER_CONTENT_DIR=$(cd "$candidate" && pwd)
             break
         fi
     done
 fi
-if [ -n "${MOCK230_CONTENT_DIR:-}" ]; then
-    # MOCK230_CONTENT_DIR is the BUILD side, MOCK230_CONTENT the RUNTIME side.
+if [ -n "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
+    # TORIRSSERVER_CONTENT_DIR is the BUILD side, TORIRSSERVER_CONTENT the RUNTIME side.
     # Setting only the first compiles script.dat into one tree and boots
     # another's -- see run-live.sh.
-    export MOCK230_CONTENT_DIR MOCK230_CONTENT="$MOCK230_CONTENT_DIR"
+    export TORIRSSERVER_CONTENT_DIR TORIRSSERVER_CONTENT="$TORIRSSERVER_CONTENT_DIR"
 fi
 
-# The lane cache bake and the server script pack are run-live.sh's, invoked
+# The content cache bake and the server script pack are run-live.sh's, invoked
 # rather than reimplemented: a live server loads whatever script.dat was last
-# compiled, and a lane cache is written by nothing else, so a launcher that
+# compiled, and the content bake is written by nothing else, so a launcher that
 # skips this runs today's client against last week's content and reports
 # nothing. TORIRS_FORCE_SCRIPT_BUILD / TORIRS_FORCE_CACHE_BAKE / TORIRS_NO_CACHE_BAKE
 # all still apply -- they are read on that side.
@@ -305,6 +376,14 @@ TOOLCHAIN_DIR=${TOOLCHAIN_DIR:-$ROOT/toolchains/unpacked}
 
 have_java()    { [ -x "$JAVA_HOME/bin/java" ] && [ -x "$JAVA_HOME/bin/javac" ]; }
 have_rl_repo() { [ -f "$RL_REPO/client-$RL_VERSION.jar" ]; }
+
+# A pinned release whose bootstrap is kept in tools/torirs_runelite/ is fetched, hashes
+# checked, into its own repository rather than taken from the vendored zip
+# (which holds 1.12.33, the 239 client, only).
+if ! have_rl_repo && [ -f "tools/torirs_runelite/bootstrap-$RL_VERSION.json" ]; then
+    say "runelite: fetching RuneLite $RL_VERSION's jars into $RL_REPO (once)…"
+    python3 tools/torirs_runelite/fetch_repository.py "$RL_VERSION" "$RL_REPO" || die "RuneLite $RL_VERSION fetch failed"
+fi
 
 if ! have_java || ! have_rl_repo; then
     if [ ! -d "$TOOLCHAIN_DIR" ] && [ -f "$TOOLCHAIN_ZIP" ]; then
@@ -338,7 +417,6 @@ have_java || die "no JDK at $JAVA_HOME (set JAVA_HOME, or unzip $TOOLCHAIN_ZIP)"
 # inside the Deobfuscator checkout -- outputs of a decompile run, not of the
 # repository. Restore them from the vendored copies rather than failing several
 # hundred javac errors deep in a build whose classpath is simply short one jar.
-DEOB_TMP=$DEOB/tmp/deob_run_rl1_12_33
 for _jar in "runelite-api-$RL_VERSION-runtime.jar" gamepack-deob.jar; do
     if [ ! -f "$DEOB_TMP/$_jar" ] && [ -f "$TOOLCHAIN_DIR/deob/$_jar" ]; then
         say "staging $_jar into $DEOB_TMP"
@@ -351,11 +429,11 @@ done
 # not of the launch: it has to be checked before the staleness test, because
 # changing it is a source edit that then has to be compiled.
 if [ -n "$RSA_MOD" ]; then
-    HAVE_MOD=$(python3 "$DEOB/instr/tools/set_modulus.py" --show 2>/dev/null | tail -1 | tr -d '[:space:]' || true)
+    HAVE_MOD=$(INSTR_REV=$INSTR_REV python3 "$DEOB/instr/tools/set_modulus.py" --show 2>/dev/null | tail -1 | tr -d '[:space:]' || true)
     if [ "$HAVE_MOD" != "$RSA_MOD" ]; then
         if [ "${TORIRS_RL_SET_MODULUS:-0}" = 1 ]; then
             say "gamepack key != manifest rsa_mod — repointing it at this manifest"
-            python3 "$DEOB/instr/tools/set_modulus.py" "$RSA_MOD"
+            INSTR_REV=$INSTR_REV python3 "$DEOB/instr/tools/set_modulus.py" "$RSA_MOD"
             DO_BUILD_DEOB=force
         else
             die "the gamepack encrypts its login block with a key this server cannot read.
@@ -363,7 +441,7 @@ if [ -n "$RSA_MOD" ]; then
     manifest: $RSA_MOD
     Fix it (a source edit in $DEOB, idempotent) with either:
         TORIRS_RL_SET_MODULUS=1 $0 $MANIFEST
-        python3 $DEOB/instr/tools/set_modulus.py $RSA_MOD"
+        INSTR_REV=$INSTR_REV python3 $DEOB/instr/tools/set_modulus.py $RSA_MOD"
         fi
     fi
 fi
@@ -377,8 +455,10 @@ deob_stale() {
     fi
     [ -f "$INSTR_JAR" ] || return 0
     local newer
-    newer=$(find "$DEOB/instr/src" "$DEOB/instr/prebuilt" "$DEOB/instr/build.sh" \
-        -newer "$INSTR_JAR" -print -quit 2>/dev/null || true)
+    # shellcheck disable=SC2086  # a word-split list of paths
+    # Files only: running any instr tool rewrites a __pycache__ directory, and
+    # counting that set off a several-minute regen for nothing.
+    newer=$(find $DEOB_SOURCES -type f -newer "$INSTR_JAR" -not -path '*/__pycache__/*' -print -quit 2>/dev/null || true)
     [ -n "$newer" ]
 }
 
@@ -386,15 +466,38 @@ if [ "$DO_BUILD_DEOB" = never ]; then
     [ -f "$INSTR_JAR" ] || die "no gamepack jar: $INSTR_JAR (drop --no-build)"
 elif deob_stale; then
     say "deob sources changed — rebuilding the gamepack…"
-    ( cd "$DEOB" && VERSION="$RL_VERSION" RL_REPO="$RL_REPO" JAVA_HOME="$JAVA_HOME" \
-        ./instr/build.sh ) || die "gamepack build failed"
+    if [ "$INSTR_REV" = 239 ]; then
+        ( cd "$DEOB" && VERSION="$RL_VERSION" RL_REPO="$RL_REPO" JAVA_HOME="$JAVA_HOME" \
+            ./instr/build.sh ) || die "gamepack build failed"
+    else
+        # Every repair and hook of this revision is code in instr/revisions/<rev>,
+        # so its tree is regenerated, not edited: decompile, patch, type, hook,
+        # build (a few minutes). MODULUS is this manifest's key.
+        ( cd "$DEOB" && INSTR_REV="$INSTR_REV" RL_REPO="$RL_REPO" JAVA_HOME="$JAVA_HOME" \
+            MODULUS="${RSA_MOD:-}" ./instr/tools/regen.sh ) > "$RUNDIR/regen$INSTR_REV.log" 2>&1 \
+            || { tail -30 "$RUNDIR/regen$INSTR_REV.log" >&2; die "gamepack regen failed — $RUNDIR/regen$INSTR_REV.log"; }
+        grep -q 'API surface complete' "$RUNDIR/regen$INSTR_REV.log" \
+            || { tail -30 "$RUNDIR/regen$INSTR_REV.log" >&2; die "gamepack regen did not pass its gates — $RUNDIR/regen$INSTR_REV.log"; }
+        touch "$INSTR_JAR"
+    fi
     # The gate. RuneLite's injector adds ACC_BRIDGE|ACC_SYNTHETIC forwarders
     # that carry the whole plugin-facing API; every decompiler hides them, and a
     # jar missing one starts, renders, and then kills a plugin with an
     # AbstractMethodError nowhere near this build.
     if [ -x "$DEOB/instr/tools/verify_api.py" ]; then
-        ( cd "$DEOB" && python3 instr/tools/verify_api.py ) \
+        ( cd "$DEOB" && INSTR_REV=$INSTR_REV python3 instr/tools/verify_api.py ) \
             || die "API surface incomplete — see the census above"
+    fi
+    # The second gate, and it is the same shape of problem: something the
+    # decompiler changed that javac accepts. CFR orders fields its own way and
+    # folds <clinit> into the declarations, so a field initialised from one
+    # declared below it gets qualified as `Self.later` -- legal Java that reads
+    # the DEFAULT value. class70's nine draw arrays came out four int[0] and
+    # five int[50] that way, and the first npc to say anything overhead killed
+    # the client in Statics.method6709 with an index-0-of-length-0.
+    if [ -x "$DEOB/instr/tools/verify_static_init.py" ]; then
+        ( cd "$DEOB" && INSTR_REV=$INSTR_REV python3 instr/tools/verify_static_init.py ) \
+            || die "forward-referenced static initialiser — see the list above"
     fi
 else
     say "gamepack is up to date ($INSTR_JAR)"
@@ -403,18 +506,18 @@ fi
 
 # RuneLite's own client jar needs two edits, and neither is a setting: it
 # refuses a jav_config host that is not .jagex.com/.runescape.com, and it is
-# signed, so the edit means unsigning it. Produced once into build/rl239 and
+# signed, so the edit means unsigning it. Produced once into build/rl<rev> and
 # left alone afterwards -- it does not depend on the deob sources.
 if [ ! -f "$PATCHED_CLIENT" ]; then
-    say "patching RuneLite's client jar (host allowlist) into $PATCHED_DIR…"
-    STOCK_INJECTED=$DEOB/tmp/deob_run_rl1_12_33/injected-client-$RL_VERSION.jar
+    say "patching RuneLite's client jar (host allowlist) into ${PATCHED_DIR}…"
+    STOCK_INJECTED=$DEOB_TMP/injected-client-$RL_VERSION.jar
     [ -f "$STOCK_INJECTED" ] || STOCK_INJECTED=$RL_REPO/injected-client-$RL_VERSION.jar
     [ -f "$STOCK_INJECTED" ] || STOCK_INJECTED=$TOOLCHAIN_DIR/deob/injected-client-$RL_VERSION.jar
     [ -f "$STOCK_INJECTED" ] || die "no stock injected-client-$RL_VERSION.jar to patch beside
-    (looked in $DEOB/tmp/deob_run_rl1_12_33, $RL_REPO and $TOOLCHAIN_DIR/deob)"
+    (looked in $DEOB_TMP, $RL_REPO and $TOOLCHAIN_DIR/deob)"
     [ -f "$RL_REPO/client-$RL_VERSION.jar" ] \
         || die "no $RL_REPO/client-$RL_VERSION.jar — RuneLite $RL_VERSION is the
-    revision-239 release; 1.12.34 and later ship a rev-240 client."
+    revision-$CLIENT_REV release (1.12.33 ships 239, 1.13.6 ships 242)."
     python3 tools/runelite_patch.py \
         --jar "$STOCK_INJECTED" \
         --client-jar "$RL_REPO/client-$RL_VERSION.jar" \
@@ -431,6 +534,26 @@ fi
 # sweep in only the libraries.
 [ -d "$RL_REPO" ] || die "no RuneLite jar repository at $RL_REPO (set RL_REPO)"
 CP="$PATCHED_CLIENT:$INSTR_JAR"
+
+# The ToriRS plugin (tools/torirs_runelite/torirs-plugin): the live world's sign-in
+# panel. RuneLite's core plugin scan walks the whole classpath under
+# net.runelite.client.plugins, so a jar of its own here is all it takes.
+# Rebuilt when a source is newer than the jar.
+if [ "$INSTR_REV" != 239 ]; then
+    PLUGIN_SRC=$ROOT/tools/torirs_runelite/torirs-plugin/src
+    PLUGIN_JAR=$PATCHED_DIR/torirs-plugin.jar
+    if [ ! -f "$PLUGIN_JAR" ] || [ -n "$(find "$PLUGIN_SRC" -newer "$PLUGIN_JAR" -name '*.java' -print -quit)" ]; then
+        say "building the ToriRS plugin -> $PLUGIN_JAR"
+        rm -rf "$PATCHED_DIR/torirs-plugin-classes"
+        mkdir -p "$PATCHED_DIR/torirs-plugin-classes"
+        "$JAVA_HOME/bin/javac" -proc:none --release 11 -nowarn \
+            -cp "$PATCHED_CLIENT:$RL_REPO/runelite-api-$RL_VERSION-runtime.jar:$RL_REPO/gson-2.8.5.jar:$RL_REPO/javax.inject-1.jar:$RL_REPO/guice-4.1.0-no_aop.jar" \
+            -d "$PATCHED_DIR/torirs-plugin-classes" $(find "$PLUGIN_SRC" -name '*.java') \
+            || die "the ToriRS plugin does not compile"
+        "$JAVA_HOME/bin/jar" cf "$PLUGIN_JAR" -C "$PATCHED_DIR/torirs-plugin-classes" . || die "jar failed"
+    fi
+    CP="$CP:$PLUGIN_JAR"
+fi
 API_JAR=$RL_REPO/runelite-api-$RL_VERSION-runtime.jar
 [ -f "$API_JAR" ] || die "no $API_JAR"
 CP="$CP:$API_JAR"
@@ -446,7 +569,7 @@ done
 # Required, not an optimisation: the client fetches reference tables over JS5
 # and then reads GROUPS from its own on-disk cache, so an unseeded one stalls on
 # the first group with no error. Re-seeded when the served cache is newer --
-# a lane rebake otherwise leaves the client reading the previous bake's groups.
+# a rebake otherwise leaves the client reading the previous bake's groups.
 seed_cache() {
     local src=$CACHE_DIR/main_file_cache.dat2
     [ -f "$src" ] || die "no $src to seed the client cache from"
@@ -502,16 +625,16 @@ start_server() {
     # path builds. The outer environment may carry OPT/MEMTRACE/sanitizer
     # variables for some other experiment; it must not decide which binary this
     # launcher then looks for.
-    local bin=${TORIRS_MOCK_BIN:-src/build_opt/mock230}
+    local bin=${TORIRS_MOCK_BIN:-src/build_opt/torirsserver}
     if [ -z "${TORIRS_MOCK_BIN:-}" ]; then
         say "building the native mock server…"
         make -C src PLATFORM=native OPT=1 MEMTRACE=0 ENABLE_ASAN=0 ENABLE_UBSAN=0 \
-            TORIDRAW_NO_SIMD=0 TORIDRAW_OPT=0 EMBED_SERVER=0 mock230 >/dev/null \
-            || die "mock230 build failed"
+            TORIDRAW_NO_SIMD=0 TORIDRAW_OPT=0 EMBED_SERVER=0 ToriRSServer >/dev/null \
+            || die "ToriRSServer build failed"
     fi
     [ -x "$bin" ] || die "mock binary '$bin' is not executable"
 
-    say "starting mock230 on $GAME_PORT (world + JS5, cache $CACHE_DIR)…"
+    say "starting ToriRSServer on $GAME_PORT (world + JS5, cache $CACHE_DIR)…"
     # ONE cache: the world reads the same directory JS5 serves. The two used to
     # differ (world on the bake, the client served pristine), which meant the
     # world acted on config values no connected client had.
@@ -519,11 +642,12 @@ start_server() {
     # nohup: an agent/CI command runner closes its pseudo-terminal as soon as
     # this script's foreground job ends, and without it every child takes the
     # same SIGHUP -- a healthy stack that looks like a crash a few lines in.
-    nohup env MOCK230_CACHE="$CACHE_DIR" \
-        ${SERVER_SCRIPTS:+MOCK230_SCRIPTS="$SERVER_SCRIPTS"} \
-        MOCK230_REV=osrs239 MOCK230_VERBOSE=1 \
-        MOCK230_JS5_REV="${CLIENT_VERSION:-239}" MOCK230_JS5_CACHE="$CACHE_DIR" \
-        "$bin" "$GAME_PORT" --rev osrs239 \
+    nohup env TORIRSSERVER_CACHE="$CACHE_DIR" \
+        ${SERVER_SCRIPTS:+TORIRSSERVER_SCRIPTS="$SERVER_SCRIPTS"} \
+        TORIRSSERVER_REV="$REV" TORIRSSERVER_VERBOSE=1 \
+        TORIRSSERVER_DEV="${TORIRSSERVER_DEV:-1}" \
+        TORIRSSERVER_JS5_REV="${CLIENT_VERSION:-$CLIENT_REV}" TORIRSSERVER_JS5_CACHE="$CACHE_DIR" \
+        "$bin" "$GAME_PORT" --rev "$REV" \
         > "$(logfile server)" 2>&1 < /dev/null &
     echo $! > "$(pidfile server)"
     # The boot reads the cache, the content tree and the script pack: tens of
@@ -542,10 +666,15 @@ start_javconfig() {
         say "jav_config: already listening on $JAV_PORT (--keep)"
         return 0
     fi
-    say "starting jav_config on $JAV_PORT (codebase $GAME_HOST, world $WORLD_ID, env $ENVIRONMENT)…"
+    # Live, the codebase is loopback: TorirsNet sends every socket to the
+    # WebSocket URL whatever host the client resolves, and the patched
+    # ClientLoader accepts only a codebase ending in .0.0.1.
+    local codebase=$GAME_HOST
+    [ -z "$LIVE_HOST" ] || codebase=127.0.0.1
+    say "starting jav_config on $JAV_PORT (codebase $codebase, world $WORLD_ID, env $ENVIRONMENT)…"
     nohup python3 "$ROOT/tools/torirs_javconfig.py" \
-        --host "$GAME_HOST" --port "$JAV_PORT" \
-        --revision "${CLIENT_VERSION:-239}" --world-id "$WORLD_ID" \
+        --host "$codebase" --port "$JAV_PORT" \
+        --revision "${CLIENT_VERSION:-$CLIENT_REV}" --world-id "$WORLD_ID" \
         --environment "$ENVIRONMENT" --cachedir "$CACHEDIR" \
         > "$(logfile javconfig)" 2>&1 < /dev/null &
     echo $! > "$(pidfile javconfig)"
@@ -583,6 +712,7 @@ say "run-runelite: cache      $CACHE_DIR  (client copy $SEEDED)"
 say "run-runelite: gamepack   $INSTR_JAR"
 say "run-runelite: client     $PATCHED_CLIENT"
 say "run-runelite: server     $GAME_HOST:$GAME_PORT   logs $RUNDIR"
+[ -z "$LIVE_HOST" ] || say "run-runelite: live       $LIVE_WS — sign in from the ToriRS sidebar panel"
 say ""
 
 # RuneLite runs in the FOREGROUND, and deliberately not through exec: exec would
@@ -592,23 +722,58 @@ say ""
 # with nobody in it.
 #
 # --add-exports is not optional on macOS: without it the JVM dies in
-# OSXFullScreenAdapter with an IllegalAccessError nowhere near the game. -ea is
-# required for --developer-mode, which is a fatal dialog without it. JCTL is the
+# OSXFullScreenAdapter with an IllegalAccessError nowhere near the game. JCTL is the
 # control channel (see the header); JPROF's stage timers stay off unless asked.
+# Plugin Hub plugins (Quest Helper, ...) load as in a normal RuneLite. Safe
+# mode -- no hub plugins, no GPU -- came from the C-vs-Java perf study's
+# harness, which wanted a bare client to time; TORIRS_RL_SAFE_MODE=1 (or
+# `-- --safe-mode`) still asks for it.
+SAFE_MODE=()
+[ "${TORIRS_RL_SAFE_MODE:-0}" = 1 ] && SAFE_MODE=(--safe-mode)
+
+# The JVM RuneLite itself runs on, with the arguments RuneLite itself passes.
+# RuneLite.app ships Temurin 17 and starts the client in-process with the
+# bootstrap's clientJvm17[Mac]Arguments; launched instead on our JDK 21 with a
+# hand-picked set, the macOS window chrome came up wrong on some launches -- no
+# title bar, the canvas under where it should be, every click offset by its
+# height. The gamepack is compiled for 17 (Deobfuscator instr/build.sh) so it
+# loads there. TORIRS_RL_JAVA names another java; without RuneLite.app (or for
+# the 239 lane, whose release has no pinned bootstrap) it is $JAVA_HOME's.
+RL_JAVA=${TORIRS_RL_JAVA:-}
+RL_JVM_ARGS=()
+BOOTSTRAP=tools/torirs_runelite/bootstrap-$RL_VERSION.json
+if [ -f "$BOOTSTRAP" ]; then
+    if [ -z "$RL_JAVA" ] && [ -x /Applications/RuneLite.app/Contents/Resources/jre/bin/java ]; then
+        RL_JAVA=/Applications/RuneLite.app/Contents/Resources/jre/bin/java
+    fi
+    key=clientJvm17Arguments
+    [ "$(uname -s)" = Darwin ] && key=clientJvm17MacArguments
+    while IFS= read -r arg; do RL_JVM_ARGS+=("$arg"); done < <(python3 -c '
+import json, sys
+for a in json.load(open(sys.argv[1])).get(sys.argv[2], []): print(a)' "$BOOTSTRAP" "$key")
+fi
+RL_JAVA=${RL_JAVA:-$JAVA_HOME/bin/java}
+# -ea only for --developer-mode, which is a fatal dialog without it; RuneLite
+# runs without assertions.
+ASSERTS=()
+case " ${RL_ARGS[*]-} " in *" --developer-mode "*) ASSERTS=(-ea) ;; esac
+say "run-runelite: java       $RL_JAVA"
 RC=0
 env \
     JCTL="${JCTL:-1}" JCTL_PORT="${JCTL_PORT:-43601}" \
     ${JPROF:+JPROF="$JPROF"} ${JPROF_CSV:+JPROF_CSV="$JPROF_CSV"} \
     ${JPROF_WINDOW:+JPROF_WINDOW="$JPROF_WINDOW"} \
-    "$JAVA_HOME/bin/java" -ea \
+    "$RL_JAVA" ${ASSERTS[@]+"${ASSERTS[@]}"} \
+    ${RL_JVM_ARGS[@]+"${RL_JVM_ARGS[@]}"} \
     ${JAVA_EXTRA_OPTS:-} \
+    ${LIVE_PROPS[@]+"${LIVE_PROPS[@]}"} \
     --add-exports java.desktop/com.apple.eawt=ALL-UNNAMED \
     --add-exports java.desktop/sun.awt=ALL-UNNAMED \
     --add-exports java.desktop/sun.java2d=ALL-UNNAMED \
     -cp "$CP" \
     net.runelite.client.RuneLite \
     --jav_config="http://127.0.0.1:$JAV_PORT/jav_config.ws" \
-    --safe-mode \
+    ${SAFE_MODE[@]+"${SAFE_MODE[@]}"} \
     ${RL_ARGS[@]+"${RL_ARGS[@]}"} 2>&1 | tee "$(logfile client)" || RC=$?
 
 say ""

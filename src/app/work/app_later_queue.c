@@ -1,0 +1,358 @@
+/*
+ * THE LATER QUEUE: work nobody waits for. A task is put on it here, and it is run here: a unit at a
+ * time, while the frame's ledger says that there is room.
+ *
+ * One translation unit of the App layer (app/app_internal.h). The rule is in app/work/app_work.h.
+ */
+
+#include "app/app_internal.h"
+#include "task/workers/task_workers.h"
+#include "telemetry/telemetry.h"
+
+#include <assert.h>
+
+void
+App_WorkLater(
+    struct App* app,
+    struct ToriRS_Task* task)
+{
+    assert(app);
+    assert(task);
+    assert(app->later_queue.queue);
+    assert(app->later_queue.queue->later);
+    /* THE ONE PLACE a later task is queued: the later queue.
+     * Nothing awaits it, so nothing holds a frame for it:
+     * the queue's one slice a frame, after the draw, steps every ready task
+     * at least once and goes round again while the slice lasts. What it
+     * awaits by Task_Spawn or inline goes with it; what it asks the assets
+     * table for does not -- those are table loads on the load queue,
+     * always pumped, and it simply waits on them. It never changes queue. */
+    ToriRS_TaskQueue_Add(app->later_queue.queue, task);
+}
+
+void
+App_WorkLaterSave(
+    struct App* app,
+    struct ToriRS_Task* task)
+{
+    assert(app);
+    assert(task);
+    task->finish_at_exit = 1;
+    App_WorkLater(app, task);
+}
+
+/* The root of `task`'s tree: up its parent links (join_parent: the task
+ * awaiting it; inline_parent: the task running it inline) to the queued task
+ * nothing on the queue awaits. */
+static struct ToriRS_Task const*
+app_tree_root(struct ToriRS_Task const* task)
+{
+    assert(task);
+    for( int hops = 0; hops < 256; hops++ )
+    {
+        if( task->join_parent )
+            task = task->join_parent;
+        else if( task->inline_parent )
+            task = task->inline_parent;
+        else
+            break;
+    }
+    return task;
+}
+
+/* Is `task` in the tree of a later SAVE (App_WorkLaterSave marked its
+ * root: ToriRS_Task::finish_at_exit)? */
+static int
+app_later_save_has(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    (void)ud;
+    return app_tree_root(task)->finish_at_exit;
+}
+
+static int
+app_later_save_count(struct App const* app)
+{
+    int n = 0;
+
+    for( struct ToriRS_Task const* t = app->later_queue.queue->head; t; t = t->next )
+        if( app_later_save_has(NULL, t) )
+            n++;
+    return n;
+}
+
+void
+App_WorkLaterSavesFinish(struct App* app)
+{
+    int left = 0;
+
+    assert(app);
+    assert(app->later_queue.queue);
+    /* At exit: the later SAVES (App_WorkLaterSave) are run to their end
+     * here, with no limit -- before the later queue every later task
+     * ran to a standstill in the frame that queued it, and a save queued in
+     * the last frame must still reach the disk. Nothing else: reads,
+     * continuations, launches and the world job are left to the teardown,
+     * and the load queue is not pumped (a save waits on its own write,
+     * not on a table load). */
+    left = app_later_save_count(app);
+    if( left > 0 )
+        (void)TaskRunner_RunTree(&app->later_queue, app_later_save_has, NULL, &left);
+    /* It stopped with both queues still: whatever is left waits on what
+     * nothing here can answer. */
+    left = app_later_save_count(app);
+    if( left > 0 )
+        TORIRS_LOG("app: %d later task(s) unfinished at exit\n", left);
+}
+
+/*
+ * DETERMINISTIC MODE: a run whose frames are not the wall clock's
+ * (App_FrameLocked: `--unlocked`, every TORIRS_MAX_FRAMES run -- the
+ * conformance gate, quest runs, rerun.sh -- and a party host). Such a run
+ * must come out the same however busy the machine is, so nothing below may
+ * decide by the wall clock how far the later queue gets in a frame
+ * (logs/taskq/determinism/NOTES.md: a 2 ms floor slice that a 2.0 ms
+ * Dat2SoundRender sometimes overran moved embed_lumbridge's whole session by
+ * a frame).
+ *
+ * Its slice is one that never ends: every ready task runs to its end or to a
+ * real wait (a read, a park) in the frame it is pumped, exactly as an
+ * unlimited RunUntil(0) runs it. A deadline that never passes rather than 0, so
+ * the pass is still a sliced one: the unit meter (TaskProf_UnitCheck) and the
+ * walk's read batching (TASK_RUNNER_SLICE_READS_MAX) behave as in a timed
+ * pass, and only "is the slice over?" always answers no. It terminates for
+ * the reason RunUntil(0) does: no later-queue task polls a frame. A normal run
+ * never takes it.
+ */
+
+/* The deadline a later-queue pass of `slice_us` gets from now: the slice on
+ * the queue's clock, or none in deterministic mode. */
+uint64_t
+app_later_queue_deadline(
+    struct App* app,
+    uint64_t slice_us)
+{
+    assert(app);
+    if( !App_SlicesWork(app) )
+        return APP_LATER_QUEUE_DEADLINE_NEVER;
+    return TaskRunner_Now(&app->later_queue) + slice_us;
+}
+
+void
+App_LaterQueueRun(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    struct AppWorldJob* job;
+    uint64_t t0;
+
+    assert(app);
+    /* The common case, every frame: nothing queued, nothing read. */
+    if( ToriRS_TaskQueue_Empty(app->later_queue.queue) )
+        return;
+    app_later_queue_entry_check(app, 0);
+    t0 = TaskRunner_Now(&app->later_queue);
+    /* A slice already over still gets its pump: every task on the queue is
+     * stepped once whatever the clock says (the pump guarantee), so the
+     * later queue moves on a frame that missed its deadline. */
+    if( deadline_us <= t0 )
+        deadline_us = t0 + 1;
+    job = &app->world_job;
+    app->later_queue.ledger = App_SlicesWork(app) ? &app->ledger : NULL;
+    (void)TaskRunner_RunUntil(&app->later_queue, deadline_us);
+    app->later_queue.ledger = NULL;
+    if( job->pending )
+    {
+        if( g_job_tally.in_floor )
+            g_job_tally.floor_slices++;
+        else
+            g_job_tally.slack_slices++;
+        uint64_t const us = TaskRunner_Now(&app->later_queue) - t0;
+
+        job->slices++;
+        job->slice_us_sum += us;
+        job->slice_us_max = us > job->slice_us_max ? us : job->slice_us_max;
+    }
+}
+
+/* TORIRS_QUEUE_CONTRACT_TRACE: the longest single step the later queue
+ * has run, each time it grows -- one step is the unit by which a later-queue
+ * pump can overrun its slice, since every task gets one whatever the clock
+ * says. */
+static void
+app_later_queue_step_report(struct App* app)
+{
+    static uint64_t reported_us;
+    static uint64_t reported_unit_us;
+    uint64_t step_us;
+    uint64_t unit_us;
+    char const* name;
+
+    assert(app);
+    if( !TaskRunner_ContractTrace() )
+        return;
+    /* Both are 0 without TASK_PROFILING, so nothing is printed. */
+    step_us = TaskProf_LongestStepUs(&app->later_queue);
+    if( step_us > reported_us )
+    {
+        reported_us = step_us;
+        name = TaskProf_LongestStepName(&app->later_queue);
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
+            "queue_contract: trace later longest step %.2f ms (%s)\n",
+            (double)reported_us / 1000.0,
+            name[0] ? name : "(unnamed)");
+    }
+    /* A step runs for as long as its units are granted, so its length is the
+     * frame's room. The UNIT is what can overrun it: the work between two
+     * asks (TaskRunnerProf::unit_limit_us). */
+    unit_us = TaskProf_LongestUnitUs(&app->later_queue);
+    if( unit_us > reported_unit_us )
+    {
+        reported_unit_us = unit_us;
+        name = TaskProf_LongestUnitName(&app->later_queue);
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
+            "queue_contract: trace later longest unit %.2f ms (%s)\n",
+            (double)reported_unit_us / 1000.0,
+            name[0] ? name : "(unnamed)");
+    }
+}
+
+/* The later-queue pass's idle hook (TaskRunner::idle): every later-queue task is
+ * parked; pump the load queue for the loads they asked for (to a
+ * standstill, as always: loads are never sliced). 1 when that readied a
+ * later-queue task. */
+static int
+app_later_queue_pump_loads(void* ud)
+{
+    struct App* app = ud;
+    int steps = 0;
+    int moved = 0;
+
+    assert(app);
+    if( !TaskRunner_HasReady(&app->load_queue) )
+        return 0;
+    (void)app_load_queue_pump(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+    return moved && TaskRunner_HasReady(&app->later_queue);
+}
+
+/*
+ * THE FRAME'S LATER-QUEUE PASS: ONE slice for the whole later queue, after
+ * the draw (the owner's rule): every ready task is stepped at least once
+ * whatever the clock says, then round again only until the slice runs out.
+ *
+ * A later task asks the assets table for what it needs when it first runs
+ * -- here -- and those are table loads on the load queue, which the
+ * frame has already pumped. So inside the one pump, when every later-queue task
+ * is parked and the slice has time left, the load queue is pumped for
+ * those loads (TaskRunner::idle) and the pump goes on: a task whose load landed
+ * has had its turn, so it is stepped again only while the slice lasts -- in a
+ * frame-locked run, which has no deadline, always. Past the deadline nothing on
+ * the later queue is stepped again; the loads it asked for are pumped once
+ * more on the way out (they are always pumped; the next frame's pump would run
+ * them anyway).
+ */
+static void
+app_later_queue_pass_body(
+    struct App* app,
+    uint64_t deadline_us);
+
+void
+app_later_queue_pass(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    uint64_t const stats_t0 = TASK_PROFILING ? TaskRunner_Now(&app->later_queue) : 0;
+
+    assert(app);
+    app_later_queue_pass_body(app, deadline_us);
+    /* TORIRS_TASKQ_STATS: the pass's length and its overrun. */
+    if( TASK_PROFILING )
+    {
+        uint64_t const t1 = TaskRunner_Now(&app->later_queue);
+
+        g_stats_floor_us += t1 - stats_t0;
+        if( deadline_us != UINT64_MAX && t1 > deadline_us )
+            g_stats_floor_over_us += t1 - deadline_us;
+    }
+}
+
+static void
+app_later_queue_pass_body(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    assert(app);
+    assert(app->later_queue.queue);
+    assert(!app->later_queue.idle);
+    app->later_queue.idle = app_later_queue_pump_loads;
+    app->later_queue.idle_ud = app;
+    App_LaterQueueRun(app, deadline_us);
+    app->later_queue.idle = NULL;
+    app->later_queue.idle_ud = NULL;
+    if( TaskRunner_HasReady(&app->load_queue) )
+    {
+        int steps = 0;
+        int moved = 0;
+
+        (void)app_load_queue_pump(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+    }
+}
+
+/* The queue's pump for the frame, `before_picture` or after it. In a
+ * frame-locked run it has no limit (APP_LATER_QUEUE_DEADLINE_NEVER);
+ * otherwise the frame's ledger says what of it may run. */
+void
+app_later_queue_slice(
+    struct App* app,
+    int before_picture)
+{
+    if( ToriRS_TaskQueue_Empty(app->later_queue.queue) )
+        return;
+    app_contract_note_later_pump();
+    g_job_tally.in_floor = before_picture;
+    app_later_queue_pass(app, APP_LATER_QUEUE_DEADLINE_NEVER);
+    g_job_tally.in_floor = 0;
+    app_later_queue_step_report(app);
+}
+
+void
+app_later_queue_run_all(struct App* app)
+{
+    /* Whoever waits for it waits for its reads. */
+    int const scope = Platform_IO_BudgetScope(app->load_queue.px, PLATFORM_IO_SCOPE_FLUSH);
+
+    assert(app->later_queue.queue);
+    assert(!app->later_queue.idle);
+    if( app->task_workers )
+        TaskWorkers_Pump(app->task_workers, 0);
+    app->later_queue.idle = app_later_queue_pump_loads;
+    app->later_queue.idle_ud = app;
+    (void)TaskRunner_RunUntil(&app->later_queue, 0);
+    app->later_queue.idle = NULL;
+    app->later_queue.idle_ud = NULL;
+    (void)Platform_IO_BudgetScope(app->load_queue.px, scope);
+}
+
+#if defined(TORIRS_PLATFORM_WEB)
+/*
+ * THE WEB'S LATER-QUEUE STEP BETWEEN FRAMES. The browser has no naps (the native
+ * loop's): its later queue runs in App_RunOnce and in the sliced step after
+ * the picture, and a task's own read that lands after those would wait for the
+ * next frame to be taken up. So the between-frames pump (torirs_web_io_pump,
+ * after its drains) lets the later-queue tasks whose reads have landed take their
+ * step (TaskRunner_StepLanded), as the frame's ledger, still open, allows.
+ * Their asset loads need none of this: those are the load queue's, which
+ * this pump drains. Never inside a main drain or a settle.
+ */
+void
+app_later_queue_step_landed(struct App* app)
+{
+    assert(app);
+    if( !TaskRunner_HasLanded(&app->later_queue) || Ledger_Over(&app->ledger) )
+        return;
+    app->later_queue.ledger = App_SlicesWork(app) ? &app->ledger : NULL;
+    (void)TaskRunner_StepLanded(&app->later_queue, UINT64_MAX);
+    app->later_queue.ledger = NULL;
+}
+#endif

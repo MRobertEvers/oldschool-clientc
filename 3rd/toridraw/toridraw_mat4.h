@@ -4,7 +4,7 @@
 /**
  * Minimal column-major 4x4 float matrix and quaternion math for skeletal
  * animation baking.  Matches the semantics of gl-matrix used in the RuneLite
- * reference code (docs/skeletal/).
+ * reference code (docs/archive/2026-06/skeletal/).
  *
  * mat4 layout (column-major, indices 0-15):
  *   [ 0  4  8 12 ]

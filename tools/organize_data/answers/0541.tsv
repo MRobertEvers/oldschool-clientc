@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	9414	dragonkin_city_window1	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	31144	fossil_vm_display_2_1	areas/area_fossil_island	fossil_island.loc	high	used_by fossil_vm_display; family
+loc	9415	dragonkin_city_window2	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	9416	dragonkin_city_window3	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	25215	dragonkin_debris_6	quests/quest_dragon	quest_dragon.loc	low	near dragon_slayer ids; placed Karamja
+loc	9410	dragonkin_door	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	9409	dragonkin_door_top	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	9428	dragonkin_top_edge	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	9429	dragonkin_top_edge_mirror	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city kit; near ids only
+loc	49466	drain_loop_3	general	drain.loc	low	near general ids
+loc	49467	drain_loop_4	general	drain.loc	low	near general ids
+loc	49468	drain_loop_5	general	drain.loc	low	near general ids
+loc	34939	drawers1_noop	general	drawers.loc	low	generic drawers; near general
+loc	3369	drawers1open_inactive	general	drawers.loc	low	generic drawers; near general
+loc	46848	drawers2_noop	general	drawers.loc	low	generic drawers; near general
+loc	3370	drawers2open_inactive	general	drawers.loc	low	generic drawers; near general
+loc	11545	draynor_door	areas/area_draynor	draynor.loc	high	stem draynor; near draynor locs
+loc	11534	draynor_wall_arch	areas/area_draynor	draynor.loc	high	stem draynor; near draynor locs
+loc	11535	draynor_wall_arch_top	areas/area_draynor	draynor.loc	high	stem draynor; near draynor locs
+loc	11543	draynor_wall_arch_top_ext	areas/area_draynor	draynor.loc	high	stem draynor; near draynor locs
+loc	11538	draynor_wall_junction_ext2	areas/area_draynor	draynor.loc	high	stem draynor; near draynor locs
+loc	11544	draynor_wall_top_not_arched_ext	areas/area_draynor	draynor.loc	high	stem draynor; near draynor locs
+loc	46850	dressing_screen_inactive	general	dressing_screen.loc	low	near general ids
+loc	25375	duckblocker	areas/area_gnome	gnome.loc	low	placed gnome area once
+loc	51096	dugupsoil01_sun	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	16364	dugupsoil1_cosmic	skill_runecraft	runecraft.loc	medium	cosmic altar soil; near runecraft
+loc	1801	dugupsoil1_squished_light	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	16365	dugupsoil2_cosmic	skill_runecraft	runecraft.loc	medium	cosmic altar soil; near runecraft
+loc	1799	dugupsoil2_squished	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	1802	dugupsoil2_squished_light	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	16366	dugupsoil3_cosmic	skill_runecraft	runecraft.loc	medium	cosmic altar soil; near runecraft
+loc	1800	dugupsoil3_squished	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	1803	dugupsoil3_squished_light	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	8921	dugupsoil3_vdarkbrown_alwaysvis	general	dugupsoil.loc	medium	near general dugupsoil locs
+loc	16367	dugupsoil4_cosmic	skill_runecraft	runecraft.loc	medium	cosmic altar soil; near runecraft
+loc	13053	dungeon_candle	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13020	dungeon_corridorfiller	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13021	dungeon_corridorfillerl	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13022	dungeon_corridorfillerr	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13032	dungeon_cutstone_corridorfiller	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13033	dungeon_cutstone_corridorfillerl	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13034	dungeon_cutstone_corridorfillerr	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13029	dungeon_dwarf_corridorfiller	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13030	dungeon_dwarf_corridorfillerl	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13031	dungeon_dwarf_corridorfillerr	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13019	dungeon_insidewall	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13046	dungeon_insidewall_corner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13076	dungeon_insidewall_cutstone	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13077	dungeon_insidewall_cutstone_corner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13078	dungeon_insidewall_cutstone_incorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13069	dungeon_insidewall_dwarf	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13070	dungeon_insidewall_dwarf_corner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13071	dungeon_insidewall_dwarf_incorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13047	dungeon_insidewall_incorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13083	dungeon_insidewall_mixed	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13084	dungeon_insidewall_mixed_corner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13085	dungeon_insidewall_mixed_incorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13055	dungeon_insidewall_roots	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13056	dungeon_insidewall_roots_corner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13057	dungeon_insidewall_roots_incorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13062	dungeon_insidewall_rubble	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13063	dungeon_insidewall_rubble_corner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13064	dungeon_insidewall_rubble_incorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13035	dungeon_mixed_corridorfiller	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13036	dungeon_mixed_corridorfillerl	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	3137	arena_scaffold_support_5_left	minigames/game_duelarena	duel.loc	high	family arena_scaffold duelarena
+loc	13037	dungeon_mixed_corridorfillerr	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13048	dungeon_outsidewall	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13079	dungeon_outsidewall_cutstone	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13080	dungeon_outsidewall_cutstone_lcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13081	dungeon_outsidewall_cutstone_rcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13072	dungeon_outsidewall_dwarf	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13073	dungeon_outsidewall_dwarf_lcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13074	dungeon_outsidewall_dwarf_rcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13049	dungeon_outsidewall_lcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13086	dungeon_outsidewall_mixed	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13087	dungeon_outsidewall_mixed_lcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13088	dungeon_outsidewall_mixed_rcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13050	dungeon_outsidewall_rcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	5576	foodtrough3	general	foodtrough.loc	high	family foodtrough general
+loc	13058	dungeon_outsidewall_roots	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13059	dungeon_outsidewall_roots_lcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13060	dungeon_outsidewall_roots_rcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13065	dungeon_outsidewall_rubble	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13066	dungeon_outsidewall_rubble_lcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13067	dungeon_outsidewall_rubble_rcorner	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13040	dungeon_region_insidewall_cutstone_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13041	dungeon_region_insidewall_incorner_cutstone_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13043	dungeon_region_insidewall_incorner_roots_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13045	dungeon_region_insidewall_incorner_rubble_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13039	dungeon_region_insidewall_incorner_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13042	dungeon_region_insidewall_roots_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13044	dungeon_region_insidewall_rubble_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13038	dungeon_region_insidewall_with_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13023	dungeon_roots_corridorfiller	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13024	dungeon_roots_corridorfillerl	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13025	dungeon_roots_corridorfillerr	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13026	dungeon_rubble_corridorfiller	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13027	dungeon_rubble_corridorfillerl	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13028	dungeon_rubble_corridorfillerr	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13054	dungeon_skulltorch	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13052	dungeon_torch	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13051	dungeon_walltop	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13082	dungeon_walltop_cutstone	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13075	dungeon_walltop_dwarf	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13089	dungeon_walltop_mixed	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13061	dungeon_walltop_roots	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	13068	dungeon_walltop_rubble	skill_construction	poh_dungeon.loc	medium	dungeon wall kit; near construction ids
+loc	2745	dungeonentrance_icon	general	map_icons.loc	low	icon placed in many areas
+loc	14108	dungeonentrance_icon_clickable	general	map_icons.loc	low	icon placed in many areas
+loc	51237	dungeonkit_blood01_splatter01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli dungeonkit
+loc	51238	dungeonkit_blood01_splatter02	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli dungeonkit
+loc	51239	dungeonkit_blood01_splatter03	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli dungeonkit
+loc	51240	dungeonkit_blood01_splatter04	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli dungeonkit
+loc	51008	dungeonkit_imcando02_statue01	areas/area_cam_torum	cam_torum.loc	high	family imcando02_statue cam_torum
+loc	56969	dungeonkit_imcando02_statue03	areas/area_cam_torum	cam_torum.loc	high	family imcando02_statue cam_torum
+loc	5999	dwarf_cave_blocked	areas/area_keldagrim	keldagrim.loc	low	near keldagrim ids
+loc	8908	dwarf_cavewall_double_height_fade_down_inside_edge	areas/area_keldagrim	keldagrim.loc	low	near keldagrim ids
+loc	8906	dwarf_cavewall_fade_down_inside_edge	areas/area_keldagrim	keldagrim.loc	low	near keldagrim ids
+loc	5988	dwarf_ripple	general	dwarf_ripple.loc	low	placed in three areas
+loc	6012	dwarf_shiphull	areas/area_keldagrim	keldagrim.loc	low	near keldagrim ids
+loc	60735	easter23_bunting01_middle01_variant01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60733	easter23_bunting01_post01_variant04	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60734	easter23_bunting01_post01_variant01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60723	easter23_daffodil_edge01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60724	easter23_daffodil_scatter01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60725	easter23_daffodil_scatter02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60726	easter23_daffodil_scatter03	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60729	easter23_easter_eggs01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60730	easter23_easter_eggs02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56278	easter25_bunting01_middle01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56279	easter25_bunting01_middle02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56280	easter25_bunting01_post01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56281	easter25_bunting01_post02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56259	easter25_carrot01_pile01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56260	easter25_carrot01_pile02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56261	easter25_carrot01_pile03	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56262	easter25_carrot01_pile04	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56300	easter25_pillar01_curtain01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56301	easter25_pillar01_curtain01_m	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56302	easter25_pillar01_pole01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56254	easter25_planks01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56255	easter25_planks02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56256	easter25_planks03	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56257	easter25_planks01_layed01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56258	easter25_planks01_layed02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56286	easter25_plant01_crypt01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56287	easter25_plant01_crypt02	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	1274	grass_3_swamp	general	grass.loc	low	grass placed in several areas
+loc	56288	easter25_plant01_crypt03	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56294	easter25_raisin_rock_flat	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56303	easter25_steps_basic01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56305	easter25_theatre_curtains_right	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56306	easter25_theatre_curtains_left	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	56289	easter25_torch01_crypt01	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	60736	easter26_first_clue	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	55813	echo_boss_dagboss_poison	minigames/minigame_dagannothkings	dks.loc	low	echo dagannoth boss; no near
+loc	55909	echo_gargboss_fire	minigames/minigame_grotesque	grotesque.loc	medium	names grotesque; garg echo boss
+loc	1693	egypt_crumblywall1_glyphs	general	egypt.loc	low	egypt wall kit; near general
+loc	1694	egypt_crumblywall2_glyphs	general	egypt.loc	low	egypt wall kit; near general
+loc	1696	egypt_low_wall_2	general	egypt.loc	low	egypt wall kit; near general
+loc	913	egyptwalldecor_beetle	general	egypt.loc	low	egypt wall kit; near general
+loc	18600	elem2_scaffolding1	quests/quest_elementalworkshopii	elementalworkshopii.loc	high	family elem2_scaffolding
+loc	18601	elem2_scaffolding2	quests/quest_elementalworkshopii	elementalworkshopii.loc	high	family elem2_scaffolding
+loc	18602	elem2_scaffolding3	quests/quest_elementalworkshopii	elementalworkshopii.loc	high	family elem2_scaffolding
+loc	18603	elem2_scaffolding4	quests/quest_elementalworkshopii	elementalworkshopii.loc	high	family elem2_scaffolding
+loc	18709	elemental_piping_blue_down_m	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	family elemental_piping_blue_down
+loc	3412	elemental_piping_centered	quests/quest_elemental_workshop	quest_elemental_workshop.loc	low	near quest_elemental_workshop ids
+loc	8757	elf_village_bankrail	areas/area_tirannwn	tirannwn.loc	medium	near tirannwn elf village
+loc	8762	elf_village_wall_deco2	areas/area_tirannwn	tirannwn.loc	medium	near tirannwn elf village
+loc	8761	elf_village_wall_decol	areas/area_tirannwn	tirannwn.loc	medium	near tirannwn elf village
+loc	8760	elf_village_wall_decor	areas/area_tirannwn	tirannwn.loc	medium	near tirannwn elf village
+loc	9695	rimmington_noticeboard_2	areas/area_rimmington	rimmington.loc	high	family rimmington_noticeboard
+loc	1666	elfroof_chimney	general	elfroof.loc	low	near general ids
+loc	10391	elid_climbing_rope_root	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	stem elid; names spiritsoftheelid
+loc	10390	elid_climbing_rope_up	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	stem elid; names spiritsoftheelid
+loc	10392	elid_climbing_rope_up_3x3	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	stem elid; names spiritsoftheelid
+loc	10477	elid_falloff_4	areas/area_desert	desert.loc	high	family elid_falloff desert
+loc	10481	elid_falloff_8	areas/area_desert	desert.loc	high	family elid_falloff desert
+loc	10482	elid_falloff_9	areas/area_desert	desert.loc	high	family elid_falloff desert
+loc	10484	elid_falloff_11	areas/area_desert	desert.loc	high	family elid_falloff desert
+loc	10466	elid_underground_top5	areas/area_desert_underground	desert_underground.loc	medium	family elid_underground desert_underground
+loc	10469	elid_underground_top5_shorter	areas/area_desert_underground	desert_underground.loc	medium	family elid_underground desert_underground
+loc	10397	elid_waterchannel_mining_water_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	stem elid; names spiritsoftheelid
+loc	41731	embeded_arrow01_default01	areas/area_clan_hall	clan_hall.loc	low	near clan_hall ids only
+loc	19934	ep_armor_broken01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19932	ep_bookcase01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19933	ep_chair01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19929	ep_chair_broken01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19931	ep_chest_broken01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19852	ep_ferret_hill01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	9497	long_grass_2_wall_corner	general	grass.loc	low	grass placed in several areas
+loc	19995	ep_ferret_wall01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19928	ep_table_broken01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	19930	ep_wood_broken01	quests/quest_eaglepeak	eaglepeak.loc	medium	stem ep_; near eaglepeak locs
+loc	11865	fai_dwarf_trapdoor_large	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11866	fai_dwarf_trapdoor_large_mirror	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24192	fai_falador_battlements_2_tall	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24193	fai_falador_battlements_2_tall_terminator_lft	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24194	fai_falador_battlements_2_tall_terminator_rht	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24045	fai_falador_bridge_support_short	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24073	fai_falador_castle_spiralstairs_fix	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24187	fai_falador_castle_window	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24016	fai_falador_fencing	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24166	fai_falador_hagingbastket1	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24167	fai_falador_hagingbastket2	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24168	fai_falador_hagingbastket3	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24155	fai_falador_hair_wax	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24165	fai_falador_hangingbasket_empty	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24117	fai_falador_interior_double	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24259	fai_falador_party_room_support	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24263	fai_falador_party_room_wall_corner_big	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24265	fai_falador_party_room_wall_corner_mirror_big	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24228	fai_falador_rr_inactive	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24159	fai_falador_scissors	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	42906	fai_falador_skewsteps_corner_snow	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	42905	fai_falador_skewsteps_snow	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24190	fai_falador_tiles	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24121	fai_falador_wall_window_taller_terminator_left	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24122	fai_falador_wall_window_taller_terminator_right	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24240	fai_inv_falador_castle_walls_sarodomin	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	24241	fai_inv_falador_castle_walls_sarodomin_l2	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11911	fai_leafless_bush_large_01	general	bush.loc	medium	placed in four areas
+loc	11913	fai_leafless_bush_large_02	general	bush.loc	medium	placed in four areas
+loc	11912	fai_leafless_bush_small_01	general	bush.loc	medium	placed in four areas
+loc	11914	fai_leafless_bush_small_02	general	bush.loc	medium	placed in four areas
+loc	60041	fai_lighthouse_planks1	quests/quest_deserttreasureii	deserttreasureii.loc	low	near dt2 lighthouse ids
+loc	60042	fai_lighthouse_planks2	quests/quest_deserttreasureii	deserttreasureii.loc	low	near dt2 lighthouse ids
+loc	11855	fai_tarpaulan_support_mid	general	tarpaulan.loc	low	near general ids
+loc	11907	fai_thornskit_arch	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11908	fai_thornskit_arch_mirror	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11899	fai_thornskit_falloff	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11901	fai_thornskit_lowerwall	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11902	fai_thornskit_lowerwall_mirror	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11903	fai_thornskit_upperwall	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11905	fai_thornskit_upperwall_forarch	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11906	fai_thornskit_upperwall_forarch_mirror	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	11904	fai_thornskit_upperwall_mirror	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	5099	fai_varrock_animal_head_beast	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	5102	fai_varrock_animal_head_leopard	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	23749	fai_varrock_blacksmith_wall_term	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	515	fai_varrock_castle_and_shanty_2x2_fix	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	513	fai_varrock_castle_shanty_join_low_left	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	514	fai_varrock_castle_shanty_join_top_right	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	60739	fai_varrock_chemisty_shelves1_easter26	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	10046	fai_varrock_cook_guild_door_inactive	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	525	fai_varrock_floorboard_overhang_mirror	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	3033	fai_varrock_general_store_pricelist	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	2497	fai_varrock_hanging_bags	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	23903	fai_varrock_lumber_yard_walls_internal	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	54135	fai_varrock_museum_pillars_lvl1_fix	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	60831	fai_varrock_posh_chair2_easter26	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	3631	fai_varrock_prisonbars_door_taller	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	531	fai_varrock_rubbles_large	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	60834	fai_varrock_single_bed_easter26	seasonal	seasonal.loc	medium	easter event; near seasonal ids
+loc	5105	fai_varrock_single_shelf_tools	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock

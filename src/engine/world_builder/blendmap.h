@@ -56,4 +56,8 @@ blendmap_get_blended_hsl16(
 void
 blendmap_build(struct Blendmap* blendmap);
 
+/* It is built, and is not again. */
+void
+blendmap_drop_underlays(struct Blendmap* blendmap);
+
 #endif

@@ -2,10 +2,14 @@
 """Fail fast if the ::~crystal_set client/server contract regresses.
 
 The incident and its packet-level diagnosis live in
-docs/CRYSTAL_SET_COMMAND.md.  This checker deliberately spans both source
+docs/archive/2026-08/CRYSTAL_SET_COMMAND.md.  This checker deliberately spans both source
 trees because the original failure did too: revision-239 CS2 consumed the
 command as the local ``cry`` emote before CLIENT_CHEAT, while a second global
 ``[debugproc,crystal_set]`` made the eventual server result ambiguous.
+
+The client's CS2 is the cache's own, unedited: script 7304 still prefix-matches
+its emote aliases, so ``::crystal_set`` plays Cry. ``::~crystal_set`` is the
+command, and what this guards is that the escape keeps reaching the server.
 """
 
 from __future__ import annotations
@@ -16,49 +20,39 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 
 # Two roots, not one. The C and the docs are always this repository's; the CS2
 # and the server scripts belong to whichever OSRS-Content tree is being built,
-# which is not necessarily the submodule -- MOCK230_CONTENT_DIR selects it, and
+# which is not necessarily the submodule -- TORIRSSERVER_CONTENT_DIR selects it, and
 # a checker that ignored it reported the submodule's failures against a bake of
 # a different tree entirely.
-CLIENT = Path("scripts/script_7304.cs2")
-CHAT_ENTER = Path("scripts/script_73.cs2")
-SCRIPTS = Path("server/scripts")
-CRYSTAL_PROC = SCRIPTS / "skill_combat/scripts/player/crystal_set.rs2"
-PACKET_TABLE = Path("src/net/rev/osrs239/packetout.h")
-WORLD = Path("src/net/mock/mock230_world.c")
-INCIDENT_DOC = Path("docs/CRYSTAL_SET_COMMAND.md")
+# The content tree renamed every `script_<id>.cs2`; this is script 73, and it
+# still carries its id in a leading `// <id>` comment.
+CHAT_ENTER = Path("clientscripts/osrs243/chatdefault_onkey.cs2")
+# The one file osrs243's script list names for it (tools/world_lists.py find spec).
+CRYSTAL_PROC = "skill_combat/player/crystal_set.rs2"
+PACKET_TABLE = Path("src/torirsserver/wire/osrs239/osrs239_prots.h")
+RSPROT_TABLE = Path("3rd/rsprot/gen/osrs239_prot.h")
+# The cheat dispatch lives in the world, the ::~crystal_set assertions in the
+# self-test that was split out of it. Both halves are read as one text, world
+# first, so the ordering check below still means what it did.
+WORLD = Path("src/torirsserver/torirs_server_world.c")
+WORLD_SELFTEST = Path("src/torirsserver/torirs_server_world_selftest.c")
+INCIDENT_DOC = Path("docs/archive/2026-08/CRYSTAL_SET_COMMAND.md")
 
-DEFAULT_CONTENT = Path("OSRS-Content/osrs239-content")
+DEFAULT_CONTENT = Path("OSRS-Content/osrs-content")
 
 
-def client_errors(text: str) -> list[str]:
+def crystal_definition_errors(definitions: list[Path], text: str, proc: Path) -> list[str]:
     errors: list[str] = []
-    marker = "$string0 = lowercase($string0);"
-    if marker not in text:
-        return ["script 7304 no longer has its normalized-command boundary"]
-    command_body = text.split(marker, 1)[1]
-    command_body = command_body.split("if (cc_find", 1)[0]
-    if re.search(r"string_indexof_string\s*\(\s*\$string0", command_body):
-        errors.append(
-            "local emote aliases use prefix matching; this makes crystal_set match cry"
-        )
-    aliases = set(
-        re.findall(r'compare\s*\(\s*\$string0\s*,\s*"([^"]+)"\s*\)\s*=\s*0', command_body)
-    )
-    if "cry" not in aliases:
-        errors.append('the exact local alias compare($string0, "cry") = 0 is missing')
-    return errors
-
-
-def crystal_definition_errors(definitions: list[Path], text: str) -> list[str]:
-    errors: list[str] = []
-    if definitions != [CRYSTAL_PROC]:
+    if definitions != [proc]:
         rendered = ", ".join(str(path) for path in definitions) or "none"
         errors.append(
             "expected exactly one [debugproc,crystal_set] at "
-            f"{CRYSTAL_PROC}; found: {rendered}"
+            f"{proc}; found: {rendered}"
         )
     required = (
         "[proc,crystal_set_debug]",
@@ -77,17 +71,6 @@ def crystal_definition_errors(definitions: list[Path], text: str) -> list[str]:
 
 
 def run_self_test() -> None:
-    good_client = (
-        '$string0 = lowercase($string0);\n'
-        'if (compare($string0, "cry") = 0) {}\n'
-        'if (cc_find(interface_216:2, 16) = ^true) {}\n'
-    )
-    assert not client_errors(good_client)
-    bad_client = good_client.replace(
-        'compare($string0, "cry")', 'string_indexof_string($string0, "cry", 0)'
-    )
-    assert client_errors(bad_client), "negative control: prefix matching must fail"
-
     good_proc = "\n".join(
         (
             "[proc,crystal_set_debug]",
@@ -100,9 +83,10 @@ def run_self_test() -> None:
             "~equipment_refresh;",
         )
     )
-    assert not crystal_definition_errors([CRYSTAL_PROC], good_proc)
+    proc = Path("scripts/skill_combat/osrs243/player/crystal_set.rs2")
+    assert not crystal_definition_errors([proc], good_proc, proc)
     assert crystal_definition_errors(
-        [CRYSTAL_PROC, Path("somewhere/obsolete.rs2")], good_proc
+        [proc, Path("somewhere/obsolete.rs2")], good_proc, proc
     ), "negative control: duplicate debugproc must fail"
 
 
@@ -111,50 +95,70 @@ def check(root: Path, content: Path) -> list[str]:
 
     # Content paths are reported as they were actually opened. When the tree is
     # not the submodule, that is the only thing in the message that says so.
-    client = (content / CLIENT).read_text(encoding="utf-8")
-    errors.extend(f"{content / CLIENT}: {item}" for item in client_errors(client))
-
     chat_enter = (content / CHAT_ENTER).read_text(encoding="utf-8")
-    local = chat_enter.find("~script7304(")
+    local = chat_enter.find("~torirs_emote_command(")
     server = chat_enter.find("docheat(")
     if local < 0 or server < 0 or local >= server:
         errors.append(
-            f"{content / CHAT_ENTER}: expected local script7304 dispatch "
+            f"{content / CHAT_ENTER}: expected local torirs_emote_command dispatch "
             "before the docheat server path"
         )
 
     definitions: list[Path] = []
     header = re.compile(r"^\s*\[debugproc,crystal_set\]\s*$", re.MULTILINE)
-    for path in sorted((content / SCRIPTS).rglob("*.rs2")):
-        if header.search(path.read_text(encoding="utf-8")):
-            definitions.append(path.relative_to(content))
-    proc_text = (content / CRYSTAL_PROC).read_text(encoding="utf-8")
-    errors.extend(crystal_definition_errors(definitions, proc_text))
+    for rel in sorted(world_lists.files(str(content), None, (".rs2",))):   # every world's scripts
+        if header.search((content / rel).read_text(encoding="utf-8")):
+            definitions.append(Path(rel))
+    proc = Path(world_lists.find(str(content), "osrs243", CRYSTAL_PROC))
+    proc_text = (content / proc).read_text(encoding="utf-8")
+    errors.extend(crystal_definition_errors(definitions, proc_text, proc))
 
     packet = (root / PACKET_TABLE).read_text(encoding="utf-8")
-    if not re.search(r"PKTOUT_NAME_CLIENT_CHEAT\s*,\s*34\s*,", packet):
-        errors.append(f"{PACKET_TABLE}: revision-239 CLIENT_CHEAT is no longer opcode 34")
+    if not re.search(r"RSPROT_OSRS239_CLIENT_CLIENT_CHEAT\s*,\s*PKTOUT_NAME_CLIENT_CHEAT\b", packet):
+        errors.append(f"{PACKET_TABLE}: revision 239 no longer reads CLIENT_CHEAT as PKTOUT_NAME_CLIENT_CHEAT")
+    rsprot = (root / RSPROT_TABLE).read_text(encoding="utf-8")
+    if not re.search(r"RSPROT_OSRS239_CLIENT_CLIENT_CHEAT\s*=\s*34\s*,", rsprot):
+        errors.append(f"{RSPROT_TABLE}: revision-239 CLIENT_CHEAT is no longer opcode 34")
 
-    world = (root / WORLD).read_text(encoding="utf-8")
+    world = ((root / WORLD).read_text(encoding="utf-8")
+             + (root / WORLD_SELFTEST).read_text(encoding="utf-8"))
     for fragment in (
         "if( text[0] == '~' )",
         'static const uint8_t command[] = "~crystal_set\\n";',
-        "mock230: cheat '%s' -> debugproc %s",
+        "torirsserver: cheat '%s' -> debugproc %s",
         "Command ::~%s failed — see the server log.",
         '"::~crystal_set equips the crystal helmet"',
         '"::~crystal_set equips a qualifying crystal bow"',
         '"::~crystal_set raises its own equip requirements"',
     ):
         if fragment not in world:
-            errors.append(f"{WORLD}: missing diagnostic/self-test guard: {fragment}")
+            errors.append(
+                f"{WORLD}/{WORLD_SELFTEST.name}: "
+                f"missing diagnostic/self-test guard: {fragment}")
 
-    normalize = world.find("if( text[0] == '~' )")
-    dispatch = world.find("mock230_scripts_run_debugproc(srv, text)", normalize)
-    builtin = world.find('if( strncmp(text, "talk", 4) == 0 )', normalize)
-    if normalize < 0 or dispatch < 0 or builtin < 0 or not normalize < dispatch < builtin:
-        errors.append(
-            f"{WORLD}: ::~ normalization must precede debugproc and built-in dispatch"
-        )
+    # Every cheat entry point strips the `~` and then calls cheat_dispatch, which
+    # tries content debugprocs before the engine's built-in ladder.
+    source = (root / WORLD).read_text(encoding="utf-8")
+    for entry in ("\nhandle_cheat(", "\nToriRSServer_RunCheatForTest("):
+        start = source.find(entry)
+        end = source.find("\n}\n", start)
+        body = source[start:end]
+        normalize = body.find("if( text[0] == '~' )")
+        dispatch = body.find("cheat_dispatch(")
+        if start < 0 or normalize < 0 or dispatch < 0 or normalize > dispatch:
+            errors.append(
+                f"{WORLD}: {entry.strip()} must strip ::~ before calling cheat_dispatch"
+            )
+    # The definition, not a forward declaration: skip any `cheat_dispatch(`
+    # whose parameter list ends in `);` (cheat_run_kit needs a prototype).
+    start = source.find("\ncheat_dispatch(")
+    while start >= 0 and source.find(");", start) < source.find("{", start):
+        start = source.find("\ncheat_dispatch(", start + 1)
+    body = source[start:source.find("\n}\n", start)] if start >= 0 else ""
+    debugproc = body.find("ToriRSServer_ScriptsRunDebugproc(srv, text)")
+    ladder = body.find("ToriRSServer_RunCheatLadder(")
+    if start < 0 or debugproc < 0 or ladder < 0 or debugproc > ladder:
+        errors.append(f"{WORLD}: cheat_dispatch must try debugprocs before the built-in ladder")
 
     if not (root / INCIDENT_DOC).is_file():
         errors.append(f"{INCIDENT_DOC}: canonical incident guide is missing")
@@ -173,8 +177,8 @@ def main() -> int:
         "--content",
         type=Path,
         default=None,
-        help="OSRS-Content tree to check (default: $MOCK230_CONTENT_DIR, "
-        "else <repo>/OSRS-Content/osrs239-content)",
+        help="OSRS-Content tree to check (default: $TORIRSSERVER_CONTENT_DIR, "
+        "else <repo>/OSRS-Content/osrs-content)",
     )
     parser.add_argument("--self-test", action="store_true", help="run checker negative controls")
     args = parser.parse_args()
@@ -183,7 +187,7 @@ def main() -> int:
         run_self_test()
 
     repo = args.repo.resolve()
-    content = args.content or os.environ.get("MOCK230_CONTENT_DIR") or (repo / DEFAULT_CONTENT)
+    content = args.content or os.environ.get("TORIRSSERVER_CONTENT_DIR") or (repo / DEFAULT_CONTENT)
     content = Path(content).resolve()
     if not content.is_dir():
         print(f"crystal-set contract: ERROR: no content tree at {content}", file=sys.stderr)
@@ -194,12 +198,12 @@ def main() -> int:
         for error in errors:
             print(f"crystal-set contract: ERROR: {error}", file=sys.stderr)
         print(
-            "crystal-set contract: see docs/CRYSTAL_SET_COMMAND.md before changing this path",
+            "crystal-set contract: see docs/archive/2026-08/CRYSTAL_SET_COMMAND.md before changing this path",
             file=sys.stderr,
         )
         return 1
     print(
-        "crystal-set contract: pristine ::~ escape, exact client fallthrough, "
+        "crystal-set contract: pristine ::~ escape, "
         "unique debugproc, diagnostics, and semantics OK"
     )
     return 0

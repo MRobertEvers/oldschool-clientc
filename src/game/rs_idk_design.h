@@ -19,9 +19,8 @@
 
 #define RS_IDK_DESIGN_PARTS 7   /* head, jaw, torso, arms, hands, legs, feet */
 #define RS_IDK_DESIGN_COLOURS 5 /* hair, torso, legs, feet, skin */
-/* Model ids whose load is already queued for the pending rebuild. Seven kits
- * of a handful of models each; the cap only bounds the dedup window. */
-#define RS_IDK_DESIGN_LOAD_TRACK_MAX 64
+/* Model ids a design's seven kits can name: a handful each. */
+#define RS_IDK_DESIGN_MODELS_MAX 64
 
 struct CacheProvider;
 
@@ -38,11 +37,6 @@ struct RS_IdkDesign
     int kit_count;
     /** Composite is stale and must be rebuilt (reference idkDesignRedraw). */
     uint8_t redraw;
-
-    /** Model ids already requested for the pending rebuild (dedup, so a
-     *  rebuild that waits on IO does not re-queue the same loads every tick). */
-    int load_requested[RS_IDK_DESIGN_LOAD_TRACK_MAX];
-    int load_requested_count;
 
     /** Gender-button sprites captured from the first 324/325 widget seen
      *  (reference idkDesignButton1/idkDesignButton2). */
@@ -98,13 +92,35 @@ RS_IdkDesign_Button(
 
 /** Palette size for a design colour slot (reference recol1d[part].length). */
 int
-RS_IdkDesign_ColourCount(int part);
+RS_IdkDesign_ColourCount(
+    struct CacheProvider* provider,
+    int part);
 
-/** Note `model_id` as requested; returns nonzero when it was not already in
- *  the dedup window (i.e. the caller should queue the load). */
+/**
+ * How many identity kits the provider holds: highest present id + 1. Kit ids
+ * are contiguous from 0, so this is the reference's IdkType.numDefinitions
+ * once CreateTask_PlayerAppearanceLoad has walked them.
+ */
 int
-RS_IdkDesign_LoadRequestAdd(
-    struct RS_IdkDesign* design,
-    int model_id);
+RS_IdkDesign_KitTableCount(struct CacheProvider* provider);
+
+/**
+ * The cycling rule on its own: from `kit`, walk the kit table by `step`
+ * (-1 or +1, wrapping at both ends of `kit_count`) to the next SELECTABLE kit
+ * whose `body_part_id` matches, and return it. -1 when nothing in a full lap
+ * matches, which is what a caller with no kit to stand on gets.
+ *
+ * Walking ids and skipping the misses is the same sequence as indexing a
+ * per-part list, which is how a server that keeps the INDEX (rev 239's
+ * `player_design.rs2` and its `design_kit` enum) and a client that keeps the
+ * KIT agree about where an arrow lands without either asking the other.
+ */
+int
+RS_IdkDesign_StepKitId(
+    struct CacheProvider* provider,
+    int kit_count,
+    int body_part_id,
+    int kit,
+    int step);
 
 #endif

@@ -1,239 +1,48 @@
 #include "task_exec_entity_info.h"
+#include "mem/torirs_mem.h"
 
 #include "app.h"
-#include "game/rs_hitsplat.h"
-#include "engine/entity_model_build.h"
-#include "engine/player_appearance.h"
-#include "game/rs_chat.h"
+#include "engine/asset_requests.h"
+#include "game/entity_info_scratch.h"
+#include "game/rs_entity_apply.h"
 #include "game/rs_entity_sync.h"
+#include "game/rs_healthbar.h"
+#include "game/rs_hitsplat.h"
+#include "game/rs_server_state.h"
+#include "game/task_entity_assets.h"
 #include "net/net.h"
-#include "net/rev/packets/pkt_npc_info.h"
 #include "net/rev/packets/pkt_player_appearance.h"
-#include "net/rev/packets/pkt_player_info.h"
-#include "net/wordpack.h"
-#include "toridraw_animation.h"
-#include "toridraw_scene.h"
-#include "world/entity_pathing.h"
+#include "streams/rsprot_info.h"
 #include "world/world.h"
 
 #include <assert.h>
-#include <rsbuffer.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-enum
-{
-    ENTITY_INFO_OPS_MAX = 2048,
-    /* Local-player sentinel while UPDATE_PID has not arrived. */
-    ENTITY_INFO_LOCAL_SENTINEL = 2047,
-    /* Classic human movement set — placeholder until the APPEARANCE mask
-     * lands (reference always follows a spawn with an appearance update). */
-    PLAYER_DEFAULT_SEQ_READY = 808,
-};
-
-static void
-entity_debug_log(char const* fmt, int a, int b)
-{
-    if( getenv("TORIRS_NET_DEBUG") )
-        fprintf(stderr, fmt, a, b);
-}
+#include "log/torirs_log.h"
 
 /*
- * TORIRS_NPC_TRACE=<npc_id>[,<npc_id>...]: narrate every NPC_INFO operation that
- * lands on those npc types, with the identifiers that have to agree for it to
- * land on the right one.
+ * PLAYER_INFO and NPC_INFO on the real client: what is the App's.
  *
- * Built for "the Queen Black Dragon sometimes disappears mid-fight", which is
- * the visible end of a class of failure -- an op applied to the wrong entity,
- * or a spawn that never happened -- where nothing errors and the packet is
- * well-formed. What matters is not the op but the four numbers beside it:
- *
- *   slot     the server's PRIVATE per-observer npc name (Mock230PlayerSlotMap).
- *            The client keys its registry by this. If it changes for the same
- *            creature, the client sees a despawn and a fresh spawn.
- *   list_idx the position in the list both sides rebuild this packet, which is
- *            what extended info is addressed by. See the invariant on
- *            RS_EntitySync::active_npcs.
- *   world    the client's world-pool index; -1 means the slot resolved to no
- *            entity, i.e. every following op on it is silently discarded.
- *   element  the scene element; -1 means nothing is drawn for it.
- *
- * Pair it with MOCK230_NPC_TRACE=<npc_id> (mock230_encode.c) on the same run:
- * the server prints the slot it allocated, and this prints the slot the client
- * resolved. They must agree, every tick, for the whole fight.
+ * The rules are game/rs_entity_apply.c's, the one copy both clients run. This
+ * unit decodes the packet (the revision's reader), awaits the npc configs an
+ * NPC_INFO names -- the one thing the rules REQUIRE that may not be resident
+ * -- and answers the apply's lookups, makers and presentation notes from the
+ * App: scene elements and bodies, the drive ring, the chatbox, asset wants,
+ * the cache's npc-add script.
  */
-static int
-npc_trace_wants(int npc_id)
-{
-    static char const* spec = NULL;
-    static int parsed = 0;
-    char const* p;
 
-    if( !parsed )
-    {
-        parsed = 1;
-        spec = getenv("TORIRS_NPC_TRACE");
-    }
-    if( !spec || !*spec || npc_id < 0 )
-        return 0;
-    for( p = spec; *p; )
-    {
-        char* end = NULL;
-        long const want = strtol(p, &end, 10);
-        if( end == p )
-            break;
-        if( want == npc_id )
-            return 1;
-        p = (*end == ',') ? end + 1 : end;
-        if( !*p )
-            break;
-    }
-    return 0;
-}
-
-/* The npc type currently behind `world_idx`, or -1. The type is what the trace
- * filters on, and it is only knowable once the entity exists -- a spawn is
- * traced from its pending type instead. */
-static int
-npc_trace_type_of(struct App* app, int world_idx)
-{
-    struct WorldEntity_NPC* npc;
-
-    assert(app);
-    if( !app->world || world_idx < 0 )
-        return -1;
-    npc = World_EntityPoolGet(&app->world->entities.npc, world_idx);
-    return npc ? npc->npc_id : -1;
-}
-
-static void
-npc_trace(
-    struct App* app,
-    int npc_id,
-    int slot,
-    int list_idx,
-    int world_idx,
-    int element_id,
-    char const* what,
-    int detail)
-{
-    if( !npc_trace_wants(npc_id) )
-        return;
-    fprintf(
-        stderr,
-        "npc_trace: npc=%d slot=%d list_idx=%d world=%d element=%d cycle=%d %s=%d\n",
-        npc_id, slot, list_idx, world_idx, element_id,
-        (app && app->world) ? app->world->cycle : -1, what, detail);
-}
+/* Local-player sentinel while UPDATE_PID has not arrived. */
+#define ENTITY_INFO_LOCAL_SENTINEL 2047
 
 /*
- * Op-array scratch.
- *
- * Both decoders below write into an ENTITY_INFO_OPS_MAX array and drop it when
- * the packet finishes. At 2048 entries that is tens of KB calloc'd, zeroed and
- * freed for every PLAYER_INFO and every NPC_INFO -- and the server sends both
- * on every tick. Nothing outlives the task, so keep one array per decoder on
- * App and hand it back instead.
- *
- * App_LogicTick settles each packet task before queueing the next, so a second
- * borrow cannot overlap the first; the busy flag with a plain calloc fallback
- * keeps that a performance assumption rather than a correctness one.
- *
- * Release frees the say strings either way, then zeroes only the ops the decode
- * actually wrote -- the array is handed out zeroed and op_count is assigned in
- * the same protothread segment as the read, with no yield in between, so no
- * entry past op_count can be dirty.
- */
-static struct PktNpcInfoOp*
-npc_ops_borrow(struct App* app)
-{
-    if( app->npc_info_ops_scratch_busy )
-        return calloc(ENTITY_INFO_OPS_MAX, sizeof(struct PktNpcInfoOp));
-    if( !app->npc_info_ops_scratch )
-    {
-        app->npc_info_ops_scratch =
-            calloc(ENTITY_INFO_OPS_MAX, sizeof(struct PktNpcInfoOp));
-        if( !app->npc_info_ops_scratch )
-            return NULL;
-    }
-    app->npc_info_ops_scratch_busy = 1;
-    return app->npc_info_ops_scratch;
-}
-
-static void
-npc_ops_release(struct App* app, struct PktNpcInfoOp* ops, int op_count)
-{
-    if( !ops )
-        return;
-    if( op_count < 0 )
-        op_count = 0;
-    if( op_count > ENTITY_INFO_OPS_MAX )
-        op_count = ENTITY_INFO_OPS_MAX;
-    pkt_npc_info_ops_free(ops, op_count);
-    if( ops != app->npc_info_ops_scratch )
-    {
-        free(ops);
-        return;
-    }
-    if( op_count > 0 )
-        memset(ops, 0, (size_t)op_count * sizeof(*ops));
-    app->npc_info_ops_scratch_busy = 0;
-}
-
-static struct PktPlayerInfoOp*
-player_ops_borrow(struct App* app)
-{
-    if( app->player_info_ops_scratch_busy )
-        return calloc(ENTITY_INFO_OPS_MAX, sizeof(struct PktPlayerInfoOp));
-    if( !app->player_info_ops_scratch )
-    {
-        app->player_info_ops_scratch =
-            calloc(ENTITY_INFO_OPS_MAX, sizeof(struct PktPlayerInfoOp));
-        if( !app->player_info_ops_scratch )
-            return NULL;
-    }
-    app->player_info_ops_scratch_busy = 1;
-    return app->player_info_ops_scratch;
-}
-
-static void
-player_ops_release(struct App* app, struct PktPlayerInfoOp* ops, int op_count)
-{
-    if( !ops )
-        return;
-    if( op_count < 0 )
-        op_count = 0;
-    if( op_count > ENTITY_INFO_OPS_MAX )
-        op_count = ENTITY_INFO_OPS_MAX;
-    pkt_player_info_ops_free(ops, op_count);
-    if( ops != app->player_info_ops_scratch )
-    {
-        free(ops);
-        return;
-    }
-    if( op_count > 0 )
-        memset(ops, 0, (size_t)op_count * sizeof(*ops));
-    app->player_info_ops_scratch_busy = 0;
-}
-
-/*
- * TORIRS_NPCINFO_BREAKDOWN=<ms>: split one NPC_INFO apply into decode / await /
- * spawn / retype / move and print the split when it exceeds <ms>. The exec
- * pipeline runs one packet at a time, so file statics are safe accumulators;
- * they are reset at the top of each run.
+ * TORIRS_NPCINFO_BREAKDOWN=<ms>: split one NPC_INFO into decode / await /
+ * apply and print the split when it exceeds <ms>. The exec pipeline runs one
+ * packet at a time, so file statics are safe accumulators.
  */
 uint64_t
-PlatformSDL2_TicksUs(void);
+PlatformWindow_TicksUs(void);
 
 static int g_npcinfo_bd_ms = -1;
-static uint64_t g_bd_decode;
-static uint64_t g_bd_await;
-static uint64_t g_bd_spawn;
-static uint64_t g_bd_retype;
-static uint64_t g_bd_apply;
-static int g_bd_ops;
-static int g_bd_spawns;
 
 static int
 npcinfo_bd_on(void)
@@ -246,36 +55,443 @@ npcinfo_bd_on(void)
     return g_npcinfo_bd_ms > 0;
 }
 
-#define BD_T0() (npcinfo_bd_on() ? PlatformSDL2_TicksUs() : 0)
-#define BD_ADD(acc, t0)                                                                            \
-    do                                                                                             \
-    {                                                                                              \
-        if( npcinfo_bd_on() )                                                                      \
-            (acc) += PlatformSDL2_TicksUs() - (t0);                                                 \
-    } while( 0 )
+#define BD_T0() (npcinfo_bd_on() ? PlatformWindow_TicksUs() : 0)
 
 void
 Task_EntityInfoScratchFree(struct App* app)
 {
     assert(app);
-    free(app->npc_info_ops_scratch);
-    free(app->player_info_ops_scratch);
-    app->npc_info_ops_scratch = NULL;
-    app->player_info_ops_scratch = NULL;
-    app->npc_info_ops_scratch_busy = 0;
-    app->player_info_ops_scratch_busy = 0;
+    EntityInfoScratch_Free(&app->entity_info_scratch);
+}
+
+void
+RS_EntityInfo_NpcOrigin(
+    struct App* app,
+    int* out_x,
+    int* out_z,
+    int* out_level)
+{
+    int world_idx;
+    assert(app);
+    assert(out_x);
+    assert(out_z);
+    assert(out_level);
+    struct RS_EntitySync* esync = &app->esync;
+    *out_x = 52;
+    *out_z = 52;
+    *out_level = 0;
+    if( RS_EntitySync_FindPlayer(
+            esync,
+            esync->local_pid >= 0 ? esync->local_pid : ENTITY_INFO_LOCAL_SENTINEL,
+            &world_idx,
+            NULL) )
+    {
+        struct WorldEntity_Player* player =
+            World_EntityPoolGet(&app->world->entities.player, world_idx);
+        if( player )
+        {
+            /* routeX[0], not grid_position: the reference bases every
+             * relative add on the destination tile. */
+            *out_x = player->pathing.route_x[0];
+            *out_z = player->pathing.route_z[0];
+            *out_level = player->grid_position.level;
+            /* In a rebuild window the local player may be parked off the
+             * drawn scene (a teleport): its tile is its absolute one. */
+            if( player->view_placement.has_abs && player->view_placement.home_view == 0 )
+            {
+                struct RS_SceneFrame frame;
+
+                App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+                if( frame.translate )
+                {
+                    *out_x = RS_SceneFrame_PlaceAbsX(&frame, player->view_placement.abs_x);
+                    *out_z = RS_SceneFrame_PlaceAbsZ(&frame, player->view_placement.abs_z);
+                }
+            }
+        }
+    }
+    /* Revision239 explicitly states the ROOT origin for NPC deltas. The
+     * local player's route is deck-local aboard a boat and cannot anchor a
+     * shore NPC or a projected deckhand. PLAYER_INFO never reads this state. */
+    if( RS_NpcUpdateOrigin_IsSet(&app->npc_update_origin) )
+    {
+        /* SET_NPC_UPDATE_ORIGIN names a wire-local tile of the scene the
+         * server addresses. (The local player's route head above is already
+         * a tile of the drawn scene; notes C.3 NPC_INFO: the next stage
+         * takes it from the player's absolute tile.) */
+        struct RS_SceneFrame frame;
+
+        App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+        *out_x = RS_SceneFrame_PlaceWireX(&frame, RS_NpcUpdateOrigin_X(&app->npc_update_origin));
+        *out_z = RS_SceneFrame_PlaceWireZ(&frame, RS_NpcUpdateOrigin_Z(&app->npc_update_origin));
+    }
+    if( Wevs_AboardView(&app->wevs) > 0 && Wevs_IsLive(&app->wevs, Wevs_AboardView(&app->wevs)) )
+        *out_level = Wevs_Get(&app->wevs, Wevs_AboardView(&app->wevs))->parent_level;
+}
+
+/* ------------------------------------------------------------------ */
+/* The App as the shared apply's host                                  */
+/* ------------------------------------------------------------------ */
+
+/* What one packet's host calls read: the App, and the npc types this packet
+ * named with the rung each resolved to when its configs were awaited. */
+struct EntityInfoHost
+{
+    struct App* app;
+    int const* types;
+    int const* resolved;
+    int type_count;
+};
+
+/* Every type an op list names was awaited before the apply
+ * (RS_EntityApply_NpcTypes): the answer is the awaited one. */
+static int
+host_npc_resolve(
+    void* ctx,
+    int base_type)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    for( int i = 0; i < h->type_count; i++ )
+        if( h->types[i] == base_type )
+            return h->resolved[i];
+    assert(0 && "an npc type the packet task did not await");
+    return base_type;
+}
+
+static int
+host_npc_type(
+    void* ctx,
+    int npc_type,
+    int base_type,
+    struct RS_EntityNpcType* out)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    return App_WorldNpcTypeRecord(h->app, npc_type, base_type, out);
+}
+
+/*
+ * The hitsplat type whose duration and slot-full policy a splat of wire type
+ * `type` takes: the type its selector (opcodes 17/18) picks now, as the sprite
+ * drawn is (FAULTS E8; deob class105: `method268` then `method9599` when the
+ * record is a selector). A selector that picks nothing keeps the wire type's.
+ * The accessors fall back to the reference's own defaults (70, discard) when
+ * the cache has no record.
+ */
+static void
+host_hitsplat(
+    void* ctx,
+    int type,
+    int* out_duration,
+    int* out_policy)
+{
+    struct EntityInfoHost const* h = ctx;
+    int resolved = RS_Hitsplats_ResolveType(&h->app->overheads.hitsplats, &h->app->varps, type);
+    int policy_type = resolved >= 0 ? resolved : type;
+
+    *out_duration = RS_Hitsplats_DurationFor(&h->app->overheads.hitsplats, policy_type);
+    *out_policy = RS_Hitsplats_SlotPolicyFor(&h->app->overheads.hitsplats, policy_type);
+}
+
+/* How long a bar lingers is the healthbar TYPE's (opcode 5). */
+static int
+host_headbar_persist(
+    void* ctx,
+    int type)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    return RS_Healthbars_TypeFor(&h->app->overheads.healthbars, type)->persist_cycles;
+}
+
+static int
+host_home_view(
+    void* ctx,
+    int abs_x,
+    int abs_z,
+    int* out_x,
+    int* out_z)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    return App_WevHomeViewForAbsTile(h->app, abs_x, abs_z, out_x, out_z);
+}
+
+/* The root's origin is RS_EntityInfo_NpcOrigin's. A deck's is
+ * SET_NPC_UPDATE_ORIGIN as sent -- deck-local tiles, the deck's own build
+ * area -- on the deck's own plane. */
+static void
+host_npc_origin(
+    void* ctx,
+    int view,
+    int* out_x,
+    int* out_z,
+    int* out_level)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    if( view == WORLDVIEW_ROOT )
+    {
+        RS_EntityInfo_NpcOrigin(h->app, out_x, out_z, out_level);
+        return;
+    }
+    {
+        /* A deck has one frame (both bases its World's), so the tile is
+         * placed as sent; its World is not read here, as it never was. */
+        struct RS_SceneFrame frame;
+
+        RS_SceneFrame_Set(&frame, 0, 0, 0, 0, 0);
+        *out_x = RS_SceneFrame_PlaceWireX(&frame, RS_NpcUpdateOrigin_X(&h->app->npc_update_origin));
+        *out_z = RS_SceneFrame_PlaceWireZ(&frame, RS_NpcUpdateOrigin_Z(&h->app->npc_update_origin));
+    }
+    *out_level = App_WevDeckLevel(h->app, view);
+}
+
+/* The reference's rule for a public line (the ignore list, Tutorial Island,
+ * the speaker's hidden flag), against this App's own store, login and local
+ * player. */
+static bool
+host_public_chat_shown(
+    void* ctx,
+    char const* sender,
+    bool ignorable,
+    bool hidden)
+{
+    struct EntityInfoHost const* h = ctx;
+    struct RS_ServerState state;
+
+    App_ServerStateBind(h->app, &state);
+    return RS_ServerState_PublicChatShown(&state, sender, ignorable, hidden);
+}
+
+static int
+host_player_spawn(
+    void* ctx,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    return App_WorldSpawnSyncedPlayer(h->app, tile_x, tile_z, level);
+}
+
+static int
+host_npc_spawn(
+    void* ctx,
+    int npc_type,
+    int base_type,
+    int tile_x,
+    int tile_z,
+    int level)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    return App_WorldSpawnSyncedNpc(h->app, npc_type, base_type, tile_x, tile_z, level);
+}
+
+/* Its body, when not resident, is wanted by the retype itself. */
+static void
+host_npc_retype(
+    void* ctx,
+    int idx,
+    int element_id,
+    int npc_type,
+    int base_type)
+{
+    struct EntityInfoHost const* h = ctx;
+
+    App_WorldApplyNpcType(h->app, idx, element_id, npc_type, base_type);
+}
+
+/* A new player's appearance, past the World write: the local name to the
+ * chatbox, and the body's assets. The body is derived from the entity each
+ * frame (app_world_reconcile_player_body) and rebuilt only once every part is
+ * resident; PlayerBodyContinuation is only the fetch, on the load queue, so the
+ * packet pipeline never parks on it. See game/task_entity_assets.h. */
+static void
+host_player_appearance(
+    struct App* app,
+    int idx,
+    struct PktPlayerAppearance const* appearance)
+{
+    int const seqs[7] = {
+        appearance->readyanim,  appearance->turnanim,   appearance->walkanim,
+        appearance->walkanim_b, appearance->walkanim_l, appearance->walkanim_r,
+        appearance->runanim,
+    };
+
+    App_WorldApplyPlayerAppearance(app, idx, appearance);
+    /* Transmogged (the 0xffff entry): the body is the npc's, wanted through
+     * the assets table. The fetch below still runs for the stances. */
+    if( appearance->npc_id >= 0 )
+        EntityAssets_WantPlayerTransmog(app, appearance->npc_id);
+    (void)EntityAssets_PlayerBodyContinuation(app, appearance->slots, appearance->gender, seqs, 7);
+}
+
+static void
+host_present(
+    void* ctx,
+    struct RS_EntityNote const* n)
+{
+    struct EntityInfoHost const* h = ctx;
+    struct App* app = h->app;
+
+    switch( n->kind )
+    {
+    case RS_ENTITY_NOTE_NPC_GONE:
+        App_EntityNpcGone(app, n->slot);
+        break;
+    case RS_ENTITY_NOTE_NPC_SPAWNED:
+        /* Its body: none yet unless it is resident; a continuation mounts it
+         * when it is. */
+        App_NpcBodyContinuation(app, n->idx);
+        break;
+    case RS_ENTITY_NOTE_NPC_ADDED:
+        /* Tell the drive ring and the plugins (FAULTS E2), and run the
+         * cache's NPC_ADD script (FAULTS E1). See game/rs_client_trigger.h. */
+        App_WorldNpcSpawnAnnounce(app, n->idx);
+        App_ClientTriggerNpcAdd(app, n->idx);
+        break;
+    case RS_ENTITY_NOTE_NPC_SEQ:
+        /* DRIVE_STAMP: npc_seq -- a=server slot b=seq c=tick. On the op's
+         * ARRIVAL, not on the track changing: a seq re-sent while it is
+         * already playing does not restart (world_apply_primary_animation),
+         * so an npc repeating one attack seq would otherwise raise one edge
+         * for the whole fight (WorldEntity_NPC.seq_sent_id). */
+        if( n->slot >= 0 )
+            APP_DRIVE_EVENT(
+                app, RS_EVENT_NPC_SEQ, n->slot, n->seq,
+                (int32_t)(app->world->cycle / APP_SERVER_TICK_LOGIC_CYCLES), 0);
+        /* Wanted, not loaded here: one load however many ask. */
+        if( n->seq >= 0 )
+            (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, n->seq, 0));
+        break;
+    case RS_ENTITY_NOTE_NPC_FACE:
+        /* DRIVE_STAMP: npc_face -- a=server slot b=tile x c=tile z d=tick.
+         * On the op's ARRIVAL, like npc_seq. Tiles are absolute, the wire's
+         * half-tiles halved (the centre tile of a sized square). */
+        if( n->slot >= 0 )
+            APP_DRIVE_EVENT(
+                app, RS_EVENT_NPC_FACE, n->slot, n->x >> 1, n->z >> 1,
+                (int32_t)(app->world->cycle / APP_SERVER_TICK_LOGIC_CYCLES));
+        break;
+    case RS_ENTITY_NOTE_PLAYER_APPEARANCE:
+        host_player_appearance(app, n->idx, n->appearance);
+        break;
+    case RS_ENTITY_NOTE_PLAYER_SEQ:
+        /* PlayerHeldLand fetches whatever the seq swaps into the player's
+         * hands, gendered as the player is now: one load per (seq, gender). */
+        if( n->seq >= 0 )
+        {
+            struct WorldEntity_Player const* player =
+                World_EntityPoolGet(&app->world->entities.player, n->idx);
+            EntityAssets_WantPlayerHeld(app, n->seq, player ? player->gender : 0);
+        }
+        break;
+    case RS_ENTITY_NOTE_SPOTANIM:
+        App_EntitySpotanimPrefetch(app, n->seq);
+        break;
+    case RS_ENTITY_NOTE_CHAT:
+        RS_CS2Host_ChatAdd(&app->host, n->chat_type, n->sender, n->sender_key, n->text);
+        App_NotifyChatMessage(app, n->chat_type, n->sender_key ? n->sender_key : "Player", n->text);
+        break;
+    case RS_ENTITY_NOTE_PLAYER_PLACED:
+    case RS_ENTITY_NOTE_PLAYER_OP:
+        break;
+    }
+}
+
+static struct RS_EntityApplyHost const k_app_host = {
+    .ctx = NULL,
+    .npc_resolve = host_npc_resolve,
+    .npc_type = host_npc_type,
+    .hitsplat = host_hitsplat,
+    .headbar_persist = host_headbar_persist,
+    .home_view = host_home_view,
+    .npc_origin = host_npc_origin,
+    .public_chat_shown = host_public_chat_shown,
+    .player_spawn = host_player_spawn,
+    .npc_spawn = host_npc_spawn,
+    .npc_retype = host_npc_retype,
+    .present = host_present,
+};
+
+static void
+entity_apply_in(
+    struct App* app,
+    struct EntityInfoHost* h,
+    struct RS_EntityApplyHost* host,
+    struct RS_EntityApplyIn* in)
+{
+    assert(app->net);
+    /* The priority gate and the replay mode read the seq table as the
+     * update lands: a seq this task's own loads just made resident is in it. */
+    App_WorldSeqSync(app);
+    *host = k_app_host;
+    host->ctx = h;
+    h->app = app;
+    in->world = app->world;
+    in->esync = &app->esync;
+    in->rev = app->net->rev;
+    in->host = host;
+    /* The root's scene frame: every root placement of the streams goes
+     * through it (game/rs_scene_frame.h). */
+    App_SceneFrame(app, WORLDVIEW_ROOT, &in->frame);
+    in->logical_world = in->frame.translate ? App_WorldJobBuiltScene(app) : NULL;
 }
 
 /* ------------------------------------------------------------------ */
 /* PLAYER_INFO                                                         */
 /* ------------------------------------------------------------------ */
 
-enum PlayerOpNeed
+void
+RS_EntityInfo_PlaceLocal(
+    struct App* app,
+    int local_x,
+    int local_z,
+    int level)
 {
-    PLAYER_NEED_NONE = 0,
-    PLAYER_NEED_APPEARANCE,
-    PLAYER_NEED_SEQ,
-};
+    struct RsprotInfoOp* ops;
+    int tracked;
+    int n = 0;
+
+    assert(app);
+    tracked = app->esync.active_player_count;
+    /* The teleport, then every tracked entry kept unchanged, so the next
+     * PLAYER_INFO's old-list indices still name the same players. */
+    ops = ToriMem_Calloc(ToriMem_Session(), (size_t)(3 + 2 * tracked), sizeof(*ops));
+    assert(ops);
+    ops[n++].kind = RSPROT_OP_SET_LOCAL_PLAYER;
+    ops[n].kind = RSPROT_OP_LOCAL_XZLEVEL;
+    ops[n].xz_level.x = (int16_t)local_x;
+    ops[n].xz_level.z = (int16_t)local_z;
+    ops[n].xz_level.level = (uint8_t)level;
+    ops[n].xz_level.jump = 0;
+    n++;
+    ops[n].kind = RSPROT_OP_COUNT_RESET;
+    ops[n].value = (uint64_t)tracked;
+    n++;
+    for( int i = 0; i < tracked; i++ )
+    {
+        ops[n].kind = RSPROT_OP_ADD_OLD;
+        ops[n].value = (uint64_t)i;
+        n++;
+        ops[n].kind = RSPROT_OP_INFO;
+        ops[n].value = 0;
+        n++;
+    }
+    {
+        struct EntityInfoHost h = { 0 };
+        struct RS_EntityApplyHost host;
+        struct RS_EntityApplyIn in;
+
+        entity_apply_in(app, &h, &host, &in);
+        RS_EntityApply_PlayerInfo(&in, ops, n);
+    }
+    ToriMem_Free(ToriMem_Session(), ops);
+}
 
 struct Task_ExecPlayerInfo
 {
@@ -285,691 +501,54 @@ struct Task_ExecPlayerInfo
     uint8_t const* data; /* borrowed from the owning packet task */
     int length;
 
-    struct PktPlayerInfoReader reader;
-    struct PktPlayerInfoOp* ops;
+    RsprotInfoList info;
+    struct RsprotInfoOp* ops; /* info.ops, or a replay keyframe's */
     int op_count;
-    int op_i;
-
-    int old_list[RS_ENTITY_SYNC_MAX_PLAYERS];
-    int old_count;
-
-    int cur_pid; /* server slot the following ops target; -1 = none */
-    int need_ensure;
-
-    struct PktPlayerAppearance app_decoded;
-    int cfg_i;
-    int model_ids[64];
-    int model_count;
-    int model_i;
-    int seq_i;
-    int pending_seq;
-    int pending_delay;
-    int held_vals[2]; /* replaceheld left/right, as canonical appearance slots */
 };
 
-/*
- * Resolve the current target's world-pool index (and optionally its scene
- * element) from `cur_pid`, at the point of use.
- *
- * Deliberately NOT cached on the task. This function body spans
- * PT_TASK_AWAITSELF_IF suspensions, and world-pool indices and scene element
- * ids are recycled across them -- a value resolved before an await can name a
- * different player afterwards while still looking valid. `cur_pid` is the only
- * identity stable across a suspension, so everything derives from it here and
- * nothing derived is allowed to outlive the expression that used it. The scan
- * is linear over the tracked entities, a handful per packet.
- */
-static inline int
-player_target(struct Task_ExecPlayerInfo* self, int* out_element_id)
-{
-    int world_idx = -1;
-    int element_id = -1;
-
-    if( self->cur_pid >= 0 )
-        RS_EntitySync_FindPlayer(&self->app->esync, self->cur_pid, &world_idx, &element_id);
-    if( out_element_id )
-        *out_element_id = element_id;
-    return world_idx;
-}
-
-static int
-local_player_pid(struct RS_EntitySync const* esync)
-{
-    return esync->local_pid >= 0 ? esync->local_pid : ENTITY_INFO_LOCAL_SENTINEL;
-}
-
-/* Local player's scene tile (fallback: classic scene center) for relative
- * adds. Server-local coords are classic-scene relative ((zone-6)*8), which
- * matches our scene base after REBUILD_NORMAL.
- *
- * The tile is routeX[0]/routeZ[0], NOT grid_position: the reference bases
- * every relative add on `localPlayer.routeX[0] + dx` (Client.ts:8034, 8369),
- * which is the player's *authoritative destination* tile — updated the moment
- * a walk step is pushed. grid_position only catches up when the draw position
- * arrives, so mid-walk it lags by one or more tiles and every NPC/player
- * added or teleported during that window landed on the wrong grid square
- * while the local player looked correct. */
-static void
-player_local_tile(
-    struct Task_ExecPlayerInfo* self,
-    int* out_x,
-    int* out_z,
-    int* out_level)
-{
-    int world_idx;
-    *out_x = 52;
-    *out_z = 52;
-    *out_level = 0;
-    if( self->app->npc_update_origin_valid )
-    {
-        *out_x = self->app->npc_update_origin_x;
-        *out_z = self->app->npc_update_origin_z;
-    }
-    if( RS_EntitySync_FindPlayer(&self->app->esync, local_player_pid(&self->app->esync), &world_idx, NULL) )
-    {
-        struct WorldEntity_Player* player =
-            World_EntityPoolGet(&self->app->world->entities.player, world_idx);
-        if( player )
-        {
-            if( !self->app->npc_update_origin_valid )
-            {
-                *out_x = player->pathing.route_x[0];
-                *out_z = player->pathing.route_z[0];
-            }
-            *out_level = player->grid_position.level;
-        }
-    }
-}
-
-/* Resolve the current target after a target-setting op; flags ensure when
- * the entity does not exist yet. Returns 1 when the op was fully handled. */
-static int
-player_target_op(
-    struct Task_ExecPlayerInfo* self,
-    struct PktPlayerInfoOp const* op)
-{
-    struct RS_EntitySync* esync = &self->app->esync;
-
-    switch( op->kind )
-    {
-    case PKT_PLAYER_INFO_OP_SET_LOCAL_PLAYER:
-        self->cur_pid = local_player_pid(esync);
-        break;
-    /*
-     * Positional, exactly as the npc list is -- see the note on
-     * PKT_NPC_INFO_OP_ADD_NPC_OLD_OPBITS_IDX in npc_target_op for the full
-     * reasoning; this is the same invariant on the other stream.
-     *
-     * The classic decoder advances `new_idx` for every tracked entry it reads,
-     * including the ones whose info bit is clear (pkt_player_info.c), and
-     * SET_PLAYER_OPBITS_IDX below resolves an extended-info block as
-     * `active_players[new_idx]`. So this append cannot be conditional: dropping
-     * an unresolvable entry shortens the list and every later appearance, chat,
-     * hit or animation block in the packet lands on the player after its
-     * intended target. Record -1 and let the ops treat it as no target.
-     *
-     * The local player is deliberately NOT in this list -- the decoder gives it
-     * the 2047 sentinel rather than a list position, and the executor resolves
-     * it through esync.local_pid. The v5 (rev-239) stream never emits this op
-     * at all: it addresses players by slot, so only the classic lanes are
-     * positional here.
-     */
-    case PKT_PLAYER_INFO_OP_ADD_PLAYER_OLD_OPBITS_IDX:
-        self->cur_pid = (int)op->_bitvalue < self->old_count ? self->old_list[op->_bitvalue] : -1;
-        if( esync->active_player_count < RS_ENTITY_SYNC_MAX_PLAYERS )
-            esync->active_players[esync->active_player_count++] = self->cur_pid;
-        break;
-    case PKT_PLAYER_INFO_OP_ADD_PLAYER_NEW_OPBITS_PID:
-        self->cur_pid = (int)op->_bitvalue;
-        if( esync->active_player_count < RS_ENTITY_SYNC_MAX_PLAYERS )
-            esync->active_players[esync->active_player_count++] = self->cur_pid;
-        break;
-    case PKT_PLAYER_INFO_OP_SET_PLAYER_OPBITS_IDX:
-        self->cur_pid = (int)op->_bitvalue < esync->active_player_count
-                            ? esync->active_players[op->_bitvalue]
-                            : -1;
-        break;
-    case PKT_PLAYER_INFO_OP_CLEAR_PLAYER_OPBITS_IDX:
-    {
-        int pid = (int)op->_bitvalue < self->old_count ? self->old_list[op->_bitvalue] : -1;
-        if( pid >= 0 )
-            RS_EntitySync_RemovePlayer(esync, self->app->world, pid);
-        self->cur_pid = -1;
-        return 1;
-    }
-    case PKT_PLAYER_INFO_OP_REMOVE_PLAYER_PID:
-        /* The v5 form of the drop: the payload IS the pid, because that stream
-         * addresses players by their slot rather than by a position in the
-         * previous packet's tracked list. */
-        RS_EntitySync_RemovePlayer(esync, self->app->world, (int)op->_bitvalue);
-        self->cur_pid = -1;
-        return 1;
-    case PKT_PLAYER_INFO_OPBITS_COUNT_RESET:
-    {
-        /* Client-TS getPlayerPosOldVis: when the wire 8-bit count is less than
-         * the previous tracked length, indices [count, oldCount) are removed.
-         * Plane-change zeros tracked_count and sends count=0 — without this,
-         * old-floor players linger in the world pool (drawn on minusedlevel,
-         * rejected by pick). */
-        int keep = (int)op->_bitvalue;
-        for( int i = keep; i < self->old_count; i++ )
-            RS_EntitySync_RemovePlayer(esync, self->app->world, self->old_list[i]);
-        esync->active_player_count = 0;
-        return 1;
-    }
-    case PKT_PLAYER_INFO_OPBITS_INFO:
-        return 1;
-    default:
-        return 0; /* not a target op */
-    }
-
-    /* Target changed: flag a spawn when the pid resolves to nothing. */
-    (void)esync;
-    self->need_ensure = (self->cur_pid >= 0 && player_target(self, NULL) < 0) ? 1 : 0;
-    return 1;
-}
-
-/* Spawn the current target with the default composited model; the
- * appearance mask that follows swaps in the real look. Assets are cached
- * (the task awaited them). */
-static void
-player_ensure_now(struct Task_ExecPlayerInfo* self)
-{
-    struct App* app = self->app;
-    int tile_x, tile_z, level;
-    int idx;
-
-    self->need_ensure = 0;
-    player_local_tile(self, &tile_x, &tile_z, &level);
-    idx = App_WorldSpawnSyncedPlayer(app, tile_x, tile_z, level);
-    if( idx < 0 )
-        return;
-    {
-        struct WorldEntity_Player* player =
-            World_EntityPoolGet(&app->world->entities.player, idx);
-        if( player )
-        {
-            player->server_pid = self->cur_pid;
-            RS_EntitySync_RegisterPlayer(&app->esync, self->cur_pid, player->element_id, idx);
-        }
-    }
-    entity_debug_log("entity_sync: player %d spawned (world idx %d)\n", self->cur_pid, idx);
-}
-
-/* Apply one non-target op that needs no cache IO. Returns a PlayerOpNeed for
- * the ops the protothread must await loads for. */
-static enum PlayerOpNeed
-player_apply_op(
-    struct Task_ExecPlayerInfo* self,
-    struct PktPlayerInfoOp const* op)
-{
-    struct App* app = self->app;
-    struct World* world = app->world;
-    int idx = player_target(self, NULL);
-
-    if( idx < 0 )
-        return PLAYER_NEED_NONE;
-
-    switch( op->kind )
-    {
-    case PKT_PLAYER_INFO_OPBITS_WALKDIR:
-        World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->_bitvalue);
-        break;
-    case PKT_PLAYER_INFO_OPBITS_RUNDIR:
-        World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->_bitvalue);
-        break;
-    case PKT_PLAYER_INFO_OP_LOCAL_XZLEVEL:
-    {
-        struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
-        World_PlayerPathJump(
-            world,
-            idx,
-            op->_local_xz_level.jump,
-            op->_local_xz_level.x,
-            op->_local_xz_level.z);
-        if( player )
-            player->grid_position.level = op->_local_xz_level.level;
-        break;
-    }
-    case PKT_PLAYER_INFO_OP_ABS_XZLEVEL:
-    {
-        /* The v5 stream's world coordinate, brought into the scene the same way
-         * the projectile and map-flag decoders do: the scene's south-west
-         * corner is the rebuild's centre zone less the six zones of margin the
-         * client keeps on each side. */
-        struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
-        int origin_x = (app->rebuild_zone_x - 6) * 8;
-        int origin_z = (app->rebuild_zone_z - 6) * 8;
-        int next_x = op->_local_xz_level.x - origin_x;
-        int next_z = op->_local_xz_level.z - origin_z;
-        int step_type =
-            op->_local_xz_level.has_move_speed &&
-                    op->_local_xz_level.move_speed == PKT_PLAYER_TRAVERSAL_RUN
-                ? WORLD_PATHSTEP_RUN
-                : WORLD_PATHSTEP_WALK;
-        struct CollisionMap* collision = NULL;
-
-        if( player && player->grid_position.level == op->_local_xz_level.level &&
-            op->_local_xz_level.level >= 0 && op->_local_xz_level.level < COLLISION_LEVELS )
-            collision = world->collision_maps[op->_local_xz_level.level];
-
-        World_PlayerPathJumpCollisionAware(
-            world,
-            idx,
-            collision,
-            op->_local_xz_level.jump,
-            next_x,
-            next_z,
-            step_type);
-        if( player && op->_local_xz_level.has_move_speed )
-        {
-            entity_debug_log(
-                "entity_sync: player traversal=%d run=%d\n",
-                op->_local_xz_level.move_speed,
-                player->pathing.route_run[0]);
-        }
-        if( player )
-            player->grid_position.level = op->_local_xz_level.level;
-        entity_debug_log(
-            "entity_sync: abs move to scene %d,%d\n",
-            next_x,
-            next_z);
-        break;
-    }
-    case PKT_PLAYER_INFO_OP_DELTA_XZ:
-    {
-        int lx, lz, llevel;
-        player_local_tile(self, &lx, &lz, &llevel);
-        World_PlayerPathJump(
-            world, idx, op->_delta_xz.jump, lx + op->_delta_xz.dx, lz + op->_delta_xz.dz);
-        break;
-    }
-    case PKT_PLAYER_INFO_OP_APPEARANCE:
-    {
-        /* The block's layout is the revision's, not this layer's: a rev whose
-         * appearance shape moved states its own reader
-         * (GameProtoRevTable.appearance_decode) and NULL means the classic
-         * block. Either way what lands in `app_decoded` is the same canonical
-         * appearance — see pkt_player_appearance.h. */
-        struct GameProtoRevTable const* rev = app->net ? app->net->rev : NULL;
-        int decoded =
-            rev && rev->appearance_decode
-                ? rev->appearance_decode(
-                      op->_appearance.appearance, op->_appearance.len, &self->app_decoded)
-                : PktPlayerAppearance_Decode(
-                      &self->app_decoded, op->_appearance.appearance, op->_appearance.len);
-        if( decoded )
-            return PLAYER_NEED_APPEARANCE;
-        break;
-    }
-    case PKT_PLAYER_INFO_OP_SEQUENCE:
-        if( getenv("TORIRS_NET_DEBUG") )
-            fprintf(
-                stderr,
-                "player_info: sequence idx=%d id=%d delay=%d\n",
-                idx,
-                op->_sequence.sequence_id,
-                op->_sequence.delay);
-        self->pending_seq = op->_sequence.sequence_id;
-        self->pending_delay = op->_sequence.delay;
-        return PLAYER_NEED_SEQ;
-    case PKT_PLAYER_INFO_OP_FACE_ENTITY:
-    {
-        int entity_id = op->_face_entity.entity_id == 65535 ? -1 : op->_face_entity.entity_id;
-        if( op->_face_entity.modern )
-            World_PlayerBeginModernFacing(world, idx, op->_face_entity.movement_mode);
-        World_PlayerFaceEntityDetailed(
-            world,
-            idx,
-            entity_id,
-            op->_face_entity.has_fallback_angle ? op->_face_entity.fallback_angle : -1,
-            op->_face_entity.instant);
-        break;
-    }
-    case PKT_PLAYER_INFO_OP_FACE_COORD:
-        /* Raw wire half-tiles: World_Cycle converts them (the reference keeps
-         * faceSquareX/Z absolute and subtracts mapBuildBase at use time, so
-         * 0,0 stays the "no target" sentinel). */
-        if( op->_face_coord.modern )
-            World_PlayerBeginModernFacing(world, idx, op->_face_coord.movement_mode);
-        World_PlayerFaceCoord(world, idx, op->_face_coord.x, op->_face_coord.z);
-        if( op->_face_coord.instant )
-        {
-            struct WorldEntity_Player* player =
-                World_EntityPoolGet(&world->entities.player, idx);
-            player->facing.instant = true;
-        }
-        entity_debug_log(
-            "entity_sync: player faces coord %d,%d\n", op->_face_coord.x, op->_face_coord.z);
-        break;
-    case PKT_PLAYER_INFO_OP_SAY:
-        if( op->_say.text )
-        {
-            struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
-            RS_Chat_AddMessage(
-                &app->chat,
-                RS_CHAT_TYPE_PUBLIC,
-                player && player->name[0] ? player->name : "Player",
-                op->_say.text);
-            /* Forced chat draws overhead in plain yellow (colour/effect 0). */
-            World_PlayerSetChat(world, idx, op->_say.text, 0, 0);
-        }
-        break;
-    case PKT_PLAYER_INFO_OP_CHAT:
-        if( op->_chat.data && op->_chat.length > 0 )
-        {
-            struct RSCache_Buffer chatbuf;
-            char* text;
-            RSCache_BufferInit(&chatbuf, (uint8_t*)op->_chat.data, op->_chat.length);
-            text = wordpack_unpack(&chatbuf, op->_chat.length);
-            if( text )
-            {
-                struct WorldEntity_Player* player =
-                    World_EntityPoolGet(&world->entities.player, idx);
-                RS_Chat_AddMessage(
-                    &app->chat,
-                    RS_CHAT_TYPE_PUBLIC,
-                    player && player->name[0] ? player->name : "Player",
-                    text);
-                /* colourEffect: high byte = chatColour, low byte = chatEffect
-                 * (reference Client.ts:8164). */
-                World_PlayerSetChat(
-                    world, idx, text, op->_chat.colour_effect >> 8,
-                    op->_chat.colour_effect & 0xff);
-                free(text);
-            }
-        }
-        break;
-    case PKT_PLAYER_INFO_OP_DAMAGE:
-    case PKT_PLAYER_INFO_OP_DAMAGE2:
-        World_PlayerAddHitmarkTimed(
-            world,
-            idx,
-            op->_damage.damage_type,
-            op->_damage.damage,
-            op->_damage.health,
-            op->_damage.total_health,
-            op->_damage.delay,
-            op->_damage.slots,
-            /* Duration and slot-full policy are the hitsplat TYPE's, from the
-             * config group (opcodes 9 and 12) — not fixed client constants. The
-             * accessors fall back to the reference's own defaults (70, discard)
-             * when the cache has no record, which is what was hardcoded before. */
-            RS_Hitsplats_DurationFor(&self->app->hitsplats, op->_damage.damage_type),
-            RS_Hitsplats_SlotPolicyFor(&self->app->hitsplats, op->_damage.damage_type));
-        break;
-    case PKT_PLAYER_INFO_OP_HEADBAR:
-        if( op->_headbar.remove )
-            World_PlayerClearHealthbar(world, idx);
-        else
-        {
-            int width = op->_headbar.start_fill;
-            if( op->_headbar.end_fill > width )
-                width = op->_headbar.end_fill;
-            World_PlayerSetHealthbar(world, idx, op->_headbar.end_fill, width);
-        }
-        break;
-    case PKT_PLAYER_INFO_OP_SPOTANIM:
-        if( getenv("TORIRS_NET_DEBUG") )
-            fprintf(
-                stderr,
-                "player_info: spotanim idx=%d id=%d height=%d delay=%d\n",
-                idx,
-                op->_spotanim.spotanim_id,
-                op->_spotanim.height_delay >> 16,
-                op->_spotanim.height_delay & 0xffff);
-        World_PlayerSetSpotanim(
-            world,
-            idx,
-            op->_spotanim.spotanim_id,
-            op->_spotanim.height_delay >> 16,
-            op->_spotanim.height_delay & 0xffff);
-        break;
-    case PKT_PLAYER_INFO_OP_EXACT_MOVE:
-    {
-        int sx = op->_exactmove.start_x;
-        int sz = op->_exactmove.start_z;
-        int ex = op->_exactmove.end_x;
-        int ez = op->_exactmove.end_z;
-
-        if( op->_exactmove.relative )
-        {
-            struct WorldEntity_Player* player =
-                World_EntityPoolGet(&world->entities.player, idx);
-            sx += player->pathing.route_x[0];
-            sz += player->pathing.route_z[0];
-            ex += player->pathing.route_x[0];
-            ez += player->pathing.route_z[0];
-        }
-        /* The client half of MOCK230_EXT_DEBUG's exact-move line. Without the
-         * pair, "the obstacle did not glide" cannot be split into "the server
-         * never set the mask" and "the client dropped the block". */
-        if( getenv("TORIRS_NET_DEBUG") )
-            fprintf(stderr,
-                    "exactmove player idx=%d (%d,%d)->(%d,%d) cycles %d..%d "
-                    "facing=%d yaw=%d\n",
-                    idx, sx, sz, ex, ez, op->_exactmove.start_cycle_delta,
-                    op->_exactmove.end_cycle_delta, op->_exactmove.facing,
-                    (int)op->_exactmove.facing_is_yaw);
-        World_PlayerSetExactMoveDetailed(
-            world,
-            idx,
-            sx,
-            sz,
-            ex,
-            ez,
-            op->_exactmove.start_cycle_delta,
-            op->_exactmove.end_cycle_delta,
-            op->_exactmove.facing,
-            op->_exactmove.facing_is_yaw);
-        break;
-    }
-    case PKT_PLAYER_INFO_OP_FACE_ANGLE:
-        if( op->_face_angle.modern )
-            World_PlayerBeginModernFacing(world, idx, op->_face_angle.movement_mode);
-        World_PlayerFaceAngle(world, idx, op->_face_angle.angle, op->_face_angle.instant);
-        break;
-    default:
-        break;
-    }
-    return PLAYER_NEED_NONE;
-}
-
-static struct ToriRS_Task*
-player_slot_cfg_task(struct Task_ExecPlayerInfo* self)
-{
-    int value = self->app_decoded.slots[self->cfg_i];
-    switch( Appearance_SlotKind(value) )
-    {
-    case APPEARANCE_SLOT_KIT:
-        return CreateTask_IdkLoad(self->app->provider, Appearance_SlotKit(value));
-    case APPEARANCE_SLOT_OBJ:
-        return CreateTask_ObjLoad(self->app->provider, Appearance_SlotObj(value));
-    case APPEARANCE_SLOT_EMPTY:
-    default:
-        return NULL;
-    }
-}
-
-static struct ToriRS_Task*
-player_appearance_seq_task(struct Task_ExecPlayerInfo* self)
-{
-    int ids[7] = {
-        self->app_decoded.readyanim,   self->app_decoded.turnanim,
-        self->app_decoded.walkanim,    self->app_decoded.walkanim_b,
-        self->app_decoded.walkanim_l,  self->app_decoded.walkanim_r,
-        self->app_decoded.runanim,
-    };
-    int seq_id = ids[self->seq_i];
-    if( seq_id < 0 )
-        return NULL;
-    return CreateTask_SequenceLoad(self->app->provider, self->app->scene, seq_id);
-}
-
-static int
-Task_ExecPlayerInfo_Run(
+static enum ToriRS_TaskStep
+Task_ExecPlayerInfo_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ExecPlayerInfo* self = (struct Task_ExecPlayerInfo*)base;
     struct App* app = self->app;
 
+    /* Nothing in a PLAYER_INFO is awaited (a new player's body is visual);
+     * the task keeps its shape for the replay's decoded lists. */
+    (void)pass;
     PT_BEGIN(&self->pt);
 
-    self->ops = player_ops_borrow(app);
-    assert(self->ops);
-    /* A revision whose stream is a different CODEC states its own reader
-     * (GameProtoRevTable.player_info_read); NULL means the classic bitstream.
-     * Both produce the same op array, so nothing below this line branches. */
+    /* A replay keyframe hands its op list over already decoded
+     * (CreateTask_ExecPlayerInfoOps); a packet is read here. */
+    if( !self->ops )
     {
-        struct GameProtoRevTable const* rev = app->net ? app->net->rev : NULL;
+        struct GameProtoRevTable const* rev;
+        struct EntityInfoReader reader = { 0 };
 
-        self->op_count =
-            rev && rev->player_info_read
-                ? rev->player_info_read(
-                      self->data, self->length, self->ops, ENTITY_INFO_OPS_MAX)
-                : pkt_player_info_reader_read(
-                      &self->reader, self->data, self->length, self->ops, ENTITY_INFO_OPS_MAX);
+        EntityInfoScratch_Borrow(&app->entity_info_scratch.player, &self->info);
+        /* The revision's reader (GameProtoRevTable.player_info_read). Every
+         * reader writes the same op list, sized to the packet. */
+        assert(app->net);
+        rev = app->net->rev;
+        assert(rev->player_info_read);
+        reader.read = rev->player_info_read;
+        reader.state_size = rev->player_info_state_size;
+        reader.state_save = rev->player_info_state_save;
+        reader.state_load = rev->player_info_state_load;
+        self->op_count = EntityInfoScratch_Read(
+            &app->entity_info_scratch.player, &self->info, &reader, self->data, self->length);
+        self->ops = self->info.ops;
     }
-
-    /* Snapshot the tracked list: ADD_OLD indexes the PREVIOUS packet's
-     * order while the walk rebuilds the live list in place. */
-    self->old_count = app->esync.active_player_count;
-    memcpy(
-        self->old_list,
-        app->esync.active_players,
-        (size_t)self->old_count * sizeof(self->old_list[0]));
-    app->esync.active_player_count = 0;
-    self->cur_pid = -1;
-
-    for( self->op_i = 0; self->op_i < self->op_count; self->op_i++ )
     {
-        int consumed = player_target_op(self, &self->ops[self->op_i]);
+        struct EntityInfoHost h = { 0 };
+        struct RS_EntityApplyHost host;
+        struct RS_EntityApplyIn in;
 
-        if( self->need_ensure )
-        {
-            PT_TASK_AWAITSELF_IF(CreateTask_PlayerAppearanceLoad(app->provider));
-            PT_TASK_AWAITSELF_IF(
-                CreateTask_SequenceLoad(app->provider, app->scene, PLAYER_DEFAULT_SEQ_READY));
-            player_ensure_now(self);
-        }
-
-        if( !consumed )
-        {
-            int need = player_apply_op(self, &self->ops[self->op_i]);
-            if( need == PLAYER_NEED_APPEARANCE )
-            {
-                for( self->cfg_i = 0; self->cfg_i < 12; self->cfg_i++ )
-                {
-                    PT_TASK_AWAITSELF_IF(player_slot_cfg_task(self));
-                }
-                self->model_count = PlayerModel_CollectAppearanceModelIds(
-                    app->provider,
-                    self->app_decoded.slots,
-                    self->app_decoded.gender,
-                    self->model_ids,
-                    (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
-                for( self->model_i = 0; self->model_i < self->model_count; self->model_i++ )
-                {
-                    PT_TASK_AWAITSELF_IF(
-                        CreateTask_ModelLoad(app->provider, self->model_ids[self->model_i]));
-                }
-                for( self->seq_i = 0; self->seq_i < 7; self->seq_i++ )
-                {
-                    PT_TASK_AWAITSELF_IF(player_appearance_seq_task(self));
-                }
-                /* Re-resolve after the yields, for the same reason the npc
-                 * path does: world pool indices and scene element ids are
-                 * recycled, and the awaits above let the world move underneath
-                 * the pair cached before them. `cur_pid` is the stable
-                 * identity. Applying a stale pair here dresses some other
-                 * player in this one's appearance. */
-                /* Resolved AFTER the awaits above, never before them. */
-                {
-                    int element_id;
-                    int const world_idx = player_target(self, &element_id);
-                    if( world_idx >= 0 )
-                        App_WorldApplyPlayerAppearance(
-                            app, world_idx, element_id, &self->app_decoded);
-                }
-            }
-            else if( need == PLAYER_NEED_SEQ )
-            {
-                PT_TASK_AWAITSELF_IF(
-                    self->pending_seq >= 0
-                        ? CreateTask_SequenceLoad(app->provider, app->scene, self->pending_seq)
-                        : NULL);
-
-                /* Held-item replacement (reference ClientPlayer.getTempModel2 via
-                 * SeqType.replaceheldleft/right, opcodes 6/7): a woodcutting/
-                 * mining-style seq swaps a worn item for an obj that is NOT part
-                 * of the player's appearance, so its config + wear models were
-                 * never fetched by the APPEARANCE path. Ensure them now — the
-                 * per-frame swap (app_world_apply_player_held_items) builds the
-                 * player model synchronously and silently drops any wear model
-                 * that is not resident, so the swapped item would otherwise never
-                 * appear. The reference defers the model build until
-                 * ObjType.checkWearModel loads; we pre-load instead. Loading is
-                 * idempotent, so re-issuing on every SEQ is cheap. */
-                {
-                    struct ToriDraw_Animation* prim =
-                        self->pending_seq >= 0
-                            ? ToriDraw_SceneAnimationGet(app->scene, self->pending_seq)
-                            : NULL;
-                    self->held_vals[0] =
-                        Appearance_FromCacheValue(prim ? prim->replaceheldleft : -1);
-                    self->held_vals[1] =
-                        Appearance_FromCacheValue(prim ? prim->replaceheldright : -1);
-                }
-                /* Obj configs first — the seq's replaceheld values are appearance
-                 * slots, so only an obj-range one names an obj; anything lower
-                 * hides the item and needs no model. */
-                for( self->cfg_i = 0; self->cfg_i < 2; self->cfg_i++ )
-                    PT_TASK_AWAITSELF_IF(
-                        Appearance_SlotKind(self->held_vals[self->cfg_i]) ==
-                                APPEARANCE_SLOT_OBJ
-                            ? CreateTask_ObjLoad(
-                                  app->provider,
-                                  Appearance_SlotObj(self->held_vals[self->cfg_i]))
-                            : NULL);
-                /* Then their gendered wear models (slot 3 = right hand, slot 5 =
-                 * left hand — same appearance encoding the swap feeds the build). */
-                {
-                    struct WorldEntity_Player* held_player = World_EntityPoolGet(
-                        &app->world->entities.player, player_target(self, NULL));
-                    int held_slots[12];
-                    for( int k = 0; k < 12; k++ )
-                        held_slots[k] = -1;
-                    held_slots[3] =
-                        Appearance_SlotKind(self->held_vals[1]) == APPEARANCE_SLOT_OBJ
-                            ? self->held_vals[1]
-                            : -1;
-                    held_slots[5] =
-                        Appearance_SlotKind(self->held_vals[0]) == APPEARANCE_SLOT_OBJ
-                            ? self->held_vals[0]
-                            : -1;
-                    self->model_count = PlayerModel_CollectAppearanceModelIds(
-                        app->provider,
-                        held_slots,
-                        held_player ? held_player->gender : 0,
-                        self->model_ids,
-                        (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
-                }
-                for( self->model_i = 0; self->model_i < self->model_count; self->model_i++ )
-                    PT_TASK_AWAITSELF_IF(
-                        CreateTask_ModelLoad(app->provider, self->model_ids[self->model_i]));
-
-                {
-                    int const world_idx = player_target(self, NULL);
-                    if( world_idx >= 0 )
-                        World_PlayerSetPrimaryAnimation(
-                            app->world, world_idx, self->pending_seq, self->pending_delay);
-                }
-            }
-        }
+        entity_apply_in(app, &h, &host, &in);
+        RS_EntityApply_PlayerInfo(&in, self->ops, self->op_count);
     }
-
-    app->need_redraw = 1;
+    RedrawRequest_Raise(&app->redraw_request);
 
     PT_END(&self->pt);
 }
@@ -978,12 +557,12 @@ static void
 Task_ExecPlayerInfo_Free(struct ToriRS_Task* base)
 {
     struct Task_ExecPlayerInfo* self = (struct Task_ExecPlayerInfo*)base;
-    player_ops_release(self->app, self->ops, self->op_count);
-    free(self);
+    EntityInfoScratch_Release(&self->app->entity_info_scratch.player, &self->info);
+    ToriMem_Free(ToriMem_Session(), self);
 }
 
 static struct ToriRS_TaskVTable Task_ExecPlayerInfo_VTable = {
-    .run = Task_ExecPlayerInfo_Run,
+    .step = Task_ExecPlayerInfo_Step,
     .free = Task_ExecPlayerInfo_Free,
 };
 
@@ -999,7 +578,7 @@ CreateTask_ExecPlayerInfo(
     if( length <= 0 )
         return NULL;
     assert(data);
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_ExecPlayerInfo_VTable;
     strncpy(task->task.name, "ExecPlayerInfo", sizeof(task->task.name) - 1);
@@ -1010,17 +589,32 @@ CreateTask_ExecPlayerInfo(
     return &task->task;
 }
 
+struct ToriRS_Task*
+CreateTask_ExecPlayerInfoOps(
+    struct App* app,
+    struct RsprotInfoOp const* ops,
+    int count)
+{
+    struct Task_ExecPlayerInfo* task;
+
+    assert(app);
+    assert(ops);
+    assert(count > 0);
+    task = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_ExecPlayerInfo_VTable;
+    strncpy(task->task.name, "ExecPlayerInfoOps", sizeof(task->task.name) - 1);
+    task->app = app;
+    /* Borrowed for the task's life; never written. */
+    task->ops = (struct RsprotInfoOp*)ops;
+    task->op_count = count;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
 /* ------------------------------------------------------------------ */
 /* NPC_INFO                                                            */
 /* ------------------------------------------------------------------ */
-
-enum NpcOpNeed
-{
-    NPC_NEED_NONE = 0,
-    NPC_NEED_SPAWN,
-    NPC_NEED_SEQ,
-    NPC_NEED_CHANGE_TYPE,
-};
 
 struct Task_ExecNpcInfo
 {
@@ -1029,667 +623,239 @@ struct Task_ExecNpcInfo
     struct App* app;
     uint8_t const* data;
     int length;
+    /** NPC_INFO_LARGE: rev->npc_info_read_large decodes it. */
+    int large;
 
-    struct PktNpcInfoReader reader;
-    struct PktNpcInfoOp* ops;
+    RsprotInfoList info;
+    struct RsprotInfoOp* ops; /* info.ops, or a replay keyframe's */
     int op_count;
-    int op_i;
 
-    int old_list[RS_ENTITY_SYNC_MAX_NPCS];
-    int old_count;
+    /* The world this packet describes: SET_ACTIVE_WORLD's view when it was
+     * queued (deob: NPC_INFO applies to `activeWorld`). 0 is the root. */
+    int view;
 
-    int cur_slot;
+    /* The npc wire types the op list names, and the rung each resolves to
+     * under this App's varps: awaited before the apply, which reads them. */
+    int* types;
+    int* resolved;
+    int type_count;
+    int type_i;
 
-    int pending_npc_type;
-    int model_i;
-    int seq_i;
-    int pending_seq;
-    int pending_delay;
+    /* The session it was sent in (RS_EntitySync::epoch). */
+    uint32_t epoch;
+
+    /* The npc types a typed customisation block asked about whose configs
+     * were not resident: the read stopped there, so they are awaited and the
+     * packet read again (npcinfo_type_lengths). The list keeps every type
+     * this packet awaited; `missing_count` of them, from `missing_from`, are
+     * the ones the last read asked for. */
+    int* missing;
+    int missing_from;
+    int missing_count;
+    int missing_cap;
+    int missing_i;
+    int missing_resolved;
 
     uint64_t bd_start; /* TORIRS_NPCINFO_BREAKDOWN only */
+    uint64_t bd_decode;
+    uint64_t bd_await;
 };
 
-/* Reads npctype->models[model_i] fresh each call (config already loaded). */
-static struct ToriRS_Task*
-npc_model_task(struct Task_ExecNpcInfo* self)
-{
-    struct ToriRS_Npctype* npctype =
-        CacheProvider_NpctypeGet(self->app->provider, self->pending_npc_type);
-    if( !npctype || self->model_i >= npctype->models_count )
-        return NULL;
-    return CreateTask_ModelLoad(self->app->provider, npctype->models[self->model_i]);
-}
-
+/* 1 when this packet has already awaited `npc_type`'s config. */
 static int
-npc_model_count(struct Task_ExecNpcInfo* self)
+npcinfo_awaited(
+    struct Task_ExecNpcInfo const* self,
+    int npc_type)
 {
-    struct ToriRS_Npctype* npctype =
-        CacheProvider_NpctypeGet(self->app->provider, self->pending_npc_type);
-    return npctype ? npctype->models_count : 0;
-}
-
-static struct ToriRS_Task*
-npc_idle_seq_task(struct Task_ExecNpcInfo* self)
-{
-    struct ToriRS_Npctype* npctype =
-        CacheProvider_NpctypeGet(self->app->provider, self->pending_npc_type);
-    int ids[5];
-    int seq_id;
-    if( !npctype )
-        return NULL;
-    ids[0] = npctype->readyanim;
-    ids[1] = npctype->walkanim;
-    ids[2] = npctype->walkanim_b;
-    ids[3] = npctype->walkanim_r;
-    ids[4] = npctype->walkanim_l;
-    seq_id = ids[self->seq_i];
-    if( seq_id < 0 )
-        return NULL;
-    return CreateTask_SequenceLoad(self->app->provider, self->app->scene, seq_id);
+    for( int i = 0; i < self->missing_from; i++ )
+        if( self->missing[i] == npc_type )
+            return 1;
+    return 0;
 }
 
 static void
-npc_local_tile(
+npcinfo_missing_add(
     struct Task_ExecNpcInfo* self,
-    int* out_x,
-    int* out_z,
-    int* out_level)
+    int npc_type)
 {
-    int world_idx;
-    struct RS_EntitySync* esync = &self->app->esync;
-    *out_x = 52;
-    *out_z = 52;
-    *out_level = 0;
-    if( RS_EntitySync_FindPlayer(
-            esync,
-            esync->local_pid >= 0 ? esync->local_pid : ENTITY_INFO_LOCAL_SENTINEL,
-            &world_idx,
-            NULL) )
-    {
-        struct WorldEntity_Player* player =
-            World_EntityPoolGet(&self->app->world->entities.player, world_idx);
-        if( player )
-        {
-            /* routeX[0], not grid_position — see player_local_tile. */
-            *out_x = player->pathing.route_x[0];
-            *out_z = player->pathing.route_z[0];
-            *out_level = player->grid_position.level;
-        }
-    }
-}
+    int end = self->missing_from + self->missing_count;
 
-static void
-npc_spawn_now(struct Task_ExecNpcInfo* self)
-{
-    struct App* app = self->app;
-    int tile_x, tile_z, level;
-    int idx;
+    for( int i = self->missing_from; i < end; i++ )
+        if( self->missing[i] == npc_type )
+            return;
+    if( end == self->missing_cap )
+    {
+        int cap = self->missing_cap ? self->missing_cap * 2 : 8;
+        int* grown = ToriMem_Calloc(ToriMem_Session(), (size_t)cap, sizeof(int));
 
-    npc_local_tile(self, &tile_x, &tile_z, &level);
-    idx = App_WorldSpawnSyncedNpc(app, self->pending_npc_type, tile_x, tile_z, level);
-    if( idx < 0 )
-    {
-        /* The one failure with no retry: npc_add fires once per spawn, so an
-         * npc that fails here is absent for the rest of the session while its
-         * slot stays in the tracked list and every later op on it is dropped. */
-        npc_trace(
-            app, self->pending_npc_type, self->cur_slot, -1, -1, -1, "SPAWN_FAILED", 1);
-        return;
+        assert(grown);
+        if( end > 0 )
+            memcpy(grown, self->missing, (size_t)end * sizeof(int));
+        ToriMem_Free(ToriMem_Session(), self->missing);
+        self->missing = grown;
+        self->missing_cap = cap;
     }
-    {
-        struct WorldEntity_NPC* npc = World_EntityPoolGet(&app->world->entities.npc, idx);
-        int element_id = -1;
-        if( npc )
-        {
-            npc->server_slot = self->cur_slot;
-            element_id = npc->element_id;
-            RS_EntitySync_RegisterNpc(&app->esync, self->cur_slot, element_id, idx);
-        }
-        npc_trace(
-            app, self->pending_npc_type, self->cur_slot, -1, idx, element_id, "SPAWNED", 1);
-    }
-    entity_debug_log("entity_sync: npc %d spawned (world idx %d)\n", self->cur_slot, idx);
+    self->missing[end] = npc_type;
+    self->missing_count++;
 }
 
 /*
- * Resolve the current target's world-pool index (and optionally its scene
- * element) from `cur_slot`, at the point of use. See player_target above for
- * why this is never cached across a PT_TASK_AWAITSELF_IF suspension.
+ * The typed customisation blocks' question (GameProtoNpcTypeLengths): the
+ * recolour and retexture counts of the type the block reads against, from its
+ * config. A config that is not resident yet cannot answer: the type is noted
+ * and the read stops there, to be read again once it is. One that is still
+ * not here once it was awaited (the cache has no such type) answers as the
+ * reference's default type, with no lists: each type is awaited at most once.
  */
-static inline int
-npc_target(struct Task_ExecNpcInfo* self, int* out_element_id)
-{
-    int world_idx = -1;
-    int element_id = -1;
-
-    if( self->cur_slot >= 0 )
-        RS_EntitySync_FindNpc(&self->app->esync, self->cur_slot, &world_idx, &element_id);
-    if( out_element_id )
-        *out_element_id = element_id;
-    return world_idx;
-}
-
-/* Target/list bookkeeping. Returns 1 when the op was fully handled. */
 static int
-npc_target_op(
-    struct Task_ExecNpcInfo* self,
-    struct PktNpcInfoOp const* op)
+npcinfo_type_lengths(
+    void* ctx,
+    int old,
+    int npc_type,
+    int head,
+    int* recolours,
+    int* retextures)
 {
-    struct RS_EntitySync* esync = &self->app->esync;
+    struct Task_ExecNpcInfo* self = ctx;
+    struct App* app = self->app;
+    struct ToriRS_Npctype* npctype;
 
-    switch( op->kind )
+    (void)head;
+    *recolours = 0;
+    *retextures = 0;
+    if( npc_type < 0 && old >= 0 )
     {
-    /*
-     * The rebuilt list is POSITIONAL, and the decoder is what defines the
-     * positions.
-     *
-     * Extended info (SEQUENCE, TRANSFORMATION, SPOTANIM, HITMARKS, ...) is not
-     * addressed by server slot -- it is addressed by the npc's index in the
-     * list the two sides rebuild in lockstep this tick, and
-     * SET_NPC_OPBITS_IDX below resolves it as `active_npcs[list_idx]`. The
-     * decoder advances that index for EVERY npc it keeps or adds
-     * (osrs239_entity_info.c, `list_idx++`), whether or not this side can
-     * resolve the slot behind it.
-     *
-     * So the append here must be unconditional too. Skipping it -- which the
-     * old code did whenever `old_list` was shorter than the wire's count and
-     * the lookup yielded -1 -- leaves this list one entry short of the
-     * decoder's, and from that point every remaining mask in the packet lands
-     * on the npc AFTER the one it was written for. That is silent: the ops all
-     * apply, to the wrong entity. An unresolvable position is recorded as -1,
-     * which the ops below already treat as "no target", so the failure mode
-     * becomes one dropped update instead of a whole packet of misdirected ones.
-     */
-    case PKT_NPC_INFO_OP_ADD_NPC_OLD_OPBITS_IDX:
-        self->cur_slot = (int)op->_bitvalue < self->old_count ? self->old_list[op->_bitvalue] : -1;
-        if( esync->active_npc_count < RS_ENTITY_SYNC_MAX_NPCS )
-            esync->active_npcs[esync->active_npc_count++] = self->cur_slot;
-        break;
-    /*
-     * ENTERING VIEW: the server is telling us this slot is a NEW npc.
-     *
-     * The slot is the server's private per-observer name and it is REUSED --
-     * `mock230_slotmap_release` frees a name the moment an npc leaves view or
-     * teleports, and `mock230_slotmap_acquire` hands it straight back out
-     * round-robin. This side only drops a name when it sees an explicit
-     * CLEAR keyed by the npc's position in the PREVIOUS packet's list, so any
-     * release the client never saw a matching CLEAR for leaves a stale
-     * registration behind.
-     *
-     * Adopting the new npc without clearing that first is what made calling a
-     * familiar move the Queen Black Dragon: the familiar teleports, the server
-     * frees and re-mints its name, the name collides with the one still
-     * registered to her, and the DELTA_XZ that follows this op resolves
-     * `cur_slot` to HER world index and jumps her to `local_player_tile + dx`
-     * -- one pop, right next to the player. Every other field in the record
-     * (type, facing, spawn cycle) lands on her too.
-     *
-     * "Entering view" is unambiguous about intent, so the disagreement is
-     * resolved in the server's favour: whatever this side still has under that
-     * name is stale by definition and is despawned before the new npc takes
-     * it. Reported, because a collision means a release went unmatched
-     * upstream and that is still worth finding.
-     */
-    case PKT_NPC_INFO_OP_ADD_NPC_NEW_OPBITS_PID:
-    {
-        int stale_world_idx = -1;
-        int stale_element_id = -1;
-
-        self->cur_slot = (int)op->_bitvalue;
-        if( self->cur_slot >= 0 &&
-            RS_EntitySync_FindNpc(esync, self->cur_slot, &stale_world_idx, &stale_element_id) )
-        {
-            fprintf(
-                stderr,
-                "entity_sync: npc slot %d entered view but is still registered "
-                "(world %d, element %d) - despawning the stale entity first\n",
-                self->cur_slot, stale_world_idx, stale_element_id);
-            npc_trace(
-                self->app, npc_trace_type_of(self->app, stale_world_idx), self->cur_slot, -1,
-                stale_world_idx, stale_element_id, "STALE_SLOT_REUSED", 1);
-            RS_EntitySync_RemoveNpc(esync, self->app->world, self->cur_slot);
-        }
-        if( esync->active_npc_count < RS_ENTITY_SYNC_MAX_NPCS )
-            esync->active_npcs[esync->active_npc_count++] = self->cur_slot;
-        break;
+        npc_type = RS_EntityApply_NpcOldType(app->world, &app->esync, self->view, old);
+        if( npc_type < 0 )
+            return 0; /* no npc this side has: nothing to read the arrays by */
     }
-    case PKT_NPC_INFO_OP_SET_NPC_OPBITS_IDX:
-        self->cur_slot = (int)op->_bitvalue < esync->active_npc_count
-                             ? esync->active_npcs[op->_bitvalue]
-                             : -1;
-        break;
-    case PKT_NPC_INFO_OP_CLEAR_NPC_OPBITS_IDX:
+    if( npc_type < 0 )
+        return 1;
+    npctype = CacheProvider_NpctypeGet(app->provider, npc_type);
+    if( npctype )
     {
-        int slot = (int)op->_bitvalue < self->old_count ? self->old_list[op->_bitvalue] : -1;
-        if( slot >= 0 )
-        {
-            int w = -1, e = -1;
-            RS_EntitySync_FindNpc(esync, slot, &w, &e);
-            npc_trace(
-                self->app, npc_trace_type_of(self->app, w), slot, (int)op->_bitvalue, w, e,
-                "REMOVE", 1);
-            RS_EntitySync_RemoveNpc(esync, self->app->world, slot);
-        }
-        self->cur_slot = -1;
+        *recolours = npctype->recolor_count;
+        *retextures = npctype->retexture_count;
         return 1;
     }
-    case PKT_NPC_INFO_OPBITS_COUNT_RESET:
-    {
-        /* Client-TS getNpcPosOldVis: when the wire 8-bit count is less than
-         * the previous tracked length, indices [count, oldCount) are removed.
-         * Plane-change zeros tracked_count and sends count=0 — without this,
-         * old-floor NPCs linger in the world pool (drawn on minusedlevel,
-         * rejected by pick → visible but Walk-here only). */
-        int keep = (int)op->_bitvalue;
-        for( int i = keep; i < self->old_count; i++ )
-        {
-            int w = -1, e = -1;
-            RS_EntitySync_FindNpc(esync, self->old_list[i], &w, &e);
-            npc_trace(
-                self->app, npc_trace_type_of(self->app, w), self->old_list[i], i, w, e,
-                "REMOVE_COUNT_SHRINK", keep);
-            RS_EntitySync_RemoveNpc(esync, self->app->world, self->old_list[i]);
-        }
-        esync->active_npc_count = 0;
+    if( npcinfo_awaited(self, npc_type) )
         return 1;
-    }
-    case PKT_NPC_INFO_OPBITS_INFO:
-        return 1;
-    default:
-        return 0;
-    }
-
-    (void)esync;
-    {
-        int element_id;
-        int const world_idx = npc_target(self, &element_id);
-        npc_trace(
-            self->app, npc_trace_type_of(self->app, world_idx), self->cur_slot,
-            (int)op->_bitvalue, world_idx, element_id, "target_op", (int)op->kind);
-    }
-    return 1;
+    npcinfo_missing_add(self, npc_type);
+    return 0;
 }
 
-static enum NpcOpNeed
-npc_apply_op(
-    struct Task_ExecNpcInfo* self,
-    struct PktNpcInfoOp const* op)
+static void
+npcinfo_decode(struct Task_ExecNpcInfo* self)
 {
     struct App* app = self->app;
-    struct World* world = app->world;
-    int idx = npc_target(self, NULL);
+    struct GameProtoRevTable const* rev;
+    /* The npc stream keeps no state across packets. */
+    struct EntityInfoReader reader = { 0 };
 
-    switch( op->kind )
-    {
-    case PKT_NPC_INFO_OPBITS_NPCTYPE:
-        /* Arrives right after ADD_NEW; spawn once the config/models load. */
-        self->pending_npc_type = (int)op->_bitvalue;
-        if( self->cur_slot >= 0 && idx < 0 )
-            return NPC_NEED_SPAWN;
-        break;
-    case PKT_NPC_INFO_OPBITS_WALKDIR:
-        if( idx >= 0 )
-        {
-            npc_trace(
-                self->app, npc_trace_type_of(self->app, idx), self->cur_slot, -1, idx, -1,
-                "MOVE_WALK", (int)op->_bitvalue);
-            World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->_bitvalue);
-        }
-        break;
-    case PKT_NPC_INFO_OPBITS_RUNDIR:
-        if( idx >= 0 )
-        {
-            npc_trace(
-                self->app, npc_trace_type_of(self->app, idx), self->cur_slot, -1, idx, -1,
-                "MOVE_RUN", (int)op->_bitvalue);
-            World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->_bitvalue);
-        }
-        break;
-    case PKT_NPC_INFO_OP_DELTA_XZ:
-        if( idx >= 0 )
-        {
-            int lx, lz, llevel;
-            npc_local_tile(self, &lx, &lz, &llevel);
-            /*
-             * The op that teleports an npc, and the one that moves the Queen
-             * when a familiar is called: `idx` is whatever `cur_slot` resolved
-             * to, and the destination is the LOCAL PLAYER's tile plus a small
-             * delta -- so a misdirected one lands the wrong creature next to
-             * the player. Traced with both the slot and the destination so the
-             * log says which npc was targeted and where it was sent.
-             */
-            npc_trace(
-                self->app, npc_trace_type_of(self->app, idx), self->cur_slot, -1, idx,
-                (lx + op->_delta_xz.dx) * 1000 + (lz + op->_delta_xz.dz), "MOVE_JUMP_TO_TILE",
-                op->_delta_xz.jump);
-            World_NpcPathJump(
-                world, idx, op->_delta_xz.jump, lx + op->_delta_xz.dx, lz + op->_delta_xz.dz);
-        }
-        break;
-    case PKT_NPC_INFO_OP_SEQUENCE:
-        if( idx >= 0 )
-        {
-            self->pending_seq = op->_sequence.sequence_id;
-            self->pending_delay = op->_sequence.delay;
-            return NPC_NEED_SEQ;
-        }
-        break;
-    case PKT_NPC_INFO_OP_FACE_ENTITY:
-        if( idx >= 0 )
-        {
-            int entity_id = op->_face_entity.entity_id == 65535 ? -1 : op->_face_entity.entity_id;
-            if( op->_face_entity.modern )
-                World_NpcBeginModernFacing(world, idx, op->_face_entity.movement_mode);
-            World_NpcFaceEntityDetailed(
-                world,
-                idx,
-                entity_id,
-                op->_face_entity.has_fallback_angle ? op->_face_entity.fallback_angle : -1,
-                op->_face_entity.instant);
-            entity_debug_log("entity_sync: npc %d faces entity %d\n", self->cur_slot, entity_id);
-        }
-        break;
-    case PKT_NPC_INFO_OP_FACE_COORD:
-        /* Raw wire half-tiles — see the player branch. */
-        if( idx >= 0 )
-        {
-            if( op->_face_coord.modern )
-                World_NpcBeginModernFacing(world, idx, op->_face_coord.movement_mode);
-            World_NpcFaceCoord(world, idx, op->_face_coord.x, op->_face_coord.z);
-            if( op->_face_coord.instant )
-            {
-                struct WorldEntity_NPC* npc =
-                    World_EntityPoolGet(&world->entities.npc, idx);
-                npc->facing.instant = true;
-            }
-            entity_debug_log(
-                "entity_sync: npc faces coord %d,%d\n", op->_face_coord.x, op->_face_coord.z);
-        }
-        break;
-    case PKT_NPC_INFO_OP_SAY:
-        /* NPC forced chat: plain yellow overhead (colour/effect 0). */
-        if( idx >= 0 && op->_say.text )
-            World_NpcSetChat(world, idx, op->_say.text, 0, 0);
-        break;
-    case PKT_NPC_INFO_OP_DAMAGE:
-        if( idx >= 0 )
-            World_NpcAddHitmarkTimed(
-                world,
-                idx,
-                op->_damage.damage_type,
-                op->_damage.damage,
-                op->_damage.health,
-                op->_damage.total_health,
-                op->_damage.delay,
-                op->_damage.slots,
-                RS_Hitsplats_DurationFor(&self->app->hitsplats, op->_damage.damage_type),
-                RS_Hitsplats_SlotPolicyFor(&self->app->hitsplats, op->_damage.damage_type));
-        break;
-    case PKT_NPC_INFO_OP_HEADBAR:
-        if( idx >= 0 )
-        {
-            if( op->_headbar.remove )
-                World_NpcClearHealthbar(world, idx);
-            else
-            {
-                int width = op->_headbar.start_fill;
-                if( op->_headbar.end_fill > width )
-                    width = op->_headbar.end_fill;
-                World_NpcSetHealthbar(world, idx, op->_headbar.end_fill, width);
-            }
-        }
-        break;
-    case PKT_NPC_INFO_OP_CHANGE_TYPE:
-        self->pending_npc_type = op->_change_type.npc_type;
-        if( idx >= 0 )
-            return NPC_NEED_CHANGE_TYPE;
-        break;
-    case PKT_NPC_INFO_OP_SPOTANIM:
-        if( idx >= 0 )
-            World_NpcSetSpotanim(
-                world,
-                idx,
-                op->_spotanim.spotanim_id,
-                op->_spotanim.height_delay >> 16,
-                op->_spotanim.height_delay & 0xffff);
-        break;
-    case PKT_NPC_INFO_OP_EXACT_MOVE:
-        if( idx >= 0 )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            int sx = op->_exactmove.start_x;
-            int sz = op->_exactmove.start_z;
-            int ex = op->_exactmove.end_x;
-            int ez = op->_exactmove.end_z;
-
-            if( op->_exactmove.relative )
-            {
-                sx += npc->pathing.route_x[0];
-                sz += npc->pathing.route_z[0];
-                ex += npc->pathing.route_x[0];
-                ez += npc->pathing.route_z[0];
-            }
-            World_NpcSetExactMoveDetailed(
-                world,
-                idx,
-                sx,
-                sz,
-                ex,
-                ez,
-                op->_exactmove.start_cycle_delta,
-                op->_exactmove.end_cycle_delta,
-                op->_exactmove.facing,
-                op->_exactmove.facing_is_yaw);
-        }
-        break;
-    case PKT_NPC_INFO_OP_FACE_ANGLE:
-        if( idx >= 0 )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            if( op->_face_angle.modern )
-                World_NpcBeginModernFacing(world, idx, op->_face_angle.movement_mode);
-            int angle = op->_face_angle.spawn && npc->facing.turn_speed == 0
-                            ? 0
-                            : op->_face_angle.angle;
-            World_NpcFaceAngle(world, idx, angle, op->_face_angle.instant);
-        }
-        break;
-    case PKT_NPC_INFO_OP_SPAWN_CYCLE:
-        if( idx >= 0 )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            npc->spawn_cycle = (uint32_t)op->_bitvalue;
-        }
-        break;
-    case PKT_NPC_INFO_OP_VISIBLE_OPS:
-        if( idx >= 0 )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            npc->visible_ops = (uint8_t)op->_bitvalue;
-        }
-        break;
-    case PKT_NPC_INFO_OP_NAME_CHANGE:
-        if( idx >= 0 && op->_name_change.name )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            strncpy(npc->name, op->_name_change.name, sizeof(npc->name) - 1);
-            npc->name[sizeof(npc->name) - 1] = '\0';
-        }
-        break;
-    case PKT_NPC_INFO_OP_LEVEL_CHANGE:
-        if( idx >= 0 )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            npc->combat_level = (int)(uint32_t)op->_bitvalue;
-        }
-        break;
-    case PKT_NPC_INFO_OP_BAS_CHANGE:
-        if( idx >= 0 )
-        {
-            struct WorldEntity_NPC* npc =
-                World_EntityPoolGet(&world->entities.npc, idx);
-            uint32_t mask = op->_bas_change.mask;
-
-            if( mask & (1u << 0) ) npc->idle_animations.turnanim = op->_bas_change.turnanim;
-            if( mask & (1u << 2) ) npc->idle_animations.walkanim = op->_bas_change.walkanim;
-            if( mask & (1u << 3) ) npc->idle_animations.walkanim_b = op->_bas_change.walkanim_b;
-            if( mask & (1u << 4) ) npc->idle_animations.walkanim_l = op->_bas_change.walkanim_l;
-            if( mask & (1u << 5) ) npc->idle_animations.walkanim_r = op->_bas_change.walkanim_r;
-            if( mask & (1u << 6) ) npc->idle_animations.runanim = op->_bas_change.runanim;
-            if( mask & (1u << 14) ) npc->idle_animations.readyanim = op->_bas_change.readyanim;
-        }
-        break;
-    default:
-        break;
-    }
-    return NPC_NEED_NONE;
+    assert(app->net);
+    rev = app->net->rev;
+    /* Only a table that names NPC_INFO_LARGE routes one here. */
+    reader.npc_read = self->large ? rev->npc_info_read_large : rev->npc_info_read;
+    assert(reader.npc_read);
+    reader.lengths = npcinfo_type_lengths;
+    reader.lengths_ctx = self;
+    self->missing_count = 0;
+    self->op_count = EntityInfoScratch_Read(
+        &app->entity_info_scratch.npc, &self->info, &reader, self->data, self->length);
 }
 
-static int
-Task_ExecNpcInfo_Run(
+static enum ToriRS_TaskStep
+Task_ExecNpcInfo_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_ExecNpcInfo* self = (struct Task_ExecNpcInfo*)base;
     struct App* app = self->app;
 
     PT_BEGIN(&self->pt);
 
-    g_bd_decode = g_bd_await = g_bd_spawn = g_bd_retype = g_bd_apply = 0;
-    g_bd_ops = g_bd_spawns = 0;
     self->bd_start = BD_T0();
-
-    self->ops = npc_ops_borrow(app);
-    assert(self->ops);
-    /* The new-npc record's slot and type widths are revision state, not
-     * constants — see GameProtoRevTable.npc_type_bits. Zero widths (no net
-     * layer, as in the unit tests) take the classic defaults. */
-    pkt_npc_info_reader_init(
-        &self->reader,
-        app->net && app->net->rev ? app->net->rev->npc_slot_bits : 0,
-        app->net && app->net->rev ? app->net->rev->npc_type_bits : 0);
+    /* A replay keyframe's list arrives decoded (CreateTask_ExecNpcInfoOps). */
+    if( !self->ops )
     {
-        struct GameProtoRevTable const* rev = app->net ? app->net->rev : NULL;
-        uint64_t t0 = BD_T0();
-
-        self->op_count =
-            rev && rev->npc_info_read
-                ? rev->npc_info_read(self->data, self->length, self->ops, ENTITY_INFO_OPS_MAX)
-                : pkt_npc_info_reader_read(
-                      &self->reader, self->data, self->length, self->ops, ENTITY_INFO_OPS_MAX);
-        BD_ADD(g_bd_decode, t0);
-    }
-
-    self->old_count = app->esync.active_npc_count;
-    memcpy(
-        self->old_list,
-        app->esync.active_npcs,
-        (size_t)self->old_count * sizeof(self->old_list[0]));
-    app->esync.active_npc_count = 0;
-    self->cur_slot = -1;
-
-    for( self->op_i = 0; self->op_i < self->op_count; self->op_i++ )
-    {
-        uint64_t bd_t = BD_T0();
-        int targeted = npc_target_op(self, &self->ops[self->op_i]);
-
-        BD_ADD(g_bd_apply, bd_t);
-        g_bd_ops++;
-        if( !targeted )
+        EntityInfoScratch_Borrow(&app->entity_info_scratch.npc, &self->info);
+        /* A typed customisation block reads as many colours as its npc's type
+         * has. A type whose config is not here yet stopped the read at its
+         * block: await each such config, then read the whole packet again
+         * (the stream is stateless). A type is awaited once: afterwards it
+         * answers from its config or as having none, so every pass settles
+         * the types it asked about and reaches further or completes. */
+        for( ;; )
         {
-            int need;
-
-            bd_t = BD_T0();
-            need = npc_apply_op(self, &self->ops[self->op_i]);
-            BD_ADD(g_bd_apply, bd_t);
-            if( need == NPC_NEED_SPAWN || need == NPC_NEED_CHANGE_TYPE )
-            {
-                g_bd_spawns++;
-                PT_TASK_AWAITSELF_IF(CreateTask_NpcLoad(app->provider, self->pending_npc_type));
-                for( self->model_i = 0; self->model_i < npc_model_count(self); self->model_i++ )
-                {
-                    PT_TASK_AWAITSELF_IF(npc_model_task(self));
-                }
-                for( self->seq_i = 0; self->seq_i < 5; self->seq_i++ )
-                {
-                    PT_TASK_AWAITSELF_IF(npc_idle_seq_task(self));
-                }
-                /*
-                 * Resolved AFTER the awaits, never before them.
-                 *
-                 * the target's indices used to be resolved before the
-                 * asset awaits, and a world pool index and a scene element id
-                 * are both RECYCLED. Across those yields the client keeps
-                 * running -- entities despawn, pool slots and element ids are
-                 * handed out again -- so by the time the loads land the pair
-                 * may name a completely different creature, and
-                 * App_WorldApplyNpcType would then retype and re-place THAT
-                 * one. A big familiar is the worst case because its models are
-                 * the slowest to load and so hold the longest yield: calling a
-                 * titan in the QBD arena made the Queen jump to the player,
-                 * because she was what those stale indices had come to mean.
-                 *
-                 * `cur_slot` is the server's npc name and is stable across the
-                 * yield, so it is the only thing here worth trusting; resolve
-                 * from it again rather than from what was cached before.
-                 */
-                bd_t = BD_T0();
-                {
-                    int element_id;
-                    int const world_idx = npc_target(self, &element_id);
-                    if( world_idx < 0 )
-                    {
-                        npc_spawn_now(self);
-                        BD_ADD(g_bd_spawn, bd_t);
-                    }
-                    else
-                    {
-                        App_WorldApplyNpcType(
-                            app, world_idx, element_id, self->pending_npc_type);
-                        BD_ADD(g_bd_retype, bd_t);
-                    }
-                }
-            }
-            else if( need == NPC_NEED_SEQ )
-            {
-                PT_TASK_AWAITSELF_IF(
-                    self->pending_seq >= 0
-                        ? CreateTask_SequenceLoad(app->provider, app->scene, self->pending_seq)
-                        : NULL);
-                {
-                    int const world_idx = npc_target(self, NULL);
-                    if( world_idx >= 0 )
-                        World_NpcSetPrimaryAnimation(
-                            app->world, world_idx, self->pending_seq, self->pending_delay);
-                }
-            }
+            npcinfo_decode(self);
+            if( self->missing_count == 0 )
+                break;
+            for( self->missing_i = self->missing_from;
+                 self->missing_i < self->missing_from + self->missing_count;
+                 self->missing_i++ )
+                TASK_AWAIT_TASK_IF(
+                    self, CreateTask_NpcMultiResolve( app, self->missing[self->missing_i], &self->missing_resolved));
+            self->missing_from += self->missing_count;
         }
+        self->ops = self->info.ops;
+    }
+    self->bd_decode = BD_T0();
+
+    /*
+     * The CONFIG walk only -- each named wrapper and its transform rungs --
+     * which is answered inside the pass once the config group is resident
+     * (the boot fills it). The type is REQUIRED: it decides the npc's size,
+     * ops and stances, which later packets read. The body is not awaited:
+     * this queue is the packet pipeline, and the entity is applied with an
+     * empty body when its models are not in; NpcBodyLand on the load
+     * queue dresses it when they are. See game/task_entity_assets.h.
+     */
+    if( self->op_count > 0 )
+    {
+        self->types = ToriMem_Calloc(ToriMem_Session(), (size_t)self->op_count, sizeof(int));
+        assert(self->types);
+        self->resolved = ToriMem_Calloc(ToriMem_Session(), (size_t)self->op_count, sizeof(int));
+        assert(self->resolved);
+        self->type_count = RS_EntityApply_NpcTypes(self->ops, self->op_count, self->types, self->op_count);
+    }
+    for( self->type_i = 0; self->type_i < self->type_count; self->type_i++ )
+        TASK_AWAIT_TASK_IF(
+            self, CreateTask_NpcMultiResolve( app, self->types[self->type_i], &self->resolved[self->type_i]));
+    self->bd_await = BD_T0();
+
+    /* The session ended while this packet waited (App_NetSessionReset
+     * cleared the lists its records are positions in): nothing in it is
+     * this client's to apply any more. */
+    if( self->epoch != app->esync.epoch )
+        PT_EXIT(&self->pt);
+    /* A deck view that despawned while this packet waited (a hull freed
+     * between SET_ACTIVE_WORLD and here) has no npcs left to describe. */
+    if( self->view != WORLDVIEW_ROOT && !WorldviewRegistry_IsLive(&app->worldviews, self->view) )
+        PT_EXIT(&self->pt);
+
+    {
+        struct EntityInfoHost h = { 0 };
+        struct RS_EntityApplyHost host;
+        struct RS_EntityApplyIn in;
+
+        entity_apply_in(app, &h, &host, &in);
+        h.types = self->types;
+        h.resolved = self->resolved;
+        h.type_count = self->type_count;
+        RS_EntityApply_NpcInfo(&in, self->view, self->ops, self->op_count);
     }
 
-    app->need_redraw = 1;
+    RedrawRequest_Raise(&app->redraw_request);
 
     if( npcinfo_bd_on() )
     {
-        uint64_t total = PlatformSDL2_TicksUs() - self->bd_start;
+        uint64_t now = PlatformWindow_TicksUs();
+        uint64_t total = now - self->bd_start;
         if( total >= (uint64_t)g_npcinfo_bd_ms * 1000u )
-            fprintf(
-                stderr,
-                "npcinfo_bd: total %.2f decode %.2f apply %.2f spawn %.2f retype %.2f "
-                "rest %.2f | ops %d spawns %d\n",
-                total / 1000.0,
-                g_bd_decode / 1000.0,
-                g_bd_apply / 1000.0,
-                g_bd_spawn / 1000.0,
-                g_bd_retype / 1000.0,
-                (total - g_bd_decode - g_bd_apply - g_bd_spawn - g_bd_retype) / 1000.0,
-                g_bd_ops,
-                g_bd_spawns);
+            TORIRS_LOG("npcinfo_bd: total %.2f decode %.2f await %.2f apply %.2f | ops %d types %d\n",
+                total / 1000.0, (self->bd_decode - self->bd_start) / 1000.0,
+                (self->bd_await - self->bd_decode) / 1000.0, (now - self->bd_await) / 1000.0,
+                self->op_count, self->type_count);
     }
 
     PT_END(&self->pt);
@@ -1699,12 +865,15 @@ static void
 Task_ExecNpcInfo_Free(struct ToriRS_Task* base)
 {
     struct Task_ExecNpcInfo* self = (struct Task_ExecNpcInfo*)base;
-    npc_ops_release(self->app, self->ops, self->op_count);
-    free(self);
+    EntityInfoScratch_Release(&self->app->entity_info_scratch.npc, &self->info);
+    ToriMem_Free(ToriMem_Session(), self->types);
+    ToriMem_Free(ToriMem_Session(), self->resolved);
+    ToriMem_Free(ToriMem_Session(), self->missing);
+    ToriMem_Free(ToriMem_Session(), self);
 }
 
 static struct ToriRS_TaskVTable Task_ExecNpcInfo_VTable = {
-    .run = Task_ExecNpcInfo_Run,
+    .step = Task_ExecNpcInfo_Step,
     .free = Task_ExecNpcInfo_Free,
 };
 
@@ -1712,7 +881,8 @@ struct ToriRS_Task*
 CreateTask_ExecNpcInfo(
     struct App* app,
     uint8_t const* data,
-    int length)
+    int length,
+    int large)
 {
     struct Task_ExecNpcInfo* task;
 
@@ -1720,13 +890,40 @@ CreateTask_ExecNpcInfo(
     if( length <= 0 )
         return NULL;
     assert(data);
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_ExecNpcInfo_VTable;
     strncpy(task->task.name, "ExecNpcInfo", sizeof(task->task.name) - 1);
     task->app = app;
     task->data = data;
     task->length = length;
+    task->large = large;
+    task->view = WorldviewRegistry_Active(&app->worldviews);
+    task->epoch = app->esync.epoch;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
+struct ToriRS_Task*
+CreateTask_ExecNpcInfoOps(
+    struct App* app,
+    struct RsprotInfoOp const* ops,
+    int count)
+{
+    struct Task_ExecNpcInfo* task;
+
+    assert(app);
+    assert(ops);
+    assert(count > 0);
+    task = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_ExecNpcInfo_VTable;
+    strncpy(task->task.name, "ExecNpcInfoOps", sizeof(task->task.name) - 1);
+    task->app = app;
+    task->ops = (struct RsprotInfoOp*)ops;
+    task->op_count = count;
+    task->view = WORLDVIEW_ROOT;
+    task->epoch = app->esync.epoch;
     PT_INIT(&task->pt);
     return &task->task;
 }

@@ -1,0 +1,76 @@
+memcpy_profile: frames=600 calls=204 bytes=30209 dropped=0
+memcpy_profile: site ?+0x1140 calls=11 bytes=6151
+memcpy_profile: site ?+0x1180 calls=5 bytes=4254
+memcpy_profile: site ?+0x1240 calls=12 bytes=1854
+memcpy_profile: site ?+0x1500 calls=11 bytes=1771
+memcpy_profile: site ?+0x1400 calls=9 bytes=1708
+memcpy_profile: site ?+0x1600 calls=13 bytes=1430
+memcpy_profile: site ?+0x10c0 calls=9 bytes=1179
+memcpy_profile: site ?+0x1280 calls=6 bytes=1131
+memcpy_profile: site ?+0x1380 calls=8 bytes=1100
+memcpy_profile: site ?+0x1640 calls=7 bytes=1008
+memcpy_profile: site ?+0x1540 calls=5 bytes=975
+memcpy_profile: site ?+0x11c0 calls=11 bytes=880
+memcpy_profile: site ?+0x1480 calls=10 bytes=865
+memcpy_profile: site ?+0x1740 calls=9 bytes=837
+memcpy_profile: site ?+0x1200 calls=5 bytes=570
+memcpy_profile: site ?+0x1100 calls=3 bytes=495
+memcpy_profile: site ?+0x14c0 calls=4 bytes=482
+memcpy_profile: site ?+0x1040 calls=8 bytes=452
+memcpy_profile: site ?+0x1300 calls=7 bytes=441
+memcpy_profile: site ?+0x1580 calls=12 bytes=426
+memcpy_profile: site ?+0x15c0 calls=6 bytes=417
+memcpy_profile: site ?+0x12c0 calls=13 bytes=377
+memcpy_profile: site ?+0x16c0 calls=8 bytes=348
+memcpy_profile: site ?+0x13c0 calls=2 bytes=343
+memcpy_profile: frames=600 calls=1 bytes=12 dropped=0
+memcpy_profile: site ?+0x9000 calls=1 bytes=12
+helper_profile: frames=600 dropped=0
+helper_profile: kind uidiv calls=53
+helper_profile: kind idiv calls=62
+helper_profile: kind uidivmod calls=47
+helper_profile: kind idivmod calls=64
+helper_profile: kind uldivmod calls=60
+helper_profile: kind ldivmod calls=58
+helper_profile: kind strcmp calls=56
+helper_profile: kind strncmp calls=54
+helper_profile: site +0x20250 ldivmod calls=17
+helper_profile: site +0x20030 idivmod calls=17
+helper_profile: site +0x20140 uldivmod calls=17
+helper_profile: site +0x20060 strcmp calls=16
+helper_profile: site +0x20170 strncmp calls=16
+helper_profile: site +0x20280 uidiv calls=16
+helper_profile: site +0x202b0 idivmod calls=15
+helper_profile: site +0x20090 idiv calls=15
+helper_profile: site +0x201a0 uidivmod calls=15
+helper_profile: site +0x200c0 uldivmod calls=14
+helper_profile: site +0x201d0 ldivmod calls=14
+helper_profile: site +0x202e0 strcmp calls=14
+helper_profile: site +0x20200 uidiv calls=13
+helper_profile: site +0x20310 idiv calls=13
+helper_profile: site +0x200f0 strncmp calls=13
+helper_profile: site +0x20120 uidivmod calls=12
+helper_profile: site +0x20230 idivmod calls=12
+helper_profile: site +0x20010 idiv calls=12
+helper_profile: site +0x20260 strcmp calls=11
+helper_profile: site +0x20040 uldivmod calls=11
+helper_profile: site +0x20150 ldivmod calls=11
+helper_profile: site +0x20180 uidiv calls=10
+helper_profile: site +0x20290 idiv calls=10
+helper_profile: site +0x20070 strncmp calls=10
+helper_profile: site +0x202c0 uldivmod calls=9
+helper_profile: site +0x200a0 uidivmod calls=9
+helper_profile: site +0x201b0 idivmod calls=9
+helper_profile: site +0x201e0 strcmp calls=8
+helper_profile: site +0x202f0 strncmp calls=8
+helper_profile: site +0x200d0 ldivmod calls=8
+helper_profile: site +0x20100 uidiv calls=7
+helper_profile: site +0x20210 idiv calls=7
+helper_profile: site +0x20130 idivmod calls=6
+helper_profile: site +0x20240 uldivmod calls=6
+helper_profile: site +0x20020 uidivmod calls=6
+helper_profile: site +0x20050 ldivmod calls=5
+helper_profile: site +0x20160 strcmp calls=5
+helper_profile: site +0x20270 strncmp calls=5
+helper_profile: site +0x20190 idiv calls=4
+helper_profile: site +0x202a0 uidivmod calls=4

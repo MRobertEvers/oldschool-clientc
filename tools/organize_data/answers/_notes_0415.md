@@ -1,0 +1,12 @@
+Least sure decisions (batches 0415-0418, all seq and spotanim):
+- zombie_update_* walk/attack/death: shared by many unrelated npcs, left `stay`; only dt2, rumdeal, thrall (skill_magic) families filed.
+- zygomite_*: area_fossil_island (fossil npcs) vs skill_slayer (adolescent_walk and leap_out filed to slayer).
+- galvek_*: quest_dragonslayer2 by stem; scripts say skill_construction.
+- agilityarena_roofcollapse and legends_lightbeam: name stem chosen over the single script's quest.
+- Spell families (blast, bolt, strike, surge, wave, ice_*, blood_blitz, curse): skill_combat since dbrow magic_spell rows live there; blood_blast filed to sinsofthefather by script only.
+- lunar_*: area_lunar_isle by stem table; alternative skill_magic (spellbook).
+- luc2_undead_demon_*, luc2_rib_*: boss_tormented_demons by script; stem says whileguthixsleeps.
+- gargboss_debris_shadow_90/120/150 stay (shared); gg_*/gargboss_exploding to minigame_grotesque (weak).
+- crystal_staff_*: skill_combat vs minigame_gauntlet.
+- league*: all `seasonal`, including league_5_ventator_proj.
+- horn_of_plenty_spotanim01 to `general` (low).

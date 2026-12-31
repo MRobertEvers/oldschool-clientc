@@ -1,7 +1,19 @@
 #include "toridraw_sprite.h"
+#include "toridraw_alloc.h"
 
+/*
+ * The BMP export is the ONE thing in this library that reaches outside its own
+ * folder, and nothing in this tree calls it. Opt-in, so toridraw_unity.c
+ * compiles with -I<toridraw> alone -- which is what its own header promises and
+ * what an embedded client, which has no filesystem to write a BMP to, needs.
+ *
+ * Build with -DTORIDRAW_SPRITE_BMP_EXPORT and -I3rd/bmp to have it.
+ */
+#ifdef TORIDRAW_SPRITE_BMP_EXPORT
 #include "bmp.h"
+#endif
 #include "graphics/dash_restrict.h"
+#include "graphics/int_wrap.h"
 #include "toridraw_math.h"
 
 #include <assert.h>
@@ -21,7 +33,7 @@ ToriDraw_Pix8ToArgb(
     struct ToriDraw_Pix8* pix8,
     struct ToriDraw_PixPalette* palette)
 {
-    uint32_t* pixels_argb = malloc((size_t)pix8->width * (size_t)pix8->height * sizeof(uint32_t));
+    uint32_t* pixels_argb = TORIDRAW_MALLOC((size_t)pix8->width * (size_t)pix8->height * sizeof(uint32_t));
     assert(pixels_argb);
     memset(pixels_argb, 0, (size_t)pix8->width * (size_t)pix8->height * sizeof(uint32_t));
 
@@ -42,17 +54,19 @@ ToriDraw_SpriteNewFromPix8(
 {
     assert(pix8);
     assert(palette);
-    struct ToriDraw_Sprite* sprite = (struct ToriDraw_Sprite*)malloc(sizeof(struct ToriDraw_Sprite));
+    struct ToriDraw_Sprite* sprite = (struct ToriDraw_Sprite*)TORIDRAW_MALLOC(sizeof(struct ToriDraw_Sprite));
     assert(sprite);
     memset(sprite, 0, sizeof(struct ToriDraw_Sprite));
     sprite->pixels_argb = ToriDraw_Pix8ToArgb(pix8, palette);
     if( !sprite->pixels_argb )
     {
-        free(sprite);
+        TORIDRAW_FREE(sprite);
         return NULL;
     }
     sprite->width = pix8->width;
     sprite->height = pix8->height;
+    sprite->trim_width = pix8->width;
+    sprite->trim_height = pix8->height;
     return sprite;
 }
 
@@ -61,7 +75,7 @@ ToriDraw_SpriteNewFromPix32(struct ToriDraw_Pix32* pix32)
 {
     assert(pix32);
     assert(pix32->pixels);
-    struct ToriDraw_Sprite* sprite = (struct ToriDraw_Sprite*)malloc(sizeof(struct ToriDraw_Sprite));
+    struct ToriDraw_Sprite* sprite = (struct ToriDraw_Sprite*)TORIDRAW_MALLOC(sizeof(struct ToriDraw_Sprite));
     assert(sprite);
     memset(sprite, 0, sizeof(struct ToriDraw_Sprite));
 
@@ -70,10 +84,10 @@ ToriDraw_SpriteNewFromPix32(struct ToriDraw_Pix32* pix32)
     int height = pix32->stride_y;
 
     uint32_t* pixels =
-        malloc((size_t)pix32->draw_width * (size_t)pix32->draw_height * sizeof(uint32_t));
+        TORIDRAW_MALLOC((size_t)pix32->draw_width * (size_t)pix32->draw_height * sizeof(uint32_t));
     if( !pixels )
     {
-        free(sprite);
+        TORIDRAW_FREE(sprite);
         return NULL;
     }
     memset(pixels, 0, (size_t)pix32->draw_width * (size_t)pix32->draw_height * sizeof(uint32_t));
@@ -105,6 +119,8 @@ ToriDraw_SpriteNewFromPix32(struct ToriDraw_Pix32* pix32)
     sprite->pixels_argb = pixels;
     sprite->width = pix32->draw_width;
     sprite->height = pix32->draw_height;
+    sprite->trim_width = pix32->draw_width;
+    sprite->trim_height = pix32->draw_height;
     return sprite;
 }
 
@@ -117,7 +133,7 @@ ToriDraw_SpriteNewFromArgbOwned(
     assert(pixels_argb);
     if( width <= 0 || height <= 0 )
         return NULL;
-    struct ToriDraw_Sprite* sprite = (struct ToriDraw_Sprite*)malloc(sizeof(struct ToriDraw_Sprite));
+    struct ToriDraw_Sprite* sprite = (struct ToriDraw_Sprite*)TORIDRAW_MALLOC(sizeof(struct ToriDraw_Sprite));
     assert(sprite);
     memset(sprite, 0, sizeof(struct ToriDraw_Sprite));
     sprite->pixels_argb = pixels_argb;
@@ -125,7 +141,38 @@ ToriDraw_SpriteNewFromArgbOwned(
     sprite->height = height;
     sprite->crop_width = width;
     sprite->crop_height = height;
+    sprite->trim_width = width;
+    sprite->trim_height = height;
     return sprite;
+}
+
+unsigned char
+ToriDraw_SpriteAlphaClass(struct ToriDraw_Sprite* sprite)
+{
+    size_t n;
+    size_t i;
+
+    assert(sprite);
+    if( !sprite->pixels_argb || sprite->width <= 0 || sprite->height <= 0 )
+        return TORIDRAW_SPRITE_ALPHA_MIXED;
+
+    if( sprite->alpha_class != TORIDRAW_SPRITE_ALPHA_UNKNOWN &&
+        sprite->alpha_class_src == sprite->pixels_argb )
+        return sprite->alpha_class;
+
+    n = (size_t)sprite->width * (size_t)sprite->height;
+    for( i = 0; i < n; i++ )
+    {
+        if( (sprite->pixels_argb[i] >> 24) != 255u )
+        {
+            sprite->alpha_class = TORIDRAW_SPRITE_ALPHA_MIXED;
+            sprite->alpha_class_src = sprite->pixels_argb;
+            return sprite->alpha_class;
+        }
+    }
+    sprite->alpha_class = TORIDRAW_SPRITE_ALPHA_ALL_OPAQUE;
+    sprite->alpha_class_src = sprite->pixels_argb;
+    return sprite->alpha_class;
 }
 
 void
@@ -133,8 +180,8 @@ ToriDraw_Pix8Free(struct ToriDraw_Pix8* pix8)
 {
     if( !pix8 )
         return;
-    free(pix8->pixels);
-    free(pix8);
+    TORIDRAW_FREE(pix8->pixels);
+    TORIDRAW_FREE(pix8);
 }
 
 void
@@ -142,8 +189,8 @@ ToriDraw_PixpaletteFree(struct ToriDraw_PixPalette* palette)
 {
     if( !palette )
         return;
-    free(palette->palette);
-    free(palette);
+    TORIDRAW_FREE(palette->palette);
+    TORIDRAW_FREE(palette);
 }
 
 void
@@ -152,7 +199,7 @@ ToriDraw2D_BlitSprite(
     struct ToriDraw_ViewPort* view_port,
     int x_offset,
     int y_offset,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(view_port);
@@ -171,13 +218,13 @@ ToriDraw2D_BlitSprite(
 
 static void
 sprite_blend_pixel(
-    int* dst,
+    toripixel_t* dst,
     uint32_t src,
     int alpha)
 {
     if( alpha >= 255 )
     {
-        *dst = (int)src;
+        *dst = toripixel_pack_argb8888(src);
         return;
     }
     if( alpha <= 0 )
@@ -205,7 +252,8 @@ sprite_blend_pixel(
     int const r = (rn + (rn >> 8) + 1) >> 8;
     int const g = (gn + (gn >> 8) + 1) >> 8;
     int const b = (bn + (bn >> 8) + 1) >> 8;
-    *dst = (int)(0xFF000000u | ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b);
+    *dst = toripixel_pack_argb8888(
+        0xFF000000u | ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b);
 }
 
 void
@@ -215,7 +263,7 @@ ToriDraw2D_BlitSpriteAlpha(
     int x_offset,
     int y_offset,
     int alpha,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -261,7 +309,7 @@ ToriDraw2D_BlitSpriteAlpha(
     for( int y = y_begin; y < y_stop; y++ )
     {
         uint32_t const* RESTRICT srow = sprite->pixels_argb + (size_t)y * src_w;
-        int* RESTRICT drow = pixel_buffer + (size_t)(y + y_offset) * stride + x_offset;
+        toripixel_t* RESTRICT drow = pixel_buffer + (size_t)(y + y_offset) * stride + x_offset;
 
         for( int x = x_begin; x < x_stop; x++ )
         {
@@ -284,7 +332,7 @@ ToriDraw2D_BlitSprite_subrect(
     int src_y,
     int src_w,
     int src_h,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -327,7 +375,7 @@ ToriDraw2D_BlitSprite_subrect(
     for( int y = y_begin; y < y_stop; y++ )
     {
         uint32_t const* RESTRICT srow = sprite->pixels_argb + (size_t)(src_y + y) * sw + src_x;
-        int* RESTRICT drow = pixel_buffer + (size_t)(y + y_offset) * stride + x_offset;
+        toripixel_t* RESTRICT drow = pixel_buffer + (size_t)(y + y_offset) * stride + x_offset;
 
         for( int x = x_begin; x < x_stop; x++ )
         {
@@ -335,7 +383,7 @@ ToriDraw2D_BlitSprite_subrect(
             if( pixel == 0 )
                 continue;
 
-            drow[x] = (int)pixel;
+            drow[x] = toripixel_pack_argb8888((uint32_t)pixel);
         }
     }
 }
@@ -353,7 +401,7 @@ ToriDraw2D_BlitSpriteRotatedEx(
     int src_anchor_x,
     int src_anchor_y,
     int rotation_r2pi2048,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -411,7 +459,7 @@ ToriDraw2D_BlitSpriteRotatedEx(
                 int by = src_crop_y + sy;
                 uint32_t src_pixel = sprite->pixels_argb[by * src_stride + bx];
                 if( src_pixel != 0 )
-                    pixel_buffer[dst_y_abs * dst_stride + dst_x_abs] = (int)src_pixel;
+                    pixel_buffer[dst_y_abs * dst_stride + dst_x_abs] = toripixel_pack_argb8888((uint32_t)src_pixel);
             }
         }
     }
@@ -432,7 +480,7 @@ ToriDraw2D_BlitSpriteRotatedMaskedEx(
     int src_anchor_x,
     int src_anchor_y,
     int rotation_r2pi2048,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -509,7 +557,7 @@ ToriDraw2D_BlitSpriteRotatedMaskedEx(
                 int by = src_crop_y + sy;
                 uint32_t src_pixel = sprite->pixels_argb[by * src_stride + bx];
                 if( src_pixel != 0 )
-                    pixel_buffer[dst_y_abs * dst_stride + dst_x_abs] = (int)src_pixel;
+                    pixel_buffer[dst_y_abs * dst_stride + dst_x_abs] = toripixel_pack_argb8888((uint32_t)src_pixel);
             }
         }
     }
@@ -525,7 +573,7 @@ ToriDraw2D_BlitSpriteTiled(
     int rect_h,
     int origin_x,
     int origin_y,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -568,7 +616,7 @@ ToriDraw2D_BlitSpriteTiled(
             uint32_t const pixel = sprite->pixels_argb[sx + sy * sw];
             if( pixel == 0 )
                 continue;
-            pixel_buffer[dst_row + x] = (int)pixel;
+            pixel_buffer[dst_row + x] = toripixel_pack_argb8888((uint32_t)pixel);
         }
     }
 }
@@ -584,7 +632,7 @@ ToriDraw2D_BlitSpriteRotated(
     int width,
     int height,
     int rotation_r2pi2048,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -610,8 +658,8 @@ ToriDraw2D_BlitSpriteRotated(
 
     int center_x = (-width / 2);
     int center_y = (-height / 2);
-    int left_x = (anchor_x << 16) + center_y * sin_zoom + center_x * cos_zoom;
-    int left_y = (anchor_y << 16) + (center_y * cos_zoom - center_x * sin_zoom);
+    int left_x = toridraw_wrap_shl(anchor_x, 16) + center_y * sin_zoom + center_x * cos_zoom;
+    int left_y = toridraw_wrap_shl(anchor_y, 16) + (center_y * cos_zoom - center_x * sin_zoom);
     int left_off = x + y * stride;
 
     for( int i = 0; i < height; i++ )
@@ -633,7 +681,7 @@ ToriDraw2D_BlitSpriteRotated(
                 {
                     uint32_t pixel = sprite->pixels_argb[sx + sy * sw];
                     if( pixel != 0 )
-                        pixel_buffer[dst_x] = (int)pixel;
+                        pixel_buffer[dst_x] = toripixel_pack_argb8888((uint32_t)pixel);
                 }
             }
             src_x += cos_zoom;
@@ -654,7 +702,7 @@ ToriDraw2D_BlitSpriteMasked(
     struct ToriDraw_ViewPort* view_port,
     int x,
     int y,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     assert(sprite);
     assert(sprite->pixels_argb);
@@ -695,7 +743,7 @@ ToriDraw2D_BlitSpriteMasked(
             uint32_t pixel = sprite->pixels_argb[col + row * sw];
             if( pixel == 0 )
                 continue;
-            pixel_buffer[dst_y * stride + dst_x] = (int)pixel;
+            pixel_buffer[dst_y * stride + dst_x] = toripixel_pack_argb8888((uint32_t)pixel);
         }
     }
 }
@@ -723,7 +771,7 @@ ToriDraw_SpriteNewGraphicOutline(
         return NULL;
     assert(src);
 
-    dst = malloc((size_t)sw * (size_t)sh * sizeof(uint32_t));
+    dst = TORIDRAW_MALLOC((size_t)sw * (size_t)sh * sizeof(uint32_t));
     assert(dst);
     memcpy(dst, src, (size_t)sw * (size_t)sh * sizeof(uint32_t));
 
@@ -733,13 +781,13 @@ ToriDraw_SpriteNewGraphicOutline(
         /* Deob: method9420(1) then method9420(16777215). Colour 1 is nearly
          * black in the RS palette; keep opaque ARGB for our blitter. */
         uint32_t outline_rgb = pass == 0 ? 0xFF000001u : 0xFFFFFFFFu;
-        uint32_t* next = malloc((size_t)sw * (size_t)sh * sizeof(uint32_t));
+        uint32_t* next = TORIDRAW_MALLOC((size_t)sw * (size_t)sh * sizeof(uint32_t));
         int y;
         int x;
 
         if( !next )
         {
-            free(dst);
+            TORIDRAW_FREE(dst);
             return NULL;
         }
         memcpy(next, dst, (size_t)sw * (size_t)sh * sizeof(uint32_t));
@@ -759,7 +807,7 @@ ToriDraw_SpriteNewGraphicOutline(
                     next[idx] = outline_rgb;
             }
         }
-        free(dst);
+        TORIDRAW_FREE(dst);
         dst = next;
     }
 
@@ -784,7 +832,7 @@ ToriDraw_SpriteNewGraphicShadow(
     int pad = 2;
     int dw = sw + pad;
     int dh = sh + pad;
-    uint32_t* dst = calloc((size_t)dw * (size_t)dh, sizeof(uint32_t));
+    uint32_t* dst = TORIDRAW_CALLOC((size_t)dw * (size_t)dh, sizeof(uint32_t));
     assert(dst);
 
     int sr = (shadow_colour >> 16) & 0xFF;
@@ -940,7 +988,7 @@ ToriDraw_SpriteTransformPixels(
     if( dst_w <= 0 || dst_h <= 0 )
         return;
 
-    uint32_t* dst = calloc((size_t)dst_w * (size_t)dst_h, sizeof(uint32_t));
+    uint32_t* dst = TORIDRAW_CALLOC((size_t)dst_w * (size_t)dst_h, sizeof(uint32_t));
     assert(dst);
 
     uint32_t const* src = *pixels_argb;
@@ -957,7 +1005,7 @@ ToriDraw_SpriteTransformPixels(
         }
     }
 
-    free(*pixels_argb);
+    TORIDRAW_FREE(*pixels_argb);
     *pixels_argb = dst;
     *width = dst_w;
     *height = dst_h;
@@ -968,10 +1016,11 @@ ToriDraw_SpriteFree(struct ToriDraw_Sprite* sprite)
 {
     if( !sprite )
         return;
-    free(sprite->pixels_argb);
-    free(sprite);
+    TORIDRAW_FREE(sprite->pixels_argb);
+    TORIDRAW_FREE(sprite);
 }
 
+#ifdef TORIDRAW_SPRITE_BMP_EXPORT
 int
 ToriDraw_SpriteWriteBmpFile(
     struct ToriDraw_Sprite const* sprite,
@@ -1014,7 +1063,7 @@ ToriDraw_SpriteWriteBmpFile(
         return 0;
     }
 
-    int* pixels = malloc((size_t)out_w * (size_t)out_h * sizeof(int));
+    int* pixels = TORIDRAW_MALLOC((size_t)out_w * (size_t)out_h * sizeof(int));
     assert(pixels);
 
     int const src_stride = sprite->width;
@@ -1027,6 +1076,7 @@ ToriDraw_SpriteWriteBmpFile(
     }
 
     bmp_write_file(path, pixels, out_w, out_h);
-    free(pixels);
+    TORIDRAW_FREE(pixels);
     return 0;
 }
+#endif /* TORIDRAW_SPRITE_BMP_EXPORT */

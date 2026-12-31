@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	8915	sote_lady_ithell_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8916	sote_lady_ithell_upass_pre	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4555	sote_lady_ithell_village	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8913	sote_lady_ithell_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8911	sote_lady_meilyr_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8912	sote_lady_meilyr_upass_pre	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8910	sote_lady_meilyr_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4538	sote_lady_trahaearn_cave	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8892	sote_lady_trahaearn_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8893	sote_lady_trahaearn_vis_sleep	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8894	sote_lady_trahaearn_vis_sleep_fix	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4540	sote_lady_trahaearn_wander	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8843	sote_lathas_execution_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4559	sote_lletya_gravestone	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8965	sote_lletya_gravestone_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8899	sote_lord_amlodd_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4545	sote_lord_crwys_forest	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8904	sote_lord_crwys_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8905	sote_lord_crwys_upass_pre	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8903	sote_lord_crwys_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8902	sote_lord_crwys_vis_tree	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8901	sote_lord_crwys_vis_tree_noop	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4547	sote_lord_crwys_wander	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8874	sote_lord_iorwerth_cutscene_2x2	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8876	sote_lord_iorwerth_cutscene_hurt	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8927	sote_mawrth	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8928	sote_mawrth_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8869	sote_morvran_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8870	sote_morvran_cutscene_armed	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4560	sote_upass_gravestone	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8966	sote_upass_gravestone_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8816	sote_ysgawyn_cutscene_run	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	12061	sotn_assassin_cutscene	quests/quest_secretsofthenorth	secretsofthenorth.npc	medium	stem sotn_; Secrets of the North cutscene
+npc	12070	sotn_khazard_head_soldier_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	12071	sotn_khazard_muspah_soldier_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	12072	sotn_khazard_scout_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	12066	sotn_khazard_soldier_1_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	12067	sotn_khazard_soldier_2_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	12068	sotn_khazard_soldier_3_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	12069	sotn_khazard_soldier_4_vis	quests/quest_secretsofthenorth	secretsofthenorth.npc	high	stem sotn_; Khazard soldiers
+npc	10555	soul_wars_nomad	areas/area_isle_of_souls	isle_of_souls.npc	high	stem soul_wars; placed area_isle_of_souls
+npc	10528	soul_wars_nomad_1op	areas/area_isle_of_souls	isle_of_souls.npc	medium	stem soul_wars; used by soul_wars_nomad
+npc	10529	soul_wars_nomad_2op	areas/area_isle_of_souls	isle_of_souls.npc	medium	stem soul_wars; used by soul_wars_nomad
+npc	10516	soul_wars_tut_nomad_multi_child	areas/area_isle_of_souls	isle_of_souls.npc	medium	stem soul_wars; Nomad tutorial
+npc	8990	soulman_vis	quests/quest_soulsbane	soulsbane.npc	medium	Half-soulless; Soul's Bane creatures
+npc	16393	spaniel_black	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16465	spaniel_black_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16391	spaniel_red	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16463	spaniel_red_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16392	spaniel_white	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16464	spaniel_white_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	11852	speedrunning_shop_1op	stay	-	medium	no folder for speedrunning; no placement
+npc	11853	speedrunning_shop_3op	stay	-	medium	no folder for speedrunning; no placement
+npc	14687	spiritofadventure_bernard_vis	stay	-	medium	no folder for spiritofadventure; no placement
+npc	14684	spiritofadventure_jasper	stay	-	medium	no folder for spiritofadventure; no placement
+npc	10628	star_invisible_2x2_npc	minigames/game_shootingstars	star.npc	medium	stem star_; shooting star helper
+npc	13141	stonecutter_dwarf_m_1	areas/area_varlamore	varlamore.npc	high	stem stonecutter; placed area_varlamore
+npc	13142	stonecutter_dwarf_m_2	areas/area_varlamore	varlamore.npc	high	stem stonecutter; placed area_varlamore
+npc	13143	stonecutter_dwarf_f_1	areas/area_varlamore	varlamore.npc	high	stem stonecutter; placed area_varlamore
+npc	13144	stonecutter_dwarf_f_2	areas/area_varlamore	varlamore.npc	high	stem stonecutter; placed area_varlamore
+npc	13145	stonecutter_liaison	areas/area_varlamore	varlamore.npc	high	stem stonecutter; placed area_varlamore
+npc	13161	sunset_coast_fremennik_1	areas/area_varlamore	varlamore.npc	high	stem sunset_coast; placed area_varlamore
+npc	13162	sunset_coast_fremennik_2	areas/area_varlamore	varlamore.npc	medium	stem sunset_coast; sibling placed varlamore
+npc	13163	sunset_coast_fremennik_3	areas/area_varlamore	varlamore.npc	medium	stem sunset_coast; sibling placed varlamore
+npc	13160	sunset_coast_helmet_shop	areas/area_varlamore	varlamore.npc	medium	stem sunset_coast; sibling placed varlamore
+npc	13984	sunset_coast_to_aldarin_sailor	areas/area_varlamore	varlamore.npc	high	stem sunset_coast; placed area_varlamore
+npc	4165	surok_monk2	quests/quest_whatliesbelow	whatliesbelow.npc	medium	Surok monk; What Lies Below cast
+npc	4166	surok_monk3	quests/quest_whatliesbelow	whatliesbelow.npc	medium	Surok monk; What Lies Below cast
+npc	10560	sw_adventurer	areas/area_isle_of_souls	isle_of_souls.npc	high	stem sw_; placed area_isle_of_souls
+npc	6207	swan_boat_boatwoman	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4297	swan_boat_colonist	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4298	swan_boatwoman_1	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4299	swan_boatwoman_2	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4294	swan_colonist_1	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4295	swan_colonist_2	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4307	swan_wom_coma	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	12117	tailor_boutique	areas/varrock	varrock.npc	high	placed area_varrock
+npc	14776	tal_teklan_archery_trader	areas/area_varlamore	varlamore.npc	medium	Tal Teklan is a Varlamore town
+npc	14778	tal_teklan_banker	areas/area_varlamore	varlamore.npc	medium	Tal Teklan is a Varlamore town
+npc	14726	tal_teok_teoki_ralos	areas/area_varlamore	varlamore.npc	medium	placed area_varlamore; teoki family
+npc	14812	tarnished_pirate_thieving_chest_gle	skill_thieving	thieving.npc	medium	thieving chest name
+npc	6412	tbwcu_broodoo_combat_instant	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6410	tbwcu_broodoo_disease_instant	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6408	tbwcu_broodoo_poison_instant	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6426	tbwcu_fanellaman	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6558	tbwcu_fanellaman_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6427	tbwcu_fanellaman_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6425	tbwcu_gabooty_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6428	tbwcu_jagbakoba	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6559	tbwcu_jagbakoba_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; placed area_karamja
+npc	6429	tbwcu_jagbakoba_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6420	tbwcu_karaday	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6551	tbwcu_karaday_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6421	tbwcu_karaday_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6418	tbwcu_layleen	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6419	tbwcu_layleen_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6416	tbwcu_mamma_bufetta	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6417	tbwcu_mamma_bufetta_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6431	tbwcu_murcaily_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6432	tbwcu_rionasta	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6578	tbwcu_rionasta_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6433	tbwcu_rionasta_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6422	tbwcu_safta_doc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6423	tbwcu_safta_doc_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6414	tbwcu_sharimika	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	6415	tbwcu_sharimika_nosticks	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai family
+npc	4703	tbwt_tamayu	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; LostCity quest_tbwt
+npc	4704	tbwt_tamayu_final	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; LostCity quest_tbwt
+npc	4700	tbwt_tiadeche_final	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; LostCity quest_tbwt
+npc	4701	tbwt_tinsay	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; LostCity quest_tbwt
+npc	4702	tbwt_tinsay_final	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; LostCity quest_tbwt
+npc	8643	tempoross_fire_hitbox	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10599	tempoross_instance_cannoner_1	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10600	tempoross_instance_cannoner_2	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10601	tempoross_instance_cannoner_3	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10602	tempoross_instance_cannoner_4	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10585	tempoross_instance_host_e	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10586	tempoross_instance_host_e_victory	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10593	tempoross_instance_host_n	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10595	tempoross_instance_host_n_victory	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10596	tempoross_instance_host_s	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10597	tempoross_instance_host_s_victory	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10587	tempoross_instance_host_w	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10588	tempoross_instance_host_w_victory	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10615	tempoross_koanee	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; placed 49_44 lobby
+npc	10617	tempoross_lauretta	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; placed 49_44 lobby
+npc	10584	tempoross_lobby_announcer	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_lobby; placed 48_44
+npc	10604	tempoross_lobby_character	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_lobby; placed 49_44
+npc	10583	tempoross_lobby_host	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_lobby; placed 49_44
+npc	10607	tempoross_lobby_spirit_angler_man_2	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_lobby; placed 49_44
+npc	10609	tempoross_lobby_spirit_angler_woman_2	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_lobby; placed 49_44
+npc	10576	tempoross_npc_crate_ammunition_1	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10577	tempoross_npc_crate_ammunition_2	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10578	tempoross_npc_crate_ammunition_3	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10579	tempoross_npc_crate_ammunition_4	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; one minigame family
+npc	10614	tempoross_taiman	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; placed 49_44 lobby
+npc	10616	tempoross_timallus	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross_; placed 49_44 lobby
+npc	16345	test_combat_dummy_2	stay	-	high	test record
+npc	6670	test_silly3akite	stay	-	high	test record
+npc	2709	test_sillyags	stay	-	high	test record
+npc	3660	test_sillyags_complete	stay	-	high	test record
+npc	335	test_sillyarcane	stay	-	high	test record
+npc	2708	test_sillybankbox	stay	-	high	test record
+npc	2711	test_sillybgs	stay	-	high	test record
+npc	2706	test_sillybluepartyhat	stay	-	high	test record
+npc	309	test_sillychicken	stay	-	high	test record
+npc	6669	test_sillychin	stay	-	high	test record
+loc	13326	poh_cage_dungeon_bones_door	skill_construction	construction.loc	high	stem poh_; dbrow poh furniture; script construction
+npc	328	test_sillycorp	stay	-	high	test record
+npc	2707	test_sillycracker	stay	-	high	test record
+npc	6673	test_sillydfh	stay	-	high	test record
+npc	329	test_sillyely	stay	-	high	test record
+npc	336	test_sillyelyss	stay	-	high	test record
+npc	2701	test_sillynpc_barrow	stay	-	high	test record
+npc	2703	test_sillynpc_barrowguy	stay	-	high	test record
+npc	2700	test_sillynpc_boat	stay	-	high	test record
+npc	2704	test_sillynpc_bush	stay	-	high	test record
+npc	2702	test_sillynpc_door	stay	-	high	test record
+npc	2705	test_sillynpc_zombie	stay	-	high	test record
+npc	389	test_sillypumpkin	stay	-	high	test record
+loc	8741	ardougnedoor_r_open	areas/area_ardougne_west	doors.loc	medium	Ardougne Wall Door; wall around west Ardougne
+npc	313	test_sillyrat	stay	-	high	test record
+npc	5808	test_sillyscroll	stay	-	high	test record
+npc	2710	test_sillysgs	stay	-	high	test record
+npc	6671	test_sillysnake2	stay	-	high	test record
+npc	6672	test_sillysnake3	stay	-	high	test record
+npc	331	test_sillyspectral	stay	-	high	test record
+npc	9415	test_sillytwistedbow	stay	-	high	test record
+npc	6625	test_sillyvisage	stay	-	high	test record
+npc	2713	test_sillywom	stay	-	high	test record
+npc	2712	test_sillyzgs	stay	-	high	test record
+npc	16691	tfa_gathering_sprite	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16762	tfa_midraid_supplies_npc_inactive	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+loc	30419	mahogany_tree_1_diseased	skill_farming	farming.loc	high	used by farming hardwood tree patches
+npc	16682	tfa_ocellus_p3_anim_debug	areas/area_guthixian_archive	tfa_ocellus.npc	high	stem tfa_ocellus; existing tfa_ocellus.npc
+npc	16692	tfa_record_keeper	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16733	tfa_rewards_chest_vault_closed_mine	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16732	tfa_rewards_chest_vault_closed_notmine	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16735	tfa_rewards_chest_vault_open_mine	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16734	tfa_rewards_chest_vault_open_notmine	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16730	tfa_unique_chest_vault_closed	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16731	tfa_unique_chest_vault_open	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16693	tfa_wizard_apprentice	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	16688	tfa_xarth_corpse_doused	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; Guthixian Archive
+npc	14736	tlati_lost_lover_fabia_vis	areas/area_tlati	tlati.npc	medium	stem tlati_; area_tlati
+npc	14733	tlati_lost_lover_xilo_vis	areas/area_tlati	tlati.npc	medium	stem tlati_; area_tlati
+loc	20411	lotr_mine_wall_coal_r	skill_mining	mining.loc	high	coal ore vein; dbrow coal_rock_table mining
+npc	14729	tlati_riverboat_owner_north	areas/area_tlati	tlati.npc	medium	stem tlati_; riverboat family placed varlamore
+npc	14727	tlati_riverboat_owner_south	areas/area_tlati	tlati.npc	medium	stem tlati_; placed area_varlamore
+npc	14728	tlati_riverboat_owner_west	areas/area_tlati	tlati.npc	medium	stem tlati_; placed area_varlamore
+npc	14730	tlati_stranded_man	areas/area_tlati	tlati.npc	medium	stem tlati_; area_tlati
+npc	11696	toa_amascut_vis	minigames/minigame_toa	toa.npc	high	stem toa_; existing toa.npc
+npc	11836	toa_lobby_maisa	minigames/minigame_toa	toa.npc	high	stem toa_; existing toa.npc
+npc	11807	toa_maisa_vis	minigames/minigame_toa	toa.npc	high	stem toa_; existing toa.npc
+npc	8328	tob_citizen_1	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	8329	tob_citizen_2	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	8330	tob_citizen_3	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	8331	tob_citizen_4	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16287	tob_citizen_1_post_myq6	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	12833	colosseum_passionate_supporter	minigames/minigame_colosseum	colosseum.npc	high	stem colosseum_; real authored data
+npc	16283	tob_citizen_1_vis	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16288	tob_citizen_2_post_myq6	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16284	tob_citizen_2_vis	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16289	tob_citizen_3_post_myq6	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16285	tob_citizen_3_vis	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16290	tob_citizen_4_post_myq6	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16286	tob_citizen_4_vis	minigames/minigame_tob	tob.npc	medium	stem tob_; existing tob.npc
+npc	16360	tob_dog_stranger	minigames/minigame_tob	tob.npc	medium	stem tob_; Mysterious Stranger lobby
+npc	10876	tob_stranger_2op	minigames/minigame_tob	tob.npc	medium	stem tob_; scripts tob and theatre quest
+npc	11162	tob_stranger_noop	quests/quest_nightatthetheatre	nightatthetheatre.npc	high	used by tob_stranger_verzik in theatre quest
+npc	16270	tob_stranger_replacement_2op	minigames/minigame_tob	tob.npc	medium	stem tob_; scripts tob and theatre quest
+npc	3591	tol_homonculus_cage_empty	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life
+npc	1247	eyeglo_fluffie_evil_3	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo_; real; existing eyeglo.npc
+npc	3586	tol_npc_efergy01_still	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life
+npc	6157	tol_npc_mage01_multi	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; placed ardougne east
+npc	3593	tol_npc_mage01_still	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life
+npc	6158	tol_npc_mage02_multi	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; placed ardougne east
+npc	3595	tol_npc_mage02_still	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life
+npc	14724	tonali_teoki_ralos	areas/area_varlamore	varlamore.npc	medium	Teoki of Ralos; sibling placed varlamore
+npc	14725	tonali_teoki_ranul	areas/area_varlamore	varlamore.npc	medium	Teoki of Ranul; sibling placed varlamore
+npc	7504	torfinn_rellekka	areas/area_rellekka	rellekka.npc	medium	placed area_rellekka; scripts viking and vorkath
+npc	11444	tote_cordelia_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11447	tote_felix_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11438	tote_persten_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11450	tote_sedridor_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11441	tote_tamara_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11449	tote_traiborn_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11451	tote_voice_1	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11452	tote_voice_2	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	7304	trail_watson_post_talk	trail	trail.npc	high	stem trail_; Watson clue helper
+npc	7303	trail_watson_pre_talk	trail	trail.npc	high	stem trail_; Watson clue helper
+npc	3255	tramp	areas/varrock	varrock.npc	high	placed area_varrock; LostCity varrock.npc
+npc	5209	tramppg	areas/varrock	varrock.npc	high	placed area_varrock; LostCity varrock.npc
+npc	10708	trawler_tentacle	minigames/game_trawler	trawler.npc	medium	stem trawler_; fishing trawler tentacle
+npc	10709	trawler_tentacle_op	minigames/game_trawler	trawler.npc	medium	stem trawler_; fishing trawler tentacle
+npc	4981	treevillage_small_spirittree	quests/quest_tree	quest_tree.npc	medium	stem treevillage_; Tree Gnome Village
+npc	7483	tribes_boatman	stay	-	low	boatman; stem unclear
+npc	15020	trr_spencer_brentwood_diving_vis	stay	-	low	stem trr_ unclear
+npc	15017	trr_spencer_brentwood_vis	stay	-	low	stem trr_ unclear
+npc	15015	trr_theodore_paxton_vis	stay	-	low	stem trr_ unclear
+npc	15001	tt_pearl_cutscene_sailor	stay	-	low	stem tt_ unclear
+npc	9486	tut2_ironman_tutor	tutorial	tutorial.npc	high	placed area_tutorial; Ironman tutor
+npc	3320	tutorial_skip	tutorial	tutorial.npc	medium	stem tutorial_
+npc	14270	twilight_cultist_acolyte_cutscene_1	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	14271	twilight_cultist_acolyte_cutscene_2	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	14272	twilight_cultist_acolyte_cutscene_3	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	13758	twilight_cultist_chef	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	14273	twilight_cultist_chosen_cutscene_1	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	14274	twilight_cultist_chosen_cutscene_2	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	14275	twilight_cultist_chosen_cutscene_3	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	13759	twilight_cultist_fisher	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	13762	twilight_cultist_goat_herder	quests/quest_twilightspromise	twilightspromise.npc	medium	Emissary cultists; Twilight's Promise
+npc	2188	tzhaar_morph_rock	stay	-	medium	generic Rocks morph; only LostCity name match
+npc	1615	uncerter_pollnivneach	areas/area_desert	desert.npc	high	placed area_desert; scripts area_desert
+npc	16344	vampyre_snail	areas/area_mortmyre	mortmyre.npc	medium	snail family beside snailquest; Mort Myre
+npc	15749	vampyrium_aranei_death_helper_1op	areas/area_vampyrium	vampyrium.npc	medium	stem vampyrium_

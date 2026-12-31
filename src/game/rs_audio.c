@@ -1,10 +1,13 @@
+#include "mem/torirs_mem.h"
+#include "mem/torimem_toridraw.h"
 #include "rs_audio.h"
 
 #include "rs_soundscape.h"
 
 #include "audio/torirs_mixer.h"
 #include "engine/cache_provider.h"
-#include "task_runner.h"
+#include "engine/torirs_lowmem.h"
+#include "engine/asset_requests.h"
 #include "features/features.h"
 #include "world/world.h"
 
@@ -15,12 +18,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
+/* TORIRS_REPORT, not TORIRS_LOG: the trace is asked for at run time
+ * (TORIRS_AUDIO_TRACE), and an effect's path from the queue to the mixer is
+ * wanted most in the optimized web build, where narration is compiled out. */
 #define AUDIO_TRACE(...)                                                                           \
     do                                                                                             \
     {                                                                                              \
         if( ToriRS_AudioTraceEnabled() )                                                           \
-            fprintf(stderr, __VA_ARGS__);                                                          \
+            TORIRS_REPORT(__VA_ARGS__);                                                       \
     } while( 0 )
 
 /**
@@ -35,6 +42,7 @@ RS_Audio_Init(struct RS_Audio* audio)
     assert(audio);
     memset(audio, 0, sizeof(*audio));
     audio->enabled = true;
+    audio->device_present = true;
     audio->master_volume = RS_AUDIO_DEFAULT_VOLUME;
     audio->effect_volume = RS_AUDIO_DEFAULT_VOLUME;
     audio->area_volume = RS_AUDIO_DEFAULT_VOLUME;
@@ -47,6 +55,38 @@ RS_Audio_Init(struct RS_Audio* audio)
     audio->area_generation = -1;
     ToriRS_Music_Init(&audio->music);
     ToriRS_Music_SetVolume(&audio->music, audio->music_volume, NULL);
+}
+
+void
+RS_Audio_SetDevicePresent(struct RS_Audio* audio, bool present)
+{
+    assert(audio);
+    /* A device that comes (back) is told its channel mode again. */
+    if( present && !audio->device_present )
+        audio->lowmem_mono_sent = false;
+    audio->device_present = present;
+}
+
+/* Both gates on the effect path: the player's setting, and whether there is
+ * anything downstream to play into. */
+static bool
+audio_effects_active(struct RS_Audio const* audio)
+{
+    assert(audio);
+    return audio->enabled && audio->device_present && !audio->lowmem_no_sound;
+}
+
+void
+RS_Audio_SetLowMem(
+    struct RS_Audio* audio,
+    struct ToriRS_LowMem const* lowmem)
+{
+    assert(audio);
+    assert(lowmem);
+    audio->lowmem_no_sound = lowmem->no_sound != 0;
+    audio->lowmem_no_music = lowmem->no_music != 0;
+    audio->lowmem_mono = lowmem->mono != 0;
+    audio->lowmem_mono_sent = false;
 }
 
 void
@@ -95,7 +135,7 @@ queue_effect(
     struct RS_AudioEntry* entry;
 
     assert(audio);
-    if( !audio->enabled || synth_id < 0 )
+    if( !audio_effects_active(audio) || synth_id < 0 )
         return;
     /*
      * Zero repeats is not "play once" -- the reference refuses the entry
@@ -340,14 +380,15 @@ publish_sound(
     published = ToriDraw_SceneSoundGet(scene, sound_id);
     if( published )
         return published;
+    /* null-sentinel: a run with no cache has no provider; only what is published plays */
     if( !provider )
         return NULL;
     decoded = CacheProvider_SoundGet(provider, sound_id);
     if( !decoded || (!decoded->pcm && !decoded->pcm16) || decoded->sample_count <= 0 )
         return NULL;
 
-    widened = malloc((size_t)decoded->sample_count * sizeof(int16_t));
-    assert(widened);
+    /* lib:toridraw: ToriDraw_SoundNew adopts it; the scene frees it. */
+    widened = TORIDRAW_MALLOC((size_t)decoded->sample_count * sizeof(int16_t));
     if( decoded->pcm16 )
         memcpy(widened, decoded->pcm16,
                (size_t)decoded->sample_count * sizeof(*widened));
@@ -386,9 +427,11 @@ publish_sound(
  *
  * The scene's event queue is shared with the renderer, which clears it at the
  * end of its frame. This runs on the logic tick, before that, and keeps its own
- * cursor; a queue that shrank means the renderer cleared it and the cursor
- * restarts. Events the renderer does not understand (ours) it skips, and vice
- * versa, so the two consumers do not interfere.
+ * cursor; the queue's `spent` count says when the renderer has cleared it since
+ * (a queue shorter than the cursor is not enough: refilled past the cursor
+ * before the tick, its first events would be skipped), and the cursor restarts.
+ * Events the renderer does not understand (ours) it skips, and vice versa, so
+ * the two consumers do not interfere.
  */
 static void
 drain_scene_events(
@@ -404,8 +447,13 @@ drain_scene_events(
     events = ToriDraw_SceneEvents(scene);
     if( !events )
         return;
-    if( audio->scene_event_cursor > events->count )
+    if( audio->scene_event_queue != events || audio->scene_event_spent != events->spent ||
+        audio->scene_event_cursor > events->count )
+    {
+        audio->scene_event_queue = events;
+        audio->scene_event_spent = events->spent;
         audio->scene_event_cursor = 0;
+    }
 
     while( audio->scene_event_cursor < events->count )
     {
@@ -436,6 +484,17 @@ drain_scene_events(
             ToriRS_AudioQueue_Push(out, &command);
         }
     }
+}
+
+void
+RS_Audio_TakeSceneEvents(
+    struct RS_Audio* audio,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_AudioQueue* out)
+{
+    assert(audio);
+    if( audio->device_present )
+        drain_scene_events(audio, scene, out);
 }
 
 /* --- playing one due effect ----------------------------------------------- */
@@ -523,11 +582,27 @@ play_entry(
         audio->last_play_length_ticks);
 }
 
+/* A clip that is not resident: want it (ASSET_KIND_SOUND). The table holds
+ * one load per clip, so an emitter, an ambient loop or an effect asking every
+ * tick until it lands is one load, not one a tick (A2), and a clip whose load
+ * ended without it is asked again only after the kind's back-off. */
+static void
+audio_want_sound(
+    struct CacheProvider* provider,
+    struct Assets* assets,
+    int sound_id)
+{
+    /* null-sentinel: a run with no cache has no provider or assets to ask */
+    if( !provider || !assets || sound_id < 0 )
+        return;
+    (void)Assets_Want(assets, AssetKey_Make(ASSET_KIND_SOUND, sound_id, 0));
+}
+
 static void
 tick_effect_queue(
     struct RS_Audio* audio,
     struct CacheProvider* provider,
-    struct TaskRunner* runner,
+    struct Assets* assets,
     struct ToriDraw_Scene* scene,
     int camera_x,
     int camera_z,
@@ -558,6 +633,20 @@ tick_effect_queue(
 
         entry->delay--;
 
+        /*
+         * Its last tick. If the clip's record is here and only our render of
+         * it is left -- a render the frames had no time for (a late frame
+         * pays up to five cycles to one later-queue floor) -- the owner of
+         * the deadline finishes it now: the reference's clip is read and
+         * rendered synchronously, so it is resident by this tick, and losing
+         * the effect to our own scheduling is not its rule. A clip whose read
+         * has not landed is still dropped, as the reference drops one it
+         * cannot have.
+         */
+        if( entry->delay == -RS_AUDIO_LATE_LIMIT_TICKS && provider &&
+            !ToriDraw_SceneSoundGet(scene, entry->sound_id) )
+            (void)CacheProvider_SoundRenderFinish(provider, entry->sound_id);
+
         if( entry->delay < -RS_AUDIO_LATE_LIMIT_TICKS )
         {
             audio->dropped_absent++;
@@ -573,14 +662,9 @@ tick_effect_queue(
         sound = publish_sound(audio, provider, scene, out, entry->sound_id);
         if( !sound )
         {
-            /* Ask once, then let the countdown carry on without it. */
-            if( !entry->load_requested && provider && runner )
-            {
-                struct ToriRS_Task* task = CreateTask_SoundLoad(provider, entry->sound_id);
-                entry->load_requested = true;
-                if( task )
-                    ToriRS_TaskQueue_Add(runner->queue, task);
-            }
+            /* Ask, and let the countdown carry on without it. Every tick asks
+             * again; the table holds the one load. */
+            audio_want_sound(provider, assets, entry->sound_id);
             continue;
         }
 
@@ -748,7 +832,7 @@ static void
 tick_area_sounds(
     struct RS_Audio* audio,
     struct CacheProvider* provider,
-    struct TaskRunner* runner,
+    struct Assets* assets,
     struct ToriDraw_Scene* scene,
     struct World* world,
     int camera_x,
@@ -758,8 +842,8 @@ tick_area_sounds(
 {
     struct ToriRS_AudioCommand command;
 
-    if( !world || !scene )
-        return;
+    assert(scene);
+    assert(world);
 
     if( audio->area_generation != world->area_sound_generation )
     {
@@ -884,13 +968,7 @@ tick_area_sounds(
 
             if( !sound )
             {
-                if( provider && runner )
-                {
-                    struct ToriRS_Task* task =
-                        CreateTask_SoundLoad(provider, voice->primary_sound);
-                    if( task )
-                        ToriRS_TaskQueue_Add(runner->queue, task);
-                }
+                audio_want_sound(provider, assets, voice->primary_sound);
             }
             else if( voice->primary_voice_id == 0 && out )
             {
@@ -949,12 +1027,7 @@ tick_area_sounds(
             {
                 /* Ask for it and try again next tick. Not rescheduling here is
                  * deliberate: the gap is measured from the last *play*. */
-                if( provider && runner )
-                {
-                    struct ToriRS_Task* task = CreateTask_SoundLoad(provider, pick);
-                    if( task )
-                        ToriRS_TaskQueue_Add(runner->queue, task);
-                }
+                audio_want_sound(provider, assets, pick);
                 continue;
             }
 
@@ -1104,7 +1177,7 @@ static void
 tick_ambient_bed(
     struct RS_Audio* audio,
     struct CacheProvider* provider,
-    struct TaskRunner* runner,
+    struct Assets* assets,
     struct ToriDraw_Scene* scene,
     struct ToriRS_AudioQueue* out)
 {
@@ -1147,13 +1220,7 @@ tick_ambient_bed(
         sound = publish_sound(audio, provider, scene, out, audio->ambient_loop_sound_id[i]);
         if( !sound )
         {
-            if( provider && runner )
-            {
-                struct ToriRS_Task* task =
-                    CreateTask_SoundLoad(provider, audio->ambient_loop_sound_id[i]);
-                if( task )
-                    ToriRS_TaskQueue_Add(runner->queue, task);
-            }
+            audio_want_sound(provider, assets, audio->ambient_loop_sound_id[i]);
             continue; /* try again next tick */
         }
         if( !out )
@@ -1195,12 +1262,7 @@ tick_ambient_bed(
         sound = publish_sound(audio, provider, scene, out, pick);
         if( !sound )
         {
-            if( provider && runner )
-            {
-                struct ToriRS_Task* task = CreateTask_SoundLoad(provider, pick);
-                if( task )
-                    ToriRS_TaskQueue_Add(runner->queue, task);
-            }
+            audio_want_sound(provider, assets, pick);
             continue;
         }
 
@@ -1238,6 +1300,9 @@ RS_Audio_Song(
     int fade_in_ms)
 {
     assert(audio);
+    /* Low memory: no music (RS_Audio::lowmem_no_music). */
+    if( audio->lowmem_no_music )
+        return;
     ToriRS_Music_Request(
         &audio->music, song_id, TORIRS_MUSIC_SOURCE_TRACK, loop, fade_out_ms, fade_in_ms);
 }
@@ -1251,6 +1316,8 @@ RS_Audio_SongWithSecondary(
     int fade_in_ms)
 {
     assert(audio);
+    if( audio->lowmem_no_music )
+        return;
     ToriRS_Music_Request(
         &audio->music, primary_id, TORIRS_MUSIC_SOURCE_TRACK, true, fade_out_ms, fade_in_ms);
     /* After the request: an ordinary track request is what clears any variant
@@ -1288,6 +1355,8 @@ RS_Audio_Jingle(
      * needed to play one -- the sequencer knows when the track ends -- so it is
      * only traced. Trusting it would cut a jingle short on a slow load. */
     AUDIO_TRACE("rs_audio: jingle %d (server says %dms)\n", jingle_id, length_ms);
+    if( audio->lowmem_no_music )
+        return;
     ToriRS_Music_Request(&audio->music, jingle_id, TORIRS_MUSIC_SOURCE_JINGLE, false, 0, 0);
 }
 
@@ -1297,7 +1366,7 @@ void
 RS_Audio_Tick(
     struct RS_Audio* audio,
     struct CacheProvider* provider,
-    struct TaskRunner* runner,
+    struct Assets* assets,
     struct ToriDraw_Scene* scene,
     struct World* world,
     int camera_tile_x,
@@ -1308,24 +1377,51 @@ RS_Audio_Tick(
 {
     assert(audio);
 
+    /* Kept monotonic on both paths: the overlap rule reads it as a timestamp,
+     * so it must not stall while silent and then jump when a device appears. */
     audio->tick++;
+
+    /* Low memory, Old School: the output opens mono, once per device. */
+    if( audio->lowmem_mono && !audio->lowmem_mono_sent && audio->device_present && out )
+    {
+        struct ToriRS_AudioCommand command;
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_OUTPUT_CHANNELS);
+        command.channels = 1;
+        if( ToriRS_AudioQueue_Push(out, &command) )
+            audio->lowmem_mono_sent = true;
+    }
+
+    /*
+     * With no sink, everything below decodes and mixes into nothing. The
+     * effect queue is already refused at queue_effect, the music player is
+     * only asked to fetch and decode a track from inside its own tick, and the
+     * area-sound pass is a scene walk whose only product is voice commands --
+     * so declining to run them costs no state, and running them cost a
+     * measurable slice of every logic tick on a client that could not make a
+     * sound. Requests still reach the music player, so what the client believes
+     * is playing is unchanged.
+     */
+    if( !audio->device_present )
+        return;
 
     /* Assets first: a voice started this tick must name an asset the backend
      * already has, and commands are applied in the order they are queued. */
     drain_scene_events(audio, scene, out);
 
-    tick_effect_queue(audio, provider, runner, scene, camera_tile_x, camera_tile_z, out);
-    tick_ambient_bed(audio, provider, runner, scene, out);
-    tick_area_sounds(
-        audio,
-        provider,
-        runner,
-        scene,
-        world,
-        camera_tile_x,
-        camera_tile_z,
-        camera_level,
-        out);
+    tick_effect_queue(audio, provider, assets, scene, camera_tile_x, camera_tile_z, out);
+    tick_ambient_bed(audio, provider, assets, scene, out);
+    /* No World yet (the title screen): no area sounds to place. */
+    if( world )
+        tick_area_sounds(
+            audio,
+            provider,
+            assets,
+            scene,
+            world,
+            camera_tile_x,
+            camera_tile_z,
+            camera_level,
+            out);
     ToriRS_Music_Tick(&audio->music, feedback, out);
 }
 
@@ -1365,6 +1461,7 @@ RS_Audio_SetBusVolume(
         return;
     }
 
+    /* null-sentinel: NULL out: set the level without queueing a command */
     if( !out )
         return;
     effective = volume * audio->master_volume / TORIRS_AUDIO_VOLUME_MAX;
@@ -1445,8 +1542,7 @@ RS_Audio_StopAll(
         memset(&audio->area[i], 0, sizeof(audio->area[i]));
     audio->area_generation = -1;
     ToriRS_Music_Stop(&audio->music, 0);
-    if( !out )
-        return;
+    assert(out);
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_STOP_ALL);
     ToriRS_AudioQueue_Push(out, &command);
 }

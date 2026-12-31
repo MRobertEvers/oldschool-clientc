@@ -131,7 +131,7 @@ RSCache_WorldMapGeographyReadChunk(
  * `headerless` is the cache-revision property (OSRS >= 238): the file carries
  * **no marker and no region/chunk coords at all** — table 18 is addressed by
  * (dst_region_x << 8) | dst_region_y instead of an explicit group/file pair
- * (see RSCache_WorldMapFlags), so there is nothing in the stream to check
+ * (see worldmap_icons_v2), so there is nothing in the stream to check
  * `kind` or the destination against, and `expect_region_x/y` are unused.
  * `kind` is still required. For kind 1, `dst_chunk_x/y` are where the next
  * 8x8 lands in `out` (one zone per call; prefer the Reader API when several

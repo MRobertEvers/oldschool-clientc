@@ -1,4 +1,5 @@
 #include "uitree_from_component.h"
+#include "mem/torirs_mem.h"
 
 #include "torirs_types.h"
 #include "engine/torirs_component_hook.h"
@@ -7,43 +8,31 @@
 
 #include <assert.h>
 #include <stddef.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* slot_off names the UITreeRuntimeHooks member to bake into, rather than a
- * pointer, because the hook block is allocated lazily: an unhooked pack
- * component must not be handed one just to be asked whether it has a hook, and
- * most of the pack is unhooked. */
+/* Bake one cache-declared hook into the node's run as hook kind `kind`. */
 static void
 bake_runtime_hook_from_torirs(
     struct UITree* tree,
-    struct UITreeComponent* node,
     int component_id,
-    size_t slot_off,
+    enum UITreeHookKind kind,
     struct ToriRS_ScriptHook const* src)
 {
     int script_id;
     int const* args;
     int arg_count;
     char const* strp[TORIRS_COMPONENT_HOOK_STR_MAX];
-    struct UITreeRuntimeHooks* hooks;
-    struct UITreeRuntimeScriptHook* slot;
     int i;
 
     assert(tree);
-    assert(node);
-    if( !src || src->argc <= 0 )
+    assert(src);
+    if( src->argc <= 0 )
         return;
 
     script_id = src->argv[0];
     if( script_id <= 0 )
         return;
-
-    hooks = UITree_HooksMut(node);
-    if( !hooks )
-        return;
-    slot = (struct UITreeRuntimeScriptHook*)((char*)hooks + slot_off);
 
     if( src->argc > 1 )
     {
@@ -61,7 +50,7 @@ bake_runtime_hook_from_torirs(
     (void)UITree_ApplyRuntimeHook(
         tree,
         component_id,
-        slot,
+        kind,
         script_id,
         args,
         arg_count,
@@ -84,35 +73,48 @@ UITree_BakePackRuntimeHooks(
     {
         struct ToriRS_Component const* src = &pack->components[i];
         int32_t idx = UITree_FindByComponentId(tree, src->id);
-        struct UITreeComponent* node;
 
         if( idx < 0 )
             continue;
-#define BAKE_HOOK(member, kind)                        \
-    bake_runtime_hook_from_torirs(                     \
-        tree,                                          \
-        node,                                          \
-        src->id,                                       \
-        offsetof(struct UITreeRuntimeHooks, member),   \
-        ToriRS_ComponentHookPeek(src, (kind)))
+/* An unhooked component declares nothing: nothing to bake. */
+#define BAKE_HOOK(hook_kind, kind)                                                 \
+    do                                                                             \
+    {                                                                              \
+        struct ToriRS_ScriptHook const* hook = ToriRS_ComponentHookPeek(src, (kind)); \
+        if( hook )                                                                 \
+            bake_runtime_hook_from_torirs(tree, src->id, (hook_kind), hook);       \
+    } while( 0 )
 
-        node = &tree->components[idx];
-        BAKE_HOOK(on_click, TORIRS_COMPONENT_HOOK_CLICK);
-        BAKE_HOOK(on_op, TORIRS_COMPONENT_HOOK_OP);
-        BAKE_HOOK(on_mouse_over, TORIRS_COMPONENT_HOOK_MOUSE_OVER);
-        BAKE_HOOK(on_mouse_leave, TORIRS_COMPONENT_HOOK_MOUSE_LEAVE);
-        BAKE_HOOK(on_drag, TORIRS_COMPONENT_HOOK_DRAG);
-        BAKE_HOOK(on_drag_complete, TORIRS_COMPONENT_HOOK_DRAG_COMPLETE);
-        BAKE_HOOK(on_hold, TORIRS_COMPONENT_HOOK_HOLD);
-        BAKE_HOOK(on_mouse_repeat, TORIRS_COMPONENT_HOOK_MOUSE_REPEAT);
-        BAKE_HOOK(on_scroll_wheel, TORIRS_COMPONENT_HOOK_SCROLL_WHEEL);
-        BAKE_HOOK(on_timer, TORIRS_COMPONENT_HOOK_TIMER);
-        BAKE_HOOK(on_click_repeat, TORIRS_COMPONENT_HOOK_CLICK_REPEAT);
-        BAKE_HOOK(on_release, TORIRS_COMPONENT_HOOK_RELEASE);
-        BAKE_HOOK(on_target_enter, TORIRS_COMPONENT_HOOK_TARGET_ENTER);
-        BAKE_HOOK(on_target_leave, TORIRS_COMPONENT_HOOK_TARGET_LEAVE);
+        BAKE_HOOK(UITREE_HOOK_ON_CLICK, TORIRS_COMPONENT_HOOK_CLICK);
+        BAKE_HOOK(UITREE_HOOK_ON_OP, TORIRS_COMPONENT_HOOK_OP);
+        BAKE_HOOK(UITREE_HOOK_ON_MOUSE_OVER, TORIRS_COMPONENT_HOOK_MOUSE_OVER);
+        BAKE_HOOK(UITREE_HOOK_ON_MOUSE_LEAVE, TORIRS_COMPONENT_HOOK_MOUSE_LEAVE);
+        BAKE_HOOK(UITREE_HOOK_ON_DRAG, TORIRS_COMPONENT_HOOK_DRAG);
+        BAKE_HOOK(UITREE_HOOK_ON_DRAG_COMPLETE, TORIRS_COMPONENT_HOOK_DRAG_COMPLETE);
+        BAKE_HOOK(UITREE_HOOK_ON_HOLD, TORIRS_COMPONENT_HOOK_HOLD);
+        BAKE_HOOK(UITREE_HOOK_ON_MOUSE_REPEAT, TORIRS_COMPONENT_HOOK_MOUSE_REPEAT);
+        BAKE_HOOK(UITREE_HOOK_ON_SCROLL_WHEEL, TORIRS_COMPONENT_HOOK_SCROLL_WHEEL);
+        BAKE_HOOK(UITREE_HOOK_ON_TIMER, TORIRS_COMPONENT_HOOK_TIMER);
+        BAKE_HOOK(UITREE_HOOK_ON_CLICK_REPEAT, TORIRS_COMPONENT_HOOK_CLICK_REPEAT);
+        BAKE_HOOK(UITREE_HOOK_ON_RELEASE, TORIRS_COMPONENT_HOOK_RELEASE);
+        BAKE_HOOK(UITREE_HOOK_ON_TARGET_ENTER, TORIRS_COMPONENT_HOOK_TARGET_ENTER);
+        BAKE_HOOK(UITREE_HOOK_ON_TARGET_LEAVE, TORIRS_COMPONENT_HOOK_TARGET_LEAVE);
 #undef BAKE_HOOK
     }
+}
+
+/* A component's strings are pointers into its block (ToriRS_ComponentSetStrings),
+ * never NULL and cut to TORIRS_MENU_ACTION_LEN there. */
+static void
+menu_text_copy(
+    char dst[UITREE_MENU_OPTION_LEN],
+    char const* src)
+{
+    size_t const len = strlen(src);
+
+    _Static_assert(TORIRS_MENU_ACTION_LEN <= UITREE_MENU_OPTION_LEN, "a cut menu text must fit");
+    assert(len < UITREE_MENU_OPTION_LEN);
+    memcpy(dst, src, len + 1);
 }
 
 void
@@ -146,6 +148,13 @@ UITree_FillBuildFromToriRS(
     {
     case TORIRS_COMPONENT_LAYER:
     case TORIRS_COMPONENT_UNUSED:
+        dst->type = UIBUILD_LAYER;
+        break;
+    case TORIRS_COMPONENT_TOOLTIP:
+        /* Its box, hide flag and hooks are an ordinary node's; the hover
+         * panel itself (Client.drawLayer type 8: the text in p12 on 0xFFFFA0,
+         * outlined black, below-left of the box once tooltipNum reaches
+         * tooltipRedraw) is not drawn yet, so the node is an empty layer. */
         dst->type = UIBUILD_LAYER;
         break;
     case TORIRS_COMPONENT_INV:
@@ -204,6 +213,7 @@ UITree_FillBuildFromToriRS(
      * spellings of none survive it: dat1's type 0 and dat2's id -1. */
     dst->model_active_id = src->active_model_type == 1 ? src->active_model_id : -1;
     dst->model_seq_id = src->model_seq_id;
+    dst->model_active_seq_id = src->model_active_seq_id;
     dst->model_zoom = src->model_zoom;
     dst->model_xan = src->model_xan;
     dst->model_yan = src->model_yan;
@@ -222,32 +232,26 @@ UITree_FillBuildFromToriRS(
     dst->line_width = src->line_width;
     dst->line_horizontal = src->line_horizontal;
 
+    /* An absent block reads as the all-zero columns a non-inventory component
+     * used to carry inline, so the destination lands on the same values. */
     for( int i = 0; i < UI_INV_SLOT_OFFSET_MAX && i < TORIRS_INV_SLOT_MAX; i++ )
     {
-        dst->inv_slot_offset_x[i] = src->inv_slot_offset_x[i];
-        dst->inv_slot_offset_y[i] = src->inv_slot_offset_y[i];
-        dst->inv_slot_graphic_id[i] = src->inv_slot_graphic_id[i];
+        dst->inv_slot_offset_x[i] = src->inv_slots ? src->inv_slots->offset_x[i] : 0;
+        dst->inv_slot_offset_y[i] = src->inv_slots ? src->inv_slots->offset_y[i] : 0;
+        dst->inv_slot_graphic_id[i] = src->inv_slots ? src->inv_slots->graphic_id[i] : 0;
     }
 
     dst->hide = src->hide;
-    /* Torirs carries 5 op slots; the live tree has 10 (IF3). Copy what the
-     * cache decoded and clear the unused high slots. */
+    /* Torirs carries 5 op slots; the live tree has 10 (IF3): the high slots
+     * stay as the memset above left them. */
     _Static_assert(
-        sizeof(dst->option) == sizeof(src->option),
-        "ui menu option mirrors out of sync with torirs");
-    _Static_assert(
-        sizeof(src->ops) <= sizeof(dst->ops),
+        TORIRS_MENU_ACTION_SLOTS <= (int)(sizeof(dst->ops) / sizeof(dst->ops[0])),
         "torirs op slots must fit in uitree op slots");
-    memcpy(dst->option, src->option, sizeof(dst->option));
-    memcpy(dst->ops, src->ops, sizeof(src->ops));
-    if( sizeof(dst->ops) > sizeof(src->ops) )
-        memset((char*)dst->ops + sizeof(src->ops), 0, sizeof(dst->ops) - sizeof(src->ops));
-    _Static_assert(
-        sizeof(dst->target_verb) == sizeof(src->target_verb) &&
-            sizeof(dst->target_base) == sizeof(src->target_base),
-        "ui target verb mirrors out of sync with torirs");
-    memcpy(dst->target_verb, src->target_verb, sizeof(dst->target_verb));
-    memcpy(dst->target_base, src->target_base, sizeof(dst->target_base));
+    menu_text_copy(dst->option, src->option);
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        menu_text_copy(dst->ops[i], src->ops[i]);
+    menu_text_copy(dst->target_verb, src->target_verb);
+    menu_text_copy(dst->target_base, src->target_base);
     dst->button_type = src->button_type;
     dst->client_code = src->client_code;
     dst->click_mask = src->click_mask;
@@ -288,7 +292,8 @@ pack_get_component(
     int index)
 {
     struct pack_adapter_ctx* ctx = (struct pack_adapter_ctx*)ud;
-    assert(index >= 0 && index < ctx->pack->component_count);
+    assert(index >= 0);
+    assert(index < ctx->pack->component_count);
     UITree_FillBuildFromToriRS(&ctx->build_cache[index], &ctx->pack->components[index]);
     return &ctx->build_cache[index];
 }
@@ -342,7 +347,7 @@ UITree_BuildFromComponentPack(
     if( pack->component_count <= 0 )
         return 0;
 
-    struct UIBuildComponent* build_cache = (struct UIBuildComponent*)calloc(
+    struct UIBuildComponent* build_cache = (struct UIBuildComponent*)ToriMem_Calloc(ToriMem_Ui(), 
         (size_t)pack->component_count, sizeof(struct UIBuildComponent));
     assert(build_cache);
 
@@ -365,6 +370,6 @@ UITree_BuildFromComponentPack(
     int result = UITree_BuildFromSource(tree, &source);
     if( result >= 0 )
         UITree_BakePackRuntimeHooks(tree, pack);
-    free(build_cache);
+    ToriMem_Free(ToriMem_Ui(), build_cache);
     return result;
 }

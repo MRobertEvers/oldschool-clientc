@@ -1,17 +1,19 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "game/rs_hitsplat.h"
 #include "world/entity_pathing.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Load every hitsplat type's sprite id, once, at boot.
@@ -31,16 +33,17 @@ struct Task_Dat2HitsplatLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    /* The table has to outlive a PT_YIELD, so it cannot be a local. */
     struct RS_Hitsplats* hitsplats;
-    /* The sprite-preload walk. Both the cursor and the table have to outlive a
-     * PT_YIELD, so neither can be a local. */
-    int preload_index;
+    /* Siblings still running from the fan-out below. */
+    int pending;
+    struct StoreRead read;
 };
 
-static int
-Task_Dat2HitsplatLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2HitsplatLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2HitsplatLoad* task = (struct Task_Dat2HitsplatLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -48,15 +51,20 @@ Task_Dat2HitsplatLoad_Run(
     int* sprite_ids = NULL;
     int* durations = NULL;
     int* slot_policies = NULL;
+    int* text_offsets_y = NULL;
+    struct RS_HitsplatVariants* variants = NULL;
     int count = 0;
     int decoded = 0;
+    int selectors = 0;
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT);
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_HITSPLAT));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
         /* Pre-OldSchool caches keep hitmarks in a named sprite archive instead,
@@ -68,7 +76,7 @@ Task_Dat2HitsplatLoad_Run(
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !filelist || !archive->file_ids )
     {
-        fprintf(stderr, "hitsplat: failed to split the config group\n");
+        TORIRS_ERR("hitsplat: failed to split the config group\n");
         RSCache_FileListFree(filelist);
         RSCache_Dat2DiskArchiveFree(archive);
         PT_EXIT(&task->pt);
@@ -87,12 +95,19 @@ Task_Dat2HitsplatLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    sprite_ids = malloc((size_t)count * sizeof(*sprite_ids));
-    durations = malloc((size_t)count * sizeof(*durations));
-    slot_policies = malloc((size_t)count * sizeof(*slot_policies));
+    sprite_ids = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(*sprite_ids));
+    durations = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(*durations));
+    slot_policies = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(*slot_policies));
+    text_offsets_y = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(*text_offsets_y));
+    /* calloc, not malloc: a type with no opcode 17/18 must read back as
+     * `count == 0` and `ids == NULL`, which is how `ResolveType` tells an
+     * ordinary appearance from a selector. */
+    variants = ToriMem_Calloc(ToriMem_Assets(), (size_t)count, sizeof(*variants));
     assert(sprite_ids);
     assert(durations);
     assert(slot_policies);
+    assert(text_offsets_y);
+    assert(variants);
     /* -1 is "no sprite", and it is a real state rather than a hole: a quarter
      * of cache.osrs230's records genuinely carry no opcode 5. */
     for( int i = 0; i < count; i++ )
@@ -102,6 +117,7 @@ Task_Dat2HitsplatLoad_Run(
          * 12 behaves exactly as it did when both were hardcoded in the client. */
         durations[i] = WORLD_HITMARK_DEFAULT_DURATION;
         slot_policies[i] = WORLD_HITMARK_POLICY_DISCARD;
+        text_offsets_y[i] = 0;
     }
 
     for( int i = 0; i < filelist->file_count; i++ )
@@ -114,35 +130,75 @@ Task_Dat2HitsplatLoad_Run(
         memset(&entry, 0, sizeof(entry));
         /* Group 32 holds hitsplat records only in the OldSchool lineage — the
          * same reason `task_dat2_worldmap_load.c` asks before reading table 19.
-         * Off-lineage the flags come back empty and the decoder claims nothing,
-         * so the short-decode warning below fires instead of the loader
-         * inventing sprite ids out of another type's bytes. */
-        RSCache_Dat2ConfigHitsplatDecodeInplace(
+         * Off-lineage the revision table names hitsplat_absent_v1 and the
+         * decoder claims nothing, so the short-decode warning below fires
+         * instead of the loader inventing sprite ids out of another type's
+         * bytes. */
+        RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(
+            CacheProvider_Profile(&task->bc->base),
             &entry,
             filelist->files[i],
-            filelist->file_sizes[i],
-            (unsigned)RSCache_Dat2ConfigHitsplatFlags(
-                CacheProvider_Profile(&task->bc->base)));
+            filelist->file_sizes[i]);
         if( entry._consumed != filelist->file_sizes[i] )
-            fprintf(stderr, "hitsplat %d: decode consumed %d of %d bytes\n", id,
+            TORIRS_LOG("hitsplat %d: decode consumed %d of %d bytes\n", id,
                     entry._consumed, filelist->file_sizes[i]);
         sprite_ids[id] = entry.sprite_id;
         durations[id] = entry.duration;
         slot_policies[id] = entry.slot_policy;
+        text_offsets_y[id] = entry.text_offset_y;
+        /*
+         * The selector, laid out as the reference lays it out: the stream's
+         * `variant_count` ids followed by the opcode-18 fallback, so the array
+         * IS the `count + 2` one `GetMultiHitmark` indexes and the "last entry
+         * is the fallback" rule is the array's length rather than a second rule.
+         *
+         * Opcode 17 reads no fallback; the decoder leaves `variant_fallback` at
+         * -1 and appending that is exactly what the reference does, so a var
+         * value out of range on an opcode-17 record draws nothing. cache.osrs239
+         * carries no opcode-17 record, so this path is reached only by a cache
+         * that does.
+         */
+        if( entry.variant_count > 0 )
+        {
+            int const n = entry.variant_count + 1;
+            int* ids = ToriMem_Alloc(ToriMem_Assets(), (size_t)n * sizeof(*ids));
+
+            assert(ids);
+            for( int v = 0; v < entry.variant_count; v++ )
+                ids[v] = entry.variants[v];
+            ids[n - 1] = entry.variant_fallback;
+            variants[id].varbit = entry.variant_varbit;
+            variants[id].varp = entry.variant_varp;
+            variants[id].ids = ids;
+            variants[id].count = n;
+            selectors++;
+        }
         decoded++;
     }
 
     RSCache_FileListFree(filelist);
     RSCache_Dat2DiskArchiveFree(archive);
 
-    if( !RS_Hitsplats_SetTypes(task->hitsplats, sprite_ids, durations, slot_policies, count) )
+    if( !RS_Hitsplats_SetTypes(task->hitsplats, sprite_ids, durations, slot_policies,
+                               text_offsets_y, variants, count) )
     {
-        free(sprite_ids);
-        free(durations);
-        free(slot_policies);
+        for( int i = 0; i < count; i++ )
+            ToriMem_Free(ToriMem_Assets(), variants[i].ids);
+        ToriMem_Free(ToriMem_Assets(), variants);
+        ToriMem_Free(ToriMem_Assets(), sprite_ids);
+        ToriMem_Free(ToriMem_Assets(), durations);
+        ToriMem_Free(ToriMem_Assets(), slot_policies);
+        ToriMem_Free(ToriMem_Assets(), text_offsets_y);
         PT_EXIT(&task->pt);
     }
-    printf("hitsplat load: %d types (%d records)\n", count, decoded);
+    /*
+     * `selectors` is worth printing rather than counting silently. A cache whose
+     * hitsplat table has been round-tripped through a stale text export loses
+     * every one of them — which is not a crash, not a warning, and not visible
+     * on screen: settings 5 and 279 simply stop having anything to switch. It
+     * was 0 here for as long as the baked cache carried that export.
+     */
+    TORIRS_LOG("hitsplat load: %d types (%d records, %d var selectors)\n", count, decoded, selectors);
 
     /*
      * Bring the sprites themselves into residence.
@@ -158,20 +214,25 @@ Task_Dat2HitsplatLoad_Run(
      * hit would mean the first hit of a session draws no splat, which is
      * precisely the bug this is fixing.
      */
-    for( task->preload_index = 0; task->preload_index < task->hitsplats->count;
-         task->preload_index++ )
+    /*
+     * Started beside this task (Task_Spawn) and joined: the sprites are
+     * independent of one another, and awaited one after another they were a
+     * network round trip apiece on a streamed cache -- this loop and the
+     * healthbar one were 200 of the 251 round trips a browser paid before the
+     * title screen. The fan-out is this task's: it does not pass the join
+     * until every sibling has ended. Task_Spawn does not count the NULL that
+     * CreateTask_SpriteLoad returns for a sprite already resident.
+     */
+    for( int i = 0; i < task->hitsplats->count; i++ )
     {
-        if( task->hitsplats->sprite_ids[task->preload_index] < 0 )
+        if( task->hitsplats->sprite_ids[i] < 0 )
             continue;
-        /* The _IF form skips a NULL child, which is what CreateTask_SpriteLoad
-         * returns for a sprite already resident — and it clears its own child
-         * pointer afterwards, which is what makes it safe inside a loop. */
-        TASK_AWAITEX_IF(
-            &task->pt,
-            io,
-            CreateTask_SpriteLoad(&task->bc->base,
-                                  task->hitsplats->sprite_ids[task->preload_index]));
+        Task_Spawn(
+            &task->task,
+            CreateTask_SpriteLoad(&task->bc->base, task->hitsplats->sprite_ids[i]),
+            &task->pending);
     }
+    TASK_AWAIT_TASKS(task, task->pending);
 
     PT_END(&task->pt);
 }
@@ -179,11 +240,11 @@ Task_Dat2HitsplatLoad_Run(
 static void
 Task_Dat2HitsplatLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2HitsplatLoad_VTable = {
-    .run = Task_Dat2HitsplatLoad_Run,
+    .step = Task_Dat2HitsplatLoad_Step,
     .free = Task_Dat2HitsplatLoad_Free,
 };
 
@@ -195,7 +256,7 @@ CreateTask_Dat2HitsplatLoad(
     assert(provider);
     assert(hitsplats);
 
-    struct Task_Dat2HitsplatLoad* task = calloc(1, sizeof(*task));
+    struct Task_Dat2HitsplatLoad* task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2HitsplatLoad_VTable;
     strcpy(task->task.name, "Dat2HitsplatLoad");

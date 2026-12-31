@@ -2,7 +2,7 @@
 
 Memtrace records every heap allocation and free with call stacks, sizes, and running live-heap totals. Traces are written to a compact binary file (`memtrace.bin` by default) and can be explored in a self-contained HTML viewer.
 
-**Source:** [`src/platform/torirs_memtrace.c`](../../src/platform/torirs_memtrace.c) (v1's copy is at `v1/platforms/`)  
+**Source:** [`src/platform/torirs_memtrace.c`](../../src/platform/torirs_memtrace.c)  
 **Viewer:** [`viewer.html`](viewer.html)  
 **Site summary:** [`summarize.py`](summarize.py) — start here for a large trace  
 **Offline decoder:** [`decode_memtrace.py`](decode_memtrace.py) — per-event JSONL
@@ -58,13 +58,13 @@ On **WASM** builds, stacks are captured via `emscripten_get_callstack` and store
 
 ## Building
 
-`MEMTRACE=1` is a build flavor with its own object directory (`build_mt`, `build_opt_mt`, `build_web_mt`, `build_web_opt_mt`) — the `-fno-builtin-*` flags it needs reach every translation unit, so its objects must not mix with a plain build's. Note that all native flavors link the same `src/torirs`, so a plain `make -C src` in another terminal silently replaces the traced binary.
+`MEMTRACE=1` is a build flavor with its own object directory (`build_mt`, `build_opt_mt`, `build_web_mt`, `build_web_opt_mt`) — the `-fno-builtin-*` flags it needs reach every translation unit, so its objects must not mix with a plain build's. The macOS and Linux traced binary is `src/torirs_mt`, so a plain `make -C src` in another terminal does not replace it.
 
 ### Native
 
 ```bash
 make -C src MEMTRACE=1
-TORIRS_MEMTRACE_OUT=/tmp/boot.bin ./src/torirs --manifest manifest_osrs230.ini --offline
+TORIRS_MEMTRACE_OUT=/tmp/boot.bin ./src/torirs_mt --manifest manifests/manifest_osrs243.ini --offline
 ```
 
 Headless capture of a boot (no window, exits after N frames):
@@ -73,7 +73,7 @@ Headless capture of a boot (no window, exits after N frames):
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
 TORIRS_MEMTRACE_OUT=/tmp/boot.bin TORIRS_MEMTRACE_MAX=3000000 \
 TORIRS_EXIT_BMP=/tmp/boot.bmp TORIRS_MAX_FRAMES=60 \
-./src/torirs --manifest manifest_osrs230.ini --offline --soft3d
+./src/torirs_mt --manifest manifests/manifest_osrs243.ini --offline --soft3d
 ```
 
 ### Browser / WASM
@@ -81,7 +81,7 @@ TORIRS_EXIT_BMP=/tmp/boot.bmp TORIRS_MAX_FRAMES=60 \
 ```bash
 make -C src MEMTRACE=1 web
 make -C src io-server
-./src/build/io_server --manifest manifest_osrs230.ini --root build-web --port 8088
+./src/build/io_server --manifest manifests/manifest_osrs243.ini --root build-web --port 8088
 ```
 
 Two buttons appear in the page header once the module is up (they stay hidden on an untraced build):
@@ -140,9 +140,9 @@ Symbolization is batched into one `atos`/`addr2line` call per module, so an 877 
 
 ### From the game (recommended for WASM)
 
-1. Build with `MEMTRACE=1` and serve `dist/`.
+1. Build with `MEMTRACE=1` and serve `build-web/`.
 2. Run the app for a while (allocations are recorded continuously).
-3. Click **Memtrace** in the header.
+3. Click **heap profile** in the header.
 4. A new tab opens with the viewer. Raw trace bytes are transferred from the game tab (zero-copy `postMessage`); a Web Worker decodes and aggregates off the main thread.
 5. Allow popups if the browser blocks the viewer tab.
 
@@ -217,7 +217,7 @@ Native `.bin` files contain raw PCs. Symbolize offline:
 python3 tools/memtrace/decode_memtrace.py tools/memtrace/bins/memtrace.bin
 
 # Linux: pass the binary for addr2line
-python3 tools/memtrace/decode_memtrace.py tools/memtrace/bins/memtrace.bin --exe path/to/sdl2
+python3 tools/memtrace/decode_memtrace.py tools/memtrace/bins/memtrace.bin --exe src/torirs_mt
 ```
 
 Outputs (default `tools/memtrace/bins/decoded/`):
@@ -231,17 +231,17 @@ Load `events.jsonl` (and optionally `meta.json`) into the viewer.
 
 ## API reference (browser JS)
 
-From [`src2/platforms/libplatformjs_utils.js`](../../src2/platforms/libplatformjs_utils.js), exposed on `LibToriPlatformJS`:
+In [`src/web/torirs_host.js`](../../src/web/torirs_host.js), wired to the two header buttons:
 
 | Function | Description |
 |----------|-------------|
-| `openMemtraceViewer()` | Flush trace, open viewer tab, transfer raw bytes |
-| `downloadMemtrace()` | Flush trace and download `memtrace.bin` |
+| `memtraceOpenViewer()` | Flush trace, open viewer tab, transfer raw bytes |
+| `memtraceDownload()` | Flush trace and download `memtrace.bin` |
 
-WASM exports (via `EMSCRIPTEN_KEEPALIVE`):
+WASM exports, from [`src/platform/torirs_memtrace.c`](../../src/platform/torirs_memtrace.c):
 
-- `LibToriPlatformEmscripten_JSHost_MemtraceFlush`
-- `LibToriPlatformEmscripten_JSHost_MemtracePath`
+- `torirs_memtrace_web_flush`
+- `torirs_memtrace_web_path`
 
 ---
 

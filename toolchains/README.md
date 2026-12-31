@@ -1,4 +1,11 @@
-# Vendored Java toolchain
+# Repository toolchains
+
+This directory is the single home for the repository's materialized compiler
+toolchains and its vendored Java bundle. The Windows build wrappers use
+`mingw32/`, `mingw64/`, and `emsdk-win64/`; the RuneLite lane uses the Java
+archive and `unpacked/`. This directory is intentionally not gitignored.
+
+## Vendored Java toolchain
 
 `java-toolchain-osrs239.zip` is everything Java that `run-runelite.sh` needs and
 that lives in no repository: a JDK, RuneLite's own jar repository, and the two
@@ -36,6 +43,14 @@ sudo ditto toolchains/unpacked/jdk/temurin-21.jdk \
     /Library/Java/JavaVirtualMachines/temurin-21.jdk
 ```
 
+## The revision-242 client is not in this zip
+
+`run-runelite.sh` takes osrs242 manifests too: RuneLite **1.13.6** (the release
+that ships revision 242), fetched by `tools/torirs_runelite/fetch_repository.py`
+from the pinned `tools/torirs_runelite/bootstrap-1.13.6.json` into
+`build/runelite-1.13.6/repository2`, hashes checked. This zip stays the 239
+toolchain (and the JDK).
+
 ## Why 1.12.33 specifically
 
 It is the RuneLite release that ships a revision-**239** client. 1.12.34 and
@@ -61,9 +76,6 @@ Overridable with `JAVA_HOME`, `RL_REPO`, `DEOB_REPO`, `RL_VERSION`.
 
 ## Size, and git
 
-The zip is a few hundred megabytes. It is a build input rather than source, so
-decide deliberately whether it belongs in history: either track it with
-`git lfs track 'toolchains/*.zip'` or leave it untracked. Note that the
-repository's `.gitignore` already ignores `/toolchain/` (singular, an unrelated
-emscripten path) and does **not** ignore this directory, so an unthinking
-`git add -A` will try to commit the whole zip as a blob.
+The zip is a few hundred megabytes and is tracked through Git LFS. Materialized
+toolchains are visible to Git as well, so review them deliberately when adding
+changes.

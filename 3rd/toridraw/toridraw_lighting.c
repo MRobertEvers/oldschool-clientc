@@ -167,9 +167,11 @@ ToriDraw_CalculateVertexNormals(
         int magnitude = sqrt(normal_x * normal_x + normal_y * normal_y + normal_z * normal_z);
         if( magnitude <= 0 )
             magnitude = 1;
-        normal_x <<= 8;
-        normal_y <<= 8;
-        normal_z <<= 8;
+        /* A multiply, not <<= 8: the normal is often negative, and a left
+         * shift of a negative int is undefined. Same instruction. */
+        normal_x *= 256;
+        normal_y *= 256;
+        normal_z *= 256;
         normal_x /= magnitude;
         normal_y /= magnitude;
         normal_z /= magnitude;
@@ -236,7 +238,7 @@ ToriDraw_ApplyLighting(
     const hsl16_t* face_colors_hsl16, // The flat color.
     alphaint_t* face_alphas,
     faceint_t* face_textures,
-    int* face_infos,
+    struct ToriDraw_FaceInfos face_infos,
     int light_ambient,
     int light_attenuation,
     int lightsrc_x,
@@ -249,34 +251,13 @@ ToriDraw_ApplyLighting(
     int lightness;
     for( int i = 0; i < num_faces; i++ )
     {
-        // See modelData.light in rs-map-viewer.
-        // Then, hsl = -2 means to skip drawing the face.
-        // TODO: How to organize this?
-        // For textured models, -2 is used as a "skip face" color.
+        // hsl = -2 means skip drawing the face; textured models use it as the
+        // "skip face" colour. Compare rs-map-viewer ModelData.light and
+        // SceneBuffer getModelFaces, and OS1 ModelUnlit calculateNormals / draw.
 
-        // TODO: How to organize this.
-        // See here
-        // /Users/matthewevers/Documents/git_repos/rs-map-viewer/src/rs/model/ModelData.ts
-        // .light
-
-        // and
-        // /Users/matthewevers/Documents/git_repos/rs-map-viewer/src/mapviewer/webgl/buffer/SceneBuffer.ts
-        // getModelFaces
-
-        // and
-        // /Users/matthewevers/Documents/git_repos/OS1/src/main/java/jagex3/dash3d/ModelUnlit.java
-        // .draw:1018
-
-        // and
-        // OS1
-        // 	public final ModelUnlit calculateNormals(int arg0, int arg1, int arg2, int arg3, int
-        // arg4) {
-
-        int type = 0;
-        if( !face_infos )
-            type = 0;
-        else
-            type = face_infos[i];
+        /* Packed and clamped: anything the cache stored outside 0..3 is a
+         * 2 here, which hides the face exactly as the old catch-all did. */
+        int type = ToriDraw_FaceInfosTypeAt(face_infos, i);
 
         /* Cache alphas are transparency bytes (0 opaque … 255 hidden). The
          * reference stores them in an Int8Array, so raw 255/254 read back as

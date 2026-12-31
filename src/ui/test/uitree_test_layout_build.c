@@ -42,11 +42,11 @@ test_layout_build(void)
         int32_t rect = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 2, 5, 5, 50, 30);
         UITree_TestResolve(tree);
 
-        TEST_ASSERT(tree->components[layer].position.abs_x == 10, "layer abs_x");
-        TEST_ASSERT(tree->components[layer].position.abs_y == 20, "layer abs_y");
-        TEST_ASSERT(tree->components[rect].position.abs_x == 15, "rect abs_x");
-        TEST_ASSERT(tree->components[rect].position.abs_y == 25, "rect abs_y");
-        TEST_ASSERT(tree->components[rect].position.abs_w == 50, "rect abs_w");
+        TEST_ASSERT(UITree_CompAbsX(tree, layer) == 10, "layer abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, layer) == 20, "layer abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, rect) == 15, "rect abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, rect) == 25, "rect abs_y");
+        TEST_ASSERT(UITree_CompAbsW(tree, rect) == 50, "rect abs_w");
         UITree_Free(tree);
     }
 
@@ -70,9 +70,9 @@ test_layout_build(void)
         spec.u.rs_rect.filled = 1;
         int32_t idx = UITree_Push(tree, -1, &spec);
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[idx].position.abs_x == 40, "if3 mode0 x");
-        TEST_ASSERT(tree->components[idx].position.abs_y == 50, "if3 mode0 y");
-        TEST_ASSERT(tree->components[idx].position.abs_w == 20, "if3 mode0 w");
+        TEST_ASSERT(UITree_CompAbsX(tree, idx) == 40, "if3 mode0 x");
+        TEST_ASSERT(UITree_CompAbsY(tree, idx) == 50, "if3 mode0 y");
+        TEST_ASSERT(UITree_CompAbsW(tree, idx) == 20, "if3 mode0 w");
         UITree_Free(tree);
     }
 
@@ -116,10 +116,68 @@ test_layout_build(void)
         TEST_ASSERT(tree->component_count == 3, "built 3 nodes");
         int32_t gidx = UITree_FindByComponentId(tree, 102);
         TEST_ASSERT(gidx >= 0, "graphic found");
-        TEST_ASSERT(tree->components[gidx].u.rs_graphic.scene_id == 1005, "sprite resolve");
+        TEST_ASSERT(UITree_CompRsGraphic(tree, gidx)->scene_id == 1005, "sprite resolve");
         UITree_TestResolve(tree);
         int32_t ridx = UITree_FindByComponentId(tree, 101);
-        TEST_ASSERT(tree->components[ridx].position.abs_x == 2, "built rect abs_x");
+        TEST_ASSERT(UITree_CompAbsX(tree, ridx) == 2, "built rect abs_x");
+        UITree_Free(tree);
+    }
+
+    /*
+     * A sprite the caller already holds: graphic_scene_id wins over graphic,
+     * and carries a frame with it.
+     *
+     * This is how the baked chrome skin reaches a component -- it is one
+     * multi-frame scene sprite that never came from a cache archive, so there
+     * is no graphic id to resolve and the resolver must not be consulted. The
+     * control beside it is the point: an unset graphic_scene_id has to leave
+     * the ordinary cache path exactly as it was.
+     */
+    {
+        struct UIBuildComponent comps[2];
+        memset(comps, 0, sizeof(comps));
+        comps[0].id = 300;
+        comps[0].type = UIBUILD_GRAPHIC;
+        comps[0].parent_id = -1;
+        comps[0].graphic = 5;                 /* would resolve to 1005 */
+        comps[0].graphic_scene_id = 0x40000009;
+        comps[0].graphic_atlas_index = 7;
+        comps[1].id = 301;
+        comps[1].type = UIBUILD_GRAPHIC;
+        comps[1].parent_id = -1;
+        comps[1].graphic = 5;                 /* no scene id: the cache path */
+
+        g_build_comps = comps;
+        g_build_count = 2;
+
+        struct UITree* tree = UITree_New(8);
+        struct UITreeBuildSource src = {
+            .count = 2,
+            .get_component = get_comp,
+            .get_parent_id = get_parent_id,
+            .resolve_sprite = resolve_sprite,
+            .resolve_font = NULL,
+            .ud = NULL,
+        };
+        TEST_ASSERT(UITree_BuildFromSource(tree, &src) == 2, "build baked + cache graphics");
+
+        int32_t baked = UITree_FindByComponentId(tree, 300);
+        TEST_ASSERT(baked >= 0, "baked graphic found");
+        TEST_ASSERT(
+            UITree_CompRsGraphic(tree, baked)->scene_id == 0x40000009,
+            "baked graphic keeps the caller's scene id");
+        TEST_ASSERT(
+            UITree_CompRsGraphic(tree, baked)->atlas_index == 7,
+            "baked graphic keeps the caller's frame");
+
+        int32_t cached = UITree_FindByComponentId(tree, 301);
+        TEST_ASSERT(cached >= 0, "cache graphic found");
+        TEST_ASSERT(
+            UITree_CompRsGraphic(tree, cached)->scene_id == 1005,
+            "cache graphic still resolves through the resolver");
+        TEST_ASSERT(
+            UITree_CompRsGraphic(tree, cached)->atlas_index == 0,
+            "cache graphic still draws frame 0");
         UITree_Free(tree);
     }
 
@@ -168,12 +226,12 @@ test_layout_build(void)
         int32_t rect = UITree_FindByComponentId(tree, 201);
         int32_t gfx = UITree_FindByComponentId(tree, 202);
         TEST_ASSERT(layer >= 0 && rect >= 0 && gfx >= 0, "forward nodes found");
-        TEST_ASSERT(tree->components[rect].parent == layer, "rect under forward layer");
-        TEST_ASSERT(tree->components[gfx].parent == layer, "gfx under forward layer");
+        TEST_ASSERT(UITree_CompParent(tree, rect) == layer, "rect under forward layer");
+        TEST_ASSERT(UITree_CompParent(tree, gfx) == layer, "gfx under forward layer");
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[rect].position.abs_x == 45, "forward rect abs_x");
-        TEST_ASSERT(tree->components[rect].position.abs_y == 57, "forward rect abs_y");
-        TEST_ASSERT(tree->components[gfx].position.abs_x == 41, "forward gfx abs_x");
+        TEST_ASSERT(UITree_CompAbsX(tree, rect) == 45, "forward rect abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, rect) == 57, "forward rect abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, gfx) == 41, "forward gfx abs_x");
         UITree_Free(tree);
     }
 
@@ -185,9 +243,9 @@ test_layout_build(void)
         UITree_TestHostInit(&host, &hs);
 
         int32_t L = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 60, 0, 0, 100, 80);
-        tree->components[L].u.rs_layer.scroll_height = 400;
+        UITree_CompRsLayerMut(tree, L)->scroll_height = 400;
         UITree_TestResolve(tree);
-        TEST_ASSERT(UITree_ScrollLayerNeedsVertical(&tree->components[L]), "needs vertical scroll");
+        TEST_ASSERT(UITree_ScrollLayerNeedsVertical(tree, L), "needs vertical scroll");
 
         struct UITreeScrollbarHitInfo hit;
         memset(&hit, 0, sizeof(hit));
@@ -208,21 +266,21 @@ test_layout_build(void)
         int32_t L = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 60, 0, 0, 100, 80);
         /* height_mode 1 = fill the parent box, i.e. read the scroll extent. */
         int32_t child = UITree_TestPushXy(tree, L, UIELEM_RS_RECT, 61, 0, 0, 10, 0);
-        tree->components[child].position.height_mode = 1;
+        UITree_CompSetHeightMode(tree, child, 1);
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[child].position.abs_h == 80, "child fills visible box");
+        TEST_ASSERT(UITree_CompAbsH(tree, child) == 80, "child fills visible box");
 
         UITree_ApplyScrollSize(tree, 60, 0, 400);
         UITree_TestResolve(tree);
         TEST_ASSERT(
-            tree->components[child].position.abs_h == 400,
+            UITree_CompAbsH(tree, child) == 400,
             "scroll extent change re-resolves children");
 
         /* And the skip itself: a resolve with no invalidation leaves the boxes
          * alone rather than recomputing them (a poisoned box stays poisoned). */
-        tree->components[child].position.abs_h = -1;
+        UITree_CompSetAbsH(tree, child, -1);
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[child].position.abs_h == -1, "clean resolve is skipped");
+        TEST_ASSERT(UITree_CompAbsH(tree, child) == -1, "clean resolve is skipped");
 
         UITree_Free(tree);
     }
@@ -237,22 +295,22 @@ test_layout_build(void)
         int32_t leaf = UITree_TestPushXy(tree, mid, UIELEM_RS_RECT, 62, 2, 2, 10, 10);
         int32_t other = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 70, 300, 300, 10, 10);
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[leaf].position.abs_x == 17, "leaf abs_x before move");
+        TEST_ASSERT(UITree_CompAbsX(tree, leaf) == 17, "leaf abs_x before move");
 
         /* Poison the untouched branch: it must not be recomputed. */
-        tree->components[other].position.abs_x = -1;
+        UITree_CompSetAbsX(tree, other, -1);
         /* Move the grandparent; only its own subtree may re-resolve. */
         UITree_ApplyPosition(tree, 60, 20, 10);
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[leaf].position.abs_x == 27, "leaf follows moved grandparent");
-        TEST_ASSERT(tree->components[other].position.abs_x == -1, "untouched branch not revisited");
+        TEST_ASSERT(UITree_CompAbsX(tree, leaf) == 27, "leaf follows moved grandparent");
+        TEST_ASSERT(UITree_CompAbsX(tree, other) == -1, "untouched branch not revisited");
 
         /* Rewriting a position with the value it already has is not a change, so
          * it must not invalidate — CS2 does this every frame. */
-        tree->components[leaf].position.abs_x = -1;
+        UITree_CompSetAbsX(tree, leaf, -1);
         UITree_ApplyPosition(tree, 60, 20, 10);
         UITree_TestResolve(tree);
-        TEST_ASSERT(tree->components[leaf].position.abs_x == -1, "no-op setposition does not resolve");
+        TEST_ASSERT(UITree_CompAbsX(tree, leaf) == -1, "no-op setposition does not resolve");
 
         UITree_Free(tree);
     }
@@ -295,24 +353,24 @@ test_layout_build(void)
         child = UITree_Push(tree, parent, &child_spec);
         UITree_TestResolve(tree);
         TEST_ASSERT(
-            tree->components[child].position.abs_x == (723 - 100) / 2,
+            UITree_CompAbsX(tree, child) == (723 - 100) / 2,
             "centre mode centres undersized child");
         TEST_ASSERT(
-            tree->components[child].position.abs_y == (503 - 50) / 2,
+            UITree_CompAbsY(tree, child) == (503 - 50) / 2,
             "centre mode centres undersized child y");
 
-        tree->components[child].position.width = 765;
-        tree->components[child].position.height = 503;
-        tree->components[child].position.layout_resolved = 0;
+        UITree_CompSetWidth(tree, child, 765);
+        UITree_CompSetHeight(tree, child, 503);
+        UITree_CompSetLayoutResolved(tree, child, 0);
         UITree_LayoutInvalidateBoxes(tree);
         UITree_TestResolve(tree);
         TEST_ASSERT(
-            tree->components[child].position.abs_x == (723 - 765) / 2,
+            UITree_CompAbsX(tree, child) == (723 - 765) / 2,
             "oversized centre child preserves canvas-left overhang");
         TEST_ASSERT(
-            tree->components[child].position.abs_y == (503 - 503) / 2,
+            UITree_CompAbsY(tree, child) == (503 - 503) / 2,
             "oversized centre child y when equal height is 0");
-        TEST_ASSERT(tree->components[child].position.abs_w == 765, "oversized centre keeps width");
+        TEST_ASSERT(UITree_CompAbsW(tree, child) == 765, "oversized centre keeps width");
 
         UITree_Free(tree);
     }
@@ -402,20 +460,204 @@ test_layout_build(void)
 
         UITree_TestResolve(tree);
 
-        TEST_ASSERT(tree->components[universe].position.abs_x == 8, "chat_left universe abs_x");
-        TEST_ASSERT(tree->components[universe].position.abs_y == -5, "chat_left universe abs_y");
-        TEST_ASSERT(tree->components[safezone].position.abs_x == 19, "chat_left safezone abs_x");
-        TEST_ASSERT(tree->components[safezone].position.abs_y == 5, "chat_left safezone abs_y");
-        TEST_ASSERT(tree->components[content].position.abs_x == 20, "chat_left content abs_x");
-        TEST_ASSERT(tree->components[content].position.abs_y == 12, "chat_left content abs_y");
-        TEST_ASSERT(tree->components[cont].position.abs_x == 116, "chat_left continue abs_x");
-        TEST_ASSERT(tree->components[cont].position.abs_y == 92, "chat_left continue abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, universe) == 8, "chat_left universe abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, universe) == -5, "chat_left universe abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, safezone) == 19, "chat_left safezone abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, safezone) == 5, "chat_left safezone abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, content) == 20, "chat_left content abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, content) == 12, "chat_left content abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, cont) == 116, "chat_left continue abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, cont) == 92, "chat_left continue abs_y");
         TEST_ASSERT(
-            tree->components[cont].position.abs_y + tree->components[cont].position.abs_h <= 119,
+            UITree_CompAbsY(tree, cont) + UITree_CompAbsH(tree, cont) <= 119,
             "continue clears chatbox:controls at y=119");
-        TEST_ASSERT(tree->components[head].position.abs_x == 54, "chat_left head abs_x");
-        TEST_ASSERT(tree->components[head].position.abs_y == 48, "chat_left head abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, head) == 54, "chat_left head abs_x");
+        TEST_ASSERT(UITree_CompAbsY(tree, head) == 48, "chat_left head abs_y");
 
         UITree_Free(tree);
     }
+    /*
+     * safe_area=os:bottom: a row gives up the overlap with the OS band and no
+     * more, and gets it all back when the band goes away.
+     *
+     * The login box is the row this exists for -- 360x200 at 202,171 in the
+     * rs245/rs289 profile -- so it is the geometry used here.
+     */
+    {
+        struct UITree* tree = UITree_New(8);
+        int32_t box = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 1, 202, 171, 360, 200);
+        int32_t row = UITree_TestPushXy(tree, box, UIELEM_RS_RECT, 2, 10, 120, 200, 20);
+        int32_t plain = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 3, 202, 171, 360, 200);
+
+        UITree_CompSetSafeAreaSource(tree, box, UITREE_SAFE_AREA_SOURCE_OS);
+        UITree_CompSetSafeAreaFlags(tree, box, UITREE_SAFE_AREA_FLAG_BOTTOM);
+        UITree_CompSetSafeAreaMargin(tree, box, 8);
+
+        /* No keyboard: the authored place, exactly. */
+        UITree_LayoutInvalidate(tree);
+        UITree_TestResolve(tree);
+        TEST_ASSERT(UITree_CompAbsY(tree, box) == 171, "safe area: unlifted abs_y");
+
+        /* 200 rows covered leaves 303; the box wants its bottom (371) plus an
+         * 8px margin above that, so it gives up 76 and not a pixel more. */
+        UITree_LayoutSetSafeBottomInset(200);
+        UITree_LayoutInvalidate(tree);
+        UITree_TestResolve(tree);
+        TEST_ASSERT(UITree_CompAbsY(tree, box) == 95, "safe area: lifted abs_y");
+        TEST_ASSERT(UITree_CompAbsX(tree, box) == 202, "safe area: x untouched");
+        TEST_ASSERT(UITree_CompAbsH(tree, box) == 200, "safe area: height untouched");
+        TEST_ASSERT(UITree_CompY(tree, box) == 171, "safe area: authored y untouched");
+        TEST_ASSERT(UITree_CompAbsY(tree, row) == 215, "safe area: child moves with it");
+        TEST_ASSERT(
+            UITree_CompAbsY(tree, plain) == 171, "safe area: undeclared row stays put");
+
+        /* Taller than what the keyboard leaves: stop at the canvas top rather
+         * than sliding the box off it. */
+        UITree_LayoutSetSafeBottomInset(480);
+        UITree_LayoutInvalidate(tree);
+        UITree_TestResolve(tree);
+        TEST_ASSERT(UITree_CompAbsY(tree, box) == 0, "safe area: clamped at canvas top");
+
+        /* Keyboard away: back where the profile put it, with nothing
+         * remembered about how far it had moved. */
+        UITree_LayoutSetSafeBottomInset(0);
+        UITree_LayoutInvalidate(tree);
+        UITree_TestResolve(tree);
+        TEST_ASSERT(UITree_CompAbsY(tree, box) == 171, "safe area: restored abs_y");
+
+        UITree_Free(tree);
+    }
+}
+
+/*
+ * Interface 164's sidebar tab strip, to the pixel, in both of the states its
+ * own resize script puts it in.
+ *
+ * Recorded because the strip's bottom row shows ONE EMPTY PLATE at its left
+ * end on the modern-resizable toplevel, and that was read as a missing logout
+ * tab and filed as a defect. It is neither missing nor a defect: 164 is the
+ * toplevel whose logout is the corner door (164|34/35, graphic 542, at
+ * 737,2), so its strip carries THIRTEEN buttons, not fourteen -- seven in the
+ * top row and six in the bottom -- while both rows' backing plates are the
+ * same 231px seven-cell tile.
+ *
+ * In the single-row state the two plates overlap by exactly one cell and the
+ * thirteen buttons run unbroken. The cache's own toplevel-resize script
+ * (901/902/903/904) then stacks the rows with ONE op, measured through
+ * TORIRS_DUMP_SETPOS:
+ *
+ *     SETPOS com=0x00a4005f (164|95) 0,36 modes=2,2 script=901
+ *
+ * and it never touches the bottom row's plate (164|36), its button layer
+ * (164|37) or any of the six buttons. So the overlap cell stops being covered
+ * and becomes a bare plate. Every number below is the cache's own -- the
+ * `raw=` column of tools/dump_interface -- and the expectations are what the
+ * client renders at 765x503.
+ *
+ * The test exists so that "tidying" that plate away -- sliding 164|37 to the
+ * left edge, or shrinking 164|36 to six cells -- fails here instead of
+ * silently making the client disagree with the interface it is running.
+ */
+static int32_t
+tabstrip_push(
+    struct UITree* tree,
+    int32_t parent,
+    int component_id,
+    int x,
+    int y,
+    int w,
+    int h,
+    int x_mode,
+    int y_mode)
+{
+    struct UITreeNodeSpec spec;
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = component_id;
+    spec.has_position = 1;
+    spec.position.kind = UIPOS_XY;
+    spec.position.x = x;
+    spec.position.y = y;
+    spec.position.width = w;
+    spec.position.height = h;
+    spec.position.x_mode = (int8_t)x_mode;
+    spec.position.y_mode = (int8_t)y_mode;
+    spec.position.width_mode = 0;
+    spec.position.height_mode = 0;
+    return UITree_Push(tree, parent, &spec);
+}
+
+void
+test_toplevel164_tab_strip(void)
+{
+    /* 164|66, the block both rows hang under, is the window. */
+    int const canvas_w = 765;
+    int const canvas_h = 503;
+    struct UITree* tree = UITree_New(16);
+
+    printf("TEST: layout / toplevel 164 tab strip\n");
+
+    /* raw=0,0 231x36 modes=x2,y2 -- the BOTTOM row's block. */
+    int32_t const row_bottom = tabstrip_push(tree, -1, (164 << 16) | 94, 0, 0, 231, 36, 2, 2);
+    /* raw=198,0 231x36 modes=x2,y2 -- the TOP row's block, which the cache
+     * states to the LEFT of the bottom one, on the same line. */
+    int32_t const row_top = tabstrip_push(tree, -1, (164 << 16) | 95, 198, 0, 231, 36, 2, 2);
+    /* raw=0,0 231x36 modes=x2,y2 -- the bottom row's backing plate: SEVEN
+     * cells of 33. */
+    int32_t const plate = tabstrip_push(tree, row_bottom, (164 << 16) | 36, 0, 0, 231, 36, 2, 2);
+    /* raw=0,0 198x36 modes=x2,y1 -- the bottom row's button layer: SIX. */
+    int32_t const buttons = tabstrip_push(tree, row_bottom, (164 << 16) | 37, 0, 0, 198, 36, 2, 1);
+    /* raw=165/132/99,0 33x36 modes=x2,y1 -- friends, account, clan, in the
+     * cache's own left-to-right order, each anchored off the layer's RIGHT. */
+    int32_t const friends = tabstrip_push(tree, buttons, (164 << 16) | 46, 165, 0, 33, 36, 2, 1);
+    int32_t const account = tabstrip_push(tree, buttons, (164 << 16) | 45, 132, 0, 33, 36, 2, 1);
+    int32_t const clan = tabstrip_push(tree, buttons, (164 << 16) | 44, 99, 0, 33, 36, 2, 1);
+
+    /* The state the cache STATES: one row of thirteen, the two plates
+     * overlapping by the one cell the top row's last button sits in. */
+    UITree_LayoutResolve(tree, 0, 0, canvas_w, canvas_h);
+    TEST_ASSERT(UITree_CompAbsX(tree, row_bottom) == 534, "164 strip: bottom row x");
+    TEST_ASSERT(UITree_CompAbsY(tree, row_bottom) == 467, "164 strip: bottom row y");
+    TEST_ASSERT(UITree_CompAbsX(tree, row_top) == 336, "164 strip: top row x, unstacked");
+    TEST_ASSERT(UITree_CompAbsY(tree, row_top) == 467, "164 strip: top row y, unstacked");
+    /* The top row ENDS where the bottom row's first button begins, so the one
+     * cell of bottom plate to the left of that button (534..567) is the cell
+     * the top row's last button stands in. Nothing is bare. */
+    TEST_ASSERT(
+        UITree_CompAbsX(tree, row_top) + 231 ==
+            UITree_CompAbsX(tree, buttons),
+        "164 strip: unstacked, the top row ends at the bottom row's first button");
+    TEST_ASSERT(
+        UITree_CompAbsX(tree, plate) + 33 == UITree_CompAbsX(tree, buttons),
+        "164 strip: unstacked, the bottom plate's spare cell is under the top row");
+
+    /* The one op script 901 issues, verbatim from TORIRS_DUMP_SETPOS. */
+    TEST_ASSERT(
+        UITree_ApplyPositionModes(tree, (164 << 16) | 95, 0, 36, 2, 2),
+        "164 strip: the resize script's stacking op lands");
+    UITree_LayoutInvalidate(tree);
+    UITree_LayoutResolve(tree, 0, 0, canvas_w, canvas_h);
+
+    TEST_ASSERT(UITree_CompAbsX(tree, row_top) == 534, "164 strip: top row x, stacked");
+    TEST_ASSERT(UITree_CompAbsY(tree, row_top) == 431, "164 strip: top row y, stacked");
+    /* The plate is still seven cells and the buttons are still six, because
+     * the script moved neither. */
+    TEST_ASSERT(UITree_CompAbsX(tree, plate) == 534, "164 strip: plate x");
+    TEST_ASSERT(UITree_CompAbsW(tree, plate) == 231, "164 strip: plate is seven cells");
+    TEST_ASSERT(UITree_CompAbsX(tree, buttons) == 567, "164 strip: button layer x");
+    TEST_ASSERT(
+        UITree_CompAbsW(tree, buttons) == 198, "164 strip: button layer is six cells");
+    /* Which is the empty plate, stated as the measurement it is: one cell of
+     * backing at the row's left end with no button over it. */
+    TEST_ASSERT(
+        UITree_CompAbsX(tree, buttons) - UITree_CompAbsX(tree, plate) == 33,
+        "164 strip: exactly one uncovered cell at the bottom row's left end");
+
+    /* And the six that are there, where 164 puts them. */
+    TEST_ASSERT(UITree_CompAbsX(tree, friends) == 567, "164 strip: friends x");
+    TEST_ASSERT(UITree_CompAbsX(tree, account) == 600, "164 strip: account x");
+    TEST_ASSERT(UITree_CompAbsX(tree, clan) == 633, "164 strip: clan x");
+    TEST_ASSERT(UITree_CompAbsY(tree, friends) == 467, "164 strip: friends y");
+
+    UITree_Free(tree);
 }

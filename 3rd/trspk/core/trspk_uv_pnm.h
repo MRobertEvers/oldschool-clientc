@@ -40,19 +40,6 @@ uv_pnm_compute(
     float u3 = 0.0f;
     float v3 = 0.0f;
 
-    // Get vertex positions for UV coordinate computation
-    // float p_x = g_scene_model->model->vertices_x[tp_vertex];
-    // float p_y = g_scene_model->model->vertices_y[tp_vertex];
-    // float p_z = g_scene_model->model->vertices_z[tp_vertex];
-
-    // float m_x = g_scene_model->model->vertices_x[tm_vertex];
-    // float m_y = g_scene_model->model->vertices_y[tm_vertex];
-    // float m_z = g_scene_model->model->vertices_z[tm_vertex];
-
-    // float n_x = g_scene_model->model->vertices_x[tn_vertex];
-    // float n_y = g_scene_model->model->vertices_y[tn_vertex];
-    // float n_z = g_scene_model->model->vertices_z[tn_vertex];
-
     // Compute vectors for texture space
     float vU_x = m_x - p_x; // M vector (U direction)
     float vU_y = m_y - p_y;
@@ -85,7 +72,11 @@ uv_pnm_compute(
     float U_xhat = vV_y * vUVPlane_normal_zhat - vV_z * vUVPlane_normal_yhat;
     float U_yhat = vV_z * vUVPlane_normal_xhat - vV_x * vUVPlane_normal_zhat;
     float U_zhat = vV_x * vUVPlane_normal_yhat - vV_y * vUVPlane_normal_xhat;
-    float U_inv_w = 1.0 / (U_xhat * vU_x + U_yhat * vU_y + U_zhat * vU_z);
+    /* 1.0f, not 1.0: a double literal promoted the whole reciprocal to a
+     * DOUBLE division and converted the result back, and this runs for every
+     * face. On the Pentium 4 target divsd is the most expensive instruction
+     * on the path, for precision no UV coordinate has ever needed. */
+    float U_inv_w = 1.0f / (U_xhat * vU_x + U_yhat * vU_y + U_zhat * vU_z);
 
     // dot product of A and U
     u1 = (U_xhat * dxa + U_yhat * dya + U_zhat * dza) * U_inv_w;
@@ -96,7 +87,7 @@ uv_pnm_compute(
     float V_xhat = vU_y * vUVPlane_normal_zhat - vU_z * vUVPlane_normal_yhat;
     float V_yhat = vU_z * vUVPlane_normal_xhat - vU_x * vUVPlane_normal_zhat;
     float V_zhat = vU_x * vUVPlane_normal_yhat - vU_y * vUVPlane_normal_xhat;
-    float V_inv_w = 1.0 / (V_xhat * vV_x + V_yhat * vV_y + V_zhat * vV_z);
+    float V_inv_w = 1.0f / (V_xhat * vV_x + V_yhat * vV_y + V_zhat * vV_z);
 
     v1 = (V_xhat * dxa + V_yhat * dya + V_zhat * dza) * V_inv_w;
     v2 = (V_xhat * dxb + V_yhat * dyb + V_zhat * dzb) * V_inv_w;

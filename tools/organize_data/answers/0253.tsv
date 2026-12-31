@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	50318	mom2_grave_goods_wine	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50319	mom2_grave_goods_wine_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55803	mom2_green_tiles_base	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50300	mom2_green_tiles_blocking	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55799	mom2_green_tiles_walk	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50252	mom2_ladder_rim_corner	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50251	mom2_ladder_rim_edge	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50282	mom2_looting_crate	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55802	mom2_red_tiles_base	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50299	mom2_red_tiles_blocking	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55798	mom2_red_tiles_walk	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50233	mom2_rocks_sand	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50234	mom2_rocks_sand2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50235	mom2_rocks_sand3	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50236	mom2_rocks_sand4	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50237	mom2_rocks_sand5	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50260	mom2_rubble	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50261	mom2_rubble_unblocked	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50312	mom2_sarcophagus	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50315	mom2_sarcophagus_full	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50313	mom2_sarcophagus_almost_empty	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50314	mom2_sarcophagus_part_full	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50255	mom2_scroll_holder	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50256	mom2_scroll_holder_broken1	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50257	mom2_scroll_holder_broken2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50258	mom2_scroll_holder_debris	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50259	mom2_scroll_holder_debris2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50348	mom2_skeleton_looter_01	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50349	mom2_skeleton_looter_02	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50351	mom2_skeleton_looter_04	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50352	mom2_skeleton_looter_05	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50311	mom2_stairs	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50333	mom2_statue_god_amascut	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50339	mom2_statue_god_amascut_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50334	mom2_statue_god_apmeken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50340	mom2_statue_god_apmeken_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50335	mom2_statue_god_crondis	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50341	mom2_statue_god_crondis_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50336	mom2_statue_god_het	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50342	mom2_statue_god_het_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50337	mom2_statue_god_icthlarin	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50343	mom2_statue_god_icthlarin_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50338	mom2_statue_god_scabaras	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50344	mom2_statue_god_scabaras_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50273	mom2_stone_boat_back	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50272	mom2_stone_boat_front	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50271	mom2_stone_boat_mid	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50345	mom2_tumeken_statue	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50354	mom2_unlit_camp_fire	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55804	mom2_yellow_tiles_base	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50301	mom2_yellow_tiles_blocking	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55800	mom2_yellow_tiles_walk	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	4067	mortton_dangersign	minigames/game_mortton	mortton.loc	medium	placed game_mortton high
+loc	30264	morulrek_floor_corner_inside_01	areas/area_mor_ul_rek	mor_ul_rek.loc	high	morulrek_ stem; placed Mor Ul Rek
+loc	30265	morulrek_floor_corner_inside_02	areas/area_mor_ul_rek	mor_ul_rek.loc	high	morulrek_ stem; placed Mor Ul Rek
+loc	26725	morulrek_floor_corner_outer_01	areas/area_mor_ul_rek	mor_ul_rek.loc	high	morulrek_ stem; placed Mor Ul Rek
+loc	30263	morulrek_floor_corner_outer_02	areas/area_mor_ul_rek	mor_ul_rek.loc	high	morulrek_ stem; placed Mor Ul Rek
+loc	26723	morulrek_floor_edge_01	areas/area_mor_ul_rek	mor_ul_rek.loc	high	morulrek_ stem; placed Mor Ul Rek
+loc	26724	morulrek_floor_edge_02	areas/area_mor_ul_rek	mor_ul_rek.loc	high	morulrek_ stem; placed Mor Ul Rek
+loc	62410	mos_le_harmless_step_1	areas/area_mos_leharmless	mos_leharmless.loc	medium	mos_le_harmless stem; island square
+loc	62411	mos_le_harmless_step_2	areas/area_mos_leharmless	mos_leharmless.loc	medium	mos_le_harmless stem; island square
+loc	56379	mossykey_chest_open	stay	-	medium	chest, no placement or refs
+loc	1809	mossyswall	areas/area_wilderness	wilderness.loc	medium	placed Wilderness 49_58
+loc	59984	motd_cauldron	stay	-	medium	motd_ two records, no home
+loc	59983	motd_coral	stay	-	medium	motd_ two records, no home
+loc	26673	motherlode_grating	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	19044	motherlode_ladder_bottom	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	19048	motherlode_ladder_bottom_inactive	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	19046	motherlode_ladder_join	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	53243	motherlode_ladder_steps	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	34756	naturetemple_exit_portal	skill_runecraft	runecraft.loc	high	LostCity runecraft.loc name match
+loc	19045	motherlode_ladder_top	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	19050	motherlode_ladder_top_inactive	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26682	motherlode_press_crusher	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26681	motherlode_press_firebox	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26677	motherlode_sack_empty	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26675	motherlode_sack_graphic_empty	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26676	motherlode_sack_graphic_full	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26687	motherlode_sack_graphic	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26658	motherlode_support_left	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26660	motherlode_support_right	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26659	motherlode_support_middle	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	8656	watermelon_seed	skill_farming	farming.loc	high	farming patch product; patch refs
+loc	26657	motherlode_surround	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	26656	motherlode_wall	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	53244	motherlode_water_tunnel	minigames/minigame_motherlode	motherlode.loc	high	motherlode_ stem; placed motherlode
+loc	55137	mound_termite01_large01	areas/area_varlamore	varlamore.loc	medium	termite mounds placed Varlamore
+loc	57600	mound_termite01_large01_tlati01	areas/area_varlamore	varlamore.loc	medium	termite mounds placed Varlamore
+loc	55136	mound_termite01_medium01	areas/area_varlamore	varlamore.loc	medium	termite mounds placed Varlamore
+loc	57599	mound_termite01_medium01_tlati01	areas/area_varlamore	varlamore.loc	medium	termite mounds placed Varlamore
+loc	55135	mound_termite01_small01	areas/area_varlamore	varlamore.loc	medium	termite mounds placed Varlamore
+loc	57598	mound_termite01_small01_tlati01	areas/area_varlamore	varlamore.loc	medium	termite mounds placed Varlamore
+loc	34398	mount_karuulm_shortcut_noop	minigames/minigame_karuulm	karuulm.loc	medium	mount_karuulm stem
+loc	35816	mourner_hideout_ladder1_battle	quests/quest_mourningsendpartii	mend2.loc	high	ruling mourningsend part II
+loc	35946	mournercauldron_noop	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9746	mourning_cavewall_candle_face1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8822	mourning_cavewall_face1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9992	mourning_crystal_light	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9763	mourning_dead_guard1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9764	mourning_dead_guard2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9765	mourning_dead_guard3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9766	mourning_dead_slave1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9767	mourning_dead_slave2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9784	mourning_door_2_16_north	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9774	mourning_door_of_light_black	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9772	mourning_door_of_light_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9771	mourning_door_of_light_cyan	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9770	mourning_door_of_light_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9768	mourning_door_of_light_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9989	mourning_floor_for_temple_door	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	35958	mourning_gnome_rack_noop	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	35815	mourning_hideout_trap_door_battle	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8800	mourning_inactive_chest_closed	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9990	mourning_light_block1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9991	mourning_light_block2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9804	mourning_light_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9803	mourning_light_cyan	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9811	mourning_light_ew_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9810	mourning_light_ew_cyan	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9809	mourning_light_ew_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9812	mourning_light_ew_magenta	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9807	mourning_light_ew_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9806	mourning_light_ew_white	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9808	mourning_light_ew_yellow	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9802	mourning_light_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9805	mourning_light_magenta	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9800	mourning_light_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9845	mourning_light_temple_beam_1_3_6	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9847	mourning_light_temple_beam_1_6_7	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9848	mourning_light_temple_beam_1_6_11	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9849	mourning_light_temple_beam_1_10_11	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9850	mourning_light_temple_beam_1_10_14	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9851	mourning_light_temple_beam_1_11_12	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9860	mourning_light_temple_beam_2_2_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9861	mourning_light_temple_beam_2_2_5	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9864	mourning_light_temple_beam_2_5_6	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9865	mourning_light_temple_beam_2_6_7	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9866	mourning_light_temple_beam_2_6_11	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9868	mourning_light_temple_beam_2_7_9	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9872	mourning_light_temple_beam_2_11_15	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9877	mourning_light_temple_beam_3_1_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9878	mourning_light_temple_beam_3_1_8	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9879	mourning_light_temple_beam_3_2_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9880	mourning_light_temple_beam_3_2_5	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9883	mourning_light_temple_beam_3_5_6	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9887	mourning_light_temple_beam_3_6_11	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9889	mourning_light_temple_beam_3_8_13	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9890	mourning_light_temple_beam_3_10_11	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9893	mourning_light_temple_beam_3_11_12	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9894	mourning_light_temple_beam_3_11_15	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9895	mourning_light_temple_beam_3_13_15	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9896	mourning_light_temple_beam_3_15_16	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9852	mourning_light_temple_beam_1_11_south	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9854	mourning_light_temple_beam_1_13_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9855	mourning_light_temple_beam_1_14_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9856	mourning_light_temple_beam_1_14_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9857	mourning_light_temple_beam_1_16_north	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9858	mourning_light_temple_beam_1_16_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+npc	11774	toa_wardens_zebak	minigames/minigame_toa	toa.npc	high	single script folder; toa_ stem
+loc	9841	mourning_light_temple_beam_1_1_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9842	mourning_light_temple_beam_1_1_south	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9844	mourning_light_temple_beam_1_3_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9843	mourning_light_temple_beam_1_3_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9846	mourning_light_temple_beam_1_6_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9838	mourning_light_temple_beam_1_b_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9839	mourning_light_temple_beam_1_b_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9840	mourning_light_temple_beam_1_d_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9870	mourning_light_temple_beam_2_11_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9871	mourning_light_temple_beam_2_11_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9874	mourning_light_temple_beam_2_15_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9875	mourning_light_temple_beam_2_16_north	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9876	mourning_light_temple_beam_2_16_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9859	mourning_light_temple_beam_2_2_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9862	mourning_light_temple_beam_2_3_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+obj	32960	cargo_crate_gems_lands_end_1	sailing	cargo_crates_bas.obj	high	cargo crate family; port task refs
+loc	9863	mourning_light_temple_beam_2_3_south	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9867	mourning_light_temple_beam_2_6_north	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9869	mourning_light_temple_beam_2_9_south	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9891	mourning_light_temple_beam_3_10_south	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9892	mourning_light_temple_beam_3_10_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9897	mourning_light_temple_beam_3_16_north	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9881	mourning_light_temple_beam_3_3_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9882	mourning_light_temple_beam_3_3_south	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9884	mourning_light_temple_beam_3_5_west	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9886	mourning_light_temple_beam_3_6_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9885	mourning_light_temple_beam_3_6_north	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9888	mourning_light_temple_beam_3_8_east	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9827	mourning_light_temple_beam_cross_1_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9828	mourning_light_temple_beam_cross_1_5	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9829	mourning_light_temple_beam_cross_1_15	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9830	mourning_light_temple_beam_cross_3_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9831	mourning_light_temple_beam_cross_3_7	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9832	mourning_light_temple_beam_cross_3_14	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9833	mourning_light_temple_beam_cross_2_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9834	mourning_light_temple_beam_cross_2_8	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9835	mourning_light_temple_beam_cross_2_12	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9836	mourning_light_temple_beam_cross_2_13	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9837	mourning_light_temple_beam_cross_2_14	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9796	mourning_light_temple_vertical_beam_a	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9797	mourning_light_temple_vertical_beam_b	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9798	mourning_light_temple_vertical_beam_c	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9825	mourning_light_vertical_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9794	mourning_light_vertical_blue_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9824	mourning_light_vertical_cyan	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9793	mourning_light_vertical_cyan_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9823	mourning_light_vertical_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9792	mourning_light_vertical_green_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9826	mourning_light_vertical_magenta	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9795	mourning_light_vertical_magenta_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9821	mourning_light_vertical_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9790	mourning_light_vertical_red_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9820	mourning_light_vertical_white	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9789	mourning_light_vertical_white_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9822	mourning_light_vertical_yellow	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9791	mourning_light_vertical_yellow_tall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9799	mourning_light_white	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9801	mourning_light_yellow	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8841	mourning_manicals	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8831	mourning_minecart	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8814	mourning_normal_bed	general	bed.loc	medium	plain beds placed in several areas
+loc	8815	mourning_normal_bed_variation	general	bed.loc	medium	plain beds placed in several areas
+loc	8816	mourning_normal_bunkbed	general	bed.loc	medium	plain beds placed in several areas
+loc	8817	mourning_normal_bunkbed_variation	general	bed.loc	medium	plain beds placed in several areas
+loc	35963	mourning_office_table_noop	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	35960	mourning_office_table_post	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8808	mourning_orchard_applebarrel_mush	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8737	mourning_orchard_applebarrel_tap	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8842	mourning_orchard_appletree_no_apples	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8843	mourning_orchard_appletree_with_apples	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	35961	mourning_outfit_chest_closed	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8828	mourning_rocks1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8829	mourning_rocks2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8830	mourning_rocks3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	35955	mourning_sack_full_burnt	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	35957	mourning_sacks_burnt	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9747	mourning_shorter_cavewall_candle_face1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8823	mourning_shorter_cavewall_face1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10034	mourning_temple_blade_wall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10028	mourning_temple_bricks_loose	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9987	mourning_temple_broken_pillar_of_light	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+inv	460	runeshop_skillcape_trimmed	shop/varrock	runeshop_skillcape_trimmed.inv	medium	single script folder shop/varrock
+loc	9988	mourning_temple_broken_pillar_of_light_up	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9818	mourning_temple_crossed_beam_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9817	mourning_temple_crossed_beam_cyan	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9816	mourning_temple_crossed_beam_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9819	mourning_temple_crossed_beam_magenta	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9814	mourning_temple_crossed_beam_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9813	mourning_temple_crossed_beam_white	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	4644	boardgames_runelink_ladderdown_experienced	minigames/game_gamesroom/general	boardgames.loc	high	LostCity gamesroom general boardgames.loc
+loc	9815	mourning_temple_crossed_beam_yellow	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10014	mourning_temple_crystal	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9980	mourning_temple_final_pillar_of_light	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	6384	mourning_temple_floor_depth2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	6386	mourning_temple_floor_depth4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	6387	mourning_temple_floor_depth5	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	6388	mourning_temple_floor_depth6	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave

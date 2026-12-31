@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	3055	arena_column_backr_statue1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3071	arena_column_d_ruin1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3072	arena_column_d_ruin2	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3073	arena_column_d_ruin3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3074	arena_column_d_ruin4	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3051	arena_column_d_statue1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3052	arena_column_d_statue2	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3065	arena_column_l_collapse	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3067	arena_column_l_collapse2	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3069	arena_column_l_collapse3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3058	arena_column_l_statue1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3059	arena_column_l_statue	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3066	arena_column_r_collapse	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3068	arena_column_r_collapse2	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3070	arena_column_r_collapse3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3056	arena_column_r_statue1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3057	arena_column_r_statue2	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3060	arena_column_r_statue	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44862	arena_desert01_arch01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44836	arena_desert01_axe01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44837	arena_desert01_bones01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44838	arena_desert01_bones02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44839	arena_desert01_bones03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44840	arena_desert01_bones04	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44860	arena_desert01_colunm01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44861	arena_desert01_colunm01_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44858	arena_desert01_corner01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44854	arena_desert01_crate01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	61845	sangvesti_fancy_house_3_back_door	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; area door
+loc	44855	arena_desert01_crate02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44876	arena_desert01_crumble01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44877	arena_desert01_crumble02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44878	arena_desert01_crumble01_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44879	arena_desert01_crumble02_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44882	arena_desert01_crumbleupper01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44883	arena_desert01_crumbleupper01_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44859	arena_desert01_dark01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44857	arena_desert01_default01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44804	arena_desert01_flag01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44827	arena_desert01_flag02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44828	arena_desert01_flag03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44863	arena_desert01_gate01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44865	arena_desert01_gate02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44864	arena_desert01_gate01_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44866	arena_desert01_inner01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44867	arena_desert01_inner02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44868	arena_desert01_inner03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44869	arena_desert01_inner04	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44875	arena_desert01_inside01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44884	arena_desert01_low01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	55191	varlamore_wyrm_agility_advanced_ladder_1_trigger	skill_agility	agility.loc	high	agility script folder; wyrm course
+loc	44885	arena_desert01_low02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44887	arena_desert01_low03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44886	arena_desert01_low02_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44856	arena_desert01_portal01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44913	arena_desert01_ratwheel	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44852	arena_desert01_screen01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44841	arena_desert01_skull01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44829	arena_desert01_statue01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44830	arena_desert01_statue02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44831	arena_desert01_statue03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44832	arena_desert01_statue01_3x3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44833	arena_desert01_statue02_3x3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44834	arena_desert01_statue03_3x3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44835	arena_desert01_statue04_3x3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44892	arena_desert01_support01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44853	arena_desert01_tent01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44888	arena_desert01_transition01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44890	arena_desert01_transition02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44889	arena_desert01_transition01_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44891	arena_desert01_transition02_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44880	arena_desert01_upper01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44870	arena_desert01_wall01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44871	arena_desert01_window01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44872	arena_desert01_window02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44873	arena_desert01_window02_m	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44874	arena_desert01_window02_3x1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44881	arena_desert01_windowupper01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3188	arena_hospital_blind	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3189	arena_hospital_blind_up	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3182	arena_hospital_chair	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	6566	arena_hospital_drawers2open_inactive	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3163	arena_kiosk_support	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3164	arena_kiosk_support_mirror	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3165	arena_kiosk_wood	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3166	arena_kiosk_wood_mirror	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3144	arena_scaffold_planks_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3145	arena_scaffold_planks_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3115	arena_scaffold_ramp1	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3116	arena_scaffold_ramp2	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3117	arena_scaffold_ramp3	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3118	arena_scaffold_ramp4	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3119	arena_scaffold_ramp5	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3120	arena_scaffold_ramp6	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3121	arena_scaffold_ramp7	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3142	arena_scaffold_support_0_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3143	arena_scaffold_support_0_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3128	arena_scaffold_support_1_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3129	arena_scaffold_support_1_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3130	arena_scaffold_support_2_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3131	arena_scaffold_support_2_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3132	arena_scaffold_support_3_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3133	arena_scaffold_support_3_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3134	arena_scaffold_support_4_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3135	arena_scaffold_support_4_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3136	arena_scaffold_support_5_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3137	arena_scaffold_support_5_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3138	arena_scaffold_support_6_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+varp	165	varp_elenaquest	quests/quest_elena	quest_elena.varp	high	scripts quest_elena; name
+loc	3139	arena_scaffold_support_6_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3140	arena_scaffold_support_7_right	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3141	arena_scaffold_support_7_left	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44850	arena_temple_skew01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44851	arena_temple_skew02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44893	arena_tent_base01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44894	arena_tent_base02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44895	arena_tent_base03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44899	arena_tent_bottom01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44900	arena_tent_bottom02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44901	arena_tent_bottom03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44906	arena_tent_diag01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44907	arena_tent_diag02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44908	arena_tent_diag03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44909	arena_tent_diag04	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44910	arena_tent_diag05	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44902	arena_tent_edge01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44903	arena_tent_edge02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44904	arena_tent_edge03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	29996	raids_bossexit	minigames/minigame_cox	cox.loc	high	raids stem; placed cox
+loc	44905	arena_tent_middle01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44896	arena_tent_post01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44897	arena_tent_post02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44898	arena_tent_post03	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	3181	arena_wall_support	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44846	arena_water_corner01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44847	arena_water_corner02	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44848	arena_water_middle01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	44849	arena_water_side01	minigames/game_duelarena	duelarena.loc	medium	arena_ stem; stands at Duel Arena squares
+loc	70	arhein_ship_off	areas/area_catherby	catherby.loc	medium	Arhein ship stands at Catherby
+loc	63278	armacus_crate	stay	-	medium	no placement known; single crate
+loc	61458	armoury_drakan01_rack01	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61459	armoury_drakan01_rack02	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61460	armoury_drakan01_rack03	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61457	armoury_drakan01_rack01_empty01	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61461	armoury_drakan01_rack01_1x3	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61559	armoury_drakan01_rack01_1x3_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61464	armoury_drakan01_rack01_2x2	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61562	armoury_drakan01_rack01_2x2_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61556	armoury_drakan01_rack01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61555	armoury_drakan01_rack01_empty01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61462	armoury_drakan01_rack02_1x3	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61560	armoury_drakan01_rack02_1x3_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61465	armoury_drakan01_rack02_2x2	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61563	armoury_drakan01_rack02_2x2_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61557	armoury_drakan01_rack02_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61463	armoury_drakan01_rack03_1x3	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61561	armoury_drakan01_rack03_1x3_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61466	armoury_drakan01_rack03_2x2	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61564	armoury_drakan01_rack03_2x2_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61558	armoury_drakan01_rack03_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	darkmeyer variant of armoury
+loc	61468	armoury_wall_drakan01_shield01_n	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61469	armoury_wall_drakan01_shield01_s	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61475	armoury_wall_drakan01_spear01_e	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61476	armoury_wall_drakan01_spear01_w	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61480	armoury_wall_drakan01_spear02_e	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	61479	armoury_wall_drakan01_spear02_s	areas/area_castle_drakan	castle_drakan.loc	medium	drakan armoury stem
+loc	16686	astraltemple_exit_portal	skill_runecraft	runecraft.loc	medium	astral altar temple exit
+loc	54737	ates_chest_open	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54738	ates_fountain	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54552	ates_statue_aldarin_active	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54554	ates_statue_aldarin_multi	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	56920	ates_statue_auburn_active	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	56921	ates_statue_auburn_inactive	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	56922	ates_statue_auburn_multi	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54543	ates_statue_darkfrost_active	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54544	ates_statue_darkfrost_inactive	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54545	ates_statue_darkfrost_multi	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54549	ates_statue_ralos_active	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54550	ates_statue_ralos_inactive	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54551	ates_statue_ralos_multi	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	56917	ates_statue_tlati_active	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	56918	ates_statue_tlati_inactive	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	56919	ates_statue_tlati_multi	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54546	ates_statue_twilight_active	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54547	ates_statue_twilight_inactive	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	54548	ates_statue_twilight_multi	areas/area_varlamore	varlamore.loc	medium	Varlamore town statues; placed varlamore
+loc	23578	atjun_cavewall_top	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23588	atjun_dugupsoil_squished_2	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+obj	32554	cargo_crate_monkfish_etceteria	areas/area_miscellania	miscellania.obj	medium	etceteria cargo; miscellania
+loc	23589	atjun_dugupsoil_squished_3	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23586	atjun_ladder_multi	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23572	atjun_mine_wall	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23577	atjun_mine_wall_lamp	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23573	atjun_mine_wall_rocky	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23574	atjun_mine_wall_support_left	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23575	atjun_mine_wall_support_right	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23576	atjun_mine_wall_support_mid	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23581	atjun_rocks_floor_soft_01	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23582	atjun_rocks_floor_soft_02	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23583	atjun_rocks_floor_soft_03	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23579	atjun_rocks_small_soft_01	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	23580	atjun_rocks_small_soft_02	areas/area_shilo	shilo.loc	medium	jungle mine; placed shilo
+loc	57196	auburn_lone_grave	areas/area_varlamore	varlamore.loc	medium	Auburnvale grave and monument
+loc	57197	auburn_monument	areas/area_varlamore	varlamore.loc	medium	Auburnvale grave and monument
+loc	56990	av_balance_1	areas/area_varlamore	varlamore.loc	medium	Avium Savannah path; placed varlamore
+loc	56991	av_balance_2	areas/area_varlamore	varlamore.loc	medium	Avium Savannah path; placed varlamore
+loc	8436	maple_tree_1	skill_farming	farming.loc	high	farming tree patch uses it
+loc	56992	av_balance_inner_a	areas/area_varlamore	varlamore.loc	medium	Avium Savannah path; placed varlamore
+loc	56993	av_balance_inner_b	areas/area_varlamore	varlamore.loc	medium	Avium Savannah path; placed varlamore
+loc	56995	av_scramble_1_noop	areas/area_varlamore	varlamore.loc	medium	Avium Savannah path; placed varlamore
+loc	51768	avium_acacia_1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51769	avium_acacia_canopy_1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51842	avium_bed_oasis01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55174	avium_bundle_hay01_floor01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55173	avium_bundle_hay01_landing01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51840	avium_cabbage_dog01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55132	avium_cabbage_dog02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51843	avium_chair_oasis01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51829	avium_corn01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51826	avium_dugupsoil01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51827	avium_dugupsoil02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51828	avium_dugupsoil03	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51841	avium_flowers_pink01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51804	avium_grass_1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51805	avium_grass_2	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51806	avium_grass_3	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51807	avium_grass_4	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51808	avium_grass_5	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51809	avium_grass_6	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	62534	avium_grass_7	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51810	avium_grass_tall1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51811	avium_grass_tall2	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51812	avium_grass_tall3	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51813	avium_grass_tall4	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51814	avium_grass_tall1_dry	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51815	avium_grass_tall2_dry	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51816	avium_grass_tall3_dry	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51817	avium_grass_tall4_dry	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55175	avium_hay_1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55176	avium_hay_2	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51837	avium_onion01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51838	avium_onion02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51798	avium_rockslide_coastal01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51799	avium_rockslide_coastal02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51800	avium_rockslide_coastal03	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51801	avium_rockslide_coastal04	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51802	avium_rockslide_coastal05	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51803	avium_rockslide_coastal06	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51916	avium_savannah01_inside01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51917	avium_savannah01_low01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51918	avium_savannah01_low02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51919	avium_savannah01_low03	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51920	avium_savannah01_low03_m	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51923	avium_savannah01_transition01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51925	avium_savannah01_transition02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51924	avium_savannah01_transition01_m	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore

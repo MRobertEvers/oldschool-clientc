@@ -7,7 +7,7 @@ port_names_diff — the npc / loc / seq / spotanim name map for the LostCity por
     tools/port_names_diff.py --propose     # what the evidence rules would say
     tools/port_names_diff.py --write-map   # regenerate, preserving human columns
 
-docs/LOSTCITY_PORT_TRIAGE.md §9 step 3e. The reference's authored content names
+docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §9 step 3e. The reference's authored content names
 npc, loc, seq and spotanim records that this tree has no spelling for. Every one
 of those is a compile error the moment the script naming it is ported, which is
 the *good* case — bar 1 says an unresolved name must fail loudly, and the list is
@@ -72,10 +72,16 @@ import argparse
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402
+import world_lists  # noqa: E402
 from collections import Counter, defaultdict
 
+import config_text
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 DEFAULT_REF = os.path.expanduser("~/Documents/git_repos/LostCity_Server")
 MAP_REL = os.path.join("port", "names.map")
 
@@ -126,9 +132,13 @@ def read_pack(path):
     return by_name, by_id
 
 
-def read_config(path, into=None):
+def read_config(path, into=None, full_key=False):
     """`[name]` sections of `key=value`. A repeated key becomes a list so
-    `frame=` can be counted."""
+    `frame=` can be counted.
+
+    `full_key` is this tree's config text, where an unset key is written
+    `key=default`/`key=empty`: those lines are dropped (config_text) so they
+    read as the absent key they mean. LostCity's text has no markers."""
     records = into if into is not None else {}
     try:
         handle = open(path, "r", encoding="utf-8", errors="replace")
@@ -136,7 +146,7 @@ def read_config(path, into=None):
         return records
     current = None
     with handle:
-        for raw in handle:
+        for raw in (config_text.filter_lines(handle) if full_key else handle):
             line = raw.split("//")[0].strip()
             if not line:
                 continue
@@ -201,21 +211,21 @@ class Trees(object):
         self.lc_rec, self.lc_layer = {}, {}
         for ns in NAMESPACES:
             self.here_name[ns], self.here_id[ns] = read_pack(
-                os.path.join(tree, "configs", "all.%s.compack" % ns))
-            # The server's allocation ledger — the namespace's second layer.
-            alloc_name, alloc_id = read_pack(
-                os.path.join(tree, "pack", "%s.alloc" % ns))
-            self.here_name[ns].update(alloc_name)
-            self.here_id[ns].update(alloc_id)
-            self.here_rec[ns] = read_config(
-                os.path.join(tree, "configs", "all.%s" % ns))
-            # This tree's own authored overlays can name a record too.
-            for base, dirs, files in os.walk(os.path.join(tree, "server", "scripts")):
-                dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-                for name in files:
-                    if name.endswith("." + ns):
-                        for key in read_config(os.path.join(base, name)):
-                            self.here_name[ns].setdefault(key, None)
+                os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
+            # Our name tables — the namespace's second layer, with the build's
+            # ids (tools/name_ids.py).
+            for name, ident in name_ids.id_map(tree, ns).items():
+                self.here_name[ns][name] = ident
+                self.here_id[ns][ident] = name
+            # osrs243's records, each whole in the home its list names
+            # (tools/world_lists.py, docs/ORGANIZE.md).
+            self.here_rec[ns] = {}
+            for rel in world_lists.listed(tree, "osrs243", ns):
+                read_config(os.path.join(tree, rel), into=self.here_rec[ns], full_key=True)
+            # Every other world's own records can name a record too.
+            for rel in world_lists.files(tree, None, ("." + ns,)):
+                for key in read_config(os.path.join(tree, rel)):
+                    self.here_name[ns].setdefault(key, None)
             self.lc_name[ns], _ = read_pack(
                 os.path.join(ref, "content", "pack", "%s.pack" % ns))
             authored = walk_configs(scripts, "." + ns)

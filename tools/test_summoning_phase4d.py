@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 WOLF_ICON_SHA256 = "89726834d13ce73b8fff38eb34567ed2e52c7757b2d8405577e801979e4178cd"
@@ -21,13 +23,9 @@ WOLF_ICON_SHA256 = "89726834d13ce73b8fff38eb34567ed2e52c7757b2d8405577e801979e41
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=REPO / "OSRS-Content/osrs239-content/server/scripts/build_summoning",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4d")
     args = parser.parse_args()
 
@@ -42,16 +40,15 @@ def main() -> int:
 
     for label, path in (
         ("client", args.client),
-        ("cache", args.cache / "main_file_cache.dat2"),
-        ("script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
-    icon = (
-        REPO
-        / "OSRS-Content/osrs239-content/sprites/ported/scape2009_summoning"
-        / "summoning_staticon/0.bmp"
-    )
+    # The world replaces the Stats tab's staticons2,14 with the wolf head
+    # (sprites/torirs_extras/staticons2_14), where the port carried it as its
+    # own summoning_staticon group.
+    icon = world.assets(world.content(), "sprites") / "staticons2_14/0.bmp"
     expect(
         icon.is_file() and hashlib.sha256(icon.read_bytes()).hexdigest() == WOLF_ICON_SHA256,
         "sidebar icon pixels are not the exact rev-530 sprite-222 wolf head",
@@ -64,18 +61,17 @@ def main() -> int:
     cases = (
         {
             "label": "equipment",
-            # Open Worn Equipment, then its CS2-positioned top-right familiar button.
-            "click": "220,634,185;280,677,224",
+            # Open Worn Equipment, then its top-left View familiar button
+            # (wornitems.if summoning_entry, 387:31).
+            "click": "220,677,185;280,576,228",
             "target": "0x183001f",
-            "bounds": "969",
+            "bounds": "12000",
         },
     )
 
     for case in cases:
         label = str(case["label"])
         with tempfile.TemporaryDirectory(prefix=f"summoning_phase4d_{label}_saves_") as saves:
-            if "save_mode" in case:
-                write_save(Path(saves), int(case["save_mode"]))
             env = base_env(args, saves)
             env.update(
                 {
@@ -83,9 +79,9 @@ def main() -> int:
                     "TORIRS_SIM_CLICK_AT": str(case["click"]),
                     "TORIRS_CLICK_DEBUG": "1",
                     "TORIRS_DUMP_BOUNDS": str(case["bounds"]),
-                    "TORIRS_DUMP_EMIT_EXIT": "969",
+                    "TORIRS_DUMP_EMIT_EXIT": "12000",
                     "TORIRS_NPC_HEAD_DEBUG": "1",
-                    "TORIRS_DUMP_COM": str((969 << 16) | 13),
+                    "TORIRS_DUMP_COM": str((12000 << 16) | 13),
                     "TORIRS_NET_DEBUG": "1",
                     "TORIRS_EXIT_BMP": str((args.out / f"{label}.bmp").resolve()),
                 }
@@ -108,13 +104,13 @@ def main() -> int:
             f"{label}: Worn Equipment tab did not open",
         )
         expect(
-            "if-opensub: iface=969 target=0x01830000 (387<<16|0) type=1"
+            "if-opensub: iface=12000 target=0x01830000 (387<<16|0) type=1"
             in result.stdout,
             f"{label}: familiar view was not mounted inside wornitems:universe",
         )
         expect(
-            "BOUNDS com=0x03c90000 (969|0)" in result.stdout
-            and "190x261" in bounds_line(result.stdout, "(969|0)"),
+            "BOUNDS com=0x2ee00000 (12000|0)" in result.stdout
+            and "190x261" in bounds_line(result.stdout, "(12000|0)"),
             f"{label}: familiar panel is not the source-style 190x261 layout",
         )
         expect(
@@ -124,16 +120,20 @@ def main() -> int:
             f"{label}: legacy top-level Summoning overlay was mounted",
         )
         expect(
-            "EMIT_EXIT" in result.stdout and "(969|13)" in result.stdout,
+            "EMIT_EXIT" in result.stdout and "(12000|13)" in result.stdout,
             f"{label}: familiar model did not reach the final draw list",
         )
         model_emit = next(
             (line for line in result.stdout.splitlines()
-             if "EMIT_EXIT" in line and "(969|13)" in line),
+             if "EMIT_EXIT" in line and "(12000|13)" in line),
             "",
         )
+        # kind=6 is UITREE_EMIT_MODEL (ui/uitree_emit.h). The widget is an
+        # if_setnpchead of the familiar (summoning_tab.rs2), so its model is the
+        # composited head id: UITREE_SCENE_NPC_HEAD_BASE | the npc's id.
+        wolf_head = 0x50000000 | world.ids(world.content(), "npc")["summoning_spirit_wolf"]
         expect(
-            "kind=5" in model_emit and "model=100000" in model_emit,
+            "kind=6" in model_emit and f"model={wolf_head} " in model_emit,
             f"{label}: familiar widget did not emit the Spirit wolf body "
             f"(got {model_emit or 'no model command'})",
         )
@@ -141,9 +141,9 @@ def main() -> int:
             "Summoning points: 0/1" in result.stdout,
             f"{label}: live Summoning point count did not render",
         )
-        expect("graphic=20016" in bounds_line(result.stdout, "(969|28)"),
+        expect("graphic=20016" in bounds_line(result.stdout, "(12000|28)"),
                f"{label}: Call icon did not reach the draw list")
-        expect("graphic=20017" in bounds_line(result.stdout, "(969|30)"),
+        expect("graphic=20017" in bounds_line(result.stdout, "(12000|30)"),
                f"{label}: Dismiss icon did not reach the draw list")
         expect(
             "message_game: You summon a Spirit wolf." in result.stdout,
@@ -154,36 +154,35 @@ def main() -> int:
         env.update(
             {
                 "TORIRS_MAX_FRAMES": "460",
-                "TORIRS_SIM_CLICK_AT": "190,634,185;250,677,224;320,549,440;390,602,440",
+                "TORIRS_SIM_CLICK_AT": "190,677,185;250,576,228;320,591,440;390,644,440",
                 "TORIRS_CLICK_DEBUG": "1",
-                "TORIRS_DUMP_BOUNDS": "969",
+                "TORIRS_DUMP_BOUNDS": "12000",
                 "TORIRS_EXIT_BMP": str((args.out / "buttons.bmp").resolve()),
             }
         )
         result = run_client(args, env)
     (args.out / "buttons.log").write_text(result.stdout, encoding="utf-8")
     expect(result.returncode == 0, f"buttons: client exited {result.returncode}")
-    expect("clickdbg: send op1 target=0x3c9001b sub=-1 state=2" in result.stdout,
+    expect("clickdbg: send op1 target=0x2ee0001b sub=-1 state=2" in result.stdout,
            "Call button did not send IF_BUTTON1")
     expect("message_game: You call your familiar." in result.stdout,
            "Call button did not execute familiar logic")
-    expect("clickdbg: send op1 target=0x3c9001d sub=-1 state=2" in result.stdout,
+    expect("clickdbg: send op1 target=0x2ee0001d sub=-1 state=2" in result.stdout,
            "Dismiss button did not send IF_BUTTON1")
     expect("message_game: You dismiss your familiar." in result.stdout,
            "Dismiss button did not execute familiar logic")
-    expect("hidden=1" in bounds_line(result.stdout, "(969|13)"),
+    expect("hidden=1" in bounds_line(result.stdout, "(12000|13)"),
            "Dismiss did not hide the familiar model")
 
     return finish(errors, checked, args.out)
 
 
 def base_env(args: argparse.Namespace, saves: str) -> dict[str, str]:
-    env = os.environ.copy()
+    world.seed_save(saves, args.manifest)
+    env = world.client_env(args.pair, world.content())
     env.update(
         {
-            "MOCK230_SAVES": saves,
-            "MOCK230_SCRIPTS": str(args.scripts.resolve()),
-            "MOCK230_CACHE": str(args.cache.resolve()),
+            "TORIRSSERVER_SAVES": saves,
             "TORIRS_NET_CHEAT": "summoning_unlock;summoning_demo",
             "SDL_VIDEODRIVER": "dummy",
         }
@@ -191,17 +190,9 @@ def base_env(args: argparse.Namespace, saves: str) -> dict[str, str]:
     return env
 
 
-def write_save(root: Path, mode: int) -> None:
-    (root / "guest.ini").write_text(
-        "[player]\nversion = 1\nname = guest\nclient_layout_mode = "
-        f"{mode}\n\n[stats]\n3 = 10 11540\n",
-        encoding="utf-8",
-    )
-
-
 def run_client(args: argparse.Namespace, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(args.client), str(args.cache), "--manifest", str(args.manifest), "--soft3d"],
+        [str(args.client), str(args.pair.resolve() / "client"), "--manifest", str(args.manifest), "--soft3d"],
         cwd=REPO,
         env=env,
         text=True,
@@ -220,7 +211,7 @@ def bounds_line(log: str, marker: str) -> str:
 
 def emitted_rect(log: str, component: int) -> tuple[int, int, int, int] | None:
     pattern = re.compile(
-        rf"EMIT_EXIT.*\(969\|{component}\).* x=(\d+) y=(\d+) w=(\d+) h=(\d+)"
+        rf"EMIT_EXIT.*\(12000\|{component}\).* x=(\d+) y=(\d+) w=(\d+) h=(\d+)"
     )
     matches = [pattern.search(line) for line in log.splitlines()]
     match = next((item for item in reversed(matches) if item is not None), None)

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	51926	avium_savannah01_transition02_m	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51921	avium_savannah01_upper01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51914	avium_savannah01_wall01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51915	avium_savannah01_window01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51922	avium_savannah01_windowupper01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55164	avium_scaffold01_planks01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55165	avium_scaffold01_planks02	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	55162	avium_stack01_logs01	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51770	avium_stonepine_base_1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51771	avium_stonepine_canopy_1	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	51853	avium_tree_orange	areas/area_varlamore	varlamore.loc	high	stem avium; placed varlamore
+loc	2736	axe_store_icon	general	store_icon.loc	medium	map icon placed in many areas
+loc	5617	axeshopsign_lumbridge	areas/lumbridge	lumbridge.loc	high	name lumbridge; placed lumbridge high
+loc	212	backsail	stay	-	medium	one unlabeled placement; nothing points
+loc	23546	balancing_ledge_wall	stay	-	medium	no placement or refs
+loc	1721	bamboo_bridge1	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1593	bamboo_doorway	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1618	bamboo_picture	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	3855	bamboo_picture2	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1617	bamboo_ramp	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1371	bamboo_tree_2_base	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	48774	dt2_hideout_prisongate	bosses/boss_dt2	boss_dt2.loc	high	stem dt2_
+loc	1372	bamboo_tree_2_mid	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1374	bamboo_tree_2_top	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1373	bamboo_tree_2_uppermid	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1375	bamboo_tree_3_base	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1376	bamboo_tree_3_mid	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1377	bamboo_tree_3_top	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1326	bamboo_tree_base	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1327	bamboo_tree_mid	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1329	bamboo_tree_top	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1328	bamboo_tree_uppermid	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1616	bamboo_wall	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	1855	bamboo_window	general	bamboo.loc	medium	bamboo scenery in karamja, shilo, others
+loc	10529	bank_deposit_box	general	bank.loc	medium	bank scenery placed in many areas
+loc	2738	bank_store_icon	general	store_icon.loc	medium	map icon placed in many areas
+loc	1515	bankdoor_l_inactive	general	bank.loc	medium	bank scenery placed in many areas
+loc	1514	bankdoor_r_inactive	general	bank.loc	medium	bank scenery placed in many areas
+loc	10527	bankprivatebooth	general	bank.loc	medium	bank scenery placed in many areas
+loc	1049	banksign	general	bank.loc	medium	bank scenery placed in many areas
+loc	48256	lassar_locked_door_normal_open_l	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; area door
+loc	29666	banktable2_inactive	general	bank.loc	medium	bank scenery placed in many areas
+loc	29665	banktable_inactive	general	bank.loc	medium	bank scenery placed in many areas
+loc	47320	banner_birthday01_default01	stay	-	medium	event banner; nothing points
+loc	47321	banner_birthday01_default02	stay	-	medium	event banner; nothing points
+loc	61011	banner_sangvesti01_drakan01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	61012	banner_sangvesti01_drakan01_resized01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	61013	banner_sangvesti02_drakan01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	52314	banner_varlamore01_default02	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51900	banner_varlamore_default01	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51905	banner_varlamore_default01_high01	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51902	banner_varlamore_default01_high01_dark01	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51904	banner_varlamore_default01_high01_dark01_wide	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51903	banner_varlamore_default01_high02_dark01	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51901	banner_varlamore_default01_wide	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	48178	banner_zaros01_ruined01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47934	banner_zaros01_ruined01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	12314	banquet_table_lft	stay	-	low	generic table; no area evidence
+loc	12315	banquet_table_mid_lft	stay	-	low	generic table; no area evidence
+loc	12316	banquet_table_mid_rht	stay	-	low	generic table; no area evidence
+loc	12317	banquet_table_rht	stay	-	low	generic table; no area evidence
+loc	51562	bar_imcando01_default01	areas/area_cam_torum	cam_torum.loc	medium	placed cam torum; Im Cando
+loc	20241	barassault_vending_machine_attacker	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	21250	barassault_vending_machine_collector	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20242	barassault_vending_machine_defender	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20243	barassault_vending_machine_healer	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20217	barbassault_barrel_stacked	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20253	barbassault_big_stalagtite_01	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20254	barbassault_big_stalagtite_02	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20255	barbassault_big_stalagtite_01_noblockrange	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20256	barbassault_big_stalagtite_02_noblockrange	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20134	barbassault_blackboard	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20240	barbassault_build_icon	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20239	barbassault_cave_big_destroyed	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20238	barbassault_cave_big_fixed	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20237	barbassault_cave_big_no_barricade	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20151	barbassault_cave_very_big	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20216	barbassault_crate_stacked	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20236	barbassault_crater_ground	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20232	barbassault_crater_lava	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20234	barbassault_crater_lava_big	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20233	barbassault_crater_poision	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20235	barbassault_crater_poision_big	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20199	barbassault_door_01	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20200	barbassault_door_02	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20201	barbassault_door_03	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20202	barbassault_door_04	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20203	barbassault_door_05	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20204	barbassault_door_06	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20205	barbassault_door_07	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20206	barbassault_door_08	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20207	barbassault_door_09	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20208	barbassault_door_10	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20209	barbassault_door_no_friends	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20169	barbassault_dugupsoil_01	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20170	barbassault_dugupsoil_02	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20171	barbassault_dugupsoil_03	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20172	barbassault_dugupsoil_04	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20173	barbassault_dugupsoil_05	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20174	barbassault_dugupsoil_06	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20175	barbassault_dugupsoil_07	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20176	barbassault_dugupsoil_recruitment_01	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	7752	cactus_5	stay	-	medium	unplaced generic scenery
+loc	20177	barbassault_dugupsoil_recruitment_02	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20178	barbassault_dugupsoil_recruitment_03	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20179	barbassault_dugupsoil_recruitment_04	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20180	barbassault_dugupsoil_recruitment_05	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20181	barbassault_dugupsoil_recruitment_06	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20182	barbassault_dugupsoil_recruitment_07	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20267	barbassault_egg_hopper	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20259	barbassault_egg_launcher_base	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20263	barbassault_egg_launcher_base_n	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20264	barbassault_egg_launcher_box_empty_n	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20266	barbassault_egg_launcher_box_full_n	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20265	barbassault_egg_launcher_box_half_full_n	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20268	barbassault_egglauncher_bgsound	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20229	barbassault_game_info_scroll	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20215	barbassault_glow_attacker	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20214	barbassault_glow_collector	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+varp	5475	varp_sailing_sidepanel_ammunition_count_12	sailing	sailing_interfaces.varp	medium	scripts sailing
+loc	20213	barbassault_glow_defender	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20212	barbassault_glow_healer	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20247	barbassault_hugehorn	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	4909	barbassault_invisable_nonblocking_wall	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20150	barbassault_natural_spring	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20197	barbassault_opendoubledoorl	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20198	barbassault_opendoubledoorr	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20250	barbassault_petrified_mushroom	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20251	barbassault_petrified_mushroom_cut	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20252	barbassault_petrified_mushroom_group	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20218	barbassault_recruitment_door_top	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20219	barbassault_recruitment_inner_walls	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20220	barbassault_recruitment_outer_walls	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20221	barbassault_recruitment_outer_walls_corner	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20222	barbassault_recruitment_wall_top	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20223	barbassault_recruitment_wall_top5	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20225	barbassault_recruitment_wall_top5_concave	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20224	barbassault_recruitment_wall_top5_convex	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20270	barbassault_rockslide	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20183	barbassault_room_01	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20184	barbassault_room_02	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20185	barbassault_room_03	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20186	barbassault_room_04	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20187	barbassault_room_05	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20188	barbassault_room_06	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20189	barbassault_room_07	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20190	barbassault_room_08	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20191	barbassault_room_09	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20192	barbassault_room_10	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20149	barbassault_scroll_table	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20244	barbassault_stalagtite	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20245	barbassault_stalagtite_floor	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20164	barbassault_stature_fighter	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20165	barbassault_stature_healer	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20167	barbassault_stature_ranger	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20166	barbassault_stature_runner	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20168	barbassault_stature_spawn	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20135	barbassault_trap	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20230	barbassault_trap_1use	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20231	barbassault_trap_broken	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20136	barbassault_trapdoor_corner	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20142	barbassault_trapdoor_corner_mirror	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20137	barbassault_trapdoor_edge	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20143	barbassault_trapdoor_edge_mirror	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20138	barbassault_trapdoor_middle_1	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20139	barbassault_trapdoor_middle_2	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20144	barbassault_trapdoor_middle_1_mirror	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20145	barbassault_trapdoor_middle_2_mirror	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20140	barbassault_trapdoor_trim_1	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20141	barbassault_trapdoor_trim_2	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20146	barbassault_trapdoor_trim_1_mirror	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20147	barbassault_trapdoor_trim_2_mirror	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20148	barbassault_trapdoor_winch	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20133	barbassault_turret_bottom	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20152	barbassault_wall	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20155	barbassault_wall_lvl2	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20156	barbassault_wall_lvl2_top	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20157	barbassault_wall_lvl2_top5	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20158	barbassault_wall_slope_01	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20159	barbassault_wall_slope_02	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20160	barbassault_wall_slope_03	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20161	barbassault_wall_slope_04	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20162	barbassault_wall_slope_05	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+varp	5302	varp_music_playlist_2_14	interface_music	music.varp	medium	music playlist var
+loc	20163	barbassault_wall_slope_06	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20153	barbassault_wall_top	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	20154	barbassault_wall_top5	minigames/minigame_barbarianassault	barbarianassault.loc	high	barbassault stem
+loc	16479	barrack	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16487	barrack_door	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16488	barrack_door_top	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16490	barrack_fence	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16497	barrack_flag	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16494	barrack_flagpole	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16481	barrack_front1	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16482	barrack_front2	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16483	barrack_front3	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16484	barrack_front1_mirror	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16485	barrack_front2_mirror	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+npc	723	deserttreasure_mummy_5	quests/quest_deserttreasure	deserttreasure.npc	high	stem; quest script ref
+loc	16486	barrack_front3_mirror	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16493	barrack_gate	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16492	barrack_gatebody	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16501	barrack_log	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16503	barrack_log_mirror	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16504	barrack_log_support_hi	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16505	barrack_log_support_low	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16477	barrack_mat_post_2	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16478	barrack_mat_post_3	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16502	barrack_mat_post_1	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16507	barrack_mat_post_4	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	9315	barrack_mat_post_pushups	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	20805	barrack_mat_post_runspot	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	9314	barrack_mat_post_situps	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16506	barrack_mat_post_starjumps	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16489	barrack_mid	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16500	barrack_obstical_pipe1	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16498	barrack_post	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16480	barrack_roof	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16491	barrack_tank	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16496	barrack_wirepost	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	16495	barrack_wiretop	macro_drill_demon	macro_drill_demon.loc	medium	drill demon camp mats and pipe
+loc	57778	barracuda_fence	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57788	barracuda_furnace	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57785	barracuda_market_stall_fish	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57784	barracuda_market_stall_fur	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57786	barracuda_market_stall_gem	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57782	barracuda_pub_sign	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57779	barracuda_roofkit_slate	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57780	barracuda_roofkit_slate_cut	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57781	barracuda_roofkit_slate_mirror	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	58135	barracuda_trial	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57777	barracuda_wallkit01_window	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57774	barracuda_wallkit01a	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57775	barracuda_wallkit01b	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	57776	barracuda_wallkit01e	sailing	sailing.loc	medium	Barracuda Trials sailing
+loc	362	barrel	general	barrel.loc	medium	barrel placed in many areas
+loc	11671	barrel_empty	general	barrel.loc	medium	barrel placed in many areas
+loc	11677	barrel_asgarnian_ale	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11678	barrel_asgarnian_ale_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11687	barrel_axemans_folly	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11688	barrel_axemans_folly_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11672	barrel_bad_ale	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11674	barrel_bad_cider	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	672	barrel_breaking	general	barrel.loc	medium	barrel placed in many areas
+loc	11689	barrel_chefs_delight	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11690	barrel_chefs_delight_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11693	barrel_cider	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11694	barrel_cider_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11683	barrel_dragon_bitter	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11684	barrel_dragon_bitter_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11675	barrel_dwarven_stout	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11676	barrel_dwarven_stout_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	363	barrel_fish	general	barrel.loc	medium	barrel placed in many areas
+loc	3206	barrel_godstaffs	areas/area_mage_arena	mage_arena.loc	medium	placed mage arena
+loc	11679	barrel_greenmans_ale	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11680	barrel_greenmans_ale_mature	skill_cooking	brewing.loc	medium	brewing barrel variants

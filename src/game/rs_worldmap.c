@@ -1,4 +1,6 @@
+#include "telemetry/telemetry.h"
 #include "game/rs_worldmap.h"
+#include "mem/torirs_mem.h"
 
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
@@ -8,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 #define RS_WORLDMAP_DEFAULT_ZOOM 100
 #define RS_WORLDMAP_DEFAULT_MAX_FLASH_COUNT 3
@@ -45,7 +48,7 @@ id_set_add(
     if( set->count == set->capacity )
     {
         int capacity = set->capacity > 0 ? set->capacity * 2 : 8;
-        int* ids = realloc(set->ids, (size_t)capacity * sizeof(*ids));
+        int* ids = ToriMem_Realloc(ToriMem_Ui(), set->ids, (size_t)capacity * sizeof(*ids));
         assert(ids);
         set->ids = ids;
         set->capacity = capacity;
@@ -77,7 +80,7 @@ id_set_clear(struct RS_WorldMapIdSet* set)
 static void
 id_set_free(struct RS_WorldMapIdSet* set)
 {
-    free(set->ids);
+    ToriMem_Free(ToriMem_Ui(), set->ids);
     set->ids = NULL;
     set->count = 0;
     set->capacity = 0;
@@ -291,7 +294,7 @@ select_area(
 struct RS_WorldMapState*
 RS_WorldMap_New(struct CacheProvider* provider)
 {
-    struct RS_WorldMapState* state = calloc(1, sizeof(*state));
+    struct RS_WorldMapState* state = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*state));
 
     assert(state);
     state->provider = provider;
@@ -321,7 +324,7 @@ RS_WorldMap_Free(struct RS_WorldMapState* state)
     id_set_free(&state->disabled_categories);
     id_set_free(&state->flashing_elements);
     id_set_free(&state->flashing_categories);
-    free(state);
+    ToriMem_Free(ToriMem_Ui(), state);
 }
 
 bool
@@ -333,7 +336,10 @@ RS_WorldMap_Sync(struct RS_WorldMapState* state)
     if( !state->provider )
         return false;
 
-    areas = CacheProvider_WorldMapGet(state->provider);
+    /* The areas half: the composite is applied separately
+     * (RS_WorldMap_ApplyComposite), so a map whose areas are in answers every
+     * area op while it is still loading. */
+    areas = CacheProvider_WorldMapAreasGet(state->provider);
     if( !areas )
         return false;
     if( areas == state->areas )
@@ -351,11 +357,9 @@ RS_WorldMap_Sync(struct RS_WorldMapState* state)
     if( !state->current_area && areas->count > 0 )
         select_area(state, &areas->areas[0]);
 
-    if( getenv("TORIRS_WORLDMAP_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
     {
-        fprintf(
-            stderr,
-            "worldmap: %d areas, current=%d (%s) display=(%d,%d) zoom=%d size=%dx%d tiles "
+        TORIRS_ERR("worldmap: %d areas, current=%d (%s) display=(%d,%d) zoom=%d size=%dx%d tiles "
             "regions x=%d..%d y=%d..%d\n",
             areas->count,
             RS_WorldMap_CurrentMapId(state),
@@ -376,9 +380,49 @@ RS_WorldMap_Sync(struct RS_WorldMapState* state)
 }
 
 bool
+RS_WorldMap_CompositeResident(struct RS_WorldMapState const* state)
+{
+    assert(state);
+    return state->provider && CacheProvider_WorldMapGet(state->provider) != NULL;
+}
+
+bool
+RS_WorldMap_ApplyComposite(struct RS_WorldMapState* state)
+{
+    assert(state);
+    if( state->composite_applied )
+        return true;
+    if( !RS_WorldMap_Sync(state) || !RS_WorldMap_CompositeResident(state) )
+        return false;
+    /* The provider's areas object is never replaced once published, so the
+     * one Sync adopted is the one now filled. */
+    assert(state->areas == CacheProvider_WorldMapGet(state->provider));
+    state->composite_applied = true;
+    return true;
+}
+
+bool
 RS_WorldMap_IsLoaded(struct RS_WorldMapState const* state)
 {
-    return state && state->areas && state->areas->count > 0;
+    assert(state);
+    return state->composite_applied;
+}
+
+int
+RS_WorldMap_LoadPercent(struct RS_WorldMapState const* state)
+{
+    assert(state);
+    if( state->composite_applied )
+        return 100;
+    if( !state->provider )
+        return 0;
+    /* Resident but not yet applied: the bar stays short of full until the
+     * map is drawn from it, as the reference's does until its loader says
+     * 100. */
+    {
+        int const percent = CacheProvider_WorldMapCompositePercent(state->provider);
+        return percent < 100 ? percent : 99;
+    }
 }
 
 int
@@ -396,6 +440,10 @@ RS_WorldMap_Area(
     int map_id)
 {
     assert(state);
+    /* No areas yet (a host that has not loaded them, a cache with no map):
+     * no area answers to any id, and the ops answer "no map". */
+    if( !state->areas )
+        return NULL;
     return ToriRS_WorldMapAreasGet(state->areas, map_id);
 }
 
@@ -404,7 +452,15 @@ RS_WorldMap_SetCurrentMapId(
     struct RS_WorldMapState* state,
     int map_id)
 {
-    select_area(state, RS_WorldMap_Area(state, map_id));
+    struct ToriRS_WorldMapArea* area;
+
+    assert(state);
+    /* An id no area has is ignored, as the reference's WORLDMAP_SETMAP
+     * ignores it (class652.java:603-611). */
+    area = RS_WorldMap_Area(state, map_id);
+    if( !area )
+        return;
+    select_area(state, area);
 }
 
 void
@@ -539,8 +595,9 @@ RS_WorldMap_JumpToDisplayCoord(
             set_display_position(state, x, y);
         return;
     }
-    /* A target outside the surface would pan into nothing. */
-    if( !ToriRS_WorldMapArea_ContainsPosition(state->current_area, x, y) )
+    /* No area, or a target outside the surface, would pan into nothing
+     * (the reference ignores both, class652.java:1082-1119). */
+    if( !state->current_area || !ToriRS_WorldMapArea_ContainsPosition(state->current_area, x, y) )
         return;
     state->target_x = x;
     state->target_y = y;
@@ -559,6 +616,9 @@ RS_WorldMap_JumpToSourceCoord(
     int display_y;
 
     assert(state);
+    /* No area: nothing to jump on (the reference ignores it). */
+    if( !state->current_area )
+        return;
     ToriRS_WorldMapUnpackCoord(packed_coord, &plane, &x, &y);
     if( !ToriRS_WorldMapArea_Position(state->current_area, plane, x, y, &display_x, &display_y) )
         return;
@@ -613,6 +673,8 @@ RS_WorldMap_SourceToDisplay(
     int y;
 
     assert(state);
+    if( !state->current_area )
+        return false;
     ToriRS_WorldMapUnpackCoord(packed_coord, &plane, &x, &y);
     return ToriRS_WorldMapArea_Position(state->current_area, plane, x, y, out_x, out_y);
 }
@@ -630,6 +692,8 @@ RS_WorldMap_DisplayToSource(
     int out_y;
 
     assert(state);
+    if( !state->current_area )
+        return -1;
     ToriRS_WorldMapUnpackCoord(packed_coord, &plane, &x, &y);
     if( !ToriRS_WorldMapArea_Coord(state->current_area, x, y, &out_plane, &out_x, &out_y) )
         return -1;
@@ -637,7 +701,7 @@ RS_WorldMap_DisplayToSource(
 }
 
 bool
-RS_WorldMap_DisplayCoord(
+RS_WorldMap_SourcePosition(
     struct RS_WorldMapState* state,
     int* out_x,
     int* out_y)
@@ -647,17 +711,10 @@ RS_WorldMap_DisplayCoord(
     assert(state);
     if( !state->current_area )
         return false;
-    if( ToriRS_WorldMapArea_Coord(
-            state->current_area, state->display_x, state->display_y, &plane, out_x, out_y) )
-        return true;
-
-    /* Off-surface centre: report the raw display position, as the reference
-     * does, so callers still get a usable pair. */
-    if( out_x )
-        *out_x = state->display_x;
-    if( out_y )
-        *out_y = state->display_y;
-    return true;
+    /* An off-surface centre has no answer (not the raw DISPLAY position):
+     * Statics 6615 pushes -1, -1 whenever method13046 has no coord. */
+    return ToriRS_WorldMapArea_Coord(
+        state->current_area, state->display_x, state->display_y, &plane, out_x, out_y);
 }
 
 bool
@@ -670,9 +727,16 @@ RS_WorldMap_CoordInMap(
     int x;
     int y;
 
+    struct ToriRS_WorldMapArea* area;
+
     assert(state);
+    /* An id no area has holds no coord (the reference's
+     * WORLDMAP_COORDINMAP pushes 0, Statics.java:57976). */
+    area = RS_WorldMap_Area(state, map_id);
+    if( !area )
+        return false;
     ToriRS_WorldMapUnpackCoord(packed_coord, &plane, &x, &y);
-    return ToriRS_WorldMapArea_ContainsCoord(RS_WorldMap_Area(state, map_id), plane, x, y);
+    return ToriRS_WorldMapArea_ContainsCoord(area, plane, x, y);
 }
 
 int
@@ -730,6 +794,17 @@ RS_WorldMap_Cycle(struct RS_WorldMapState* state)
 
     assert(state);
     changed = cycle_flash(state);
+    /* The loading bar is drawn from the load's progress, which moves on the
+     * later queue: a step of it is a redraw. */
+    if( !state->composite_applied )
+    {
+        int const percent = RS_WorldMap_LoadPercent(state);
+        if( percent != state->load_percent_seen )
+        {
+            state->load_percent_seen = percent;
+            changed = true;
+        }
+    }
     /* Before the pan step, as in the reference (method12703 then method12705):
      * the pan measures nothing in pixels, so the order only matters for the
      * redraw flag, but keeping it matches where a future coupling would sit. */
@@ -1026,6 +1101,14 @@ RS_WorldMap_IconStart(
 {
     assert(state);
     state->icon_index = 0;
+    /* The reference's WORLDMAP_LISTELEMENT_START answers -1,-1 until its
+     * loader is at 100 and the map is parsed (Statics.java:38009-38030),
+     * and leaves no iterator, so _NEXT answers -1,-1 too. */
+    if( !state->composite_applied )
+    {
+        state->icon_index = state->current_area ? state->current_area->icon_count : 0;
+        return false;
+    }
     return RS_WorldMap_IconNext(state, out_element, out_coord);
 }
 
@@ -1044,7 +1127,9 @@ RS_WorldMap_NearestIcon(
 
     assert(state);
     area = state->current_area;
-    if( !area )
+    /* -1 until the map is loaded, as the reference's
+     * WORLDMAP_FINDNEARESTELEMENT (class652.java:1408-1470). */
+    if( !area || !state->composite_applied )
         return -1;
 
     ToriRS_WorldMapUnpackCoord(packed_source_coord, &plane, &source_x, &source_y);

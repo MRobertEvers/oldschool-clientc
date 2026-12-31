@@ -1,4 +1,5 @@
 #include "lc_pack.h"
+#include "../../src/rscache_packline.h"
 #include "tool_posix_compat.h"
 
 #include <assert.h>
@@ -39,52 +40,349 @@ sset(
     return 1;
 }
 
+/* ---- entry storage ------------------------------------------------------ */
+
+/*
+ * A pack's entries live in pages of LC_PACK_PAGE_SIZE ids, allocated on the
+ * first write to any id in them, in a directory sorted by page number. A lookup
+ * is one probe when the pages below are all present (an ordinary dense pack:
+ * page k sits at slot k) and a binary search otherwise, which is how an id at
+ * 0x01000000 costs one page instead of sixteen million empty slots.
+ *
+ * 64 ids a page (2.5 KiB) bounds what a lone id costs — a member pack of a
+ * handful of ids (969 interface compacks), or ids scattered a page apart —
+ * while a dense pack's directory stays a few thousand pointers.
+ */
+#define LC_PACK_PAGE_BITS 6
+#define LC_PACK_PAGE_SIZE (1 << LC_PACK_PAGE_BITS)
+#define LC_PACK_PAGE_MASK (LC_PACK_PAGE_SIZE - 1)
+
+struct LC_PackEntry
+{
+    char* name;
+    char* trailing;
+    char* preceding;
+    char* hashname;
+    int hashcode;
+    enum LC_PackHashKind hash_kind;
+    /** `file("<path>")`: where the id's files are under its kind's folder,
+     *  when not at its name. NULL: at the name. */
+    char* file;
+};
+
+struct LC_PackPage
+{
+    /** id >> LC_PACK_PAGE_BITS for every id in the page. */
+    int key;
+    /** Entries in this page carrying a name. */
+    int listed;
+    struct LC_PackEntry entries[LC_PACK_PAGE_SIZE];
+};
+
+/** Directory slot of the first page whose key is >= `key`. */
 static int
-pack_grow(struct LC_Pack* pack, int needed)
+page_lower_bound(const struct LC_Pack* pack, int key)
+{
+    if( key < pack->page_count && pack->pages[key]->key == key )
+        return key;
+    int lo = 0;
+    int hi = pack->page_count;
+    while( lo < hi )
+    {
+        int mid = lo + (hi - lo) / 2;
+        if( pack->pages[mid]->key < key )
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return lo;
+}
+
+/** `id`'s entry, or NULL when nothing was ever written to its page. */
+static struct LC_PackEntry*
+entry_get(const struct LC_Pack* pack, int id)
+{
+    if( id < 0 )
+        return NULL;
+    int key = id >> LC_PACK_PAGE_BITS;
+    int slot = page_lower_bound(pack, key);
+    if( slot >= pack->page_count || pack->pages[slot]->key != key )
+        return NULL;
+    return &pack->pages[slot]->entries[id & LC_PACK_PAGE_MASK];
+}
+
+/** `id`'s entry, its page allocated when absent. */
+static struct LC_PackEntry*
+entry_make(struct LC_Pack* pack, int id)
+{
+    assert(id >= 0);
+    int key = id >> LC_PACK_PAGE_BITS;
+    int slot = page_lower_bound(pack, key);
+    if( slot >= pack->page_count || pack->pages[slot]->key != key )
+    {
+        if( pack->page_count == pack->page_capacity )
+        {
+            int cap = pack->page_capacity ? pack->page_capacity * 2 : 4;
+            struct LC_PackPage** grown = realloc(pack->pages, (size_t)cap * sizeof(*grown));
+            assert(grown);
+            pack->pages = grown;
+            pack->page_capacity = cap;
+        }
+        struct LC_PackPage* page = calloc(1, sizeof(*page));
+        assert(page);
+        page->key = key;
+        memmove(&pack->pages[slot + 1], &pack->pages[slot],
+                (size_t)(pack->page_count - slot) * sizeof(*pack->pages));
+        pack->pages[slot] = page;
+        pack->page_count++;
+    }
+    return &pack->pages[slot]->entries[id & LC_PACK_PAGE_MASK];
+}
+
+/** The page holding `id`; it must exist. */
+static struct LC_PackPage*
+page_of(const struct LC_Pack* pack, int id)
+{
+    int slot = page_lower_bound(pack, id >> LC_PACK_PAGE_BITS);
+    assert(slot < pack->page_count);
+    return pack->pages[slot];
+}
+
+/** Free everything an entry holds and leave it as never written. */
+static void
+entry_clear(struct LC_PackEntry* entry)
+{
+    free(entry->name);
+    free(entry->trailing);
+    free(entry->preceding);
+    free(entry->hashname);
+    free(entry->file);
+    memset(entry, 0, sizeof(*entry));
+}
+
+/** Drop `id` entirely — name, comments and hash — keeping the counts right. */
+static void
+entry_drop(struct LC_Pack* pack, int id)
+{
+    struct LC_PackEntry* entry = entry_get(pack, id);
+    if( !entry )
+        return;
+    if( entry->name )
+    {
+        page_of(pack, id)->listed--;
+        pack->count--;
+    }
+    entry_clear(entry);
+}
+
+/** The highest listed id at or below `id`, or -1. */
+static int
+prev_listed(const struct LC_Pack* pack, int id)
+{
+    if( id < 0 )
+        return -1;
+    int key = id >> LC_PACK_PAGE_BITS;
+    int slot = page_lower_bound(pack, key);
+    if( slot >= pack->page_count || pack->pages[slot]->key != key )
+    {
+        /* Start in the page below, from its top. */
+        slot--;
+        if( slot < 0 )
+            return -1;
+        id = (pack->pages[slot]->key << LC_PACK_PAGE_BITS) | LC_PACK_PAGE_MASK;
+    }
+    for( ; slot >= 0; slot-- )
+    {
+        const struct LC_PackPage* page = pack->pages[slot];
+        int top = page->key == (id >> LC_PACK_PAGE_BITS) ? (id & LC_PACK_PAGE_MASK)
+                                                         : LC_PACK_PAGE_MASK;
+        if( page->listed == 0 )
+            continue;
+        for( int i = top; i >= 0; i-- )
+        {
+            if( page->entries[i].name )
+                return (page->key << LC_PACK_PAGE_BITS) | i;
+        }
+    }
+    return -1;
+}
+
+int
+lc_pack_next(
+    const struct LC_Pack* pack,
+    int id)
 {
     assert(pack);
-    if( needed <= pack->capacity )
-        return 1;
-    int cap = pack->capacity == 0 ? 1024 : pack->capacity;
-    while( cap < needed )
-        cap *= 2;
+    if( id == 0x7fffffff )
+        return -1;
+    id = id < 0 ? 0 : id + 1;
+    int key = id >> LC_PACK_PAGE_BITS;
+    for( int slot = page_lower_bound(pack, key); slot < pack->page_count; slot++ )
+    {
+        const struct LC_PackPage* page = pack->pages[slot];
+        if( page->listed == 0 )
+            continue;
+        int from = page->key == key ? (id & LC_PACK_PAGE_MASK) : 0;
+        for( int i = from; i < LC_PACK_PAGE_SIZE; i++ )
+        {
+            if( page->entries[i].name )
+                return (page->key << LC_PACK_PAGE_BITS) | i;
+        }
+    }
+    return -1;
+}
 
-    /* The three arrays are one table with three columns; growing them apart
-     * would let a comment end up on the wrong id after a realloc failure. */
-    char** names = realloc(pack->names, (size_t)cap * sizeof(char*));
-    if( !names )
-        return 0;
-    memset(names + pack->capacity, 0, (size_t)(cap - pack->capacity) * sizeof(char*));
-    pack->names = names;
+const char*
+lc_pack_name(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    return entry ? entry->name : NULL;
+}
 
-    char** trailing = realloc(pack->trailing, (size_t)cap * sizeof(char*));
-    if( !trailing )
-        return 0;
-    memset(trailing + pack->capacity, 0, (size_t)(cap - pack->capacity) * sizeof(char*));
-    pack->trailing = trailing;
+const char*
+lc_pack_trailing(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    return entry ? entry->trailing : NULL;
+}
 
-    char** preceding = realloc(pack->preceding, (size_t)cap * sizeof(char*));
-    if( !preceding )
-        return 0;
-    memset(preceding + pack->capacity, 0, (size_t)(cap - pack->capacity) * sizeof(char*));
-    pack->preceding = preceding;
+const char*
+lc_pack_preceding(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    return entry ? entry->preceding : NULL;
+}
 
-    pack->capacity = cap;
-    return 1;
+enum LC_PackHashKind
+lc_pack_hash_kind(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    return entry ? entry->hash_kind : LC_PACK_HASH_ABSENT;
+}
+
+size_t
+lc_pack_storage_bytes(const struct LC_Pack* pack)
+{
+    assert(pack);
+    return (size_t)pack->page_count * sizeof(struct LC_PackPage) +
+           (size_t)pack->page_capacity * sizeof(struct LC_PackPage*);
+}
+
+/* ---- name index ---------------------------------------------------------- */
+
+static uint32_t
+index_hash(const char* name)
+{
+    uint32_t hash = 2166136261u;
+
+    for( ; *name; name++ )
+        hash = (hash ^ (uint8_t)*name) * 16777619u;
+    return hash;
+}
+
+/** The slot holding `name`, or the empty slot where it would go. */
+static int
+index_slot(const struct LC_Pack* pack, const char* name)
+{
+    uint32_t mask = (uint32_t)pack->index_capacity - 1;
+    uint32_t slot = index_hash(name) & mask;
+
+    for( ;; )
+    {
+        int32_t id = pack->index_slots[slot];
+
+        if( id < 0 || strcmp(entry_get(pack, id)->name, name) == 0 )
+            return (int)slot;
+        slot = (slot + 1) & mask;
+    }
+}
+
+/** Index `id`'s name unless a lower id already carries it: a find answers the
+ *  lowest id, as the scan it replaced did. */
+static void
+index_add(struct LC_Pack* pack, int id)
+{
+    int slot = index_slot(pack, entry_get(pack, id)->name);
+
+    if( pack->index_slots[slot] < 0 )
+    {
+        pack->index_slots[slot] = id;
+        pack->index_used++;
+    }
+    else if( pack->index_slots[slot] > id )
+    {
+        pack->index_slots[slot] = id;
+    }
+}
+
+static void
+index_build(struct LC_Pack* pack)
+{
+    int needed = 1024;
+    int live = pack->count;
+
+    while( needed < live * 2 + 64 )
+        needed *= 2;
+    if( needed != pack->index_capacity )
+    {
+        free(pack->index_slots);
+        pack->index_slots = (int32_t*)malloc((size_t)needed * sizeof(int32_t));
+        assert(pack->index_slots);
+        pack->index_capacity = needed;
+    }
+    memset(pack->index_slots, -1, (size_t)needed * sizeof(int32_t));
+    pack->index_used = 0;
+    for( int slot = 0; slot < pack->page_count; slot++ )
+    {
+        const struct LC_PackPage* page = pack->pages[slot];
+        for( int i = 0; page->listed && i < LC_PACK_PAGE_SIZE; i++ )
+        {
+            if( page->entries[i].name )
+                index_add(pack, (page->key << LC_PACK_PAGE_BITS) | i);
+        }
+    }
+    pack->index_valid = 1;
 }
 
 int
 lc_pack_set(struct LC_Pack* pack, int id, const char* name)
 {
     assert(pack && name);
-    if( id < 0 )
+    if( id < 0 || id > LC_PACK_ID_MAX )
         return 0;
-    if( !pack_grow(pack, id + 1) )
-        return 0;
+    struct LC_PackEntry* entry = entry_make(pack, id);
+    int was_listed = entry->name != NULL;
+    /* A rename takes the old name out of the index, which open addressing
+     * cannot do in place: rebuild on the next find instead. A first name for an
+     * empty id, which is what an allocation is, goes straight in. */
+    if( pack->index_valid )
+    {
+        if( was_listed || (pack->index_used + 1) * 2 > pack->index_capacity )
+            pack->index_valid = 0;
+    }
     /* Comments are deliberately untouched: a rename does not retract what
      * someone wrote about the id. */
-    if( !sset(&pack->names[id], name) )
+    if( !sset(&entry->name, name) )
         return 0;
+    if( !was_listed )
+    {
+        page_of(pack, id)->listed++;
+        pack->count++;
+    }
+    if( pack->index_valid )
+        index_add(pack, id);
     if( id + 1 > pack->max )
         pack->max = id + 1;
     return 1;
@@ -112,30 +410,15 @@ int
 lc_pack_remove(struct LC_Pack* pack, int id)
 {
     assert(pack);
-    if( id < 0 || id >= pack->capacity || !pack->names[id] )
+    if( !lc_pack_name(pack, id) )
         return 0;
-    free(pack->names[id]);
-    pack->names[id] = NULL;
-    free(pack->trailing[id]);
-    pack->trailing[id] = NULL;
-    free(pack->preceding[id]);
-    pack->preceding[id] = NULL;
+    pack->index_valid = 0;
+    entry_drop(pack, id);
     /* The engine recomputes max from the file it reads, so dropping the top id
      * has to lower it here too — otherwise the next allocation lands past the
      * end of what gets written and leaves an id no line accounts for. */
     if( id + 1 == pack->max )
-    {
-        int max = 0;
-        for( int i = id - 1; i >= 0; i-- )
-        {
-            if( pack->names[i] )
-            {
-                max = i + 1;
-                break;
-            }
-        }
-        pack->max = max;
-    }
+        pack->max = prev_listed(pack, id) + 1;
     /* Say it out loud. A save merges against the file it is replacing, so an id
      * that is merely absent comes straight back; only a recorded removal is a
      * removal. */
@@ -192,6 +475,85 @@ text_free(struct LC_Text* text)
     text->len = text->cap = 0;
 }
 
+/* ---- hash fields -------------------------------------------------------- */
+
+static char*
+find_unquoted(
+    char* s,
+    const char* needle)
+{
+    int in_quote = 0;
+    int escaped = 0;
+    size_t nlen = strlen(needle);
+    for( char* p = s; *p; p++ )
+    {
+        if( escaped )
+        {
+            escaped = 0;
+            continue;
+        }
+        if( in_quote && *p == '\\' )
+        {
+            escaped = 1;
+            continue;
+        }
+        if( *p == '"' )
+        {
+            in_quote = !in_quote;
+            continue;
+        }
+        if( !in_quote && strncmp(p, needle, nlen) == 0 )
+            return p;
+    }
+    return NULL;
+}
+
+
+/**
+ * Peel the fields after the name off `name` (rscache_packline.h, the grammar a
+ * pack revconfig's group lines share): the hash field into *out_hashname /
+ * *out_code / *out_kind, file("...") into *out_file, and `name` cut to the name.
+ * Returns 0 when the fields do not parse; nothing is allocated then.
+ */
+static int
+peel_fields(
+    char* name,
+    char** out_hashname,
+    int* out_code,
+    enum LC_PackHashKind* out_kind,
+    char** out_file)
+{
+    struct RSCache_PackLineFields fields;
+
+    *out_hashname = NULL;
+    *out_code = 0;
+    *out_kind = LC_PACK_HASH_ABSENT;
+    *out_file = NULL;
+    if( RSCache_PackLineParse(name, strlen(name), &fields) != RSCACHE_PACKLINE_OK )
+        return 0;
+    if( fields.hash == RSCACHE_PACKLINE_HASH_NAME )
+    {
+        *out_hashname = malloc(fields.hashname_length + 1);
+        assert(*out_hashname);
+        RSCache_PackLineUnescape(fields.hashname, fields.hashname_length, *out_hashname);
+        *out_kind = LC_PACK_HASH_NAME;
+    }
+    else if( fields.hash == RSCACHE_PACKLINE_HASH_CODE )
+    {
+        *out_code = (int)fields.hashcode;
+        *out_kind = LC_PACK_HASH_CODE;
+    }
+    if( fields.file )
+    {
+        *out_file = malloc(fields.file_length + 1);
+        assert(*out_file);
+        memcpy(*out_file, fields.file, fields.file_length);
+        (*out_file)[fields.file_length] = '\0';
+    }
+    name[fields.name_length] = '\0';
+    return 1;
+}
+
 /* ---- load ---------------------------------------------------------------- */
 
 /**
@@ -210,6 +572,8 @@ line_is_prose(const char* line)
         scan++;
     if( !*scan )
         return 1; /* blank */
+    if( scan[0] == ';' || scan[0] == '#' )
+        return 1; /* a comment line, as the packer reads pack files (a world's header) */
     return scan[0] == '/' && scan[1] == '/';
 }
 
@@ -259,7 +623,7 @@ lc_pack_load(
          * packs used one to carry the cache name an alias stands in for
          * (`3254=guard  // cache: guard1`), and that convention is now the only
          * way to record the provenance the directory split used to encode. */
-        char* note = strstr(line, "//");
+        char* note = find_unquoted(line, "//");
         char* raw_note = NULL;
         if( note )
         {
@@ -308,8 +672,30 @@ lc_pack_load(
         size_t key_len = end ? (size_t)(end - key) : 0;
         while( end && (*end == ' ' || *end == '\t') )
             end++;
-        if( n == 0 || key_len == 0 || !end || *end != '\0' || id < 0 )
+        if( n == 0 || key_len == 0 || !end || *end != '\0' || id < 0 || id > LC_PACK_ID_MAX )
         {
+            free(raw_note);
+            pack->malformed++;
+            continue;
+        }
+
+        char* hashname = NULL;
+        char* file = NULL;
+        int hashcode = 0;
+        enum LC_PackHashKind hash_kind = LC_PACK_HASH_ABSENT;
+        if( !peel_fields(name, &hashname, &hashcode, &hash_kind, &file) )
+        {
+            free(file);
+            free(hashname);
+            free(raw_note);
+            pack->malformed++;
+            continue;
+        }
+        n = strlen(name);
+        if( n == 0 )
+        {
+            free(file);
+            free(hashname);
             free(raw_note);
             pack->malformed++;
             continue;
@@ -317,19 +703,48 @@ lc_pack_load(
 
         if( !lc_pack_set(pack, (int)id, name) )
         {
+            free(file);
+            free(hashname);
             free(raw_note);
             ok = 0;
             break;
         }
-        free(pack->trailing[(int)id]);
-        pack->trailing[(int)id] = raw_note;
+        if( hash_kind == LC_PACK_HASH_NAME )
+        {
+            if( !lc_pack_set_hashname(pack, (int)id, hashname) )
+            {
+                free(hashname);
+                free(raw_note);
+                ok = 0;
+                break;
+            }
+        }
+        else if( hash_kind == LC_PACK_HASH_CODE )
+        {
+            if( !lc_pack_set_hashcode(pack, (int)id, hashcode) )
+            {
+                free(hashname);
+                free(raw_note);
+                ok = 0;
+                break;
+            }
+        }
+        free(hashname);
+        struct LC_PackEntry* entry = entry_get(pack, (int)id);
+        free(entry->file);
+        entry->file = file;
+        free(entry->trailing);
+        entry->trailing = raw_note;
 
         if( pending.len > 0 )
         {
             if( !have_id )
                 pack->preamble = pending.data; /* the file header */
             else
-                pack->preceding[(int)id] = pending.data;
+            {
+                free(entry->preceding);
+                entry->preceding = pending.data;
+            }
             memset(&pending, 0, sizeof(pending));
         }
         have_id = 1;
@@ -363,9 +778,10 @@ lc_pack_note(
     int id)
 {
     assert(pack);
-    if( id < 0 || id >= pack->capacity || !pack->trailing || !pack->trailing[id] )
+    const char* trailing = lc_pack_trailing(pack, id);
+    if( !trailing )
         return NULL;
-    const char* scan = strstr(pack->trailing[id], "//");
+    const char* scan = strstr(trailing, "//");
     if( !scan )
         return NULL;
     scan += 2;
@@ -383,17 +799,126 @@ lc_pack_set_note(
     assert(pack);
     if( id < 0 )
         return 0;
-    if( !pack_grow(pack, id + 1) )
-        return 0;
+    /* null-sentinel: NULL clears the note */
     if( !text )
-        return sset(&pack->trailing[id], NULL);
+    {
+        struct LC_PackEntry* entry = entry_get(pack, id);
+        return entry ? sset(&entry->trailing, NULL) : 1;
+    }
     char* raw = malloc(strlen(text) + 6);
     if( !raw )
         return 0;
     /* Two spaces then `//`, matching what the existing files use. */
     sprintf(raw, "  // %s", text);
-    free(pack->trailing[id]);
-    pack->trailing[id] = raw;
+    struct LC_PackEntry* entry = entry_make(pack, id);
+    free(entry->trailing);
+    entry->trailing = raw;
+    return 1;
+}
+
+static void
+hash_clear_entry(struct LC_PackEntry* entry)
+{
+    free(entry->hashname);
+    entry->hashname = NULL;
+    entry->hashcode = 0;
+    entry->hash_kind = LC_PACK_HASH_ABSENT;
+}
+
+const char*
+lc_pack_file(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    return entry ? entry->file : NULL;
+}
+
+int
+lc_pack_set_file(
+    struct LC_Pack* pack,
+    int id,
+    const char* path)
+{
+    assert(pack);
+    assert(id >= 0);
+    struct LC_PackEntry* entry = entry_get(pack, id);
+    assert(entry);
+    assert(entry->name);
+    return sset(&entry->file, path);
+}
+
+const char*
+lc_pack_hashname(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    if( !entry || entry->hash_kind != LC_PACK_HASH_NAME )
+        return NULL;
+    return entry->hashname;
+}
+
+int
+lc_pack_hashcode(
+    const struct LC_Pack* pack,
+    int id,
+    int* out)
+{
+    assert(pack && out);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    if( !entry || entry->hash_kind != LC_PACK_HASH_CODE )
+        return 0;
+    *out = entry->hashcode;
+    return 1;
+}
+
+int
+lc_pack_set_hashname(
+    struct LC_Pack* pack,
+    int id,
+    const char* name)
+{
+    assert(pack && name);
+    if( id < 0 )
+        return 0;
+    struct LC_PackEntry* entry = entry_make(pack, id);
+    hash_clear_entry(entry);
+    if( !sset(&entry->hashname, name) )
+        return 0;
+    entry->hash_kind = LC_PACK_HASH_NAME;
+    return 1;
+}
+
+int
+lc_pack_set_hashcode(
+    struct LC_Pack* pack,
+    int id,
+    int code)
+{
+    assert(pack);
+    if( id < 0 )
+        return 0;
+    struct LC_PackEntry* entry = entry_make(pack, id);
+    hash_clear_entry(entry);
+    entry->hashcode = code;
+    entry->hash_kind = LC_PACK_HASH_CODE;
+    return 1;
+}
+
+int
+lc_pack_clear_hash(
+    struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    if( id < 0 )
+        return 0;
+    struct LC_PackEntry* entry = entry_make(pack, id);
+    hash_clear_entry(entry);
+    entry->hash_kind = LC_PACK_HASH_NONE;
     return 1;
 }
 
@@ -430,24 +955,26 @@ lc_pack_synthetic_id(
     return (int)id;
 }
 
-/** Does the id carry prose someone wrote? Filler lines are kept for this. */
+/** Does the id carry prose or a hash field? Filler lines are kept for this. */
 static int
-has_comment(const struct LC_Pack* pack, int id)
+has_comment(const struct LC_PackEntry* entry)
 {
-    if( pack->trailing && pack->trailing[id] )
+    if( entry->trailing )
         return 1;
-    if( pack->preceding && pack->preceding[id] )
+    if( entry->preceding )
+        return 1;
+    if( entry->hash_kind == LC_PACK_HASH_NAME || entry->hash_kind == LC_PACK_HASH_CODE )
         return 1;
     return 0;
 }
 
 /** Would `sparse` omit this line? */
 static int
-is_omitted_filler(const struct LC_Pack* pack, int id)
+is_omitted_filler(const struct LC_Pack* pack, const struct LC_PackEntry* entry, int id)
 {
-    if( lc_pack_synthetic_id(pack->type, pack->names[id]) != id )
+    if( lc_pack_synthetic_id(pack->type, entry->name) != id )
         return 0;
-    return !has_comment(pack, id);
+    return !has_comment(entry);
 }
 
 int
@@ -455,9 +982,9 @@ lc_pack_named_count(const struct LC_Pack* pack)
 {
     int real = 0;
     assert(pack);
-    for( int id = 0; id < pack->capacity; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        if( pack->names[id] && lc_pack_synthetic_id(pack->type, pack->names[id]) != id )
+        if( lc_pack_synthetic_id(pack->type, lc_pack_name(pack, id)) != id )
             real++;
     }
     return real;
@@ -474,20 +1001,46 @@ pack_render(
 
     if( pack->preamble && !text_str(out, pack->preamble) )
         return 0;
-    for( int id = 0; id < pack->capacity; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        if( !pack->names[id] )
+        const struct LC_PackEntry* entry = entry_get(pack, id);
+        if( sparse && is_omitted_filler(pack, entry, id) )
             continue;
-        if( sparse && is_omitted_filler(pack, id) )
-            continue;
-        if( pack->preceding[id] && !text_str(out, pack->preceding[id]) )
+        if( entry->preceding && !text_str(out, entry->preceding) )
             return 0;
 
         char head[64];
         snprintf(head, sizeof(head), "%d=", id);
-        if( !text_str(out, head) || !text_str(out, pack->names[id]) )
+        if( !text_str(out, head) || !text_str(out, entry->name) )
             return 0;
-        if( pack->trailing[id] && !text_str(out, pack->trailing[id]) )
+        /* The fields after the name, rendered by the rule the parser reads
+         * (rscache_packline.h). */
+        {
+            enum RSCache_PackLineHash hash = RSCACHE_PACKLINE_HASH_ABSENT;
+            char small[256];
+            char* fields = small;
+            size_t need;
+
+            if( entry->hash_kind == LC_PACK_HASH_NAME && entry->hashname )
+                hash = RSCACHE_PACKLINE_HASH_NAME;
+            else if( entry->hash_kind == LC_PACK_HASH_CODE )
+                hash = RSCACHE_PACKLINE_HASH_CODE;
+            need = RSCache_PackLineFormat(hash, entry->hashname, entry->hashcode, entry->file,
+                                          small, sizeof(small));
+            if( need >= sizeof(small) )
+            {
+                fields = malloc(need + 1);
+                assert(fields);
+                RSCache_PackLineFormat(hash, entry->hashname, entry->hashcode, entry->file, fields,
+                                       need + 1);
+            }
+            int appended = text_append(out, fields, need);
+            if( fields != small )
+                free(fields);
+            if( !appended )
+                return 0;
+        }
+        if( entry->trailing && !text_str(out, entry->trailing) )
             return 0;
         if( !text_str(out, "\n") )
             return 0;
@@ -524,47 +1077,45 @@ pack_merged_snapshot(
     for( int i = 0; i < pack->tombstone_count; i++ )
     {
         int id = pack->tombstones[i];
-        if( id >= 0 && id < out->capacity && out->names[id] )
-        {
-            free(out->names[id]);
-            out->names[id] = NULL;
-            free(out->trailing[id]);
-            out->trailing[id] = NULL;
-            free(out->preceding[id]);
-            out->preceding[id] = NULL;
-        }
+        if( lc_pack_name(out, id) )
+            entry_drop(out, id);
     }
 
-    for( int id = 0; id < pack->capacity; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        if( !pack->names[id] )
-            continue;
-        if( !pack_grow(out, id + 1) )
+        const struct LC_PackEntry* from = entry_get(pack, id);
+        if( !lc_pack_set(out, id, from->name) )
             return 0;
-        if( !sset(&out->names[id], pack->names[id]) )
-            return 0;
+        struct LC_PackEntry* to = entry_get(out, id);
         /* Comments the caller carries win; comments only the file has survive.
          * The usual case is that the caller loaded this same file, so the two
          * agree and neither rule is doing anything. */
-        if( pack->trailing[id] && !sset(&out->trailing[id], pack->trailing[id]) )
+        if( from->trailing && !sset(&to->trailing, from->trailing) )
             return 0;
-        if( pack->preceding[id] && !sset(&out->preceding[id], pack->preceding[id]) )
+        if( from->preceding && !sset(&to->preceding, from->preceding) )
             return 0;
+        if( from->file && !sset(&to->file, from->file) )
+            return 0;
+        if( from->hash_kind != LC_PACK_HASH_ABSENT )
+        {
+            hash_clear_entry(to);
+            to->hash_kind = from->hash_kind;
+            if( from->hash_kind == LC_PACK_HASH_NAME )
+            {
+                if( !sset(&to->hashname, from->hashname) )
+                    return 0;
+            }
+            else if( from->hash_kind == LC_PACK_HASH_CODE )
+                to->hashcode = from->hashcode;
+        }
     }
     if( pack->preamble && !sset(&out->preamble, pack->preamble) )
         return 0;
     if( pack->trailer && !sset(&out->trailer, pack->trailer) )
         return 0;
 
-    out->max = 0;
-    for( int id = out->capacity - 1; id >= 0; id-- )
-    {
-        if( out->names[id] )
-        {
-            out->max = id + 1;
-            break;
-        }
-    }
+    out->index_valid = 0;
+    out->max = prev_listed(out, 0x7fffffff) + 1;
     return 1;
 }
 
@@ -741,20 +1292,18 @@ lc_pack_free(struct LC_Pack* pack)
 {
     if( !pack )
         return;
-    for( int id = 0; id < pack->capacity; id++ )
+    for( int slot = 0; slot < pack->page_count; slot++ )
     {
-        free(pack->names[id]);
-        if( pack->trailing )
-            free(pack->trailing[id]);
-        if( pack->preceding )
-            free(pack->preceding[id]);
+        struct LC_PackPage* page = pack->pages[slot];
+        for( int i = 0; i < LC_PACK_PAGE_SIZE; i++ )
+            entry_clear(&page->entries[i]);
+        free(page);
     }
-    free(pack->names);
-    free(pack->trailing);
-    free(pack->preceding);
+    free(pack->pages);
     free(pack->preamble);
     free(pack->trailer);
     free(pack->tombstones);
+    free(pack->index_slots);
     memset(pack, 0, sizeof(*pack));
 }
 
@@ -763,13 +1312,14 @@ lc_pack_find(
     const struct LC_Pack* pack,
     const char* name)
 {
+    /* The index is a cache over `names`, so building it is not a change to the
+     * pack a caller can observe; hence the cast. */
+    struct LC_Pack* indexed = (struct LC_Pack*)pack;
+
     assert(pack && name);
-    for( int id = 0; id < pack->capacity; id++ )
-    {
-        if( pack->names[id] && strcmp(pack->names[id], name) == 0 )
-            return id;
-    }
-    return -1;
+    if( !pack->index_valid )
+        index_build(indexed);
+    return pack->index_slots[index_slot(pack, name)];
 }
 
 int

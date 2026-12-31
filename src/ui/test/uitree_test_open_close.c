@@ -1,13 +1,17 @@
 #include "test_harness.h"
+#include "uitree_interact.h"
 
 #include <stdlib.h>
+
+/* The composed strings of descs filled one at a time (UITree_EmitFill). */
+static struct UITreeEmitText g_test_emit_text;
 
 static uint32_t
 count_hook_blocks(struct UITree const* tree)
 {
     uint32_t n = 0;
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        if( !tree->components[i].freed && tree->components[i].runtime_hooks )
+        if( !UITree_CompFreed(tree, i) && UITree_CompHooks(tree, i) != 0 )
             n++;
     return n;
 }
@@ -16,13 +20,13 @@ static int
 free_list_len(struct UITree const* tree)
 {
     int n = 0;
-    for( int32_t i = tree->free_head; i >= 0; i = tree->components[i].free_next )
+    for( int32_t i = tree->free_head; i >= 0; i = UITree_CompFreeNext(tree, i) )
         n++;
     return n;
 }
 
 /*
- * Copy of `rs_cs2_hooks_survive_clear`, and the copy is the hazard: this file
+ * Copy of RS_CS2_HOOKS_SURVIVE_CLEAR, and the copy is the hazard: this file
  * asserts against its own mirror, so the two drifting apart is invisible here
  * by construction. It drifted once — the mirror and the original both counted
  * only the click-shaped hooks, so a node whose only hooks were hover hooks had
@@ -30,15 +34,15 @@ free_list_len(struct UITree const* tree)
  * them together.
  */
 static int
-hooks_survive_clear(struct UITreeRuntimeHooks const* hooks)
+hooks_survive_clear(uint64_t hooks)
 {
-    return hooks->on_op.script_id > 0 || hooks->on_click.script_id > 0 ||
-           hooks->on_hold.script_id > 0 || hooks->on_click_repeat.script_id > 0 ||
-           hooks->on_release.script_id > 0 || hooks->on_target_enter.script_id > 0 ||
-           hooks->on_target_leave.script_id > 0 || hooks->on_drag.script_id > 0 ||
-           hooks->on_drag_complete.script_id > 0 ||
-           hooks->on_mouse_over.script_id > 0 || hooks->on_mouse_leave.script_id > 0 ||
-           hooks->on_mouse_repeat.script_id > 0 || hooks->on_scroll_wheel.script_id > 0;
+    return (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_HOLD)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK_REPEAT)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_RELEASE)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_TARGET_ENTER)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_TARGET_LEAVE)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG_COMPLETE)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_OVER)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_LEAVE)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_REPEAT)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_SCROLL_WHEEL));
 }
 
 /* Mirror RS_CS2Host_ClearHooksForInterfaceGroup's per-node policy: clear
@@ -47,19 +51,15 @@ hooks_survive_clear(struct UITreeRuntimeHooks const* hooks)
 static void
 clear_reactive_hooks_at(struct UITree* tree, int32_t idx)
 {
-    struct UITreeRuntimeHooks* hooks = tree->components[idx].runtime_hooks;
-    if( !hooks )
+    if( UITree_HookMask(tree, idx) == 0 )
         return;
-    UITree_HookClear(&hooks->on_timer);
-    UITree_HookClear(&hooks->on_key);
-    UITree_HookClear(&hooks->on_var_transmit);
-    UITree_HookClear(&hooks->on_inv_transmit);
-    UITree_HookClear(&hooks->on_misc_transmit);
-    UITree_HookClear(&hooks->on_friend_transmit);
-    UITree_HookClear(&hooks->on_dialog_abort);
-    UITree_HookClear(&hooks->on_resize);
-    UITree_HookClear(&hooks->on_sub_change);
-    if( !hooks_survive_clear(hooks) )
+    UITree_HooksClearKinds(tree, idx,
+        UITREE_HOOK_BIT(UITREE_HOOK_ON_TIMER) | UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_VAR_TRANSMIT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_INV_TRANSMIT) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_MISC_TRANSMIT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_FRIEND_TRANSMIT) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_DIALOG_ABORT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_RESIZE) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_SUB_CHANGE));
+    if( !hooks_survive_clear(UITree_HookMask(tree, idx)) )
         UITree_FreeHooksAt(tree, idx);
     else
         UITree_SyncHookMembership(tree, idx);
@@ -75,10 +75,10 @@ clear_reactive_hooks_for_group(struct UITree* tree, int group_id)
     for( gi = 0; gi < gset->count; gi++ )
     {
         int32_t idx = gset->slots[gi];
-        int cid = tree->components[idx].component_id;
+        int cid = UITree_CompComponentId(tree, idx);
         if( cid < 0 || ((cid >> 16) & 0xffff) != group_id )
             continue;
-        if( tree->components[idx].runtime_hooks )
+        if( UITree_CompHooks(tree, idx) != 0 )
             clear_reactive_hooks_at(tree, idx);
     }
 }
@@ -127,9 +127,8 @@ test_open_close_steady(void)
         TEST_ASSERT(idx >= 0, "leaf push");
         if( i % 2 == 0 )
         {
-            struct UITreeRuntimeHooks* hooks = UITree_HooksMut(&tree->components[idx]);
-            hooks->on_timer.script_id = 1000 + i;
-            hooks->on_click.script_id = 2000 + i;
+            UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_TIMER, 1000 + i, NULL, 0, 0, NULL, 0);
+            UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_CLICK, 2000 + i, NULL, 0, 0, NULL, 0);
             UITree_SyncHookMembership(tree, idx);
         }
     }
@@ -162,17 +161,15 @@ test_open_close_steady(void)
 
         for( uint32_t i = 0; i < tree->component_count; i++ )
         {
-            struct UITreeComponent* c = &tree->components[i];
-            if( c->freed || ((c->component_id >> 16) & 0xffff) != 12 )
+            if( UITree_CompFreed(tree, i) || ((UITree_CompComponentId(tree, i) >> 16) & 0xffff) != 12 )
                 continue;
-            if( (c->component_id & 0xffff) == 0 )
+            if( (UITree_CompComponentId(tree, i) & 0xffff) == 0 )
                 continue;
-            if( ((c->component_id & 0xffff) - 1) % 2 != 0 )
+            if( ((UITree_CompComponentId(tree, i) & 0xffff) - 1) % 2 != 0 )
                 continue;
             {
-                struct UITreeRuntimeHooks* hooks = UITree_HooksMut(c);
-                hooks->on_timer.script_id = 1000;
-                hooks->on_click.script_id = 2000;
+                UITree_HookWriteAt(tree, i, UITREE_HOOK_ON_TIMER, 1000, NULL, 0, 0, NULL, 0);
+                UITree_HookWriteAt(tree, i, UITREE_HOOK_ON_CLICK, 2000, NULL, 0, 0, NULL, 0);
                 UITree_SyncHookMembership(tree, (int32_t)i);
             }
         }
@@ -190,7 +187,6 @@ test_open_close_steady(void)
     /* Purely reactive leaf: close must free the block. */
     {
         int32_t idx;
-        struct UITreeRuntimeHooks* hooks;
         memset(&leaf_spec, 0, sizeof(leaf_spec));
         leaf_spec.type = UIELEM_RS_RECT;
         leaf_spec.component_id = (12 << 16) | 99;
@@ -198,12 +194,11 @@ test_open_close_steady(void)
         leaf_spec.height = 8;
         idx = UITree_Push(tree, panel, &leaf_spec);
         TEST_ASSERT(idx >= 0, "reactive-only leaf");
-        hooks = UITree_HooksMut(&tree->components[idx]);
-        hooks->on_timer.script_id = 42;
+        UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_TIMER, 42, NULL, 0, 0, NULL, 0);
         UITree_SyncHookMembership(tree, idx);
         clear_reactive_hooks_for_group(tree, 12);
         TEST_ASSERT(
-            tree->components[idx].runtime_hooks == NULL,
+            UITree_CompHooks(tree, idx) == 0,
             "reactive-only block freed on close");
     }
 
@@ -235,6 +230,129 @@ test_open_close_steady(void)
     UITree_Free(tree);
 }
 
+void
+test_mounted_component_inherits_container_hidden(void)
+{
+    struct UITree* tree = UITree_New(0);
+    struct UITreeNodeSpec spec;
+    int32_t gameframe;
+    int32_t side_slot;
+    int32_t side_root;
+    int32_t account_slot;
+    int32_t account_root;
+    int32_t account_hook;
+
+    printf("TEST: mounted component inherits container hidden\n");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = (161 << 16) | 0;
+    gameframe = UITree_Push(tree, -1, &spec);
+
+    spec.component_id = (161 << 16) | 78;
+    side_slot = UITree_Push(tree, gameframe, &spec);
+
+    spec.component_id = (629 << 16) | 0;
+    side_root = UITree_Push(tree, -1, &spec);
+
+    spec.component_id = (629 << 16) | 43;
+    account_slot = UITree_Push(tree, side_root, &spec);
+
+    spec.component_id = (712 << 16) | 0;
+    account_root = UITree_Push(tree, -1, &spec);
+
+    spec.type = UIELEM_RS_TEXT;
+    spec.component_id = (712 << 16) | 2;
+    account_hook = UITree_Push(tree, account_root, &spec);
+
+    TEST_ASSERT(
+        gameframe >= 0 && side_slot >= 0 && side_root >= 0 && account_slot >= 0 &&
+            account_root >= 0 && account_hook >= 0,
+        "nested mounted fixture builds");
+    UITree_InterfaceParentSet(tree, (161 << 16) | 78, 629, 1);
+    UITree_InterfaceParentSet(tree, (629 << 16) | 43, 712, 1);
+
+    TEST_ASSERT(
+        !UITree_ComponentOrAncestorHidden(tree, (712 << 16) | 2),
+        "visible mount chain leaves child visible");
+
+    UITree_CompSetHide(tree, side_slot, 1);
+    TEST_ASSERT(
+        UITree_ComponentOrAncestorHidden(tree, (712 << 16) | 2),
+        "hidden outer mount container hides nested interface child");
+
+    UITree_CompSetHide(tree, side_slot, 0);
+    UITree_CompSetHide(tree, account_slot, 1);
+    TEST_ASSERT(
+        UITree_ComponentOrAncestorHidden(tree, (712 << 16) | 2),
+        "hidden inner mount container hides mounted interface child");
+
+    UITree_CompSetHide(tree, account_slot, 0);
+    UITree_CompSetHide(tree, account_root, 1);
+    TEST_ASSERT(
+        UITree_ComponentOrAncestorHidden(tree, (712 << 16) | 2),
+        "pack-local hidden ancestor still hides child");
+
+    UITree_Free(tree);
+}
+
+/*
+ * A click resolves its hook UP the tree: a leaf with no onOp/onClick of its
+ * own runs the nearest ancestor's operation hook, and the row is reported
+ * under that ancestor's component id -- a dynamic child of a hooked
+ * container (an inventory cell, the compass dot's parent) fires the
+ * container's script. onOp outranks onClick on the same node; a node with no
+ * hook at all is walked through to the next ancestor that has one.
+ */
+void
+test_click_hook_inherits_nearest_parent(void)
+{
+    struct UITree* tree = UITree_New(0);
+    struct UITreeNodeSpec spec;
+    int32_t root;
+    int32_t target;
+    int32_t child;
+    int hook_component = -1;
+
+    printf("TEST: a click hook resolves to the nearest hooked ancestor\n");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = (505 << 16) | 0;
+    root = UITree_Push(tree, -1, &spec);
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_RECT;
+    spec.component_id = (505 << 16) | 1;
+    target = UITree_Push(tree, root, &spec);
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_RECT;
+    spec.component_id = (505 << 16) | 2;
+    child = UITree_Push(tree, target, &spec);
+    TEST_ASSERT(root >= 0 && target >= 0 && child >= 0, "click hook fixture");
+    UITree_HookWriteAt(tree, root, UITREE_HOOK_ON_CLICK, 610, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, target, UITREE_HOOK_ON_OP, 611, NULL, 0, 0, NULL, 0);
+    UITree_SyncHookMembership(tree, root);
+    UITree_SyncHookMembership(tree, target);
+
+    TEST_ASSERT(
+        UITree_ResolveClickHook(tree, child, &hook_component).script_id == 611 &&
+            hook_component == UITree_CompComponentId(tree, target),
+        "a child normally inherits its nearest parent's operation hook");
+    TEST_ASSERT(
+        UITree_ResolveClickHook(tree, root, &hook_component).script_id == 610 &&
+            hook_component == UITree_CompComponentId(tree, root),
+        "a node with only an onClick answers with that");
+
+    UITree_HookWriteAt(tree, target, UITREE_HOOK_ON_OP, 0, NULL, 0, 0, NULL, 0);
+    UITree_SyncHookMembership(tree, target);
+    TEST_ASSERT(
+        UITree_ResolveClickHook(tree, child, &hook_component).script_id == 610 &&
+            hook_component == UITree_CompComponentId(tree, root),
+        "with the parent's hook gone the walk continues to the outer ancestor");
+
+    UITree_Free(tree);
+}
+
 /* Compass-shaped case: gameframe dynamic child keeps on_op when a sibling
  * pack (bank) is cleared — the live failure was menu ops without on_op. */
 void
@@ -248,7 +366,6 @@ test_clear_hooks_preserves_sibling_on_op(void)
     int32_t panel;
     int32_t leaf;
     int32_t hover_only;
-    struct UITreeRuntimeHooks* hooks;
 
     printf("TEST: clear hooks preserves sibling on_op\n");
 
@@ -272,12 +389,15 @@ test_clear_hooks_preserves_sibling_on_op(void)
     compass = UITree_CcCreate(tree, compass_parent, (161 << 16) | 31, 4, 1);
     TEST_ASSERT(compass >= 0, "compass dot child");
     TEST_ASSERT(
-        tree->components[compass].component_id == ((161 << 16) | 0x8001),
+        UITree_CompComponentId(tree, compass) == ((161 << 16) | 0x8001),
         "compass id is 161:0x8001");
-    hooks = UITree_HooksMut(&tree->components[compass]);
-    hooks->on_op.script_id = 1050;
-    strncpy(UITree_MenuOptionsMut(&tree->components[compass])->ops[0], "Look North",
-            UITREE_MENU_OPTION_LEN - 1);
+    UITree_HookWriteAt(tree, compass, UITREE_HOOK_ON_OP, 1050, NULL, 0, 0, NULL, 0);
+    {
+        struct UITreeMenuOptions ops_edit;
+        UITree_MenuOptionsGet(tree, compass, &ops_edit);
+        UITree_StringSetC(&ops_edit.ops[0], "Look North");
+        UITree_MenuOptionsSet(tree, compass, &ops_edit);
+    }
     UITree_SyncHookMembership(tree, compass);
 
     memset(&spec, 0, sizeof(spec));
@@ -291,9 +411,8 @@ test_clear_hooks_preserves_sibling_on_op(void)
     spec.component_id = (12 << 16) | 1;
     leaf = UITree_Push(tree, panel, &spec);
     TEST_ASSERT(leaf >= 0, "bank leaf");
-    hooks = UITree_HooksMut(&tree->components[leaf]);
-    hooks->on_timer.script_id = 99;
-    hooks->on_click.script_id = 88;
+    UITree_HookWriteAt(tree, leaf, UITREE_HOOK_ON_TIMER, 99, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, leaf, UITREE_HOOK_ON_CLICK, 88, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, leaf);
 
     /*
@@ -308,38 +427,35 @@ test_clear_hooks_preserves_sibling_on_op(void)
     spec.component_id = (12 << 16) | 2;
     hover_only = UITree_Push(tree, panel, &spec);
     TEST_ASSERT(hover_only >= 0, "hover-only label");
-    hooks = UITree_HooksMut(&tree->components[hover_only]);
-    hooks->on_mouse_over.script_id = 45;
-    hooks->on_mouse_leave.script_id = 45;
-    hooks->on_timer.script_id = 77;
+    UITree_HookWriteAt(tree, hover_only, UITREE_HOOK_ON_MOUSE_OVER, 45, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, hover_only, UITREE_HOOK_ON_MOUSE_LEAVE, 45, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, hover_only, UITREE_HOOK_ON_TIMER, 77, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, hover_only);
 
     clear_reactive_hooks_for_group(tree, 12);
 
     TEST_ASSERT(
-        tree->components[hover_only].runtime_hooks != NULL,
-        "a hover-only label keeps its hook block through a clear");
+        UITree_CompHooks(tree, hover_only) != 0,
+        "a hover-only label keeps its hooks through a clear");
     TEST_ASSERT(
-        tree->components[hover_only].runtime_hooks->on_mouse_over.script_id == 45 &&
-            tree->components[hover_only].runtime_hooks->on_mouse_leave.script_id == 45,
+        UITree_Hook(tree, hover_only, UITREE_HOOK_ON_MOUSE_OVER).script_id == 45 &&
+            UITree_Hook(tree, hover_only, UITREE_HOOK_ON_MOUSE_LEAVE).script_id == 45,
         "and keeps both hover hooks");
     TEST_ASSERT(
-        tree->components[hover_only].runtime_hooks->on_timer.script_id == 0,
+        !UITree_HasHook(tree, hover_only, UITREE_HOOK_ON_TIMER),
         "while still losing its reactive on_timer");
 
     TEST_ASSERT(
-        tree->components[compass].runtime_hooks != NULL &&
-            tree->components[compass].runtime_hooks->on_op.script_id == 1050,
+        UITree_Hook(tree, compass, UITREE_HOOK_ON_OP).script_id == 1050,
         "compass on_op survives sibling pack clear");
     TEST_ASSERT(
-        UITree_MenuOptions(&tree->components[compass])->ops[0][0] != '\0',
+        UITree_MenuOp(tree, compass, 0).len != 0,
         "compass Look North op text still present");
     TEST_ASSERT(
-        tree->components[leaf].runtime_hooks != NULL &&
-            tree->components[leaf].runtime_hooks->on_click.script_id == 88,
+        UITree_Hook(tree, leaf, UITREE_HOOK_ON_CLICK).script_id == 88,
         "bank on_click kept");
     TEST_ASSERT(
-        tree->components[leaf].runtime_hooks->on_timer.script_id == 0,
+        !UITree_HasHook(tree, leaf, UITREE_HOOK_ON_TIMER),
         "bank on_timer cleared");
     TEST_ASSERT(tree->timer_hooks.count == 0, "timer live set empty after clear");
 
@@ -354,18 +470,22 @@ count_live_with_component_id(
     int n = 0;
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        if( tree->components[i].freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
-        if( tree->components[i].component_id == component_id )
+        if( UITree_CompComponentId(tree, i) == component_id )
             n++;
     }
     return n;
 }
 
-/* chatmodal close/replace must reclaim dialogue packs so remount cannot
- * keep a hidden copy whose string shadows FindByComponentId / ApplyText. */
+/* Close and replace reclaim the outgoing group at EVERY mount slot (the
+ * reference client's rule: unload unless the same group is being remounted),
+ * so a remount cannot keep a hidden copy whose string shadows
+ * FindByComponentId / ApplyText. Dialogue packs alternating in the chatbox
+ * modal are where that shadowing was first seen; the slot below stands in for
+ * any of them. */
 void
-test_chatmodal_reclaim_no_shadow_text(void)
+test_mount_slot_reclaim_no_shadow_text(void)
 {
     struct UITree* tree = UITree_New(0);
     struct UITreeNodeSpec spec;
@@ -376,16 +496,18 @@ test_chatmodal_reclaim_no_shadow_text(void)
     int const group_a = 231;
     int const group_b = 217;
     int const text_cid = (group_a << 16) | 4;
+    /* Any mount slot: the rule no longer names one. */
+    int const mount_slot_uid = (162 << 16) | 567;
 
-    printf("TEST: chatmodal reclaim — no shadowed dialogue text\n");
+    printf("TEST: mount-slot reclaim — no shadowed pack text\n");
 
     memset(&spec, 0, sizeof(spec));
     spec.type = UIELEM_RS_LAYER;
-    spec.component_id = UITREE_CHATBOX_CHATMODAL_UID;
+    spec.component_id = mount_slot_uid;
     spec.width = 479;
     spec.height = 96;
     slot = UITree_Push(tree, -1, &spec);
-    TEST_ASSERT(slot >= 0, "chatmodal slot");
+    TEST_ASSERT(slot >= 0, "mount slot");
 
     memset(&spec, 0, sizeof(spec));
     spec.type = UIELEM_RS_LAYER;
@@ -406,12 +528,12 @@ test_chatmodal_reclaim_no_shadow_text(void)
     TEST_ASSERT(text_a >= 0, "dialogue A name text");
     TEST_ASSERT(UITree_ApplyText(tree, text_cid, "stuck-name"), "set stuck text");
     TEST_ASSERT(
-        tree->components[text_a].u.rs_text.text &&
-            strcmp(tree->components[text_a].u.rs_text.text, "stuck-name") == 0,
+        UITree_CompRsText(tree, text_a)->text &&
+            strcmp(UITree_CompRsText(tree, text_a)->text, "stuck-name") == 0,
         "stuck text applied");
     TEST_ASSERT(count_live_with_component_id(tree, text_cid) == 1, "one live A name");
 
-    /* Replace A with B under chatmodal — reclaim A (not hide). */
+    /* Replace A with B in the slot — reclaim A (not hide). */
     UITree_ReclaimInterfaceGroup(tree, group_a);
     TEST_ASSERT(!UITree_GroupPresent(tree, group_a), "group A gone after reclaim");
     TEST_ASSERT(count_live_with_component_id(tree, text_cid) == 0, "no live A name");
@@ -449,15 +571,234 @@ test_chatmodal_reclaim_no_shadow_text(void)
         UITree_FindByComponentId(tree, text_cid) == text_a,
         "FindById hits remounted node");
     {
-        char const* t = tree->components[text_a].u.rs_text.text;
+        char const* t = UITree_CompRsText(tree, text_a)->text;
         TEST_ASSERT(!t || t[0] == '\0', "remount text empty until ApplyText");
     }
     TEST_ASSERT(UITree_ApplyText(tree, text_cid, "fresh-name"), "apply fresh");
     TEST_ASSERT(
-        tree->components[text_a].u.rs_text.text &&
-            strcmp(tree->components[text_a].u.rs_text.text, "fresh-name") == 0,
+        UITree_CompRsText(tree, text_a)->text &&
+            strcmp(UITree_CompRsText(tree, text_a)->text, "fresh-name") == 0,
         "ApplyText lands on remounted node");
     TEST_ASSERT(count_live_with_component_id(tree, text_cid) == 1, "still one live A name");
+
+    UITree_Free(tree);
+}
+
+/*
+ * The "Please wait..." latch a clicked resume-pausebutton sets.
+ *
+ * The reference replaces that ONE component's text at draw time until the
+ * server answers (class163, reading class545.field6272), so the page it is
+ * still holding is untouched and comes back the moment the latch is dropped.
+ * The three things that have to hold:
+ *
+ *   - the latched node draws "Please wait..." in its own colour, and nothing
+ *     else in the tree changes;
+ *   - the text underneath survives, because the latch is a substitution;
+ *   - a latch on a node that has been reclaimed names nobody, so a remount
+ *     cannot leave a dialogue saying "Please wait..." at a page that arrived.
+ */
+void
+test_pause_pending_please_wait(void)
+{
+    struct UITree* tree = UITree_New(0);
+    struct UITreeNodeSpec spec;
+    struct UITreeEmitDesc desc;
+    int32_t root;
+    int32_t continue_node;
+    int32_t body_node;
+    int const group = 231;
+    int const continue_cid = (group << 16) | 5;
+    int const body_cid = (group << 16) | 6;
+
+    printf("TEST: pausebutton latch — \"Please wait...\"\n");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = (group << 16) | 0;
+    spec.width = 479;
+    spec.height = 96;
+    root = UITree_Push(tree, -1, &spec);
+    TEST_ASSERT(root >= 0, "dialogue root");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_TEXT;
+    spec.component_id = body_cid;
+    spec.width = 380;
+    spec.height = 67;
+    spec.u.rs_text.font_id = 1;
+    spec.u.rs_text.color = 0x000000;
+    spec.u.rs_text.text = "Hello there, adventurer!";
+    body_node = UITree_Push(tree, root, &spec);
+    TEST_ASSERT(body_node >= 0, "dialogue body");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_TEXT;
+    spec.component_id = continue_cid;
+    spec.width = 380;
+    spec.height = 20;
+    spec.u.rs_text.font_id = 1;
+    spec.u.rs_text.color = 0x0000FF;
+    spec.u.rs_text.text = "Click here to continue";
+    continue_node = UITree_Push(tree, root, &spec);
+    TEST_ASSERT(continue_node >= 0, "continue prompt");
+    /* The prompt is a hovered one: that is when it is clicked, and the hover
+     * colour is one of the two things the substitution drops. */
+    UITree_CompSetOverColor(tree, continue_node, 0xFFFFFF);
+
+    TEST_ASSERT(!UITree_PausePendingActive(tree), "nothing pending on a fresh tree");
+    memset(&desc, 0, sizeof(desc));
+    TEST_ASSERT(
+        UITree_EmitFill(tree, NULL, continue_node, continue_node,
+                        continue_cid, &g_test_emit_text, &desc),
+        "the prompt draws before the click");
+    TEST_ASSERT(
+        strcmp(desc.text, "Click here to continue") == 0,
+        "before the click the prompt says what the server wrote");
+    TEST_ASSERT(desc.color == 0xFFFFFF, "and takes its hover colour");
+
+    UITree_SetPausePending(tree, continue_cid);
+    TEST_ASSERT(UITree_PausePendingActive(tree), "the click latches");
+    TEST_ASSERT(
+        UITree_PausePendingIndex(tree) == continue_node, "the latch names the clicked node");
+
+    memset(&desc, 0, sizeof(desc));
+    TEST_ASSERT(
+        UITree_EmitFill(tree, NULL, continue_node, continue_node,
+                        continue_cid, &g_test_emit_text, &desc),
+        "the latched prompt still draws");
+    TEST_ASSERT(strcmp(desc.text, "Please wait...") == 0, "the latched prompt waits");
+    TEST_ASSERT(desc.color == 0x0000FF, "waiting drops the hover colour for its own");
+    TEST_ASSERT(
+        UITree_CompRsText(tree, continue_node)->text &&
+            strcmp(UITree_CompRsText(tree, continue_node)->text, "Click here to continue") == 0,
+        "the latch is a substitution, not a write");
+
+    /* One node, not the dialogue. */
+    memset(&desc, 0, sizeof(desc));
+    TEST_ASSERT(
+        UITree_EmitFill(tree, NULL, body_node, body_node, -1, &g_test_emit_text, &desc),
+        "the body still draws");
+    TEST_ASSERT(
+        strcmp(desc.text, "Hello there, adventurer!") == 0, "the page itself does not wait");
+
+    /* Dropping the latch gives the prompt back without a remount. */
+    UITree_SetPausePending(tree, -1);
+    TEST_ASSERT(!UITree_PausePendingActive(tree), "the latch drops");
+    memset(&desc, 0, sizeof(desc));
+    TEST_ASSERT(
+        UITree_EmitFill(tree, NULL, continue_node, continue_node, -1, &g_test_emit_text, &desc),
+        "the prompt draws again");
+    TEST_ASSERT(
+        strcmp(desc.text, "Click here to continue") == 0, "and says what it said before");
+
+    /* A latched node that is reclaimed names nobody: the next page's prompt
+     * occupies the same slot and the same component id, and must not inherit
+     * the wait. */
+    UITree_SetPausePending(tree, continue_cid);
+    TEST_ASSERT(UITree_PausePendingActive(tree), "latched again");
+    UITree_ReclaimInterfaceGroup(tree, group);
+    TEST_ASSERT(!UITree_PausePendingActive(tree), "a reclaimed latch names nobody");
+
+    UITree_Free(tree);
+}
+
+/*
+ * Closing a tab takes the panel mounted INSIDE it with it — the mount record
+ * as well as the nodes.
+ *
+ * The shape is the one the gameframe login burst produces every time: the
+ * enum mounts `side_journal` (629) into the sidebar's tab slot, 629's own
+ * `[if_open]` mounts `account_summary_sidepanel` (712) into 629's
+ * `tab_container`, and a tick later the tutorial's tab table closes the slot
+ * again because a fresh account has not earned the quest tab yet.
+ *
+ * The reclaim frees 712's nodes with 629's subtree, so what is left to get
+ * wrong is the bookkeeping: a surviving `interface_parents` record for 712
+ * makes UITree_InterfaceParentIsMountedGroup answer "live", and
+ * uitree_builder_hide_unmounted_spillover then refuses to hide the copy the
+ * CS2 runtime bakes the next time a script addresses 712 — which is a tree
+ * root, so it draws at the canvas origin over whatever is there.
+ */
+void
+test_reclaim_drops_nested_mount_records(void)
+{
+    struct UITree* tree = UITree_New(0);
+    struct UITreeNodeSpec spec;
+    int32_t tab_slot;
+    int32_t journal_root;
+    int32_t tab_container;
+    int32_t summary_root;
+    int const gameframe_group = 161;
+    int const journal_group = 629;
+    int const summary_group = 712;
+    int const tab_slot_uid = (gameframe_group << 16) | 61;
+    int const tab_container_uid = (journal_group << 16) | 43;
+
+    printf("TEST: reclaim drops the mounts nested inside the closed group\n");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = tab_slot_uid;
+    spec.width = 190;
+    spec.height = 261;
+    tab_slot = UITree_Push(tree, -1, &spec);
+    TEST_ASSERT(tab_slot >= 0, "sidebar tab slot");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = (journal_group << 16) | 0;
+    spec.width = 190;
+    spec.height = 261;
+    journal_root = UITree_Push(tree, tab_slot, &spec);
+    TEST_ASSERT(journal_root >= 0, "journal root");
+    (void)UITree_InterfaceParentSet(tree, tab_slot_uid, journal_group, 1);
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = tab_container_uid;
+    spec.width = 184;
+    spec.height = 233;
+    tab_container = UITree_Push(tree, journal_root, &spec);
+    TEST_ASSERT(tab_container >= 0, "journal tab container");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = (summary_group << 16) | 0;
+    spec.width = 184;
+    spec.height = 233;
+    summary_root = UITree_Push(tree, tab_container, &spec);
+    TEST_ASSERT(summary_root >= 0, "summary panel root");
+    (void)UITree_InterfaceParentSet(tree, tab_container_uid, summary_group, 1);
+
+    TEST_ASSERT(
+        UITree_InterfaceParentIsMountedGroup(tree, summary_group),
+        "summary panel is mounted before the close");
+
+    TEST_ASSERT(UITree_GroupCloseSerial(tree, journal_group) == 0, "journal never closed yet");
+
+    /* IF_CLOSESUB on the tab slot: reclaim the group, then drop the slot's own
+     * record — the order app_boot's close path uses. */
+    UITree_ReclaimInterfaceGroup(tree, journal_group);
+    UITree_InterfaceParentClear(tree, tab_slot_uid);
+
+    /* Both groups are unloaded by the one close, and nothing else is: a model
+     * set on either before the close must not come back (app_if_forget_closed). */
+    TEST_ASSERT(tree->group_close_serial == 1, "one close counted");
+    TEST_ASSERT(UITree_GroupCloseSerial(tree, journal_group) == 1, "journal stamped closed");
+    TEST_ASSERT(UITree_GroupCloseSerial(tree, summary_group) == 1, "nested summary stamped closed");
+    TEST_ASSERT(UITree_GroupCloseSerial(tree, gameframe_group) == 0, "the gameframe stays loaded");
+
+    TEST_ASSERT(!UITree_GroupPresent(tree, journal_group), "journal gone");
+    TEST_ASSERT(!UITree_GroupPresent(tree, summary_group), "summary nodes gone");
+    TEST_ASSERT(
+        !UITree_InterfaceParentIsMountedGroup(tree, journal_group),
+        "journal mount record gone");
+    TEST_ASSERT(
+        !UITree_InterfaceParentIsMountedGroup(tree, summary_group),
+        "summary mount record gone — nothing claims it is still on screen");
+    TEST_ASSERT(tree->interface_parent_count == 0, "no mount records left at all");
+    TEST_ASSERT(UITree_CompFreed(tree, tab_slot) == 0, "the slot itself survives");
 
     UITree_Free(tree);
 }

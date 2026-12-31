@@ -1,4 +1,5 @@
 #include "dat1_config_idk.h"
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
@@ -13,16 +14,16 @@
 //     this.models = new Int32Array(count);
 
 //     for (let i: number = 0; i < count; i++) {
-//         this.models[i] = dat.g2();
+//         this.models[i] = dat.g2_12();
 //     }
 // } else if (code === 3) {
 //     this.disable = true;
 // } else if (code >= 40 && code < 50) {
-//     this.recol_s[code - 40] = dat.g2();
+//     this.recol_s[code - 40] = dat.g2_12();
 // } else if (code >= 50 && code < 60) {
-//     this.recol_d[code - 50] = dat.g2();
+//     this.recol_d[code - 50] = dat.g2_12();
 // } else if (code >= 60 && code < 70) {
-//     this.heads[code - 60] = dat.g2();
+//     this.heads[code - 60] = dat.g2_12();
 // } else {
 //     console.log('Error unrecognised config code: ', code);
 // }
@@ -37,10 +38,8 @@ bool
 RSCache_Dat1ConfigIdkDecodeOp(
     struct RSCache_Dat1ConfigIdk* idk,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* dat1 idk has no era-dependent opcode. */
 
     switch( opcode )
     {
@@ -49,24 +48,24 @@ RSCache_Dat1ConfigIdkDecodeOp(
         break;
     case 2:
         idk->models_count = g1(buffer);
-        idk->models = malloc(idk->models_count * sizeof(int));
+        idk->models = RSCACHE_MALLOC(idk->models_count * sizeof(int));
         memset(idk->models, 0, idk->models_count * sizeof(int));
         for( int i = 0; i < idk->models_count; i++ )
         {
-            idk->models[i] = g2(buffer);
+            idk->models[i] = g2_12(buffer);
         }
         break;
     case 3:
         idk->disable = true;
         break;
     case 40 ... 49:
-        idk->recol_s[opcode - 40] = g2(buffer);
+        idk->recol_s[opcode - 40] = g2_12(buffer);
         break;
     case 50 ... 59:
-        idk->recol_d[opcode - 50] = g2(buffer);
+        idk->recol_d[opcode - 50] = g2_12(buffer);
         break;
     case 60 ... 69:
-        idk->heads[opcode - 60] = g2(buffer);
+        idk->heads[opcode - 60] = g2_12(buffer);
         break;
     default:
         return false;
@@ -86,7 +85,7 @@ RSCache_Dat1ConfigIdkDecodeOp(
 static struct RSCache_Dat1ConfigIdk*
 decode_idk(struct RSCache_Buffer* inb)
 {
-    struct RSCache_Dat1ConfigIdk* idk = malloc(sizeof(struct RSCache_Dat1ConfigIdk));
+    struct RSCache_Dat1ConfigIdk* idk = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1ConfigIdk));
 
     RSCache_Dat1ConfigIdkInit(idk);
 
@@ -107,7 +106,7 @@ decode_idk(struct RSCache_Buffer* inb)
             break;
         }
 
-        if( !RSCache_Dat1ConfigIdkDecodeOp(idk, opcode, &buffer, 0) )
+        if( !RSCache_Dat1ConfigIdkDecodeOp(idk, opcode, &buffer) )
         {
             /* The records are one concatenated stream, so an unknown opcode
              * loses every id after this one, not just this one. */
@@ -125,7 +124,7 @@ RSCache_Dat1ConfigIdkListNewDecode(
     void* jagfile_idkdat_data,
     int jagfile_idkdat_data_size)
 {
-    struct RSCache_Dat1ConfigIdkList* idk_list = malloc(sizeof(struct RSCache_Dat1ConfigIdkList));
+    struct RSCache_Dat1ConfigIdkList* idk_list = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1ConfigIdkList));
     memset(idk_list, 0, sizeof(struct RSCache_Dat1ConfigIdkList));
 
     struct RSCache_Buffer buffer;
@@ -134,8 +133,8 @@ RSCache_Dat1ConfigIdkListNewDecode(
         (uint8_t*)(jagfile_idkdat_data),
         (uint32_t)(jagfile_idkdat_data_size));
 
-    int idk_count = g2(&buffer);
-    idk_list->idks = malloc(idk_count * sizeof(struct RSCache_Dat1ConfigIdk*));
+    int idk_count = g2_12(&buffer);
+    idk_list->idks = RSCACHE_MALLOC(idk_count * sizeof(struct RSCache_Dat1ConfigIdk*));
     memset(idk_list->idks, 0, idk_count * sizeof(struct RSCache_Dat1ConfigIdk*));
 
     idk_list->idks_count = idk_count;
@@ -158,7 +157,7 @@ RSCache_Dat1ConfigIdkFreeInplace(struct RSCache_Dat1ConfigIdk* idk)
 {
     if( !idk )
         return;
-    free(idk->models);
+    RSCACHE_FREE(idk->models);
     idk->models = NULL;
     idk->models_count = 0;
 }
@@ -169,7 +168,7 @@ RSCache_Dat1ConfigIdkFree(struct RSCache_Dat1ConfigIdk* idk)
     if( !idk )
         return;
     RSCache_Dat1ConfigIdkFreeInplace(idk);
-    free(idk);
+    RSCACHE_FREE(idk);
 }
 uint32_t
 RSCache_Dat1ConfigIdkEncodeBound(const struct RSCache_Dat1ConfigIdk* idk)
@@ -177,8 +176,7 @@ RSCache_Dat1ConfigIdkEncodeBound(const struct RSCache_Dat1ConfigIdk* idk)
     /* type, disable, terminator, plus the three ten-slot tables and the models. */
     uint32_t need = 8u + 30u * 3u;
 
-    if( !idk )
-        return need;
+    assert(idk);
     return need + (uint32_t)idk->models_count * 2u + 2u;
 }
 
@@ -191,8 +189,8 @@ RSCache_Dat1ConfigIdkEncode(
     struct RSCache_Buffer buffer;
     int i;
 
-    if( !idk || !out )
-        return 0;
+    assert(idk);
+    assert(out);
     if( out_capacity < RSCache_Dat1ConfigIdkEncodeBound(idk) )
         return 0;
     RSCache_BufferInit(&buffer, out, out_capacity);
@@ -221,7 +219,7 @@ RSCache_Dat1ConfigIdkEncode(
 
             p1(&buffer, idk->models_count);
             for( m = 0; m < idk->models_count; m++ )
-                p2(&buffer, idk->models[m]);
+                p2_12(&buffer, idk->models[m]);
         }
         else if( opcode == 3 )
         {
@@ -229,15 +227,15 @@ RSCache_Dat1ConfigIdkEncode(
         }
         else if( opcode >= 40 && opcode < 50 )
         {
-            p2(&buffer, idk->recol_s[opcode - 40]);
+            p2_12(&buffer, idk->recol_s[opcode - 40]);
         }
         else if( opcode >= 50 && opcode < 60 )
         {
-            p2(&buffer, idk->recol_d[opcode - 50]);
+            p2_12(&buffer, idk->recol_d[opcode - 50]);
         }
         else if( opcode >= 60 && opcode < 70 )
         {
-            p2(&buffer, idk->heads[opcode - 60]);
+            p2_12(&buffer, idk->heads[opcode - 60]);
         }
         else
         {

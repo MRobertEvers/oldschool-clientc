@@ -7,15 +7,12 @@
  *       game/outgoing/codec/interfaces/IfOpenTopEncoder.kt
  *
  *   rev 221 / 225 / 236                buffer.p2(message.interfaceId)
- *   rev 222 / 226 / 235 / 238          buffer.p2Alt3(message.interfaceId)
+ *   rev 222 / 226 / 235 / 238          buffer.p2_21_add128(message.interfaceId)
  *   rev 223-224 / 227-230 /
- *       232-234 / 237                  buffer.p2Alt1(message.interfaceId)
- *   rev 231 / 239                      buffer.p2Alt2(message.interfaceId)
+ *       232-234 / 237                  buffer.p2_21(message.interfaceId)
+ *   rev 231 / 239                      buffer.p2_12_add128(message.interfaceId)
  *
- * Read out of the vendored tree, not from memory. The four layouts and their
- * revision sets agree with gen/packet_versions.txt rows 410-413, which are
- * derived independently by content-hashing the same Kotlin — the numbers here
- * come from that ledger rather than being allocated in this file.
+ * Read out of the vendored tree, not from memory.
  *
  * One function per layout, and it runs in whichever direction the executor is
  * in — so the server's writer and the client's reader cannot be two different
@@ -25,25 +22,25 @@
 void
 packet_if_opentop_v1_out(RsprotExec *x, MsgIfOpenTop *m)
 {
-    RSPROT_U2(x, m->interface_id);
+    RSPROT_U2_12(x, m->interface_id);
 }
 
 void
 packet_if_opentop_v2_out(RsprotExec *x, MsgIfOpenTop *m)
 {
-    RSPROT_U2_ALT3(x, m->interface_id);
+    RSPROT_U2_21_ADD128(x, m->interface_id);
 }
 
 void
 packet_if_opentop_v3_out(RsprotExec *x, MsgIfOpenTop *m)
 {
-    RSPROT_U2_ALT1(x, m->interface_id);
+    RSPROT_U2_21(x, m->interface_id);
 }
 
 void
 packet_if_opentop_v4_out(RsprotExec *x, MsgIfOpenTop *m)
 {
-    RSPROT_U2_ALT2(x, m->interface_id);
+    RSPROT_U2_12_ADD128(x, m->interface_id);
 }
 
 /*
@@ -56,20 +53,37 @@ packet_if_opentop_v4_out(RsprotExec *x, MsgIfOpenTop *m)
  * Order does not matter — rsprot_version_pick is a linear scan — but the rows
  * are kept in ascending revision order so a gap is visible by eye.
  */
+/* osrsm242 -- the Android 242.3 client (Old School mobile). */
+void
+packet_if_opentop_osrsm242_out(RsprotExec *x, MsgIfOpenTop *m)
+{
+    RSPROT_U2_12(x, m->interface_id);
+}
+
 const RsprotVersionRange rsprot_if_opentop_out[] = {
-    { 221, 221, (RsprotCodecFn)packet_if_opentop_v1_out },
-    { 222, 222, (RsprotCodecFn)packet_if_opentop_v2_out },
-    { 223, 224, (RsprotCodecFn)packet_if_opentop_v3_out },
-    { 225, 225, (RsprotCodecFn)packet_if_opentop_v1_out },
-    { 226, 226, (RsprotCodecFn)packet_if_opentop_v2_out },
-    { 227, 230, (RsprotCodecFn)packet_if_opentop_v3_out },
-    { 231, 231, (RsprotCodecFn)packet_if_opentop_v4_out },
-    { 232, 234, (RsprotCodecFn)packet_if_opentop_v3_out },
-    { 235, 235, (RsprotCodecFn)packet_if_opentop_v2_out },
-    { 236, 236, (RsprotCodecFn)packet_if_opentop_v1_out },
-    { 237, 237, (RsprotCodecFn)packet_if_opentop_v3_out },
-    { 238, 238, (RsprotCodecFn)packet_if_opentop_v2_out },
-    { 239, 239, (RsprotCodecFn)packet_if_opentop_v4_out },
+    /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_opentop_v3_out },
+    { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_opentop_v1_out },
+    { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_opentop_v2_out },
+    { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(224), (RsprotCodecFn)packet_if_opentop_v3_out },
+    { RSPROT_OSRS_ID(225), RSPROT_OSRS_ID(225), (RsprotCodecFn)packet_if_opentop_v1_out },
+    { RSPROT_OSRS_ID(226), RSPROT_OSRS_ID(226), (RsprotCodecFn)packet_if_opentop_v2_out },
+    { RSPROT_OSRS_ID(227), RSPROT_OSRS_ID(230), (RsprotCodecFn)packet_if_opentop_v3_out },
+    { RSPROT_OSRS_ID(231), RSPROT_OSRS_ID(231), (RsprotCodecFn)packet_if_opentop_v4_out },
+    { RSPROT_OSRS_ID(232), RSPROT_OSRS_ID(234), (RsprotCodecFn)packet_if_opentop_v3_out },
+    { RSPROT_OSRS_ID(235), RSPROT_OSRS_ID(235), (RsprotCodecFn)packet_if_opentop_v2_out },
+    { RSPROT_OSRS_ID(236), RSPROT_OSRS_ID(236), (RsprotCodecFn)packet_if_opentop_v1_out },
+    { RSPROT_OSRS_ID(237), RSPROT_OSRS_ID(237), (RsprotCodecFn)packet_if_opentop_v3_out },
+    { RSPROT_OSRS_ID(238), RSPROT_OSRS_ID(238), (RsprotCodecFn)packet_if_opentop_v2_out },
+    { RSPROT_OSRS_ID(239), RSPROT_OSRS_ID(239), (RsprotCodecFn)packet_if_opentop_v4_out },
+    /* 240 (RSProx osrs-240, IfOpenTopDecoder): g2_21_add128 -- v2, again. */
+    { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(240), (RsprotCodecFn)packet_if_opentop_v2_out },
+    /* 241 (RSProx osrs-241, IfOpenTopDecoder): decode body unchanged from 239. */
+    { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_opentop_v4_out },
+    /* 243 (RSProx osrs-243, IfOpenTopDecoder): g2_21_add128 -- v2. */
+    { RSPROT_OSRS_ID(243), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_if_opentop_v2_out },
+    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_opentop_v2_out },
+    { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_opentop_osrsm242_out },
 };
 
 const int rsprot_if_opentop_out_count =

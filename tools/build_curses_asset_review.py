@@ -7,7 +7,7 @@ tree or a ledger, so it is safe to re-run at any point in the port.
 Two sources are rendered side by side on purpose:
 
   rev558  cache.rs558_20091209_ancientcurses  — the authentic Dec-2009 curses
-  osrs239 OSRS-Content/osrs239-content        — the Ruinous Powers set already
+  osrs239 OSRS-Content/osrs-content        — the Ruinous Powers set already
                                                 shipping in the target cache
 
 Sprites come out of `cachepack unpack --assets=sprites` as BMP plus a
@@ -27,6 +27,10 @@ import csv
 import re
 from pathlib import Path
 
+import config_text
+import content_layout
+import name_ids
+
 try:
     from PIL import Image, ImageDraw
 except ImportError:  # pragma: no cover
@@ -40,7 +44,7 @@ RS558_ICONS_A = range(2321, 2347)
 RS558_ICONS_B = range(2347, 2373)
 
 # The osrs239 Ruinous Powers icons, already unpacked in the content tree.
-OSRS239_SPRITES = ROOT / "OSRS-Content/osrs239-content/sprites"
+OSRS239_SPRITES = ROOT / "OSRS-Content/osrs-content/sprites"
 OSRS239_ICON_SETS = ("icon_prayer_zaros01_30x30", "icon_prayer_zaros02_30x30")
 
 # Curse spotanim block, contiguous in the rev558 cache with no gaps.
@@ -135,13 +139,14 @@ def contact_sheet(
 
 
 def parse_config_block(path: Path, prefix: str, ids: range) -> dict[int, dict]:
-    """Read `[<prefix>_<id>]` records out of an unpacked configs/all.<type> file."""
+    """Read `[<prefix>_<id>]` records out of `cachepack unpack`'s dump of one type
+    (<recon>/scripts/_unpack/osrs243/all.<type>: content_layout.unpack_dir)."""
     if not path.is_file():
         return {}
     records: dict[int, dict] = {}
     current: int | None = None
     header = re.compile(rf"^\[{re.escape(prefix)}_(\d+)\]$")
-    for line in path.read_text().splitlines():
+    for line in config_text.read_lines(path):
         line = line.strip()
         m = header.match(line)
         if m:
@@ -164,10 +169,12 @@ def parse_structs(path: Path, ids: range) -> dict[int, dict[str, str]]:
     out: dict[int, dict[str, str]] = {}
     current: int | None = None
     header = re.compile(r"^\[struct_(\d+)\]$")
-    param = re.compile(r"^param=(\w+),(\w+),(.*)$")
+    # `param=<name>,<value>`; these params are all ints or strings, so the
+    # value is the text after the first comma as it stands.
+    param = re.compile(r"^param=(\w+),(.*)$")
     # errors="replace": the struct file carries a few non-UTF8 quote bytes in
     # unrelated clan-chat strings, which must not abort the whole parse.
-    for line in path.read_text(errors="replace").splitlines():
+    for line in config_text.read_lines(path, errors="replace"):
         m = header.match(line.strip())
         if m:
             sid = int(m.group(1))
@@ -179,13 +186,13 @@ def parse_structs(path: Path, ids: range) -> dict[int, dict[str, str]]:
             continue
         p = param.match(line.strip())
         if p and p.group(1) in CURSE_PARAMS:
-            out[current][CURSE_PARAMS[p.group(1)]] = p.group(3)
+            out[current][CURSE_PARAMS[p.group(1)]] = p.group(2)
     return out
 
 
 def curse_rows(recon: Path) -> list[dict]:
     """The 20 curses in book order, as the rev558 client states them."""
-    structs = parse_structs(recon / "configs/all.struct", CURSE_STRUCTS)
+    structs = parse_structs(recon / content_layout.unpack_dir("osrs243") / "all.struct", CURSE_STRUCTS)
     rows = []
     for key in range(CURSE_COUNT):
         sid = CURSE_STRUCTS.start + key
@@ -212,7 +219,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--recon", type=Path, default=ROOT / "build/rs558-recon",
                     help="tree produced by `cachepack unpack --assets=sprites`")
-    ap.add_argument("--out", type=Path, default=ROOT / "docs/rs558_ancient_curses")
+    ap.add_argument("--out", type=Path, default=ROOT / "build/rs558_ancient_curses")
     args = ap.parse_args()
 
     sprites = args.recon / "sprites"
@@ -288,7 +295,7 @@ def main() -> int:
         entries = []
         for setname in OSRS239_ICON_SETS:
             for idx in range(24):
-                d = OSRS239_SPRITES / f"{setname}_{idx}"
+                d = Path(name_ids.asset_path(str(OSRS239_SPRITES.parent), "sprites", f"{setname}_{idx}"))
                 for img in load_frames(d):
                     entries.append((f"{setname[-8:]}.{idx}", img))
         if entries:
@@ -315,7 +322,7 @@ def main() -> int:
                          f"{r['sprite_on']} / {r['sprite_off']} | {r['effect']} |\n")
 
     spot = parse_config_block(
-        args.recon / "configs/all.spotanim", "spotanim", SPOTANIM_RANGE)
+        args.recon / content_layout.unpack_dir("osrs243") / "all.spotanim", "spotanim", SPOTANIM_RANGE)
     if spot:
         with (tables / "rs558_curse_spotanims.csv").open("w", newline="") as fh:
             w = csv.writer(fh)

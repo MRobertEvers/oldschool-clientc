@@ -55,8 +55,11 @@ import os
 import re
 import sys
 
+import config_text
+import world_lists  # tools/world_lists.py
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TREE = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 REF = "/Users/matthewevers/Documents/git_repos/LostCity_Server/content"
 MAP = os.path.join(TREE, "port", "vars.map")
 
@@ -95,11 +98,19 @@ def walk(root, suffixes, skip=SKIP_DIRS):
                 yield os.path.join(dirpath, name)
 
 
-def blocks(path):
-    """Yield (section, {key: value}, line) for a LostCity-grammar config."""
+def blocks(path, full_key=False):
+    """Yield (section, {key: value}, line) for a LostCity-grammar config.
+
+    `full_key` is this tree's config text, where an unset key is written
+    `key=default`/`key=empty`: those lines are skipped (config_text) so they
+    read as the absent key they mean. LostCity's text has no markers."""
     section, kv, line_no = None, {}, 0
     with open(path, encoding="utf-8", errors="replace") as handle:
         for i, raw in enumerate(handle, 1):
+            if full_key:
+                raw = config_text.filter_line(raw)
+                if raw is None:
+                    continue
             text = raw.split("//")[0].strip()
             if not text:
                 continue
@@ -116,16 +127,13 @@ def blocks(path):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (configs/all.<ns>.compack) and the server's allocation ledger
-    (pack/<ns>.alloc)."""
+    (pack/osrs243/<ns>.pack) and our name table (pack/<rev>/<ns>.pack, the
+    tree revision's, with the build's ids: tools/name_ids.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     out = {}
-    layers = (
-        os.path.join(TREE, "configs", "all.%s.compack" % namespace),
-        os.path.join(TREE, "pack", "%s.alloc" % namespace),
-    )
-    for path in layers:
-        if not os.path.exists(path):
-            continue
+    path = os.path.join(TREE, "pack", "osrs243", "%s.pack" % namespace)
+    if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
                 text = raw.split("//")[0].strip()
@@ -136,13 +144,18 @@ def pack_ids(namespace):
                     out[name.strip()] = int(number.strip())
                 except ValueError:
                     pass
+    out.update(name_ids.id_map(TREE, namespace))
     return out
 
 
 def carrier_set():
     """varp name -> [(varbit, startbit, endbit)], from the cache's own records."""
     carriers = collections.defaultdict(list)
-    for name, kv, _ in blocks(os.path.join(TREE, "configs", "all.varbit")):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    every = [b for rel in home_blocks.listed(TREE, "osrs243", "varbit")
+             for b in blocks(os.path.join(TREE, rel), full_key=True)]
+    for name, kv, _ in every:
         base = kv.get("basevar")
         if base is None:
             continue
@@ -171,8 +184,18 @@ BIT_RE = re.compile(r"\b(?:testbit|setbit|clearbit)\s*\(\s*%([A-Za-z_][A-Za-z0-9
 
 def scan_scripts(root, skip=SKIP_DIRS):
     """(uses, whole-varp writes, bit ops) per `%name` over a script tree."""
+    return scan_files(walk(root, (".rs2",), skip=skip))
+
+
+def tree_files(suffix):
+    """The `suffix` files the tree's worlds' lists name (tools/world_lists.py)."""
+    return [os.path.join(TREE, p) for p in world_lists.files(TREE, None, (suffix,))]
+
+
+def scan_files(paths):
+    """(uses, whole-varp writes, bit ops) per `%name` over the .rs2 files."""
     uses, writes, bitops = collections.Counter(), collections.Counter(), collections.Counter()
-    for path in walk(root, (".rs2",), skip=skip):
+    for path in paths:
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
                 text = raw.split("//")[0]
@@ -198,7 +221,7 @@ def measure():
     uses, writes, bitops = scan_scripts(os.path.join(REF, "scripts"), skip=SKIP_DIRS + ("_unpack",))
 
     tree_declared = set()
-    for path in walk(os.path.join(TREE, "server", "scripts"), (".varp",)):
+    for path in tree_files(".varp"):
         for name, _, _ in blocks(path):
             tree_declared.add(name)
 
@@ -432,7 +455,7 @@ def main():
         return 0
 
     facts, carriers, _varps, varbits, _declared = measure()
-    tree_uses, _w, _b = scan_scripts(os.path.join(TREE, "server", "scripts"))
+    tree_uses, _w, _b = scan_files(tree_files(".rs2"))
 
     if args.write_map:
         count = write_map(facts, load_map())

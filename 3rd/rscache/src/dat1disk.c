@@ -1,4 +1,5 @@
 #include "dat1disk.h"
+#include "rscache_alloc.h"
 
 #include "archive.h"
 #include "datatypes/mapsquares.h"
@@ -10,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "rscache_log.h"
 #define CACHE_FILE_NAME_ROOT "main_file_cache"
 #define DAT1_SECTOR_SIZE 520
 
@@ -60,25 +62,25 @@ RSCache_Dat1DiskNewFromDirectory(char const* directory)
     struct RSCache_FileListDat* filelist = NULL;
     char* file_data = NULL;
 
-    struct RSCache_Dat1Disk* cache = malloc(sizeof(struct RSCache_Dat1Disk));
+    struct RSCache_Dat1Disk* cache = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1Disk));
     if( !cache )
         return NULL;
     memset(cache, 0, sizeof(struct RSCache_Dat1Disk));
 
-    cache->directory = strdup(directory);
+    cache->directory = RSCache_Strdup(directory);
     if( !cache->directory )
     {
-        free(cache);
+        RSCACHE_FREE(cache);
         return NULL;
     }
 
     cache->dat_file = dat1disk_fopen_dat(cache->directory);
     if( !cache->dat_file )
     {
-        printf("Failed to open dat file\n");
-        printf("Directory: %s\n", cache->directory);
-        free(cache->directory);
-        free(cache);
+        RSCACHE_LOG("Failed to open dat file\n");
+        RSCACHE_LOG("Directory: %s\n", cache->directory);
+        RSCACHE_FREE(cache->directory);
+        RSCACHE_FREE(cache);
         return NULL;
     }
 
@@ -117,8 +119,8 @@ RSCache_Dat1DiskNewFromDirectory(char const* directory)
 error:
     if( cache->dat_file )
         fclose(cache->dat_file);
-    free(cache->directory);
-    free(cache);
+    RSCACHE_FREE(cache->directory);
+    RSCACHE_FREE(cache);
     return NULL;
 }
 
@@ -132,8 +134,8 @@ RSCache_Dat1DiskFree(struct RSCache_Dat1Disk* cache)
         fclose(cache->dat_file);
 
     RSCache_MapSquaresFree(cache->map_squares);
-    free(cache->directory);
-    free(cache);
+    RSCACHE_FREE(cache->directory);
+    RSCACHE_FREE(cache);
 }
 
 struct RSCache_Dat1DiskArchive*
@@ -144,7 +146,7 @@ RSCache_Dat1DiskArchiveNewLoad(
 {
     assert(cache);
 
-    struct RSCache_Dat1DiskArchive* archive = malloc(sizeof(struct RSCache_Dat1DiskArchive));
+    struct RSCache_Dat1DiskArchive* archive = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1DiskArchive));
     if( !archive )
         return NULL;
     memset(archive, 0, sizeof(struct RSCache_Dat1DiskArchive));
@@ -155,7 +157,19 @@ RSCache_Dat1DiskArchiveNewLoad(
 
     struct RSCache_Dat2DiskArchive raw = { 0 };
     struct RSCache_Dat2DiskIndexRecord index_record = { 0 };
-    dat1disk_read_index(&index_record, cache->directory, table_id, archive_id);
+    /*
+     * A miss is an ANSWER, not a failure, and the caller has to be able to
+     * tell them apart.
+     *
+     * This return used to be discarded, which left index_record zeroed and
+     * sent sector 0 into the reader below -- printing "bad read, dat length 0,
+     * requested sector 0" and then "Failed to read dat archive" for every
+     * archive that simply had not been stored yet. Harmless when the only
+     * dat1 cache was a complete one; ruinous once a cache hydrates, where
+     * every archive misses until its first fetch.
+     */
+    if( dat1disk_read_index(&index_record, cache->directory, table_id, archive_id) != 0 )
+        goto error;
 
     if( RSCache_Dat2DiskDatFileReadArchive(
             cache->dat_file,
@@ -165,7 +179,7 @@ RSCache_Dat1DiskArchiveNewLoad(
             index_record.length,
             &raw) != 0 )
     {
-        printf("Failed to read dat archive for table %d\n", table_id);
+        RSCACHE_LOG("Failed to read dat archive for table %d\n", table_id);
         goto error;
     }
 
@@ -173,7 +187,7 @@ RSCache_Dat1DiskArchiveNewLoad(
     {
         if( !RSCache_ArchiveDecompressDat(&raw, format) )
         {
-            printf("Failed to decompress dat archive for table %d\n", table_id);
+            RSCACHE_LOG("Failed to decompress dat archive for table %d\n", table_id);
             goto error;
         }
     }
@@ -187,8 +201,8 @@ RSCache_Dat1DiskArchiveNewLoad(
 
 error:
     if( raw.data )
-        free(raw.data);
-    free(archive);
+        RSCACHE_FREE(raw.data);
+    RSCACHE_FREE(archive);
     return NULL;
 }
 
@@ -199,9 +213,9 @@ RSCache_Dat1DiskArchiveFree(struct RSCache_Dat1DiskArchive* archive)
         return;
 
     if( archive->data )
-        free(archive->data);
+        RSCACHE_FREE(archive->data);
 
-    free(archive);
+    RSCACHE_FREE(archive);
 }
 
 int

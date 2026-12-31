@@ -1,6 +1,7 @@
 #ifndef SRC_JS5_SERVER_JS5_SERVER_CACHE_H
 #define SRC_JS5_SERVER_JS5_SERVER_CACHE_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -57,6 +58,49 @@ Js5ServerCacheFree(struct Js5ServerCache* cache);
 int
 Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache);
 
+/*
+ * Pin the store: Js5ServerCacheRefreshIfStale no longer looks at the
+ * directory, and only Js5ServerCacheReload changes what is served. For a
+ * server that serves the client half of a cache pair (torirsserver's
+ * TORIRSSERVER_SERVER_CACHE): a build that replaces the directory must not be
+ * served before the world has reloaded the server half.
+ */
+void
+Js5ServerCacheSetPinned(
+    struct Js5ServerCache* cache,
+    bool pinned);
+
+/*
+ * Rebuild the store from its directory now, whatever its stamp says: 1 when
+ * it was reloaded, -1 when the directory does not validate (the previous
+ * contents keep being served).
+ */
+int
+Js5ServerCacheReload(struct Js5ServerCache* cache);
+
+/*
+ * Rebuild the store from ANOTHER directory and serve that one from now on: 1
+ * when it was opened and swapped in (every handle into the old directory is
+ * closed), -1 when it does not validate (the old directory keeps being
+ * served, still open). A game server's live reload switches its pinned store
+ * to the folder a new build wrote this way.
+ */
+int
+Js5ServerCacheReloadFrom(
+    struct Js5ServerCache* cache,
+    const char* cache_dir);
+
+/*
+ * The same switch in two halves, so the slow half runs off the thread that
+ * serves: `prepared` is a store Js5ServerCacheOpen made for the new directory
+ * (on any thread); Take moves its disk, master and tables into `cache` in
+ * place (a session keeps its pointer) and frees `prepared`. Never fails.
+ */
+void
+Js5ServerCacheTake(
+    struct Js5ServerCache* cache,
+    struct Js5ServerCache* prepared);
+
 /* Load an owned exact container. Local u16/u32 version trailers are removed. */
 enum Js5ServerCacheResult
 Js5ServerCacheLoad(
@@ -69,7 +113,8 @@ void
 Js5ServerBlobFree(struct Js5ServerBlob* blob);
 
 /*
- * Convenience helper used by tests and the legacy mock-game integration.
+ * Convenience helper used by tests and the game server's JS5 requests
+ * (torirs_server_session.c).
  * It allocates the complete 512-byte-block-framed wire response. The caller
  * owns `*out` on success.
  */

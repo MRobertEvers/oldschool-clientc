@@ -1,4 +1,6 @@
 #include "task_interface_open.h"
+#include "mem/torirs_mem.h"
+#include "torirs_env.h"
 
 #include "task_static_sprites_load.h"
 
@@ -9,36 +11,28 @@
 #include "engine/uitree_from_component.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_cs2_host.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
 #include "inv/inv_manager.h"
-#include "task_pack_assets_load.h"
-#include "perf/torirs_perf.h"
+#include "task_group_mount.h"
 #include "ui/uitree.h"
-#include "ui/uitree_iface_stats.h"
+#include "ui/uitree_if_store.h"
 #include "ui/uitree_layout.h"
 #include "uitree_builder_bake.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "log/torirs_log.h"
 
 /* Standard human idle sequence for the player preview (clientCode 327/328). */
-#ifndef INTERFACE_PLAYER_IDLE_SEQ
-#define INTERFACE_PLAYER_IDLE_SEQ UITREE_BUILDER_PLAYER_IDLE_SEQ
-#endif
 
 #define INTERFACE_OPEN_ONLOAD_ARGV_MAX TORIRS_COMPONENT_HOOK_ARG_MAX
 #define INTERFACE_OPEN_ONLOAD_MAX 256
 #define INTERFACE_OPEN_RUNTIME_HOOK_MAX 512
-/* Worst case is every worn + backpack slot holding a distinct obj. Sized from
- * the container defaults so the two move together; the collector clamps rather
- * than aborting if a container is ever registered with more slots than these. */
-#define INTERFACE_OPEN_SEED_OBJ_MAX \
-    (INV_MANAGER_DEFAULT_WORN_SLOTS + INV_MANAGER_DEFAULT_BACKPACK_SLOTS)
 
 struct InterfaceOpenOnLoad
 {
@@ -51,17 +45,6 @@ struct InterfaceOpenOnLoad
     uint64_t str_mask;
     int str_argc;
     char strv[TORIRS_COMPONENT_HOOK_STR_MAX][TORIRS_COMPONENT_HOOK_STR_LEN];
-};
-
-struct InterfaceOpenRuntimeHook
-{
-    int component_id;
-    int script_id;
-    int argc;
-    int argv[UITREE_HOOK_ARG_MAX];
-    uint64_t str_mask;
-    int str_argc;
-    char strv[UITREE_HOOK_STR_ARG_MAX][UITREE_HOOK_STR_ARG_LEN];
 };
 
 struct Task_InterfaceOpen
@@ -81,53 +64,28 @@ struct Task_InterfaceOpen
 
     /*
      * Grown on demand rather than sized for the worst interface in the cache.
-     * Inline, these two were `onloads[256]` + `runtime_hooks[512]` of ~600-byte
-     * entries — 460 KB of the task's 556 KB, on every mount, when the gameframe
-     * collects six onloads and no runtime hooks. Thirty-eight of these tasks
-     * were live at peak: 21 MB. Push/At below; nothing indexes them directly.
+     * The gameframe collects six; an inline table of 256 was most of the task,
+     * and thirty-eight of these tasks were live at peak. Push/At below; nothing
+     * indexes them directly.
      */
     struct InterfaceOpenOnLoad* onloads;
     int onload_count;
     int onload_cap;
 
-    struct InterfaceOpenRuntimeHook* runtime_hooks;
-    int runtime_hook_count;
-    int runtime_hook_cap;
-
-    int seed_obj_ids[INTERFACE_OPEN_SEED_OBJ_MAX];
-    int seed_obj_count;
+    /* The server's stored IF_SETTEXT / IF_SETHIDE / IF_SETCOLOUR values
+     * (InterfaceOpen_SetStores), applied to the group's fresh nodes before
+     * its load scripts run. NULL: none. */
+    struct UIIfTextStore const* texts;
+    struct UIIfIntStore const* hides;
+    struct UIIfIntStore const* colours;
 
     int i;
-    int script_id;
+    /* The group's Task_GroupMount, queued beside this one: 1 until it ends. */
+    int join;
+    /* The group was in the tree before this open asked for it (a script, or
+     * an earlier open, baked it): for the bake/reuse counters. */
+    int was_baked;
 };
-
-static int
-open_resolve_sprite(
-    void* ud,
-    int graphic_id)
-{
-    struct Task_InterfaceOpen* self = (struct Task_InterfaceOpen*)ud;
-    int scene_id;
-    assert(self && self->bridge);
-    if( graphic_id <= 0 )
-        return -1;
-    scene_id = UITreeSceneBridge_EnsureSprite(self->bridge, graphic_id);
-    if( scene_id < 0 )
-        fprintf(stderr, "InterfaceOpen: RS sprite %d not in scene\n", graphic_id);
-    return scene_id;
-}
-
-static int
-open_resolve_font(
-    void* ud,
-    int font_id)
-{
-    struct Task_InterfaceOpen* self = (struct Task_InterfaceOpen*)ud;
-    assert(self && self->bridge);
-    if( font_id < 0 )
-        return -1;
-    return UITreeSceneBridge_EnsureFont(self->bridge, font_id);
-}
 
 static void
 upload_model_nodes(
@@ -135,61 +93,59 @@ upload_model_nodes(
     struct UITreeSceneBridge* bridge)
 {
     int mi;
-    assert(tree && bridge);
+    assert(tree);
+    assert(bridge);
     for( mi = 0; mi < tree->models.count; mi++ )
     {
         int32_t i = tree->models.slots[mi];
-        struct UITreeComponent* c;
+        int c;
         int cache_id;
         int scene_id;
-        assert(i >= 0 && (uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->type != UIELEM_RS_MODEL )
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        if( UITree_CompType(tree, c) != UIELEM_RS_MODEL )
             continue;
-        cache_id = c->u.rs_model.gamecache_model_id;
-        if( getenv("TORIRS_ANIM_DEBUG") )
-            fprintf(
-                stderr,
-                "upload_model_nodes: com=0x%x cache_id=%d client_code=%d\n",
-                (unsigned)c->component_id,
+        if( UITree_CompRsModel(tree, c)->active_model_id >= 0 )
+            (void)UITreeSceneBridge_EnsureModel(bridge, UITree_CompRsModel(tree, c)->active_model_id);
+        cache_id = UITree_CompRsModel(tree, c)->gamecache_model_id;
+        if( torirs_env_anim_debug() )
+            TORIRS_LOG("upload_model_nodes: com=0x%x cache_id=%d client_code=%d\n",
+                (unsigned)UITree_CompComponentId(tree, c),
                 cache_id,
-                c->behavior.client_code);
+                UITree_CompClientCode(tree, c));
         if( cache_id < 0 )
         {
             /* Local-player / player-design preview: composite the default avatar. */
-            if( c->behavior.client_code == 327 || c->behavior.client_code == 328 )
+            if( UITree_CompClientCode(tree, c) == 327 || UITree_CompClientCode(tree, c) == 328 )
             {
                 scene_id = UITreeSceneBridge_EnsurePlayerModel(bridge);
-                if( getenv("TORIRS_ANIM_DEBUG") )
-                    fprintf(stderr, "  EnsurePlayerModel -> %d\n", scene_id);
+                if( torirs_env_anim_debug() )
+                    TORIRS_LOG("  EnsurePlayerModel -> %d\n", scene_id);
                 if( scene_id >= 0 )
                 {
-                    c->u.rs_model.gamecache_model_id = scene_id;
+                    (void)UITree_SetModelAt(tree, i, scene_id);
                     /* Pose the preview. The server appearance's readyanim is not
                      * decoded here, so use the standard human ready sequence; the
                      * tick driver loads it and disables gracefully if absent.
                      * Held at frame 0 — the reference poses the design composite
                      * once and only spins modelYAn after that. */
-                    if( c->u.rs_model.anim_seq_id < 0 )
-                        c->u.rs_model.anim_seq_id = INTERFACE_PLAYER_IDLE_SEQ;
-                    c->u.rs_model.anim_frame = 0;
-                    c->u.rs_model.anim_frame_cycle = 0;
-                    c->u.rs_model.anim_hold = 1;
+                    (void)UITree_SetModelAnimationAt(tree, i,
+                        UITree_CompRsModel(tree, c)->anim_seq_id < 0 ? bridge->player_idle_seq : UITree_CompRsModel(tree, c)->anim_seq_id,
+                        0, 0, 1);
                 }
             }
             continue;
         }
         scene_id = UITreeSceneBridge_EnsureModel(bridge, cache_id);
         if( scene_id >= 0 )
-            c->u.rs_model.gamecache_model_id = scene_id;
+            (void)UITree_SetModelAt(tree, i, scene_id);
     }
 }
 
 /*
- * The two collected lists. `Push` returns the new entry to fill (NULL if the
- * cap or the allocator says no); `At` is the checked read — the loops that
- * replay these run across protothread yields, so an index that has drifted past
- * the count is a real failure mode rather than a theoretical one.
+ * The collected list. `Push` returns the new entry to fill (NULL at the cap);
+ * `At` is the checked read.
  */
 static struct InterfaceOpenOnLoad*
 Task_InterfaceOpen_PushOnLoad(struct Task_InterfaceOpen* self)
@@ -203,10 +159,8 @@ Task_InterfaceOpen_PushOnLoad(struct Task_InterfaceOpen* self)
             cap = INTERFACE_OPEN_ONLOAD_MAX;
         if( self->onload_count >= cap )
             return NULL;
-        grown = (struct InterfaceOpenOnLoad*)realloc(
-            self->onloads, (size_t)cap * sizeof(*grown));
-        if( !grown )
-            return NULL;
+        grown = (struct InterfaceOpenOnLoad*)ToriMem_Realloc(
+            ToriRS_TaskMem(&self->task), self->onloads, (size_t)cap * sizeof(*grown));
         self->onloads = grown;
         self->onload_cap = cap;
     }
@@ -219,40 +173,9 @@ Task_InterfaceOpen_OnLoadAt(
     int index)
 {
     assert(self);
-    assert(index >= 0 && index < self->onload_count && "onload index out of range");
+    assert(index >= 0);
+    assert(index < self->onload_count && "onload index out of range");
     return &self->onloads[index];
-}
-
-static struct InterfaceOpenRuntimeHook*
-Task_InterfaceOpen_PushRuntimeHook(struct Task_InterfaceOpen* self)
-{
-    assert(self);
-    if( self->runtime_hook_count >= self->runtime_hook_cap )
-    {
-        int cap = self->runtime_hook_cap ? self->runtime_hook_cap * 2 : 8;
-        struct InterfaceOpenRuntimeHook* grown;
-        if( cap > INTERFACE_OPEN_RUNTIME_HOOK_MAX )
-            cap = INTERFACE_OPEN_RUNTIME_HOOK_MAX;
-        if( self->runtime_hook_count >= cap )
-            return NULL;
-        grown = (struct InterfaceOpenRuntimeHook*)realloc(
-            self->runtime_hooks, (size_t)cap * sizeof(*grown));
-        if( !grown )
-            return NULL;
-        self->runtime_hooks = grown;
-        self->runtime_hook_cap = cap;
-    }
-    return &self->runtime_hooks[self->runtime_hook_count++];
-}
-
-static struct InterfaceOpenRuntimeHook const*
-Task_InterfaceOpen_RuntimeHookAt(
-    struct Task_InterfaceOpen const* self,
-    int index)
-{
-    assert(self);
-    assert(index >= 0 && index < self->runtime_hook_count && "runtime hook index out of range");
-    return &self->runtime_hooks[index];
 }
 
 static void
@@ -260,7 +183,8 @@ collect_onloads(
     struct Task_InterfaceOpen* self,
     struct ToriRS_ComponentPack const* pack)
 {
-    assert(self && pack);
+    assert(self);
+    assert(pack);
     self->onload_count = 0;
     for( int i = 0; i < pack->component_count; i++ )
     {
@@ -275,7 +199,7 @@ collect_onloads(
         struct InterfaceOpenOnLoad* hook = Task_InterfaceOpen_PushOnLoad(self);
         if( !hook )
         {
-            fprintf(stderr, "InterfaceOpen: onload list full at %d\n", self->onload_count);
+            TORIRS_LOG("InterfaceOpen: onload list full at %d\n", self->onload_count);
             break;
         }
         hook->component_id = src->id;
@@ -283,9 +207,7 @@ collect_onloads(
         hook->argc = on_load->argc;
         if( hook->argc > INTERFACE_OPEN_ONLOAD_ARGV_MAX )
         {
-            fprintf(
-                stderr,
-                "InterfaceOpen: onload argc %d truncated to %d (component 0x%x)\n",
+            TORIRS_ERR("InterfaceOpen: onload argc %d truncated to %d (component 0x%x)\n",
                 hook->argc,
                 INTERFACE_OPEN_ONLOAD_ARGV_MAX,
                 (unsigned)src->id);
@@ -305,24 +227,40 @@ collect_onloads(
  * what repaint it afterwards. Run for a reused group too — the registration is
  * keyed by component id and rewrites in place, so re-opening a panel re-arms it
  * rather than accumulating entries.
+ *
+ * Call it only once the group's nodes are in the tree. A hook holds a
+ * UITreeNodeRef resolved from the component id at registration, and the var
+ * dispatch treats a ref that does not resolve as a reclaimed component: it
+ * never fires, and the next registration compacts it away. Armed before the
+ * bake of a group's first open, every cache hook of that group was dead on
+ * arrival -- the Keldagrim junction puzzle (interface 248, onvarptransmit
+ * 1240/1241/1244 on varps 524/525) painted its stones and counters once from
+ * the onloads and never again while the server moved both varps (seam34
+ * junction_interface_does_not_redraw).
  */
 static void
 arm_cache_transmit_hooks(
     struct Task_InterfaceOpen* self,
     struct ToriRS_ComponentPack const* pack)
 {
-    assert(self && pack);
-    if( !self->host )
-        return;
+    assert(self);
+    assert(pack);
+    assert(self->host);
     for( int i = 0; i < pack->component_count; i++ )
-        RS_CS2_RegisterCacheTransmitHooks(self->host, &pack->components[i]);
+        RS_CS2_RegisterCacheTransmitHooks(self->host, self->tree, &pack->components[i]);
 }
 
-static void
-collect_seed_objs(struct Task_InterfaceOpen* self)
+int
+InterfaceOpen_CollectSeedObjs(
+    struct InvManager const* invs,
+    int* out_ids,
+    int cap)
 {
-    assert(self && self->invs);
-    self->seed_obj_count = 0;
+    int count = 0;
+
+    assert(invs);
+    assert(out_ids);
+    assert(cap > 0);
 
     static int const containers[] = {
         INV_MANAGER_CONTAINER_WORN,
@@ -330,7 +268,7 @@ collect_seed_objs(struct Task_InterfaceOpen* self)
     };
     for( size_t ci = 0; ci < sizeof(containers) / sizeof(containers[0]); ci++ )
     {
-        struct InvContainer const* c = InvManager_FindContainer(self->invs, containers[ci]);
+        struct InvContainer const* c = InvManager_FindContainer(invs, containers[ci]);
         if( !c || !c->slots )
             continue;
         for( int s = 0; s < c->slot_count; s++ )
@@ -339,9 +277,9 @@ collect_seed_objs(struct Task_InterfaceOpen* self)
             if( oid <= INV_MANAGER_EMPTY_OBJ_ID )
                 continue;
             int found = 0;
-            for( int j = 0; j < self->seed_obj_count; j++ )
+            for( int j = 0; j < count; j++ )
             {
-                if( self->seed_obj_ids[j] == oid )
+                if( out_ids[j] == oid )
                 {
                     found = 1;
                     break;
@@ -349,21 +287,275 @@ collect_seed_objs(struct Task_InterfaceOpen* self)
             }
             if( found )
                 continue;
-            if( self->seed_obj_count >= INTERFACE_OPEN_SEED_OBJ_MAX )
+            if( count >= cap )
             {
-                /* Prefetch only — the per-slot EnsureObjIcon pass below still
-                 * loads whatever the seed list misses, so drop the tail rather
-                 * than kill the client. */
-                fprintf(
-                    stderr,
-                    "InterfaceOpen: seed obj list full (%d); skipping prefetch of obj %d\n",
-                    INTERFACE_OPEN_SEED_OBJ_MAX,
+                /* Prefetch only -- the per-slot EnsureObjIcon pass still
+                 * loads whatever the seed list misses, so drop the tail
+                 * rather than kill the client. */
+                TORIRS_LOG("InterfaceOpen: seed obj list full (%d); skipping prefetch of obj %d\n",
+                    cap,
                     oid);
-                return;
+                return count;
             }
-            self->seed_obj_ids[self->seed_obj_count++] = oid;
+            out_ids[count++] = oid;
         }
     }
+    return count;
+}
+
+void
+InterfaceOpen_BindSeedIcons(
+    struct InvManager* invs,
+    struct UITreeSceneBridge* bridge)
+{
+    static int const k_containers[] = {
+        INV_MANAGER_CONTAINER_WORN,
+        INV_MANAGER_CONTAINER_BACKPACK,
+    };
+
+    assert(invs);
+    assert(bridge);
+    for( int ci = 0; ci < (int)(sizeof(k_containers) / sizeof(k_containers[0])); ci++ )
+    {
+        struct InvContainer* c = InvManager_GetContainer(invs, k_containers[ci]);
+        if( !c )
+            continue;
+        for( int slot = 0; slot < c->slot_count; slot++ )
+        {
+            int oid = c->slots[slot].obj_id;
+            int count = c->slots[slot].obj_count;
+            int scene_id;
+            if( oid <= 0 )
+                continue;
+            scene_id = UITreeSceneBridge_EnsureObjIcon(bridge, oid, count > 0 ? count : 1);
+            if( scene_id >= 0 )
+            {
+                c->slots[slot].scene_id = scene_id;
+                c->slots[slot].atlas_index = 0;
+            }
+        }
+    }
+}
+
+int
+InterfaceOpen_BindModelNode(
+    struct UITree* tree,
+    struct UITreeSceneBridge* bridge,
+    int32_t idx)
+{
+    int c;
+    int bound = 0;
+    int cache_id;
+    int scene_id;
+
+    assert(tree);
+    assert(bridge);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
+    if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
+        return 0;
+    if( UITree_CompRsModel(tree, c)->active_model_id >= 0 &&
+        UITreeSceneBridge_EnsureModel(bridge, UITree_CompRsModel(tree, c)->active_model_id) >= 0 )
+        bound = 1;
+    cache_id = UITree_CompRsModel(tree, c)->gamecache_model_id;
+    if( cache_id < 0 )
+    {
+        /* The default avatar, as upload_model_nodes poses it. */
+        if( UITree_CompClientCode(tree, c) != 327 && UITree_CompClientCode(tree, c) != 328 )
+        {
+            if( bound )
+                UITree_MarkNodeDirty(tree, idx);
+            return bound;
+        }
+        scene_id = UITreeSceneBridge_EnsurePlayerModel(bridge);
+        if( scene_id >= 0 )
+        {
+            (void)UITree_SetModelAt(tree, idx, scene_id);
+            (void)UITree_SetModelAnimationAt(tree, idx,
+                UITree_CompRsModel(tree, c)->anim_seq_id < 0 ? bridge->player_idle_seq : UITree_CompRsModel(tree, c)->anim_seq_id,
+                0, 0, 1);
+            bound = 1;
+        }
+    }
+    else if( UITreeSceneBridge_EnsureModel(bridge, cache_id) >= 0 )
+    {
+        /* The node already names the model; it drew nothing while the
+         * model was not here, so its emit is stale. */
+        bound = 1;
+    }
+    if( bound )
+        UITree_MarkNodeDirty(tree, idx);
+    return bound;
+}
+
+int
+InterfaceOpen_BindGroupModels(
+    struct UITree* tree,
+    struct UITreeSceneBridge* bridge,
+    int group)
+{
+    struct UITreeNodeSet const* gset;
+    int bound = 0;
+
+    assert(tree);
+    assert(bridge);
+    assert(group > 0);
+    gset = UITree_GroupNodes(tree, group);
+    for( int gi = 0; gset && gi < gset->count; gi++ )
+        bound += InterfaceOpen_BindModelNode(tree, bridge, gset->slots[gi]);
+    return bound;
+}
+
+/* A cache model id, not a scene composite a head, an obj or the avatar was
+ * bound as (those are UITREE_SCENE_PLAYER_MODEL_ID and up, out of cache range,
+ * and are their own tasks' to build). */
+static int
+interface_open_cache_model(int id)
+{
+    return id >= 0 && id < UITREE_SCENE_PLAYER_MODEL_ID;
+}
+
+int
+InterfaceOpen_NodeModelWants(
+    struct UITree const* tree,
+    struct CacheProvider* provider,
+    struct UITreeSceneBridge const* bridge,
+    int32_t idx,
+    struct InterfaceOpenModelWant* out)
+{
+    int c;
+    int n = 0;
+
+    assert(tree);
+    assert(provider);
+    assert(bridge);
+    assert(out);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
+    if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
+        return 0;
+    if( interface_open_cache_model(UITree_CompRsModel(tree, c)->gamecache_model_id) &&
+        !CacheProvider_ModelHas(provider, UITree_CompRsModel(tree, c)->gamecache_model_id) )
+    {
+        out[n].kind = INTERFACE_OPEN_WANT_MODEL;
+        out[n].index = idx;
+        out[n].model_id = UITree_CompRsModel(tree, c)->gamecache_model_id;
+        n++;
+    }
+    else if( UITree_CompRsModel(tree, c)->gamecache_model_id < 0 &&
+             (UITree_CompClientCode(tree, c) == 327 || UITree_CompClientCode(tree, c) == 328) &&
+             bridge->player_scene_id <= 0 )
+    {
+        out[n].kind = INTERFACE_OPEN_WANT_AVATAR;
+        out[n].index = idx;
+        out[n].model_id = -1;
+        n++;
+    }
+    if( interface_open_cache_model(UITree_CompRsModel(tree, c)->active_model_id) &&
+        !CacheProvider_ModelHas(provider, UITree_CompRsModel(tree, c)->active_model_id) )
+    {
+        out[n].kind = INTERFACE_OPEN_WANT_ACTIVE_MODEL;
+        out[n].index = idx;
+        out[n].model_id = UITree_CompRsModel(tree, c)->active_model_id;
+        n++;
+    }
+    assert(n <= INTERFACE_OPEN_NODE_WANTS_MAX);
+    return n;
+}
+
+int
+InterfaceOpen_SubtreeModelNodes(
+    struct UITree const* tree,
+    int32_t owner,
+    int32_t* out,
+    int cap)
+{
+    int found = 0;
+    int32_t idx;
+
+    assert(tree);
+    assert(owner >= 0);
+    assert((uint32_t)owner < tree->component_count);
+    assert(out || cap == 0);
+    /* Depth first, without a stack: down to a first child, else across to
+     * the next sibling, else up until an ancestor below `owner` has one. */
+    idx = UITree_CompFirstChild(tree, owner);
+    while( idx >= 0 )
+    {
+        int c = idx;
+
+        if( !UITree_CompFreed(tree, c) && UITree_CompType(tree, c) == UIELEM_RS_MODEL )
+        {
+            if( found < cap )
+                out[found] = idx;
+            found++;
+        }
+        if( UITree_CompFirstChild(tree, c) >= 0 )
+        {
+            idx = UITree_CompFirstChild(tree, c);
+            continue;
+        }
+        while( idx >= 0 && idx != owner && UITree_CompNextSibling(tree, idx) < 0 )
+            idx = UITree_CompParent(tree, idx);
+        if( idx < 0 || idx == owner )
+            break;
+        idx = UITree_CompNextSibling(tree, idx);
+    }
+    return found;
+}
+
+/* U3: the server's stored values for the group, onto the nodes the bake (or
+ * an earlier bake) made, BEFORE the load scripts read them. The reference
+ * keeps them on IfType.list, which is what the group's scripts see when it
+ * loads; here they lived in stores re-applied only when a frame was
+ * published, after onLoad and the transmits had read the pack's values. */
+void
+InterfaceOpen_ApplyStoredValues(
+    struct UITree* tree,
+    struct RS_CS2Host* host,
+    int group,
+    struct UIIfTextStore const* texts,
+    struct UIIfIntStore const* hides,
+    struct UIIfIntStore const* colours)
+{
+    assert(tree);
+    assert(host);
+    assert(group > 0);
+    assert(texts);
+    assert(hides);
+    assert(colours);
+    for( int k = 0; k < texts->count; k++ )
+        if( ((texts->entries[k].com_id >> 16) & 0xffff) == group )
+            (void)UITree_ApplyText(tree, texts->entries[k].com_id, texts->entries[k].text);
+    for( int k = 0; k < hides->count; k++ )
+    {
+        int const com_id = hides->entries[k].com_id;
+        int const hide = hides->entries[k].value;
+        int32_t idx;
+        if( ((com_id >> 16) & 0xffff) != group )
+            continue;
+        idx = UITree_FindByComponentId(tree, com_id);
+        /* An unhide resumes the transmit hooks that deferred while it was
+         * hidden, as a script's if_sethide unhide does. */
+        if( idx >= 0 && UITree_CompHide(tree, idx) && !hide )
+            host->widgets_loaded_dirty = 1;
+        (void)UITree_ApplyHide(tree, com_id, hide);
+    }
+    for( int k = 0; k < colours->count; k++ )
+        if( ((colours->entries[k].com_id >> 16) & 0xffff) == group )
+            (void)UITree_ApplyColour(tree, colours->entries[k].com_id, colours->entries[k].value);
+}
+
+static void
+apply_stored_values(struct Task_InterfaceOpen* self)
+{
+    assert(self->texts);
+    assert(self->hides);
+    assert(self->colours);
+    InterfaceOpen_ApplyStoredValues(
+        self->tree, self->host, self->interface_id, self->texts, self->hides, self->colours);
 }
 
 static void
@@ -377,7 +569,7 @@ layout_tree(struct Task_InterfaceOpen* self)
 }
 
 /* True when the tree already holds nodes of `group` — the pack was baked by an
- * earlier open or, more often, by the CS2 runtime (task_cs2_bake_pack) when a
+ * earlier open or, more often, by the CS2 runtime (task_cs2_wait_bake_pack) when a
  * script touched the group before the server opened it. */
 static int
 interface_group_in_tree(
@@ -396,122 +588,66 @@ interface_group_in_tree(
  * already be sitting in the tree (hidden, and holding every dynamic child the
  * script created). Scanning all components, rather than only the root sibling
  * list, catches that copy and any stale mount at a different slot, and clearing
- * hide_unmounted un-hides exactly what the mount bookkeeping hid.
+ * mount_hidden un-hides exactly what the mount bookkeeping hid.
  */
-static void
-mount_pack_under_target(struct Task_InterfaceOpen* self)
+void
+InterfaceOpen_MountGroupUnder(
+    struct UITree* tree,
+    int target_uid,
+    int group,
+    int type)
 {
     int32_t mount_idx;
     struct UITreeNodeSet const* gset;
     int gi;
-    assert(self->target_uid >= 0);
-    mount_idx = UITree_FindByComponentId(self->tree, self->target_uid);
-    assert(mount_idx >= 0 && "openSub target must exist");
+    assert(tree);
+    assert(target_uid >= 0);
+    assert(group > 0);
+    mount_idx = UITree_FindByComponentId(tree, target_uid);
+    assert(mount_idx >= 0);
+    assert("openSub target must exist");
 
-    (void)UITree_InterfaceParentSet(
-        self->tree, self->target_uid, self->interface_id, self->mount_type);
+    (void)UITree_InterfaceParentSet(tree, target_uid, group, type);
 
-    gset = UITree_GroupNodes(self->tree, self->interface_id);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_IFACE_GROUP_SCAN_NODES, gset ? (int64_t)gset->count : 0);
+    gset = UITree_GroupNodes(tree, group);
     if( !gset )
         return;
     for( gi = 0; gi < gset->count; gi++ )
     {
         int32_t i = gset->slots[gi];
-        struct UITreeComponent* c;
+        int c;
         int cid;
-        assert(i >= 0 && (uint32_t)i < self->tree->component_count);
-        c = &self->tree->components[i];
-        cid = c->component_id;
-        if( c->freed || cid < 0 )
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        cid = UITree_CompComponentId(tree, c);
+        if( UITree_CompFreed(tree, c) || cid < 0 )
             continue;
         /* Pack-internal node (its parent belongs to the same group): the bake
          * already linked it, and its ancestor carries the mount. */
-        if( c->parent >= 0 && c->parent != mount_idx &&
-            ((self->tree->components[c->parent].component_id >> 16) & 0xffff) ==
-                self->interface_id )
+        if( UITree_CompParent(tree, c) >= 0 && UITree_CompParent(tree, c) != mount_idx &&
+            ((UITree_CompComponentId(tree, UITree_CompParent(tree, c)) >> 16) & 0xffff) == group )
             continue;
-        if( c->behavior.hide_unmounted )
+        if( UITree_CompMountHidden(tree, c) )
         {
-            c->behavior.hide = 0;
-            c->behavior.hide_unmounted = 0;
+            (void)UITree_SetMountHiddenAt(tree, i, 0);
         }
-        if( c->parent == mount_idx )
+        if( UITree_CompParent(tree, c) == mount_idx )
             continue;
-        UITree_Reparent(self->tree, i, mount_idx);
+        UITree_Reparent(tree, i, mount_idx);
     }
 }
 
 static void
-collect_sub_change_hooks(struct Task_InterfaceOpen* self)
+mount_pack_under_target(struct Task_InterfaceOpen* self)
 {
-    struct UITreeNodeSet const* set;
-    int si;
-    self->runtime_hook_count = 0;
-    set = &self->tree->sub_change_hooks;
-    for( si = 0; si < set->count; si++ )
-    {
-        int32_t i = set->slots[si];
-        struct UITreeComponent const* c;
-        struct UITreeRuntimeHooks const* hooks;
-        struct UITreeRuntimeScriptHook const* slot;
-        struct InterfaceOpenRuntimeHook* dst;
-        assert(i >= 0 && (uint32_t)i < self->tree->component_count);
-        c = &self->tree->components[i];
-        if( c->freed )
-            continue;
-        hooks = UITree_Hooks(c);
-        slot = &hooks->on_sub_change;
-        if( slot->script_id <= 0 )
-            continue;
-        if( getenv("TORIRS_ONSUBCHANGE_DEBUG") )
-            fprintf(
-                stderr,
-                "onsubchange-collect: sub-iface=%d component 0x%08x (%d|%d) script=%d\n",
-                self->interface_id,
-                (unsigned)c->component_id,
-                (c->component_id >> 16) & 0xffff,
-                c->component_id & 0xffff,
-                slot->script_id);
-        dst = Task_InterfaceOpen_PushRuntimeHook(self);
-        if( !dst )
-        {
-            fprintf(stderr, "InterfaceOpen: runtime-hook list full at %d\n",
-                    self->runtime_hook_count);
-            break;
-        }
-        dst->component_id = c->component_id;
-        dst->script_id = slot->script_id;
-        dst->argc = slot->argc;
-        if( dst->argc > 32 )
-            dst->argc = 32;
-        if( dst->argc > 0 )
-            memcpy(dst->argv, UITree_HookArgs(slot), (size_t)dst->argc * sizeof(int));
-        dst->str_mask = slot->str_mask;
-        dst->str_argc = slot->str_argc > UITREE_HOOK_STR_ARG_MAX ? UITREE_HOOK_STR_ARG_MAX
-                                                                 : slot->str_argc;
-        /* `slot->strv` is the hook's heap tail — an array of `str_argc` char*,
-         * NULL when there are none — while `dst->strv` is a flat snapshot this
-         * task carries across its yields. Copying `sizeof(dst->strv)` raw bytes
-         * out of it read off the end of the tail, and off address zero for the
-         * (common) hook that carries no strings at all. Copy string by string.
-         *
-         * The memset is not tidiness: `runtime_hook_count` resets to 0 on every
-         * collect, so a slot reused by a later pass would otherwise still hold
-         * the previous hook's strings past `str_argc`, and step 8 hands all
-         * UITREE_HOOK_STR_ARG_MAX of them to the script. */
-        memset(dst->strv, 0, sizeof(dst->strv));
-        for( int sj = 0; sj < dst->str_argc; sj++ )
-            snprintf(
-                dst->strv[sj], UITREE_HOOK_STR_ARG_LEN, "%s", UITree_HookStr(slot, sj));
-    }
+    InterfaceOpen_MountGroupUnder(self->tree, self->target_uid, self->interface_id, self->mount_type);
 }
 
-static int
-Task_InterfaceOpen_Run(
+static enum ToriRS_TaskStep
+Task_InterfaceOpen_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_InterfaceOpen* self = (struct Task_InterfaceOpen*)base;
     assert(self->provider);
@@ -523,112 +659,67 @@ Task_InterfaceOpen_Run(
 
     PT_BEGIN(&self->pt);
 
-    /* 1. Load interface pack. A live server can open an interface id our local
-     * cache does not carry; the load then no-ops and the pack stays absent, so
-     * skip the mount gracefully instead of asserting (and crashing the client). */
-    PT_TASK_AWAITSELF_IF(CreateTask_ComponentPackLoad(self->provider, self->interface_id));
-    if( !CacheProvider_ComponentPackHas(self->provider, self->interface_id) )
+    /* 1-2. The group in the tree: its ComponentPack, its sprites, fonts and
+     * npc configs (what the bake, the load scripts and the transmits read),
+     * and the bake -- by the one task that puts a group there, whoever asks
+     * (Task_GroupMount; a script reaching into a group uses the same one). A
+     * group already in the tree is reused, with every dynamic child its
+     * scripts made. Its models and the default avatar's kit models are
+     * VISUAL: the mount does not wait for them, and the client's load-queue
+     * task binds them when they arrive (app/app_tasks_mounts.c). */
+    assert(self->host->bridge == self->bridge);
+    self->was_baked = interface_group_in_tree(self->tree, self->interface_id);
+    (void)Task_Spawn(
+        &self->task,
+        CreateTask_GroupMount(self->host, self->interface_id, -1),
+        &self->join);
+    TASK_AWAIT_TASKS(self, self->join);
+    /* A live server can open an interface id our local cache does not carry:
+     * nothing was mounted, so skip the open instead of asserting. */
+    if( !interface_group_in_tree(self->tree, self->interface_id) )
     {
-        fprintf(
-            stderr,
-            "interface open: pack %d missing from cache; skipping mount\n",
+        TORIRS_ERR("interface open: ComponentPack %d missing from cache; skipping mount\n",
             self->interface_id);
         PT_EXIT(&self->pt);
     }
 
-    /* 2. Prefetch pack sprites / fonts / models. */
-    PT_TASK_AWAITSELF_IF(CreateTask_PackAssetsLoad(self->provider, self->interface_id));
-
     /* 2b. Client-hardcoded sprites (scrollbar arrows, compass, cross, …). */
-    PT_TASK_AWAITSELF_IF(CreateTask_StaticSpritesLoad(self->provider, self->bridge));
+    TASK_AWAIT_TASK_IF(self, CreateTask_StaticSpritesLoad(self->provider, self->bridge));
 
-    /* 3. Load seeded inv objs + inventory models, then rasterize icons. */
-    collect_seed_objs(self);
-    PT_TASK_AWAITSELF_IF(
-        CreateTask_ObjModelLoad(self->provider, self->seed_obj_ids, NULL, self->seed_obj_count));
-    {
-        static int const k_containers[] = {
-            INV_MANAGER_CONTAINER_WORN,
-            INV_MANAGER_CONTAINER_BACKPACK,
-        };
-        int ci;
-        for( ci = 0; ci < (int)(sizeof(k_containers) / sizeof(k_containers[0])); ci++ )
-        {
-            struct InvContainer* c = InvManager_GetContainer(self->invs, k_containers[ci]);
-            int slot;
-            if( !c )
-                continue;
-            for( slot = 0; slot < c->slot_count; slot++ )
-            {
-                int oid = c->slots[slot].obj_id;
-                int count = c->slots[slot].obj_count;
-                int scene_id;
-                if( oid <= 0 )
-                    continue;
-                scene_id =
-                    UITreeSceneBridge_EnsureObjIcon(self->bridge, oid, count > 0 ? count : 1);
-                if( scene_id >= 0 )
-                {
-                    c->slots[slot].scene_id = scene_id;
-                    c->slots[slot].atlas_index = 0;
-                }
-            }
-        }
-    }
+    /* 3. Icons for the worn and backpack objs whose models are here. The
+     * rest are VISUAL too: their models load on the continuation, which
+     * binds these icons again when they arrive. */
+    InterfaceOpen_BindSeedIcons(self->invs, self->bridge);
 
-    /* 4. Bake pack into UITree + collect on_load hooks (scene ids via bridge).
-     *
-     * Bake only when the group is not in the tree yet. The CS2 runtime bakes a
-     * pack as soon as a script touches it (task_cs2_bake_pack), which for the
-     * gameframe happens well before the server's IF_OPENSUB, and every dynamic
-     * child the scripts create (an inventory's 28 obj boxes, say) lives in that
-     * copy — component lookups resolve an id to its lowest node index, so the
-     * scripts keep writing there. Baking a second copy therefore mounts an
-     * empty duplicate over the populated one and the panel renders blank. */
+    /* 4. Collect on_load hooks; the group was baked (or reused) above. */
     {
-        struct timespec mount_t0;
-        uint64_t mount_ns;
         struct ToriRS_ComponentPack* pack =
             CacheProvider_ComponentPackGet(self->provider, self->interface_id);
         assert(pack);
-        clock_gettime(CLOCK_MONOTONIC, &mount_t0);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_OPEN, 1);
-        UITreeIfaceStats_NoteOpen(self->interface_id);
         collect_onloads(self, pack);
+        if( self->was_baked && torirs_env_net_debug() )
+            TORIRS_LOG("interface open: group %d already baked; reusing it\n", self->interface_id);
+        /* After the bake: a hook's node ref must resolve (see the function). */
         arm_cache_transmit_hooks(self, pack);
-        if( interface_group_in_tree(self->tree, self->interface_id) )
-        {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_BAKE_REUSE, 1);
-            UITreeIfaceStats_NoteBakeReuse(self->interface_id);
-            if( getenv("TORIRS_NET_DEBUG") )
-                fprintf(
-                    stderr,
-                    "interface open: group %d already baked; reusing it\n",
-                    self->interface_id);
-        }
-        else
-        {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_BAKE, 1);
-            UITreeIfaceStats_NoteBake(self->interface_id);
-            (void)UITree_BuildFromComponentPack(
-                self->tree, pack, open_resolve_sprite, open_resolve_font, self);
-        }
         upload_model_nodes(self->tree, self->bridge);
-        {
-            struct timespec mount_t1;
-            clock_gettime(CLOCK_MONOTONIC, &mount_t1);
-            mount_ns =
-                (uint64_t)(mount_t1.tv_sec - mount_t0.tv_sec) * 1000000000ull +
-                (uint64_t)(mount_t1.tv_nsec - mount_t0.tv_nsec);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_MOUNT_NS, (int64_t)mount_ns);
-        }
     }
 
     if( self->target_uid >= 0 )
     {
-        /* Close existing mount at target, then reparent. The outgoing group's
-         * nodes are children of the mount target (that is what mounting did),
-         * so hiding only tree roots would leave them on screen. */
+        /* Close existing mount at target, then reparent.
+         *
+         * Reclaim the outgoing group rather than hide it, unless it IS the
+         * incoming one. That pair of clauses is the reference client's whole
+         * rule: its IF_OPENSUB handler calls `method9520(parent, unload)` with
+         * `unload = outgoing.group != incoming`, and the unload nulls every
+         * widget in the group (class304.method7206). A group being moved from
+         * one slot to another survives; anything else is rebuilt from the
+         * pack on its next mount, which mount_pack_under_target does anyway.
+         *
+         * Hiding instead — which this used to do, with `chatbox:chatmodal`
+         * carved out — kept the bake for reuse but left the group answering
+         * UITree_FindByComponentId, so an IF_SETTEXT could update a shadowed
+         * copy while the remount drew the previous pack's string. */
         {
             int old = UITree_InterfaceParentFind(self->tree, self->target_uid);
             if( old >= 0 )
@@ -636,32 +727,7 @@ Task_InterfaceOpen_Run(
                 int old_group = self->tree->interface_parents[old].group_id;
                 if( old_group != self->interface_id )
                 {
-                    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_CLOSE, 1);
-                    UITreeIfaceStats_NoteClose(old_group);
-                    if( self->target_uid == UITREE_CHATBOX_CHATMODAL_UID )
-                    {
-                        /* Same reclaim path as IF_CLOSESUB for chatmodal:
-                         * dialogue packs have no cc_create kids to reuse. */
-                        UITree_ReclaimInterfaceGroup(self->tree, old_group);
-                    }
-                    else
-                    {
-                        for( uint32_t i = 0; i < self->tree->component_count; i++ )
-                        {
-                            struct UITreeComponent* c = &self->tree->components[i];
-                            if( c->freed || c->component_id < 0 )
-                                continue;
-                            if( ((c->component_id >> 16) & 0xffff) != old_group )
-                                continue;
-                            if( c->parent >= 0 &&
-                                ((self->tree->components[c->parent].component_id >> 16) &
-                                 0xffff) == old_group )
-                                continue;
-                            if( !c->behavior.hide )
-                                c->behavior.hide_unmounted = 1;
-                            c->behavior.hide = 1;
-                        }
-                    }
+                    UITree_ReclaimInterfaceGroup(self->tree, old_group);
                     RS_CS2Host_ClearHooksForInterfaceGroup(self->host, old_group);
                 }
                 UITree_InterfaceParentClear(self->tree, self->target_uid);
@@ -677,26 +743,34 @@ Task_InterfaceOpen_Run(
          * speculatively, and the spillover sweep hides a root nothing had
          * mounted yet; either one applied to a group that is now being opened
          * as the toplevel would render the whole gameframe blank, with nothing
-         * to point at. Clearing hide_unmounted here is the opentop half of the
+         * to point at. Clearing mount_hidden here is the opentop half of the
          * same bookkeeping. */
         struct UITreeNodeSet const* gset =
             UITree_GroupNodes(self->tree, self->interface_id);
         int gi;
+        /* The toplevel's mount, for whoever follows mounts (on_interface).
+         * A sub announces itself through UITree_InterfaceParentSet. */
+        UITree_MountNotifyRoot(self->tree, self->interface_id);
         for( gi = 0; gset && gi < gset->count; gi++ )
         {
             int32_t idx = gset->slots[gi];
-            struct UITreeComponent* c;
-            assert(idx >= 0 && (uint32_t)idx < self->tree->component_count);
-            c = &self->tree->components[idx];
-            if( c->freed || c->component_id < 0 )
+            int c;
+            assert(idx >= 0);
+            assert((uint32_t)idx < self->tree->component_count);
+            c = idx;
+            if( UITree_CompFreed(self->tree, c) || UITree_CompComponentId(self->tree, c) < 0 )
                 continue;
-            if( c->behavior.hide_unmounted )
+            if( UITree_CompMountHidden(self->tree, c) )
             {
-                c->behavior.hide = 0;
-                c->behavior.hide_unmounted = 0;
+                (void)UITree_SetMountHiddenAt(self->tree, idx, 0);
             }
         }
     }
+
+    /* 4b. The server's stored texts, hides and colours for the group (U3),
+     * when the creator bound stores (InterfaceOpen_SetStores). */
+    if( self->texts )
+        apply_stored_values(self);
 
     /* 5. Layout at full client canvas (host size via parent abs after reparent). */
     layout_tree(self);
@@ -705,40 +779,24 @@ Task_InterfaceOpen_Run(
     for( self->i = 0; self->i < self->onload_count; self->i++ )
     {
         struct InterfaceOpenOnLoad const* hook = Task_InterfaceOpen_OnLoadAt(self, self->i);
-        int const* args;
-        int arg_count;
+        struct RS_CS2Call call;
+        char const* strs[TORIRS_COMPONENT_HOOK_STR_MAX];
 
-        self->script_id = hook->script_id;
-        if( self->script_id <= 0 )
+        if( hook->script_id <= 0 )
             continue;
-
+        for( int si = 0; si < TORIRS_COMPONENT_HOOK_STR_MAX; si++ )
+            strs[si] = hook->strv[si];
+        call = RS_CS2_CallMake(hook->script_id, hook->component_id);
+        /* argv[0] is the script id (always an int): the arguments follow. */
         if( hook->argc > 1 )
         {
-            args = hook->argv + 1;
-            arg_count = hook->argc - 1;
+            call.ints = hook->argv + 1;
+            call.count = hook->argc - 1;
         }
-        else
-        {
-            args = NULL;
-            arg_count = 0;
-        }
-
-        {
-            /* argv[0] is the script id (always int) — args drop it, shift mask. */
-            char const* strp[TORIRS_COMPONENT_HOOK_STR_MAX];
-            for( int si = 0; si < TORIRS_COMPONENT_HOOK_STR_MAX; si++ )
-                strp[si] = hook->strv[si];
-            PT_TASK_AWAITSELF_IF(CreateTask_CS2RunMixed(
-                self->host,
-                self->script_id,
-                hook->component_id,
-                hook->component_id,
-                args,
-                arg_count,
-                hook->str_mask >> 1,
-                strp,
-                hook->str_argc));
-        }
+        call.str_mask = hook->str_mask >> 1;
+        call.strs = strs;
+        call.str_count = hook->str_argc;
+        RS_CS2_Call(self->host, &call);
     }
 
     /* 7. Re-layout after onLoad. */
@@ -757,35 +815,25 @@ Task_InterfaceOpen_Run(
      * write the mounted host origin back as a child-local offset. */
     if( self->target_uid >= 0 )
     {
-        collect_sub_change_hooks(self);
-        for( self->i = 0; self->i < self->runtime_hook_count; self->i++ )
-        {
-            struct InterfaceOpenRuntimeHook const* hook =
-                Task_InterfaceOpen_RuntimeHookAt(self, self->i);
-            char const* strp[UITREE_HOOK_STR_ARG_MAX];
-            for( int si = 0; si < UITREE_HOOK_STR_ARG_MAX; si++ )
-                strp[si] = hook->strv[si];
-            PT_TASK_AWAITSELF_IF(CreateTask_CS2RunMixed(
-                self->host,
-                hook->script_id,
-                hook->component_id,
-                hook->component_id,
-                hook->argc > 0 ? hook->argv : NULL,
-                hook->argc,
-                hook->str_mask,
-                strp,
-                hook->str_argc));
-        }
+        RS_CS2_CallSubChangeHooks(self->host);
         layout_tree(self);
     }
 
-    /* 9. Inv + var transmit hooks registered during onLoad/onSubChange. */
-    PT_TASK_AWAITSELF_IF(CreateTask_CS2InvTransmitDispatch(self->host, -1));
-    PT_TASK_AWAITSELF_IF(CreateTask_CS2VarTransmitDispatch(self->host, -1));
+    /* 9. The listeners onLoad and onSubChange registered are due, once, with
+     * every other listener's next look: the tick's pass (RS_CS2_PumpTransmits),
+     * not here. The reference's open runs onLoad only (rev-239
+     * class415.method9495) and checks listeners once a cycle, after the
+     * cycle's packets (class415.method9488 from client.java:9288); a fresh
+     * listener is due there because it has never looked
+     * (RS_CS2_TransmitHookDue). Dispatching them at the mount as well ran each
+     * one a second time when the tick's own inventory and varp packets
+     * followed the open, as the bank's do. */
+    self->host->inv_transmit_dirty = 1;
+    self->host->var_transmit_dirty = 1;
 
     /* 9b. Player-preview components idle with the player readyanim, not whatever
      * sequence an onLoad script set (TS parity — see uitree_builder_bake.h). */
-    uitree_builder_reassert_player_idle_anim(self->tree);
+    uitree_builder_reassert_player_idle_anim(self->tree, self->bridge);
 
     /* 10. Final layout. */
     layout_tree(self);
@@ -811,16 +859,17 @@ static void
 Task_InterfaceOpen_Free(struct ToriRS_Task* base)
 {
     struct Task_InterfaceOpen* self = (struct Task_InterfaceOpen*)base;
-    if( self )
-    {
-        free(self->onloads);
-        free(self->runtime_hooks);
-    }
-    free(base);
+    assert(self);
+    /* Freed mid-wait: its group mount runs on, counting into nothing. */
+    if( self->join > 0 )
+        Task_DropSpawned(&self->task, &self->join);
+    /* Both lists are the task's own scratch (ToriRS_TaskMem). */
+    ToriMem_Free(base->mem, self->onloads);
+    ToriMem_Free(ToriMem_Ui(), base);
 }
 
 static struct ToriRS_TaskVTable Task_InterfaceOpen_VTable = {
-    .run = Task_InterfaceOpen_Run,
+    .step = Task_InterfaceOpen_Step,
     .free = Task_InterfaceOpen_Free,
 };
 
@@ -846,7 +895,7 @@ create_interface_open_common(
     assert(bridge);
     assert(interface_id > 0);
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_InterfaceOpen_VTable;
     strncpy(task->task.name, name, sizeof(task->task.name) - 1);
@@ -875,6 +924,25 @@ CreateTask_InterfaceOpen(
 {
     return create_interface_open_common(
         provider, tree, host, invs, bridge, interface_id, -1, 0, stats, "InterfaceOpen");
+}
+
+void
+InterfaceOpen_SetStores(
+    struct ToriRS_Task* task,
+    struct UIIfTextStore const* texts,
+    struct UIIfIntStore const* hides,
+    struct UIIfIntStore const* colours)
+{
+    struct Task_InterfaceOpen* self = (struct Task_InterfaceOpen*)task;
+
+    assert(task);
+    assert(task->vtable == &Task_InterfaceOpen_VTable);
+    assert(texts);
+    assert(hides);
+    assert(colours);
+    self->texts = texts;
+    self->hides = hides;
+    self->colours = colours;
 }
 
 struct ToriRS_Task*

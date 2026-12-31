@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	15512	sailing_transport_trader_stan_summer_shore	transport_charter	transport_charter.npc	medium	Trader Stan charter ops; stem sailing_transport
+npc	12781	sailing_transport_trader_stan_sunsetcoast	transport_charter	transport_charter.npc	medium	Trader Stan charter ops; stem sailing_transport
+npc	12782	sailing_transport_trader_stan_tempestus	transport_charter	transport_charter.npc	medium	Trader Stan charter ops; stem sailing_transport
+npc	14877	sailing_yann01	sailing	sailing.npc	medium	stem sailing_
+npc	13980	salvager_izel	areas/area_varlamore	varlamore.npc	medium	stem salvager; sibling placed varlamore
+npc	13970	salvager_overlook_platebody_store	areas/area_varlamore	varlamore.npc	high	stem salvager_overlook; placed area_varlamore
+npc	16384	samoyed_black	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	16456	samoyed_black_puppy	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	16424	samoyed_shelter	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	16406	samoyed_wander	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	16382	samoyed_white	areas/area_varlamore	varlamore.npc	high	placed area_varlamore; dog family stem
+npc	16454	samoyed_white_puppy	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	16383	samoyed_yellow	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	16455	samoyed_yellow_puppy	areas/area_varlamore	varlamore.npc	medium	samoyed dog family placed varlamore
+npc	9404	sanctuary_demon_lithil	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary cast; shares slepe/myq5 models
+npc	9408	sanctuary_lumiere	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary cast; shares slepe/myq5 models
+npc	9402	sanctuary_oathbreaker_2h	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary oathbreaker; Sins of the Father
+npc	9400	sanctuary_oathbreaker_lord	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary oathbreaker; Sins of the Father
+npc	9401	sanctuary_oathbreaker_maul	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary oathbreaker; Sins of the Father
+npc	9403	sanctuary_oathbreaker_spear	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary oathbreaker; Sins of the Father
+npc	9405	sanctuary_sister1	quests/quest_sinsofthefather	sinsofthefather.npc	medium	model slepe_sister1; Sanctuary cast
+npc	9406	sanctuary_sister2	quests/quest_sinsofthefather	sinsofthefather.npc	medium	model slepe_sister1; Sanctuary cast
+npc	9407	sanctuary_sister3	quests/quest_sinsofthefather	sinsofthefather.npc	medium	model slepe_sister1; Sanctuary cast
+npc	9410	sanctuary_strong_ronny	quests/quest_sinsofthefather	sinsofthefather.npc	medium	Sanctuary cast; same placement as sisters
+npc	15803	sanguinesti_citizen_female_old_1_post_myq6	areas/area_meiyerditch	meiyerditch.npc	medium	Meiyerditch citizen display name
+npc	15801	sanguinesti_citizen_female_old_1_vis	areas/area_meiyerditch	meiyerditch.npc	medium	Meiyerditch citizen display name
+npc	15804	sanguinesti_citizen_female_old_2_post_myq6	areas/area_meiyerditch	meiyerditch.npc	medium	Meiyerditch citizen display name
+npc	15802	sanguinesti_citizen_female_old_2_vis	areas/area_meiyerditch	meiyerditch.npc	medium	Meiyerditch citizen display name
+npc	15774	sanguinesti_old_man_ral_1op	areas/area_meiyerditch	meiyerditch.npc	medium	same family category 539 Meiyerditch citizens
+npc	15775	sanguinesti_old_man_ral_2ops	areas/area_meiyerditch	meiyerditch.npc	medium	same family category 539 Meiyerditch citizens
+npc	12601	santas_scribe_transmog	stay	-	high	seasonal Santa npc; nothing places it
+npc	14476	scrambled_alan_cutscene	quests/quest_scrambled	scrambled.npc	high	stem scrambled_; existing scrambled.npc
+npc	14477	scrambled_alan_cutscene_alt	quests/quest_scrambled	scrambled.npc	high	stem scrambled_; existing scrambled.npc
+npc	14513	scrambled_egg_transmog	quests/quest_scrambled	scrambled.npc	high	stem scrambled_; existing scrambled.npc
+npc	14506	scrambled_kings_man_1_cutscene	quests/quest_scrambled	scrambled.npc	high	stem scrambled_; existing scrambled.npc
+npc	14507	scrambled_kings_man_2_cutscene	quests/quest_scrambled	scrambled.npc	high	stem scrambled_; existing scrambled.npc
+npc	14508	scrambled_kings_man_3_cutscene	quests/quest_scrambled	scrambled.npc	high	stem scrambled_; existing scrambled.npc
+npc	8631	seaman_morris	areas/port_sarim	port_sarim.npc	medium	scripts areas/port_sarim; ferry ops
+npc	6104	secret_ghost1	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	high	stem secret_ghost; dbrow miniquest_curseoftheemptylord
+npc	6105	secret_ghost2	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; ghost thief multi
+npc	6106	secret_ghost3	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; ghost thief multi
+npc	6112	secret_ghost9	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; ghost messenger multi
+npc	6113	secret_ghost10	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; ghost messenger multi
+npc	6115	secret_ghost12	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; ghost spy multi
+npc	6116	secret_ghost13	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; ghost spy multi
+npc	6123	secret_ghost16	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; swordsman clue helper
+npc	3452	secret_ghost_explorer	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	high	stem secret_ghost; used by secret_ghost1
+npc	3451	secret_ghost_mage	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; Mysterious ghost
+npc	3453	secret_ghost_messenger	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; Mysterious ghost
+npc	3454	secret_ghost_spy	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; Mysterious ghost
+npc	3455	secret_ghost_swordsman	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; Mysterious ghost
+npc	3450	secret_ghost_thief	quests/quest_curseoftheemptylord	curseoftheemptylord.npc	medium	stem secret_ghost; Mysterious ghost
+npc	500	seed_merchant	areas/draynor	draynor.npc	high	placed area_draynor; script areas/draynor
+npc	6130	shadow_maj_multi_scout1	stay	-	low	scouts spread over areas; no quest folder
+npc	6131	shadow_maj_multi_scout2	stay	-	low	scouts spread over areas; no quest folder
+npc	6133	shadow_maj_multi_scout4	stay	-	low	scouts spread over areas; no quest folder
+npc	3511	shadow_maj_scout1	stay	-	low	scouts spread over areas; no quest folder
+npc	3512	shadow_maj_scout2	stay	-	low	scouts spread over areas; no quest folder
+npc	3513	shadow_maj_scout3	stay	-	low	scouts spread over areas; no quest folder
+npc	3514	shadow_maj_scout4	stay	-	low	scouts spread over areas; no quest folder
+npc	6507	shayzien_armour_1_challenge	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6508	shayzien_armour_2_challenge	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6760	shayzien_armour_3_challenge	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6761	shayzien_armour_4_challenge	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6763	shayzien_armour_5_challenge	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6862	shayzien_banker_f_north	areas/area_shayzien	shayzien.npc	medium	stem shayzien_
+npc	6864	shayzien_banker_f_west	areas/area_shayzien	shayzien.npc	medium	stem shayzien_
+npc	6859	shayzien_banker_m_north	areas/area_shayzien	shayzien.npc	medium	stem shayzien_
+npc	6861	shayzien_banker_m_west	areas/area_shayzien	shayzien.npc	medium	stem shayzien_
+npc	14193	shayzien_chasm_guard_dds_vis	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; Soldier guards
+npc	14195	shayzien_chasm_guard_dlong_vis	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; Lieutenant guard
+npc	14189	shayzien_chasm_guard_hammer_vis	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; Soldier guards
+npc	14191	shayzien_chasm_guard_scim_vis	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; Soldier guards
+npc	6888	shayzien_exercise_1_f	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6883	shayzien_exercise_1_a	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6884	shayzien_exercise_1_b	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6885	shayzien_exercise_1_c	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6886	shayzien_exercise_1_d	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6887	shayzien_exercise_1_e	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6894	shayzien_exercise_2_f	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6889	shayzien_exercise_2_a	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6890	shayzien_exercise_2_b	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6891	shayzien_exercise_2_c	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6892	shayzien_exercise_2_d	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6893	shayzien_exercise_2_e	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6882	shayzien_exercise_commander	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	11062	shayzien_forester	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; square 22_56 beside shayzien
+npc	11052	shayzien_gardener	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	11049	shayzien_guard_agility	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	6858	shayzien_northern_guardian	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; Look-out
+npc	6875	shayzien_nurse_info	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	11056	shayzien_oldman	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	11046	shayzien_pub_patron_2	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; pub soldier
+npc	6881	shayzien_ranger	areas/area_shayzien	shayzien.npc	high	stem shayzien_; placed area_shayzien
+npc	11089	shayzien_ranger_firing	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; squares 22_57 near shayzien
+npc	6878	shayzien_trainee_1	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; trainee soldiers
+npc	6879	shayzien_trainee_2	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; trainee soldiers
+npc	6880	shayzien_trainee_3	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; trainee soldiers
+npc	6833	shayzien_wounded_up_1_east	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6827	shayzien_wounded_up_1_north	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6829	shayzien_wounded_up_1_south	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6831	shayzien_wounded_up_1_west	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6841	shayzien_wounded_up_2_east	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6835	shayzien_wounded_up_2_north	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6837	shayzien_wounded_up_2_south	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6839	shayzien_wounded_up_2_west	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6849	shayzien_wounded_up_3_east	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6843	shayzien_wounded_up_3_north	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6845	shayzien_wounded_up_3_south	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6847	shayzien_wounded_up_3_west	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6857	shayzien_wounded_up_4_east	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6851	shayzien_wounded_up_4_north	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6853	shayzien_wounded_up_4_south	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	6855	shayzien_wounded_up_4_west	areas/area_shayzien	shayzien.npc	medium	stem shayzien_; wounded soldier
+npc	16385	shepard_choco	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16457	shepard_choco_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16386	shepard_merle	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16458	shepard_merle_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16426	shepard_shelter	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16387	shepard_toasted	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16459	shepard_toasted_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16408	shepard_wander	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	6586	sherlock	trail	trail.npc	medium	clue helper dbrows; scripts trail
+npc	16428	shiba_shelter	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16388	shiba_tan	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16460	shiba_tan_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16390	shiba_toasted	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16462	shiba_toasted_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16410	shiba_wander	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16389	shiba_white	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	16461	shiba_white_puppy	areas/area_varlamore	varlamore.npc	medium	dog pet family placed varlamore
+npc	4070	sinister_stranger0	quests/quest_fishingcompo	quest_fishingcompo.npc	medium	Sinister Stranger vampyre of Fishing Competition
+npc	4071	sinister_stranger1	quests/quest_fishingcompo	quest_fishingcompo.npc	medium	Sinister Stranger vampyre of Fishing Competition
+npc	16755	sir_bedivere_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16753	sir_gawain_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16754	sir_kay_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16752	sir_lancelot_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16758	sir_lucan_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16759	sir_palomedes_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16757	sir_pelleas_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	16756	sir_tristram_cutscene	stay	-	low	Round Table knight cutscene; quest unclear
+npc	7043	sister_soul_jar	stay	-	medium	no placement, refs or stem
+npc	118	skillcapes_firemaster	skill_firemaking	firemaking.npc	medium	skillcape master of firemaking
+npc	2587	skippy	stay	-	medium	miniquest npc; no folder, no placement
+npc	7412	slayer_kraken_cove_lieve	minigames/minigame_kraken	kraken.npc	medium	stem slayer_kraken_cove
+npc	16175	slayer_master_mortimer_vis	skill_slayer	slayer.npc	medium	slayer master assignment ops
+npc	5790	slayer_tower_dungeon_ghost	areas/area_slayer_tower	slayer_tower.npc	medium	stem slayer_tower_dungeon
+npc	15763	slayer_venator_guardian_1op	areas/area_castle_drakan	castle_drakan.npc	medium	venator guardian Aranei; folder covers venators
+npc	15764	slayer_venator_guardian_3op	areas/area_castle_drakan	castle_drakan.npc	medium	venator guardian Aranei; folder covers venators
+npc	9767	slepe_bartender_carl	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; myq5 models
+npc	9768	slepe_bartender_roy	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; myq5 models
+npc	9775	slepe_crombwick_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; myq5 models
+loc	52597	fortis_door_r	areas/area_varlamore	varlamore.loc	medium	stem fortis_; Civitas Illa Fortis door
+npc	9774	slepe_damien_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; myq5 models
+npc	9505	slepe_jester_child	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; used by myq5_slepe_jester
+npc	9824	slepe_kroy	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; placed morytania underground
+npc	9773	slepe_kroy_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; myq5 models
+npc	9776	slepe_monk_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe family
+npc	9828	slepe_poor_man1	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor man family
+npc	9830	slepe_poor_man2	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor man family
+npc	9778	slepe_poor_man1_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor man family
+npc	9779	slepe_poor_man2_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor man family
+npc	9834	slepe_poor_woman2	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor woman family
+npc	9780	slepe_poor_woman1_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor woman family
+npc	9781	slepe_poor_woman2_vis	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe poor woman family
+npc	8276	slepe_sister3	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; slepe_sister1 model
+obj	12253	trail_armadyl_robe_t	trail	trail.obj	high	stem trail_; dbrow trail_reward_easy
+npc	9510	slepe_thief	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; placed morytania underground
+npc	9506	slepe_thief_child	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem slepe_; used by slepe_thief
+npc	15391	sleve_mcdichael_1op	sailing	sailing.npc	medium	Rename-boat op; boat sailing
+npc	15392	sleve_mcdichael_2op	sailing	sailing.npc	medium	Rename-boat op; boat sailing
+npc	5177	slice_dwarf_alvijar_there	quests/quest_anothersliceofham	slice.npc	high	stem slice_; existing slice.npc
+npc	4783	slug2_hobb_stage2	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace Witchaven cast
+npc	4784	slug2_hobb_stage3	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace Witchaven cast
+npc	6241	slug2_holgart_jeb	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; script quest_theslugmenace
+npc	4802	slug2_jeb_stage1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+npc	4787	slug2_maledict_stage1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+npc	4788	slug2_maledict_stage2	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+npc	2832	slug2_oniall_gone	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+npc	4781	slug2_oniall_stage1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+varp	543	varp_blast_furnace_readings	minigames/minigame_blastfurnace	blastfurnace.varp	high	used by blast_furnace varbits
+npc	4782	slug2_oniall_stage2	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+npc	4804	slug2_sirtinley	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Slug Menace cast
+npc	4790	slug2_villager1_stage1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Witchaven villager
+npc	4791	slug2_villager1_stage2	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Witchaven villager
+npc	6245	slug2_villager1_stage1_multi	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; placed area_witchaven
+npc	6248	slug2_villager1_stage2_multi	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; placed area_witchaven
+npc	4792	slug2_villager2_stage1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Witchaven villager
+npc	4793	slug2_villager2_stage2	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Witchaven villager
+npc	6246	slug2_villager2_stage1_multi	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; placed area_witchaven
+npc	6249	slug2_villager2_stage2_multi	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; placed area_witchaven
+npc	4794	slug2_villager3_stage1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Witchaven villager
+npc	4795	slug2_villager3_stage2	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; Witchaven villager
+npc	6247	slug2_villager3_stage1_multi	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; placed area_witchaven
+loc	4753	mm_bananatreeone	quests/quest_mm	quest_mm.loc	high	stem mm_; script quest_mm; LostCity quest_mm
+npc	6250	slug2_villager3_stage2_multi	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2_; placed area_witchaven
+npc	16883	snailquest_leech	areas/area_mortmyre	mortmyre.npc	medium	LostCity leech in mortmyre; snailquest stem
+npc	16882	snailquest_snail	areas/area_mortmyre	mortmyre.npc	medium	snailquest stem beside leech; Mort Myre
+npc	16884	snailquest_snelmlover	areas/area_mortmyre	mortmyre.npc	medium	snailquest stem beside leech; Mort Myre
+npc	16885	snailquest_snelmlover_combat	areas/area_mortmyre	mortmyre.npc	medium	snailquest stem beside leech; Mort Myre
+npc	1617	snakeboss_priest_1op	minigames/minigame_zulrah	zulrah.npc	high	used by snakeboss_priest in zulrah
+npc	2033	snakeboss_priest_2ops	minigames/minigame_zulrah	zulrah.npc	high	used by snakeboss_priest in zulrah
+npc	2590	sober_skippy	stay	-	medium	miniquest npc; no folder, no placement
+npc	14211	soc_antos_postquest_vis	quests/quest_shadowsofcustodia	shadowsofcustodia.npc	medium	stem soc_ means Shadows of Custodia
+npc	3363	sos_barb	areas/barbarian_village	barbarian_village.npc	medium	placed 48_53 Barbarian Village squares
+npc	3362	sos_barb_visible	areas/barbarian_village	barbarian_village.npc	medium	used by sos_barb; barbarian model
+npc	8866	sote_arianwyn_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8868	sote_arianwyn_cutscene_bow	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+obj	183	2dose2antipoison	skill_herblore	herblore.obj	high	potion obj; LostCity herblore potions
+npc	8867	sote_arianwyn_cutscene_nomove	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8810	sote_baxtorian_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8812	sote_baxtorian_cutscene_nobow	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8813	sote_baxtorian_cutscene_nobow_run	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8811	sote_baxtorian_cutscene_orb	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8858	sote_citizen_male_2	quests/quest_songoftheelves	songoftheelves.npc	medium	stem sote_; generic Man model sote
+npc	8859	sote_citizen_male_5	quests/quest_songoftheelves	songoftheelves.npc	medium	stem sote_; generic Man model sote
+npc	8860	sote_citizen_male_6	quests/quest_songoftheelves	songoftheelves.npc	medium	stem sote_; generic Man model sote
+npc	8861	sote_citizen_male_4	quests/quest_songoftheelves	songoftheelves.npc	medium	stem sote_; generic Man model sote
+npc	8862	sote_citizen_male_3	quests/quest_songoftheelves	songoftheelves.npc	medium	stem sote_; generic Man model sote
+npc	8793	sote_elena_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8797	sote_elena_cutscene_hurt	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8795	sote_elena_cutscene_run	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+inv	226	mm_crafting_shop	quests/quest_mm	quest_mm.inv	high	stem mm_; LostCity quest_mm inv
+npc	8798	sote_elena_hurt	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8887	sote_elf_rebel_cutscene_1	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8888	sote_elf_rebel_cutscene_2	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8889	sote_elf_rebel_cutscene_3	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8890	sote_elf_rebel_cutscene_4	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8891	sote_elf_rebel_cutscene_5	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8830	sote_eluned_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8829	sote_eluned_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8930	sote_eoin	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8931	sote_eoin_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8856	sote_executioner	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8944	sote_hining	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8857	sote_hooded_elf	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8925	sote_iestin_cutscene_run	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4556	sote_iestin_forest	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8926	sote_iestin_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8924	sote_iestin_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8827	sote_ilfeen_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8824	sote_ilfeen_lletya	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8826	sote_ilfeen_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8825	sote_ilfeen_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8929	sote_iona	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8821	sote_islwyn_cutscene	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8822	sote_islwyn_cutscene_bow	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8817	sote_islwyn_lletya	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8819	sote_islwyn_upass	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8820	sote_islwyn_upass_pre	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8818	sote_islwyn_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	4548	sote_lady_hefin_island	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8909	sote_lady_hefin_upass_pre	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8907	sote_lady_hefin_vis	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8906	sote_lady_hefin_vis_unknown	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves
+npc	8914	sote_lady_ithell_normal	quests/quest_songoftheelves	songoftheelves.npc	high	stem sote_; Song of the Elves

@@ -52,6 +52,7 @@ static const struct cs2_type_info cs2_types[RSCACHE_CS2_TYPE_COUNT] = {
     [RSCACHE_CS2_TYPE_TYPE] = { "type", 0 },
     [RSCACHE_CS2_TYPE_DBROW] = { "dbrow", 0xD0 },
     [RSCACHE_CS2_TYPE_ENUMKEY_D8] = { "enumkey_d8", 0xD8 },
+    [RSCACHE_CS2_TYPE_LONG] = { "long", 0xCF },
 };
 
 const char*
@@ -94,8 +95,7 @@ RSCache_CS2_TypeOfDescAuto(uint8_t desc)
 enum RSCache_CS2_Type
 RSCache_CS2_TypeOfLiteral(const char* literal)
 {
-    if( !literal )
-        return RSCACHE_CS2_TYPE_NONE;
+    assert(literal);
     for( int i = 0; i < RSCACHE_CS2_TYPE_COUNT; i++ )
     {
         if( strcmp(cs2_types[i].literal, literal) == 0 )
@@ -107,7 +107,25 @@ RSCache_CS2_TypeOfLiteral(const char* literal)
 enum RSCache_CS2_StackType
 RSCache_CS2_TypeStackType(enum RSCache_CS2_Type type)
 {
-    return type == RSCACHE_CS2_TYPE_STRING ? RSCACHE_CS2_STACK_STRING : RSCACHE_CS2_STACK_INT;
+    if( type == RSCACHE_CS2_TYPE_STRING )
+        return RSCACHE_CS2_STACK_STRING;
+    if( type == RSCACHE_CS2_TYPE_LONG )
+        return RSCACHE_CS2_STACK_LONG;
+    return RSCACHE_CS2_STACK_INT;
+}
+
+const char*
+RSCache_CS2_StackTypeLiteral(enum RSCache_CS2_StackType stack_type)
+{
+    switch( stack_type )
+    {
+    case RSCACHE_CS2_STACK_STRING:
+        return "string";
+    case RSCACHE_CS2_STACK_LONG:
+        return "long";
+    default:
+        return "int";
+    }
 }
 
 int
@@ -207,8 +225,7 @@ RSCache_CS2_TriggerName(enum RSCache_CS2_Trigger trigger)
 enum RSCache_CS2_Trigger
 RSCache_CS2_TriggerOfName(const char* name)
 {
-    if( !name )
-        return RSCACHE_CS2_TRIGGER_NONE;
+    assert(name);
     for( int i = 0; i < CS2_TRIGGER_COUNT; i++ )
     {
         if( strcmp(cs2_triggers[i].name, name) == 0 )
@@ -230,7 +247,8 @@ RSCache_CS2_TriggerIsValid(int id)
 static bool
 cs2_parse_int(const char* s, int* out)
 {
-    if( !s || !*s )
+    assert(s);
+    if( !*s )
         return false;
     char* end = NULL;
     long value = strtol(s, &end, 10);
@@ -361,6 +379,7 @@ static struct RSCache_CS2_Prototype cs2_prototypes[RSCACHE_CS2_PROTO_COUNT_] = {
     [RSCACHE_CS2_PROTO_PLAYER_UID] = CS2_PLAIN(PLAYER_UID),
     [RSCACHE_CS2_PROTO_SPOTANIM] = CS2_PLAIN(SPOTANIM),
     [RSCACHE_CS2_PROTO_DBROW] = CS2_PLAIN(DBROW),
+    [RSCACHE_CS2_PROTO_LONG] = CS2_PLAIN(LONG),
 
     [RSCACHE_CS2_PROTO_OPBASE] = CS2_NAMED(STRING, "opbase"),
     [RSCACHE_CS2_PROTO_MOUSEX] = CS2_NAMED(INT, "mousex"),
@@ -446,7 +465,8 @@ RSCache_CS2_ProtoForType(enum RSCache_CS2_Type type)
 enum RSCache_CS2_Type
 RSCache_CS2_TypeOfIdentifier(const char* identifier)
 {
-    if( !identifier || !*identifier )
+    assert(identifier);
+    if( !*identifier )
         return RSCACHE_CS2_TYPE_NONE;
     enum RSCache_CS2_Type literal = RSCache_CS2_TypeOfLiteral(identifier);
     if( literal != RSCACHE_CS2_TYPE_NONE )

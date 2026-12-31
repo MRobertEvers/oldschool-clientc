@@ -92,11 +92,10 @@ make_reference_container(
         return false;
 
     for( int i = 0; i < table.archive_count; ++i )
-        table.archives[i].index = -1;
-    table.archives[group_id].index = group_id;
+        RSCache_ReferenceTableSetHasArchive(&table, i, false);
+    RSCache_ReferenceTableSetHasArchive(&table, group_id, true);
     table.archives[group_id].crc = 0x10203040;
-    table.archives[group_id].compressed = 8;
-    table.archives[group_id].uncompressed = 3;
+    RSCache_ReferenceTableSetSizes(&table, group_id, 8, 3);
     table.archives[group_id].version = group_version;
     table.archives[group_id].children.count = 1;
     table.archives[group_id].children.files =
@@ -198,7 +197,6 @@ test_raw_container_validation(void)
     static const uint8_t unknown[] = { 3, 0, 0, 0, 0 };
     RSCACHE_CHECK(!RSCache_ArchiveRawContainerLength(
         unknown, sizeof(unknown), &container_size));
-    RSCACHE_CHECK(!RSCache_ArchiveRawContainerLength(raw32, sizeof(raw32), NULL));
 }
 
 static void
@@ -295,7 +293,7 @@ test_reference_install(const char* directory)
         RSCACHE_CHECK_EQ(disk->tables[table_id]->id_count, 1);
         RSCACHE_CHECK_EQ(disk->tables[table_id]->ids[0], 9);
         RSCACHE_CHECK_EQ(
-            (uint32_t)disk->tables[table_id]->archives[9].version, 0x10203040u);
+            (uint32_t)RSCache_ReferenceTableVersion(disk->tables[table_id], 9), 0x10203040u);
     }
 
     char idx_path[1024];

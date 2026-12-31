@@ -18,10 +18,18 @@
  * loc. Resolution order (app.c App_Init):
  *
  *   [features:boot] era=<name>  >  TORIRS_FEATURES_ERA  >
+ *   revconfig `[features] era=<name>`  >
  *   ToriRS_Features_ForCache(epoch, revision)
  *
+ * The revconfig layer is where an era normally states itself, because which
+ * model a client runs is a fact about the REVISION and a revision profile is
+ * shared by every world that boots it (revconfig/rs245_2lc's file serves 254,
+ * 289 and 377). The manifest sits above it for the things that are true of one
+ * WORLD rather than of its revision — era=server_routed is a property of the
+ * server, not the cache. See src/revconfig/revconfig_profile.h.
+ *
  * Interaction/routing was the first genuine two-model split (see
- * docs/PATHING_INTERACTION_PARITY.md); painter, lighting, and audio differences
+ * docs/archive/2026-07/PATHING_INTERACTION_PARITY.md); painter, lighting, and audio differences
  * live here as well. Other era-conditional behaviour should move here rather
  * than growing new `cache_revision >= N` tests at the call site.
  */
@@ -40,6 +48,10 @@ enum ToriRS_FeatureEra
     /** Named alias that shares osrs pathing; still carries xrsps lighting flags
      *  for manifests that already state it. */
     TORIRS_FEATURE_ERA_SERVER_ROUTED = 3,
+    /** OldSchool revision 1, the February 2013 launch build: a 2007-era engine.
+     *  The client still routes (tryMove floods and sends waypoints), still moves
+     *  actors per cycle, and draws IF1 interfaces; see k_features_osrs1. */
+    TORIRS_FEATURE_ERA_OSRS1 = 4,
 };
 
 /** Who computes the route for a click. */
@@ -58,7 +70,7 @@ enum ToriRS_PathingMode
  *
  * Both references flood the map first and only rank *already-flooded* tiles, so
  * a model is a box size plus a ranking rule; the implementation of both lives in
- * collision_nearest_fallback (src/engine/world_builder/collision_map.c) and the
+ * collision_nearest_fallback (src/world/map/collision_map.c) and the
  * numeric encoding of each model in collision_nearest_opts_from_model.
  *
  * The zero value is the 2004 behaviour, per the table's zero-is-classic rule.
@@ -109,6 +121,173 @@ enum
     TORIRS_PAINTER_DRAW_DISTANCE_MAX = 90,
 };
 
+/* The idle-logout timeout in 20 ms client cycles. Client-TS logs out after
+ * 4500 (90 s); OSRS's default is 15000 (5 min), and its setIdleTimeout clamp
+ * allows up to 90000 (30 min). Both ask again every 500 cycles while idle. */
+enum
+{
+    TORIRS_IDLE_LOGOUT_CYCLES_CLASSIC = 4500,
+    TORIRS_IDLE_LOGOUT_CYCLES_OSRS = 15000,
+    TORIRS_IDLE_LOGOUT_CYCLES_MAX = 90000,
+    TORIRS_IDLE_LOGOUT_CYCLE_MS = 20,
+};
+
+/**
+ * How a running tick spends energy and an idle one gets it back — the one
+ * place Agility level is arithmetic rather than a level gate.
+ *
+ * Both models charge ONCE PER TICK, not per step, and both stop at a 64 kg
+ * ceiling; they disagree about what the level does. Implemented in
+ * torirsserver/torirs_server_runenergy.c, which is the only place either appears.
+ */
+enum ToriRS_RunEnergyModel
+{
+    /**
+     * LostCity / 2004 (`Player.ts:705-713`, and xrsps agrees on neither half):
+     *
+     *     drain   = 67 + 67 * clamp(weight_kg, 0, 64) / 64
+     *     restore = agility / 6 + 8
+     *
+     * Agility appears in the restore only, so a level-99 player burns energy
+     * exactly as fast as a level-1 one and merely refills faster. Zero, per
+     * the table's zero-is-classic rule.
+     */
+    TORIRS_RUN_ENERGY_CLASSIC = 0,
+    /**
+     * OldSchool after the 8 January 2025 run-energy rework
+     * (https://oldschool.runescape.wiki/w/Energy):
+     *
+     *     drain   = floor(floor(60 + 67 * clamp(weight_kg, 0, 64) / 64)
+     *                     * (1 - agility / 300))
+     *     restore = floor(agility / 10) + 15
+     *
+     * Agility is now in BOTH halves: at 99 the drain is a third lower and the
+     * restore roughly twice the level-1 rate. This is the model every current
+     * wiki number describes, and the one the graceful set (restore x1.3),
+     * stamina potions (drain x0.3) and a charged ring of endurance (drain
+     * x0.85) modify.
+     */
+    TORIRS_RUN_ENERGY_OSRS_2025 = 1,
+};
+
+/**
+ * How an actor's draw position is integrated between the tiles the server
+ * hands out — the difference between a walk that glides and one that ticks.
+ *
+ * Both models pick the step speed the same way (4 walking, 2 mid-turn when the
+ * actor is free to turn, 6/8 once the queue has run 3/4 deep, doubled for a run
+ * step, 8 to repay a DELAYMOVE hold). They disagree only about the clock the
+ * speed is spent against.
+ */
+enum ToriRS_MoverModel
+{
+    /**
+     * 2004 / LostCity (`Client.ts` routeMove): one integer `moveSpeed` applied
+     * per 20ms client cycle, inside the same pass that picks the facing and the
+     * walk sequence. A frame that is not a whole cycle contributes nothing, and
+     * one that is two contributes exactly two. The teleport-snap test is the
+     * era's own: per axis, `|dst - pos| > 256`.
+     *
+     * Zero, per the table's zero-is-classic rule — and a legacy server on a
+     * legacy client should keep it, because the era's own client looks like
+     * this and a smoother one is a difference, not a fix.
+     */
+    TORIRS_MOVER_CYCLE_INTEGER = 0,
+    /**
+     * rev-239 (`class105.method3611`, driven per rendered frame from
+     * `client.method2324` with `elapsed_ns / 2.0E7F`): the speed is spent
+     * against real elapsed time expressed in fractional 20ms cycles, into a
+     * float position, carrying the remainder of a frame's budget onto the next
+     * queued tile. `class105.method3520` keeps the per-cycle half — facing,
+     * sequence choice, tile retirement — and moves nothing.
+     *
+     * The snap test moves with it: `max(|dx|, |dz|) > 288` measured on the
+     * float position, because a two-tile run step taken from a fractional
+     * position is ordinary here and the 256 rule would teleport through it.
+     */
+    TORIRS_MOVER_FRAME_DELTA = 1,
+};
+
+/**
+ * How a projectile finds its two ends while it flies.
+ *
+ * Both eras integrate the same arc (ClientProj.update / class50.method940). They
+ * differ in where the arc starts and in what it aims at when its target goes
+ * away.
+ */
+enum ToriRS_ProjectileModel
+{
+    /**
+     * Client-TS: launches from the packet's source tile; a target that stops
+     * being synced leaves the last aim point standing (addProjectiles only
+     * re-aims `if (npc)`).
+     */
+    TORIRS_PROJECTILE_MODEL_CLASSIC = 0,
+    /**
+     * rev-239 (Statics.method8271, re-resolved every cycle): a vanished target
+     * sends the arc back to the packet's destination coordinate. The packet's
+     * source ACTOR, when it names one, is where the arc leaves from on its
+     * first cycle -- that half needs no flag, since only MapProjAnimV2 carries
+     * one.
+     */
+    TORIRS_PROJECTILE_MODEL_REV239 = 1,
+};
+
+/**
+ * Whether the Controls panel's two "Attack" dropdowns exist, and what the
+ * combat-level comparison does when they do not.
+ *
+ * The 2004 client has neither dropdown. Client-TS `addNpcOptions` /
+ * `addPlayerOptions` emit the Attack row unconditionally and bump it below the
+ * others only when the target out-levels the local player — and for an NPC the
+ * bump is computed INSIDE the attack pass, so nothing else on the row list
+ * moves. The settings-era client (rs_attack_option.h, deob class75) reads the
+ * choice out of two clientcode varps instead, boots both at Hidden, and applies
+ * its "Depends on combat levels" bump to every op on the NPC, attack or not.
+ *
+ * Which is why this cannot be left to the varp alone: a 2004 server transmits
+ * neither varp, so a settings-era client pointed at one sits at Hidden forever
+ * and every NPC and player loses its Attack row.
+ */
+enum ToriRS_AttackOptionModel
+{
+    /**
+     * Client-TS: no dropdowns. Both options behave as "Depends on combat
+     * levels", and the level bump reaches the attack pass only.
+     */
+    TORIRS_ATTACK_OPTION_MODEL_CLASSIC = 0,
+    /**
+     * OldSchool: varp clientcode 18 (player) and 22 (NPC) carry the setting,
+     * the client boots both at Hidden, and "Depends" deprioritizes every op on
+     * a higher-level NPC.
+     */
+    TORIRS_ATTACK_OPTION_MODEL_SETTINGS = 1,
+};
+
+/**
+ * What an actor's attached graphics (SPOTANIM in its info block) are to the
+ * scene. Not a table slot: every client revconfig states it
+ * (`[features] actor_spotanims=`, revconfig/README.md).
+ */
+enum ToriRS_ActorSpotanims
+{
+    TORIRS_ACTOR_SPOTANIMS_UNSTATED = 0,
+    /**
+     * Joined onto the actor's own model, one sort over both. The clients up to
+     * at least rev 184 (NPC.getModel: `new Model({body, spot}, 2)`).
+     */
+    TORIRS_ACTOR_SPOTANIMS_MERGED,
+    /**
+     * Each its own scene object at the actor's spot, listed after it. Rev 239
+     * (class453, placed by client.method10677), which has a depth buffer. A
+     * painter draws such an object wholly over the body, or wholly under it.
+     */
+    TORIRS_ACTOR_SPOTANIMS_SEPARATE,
+    /** SEPARATE while the renderer tests the world's depth, MERGED while it
+     *  does not: a painter keeps a graphic that wraps round the body. */
+    TORIRS_ACTOR_SPOTANIMS_SEPARATE_WITH_DEPTH,
+};
+
 struct ToriRS_FeatureTable
 {
     enum ToriRS_FeatureEra era;
@@ -118,6 +297,12 @@ struct ToriRS_FeatureTable
 
     /** enum ToriRS_PathingMode. 0 = client-side BFS. */
     int pathing_mode;
+    /** enum ToriRS_MoverModel. 0 = the 2004 per-cycle integer mover. The same
+     *  switch carries the per-cycle actor order (facing before or after the
+     *  move) and the rev-239 anim-set choices; see world_cycle.c. */
+    int mover_model;
+    /** enum ToriRS_ProjectileModel. 0 = Client-TS. */
+    int projectile_model;
     /** enum ToriRS_ApproachModel. 0 = legacy shape tests. */
     int approach_model;
     /**
@@ -130,7 +315,7 @@ struct ToriRS_FeatureTable
     int npc_approach_uses_size;
     /**
      * How a mover standing INSIDE its pathing target's footprint gets out from
-     * under it. See docs/OSRS_PATHING_LOS.md §2.5.
+     * under it. See docs/archive/2026-08/OSRS_PATHING_LOS.md §2.5.
      *
      * 0 = one random cardinal tile, re-rolled every tick and not validated
      *     against collision — LostCity `PathingEntity.randomWalk`. In the
@@ -186,7 +371,7 @@ struct ToriRS_FeatureTable
      *
      * Both halves of this tree read the same field: the client for its
      * legacy-era local BFS (app.c), the mock server for every ground click it
-     * routes (mock230_scene_route). They must not disagree.
+     * routes (ToriRSServer_SceneRoute). They must not disagree.
      */
     int ground_click_nearest_model;
     /*
@@ -262,7 +447,7 @@ struct ToriRS_FeatureTable
      * 0 = asymmetric LoS (2004 / LostCity / live PvM): A can range B while B
      * cannot range back. 1 = modern symmetric LoS for *player-vs-player only*
      * (the 29 Aug 2019 LMS update): los(a→b) && los(b→a). PvM stays asymmetric
-     * either way. See docs/OSRS_PATHING_LOS.md.
+     * either way. See docs/archive/2026-08/OSRS_PATHING_LOS.md.
      */
     int los_symmetric_pvp;
     /**
@@ -279,6 +464,14 @@ struct ToriRS_FeatureTable
      * route from silently becoming a function of how much terrain is loaded.
      */
     int route_window_tiles;
+
+    /* --- minimenu: the "Attack" options ---------------------------------- */
+
+    /**
+     * enum ToriRS_AttackOptionModel. 0 = the 2004 client, which has no such
+     * setting at all.
+     */
+    int attack_option_model;
 
     /* --- widget targeting ------------------------------------------------ */
 
@@ -306,13 +499,64 @@ struct ToriRS_FeatureTable
      */
     int painter_draw_distance;
 
+    /* --- idle logout ---------------------------------------------------- */
+
+    /**
+     * No mouse and no keyboard for this many 20 ms client cycles and the
+     * client sends IDLE and opens its logout window; it asks again every 500
+     * cycles while still idle. 0 means Client-TS's 4500 (`idleCycles > 4500`,
+     * then `idleCycles -= 500`: 90 s, then every 10 s), which preserves the
+     * table's zero-is-classic rule. OSRS's default is 15000 (deob
+     * client.java:9616 `field983`: 5 minutes, then reset to 14500).
+     */
+    int idle_logout_cycles;
+
+    /**
+     * 0: a loc marks the scene's occluder map, as Client-TS's ClientBuild
+     * does -- full-height walls (shapes 0/2) and roofs (12..17 but 13) above
+     * level 0 -- so those surfaces build planar occluders beside the flat
+     * floors. 1, as rev 242 does: the loc build (deob class229) still ORs the
+     * same 0x249/0x492/0x924 bits, but into rl4.field5904, which nothing
+     * reads; the occluder build (Statics.method3388) reads only the terrain
+     * pass's flat-floor map (Statics.field4790). So only flat floors occlude.
+     *
+     * The difference is visible: Seers' Village roofs are kr_*_roofkit locs
+     * whose every model is a flat, downward-facing ceiling quad, so seen from
+     * above nothing is drawn at roof height. As roof occluders they culled
+     * the rooms beneath and left holes of clear colour over every house.
+     */
+    int loc_occluders_off;
+
+    /* --- collision -------------------------------------------------------- */
+
+    /**
+     * Whether a ground decoration (shape 22) that blocks walking (interact
+     * type 1, config opcode 27) blocks its tile even when the loc is not
+     * active.
+     *
+     * 0, the 2004 rule: it blocks only when it is also active (`blockwalk &&
+     * active`, ClientBuild.java 307/508; the osrs1 launch build likewise).
+     * 1, as the Old School client does: interact type 1 alone stamps the
+     * floor-decoration bit (deob class85.method6698: `if (field2179 == 1)
+     * collision.method5102(x, z)`, 0x40000; no `active` test, the same in
+     * src_20260701). The CoX wall tops, the wilderness ditch's ground pieces
+     * and the fairy rings' mushrooms are inactive and block there.
+     *
+     * Client and server read this one field (world_collision.u.c, the
+     * server's apply_loc_collision), so the two collision maps cannot
+     * disagree about it.
+     */
+    int ground_decor_blocks_inactive;
+
     /* --- model lighting -------------------------------------------------- */
 
     /**
-     * 0 = Client-TS: NPC body lighting ignores NpcType ambient/contrast
-     * (opcodes 100/101) and always uses the actor profile alone. 1 = xrsps:
-     * ambient += npctype.ambient, contrast += npctype.contrast (decoder already
-     * pre-scales contrast by 5).
+     * 0: NPC body lighting ignores NpcType ambient/contrast (opcodes
+     * 100/101) and always uses the actor profile alone (the 2004 lane). 1, as
+     * rev 239 does (deob class405's model build): ambient += npctype.ambient,
+     * contrast += npctype.contrast (decoder already pre-scales contrast by 5).
+     * The world's body only: a head in an interface never takes them
+     * (uitree_scene_bridge.c, bridge_light_npc_head).
      */
     int npc_light_uses_type_ambient_contrast;
     /**
@@ -339,39 +583,23 @@ struct ToriRS_FeatureTable
      */
     int effects_monophonic;
 
-    /* --- interface settings ---------------------------------------------- */
+    /* --- movement / run energy ------------------------------------------- */
 
     /**
-     * The varbit carrying the player's "interface resizing" setting, or 0 for
-     * an era that has no such setting (the classic default: 2004 has no
-     * resizable mode at all).
+     * enum ToriRS_RunEnergyModel. 0 = the 2004 pair, which is what this tree
+     * shipped with.
      *
-     * This is a *client* setting — the settings panel toggles it with
-     * `setvarbit` (clientscript 3965 case 442) and no server transmits it — so
-     * an unseeded client comes up with it at 0, which is not what a real
-     * account looks like and is not a neutral value.
+     * Server-only by construction: the client is told a percentage
+     * (UPDATE_RUNENERGY) and never computes one, so unlike the ground-click
+     * fields there is no client half to keep in step. It lives here rather
+     * than as a `cache_revision >=` test in the world tick because it is an
+     * era fact, and because the two models have to be runnable back to back
+     * against the same account — a measurement of "how far can I run" that
+     * cannot be compared to the other model proves nothing.
      *
-     * It decides where every main modal is drawn. `~script7925` gates the
-     * cache's interface-window helper on it, and the branch it selects places
-     * the modal's panel inside the modal's own root two different ways:
-     *
-     *   on  — clamp the saved default box to the host
-     *         (`max(0, min(%varcint1170, host_w - %varcint1168))`), which
-     *         collapses to (0,0) when the host is the 512x334 mainmodal slot,
-     *         i.e. the panel lands exactly on the slot.
-     *   off — `if_setposition(if_getx(mainmodal), if_gety(mainmodal), 0, 0, …)`,
-     *         which is the slot's own *parent-relative* origin. In resizable
-     *         mode the slot is centred in `hud_container_front`, so that adds
-     *         the centring offset a second time and every modal drifts down and
-     *         right by half the chrome insets (+374,+219 at 1511x938) — out
-     *         from under the dimmer hole clientscript 910 paints for it.
-     *
-     * Off is only self-consistent where the slot's relative origin is (0,0),
-     * which is why the same proc also returns 0 for fixed window mode and for
-     * mobile. Stating it here rather than in app.c because the id is a lineage
-     * fact: rev 230's varbit table stops at 17425, so the seed no-ops there.
+     * Overridable per boot with TORIRSSERVER_RUN_ENERGY=classic|osrs2025.
      */
-    int varbit_interface_resizing;
+    int run_energy_model;
 };
 
 /* Era getters (static singletons, like the rev tables). */
@@ -384,7 +612,13 @@ ToriRS_Features_OSRS(void);
 struct ToriRS_FeatureTable const*
 ToriRS_Features_ServerRouted(void);
 
-/** Resolve by name ("lostcity", "osrs", "server_routed"); NULL when unknown. */
+/** OldSchool revision 1, the February 2013 launch build: a 2007-era client
+ *  that still routes, moves and projects the classic way. */
+struct ToriRS_FeatureTable const*
+ToriRS_Features_OSRS1(void);
+
+/** Resolve by name ("lostcity", "osrs", "server_routed", "osrs1"); NULL when
+ *  unknown. */
 struct ToriRS_FeatureTable const*
 ToriRS_Features_ByName(char const* name);
 
@@ -397,9 +631,62 @@ ToriRS_Features_ByName(char const* name);
 int
 ToriRS_Features_NearestModelByName(char const* name);
 
+/** "merged" | "separate" | "separate_with_depth"; UNSTATED for any other name. */
+enum ToriRS_ActorSpotanims
+ToriRS_Features_ActorSpotanimsByName(char const* name);
+
+/**
+ * Resolve an enum ToriRS_MoverModel by name, for the manifest key and its env
+ * twin. Returns -1 for an unknown name. Names: `cycle` | `frame`.
+ */
+int
+ToriRS_Features_MoverModelByName(char const* name);
+
+/** Name of an enum ToriRS_MoverModel, for diagnostics. */
+char const*
+ToriRS_Features_MoverModelName(int model);
+
+/**
+ * Resolve an enum ToriRS_RunEnergyModel by name, for the mock server's env
+ * override: "classic", "osrs2025". Returns -1 when the name is not one of
+ * those, so a typo is reported rather than silently read as the zero model.
+ */
+int
+ToriRS_Features_RunEnergyModelByName(char const* name);
+
+/** The name that maps back to a run-energy model, for logging. "?" if none. */
+char const*
+ToriRS_Features_RunEnergyModelName(int model);
+
 /** Resolve the feature table's 0 sentinel to Client-TS's 25-tile radius. */
 int
 ToriRS_Features_PainterDrawDistance(struct ToriRS_FeatureTable const* features);
+
+/** The idle-logout timeout in client cycles, the 0 sentinel resolved to
+ *  Client-TS's 4500. */
+int
+ToriRS_Features_IdleLogoutCycles(struct ToriRS_FeatureTable const* features);
+
+/**
+ * Whether `features` holds an era: every era table names itself, so a copy of
+ * one does too, and a zeroed table -- one no era has been copied into yet --
+ * does not.
+ */
+int
+ToriRS_Features_Resolved(struct ToriRS_FeatureTable const* features);
+
+/**
+ * The same rule, said about a bare stored number.
+ *
+ * The table's field is not the distance anything draws: 0 means "the era has
+ * no preference, use Client-TS's fixed 25" and anything outside the official
+ * band is clamped into it. Anything that REPORTS the draw distance -- a
+ * settings page naming what the sentinel resolves to, a log line -- has to
+ * apply the same rule the painter does, and the only way two callers cannot
+ * disagree about it is for there to be one of it.
+ */
+int
+ToriRS_Features_PainterDrawDistanceOf(int stored);
 
 /** The name `ToriRS_Features_NearestModelByName` would map back to a model, for
  *  logging. Unknown values read as "?". */
@@ -416,6 +703,11 @@ ToriRS_Features_NearestModelName(int model);
  * still the classic client, whose tryMove decides approach from the loc's
  * placed shape exactly like 2004. Anything unidentified stays LOSTCITY, which
  * is the behaviour torirs was originally ported against.
+ *
+ * The one revision test: OldSchool revision 1 (the February 2013 launch build)
+ * is OSRS1, not OSRS. Its client is a 2007-era engine that still routes for
+ * itself, and nothing in this tree says when between it and the rev-184 build
+ * the server took routing over, so every other OldSchool revision keeps OSRS.
  *
  * Nothing here can select SERVER_ROUTED — that is a property of the *server*,
  * not the cache, so it must be stated in the manifest.

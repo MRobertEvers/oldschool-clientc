@@ -1,6 +1,7 @@
 #ifndef SRC_GAME_RS_AUDIO_H
 #define SRC_GAME_RS_AUDIO_H
 
+#include "engine/asset_requests.h"
 #include "audio/torirs_audio.h"
 #include "audio/torirs_music.h"
 
@@ -34,9 +35,8 @@
  * then on a play is a VOICE_START naming the id, and the PCM never crosses the
  * boundary again.
  *
- * The drain has to happen on the client tick, before the render frame consumes
- * and clears the same event queue. That ordering is why RS_Audio_Tick is called
- * from the logic tick rather than from the frame's audio drain.
+ * The drain happens on the client tick, and once more by whoever empties the
+ * queue, before it does (RS_Audio_TakeSceneEvents).
  *
  * ## Volumes
  *
@@ -47,9 +47,10 @@
  */
 
 struct CacheProvider;
-struct TaskRunner;
+struct Assets;
 struct ToriRS_FeatureTable;
 struct ToriDraw_Scene;
+struct ToriDraw_EventQueue;
 struct World;
 struct RS_Soundscapes;
 
@@ -77,6 +78,8 @@ struct RS_Soundscapes;
  * costs too (its archive reads are synchronous and in-memory, so it simply never
  * hits the window).
  */
+/* The reference's `delays[i] >= -10`: ten client ticks. The queue's own rule,
+ * counted on its own countdown (the assets table has no late policy). */
 #define RS_AUDIO_LATE_LIMIT_TICKS 10
 
 /**
@@ -144,8 +147,6 @@ struct RS_AudioEntry
     int delay;
     /** Set once ToriDraw_Sound.queue_delay has been folded into `delay`. */
     bool delay_resolved;
-    /** Set once a load has been asked for, so it is asked for exactly once. */
-    bool load_requested;
     /** Where it should sound from, in scene tiles; -1 for "not positional",
      *  which plays it centred at full volume (UI and self-inflicted sounds).
      *  SYNTH_SOUND is deliberately in that class: the reference queues it with
@@ -212,6 +213,32 @@ struct RS_Audio
 
     bool enabled;
     /**
+     * A mixer sink exists.
+     *
+     * Distinct from `enabled`, which is the player's effect-volume setting and
+     * is restored by any later volume command. This one is the boot-time fact
+     * that the platform found no output device, and nothing in the session
+     * flips it back. While it is false every clip decode, area-sound scene walk
+     * and Vorbis frame below would render into a sink that discards them, so
+     * none of it runs -- the server still gets told what it would have played.
+     */
+    bool device_present;
+    /**
+     * The low-memory mode's sound rules (RevConfig [lowmem] sound=/music=,
+     * struct ToriRS_LowMem): the 2004 clients queue no effect and request no
+     * song or jingle -- Client's `waveEnabled && !lowMem` and
+     * `midiActive && !lowMem` -- so the sound bank is never decoded and no
+     * music is fetched; Old School keeps both. Set once at init
+     * (RS_Audio_SetLowMem); nothing in the session clears them.
+     */
+    bool lowmem_no_sound;
+    bool lowmem_no_music;
+    /** [lowmem] stereo=0: the output folds to mono (Old School's PCM player
+     *  opened with `!client.field831` channels); `lowmem_mono_sent` once its
+     *  OUTPUT_CHANNELS command has gone out to the present device. */
+    bool lowmem_mono;
+    bool lowmem_mono_sent;
+    /**
      * Refuse a short effect while a longer one is sounding (the 2004 client's
      * monophony). Set from the era feature table; off for OldSchool, whose
      * mixer is polyphonic and where the rule would swallow most of a combat
@@ -238,8 +265,6 @@ struct RS_Audio
     int next_voice_id;
 
     struct ToriRS_MusicPlayer music;
-    /** Set while a music load task is outstanding. */
-    bool music_loading;
 
     /**
      * The region's background bed (AMBIENTSOUND_START): an *unpositioned* set of
@@ -273,10 +298,15 @@ struct RS_Audio
     /** The world's area-sound generation this layer last synchronised with. */
     int area_generation;
 
-    /** Cursor into the scene's event queue for the asset drain. Reset whenever
-     *  the queue shrinks, which is how a frame boundary is detected without the
-     *  scene having to tell us. */
+    /** Cursor into the scene's event queue for the asset drain, valid for the
+     *  queue it was taken on and that queue's `spent` count: the host's step
+     *  (ToriDraw_SceneFrameEnd) empties the queue and bumps the count, and the
+     *  cursor restarts. (Restarting only when the queue was SHORTER than the
+     *  cursor skipped the first `cursor` events of a queue refilled past it
+     *  before the next tick: a sound UNLOAD or LOAD made between frames.) */
     int scene_event_cursor;
+    struct ToriDraw_EventQueue const* scene_event_queue;
+    uint32_t scene_event_spent;
 
     /* Counters, for tests and TORIRS_AUDIO_DEBUG. */
     int played;
@@ -289,11 +319,42 @@ struct RS_Audio
 void
 RS_Audio_Init(struct RS_Audio* audio);
 
+/**
+ * Reads the audio's own events -- sounds loaded and unloaded, a scene reset --
+ * off the scene's queue, which its owner is about to empty. The tick reads them
+ * too; a frame with no tick, or two frames between ticks, would lose them.
+ */
+void
+RS_Audio_TakeSceneEvents(
+    struct RS_Audio* audio,
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_AudioQueue* out);
+
 /** Apply the era's audio behaviour. Safe with NULL (leaves the defaults). */
 void
 RS_Audio_SetFeatures(
     struct RS_Audio* audio,
     struct ToriRS_FeatureTable const* features);
+
+/**
+ * Say whether the platform opened an output device.
+ *
+ * Call once, after PlatformAudio_Init reports. Defaults to present, so a
+ * caller that never opens a device and never calls this keeps the old
+ * behaviour of decoding everything into a discarding sink.
+ */
+void
+RS_Audio_SetDevicePresent(struct RS_Audio* audio, bool present);
+
+struct ToriRS_LowMem;
+
+/** The low-memory mode's sound rules: no effects and/or no music
+ *  (RS_Audio::lowmem_no_sound / lowmem_no_music), as the revision's [lowmem]
+ *  row states. Call once, at init. */
+void
+RS_Audio_SetLowMem(
+    struct RS_Audio* audio,
+    struct ToriRS_LowMem const* lowmem);
 
 /** Release the music player and everything it holds. */
 void
@@ -402,8 +463,11 @@ RS_Audio_Jingle(
  *
  * Drains the scene's sound-asset events, runs the effect queue, synchronises
  * area sounds against the world, and ticks the music player. `provider`,
- * `runner`, `scene` and `world` may be NULL (no cache, no scene yet), in which
- * case the parts that need them are skipped rather than guessed at.
+ * `assets`, `scene` and `world` may be NULL (no cache, no scene yet), in which
+ * case the parts that need them are skipped rather than guessed at. A clip
+ * that is not resident is wanted through `assets` (ASSET_KIND_SOUND): one
+ * load in flight per clip however many effects, emitters and ticks ask, and a
+ * load that ended without it asked again after a back-off.
  *
  * `camera_tile_x/z` and `camera_level` place the listener; `feedback` is what
  * the host reported before the frame.
@@ -412,7 +476,7 @@ void
 RS_Audio_Tick(
     struct RS_Audio* audio,
     struct CacheProvider* provider,
-    struct TaskRunner* runner,
+    struct Assets* assets,
     struct ToriDraw_Scene* scene,
     struct World* world,
     int camera_tile_x,
@@ -432,7 +496,8 @@ RS_Audio_SetVolumeLevel(
     int level,
     struct ToriRS_AudioQueue* out);
 
-/** Set one bus directly, 0..TORIRS_AUDIO_VOLUME_MAX. */
+/** Set one bus directly, 0..TORIRS_AUDIO_VOLUME_MAX. A NULL `out` sets the level
+ *  without queueing a command. */
 void
 RS_Audio_SetBusVolume(
     struct RS_Audio* audio,

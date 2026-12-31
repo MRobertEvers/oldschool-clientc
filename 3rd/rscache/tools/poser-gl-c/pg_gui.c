@@ -1,4 +1,5 @@
 #include "pg_gui.h"
+#include <assert.h>
 
 #include "pg_font.h"
 
@@ -232,8 +233,7 @@ void
 pg_gui_text(struct PG_Gui* gui, float x, float y, const char* text, uint32_t colour)
 {
     float cursor = x;
-    if( !text )
-        return;
+    assert(text);
     for( const char* p = text; *p; p++ )
     {
         int cx, cy;
@@ -268,8 +268,7 @@ pg_gui_text_clipped(
     char buffer[256];
     int max_chars;
 
-    if( !text )
-        return;
+    assert(text);
     max_chars = (int)(max_width / (float)PG_FONT_CELL_W);
     if( max_chars <= 0 )
         return;

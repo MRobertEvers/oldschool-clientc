@@ -1,0 +1,1497 @@
+19	238	loc	1	chest_alchemist01_open01		Use	UNBOUND
+19	92	loc	1	fairy_chest_bank		Use	UNBOUND
+16	193	loc	1	mm_lab_vessel		-	UNBOUND
+12	203	loc	1	mm_lab_switch_mox		Operate	UNBOUND
+12	194	loc	1	mm_lab_switch_aga		Operate	UNBOUND
+12	164	loc	1	mm_lab_switch_lye		Operate	UNBOUND
+12	159	loc	1	mm_lab_machine_alembic		-	UNBOUND
+12	111	loc	1	sailing_barracuda_shipwreck		Inspect	UNBOUND
+12	111	loc	1	mm_lab_conveyor		Fulfil-order	UNBOUND
+11	43	npc	3	mm_daero	mm_daero_2ops	Travel	UNBOUND
+11	22	loc	1	sarim_crate3		Search	UNBOUND
+11	18	npc	3	mm_lumdo	mm_lumdo_2ops	Travel	UNBOUND
+10	193	loc	1	mm_lab_machine_agitator		-	UNBOUND
+10	14	loc	1	sarim_crate2		Search	UNBOUND
+9	569	loc	1	mm_lab_machine_retort		-	UNBOUND
+8	17	loc	1	sarim_crate		Search	UNBOUND
+8	9	loc	1	bank_deposit_box_2		Deposit	UNBOUND
+7	104	npc	3	sailing_charting_weather_troll		Collect-data	UNBOUND
+7	62	loc	1	kr_bank_deposit_box		Deposit	UNBOUND
+7	29	loc	1	crate		Search	UNBOUND
+7	22	loc	1	colosseum_bank		Use	UNBOUND
+7	18	npc	3	mm_lab_supervisor	mm_lab_supervisor_2op	Rewards	UNBOUND
+7	15	loc	1	fossil_magic_mushtree_trunk1		Use	UNBOUND
+7	7	npc	5	macro_beekeeper_invitation		Dismiss	UNBOUND
+6	228	loc	1	araxxor_boss_tunnel_multi		-	UNBOUND
+6	19	npc	3	tfa_lobby_banker		Bank	UNBOUND
+6	13	loc	2	raids_olm_barrier		Quick-pass	UNBOUND
+6	9	npc	1	port_task_master_brimhaven		Talk-to	UNBOUND
+5	19	loc	1	tzhaar_bank_chest		Use	UNBOUND
+5	17	npc	3	prif_citizen_amrod		Trade	UNBOUND
+5	16	npc	3	sailing_charting_mermaid_guide_5		Dive	UNBOUND
+5	12	loc	1	tfa_grouping_board		Inspect	UNBOUND
+5	12	loc	1	forestry_fire		Tend-to	UNBOUND
+5	10	npc	1	pattern_invitation		Talk-to	UNBOUND
+5	9	loc	1	sailing_port_tyras_shipplank_off		Cross	UNBOUND
+5	8	npc	1	huey_lobby_leader		Talk-to	UNBOUND
+5	7	npc	3	sailing_crew_manager	sailing_crew_manager_2op	Manage-crew	UNBOUND
+5	6	npc	1	sailing_charting_weather_troll		Talk-to	UNBOUND
+5	5	npc	5	macro_gravedigger_invitation		Dismiss	UNBOUND
+5	5	npc	5	macro_combilock_pirate		Dismiss	UNBOUND
+5	5	loc	1	sarim_deposit_box		Deposit	UNBOUND
+5	5	loc	1	sarim_boxes		Search	UNBOUND
+5	5	loc	1	prif_crystal_staircase_k		Climb up	UNBOUND
+4	610	loc	1	sailing_boat_steering_kandarin_2x5_crystallised		Break-crystals	UNBOUND
+4	213	npc	1	araxxor_dead		Harvest	UNBOUND
+4	201	loc	1	sailing_bt_tempor_tantrum_north_loc_parent		-	UNBOUND
+4	123	loc	1	sailing_bt_tempor_tantrum_south_loc_parent		-	UNBOUND
+4	45	npc	1	varlamore_wealthy_citizen_a		Pickpocket	UNBOUND
+4	41	npc	3	stonecutter_stonemason		Trade	UNBOUND
+4	27	npc	1	varlamore_wealthy_citizen_d		Pickpocket	UNBOUND
+4	20	loc	1	burgh_agility_shortcut_fence		Jump-over	UNBOUND
+4	18	npc	3	sailing_charting_mermaid_guide_2		Dive	UNBOUND
+4	17	loc	1	dungeonkit_imcando02_door01_2x1		Squeeze-through	UNBOUND
+4	16	npc	3	sailing_charting_mermaid_guide_4		Dive	UNBOUND
+4	15	npc	3	sunset_coast_fishing_shop		Trade	UNBOUND
+4	15	npc	1	sailing_chance_encounter_lost_goods_teak		Retrieve	UNBOUND
+4	13	npc	3	sailing_charting_mermaid_guide_1		Dive	UNBOUND
+4	11	loc	1	regicide_rock1_trap		Step-over	UNBOUND
+4	10	loc	1	toa_lobby_gravestone_chest		Claim	UNBOUND
+4	9	npc	1	lost_property_merchant_standard	lost_property_merchant_model	Talk-to	UNBOUND
+4	9	loc	1	varlamore_thieving_house_chest04		Search	UNBOUND
+4	8	npc	1	barrows_oldman		Talk-to	UNBOUND
+4	8	loc	1	varlamore_thieving_house_window_multi		-	UNBOUND
+4	8	loc	1	fris_bank_chest_open		Use	UNBOUND
+4	7	loc	1	varlamore_thieving_house_door_locked		Open	UNBOUND
+4	7	loc	1	sailing_small_shipwreck		Inspect	UNBOUND
+4	7	loc	1	corscurs_bank_deposit_box		Deposit	UNBOUND
+4	6	npc	3	cam_torum_shop_magic		Trade	UNBOUND
+4	6	loc	1	pollbooth_grey		-	UNBOUND
+4	6	loc	1	fossil_rowboat_diving		Travel	UNBOUND
+4	5	npc	5	pattern_invitation		Dismiss	UNBOUND
+4	5	npc	1	mm_lab_supervisor	mm_lab_supervisor_2op	Talk-to	UNBOUND
+4	5	loc	4	hundred_goodchest		-	UNBOUND
+4	5	loc	1	araxxor_cave_outer_tunnel_multi		-	UNBOUND
+4	4	npc	1	huey_lobby_worker_2		Talk-to	UNBOUND
+4	4	loc	1	huey_holding_instance_creator		Fight-privately	UNBOUND
+3	2746	loc	1	fossil_chest_open		Search	UNBOUND
+3	2021	loc	1	aldarin_thieving_chest		Picklock	UNBOUND
+3	1245	loc	1	fossil_clam_open		Search	UNBOUND
+3	130	loc	1	dom_descend_hole		Investigate	UNBOUND
+3	79	loc	1	fossil_underwater_cave_obstacle2		Navigate	UNBOUND
+3	64	loc	1	fossil_underwater_cave_obstacle3		Navigate	UNBOUND
+3	56	loc	1	fossil_underwater_cave_obstacle1		Navigate	UNBOUND
+3	37	npc	1	sailing_osprey_dead		Harvest	UNBOUND
+3	36	loc	1	fossil_underwater_deepwater_hole		Navigate	UNBOUND
+3	27	npc	1	sailing_chance_encounter_clue_turtle		Retrieve	UNBOUND
+3	21	npc	1	sailing_charting_mermaid_guide_2		Talk-to	UNBOUND
+3	17	loc	4	tai_bwo_jungle_vegetation_med_1		Hack	UNBOUND
+3	16	npc	3	sailing_charting_mermaid_guide_3		Dive	UNBOUND
+3	15	loc	1	moki_entrance_to_dom_boss		-	UNBOUND
+3	13	npc	1	sailing_chance_encounters_ocean_man		Talk-to	UNBOUND
+3	13	loc	2	bananacrate		Fill	UNBOUND
+3	13	loc	1	dom_entrance		Jump-over	UNBOUND
+3	12	loc	1	max_rockslide		Mine	UNBOUND
+3	12	loc	1	kebos_farming_guild_seed_vault		Open	UNBOUND
+3	10	npc	3	lost_property_merchant_standard	lost_property_merchant_model	Trade	UNBOUND
+3	10	loc	1	moki_agil_shortcut_north		-	UNBOUND
+3	10	loc	1	corp_beast_entrance		Go-through	UNBOUND
+3	9	loc	1	port_task_board_musa_point		Inspect	UNBOUND
+3	9	loc	1	nightmare_challenge_portal		-	UNBOUND
+3	9	loc	1	myq3_ghetto_baricade_wall_secretpass		Open	UNBOUND
+3	9	loc	1	ent_totems_site_7_base		-	UNBOUND
+3	8	npc	4	fossil_mermaid_deepwater		Training	UNBOUND
+3	8	loc	1	mm_lab_hopper		Deposit	UNBOUND
+3	8	loc	1	max_treestump		Climb-over	UNBOUND
+3	8	loc	1	fossil_flora_swamp_tarpit_obstacle_03_active		Chop	UNBOUND
+3	7	npc	3	fortis_shop_crafting		Trade	UNBOUND
+3	7	loc	1	varlamore_thieving_house_jewellery_case01		Search	UNBOUND
+3	7	loc	1	tzhaar_city_passthrough		Pass	UNBOUND
+3	7	loc	1	max_rockslide1		Jump-over	UNBOUND
+3	7	loc	1	fossil_washed_up_chest		Use	UNBOUND
+3	6	npc	3	prif_sawmill_operator		Buy-plank	UNBOUND
+3	6	loc	2	fossil_rowboat_diving		Dive	UNBOUND
+3	6	loc	1	wise_old_man_telescope		Observe	UNBOUND
+3	6	loc	1	wildy_hub_pool		Drink	UNBOUND
+3	6	loc	1	civitas_death_entrance		Enter	UNBOUND
+3	5	npc	3	tlati_riverboat_owner_west		Kastori	UNBOUND
+3	5	npc	3	fossil_mermaid_deepwater		Trade	UNBOUND
+3	5	npc	1	sailing_transport_tyras_guard		Talk-to	UNBOUND
+3	5	loc	1	mm_herb_2		-	UNBOUND
+3	5	loc	1	boxes2		Search	UNBOUND
+3	4	npc	3	fortis_shop_maces		Trade	UNBOUND
+3	4	npc	3	fortis_shop_farming		Trade	UNBOUND
+3	4	npc	3	fortis_shop_blacksmith		Trade	UNBOUND
+3	4	npc	3	death_office_death		Collect	UNBOUND
+3	4	npc	1	vmq2_quetzal_varrock	vmq2_quetzal_op	Travel	UNBOUND
+3	4	npc	1	max_boulder		Push	UNBOUND
+3	4	loc	3	mm_lab_machine_alembic		-	UNBOUND
+3	4	loc	1	pollbooth_blue		-	UNBOUND
+3	4	loc	1	pandemonium_cave_entrance		Enter	UNBOUND
+3	4	loc	1	fai_varrock_small_crates		Search	UNBOUND
+3	4	loc	1	fai_varrock_boxes		Search	UNBOUND
+3	4	loc	1	death_office_access_grave		Enter	UNBOUND
+3	3	npc	5	macro_magneson_invitation		Dismiss	UNBOUND
+3	3	npc	5	macro_frog_crier		Dismiss	UNBOUND
+3	3	npc	4	prif_sawmill_operator		Trade	UNBOUND
+3	3	npc	4	event_sage		Collect-items	UNBOUND
+3	3	npc	3	dttd_maze_guide	dttd_maze_guide_there	Mines	UNBOUND
+3	3	npc	1	mm_lab_supervisor	mm_lab_supervisor_1op	Talk-to	UNBOUND
+3	3	loc	1	royal_titans_scoreboard		Read	UNBOUND
+3	3	loc	1	prif_slayer_dungeon_entrance		Enter	UNBOUND
+3	3	loc	1	pandemonium_cave_exit		Exit	UNBOUND
+3	3	loc	1	nex_outer_prison_door		Open	UNBOUND
+3	3	loc	1	luc2_dk_jump_down_trigger		Jump-down	UNBOUND
+3	3	loc	1	fai_varrock_large_crate		Search	UNBOUND
+3	3	loc	1	ent_totems_site_7_offerings		-	UNBOUND
+3	3	loc	1	barbassault_bank_chest		Use	UNBOUND
+2	313	loc	1	varlamore_libation_bowl		-	UNBOUND
+2	143	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_7_parent		-	UNBOUND
+2	112	loc	1	dt2_stranglewood_boss_entry		-	UNBOUND
+2	89	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_6_parent		-	UNBOUND
+2	85	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_4_parent		-	UNBOUND
+2	83	loc	1	grim_basement_crate_many		Search	UNBOUND
+2	82	loc	1	gathering_event_pheasant_nest02		Retrieve-egg	UNBOUND
+2	76	npc	1	gathering_event_pheasant_forester		Talk-to	UNBOUND
+2	75	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_5_parent		-	UNBOUND
+2	67	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_2_parent		-	UNBOUND
+2	66	loc	1	sailing_bt_jubbly_jive_toad_supplies_parent		-	UNBOUND
+2	66	loc	1	fossil_underwater_deepwater_agihole		Enter	UNBOUND
+2	49	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_3_parent		-	UNBOUND
+2	47	npc	1	gathering_event_flowering_tree_bush_col02		Tend-to	UNBOUND
+2	43	npc	1	gathering_event_flowering_tree_bush_col08		Tend-to	UNBOUND
+2	37	npc	1	gathering_event_flowering_tree_bush_col01		Tend-to	UNBOUND
+2	36	npc	1	gathering_event_flowering_tree_bush_col04		Tend-to	UNBOUND
+2	33	npc	1	gathering_event_flowering_tree_bush_col05		Tend-to	UNBOUND
+2	32	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_1_parent		-	UNBOUND
+2	31	npc	1	rt_ice_king_inactive		Loot	UNBOUND
+2	28	loc	1	fossil_flora_swamp_tarpit_obstacle_04_pass_active		Chop	UNBOUND
+2	24	npc	1	gathering_event_flowering_tree_bush_col03		Tend-to	UNBOUND
+2	22	npc	1	rt_fire_queen_inactive		Loot	UNBOUND
+2	21	loc	1	brimstone_bankchest		Use	UNBOUND
+2	20	loc	1	sailing_bt_jubbly_jive_pillar_clickbox_0_parent		-	UNBOUND
+2	19	loc	1	dom_descend_hole_unique		Investigate	UNBOUND
+2	19	loc	1	100_ilm_snakepit_entrance		Enter	UNBOUND
+2	18	npc	3	prif_citizen_mahtan		Pickpocket	UNBOUND
+2	18	loc	1	hg_barrel_clay01_food01_clue		Search	UNBOUND
+2	18	loc	1	bookcase_bamboo		Search	UNBOUND
+2	16	npc	1	whisperer_spawn		Disturb	UNBOUND
+2	16	npc	1	gathering_event_flowering_tree_bush_col06		Tend-to	UNBOUND
+2	15	npc	3	islwyn_prif		Trade	UNBOUND
+2	15	npc	1	varlamore_alpaca_2		Shear	UNBOUND
+2	15	loc	1	mm_lab_mill		Operate	UNBOUND
+2	14	npc	1	mac		Talk-to	UNBOUND
+2	14	loc	1	fossil_storage_crate1		Open	UNBOUND
+2	14	loc	1	ent_totems_site_3_base		-	UNBOUND
+2	13	npc	1	bcs_selim	bcs_selim_vis	Talk-to	UNBOUND
+2	13	loc	1	my2arm_throneroom_stairsdown		Descend	UNBOUND
+2	12	npc	3	fossil_hoopsnake		Stun	UNBOUND
+2	12	npc	1	sailing_chance_encounter_lost_goods_oak		Retrieve	UNBOUND
+2	12	loc	1	wom_bookshelf_old_tall_double2		Search	UNBOUND
+2	12	loc	1	ent_totems_site_4_base		-	UNBOUND
+2	11	npc	1	ent_totems_intro_ranulph	ent_totems_intro_ranulph_1op	Talk-to	UNBOUND
+2	11	loc	1	mm_gorillastatue1		Pray-at	UNBOUND
+2	10	loc	1	wom_bookshelf_old_tall_double		Search	UNBOUND
+2	10	loc	1	varlamore_prayer_activity_altar		Bless	UNBOUND
+2	10	loc	1	fossil_magic_mushtree_trunk3		Use	UNBOUND
+2	9	npc	3	aldarin_food_store		Trade	UNBOUND
+2	9	loc	1	fossil_bank_chest		-	UNBOUND
+2	9	loc	1	dagannoth_caveentrance_ice		Enter	UNBOUND
+2	8	npc	1	shayzien_outofplace_soldier		Talk-to	UNBOUND
+2	8	loc	2	castle_drakan_supply_chest		-	UNBOUND
+2	8	loc	1	xbows_fai_falador_castle_arches_hillskew		Grapple	UNBOUND
+2	8	loc	1	pest_tree2		Chop down	UNBOUND
+2	8	loc	1	ent_totems_site_1_base		-	UNBOUND
+2	8	loc	1	elemental_workshop_workbench		Smith	UNBOUND
+2	8	loc	1	castle_drakan_roof_door		Enter	UNBOUND
+2	7	npc	1	port_task_master_catherby		Talk-to	UNBOUND
+2	7	npc	1	gathering_event_bees_beebox_1		Build	UNBOUND
+2	7	loc	2	grapevine_patch_clickzone_01		-	UNBOUND
+2	7	loc	1	storage_postbox01_talkasti01		Deposit	UNBOUND
+2	7	loc	1	shelves_bamboo		Search	UNBOUND
+2	7	loc	1	port_task_board_ardougne		Inspect	UNBOUND
+2	7	loc	1	mos_les_stepping_stone		Jump-to	UNBOUND
+2	7	loc	1	hauntedmine_crystalshortcut_entrance		Crawl-through	UNBOUND
+2	7	loc	1	ent_totems_site_5_base		-	UNBOUND
+2	7	loc	1	dt2_lassar_entry_rock		-	UNBOUND
+2	6	npc	4	ge_expert_runes		Decant	UNBOUND
+2	6	npc	1	tbwcu_gabooty_multinpc	tbwcu_gabooty	Talk-to	UNBOUND
+2	6	npc	1	sherlock		Talk-to	UNBOUND
+2	6	npc	1	sailing_charting_mermaid_guide_4		Talk-to	UNBOUND
+2	6	npc	1	myq5_ivan_hideout	myq5_ivan_child_blisterwood_trade	Talk-to	UNBOUND
+2	6	npc	1	hundred_ilm_kikazaru		Talk-to	UNBOUND
+2	6	npc	1	grandtree_shipyardguard		Talk-to	UNBOUND
+2	6	npc	1	ent_totems_intro_child	ent_totems_intro_child_vis	Talk-to	UNBOUND
+2	6	loc	1	wildy_agility_pillar		Tag	UNBOUND
+2	6	loc	1	soul_wars_bankchest		Use	UNBOUND
+2	6	loc	1	slayer_cave_exit_right		Use	UNBOUND
+2	6	loc	1	pmoon_boss_brazier_right		-	UNBOUND
+2	6	loc	1	pinball_post_iron_inactive		Tag	UNBOUND
+2	6	loc	1	grim_grammaphone		hidden	UNBOUND
+2	6	loc	1	godwars_bridge_clickzone		Climb-off	UNBOUND
+2	6	loc	1	fai_varrock_bank_locked_door		Knock-at	UNBOUND
+2	5	npc	3	tzhaar_merchant_oreandgem		Trade	UNBOUND
+2	5	npc	3	trail_watson	trail_watson_post_talk	Check	UNBOUND
+2	5	npc	3	episcula_helsing		Pickpocket	UNBOUND
+2	5	npc	1	port_task_master_musa_point		Talk-to	UNBOUND
+2	5	npc	1	pinball_invitation		Talk-to	UNBOUND
+2	5	npc	1	gathering_event_flowering_tree_bush_col07		Tend-to	UNBOUND
+2	5	loc	4	tai_bwo_jungle_vegetation_easy_1		Hack	UNBOUND
+2	5	loc	3	mm_lab_machine_agitator		-	UNBOUND
+2	5	loc	1	xbows_yanille_castlewall		Grapple	UNBOUND
+2	5	loc	1	sailing_docking_buoy_dognose_island		Dock	UNBOUND
+2	5	loc	1	pmoon_entry_statue_blue		Use	UNBOUND
+2	5	loc	1	pmoon_entry_statue_blood		Use	UNBOUND
+2	5	loc	1	pmoon_boss_brazier_left		-	UNBOUND
+2	5	loc	1	pinball_post_tree_inactive		Tag	UNBOUND
+2	5	loc	1	lift_back		Go-down	UNBOUND
+2	5	loc	1	grim_witch_house_spookystairs		Walk-up	UNBOUND
+2	5	loc	1	fossil_mushroom_trapdoor		Climb Down	UNBOUND
+2	5	loc	1	fossil_flora_swamp_tarpit_obstacle_02_active		Chop	UNBOUND
+2	5	loc	1	fossil_flora_swamp_tarpit_obstacle_01_active		Clear	UNBOUND
+2	5	loc	1	fai_varrock_posh_bookcase_short_east_offset		Search	UNBOUND
+2	5	loc	1	fai_varrock_posh_bookcase_short2_east_offset		Search	UNBOUND
+2	5	loc	1	ent_totems_site_3_offerings		-	UNBOUND
+2	5	loc	1	contact_spicemarket		Search	UNBOUND
+2	5	loc	1	araxxor_cave_outer_tunnel_multi_4		-	UNBOUND
+2	4	npc	3	league_6_tutor		Check-pets	UNBOUND
+2	4	npc	3	gathering_event_woodcutting_leprechaun		Deposit	UNBOUND
+2	4	npc	3	dt2_catalytic_guardian	dt2_catalytic_guardian_2ops	Travel	UNBOUND
+2	4	npc	1	auburn_citizen_normal_f_3		Talk-to	UNBOUND
+2	4	npc	1	aldarin_citizen_normal_m_2		Talk-to	UNBOUND
+2	4	loc	2	pmoon_range		Make-cuppa	UNBOUND
+2	4	loc	1	zep_multi_storage_entrana		-	UNBOUND
+2	4	loc	1	zalcano_entrance		Channel	UNBOUND
+2	4	loc	1	zalcano_barrier		Pass	UNBOUND
+2	4	loc	1	xbows_fai_falador_castle_walls_hillskew		Grapple	UNBOUND
+2	4	loc	1	varlamore_thieving_house_wardrobe02		Search	UNBOUND
+2	4	loc	1	slp_crate		Search	UNBOUND
+2	4	loc	1	slepe_boat		Travel	UNBOUND
+2	4	loc	1	prif_clan_tower_teleporter		Channel	UNBOUND
+2	4	loc	1	pinball_post_fishing_inactive		Tag	UNBOUND
+2	4	loc	1	nex_inner_prison_door		Open	UNBOUND
+2	4	loc	1	myq5_disguise_chest_closed		Open	UNBOUND
+2	4	loc	1	my2arm_mine_wall_cave_exit_02		-	UNBOUND
+2	4	loc	1	magearena_lever_in		Pull	UNBOUND
+2	4	loc	1	hw22_trick_junk_source		Rummage	UNBOUND
+2	4	loc	1	grim_witch_house_spookywardrobe		Open	UNBOUND
+2	4	loc	1	grim_witch_house_drawers		Open	UNBOUND
+2	4	loc	1	fairy_fat_cow		Talk-to	UNBOUND
+2	4	loc	1	fai_varrock_posh_bookcase_short		Search	UNBOUND
+2	4	loc	1	fai_varrock_large_crates		Search	UNBOUND
+2	4	loc	1	dt2_scar_entry_stepping_stone		Cross	UNBOUND
+2	4	loc	1	dt2_scar_boat_camp		Travel	UNBOUND
+2	4	loc	1	dorgesh_bonedoor_entrance		Open	UNBOUND
+2	4	loc	1	chest_sun01_default01		Claim	UNBOUND
+2	3	npc	5	ge_clerk_1		Sets	UNBOUND
+2	3	npc	3	tzhaar_merchant_equipment		Trade	UNBOUND
+2	3	npc	3	nightmare_entry_ready		Inspect	UNBOUND
+2	3	npc	3	lunar_pirate_captain	lunar_pirate_captain_2ops	Travel	UNBOUND
+2	3	npc	3	farming_gardener_calquat		Pay	UNBOUND
+2	3	npc	3	cam_torum_shop_jewellery		Trade	UNBOUND
+2	3	npc	1	waa_werewolf_guard		Talk-To	UNBOUND
+2	3	npc	1	viking_frem_diary		Talk-to	UNBOUND
+2	3	npc	1	tbwcu_karaday_multinpc	tbwcu_karaday	Talk-to	UNBOUND
+2	3	npc	1	tailor_boutique		Talk-to	UNBOUND
+2	3	npc	1	sailing_chance_encounters_clam	sailing_chance_encounters_clam_open	Inspect	UNBOUND
+2	3	npc	1	karam_dungeon_backdoor	karam_dungeon_backdoor_unpaid	Talk-to	UNBOUND
+2	3	npc	1	handsand_reeso		Talk-to	UNBOUND
+2	3	npc	1	disciple_of_yama_entrance	disciple_of_yama_entrance_2op	Talk-to	UNBOUND
+2	3	loc	3	wildy_agility_pillar		Redeem	UNBOUND
+2	3	loc	3	peng_boat_rell		-	UNBOUND
+2	3	loc	3	mm_lab_machine_retort		-	UNBOUND
+2	3	loc	2	whisperer_exit		Leave	UNBOUND
+2	3	loc	2	rat_boss_exit		Quick-escape	UNBOUND
+2	3	loc	2	rat_boss_entrance		Climb-through (private)	UNBOUND
+2	3	loc	2	grim_witch_house_spookywardrobe_open		Search	UNBOUND
+2	3	loc	2	grim_witch_house_drawers_open		Search	UNBOUND
+2	3	loc	1	win05_trapdoor		Open	UNBOUND
+2	3	loc	1	varlamore_buffalo_dairy		Milk	UNBOUND
+2	3	loc	1	ungael_crater_entrance_instance_leave		Climb-over	UNBOUND
+2	3	loc	1	ungael_crater_entrance_instance		Escape	UNBOUND
+2	3	loc	1	sailing_docking_buoy_remote_island		Dock	UNBOUND
+2	3	loc	1	qip_ds_keypipe		Search	UNBOUND
+2	3	loc	1	pmoon_entry_statue_eclipse		Use	UNBOUND
+2	3	loc	1	pinball_post_essence_inactive		Tag	UNBOUND
+2	3	loc	1	pinball_post_coal_inactive		Tag	UNBOUND
+2	3	loc	1	myq5_disguise_chest_open		Search	UNBOUND
+2	3	loc	1	myq3_oldfencing_climb		Climb-over	UNBOUND
+2	3	loc	1	mm_herb_4		-	UNBOUND
+2	3	loc	1	grim_witch_house_spookystairstop		Walk-down	UNBOUND
+2	3	loc	1	grim_music_stand_multi		-	UNBOUND
+2	3	loc	1	fortis_windmill_base		-	UNBOUND
+2	3	loc	1	fai_varrock_posh_bookcase_short2		Search	UNBOUND
+2	3	loc	1	fai_varrock_posh_bookcase		Search	UNBOUND
+2	3	loc	1	ent_totems_site_5_offerings		-	UNBOUND
+2	3	loc	1	ent_totems_site_4_offerings		-	UNBOUND
+2	3	loc	1	dttd_tunnel_mineside		-	UNBOUND
+2	3	loc	1	dt2_stranglewood_shortcut_entry		Enter	UNBOUND
+2	3	loc	1	death_office_exitportal		Use	UNBOUND
+2	3	loc	1	cavewall_shortcut_royal_titans_west		Enter	UNBOUND
+2	3	loc	1	bookshelf_old_tall3_movedin2		Search	UNBOUND
+2	3	loc	1	bcs_necropolis_entry		-	UNBOUND
+2	2	npc	5	pinball_invitation		Dismiss	UNBOUND
+2	2	npc	5	ge_clerk_2		Sets	UNBOUND
+2	2	npc	4	varlamore_dodgy_character_multi	varlamore_dodgy_character_met	Trade-in	UNBOUND
+2	2	npc	4	league_6_tutor		Collect-items	UNBOUND
+2	2	npc	4	ge_clerk_2		History	UNBOUND
+2	2	npc	4	ge_clerk_1		History	UNBOUND
+2	2	npc	3	warden_pet_tumeken_destroyed		Metamorphosis	UNBOUND
+2	2	npc	3	varlamore_wyrm_agility_guide	varlamore_wyrm_agility_guide_3op	Shop	UNBOUND
+2	2	npc	3	fris_r_ferryman_rellekka		Jatizso	UNBOUND
+2	2	npc	3	fortis_shop_general_1		Trade	UNBOUND
+2	2	npc	3	ent_totems_intro_ranulph	ent_totems_intro_ranulph_2op	Trade	UNBOUND
+2	2	npc	3	auburn_tanner		Trade	UNBOUND
+2	2	npc	3	aldarin_general_store		Trade	UNBOUND
+2	2	npc	1	warguild_laidee_multi	warguild_laidee	Talk-to	UNBOUND
+2	2	npc	1	varlamore_thieving_house_urchin_b		Talk-to	UNBOUND
+2	2	npc	1	varlamore_thieving_house_owner_2		Talk-to	UNBOUND
+2	2	npc	1	tal_teklan_farmer		Talk-to	UNBOUND
+2	2	npc	1	surok_monk1		Talk-To	UNBOUND
+2	2	npc	1	slepe_vyrewatch_male_1		Talk-to	UNBOUND
+2	2	npc	1	shura	shura_1op	Talk-to	UNBOUND
+2	2	npc	1	shayzien_lizardfighter_3		Talk-to	UNBOUND
+2	2	npc	1	sailing_crew_generic_4_unrecruited	sailing_crew_generic_4_world	Talk-to	UNBOUND
+2	2	npc	1	sailing_charting_tutor	sailing_charting_tutor_2op	Talk-to	UNBOUND
+2	2	npc	1	pinball_troll_lft		Talk-To	UNBOUND
+2	2	npc	1	nightmare_entry_ready		Disturb	UNBOUND
+2	2	npc	1	mm_lab_tech_06		Talk-to	UNBOUND
+2	2	npc	1	mm2_javelinstoreowner		Talk-to	UNBOUND
+2	2	npc	1	macro_gravedigger_invitation		Talk-to	UNBOUND
+2	2	npc	1	macro_frog_crier		Talk-to	UNBOUND
+2	2	npc	1	league_6_tutor		Talk-to	UNBOUND
+2	2	npc	1	hundred_ilm_mizaru		Talk-to	UNBOUND
+2	2	npc	1	huey_lobby_seer		Talk-to	UNBOUND
+2	2	npc	1	growncat_hell		Pick-up	UNBOUND
+2	2	npc	1	gathering_event_bees_beebox_3		Build	UNBOUND
+2	2	npc	1	cata_man		Talk-to	UNBOUND
+2	2	npc	1	cam_torum_seer		Talk-to	UNBOUND
+2	2	npc	1	auburn_citizen_normal_m_2		Talk-to	UNBOUND
+2	2	loc	5	hundred_goodchest		-	UNBOUND
+2	2	loc	4	sailing_boat_steering_kandarin_2x5_teak		-	UNBOUND
+2	2	loc	3	wilderness_portal_stone_0		Set Destination	UNBOUND
+2	2	loc	2	wilderness_portal_stone_0		Teleport to Destination	UNBOUND
+2	2	loc	2	huey_fight_exit_shortcut		Quick-slide	UNBOUND
+2	2	loc	2	grim_witch_house_spookywardrobe_open_cobweb		Search	UNBOUND
+2	2	loc	2	fai_varrock_chest_open		Shut	UNBOUND
+2	2	loc	1	wild_sack		Search	UNBOUND
+2	2	loc	1	vm_digsite_wheelbarrow_rock_pile		Take	UNBOUND
+2	2	loc	1	tempoross_lobby_boat		Board	UNBOUND
+2	2	loc	1	sailing_docking_buoy_the_pandemonium		Dock	UNBOUND
+2	2	loc	1	sailing_docking_buoy_lunar_isle		Dock	UNBOUND
+2	2	loc	1	sailing_docking_buoy_drumstick_isle		Dock	UNBOUND
+2	2	loc	1	royal_titans_entrance		Enter	UNBOUND
+2	2	loc	1	prif_crystal_staircase_top_arches		Climb down	UNBOUND
+2	2	loc	1	pinball_exit		Exit	UNBOUND
+2	2	loc	1	pest_ship_sarim_off		Cross	UNBOUND
+2	2	loc	1	nightmare_challenge_scoreboard		Read	UNBOUND
+2	2	loc	1	my2arm_town_fence_broken_shortcut_multi		Squeeze-through	UNBOUND
+2	2	loc	1	max_log		-	UNBOUND
+2	2	loc	1	luc2_outpost_outdoor_crate_stacked		Search	UNBOUND
+2	2	loc	1	luc2_outpost_outdoor_crate		Search	UNBOUND
+2	2	loc	1	lotr_entrance_door		-	UNBOUND
+2	2	loc	1	leviathan_scoreboard		-	UNBOUND
+2	2	loc	1	karuulm_dungeon_shortcut_pipe_active		Enter	UNBOUND
+2	2	loc	1	hos_crate_02		Search	UNBOUND
+2	2	loc	1	grim_witch_house_spookywardrobe_cobweb		Open	UNBOUND
+2	2	loc	1	fossil_shortcut_basecamp_a		Climb through	UNBOUND
+2	2	loc	1	fai_varrock_chest_open		Search	UNBOUND
+2	2	loc	1	fai_varrock_chest_closed		Open	UNBOUND
+2	2	loc	1	fai_varrock_chemisty_shelves2		Search	UNBOUND
+2	2	loc	1	ent_totems_site_1_offerings		-	UNBOUND
+2	2	loc	1	ent_totems_admire_loc_3		Admire	UNBOUND
+2	2	loc	1	dt2_stranglewood_boat_in		-	UNBOUND
+2	2	loc	1	death_coffer_access		Sacrifice	UNBOUND
+2	2	loc	1	death_boxes_2		Search	UNBOUND
+2	2	loc	1	cavewall_shortcut_royal_titans_east		Enter	UNBOUND
+1	725	loc	1	league_6_yama_steppingstone		Jump	UNBOUND
+1	189	npc	1	gnomeballer_orange_withball		Tackle	UNBOUND
+1	121	loc	1	civitas_combat_dummy		Attack	UNBOUND
+1	96	npc	4	growncat_hell		Chase	UNBOUND
+1	90	loc	1	pmoon_range		Cook	UNBOUND
+1	64	loc	1	castle_drakan_door		Enter	UNBOUND
+1	62	loc	1	sailing_boat_steering_kandarin_3x8_crystallised		Break-crystals	UNBOUND
+1	60	loc	1	soul_wars_red_eastern_barrier		Pass	UNBOUND
+1	58	loc	1	castle_drakan_door_m		Enter	UNBOUND
+1	55	npc	3	araxxor_dead		Destroy	UNBOUND
+1	49	loc	1	sote_stepping_stone		-	UNBOUND
+1	45	npc	3	aldarin_gem_store		Trade	UNBOUND
+1	43	loc	1	fossil_dkl_chest1		Search	UNBOUND
+1	36	npc	1	fossil_puffer_fish_7	fossil_puffer_fish_model	Catch	UNBOUND
+1	36	loc	1	hespori_patch		-	UNBOUND
+1	33	loc	1	sotfa_forest_dense_tree_stump03		Climb-over	UNBOUND
+1	32	loc	1	sotfa_forest_dense_tree03		Chop	UNBOUND
+1	32	loc	1	fai_wiztower_bookcase		Search	UNBOUND
+1	30	loc	1	sotfa_forest_dense_tree_stump		Climb-over	UNBOUND
+1	29	loc	1	sotfa_forest_dense_tree_stump02		Climb-over	UNBOUND
+1	28	loc	1	sotfa_forest_dense_tree_chopped		Chop	UNBOUND
+1	28	loc	1	fortis_windmill_levers		Operate	UNBOUND
+1	27	loc	1	fossil_hopper		Use	UNBOUND
+1	27	loc	1	castle_drakan_door_alt_m		Enter	UNBOUND
+1	26	loc	1	castle_drakan_door_alt		Enter	UNBOUND
+1	24	npc	3	prif_citizen_aredhel		Pickpocket	UNBOUND
+1	24	loc	1	myq6_entry_hall_window_damaged		Repair	UNBOUND
+1	23	loc	1	sotfa_forest_dense_tree_chopped03		Chop	UNBOUND
+1	23	loc	1	castle_drakan_door_moon_full		Enter	UNBOUND
+1	22	npc	1	multi_skippy	sober_skippy	Talk-To	UNBOUND
+1	21	loc	1	castle_drakan_searchable_crate		Search	UNBOUND
+1	21	loc	1	castle_drakan_door_moon_full_m		Enter	UNBOUND
+1	20	loc	1	zalcano_rock_partial		Mine	UNBOUND
+1	19	loc	1	corp_cave_entrance		Enter	UNBOUND
+1	18	npc	1	gnomeballer_yellow_withball		Tackle	UNBOUND
+1	18	loc	1	sotfa_forest_dense_tree		Chop	UNBOUND
+1	17	npc	1	slice_cave_goblin2		Talk-to	UNBOUND
+1	17	loc	1	fortis_windmill_hopper		Fill	UNBOUND
+1	16	loc	1	duke_sucellus_vat_check		Fill	UNBOUND
+1	16	loc	1	castle_drakan_lowerniel_candlestick		Inspect	UNBOUND
+1	16	loc	1	castle_drakan_door_moon_crescent_m		Enter	UNBOUND
+1	15	npc	1	myq3_child_female_2		Talk-to	UNBOUND
+1	15	loc	1	sotfa_forest_dense_tree02		Chop	UNBOUND
+1	15	loc	1	sangvesti_fancy_house_crank_base		Operate	UNBOUND
+1	15	loc	1	myq6_sugadinti_hideout_supply_table		Take-from	UNBOUND
+1	15	loc	1	castle_drakan_lab_shelves		Search	UNBOUND
+1	15	loc	1	castle_drakan_door_moon_gibbous		Enter	UNBOUND
+1	14	npc	3	prif_citizen_glorfindel		Pickpocket	UNBOUND
+1	14	npc	1	fossil_panner		Talk-to	UNBOUND
+1	14	loc	1	zalcano_rock_active		Mine	UNBOUND
+1	13	npc	1	zalcano		Attack	UNBOUND
+1	13	npc	1	varlamore_alpaca_1		Shear	UNBOUND
+1	13	loc	1	sotfa_forest_dense_tree_chopped02		Chop	UNBOUND
+1	13	loc	1	prif_bell_mechanism		Ring	UNBOUND
+1	12	npc	3	prif_citizen_fingolfin		Pickpocket	UNBOUND
+1	12	npc	1	fossil_puffer_fish_3	fossil_puffer_fish_model	Catch	UNBOUND
+1	12	loc	1	zalcano_altar		Imbue	UNBOUND
+1	12	loc	1	soul_wars_blue_western_barrier		Pass	UNBOUND
+1	12	loc	1	sangvesti_bank_crank_base		Operate	UNBOUND
+1	11	npc	1	vampyressa_van_von		Talk-to	UNBOUND
+1	11	npc	1	slice_dwarf4		Talk-to	UNBOUND
+1	11	npc	1	slepe_vyrewatch_male_4		Talk-to	UNBOUND
+1	11	loc	1	zep_multi_basket_varr		-	UNBOUND
+1	11	loc	1	port_task_board_brimhaven		Inspect	UNBOUND
+1	11	loc	1	mom2_skeleton_looter_03		Search	UNBOUND
+1	11	loc	1	darkwood_tree_doorway01		Enter	UNBOUND
+1	11	loc	1	castle_drakan_door_moon_gibbous_m		Enter	UNBOUND
+1	11	loc	1	castle_drakan_door_moon_crescent		Enter	UNBOUND
+1	11	loc	1	araxxor_easter_egg_cave_outer_tunnel_op		Squeeze-through	UNBOUND
+1	10	npc	3	fris_r_engineer		Craft-goods	UNBOUND
+1	10	npc	1	rs_loc_attack_ice_hitbox		Melt	UNBOUND
+1	10	npc	1	duke_sucellus_asleep		Feed	UNBOUND
+1	10	loc	4	soul_wars_counter_bandages_neutral		Take-10	UNBOUND
+1	10	loc	1	zep_multi_storage_varr		-	UNBOUND
+1	10	loc	1	vmq4_moon_puzzle_platform_2		Move-Itzla	UNBOUND
+1	10	loc	1	castle_drakan_lowerniel_library_door		Enter	UNBOUND
+1	9	npc	1	surok_monk3		Talk-To	UNBOUND
+1	9	npc	1	sailing_sea_mogre_dead		Harvest	UNBOUND
+1	9	npc	1	dorgesh_baby2		Talk-to	UNBOUND
+1	9	loc	4	soul_wars_counter_bandages_red		Take-10	UNBOUND
+1	9	loc	1	vmq4_moon_puzzle_statue		Inspect	UNBOUND
+1	9	loc	1	vmq4_moon_puzzle_platform_1		Move-Itzla	UNBOUND
+1	9	loc	1	potato_crate		Search	UNBOUND
+1	9	loc	1	gim_ironrock		Mine	UNBOUND
+1	9	loc	1	castle_drakan_supply_chest		-	UNBOUND
+1	9	loc	1	castle_drakan_door_moon_half		Enter	UNBOUND
+1	8	npc	3	fossil_squirrel_gardener2		Pay	UNBOUND
+1	8	npc	1	tempoross_npc_crate_ammunition_1		Fill	UNBOUND
+1	8	npc	1	gathering_event_poachers_trap		Disarm	UNBOUND
+1	8	npc	1	ent_totems_intro_ranulph	ent_totems_intro_ranulph_2op	Talk-to	UNBOUND
+1	8	npc	1	civitas_park_fishingspot_hmm		Cast	UNBOUND
+1	8	loc	2	wom_tree		Talk to	UNBOUND
+1	8	loc	1	wyvern_snow_cave_exit		Enter	UNBOUND
+1	8	loc	1	varlamore_mining_rock04		Mine	UNBOUND
+1	8	loc	1	castle_drakan_emblem_vanesculas_hallway_to_vanesculas_study		-	UNBOUND
+1	8	loc	1	castle_drakan_door_moon_new		Enter	UNBOUND
+1	7	npc	3	myq6_ivan_defence		Heal	UNBOUND
+1	7	npc	1	myq6_ivan_sangvesti	myq6_ivan_deposit	Talk-to	UNBOUND
+1	7	npc	1	myq6_entry_hall_defence_aranei_injured_3		Heal	UNBOUND
+1	7	npc	1	hairdresser_boutique		Talk-to	UNBOUND
+1	7	npc	1	fossil_pool_bobber_4	fossil_pool_bobber	Poke	UNBOUND
+1	7	npc	1	feud_black_jack_seller_multi	feud_bjseller	Talk-to	UNBOUND
+1	7	loc	1	zep_multi_basket_gno		-	UNBOUND
+1	7	loc	1	vmq4_moon_puzzle_root		-	UNBOUND
+1	7	loc	1	soul_wars_main_waiting_area_barrier		Pass	UNBOUND
+1	7	loc	1	myq6_sugadinti_hideout_blisterwood_crate		Search	UNBOUND
+1	7	loc	1	goal_gnomeball_game		Shoot	UNBOUND
+1	7	loc	1	fossil_rinsing_pool		-	UNBOUND
+1	7	loc	1	chicken_coop_empty		Search	UNBOUND
+1	7	loc	1	castle_drakan_door_moon_half_m		Enter	UNBOUND
+1	6	npc	1	myq6_vanescula_sangvesti	myq6_vanescula_vis	Talk-to	UNBOUND
+1	6	npc	1	myq6_entry_hall_defence_aranei_injured_4		Heal	UNBOUND
+1	6	npc	1	myq6_entry_hall_defence_aranei_injured_1		Heal	UNBOUND
+1	6	npc	1	fai_varrock_guard_trainer02		Talk-to	UNBOUND
+1	6	npc	1	darkm_trader_pub		Talk-to	UNBOUND
+1	6	npc	1	brut_otto		Talk-to	UNBOUND
+1	6	loc	4	tai_bwo_jungle_vegetation_hard_1		Hack	UNBOUND
+1	6	loc	4	soul_wars_counter_bandages_blue		Take-10	UNBOUND
+1	6	loc	1	zalcano_furnace		Refine	UNBOUND
+1	6	loc	1	varlamore_mining_rock		Mine	UNBOUND
+1	6	loc	1	soul_wars_central_obelisk_red		Sacrifice-fragments	UNBOUND
+1	6	loc	1	soul_wars_central_obelisk_blue		Sacrifice-fragments	UNBOUND
+1	6	loc	1	sailing_fisherman_shipwreck		Inspect	UNBOUND
+1	6	loc	1	myq6_old_lab_entry		-	UNBOUND
+1	6	loc	1	myq6_entry_hall_pillar_damaged		Repair	UNBOUND
+1	6	loc	1	league_6_yama_exit		Leave	UNBOUND
+1	6	loc	1	hauntedmine_crystalshortcut_exit		Crawl-through	UNBOUND
+1	6	loc	1	castle_drakan_gilded_bookcase		-	UNBOUND
+1	6	loc	1	castle_drakan_emblem_west_chapel_hallway_to_north_chapel_hallway		-	UNBOUND
+1	6	loc	1	castle_drakan_chapel_shelves		Search	UNBOUND
+1	6	loc	1	castle_drakan_chapel_blood_basin		Inspect	UNBOUND
+1	6	loc	1	castle_drakan_armoury_weapon_case		Search	UNBOUND
+1	5	npc	4	torfinn_ungael	torfinn_collect_ungael	Collect	UNBOUND
+1	5	npc	3	fossil_panner		Toggle Fossils	UNBOUND
+1	5	npc	3	fortis_bartender_1		Trade	UNBOUND
+1	5	npc	3	farming_gardener_farmguild_t2		Pay (tree patch)	UNBOUND
+1	5	npc	1	zalcano_weak		Mine	UNBOUND
+1	5	npc	1	sotfa_forest_blood_serpent		Wrangle	UNBOUND
+1	5	npc	1	rs_loc_attack_fire_hitbox		Douse	UNBOUND
+1	5	npc	1	myq6_sugadinti_sugadinti_hideout	myq6_sugadinti_vis	Talk-to	UNBOUND
+1	5	npc	1	myq6_ivan_paterdomus_inner	myq6_ivan_vis	Talk-to	UNBOUND
+1	5	npc	1	myq6_ivan_paterdomus	myq6_ivan_vis	Talk-to	UNBOUND
+1	5	npc	1	myq6_entry_hall_defence_aranei_injured_2		Heal	UNBOUND
+1	5	npc	1	myq3_black_market_trader		Talk-to	UNBOUND
+1	5	npc	1	fossil_pool_bobber_5	fossil_pool_bobber	Poke	UNBOUND
+1	5	loc	4	pmoon_supply_crate		Take-from <col=00ffff>Herblore	UNBOUND
+1	5	loc	2	royal_titans_entrance		Join	UNBOUND
+1	5	loc	2	pmoon_supply_crate		Take-from <col=00ffff>Fishing	UNBOUND
+1	5	loc	1	zep_multi_basket_tav		-	UNBOUND
+1	5	loc	1	tourtrap_qip_crate_single		Search	UNBOUND
+1	5	loc	1	sailing_docking_buoy_the_summer_shore		Dock	UNBOUND
+1	5	loc	1	prif_agility_shortcut_portal_6		-	UNBOUND
+1	5	loc	1	merlins_crystal		Smash	UNBOUND
+1	5	loc	1	lunar_pirate_apple_barrel_brownstuff		Take-from	UNBOUND
+1	5	loc	1	league_6_yama_waystone_varlamore		Channel	UNBOUND
+1	5	loc	1	kourendwoodland_statue		Inspect	UNBOUND
+1	5	loc	1	castle_drakan_lowerniel_shield		Inspect	UNBOUND
+1	5	loc	1	castle_drakan_lowerniel_chest		Search	UNBOUND
+1	5	loc	1	castle_drakan_emblem_ranis_hallway_to_ranis_parlour		-	UNBOUND
+1	5	loc	1	castle_drakan_dining_room_fireplace		Inspect	UNBOUND
+1	5	loc	1	brain_mon_entrance_door_multi		Open	UNBOUND
+1	4	npc	4	thessalia	thessalia_normal	Makeover	UNBOUND
+1	4	npc	3	prif_acorn_trader	prif_acorn_trader_spoken	Trade	UNBOUND
+1	4	npc	3	nightmare_challenge_sister	nightmare_challenge_sister_2op	Collect	UNBOUND
+1	4	npc	3	ge_expert_herbs		Prices	UNBOUND
+1	4	npc	3	auburn_axe_store		Trade	UNBOUND
+1	4	npc	1	vm_prayer_uncerter		Talk-to	UNBOUND
+1	4	npc	1	skillcapes_firemaster		Talk-to	UNBOUND
+1	4	npc	1	sailing_chance_encounter_lost_goods_wood		Retrieve	UNBOUND
+1	4	npc	1	kastori_fishing_trader		Talk-to	UNBOUND
+1	4	loc	2	templetrek_swamp_evade_path		Evade-event	UNBOUND
+1	4	loc	1	zep_piccards_bookcase		Search	UNBOUND
+1	4	loc	1	warguild_animator_cent		Animate	UNBOUND
+1	4	loc	1	vmq4_teumo_basement_shelf		-	UNBOUND
+1	4	loc	1	vmq4_sun_puzzle_urn		Search	UNBOUND
+1	4	loc	1	sarachnis_web_peek		Slash	UNBOUND
+1	4	loc	1	sangvesti_bookshelf_2		Search	UNBOUND
+1	4	loc	1	rc_zmi_dungeon_wall_crack_entrance		Squeeze-through	UNBOUND
+1	4	loc	1	myq6_vampyrification_lab_castle_exit		-	UNBOUND
+1	4	loc	1	myq6_sugadinti_hideout_workbench		Search	UNBOUND
+1	4	loc	1	myq6_sugadinti_hideout_cupboard		Search	UNBOUND
+1	4	loc	1	myq6_ivandis_tomb_tunnel		Enter	UNBOUND
+1	4	loc	1	myq6_entry_hall_barricade_op		Pass-through	UNBOUND
+1	4	loc	1	mom2_skeleton_looter_02		Search	UNBOUND
+1	4	loc	1	fairy2_pine_tree_large		Chop-down	UNBOUND
+1	4	loc	1	fai_varrock_red_crate		Search	UNBOUND
+1	4	loc	1	fai_varrock_battlestaff_barrel_multi		-	UNBOUND
+1	4	loc	1	duke_sucellus_vat_collect_1_3		Collect-from	UNBOUND
+1	4	loc	1	duke_sucellus_mushrooms_1		Pick	UNBOUND
+1	4	loc	1	dttd_crate		Search	UNBOUND
+1	4	loc	1	castle_drakan_searchable_shelves		Search	UNBOUND
+1	4	loc	1	castle_drakan_lowerniel_banner_w		Inspect	UNBOUND
+1	4	loc	1	castle_drakan_lowerniel_banner_n		Inspect	UNBOUND
+1	4	loc	1	castle_drakan_gallery_display_case		-	UNBOUND
+1	4	loc	1	castle_drakan_gallery_chest		Search	UNBOUND
+1	4	loc	1	castle_drakan_emblem_vanesculas_study_to_vanesculas_chamber		-	UNBOUND
+1	4	loc	1	castle_drakan_chapel_altar		Search	UNBOUND
+1	4	loc	1	brain_underwater_falloff_stairs		Descend	UNBOUND
+1	3	npc	4	death_office_death		Shop	UNBOUND
+1	3	npc	3	tbwcu_gabooty_multinpc	tbwcu_gabooty	Trade-Co-op	UNBOUND
+1	3	npc	3	sailing_shipyard_manager	sailing_shipyard_manager_vis	Trade	UNBOUND
+1	3	npc	3	game_zone_recruiter_saradomin		Join Castle Wars	UNBOUND
+1	3	npc	3	frisd_izso_viking_shouter		Watch-shouting	UNBOUND
+1	3	npc	1	vmq4_itzla_crypt_puzzle_sun	vmq4_itzla_crypt_puzzle_sun_3op	Talk-to	UNBOUND
+1	3	npc	1	varlamore_thieving_house_urchin_c		Talk-to	UNBOUND
+1	3	npc	1	varlamore_dog_chiribaya_2		Pet	UNBOUND
+1	3	npc	1	varlamore_dodgy_character_multi	varlamore_dodgy_character	Talk-to	UNBOUND
+1	3	npc	1	toa_lobby_het	toa_het_vis	Talk-to	UNBOUND
+1	3	npc	1	tbwcu_safta_doc_multinpc	tbwcu_safta_doc	Talk-to	UNBOUND
+1	3	npc	1	tbwcu_mamma_bufetta_multinpc	tbwcu_mamma_bufetta	Talk-to	UNBOUND
+1	3	npc	1	soul_wars_tut_nomad_multi_parent_4	soul_wars_tut_nomad_multi_child	Talk-to	UNBOUND
+1	3	npc	1	soul_wars_nomad	soul_wars_nomad_1op	Talk-to	UNBOUND
+1	3	npc	1	samoyed_wander_multi	samoyed_wander	Rescue	UNBOUND
+1	3	npc	1	sailing_chance_encounters_clam	sailing_chance_encounters_clam_closed	Inspect	UNBOUND
+1	3	npc	1	sailing_chance_encounter_lost_goods_mahogany		Retrieve	UNBOUND
+1	3	npc	1	roguesden_trader		Talk-to	UNBOUND
+1	3	npc	1	pest_squire_instance		Talk-to	UNBOUND
+1	3	npc	1	nightmare_challenge_dead		Disturb	UNBOUND
+1	3	npc	1	neferti_the_camel		Talk-to	UNBOUND
+1	3	npc	1	myq6_vanescula_sugadinti_hideout	myq6_vanescula_hideout_trapped_vis	Talk-to	UNBOUND
+1	3	npc	1	myq6_sugadinti_hideout_bank_aranei		Talk-to	UNBOUND
+1	3	npc	1	myq6_ivan_combat_done		Talk-to	UNBOUND
+1	3	npc	1	myq6_entry_hall_defence_aranei_injured_6		Heal	UNBOUND
+1	3	npc	1	myq6_entry_hall_defence_aranei_injured_5		Heal	UNBOUND
+1	3	npc	1	myq3_cat_02		Talk-to	UNBOUND
+1	3	npc	1	lunar_pirate_generic_pirate_6		Talk-to	UNBOUND
+1	3	npc	1	kebos_poh_garden_supplier		Talk-to	UNBOUND
+1	3	npc	1	jardric_lithkren		Talk-to	UNBOUND
+1	3	npc	1	jardric_boat	jardric_travel	Talk-to	UNBOUND
+1	3	npc	1	fossil_pool_bobber_8	fossil_pool_bobber	Poke	UNBOUND
+1	3	npc	1	fossil_pool_bobber_7	fossil_pool_bobber	Poke	UNBOUND
+1	3	npc	1	farming_shopkeeper_2		Talk-to	UNBOUND
+1	3	npc	1	dttd_maze_guide	dttd_maze_guide_there	Talk-to	UNBOUND
+1	3	npc	1	deal_50luke		Talk-to	UNBOUND
+1	3	npc	1	darkm_trader_general		Talk-to	UNBOUND
+1	3	npc	1	contact_sophanem_guard_male_01		Talk-to	UNBOUND
+1	3	npc	1	contact_market_baker_multi	contact_market_baker	Talk-to	UNBOUND
+1	3	npc	1	cata_pirate		Talk-to	UNBOUND
+1	3	npc	1	burgh_turned_vampyre_male_ben		Talk-to	UNBOUND
+1	3	npc	1	bas_rebecca		Talk-to	UNBOUND
+1	3	npc	1	aldarin_vineyard_foreman		Talk-to	UNBOUND
+1	3	loc	4	tai_bwo_jungle_vegetation_hard_3		Hack	UNBOUND
+1	3	loc	3	soul_wars_counter_buff_potions_red		Take-5	UNBOUND
+1	3	loc	3	pest_barricade_destroyed		Repair	UNBOUND
+1	3	loc	2	myq6_sotfa_forest_resupply_shelter		Take-supplies	UNBOUND
+1	3	loc	1	vmq4_sun_altar		-	UNBOUND
+1	3	loc	1	vc_mousetrap		Take	UNBOUND
+1	3	loc	1	tempoross_lobby_fire		Cook	UNBOUND
+1	3	loc	1	tempoross_lobby_bank_chest		Use	UNBOUND
+1	3	loc	1	soul_wars_red_graveyard_barrier		Pass	UNBOUND
+1	3	loc	1	slp_church_chest_closed		Open	UNBOUND
+1	3	loc	1	sailing_large_shipwreck		Inspect	UNBOUND
+1	3	loc	1	rusty_pirate_thieving_chest_dognose		Picklock	UNBOUND
+1	3	loc	1	royal_titans_exit		Inspect	UNBOUND
+1	3	loc	1	prif_crystal_chest		-	UNBOUND
+1	3	loc	1	port_task_board_lands_end		Inspect	UNBOUND
+1	3	loc	1	myq6_sugadinti_hideout_exit		Enter	UNBOUND
+1	3	loc	1	myq6_sotfa_forest_resupply_shelter		Search	UNBOUND
+1	3	loc	1	mm_herb_1		-	UNBOUND
+1	3	loc	1	mah3_sewer_wall_entrance		Squeeze-through	UNBOUND
+1	3	loc	1	lunar_moonclan_lectern		Study	UNBOUND
+1	3	loc	1	luc2_church_roof		Jump	UNBOUND
+1	3	loc	1	hauntedmine_secondary_entrance_inside		Crawl-through	UNBOUND
+1	3	loc	1	ghorrock_dungeon_cave_entry		Enter	UNBOUND
+1	3	loc	1	fossil_mushroom_bed_multi		-	UNBOUND
+1	3	loc	1	fossil_jumpshroom		Jump on	UNBOUND
+1	3	loc	1	fai_varrock_combat_scroll1_mirror		Read	UNBOUND
+1	3	loc	1	eyeglo_brimstails_bridge_multiloc_south		-	UNBOUND
+1	3	loc	1	eyeglo_brimstails_bridge_multiloc_north		-	UNBOUND
+1	3	loc	1	ent_totems_site_8_base		-	UNBOUND
+1	3	loc	1	dom_scoreboard		Read	UNBOUND
+1	3	loc	1	chicken_coop_bare2		Search	UNBOUND
+1	3	loc	1	castle_drakan_wall_ranis		-	UNBOUND
+1	3	loc	1	castle_drakan_searchable_bookcase_4		Search	UNBOUND
+1	3	loc	1	castle_drakan_roof_door_m		Enter	UNBOUND
+1	3	loc	1	castle_drakan_kitchen_venator		-	UNBOUND
+1	3	loc	1	castle_drakan_gilded_library_door_m		Enter	UNBOUND
+1	3	loc	1	castle_drakan_gilded_library_door		Enter	UNBOUND
+1	3	loc	1	castle_drakan_emblem_vanesculas_hallway_to_ranis_hallway		-	UNBOUND
+1	3	loc	1	castle_drakan_door_solid_m		Enter	UNBOUND
+1	3	loc	1	castle_drakan_door_solid		Enter	UNBOUND
+1	3	loc	1	brain_mill_crate_stacked		Search	UNBOUND
+1	3	loc	1	amenity_water_pump_onyx_crest		-	UNBOUND
+1	3	loc	1	amenity_furnace_onyx_crest		-	UNBOUND
+1	2	npc	4	warden_pet_elidinis_destroyed		Pick-up	UNBOUND
+1	2	npc	4	mguild_rewardseller		Toggle-minerals	UNBOUND
+1	2	npc	4	hairdresser_boutique		Haircut	UNBOUND
+1	2	npc	4	ge_clerk_4		History	UNBOUND
+1	2	npc	3	tzhaar_merchant_cityoreandgem		Trade	UNBOUND
+1	2	npc	3	tal_teklan_archery_trader		Trade	UNBOUND
+1	2	npc	3	soul_wars_nomad	soul_wars_nomad_2op	Trade	UNBOUND
+1	2	npc	3	shipmonk2_b		Take-boat	UNBOUND
+1	2	npc	3	ramble_multi_med_mage	ramble_med_mage	Escort	UNBOUND
+1	2	npc	3	prif_citizen_salgant		Pickpocket	UNBOUND
+1	2	npc	3	pet_insurance_broker		Check	UNBOUND
+1	2	npc	3	myq6_ivan_sangvesti	myq6_ivan_deposit	Deposit	UNBOUND
+1	2	npc	3	multi_skippy	skippy	Sober-Up	UNBOUND
+1	2	npc	3	kastori_general_store		Trade	UNBOUND
+1	2	npc	3	ge_expert_runes		Prices	UNBOUND
+1	2	npc	3	fris_r_ferry_rellikka		Neitiznot	UNBOUND
+1	2	npc	3	dwarf_city_train_conductor7		Tickets	UNBOUND
+1	2	npc	3	brain_tranquility	brain_brother_tranquility_human	Transport	UNBOUND
+1	2	npc	1	xmas24_cat_final		Pet	UNBOUND
+1	2	npc	1	wom_bed_inactive		Kick	UNBOUND
+1	2	npc	1	wgs_spy2	wgs_spy2_vis	Talk-to	UNBOUND
+1	2	npc	1	western_gnome_child_diary		Talk-to	UNBOUND
+1	2	npc	1	warrens_thief_1		Talk-to	UNBOUND
+1	2	npc	1	varlamore_wealthy_citizen_b		Pickpocket	UNBOUND
+1	2	npc	1	varlamore_dog_molossus_1_indoors		Pet	UNBOUND
+1	2	npc	1	toa_amascut	toa_amascut_vis	Talk-to	UNBOUND
+1	2	npc	1	tempoross_harpoonfish_fishingspot_north		Harpoon	UNBOUND
+1	2	npc	1	tbwcu_sharimika_multinpc	tbwcu_sharimika	Talk-to	UNBOUND
+1	2	npc	1	tbwcu_jagbakoba_multinpc	tbwcu_jagbakoba	Talk-to	UNBOUND
+1	2	npc	1	surok_monk2		Talk-To	UNBOUND
+1	2	npc	1	stonecutter_stonemason		Talk-to	UNBOUND
+1	2	npc	1	soul_wars_tut_nomad_multi_parent_3	soul_wars_tut_nomad_multi_child	Talk-to	UNBOUND
+1	2	npc	1	soul_wars_tut_nomad_multi_parent_2	soul_wars_tut_nomad_multi_child	Talk-to	UNBOUND
+1	2	npc	1	slice_cave_goblin4		Talk-to	UNBOUND
+1	2	npc	1	slepe_boatman_return		Talk-to	UNBOUND
+1	2	npc	1	scrambled_egg	scrambled_egg_visible	Talk-to	UNBOUND
+1	2	npc	1	sanctuary_lumiere		Talk-to	UNBOUND
+1	2	npc	1	sailing_charting_mermaid_guide_5		Talk-to	UNBOUND
+1	2	npc	1	sailing_charting_mermaid_guide_3		Talk-to	UNBOUND
+1	2	npc	1	sailing_chance_encounters_rescue_woman3_adrift		Rescue	UNBOUND
+1	2	npc	1	sailing_chance_encounters_clam	sailing_chance_encounters_clam_pearl	Take-from	UNBOUND
+1	2	npc	1	pest_squire_storemaster		Talk-to	UNBOUND
+1	2	npc	1	pest_squire_runeshop		Talk-to	UNBOUND
+1	2	npc	1	pest_squire_refunds		Talk-to	UNBOUND
+1	2	npc	1	pest_squire_4		Talk-to	UNBOUND
+1	2	npc	1	oasis_tea_ali		Talk-to	UNBOUND
+1	2	npc	1	myths_guild_herbalist		Talk-to	UNBOUND
+1	2	npc	1	myq6_sugadinti_burgh_de_rott	myq6_sugadinti_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_sarei_sugadinti_hideout	myq6_sarei_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_safalaan_sangvesti	myq6_safalaan_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_ivan_tomb	myq6_ivan_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_ivan_sugadinti_hideout	myq6_ivan_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_ivan_follower	myq6_ivan_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_efaritay_sugadinti_hideout	myq6_efaritay_vis	Talk-to	UNBOUND
+1	2	npc	1	myq6_aranei_m5		Talk-to	UNBOUND
+1	2	npc	1	myq6_aranei_m3		Talk-to	UNBOUND
+1	2	npc	1	myq5_ivan_hideout	myq5_ivan_child_blisterwood_alt	Talk-to	UNBOUND
+1	2	npc	1	mourning_town_elf_1		Talk-to	UNBOUND
+1	2	npc	1	kebos_farming_store		Talk-to	UNBOUND
+1	2	npc	1	ics_little_priestdoorman_alt		Talk-to	UNBOUND
+1	2	npc	1	huey_nelta		Talk-to	UNBOUND
+1	2	npc	1	gathering_event_woodcutting_leprechaun		Talk-to	UNBOUND
+1	2	npc	1	frisd_izso_viking_shouter		Talk-to	UNBOUND
+1	2	npc	1	fossil_swamp_corrupted_archaeologist		Search	UNBOUND
+1	2	npc	1	fossil_pool_bobber_3	fossil_pool_bobber	Poke	UNBOUND
+1	2	npc	1	fossil_chemist		Talk-to	UNBOUND
+1	2	npc	1	fortis_shop_silk		Talk-to	UNBOUND
+1	2	npc	1	dt2_vault_bandit	dt2_vault_bandit_vis	Talk-to	UNBOUND
+1	2	npc	1	dorgesh_male_council_1		Talk-to	UNBOUND
+1	2	npc	1	dorgesh_childminder		Talk-to	UNBOUND
+1	2	npc	1	deal_pirate_c		Talk-to	UNBOUND
+1	2	npc	1	deadman_nigel	deadman_nigel_regular	Talk-to	UNBOUND
+1	2	npc	1	darkm_trader_food		Talk-to	UNBOUND
+1	2	npc	1	darkm_trader_clothes		Talk-to	UNBOUND
+1	2	npc	1	darkm_trader_candles		Talk-to	UNBOUND
+1	2	npc	1	contact_market_dagger_multi	contact_market_dagger	Talk-to	UNBOUND
+1	2	npc	1	contact_guard_male_02_multi	contact_sophanem_guard_male_02	Talk-to	UNBOUND
+1	2	npc	1	cata_adventurer1		Talk-to	UNBOUND
+1	2	npc	1	carnillean_wife		Talk-to	UNBOUND
+1	2	npc	1	bond_james_bond	bond_james_visible	Talk-to	UNBOUND
+1	2	npc	1	auburn_teoki_ranul		Talk-to	UNBOUND
+1	2	npc	1	aldarin_vine_worker_4		Talk-to	UNBOUND
+1	2	npc	1	aldarin_vine_worker_2		Talk-to	UNBOUND
+1	2	npc	1	aldarin_brewing_helper		Talk-to	UNBOUND
+1	2	npc	1	ahoy_ghost_shopkeeper		Talk-to	UNBOUND
+1	2	loc	4	farming_bush_patch_5		-	UNBOUND
+1	2	loc	3	soul_wars_counter_buff_potions_blue		Take-5	UNBOUND
+1	2	loc	3	pest_wall_gate_damaged_2_open		Repair	UNBOUND
+1	2	loc	3	pest_wall_gate_damaged_1_mirror_open		Repair	UNBOUND
+1	2	loc	3	pest_wall_gate_damaged_1_mirror		Repair	UNBOUND
+1	2	loc	3	grim_witch_house_drawers_open		Close	UNBOUND
+1	2	loc	3	castle_drakan_supply_chest		-	UNBOUND
+1	2	loc	2	zep_multi_storage_varr		-	UNBOUND
+1	2	loc	2	zep_multi_storage_gno		-	UNBOUND
+1	2	loc	2	zep_multi_storage_entrana		-	UNBOUND
+1	2	loc	2	wildy_agility_pillar		Pay	UNBOUND
+1	2	loc	2	vardorvis_exit		Leave	UNBOUND
+1	2	loc	2	sarachnis_web_peek		Peek	UNBOUND
+1	2	loc	2	royal_titans_exit		Quick-escape	UNBOUND
+1	2	loc	2	myq6_castle_drakan_roof_exit_invisible		Quick-escape	UNBOUND
+1	2	loc	2	fai_varrock_posh_drawers_open		Close	UNBOUND
+1	2	loc	2	dagexp_bossroomladder_down		-	UNBOUND
+1	2	loc	2	brain_boat_locker_open		Close	UNBOUND
+1	2	loc	1	zep_multi_basket_craft		-	UNBOUND
+1	2	loc	1	zep_multi_basket_cast		-	UNBOUND
+1	2	loc	1	vmq4_teumo_house_door		Squeeze-through	UNBOUND
+1	2	loc	1	vmq4_crypt_log_balance_1		Walk-across	UNBOUND
+1	2	loc	1	viking_crate		Search	UNBOUND
+1	2	loc	1	vc_rat_wall2_inactive		Spectate	UNBOUND
+1	2	loc	1	vc_rat_wall1_inactive		Spectate	UNBOUND
+1	2	loc	1	vc_rat_wall1		Spectate	UNBOUND
+1	2	loc	1	vardorvis_scoreboard		-	UNBOUND
+1	2	loc	1	tempoross_lobby_pass		Go-through	UNBOUND
+1	2	loc	1	surok_bookcase2		Search	UNBOUND
+1	2	loc	1	surok_bookcase		Search	UNBOUND
+1	2	loc	1	star_notice_board		Read	UNBOUND
+1	2	loc	1	soul_wars_central_obelisk_neutral		Sacrifice-fragments	UNBOUND
+1	2	loc	1	soul_wars_blue_graveyard_barrier		Pass	UNBOUND
+1	2	loc	1	slayer_dungeon_floor_spikes_sc		Jump-over	UNBOUND
+1	2	loc	1	sangvesti_trapdoor		-	UNBOUND
+1	2	loc	1	sailing_docking_buoy_isle_of_bones		Dock	UNBOUND
+1	2	loc	1	rimmington_mining_spade		Take	UNBOUND
+1	2	loc	1	raids_descentto1		Enter	UNBOUND
+1	2	loc	1	rag_shopping_list		Read	UNBOUND
+1	2	loc	1	quetzacalli_gate_out		Pass-through	UNBOUND
+1	2	loc	1	qip_cook_crate_stacked		Search	UNBOUND
+1	2	loc	1	pollbooth_swamp		-	UNBOUND
+1	2	loc	1	nightmare_barrier_escape_initial		Pass-through	UNBOUND
+1	2	loc	1	myq6_sugadinti_hideout_tablet_chest		Search	UNBOUND
+1	2	loc	1	myq6_sugadinti_hideout_diamond_chest		Search	UNBOUND
+1	2	loc	1	myq6_plinth_essiandar		-	UNBOUND
+1	2	loc	1	myq4_serafina_bed		Search	UNBOUND
+1	2	loc	1	mom2_skeleton_looter_01		Search	UNBOUND
+1	2	loc	1	molch_temple_lizard_dwelling		Enter	UNBOUND
+1	2	loc	1	molch_temple_barrier5		-	UNBOUND
+1	2	loc	1	molch_temple_barrier1		-	UNBOUND
+1	2	loc	1	mm_lab_notes_bookshelf		Search	UNBOUND
+1	2	loc	1	mm_door_unopenable		Open	UNBOUND
+1	2	loc	1	mine_log_balance1		Walk-across	UNBOUND
+1	2	loc	1	mah3_sewer_wall_exit1		Squeeze-through	UNBOUND
+1	2	loc	1	lunar_mine_stalagmite_small		Mine	UNBOUND
+1	2	loc	1	lost_schematic_box_shimmering_closed		Open	UNBOUND
+1	2	loc	1	legends_quest_cave_shortcut		Squeeze-Through	UNBOUND
+1	2	loc	1	kr_sin_drawers_left		Open	UNBOUND
+1	2	loc	1	kr_sin_bookcase4b		Search	UNBOUND
+1	2	loc	1	ig_mud_patch		Search	UNBOUND
+1	2	loc	1	hallowed_final_chest		-	UNBOUND
+1	2	loc	1	grapevine_patch_clickzone_01		-	UNBOUND
+1	2	loc	1	gathering_event_pheasant_nest01		Retrieve-egg	UNBOUND
+1	2	loc	1	fossil_wyvern_cave_exit		Exit	UNBOUND
+1	2	loc	1	fossil_shortcut_basecamp_b		Climb through	UNBOUND
+1	2	loc	1	fossil_rowboat_north		Travel	UNBOUND
+1	2	loc	1	fossil_lab_shield_maker		Investigate	UNBOUND
+1	2	loc	1	fossil_lab_books_searchable		Search	UNBOUND
+1	2	loc	1	forget_puzzle_entrance		Go-through	UNBOUND
+1	2	loc	1	fai_wiztower_crate2		Search	UNBOUND
+1	2	loc	1	fai_varrock_windmill_levers		Operate	UNBOUND
+1	2	loc	1	fai_varrock_sword_dummy		Attack	UNBOUND
+1	2	loc	1	fai_varrock_signpost_1		Read	UNBOUND
+1	2	loc	1	fai_varrock_posh_drawers_open		Search	UNBOUND
+1	2	loc	1	fai_varrock_posh_drawers		Open	UNBOUND
+1	2	loc	1	fai_barbarian_small_crates		Search	UNBOUND
+1	2	loc	1	duke_sucellus_pickaxe		Take	UNBOUND
+1	2	loc	1	dt2_vault_quartz_chest_multi		-	UNBOUND
+1	2	loc	1	dt2_vault_door_exit		-	UNBOUND
+1	2	loc	1	dt2_vault_door_entrance		-	UNBOUND
+1	2	loc	1	darkwood_tree_stump_axe01		Take-axe	UNBOUND
+1	2	loc	1	custodia_pass_north_cave_out		Pass-through	UNBOUND
+1	2	loc	1	coa_mastaba_spear_trap_4		Search	UNBOUND
+1	2	loc	1	coa_mastaba_spear_trap_2		Search	UNBOUND
+1	2	loc	1	castle_drakan_wall_vanescula		-	UNBOUND
+1	2	loc	1	castle_drakan_venator_head		-	UNBOUND
+1	2	loc	1	castle_drakan_throne		Search	UNBOUND
+1	2	loc	1	castle_drakan_shield_mount		-	UNBOUND
+1	2	loc	1	castle_drakan_larder_sink		-	UNBOUND
+1	2	loc	1	castle_drakan_larder_cabinet		Inspect	UNBOUND
+1	2	loc	1	castle_drakan_lab_refiner		Inspect	UNBOUND
+1	2	loc	1	castle_drakan_lab_basin		Inspect	UNBOUND
+1	2	loc	1	castle_drakan_kitchen_sink		-	UNBOUND
+1	2	loc	1	castle_drakan_kitchen_chest		Search	UNBOUND
+1	2	loc	1	castle_drakan_door_moon_new_m		Enter	UNBOUND
+1	2	loc	1	castle_drakan_clock_1		Inspect	UNBOUND
+1	2	loc	1	castle_drakan_armoury_chest		Search	UNBOUND
+1	2	loc	1	canafis_bookshelf_old_short3		Search	UNBOUND
+1	2	loc	1	brut_whirlpool		Dive in	UNBOUND
+1	2	loc	1	brain_underwater_falloff_repaired_stairs		Descend	UNBOUND
+1	2	loc	1	bookshelf_old_tall3_movedin3		Search	UNBOUND
+1	2	loc	1	bookshelf_old_tall2_movedin2		Search	UNBOUND
+1	2	loc	1	blood_altar_skeleton		Search	UNBOUND
+1	2	loc	1	bcs_stepping_stone		Cross	UNBOUND
+1	2	loc	1	barrows_drystonewall_shortcut		Jump-Across	UNBOUND
+1	2	loc	1	ates_statue_tlati_multi		-	UNBOUND
+1	2	loc	1	araxxor_cave_outer_tunnel_multi_2		-	UNBOUND
+1	2	loc	1	aggie_courtyard_crates_stacked		Search	UNBOUND
+1	2	loc	1	100_dave_crypt_curtains_bigrat		Enter	UNBOUND
+1	1	npc	5	wild_cave_trader		Skull	UNBOUND
+1	1	npc	5	macro_niles		Dismiss	UNBOUND
+1	1	npc	5	macro_miles_underwater		Dismiss	UNBOUND
+1	1	npc	5	macro_giles		Dismiss	UNBOUND
+1	1	npc	5	macro_frog_2	macro_frog_generic	Dismiss	UNBOUND
+1	1	npc	5	league_6_tutor		Rewards	UNBOUND
+1	1	npc	5	cam_torum_shop_barber		Shave	UNBOUND
+1	1	npc	4	verzik_pet		Pick-up	UNBOUND
+1	1	npc	4	tempoross_pass_guard		Buy-pass	UNBOUND
+1	1	npc	4	rt_ice_king_inactive		Take pages	UNBOUND
+1	1	npc	4	rt_fire_queen_inactive		Take pages	UNBOUND
+1	1	npc	4	lost_tribe_guide	lost_tribe_guide_3ops	Watermill	UNBOUND
+1	1	npc	4	ironman_tutor_1		Setup	UNBOUND
+1	1	npc	4	ge_expert_herbs		Decant	UNBOUND
+1	1	npc	4	deadman_nigel_varrock	deadman_nigel_regular	Trade	UNBOUND
+1	1	npc	4	castlewars_judge	castlewars_judge_model	Trade	UNBOUND
+1	1	npc	4	cam_torum_shop_barber		Haircut	UNBOUND
+1	1	npc	3	zamorak_pet		Pick-up	UNBOUND
+1	1	npc	3	warden_pet_zebak		Metamorphosis	UNBOUND
+1	1	npc	3	warden_pet_tumeken		Metamorphosis	UNBOUND
+1	1	npc	3	warden_pet_elidinis_destroyed		Metamorphosis	UNBOUND
+1	1	npc	3	vormar_vakan		Pickpocket	UNBOUND
+1	1	npc	3	viking_peer		Deposit-items	UNBOUND
+1	1	npc	3	verzik_pet		Metamorphosis	UNBOUND
+1	1	npc	3	varlamore_thieving_house_urchin_b		Check	UNBOUND
+1	1	npc	3	tonali_portable_teleporter		Teleport	UNBOUND
+1	1	npc	3	tfa_midraid_supplies_npc		Talk-to	UNBOUND
+1	1	npc	3	tempoross_lobby_pool_watcher		Take-net	UNBOUND
+1	1	npc	3	tal_teklan_dye_trader		Trade	UNBOUND
+1	1	npc	3	sunset_coast_helmet_shop		Trade	UNBOUND
+1	1	npc	3	sunset_coast_general_store		Trade	UNBOUND
+1	1	npc	3	shipmonk2_c		Take-boat	UNBOUND
+1	1	npc	3	shantay_guard_still		Pass	UNBOUND
+1	1	npc	3	scrambled_king		Trade	UNBOUND
+1	1	npc	3	salvager_overlook_platebody_store		Trade	UNBOUND
+1	1	npc	3	salvager_overlook_general_store		Trade	UNBOUND
+1	1	npc	3	rt_ice_king_inactive		Sacrifice	UNBOUND
+1	1	npc	3	rt_fire_queen_inactive		Sacrifice	UNBOUND
+1	1	npc	3	route_cyreg_paddlehorn		Travel	UNBOUND
+1	1	npc	3	port_task_master_catherby		Claim-rewards	UNBOUND
+1	1	npc	3	port_roberts_silk_trader		Trade	UNBOUND
+1	1	npc	3	myq5_ivan_hideout	myq5_ivan_child_blisterwood_trade	Trade	UNBOUND
+1	1	npc	3	multi_skippy	sober_skippy	Sober-Up	UNBOUND
+1	1	npc	3	mistrock_shield_store		Trade	UNBOUND
+1	1	npc	3	mistrock_mining_store		Trade	UNBOUND
+1	1	npc	3	lumbridge_blacksmith		Trade	UNBOUND
+1	1	npc	3	kittenpet_light		Talk-to	UNBOUND
+1	1	npc	3	kittenpet_bluegrey		Talk-to	UNBOUND
+1	1	npc	3	keeper_of_keys		Listen	UNBOUND
+1	1	npc	3	kastori_fishing_trader		Trade	UNBOUND
+1	1	npc	3	jardric_boat	jardric_travel	Travel	UNBOUND
+1	1	npc	3	ironman_tutor_1		Armour	UNBOUND
+1	1	npc	3	grandtree_narnode	grandtree_narnode_2ops	Trade	UNBOUND
+1	1	npc	3	ge_expert_ores		Prices	UNBOUND
+1	1	npc	3	ge_expert_logs		Prices	UNBOUND
+1	1	npc	3	ge_expert_combat		Prices	UNBOUND
+1	1	npc	3	ge_boss		Prices	UNBOUND
+1	1	npc	3	frisd_iznot_viking_shouter		Watch-shouting	UNBOUND
+1	1	npc	3	fris_r_ferryman_izso		Rellekka	UNBOUND
+1	1	npc	3	fossil_hoopsnake_stunned		Pick-up	UNBOUND
+1	1	npc	3	fortis_shop_silk		Trade	UNBOUND
+1	1	npc	3	fortis_shop_seamstress	fortis_shop_seamstress_league	Trade	UNBOUND
+1	1	npc	3	fairy2_repair	fairy2_repair_2ops	Trade	UNBOUND
+1	1	npc	3	emblem_trader		Rewards	UNBOUND
+1	1	npc	3	dwarfrock_ferryman1		Travel	UNBOUND
+1	1	npc	3	dt2_vault_bandit	dt2_vault_bandit_vis	Trade	UNBOUND
+1	1	npc	3	deal_pirate_f		Intimidate	UNBOUND
+1	1	npc	3	deadman_banker_pest_north	pest_squire_bank_man	Bank	UNBOUND
+1	1	npc	3	cws_doomsayer	doomsayer_normal	Toggle-warnings	UNBOUND
+1	1	npc	3	cam_torum_shop_mining		Trade	UNBOUND
+1	1	npc	3	cam_torum_shop_herbalist		Trade	UNBOUND
+1	1	npc	3	cam_torum_shop_general		Trade	UNBOUND
+1	1	npc	3	cam_torum_shop_blacksmith		Trade	UNBOUND
+1	1	npc	3	cam_torum_shop_baker		Trade	UNBOUND
+1	1	npc	3	cam_torum_bartender		Trade	UNBOUND
+1	1	npc	3	brimhavencartdriver		Pay-fare	UNBOUND
+1	1	npc	3	auburn_staff_store		Trade	UNBOUND
+1	1	npc	3	armourmaking_wizard		Trade	UNBOUND
+1	1	npc	3	aldarin_wine_store		Trade	UNBOUND
+1	1	npc	1	zogre_ogre_coffin_guard		Talk-to	UNBOUND
+1	1	npc	1	zogre_dying1		Talk-to	UNBOUND
+1	1	npc	1	zeah_dock_passenger_04		Talk-to	UNBOUND
+1	1	npc	1	zalcano_instructor		Talk-to	UNBOUND
+1	1	npc	1	zalcano_golem		Attack	UNBOUND
+1	1	npc	1	wyvern_cave_guardian	wyvern_cave_pieve	Talk-to	UNBOUND
+1	1	npc	1	wildy_hub_chief		Talk-to	UNBOUND
+1	1	npc	1	warrens_thief_2		Talk-to	UNBOUND
+1	1	npc	1	warrens_pirate_1		Talk-to	UNBOUND
+1	1	npc	1	wanted_solus		Talk-to	UNBOUND
+1	1	npc	1	vmq2_quetzal_fortis		Travel	UNBOUND
+1	1	npc	1	varlamore_wyrm_agility_guide	varlamore_wyrm_agility_guide_1op	Talk-to	UNBOUND
+1	1	npc	1	varlamore_parrot_caique_rock_west		Pet	UNBOUND
+1	1	npc	1	varlamore_dog_xolo_indoors		Pet	UNBOUND
+1	1	npc	1	varlamore_dog_xolo		Pet	UNBOUND
+1	1	npc	1	varlamore_dog_molossus_2		Pet	UNBOUND
+1	1	npc	1	varlamore_dodgy_character_multi	varlamore_dodgy_character_met	Talk-to	UNBOUND
+1	1	npc	1	varlamore_child_normal_m_1		Talk-to	UNBOUND
+1	1	npc	1	uncerter_jiminua		Talk-to	UNBOUND
+1	1	npc	1	tzhaar_guard_border		Talk-to	UNBOUND
+1	1	npc	1	trail_watson	trail_watson_post_talk	Talk-to	UNBOUND
+1	1	npc	1	tortugan_marm		Talk-to	UNBOUND
+1	1	npc	1	torfinn_ungael	torfinn_collect_ungael	Talk-to	UNBOUND
+1	1	npc	1	tonali_teoki_ranul		Talk-to	UNBOUND
+1	1	npc	1	tob_noble_3		Talk-to	UNBOUND
+1	1	npc	1	tob_door_guard_inner		Talk-to	UNBOUND
+1	1	npc	1	toa_scabaras_freed	toa_scabaras_freed_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_lobby_maisa	toa_maisa_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_het_nexus	toa_het_nexus_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_het_freed	toa_het_freed_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_crondis_nexus	toa_crondis_nexus_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_crondis_freed	toa_crondis_freed_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_apmeken_nexus	toa_apmeken_nexus_vis	Talk-to	UNBOUND
+1	1	npc	1	toa_apmeken_freed	toa_apmeken_freed_vis	Talk-to	UNBOUND
+1	1	npc	1	tlati_riverboat_owner_west		Talk-to	UNBOUND
+1	1	npc	1	tempoross_p2_fishingspot		Harpoon	UNBOUND
+1	1	npc	1	tempoross_instance_host_n_victory		Talk-to	UNBOUND
+1	1	npc	1	tempoross_harpoonfish_fishingspot_special		Harpoon	UNBOUND
+1	1	npc	1	tbwcu_layleen_multinpc	tbwcu_layleen	Talk-to	UNBOUND
+1	1	npc	1	tbwcu_fanellaman_multinpc	tbwcu_fanellaman	Talk-to	UNBOUND
+1	1	npc	1	tal_teklan_citizen_normal_m_2		Talk-to	UNBOUND
+1	1	npc	1	stonecutter_dwarf_f_2		Talk-to	UNBOUND
+1	1	npc	1	stonecutter_dwarf_f_1		Talk-to	UNBOUND
+1	1	npc	1	soul_wars_tut_nomad_multi_parent_6	soul_wars_tut_nomad_multi_child	Talk-to	UNBOUND
+1	1	npc	1	soul_wars_tut_nomad_multi_parent_5	soul_wars_tut_nomad_multi_child	Talk-to	UNBOUND
+1	1	npc	1	soul_wars_tut_nomad_multi_parent_1	soul_wars_tut_nomad_multi_child	Talk-to	UNBOUND
+1	1	npc	1	soul_wars_nomad	soul_wars_nomad_2op	Talk-to	UNBOUND
+1	1	npc	1	smithing_guild_buyer		Talk-to	UNBOUND
+1	1	npc	1	slice_dwarf_inspector		Talk-to	UNBOUND
+1	1	npc	1	slice_cave_goblin_inspector		Talk-to	UNBOUND
+1	1	npc	1	slice_cave_goblin1		Talk-to	UNBOUND
+1	1	npc	1	sleve_mcdichael	sleve_mcdichael_1op	Talk-to	UNBOUND
+1	1	npc	1	slepe_vyrewatch_female_1		Talk-to	UNBOUND
+1	1	npc	1	slepe_boatman		Talk-to	UNBOUND
+1	1	npc	1	slayer_dust_devil_guard		Talk-to	UNBOUND
+1	1	npc	1	silk_merchant_ardougne		Talk-to	UNBOUND
+1	1	npc	1	shayzien_lizardfighter_1		Talk-to	UNBOUND
+1	1	npc	1	sanctuary_sister3		Talk-to	UNBOUND
+1	1	npc	1	sailing_tiger_shark_dead		Harvest	UNBOUND
+1	1	npc	1	sailing_islands_last_light_parrot	sailing_islands_last_light_parrot_op	Free	UNBOUND
+1	1	npc	1	sailing_hammerhead_shark_dead		Harvest	UNBOUND
+1	1	npc	1	sailing_crew_generic_5_unrecruited	sailing_crew_generic_5_world	Talk-to	UNBOUND
+1	1	npc	1	sailing_charting_tutor	sailing_charting_tutor_1op	Talk-to	UNBOUND
+1	1	npc	1	sailing_charting_mermaid_guide_1		Talk-to	UNBOUND
+1	1	npc	1	sailing_chance_encounters_rescue_man2_adrift		Rescue	UNBOUND
+1	1	npc	1	remus_kaninus		Talk-to	UNBOUND
+1	1	npc	1	prif_citizen_miriel		Talk-to	UNBOUND
+1	1	npc	1	prif_citizen_ingwe		Talk-to	UNBOUND
+1	1	npc	1	prif_citizen_gelmir		Talk-to	UNBOUND
+1	1	npc	1	prif_citizen_findis		Talk-to	UNBOUND
+1	1	npc	1	prif_acorn_trader	prif_acorn_trader_not_spoken	Talk-to	UNBOUND
+1	1	npc	1	pride22_gilbert		Talk-to	UNBOUND
+1	1	npc	1	port_task_master_the_summer_shore		Talk-to	UNBOUND
+1	1	npc	1	port_task_master_red_rock		Talk-to	UNBOUND
+1	1	npc	1	port_task_master_prifddinas		Talk-to	UNBOUND
+1	1	npc	1	port_task_master_port_piscarillius		Talk-to	UNBOUND
+1	1	npc	1	port_task_master_hosidius		Talk-to	UNBOUND
+1	1	npc	1	port_task_master_civitas_illa_fortis		Talk-to	UNBOUND
+1	1	npc	1	porcine_sheepdog_multi	porcine_sheepdog_rosie	Pet	UNBOUND
+1	1	npc	1	pinball_troll_rht		Talk-To	UNBOUND
+1	1	npc	1	pest_squire_rangeshop		Talk-to	UNBOUND
+1	1	npc	1	pest_squire_blacksmith		Talk-to	UNBOUND
+1	1	npc	1	pest_squire_3		Talk-to	UNBOUND
+1	1	npc	1	pest_squire_2		Talk-to	UNBOUND
+1	1	npc	1	pest_squire_1		Talk-to	UNBOUND
+1	1	npc	1	pattern_teacher		Talk-to	UNBOUND
+1	1	npc	1	overgrowncat_hell		Pick-up	UNBOUND
+1	1	npc	1	oasis_mage_cassim		Talk-to	UNBOUND
+1	1	npc	1	oasis_knight_morgiana		Talk-to	UNBOUND
+1	1	npc	1	nightmare_challenge_sister	nightmare_challenge_sister_2op	Talk-to	UNBOUND
+1	1	npc	1	nex_story_npc_outer	nex_story_npc_1op	Talk-to	UNBOUND
+1	1	npc	1	myths_guild_trainer		Talk-to	UNBOUND
+1	1	npc	1	myq6_vanescula_castle_prison	myq6_vanescula_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_sugadinti_ver_sinhaza	myq6_sugadinti_human_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_sarius_guile_graveyard	myq6_sarius_guile_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_nylocas_queen_castle_drakan	myq6_nylocas_queen_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_ivan_slepe	myq6_ivan_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_ivan_castle_library	myq6_ivan_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_ivan_castle_drakan	myq6_ivan_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_efaritay_graveyard	myq6_efaritay_weapon_vis	Talk-to	UNBOUND
+1	1	npc	1	myq6_aranei_m6		Talk-to	UNBOUND
+1	1	npc	1	myq6_aranei_f4		Talk-to	UNBOUND
+1	1	npc	1	myq6_aranei_f3		Talk-to	UNBOUND
+1	1	npc	1	myq6_aranei_f2		Talk-to	UNBOUND
+1	1	npc	1	multi_skippy	skippy	Talk-To	UNBOUND
+1	1	npc	1	multi_skippy	hungover_skippy	Talk-To	UNBOUND
+1	1	npc	1	mm_lab_tech_05		Talk-to	UNBOUND
+1	1	npc	1	mm_lab_tech_02		Talk-to	UNBOUND
+1	1	npc	1	mistrock_guard_1		Talk-to	UNBOUND
+1	1	npc	1	macro_pirate		Talk-to	UNBOUND
+1	1	npc	1	macro_beekeeper_invitation		Talk-to	UNBOUND
+1	1	npc	1	lesabre_mort_diary		Talk-to	UNBOUND
+1	1	npc	1	league6_yama_throne		Talk-to	UNBOUND
+1	1	npc	1	league6_imp_relic_carry_1		Talk-to	UNBOUND
+1	1	npc	1	league6_imp_jumping_1		Talk-to	UNBOUND
+1	1	npc	1	league6_greater_demon_study_02		Talk-to	UNBOUND
+1	1	npc	1	kastori_master_farmer_f_1		Talk-to	UNBOUND
+1	1	npc	1	ii_lost_impling		Talk-to	UNBOUND
+1	1	npc	1	hw24_straydog		Pet	UNBOUND
+1	1	npc	1	huey_lobby_guard_viero_multibase	huey_lobby_guard_viero_unknown	Talk-to	UNBOUND
+1	1	npc	1	huey_lobby_guard		Talk-to	UNBOUND
+1	1	npc	1	hosidius_servery_chef		Talk-to	UNBOUND
+1	1	npc	1	hazeel_cultist_2		Talk-to	UNBOUND
+1	1	npc	1	handsand_blaec		Talk-to	UNBOUND
+1	1	npc	1	grim_rupert_pipe		Talk-to	UNBOUND
+1	1	npc	1	gathering_event_flowering_tree_bush_fruited_col04		Tend-to	UNBOUND
+1	1	npc	1	gathering_event_flowering_tree_bush_fruited_col01		Tend-to	UNBOUND
+1	1	npc	1	gathering_event_enchanted_ritual_dryad		Talk-to	UNBOUND
+1	1	npc	1	gathering_event_bees_beekeeper		Talk-to	UNBOUND
+1	1	npc	1	gathering_event_bees_beebox_2		Build	UNBOUND
+1	1	npc	1	frisb_n_pesant_m2		Talk-to	UNBOUND
+1	1	npc	1	fossil_twitcher		Talk-to	UNBOUND
+1	1	npc	1	fossil_slayerdungeonguard		Talk-to	UNBOUND
+1	1	npc	1	fossil_pool_bobber_6	fossil_pool_bobber	Poke	UNBOUND
+1	1	npc	1	fossil_pool_bobber_2	fossil_pool_bobber	Poke	UNBOUND
+1	1	npc	1	fossil_pool_bobber_1	fossil_pool_bobber	Poke	UNBOUND
+1	1	npc	1	fossil_mermaid_deepwater		Talk-to	UNBOUND
+1	1	npc	1	fossil_john_camp		Talk-to	UNBOUND
+1	1	npc	1	fossil_john		Talk-to	UNBOUND
+1	1	npc	1	fossil_dog_tray		Pet	UNBOUND
+1	1	npc	1	fossil_charles		Talk-to	UNBOUND
+1	1	npc	1	fortis_bartender_1		Talk-to	UNBOUND
+1	1	npc	1	fortis_barracks_captain		Talk-to	UNBOUND
+1	1	npc	1	fever_pirate_island_01		Talk-to	UNBOUND
+1	1	npc	1	farming_guild_master	farming_guild_master_1op	Talk-to	UNBOUND
+1	1	npc	1	fairy_mindslayer		Talk-to	UNBOUND
+1	1	npc	1	fairy_greek_choir		Talk-to	UNBOUND
+1	1	npc	1	event_sage		Talk-to	UNBOUND
+1	1	npc	1	elise_kourend_kebos_diary		Talk-to	UNBOUND
+1	1	npc	1	dwarf_city_factory_worker3		Talk-to	UNBOUND
+1	1	npc	1	dwarf_city_factory_worker2		Talk-to	UNBOUND
+1	1	npc	1	dttd_ham_guard_4		Talk-to	UNBOUND
+1	1	npc	1	dt2_catalytic_guardian	dt2_catalytic_guardian_2ops	Talk-to	UNBOUND
+1	1	npc	1	dorgesh_male_child1		Talk-to	UNBOUND
+1	1	npc	1	dorgesh_guard2		Talk-to	UNBOUND
+1	1	npc	1	dorgesh_guard1		Talk-to	UNBOUND
+1	1	npc	1	dorgesh_female_council_1		Talk-to	UNBOUND
+1	1	npc	1	dorgesh_baby4		Talk-to	UNBOUND
+1	1	npc	1	disciple_of_yama_entrance	disciple_of_yama_entrance_1op	Talk-to	UNBOUND
+1	1	npc	1	death_office_death		Talk-to	UNBOUND
+1	1	npc	1	deal_zombie_protester_4		Talk-to	UNBOUND
+1	1	npc	1	deal_pirate_f		Talk-to	UNBOUND
+1	1	npc	1	deal_pirate_e		Talk-to	UNBOUND
+1	1	npc	1	deal_pirate_d		Talk-to	UNBOUND
+1	1	npc	1	deal_pirate_b		Talk-to	UNBOUND
+1	1	npc	1	deal_pirate_a		Talk-to	UNBOUND
+1	1	npc	1	darkm_werewolf_2		Talk-to	UNBOUND
+1	1	npc	1	darkm_werewolf_1		Talk-to	UNBOUND
+1	1	npc	1	corscurs_resource_guard		Talk-to	UNBOUND
+1	1	npc	1	contact_stone_mason_multi	contact_stone_mason	Talk-to	UNBOUND
+1	1	npc	1	contact_sophanem_guard_female_01		Talk-to	UNBOUND
+1	1	npc	1	contact_guard_male_01_multi	contact_sophanem_guard_male_01	Talk-to	UNBOUND
+1	1	npc	1	contact_guard_female_02_multi	contact_sophanem_guard_female_02	Talk-to	UNBOUND
+1	1	npc	1	contact_guard_female_01_multi	contact_sophanem_guard_female_01	Talk-to	UNBOUND
+1	1	npc	1	caveguide7		Talk-to	UNBOUND
+1	1	npc	1	cata_wanderer		Talk-to	UNBOUND
+1	1	npc	1	carnillean_dog	carnillean_dog_vis	Pet	UNBOUND
+1	1	npc	1	cam_torum_shop_barber		Talk-to	UNBOUND
+1	1	npc	1	cam_torum_guard_2_east		Talk-to	UNBOUND
+1	1	npc	1	cam_torum_guard_1_north		Talk-to	UNBOUND
+1	1	npc	1	cam_torum_guard_1_east		Talk-to	UNBOUND
+1	1	npc	1	burgh_turned_vampyre_male_verak		Talk-to	UNBOUND
+1	1	npc	1	burgh_turned_vampyre_male_miala		Talk-to	UNBOUND
+1	1	npc	1	brain_real_monk_4		Talk-to	UNBOUND
+1	1	npc	1	brain_real_monk_3		Talk-to	UNBOUND
+1	1	npc	1	brain_multi_monk_2	brain_real_monk_2	Talk-to	UNBOUND
+1	1	npc	1	brain_multi_monk_1	brain_real_monk_1	Talk-to	UNBOUND
+1	1	npc	1	blast_furnace_instructor		Talk-to	UNBOUND
+1	1	npc	1	bedabin_fighter		Talk-to	UNBOUND
+1	1	npc	1	auburn_citizen_normal_f_2		Talk-to	UNBOUND
+1	1	npc	1	ardy_twopints_diary		Talk-to	UNBOUND
+1	1	npc	1	araxxor_sister_weave		Talk-to	UNBOUND
+1	1	npc	1	araxxor_pet_easter_egg		Talk-to	UNBOUND
+1	1	npc	1	ap_guide_parent	ap_guide_active	Talk-to	UNBOUND
+1	1	npc	1	aldarin_wine_store		Talk-to	UNBOUND
+1	1	npc	1	aldarin_vine_worker_1		Talk-to	UNBOUND
+1	1	npc	1	aldarin_citizen_normal_m_3		Talk-to	UNBOUND
+1	1	npc	1	aldarin_citizen_normal_f_5		Talk-to	UNBOUND
+1	1	npc	1	agrith_reen_sigil		Talk-to	UNBOUND
+1	1	loc	5	sailing_wind_catcher_deactivated		Modify	UNBOUND
+1	1	loc	5	sailing_shoal_clickbox_halibut		Rod-fish	UNBOUND
+1	1	loc	4	tai_bwo_jungle_vegetation_hard_4		Hack	UNBOUND
+1	1	loc	4	tai_bwo_jungle_vegetation_hard_2		Hack	UNBOUND
+1	1	loc	3	zep_multi_storage_varr		-	UNBOUND
+1	1	loc	3	zep_multi_storage_gno		-	UNBOUND
+1	1	loc	3	wilderness_portal_stone_5		Set Destination	UNBOUND
+1	1	loc	3	thbankchest		Collect	UNBOUND
+1	1	loc	3	tempoross_rewardpool		-	UNBOUND
+1	1	loc	3	soul_wars_counter_bandages_neutral		Take-5	UNBOUND
+1	1	loc	3	soul_wars_counter_bandages_blue		Take-5	UNBOUND
+1	1	loc	3	pest_wall_gate_destroyed_open		Repair	UNBOUND
+1	1	loc	3	pest_wall_gate_damaged_2_mirror_open		Repair	UNBOUND
+1	1	loc	3	pest_wall_gate_damaged_1_open		Repair	UNBOUND
+1	1	loc	3	pest_barricade_destroyed_bottom		Repair	UNBOUND
+1	1	loc	3	nex_fight_barrier_busy		-	UNBOUND
+1	1	loc	3	hundred_goodchest		-	UNBOUND
+1	1	loc	3	hallowed_exit		Quick-exit	UNBOUND
+1	1	loc	3	grim_witch_house_spookywardrobe_open_cobweb		Close	UNBOUND
+1	1	loc	3	grim_witch_house_spookywardrobe_open		Close	UNBOUND
+1	1	loc	3	fossil_underwater_bowlhelm_pile		-	UNBOUND
+1	1	loc	3	forestry_fire		Rest	UNBOUND
+1	1	loc	3	ent_totems_site_5_offerings		-	UNBOUND
+1	1	loc	3	drawers4open		Shut	UNBOUND
+1	1	loc	2	zeah_kourend_statue_plinth		Read	UNBOUND
+1	1	loc	2	zalcano_barrier		Peek	UNBOUND
+1	1	loc	2	yama_firewall		Quick Pass	UNBOUND
+1	1	loc	2	xbows_dwarf_market		Steal-from	UNBOUND
+1	1	loc	2	win05_trapdoor		-	UNBOUND
+1	1	loc	2	wilderness_portal_stone_5		Teleport to Destination	UNBOUND
+1	1	loc	2	wgs_rich_snapdragon_patch		-	UNBOUND
+1	1	loc	2	vmq4_temple_canvas_draw_1_open		Search	UNBOUND
+1	1	loc	2	viking_fur_market		Steal-from	UNBOUND
+1	1	loc	2	viking_fish_market		Steal-from	UNBOUND
+1	1	loc	2	tog_juna		-	UNBOUND
+1	1	loc	2	tob_surface_blood_well_multi		-	UNBOUND
+1	1	loc	2	tfa_nexus_section1_door_east		Quick-enter	UNBOUND
+1	1	loc	2	tempoross_crate_bucket		Take-5	UNBOUND
+1	1	loc	2	tbwcu_bamboo_door_r		Quick-Pay(100)	UNBOUND
+1	1	loc	2	star_size_one_star		Prospect	UNBOUND
+1	1	loc	2	star_size_nine_star		Prospect	UNBOUND
+1	1	loc	2	myq5_disguise_chest_open		Shut	UNBOUND
+1	1	loc	2	myq4_chest		Close	UNBOUND
+1	1	loc	2	grapevine_patch_clickzone_03		-	UNBOUND
+1	1	loc	2	gb_moss_door_in		Check-Count	UNBOUND
+1	1	loc	2	fossil_cep_multi3		-	UNBOUND
+1	1	loc	2	fossil_cep_multi1		-	UNBOUND
+1	1	loc	2	forestry_fire		Check	UNBOUND
+1	1	loc	2	farming_anima_patch_1		-	UNBOUND
+1	1	loc	2	fai_varrock_drawers_open		Close	UNBOUND
+1	1	loc	2	ent		-	UNBOUND
+1	1	loc	2	emptytrapchest		Search for traps	UNBOUND
+1	1	loc	2	empty_rock_cake_counter		Steal-From	UNBOUND
+1	1	loc	2	drawers4open		Search	UNBOUND
+1	1	loc	2	deal_overgrown_patch		Inspect	UNBOUND
+1	1	loc	2	corp_beast_entrance		Peek	UNBOUND
+1	1	loc	2	colosseum_scoreboard		View-stats	UNBOUND
+1	1	loc	1	zqrockjump2		-	UNBOUND
+1	1	loc	1	zep_multi_basket_entrana		-	UNBOUND
+1	1	loc	1	zalcano_exit		Channel	UNBOUND
+1	1	loc	1	xbows_rock_hilltop_obs		-	UNBOUND
+1	1	loc	1	xbows_beach_to_island_tree_basic		Grapple	UNBOUND
+1	1	loc	1	wyvern_snow_cave_entrance		Enter	UNBOUND
+1	1	loc	1	wom_tree		Chop down	UNBOUND
+1	1	loc	1	wildy_hub_crate_in_water		Search	UNBOUND
+1	1	loc	1	wilderness_portal_stone_5		Activate	UNBOUND
+1	1	loc	1	wilderness_portal_stone_0		Activate	UNBOUND
+1	1	loc	1	vmq4_teumo_basement_secret_passage_exit		-	UNBOUND
+1	1	loc	1	vmq4_teumo_basement_secret_passage_entry		-	UNBOUND
+1	1	loc	1	vmq4_teumo_basement_fire_out		Inspect	UNBOUND
+1	1	loc	1	vmq4_temple_canvas_draw_1_closed		Open	UNBOUND
+1	1	loc	1	vmq4_sun_puzzle_statue		Inspect	UNBOUND
+1	1	loc	1	vmq4_moon_puzzle_old_tools		-	UNBOUND
+1	1	loc	1	vmq4_janus_house_plant		Inspect	UNBOUND
+1	1	loc	1	vmq4_janus_house_empty_pot		Inspect	UNBOUND
+1	1	loc	1	vmq4_crypt_ennius_exit		Exit	UNBOUND
+1	1	loc	1	vm_timeline_soil_layers		Study	UNBOUND
+1	1	loc	1	vm_information_booth		Look at	UNBOUND
+1	1	loc	1	vm_digsite_finds_saradomin_symbol_ancient		Study	UNBOUND
+1	1	loc	1	vm_digsite_finds_coin_senntisten		Study	UNBOUND
+1	1	loc	1	vm_digsite_finds_coin_saranthium		Study	UNBOUND
+1	1	loc	1	vm_digsite_finds_arrow_heads		Study	UNBOUND
+1	1	loc	1	village_fence_rotten		Repair	UNBOUND
+1	1	loc	1	vc_mousetrap_set		Take	UNBOUND
+1	1	loc	1	varlamore_mining_rock02		Mine	UNBOUND
+1	1	loc	1	twilight_temple_metzli_chamber_chest_closed		Open	UNBOUND
+1	1	loc	1	tt_lair_exit_fight		Exit	UNBOUND
+1	1	loc	1	tt_hunting_plant_01		-	UNBOUND
+1	1	loc	1	tonali_chest_portable_teleporter		Open	UNBOUND
+1	1	loc	1	tfa_out_of_raid_scoreboard		Read	UNBOUND
+1	1	loc	1	tempoross_water_pump_dock		Fill-bucket	UNBOUND
+1	1	loc	1	tempoross_mast_bottom_west		-	UNBOUND
+1	1	loc	1	tempoross_crate_harpoon		Take	UNBOUND
+1	1	loc	1	tempoross_crate_hammer		Take	UNBOUND
+1	1	loc	1	tbwcu_bamboo_door_r		Open	UNBOUND
+1	1	loc	1	tbwcu_bamboo_door_l		Open	UNBOUND
+1	1	loc	1	target_noticeboard		Read	UNBOUND
+1	1	loc	1	tapoyauik_main_exit		-	UNBOUND
+1	1	loc	1	tapoyauik_main_entrance		-	UNBOUND
+1	1	loc	1	surok_rat_cart		Search	UNBOUND
+1	1	loc	1	soul_wars_tut_central_obelisk_parent		-	UNBOUND
+1	1	loc	1	soul_wars_tut_blue_exit_portal		Leave	UNBOUND
+1	1	loc	1	soul_wars_counter_bandages_red		Take-from	UNBOUND
+1	1	loc	1	sotfa_forest_ropeswing_tree		Swing-across	UNBOUND
+1	1	loc	1	sotfa_cave_exit_op		Enter	UNBOUND
+1	1	loc	1	sotfa_cave_entrance_op		Enter	UNBOUND
+1	1	loc	1	sote_orb_cave_entry		Enter	UNBOUND
+1	1	loc	1	slayer_dangersign		Read	UNBOUND
+1	1	loc	1	shipwreck_cove_strange_campfire		Inspect	UNBOUND
+1	1	loc	1	sarim_bookcase2_offset_westfacing		Search	UNBOUND
+1	1	loc	1	sarim_bookcase2_offset_northfacing		Search	UNBOUND
+1	1	loc	1	sarim_bookcase2_offset		Search	UNBOUND
+1	1	loc	1	sarim_bookcase2		Search	UNBOUND
+1	1	loc	1	sangvesti_shed		Search	UNBOUND
+1	1	loc	1	sangvesti_chapel_chest		Search	UNBOUND
+1	1	loc	1	sangvesti_bookshelf_1		Search	UNBOUND
+1	1	loc	1	sailors_marker_roberts		Inspect	UNBOUND
+1	1	loc	1	sailors_marker_redrock		Inspect	UNBOUND
+1	1	loc	1	sailing_port_sarim_shipplank_on		Cross	UNBOUND
+1	1	loc	1	sailing_port_harmless_shipplank_off		Cross	UNBOUND
+1	1	loc	1	sailing_pirate_shipwreck		Inspect	UNBOUND
+1	1	loc	1	sailing_pandemonium_shipplank_off_b		Cross	UNBOUND
+1	1	loc	1	sailing_merchant_shipwreck		Inspect	UNBOUND
+1	1	loc	1	sailing_fortis_shipplank_off		Cross	UNBOUND
+1	1	loc	1	sailing_docking_buoy_rellekka		Dock	UNBOUND
+1	1	loc	1	sailing_docking_buoy_deepfin_point		Dock	UNBOUND
+1	1	loc	1	sailing_docking_buoy_brittle_isle		Dock	UNBOUND
+1	1	loc	1	sailing_docking_buoy_anglers_retreat		Dock	UNBOUND
+1	1	loc	1	sailing_bt_scoreboard_tempor_tantrum		View	UNBOUND
+1	1	loc	1	sailing_bt_scoreboard_jubbly_jive		View	UNBOUND
+1	1	loc	1	sailing_bt_scoreboard_gwenith_glide		View	UNBOUND
+1	1	loc	1	sailing_brimhaven_shipplank_off		Cross	UNBOUND
+1	1	loc	1	sailing_aldarin_shipplank_off		Cross	UNBOUND
+1	1	loc	1	regicide_tent_door		Enter	UNBOUND
+1	1	loc	1	regicide_fractionalizing_still		Operate	UNBOUND
+1	1	loc	1	rat_boss_exit		Cross	UNBOUND
+1	1	loc	1	qip_soa_vtam_corporation_sign		Read	UNBOUND
+1	1	loc	1	qip_obs_door_left		Open	UNBOUND
+1	1	loc	1	prif_slayer_dungeon_shortcut_2b		Pass	UNBOUND
+1	1	loc	1	prif_slayer_dungeon_shortcut_1a		Pass	UNBOUND
+1	1	loc	1	prif_recipes		Read	UNBOUND
+1	1	loc	1	prif_mine_entrance		Enter	UNBOUND
+1	1	loc	1	prif_agility_shortcut_portal_1		-	UNBOUND
+1	1	loc	1	port_task_board_the_summer_shore		Inspect	UNBOUND
+1	1	loc	1	port_task_board_port_roberts		Inspect	UNBOUND
+1	1	loc	1	port_task_board_port_piscarilius		Inspect	UNBOUND
+1	1	loc	1	port_task_board_lunar_isle		Inspect	UNBOUND
+1	1	loc	1	port_task_board_civitas_illa_fortis		Inspect	UNBOUND
+1	1	loc	1	piscarilius_fishingcrane_broken		Repair	UNBOUND
+1	1	loc	1	pest_ship_sarim_on		Cross	UNBOUND
+1	1	loc	1	pest_ship_island_off		Cross	UNBOUND
+1	1	loc	1	myq6_vampyrium_portal		-	UNBOUND
+1	1	loc	1	myq6_vampyrium_graveyard_portal		-	UNBOUND
+1	1	loc	1	myq6_sugadinti_hideout_vines		-	UNBOUND
+1	1	loc	1	myq6_sugadinti_hideout_sickle_crate		Search	UNBOUND
+1	1	loc	1	myq6_sugadinti_hideout_shelves		Search	UNBOUND
+1	1	loc	1	myq6_sugadinti_hideout_entry		Enter	UNBOUND
+1	1	loc	1	myq6_plinth_sarl		-	UNBOUND
+1	1	loc	1	myq6_mine_cart_tunnel		Enter	UNBOUND
+1	1	loc	1	myq6_hideout_shrine		-	UNBOUND
+1	1	loc	1	myq6_castle_drakan_shrine		-	UNBOUND
+1	1	loc	1	myq6_castle_drakan_exit_to_lab		Enter	UNBOUND
+1	1	loc	1	myq6_castle_drakan_doors		-	UNBOUND
+1	1	loc	1	myq6_broken_fence_m		-	UNBOUND
+1	1	loc	1	myq5_lab_shelf_fake_2		Search	UNBOUND
+1	1	loc	1	myq5_lab_shelf_fake		Search	UNBOUND
+1	1	loc	1	myq4_empty_crates_small		Search	UNBOUND
+1	1	loc	1	myq4_empty_barrel		Search	UNBOUND
+1	1	loc	1	my2arm_herbpatch_access		Cross	UNBOUND
+1	1	loc	1	mom2_skeleton_looter_06		Search	UNBOUND
+1	1	loc	1	mom2_skeleton_looter_05		Search	UNBOUND
+1	1	loc	1	mom2_skeleton_looter_04		Search	UNBOUND
+1	1	loc	1	mole_hill_spade		Fight-privately	UNBOUND
+1	1	loc	1	molch_temple_barrier4		-	UNBOUND
+1	1	loc	1	molch_temple_barrier3		-	UNBOUND
+1	1	loc	1	molch_temple_barrier2		-	UNBOUND
+1	1	loc	1	mm2_crashsite_monkeycrate		Search	UNBOUND
+1	1	loc	1	mah3_human_detection_spell		Pass	UNBOUND
+1	1	loc	1	magearena_lever_out		Pull	UNBOUND
+1	1	loc	1	lunar_moonclan_mirror		Admire	UNBOUND
+1	1	loc	1	lunar_moonclan_bench_chest		-	UNBOUND
+1	1	loc	1	lost_schematic_box_crownjewel_closed		Open	UNBOUND
+1	1	loc	1	lost_schematic_box_chinchompa_closed		Open	UNBOUND
+1	1	loc	1	lost_schematic_box_buccaneers_closed		Open	UNBOUND
+1	1	loc	1	lost_schematic_box_brittle_closed		Open	UNBOUND
+1	1	loc	1	lost_schematic_box_anglers_closed		Open	UNBOUND
+1	1	loc	1	locked_chest_pandemonium		Open	UNBOUND
+1	1	loc	1	locked_chest_anglers_light		Open	UNBOUND
+1	1	loc	1	lithkren_rowboat		Travel	UNBOUND
+1	1	loc	1	kr_sin_drawers_up_open		Search	UNBOUND
+1	1	loc	1	kr_sin_drawers_up		Open	UNBOUND
+1	1	loc	1	kr_sin_drawers_right_open		Search	UNBOUND
+1	1	loc	1	kr_sin_drawers_right		Open	UNBOUND
+1	1	loc	1	kr_sin_drawers_left_open		Search	UNBOUND
+1	1	loc	1	kr_sin_bookcase4a		Search	UNBOUND
+1	1	loc	1	kr_sin_bookcase3b		Search	UNBOUND
+1	1	loc	1	kr_bookcase2		Search	UNBOUND
+1	1	loc	1	kr_bookcase		Search	UNBOUND
+1	1	loc	1	ikov_trapdoor_down		Open	UNBOUND
+1	1	loc	1	huey_scoreboard		Read	UNBOUND
+1	1	loc	1	huey_holding_instance_creator_instanced		Leave-group	UNBOUND
+1	1	loc	1	huey_holding_entrance_instanced		Leave-group	UNBOUND
+1	1	loc	1	huey_fight_exit_shortcut		Slide	UNBOUND
+1	1	loc	1	hos_crate_01		Search	UNBOUND
+1	1	loc	1	hos_basket_apple		Search	UNBOUND
+1	1	loc	1	hg_cavekit_roots01_bottom01		Take-log	UNBOUND
+1	1	loc	1	grim_signpost		Read	UNBOUND
+1	1	loc	1	grim_sack		Search	UNBOUND
+1	1	loc	1	grim_grimnash_multi		Talk-to	UNBOUND
+1	1	loc	1	grapevine_patch_clickzone_02		-	UNBOUND
+1	1	loc	1	gotr_bankchest		Use	UNBOUND
+1	1	loc	1	godwars_crate		Search	UNBOUND
+1	1	loc	1	frizd_izso_bell		Ring-bell	UNBOUND
+1	1	loc	1	fossil_wyvern_cave_entrance		Enter	UNBOUND
+1	1	loc	1	fossil_volcano_agility_rope_top		Climb Down	UNBOUND
+1	1	loc	1	fossil_volcano_agility_rope_bottom		Climb Up	UNBOUND
+1	1	loc	1	fossil_underwater_bowlhelm_pile		-	UNBOUND
+1	1	loc	1	fossil_galleon_side_lvl1_obstacle		Navigate	UNBOUND
+1	1	loc	1	fossil_flora_swamp_bellshroom_return		Exit	UNBOUND
+1	1	loc	1	fossil_flora_swamp_bellshroom		Investigate	UNBOUND
+1	1	loc	1	farming_seaweed_patch_1		-	UNBOUND
+1	1	loc	1	farming_anima_patch_1		-	UNBOUND
+1	1	loc	1	fairy_mushroom_ring3		Use	UNBOUND
+1	1	loc	1	fairy_mushroom_ring		Use	UNBOUND
+1	1	loc	1	fairy_crates_small		Search	UNBOUND
+1	1	loc	1	fai_wiztower_crate3		Search	UNBOUND
+1	1	loc	1	fai_wiztower_boxes		Search	UNBOUND
+1	1	loc	1	fai_wiztower_bookcase_wall		Search	UNBOUND
+1	1	loc	1	fai_varrock_windmill_hopper		Fill	UNBOUND
+1	1	loc	1	fai_varrock_shelves_books		Search	UNBOUND
+1	1	loc	1	fai_varrock_posh_bookcase_short3		Search	UNBOUND
+1	1	loc	1	fai_varrock_drawers_open		Search	UNBOUND
+1	1	loc	1	fai_varrock_drawers		Open	UNBOUND
+1	1	loc	1	fai_varrock_chemisty_shelves1		Search	UNBOUND
+1	1	loc	1	fai_varrock_chemisty_desk		Search	UNBOUND
+1	1	loc	1	fai_varrock_bookcase		Search	UNBOUND
+1	1	loc	1	fai_death_crypt_entrance		Enter	UNBOUND
+1	1	loc	1	ent_totems_site_8_offerings		-	UNBOUND
+1	1	loc	1	ent_totems_admire_loc_2		Admire	UNBOUND
+1	1	loc	1	ent_totems_admire_loc_1		Admire	UNBOUND
+1	1	loc	1	elid_crates_2		Search	UNBOUND
+1	1	loc	1	elem2_wind_pin_left_multi		-	UNBOUND
+1	1	loc	1	duke_sucellus_salt		Mine	UNBOUND
+1	1	loc	1	duke_sucellus_pestle_mortar		Take	UNBOUND
+1	1	loc	1	duke_sucellus_mushrooms_3		Pick	UNBOUND
+1	1	loc	1	dttd_crate_closed		Search	UNBOUND
+1	1	loc	1	dt2_lassar_teleporter_plaza		-	UNBOUND
+1	1	loc	1	dt2_lassar_ketla_workbench		-	UNBOUND
+1	1	loc	1	dt2_lassar_church_entry		-	UNBOUND
+1	1	loc	1	dt2_ghorrock_entry		-	UNBOUND
+1	1	loc	1	ds2_varrock_bookcase		Search	UNBOUND
+1	1	loc	1	ds2_guild_dungeon_entrance		Pass	UNBOUND
+1	1	loc	1	ds2_guild_bridge_entrance		Pass	UNBOUND
+1	1	loc	1	draynor_manor_fence_broken		Squeeze-Through	UNBOUND
+1	1	loc	1	drawers4		Open	UNBOUND
+1	1	loc	1	dk_boxes		Search	UNBOUND
+1	1	loc	1	demon_tear_tree_3x3		-	UNBOUND
+1	1	loc	1	death_office_access_browngrave		Enter	UNBOUND
+1	1	loc	1	death_boxes_3		Search	UNBOUND
+1	1	loc	1	darkm_corpse_cart		-	UNBOUND
+1	1	loc	1	darkm_castle_door_outside		-	UNBOUND
+1	1	loc	1	custodia_pass_north_cave_in		Pass-through	UNBOUND
+1	1	loc	1	crimson_lovakite2		Mine	UNBOUND
+1	1	loc	1	contact_barricade		Open	UNBOUND
+1	1	loc	1	conch_rowboat_north		Travel	UNBOUND
+1	1	loc	1	coa_mural_right_1		Inspect	UNBOUND
+1	1	loc	1	coa_mural_middle_1		Inspect	UNBOUND
+1	1	loc	1	coa_mural_left_3		Inspect	UNBOUND
+1	1	loc	1	coa_mural_left_2		Inspect	UNBOUND
+1	1	loc	1	coa_mural_left_1		Inspect	UNBOUND
+1	1	loc	1	coa_mastaba_spear_trap_1		Search	UNBOUND
+1	1	loc	1	clue_noticeboard		Read	UNBOUND
+1	1	loc	1	civitas_bird_bath		Drink-from	UNBOUND
+1	1	loc	1	chicken_crate		Search	UNBOUND
+1	1	loc	1	champions_bankchest		Use	UNBOUND
+1	1	loc	1	chair_sangvesti_interactable_5		Inspect	UNBOUND
+1	1	loc	1	cba_trophy_2013		Read	UNBOUND
+1	1	loc	1	cavewall_shortcut_wyvern_west		Enter	UNBOUND
+1	1	loc	1	cavewall_shortcut_wyvern_east		Enter	UNBOUND
+1	1	loc	1	castle_drakan_tinderbox_crate		Search	UNBOUND
+1	1	loc	1	castle_drakan_throne_room_lever_4		-	UNBOUND
+1	1	loc	1	castle_drakan_throne_room_lever_3		-	UNBOUND
+1	1	loc	1	castle_drakan_throne_room_lever_2		-	UNBOUND
+1	1	loc	1	castle_drakan_throne_room_lever_1		-	UNBOUND
+1	1	loc	1	castle_drakan_teleporter_outer_library_hallway_to_throne_room_parlour		-	UNBOUND
+1	1	loc	1	castle_drakan_teleport_lever_outer_library_hallway		-	UNBOUND
+1	1	loc	1	castle_drakan_teleport_lever_guest_chamber_storeroom		-	UNBOUND
+1	1	loc	1	castle_drakan_searchable_bookcase_3		Search	UNBOUND
+1	1	loc	1	castle_drakan_lowerniel_fireplace		-	UNBOUND
+1	1	loc	1	castle_drakan_lowerniel_banner_s		Inspect	UNBOUND
+1	1	loc	1	castle_drakan_library_passage		-	UNBOUND
+1	1	loc	1	castle_drakan_emblem_ranis_hallway_to_ranis_chamber		-	UNBOUND
+1	1	loc	1	castle_drakan_emblem_gallery_to_west_chapel_hallway		-	UNBOUND
+1	1	loc	1	castle_drakan_clock_2		Inspect	UNBOUND
+1	1	loc	1	castle_drakan_chapel_smoke_basin		Inspect	UNBOUND
+1	1	loc	1	castle_drakan_chapel_shadow_basin		Inspect	UNBOUND
+1	1	loc	1	castle_drakan_blood_stockpile		Destroy	UNBOUND
+1	1	loc	1	canafis_bookshelf_old_short		Search	UNBOUND
+1	1	loc	1	camdozaalrock2		Mine	UNBOUND
+1	1	loc	1	cabbage_crate		Search	UNBOUND
+1	1	loc	1	brut_barbarian_bed		Search	UNBOUND
+1	1	loc	1	brew_jungle_tree_1		Cut-Down	UNBOUND
+1	1	loc	1	brain_boat_locker_open		Search	UNBOUND
+1	1	loc	1	boulder4_search		Search	UNBOUND
+1	1	loc	1	bookshelf_old_tall_movedin3		Search	UNBOUND
+1	1	loc	1	bookshelf_old_tall_movedin2		Search	UNBOUND
+1	1	loc	1	bookshelf_old_tall_movedin		Search	UNBOUND
+1	1	loc	1	bookshelf_old_tall_double		Search	UNBOUND
+1	1	loc	1	bookshelf_old_tall2_movedin3		Search	UNBOUND
+1	1	loc	1	bookshelf_old_tall2_movedin		Search	UNBOUND
+1	1	loc	1	bookshelf_old_short_withsphinx		Search	UNBOUND
+1	1	loc	1	bookshelf_old_short_movedin2		Search	UNBOUND
+1	1	loc	1	bookshelf_old_short_movedin		Search	UNBOUND
+1	1	loc	1	bookshelf_old_short3_movedin3		Search	UNBOUND
+1	1	loc	1	bookshelf_old_short3_movedin2		Search	UNBOUND
+1	1	loc	1	bookshelf_old_short2_movedin3		Search	UNBOUND
+1	1	loc	1	bookcase_polybooks		Search	UNBOUND
+1	1	loc	1	blast_furnace_automata_coffer		-	UNBOUND
+1	1	loc	1	blackhole_sign		Read	UNBOUND
+1	1	loc	1	bcs_spade		Take	UNBOUND
+1	1	loc	1	bcs_scabaras_plaque		Inspect	UNBOUND
+1	1	loc	1	bcs_rocks_pickaxe		Take-pickaxe	UNBOUND
+1	1	loc	1	bcs_het_plaque		Inspect	UNBOUND
+1	1	loc	1	bcs_crondis_plaque		Inspect	UNBOUND
+1	1	loc	1	bcs_camping_equipment		Search	UNBOUND
+1	1	loc	1	bcs_apmeken_plaque		Inspect	UNBOUND
+1	1	loc	1	ardougne_log_balance_right_sc		Walk-across	UNBOUND
+1	1	loc	1	amenity_cooking_pot_chinchompa		-	UNBOUND
+1	1	loc	1	akd_protest01_banner01		-	UNBOUND
+1	1	loc	1	aide_small_crates		Search	UNBOUND
+1	1	loc	1	aide_signpost_1		Read	UNBOUND
+1	1	loc	1	aggie_courtyard_crate		Search	UNBOUND
+1	1	loc	1	100_portal_chicken		Use	UNBOUND
+1	1	loc	1	100_dave_stove		Cook	UNBOUND

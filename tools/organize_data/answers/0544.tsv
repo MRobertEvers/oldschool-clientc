@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	11552	greatrunestone_top	areas/area_daeyalt_mine	daeyalt_mine.loc	low	stem greatrunestone; sibling in daeyalt
+loc	11553	greatrunestone_top2	areas/area_daeyalt_mine	daeyalt_mine.loc	low	stem greatrunestone; sibling in daeyalt
+loc	11929	greatrunestone_top_glow	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	names daeyalt mine records
+loc	11444	greatrunestone_uppermid	areas/area_daeyalt_mine	daeyalt_mine.loc	low	stem greatrunestone; sibling in daeyalt
+loc	26575	green_fire	general	fire.loc	low	generic fire; names general
+loc	5461	green_gloop	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	5462	green_gloop2	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	5463	green_gloop3	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	5464	green_gloop_flat	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	5473	green_gloop_r	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	5469	green_gloop_six	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	5474	green_gloop_t	areas/area_morytania_underground	morytania_underground.loc	medium	gloop family near morytania underground
+loc	52919	greybox_aqueduct_arch01	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52920	greybox_aqueduct_arch02	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52921	greybox_aqueduct_arch01_half	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52922	greybox_aqueduct_arch02_half	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52923	greybox_basic_fence03	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	58537	greybox_basic_fence01_norange	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	58538	greybox_basic_fence02_norange	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	44581	greybox_basic_wall02	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39057	greybox_cave	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39078	greybox_cave_tall	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39079	greybox_cave_tall_top	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52917	greybox_cave_tall_top_non_skew	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52906	greybox_cave_top_quarter	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39059	greybox_cave_wall	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39060	greybox_cave_wall_join	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39061	greybox_cave_wall_join_m	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39073	greybox_chest_1x1	general	greybox.loc	low	greybox dev placeholder kit
+loc	39074	greybox_chest_2x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	52915	greybox_chest_2x3	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39076	greybox_coffin	general	greybox.loc	low	greybox dev placeholder kit
+loc	52924	greybox_colosseum_wall01	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52926	greybox_colosseum_wall02	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52928	greybox_colosseum_wall03	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52930	greybox_colosseum_wall04	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52932	greybox_colosseum_wall05	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52934	greybox_colosseum_wall06	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	41625	clan_hall_exit_bunker	areas/area_clan_hall	clan_hall.loc	high	stem clan_hall
+loc	52936	greybox_colosseum_wall07	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52938	greybox_colosseum_wall08	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52940	greybox_colosseum_wall09	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52925	greybox_colosseum_wall01_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52942	greybox_colosseum_wall01_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52943	greybox_colosseum_wall01_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52927	greybox_colosseum_wall02_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52944	greybox_colosseum_wall02_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52945	greybox_colosseum_wall02_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52929	greybox_colosseum_wall03_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52946	greybox_colosseum_wall03_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52947	greybox_colosseum_wall03_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52931	greybox_colosseum_wall04_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52948	greybox_colosseum_wall04_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52949	greybox_colosseum_wall04_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52933	greybox_colosseum_wall05_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52950	greybox_colosseum_wall05_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52951	greybox_colosseum_wall05_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52935	greybox_colosseum_wall06_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52952	greybox_colosseum_wall06_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52953	greybox_colosseum_wall06_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52937	greybox_colosseum_wall07_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52954	greybox_colosseum_wall07_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52955	greybox_colosseum_wall07_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52939	greybox_colosseum_wall08_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52956	greybox_colosseum_wall08_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52957	greybox_colosseum_wall08_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52941	greybox_colosseum_wall09_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52958	greybox_colosseum_wall09_small	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52959	greybox_colosseum_wall09_small_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	39064	greybox_crate	general	greybox.loc	low	greybox dev placeholder kit
+loc	52911	greybox_crate_2x1	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52960	greybox_emperor_roof01	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52962	greybox_emperor_roof02	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52961	greybox_emperor_roof01_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	52963	greybox_emperor_roof02_m	minigames/minigame_colosseum	colosseum.loc	medium	greybox colosseum walls; near colossi
+loc	39086	greybox_falloff	general	greybox.loc	low	greybox dev placeholder kit
+loc	39087	greybox_falloff_block	general	greybox.loc	low	greybox dev placeholder kit
+loc	39089	greybox_falloff_corner	general	greybox.loc	low	greybox dev placeholder kit
+loc	39088	greybox_falloff_edge	general	greybox.loc	low	greybox dev placeholder kit
+loc	47395	greybox_furniture_bed01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47396	greybox_furniture_bed02	general	greybox.loc	low	greybox dev placeholder kit
+loc	42842	greybox_number_tile_0	general	greybox.loc	low	greybox dev placeholder kit
+loc	42843	greybox_number_tile_1	general	greybox.loc	low	greybox dev placeholder kit
+loc	42844	greybox_number_tile_2	general	greybox.loc	low	greybox dev placeholder kit
+loc	42845	greybox_number_tile_3	general	greybox.loc	low	greybox dev placeholder kit
+loc	42846	greybox_number_tile_4	general	greybox.loc	low	greybox dev placeholder kit
+loc	42847	greybox_number_tile_5	general	greybox.loc	low	greybox dev placeholder kit
+loc	42848	greybox_number_tile_6	general	greybox.loc	low	greybox dev placeholder kit
+loc	42849	greybox_number_tile_7	general	greybox.loc	low	greybox dev placeholder kit
+loc	42850	greybox_number_tile_8	general	greybox.loc	low	greybox dev placeholder kit
+loc	42851	greybox_number_tile_9	general	greybox.loc	low	greybox dev placeholder kit
+loc	52910	greybox_pillar_2t_1x1	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39062	greybox_pillar_2x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	44549	greybox_pillar_2x2_b	general	greybox.loc	low	greybox dev placeholder kit
+loc	44550	greybox_pillar_2x2_b_dark01	general	greybox.loc	low	greybox dev placeholder kit
+loc	52907	greybox_pillar_2x2_b_tall01	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52908	greybox_pillar_2x2_b_thin01	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	62175	greybox_pillar_3t_1x1	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52909	greybox_pillar_4t_1x1	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39080	greybox_pillar_cave_tall_2x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	39063	greybox_pillar_tall_2x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	54136	greybox_rock01	general	greybox.loc	low	greybox dev placeholder kit
+loc	54137	greybox_rock02	general	greybox.loc	low	greybox dev placeholder kit
+loc	54138	greybox_rock03	general	greybox.loc	low	greybox dev placeholder kit
+loc	54139	greybox_rock04	general	greybox.loc	low	greybox dev placeholder kit
+loc	54140	greybox_rock05	general	greybox.loc	low	greybox dev placeholder kit
+loc	54141	greybox_rock06	general	greybox.loc	low	greybox dev placeholder kit
+loc	54142	greybox_rock07	general	greybox.loc	low	greybox dev placeholder kit
+loc	54143	greybox_rock08	general	greybox.loc	low	greybox dev placeholder kit
+loc	47379	greybox_seating_chair01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47380	greybox_seating_stool01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47381	greybox_seating_throne01	general	greybox.loc	low	greybox dev placeholder kit
+loc	39081	greybox_skewsteps	general	greybox.loc	low	greybox dev placeholder kit
+loc	39084	greybox_skewsteps_right	general	greybox.loc	low	greybox dev placeholder kit
+loc	39085	greybox_skewsteps_left	general	greybox.loc	low	greybox dev placeholder kit
+loc	39082	greybox_skewsteps_corner	general	greybox.loc	low	greybox dev placeholder kit
+loc	39083	greybox_skewsteps_corner2	general	greybox.loc	low	greybox dev placeholder kit
+loc	44557	greybox_skewsteps_corner3	general	greybox.loc	low	greybox dev placeholder kit
+loc	44554	greybox_skewsteps_dark01	general	greybox.loc	low	greybox dev placeholder kit
+loc	44555	greybox_skewsteps_dark02	general	greybox.loc	low	greybox dev placeholder kit
+loc	44556	greybox_skewsteps_dark03	general	greybox.loc	low	greybox dev placeholder kit
+loc	52912	greybox_stairs_basic_1x3	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52913	greybox_stairs_basic_1x2	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	54764	greybox_stairs_basic_2x3	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	39071	greybox_statue	general	greybox.loc	low	greybox dev placeholder kit
+loc	39070	greybox_statue_2x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	52914	greybox_statue_2x1	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	44584	greybox_statue_lion01	general	greybox.loc	low	greybox dev placeholder kit
+loc	39072	greybox_statue_shield	general	greybox.loc	low	greybox dev placeholder kit
+loc	47387	greybox_storage_barrel01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47391	greybox_storage_books01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47382	greybox_storage_cupboard01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47383	greybox_storage_cupboard02	general	greybox.loc	low	greybox dev placeholder kit
+loc	47384	greybox_storage_shelves01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47390	greybox_storage_vial01	general	greybox.loc	low	greybox dev placeholder kit
+loc	39065	greybox_table_1x1	general	greybox.loc	low	greybox dev placeholder kit
+loc	39066	greybox_table_2x1	general	greybox.loc	low	greybox dev placeholder kit
+loc	39067	greybox_table_2x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	39077	greybox_tile_circle	general	greybox.loc	low	greybox dev placeholder kit
+loc	52918	greybox_tomb02_wall01	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	44566	greybox_tomb_door01_open	general	greybox.loc	low	greybox dev placeholder kit
+loc	44567	greybox_tomb_door01_closed	general	greybox.loc	low	greybox dev placeholder kit
+loc	44568	greybox_tomb_door02_open	general	greybox.loc	low	greybox dev placeholder kit
+loc	44569	greybox_tomb_door02_closed	general	greybox.loc	low	greybox dev placeholder kit
+loc	44570	greybox_tomb_door03_open	general	greybox.loc	low	greybox dev placeholder kit
+loc	44571	greybox_tomb_door03_closed	general	greybox.loc	low	greybox dev placeholder kit
+loc	44572	greybox_tomb_door04_open	general	greybox.loc	low	greybox dev placeholder kit
+loc	44573	greybox_tomb_door04_closed	general	greybox.loc	low	greybox dev placeholder kit
+loc	44574	greybox_tomb_door04_closed_dark01	general	greybox.loc	low	greybox dev placeholder kit
+loc	44575	greybox_tomb_door04_closed_dark02	general	greybox.loc	low	greybox dev placeholder kit
+loc	44579	greybox_tomb_door05_closed	general	greybox.loc	low	greybox dev placeholder kit
+loc	44576	greybox_tomb_door06_open	general	greybox.loc	low	greybox dev placeholder kit
+loc	44577	greybox_tomb_door06_open_dark01	general	greybox.loc	low	greybox dev placeholder kit
+loc	44578	greybox_tomb_door06_open_dark02	general	greybox.loc	low	greybox dev placeholder kit
+loc	44561	greybox_tomb_join01	general	greybox.loc	low	greybox dev placeholder kit
+loc	44562	greybox_tomb_join02	general	greybox.loc	low	greybox dev placeholder kit
+loc	44563	greybox_tomb_scrolls01	general	greybox.loc	low	greybox dev placeholder kit
+loc	42995	league3_basalt_rune04	seasonal	seasonal.loc	high	family league3 in seasonal
+loc	44565	greybox_tomb_scrolls01_l	general	greybox.loc	low	greybox dev placeholder kit
+loc	44564	greybox_tomb_scrolls01_r	general	greybox.loc	low	greybox dev placeholder kit
+loc	44558	greybox_tomb_wall01	general	greybox.loc	low	greybox dev placeholder kit
+loc	44559	greybox_tomb_wall01_dark01	general	greybox.loc	low	greybox dev placeholder kit
+loc	44560	greybox_tomb_wall01_dark02	general	greybox.loc	low	greybox dev placeholder kit
+loc	47176	greybox_tomb_wall02_dark01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47177	greybox_tomb_wall02_dark02	general	greybox.loc	low	greybox dev placeholder kit
+loc	44553	greybox_torch_pillar01	minigames/minigame_sepulchre	sepulchre.loc	low	names sepulchre records; greybox torch
+loc	52916	greybox_torch_pillar01_2x1	minigames/minigame_sepulchre	sepulchre.loc	low	names sepulchre records; greybox torch
+loc	39075	greybox_urn	general	greybox.loc	low	greybox dev placeholder kit
+loc	47394	greybox_utility_hearth01	general	greybox.loc	low	greybox dev placeholder kit
+loc	47392	greybox_utility_stove01	general	greybox.loc	low	greybox dev placeholder kit
+loc	62174	greybox_wall_1x2	general	greybox.loc	low	greybox dev placeholder kit
+loc	52904	greybox_wall_tall_double	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	52903	greybox_wall_tall_medium	areas/area_varlamore	varlamore.loc	low	greybox kit; family and near varlamore
+loc	9476	greyslate_doublelength_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9479	greyslate_tip_lowered	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9478	greyslate_tip_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9480	greyslateedge_doublelength_l_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9482	greyslateedge_doublelength_ll_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9481	greyslateedge_doublelength_r_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9483	greyslateedge_doublelength_rr_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	9477	greyslateedge_tip_offset	general	roofs.loc	medium	slate roof pieces; near general roofs
+loc	15915	grille	general	grille.loc	low	generic grille
+loc	24719	grim_inactiveposhdoor	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	15526	grim_mouse_hole_wall_top5	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24826	grim_nest_centre	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24822	grim_nest_corner_1	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24823	grim_nest_corner_2	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24824	grim_nest_corner_3	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24825	grim_nest_corner_4	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24820	grim_nest_middle_1	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	24821	grim_nest_middle_2	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	60125	grimstone_spearwall2	quests/quest_grimtales	grimtales.loc	medium	stem grim; grim tales family
+loc	48464	groundcover_strangler01_twigs01	areas/area_stranglewood	stranglewood.loc	high	family stranglewood
+loc	48465	groundcover_strangler01_twigs02	areas/area_stranglewood	stranglewood.loc	high	family stranglewood
+loc	48468	groundcover_strangler01_twigs05	areas/area_stranglewood	stranglewood.loc	high	family stranglewood
+loc	48469	groundcover_strangler01_twigs06	areas/area_stranglewood	stranglewood.loc	high	family stranglewood
+loc	48470	groundcover_strangler01_twigs07	areas/area_stranglewood	stranglewood.loc	high	family stranglewood
+loc	19038	gub_wintumber_tree_standard	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	29053	hh_master014	minigames/game_trail	trail.loc	high	family hh_master in game_trail
+loc	46538	gub_wintumber_tree_standard_noop	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	46539	gub_wintumber_tree_standard_noop_large	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	19030	gublinch_snow_1	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	19031	gublinch_snow_2	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	19033	gublinch_snow_3	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	19034	gublinch_snow_4	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	19035	gublinch_snow_5	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	21852	tol_cage_surround2	quests/quest_toweroflife	toweroflife.loc	high	family tol_cage_surround
+loc	20118	gublinch_snow_multi	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	15615	gublinch_snow_small_1	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	15616	gublinch_snow_small_2	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	15617	gublinch_snow_small_3	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	26703	gublinch_snow_small_4	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	26704	gublinch_snow_small_5	seasonal	seasonal.loc	medium	wintumber/gublinch winter event
+loc	50056	guidorgatelclosed_noop	quests/quest_biohazard	biohazard.loc	low	Guidor gate; Biohazard guess
+loc	50057	guidorgaterclosed_noop	quests/quest_biohazard	biohazard.loc	low	Guidor gate; Biohazard guess
+loc	723	halfburiedskeleton2	quests/quest_itexam	itexam.loc	medium	family halfburiedskeleton
+loc	46198	hanging_vine_arcane_short	minigames/minigame_toa	toa.loc	low	near toa scarab records
+loc	46199	hanging_vine_bloody_short	minigames/minigame_toa	toa.loc	low	near toa scarab records
+loc	57637	hanging_vine_noop	areas/area_varlamore_underground	varlamore_underground.loc	low	near cavekit varlamore underground
+loc	6723	harmless_cavewall_top	areas/area_mos_leharmless	mos_leharmless.loc	medium	stem harmless; neighbours same
+loc	5552	harmless_mine_stalagtite_falloff	areas/area_mos_leharmless	mos_leharmless.loc	medium	stem harmless; neighbours same
+loc	5279	harmless_mine_wall_end	areas/area_mos_leharmless	mos_leharmless.loc	medium	stem harmless; neighbours same
+loc	5280	harmless_mine_wall_end_02	areas/area_mos_leharmless	mos_leharmless.loc	medium	stem harmless; neighbours same
+loc	5281	harmless_mine_wall_end_no_map	areas/area_mos_leharmless	mos_leharmless.loc	medium	stem harmless; neighbours same
+loc	60102	haven_tower_basement_wall_stone_cave_support_mid_post	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	family haven_tower neighbours
+loc	14912	hearth1	general	hearth.loc	low	generic hearth
+loc	14913	hearth2	general	hearth.loc	low	generic hearth
+loc	21771	hellhound_iron_gate	areas/area_taverly	taverly.loc	low	hellhound lair; neighbour taverly
+loc	21764	hellhound_placeholder	areas/area_taverly	taverly.loc	low	hellhound lair; neighbour taverly
+loc	1060	hicktonsarcherysign	areas/area_catherby	catherby.loc	medium	Hickton archery in Catherby
+loc	60190	hideout_lantern01_default01	general	hideout.loc	low	hideout scenery; names general
+loc	60191	hideout_skull_default01	general	hideout.loc	low	hideout scenery; names general
+loc	293	hold_ladder_floor	ladders_stairs	ladders.loc	low	ship hold ladder; no area
+loc	294	hold_ladder_floor_2	ladders_stairs	ladders.loc	low	ship hold ladder; no area
+loc	20132	holiday_event_icon	seasonal	seasonal.loc	low	holiday event icon
+loc	47350	horror_lighthouse_spiralstairs_middle_inactive	quests/quest_horror	horror.loc	medium	stem horror_lighthouse
+loc	27489	hos_farm_plough_begin_side	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	31785	ds2_ogre_rocks_1x3_02	quests/quest_dragonslayer2	dragonslayer2.loc	high	family ds2_ogre_rocks
+loc	27490	hos_farm_plough_begin_side_m	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27491	hos_farm_plough_mid	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	10280	makinghistory_crates	quests/quest_makinghistory	makinghistory.loc	high	used by makinghistory loc
+loc	27492	hos_farm_plough_mid_01	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27493	hos_farm_plough_mid_02	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27494	hos_farm_plough_side	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27495	hos_farm_plough_side_m	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27496	hos_farm_plough_side_01	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27497	hos_farm_plough_side_01_m	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27498	hos_farm_plough_start	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	11764	hos_grape_oddroof	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27456	hos_roof	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27457	hos_roof_01	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27458	hos_roof_02	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27459	hos_roof_03	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	27460	hos_roof_04	areas/area_hosidius	hosidius.loc	high	stem hos; neighbours hosidius
+loc	51640	hunterguild_stairs_down01	areas/area_varlamore	varlamore.loc	medium	hunter guild; near varlamore
+loc	19695	hunting_polar_cavewall_top5	skill_hunter	hunter.loc	high	family hunting_ skill_hunter

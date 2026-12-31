@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	616	deal_zombie_pirates_4	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	617	deal_zombie_pirates_5	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	618	deal_zombie_pirates_6	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	607	deal_zombie_protester_1	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	608	deal_zombie_protester_2	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	609	deal_zombie_protester_3	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	610	deal_zombie_protester_4	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	611	deal_zombie_protester_5	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	612	deal_zombie_protester_6	quests/quest_rumdeal	rumdeal.npc	high	stem deal_; refs rumdeal
+npc	4102	death_barman	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	8115	death_growncat_black_cutscene	quests/quest_atailoftwocats	atailoftwocats.npc	low	Bob the cat / Death cast
+npc	8159	death_growncat_black_fleet	quests/quest_atailoftwocats	atailoftwocats.npc	low	Bob the cat / Death cast
+npc	8113	death_growncat_black_vault	quests/quest_atailoftwocats	atailoftwocats.npc	low	Bob the cat / Death cast
+npc	8114	death_growncat_black_vault_2	quests/quest_atailoftwocats	atailoftwocats.npc	low	Bob the cat / Death cast
+npc	12138	death_growncat_black_vault_2_cutscene	quests/quest_atailoftwocats	atailoftwocats.npc	low	Bob the cat / Death cast
+npc	4088	death_ig_solider_wander	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4109	death_man_indoors2	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	6815	death_man_indoors1	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4107	death_man_outdoors1	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4108	death_man_outdoors2	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4116	death_mountain_goat	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	8338	tob_xarpus_static	minigames/minigame_tob	tob.npc	medium	tob script/stem
+npc	9855	death_office_death	quests/quest_atailoftwocats	atailoftwocats.npc	low	Bob the cat / Death cast
+npc	4106	death_shopkeeper	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	929	death_troll_cook1	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	930	death_troll_cook2	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4112	death_woman_indoors1	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4110	death_woman_outdoors1	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	4111	death_woman_outdoors2	quests/quest_death	death.npc	high	stem death_; lostcity quest_death
+npc	15642	debug_thrall_imp_magic	stay	-	low	no evidence
+npc	15644	debug_thrall_imp_melee	stay	-	low	no evidence
+npc	15643	debug_thrall_imp_ranged	stay	-	low	no evidence
+npc	1792	desert_goat_black1	areas/area_desert	desert.npc	high	stem desert_; placed area_desert
+npc	1793	desert_goat_black2	areas/area_desert	desert.npc	high	stem desert_; placed area_desert
+npc	1794	desert_goat_black3	areas/area_desert	desert.npc	high	stem desert_; placed area_desert
+npc	1795	desert_goat_white1	areas/area_desert	desert.npc	high	stem desert_; placed area_desert
+npc	1796	desert_goat_white2	areas/area_desert	desert.npc	high	stem desert_; placed area_desert
+npc	1797	desert_goat_white3	areas/area_desert	desert.npc	high	stem desert_; placed area_desert
+npc	9588	desmodus_lasiurus	areas/area_darkmeyer	darkmeyer.npc	medium	vyre pickpocket; placed 56_52
+npc	4565	devious_cutscene_highpriest	stay	-	low	no evidence
+npc	5528	diary_queen_pet	stay	-	low	no evidence
+npc	5515	diary_rabbit	stay	-	low	no evidence
+npc	4984	dimintheis	quests/quest_crest	crest.npc	medium	scripts crest and defenderofvarrock
+npc	9702	diphylla_bechstein	areas/area_darkmeyer	darkmeyer.npc	medium	vyre pickpocket; placed 56_52
+npc	7670	disciple_of_yama_cavern	minigames/minigame_chasm_of_fire	chasm_of_fire.npc	medium	Yama disciple; chasm cavern
+npc	7669	disciple_of_yama_entrance	minigames/minigame_chasm_of_fire	chasm_of_fire.npc	medium	Yama disciple; chasm cavern
+npc	9822	dmine_daeyalt_converter	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	9675	dmine_daeyalt_converter_1op	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	9676	dmine_daeyalt_converter_2op	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	9683	dmine_juvinate_01	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	9684	dmine_juvinate_02	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15727	dmine_miner_1_vis	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15728	dmine_miner_2_vis	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15729	dmine_miner_3_vis	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15730	dmine_miner_4_vis	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15731	dmine_miner_5_vis	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15732	dmine_miner_6_vis	areas/area_daeyalt_mine	daeyalt_mine.npc	medium	stem dmine_; placed 57_152
+npc	15689	dmm_all_star_warriors_npc	minigames/minigame_deadman	deadman.npc	medium	dmm deadman mode stem
+npc	8378	verzik_fading_rubble_npc	minigames/minigame_tob	tob.npc	medium	tob script/stem
+npc	3984	doctor_orbon	quests/quest_sheepherder	sheepherder.npc	high	lostcity sheepherder; scripts
+npc	111	dog	stay	-	low	no evidence
+npc	112	dog_wild	areas/karamja	karamja.npc	low	placed karamja squares
+npc	113	dog_wild_2	areas/karamja	karamja.npc	low	placed karamja squares
+npc	8201	dogadile_pet	stay	-	low	no evidence
+npc	14707	dom_boss	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14709	dom_boss_burrowed	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14708	dom_boss_shielded	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14710	dom_demonic_energy	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14789	dom_demonic_energy_giant_mage	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14788	dom_demonic_energy_giant_range	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14712	dom_demonic_energy_mage	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14713	dom_demonic_energy_melee	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14711	dom_demonic_energy_range	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14785	dom_pet	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14714	dom_shockwave_path_node	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	14715	dom_shockwave_shield	minigames/minigame_dom	dom.npc	high	stem dom_ family
+npc	2879	dommik	areas/area_alkharid	alkharid.npc	high	lostcity alkharid; shop al_kharid
+npc	1311	donkey_bartender	stay	-	low	no evidence
+npc	4212	donovan_the_family_handyman	quests/quest_murder	murder.npc	high	lostcity murder; scripts
+npc	8995	doomion_vis	quests/quest_upass	upass.npc	high	used_by upass
+npc	5419	doorman	quests/quest_thefeud	thefeud.npc	low	script thefeud
+npc	2268	dorgesh_male_1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2269	dorgesh_male_2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2271	dorgesh_male_4	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2272	dorgesh_male_5	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2273	dorgesh_male_6	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2274	dorgesh_male_7	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2275	dorgesh_male_8	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2277	dorgesh_female_1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2280	dorgesh_female_4	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2281	dorgesh_female_5	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2282	dorgesh_female_6	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2283	dorgesh_female_7	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2284	dorgesh_female_8	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2319	dorgesh_baby1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	9031	crystal_wolf	minigames/minigame_gauntlet	gauntlet.npc	medium	single script gauntlet
+npc	2320	dorgesh_baby2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2321	dorgesh_baby3	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2322	dorgesh_baby4	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2298	dorgesh_childminder	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2331	dorgesh_female_child1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2333	dorgesh_female_child2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2335	dorgesh_female_child3	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2337	dorgesh_female_child4	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2332	dorgesh_female_child1_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2334	dorgesh_female_child2_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2336	dorgesh_female_child3_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2338	dorgesh_female_child4_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2288	dorgesh_female_council_1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2290	dorgesh_female_council_3	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2291	dorgesh_female_council_4	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2340	dorgesh_goblin_fish	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2339	dorgesh_goblin_frogspit	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2304	dorgesh_gourmet_male1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2305	dorgesh_gourmet_male2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2306	dorgesh_gourmet_female1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2307	dorgesh_gourmet_female2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2316	dorgesh_guard1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2317	dorgesh_guard2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2323	dorgesh_male_child1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2325	dorgesh_male_child2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2327	dorgesh_male_child3	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2329	dorgesh_male_child4	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2324	dorgesh_male_child1_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2326	dorgesh_male_child2_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2328	dorgesh_male_child3_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2330	dorgesh_male_child4_ball	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2286	dorgesh_male_council_1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2287	dorgesh_male_council_2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2294	dorgesh_male_ironmonger	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2300	dorgesh_male_patrol1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2308	dorgesh_market_male1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	9536	myq5_ivan_escort	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5; single script
+npc	2309	dorgesh_market_male2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2310	dorgesh_market_male3	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2311	dorgesh_market_female1	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2312	dorgesh_market_female2	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2313	dorgesh_market_female3	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2343	dorgesh_moths	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	11384	dorgesh_oldak_there	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	3186	dorgesh_zanik	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	2318	dorgesh_zanik_there	areas/dorgeshkaan	dorgeshkaan.npc	high	stem dorgesh_; placed dorgeshkaan
+npc	3893	doric	quests/quest_doric	doric.npc	high	stem; script quest_doric
+npc	13820	doti_adala_mask_inside	quests/quest_deathontheisle	deathontheisle.npc	medium	stem doti_
+npc	13823	doti_adala_mask_inside_pickpocket	quests/quest_deathontheisle	deathontheisle.npc	medium	stem doti_
+npc	13821	doti_adala_mask_inside_post	quests/quest_deathontheisle	deathontheisle.npc	medium	stem doti_
+npc	13822	doti_adala_nomask_vis	quests/quest_deathontheisle	deathontheisle.npc	medium	stem doti_
+npc	13842	doti_mysterious_dog_noop	quests/quest_deathontheisle	deathontheisle.npc	medium	stem doti_
+npc	13843	doti_mysterious_dog_op	quests/quest_deathontheisle	deathontheisle.npc	medium	stem doti_
+npc	12740	dov_armoured_zombie_inactive_melee_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12741	dov_armoured_zombie_inactive_melee_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12742	dov_armoured_zombie_inactive_melee_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12743	dov_armoured_zombie_inactive_melee_4	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12744	dov_armoured_zombie_inactive_melee_5	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12745	dov_armoured_zombie_inactive_ranged_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12746	dov_armoured_zombie_inactive_ranged_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12747	dov_armoured_zombie_inactive_ranged_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12748	dov_armoured_zombie_inactive_ranged_4	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12749	dov_armoured_zombie_inactive_ranged_5	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12721	dov_armoured_zombie_melee_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12722	dov_armoured_zombie_melee_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12723	dov_armoured_zombie_melee_4	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12724	dov_armoured_zombie_melee_5	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12725	dov_armoured_zombie_ranged_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12726	dov_armoured_zombie_ranged_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12727	dov_armoured_zombie_ranged_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12728	dov_armoured_zombie_ranged_4	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12729	dov_armoured_zombie_ranged_5	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12730	dov_armoured_zombie_varrock_melee_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	10513	0_33_43_saltfish	skill_fishing	skill_fishing.npc	medium	fishing spot; lostcity fishing
+npc	12731	dov_armoured_zombie_varrock_melee_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12732	dov_armoured_zombie_varrock_melee_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12733	dov_armoured_zombie_varrock_melee_4	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12734	dov_armoured_zombie_varrock_melee_5	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12755	dov_armoured_zombie_varrock_melee_1_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12756	dov_armoured_zombie_varrock_melee_2_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12757	dov_armoured_zombie_varrock_melee_3_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12758	dov_armoured_zombie_varrock_melee_4_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12759	dov_armoured_zombie_varrock_melee_5_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12735	dov_armoured_zombie_varrock_ranged_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12736	dov_armoured_zombie_varrock_ranged_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12737	dov_armoured_zombie_varrock_ranged_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12738	dov_armoured_zombie_varrock_ranged_4	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12739	dov_armoured_zombie_varrock_ranged_5	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12760	dov_armoured_zombie_varrock_ranged_1_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12761	dov_armoured_zombie_varrock_ranged_2_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12762	dov_armoured_zombie_varrock_ranged_3_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12763	dov_armoured_zombie_varrock_ranged_4_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12764	dov_armoured_zombie_varrock_ranged_5_huntplayer	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12613	dov_arrav_combat	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12618	dov_chaosmonk	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12623	dov_ferrnook	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12622	dov_prysin	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12626	dov_reldo	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12621	dov_roald	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12617	dov_sharathteerk_cutscene	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12713	dov_varrock_guard_m_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12714	dov_varrock_guard_m_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12715	dov_varrock_guard_m_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12716	dov_varrock_guard_f_1	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12717	dov_varrock_guard_f_2	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12718	dov_varrock_guard_f_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12719	dov_varrock_guard_captain	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12614	dov_zemouregal_cutscene	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12615	dov_zemouregal_cutscene_3	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	12616	dov_zemouregal_cutscene_3_inactive	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov_
+npc	10783	tob_nylocas_big_fighting_melee_story	minigames/minigame_tob	tob.npc	medium	tob script/stem
+npc	15669	dps_calc_npc_recoil	stay	-	low	no evidence
+npc	15193	dps_calc_npc_sea	stay	-	low	no evidence
+npc	9688	draconis_sanguine	areas/area_darkmeyer	darkmeyer.npc	medium	vyre pickpocket; placed 56_52
+npc	1320	dragon_bartender	areas/area_yanille	yanille.npc	medium	lostcity yanille; placed
+npc	3973	dragonslayer_skeleton_2	quests/quest_dragon	dragon.npc	medium	stem dragonslayer_
+npc	3974	dragonslayer_skeleton_3	quests/quest_dragon	dragon.npc	medium	stem dragonslayer_
+npc	3981	dragonslayer_zombie_2	quests/quest_dragon	dragon.npc	medium	stem dragonslayer_
+npc	16186	drakan_fight_nylocas_big_blocker	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16189	drakan_fight_nylocas_big_magic	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16187	drakan_fight_nylocas_big_melee	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16188	drakan_fight_nylocas_big_ranged	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16185	drakan_fight_nylocas_magic	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16183	drakan_fight_nylocas_melee	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16184	drakan_fight_nylocas_ranged	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16190	drakan_fight_verzik	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16206	drakan_final_portal	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	16203	drakan_tracker	quests/quest_sinsofthefather	sinsofthefather.npc	low	Drakan fight; nylocas
+npc	8612	drake	skill_slayer	skill_slayer.npc	low	slayer scripts
+npc	8613	drake_death	skill_slayer	skill_slayer.npc	low	slayer scripts
+npc	5039	draul_leptoc	quests/quest_romeojuliet	romeojuliet.npc	medium	script romeojuliet
+npc	3464	dream_cyrisus_battle_caster	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	3463	dream_cyrisus_battle_melee	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	3462	dream_cyrisus_battle_ranger	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	8120	dream_dragonkin	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	3478	dream_illusive_noncombat	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	8118	dream_neite	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	8119	dream_unferth	quests/quest_dreammentor	dreammentor.npc	medium	stem dream_
+npc	5895	drogo	stay	-	low	no evidence
+npc	3258	druid	stay	-	low	no evidence
+npc	3259	druid_diary	stay	-	low	no evidence
+npc	2828	dryhad	stay	-	low	no evidence
+npc	8156	ds2_battle_achietties	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8164	ds2_battle_achietties_final	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8153	ds2_battle_brundt	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8161	ds2_battle_brundt_final	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8155	ds2_battle_jardric	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	7509	ds2_battle_jardric_final	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8158	ds2_battle_oneiromancer	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8166	ds2_battle_oneiromancer_final	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8157	ds2_battle_sir_tiffy_cashien	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8165	ds2_battle_sir_tiffy_cashien_final	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8160	ds2_battle_soldier	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11895	ds2_battle_soldier_f	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11896	ds2_battle_soldier_variant	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11897	ds2_battle_soldier_variant_f	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8154	ds2_battle_wom	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8162	ds2_battle_wom_final	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8084	ds2_black_dragon_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8077	ds2_blue_dragon_cutscene_flying	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_

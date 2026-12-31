@@ -2,7 +2,7 @@
  * Standalone OB3 model viewer — renders a model through the real ToriDraw
  * painter's-algorithm sorter and writes a multi-angle contact sheet BMP.
  *
- * This exists to make face-priority authoring on the imported RS2012 lane an
+ * This exists to make face-priority authoring on the imported RS2012 models an
  * iteration loop instead of a full client boot. It links only rscache,
  * toridraw and the two model adaptors: no cache, no window, no game.
  *
@@ -88,6 +88,7 @@
 #include "datatypes/dat2_framemap.h"
 #include "datatypes/model.h"
 #include "filelist.h"
+#include "porcelain/porcelain_anim.h"
 
 #include "engine/toridraw_animation_from_rscache.h"
 
@@ -210,10 +211,10 @@ load_animation_from_cache(
                  * posed model, not the decode — with --near below 50 and a
                  * seq-wide --focus/--radius the poses render correctly. */
                 if( id >= 0 )
-                    framemap = RSCache_Dat2FramemapNewFromCache(disk, id);
+                    framemap = RSCache_PorcelainDat2FramemapNewFromCache(disk, id);
             }
             /* Decoded from the archive MEMBER, not via
-             * RSCache_Dat2FrameNewFromCache: that helper treats the packed id
+             * RSCache_PorcelainDat2FrameNewFromCache: that helper treats the packed id
              * as a group of its own, which is the OSRS layout. This lane packs
              * a sequence's frames as members of one group, so the member is
              * what has to be handed to the decoder. task_dat2_sequence_load
@@ -321,7 +322,7 @@ load_ob3(const char* path)
         return NULL;
     }
 
-    rs = RSCache_ModelNewDecode(bytes, (int)size);
+    rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL);
     free(bytes);
     if( !rs )
     {
@@ -401,7 +402,7 @@ strip_textures(struct ToriDraw_Model* m)
             m->face_texture_coords[f] = (faceint_t)-1;
 }
 
-/* --- lane textures -------------------------------------------------------
+/* --- world textures ------------------------------------------------------
  *
  * The viewer draws through the real raster, and the raster reads the scene's
  * texture map — so without one every textured face is skipped and a textured
@@ -410,7 +411,11 @@ strip_textures(struct ToriDraw_Model* m)
  * drag in here.
  *
  * These read the bake's own output instead: the sprite BMPs and the texture
- * records in the content tree, which is exactly what the cache packer consumes.
+ * records in the torirs_extras world's folders (textures/torirs_extras/,
+ * sprites/torirs_extras/), which is exactly what the cache packer consumes.
+ * The world's texture_0 is the whole archive; a record whose sprite is not one
+ * of the world's own (the base cache's mat_<n>) has no BMP there and is
+ * skipped.
  * One caveat worth knowing when comparing a viewer frame against the client:
  * the client re-quantises through the pack palette and applies gamma 0.8, so
  * its texels are slightly darker. Both sides of an A/B here see the same
@@ -540,23 +545,23 @@ view_read_file(const char* path)
 }
 
 /**
- * Publish every lane texture into the scene map, from `<tree>`.
+ * Publish every world texture into the scene map, from `<tree>`.
  */
 static int
-view_load_lane_textures(struct ToriDraw_Scene* scene, const char* tree, bool verbose)
+view_load_world_textures(struct ToriDraw_Scene* scene, const char* tree, bool verbose)
 {
     char path[2048];
     char* records;
     char* index;
     int loaded = 0;
 
-    snprintf(path, sizeof(path), "%s/ported/rs2012_qbd_td/textures/texture_0.texture", tree);
+    snprintf(path, sizeof(path), "%s/textures/torirs_extras/texture_0.texture", tree);
     records = view_read_file(path);
-    snprintf(path, sizeof(path), "%s/ported/rs2012_qbd_td/textures/texture_0.compack", tree);
+    snprintf(path, sizeof(path), "%s/textures/torirs_extras/texture_0.compack", tree);
     index = view_read_file(path);
     if( !records || !index )
     {
-        fprintf(stderr, "rs2012_model_view: no lane textures under %s\n", tree);
+        fprintf(stderr, "rs2012_model_view: no world textures under %s\n", tree);
         free(records);
         free(index);
         return 0;
@@ -585,7 +590,7 @@ view_load_lane_textures(struct ToriDraw_Scene* scene, const char* tree, bool ver
         if( !sprite_field )
             continue;
 
-        snprintf(path, sizeof(path), "%s/sprites/ported/rs2012_qbd_td/%s/0.bmp", tree, name);
+        snprintf(path, sizeof(path), "%s/sprites/torirs_extras/%s/0.bmp", tree, name);
         texels = view_bmp_read(path, &width, &height);
         if( !texels )
             continue;
@@ -603,7 +608,7 @@ view_load_lane_textures(struct ToriDraw_Scene* scene, const char* tree, bool ver
     if( verbose )
         fprintf(
             stderr,
-            "rs2012_model_view: %d lane textures\n",
+            "rs2012_model_view: %d world textures\n",
             loaded);
     free(records);
     free(index);
@@ -666,10 +671,9 @@ recenter_model(struct ToriDraw_Model* m, const int* explicit_center)
         if( y > max_y ) max_y = y;
     }
 
-    if( !m->bounds_cylinder )
-        m->bounds_cylinder = calloc(1, sizeof(struct ToriDraw_BoundsCylinder));
-    assert(m->bounds_cylinder);
-    struct ToriDraw_BoundsCylinder* bc = m->bounds_cylinder;
+    /* Embedded in the model since c511945fd; the flag replaces the NULL test. */
+    struct ToriDraw_BoundsCylinder* bc = &m->bounds_cylinder;
+    m->has_bounds_cylinder = true;
     bc->min_y = min_y;
     bc->max_y = max_y;
     bc->radius = (int)sqrt((double)radius2);
@@ -719,7 +723,8 @@ write_face_labels(const struct ToriDraw_Model* m, const char* path)
 {
     FILE* f = fopen(path, "wb");
     int* vertex_group = NULL;
-    int groups = m->vertex_bones ? m->vertex_bones->bones_count : 0;
+    struct ToriDraw_Bones const* labels = ToriDraw_ModelColdRead(m)->vertex_bones;
+    int groups = labels ? labels->bones_count : 0;
 
     if( !f )
     {
@@ -735,8 +740,8 @@ write_face_labels(const struct ToriDraw_Model* m, const char* path)
      * the map deterministic if that ever stops being true. */
     for( int g = 0; g < groups; g++ )
     {
-        boneint_t const* bone = m->vertex_bones->bones[g];
-        int const len = m->vertex_bones->bones_sizes[g];
+        boneint_t const* bone = labels->bones[g];
+        int const len = labels->bones_sizes[g];
         for( int j = 0; bone && j < len; j++ )
         {
             int const v = bone[j];
@@ -783,8 +788,8 @@ write_face_labels(const struct ToriDraw_Model* m, const char* path)
                "cx,cy,cz,minx,miny,minz,maxx,maxy,maxz\n");
     for( int g = 0; g < groups; g++ )
     {
-        boneint_t const* bone = m->vertex_bones->bones[g];
-        int const len = m->vertex_bones->bones_sizes[g];
+        boneint_t const* bone = labels->bones[g];
+        int const len = labels->bones_sizes[g];
         long sx = 0, sy = 0, sz = 0;
         int mn[3] = { 1 << 30, 1 << 30, 1 << 30 };
         int mx[3] = { -(1 << 30), -(1 << 30), -(1 << 30) };
@@ -1159,7 +1164,7 @@ usage(const char* argv0)
         "Usage: %s --model FILE.ob3 [--model FILE.ob3 ...] --out OUT.bmp\n"
         "       [--angles N] [--yaw0 N] [--pitch N] [--zoom F] [--tile N]\n"
         "       [--focus X,Y,Z] [--radius R] [--near N] [--bg HEX]\n"
-        "       [--textures] [--lane-textures DIR] [--ignore-priorities]\n"
+        "       [--textures] [--world-textures DIR] [--ignore-priorities]\n"
         "       [--stats] [--score] [--score-out F] [--reference-out F]\n"
         "       [--zbuffer] [--compare] [--out-zbuffer F] [--diff-out F]\n"
         "       [--order-check] [--cache DIR] [--frames N[,N...]]\n"
@@ -1181,7 +1186,7 @@ main(int argc, char** argv)
     double zoom = 1.0;
     int tile = 320;
     bool keep_textures = false;
-    const char* lane_textures = NULL;
+    const char* world_textures = NULL;
     bool ignore_priorities = false;
     bool stats = false;
     bool do_score = false;
@@ -1277,11 +1282,11 @@ main(int argc, char** argv)
             tile = atoi(argv[++i]);
         else if( strcmp(argv[i], "--textures") == 0 )
             keep_textures = true;
-        else if( strcmp(argv[i], "--lane-textures") == 0 && i + 1 < argc )
+        else if( strcmp(argv[i], "--world-textures") == 0 && i + 1 < argc )
         {
             /* Implies --textures: keeping the references is pointless without
              * a texture map, and loading a map is pointless without them. */
-            lane_textures = argv[++i];
+            world_textures = argv[++i];
             keep_textures = true;
         }
         else if( strcmp(argv[i], "--ignore-priorities") == 0 )
@@ -1456,11 +1461,11 @@ main(int argc, char** argv)
         ToriDraw_ModelAnimateReset(model);
         if( anim->frames[0].length > 0 )
             ToriDraw_ModelAnimateFrame(model, anim->base, &anim->frames[0]);
-        if( model->original_vertices_x )
+        if( ToriDraw_ModelColdRead(model)->original_vertices_x )
             for( int v = 0; v < model->vertex_count; v++ )
-                if( model->vertices_x[v] != model->original_vertices_x[v] ||
-                    model->vertices_y[v] != model->original_vertices_y[v] ||
-                    model->vertices_z[v] != model->original_vertices_z[v] )
+                if( model->vertices_x[v] != ToriDraw_ModelColdRead(model)->original_vertices_x[v] ||
+                    model->vertices_y[v] != ToriDraw_ModelColdRead(model)->original_vertices_y[v] ||
+                    model->vertices_z[v] != ToriDraw_ModelColdRead(model)->original_vertices_z[v] )
                     moved_vertices++;
     }
 
@@ -1476,14 +1481,14 @@ main(int argc, char** argv)
         char wire_path[1100];
         struct EV_WireBuf buf = { 0 };
 
-        if( model->original_vertices_x )
+        if( ToriDraw_ModelColdRead(model)->original_vertices_x )
             ToriDraw_ModelAnimateReset(model);
         hnd.kind = TORIDRAWMK_MODEL;
         hnd.u.model.model = model;
         ToriDraw_ModelCalculateVertexNormals(model);
         ToriDraw_LightModelActor(hnd, 0, 0);
         ToriDraw_ModelSetBoundsCylinder(model);
-        if( !model->original_vertices_x )
+        if( !ToriDraw_ModelColdRead(model)->original_vertices_x )
             ToriDraw_ModelCaptureOriginalVertices(model);
 
         if( !ev_wire_write_model(&buf, model) )
@@ -1528,7 +1533,7 @@ main(int argc, char** argv)
     /* The REPL re-poses per request off the captured bind, so the capture has
      * to exist even when no --frames preloaded a pose. Before the recentre:
      * the reset must restore the same space every request starts from. */
-    if( repl && !model->original_vertices_x )
+    if( repl && !ToriDraw_ModelColdRead(model)->original_vertices_x )
         ToriDraw_ModelCaptureOriginalVertices(model);
 
     scan_bbox(model, posed_min, posed_max);
@@ -1551,12 +1556,12 @@ main(int argc, char** argv)
 
     recenter_model(model, have_focus ? focus : NULL);
 
-    if( pose_stats && model->bounds_cylinder )
+    if( pose_stats && model->has_bounds_cylinder )
     {
         /* The framing radius after the recentre, and the depth-table room this
          * subject needs: the sort indexes faces by projected depth, so a model
          * needs its whole diameter in levels no matter where the camera sits. */
-        int const reach = model->bounds_cylinder->min_z_depth_any_rotation;
+        int const reach = model->bounds_cylinder.min_z_depth_any_rotation;
         printf(
             "pose stats: radius %d depth_levels_needed %d\n",
             reach,
@@ -1592,7 +1597,7 @@ main(int argc, char** argv)
     center_y = 0;
     extent = focus_radius > 0
                  ? focus_radius
-                 : (model->bounds_cylinder ? model->bounds_cylinder->min_z_depth_any_rotation
+                 : (model->has_bounds_cylinder ? model->bounds_cylinder.min_z_depth_any_rotation
                                            : 512);
     if( extent < 1 )
         extent = 1;
@@ -1653,7 +1658,7 @@ main(int argc, char** argv)
 
     /* screen = world * scale / z, so the distance that makes `extent` fill
      * 90% of a half-tile is extent * scale / (0.45 * tile). */
-    distance = (int)((double)extent * (double)TORIDRAW_PROJ_SCALE_DEFAULT /
+    distance = (int)((double)extent * (double)TORIDRAW_PROJECTION_SCALE_DEFAULT /
                      (0.45 * (double)tile * zoom));
     if( distance < 100 )
         distance = 100;
@@ -1668,7 +1673,7 @@ main(int argc, char** argv)
     if( !scene )
         goto done;
 
-    if( lane_textures && view_load_lane_textures(scene, lane_textures, true) == 0 )
+    if( world_textures && view_load_world_textures(scene, world_textures, true) == 0 )
         fprintf(stderr, "rs2012_model_view: textured faces will be skipped\n");
 
     /* The depth test is a per-model opt-in, so the switch is on the model, not
@@ -1726,7 +1731,7 @@ main(int argc, char** argv)
 
             /* Absolute repose off the captured bind: a frame's op list is a
              * full replay, so the base must be the bind pose every time. */
-            if( model->original_vertices_x )
+            if( ToriDraw_ModelColdRead(model)->original_vertices_x )
                 ToriDraw_ModelAnimateReset(model);
             if( req_pose >= 0 && anim && req_pose < anim->frame_count &&
                 anim->frames[req_pose].length > 0 )
@@ -1735,10 +1740,10 @@ main(int argc, char** argv)
 
             reach = focus_radius > 0
                         ? focus_radius
-                        : (model->bounds_cylinder
-                               ? model->bounds_cylinder->min_z_depth_any_rotation
+                        : (model->has_bounds_cylinder
+                               ? model->bounds_cylinder.min_z_depth_any_rotation
                                : 512);
-            dist = (int)((double)reach * (double)TORIDRAW_PROJ_SCALE_DEFAULT /
+            dist = (int)((double)reach * (double)TORIDRAW_PROJECTION_SCALE_DEFAULT /
                          (0.45 * (double)tile * req_zoom));
             if( dist < 100 )
                 dist = 100;
@@ -1756,8 +1761,8 @@ main(int argc, char** argv)
                     .clip_bottom = tile,
                 };
                 struct ToriDraw_Camera camera = {
-                    .proj_mode = TORIDRAW_PROJ_MODE_SCALE,
-                    .proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT,
+                    .projection_mode = TORIDRAW_PROJECTION_MODE_SCALE,
+                    .projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT,
                     .near_plane_z = near_plane,
                     .pitch = 0,
                     .yaw = 0,
@@ -1842,8 +1847,8 @@ main(int argc, char** argv)
             .clip_bottom = tile,
         };
         struct ToriDraw_Camera camera = {
-            .proj_mode = TORIDRAW_PROJ_MODE_SCALE,
-            .proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT,
+            .projection_mode = TORIDRAW_PROJECTION_MODE_SCALE,
+            .projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT,
             .near_plane_z = near_plane,
             .pitch = 0,
             .yaw = 0,

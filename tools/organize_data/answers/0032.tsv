@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	10107	gravestone_default_250	player	player.npc	medium	used by enum gravestone_npcs@player
+npc	10108	gravestone_default_251	player	player.npc	medium	used by enum gravestone_npcs@player
+npc	10109	gravestone_default_252	player	player.npc	medium	used by enum gravestone_npcs@player
+obj	22458	1dosebattlemage	skill_herblore	herblore.obj	medium	battlemage potion; 1dose potion family
+npc	10110	gravestone_default_253	player	player.npc	medium	used by enum gravestone_npcs@player
+npc	10111	gravestone_default_254	player	player.npc	medium	used by enum gravestone_npcs@player
+npc	10112	gravestone_default_255	player	player.npc	medium	used by enum gravestone_npcs@player
+npc	16784	graveyard_brundt_echo	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; Fremennik echo cast
+npc	16941	graveyard_cave01_dolly01	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16932	graveyard_echo_guard_captain_1_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16933	graveyard_echo_guard_captain_2_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16934	graveyard_echo_guard_captain_3_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16935	graveyard_echo_guard_captain_4_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16936	graveyard_echo_guard_captain_5_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16937	graveyard_echo_guard_captain_6_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16938	graveyard_echo_guard_minions_1_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16939	graveyard_echo_guard_minions_2_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16940	graveyard_echo_guard_minions_3_combat	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo guard
+npc	16780	graveyard_feast_heckler_1	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+npc	16781	graveyard_feast_heckler_2	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+npc	16782	graveyard_feast_heckler_3	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+loc	11388	amethystrock1	skill_mining	mining.loc	high	mining rock; script skill_mining
+npc	16783	graveyard_feast_heckler_4	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+npc	16779	graveyard_feast_ingrid	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+npc	16777	graveyard_feast_olaf	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+npc	16778	graveyard_feast_volf	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; feast scene
+npc	16968	graveyard_fremennik_captain_1	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16969	graveyard_fremennik_captain_2	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16970	graveyard_fremennik_captain_3	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16971	graveyard_fremennik_captains_minions_1	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16972	graveyard_fremennik_captains_minions_2	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16973	graveyard_fremennik_captains_minions_3	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16974	graveyard_fremennik_captains_minions_4	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16975	graveyard_fremennik_captains_minions_volf	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16785	graveyard_olaf_echo	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo scene
+npc	16787	graveyard_raeun_echo	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo scene
+npc	16776	graveyard_vision_playerclone	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; vision scene
+npc	16967	graveyard_volf_captains_fight	quests/quest_graveyard	graveyard.npc	medium	stem graveyard
+npc	16786	graveyard_volf_echo	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; echo scene
+loc	7666	poisonivy_bush_4	skill_farming	farming.loc	high	bush patch loc; family skill_farming
+npc	16773	graveyard_warband_boarding_npc	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; warband
+npc	16943	graveyard_warband_boarding_npc_post	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; warband
+npc	16775	graveyard_warband_cutscene_background	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; warband
+npc	16774	graveyard_warband_cutscene_leader	quests/quest_graveyard	graveyard.npc	medium	stem graveyard; warband
+npc	16375	greyhound_cream	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16450	greyhound_cream_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16374	greyhound_grey	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16449	greyhound_grey_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16422	greyhound_shelter	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16373	greyhound_tan	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16448	greyhound_tan_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16404	greyhound_wander	quests/quest_ruffsituation	ruffsituation.npc	medium	dog rescue family with dogq npcs
+npc	5121	grim_rupert_invisible	quests/quest_grimtales	grimtales.npc	high	stem grim_rupert; Grim Tales
+npc	5124	grim_rupert_invisible_intower	quests/quest_grimtales	grimtales.npc	high	stem grim_rupert; Grim Tales
+npc	5120	grim_rupert_visible	quests/quest_grimtales	grimtales.npc	high	stem grim_rupert; Grim Tales
+npc	5123	grim_rupert_visible_intower	quests/quest_grimtales	grimtales.npc	high	stem grim_rupert; Grim Tales
+npc	15578	grimstone_uncerter_op1	stay	-	medium	unknown feature; no placement or refs
+npc	15579	grimstone_uncerter_op5	stay	-	medium	unknown feature; no placement or refs
+npc	11973	guard_carnillean	quests/quest_hazeelcult	quest_hazeelcult.npc	high	script hazeelcult; lostcity hazeelcult
+npc	12088	guard_carnillean_cutscene	quests/quest_hazeelcult	quest_hazeelcult.npc	medium	same stem guard_carnillean
+npc	12087	guard_carnillean_vis	quests/quest_hazeelcult	quest_hazeelcult.npc	high	script hazeelcult; used by guard_carnillean
+npc	16634	guardian_pet	stay	-	medium	pet with no placement or refs
+npc	9175	gwenith_elf_1	areas/area_prifddinas	prifddinas.npc	high	family_home prifddinas; placed prifddinas
+npc	9176	gwenith_elf_2	areas/area_prifddinas	prifddinas.npc	high	family_home prifddinas; placed prifddinas
+npc	9177	gwenith_elf_3	areas/area_prifddinas	prifddinas.npc	high	family_home prifddinas; placed prifddinas
+npc	12512	hagus	stay	-	medium	no placement, refs or stem
+npc	12116	hairdresser_boutique	areas/varrock	varrock.npc	medium	placed varrock
+npc	9657	hallowed_adventurer_floor1_east_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9659	hallowed_adventurer_floor1_melvin_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9658	hallowed_adventurer_floor1_west_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9660	hallowed_adventurer_floor2_north_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9661	hallowed_adventurer_floor2_south_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9662	hallowed_adventurer_floor2_west_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9663	hallowed_adventurer_floor3_east_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9666	hallowed_adventurer_floor3_treasure_pet_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9665	hallowed_adventurer_floor3_treasure_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9664	hallowed_adventurer_floor3_west_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9656	hallowed_ghost_lobby_archpriest_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9654	hallowed_ghost_lobby_lion_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9648	hallowed_ghost_lobby_owl_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9650	hallowed_ghost_lobby_unicorn_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9652	hallowed_ghost_lobby_wolf_visible	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9806	hallowed_lobby_npc	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9639	hallowed_lobby_npc_1op	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	9640	hallowed_lobby_npc_3op	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; Hallowed Sepulchre
+npc	12111	hallowed_loottracker_dummy_high	minigames/minigame_sepulchre	sepulchre.npc	high	named Hallowed Sepulchre Grand Coffin
+npc	12110	hallowed_loottracker_dummy_low	minigames/minigame_sepulchre	sepulchre.npc	high	named Hallowed Sepulchre Coffin
+npc	5567	halloween_death	stay	-	medium	holiday event npc; no home folder
+npc	5819	handsand_bert_2ops	quests/quest_handinthesand	handsand.npc	high	stem handsand; Hand in the Sand
+npc	5387	handsand_blaec	quests/quest_handinthesand	handsand.npc	high	stem handsand; Hand in the Sand
+npc	5388	handsand_reeso	quests/quest_handinthesand	handsand.npc	high	stem handsand; Hand in the Sand
+npc	1052	harmless_island_cave_pirate	areas/area_mos_leharmless	mos_leharmless.npc	medium	stem harmless_island; placed 58_46
+npc	9270	haskell_no_travel	areas/area_rellekka	rellekka.npc	medium	used by haskell_rellekka
+npc	9272	haskell_stone	areas/area_rellekka	rellekka.npc	medium	Haskell travels from Rellekka
+npc	9271	haskell_travel	areas/area_rellekka	rellekka.npc	medium	used by haskell_rellekka
+npc	4285	hassan	areas/area_alkharid	alkharid.npc	high	lostcity alkharid; placed alkharid
+npc	5034	head_wizard	quests/quest_runemysteries	quest_runemysteries.npc	medium	lostcity runemysteries; Sedridor
+npc	13127	hg_verity	skill_hunter	hunter.npc	medium	Hunter Guild; script skill_hunter
+npc	13126	hg_wolf	skill_hunter	hunter.npc	medium	Hunter Guild; script skill_hunter
+npc	8711	hosdun_eodan	areas/area_forthos	forthos.npc	high	stem hosdun; placed forthos
+npc	8718	hosdun_olbertus	areas/area_forthos	forthos.npc	high	stem hosdun; placed forthos
+npc	8706	hosdun_olbertus_corrupted	areas/area_forthos	forthos.npc	high	stem hosdun; used by olbertus
+npc	8708	hosdun_olbertus_cutscene	areas/area_forthos	forthos.npc	high	stem hosdun; same family
+npc	8707	hosdun_olbertus_restored	areas/area_forthos	forthos.npc	high	stem hosdun; used by olbertus
+npc	8710	hosdun_shaeded_beast_hidden	areas/area_forthos	forthos.npc	medium	stem hosdun; shaeded beast
+npc	8720	hosdun_varlamore_knight	areas/area_forthos	forthos.npc	high	stem hosdun; placed forthos
+npc	8712	hosdun_varlamore_knight_visible	areas/area_forthos	forthos.npc	high	stem hosdun; used by knight
+npc	6921	hosidius_allotment_gardener	skill_farming	farming.npc	high	farming gardener; farming supplies shop
+npc	6941	hosidius_banker_f_west	areas/area_hosidius	hosidius.npc	medium	stem hosidius; banker
+npc	6939	hosidius_banker_m_west	areas/area_hosidius	hosidius.npc	medium	stem hosidius; banker
+npc	6957	hosidius_chief_farmer	areas/area_hosidius	hosidius.npc	medium	stem hosidius; placed 27_55
+npc	11150	hosidius_pandur	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed hosidius
+npc	11091	hosidius_pandur_vis	areas/area_hosidius	hosidius.npc	high	stem hosidius; used by pandur
+npc	11034	hosidiusquest_lady_vis	areas/area_hosidius	hosidius.npc	medium	stem hosidiusquest; Lady Hosidius
+npc	14018	huey_body_part_broken	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl encounter
+npc	13999	huey_lobby_chef_known	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	13998	huey_lobby_chef_unknown	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14000	huey_lobby_guard	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14002	huey_lobby_guard_viero_known	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14001	huey_lobby_guard_viero_unknown	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	13996	huey_lobby_leader	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14003	huey_lobby_worker_1	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14004	huey_lobby_worker_2	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14007	huey_nelta	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; Hueycoatl lobby
+npc	14005	huey_victory_worker_1	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; victory workers
+npc	14006	huey_victory_worker_2	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; victory workers
+npc	11890	hundred_aris_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; quest 100 cast
+npc	4872	hundred_culinaromancer_book5	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	4873	hundred_culinaromancer_book4	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	4874	hundred_culinaromancer_book3	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	4875	hundred_culinaromancer_book2	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	4876	hundred_culinaromancer_book1	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	4877	hundred_culinaromancer_end	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	4807	hundred_dave_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Evil Dave
+npc	4812	hundred_dwarf_dad_drunk	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Rohak
+npc	4811	hundred_dwarf_dad_rohak	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Rohak
+npc	1179	hundred_guide	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; frozen Lumbridge Guide
+npc	1181	hundred_guide_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; frozen Lumbridge Guide
+npc	4814	hundred_pirate	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Pirate Pete
+npc	4816	hundred_pirate_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Pirate Pete
+npc	2589	hungover_skippy	stay	-	medium	no placement or quest folder
+npc	14677	hunter_diana	skill_hunter	hunter.npc	medium	Hunter Guild models hg_
+npc	13424	hunter_guild_fox	skill_hunter	hunter.npc	medium	stem hunter_guild
+npc	13423	hunter_guild_verity	skill_hunter	hunter.npc	medium	stem hunter_guild
+npc	13136	hunter_guild_witchy	skill_hunter	hunter.npc	medium	stem hunter_guild
+npc	1503	hunting_polar_information	skill_hunter	hunter.npc	medium	hunting expert; polar kebbits
+npc	16376	husky_bw	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16436	husky_bw_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16378	husky_choco	quests/quest_ruffsituation	ruffsituation.npc	medium	dog family; placed varrock
+npc	16438	husky_choco_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16377	husky_grey	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16437	husky_grey_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16430	husky_shelter	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16412	husky_wander	quests/quest_ruffsituation	ruffsituation.npc	medium	dog rescue family with dogq npcs
+npc	10449	hw20_eve_cutscene	stay	-	medium	Halloween event; no home folder
+npc	10460	hw20_pumpkin	stay	-	medium	Halloween event; no home folder
+npc	11855	hw22_costumed_child_1	stay	-	medium	Halloween event; no home folder
+npc	11856	hw22_costumed_child_2	stay	-	medium	Halloween event; no home folder
+npc	11857	hw22_costumed_child_3	stay	-	medium	Halloween event; no home folder
+npc	11863	hw22_generous_treater_1	stay	-	medium	Halloween event; no home folder
+npc	11864	hw22_generous_treater_2	stay	-	medium	Halloween event; no home folder
+npc	11865	hw22_generous_treater_3	stay	-	medium	Halloween event; no home folder
+npc	11866	hw22_generous_treater_4	stay	-	medium	Halloween event; no home folder
+npc	11858	hw22_trick_ghost_invis	stay	-	medium	Halloween event; no home folder
+npc	13794	hw24_marika	stay	-	medium	Halloween event; no home folder
+npc	14107	hw24_marika_cutscene	stay	-	medium	Halloween event; no home folder
+npc	14231	ic_citlalli	areas/area_varlamore	varlamore.npc	medium	placed varlamore; quest folder missing
+npc	14232	ic_ecatl	areas/area_varlamore	varlamore.npc	medium	placed varlamore; quest folder missing
+npc	11597	ics_little_carpenter_nospots	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; family icthlarin
+npc	11596	ics_little_embalmer_nospots	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; family icthlarin
+npc	11600	ics_little_linen1_nospots	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; family icthlarin
+npc	11601	ics_little_linen2_nospots	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; family icthlarin
+npc	11593	ics_little_worker1_nospots	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; family icthlarin
+npc	11595	ics_little_worker2_nospots	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; family icthlarin
+npc	16814	ironman_tutor_1_vis	stay	-	medium	ironman tutor; no folder or refs
+npc	7941	ironman_tutor_2_visible	stay	-	medium	ironman tutor; no folder or refs
+npc	11231	ironman_tutor_node	stay	-	medium	ironman tutor; no folder or refs
+npc	9146	islwyn_prif	areas/area_prifddinas	prifddinas.npc	high	stem prif; placed prifddinas
+npc	11808	itt_maisa_cutscene	stay	-	medium	cutscene npc; unclear quest code
+npc	6481	jack_frost_transmog	stay	-	medium	holiday event npc; no home folder
+npc	10621	jad_challenge_master_1op	minigames/minigame_fightcave	fightcave.npc	medium	Jad challenge master; fight cave
+npc	10622	jad_challenge_master_2op	minigames/minigame_fightcave	fightcave.npc	medium	Jad challenge master; fight cave
+npc	8106	jardric_travel	stay	-	medium	boatman; no placement or quest folder
+npc	16635	jelly_pet	stay	-	medium	pet with no placement or refs
+npc	5312	jethick	areas/area_ardougne_west	ardougne_west.npc	high	lostcity ardougne west; placed there
+npc	11642	joe	areas/draynor	draynor.npc	high	lostcity draynor; placed draynor
+npc	11577	joe_vis	areas/draynor	draynor.npc	high	lostcity draynor; used by joe
+npc	15239	jumbo_jim	stay	-	medium	no placement, refs or stem
+npc	14972	junior_jim	quests/quest_pandemonium	pandemonium.npc	medium	script pandemonium; placed 47_46
+npc	424	karam_dungeon_backdoor	areas/area_karamja	karamja.npc	medium	placed karamja; stem karam_dungeon
+npc	7666	karam_dungeon_backdoor_paid	areas/area_karamja	karamja.npc	medium	stem karam_dungeon; used by backdoor
+npc	7665	karam_dungeon_backdoor_unpaid	areas/area_karamja	karamja.npc	medium	stem karam_dungeon; used by backdoor
+npc	14761	kastori_farming_trader	areas/area_varlamore	varlamore.npc	medium	stem kastori; Varlamore town
+npc	14759	kastori_fisher_m_1	areas/area_varlamore	varlamore.npc	high	stem kastori; placed varlamore
+npc	14762	kastori_fishing_trader	areas/area_varlamore	varlamore.npc	high	stem kastori; placed varlamore
+npc	14790	kastori_harvester_01	areas/area_varlamore	varlamore.npc	high	stem kastori; placed varlamore
+npc	14791	kastori_harvester_02	areas/area_varlamore	varlamore.npc	high	stem kastori; placed varlamore
+npc	16886	kebos_farmer_1_vis	areas/area_kebos	kebos.npc	medium	stem kebos
+npc	12599	keeper_of_keys	minigames/minigame_cerberus	cerberus.npc	medium	Key Master; script minigame_cerberus
+npc	16760	king_arthur_cutscene	quests/quest_arthur	quest_arthur.npc	medium	stem king_arthur; cutscene variant
+npc	9006	kingthoros	quests/quest_dragonslayer2	dragonslayer2.npc	medium	script dragonslayer2; King Thoros
+npc	14740	kiyahtla	areas/area_tlati	tlati.npc	medium	placed tlati square
+obj	22127	poh_shield_arrav_adamant	skill_construction	construction.obj	medium	script skill_construction; POH shield
+npc	8184	kourend_protester	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	8185	kourend_protester_2	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	8498	kourend_protester_5	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	8499	kourend_protester_6	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	10715	kourend_protester_10	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	10716	kourend_protester_11	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	10729	kourend_protester_12	areas/area_kingstown	kingstown.npc	medium	placed kingstown; stem kourend_protester
+npc	10906	kourend_protester_10_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by 10
+npc	10907	kourend_protester_11_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by 11
+npc	10908	kourend_protester_12_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by 12
+npc	10898	kourend_protester_2_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by 2
+npc	10901	kourend_protester_5_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by 5
+npc	10902	kourend_protester_6_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by 6
+npc	10896	kourend_protester_leader	areas/area_kingstown	kingstown.npc	medium	protest leader; used by kingstown npc
+npc	10897	kourend_protester_vis	areas/area_kingstown	kingstown.npc	medium	stem kourend_protester; used by protester
+npc	10925	kourend_royal_guard_female_cutscene	areas/area_kingstown	kingstown.npc	medium	stem kourend; Kingstown royal guard
+npc	10924	kourend_royal_guard_male_cutscene	areas/area_kingstown	kingstown.npc	medium	stem kourend; Kingstown royal guard
+npc	12700	kourend_statue_architect	areas/area_kingstown	kingstown.npc	medium	placed kingstown
+loc	7729	whiteberry_bush_3_diseased	skill_farming	farming.loc	high	bush patch loc; skill thing
+npc	5453	kourend_wayfarer1	areas/area_kingstown	kingstown.npc	medium	placed kingstown
+npc	5455	kourend_wayfarer2	areas/area_kingstown	kingstown.npc	medium	placed kingstown
+npc	5456	kourend_wayfarer3	areas/area_kingstown	kingstown.npc	medium	placed kingstown
+npc	4340	kr_arthur_disguise	quests/quest_kingsransom	kingsransom.npc	high	stem kr; King's Ransom cast
+npc	4337	kr_court_prosecutor	quests/quest_kingsransom	kingsransom.npc	high	stem kr; King's Ransom cast
+npc	4333	kr_judge_dummy	quests/quest_kingsransom	kingsransom.npc	high	stem kr; King's Ransom cast
+npc	4226	kr_sinclair_dummy	quests/quest_kingsransom	kingsransom.npc	high	stem kr; King's Ransom cast
+npc	2665	kragen	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	7476	kw_artist	areas/area_hosidius	hosidius.npc	medium	placed hosidius; stem kw
+npc	16805	kw_butcher_lan_vis	areas/area_hosidius	hosidius.npc	medium	stem kw; sibling placed hosidius
+npc	16363	labrador_black	quests/quest_ruffsituation	ruffsituation.npc	medium	dog family; placed varrock
+npc	16435	labrador_black_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16362	labrador_brown	quests/quest_ruffsituation	ruffsituation.npc	medium	dog family; placed varrock
+npc	16434	labrador_choco_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	16361	labrador_yellow	quests/quest_ruffsituation	ruffsituation.npc	medium	dog family; placed draynor
+npc	16433	labrador_yellow_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	dog shelter family with dogq npcs
+npc	11643	lady_keli	areas/draynor	draynor.npc	high	lostcity draynor; placed draynor
+npc	1203	lady_servil	quests/quest_arena	quest_arena.npc	high	script quest_arena; lostcity quest_arena
+loc	4160	vt_mazeladderexit	quests/quest_viking	quest_viking.loc	high	script quest_viking; lostcity viking
+npc	16350	lanscape_black_dragon1	stay	-	medium	unknown event; no placement
+npc	16351	lanscape_black_dragon2	stay	-	medium	unknown event; no placement
+npc	16352	lanscape_black_dragon3	stay	-	medium	unknown event; no placement
+npc	16348	lanscape_durial321_mudpie	stay	-	medium	unknown event; no placement
+npc	16353	lanscape_finale_shop_npc	stay	-	medium	unknown event; no placement
+npc	16358	lanscape_mole_sticky_mud_npc	stay	-	medium	unknown event; no placement
+npc	16349	lanscape_wise_old_man_mudpie	stay	-	medium	unknown event; no placement
+npc	11234	league_3_assistant	seasonal	seasonal.npc	medium	Leagues event npc; seasonal folder
+npc	11233	league_3_tutor	seasonal	seasonal.npc	medium	Leagues event npc; seasonal folder
+npc	14145	league_navigator	seasonal	seasonal.npc	medium	Leagues event npc; seasonal folder
+npc	315	league_tutor_league	seasonal	seasonal.npc	medium	Leagues event npc; seasonal folder
+npc	316	league_tutor_normal	seasonal	seasonal.npc	medium	Leagues event npc; seasonal folder
+npc	5521	lesabre_mort_diary	areas/area_canifis	canifis.npc	high	placed canifis; Morytania diary npc
+npc	7743	lizardman_cave_soldier	areas/area_kebos_underground	kebos_underground.npc	medium	placed kebos underground square

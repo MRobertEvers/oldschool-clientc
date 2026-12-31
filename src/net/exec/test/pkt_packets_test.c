@@ -52,7 +52,7 @@ static uint8_t g_bytes[64];
  * A round trip cannot catch a wrong version being selected — both versions are
  * two bytes and both round-trip perfectly through themselves. Only the byte
  * pattern distinguishes them, which is exactly the failure mode
- * docs/RSPROT_OSRS239_PORT.md describes: "a packet like that frames perfectly,
+ * docs/archive/2026-08/RSPROT_OSRS239_PORT.md describes: "a packet like that frames perfectly,
  * passes every length assert, and arrives as a different interface."
  */
 static void
@@ -130,21 +130,21 @@ test_one_function_runs_both_directions(void)
 static void
 test_aliases_resolve_to_versions(void)
 {
-    CHECK(packet_if_opentop_rev227_out == packet_if_opentop_v3_out);
-    CHECK(packet_if_opentop_rev230_out == packet_if_opentop_v3_out);
-    CHECK(packet_if_opentop_rev239_out == packet_if_opentop_v4_out);
+    CHECK(packet_if_opentop_osrs227_out == packet_if_opentop_v3_out);
+    CHECK(packet_if_opentop_osrs230_out == packet_if_opentop_v3_out);
+    CHECK(packet_if_opentop_osrs239_out == packet_if_opentop_v4_out);
 
     /* A layout that goes away and comes back gets its ORIGINAL number, which
      * is the whole reason numbers are content-hashed rather than incremented:
      * 236 is p2 again, eleven revisions after 225. */
-    CHECK(packet_if_opentop_rev221_out == packet_if_opentop_v1_out);
-    CHECK(packet_if_opentop_rev225_out == packet_if_opentop_v1_out);
-    CHECK(packet_if_opentop_rev236_out == packet_if_opentop_v1_out);
+    CHECK(packet_if_opentop_osrs221_out == packet_if_opentop_v1_out);
+    CHECK(packet_if_opentop_osrs225_out == packet_if_opentop_v1_out);
+    CHECK(packet_if_opentop_osrs236_out == packet_if_opentop_v1_out);
 
     /* Adjacent revisions are not evidence of a shared layout: 230 and 231
      * differ, and 231 matches 239 instead. */
-    CHECK(packet_if_opentop_rev231_out != packet_if_opentop_rev230_out);
-    CHECK(packet_if_opentop_rev231_out == packet_if_opentop_rev239_out);
+    CHECK(packet_if_opentop_osrs231_out != packet_if_opentop_osrs230_out);
+    CHECK(packet_if_opentop_osrs231_out == packet_if_opentop_osrs239_out);
 }
 
 /**
@@ -164,19 +164,31 @@ test_range_table_covers_every_revision(void)
     const RsprotVersionRange *r = rsprot_if_opentop_out;
     const int n = rsprot_if_opentop_out_count;
 
-    CHECK_EQ(n, 13); /* 13 runs over 4 layouts */
+    /* 13 runs over 4 layouts from RSProt, plus revisions 240 and 241 from
+     * RSProx (IfOpenTopDecoder: g2Alt3 at 240 -- v2 again -- and 239's g2Alt2
+     * at 241), plus osrsm241, the Android client's own run, plus 242's and
+     * 243's own rows, plus osrs1's (the 2013 launch build, g2_alt1). */
+    CHECK_EQ(n, 19);
 
     for (int rev = 221; rev <= 239; rev++)
-        CHECK(rsprot_version_pick(r, n, rev) != NULL);
+        CHECK(rsprot_version_pick(r, n, rsprot_osrs(rev)) != NULL);
 
-    CHECK(rsprot_version_pick(r, n, 227) == (RsprotCodecFn)packet_if_opentop_v3_out);
-    CHECK(rsprot_version_pick(r, n, 230) == (RsprotCodecFn)packet_if_opentop_v3_out);
-    CHECK(rsprot_version_pick(r, n, 231) == (RsprotCodecFn)packet_if_opentop_v4_out);
-    CHECK(rsprot_version_pick(r, n, 235) == (RsprotCodecFn)packet_if_opentop_v2_out);
-    CHECK(rsprot_version_pick(r, n, 239) == (RsprotCodecFn)packet_if_opentop_v4_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(227)) == (RsprotCodecFn)packet_if_opentop_v3_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(230)) == (RsprotCodecFn)packet_if_opentop_v3_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(231)) == (RsprotCodecFn)packet_if_opentop_v4_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(235)) == (RsprotCodecFn)packet_if_opentop_v2_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(239)) == (RsprotCodecFn)packet_if_opentop_v4_out);
 
-    CHECK(rsprot_version_pick(r, n, 220) == NULL); /* before the first range */
-    CHECK(rsprot_version_pick(r, n, 240) == NULL); /* after the last */
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(240)) == (RsprotCodecFn)packet_if_opentop_v2_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(240)) == (RsprotCodecFn)packet_if_opentop_osrs240_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(241)) == (RsprotCodecFn)packet_if_opentop_v4_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(241)) == (RsprotCodecFn)packet_if_opentop_osrs241_out);
+    /* 242 sends it as 241 did (RSProt's IfOpenTopEncoder is unchanged). */
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(242)) == (RsprotCodecFn)packet_if_opentop_osrs242_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(243)) == (RsprotCodecFn)packet_if_opentop_osrs243_out);
+
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(220)) == NULL); /* before the first range */
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(244)) == NULL); /* after the last */
 }
 
 /**
@@ -191,22 +203,22 @@ static void
 test_aliases_agree_with_range_table(void)
 {
     static const RsprotCodecFn by_rev[] = {
-        (RsprotCodecFn)packet_if_opentop_rev221_out, (RsprotCodecFn)packet_if_opentop_rev222_out,
-        (RsprotCodecFn)packet_if_opentop_rev223_out, (RsprotCodecFn)packet_if_opentop_rev224_out,
-        (RsprotCodecFn)packet_if_opentop_rev225_out, (RsprotCodecFn)packet_if_opentop_rev226_out,
-        (RsprotCodecFn)packet_if_opentop_rev227_out, (RsprotCodecFn)packet_if_opentop_rev228_out,
-        (RsprotCodecFn)packet_if_opentop_rev229_out, (RsprotCodecFn)packet_if_opentop_rev230_out,
-        (RsprotCodecFn)packet_if_opentop_rev231_out, (RsprotCodecFn)packet_if_opentop_rev232_out,
-        (RsprotCodecFn)packet_if_opentop_rev233_out, (RsprotCodecFn)packet_if_opentop_rev234_out,
-        (RsprotCodecFn)packet_if_opentop_rev235_out, (RsprotCodecFn)packet_if_opentop_rev236_out,
-        (RsprotCodecFn)packet_if_opentop_rev237_out, (RsprotCodecFn)packet_if_opentop_rev238_out,
-        (RsprotCodecFn)packet_if_opentop_rev239_out,
+        (RsprotCodecFn)packet_if_opentop_osrs221_out, (RsprotCodecFn)packet_if_opentop_osrs222_out,
+        (RsprotCodecFn)packet_if_opentop_osrs223_out, (RsprotCodecFn)packet_if_opentop_osrs224_out,
+        (RsprotCodecFn)packet_if_opentop_osrs225_out, (RsprotCodecFn)packet_if_opentop_osrs226_out,
+        (RsprotCodecFn)packet_if_opentop_osrs227_out, (RsprotCodecFn)packet_if_opentop_osrs228_out,
+        (RsprotCodecFn)packet_if_opentop_osrs229_out, (RsprotCodecFn)packet_if_opentop_osrs230_out,
+        (RsprotCodecFn)packet_if_opentop_osrs231_out, (RsprotCodecFn)packet_if_opentop_osrs232_out,
+        (RsprotCodecFn)packet_if_opentop_osrs233_out, (RsprotCodecFn)packet_if_opentop_osrs234_out,
+        (RsprotCodecFn)packet_if_opentop_osrs235_out, (RsprotCodecFn)packet_if_opentop_osrs236_out,
+        (RsprotCodecFn)packet_if_opentop_osrs237_out, (RsprotCodecFn)packet_if_opentop_osrs238_out,
+        (RsprotCodecFn)packet_if_opentop_osrs239_out,
     };
 
     for (int i = 0; i < (int)(sizeof(by_rev) / sizeof(by_rev[0])); i++) {
         int rev = 221 + i;
         RsprotCodecFn picked =
-            rsprot_version_pick(rsprot_if_opentop_out, rsprot_if_opentop_out_count, rev);
+            rsprot_version_pick(rsprot_if_opentop_out, rsprot_if_opentop_out_count, rsprot_osrs(rev));
         if (picked != by_rev[i]) {
             printf("FAIL rev %d: alias and range table disagree\n", rev);
             g_failures++;
@@ -229,7 +241,7 @@ test_describe_distinguishes_the_versions(void)
     packet_if_opentop_v3_out(&x, &m);
     CHECK(rsprot_exec_ok(&x));
     CHECK_EQ(s.count, 1);
-    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_ALT1);
+    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_21);
     CHECK_EQ(s.fields[0].offset, 0);
     /* Cross-check against the revision's {opcode, size} table: IF_OPENTOP is
      * 2 bytes at both 230 and 239, and the codec agrees. */
@@ -239,7 +251,7 @@ test_describe_distinguishes_the_versions(void)
     packet_if_opentop_v4_out(&x, &m);
     CHECK(rsprot_exec_ok(&x));
     CHECK_EQ(s.count, 1);
-    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_ALT2);
+    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_12_ADD128);
     CHECK_EQ(rsprot_schema_fixed_size(&s), 2);
 
     /* All four layouts: same size, same field name, four different primitives
@@ -248,11 +260,11 @@ test_describe_distinguishes_the_versions(void)
 
     rsprot_exec_describe(&x, &s);
     packet_if_opentop_v1_out(&x, &m);
-    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2);
+    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_12);
 
     rsprot_exec_describe(&x, &s);
     packet_if_opentop_v2_out(&x, &m);
-    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_ALT3);
+    CHECK_EQ(s.fields[0].prim, RSPROT_PRIM_U2_21_ADD128);
 }
 
 int

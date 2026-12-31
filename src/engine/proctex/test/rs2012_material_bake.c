@@ -1,5 +1,6 @@
 /*
- * Bounded RS727 -> OSRS239 material bridge for the QBD / Tormented Demon lane.
+ * Bounded RS727 -> OSRS239 material bridge for the QBD / Tormented Demon content
+ * of the torirs_extras world.
  *
  * RS727 model faces name procedural programs (idx26 metadata + idx9 programs,
  * with idx8 sprite inputs). OSRS239 model faces instead name members of the
@@ -10,8 +11,33 @@
  *   - include the historical map-floor materials that have no model face;
  *   - render each program at 128x128 through the client-matched evaluator;
  *   - quantise it to a deterministic 6x7x6 sprite palette;
- *   - emit sparse lane sprite/texture records and an exact metadata ledger;
+ *   - emit the world's sprite/texture records and an exact metadata ledger;
  *   - rewrite imported OB3 face material ids through that ledger.
+ *
+ * Everything it reads and writes is the torirs_extras world's
+ * (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"):
+ *
+ *   the .loc, .npc, .obj and .spotanim files the world's lists name
+ *   (pack/torirs_extras/<type>.packsources) that state its rs2012_* records:
+ *   retex rows, rewritten (the Queen Black Dragon's rs2012.* and the Tormented
+ *   Demons' rs2012_tormented_demons.*, wherever they live)
+ *   pack/torirs_extras/7_models.pack       the model closure (read only): its
+ *                                          lines naming file("torirs_extras/...")
+ *   pack/torirs_extras/8_sprites.pack      its rs2012_material_<n> rows, rewritten
+ *                                          in place; every other line kept as is
+ *   sprites/torirs_extras/rs2012_material_<n>/   the baked frames
+ *   textures/torirs_extras/texture_0.{texture,compack}  the world's whole texture
+ *                                          archive: its rs2012_material_<n> records
+ *                                          rewritten, the base's kept as they are
+ *   models/torirs_extras/rs2012_model_<n>.ob3    the remapped models
+ *   port/rs2012_qbd_td.materials.tsv       the ledger
+ *
+ * The world's pack files are hand-kept source (nothing regenerates them): each
+ * names every group of the world's index, a line of any world's file. A line
+ * of this world's own is `<id> = <name> file("torirs_extras/<name>")`; the
+ * others (`file("osrs243/...")`, with or without a name hash) are read only
+ * for their ids and kept byte for byte. The world's 9_textures.pack line for
+ * the cache's group 0 names torirs_extras/texture_0, the file this rewrites.
  *
  * It refuses unsupported graphs, absent dependencies, unsafe id collisions,
  * unknown model formats, and unmapped textured faces. Runtime features the
@@ -29,6 +55,8 @@
 #include "datatypes/model.h"
 #include "dat2disk.h"
 #include "reference_table.h"
+#include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "revisions/revisions.h"
 #include "rscache_profile.h"
 
@@ -54,8 +82,16 @@
 #define MAX_TEXTURES 4096
 #define MAX_SPRITE_DEPENDENCIES 512
 #define BAKE_SIZE 128
-#define DEST_TEXTURE_BASE 211
-#define DEST_SPRITE_BASE 8535
+/* The world's rs2012 bands: the first texture id after the 243 cache's
+ * archive (0..216) and the first sprite id of the world's material band. */
+#define DEST_TEXTURE_BASE 217
+#define DEST_SPRITE_BASE 14000
+/* The overlay materials' texture ids. An OSRS overlay stores its texture id in
+ * a u8, and 217..250 were the band's already when the world was cut, so the
+ * five sit at 251..255; their sprites are the first five of the sprite band. */
+#define DEST_OVERLAY_TEXTURE_BASE 251
+#define WORLD "torirs_extras"
+#define MATERIAL_PREFIX "rs2012_material_"
 #define PALETTE_RED_LEVELS 6
 #define PALETTE_GREEN_LEVELS 7
 #define PALETTE_BLUE_LEVELS 6
@@ -67,8 +103,11 @@
 #define REASON_RETEXTURE 0x8u
 
 #define REMAP_MARKER "// rs2012-material-ledger-remapped-v1"
+/* The most files the world's lists may name that state its rs2012_* records. */
+#define WORLD_RECORD_FILES_MAX 32
 
-/* These five must remain first: an OSRS overlay stores its texture id in a u8. */
+/* These five must remain first: their ids are reserved (DEST_OVERLAY_TEXTURE_BASE
+ * + i, DEST_SPRITE_BASE + i), because an OSRS overlay stores its texture id in a u8. */
 static const int g_overlay_materials[] = { 348, 408, 600, 616, 651 };
 static const int g_underlay_materials[] = { 400, 441, 491, 495, 504, 519, 521, 929, 980 };
 
@@ -92,6 +131,14 @@ struct text_output
     char* bytes;
     size_t size;
     bool present;
+};
+
+/* The world's record files that state its rs2012_* records (retex rows), as
+ * its lists name them: collect_world_record_files. */
+struct world_record_files
+{
+    char paths[WORLD_RECORD_FILES_MAX][2048];
+    int count;
 };
 
 struct char_buffer
@@ -569,17 +616,88 @@ config_retexture_source(int value, bool remapped, const char* path)
     return source;
 }
 
-static int
-collect_config_retextures(const char* to_tree)
+/* Whether `bytes` states a record whose name starts rs2012_ (a `[rs2012_...]`
+ * header at the start of a line). */
+static bool
+states_rs2012_record(const char* bytes, size_t size)
 {
-    static const char* names[] = { "rs2012.loc", "rs2012.npc", "rs2012.obj",
-                                   "rs2012.spotanim" };
-    for( size_t file_index = 0; file_index < sizeof(names) / sizeof(names[0]); file_index++ )
+    static const char header[] = "[rs2012_";
+    const char* cursor = bytes;
+    const char* end = bytes + size;
+    while( cursor < end )
     {
-        char path[2048];
+        const char* newline = memchr(cursor, '\n', (size_t)(end - cursor));
+        const char* line_end = newline ? newline : end;
+        if( (size_t)(line_end - cursor) >= sizeof(header) - 1 &&
+            memcmp(cursor, header, sizeof(header) - 1) == 0 )
+            return true;
+        cursor = newline ? newline + 1 : end;
+    }
+    return false;
+}
+
+/*
+ * The files of the world's .loc, .npc, .obj and .spotanim lists
+ * (pack/torirs_extras/<type>.packsources, in list order) that state an
+ * rs2012_* record: where its retex rows are. Found by following the lists and
+ * reading each listed file, never by a path.
+ */
+static int
+collect_world_record_files(const char* to_tree, struct world_record_files* out)
+{
+    static const char* types[] = { "loc", "npc", "obj", "spotanim" };
+    out->count = 0;
+    for( size_t t = 0; t < sizeof(types) / sizeof(types[0]); t++ )
+    {
+        char list[2048], tail[32], why[512];
+        const char* tails[1] = { tail };
+        struct RSCache_PackSources sources;
+        snprintf(list, sizeof(list), "%s/pack/" WORLD "/%s.packsources", to_tree, types[t]);
+        snprintf(tail, sizeof(tail), ".%s", types[t]);
+        if( !RSCache_PackSourcesRead(list, tails, 1, &sources, why, sizeof(why)) )
+        {
+            fprintf(stderr, "rs2012_material_bake: %s\n", why);
+            return 0;
+        }
+        for( int i = 0; i < sources.count; i++ )
+        {
+            char path[2048];
+            size_t size = 0;
+            snprintf(path, sizeof(path), "%s/%s", to_tree, sources.paths[i]);
+            char* bytes = read_text(path, &size);
+            if( !bytes )
+            {
+                fprintf(stderr, "rs2012_material_bake: %s:%d: cannot read %s\n", list,
+                        sources.lines[i], path);
+                RSCache_PackSourcesFree(&sources);
+                return 0;
+            }
+            if( states_rs2012_record(bytes, size) )
+            {
+                assert(out->count < WORLD_RECORD_FILES_MAX);
+                snprintf(out->paths[out->count], sizeof(out->paths[0]), "%s", path);
+                out->count++;
+            }
+            free(bytes);
+        }
+        RSCache_PackSourcesFree(&sources);
+    }
+    if( out->count == 0 )
+    {
+        fprintf(stderr, "rs2012_material_bake: no file the " WORLD
+                        " world's lists name states an rs2012_ record\n");
+        return 0;
+    }
+    return 1;
+}
+
+static int
+collect_config_retextures(const struct world_record_files* files)
+{
+    for( int file_index = 0; file_index < files->count; file_index++ )
+    {
+        const char* path = files->paths[file_index];
         size_t size = 0;
-        snprintf(path, sizeof(path), "%s/ported/rs2012_qbd_td/configs/%s", to_tree,
-                 names[file_index]);
         char* bytes = read_text(path, &size);
         if( !bytes )
         {
@@ -613,6 +731,77 @@ collect_config_retextures(const char* to_tree)
     return 1;
 }
 
+/*
+ * A line of this world's own, `<id> = <name> file("torirs_extras/<file>")`
+ * (a line naming another world's file is not one). Splits `text` in place:
+ * the name and the file are NUL-terminated inside it. Returns 0 on any other
+ * shape; a comment or a blank line is the caller's to skip first.
+ */
+static int
+parse_world_pack_line(char* text, long* out_id, char** out_name, char** out_file)
+{
+    static const char file_open[] = "file(\"" WORLD "/";
+    char* equals = strchr(text, '=');
+    if( !equals ) return 0;
+    *equals = '\0';
+    char* end = NULL;
+    errno = 0;
+    long id = strtol(text, &end, 10);
+    if( errno || !end || end == text || *trim(end) || id < 0 || id > INT_MAX ) return 0;
+    char* name = equals + 1;
+    while( *name == ' ' || *name == '\t' ) name++;
+    char* name_end = name;
+    while( *name_end && *name_end != ' ' && *name_end != '\t' ) name_end++;
+    if( name_end == name || !*name_end ) return 0;
+    *name_end = '\0';
+    char* rest = trim(name_end + 1);
+    size_t open_length = strlen(file_open);
+    size_t rest_length = strlen(rest);
+    if( strncmp(rest, file_open, open_length) != 0 || rest_length < open_length + 3 ||
+        strcmp(rest + rest_length - 2, "\")") != 0 )
+        return 0;
+    rest[rest_length - 2] = '\0';
+    char* file = rest + open_length;
+    if( !*file || strchr(file, '/') || strchr(file, '"') ) return 0;
+    *out_id = id;
+    *out_name = name;
+    *out_file = file;
+    return 1;
+}
+
+static bool
+world_pack_comment(const char* text)
+{
+    return !*text || *text == '#' || *text == ';' || (text[0] == '/' && text[1] == '/');
+}
+
+/* Whether a pack line names a file of this world's (`file("torirs_extras/`). */
+static bool
+world_pack_own(const char* text)
+{
+    return strstr(text, "file(\"" WORLD "/") != NULL;
+}
+
+/* The id of any pack line, `<id> = ...`: 0 when the line has none. */
+static int
+pack_line_id(const char* text, long* out_id)
+{
+    char* end = NULL;
+    errno = 0;
+    long id = strtol(text, &end, 10);
+    if( errno || !end || end == text || id < 0 || id > INT_MAX ) return 0;
+    while( *end == ' ' || *end == '\t' ) end++;
+    if( *end != '=' ) return 0;
+    *out_id = id;
+    return 1;
+}
+
+/*
+ * The model closure: every `rs2012_model_<source>` row of the world's
+ * 7_models.pack that names a file of the world's own. The world's other
+ * groups (summoning, the curses, every revision model it packs) share the
+ * file and are not this bake's.
+ */
 static int
 parse_model_pack(const char* path, struct int_list* models)
 {
@@ -628,32 +817,46 @@ parse_model_pack(const char* path, struct int_list* models)
     while( ok && fgets(line, sizeof(line), file) )
     {
         char* text = trim(line);
-        if( !*text || *text == '#' || *text == ';' ||
-            (text[0] == '/' && text[1] == '/') )
+        if( world_pack_comment(text) )
             continue;
-        char* equals = strchr(text, '=');
-        if( !equals )
+        char row[2048];
+        snprintf(row, sizeof(row), "%s", text);
+        long id = 0;
+        char* name = NULL;
+        char* asset = NULL;
+        /* Another world's file (the revision's models): not this bake's. */
+        if( !world_pack_own(text) )
+            continue;
+        if( !parse_world_pack_line(text, &id, &name, &asset) )
         {
-            ok = 0;
-            break;
+            /* A world line of another shape (a name hash, a subfolder) is
+             * not one of the bake's rows unless it names one. */
+            if( strstr(row, "= rs2012_model_") || strstr(row, "=rs2012_model_") )
+            {
+                fprintf(stderr, "rs2012_material_bake: malformed world pack row %s\n", row);
+                ok = 0;
+                break;
+            }
+            continue;
         }
-        char* name = trim(equals + 1);
-        char* marker = strstr(name, "rs2012_model_");
-        if( !marker )
+        if( strncmp(name, "rs2012_model_", strlen("rs2012_model_")) != 0 )
+            continue;
+        /* The bake writes models/<world>/<name>.ob3: the row must read that. */
+        if( strcmp(name, asset) != 0 )
         {
-            fprintf(stderr, "rs2012_material_bake: unexpected model name %s\n", name);
+            fprintf(stderr, "rs2012_material_bake: model row names another file: %s\n", row);
             ok = 0;
             break;
         }
         char* end = NULL;
         errno = 0;
-        long source = strtol(marker + strlen("rs2012_model_"), &end, 10);
+        long source = strtol(name + strlen("rs2012_model_"), &end, 10);
         /*
          * `rs2012_model_<id>_<suffix>` is a hand-authored asset that happens to
-         * live in the lane's pack, not a model imported from the RS727 cache.
+         * live in the world's pack, not a model imported from the RS727 cache.
          * It has no source model to re-read and no source materials to remap,
          * so it is skipped rather than rejected - failing on it would mean the
-         * bake could not run at all once anyone authored a lane model.
+         * bake could not run at all once anyone authored a model.
          */
         if( !errno && end && *end == '_' && source >= 0 && source <= INT_MAX )
         {
@@ -663,12 +866,12 @@ parse_model_pack(const char* path, struct int_list* models)
         if( errno || !end || *end || source < 0 || source > INT_MAX ||
             !list_add_unique(models, (int)source) )
         {
-            fprintf(stderr, "rs2012_material_bake: malformed model row %s\n", text);
+            fprintf(stderr, "rs2012_material_bake: malformed model row %s\n", row);
             ok = 0;
         }
     }
     if( ok && authored )
-        printf("  skipped %d authored lane model(s) with no RS727 source\n", authored);
+        printf("  skipped %d authored model(s) with no RS727 source\n", authored);
     if( ferror(file) ) ok = 0;
     fclose(file);
     return ok && models->count > 0;
@@ -684,8 +887,9 @@ load_model(
     struct RSCache_Dat2DiskArchive* archive =
         RSCache_Dat2DiskArchiveNewLoad(disk, table, source_id);
     if( !archive ) return NULL;
-    struct RSCache_Model* model = RSCache_ModelNewDecodeProvenance(
-        (uint8_t*)archive->data, archive->data_size, provenance);
+    struct RSCache_Model* model = RSCache_ModelNewDecodeProfileProvenance(
+        RSCache_Dat2DiskProfile(disk), (const uint8_t*)archive->data, archive->data_size,
+        provenance);
     RSCache_Dat2DiskArchiveFree(archive);
     return model;
 }
@@ -771,7 +975,7 @@ allocate_material_mappings(void)
     for( size_t i = 0; i < sizeof(g_overlay_materials) / sizeof(g_overlay_materials[0]); i++ )
     {
         int source = g_overlay_materials[i];
-        int texture = DEST_TEXTURE_BASE + (int)i;
+        int texture = DEST_OVERLAY_TEXTURE_BASE + (int)i;
         int sprite = DEST_SPRITE_BASE + (int)i;
         if( g_mapping[source].present )
         {
@@ -797,8 +1001,9 @@ allocate_material_mappings(void)
         used_sprites[sprite] = true;
     }
 
-    int next_texture = DEST_TEXTURE_BASE +
-                       (int)(sizeof(g_overlay_materials) / sizeof(g_overlay_materials[0]));
+    /* The overlays' texture ids are at the top of the u8 range, not the start
+     * of the band, so the band is walked from its start; their sprites are. */
+    int next_texture = DEST_TEXTURE_BASE;
     int next_sprite = DEST_SPRITE_BASE +
                       (int)(sizeof(g_overlay_materials) / sizeof(g_overlay_materials[0]));
     for( int source = 0; source < MAX_TEXTURES; source++ )
@@ -824,7 +1029,7 @@ static int
 load_texture_programs(
     struct RSCache_Dat2Disk* disk,
     int textures_table,
-    uint32_t flags)
+    const struct RSCache* profile)
 {
     struct RSCache_Dat2DiskArchive* reference_archive =
         RSCache_Dat2DiskArchiveNewReferenceTableLoad(disk, textures_table);
@@ -847,8 +1052,8 @@ load_texture_programs(
             ok = 0;
             break;
         }
-        struct RSCache_Dat2ProcTexture* program = RSCache_Dat2ProcTextureNewDecode(
-            archive->data, archive->data_size, id, flags);
+        struct RSCache_Dat2ProcTexture* program = RSCache_Dat2ProcTextureNewDecodeProfile(
+            profile, archive->data, archive->data_size, id);
         if( !program )
         {
             fprintf(stderr, "rs2012_material_bake: texture program %d cannot decode\n", id);
@@ -877,13 +1082,13 @@ static struct RSCache_Dat2MaterialTable*
 load_material_table(
     struct RSCache_Dat2Disk* disk,
     int materials_table,
-    uint32_t flags)
+    const struct RSCache* profile)
 {
     struct RSCache_Dat2DiskArchive* archive =
         RSCache_Dat2DiskArchiveNewLoad(disk, materials_table, 0);
     if( !archive ) return NULL;
     struct RSCache_Dat2MaterialTable* table =
-        RSCache_Dat2MaterialTableNewDecode(archive->data, archive->data_size, flags);
+        RSCache_Dat2MaterialTableNewDecodeProfile(profile, archive->data, archive->data_size);
     if( !table || table->_consumed != archive->data_size )
     {
         fprintf(stderr, "rs2012_material_bake: material table decode is incomplete\n");
@@ -989,8 +1194,8 @@ bake_resolve_sprite(
     struct RSCache_Dat2DiskArchive* archive =
         RSCache_Dat2DiskArchiveNewLoad(context->disk, context->sprites_table, sprite_id);
     if( !archive ) return false;
-    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecode(
-        (const unsigned char*)archive->data, archive->data_size,
+    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        RSCache_Dat2DiskProfile(context->disk), (const unsigned char*)archive->data, archive->data_size,
         RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !pack || pack->count <= 0 )
@@ -1060,10 +1265,9 @@ bake_required_materials(
 }
 
 static int
-prepare_config_output(const char* to_tree, const char* name, struct text_output* output)
+prepare_config_output(const char* path, struct text_output* output)
 {
-    snprintf(output->path, sizeof(output->path),
-             "%s/ported/rs2012_qbd_td/configs/%s", to_tree, name);
+    snprintf(output->path, sizeof(output->path), "%s", path);
     size_t size = 0;
     char* bytes = read_text(output->path, &size);
     if( !bytes ) return 0;
@@ -1123,12 +1327,10 @@ prepare_config_output(const char* to_tree, const char* name, struct text_output*
 }
 
 static int
-prepare_config_outputs(const char* to_tree, struct text_output outputs[4])
+prepare_config_outputs(const struct world_record_files* files, struct text_output outputs[WORLD_RECORD_FILES_MAX])
 {
-    static const char* names[] = { "rs2012.loc", "rs2012.npc", "rs2012.obj",
-                                   "rs2012.spotanim" };
-    for( int i = 0; i < 4; i++ )
-        if( !prepare_config_output(to_tree, names[i], &outputs[i]) ) return 0;
+    for( int i = 0; i < files->count; i++ )
+        if( !prepare_config_output(files->paths[i], &outputs[i]) ) return 0;
     return 1;
 }
 
@@ -2509,8 +2711,8 @@ prepare_model_outputs(
             goto fail;
         }
         struct RSCache_ModelProvenance* check_provenance = NULL;
-        struct RSCache_Model* check = RSCache_ModelNewDecodeProvenance(
-            encoded, (int)written, &check_provenance);
+        struct RSCache_Model* check = RSCache_ModelSetDecode(
+            &RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &check_provenance);
         if( !check || !check_provenance || check->face_count != model->face_count ||
             check_provenance->format != RSCACHE_MODEL_FORMAT_OB3 ||
             (g_strip_priorities && (check->face_priorities || check->model_priority)) )
@@ -2687,7 +2889,10 @@ static int
 validate_destination_sprite_ids(const char* to_tree)
 {
     char path[2048];
-    snprintf(path, sizeof(path), "%s/pack/8_sprites.pack", to_tree);
+    char tree_pack[1800];
+    /* The tree's sprite table is in its revision's folder, pack/<rev>/. */
+    if( !RSCache_TreePackDir(to_tree, tree_pack, sizeof(tree_pack)) ) return 0;
+    snprintf(path, sizeof(path), "%s/8_sprites.pack", tree_pack);
     FILE* file = fopen(path, "rb");
     if( !file ) return 0;
     char line[4096];
@@ -2857,7 +3062,7 @@ write_sprite_asset(const char* to_tree, int source)
 {
     char directory[2048], path[2300];
     snprintf(directory, sizeof(directory),
-             "%s/sprites/ported/rs2012_qbd_td/rs2012_material_%d", to_tree, source);
+             "%s/sprites/" WORLD "/" MATERIAL_PREFIX "%d", to_tree, source);
     if( !mkdir_p(directory) ) return 0;
     int32_t* pixels = malloc((size_t)BAKE_SIZE * BAKE_SIZE * sizeof(*pixels));
     assert(pixels);
@@ -2885,126 +3090,384 @@ write_sprite_asset(const char* to_tree, int source)
     return !ferror(meta) && fclose(meta) == 0;
 }
 
-static int
-write_sprite_pack(const char* to_tree)
+/*
+ * The world's files hold more than this bake's rows: 8_sprites.pack the
+ * summoning and curses sprites, texture_0 the base cache's whole archive. Each
+ * is rewritten in place: every line that is not one of the bake's
+ * `rs2012_material_<n>` rows is kept byte for byte where it is, and the bake's
+ * rows, in destination-id order, take the place of the first of the old ones
+ * (the end of the file when there were none).
+ */
+struct world_rewrite
 {
-    char path[2048];
-    snprintf(path, sizeof(path),
-             "%s/ported/rs2012_qbd_td/pack/8_sprites.pack", to_tree);
-    char** preserved = calloc(65536, sizeof(*preserved));
-    assert(preserved);
-    FILE* existing = fopen(path, "rb");
-    if( existing )
-    {
-        char line[4096];
-        int ok = 1;
-        while( ok && fgets(line, sizeof(line), existing) )
-        {
-            char* text = trim(line);
-            if( !*text || *text == '#' || *text == ';' ) continue;
-            char* equals = strchr(text, '=');
-            if( !equals ) { ok = 0; break; }
-            *equals = '\0';
-            char* end = NULL;
-            long id = strtol(text, &end, 10);
-            char* name = trim(equals + 1);
-            if( !end || *trim(end) || id < 0 || id > 65535 || !*name )
-            { ok = 0; break; }
-            if( strstr(name, "ported/rs2012_qbd_td/rs2012_material_") == name )
-                continue;
-            if( preserved[id] ) { ok = 0; break; }
-            preserved[id] = strdup(name);
-            assert(preserved[id]);
-        }
-        if( ferror(existing) ) ok = 0;
-        fclose(existing);
-        if( !ok )
-        {
-            for( int id = 0; id <= 65535; id++ ) free(preserved[id]);
-            free(preserved);
-            fprintf(stderr, "rs2012_material_bake: malformed existing lane sprite pack\n");
-            return 0;
-        }
-    }
+    struct char_buffer head; /* kept bytes before the bake's rows */
+    struct char_buffer tail; /* kept bytes after them */
+    bool found;              /* an old row of the bake's was seen */
+};
+
+static void
+world_rewrite_keep(struct world_rewrite* rewrite, const char* bytes, size_t count)
+{
+    int ok = buffer_append(rewrite->found ? &rewrite->tail : &rewrite->head, bytes, count);
+    assert(ok);
+    (void)ok;
+}
+
+static void
+world_rewrite_keep_head(struct world_rewrite* rewrite, const char* text)
+{
+    int ok = buffer_append(&rewrite->head, text, strlen(text));
+    assert(ok);
+    (void)ok;
+}
+
+/* Joins head + rows + tail into `output`, which takes the bytes. */
+static void
+world_rewrite_finish(
+    struct world_rewrite* rewrite,
+    const struct char_buffer* rows,
+    struct text_output* output)
+{
+    struct char_buffer out = {0};
+    int ok = buffer_append(&out, "", 0);
+    if( rewrite->head.size )
+        ok = ok && buffer_append(&out, rewrite->head.bytes, rewrite->head.size);
+    if( out.size && out.bytes[out.size - 1] != '\n' ) ok = ok && buffer_append(&out, "\n", 1);
+    if( rows->size ) ok = ok && buffer_append(&out, rows->bytes, rows->size);
+    if( rewrite->tail.size )
+        ok = ok && buffer_append(&out, rewrite->tail.bytes, rewrite->tail.size);
+    assert(ok);
+    (void)ok;
+    free(rewrite->head.bytes);
+    free(rewrite->tail.bytes);
+    output->bytes = out.bytes;
+    output->size = out.size;
+    output->present = true;
+}
+
+/* source id per destination id (-1: none), for the sprite or texture band. */
+static int*
+mapping_by_destination(bool sprites)
+{
+    int* by_dest = malloc(65536 * sizeof(*by_dest));
+    assert(by_dest);
+    for( int id = 0; id <= 65535; id++ ) by_dest[id] = -1;
     for( int source = 0; source < MAX_TEXTURES; source++ )
-        if( g_mapping[source].present && preserved[g_mapping[source].dest_sprite] )
+        if( g_mapping[source].present )
+            by_dest[sprites ? g_mapping[source].dest_sprite
+                            : g_mapping[source].dest_texture] = source;
+    return by_dest;
+}
+
+/* Next line of [*cursor, end): its length without the newline, and the
+ * length with it. */
+static bool
+next_line(const char** cursor, const char* end, const char** line,
+          size_t* length, size_t* length_with_newline)
+{
+    if( *cursor >= end ) return false;
+    const char* newline = memchr(*cursor, '\n', (size_t)(end - *cursor));
+    *line = *cursor;
+    *length = (size_t)((newline ? newline : end) - *cursor);
+    *length_with_newline = newline ? *length + 1 : *length;
+    *cursor += *length_with_newline;
+    return true;
+}
+
+/* pack/<world>/8_sprites.pack with the bake's sprite rows: the world's lines
+ * naming its own rs2012_material_<n> files are rewritten; every other line
+ * (another world's file, the world's summoning and curses sprites) is kept
+ * byte for byte, its id held against the bake's destinations. */
+static int
+prepare_sprite_pack(const char* to_tree, struct text_output* output)
+{
+    snprintf(output->path, sizeof(output->path),
+             "%s/pack/" WORLD "/8_sprites.pack", to_tree);
+    size_t size = 0;
+    char* bytes = read_text(output->path, &size);
+    if( !bytes )
+    {
+        fprintf(stderr, "rs2012_material_bake: cannot read world sprite pack %s\n",
+                output->path);
+        return 0;
+    }
+    bool* kept = calloc(65536, sizeof(*kept));
+    assert(kept);
+    struct world_rewrite rewrite = {0};
+    int ok = 1;
+    const char* cursor = bytes;
+    const char* line = NULL;
+    size_t length = 0, full = 0;
+    while( ok && next_line(&cursor, bytes + size, &line, &length, &full) )
+    {
+        char row[4096];
+        if( length >= sizeof(row) ) { ok = 0; break; }
+        memcpy(row, line, length);
+        row[length] = '\0';
+        char* text = trim(row);
+        if( !world_pack_comment(text) )
+        {
+            long id = 0;
+            char* name = NULL;
+            char* asset = NULL;
+            char own[4096];
+            snprintf(own, sizeof(own), "%s", text);
+            if( world_pack_own(own) && parse_world_pack_line(own, &id, &name, &asset) && id <= 65535 &&
+                strncmp(name, MATERIAL_PREFIX, strlen(MATERIAL_PREFIX)) == 0 )
+            {
+                rewrite.found = true;
+                continue;
+            }
+            if( !pack_line_id(text, &id) || id > 65535 )
+            {
+                fprintf(stderr, "rs2012_material_bake: malformed world sprite pack row %.*s\n",
+                        (int)length, line);
+                ok = 0;
+                break;
+            }
+            if( kept[id] )
+            {
+                fprintf(stderr, "rs2012_material_bake: world sprite pack states %ld twice\n", id);
+                ok = 0;
+                break;
+            }
+            kept[id] = true;
+        }
+        world_rewrite_keep(&rewrite, line, full);
+    }
+    free(bytes);
+    for( int source = 0; ok && source < MAX_TEXTURES; source++ )
+        if( g_mapping[source].present && kept[g_mapping[source].dest_sprite] )
         {
             fprintf(stderr,
-                    "rs2012_material_bake: destination sprite %d collides with retained lane row\n",
+                    "rs2012_material_bake: destination sprite %d collides with a kept world row\n",
                     g_mapping[source].dest_sprite);
-            for( int id = 0; id <= 65535; id++ ) free(preserved[id]);
-            free(preserved);
-            return 0;
+            ok = 0;
         }
-    if( !ensure_parent(path) )
+    free(kept);
+    if( !ok )
     {
-        for( int id = 0; id <= 65535; id++ ) free(preserved[id]);
-        free(preserved);
+        free(rewrite.head.bytes);
+        free(rewrite.tail.bytes);
         return 0;
     }
-    FILE* file = fopen(path, "wb");
-    if( !file )
-    {
-        for( int id = 0; id <= 65535; id++ ) free(preserved[id]);
-        free(preserved);
-        return 0;
-    }
+    int* by_dest = mapping_by_destination(true);
+    struct char_buffer rows = {0};
     for( int destination = 0; destination <= 65535; destination++ )
     {
-        if( preserved[destination] )
-            fprintf(file, "%d=%s\n", destination, preserved[destination]);
-        for( int source = 0; source < MAX_TEXTURES; source++ )
-            if( g_mapping[source].present && g_mapping[source].dest_sprite == destination )
-                fprintf(file, "%d=ported/rs2012_qbd_td/rs2012_material_%d\n",
-                        destination, source);
+        if( by_dest[destination] < 0 ) continue;
+        char text[256];
+        int count = snprintf(text, sizeof(text),
+                             "%d = " MATERIAL_PREFIX "%d file(\"" WORLD "/" MATERIAL_PREFIX
+                             "%d\")\n",
+                             destination, by_dest[destination], by_dest[destination]);
+        assert(count > 0);
+        assert((size_t)count < sizeof(text));
+        int appended = buffer_append(&rows, text, (size_t)count);
+        assert(appended);
+        (void)appended;
     }
-    int ok = !ferror(file) && fclose(file) == 0;
-    for( int id = 0; id <= 65535; id++ ) free(preserved[id]);
-    free(preserved);
-    return ok;
+    free(by_dest);
+    world_rewrite_finish(&rewrite, &rows, output);
+    free(rows.bytes);
+    return 1;
+}
+
+/* textures/<world>/texture_0.compack with the bake's `<id>=<name>` rows. */
+static int
+prepare_texture_index(const char* to_tree, struct text_output* output)
+{
+    snprintf(output->path, sizeof(output->path),
+             "%s/textures/" WORLD "/texture_0.compack", to_tree);
+    size_t size = 0;
+    char* bytes = read_text(output->path, &size);
+    if( !bytes )
+    {
+        fprintf(stderr, "rs2012_material_bake: cannot read world texture index %s\n",
+                output->path);
+        return 0;
+    }
+    bool* kept = calloc(65536, sizeof(*kept));
+    assert(kept);
+    struct world_rewrite rewrite = {0};
+    int ok = 1;
+    const char* cursor = bytes;
+    const char* line = NULL;
+    size_t length = 0, full = 0;
+    while( ok && next_line(&cursor, bytes + size, &line, &length, &full) )
+    {
+        char row[1024];
+        if( length >= sizeof(row) ) { ok = 0; break; }
+        memcpy(row, line, length);
+        row[length] = '\0';
+        char* text = trim(row);
+        if( !world_pack_comment(text) )
+        {
+            char* equals = strchr(text, '=');
+            char* end = NULL;
+            long id = -1;
+            if( equals )
+            {
+                *equals = '\0';
+                errno = 0;
+                id = strtol(text, &end, 10);
+            }
+            if( !equals || errno || !end || end == text || *trim(end) || id < 0 ||
+                id > 65535 || !*trim(equals + 1) )
+            {
+                fprintf(stderr, "rs2012_material_bake: malformed world texture index row %.*s\n",
+                        (int)length, line);
+                ok = 0;
+                break;
+            }
+            if( strncmp(trim(equals + 1), MATERIAL_PREFIX, strlen(MATERIAL_PREFIX)) == 0 )
+            {
+                rewrite.found = true;
+                continue;
+            }
+            if( kept[id] )
+            {
+                fprintf(stderr, "rs2012_material_bake: world texture index states %ld twice\n",
+                        id);
+                ok = 0;
+                break;
+            }
+            kept[id] = true;
+        }
+        world_rewrite_keep(&rewrite, line, full);
+    }
+    free(bytes);
+    for( int source = 0; ok && source < MAX_TEXTURES; source++ )
+        if( g_mapping[source].present && kept[g_mapping[source].dest_texture] )
+        {
+            fprintf(stderr,
+                    "rs2012_material_bake: destination texture %d collides with a kept "
+                    "world texture\n",
+                    g_mapping[source].dest_texture);
+            ok = 0;
+        }
+    free(kept);
+    if( !ok )
+    {
+        free(rewrite.head.bytes);
+        free(rewrite.tail.bytes);
+        return 0;
+    }
+    int* by_dest = mapping_by_destination(false);
+    struct char_buffer rows = {0};
+    for( int destination = 0; destination <= 65535; destination++ )
+    {
+        if( by_dest[destination] < 0 ) continue;
+        char text[128];
+        int count = snprintf(text, sizeof(text), "%d=" MATERIAL_PREFIX "%d\n", destination,
+                             by_dest[destination]);
+        assert(count > 0);
+        assert((size_t)count < sizeof(text));
+        int appended = buffer_append(&rows, text, (size_t)count);
+        assert(appended);
+        (void)appended;
+    }
+    free(by_dest);
+    world_rewrite_finish(&rewrite, &rows, output);
+    free(rows.bytes);
+    return 1;
+}
+
+/*
+ * textures/<world>/texture_0.texture with the bake's `[rs2012_material_<n>]`
+ * records. A record runs from its `[name]` line to the next one; the bake's are
+ * dropped with their trailing blank lines, and the new ones are separated from
+ * what is around them by one blank line each, the last ending the file without
+ * one when nothing follows.
+ */
+static int
+prepare_texture_records(
+    const char* to_tree,
+    const struct RSCache_Dat2MaterialTable* materials,
+    struct text_output* output)
+{
+    snprintf(output->path, sizeof(output->path),
+             "%s/textures/" WORLD "/texture_0.texture", to_tree);
+    size_t size = 0;
+    char* bytes = read_text(output->path, &size);
+    if( !bytes )
+    {
+        fprintf(stderr, "rs2012_material_bake: cannot read world texture records %s\n",
+                output->path);
+        return 0;
+    }
+    struct world_rewrite rewrite = {0};
+    bool dropping = false;
+    const char* cursor = bytes;
+    const char* line = NULL;
+    size_t length = 0, full = 0;
+    while( next_line(&cursor, bytes + size, &line, &length, &full) )
+    {
+        if( length && line[0] == '[' )
+        {
+            size_t prefix = strlen(MATERIAL_PREFIX);
+            dropping = length > prefix + 1 && memcmp(line + 1, MATERIAL_PREFIX, prefix) == 0;
+            if( dropping ) rewrite.found = true;
+        }
+        if( !dropping ) world_rewrite_keep(&rewrite, line, full);
+    }
+    free(bytes);
+
+    int* by_dest = mapping_by_destination(false);
+    struct char_buffer rows = {0};
+    int ok = 1;
+    for( int destination = 0; destination <= 65535; destination++ )
+    {
+        int source = by_dest[destination];
+        if( source < 0 ) continue;
+        const struct RSCache_Dat2Material* material = &materials->materials[source];
+        int direction = 0, speed = 0;
+        material_animation(material, &direction, &speed);
+        char text[512];
+        int count = snprintf(
+            text, sizeof(text), "%s[" MATERIAL_PREFIX "%d]\naveragehsl=%d\n%ssprite1=%d,0,0\n",
+            rows.size ? "\n" : "", source, material->average_hsl,
+            g_textures[source].transparent ? "" : "opaque=yes\n", g_mapping[source].dest_sprite);
+        assert(count > 0);
+        assert((size_t)count < sizeof(text));
+        ok = ok && buffer_append(&rows, text, (size_t)count);
+        if( direction )
+        {
+            count = snprintf(text, sizeof(text), "direction=%d\n", direction);
+            ok = ok && buffer_append(&rows, text, (size_t)count);
+        }
+        if( speed )
+        {
+            count = snprintf(text, sizeof(text), "speed=%d\n", speed);
+            ok = ok && buffer_append(&rows, text, (size_t)count);
+        }
+    }
+    free(by_dest);
+    assert(ok);
+    /* One blank line between what precedes the records and the first of them. */
+    if( rows.size && rewrite.head.size )
+    {
+        const char* h = rewrite.head.bytes;
+        size_t n = rewrite.head.size;
+        if( h[n - 1] != '\n' ) world_rewrite_keep_head(&rewrite, "\n");
+        n = rewrite.head.size;
+        h = rewrite.head.bytes;
+        if( n < 2 || h[n - 2] != '\n' ) world_rewrite_keep_head(&rewrite, "\n");
+    }
+    if( rows.size && rewrite.tail.size ) ok = buffer_append(&rows, "\n", 1);
+    assert(ok);
+    world_rewrite_finish(&rewrite, &rows, output);
+    free(rows.bytes);
+    return 1;
 }
 
 static int
-write_texture_sources(
-    const char* to_tree,
-    const struct RSCache_Dat2MaterialTable* materials)
+write_world_outputs(const struct text_output outputs[3])
 {
-    char directory[2048], text_path[2200], index_path[2200], pack_path[2200];
-    snprintf(directory, sizeof(directory), "%s/ported/rs2012_qbd_td/textures", to_tree);
-    if( !mkdir_p(directory) ) return 0;
-    snprintf(text_path, sizeof(text_path), "%s/texture_0.texture", directory);
-    snprintf(index_path, sizeof(index_path), "%s/texture_0.compack", directory);
-    FILE* text_file = fopen(text_path, "wb");
-    FILE* index_file = fopen(index_path, "wb");
-    if( !text_file || !index_file )
-    {
-        if( text_file ) fclose(text_file);
-        if( index_file ) fclose(index_file);
-        return 0;
-    }
-    for( int destination = DEST_TEXTURE_BASE; destination <= 65535; destination++ )
-        for( int source = 0; source < MAX_TEXTURES; source++ )
-        {
-            if( !g_mapping[source].present ||
-                g_mapping[source].dest_texture != destination ) continue;
-            const struct RSCache_Dat2Material* material = &materials->materials[source];
-            int direction = 0, speed = 0;
-            material_animation(material, &direction, &speed);
-            fprintf(index_file, "%d=rs2012_material_%d\n", destination, source);
-            fprintf(text_file, "[rs2012_material_%d]\n", source);
-            fprintf(text_file, "averagehsl=%d\n", material->average_hsl);
-            if( !g_textures[source].transparent ) fprintf(text_file, "opaque=yes\n");
-            fprintf(text_file, "sprite1=%d,0,0\n", g_mapping[source].dest_sprite);
-            if( direction ) fprintf(text_file, "direction=%d\n", direction);
-            if( speed ) fprintf(text_file, "speed=%d\n", speed);
-            fputc('\n', text_file);
-        }
-    int ok = !ferror(text_file) && !ferror(index_file) &&
-             fclose(text_file) == 0 && fclose(index_file) == 0;
-    snprintf(pack_path, sizeof(pack_path),
-             "%s/ported/rs2012_qbd_td/pack/9_textures.pack", to_tree);
-    ok = ok && write_bytes(pack_path, "0=texture_0\n", strlen("0=texture_0\n"));
-    return ok;
+    for( int i = 0; i < 3; i++ )
+        if( outputs[i].present && !write_bytes(outputs[i].path, outputs[i].bytes, outputs[i].size) )
+            return 0;
+    return 1;
 }
 
 static int
@@ -3017,7 +3480,7 @@ write_model_outputs(
     {
         char path[2048];
         snprintf(path, sizeof(path),
-                 "%s/models/ported/rs2012_qbd_td/rs2012_model_%d.ob3",
+                 "%s/models/" WORLD "/rs2012_model_%d.ob3",
                  to_tree, outputs[i].source_id);
         if( !write_bytes(path, outputs[i].bytes, outputs[i].size) ) return 0;
     }
@@ -3026,7 +3489,7 @@ write_model_outputs(
 
 /* --models-out: the same OB3 bytes, flat in a standalone directory. Lets an
  * experiment (e.g. --face-color-bake) be rendered and judged without
- * overwriting the lane, whose models are the only surviving remap output. */
+ * overwriting the world's, which are the only surviving remap output. */
 static int
 write_model_outputs_dir(
     const char* dir,
@@ -3045,9 +3508,9 @@ write_model_outputs_dir(
 }
 
 static int
-write_config_outputs(const struct text_output outputs[4])
+write_config_outputs(const struct text_output outputs[WORLD_RECORD_FILES_MAX])
 {
-    for( int i = 0; i < 4; i++ )
+    for( int i = 0; i < WORLD_RECORD_FILES_MAX; i++ )
         if( outputs[i].present && !write_bytes(outputs[i].path, outputs[i].bytes, outputs[i].size) )
             return 0;
     return 1;
@@ -3059,12 +3522,12 @@ free_all(
     struct RSCache_Dat2MaterialTable* materials,
     struct int_list* models,
     struct model_output* model_outputs,
-    struct text_output config_outputs[4])
+    struct text_output config_outputs[WORLD_RECORD_FILES_MAX])
 {
     if( model_outputs )
         for( int i = 0; i < models->count; i++ ) free(model_outputs[i].bytes);
     free(model_outputs);
-    for( int i = 0; i < 4; i++ ) free(config_outputs[i].bytes);
+    for( int i = 0; i < WORLD_RECORD_FILES_MAX; i++ ) free(config_outputs[i].bytes);
     free(models->values);
     RSCache_Dat2MaterialTableFree(materials);
     for( int source = 0; source < MAX_TEXTURES; source++ )
@@ -3084,14 +3547,14 @@ usage(const char* argv0)
             "         [--no-face-alpha-bake] [--face-bake-debug MODEL] [--models-out DIR]\n"
             "         [--matte 0-100] [--wisp-alpha screen|capped|off]\n"
             "         [--keep-priorities]\n"
-            "Defaults: cache.rs727_preeoc and OSRS-Content/osrs239-content.\n"
+            "Defaults: cache.rs727_preeoc and OSRS-Content/osrs-content.\n"
             "The default backport composites each erased material's baked frame into\n"
             "the face colours it falls back to (modulate) and turns the frame's alpha\n"
             "coverage into face translucency, dropping faces that end up invisible.\n"
             "--face-color-bake off restores the bare erase-only fallback and\n"
             "--no-face-alpha-bake keeps erased faces opaque; --face-bake-debug prints\n"
             "a per-material census for one model; --models-out writes the remapped\n"
-            "OB3s flat into DIR without touching the lane (works without --apply).\n"
+            "OB3s flat into DIR without touching the world (works without --apply).\n"
             "--matte N compresses each baked face's lightness toward its material's\n"
             "mean by N%% and rolls highlights off at the gloss knee — mutes the HD\n"
             "frames' baked-in specular gradients toward the OSRS matte look.\n"
@@ -3112,7 +3575,7 @@ int
 main(int argc, char** argv)
 {
     const char* cache_path = "cache.rs727_preeoc";
-    const char* to_tree = "OSRS-Content/osrs239-content";
+    const char* to_tree = "OSRS-Content/osrs-content";
     bool apply = false;
     for( int i = 1; i < argc; i++ )
     {
@@ -3244,22 +3707,24 @@ main(int argc, char** argv)
 
     char model_pack_path[2048], ledger_path[2048];
     snprintf(model_pack_path, sizeof(model_pack_path),
-             "%s/ported/rs2012_qbd_td/pack/7_models.pack", to_tree);
+             "%s/pack/" WORLD "/7_models.pack", to_tree);
     snprintf(ledger_path, sizeof(ledger_path),
              "%s/port/rs2012_qbd_td.materials.tsv", to_tree);
     struct int_list models = {0};
     struct model_output* model_outputs = NULL;
-    struct text_output config_outputs[4] = {{0}};
+    struct text_output config_outputs[WORLD_RECORD_FILES_MAX] = {{0}};
+    static struct world_record_files record_files;
+    struct text_output world_outputs[3] = {{0}};
     struct RSCache_Dat2MaterialTable* materials = NULL;
-    uint32_t flags = RSCache_Dat2ProcTextureFlags(&profile);
     int ok = load_material_ledger(ledger_path) && parse_model_pack(model_pack_path, &models);
     if( ok ) list_sort(&models);
     if( ok ) ok = collect_model_materials(disk, model_table, &models);
-    if( ok ) ok = collect_config_retextures(to_tree);
+    if( ok ) ok = collect_world_record_files(to_tree, &record_files);
+    if( ok ) ok = collect_config_retextures(&record_files);
     if( ok ) ok = allocate_material_mappings();
     if( ok ) ok = validate_destination_sprite_ids(to_tree);
-    if( ok ) ok = load_texture_programs(disk, texture_table, flags);
-    if( ok ) materials = load_material_table(disk, material_table_id, flags);
+    if( ok ) ok = load_texture_programs(disk, texture_table, &profile);
+    if( ok ) materials = load_material_table(disk, material_table_id, &profile);
     if( ok && !materials ) ok = 0;
 
     int baked_count = 0, dependency_count = 0, sprite_dependency_count = 0;
@@ -3269,7 +3734,10 @@ main(int argc, char** argv)
     if( ok ) ok = quantize_required_materials();
     if( ok ) ok = prepare_model_outputs(
         disk, model_table, materials, &models, &model_outputs);
-    if( ok ) ok = prepare_config_outputs(to_tree, config_outputs);
+    if( ok ) ok = prepare_config_outputs(&record_files, config_outputs);
+    if( ok ) ok = prepare_sprite_pack(to_tree, &world_outputs[0]);
+    if( ok ) ok = prepare_texture_index(to_tree, &world_outputs[1]);
+    if( ok ) ok = prepare_texture_records(to_tree, materials, &world_outputs[2]);
 
     int mappings = 0, model_materials = 0, retextures = 0, ground_mesh = 0;
     int animated = 0, dual_axis = 0, source_transparent = 0, baked_transparent = 0;
@@ -3352,7 +3820,10 @@ main(int argc, char** argv)
                "ground_mesh_fallback_faces=%d\n",
                baked_count, ground_mesh, animated, dual_axis, source_transparent,
                baked_transparent, g_ground_mesh_model_faces_fallback);
-        printf("  reserved overlays: 348->211 408->212 600->213 616->214 651->215\n");
+        printf("  reserved overlays:");
+        for( size_t i = 0; i < sizeof(g_overlay_materials) / sizeof(g_overlay_materials[0]); i++ )
+            printf(" %d->%d", g_overlay_materials[i], DEST_OVERLAY_TEXTURE_BASE + (int)i);
+        printf("\n");
         if( g_face_bake_mode != FACE_BAKE_OFF )
             printf("  face_color_bake=%s strength=%d baked_faces=%d degenerate=%d "
                    "uncovered=%d alpha_faces=%d dropped_faces=%d\n",
@@ -3407,13 +3878,13 @@ main(int argc, char** argv)
     {
         for( int source = 0; ok && source < MAX_TEXTURES; source++ )
             if( g_mapping[source].present ) ok = write_sprite_asset(to_tree, source);
-        if( ok ) ok = write_sprite_pack(to_tree);
-        if( ok ) ok = write_texture_sources(to_tree, materials);
+        if( ok ) ok = write_world_outputs(world_outputs);
         if( ok ) ok = write_material_ledger(ledger_path, materials);
         if( ok ) ok = write_model_outputs(to_tree, model_outputs, models.count);
         if( ok ) ok = write_config_outputs(config_outputs);
     }
     if( !ok ) fprintf(stderr, "rs2012_material_bake: failed; no fidelity claim made\n");
     free_all(disk, materials, &models, model_outputs, config_outputs);
+    for( int i = 0; i < 3; i++ ) free(world_outputs[i].bytes);
     return ok ? 0 : 1;
 }

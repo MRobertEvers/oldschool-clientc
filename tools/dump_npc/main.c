@@ -132,6 +132,17 @@ resolve_profile(
         fprintf(stderr, "Resolved profile identity is unset\n");
         return 0;
     }
+    if( !out->rev )
+    {
+        fprintf(stderr,
+                "No revision table for game=%s epoch=%s revision=%d (quirks %s): this "
+                "library cannot decode that cache\n",
+                game_name,
+                epoch_name,
+                revision,
+                quirks_list ? quirks_list : "none");
+        return 0;
+    }
     return 1;
 }
 
@@ -173,8 +184,6 @@ dump_npc_from_archive(
 
     assert(archive);
     assert(archive->file_count > 0);
-
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !files )

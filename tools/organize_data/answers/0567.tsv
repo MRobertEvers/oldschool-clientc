@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	3299	abyssal_bludgeon_special_attack	skill_combat	combat.seq	medium	abyssal bludgeon weapon anims
+seq	2309	abyssal_demon_teleport	general	general.seq	medium	used by four folders
+seq	2186	abyssal_pyramid_ranged_attack	general	general.seq	medium	abyssal pyramid near ids general
+seq	7127	abyssal_scion_attack_ranged	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	7130	abyssal_scion_chathead_talk	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	7123	abyssal_scion_spawn	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	4526	abyssal_spawn_projanim	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	7112	abyssal_tentacle_stunned	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	7114	abyssal_tentacle_unstunned	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	7108	abyssal_tentacle_waking	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	7111	abyssal_tentacle_waking_reversed	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids same
+seq	13058	afr_platypus_attack	general	general.seq	low	afr_ platypus family; near general
+seq	13051	afr_platypus_baby_death	general	general.seq	low	afr_ platypus family; near general
+seq	13052	afr_platypus_baby_defend	general	general.seq	low	afr_ platypus family; near general
+seq	13053	afr_platypus_baby_walk	general	general.seq	low	afr_ platypus family; near general
+seq	13054	afr_platypus_death	general	general.seq	low	afr_ platypus family; near general
+seq	13055	afr_platypus_defend	general	general.seq	low	afr_ platypus family; near general
+seq	13056	afr_platypus_ready_and_extra	general	general.seq	low	afr_ platypus family; near general
+seq	13057	afr_platypus_walk	general	general.seq	low	afr_ platypus family; near general
+seq	3066	agility_pyramid_block_push_2	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3068	agility_pyramid_gap_jump_fall	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	8030	myq4_abomination_projectile_travel	quests/quest_tasteofhope	tasteofhope.seq	high	myq4 stem; used by spotanims
+seq	3055	agility_pyramid_ledge_fall_left	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3056	agility_pyramid_ledge_fall_right	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3054	agility_pyramid_ledge_off_left	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3058	agility_pyramid_ledge_off_right	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3053	agility_pyramid_ledge_on_left	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3057	agility_pyramid_ledge_on_right	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3059	agility_pyramid_ledge_walk_left	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3060	agility_pyramid_ledge_walk_right	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3069	agility_pyramid_logfall_r	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3061	agility_pyramid_sidestep_fall	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3062	agility_pyramid_sidestep_falll	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3064	agility_pyramid_tilt_fall	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3063	agility_pyramid_top_climb	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	10056	agility_shortcut_crack_enter_loop	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	2595	agility_shortcut_crack_leave	skill_agility	agility.seq	high	agility pyramid/shortcut stem
+seq	3502	agrith_nana_ranged_attack	quests/quest_recipefordisaster	recipefordisaster.seq	high	agrith nana family
+seq	10427	ags_special_blighted_player	skill_combat	combat.seq	medium	godsword special anims
+seq	7645	ags_special_ornate_player	skill_combat	combat.seq	medium	godsword special anims
+seq	1654	ahoy_lean_right	quests/quest_ghostsahoy	ghostsahoy.seq	low	ahoy_ stem; near ids skill_prayer
+seq	1655	ahoy_lean_left	quests/quest_ghostsahoy	ghostsahoy.seq	low	ahoy_ stem; near ids skill_prayer
+seq	1656	ahoy_lean_centre	quests/quest_ghostsahoy	ghostsahoy.seq	low	ahoy_ stem; near ids skill_prayer
+seq	4752	air_guitar_spotanim	interface_emote	emote.seq	high	emote spotanim
+seq	1472	altar_spawn	minigames/minigame_skotizo	skotizo.seq	medium	altar anims near skotizo ids
+seq	11534	amoxliatl_ice_destroy	quests/quest_heartofdarkness	heartofdarkness.seq	medium	amoxliatl family near ids
+seq	11535	amoxliatl_pet_attack	quests/quest_heartofdarkness	heartofdarkness.seq	medium	amoxliatl family near ids
+seq	11531	amoxliatl_point	quests/quest_heartofdarkness	heartofdarkness.seq	medium	amoxliatl family near ids
+seq	11527	amoxliatl_spawn	quests/quest_heartofdarkness	heartofdarkness.seq	medium	amoxliatl family near ids
+seq	11533	amoxliatl_summon	quests/quest_heartofdarkness	heartofdarkness.seq	medium	amoxliatl family near ids
+seq	11536	amoxliatl_unstable_ice_spawn	quests/quest_heartofdarkness	heartofdarkness.seq	medium	amoxliatl family near ids
+seq	14172	amulet_of_air_create	skill_runecraft	runecraft.seq	low	names runecraft record
+seq	10173	ancient_axe_special	skill_combat	combat.seq	medium	ancient axe weapon anims
+seq	579	ancient_axe_special_old	skill_combat	combat.seq	medium	ancient axe weapon anims
+seq	8946	ancient_guardian_attack_melee_variation	quests/quest_belowicemountain	belowicemountain.seq	high	ancient guardian near ids
+seq	8940	ancient_guardian_walking_1x1	quests/quest_belowicemountain	belowicemountain.seq	high	ancient guardian near ids
+seq	1761	ancient_rock_splitting	quests/quest_mountaindaughter	mountaindaughter.seq	medium	near ids mountain daughter
+seq	1743	anger1	general	general.seq	low	no user; near ids mixed
+seq	1744	anger2	general	general.seq	low	no user; near ids mixed
+seq	1745	anger3	general	general.seq	low	no user; near ids mixed
+seq	1746	anger4	general	general.seq	low	no user; near ids mixed
+seq	178	anim_cagetrap01_caught	skill_hunter	hunter.seq	low	cage trap anims
+seq	176	anim_cagetrap01_close	skill_hunter	hunter.seq	low	cage trap anims
+seq	177	anim_cagetrap01_idle	skill_hunter	hunter.seq	low	cage trap anims
+seq	5374	anma_ghost_ready_sack_full	quests/quest_animalmagnetism	animalmagnetism.seq	high	anma stem
+seq	5375	anma_ghost_walk_sack_full	quests/quest_animalmagnetism	animalmagnetism.seq	high	anma stem
+seq	8925	anma_hammer_iron_imcando_hammer	quests/quest_animalmagnetism	animalmagnetism.seq	high	anma stem
+seq	258	skavid_death	general	general.seq	medium	used by yanille, cox, nmz
+seq	5440	anma_human_sack_kick	quests/quest_animalmagnetism	animalmagnetism.seq	high	anma stem
+seq	5379	anma_wear_amulet	quests/quest_animalmagnetism	animalmagnetism.seq	high	anma stem
+seq	10924	antelope_moonlight_attack	skill_hunter	hunter.seq	medium	antelope hunter creatures
+seq	10925	antelope_sunlight_attack	skill_hunter	hunter.seq	medium	antelope hunter creatures
+seq	14990	vfx_xarth_attack_flame_blast_01	areas/area_guthixian_archive	guthixian_archive.seq	high	xarth tfa script and spotanim
+seq	10926	antelope_update_moonlight_attack	skill_hunter	hunter.seq	medium	antelope hunter creatures
+seq	10927	antelope_update_sunlight_attack	skill_hunter	hunter.seq	medium	antelope hunter creatures
+seq	10665	anti_santa_despawn	seasonal	seasonal.seq	high	antisanta christmas family
+seq	6177	slice_train_anim_07	quests/quest_anothersliceofham	anothersliceofham.seq	high	slice_train family
+seq	10664	anti_santa_spawn	seasonal	seasonal.seq	high	antisanta christmas family
+seq	8819	antisanta_chat	seasonal	seasonal.seq	high	antisanta christmas family
+seq	10663	antisanta_victory	seasonal	seasonal.seq	high	antisanta christmas family
+seq	14098	aranei_death	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14077	aranei_drakan_bridge_cutscene_incinerate_death	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14078	aranei_drakan_bridge_cutscene_spear_off_bridge	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14081	aranei_drakan_bridge_cutscene_spellcast_barrier	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14079	aranei_drakan_bridge_cutscene_strangle_bridge	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14085	aranei_magic_cast	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14097	aranei_sword_def	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14088	aranei_sword_def_then_die	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14087	aranei_sword_fail_then_def_then_die	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	14086	aranei_sword_slash_then_def_then_die	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	aranei myq6 cast
+seq	1776	archibald_egg_fall01	quests/quest_eaglepeak	eaglepeak.seq	low	near ids eagle peak
+seq	1777	archibald_egg_idle01	quests/quest_eaglepeak	eaglepeak.seq	low	near ids eagle peak
+seq	4434	area_harmless_ear_cover	areas/area_mos_leharmless	mos_leharmless.seq	low	harmless in name only
+seq	13921	area_harmless_ear_cover_end	areas/area_mos_leharmless	mos_leharmless.seq	low	harmless in name only
+seq	13920	area_harmless_ear_cover_noend	areas/area_mos_leharmless	mos_leharmless.seq	low	harmless in name only
+seq	12434	area_node_pop	minigames/minigame_dom	dom.seq	high	near ids dom
+seq	12432	area_node_spawn	minigames/minigame_dom	dom.seq	high	near ids dom
+seq	1213	arrowtrip	general	general.seq	low	tripwire trap; near general
+seq	7131	ash_emote	interface_emote	emote.seq	medium	emote anim
+seq	12062	ash_emote_loop	interface_emote	emote.seq	medium	emote anim
+seq	1477	atar_spawn_and_die	minigames/minigame_skotizo	skotizo.seq	medium	altar anims near skotizo ids
+seq	3595	balance_beam_bash	skill_construction	construction.seq	medium	games room balance beam
+seq	3596	balance_beam_block	skill_construction	construction.seq	medium	games room balance beam
+seq	3597	balance_beam_falloff	skill_construction	construction.seq	medium	games room balance beam
+seq	3599	balance_beam_getup	skill_construction	construction.seq	medium	games room balance beam
+seq	3598	balance_beam_jumpoff	skill_construction	construction.seq	medium	games room balance beam
+seq	3594	balance_beam_ready	skill_construction	construction.seq	medium	games room balance beam
+seq	3600	balance_beam_walk	skill_construction	construction.seq	medium	games room balance beam
+seq	4180	balance_pickup	skill_agility	agility.seq	low	balance walking; near mixed
+seq	4179	balance_ready	skill_agility	agility.seq	low	balance walking; near mixed
+seq	4178	balance_walk	skill_agility	agility.seq	low	balance walking; near mixed
+seq	9465	ballista02_attack	skill_combat	combat.seq	medium	ballista weapon anims
+seq	9466	ballista02_attack_pvn	skill_combat	combat.seq	medium	ballista weapon anims
+seq	9463	ballista02_defend	skill_combat	combat.seq	medium	ballista weapon anims
+seq	9464	ballista02_ready	skill_combat	combat.seq	medium	ballista weapon anims
+seq	9467	ballista02_special_attack	skill_combat	combat.seq	medium	ballista weapon anims
+seq	9468	ballista02_special_attack_pvn	skill_combat	combat.seq	medium	ballista weapon anims
+seq	7218	ballista_attack	skill_combat	combat.seq	medium	ballista weapon anims
+seq	14010	ballista_defend_then_die_walkmerge	skill_combat	combat.seq	medium	ballista weapon anims
+seq	14009	ballista_defend_walkmerge	skill_combat	combat.seq	medium	ballista weapon anims
+seq	7556	ballista_special_attack_pvn	skill_combat	combat.seq	medium	ballista weapon anims
+seq	3052	balloon_fall	macro_prison_pete	macro_prison_pete.seq	medium	balloon family prison pete
+seq	3050	balloon_walk2	macro_prison_pete	macro_prison_pete.seq	medium	balloon family prison pete
+seq	12541	bank_crab_enter_shell	interface_bank	bank.seq	medium	near bank_crab_ready
+seq	12539	bank_crab_exit_shell	interface_bank	bank.seq	medium	near bank_crab_ready
+seq	12540	bank_crab_hidden	interface_bank	bank.seq	medium	near bank_crab_ready
+seq	12538	bank_crab_walk	interface_bank	bank.seq	medium	near bank_crab_ready
+seq	13732	bank_heist01	seasonal	seasonal.seq	medium	near leagues echo ids
+seq	2715	banner_bacteria_moves	general	general.seq	low	welcome_screen banner anims
+seq	2716	banner_virus_moves	general	general.seq	low	welcome_screen banner anims
+seq	15236	banshee_update_attack	quests/quest_ragandboneman	ragandboneman.seq	medium	near ids banshee_update
+seq	15237	banshee_update_death	quests/quest_ragandboneman	ragandboneman.seq	medium	near ids banshee_update
+seq	15238	banshee_update_defend	quests/quest_ragandboneman	ragandboneman.seq	medium	near ids banshee_update
+seq	5753	barb_assault_egg_place	minigames/minigame_barbarianassault	barbarianassault.seq	high	barb_assault stem
+seq	3240	barbarian_blunt_block	general	general.seq	low	generic npc block anims
+seq	3239	barbarian_sword_block	general	general.seq	low	generic npc block anims
+seq	3238	barbarian_unarmedblock	general	general.seq	low	generic npc block anims
+seq	907	barberspole_spin	general	general.seq	medium	barberspole loc in many towns
+seq	4188	barrel_fall_play	general	general.seq	low	used by spotanims only
+seq	4187	barrel_fall_spot	general	general.seq	low	used by spotanims only
+seq	8493	basilisk_dead	skill_slayer	slayer.seq	low	basilisk monster
+seq	8502	basilisk_knight_chathead	skill_slayer	slayer.seq	medium	basilisk knight slayer monster
+seq	8500	basilisk_knight_magic	skill_slayer	slayer.seq	medium	basilisk knight slayer monster
+seq	8499	basilisk_knight_melee	skill_slayer	slayer.seq	medium	basilisk knight slayer monster
+seq	3954	battle_tortoise_archer_attack	areas/area_gnome	gnome.seq	high	near ids gnome
+seq	3956	battle_tortoise_archer_mage_attack	areas/area_gnome	gnome.seq	high	near ids gnome
+seq	3957	battle_tortoise_archer_mage_tortoise_attack	areas/area_gnome	gnome.seq	high	near ids gnome
+seq	3958	battle_tortoise_archer_tortoise_attack	areas/area_gnome	gnome.seq	high	near ids gnome
+seq	3955	battle_tortoise_mage_attack	areas/area_gnome	gnome.seq	high	near ids gnome
+seq	3959	battle_tortoise_mage_tortoise_attack	areas/area_gnome	gnome.seq	high	near ids gnome
+seq	7533	bday17_bling	seasonal	seasonal.seq	medium	birthday event anims
+seq	7534	bday17_chacha	seasonal	seasonal.seq	medium	birthday event anims
+seq	7537	bday17_lasso	seasonal	seasonal.seq	medium	birthday event anims
+seq	12084	bday17_lasso_loop	seasonal	seasonal.seq	medium	birthday event anims
+seq	7535	bday17_phone	seasonal	seasonal.seq	medium	birthday event anims
+seq	7536	bday17_style	seasonal	seasonal.seq	medium	birthday event anims
+seq	112	fairy_ready	quests/quest_fairytale2	fairytale2.seq	medium	fairytale2 25 of 33 users
+seq	12083	bday17_style_loop	seasonal	seasonal.seq	medium	birthday event anims
+seq	10035	bday23_balloon_attack	seasonal	seasonal.seq	medium	birthday event anims
+seq	10032	bday23_balloon_idle	seasonal	seasonal.seq	medium	birthday event anims
+seq	10034	bday23_balloon_run	seasonal	seasonal.seq	medium	birthday event anims
+seq	10033	bday23_balloon_walk	seasonal	seasonal.seq	medium	birthday event anims
+seq	10036	bday23_candle_special	seasonal	seasonal.seq	medium	birthday event anims
+seq	10307	beam_360_attack_vfx_01	bosses/boss_dt2	dt2.seq	medium	leviathan vfx near ids
+seq	42	bear_block	general	general.seq	medium	bear family near ids general
+seq	43	bear_ready	general	general.seq	medium	bear family near ids general
+seq	4926	bear_rework_cub_attack	general	general.seq	medium	bear family near ids general
+seq	4930	bear_rework_cub_death	general	general.seq	medium	bear family near ids general
+seq	4928	bear_rework_cub_defend	general	general.seq	medium	bear family near ids general
+seq	4922	bear_rework_ready_cub_grizzly	general	general.seq	medium	bear family near ids general
+seq	4921	bear_rework_ready_grizzly	general	general.seq	medium	bear family near ids general
+seq	13990	bear_rework_run	general	general.seq	medium	bear family near ids general
+seq	37	bear_walk	general	general.seq	medium	bear family near ids general
+seq	38	bear_walkbackwards	general	general.seq	medium	bear family near ids general
+seq	39	bear_walkleft	general	general.seq	medium	bear family near ids general
+seq	40	bear_walkright	general	general.seq	medium	bear family near ids general
+seq	3575	bell_pull_crude	skill_construction	construction.seq	medium	poh bell pull
+seq	3574	bell_pull_posh	skill_construction	construction.seq	medium	poh bell pull
+seq	7643	bgs_special_ornate_player	skill_combat	combat.seq	medium	godsword special anims
+seq	3356	big_final	quests/quest_recipefordisaster	recipefordisaster.seq	medium	near ids recipe for disaster
+seq	2132	big_rockfall	quests/quest_losttribe	losttribe.seq	medium	goblin cave spotanim; near ids
+seq	8935	bim_human_ready	areas/area_camdozaal	camdozaal.seq	high	near ids camdozaal
+seq	345	bird_block	general	general.seq	medium	bird family near general
+seq	11757	bird_flying_update_attack_merge	general	general.seq	medium	bird family near general
+seq	6778	bird_flying_update_death_large_bird	general	general.seq	medium	bird family near general
+seq	6779	bird_flying_update_death_medium_bird	general	general.seq	medium	bird family near general
+seq	6783	bird_lands_on_trap_and_flies_off	skill_hunter	hunter.seq	medium	bird trap hunter
+seq	5172	bird_leavetrap	skill_hunter	hunter.seq	medium	bird trap hunter
+seq	7057	birdhouse_make	skill_hunter	hunter.seq	high	birdhouse making
+seq	8916	birdhouse_make_imcando_hammer	skill_hunter	hunter.seq	high	birdhouse making
+seq	2745	bladewall_cuts	quests/quest_mourningsendparti	mourningsendparti.seq	medium	near ids mourning end
+seq	1133	blessed_saradomin_sword_special_player	skill_combat	combat.seq	medium	godsword special anims
+seq	12491	blood_jaguar_combat_melee	areas/area_varlamore	varlamore.seq	medium	near ids varlamore fauna
+seq	2674	bob_hypnotised_face	quests/quest_atailoftwocats	atailoftwocats.seq	high	bob cat; near ids
+seq	4229	bone_crossbow_bolt_launch	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	dttd bone crossbow
+seq	3355	book_open	interface_book	book.seq	medium	book script among users
+seq	3353	book_chuck	quests/quest_recipefordisaster	recipefordisaster.seq	medium	near ids recipe for disaster
+seq	10167	book_chuck_merge	general	general.seq	low	spotanims of many folders
+seq	3354	book_spin	general	general.seq	low	spotanims of many folders
+seq	10058	booth_appear_default	areas/draynor	draynor.seq	low	makeover booth spotanim
+seq	10059	booth_appear_idle	areas/draynor	draynor.seq	low	makeover booth spotanim
+seq	14538	bork_stunned	areas/area_guthixian_archive	guthixian_archive.seq	low	near ids bork archive
+seq	1435	bossghost_attack	quests/quest_hauntedmine	hauntedmine.seq	high	near ids haunted mine
+seq	1434	bossghost_death	quests/quest_hauntedmine	hauntedmine.seq	high	near ids haunted mine
+seq	1436	bossghost_run	quests/quest_hauntedmine	hauntedmine.seq	high	near ids haunted mine
+seq	9796	boulder_rolling_no_delay	general	general.seq	low	near ids mixed
+seq	3194	bravek_ready	quests/quest_elena	elena.seq	medium	plague city bravek
+seq	3896	brawler_super_attack	minigames/minigame_pestcontrol	pestcontrol.seq	high	brawler near ids pest control
+seq	6870	brawler_teleport	minigames/minigame_pestcontrol	pestcontrol.seq	high	brawler near ids pest control
+seq	4249	brew_bitternut_caught	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	4250	brew_bitternut_human_caught	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	4248	brew_bitternut_thrown	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	4253	brew_bitternut_tree_climb	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	4255	brew_bucket_throw	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	1689	flip	quests/quest_theslugmenace	theslugmenace.seq	high	slugmenace puzzle script
+seq	4258	brew_fire_starter	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	4254	brew_human_steam_pump	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	4238	brew_use_barley	minigames/minigame_trouble_brewing	trouble_brewing.seq	medium	brew_ stem; near ids trouble brewing
+seq	11740	brewing_fill_keg	quests/quest_forgettabletale	forgettabletale.seq	medium	near ids brewing_ forgettable tale
+seq	7277	briefcase_open	general	general.seq	low	used by spotanim only
+seq	7549	bring_dead_nechryarch	skill_magic	magic.seq	low	bring dead spell
+seq	174	brownimp_appear	general	general.seq	medium	imp family near general
+seq	175	brownimp_disappear	general	general.seq	medium	imp family near general
+seq	173	brownimp_grab	general	general.seq	medium	imp family near general
+seq	3348	brulee_cooking	quests/quest_recipefordisaster	recipefordisaster.seq	high	brulee rfd
+seq	6725	brut_angry_spirit_appear	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6724	brut_ascending_spirit	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6721	brut_bow_firemaking_spotanim	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6722	brut_dragon_casting	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6702	brut_human_knifeuse	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6712	brut_human_smithing	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	8948	brut_human_smithing_imcando_hammer	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6713	brut_player_firemaking_aide_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6720	brut_player_firemaking_daganoth_bow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6719	brut_player_firemaking_magic_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6717	brut_player_firemaking_maple_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6715	brut_player_firemaking_oak_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6714	brut_player_firemaking_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6716	brut_player_firemaking_willow_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6718	brut_player_firemaking_yew_shortbow	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6709	brut_player_hand_fishing_end_blank	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6705	brut_player_hand_fishing_end_shark_2	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6706	brut_player_hand_fishing_end_shark_1	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6707	brut_player_hand_fishing_end_swordfish_1	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6708	brut_player_hand_fishing_end_swordfish_2	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6710	brut_player_hand_fishing_end_tuna_1	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6711	brut_player_hand_fishing_end_tuna_2	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6704	brut_player_hand_fishing_ready	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	6703	brut_player_hand_fishing_start	quests/quest_barbariantraining	barbariantraining.seq	medium	brut_ barbarian training anims
+seq	13168	bt_crystal_resonance_attack_01	sailing	sailing.seq	high	boat trial vfx; near ids sailing
+seq	13169	bt_crystal_resonance_attack_01_nosound	sailing	sailing.seq	high	boat trial vfx; near ids sailing
+seq	13165	bt_sailing_boats_helm_kandarin_1x3_crystal_spawn_vfx	sailing	sailing.seq	high	boat trial vfx; near ids sailing
+seq	13166	bt_sailing_boats_helm_kandarin_2x5_crystal_spawn_vfx	sailing	sailing.seq	high	boat trial vfx; near ids sailing
+seq	13167	bt_sailing_boats_helm_kandarin_3x8_crystal_spawn_vfx	sailing	sailing.seq	high	boat trial vfx; near ids sailing
+seq	13164	bt_vfx_crystal_mote_idle_01	sailing	sailing.seq	high	boat trial vfx; near ids sailing
+seq	6861	bubbling_beans	general	general.seq	low	near ids general

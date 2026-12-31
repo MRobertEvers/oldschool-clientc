@@ -7,7 +7,7 @@ CS2VM2 is a yield-capable Jagex CS2 bytecode interpreter aligned with
 **Lineage:** `tools/interfacex` → `v1/vm/cs2vmx` → `src/cs2vm2`
 
 The production C client's scheduler and atomic frame-publication contract are
-documented in [CS2 execution and frame settlement](../../docs/CS2_EXECUTION.md).
+documented in [CS2 execution and frame settlement](../../docs/archive/2026-08/CS2_EXECUTION.md).
 
 The interpreter executes VM opcodes (arithmetic, control flow, stack ops) directly.
 Anything that touches game state — inventory, vars, UI widgets, models, async loads —
@@ -20,9 +20,13 @@ is delegated to a single host callback (`CS2VM2_HostExec_Fn`).
 | `cs2vm2.h` / `cs2vm2.c` | Public API and interpreter (~6.5k lines) |
 | `cs2vm2_host.h` | `CS2VM_HostRequest` union and `CS2VM2_HostExec_Fn` |
 | `cs2vm2_script.h` / `.c` | Decoded clientscript container (`CS2VM2_Script`) |
+| `cs2vm2_jit.h` / `.c` | The load-time jit: build, serialize, validate, copy and free a script's overlay |
+| `cs2vm2_jit_internal.h` | VM-private: `struct CS2VM2_Jit`, `cs2vm2_run_op_at`, the fused shapes |
+| `cs2vm2_fast_cases.inc` | The loop's cases for the FAST instructions |
+| `cs2vm2_jit_cases.inc` | The loop's cases for the JIT-section instructions |
 | `cs2vm2_trigger_args.h` / `.c` | Parse SETON* hook stack layout (`CS2VM2_TriggerArgsParse`) |
 | `cs2vm2_strpool.h` / `.c` | Per-thread string pool backing every VM string (`CS2VM2_StrPool`) |
-| `cs2_opcode.h` | Generated opcode constants |
+| `cs2_opcode.h` | The VM's instruction set, `enum CS2_Op` (generated; its header comment gives the three ranges) |
 | `cs2_opcode_meta.c` / `.h` | Operand kind and VM-vs-host dispatch metadata |
 | `cs2vm2_opcode_stack.gen.h` | Per-opcode int/str stack push/pop deltas |
 | `gen_opcode_stack.py` | Regenerates `cs2vm2_opcode_stack.gen.h` |
@@ -37,7 +41,7 @@ CS2VM2 splits shared host state from per-execution thread state:
 
 ```mermaid
 flowchart LR
-  CS2VM2["CS2VM2\nhost_exec, user\nthreads[4]"]
+  CS2VM2["CS2VM2\nhost_exec, user\nthreads[1]"]
   T0["CS2VM2_Thread\nstacks, frames, arrays"]
   Host["HostExec_Fn"]
   CS2VM2 --> T0
@@ -51,8 +55,16 @@ flowchart LR
 |-------|---------|
 | `host_exec` | Single callback for all world/UI ops |
 | `user` | Opaque host userdata (`CS2VM_USER(thread)` reads this) |
-| `threads[4]` | Fixed pool of execution contexts |
+| `threads[1]` | The execution context. One per block — see below |
 | `thread_count` | Set to `CS2VM2_MAX_THREADS` by `CS2VM2_Init` |
+
+`CS2VM2_MAX_THREADS` is 1, and concurrency is one script per *block* rather
+than per slot: `CS2VM2_ThreadMain` and `CS2VM2_Run` both hand out `threads[0]`,
+and a script that nests — awaits a load while another starts — acquires its own
+VM from the free list in `cs2vm2.c`. This was 4, which cost every script 4x the
+per-thread setup and teardown (`CS2VM2_Init` and `CS2VM2_Free` walk
+`thread_count`, and the pool parks torn-down blocks) over three slots no code
+could address. See the comment on the constant before raising it.
 
 ### `CS2VM2_Thread` (execution context)
 
@@ -70,6 +82,7 @@ Each thread is a self-contained interpreter state (formerly all of `CS2VMX`):
 | `canvas_w` / `canvas_h` | Host-provided canvas size for viewport ops |
 | `yield_halt_*` | Tracks cooperative yields per opcode site |
 | `last_error_*` | Diagnostics when `RunScript` returns `ERROR` |
+| `cycles_run` | Instructions run by every `RunScript` on this thread (one add per return); tests and the replay rig compare it |
 
 ### `CS2VM2_Frame` (call frame)
 
@@ -85,7 +98,63 @@ Each thread is a self-contained interpreter state (formerly all of `CS2VMX`):
 
 Populated by the external decoder. Holds `opcodes`, `int_operands`,
 `string_operands`, switch tables, and argument/local counts. Use
-`CS2VM2_ScriptInit` / `CS2VM2_ScriptFree` for lifecycle.
+`CS2VM2_ScriptInit` / `CS2VM2_ScriptFree` for lifecycle. `jit` is the
+load-time overlay (below), NULL when the script runs its `prepared_ops`.
+
+## The load-time jit
+
+Design: [`docs/archive/2026-11/CS2_JIT.md`](../../docs/archive/2026-11/CS2_JIT.md). API: `cs2vm2_jit.h`.
+
+A script keeps its opcodes (canonical instructions, `enum CS2_Op`, translated
+once from its dialect's wire ids) and operands exactly as they were loaded (the
+owner's ruling, 2026-11-22: "the packing of the script should be as it appears
+in the cache"). The loop runs a second array, `script->run_ops`, `op_count + 1`
+instructions long: `prepared_ops`, made by `CS2VM2_ScriptPrepare` (each pc's
+own instruction, `RUN_HANDLER` where a FAST int branch leaves the script,
+`END_OF_SCRIPT` at `op_count`), or, when one is built or attached, the jit's
+**overlay**, `script->jit`: the same, with an instruction of the JIT section
+(`cs2_opcode.h`, from `CS2_OP_JIT_FIRST`) where the jit proved more:
+
+| instruction | meaning |
+|------|---------|
+| `PUSH_INT_LOCAL_DECLARED` / `POP_INT_LOCAL_DECLARED` | push / pop a declared local (below `local_int_count`), no range or mark test |
+| `PUSH_CONSTANT_STRING_PRESENT` | push the script's constant string by pointer |
+| `PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD__POP_INT_LOCAL` and 23 more | a fused group of 2-4 instructions starting at this pc (`g_cs2vm2_jit_shapes`) |
+
+Inner pcs of a group keep their own instruction, so a branch into the middle
+of a group lands on a valid entry. There is one loop, `cs2vm2_run_script_body`:
+it switches on `run_ops[pc]`. FAST and JIT-section instructions are its cases;
+a GENERAL instruction is the default, which calls its handler from inside the
+loop; the stack top and pc are written back before the call and read again
+after it.
+
+What keeps it equivalent to the plain VM:
+
+- each fused group checks, before it touches anything, that the int stack
+  holds what it needs and has room for its peak, and that the cycle limit
+  cannot fall inside it; otherwise the handler runs its first instruction
+  alone. A group of k counts k cycles.
+- no group contains an instruction that can fail, yield or ask the host.
+- `CS2VM2_PushCallScript` sizes every frame's int locals to the script's
+  declared count (when `0 < n <= CS2VM_MAX_LOCALS`), which is what lets `LD`,
+  `PD` and the groups skip the tests.
+- `PUSH_CONSTANT_STRING` pushes the script's own pointer on both paths, so
+  **nothing may write through a string it popped**: `UPPERCASE` and
+  `LOWERCASE` allocate their result, and a host must treat request strings
+  as read-only. A debug build re-hashes a script's constants in
+  `CS2VM2_JitFree` and asserts they did not change.
+- a traced or profiled run gives every instruction to its handler and runs
+  no loop case.
+
+Who calls what: the HOST builds (`CS2VM2_JitBuild`) or attaches a cached blob
+(`CS2VM2_JitAttachBlob`, which re-proves every byte against the script, so no
+blob can send the loop out of range), only while no frame references the
+script. The VM side does no IO, reads no environment and takes no clock.
+`cs2vm2.c` reads the overlay through struct fields only, so the test links
+that compile it without `cs2vm2_jit.c` still link. The overlay numbering,
+shapes, blob layout, hash and fingerprint are frozen under
+`CS2VM2_JIT_FORMAT_VERSION`; `test-cs2-jit` (shapes, limits, blob, strings)
+pins them.
 
 ## How execution works
 
@@ -122,13 +191,12 @@ total.
 
 `CS2VM2_RunScript` runs a fetch-decode-execute loop on the current thread:
 
-1. Read `opcode`, `operand`, and optional `str_operand` from the top frame's script at `pc`.
-2. Save a **yield checkpoint** (stack tops, frame count, component IDs, frame snapshots).
-3. Dispatch to `CS2VM2_RunOp` — VM opcodes execute inline; host opcodes call `thread->vm->host_exec(thread, &request)`.
-4. On `OK`: advance and continue (up to `CS2VM_MAX_CYCLES` = 1,000,000).
-5. On `YIELD`: restore the checkpoint (rollback stack/frames/pc) and return to the host.
-6. On `ERROR`: record `last_error_opcode` / `last_error_pc` / `last_error_script_id` and return.
-7. On `DONE` / empty frame stack: script finished.
+1. Switch on the script's run array at `pc` (`script->run_ops`, built at load). A FAST or JIT-section instruction runs as a case of the loop.
+2. A GENERAL instruction (the default) is the `opcode`; read `operand` and `str_operand`, and dispatch to `CS2VM2_RunOp` — VM opcodes execute inline; host opcodes ask through `CS2VM2_Ask`, which calls `thread->vm->host_exec(thread, &request)`. Nothing is saved first.
+3. On `OK`: advance and continue (up to `CS2VM_MAX_CYCLES` = 1,000,000).
+4. On `YIELD`: the instruction has put back what it took (below); the loop steps `pc` back and returns to the host.
+5. On `ERROR`: record `last_error_opcode` / `last_error_pc` / `last_error_script_id` and return.
+6. On `DONE` / empty frame stack: script finished.
 
 ### Exec result codes
 
@@ -142,41 +210,38 @@ total.
 ### Yield and checkpoint semantics
 
 When a host opcode needs async work (load script, sprite, font, model, config, etc.),
-the host returns `CS2VM_EXECNO_YIELD`. The interpreter **rolls back** stack tops,
-frame count, and `pc` to the checkpoint saved before that opcode ran.
+the host returns `CS2VM_EXECNO_YIELD`. Nothing was saved before the opcode ran: **the
+instruction restores the stacks itself.** Its implementation counts what it pops in a
+local (`struct CS2VM2_Took`, `CS2VM2_TakeInt` / `_TakeStr` / `_TakeLong` in place of
+the pops) and hands the count to `CS2VM2_Ask`, which moves the tops back by it when
+the host is not ready. A pop does not erase, so the values are still there. The loop
+then steps `pc` back.
 
-**Critical rule:** while handling a yield, the host must **not** partially mutate
-VM stacks or frames. After external work completes, call `CS2VM2_RunScript` again —
-the same opcode re-executes from scratch.
+**Critical rule:** a host function decides it must yield before it changes anything.
+The db commands pop their own arguments before they can know, so they count them the
+same way and call `CS2VM2_YieldRestore` before returning the yield. After external
+work completes, call `CS2VM2_RunScript` again — the same opcode re-executes from
+scratch.
+
+A debug build asserts the count at every ask, and stops at a yield that left a stack
+top or the active/dot component anywhere but where the instruction began. A release
+build checks nothing. `make -C src check-cs2-yield` checks the same rule in the source.
 
 The `yield_halt_*` fields detect double-yields at the same opcode site (error).
 
 #### Rolling back mutations to persistent VM fields
 
-The checkpoint is deliberately **pointer-only** — it restores stack tops, `frame_sp`,
-`pc`, and the component IDs, and copies nothing. That keeps the per-opcode cost near
-zero, which matters because it runs on *every* opcode.
-
-That is sufficient for the stacks (rolling the top back logically discards the
-values), but not for fields that live outside them — an array cell, for instance.
+Putting the count back is sufficient for the stacks (moving a top back restores
+the values), but not for fields that live outside them — an array cell, for instance.
 An opcode that writes such a field and *then* yields would leave the write applied,
 and re-executing the opcode on resume would apply it a second time.
 
-Opcodes that mutate persistent VM fields therefore **opt in** to rollback by routing
-the write through a tracked mutator rather than assigning directly:
-
-```c
-/* instead of: vm->arrays[slot].values[index] = value; */
-CS2VM2_ArrayStore(vm, slot, index, value);
-```
-
-`CS2VM2_ArrayStore` records `(slot, index, old_value)` in `thread->undo_log` before
-writing. `undo_log_len` is reset at each opcode boundary, so the log only ever holds
-the in-flight opcode's mutations; on yield the restore walks it backwards and undoes
-them. Opcodes that touch no persistent field append nothing and pay nothing.
-
-Add new tracked mutators the same way when an opcode gains a persistent side effect
-— do not widen the checkpoint into a bulk snapshot.
+An opcode that would write such a field and then ask the host must ask first, or
+take its own write back before it answers the yield: an instruction that yields
+restores what it changed itself (`struct CS2VM2_Took` in `cs2vm2.h` is how the
+stacks are restored; a debug build stops at a yield that left them moved). No
+opcode writes an array cell before it asks today, and the undo log that covered the
+case (`CS2VM2_ArrayStore`) had no caller and was removed with the yield mark.
 
 ### Active vs dot component
 
@@ -205,7 +270,7 @@ The host fills these when pushing hook arguments before `PushCallScript`.
 
 ### GOSUB / RETURN
 
-- `GOSUB_WITH_PARAMS` yields `CS2VM_HOST_REQUEST_PUSHSCRIPT`; the host looks up the
+- `GOSUB_WITH_PARAMS` yields `CS2VM_HOST_REQUEST_GOSUB_WITH_PARAMS`; the host looks up the
   callee script and calls `CS2VM2_PushCallScript`.
 - `RETURN` pops the frame and leaves return ints on the shared stack for the caller.
 
@@ -264,12 +329,13 @@ Register via `CS2VM2_BindHost(&vm, user, MyHostExec)`.
 ### Host responsibilities
 
 1. **Dispatch on `request->kind`** — switch over `CS2VM_HostRequestKind` and read
-   the matching payload from `request->u`.
+   fields directly from the identically named arm, `request->u.<OPCODE>.<field>`.
 2. **Return an exec code** — `CS2VM_EXECNO_OK`, `CS2VM_EXECNO_YIELD`, or
    `CS2VM_EXECNO_ERROR`.
 3. **Push results for getters** — use `CS2VM2_PushInt` / `CS2VM2_PushStr` on success.
-4. **Handle `PUSHSCRIPT`** — look up `request->u.push_script.script_id`, decode if
-   needed, call `CS2VM2_PushCallScript`.
+4. **Handle `GOSUB_WITH_PARAMS`** — look up
+   `request->u.GOSUB_WITH_PARAMS.script_id`, decode if needed, call
+   `CS2VM2_PushCallScript`.
 5. **Respect yield semantics** — on `YIELD`, do not touch VM stacks/frames; re-enter
    `RunScript` after async work.
 6. **Provide canvas size** — set `thread->canvas_w` / `thread->canvas_h` before
@@ -277,27 +343,31 @@ Register via `CS2VM2_BindHost(&vm, user, MyHostExec)`.
 7. **Access host state** — `CS2VM_USER(thread)` casts `thread->vm->user` to your
    host struct.
 
-### Request categories
+### Request kinds
 
-All request kinds are declared in `cs2vm2_host.h`. Grouped by domain:
+All request kinds are declared through `cs2vm2_host_request_kinds.def` in numeric
+CS2 opcode order. Every hosted opcode has its own identically named request kind,
+named struct, and union arm, and the kind has the opcode's numeric value. Fields
+live directly in the exact request struct. Shared behavior helpers take scalar
+values; requests are never folded into generic categories or reinterpreted through
+a shared layout. For example, `CC_SETTEXT` and `IF_SETTEXT` remain distinct structs
+throughout dispatch and yielding.
 
 | Category | Examples | Host does |
 |----------|----------|-----------|
-| **Script control** | `PUSHSCRIPT` | Push callee via `CS2VM2_PushCallScript` |
-| **Inventory** | `INVS_GET_SIZE`, `INVS_GET_OBJ`, `INVS_GET_NUM`, `INVS_GET_TOTAL` | Read container slots, push results |
-| **Vars** | `VARS_READ_VARP`, `VARS_READ_VARBIT`, `VARS_READ/WRITE_VARC_*` | Read/write game vars, push values |
-| **Enum** | `ENUM_LOOKUP`, `ENUM_GETOUTPUTCOUNT` | Config enum table access |
+| **Script control** | `GOSUB_WITH_PARAMS` | Push callee via `CS2VM2_PushCallScript` |
+| **Inventory** | `INV_SIZE`, `INV_GETOBJ`, `INV_GETNUM`, `INV_TOTAL` | Read container slots, push results |
+| **Vars** | `PUSH_VAR`, `PUSH_VARBIT`, `PUSH/POP_VARC_*` | Read/write game vars, push values |
+| **Enum** | `ENUM`, `ENUM_STRING`, `ENUM_GETOUTPUTCOUNT` | Config enum table access |
 | **CC (child component)** | `CC_CREATE`, `CC_SETPOSITION`, `CC_SETTEXT`, `CC_SETOBJECT`, `CC_GET*`, `CC_SETON*` | Create/update/query dynamic child widgets |
 | **IF (interface)** | `IF_SETPOSITION`, `IF_SETTEXT`, `IF_SETON*`, `IF_GET*`, `IF_FIND` | Update/query interface layers |
-| **Widget extras** | `WIDGET_SET_MODEL`, `WIDGET_SET_ARC`, `WIDGET_INPUT_INT`, … | Model, arc, fill, input field ops |
-| **Tree navigation** | `CC_FINDROOT`, `CC_CHILDREN_FIND`, `IF_CHILDREN_FIND` | Walk component hierarchies |
-| **Object config** | `OC_PARAM`, `OC_NAME`, `OC_INT_PARAM` | Item/object definition lookups |
+| **Tree navigation** | `CC_CHILDREN_FIND_COUNT`, `CC_CHILDREN_FINDNEXT`, `IF_CHILDREN_FIND` | Walk component hierarchies |
+| **Object config** | `OC_PARAM`, `OC_NAME`, `OC_COST`, `OC_STACKABLE` | Item/object definition lookups |
 | **Misc** | `CLIENTCLOCK`, `STRUCT_PARAM`, `PARAHEIGHT`, `PARAWIDTH` | Clock, struct params, text layout |
 
-Reference implementations (still on the CS2VMX API) live in `v1/games/`:
-
-- `GameRunescape_CS2HostExec` — `v1/games/runescape_cs2_host.c`
-- `GameInterfaceEditor_CS2HostExec` — `v1/games/game_interface_editor_cs2_host.c`
+Reference implementations on the older CS2VMX API were removed with `v1/`; read
+them from git history (`git show 2844c3c6d:v1/games/runescape_cs2_host.c`,
+`v1/games/game_interface_editor_cs2_host.c`).
 
 ### Debugging
 
@@ -343,12 +413,39 @@ must write `arr[32]=64` — the VM emitted `arr[64]=32`.
 sort does yield mid-way (on `oc_param` loading `spell_levelreq`), which looks damning.
 Snapshotting and restoring *all* candidate state across the yield — frame locals, the
 whole array, the int-stack values — changed nothing, which is what finally exonerated
-it. `CS2VM2_ArrayStore` and the undo log came out of that investigation and are kept:
-they close a real (if latent) replay hole, but they were not this bug.
+it. `CS2VM2_ArrayStore` and an undo log came out of that investigation; nothing ever
+called them, and they were removed when yields stopped taking a mark (2026-11-24).
 
 **Lesson.** For any stack opcode taking two same-typed operands, verify the pop order
 against real bytecode rather than intuition — a transposition is silent on symmetric
 data and can lurk indefinitely.
+
+## Dialects
+
+A cache spells commands by **wire id**; the VM runs **canonical
+instructions** (`enum CS2_Op`). A dialect (`cs2vm2_dialect.h`, generated into
+`cs2vm2_dialects.gen.inc` from `tools/cs2_gen_opcodes/canonical.py`) is the
+complete table from one era's wire ids to them, applied once at load;
+`CS2_DialectForCache` (`src/engine/cs2_opcode_dialect.c`) picks it per cache
+profile.
+
+| dialect | caches | what differs |
+|---|---|---|
+| `OSRS_243` | OldSchool from rev 243 | as `OSRS`, and `MOBILE_KEYBOARDSHOWSTRING_V2` |
+| `OSRS` | OldSchool 231-242, and an unknown revision | the native one: `CC_CREATE_V2`, handle arrays |
+| `OSRS_230` | OldSchool rev 230 | `CC_CREATE_V2`, numbered arrays (`_V1`) |
+| `OSRS_229` | OldSchool through rev 229 | `CC_CREATE_V1`, numbered arrays |
+| `OSRS_1` | OldSchool rev 1 on dat2 (the 2013 launch build) | only the 312 commands its client implements; `CC_CREATE_V1`, numbered arrays, the `_V1` of `CC_/IF_SETPOSITION`, `CC_/IF_SETSIZE`, `SOUND_SONG`, `FRIEND_/IGNORE_GETNAME`, `CHAT_SENDPUBLIC`, `CHAT_GETHISTORYLENGTH`, and the `OSRS1_` chat-history reads at 5003/5004/5010/5011 |
+| `RS2_634` | RS2 on dat2 | `SWITCH` at 51, `STRUCT_PARAM` at 4500, the `RS2_` commands |
+
+A command whose stack shape changed between eras is a **versioned family**
+(`_V1`, `_V2`): every version asks the family's one host request kind, and the
+host tells them apart by the request's `opcode` field where it has one. A
+different command at a wire id a later era also spells gets its own section
+(`RS2_`, `OSRS1_`, each a group of its own after the general range). Any id a
+dialect does not define loads as `UNDEFINED_WIRE_ID`.
+`make -C src test-cs2-dialect-osrs1` checks the launch dialect against every
+script of `cache.osrs1` (load, a static stack check, three scripts run).
 
 ## Opcode table regeneration
 
@@ -371,8 +468,8 @@ python3 tools/cs2_gen_opcodes/gen_opcodes.py
 
 ## Relation to v1/vm
 
-Production consumers (game hosts, tests, tools) still compile against `v1/vm`
-(`cs2vmx.c`, `CS2VMX_*` API). This folder is the threaded rename/port:
+`v1/vm` (`cs2vmx.c`, `CS2VMX_*` API) was the predecessor, removed with `v1/`.
+This folder is the threaded rename/port:
 
 | v1/vm (CS2VMX) | src/cs2vm2 (CS2VM2) |
 |----------------|---------------------|

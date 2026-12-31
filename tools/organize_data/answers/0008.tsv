@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	97	ghost5_unaggressive	stay	-	medium	generic ghosts; no placement
+obj	873	mithril_knife_p	skill_combat	combat.obj	medium	lostcity skill_combat weapons/armour
+npc	98	ghost6_unaggressive	stay	-	medium	generic ghosts; no placement
+npc	99	ghost7_unaggressive	stay	-	medium	generic ghosts; no placement
+npc	472	ghost8_unaggressive	stay	-	medium	generic ghosts; no placement
+npc	93	ghost_unaggressive	stay	-	medium	generic ghosts; no placement
+npc	2098	giant	npc	npc.npc	low	generic hill giant; many areas
+npc	2099	giant2	npc	npc.npc	low	generic hill giant; many areas
+npc	2100	giant3	npc	npc.npc	low	generic hill giant; many areas
+npc	2101	giant4	npc	npc.npc	low	generic hill giant; many areas
+npc	2102	giant5	npc	npc.npc	low	generic hill giant; many areas
+npc	2103	giant6	npc	npc.npc	low	generic hill giant; many areas
+npc	15436	giant_ant	stay	-	medium	generic creature; no home evidence
+npc	15437	giant_ant_soldier	stay	-	medium	generic creature; no home evidence
+npc	5318	giant_eagle_winged_lasso_desert	quests/quest_eaglepeak	eaglepeak.npc	low	eagle lasso; eagles peak
+npc	5319	giant_eagle_winged_lasso_jungle	quests/quest_eaglepeak	eaglepeak.npc	low	eagle lasso; eagles peak
+npc	5320	giant_eagle_winged_lasso_polar	quests/quest_eaglepeak	eaglepeak.npc	low	eagle lasso; eagles peak
+npc	8700	giant_frog_nodrops	areas/lumbridge	lumbridge.npc	low	placed lumbridge swamp
+npc	15441	giant_leech	stay	-	medium	generic creature; no home evidence
+npc	15440	giant_mosquito	stay	-	medium	generic creature; no home evidence
+npc	14424	giant_rockcrab_crypt_of_tonali	areas/area_varlamore	varlamore.npc	low	crypt of tonali; varlamore
+npc	2262	giant_rockcrab_hidden	stay	-	medium	generic creature; no home evidence
+npc	5941	giant_rockcrab_hidden_deeper	stay	-	medium	generic creature; no home evidence
+npc	15425	giant_toad	stay	-	medium	generic creature; no home evidence
+npc	15427	giant_toad_brown	stay	-	medium	generic creature; no home evidence
+npc	15426	giant_toad_yellow	stay	-	medium	generic creature; no home evidence
+npc	15438	giant_wasp	stay	-	medium	generic creature; no home evidence
+npc	15439	giant_wasp_red	stay	-	medium	generic creature; no home evidence
+npc	2856	giantrat	areas/lumbridge	lumbridge.npc	low	placed lumbridge swamp mostly
+npc	2862	giantrat1	stay	-	medium	generic creature; no home evidence
+npc	83	giantskeleton2	stay	-	medium	generic creature; no home evidence
+npc	11227	gim_boar	stay	-	medium	generic creature; no home evidence
+npc	11226	gim_boar_killer	stay	-	medium	generic creature; no home evidence
+npc	6094	gnome	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+obj	1161	adamant_full_helm	skill_combat	combat.obj	medium	lostcity skill_combat weapons/armour
+npc	6097	gnome_archer	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	4913	gnome_brimstail	quests/quest_theeyesofglouphrie	eyeglo.npc	medium	eyes of glouphrie cast; scripts
+npc	11430	gnome_brimstail_1op	quests/quest_theeyesofglouphrie	eyeglo.npc	medium	eyes of glouphrie cast; scripts
+npc	11431	gnome_brimstail_2op	quests/quest_theeyesofglouphrie	eyeglo.npc	medium	eyes of glouphrie cast; scripts
+npc	4914	gnome_brimstail_cutscene	quests/quest_theeyesofglouphrie	eyeglo.npc	medium	eyes of glouphrie cast; scripts
+npc	6098	gnome_driver	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	4645	gnome_glouphrie	quests/quest_theeyesofglouphrie	eyeglo.npc	medium	eyes of glouphrie cast; scripts
+npc	15	gnome_gulluck	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	16	gnome_heckelfunch	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	12	gnome_hudo	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6099	gnome_mage	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	4644	gnome_oaknock	quests/quest_theeyesofglouphrie	eyeglo.npc	medium	eyes of glouphrie cast; scripts
+npc	14	gnome_rometti	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6100	gnome_tortoise_commander	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6101	gnome_tortoise_trainer	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	2657	gnome_waiter	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6085	gnomeballer	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3155	gnomeballer_green	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3156	gnomeballer_green_withball	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3147	gnomeballer_orange	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3149	gnomeballer_orange_tackled	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3150	gnomeballer_orange_tackled2	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3148	gnomeballer_orange_withball	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3143	gnomeballer_red	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3145	gnomeballer_red_tackled	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3146	gnomeballer_red_tackled2	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3144	gnomeballer_red_withball	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3151	gnomeballer_yellow	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3153	gnomeballer_yellow_tackled	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3154	gnomeballer_yellow_tackled2	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	3152	gnomeballer_yellow_withball	minigames/game_gnomeball	gnomeball.npc	high	lostcity gnomeball; placed grand tree
+npc	6084	gnomebanker	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+obj	1241	steel_spear	skill_combat	combat.obj	medium	lostcity skill_combat weapons/armour
+npc	6079	gnomechild	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6078	gnomechildblue	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6077	gnomechildgreen	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6086	gnomefemale	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6087	gnomefemale_dskinned	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6081	gnomekingsguard	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6082	gnomekingsguard2	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6083	gnomeshopkeeper	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	6080	gnometrainer	areas/area_gnome	gnome.npc	high	lostcity area_gnome; scripts; placed
+npc	10447	gnormadium_avlafrim_al_kharid	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	10451	gnormadium_avlafrim_ape	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	7517	gnormadium_avlafrim_glider	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	10445	gnormadium_avlafrim_grandtree	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	10446	gnormadium_avlafrim_karamja	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	10448	gnormadium_avlafrim_varrock	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	10450	gnormadium_avlafrim_whitewolf	areas/area_gnome	gnome.npc	low	gnome glider pilot; many places
+npc	662	goblin_green_soldier_2	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	663	goblin_green_soldier_3	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	666	goblin_green_soldier_6	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	3048	goblin_green_soldier_1	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	677	goblin_greenarmour	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	655	goblin_red_soldier_2	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	657	goblin_red_soldier_4	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	660	goblin_red_soldier_7	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	3047	goblin_red_soldier_1	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	674	goblin_red_soldier_underground	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	678	goblin_redarmour	areas/area_falador	falador.npc	high	goblin village; scripts falador; lostcity
+npc	3029	goblin_unarmed_melee_1	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+npc	3030	goblin_unarmed_melee_2	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+npc	3031	goblin_unarmed_melee_3	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+npc	3032	goblin_unarmed_melee_4	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+npc	3033	goblin_unarmed_melee_5	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+obj	1315	mithril_2h_sword	skill_combat	combat.obj	medium	lostcity skill_combat weapons/armour
+npc	3034	goblin_unarmed_melee_6	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+npc	3035	goblin_unarmed_melee_7	areas/lumbridge	lumbridge.npc	medium	placed lumbridge goblins
+npc	3134	godwars_ancient_imp	areas/area_godwars	godwars.npc	high	stem godwars; scripts; placed
+npc	3138	godwars_bloodveld	areas/area_godwars	godwars.npc	high	stem godwars; scripts; placed
+npc	2836	golem	quests/quest_golem	golem.npc	medium	name golem quest; scripts
+npc	2991	goopy_bloop	stay	-	medium	event transmog; no home evidence
+npc	2990	goopy_snake	stay	-	medium	event transmog; no home evidence
+npc	12597	goose_transmog	stay	-	medium	event transmog; no home evidence
+npc	4219	gossipy_man	quests/quest_kingsransom	kingsransom.npc	high	scripts and dbrow kingsransom
+npc	11407	gotr_abyssal_leech	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11405	gotr_abyssal_pyramid	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11406	gotr_abyssal_walker	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11418	gotr_barrier_npc_tier1	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11420	gotr_barrier_npc_tier2	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11422	gotr_barrier_npc_tier3	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11424	gotr_barrier_npc_tier4	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11419	gotr_barrier_npc_tier1_large	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11421	gotr_barrier_npc_tier2_large	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11423	gotr_barrier_npc_tier3_large	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11425	gotr_barrier_npc_tier4_large	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11403	gotr_great_guardian	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11414	gotr_guardian_air	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11413	gotr_guardian_blood	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11411	gotr_guardian_chaos	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11412	gotr_guardian_death	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11416	gotr_guardian_earth	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11417	gotr_guardian_fire	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11408	gotr_guardian_mind	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	11415	gotr_guardian_water	minigames/minigame_gotr	gotr.npc	medium	stem gotr; guardians of the rift
+npc	4063	grail_crone	quests/quest_grail	quest_grail.npc	high	lostcity quest_grail; scripts
+npc	4075	grandpa_jack	quests/quest_fishingcompo	quest_fishingcompo.npc	medium	scripts fishingcompo; seers
+npc	7180	grandtree_anita	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+obj	1389	magic_staff	skill_combat	combat.obj	medium	lostcity skill_combat weapons/armour
+npc	1431	grandtree_femi	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	1424	grandtree_glough	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	1426	grandtree_glough_sabateur	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	2061	grandtree_glough_visible	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	1422	grandtree_hazelmere	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	13610	grandtree_hazelmere_multi	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	4647	grandtree_hazelmere_young	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	1423	grandtree_narnode	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	8020	grandtree_narnode_2ops	quests/quest_grandtree	quest_grandtree.npc	high	stem grandtree; lostcity; scripts
+npc	14852	great_conch_hermit_crab	areas/area_great_conch	great_conch.npc	medium	stem great_conch; island family
+npc	14855	great_conch_hermit_crab_inactive_east	areas/area_great_conch	great_conch.npc	medium	stem great_conch; island family
+npc	14853	great_conch_hermit_crab_inactive_north	areas/area_great_conch	great_conch.npc	medium	stem great_conch; island family
+npc	14854	great_conch_hermit_crab_inactive_south	areas/area_great_conch	great_conch.npc	medium	stem great_conch; island family
+npc	14856	great_conch_hermit_crab_inactive_west	areas/area_great_conch	great_conch.npc	medium	stem great_conch; island family
+npc	2026	greater_demon2	npc	npc.npc	low	generic monster; many areas
+npc	2027	greater_demon3	npc	npc.npc	low	generic monster; many areas
+npc	2028	greater_demon4	npc	npc.npc	low	generic monster; many areas
+npc	2029	greater_demon5	npc	npc.npc	low	generic monster; many areas
+npc	2030	greater_demon_strongholdcave_1	npc	npc.npc	low	generic monster; many areas
+npc	2031	greater_demon_strongholdcave_2	npc	npc.npc	low	generic monster; many areas
+npc	2032	greater_demon_strongholdcave_3	npc	npc.npc	low	generic monster; many areas
+npc	13010	green_dragon_myth_guild	npc	dragon.npc	medium	dragon family; slayer
+npc	13488	green_dragon_myth_guild_2	npc	dragon.npc	medium	dragon family; slayer
+npc	4365	grew	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	scripts itwatchtower; ogre
+npc	9697	grigor_rasputin	skill_thieving	thieving.npc	low	pickpocket_vyre dbrow
+npc	4777	grillknight	quests/quest_blackknight	quest_blackknight.npc	high	lostcity blackknight; scripts
+npc	5133	grim_gnome_cage	stay	-	medium	weak name hint only
+npc	5130	grim_gnome_incage_1	stay	-	medium	weak name hint only
+npc	5132	grim_gnome_incage_3	stay	-	medium	weak name hint only
+npc	13029	grimy_lizard	stay	-	medium	
+npc	6771	grinder_drew	areas/area_desert	desert.npc	low	placed desert only
+npc	1619	growncat	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+obj	1519	willow_logs	minigames/game_mortton	mortton.obj	medium	firemaking maps to game_mortton
+npc	1622	growncat_black	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+npc	1624	growncat_bluegrey	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+npc	1621	growncat_brown	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+npc	1623	growncat_browngrey	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+npc	1625	growncat_hell	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+npc	1620	growncat_light	quests/quest_fluffs	quest_fluffs.npc	high	lostcity fluffs; scripts; cat family
+npc	4916	grubor	quests/quest_hero	quest_hero.npc	high	lostcity quest_hero; scripts
+npc	2889	grum	stay	-	medium	port sarim shop; no folder
+npc	14860	gryphon_boss	stay	-	medium	no folder; no evidence
+npc	14931	gryphonboss_pet	stay	-	medium	no folder; no evidence
+npc	14932	gryphonboss_pet_adult	stay	-	medium	no folder; no evidence
+npc	5544	gub_musa_child_1	areas/karamja	karamja.npc	medium	placed karamja musa point
+npc	5545	gub_musa_child_2	areas/karamja	karamja.npc	medium	placed karamja musa point
+npc	5546	gub_musa_child_3	areas/karamja	karamja.npc	medium	placed karamja musa point
+npc	6543	gub_musa_multi_child_1	areas/karamja	karamja.npc	medium	placed karamja musa point
+npc	6544	gub_musa_multi_child_2	areas/karamja	karamja.npc	medium	placed karamja musa point
+npc	6545	gub_musa_multi_child_3	areas/karamja	karamja.npc	medium	placed karamja musa point
+npc	1110	guidor	quests/quest_biohazard	quest_biohazard.npc	high	lostcity biohazard; scripts
+npc	11399	guild_wizard_1op	areas/area_yanille	yanille.npc	medium	lostcity yanille magic guild
+npc	11400	guild_wizard_2op	areas/area_yanille	yanille.npc	medium	lostcity yanille magic guild
+npc	814	guildmaster	areas/varrock	varrock.npc	high	lostcity varrock; scripts; champions guild
+npc	284	gull1	stay	-	medium	generic gull
+npc	285	gull2	stay	-	medium	generic gull
+npc	2153	gunnjorn	stay	-	medium	no folder for outpost/village
+npc	299	gunthor_the_brave	stay	-	medium	no folder for outpost/village
+npc	12600	guss_mistletoad_transmog	stay	-	medium	event transmog; no home evidence
+npc	9178	gwenith_elf_4	areas/area_prifddinas	prifddinas.npc	medium	placed prifddinas square
+npc	9179	gwenith_elf_5	areas/area_prifddinas	prifddinas.npc	medium	placed prifddinas square
+npc	9180	gwenith_elf_6	areas/area_prifddinas	prifddinas.npc	medium	placed prifddinas square
+npc	9698	haemas_lamescus	skill_thieving	thieving.npc	low	pickpocket_vyre dbrow
+npc	1305	hairdresser	areas/area_falador	falador.npc	medium	scripts falador; shop
+npc	14810	hairy_grub	stay	-	medium	
+npc	9821	hallowed_adventurer_floor3_treasure_pet	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9641	hallowed_bat_01	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9642	hallowed_bat_02	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9854	hallowed_fire_parent_npc	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9645	hallowed_fish_01	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9667	hallowed_floor3_owl_01	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9668	hallowed_floor3_owl_02	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9655	hallowed_ghost_instance_archpriest	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9653	hallowed_ghost_instance_lion	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9647	hallowed_ghost_instance_owl	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9649	hallowed_ghost_instance_unicorn	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9651	hallowed_ghost_instance_wolf	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9811	hallowed_ghost_lobby_archpriest	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9810	hallowed_ghost_lobby_lion	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9807	hallowed_ghost_lobby_owl	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9808	hallowed_ghost_lobby_unicorn	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9809	hallowed_ghost_lobby_wolf	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9672	hallowed_projectile_npc	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9673	hallowed_projectile_npc_t2	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9674	hallowed_projectile_npc_t3	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9646	hallowed_sepulchre_fish_02	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9643	hallowed_spider_01	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9644	hallowed_spider_02	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9669	hallowed_sword_npc	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9670	hallowed_sword_npc_t2	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	9671	hallowed_sword_npc_t3	minigames/minigame_sepulchre	sepulchre.npc	high	stem hallowed; sepulchre
+npc	1039	harmless_island_albino_bat	areas/area_mos_leharmless	mos_leharmless.npc	medium	placed mos leharmless island
+npc	1040	harmless_island_crab	areas/area_mos_leharmless	mos_leharmless.npc	medium	placed mos leharmless island
+npc	1038	harmless_island_monkey	areas/area_mos_leharmless	mos_leharmless.npc	medium	placed mos leharmless island
+npc	1041	harmless_island_mosquito	areas/area_mos_leharmless	mos_leharmless.npc	medium	placed mos leharmless island
+npc	1037	harmless_island_snake	areas/area_mos_leharmless	mos_leharmless.npc	medium	placed mos leharmless island
+npc	3213	harry	stay	-	medium	single-record area; no folder
+npc	1207	hazeel_cultist	quests/quest_hazeelcult	quest_hazeelcult.npc	high	lostcity hazeelcult; scripts
+npc	12096	hazeel_cultist_2	quests/quest_hazeelcult	quest_hazeelcult.npc	high	lostcity hazeelcult; scripts
+npc	12098	hazeel_cultist_2_cutscene	quests/quest_hazeelcult	quest_hazeelcult.npc	high	lostcity hazeelcult; scripts
+npc	12097	hazeel_cultist_cutscene	quests/quest_hazeelcult	quest_hazeelcult.npc	high	lostcity hazeelcult; scripts
+npc	2658	head_chef	skill_cooking	cooking.npc	high	lostcity cooking guild; scripts
+npc	8969	headmourner_vis	areas/area_ardougne_west	mourner.npc	medium	mourner; ardougne west
+npc	4924	helemos	stay	-	medium	single-record area; no folder
+npc	104	hellhound	npc	npc.npc	low	generic monster; many areas
+npc	105	hellhound_strongholdcave	npc	npc.npc	low	generic monster; many areas
+npc	3099	hellpet	stay	-	medium	
+npc	1218	hengrad	quests/quest_arena	quest_arena.npc	high	lostcity quest_arena; scripts
+npc	7760	herbiboar_pet	skill_hunter	hunter.npc	low	herbiboar; hunter
+npc	3986	herder_plaguesheep_1	quests/quest_sheepherder	quest_sheepherder.npc	high	stem herder; scripts sheepherder
+npc	3987	herder_plaguesheep_2	quests/quest_sheepherder	quest_sheepherder.npc	high	stem herder; scripts sheepherder
+npc	3988	herder_plaguesheep_3	quests/quest_sheepherder	quest_sheepherder.npc	high	stem herder; scripts sheepherder
+npc	3989	herder_plaguesheep_4	quests/quest_sheepherder	quest_sheepherder.npc	high	stem herder; scripts sheepherder
+npc	3295	hero	stay	-	medium	shared across many quests
+npc	6529	herquin	areas/area_falador	falador.npc	medium	scripts falador; shop
+npc	8583	hespori	minigames/minigame_hespori	hespori.npc	high	stem hespori; script folder
+npc	8584	hespori_healer_active	minigames/minigame_hespori	hespori.npc	high	stem hespori; script folder
+npc	8585	hespori_healer_inactive	minigames/minigame_hespori	hespori.npc	high	stem hespori; script folder
+npc	4619	hetty	quests/quest_hetty	quest_hetty.npc	high	scripts quest_hetty
+npc	13128	hg_bank_buffalo	skill_hunter	quetzal_transport.npc	low	stem hg hunter guild
+npc	13134	hg_quetzal	skill_hunter	quetzal_transport.npc	medium	stem hg hunter guild; quetzal
+npc	3212	hickton	stay	-	medium	single-record area; no folder

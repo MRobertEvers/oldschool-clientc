@@ -9,6 +9,17 @@
 #define TRSPK_VBO_GROUP_STATIC 0u
 #define TRSPK_VBO_GROUP_DYNAMIC 1u
 #define TRSPK_VBO_GROUP_COUNT 2u
+/* A zone's buffer in an IBO chain that knows only these groups (GL3: the
+ * zone rides as this group, its slot in the node offset). Nothing iterates it
+ * as a model group. */
+#define TRSPK_VBO_GROUP_WORLD 2u
+/* A zone's buffer read a second way: Post-TFA OSRS's PROJECTOR vertices,
+ * appended in the same buffer as the zone's common ones and read at their own
+ * stride (es3/es3_os241tfa_vertex.h). */
+#define TRSPK_VBO_GROUP_WORLD_PROJECTOR 3u
+/* The bindings a draw range may name: the arena groups, a zone and its
+ * projector stream. */
+#define TRSPK_DRAW_GROUP_COUNT 4u
 
 struct TRSPK_IBO
 {

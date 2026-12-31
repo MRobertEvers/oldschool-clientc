@@ -18,13 +18,16 @@
  */
 
 #include "ssc.h"
+#include "ssc_hash.h"
 #include <assert.h>
 
+#include "mem/torirs_mem.h"
 #include "ss_meta.h"
+#include "ss_trigger_subject.gen.h"
+#include "ssc_command_kinds.gen.h"
 #include "ssc_lex.h"
 #include "ssvm_provider.h"
 
-#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,6 +43,10 @@ struct SSC_Local
     char name[64];
     int slot;
     int is_string;
+    /* The namespace its declared type names (`def_dbrow`, `dbrow $row`), or
+     * SSC_SYM_UNKNOWN for `int`, `coord`, ... -- what a bare name compared
+     * with, or assigned to, this local resolves as. See last_value_kind. */
+    int kind;
 };
 
 struct SSC_Build
@@ -76,6 +83,26 @@ struct SSC_Build
      */
     uint8_t param_types[SS_MAX_PARAM_TYPES];
     int param_type_count;
+
+    /*
+     * The value each DECLARED return gets when the body falls off its end, in
+     * declaration order (enum SSC_ReturnDefault).
+     *
+     * The reference compiler ends every script with its "default returns"
+     * (RuneScript CodeGenerator.generateDefaultReturns): `int` pushes 0, every
+     * other int-stack type pushes -1, `string` pushes "". Content leans on it:
+     * `[proc,forcewalk](coord $dest)(int)` (agility.rs2) returns nothing on its
+     * last line, and `~forcewalk2` discards the int it was promised. A bare
+     * RETURN left that discard to pop the caller's stack — an int underflow
+     * that killed every agility obstacle and the Waterfall rope crossing one
+     * line after the forcewalk.
+     */
+    int8_t return_defaults[SS_MAX_PARAM_TYPES];
+    int return_count;
+    /* The namespace each declared return names (SSC_SYM_UNKNOWN for `int`,
+     * ...): `return(poh_dummy_parlour)` from a `(dbrow)` proc is the dbrow,
+     * not the same-named obj the bare lookup sorts first. */
+    uint8_t return_kinds[SS_MAX_PARAM_TYPES];
 
     int32_t line_pcs[SSC_MAX_OPS];
     int32_t line_numbers[SSC_MAX_OPS];
@@ -140,13 +167,23 @@ struct SSC_Compiler
      *  argument that *is* a call can be scored by what it actually pushed.
      *  -1 when that callee declared no header. */
     /** Set by parse_command on every command it compiles; an enclosing argument
-     *  list reads and clears it per argument to learn that the argument was a
-     *  call whose pushed count is not known here. */
+     *  list reads and clears it per argument to distinguish a direct command
+     *  expression from an ordinary one. */
     int saw_command_call;
+    /** Fixed return arity of the most recently compiled command, or -1 for a
+     *  runtime-typed command such as db_getfield. Unlike procedures, command
+     *  arity comes from ss_meta. */
+    int last_command_int_returns;
+    int last_command_str_returns;
     int last_call_int_returns;
     int last_call_str_returns;
     int name_count;
     int name_capacity;
+    /** Open-addressed index over `names`: script ids, -1 for an empty slot.
+     *  SSC_NAME_SLOTS is a power of two at least twice SSC_MAX_SCRIPTS. The
+     *  declare pass used to find every name with a linear scan of all the names
+     *  before it, which is quadratic in the tree: 11% of a full compile. */
+    int32_t* name_slots;
 
     struct SSVM_Script* scripts;
     int script_count;
@@ -155,6 +192,26 @@ struct SSC_Compiler
      *  Set by parse_command around a command whose arguments are a language
      *  enumeration the packs also use as data names — see parse_expression. */
     enum SSC_SymbolKind arg_kind_hint;
+
+    /**
+     * The namespace the expression just compiled is a value OF, or
+     * SSC_SYM_UNKNOWN: a command's declared single return type, or the kind a
+     * bare name resolved as. Cleared at the head of every parse_expression, so
+     * it describes the last value and not some argument inside it.
+     *
+     * What reads it is `parse_comparison`: `if (last_useitem = <name>)` states
+     * the namespace of BOTH sides on the left, and that is the only thing that
+     * can type the right — a bare name in a comparison has no declaring
+     * signature of its own. Without it, `eadgar_troll_thistle` (npc 4767 and
+     * obj 3262) compiled to the npc, the equality could never hold, and the
+     * troll thistle answered "You can't cook that." with the OPLOCU packet
+     * carrying the right obj all along.
+     */
+    enum SSC_SymbolKind last_value_kind;
+
+    /** Bare names that resolved with nothing to say which namespace was meant,
+     *  reported one by one and counted for the summary line. */
+    int ambiguous_names;
 
     /** Set for the one argument position that names a *server script* rather
      *  than a value — `settimer(<here>, 30)`. The script namespace is not in the
@@ -166,11 +223,44 @@ struct SSC_Compiler
      *  `settimer(x)` cannot pick up a `[proc,x]` that happens to share the name. */
     const char* arg_script_trigger;
 
+    /**
+     * The declared types of the last `table:column` an expression resolved, or
+     * NULL — the `.dbtable`'s own text ("string", "coord,int,int,int,LIST").
+     *
+     * `db_getfield` is the one command whose return type is *data*: the column
+     * decides which stack it pushes onto, so the opcode table's `str_out = 0`
+     * describes only the common int case (ss_meta.h `runtime_typed`). Nothing
+     * carried the column's answer to the caller, so a string column read inside
+     * a string literal — `mes("You hold the <db_getfield($data,
+     * runecraft_table:name, 0)> Talisman…")` — had TOSTRING appended to a value
+     * that was already on the *string* stack. The int stack was empty and the
+     * script aborted at the message, which is why the talisman-on-ruins
+     * teleport (runecraft.rs2:95) died after the animation and the sound with
+     * nothing said.
+     *
+     * Read and cleared per argument by parse_command, which keeps the one from
+     * `db_getfield`'s column position rather than whatever a nested call
+     * resolved last.
+     */
+    const char* last_dbcolumn_types;
+
+    /** Optional: told every script name a compile looks up (ssc_build.c). */
+    SSC_QueryObserver observe;
+    void* observe_context;
+    /** Optional: where warnings go instead of stderr (ssc_build.c keeps them
+     *  per source file, so a reused file still reports what it compiled to). */
+    SSC_WarningSink warn_sink;
+    void* warn_context;
+
     struct SSC_Build build;
     struct SSC_Lexer lexer;
     struct SSC_Diag* diag;
     int failed;
     char source_path[256];
+    /* SSC_SetSourceSpelling: what a compiled script records as its source
+     * (SSVM_Script.source_path) when that is not the path it was read from.
+     * Empty: the path read. */
+    char source_spelling[256];
 };
 
 /* ------------------------------------------------------------------ */
@@ -230,13 +320,26 @@ emit(struct SSC_Compiler* compiler, int opcode, int32_t operand)
     return index;
 }
 
+/** Free the string operands the build still owns: a body that failed to
+ *  compile or was discarded. finish_script takes the ones it keeps. */
+static void
+build_release_strings(struct SSC_Compiler* compiler)
+{
+    for( int i = 0; i < compiler->build.op_count; i++ )
+    {
+        ToriMem_Free(ToriMem_Compiler(), compiler->build.string_operands[i]);
+        compiler->build.string_operands[i] = NULL;
+    }
+}
+
 static int
 emit_string(struct SSC_Compiler* compiler, const char* text)
 {
     int index = emit(compiler, SS_OP_PUSH_CONSTANT_STRING, 0);
 
     if( index >= 0 )
-        compiler->build.string_operands[index] = strdup(text ? text : "");
+        compiler->build.string_operands[index] =
+            ToriMem_Strdup(ToriMem_Compiler(), text ? text : "");
     return index;
 }
 
@@ -267,10 +370,35 @@ find_local(struct SSC_Compiler* compiler, const char* name)
 }
 
 static struct SSC_Local*
-declare_local(struct SSC_Compiler* compiler, const char* name, int is_string)
+declare_local(struct SSC_Compiler* compiler, const char* name, int is_string, int kind)
 {
     struct SSC_Build* build = &compiler->build;
     struct SSC_Local* local;
+
+    /* Locals are script-scoped. A declaration in each arm of an `if` names
+     * the same slot: only one arm executes, but both are compiled into the one
+     * locals table. Allocating a second slot while find_local() kept resolving
+     * the first made this shape silently read an uninitialised value:
+     *
+     *     if (...) { def_int $option = 1; ... }
+     *     else     { def_int $option = 2; if ($option = 2) ... }
+     *
+     * The second assignment went to slot 1 and the comparison read slot 0.
+     * Reuse an existing declaration, and reject a spelling that attempts to
+     * change stacks because no single slot can represent both types. */
+    local = find_local(compiler, name);
+    if( local )
+    {
+        if( local->is_string != is_string )
+        {
+            fail(compiler, "local '$%s' redeclared with a different type", name);
+            return NULL;
+        }
+        /* Two declarations naming different namespaces type nothing. */
+        if( local->kind != kind )
+            local->kind = SSC_SYM_UNKNOWN;
+        return local;
+    }
 
     if( build->local_count >= SSC_MAX_LOCALS )
     {
@@ -281,6 +409,7 @@ declare_local(struct SSC_Compiler* compiler, const char* name, int is_string)
     local = &build->locals[build->local_count++];
     snprintf(local->name, sizeof(local->name), "%.63s", name);
     local->is_string = is_string;
+    local->kind = kind;
     /* Ints and strings are addressed out of separate arrays, each indexed from
      * zero, so they need separate counters. Sharing one compiles fine and reads
      * the wrong slot at run time. */
@@ -301,6 +430,28 @@ type_is_string(const char* type)
     return type && strcmp(type, "string") == 0;
 }
 
+/** What a declared return holds when the script falls off its end — see
+ *  SSC_Build.return_defaults. */
+enum SSC_ReturnDefault
+{
+    SSC_RETURN_DEFAULT_ZERO = 0,
+    SSC_RETURN_DEFAULT_MINUS_ONE,
+    SSC_RETURN_DEFAULT_EMPTY_STRING,
+};
+
+/* The reference's rule, not the type's own default: only the `int` primitive is
+ * 0 (`boolean` is 0 as a local but -1 here), every other int-stack type is -1. */
+static enum SSC_ReturnDefault
+return_default_for_type(const char* type)
+{
+    assert(type);
+    if( type_is_string(type) )
+        return SSC_RETURN_DEFAULT_EMPTY_STRING;
+    if( strcmp(type, "int") == 0 )
+        return SSC_RETURN_DEFAULT_ZERO;
+    return SSC_RETURN_DEFAULT_MINUS_ONE;
+}
+
 /* ------------------------------------------------------------------ */
 /* Expressions                                                         */
 /* ------------------------------------------------------------------ */
@@ -311,17 +462,71 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string);
 static int
 parse_statement(struct SSC_Compiler* compiler);
 
+enum
+{
+    SSC_NAME_SLOTS = SSC_MAX_SCRIPTS * 2
+};
+
+static uint32_t
+script_name_hash(const char* name)
+{
+    uint32_t hash = 2166136261u;
+
+    for( ; *name; name++ )
+        hash = (hash ^ (uint8_t)*name) * 16777619u;
+    return hash;
+}
+
+/** The index slot holding `name`, or the empty slot where it would go. */
+static uint32_t
+script_name_slot(const struct SSC_Compiler* compiler, const char* name)
+{
+    uint32_t slot = script_name_hash(name) & (SSC_NAME_SLOTS - 1);
+
+    for( ;; )
+    {
+        int32_t id = compiler->name_slots[slot];
+
+        if( id < 0 || strcmp(compiler->names[id], name) == 0 )
+            return slot;
+        slot = (slot + 1) & (SSC_NAME_SLOTS - 1);
+    }
+}
+
 static int
 script_id_for_name(struct SSC_Compiler* compiler, const char* name)
 {
-    int i;
+    if( compiler->observe )
+        compiler->observe(compiler->observe_context, SSC_QUERY_SCRIPT, name, 0);
+    return compiler->name_slots[script_name_slot(compiler, name)];
+}
 
-    for( i = 0; i < compiler->name_count; i++ )
-    {
-        if( strcmp(compiler->names[i], name) == 0 )
-            return i;
-    }
-    return -1;
+/** A warning: to the sink when one is set, else straight to stderr as before.
+ *  `ambiguous` marks the bare-name family the summary line counts. */
+static void
+compile_warn(struct SSC_Compiler* compiler, int ambiguous, const char* fmt, ...)
+{
+    char text[1024];
+    va_list args;
+
+    va_start(args, fmt);
+    vsnprintf(text, sizeof(text), fmt, args);
+    va_end(args);
+    if( compiler->warn_sink )
+        compiler->warn_sink(compiler->warn_context, ambiguous, text);
+    else
+        fputs(text, stderr);
+}
+
+/** Index `names[id]`. A name already indexed keeps its first id, which is the
+ *  answer the linear scan this replaced gave. */
+static void
+script_name_index(struct SSC_Compiler* compiler, int id)
+{
+    uint32_t slot = script_name_slot(compiler, compiler->names[id]);
+
+    if( compiler->name_slots[slot] < 0 )
+        compiler->name_slots[slot] = id;
 }
 
 /*
@@ -379,7 +584,7 @@ resolve_variable(
  *
  * A 2004 varp is very often a rev-230 varbit *range*, so a verbatim port of a
  * reference script writes the container by name and destroys its neighbours
- * (docs/LOSTCITY_PORT_TRIAGE.md §7.5). Refusing the write is the only place that
+ * (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5). Refusing the write is the only place that
  * class can be caught before it is state in a save file.
  *
  * Reads are a warning, not an error: reading a carrier gives the packed word,
@@ -424,6 +629,49 @@ check_carrier_write(
 }
 
 /*
+ * `%varbit = <constant>` where the constant does not fit the varbit's bits.
+ *
+ * The server stores a varbit by masking the value to the range's width
+ * (torirs_server_varbit.c), so a 40 written to five bits was kept as 8 and a
+ * -1 as every bit set, and nothing said so. A constant is the half of that a
+ * compiler can see: `first_op` is where the value's code starts, and when that
+ * code is one constant push the number is known here. A computed value is the
+ * server's to refuse, where SS_OP_POP_VARBIT writes it.
+ *
+ * Thirty-two bits hold any int. Fewer hold 0 .. 2^width - 1, so a negative
+ * number never fits.
+ */
+static int
+check_varbit_constant(
+    struct SSC_Compiler* compiler,
+    const char* name,
+    int pop,
+    int32_t varbit,
+    int first_op)
+{
+    const struct SSC_Build* build = &compiler->build;
+    int32_t value;
+    int width;
+    uint32_t most;
+
+    if( pop != SS_OP_POP_VARBIT )
+        return 1;
+    if( build->op_count != first_op + 1 || build->opcodes[first_op] != SS_OP_PUSH_CONSTANT_INT )
+        return 1;
+    width = SSC_SymbolsVarbitWidth(compiler->symbols, varbit);
+    if( width <= 0 || width >= 32 )
+        return 1;
+    value = build->int_operands[first_op];
+    most = (1u << width) - 1u;
+    if( value >= 0 && (uint32_t)value <= most )
+        return 1;
+    return fail(compiler,
+                "`%%%s` is %d bit%s and holds 0..%u — %d does not fit, and the server "
+                "would store %u",
+                name, width, width == 1 ? "" : "s", most, value, (uint32_t)value & most);
+}
+
+/*
  * Reading a carrier gives the packed word, not a value.
  *
  * A warning and not an error, because the read is recoverable and there are real
@@ -450,10 +698,10 @@ warn_carrier_read(
     carrier = SSC_SymbolsCarrier(compiler->symbols, varp);
     if( !carrier || carrier->exempt || carrier->read_exempt )
         return;
-    fprintf(stderr,
-            "sscompile: %s:%d: warning: `%%%s` reads varp %d whole, and %d varbit(s) are "
-            "packed into it — this is the container, not a value\n",
-            compiler->lexer.file, compiler->lexer.current.line, name, varp, carrier->bits);
+    compile_warn(compiler, 0,
+                 "sscompile: %s:%d: warning: `%%%s` reads varp %d whole, and %d varbit(s) are "
+                 "packed into it — this is the container, not a value\n",
+                 compiler->lexer.file, compiler->lexer.current.line, name, varp, carrier->bits);
 }
 
 /**
@@ -521,10 +769,16 @@ script_id_for_bare_name(struct SSC_Compiler* compiler, const char* name, int* ou
  *
  * A ScriptVarType and the pack namespace it names are the same word for
  * everything that has a pack, so the content register's own mapping answers
- * almost all of it. Three spellings it cannot: `locshape` and `npc_mode` are
+ * almost all of it. Five spellings it cannot: `locshape` and `npc_mode` are
  * enumerations with no pack (SSC_SymbolsSeedBuiltins puts them in the table),
- * and `namedobj` is an obj whose name the client shows — the OBJ namespace
- * under a second type name.
+ * `namedobj` is an obj whose name the client shows, `npc_stat` is the STAT
+ * enumeration read off an npc rather than a player, and `intparam` is a param
+ * whose value is an int — each of them a namespace already mapped, under a
+ * second type name.
+ *
+ * `npc_stat` and `intparam` arrived with the engine.rs2 signature table
+ * (ssc_command_kinds.gen.h): before it, the only reader was a proc header, and
+ * no proc in this tree declares either word.
  *
  * Deliberately not covered: the script-typed parameters (`queue`, `timer`).
  * Those want `arg_is_script_name` rather than a symbol kind, and no header in
@@ -541,7 +795,82 @@ param_type_kind(const char* type)
         return SSC_SYM_LOCSHAPE;
     if( strcmp(type, "npc_mode") == 0 )
         return SSC_SYM_NPC_MODE;
+    if( strcmp(type, "npc_stat") == 0 )
+        return SSC_SYM_STAT;
+    if( strcmp(type, "intparam") == 0 )
+        return SSC_SYM_PARAM;
     return SSC_SymbolKindForNamespace(type);
+}
+
+/*
+ * The types a command DECLARES, from the reference's engine.rs2.
+ *
+ * ss_meta.gen.h carries how many values a command pops and pushes and throws
+ * away what each of them was declared as — and that discarded half is exactly
+ * what a bare name needs. Every hint table below this line was a hand-copy of
+ * one line of engine.rs2, added the day a collision was noticed: `shark` is obj
+ * 385 and npc 1830, `hitpoints` is param 2100 and a stat, `farming_tools` is
+ * loc 7516, varp 615 and interface 125. The list was never the fix; the
+ * signature is.
+ *
+ * Sorted by opcode id, so a lookup is a binary search over 362 rows.
+ */
+static const struct SSC_CommandTypes*
+command_types(int opcode)
+{
+    int lo = 0;
+    int hi = (int)(sizeof(g_ssc_command_types) / sizeof(g_ssc_command_types[0])) - 1;
+
+    while( lo <= hi )
+    {
+        int mid = lo + ((hi - lo) / 2);
+
+        if( g_ssc_command_types[mid].opcode < opcode )
+            lo = mid + 1;
+        else if( g_ssc_command_types[mid].opcode > opcode )
+            hi = mid - 1;
+        else
+            return &g_ssc_command_types[mid];
+    }
+    return NULL;
+}
+
+/**
+ * The kind the `index`th declared argument asks a bare name to resolve as, or
+ * SSC_SYM_UNKNOWN — past the end of the list, or a type that names no namespace.
+ *
+ * Whether the command HAS a declaration is the caller's question — an opcode
+ * this tree added itself (IF_OPENSUB, OBJ_ADD_PRIVATE, STAT_XP, … everything in
+ * the 11000 range) has none, and those keep the hand-written hints in
+ * parse_command. The caller asks that once, where it already has to choose
+ * between the two; passing NULL here is a bug.
+ */
+static enum SSC_SymbolKind
+command_arg_kind(const struct SSC_CommandTypes* types, int index)
+{
+    const char* cursor;
+    int position = 0;
+
+    assert(types);
+    assert(index >= 0);
+    for( cursor = types->args; *cursor; position++ )
+    {
+        char word[32];
+        size_t length = 0;
+
+        while( *cursor && *cursor != ' ' )
+        {
+            if( length + 1 < sizeof(word) )
+                word[length++] = *cursor;
+            cursor++;
+        }
+        word[length] = '\0';
+        while( *cursor == ' ' )
+            cursor++;
+        if( position == index )
+            return param_type_kind(word);
+    }
+    return SSC_SYM_UNKNOWN;
 }
 
 /** Emit a call to `[proc,name]` or `[label,name]`. */
@@ -608,9 +937,14 @@ parse_call(
                  * turn into a confident wrong number.
                  */
                 int arg_is_call = compiler->lexer.current.kind == SSC_TOK_PROC;
+                int arg_is_command =
+                    compiler->lexer.current.kind == SSC_TOK_IDENT &&
+                    SSVM_OpcodeFromName(compiler->lexer.current.text) >= 0;
 
                 compiler->last_call_int_returns = -1;
                 compiler->last_call_str_returns = -1;
+                compiler->last_command_int_returns = -1;
+                compiler->last_command_str_returns = -1;
                 compiler->saw_command_call = 0;
                 compiler->arg_kind_hint =
                     (param_kinds && param_index_known && param_index < SS_MAX_PARAM_TYPES)
@@ -624,6 +958,14 @@ parse_call(
                                    compiler->last_call_str_returns;
                     pushed_ints += compiler->last_call_int_returns;
                     pushed_strs += compiler->last_call_str_returns;
+                }
+                else if( arg_is_command &&
+                         compiler->last_command_int_returns >= 0 )
+                {
+                    param_index += compiler->last_command_int_returns +
+                                   compiler->last_command_str_returns;
+                    pushed_ints += compiler->last_command_int_returns;
+                    pushed_strs += compiler->last_command_str_returns;
                 }
                 else if( arg_is_string )
                 {
@@ -642,7 +984,8 @@ parse_call(
                  * hint has to as well, because a wrong hint resolves silently
                  * where a wrong count is at worst reported. */
                 if( (arg_is_call && compiler->last_call_int_returns < 0) ||
-                    compiler->saw_command_call )
+                    (arg_is_command && compiler->last_command_int_returns < 0) ||
+                    (!arg_is_command && compiler->saw_command_call) )
                     param_index_known = 0;
                 if( SSC_LexIsPunct(&compiler->lexer, "," ) )
                 {
@@ -702,6 +1045,26 @@ parse_call(
     return 1;
 }
 
+/*
+ * Does a `.dbtable` column's declared type list start with `string`?
+ *
+ * `types` is the text after the column name — "string", "coord,int,int,int,LIST",
+ * "namedobj,int,int". Only the first entry is consulted, because that is the
+ * only one an expression can be: a multi-value column pushes every value, and a
+ * caller reading one of them (an interpolation, a `def_string` initialiser)
+ * reads the first. A column mixing a string with an int is not something an
+ * expression can express either way.
+ */
+static int
+dbcolumn_first_type_is_string(const char* types)
+{
+    assert(types);
+    while( *types == ' ' || *types == '\t' )
+        types++;
+    return strncmp(types, "string", 6) == 0 &&
+           (types[6] == '\0' || types[6] == ',' || types[6] == ' ' || types[6] == '\t');
+}
+
 /** Emit a command call. `dot` selects the secondary-pointer form. */
 static int
 parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
@@ -710,6 +1073,11 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
     const struct SSVM_OpcodeMeta* meta;
     int dot = (name[0] == '.');
     int variadic = 0;
+    /* The `.dbtable` types of the column a `db_getfield` was handed, filled by
+     * the argument loop below and read by the return-type decision at the end.
+     * NULL for every other command, and for a `db_getfield` whose column came
+     * from a variable rather than a `table:column` literal. */
+    const char* column_types = NULL;
 
     /*
      * `queue*(script, delay)(args...)` is a different opcode from `queue`, not a
@@ -775,6 +1143,13 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
         /* Set when an argument was itself a call whose pushed count this pass
          * cannot know exactly — `arg_index` is then a LOWER bound. */
         int arg_lower_bound = 0;
+        /* What engine.rs2 declares this command's arguments and return to be,
+         * or NULL for an opcode this tree added itself. */
+        const struct SSC_CommandTypes* types = command_types(opcode);
+        /* The declared parameter the next argument fills, and whether that
+         * position is still exact. See the advance at the foot of the loop. */
+        int hint_index = 0;
+        int hint_index_known = 1;
         int saved_saw_command = compiler->saw_command_call;
         /*
          * Leading arguments that name a *server script* rather than a value.
@@ -826,6 +1201,11 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
         const char* script_trigger = NULL;
         int saved_script_arg = compiler->arg_is_script_name;
         const char* saved_script_trigger = compiler->arg_script_trigger;
+        /* Argument position whose `table:column` decides this command's return
+         * type, or -1. `db_getfield` is the whole list: it is the only command
+         * that reads a column's declared type and pushes onto the stack that
+         * type names. See `last_dbcolumn_types`. */
+        int column_types_arg = (op_name && strcmp(op_name, "DB_GETFIELD") == 0) ? 1 : -1;
 
         if( op_name )
         {
@@ -872,7 +1252,7 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
             base_hint = SSC_SYM_STAT;
         /* `split_init(..., p12_full)` names an archive in the cache's font
          * metrics index.  Unlike the old reference checkout, rev 239 ships
-         * that namespace as pack/13_fonts.pack, so resolve it with the same
+         * that namespace as pack/<rev>/13_fonts.pack, so resolve it with the same
          * typed-argument protection stats and interfaces receive. */
         else if( op_name && strcmp(op_name, "SPLIT_INIT") == 0 )
             base_hint = SSC_SYM_FONTMETRICS;
@@ -887,7 +1267,7 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
          * not exist, the client said "pack 7516 missing from cache; skipping
          * mount", and the panel simply was not on screen — with nothing
          * anywhere naming the mistake. That is what
-         * docs/LOSTCITY_PORT_TRIAGE.md §7.5 means by "the danger is the ones
+         * docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §7.5 means by "the danger is the ones
          * that resolve".
          *
          * A component argument — IF_OPENSUB's first, `toplevel_osrs_stretch:
@@ -936,27 +1316,136 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
                      * field pushes two and says nothing), so any call argument
                      * marks the count as a lower bound rather than exact. */
                     int arg_is_proc = compiler->lexer.current.kind == SSC_TOK_PROC;
+                    /* The declared type of THIS position, when the position is
+                     * still exact — see hint_index below. */
+                    int arg_is_command =
+                        compiler->lexer.current.kind == SSC_TOK_IDENT &&
+                        SSVM_OpcodeFromName(compiler->lexer.current.text) >= 0;
+                    enum SSC_SymbolKind declared =
+                        (types && hint_index_known)
+                            ? command_arg_kind(types, hint_index)
+                            : SSC_SYM_UNKNOWN;
 
                     compiler->last_call_int_returns = -1;
                     compiler->last_call_str_returns = -1;
+                    compiler->last_command_int_returns = -1;
+                    compiler->last_command_str_returns = -1;
                     compiler->saw_command_call = 0;
+                    compiler->last_dbcolumn_types = NULL;
+                    /*
+                     * engine.rs2's declared type for this argument wins over
+                     * the whole-command hints above, because it is positional
+                     * and they are not: `split_init(string, int, int,
+                     * fontmetrics)` wants the fontmetrics namespace for its
+                     * FOURTH argument only, and a base_hint applies it to every
+                     * one of them. Where the table says nothing — a type that
+                     * names no namespace, or one of this tree's own opcodes,
+                     * which the reference never declared — the hand-written
+                     * hint is still what answers.
+                     */
                     compiler->arg_kind_hint =
-                        arg_index < type_args ? SSC_SYM_TYPE : base_hint;
+                        arg_index < type_args
+                            ? SSC_SYM_TYPE
+                            : (declared != SSC_SYM_UNKNOWN ? declared : base_hint);
+                    /* These commands declare their second argument as an obj
+                     * (`namedobj` for the add forms). A bare name still needs
+                     * that declared namespace here: `shark` is both obj 385
+                     * and npc 1830 in rev 239, and the generic resolver picks
+                     * the npc. That made every `obj_add(..., shark, ...)`
+                     * quietly put a waterskin-shaped id on the floor.
+                     *
+                     * Kept for OBJ_ADD_PRIVATE alone now: every other member is
+                     * declared in engine.rs2 and answered by the table above,
+                     * which says the same thing. */
+                    if( arg_index == 1 && op_name &&
+                        (strcmp(op_name, "OBJ_ADD") == 0 ||
+                         strcmp(op_name, "OBJ_ADDALL") == 0 ||
+                         strcmp(op_name, "OBJ_ADD_PRIVATE") == 0 ||
+                         strcmp(op_name, "OBJ_FIND") == 0 ||
+                         strcmp(op_name, "INV_ADD") == 0 ||
+                         strcmp(op_name, "INV_DEL") == 0 ||
+                         strcmp(op_name, "INV_TOTAL") == 0) )
+                        compiler->arg_kind_hint = SSC_SYM_OBJ;
+                    /* `sound_synth(arrow_launch, ...)` names a synth, not the
+                     * sequence which shares that cache name. As with the
+                     * spotanim family, the command signature supplies the
+                     * namespace which bare-name sorting cannot infer. */
+                    if( arg_index == 0 && op_name &&
+                        strcmp(op_name, "SOUND_SYNTH") == 0 )
+                        compiler->arg_kind_hint = SSC_SYM_SYNTH;
                     compiler->arg_is_script_name = arg_index < script_args;
                     compiler->arg_script_trigger =
                         arg_index < script_args ? script_trigger : NULL;
+                    int const arg_first_op = compiler->build.op_count;
                     if( !parse_expression(compiler, &arg_is_string) )
                         return 0;
+                    /* A literal `null` (or -1) as npc_anim's seq is a stop;
+                     * see SS_NPC_ANIM_STOP_SEQ. Exactly one push of -1 and
+                     * nothing else -- an expression that merely evaluates to
+                     * -1 (an npc_param, a local) keeps meaning "nothing". */
+                    if( arg_index == 0 && op_name && strcmp(op_name, "NPC_ANIM") == 0 &&
+                        compiler->build.op_count == arg_first_op + 1 &&
+                        compiler->build.opcodes[arg_first_op] == SS_OP_PUSH_CONSTANT_INT &&
+                        compiler->build.int_operands[arg_first_op] == -1 )
+                        compiler->build.int_operands[arg_first_op] = SS_NPC_ANIM_STOP_SEQ;
                     compiler->arg_is_script_name = 0;
                     compiler->arg_script_trigger = NULL;
+                    /* `db_getfield(row, table:column, index)`: the column names
+                     * the stack the result lands on, and this is the only place
+                     * it is visible. Taken from position 1 alone so a nested
+                     * call's own column reference cannot stand in for it. */
+                    if( column_types_arg == arg_index )
+                        column_types = compiler->last_dbcolumn_types;
                     if( arg_is_proc && compiler->last_call_int_returns >= 0 )
                         arg_index += compiler->last_call_int_returns +
                                      compiler->last_call_str_returns;
+                    else if( arg_is_command && !arg_is_proc &&
+                             compiler->last_command_int_returns >= 0 )
+                        arg_index += compiler->last_command_int_returns +
+                                     compiler->last_command_str_returns;
                     else
                         arg_index++;
+                    /*
+                     * An argument that IS one command with a fixed return count
+                     * (`npc_coord`, `coord`, `movecoord(...)`) pushes exactly
+                     * that many, the same count hint_index trusts below. Only an
+                     * unknown count keeps the check a lower bound: before, any
+                     * command argument did, so `obj_add_private(npc_coord, x, 1,
+                     * ^lootdrop_duration)` -- four of five -- compiled clean and
+                     * underflowed the VM stack at runtime (gorad.rs2, the troll
+                     * key drops, mercenary_captain.rs2).
+                     */
                     if( arg_is_proc || compiler->last_call_int_returns >= 0 ||
-                        compiler->saw_command_call )
+                        (arg_is_command && compiler->last_command_int_returns < 0) ||
+                        (!arg_is_command && compiler->saw_command_call) )
                         arg_lower_bound = 1;
+                    /*
+                     * Which DECLARED parameter the next argument fills, tracked
+                     * apart from `arg_index` because the two answer different
+                     * questions: the arity check above is allowed to be a lower
+                     * bound, and a hint is not. A wrong hint resolves a name
+                     * silently, where a wrong count is at worst reported, so
+                     * the moment a call leaves a count this pass cannot know,
+                     * hinting stops rather than guesses — the same rule
+                     * parse_call applies to a `~proc`'s parameters.
+                     *
+                     * `obj_add(coord, shark, 1, 200)` is why the command branch
+                     * is here at all: `coord` is itself a command, and treating
+                     * every command argument as unknowable would give up on the
+                     * position of the obj one slot later.
+                     */
+                    if( arg_is_proc && compiler->last_call_int_returns >= 0 )
+                        hint_index += compiler->last_call_int_returns +
+                                      compiler->last_call_str_returns;
+                    else if( arg_is_command && compiler->last_command_int_returns >= 0 )
+                        hint_index += compiler->last_command_int_returns +
+                                      compiler->last_command_str_returns;
+                    else
+                        hint_index++;
+                    if( (arg_is_proc && compiler->last_call_int_returns < 0) ||
+                        (arg_is_command && compiler->last_command_int_returns < 0) ||
+                        (!arg_is_command && compiler->saw_command_call) )
+                        hint_index_known = 0;
                     if( SSC_LexIsPunct(&compiler->lexer, ",") )
                     {
                         SSC_LexNext(&compiler->lexer);
@@ -1084,13 +1573,35 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
     /* Commands carry a one-byte operand that is the dot flag, never an id. */
     emit(compiler, opcode, dot ? 1 : 0);
     /* Tell an enclosing argument list that one of its arguments was a command.
-     * A command's pushed count is not tracked the way a proc's declared return
-     * arity is — `db_getfield` on a `coord,coord` column pushes two and says
-     * nothing — so the enclosing count becomes a lower bound. */
+     * Fixed signatures keep their exact return arity. Runtime-typed commands
+     * (`db_getfield`, params, enum) remain unknown because data chooses both the
+     * stack and, for DB columns, the number of values. */
     compiler->saw_command_call = 1;
+    compiler->last_command_int_returns = meta->runtime_typed ? -1 : meta->int_out;
+    compiler->last_command_str_returns = meta->runtime_typed ? -1 : meta->str_out;
+    /*
+     * And what namespace the value it just pushed belongs to, for a comparison
+     * against a bare name — `if (last_useitem = eadgar_troll_thistle)`.
+     *
+     * Only a single declared return can say this: a command that pushes two
+     * leaves the reader of `last_value_kind` no way to know which one the
+     * comparison takes, and the generator writes "" for those. A runtime-typed
+     * command (db_getfield, the param family, enum) is data-decided and gets
+     * nothing either, which is what `result` being a declared word rather than
+     * an inferred one already gives.
+     */
+    {
+        const struct SSC_CommandTypes* declared = command_types(opcode);
+
+        compiler->last_value_kind =
+            (declared && !meta->runtime_typed && declared->result[0])
+                ? param_type_kind(declared->result)
+                : SSC_SYM_UNKNOWN;
+    }
 
     if( is_string )
-        *is_string = meta->str_out > 0;
+        *is_string = column_types ? dbcolumn_first_type_is_string(column_types)
+                                  : meta->str_out > 0;
     return 1;
 }
 
@@ -1104,10 +1615,15 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
  *                   <lowercase(oc_name($ingredient))>
  *   markup          <br>  <col=ff0000>  <p,happy>  <lt>
  *
- * A leading sigil settles it immediately. Otherwise the leading identifier has
- * to name a command *and* be followed by `(` or nothing else — that second half
- * matters: `<p,happy>` would slip through on the name test alone if a command
- * were ever called `p`, and the corpus has 6,577 of those.
+ * A leading sigil settles it immediately. So does an identifier followed by
+ * `(`: no client tag has a parenthesis, so `<name(...)>` is a call, and a name
+ * that is no command is a compile error rather than markup. It was markup, and
+ * the Colosseum's chest sent `Total Value: <tostring_spacer(%varp9464..., ",")>`
+ * to the client as text (there is no such command), as the Hunter guild's fur
+ * shop did `<oc_examine($product)>` (2026-10-24). Otherwise the bare identifier
+ * has to name a command that takes nothing -- `<p,happy>` would slip through on
+ * the name test alone if a command were ever called `p`, and the corpus has
+ * 6,577 of those.
  *
  * `~` is a sigil for the same reason `$` is, and it was missing: a proc call
  * inside a literal is an ordinary expression to `compile_interpolation`, but
@@ -1144,6 +1660,8 @@ is_interpolation(const char* inner, size_t length)
         i++;
     if( i < length && inner[i] != '(' )
         return 0;
+    if( i < length ) /* followed by '(' — a call, whether or not the name is one */
+        return 1;
 
     {
         int opcode = SSVM_OpcodeFromName(name);
@@ -1151,8 +1669,6 @@ is_interpolation(const char* inner, size_t length)
 
         if( opcode < 0 )
             return 0;
-        if( i < length ) /* followed by '(' — an ordinary call, always a call */
-            return 1;
 
         /*
          * A bare command name with no `(` is an interpolation only if the
@@ -1215,7 +1731,7 @@ compile_interpolation(
 static int
 parse_string_literal(struct SSC_Compiler* compiler, const char* text)
 {
-    char chunk[1024];
+    char chunk[SSC_TOKEN_TEXT_MAX];
     size_t chunk_length = 0;
     int parts = 0;
     const char* cursor = text;
@@ -1271,6 +1787,23 @@ parse_string_literal(struct SSC_Compiler* compiler, const char* text)
     if( parts > 1 )
         emit(compiler, SS_OP_JOIN_STRING, parts);
     return 1;
+}
+
+/**
+ * The current token is a string literal: compile it. Its own frame holds the
+ * copy (SSC_TOKEN_TEXT_MAX bytes), so parse_primary's recursion does not carry
+ * one per level. A literal the lexer could not hold is refused, never cut.
+ */
+static int
+parse_string_token(struct SSC_Compiler* compiler)
+{
+    char literal[SSC_TOKEN_TEXT_MAX];
+
+    if( compiler->lexer.current.truncated )
+        return fail(compiler, "string literal longer than %d characters", SSC_TOKEN_TEXT_MAX - 1);
+    memcpy(literal, compiler->lexer.current.text, sizeof(literal));
+    SSC_LexNext(&compiler->lexer);
+    return parse_string_literal(compiler, literal);
 }
 
 /** Arithmetic inside calc(): + - * / % with the usual precedence. */
@@ -1334,6 +1867,108 @@ parse_calc_term(struct SSC_Compiler* compiler)
 }
 
 /**
+ * A bare name that exists in more than one namespace, resolved where nothing
+ * declared which one was meant.
+ *
+ * The resolver answers such a name with the lowest-numbered kind that carries
+ * it (ssc_symbols.c `cmp_order`), and that answer is a coin toss dressed as a
+ * decision: `eadgar_troll_thistle` is npc 4767 and obj 3262, NPC sorts first,
+ * and `if (last_useitem = eadgar_troll_thistle)` compiled to `= 4767` — a
+ * comparison against a player's held item that no held item can ever equal. The
+ * thistle fell through to the generic cooking handler and answered "You can't
+ * cook that.", with the OPLOCU packet carrying obj 3262 the whole time. Nothing
+ * in the build said a word.
+ *
+ * 69 names in this tree live in two namespaces, so the typed positions
+ * (engine.rs2's signatures, a proc's declared parameters, the other side of a
+ * comparison, a `switch_obj`'s case labels) are what keep this quiet; what is
+ * left over is a position with genuinely nothing to go on, and it is printed
+ * rather than guessed at in silence. It is a warning and not a fatal: the
+ * spelling that would settle it is a content edit, and a compiler that refuses
+ * the tree it is given cannot be the thing that reports the list.
+ */
+/** How many ambiguous names a build prints before it stops repeating itself. */
+enum
+{
+    SSC_AMBIGUOUS_SHOWN = 20,
+};
+
+static void
+report_ambiguous_name(
+    struct SSC_Compiler* compiler,
+    const char* name,
+    const struct SSC_Symbol* taken)
+{
+    const struct SSC_Symbol* kinds[4];
+    int count;
+    int shown;
+    int i;
+
+    assert(compiler);
+    assert(name);
+    assert(taken);
+
+    count = SSC_SymbolsValueKinds(compiler->symbols, name,
+                                  kinds, (int)(sizeof(kinds) / sizeof(kinds[0])));
+    if( count < 2 )
+        return;
+    compiler->ambiguous_names++;
+    /*
+     * 1,283 of these compile in this tree today, which is a list to work
+     * through and not something to print in full on every content build: a
+     * build whose warnings nobody can read has no warnings. The count on the
+     * summary line is what always shows, and `SSCOMPILE_AMBIGUOUS=all` is how
+     * the whole list is taken when somebody is working through it.
+     */
+    /* A sink takes every one and decides itself what to show: ssc_build.c
+     * replays a reused file's warnings, so the cut has to be made after the
+     * files are merged, not inside one of them. */
+    if( !compiler->warn_sink )
+    {
+        static int show_all = -1;
+
+        if( show_all < 0 )
+        {
+            const char* setting = getenv("SSCOMPILE_AMBIGUOUS");
+
+            show_all = setting && strcmp(setting, "all") == 0;
+        }
+        if( !show_all && compiler->ambiguous_names == SSC_AMBIGUOUS_SHOWN )
+        {
+            fprintf(stderr,
+                    "sscompile: further ambiguous names not shown; "
+                    "SSCOMPILE_AMBIGUOUS=all lists every one\n");
+            return;
+        }
+        if( !show_all && compiler->ambiguous_names > SSC_AMBIGUOUS_SHOWN )
+            return;
+    }
+    shown = count < (int)(sizeof(kinds) / sizeof(kinds[0]))
+                ? count
+                : (int)(sizeof(kinds) / sizeof(kinds[0]));
+    {
+        char text[1024];
+        size_t used = 0;
+
+        used += (size_t)snprintf(text + used, sizeof(text) - used,
+                                 "sscompile: %s:%d: warning: '%s' names ", compiler->lexer.file,
+                                 compiler->lexer.current.line, name);
+        for( i = 0; i < shown && used < sizeof(text); i++ )
+            used += (size_t)snprintf(text + used, sizeof(text) - used, "%s%s %d",
+                                     i ? " and " : "", SSC_SymbolKindLabel(kinds[i]->kind),
+                                     kinds[i]->value);
+        if( count > shown && used < sizeof(text) )
+            used += (size_t)snprintf(text + used, sizeof(text) - used, " and %d more",
+                                     count - shown);
+        if( used < sizeof(text) )
+            snprintf(text + used, sizeof(text) - used,
+                     "; nothing here says which, so %s %d is what compiled\n",
+                     SSC_SymbolKindLabel(taken->kind), taken->value);
+        compile_warn(compiler, 1, "%s", text);
+    }
+}
+
+/**
  * One value onto the stack.
  *
  * Reports through `is_string` which stack it landed on, because the caller
@@ -1349,15 +1984,18 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
     int32_t secondary = 0;
 
     *is_string = 0;
+    /* Whatever the previous value was of, this one is not it until something
+     * below says so. See `last_value_kind`. */
+    compiler->last_value_kind = SSC_SYM_UNKNOWN;
 
     /* `.%inferno_glyph_dir` reads the variable off the SECONDARY pointer. The
      * lexer leaves the dot as punctuation here (it only glues a dot onto a
      * following identifier, and `%` is not one), so the parser takes it. Var
-     * ops carry the flag in bit 16 of the operand, not in the dot byte
-     * commands use. */
+     * ops carry the flag in the operand (bit 30 since 32-bit ids,
+     * SSVM_VarOperandMake), not in the dot byte commands use. */
     if( SSC_LexIsPunct(lexer, ".") && SSC_LexPeek(lexer)->kind == SSC_TOK_VAR )
     {
-        secondary = 1 << 16;
+        secondary = 1;
         SSC_LexNext(lexer);
     }
 
@@ -1385,8 +2023,7 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
 
     case SSC_TOK_STRING:
         *is_string = 1;
-        SSC_LexNext(lexer);
-        return parse_string_literal(compiler, text);
+        return parse_string_token(compiler);
 
     case SSC_TOK_LOCAL:
     {
@@ -1397,6 +2034,10 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
         *is_string = local->is_string;
         emit(compiler, local->is_string ? SS_OP_PUSH_STRING_LOCAL : SS_OP_PUSH_INT_LOCAL,
              local->slot);
+        /* A typed local types a comparison: `if ($room = poh_dummy_parlour)`
+         * with `def_dbrow $room` is the dbrow, where the bare lookup alone
+         * took the same-named obj and the branch could never hold. */
+        compiler->last_value_kind = (enum SSC_SymbolKind)local->kind;
         SSC_LexNext(lexer);
         return 1;
     }
@@ -1409,8 +2050,11 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
 
         if( !resolve_variable(compiler, text, &push, &pop, &id) )
             return fail(compiler, "unknown variable '%%%s'", text);
+        if( id < 0 || id > SSVM_VAR_ID_MAX )
+            return fail(compiler, "`%%%s` is id %d, outside the 30 bits a variable operand holds",
+                        text, id);
         warn_carrier_read(compiler, text, push, id);
-        emit(compiler, push, id | secondary);
+        emit(compiler, push, SSVM_VarOperandMake(id, secondary));
         SSC_LexNext(lexer);
         return 1;
     }
@@ -1525,6 +2169,7 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
             symbol = SSC_SymbolsFind(compiler->symbols, text, compiler->arg_kind_hint);
             if( symbol )
             {
+                compiler->last_value_kind = symbol->kind;
                 emit(compiler, SS_OP_PUSH_CONSTANT_INT, symbol->value);
                 SSC_LexNext(lexer);
                 return 1;
@@ -1576,12 +2221,12 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
                 symbol = stated ? NULL : SSC_SymbolsFindValue(compiler->symbols, text);
                 if( symbol )
                 {
-                    fprintf(stderr,
-                            "sscompile: %s:%d: note: '%s' names both a script and a "
-                            "symbol of kind %d (value %d); the script wins in this "
-                            "position\n",
-                            compiler->lexer.file, compiler->lexer.current.line, text,
-                            (int)symbol->kind, symbol->value);
+                    compile_warn(compiler, 0,
+                                 "sscompile: %s:%d: note: '%s' names both a script and a "
+                                 "symbol of kind %d (value %d); the script wins in this "
+                                 "position\n",
+                                 compiler->lexer.file, compiler->lexer.current.line, text,
+                                 (int)symbol->kind, symbol->value);
                 }
                 emit(compiler, SS_OP_PUSH_CONSTANT_INT, script_id);
                 SSC_LexNext(lexer);
@@ -1604,6 +2249,14 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
         symbol = SSC_SymbolsFindValue(compiler->symbols, text);
         if( symbol )
         {
+            /* A `table:column` carries its declared types along, for the one
+             * caller that needs them — see `last_dbcolumn_types`. */
+            if( symbol->kind == SSC_SYM_DBCOLUMN )
+                compiler->last_dbcolumn_types = symbol->text;
+            /* Nothing typed this position and the name may live in more than
+             * one namespace, in which case sort order alone chose. */
+            report_ambiguous_name(compiler, text, symbol);
+            compiler->last_value_kind = symbol->kind;
             emit(compiler, SS_OP_PUSH_CONSTANT_INT, symbol->value);
             SSC_LexNext(lexer);
             return 1;
@@ -1688,9 +2341,12 @@ parse_comparison(struct SSC_Compiler* compiler, int* out_branch)
     int right_is_string = 0;
     char op[4];
     int opcode;
+    enum SSC_SymbolKind left_kind;
+    enum SSC_SymbolKind saved_hint;
 
     if( !parse_expression(compiler, &left_is_string) )
         return 0;
+    left_kind = compiler->last_value_kind;
 
     if( lexer->current.kind != SSC_TOK_PUNCT )
         return fail(compiler, "expected a comparison operator in the condition");
@@ -1698,8 +2354,29 @@ parse_comparison(struct SSC_Compiler* compiler, int* out_branch)
     snprintf(op, sizeof(op), "%.3s", lexer->current.text);
     SSC_LexNext(lexer);
 
+    /*
+     * Both sides of a comparison are values of the SAME kind, and that is the
+     * only thing in the language that can type a bare name here.
+     *
+     * `if (last_useitem = eadgar_troll_thistle)`: the left is declared to
+     * return an obj, so the right is an obj — without saying so the resolver
+     * took npc 4767 over obj 3262 and the branch was dead code that read as
+     * correct content. Six comparisons in this tree were compiled that way
+     * (eadgar_troll_thistle, eadgar_fake_man, red_crab twice, cavewitchcat,
+     * bloated_toad), and the class is open-ended: a new collision is one
+     * `.npc` file away.
+     *
+     * The hint is a preference, never a requirement — a name with no entry in
+     * the left's namespace falls through to the ordinary lookup, so a
+     * comparison against something that is not an id of that kind compiles
+     * exactly as it did.
+     */
+    saved_hint = compiler->arg_kind_hint;
+    if( left_kind != SSC_SYM_UNKNOWN )
+        compiler->arg_kind_hint = left_kind;
     if( !parse_expression(compiler, &right_is_string) )
         return 0;
+    compiler->arg_kind_hint = saved_hint;
 
     /* The emitted branch is the INVERSE of the source comparison, because it
      * jumps over the block when the condition does not hold. */
@@ -1926,9 +2603,18 @@ parse_while(struct SSC_Compiler* compiler)
     return 1;
 }
 
-/** Fold a case label to a constant. Case keys live in the table, not in code. */
+/**
+ * Fold a case label to a constant. Case keys live in the table, not in code.
+ *
+ * `kind` is the namespace the switch itself declares — `switch_obj` switches on
+ * an obj, so `case eadgar_troll_thistle:` is obj 3262 and not npc 4767. The
+ * type is right there in the keyword and was being thrown away: 382 of this
+ * tree's switches are `switch_obj`, every one of them resolving its labels by
+ * sort order. SSC_SYM_UNKNOWN for the switches whose suffix names no namespace
+ * (`switch_int`, `switch_coord`, `switch_protection`), which resolve as before.
+ */
 static int
-parse_case_value(struct SSC_Compiler* compiler, int32_t* out)
+parse_case_value(struct SSC_Compiler* compiler, enum SSC_SymbolKind kind, int32_t* out)
 {
     struct SSC_Lexer* lexer = &compiler->lexer;
     const struct SSC_Symbol* symbol;
@@ -1957,7 +2643,15 @@ parse_case_value(struct SSC_Compiler* compiler, int32_t* out)
             SSC_LexNext(lexer);
             return 1;
         }
-        symbol = SSC_SymbolsFind(compiler->symbols, lexer->current.text, SSC_SYM_UNKNOWN);
+        symbol = kind != SSC_SYM_UNKNOWN
+                     ? SSC_SymbolsFind(compiler->symbols, lexer->current.text, kind)
+                     : NULL;
+        if( !symbol )
+        {
+            symbol = SSC_SymbolsFind(compiler->symbols, lexer->current.text, SSC_SYM_UNKNOWN);
+            if( symbol && symbol->kind != SSC_SYM_CONSTANT )
+                report_ambiguous_name(compiler, lexer->current.text, symbol);
+        }
         if( !symbol )
             return fail(compiler, "case value '%s' is not a known symbol", lexer->current.text);
         *out = symbol->value;
@@ -1979,6 +2673,14 @@ parse_switch(struct SSC_Compiler* compiler)
     int exits[SSC_MAX_SWITCH_CASES];
     int exit_count = 0;
     int case_count = 0;
+    /* `switch_obj` states the namespace of every case label in the keyword
+     * itself — the one place in the language where the type is spelled out and
+     * the labels were still resolved blind. See parse_case_value. */
+    enum SSC_SymbolKind case_kind;
+
+    /* The only caller reaches here on an identifier beginning `switch_`. */
+    assert(strncmp(lexer->current.text, "switch_", 7) == 0);
+    case_kind = param_type_kind(lexer->current.text + 7);
 
     if( build->table_count >= SSC_MAX_SWITCH_TABLES )
         return fail(compiler, "more than %d switch tables in one script",
@@ -2030,7 +2732,7 @@ parse_switch(struct SSC_Compiler* compiler)
 
                 if( key_count >= SSC_MAX_SWITCH_CASES )
                     return fail(compiler, "too many case values");
-                if( !parse_case_value(compiler, &key) )
+                if( !parse_case_value(compiler, case_kind, &key) )
                     return 0;
                 keys[key_count++] = key;
                 if( SSC_LexIsPunct(lexer, "," ) )
@@ -2099,6 +2801,48 @@ parse_switch(struct SSC_Compiler* compiler)
     return 1;
 }
 
+/*
+ * Drop what a call left behind when nothing wanted it.
+ *
+ * `npc_finduid($me);` is a STATEMENT, and `npc_finduid` pushes a boolean. The
+ * VM's operand stack is shared across frames — `pop_frame` restores locals and
+ * the pc and nothing else — so a value nobody popped stays there, under
+ * everything the rest of the script pushes.
+ *
+ * It is invisible until something reads by position. A proc call's arguments
+ * are exactly that: the callee pops the top N, so one leaked int inside an
+ * argument shifts every argument to its LEFT by one. The Nylocas room's health
+ * bar is the case that found it —
+ *
+ *     ~tob_hud_push(^tob_hud_type_special, ~tob_nylo_pillar_health, $max)
+ *
+ * — where `~tob_nylo_pillar_health` ends `npc_finduid($me); return($cur);`. The
+ * leaked 1 became `$type`, so the room drew a BOSS bar (type 1) instead of a
+ * special-phase bar (type 2) for its whole wave defence, with the right numbers
+ * on it. `~tob_nset(..., ~tob_xarpus_exhumed_step($rec))` was the same defect
+ * one room over, where it ate the store instead.
+ *
+ * The reference emits these (`POP_INT_DISCARD` / `POP_STRING_DISCARD` are
+ * LostCity opcodes 38/39 and its compiler writes them at exactly this point);
+ * this compiler never did.
+ *
+ * Unknown arity is -1 and stays undiscarded: a runtime-typed command
+ * (`db_getfield`, `enum`, params) chooses its stack from data, and guessing
+ * would corrupt the stack in the other direction. Those are still the old
+ * behaviour, which is why this is a fix rather than a guarantee.
+ */
+static void
+discard_unused_returns(
+    struct SSC_Compiler* compiler,
+    int int_returns,
+    int str_returns)
+{
+    for( int i = 0; i < int_returns; i++ )
+        emit(compiler, SS_OP_POP_INT_DISCARD, 0);
+    for( int i = 0; i < str_returns; i++ )
+        emit(compiler, SS_OP_POP_STRING_DISCARD, 0);
+}
+
 static int
 parse_statement(struct SSC_Compiler* compiler)
 {
@@ -2124,12 +2868,24 @@ parse_statement(struct SSC_Compiler* compiler)
                 SSC_LexNext(lexer);
                 if( !SSC_LexIsPunct(lexer, ")") )
                 {
+                    /* Each value is hinted by the return it fills, while the
+                     * position is known: an argument that is a call can push
+                     * several, and past one of those the index is a guess. */
+                    enum SSC_SymbolKind saved_hint = compiler->arg_kind_hint;
+                    int return_index = 0;
+
                     for( ;; )
                     {
                         int is_string = 0;
+                        int value_is_call = lexer->current.kind == SSC_TOK_PROC;
 
+                        compiler->arg_kind_hint =
+                            (return_index >= 0 && return_index < compiler->build.return_count)
+                                ? (enum SSC_SymbolKind)compiler->build.return_kinds[return_index]
+                                : SSC_SYM_UNKNOWN;
                         if( !parse_expression(compiler, &is_string) )
                             return 0;
+                        return_index = value_is_call ? -1 : (return_index < 0 ? -1 : return_index + 1);
                         if( SSC_LexIsPunct(lexer, ",") )
                         {
                             SSC_LexNext(lexer);
@@ -2137,6 +2893,7 @@ parse_statement(struct SSC_Compiler* compiler)
                         }
                         break;
                     }
+                    compiler->arg_kind_hint = saved_hint;
                 }
                 if( !SSC_LexIsPunct(lexer, ")") )
                     return fail(compiler, "expected ')' after return values");
@@ -2166,7 +2923,7 @@ parse_statement(struct SSC_Compiler* compiler)
              * The VM zeroes locals on entry, so there is nothing to emit. */
             if( !SSC_LexIsPunct(lexer, "=") )
             {
-                if( !declare_local(compiler, local_name, is_string_type) )
+                if( !declare_local(compiler, local_name, is_string_type, param_type_kind(type)) )
                     return 0;
                 if( SSC_LexIsPunct(lexer, ";") )
                     SSC_LexNext(lexer);
@@ -2174,10 +2931,18 @@ parse_statement(struct SSC_Compiler* compiler)
             }
             SSC_LexNext(lexer);
 
-            if( !parse_expression(compiler, &value_is_string) )
-                return 0;
+            /* `def_dbrow $row = poh_dummy_parlour`: the declared type says
+             * which namespace the bare initialiser means. */
+            {
+                enum SSC_SymbolKind saved_hint = compiler->arg_kind_hint;
 
-            local = declare_local(compiler, local_name, is_string_type);
+                compiler->arg_kind_hint = param_type_kind(type);
+                if( !parse_expression(compiler, &value_is_string) )
+                    return 0;
+                compiler->arg_kind_hint = saved_hint;
+            }
+
+            local = declare_local(compiler, local_name, is_string_type, param_type_kind(type));
             if( !local )
                 return 0;
             emit(compiler, is_string_type ? SS_OP_POP_STRING_LOCAL : SS_OP_POP_INT_LOCAL,
@@ -2190,8 +2955,12 @@ parse_statement(struct SSC_Compiler* compiler)
 
         /* Anything else that starts with a name is a command call. */
         SSC_LexNext(lexer);
+        compiler->last_command_int_returns = -1;
+        compiler->last_command_str_returns = -1;
         if( !parse_command(compiler, text, NULL) )
             return 0;
+        discard_unused_returns(compiler, compiler->last_command_int_returns,
+                               compiler->last_command_str_returns);
         if( SSC_LexIsPunct(lexer, ";") )
             SSC_LexNext(lexer);
         return 1;
@@ -2202,8 +2971,15 @@ parse_statement(struct SSC_Compiler* compiler)
         int is_label = lexer->current.kind == SSC_TOK_LABEL;
 
         SSC_LexNext(lexer);
+        compiler->last_call_int_returns = -1;
+        compiler->last_call_str_returns = -1;
         if( !parse_call(compiler, text, is_label, NULL) )
             return 0;
+        /* A label is a JUMP: it replaces this script rather than returning to
+         * it, so there is nothing of its to drop. */
+        if( !is_label )
+            discard_unused_returns(compiler, compiler->last_call_int_returns,
+                                   compiler->last_call_str_returns);
         if( SSC_LexIsPunct(lexer, ";") )
             SSC_LexNext(lexer);
         return 1;
@@ -2242,8 +3018,16 @@ parse_statement(struct SSC_Compiler* compiler)
             return fail(compiler, "expected '=' after the assignment target");
         SSC_LexNext(lexer);
 
-        if( !parse_expression(compiler, &value_is_string) )
-            return 0;
+        /* A single typed target types a bare value: `$room = poh_dummy_study`. */
+        {
+            enum SSC_SymbolKind saved_hint = compiler->arg_kind_hint;
+
+            if( target_count == 1 )
+                compiler->arg_kind_hint = (enum SSC_SymbolKind)targets[0]->kind;
+            if( !parse_expression(compiler, &value_is_string) )
+                return 0;
+            compiler->arg_kind_hint = saved_hint;
+        }
 
         for( int i = target_count - 1; i >= 0; i-- )
         {
@@ -2267,13 +3051,16 @@ parse_statement(struct SSC_Compiler* compiler)
 
         if( SSC_LexIsPunct(lexer, ".") )
         {
-            secondary = 1 << 16;
+            secondary = 1;
             SSC_LexNext(lexer);
             snprintf(text, sizeof(text), "%s", lexer->current.text);
         }
 
         if( !resolve_variable(compiler, text, &push, &pop, &id) )
             return fail(compiler, "unknown variable '%%%s'", text);
+        if( id < 0 || id > SSVM_VAR_ID_MAX )
+            return fail(compiler, "`%%%s` is id %d, outside the 30 bits a variable operand holds",
+                        text, id);
         if( !check_carrier_write(compiler, text, pop, id) )
             return 0;
         SSC_LexNext(lexer);
@@ -2281,9 +3068,15 @@ parse_statement(struct SSC_Compiler* compiler)
             return fail(compiler, "expected '=' after %%%s", text);
         SSC_LexNext(lexer);
 
-        if( !parse_expression(compiler, &value_is_string) )
-            return 0;
-        emit(compiler, pop, id | secondary);
+        {
+            int first_op = compiler->build.op_count;
+
+            if( !parse_expression(compiler, &value_is_string) )
+                return 0;
+            if( !check_varbit_constant(compiler, text, pop, id, first_op) )
+                return 0;
+        }
+        emit(compiler, pop, SSVM_VarOperandMake(id, secondary));
         if( SSC_LexIsPunct(lexer, ";") )
             SSC_LexNext(lexer);
         return 1;
@@ -2307,6 +3100,56 @@ parse_statement(struct SSC_Compiler* compiler)
 /* Script headers                                                      */
 /* ------------------------------------------------------------------ */
 
+/** The symbol kind a trigger's subject type is looked up in. */
+static enum SSC_SymbolKind
+subject_kind(int type)
+{
+    switch( type )
+    {
+    case SS_SUBJTYPE_NPC:
+        return SSC_SYM_NPC;
+    case SS_SUBJTYPE_OBJ:
+        return SSC_SYM_OBJ;
+    case SS_SUBJTYPE_LOC:
+        return SSC_SYM_LOC;
+    case SS_SUBJTYPE_COMPONENT:
+        return SSC_SYM_COMPONENT;
+    case SS_SUBJTYPE_INTERFACE:
+        return SSC_SYM_INTERFACE;
+    case SS_SUBJTYPE_STAT:
+        return SSC_SYM_STAT;
+    default:
+        assert(0 && "a subject type with no symbol kind");
+        return SSC_SYM_UNKNOWN;
+    }
+}
+
+static const char*
+subject_type_name(int type)
+{
+    switch( type )
+    {
+    case SS_SUBJTYPE_NPC:
+        return "npc";
+    case SS_SUBJTYPE_OBJ:
+        return "obj";
+    case SS_SUBJTYPE_LOC:
+        return "loc";
+    case SS_SUBJTYPE_COMPONENT:
+        return "component";
+    case SS_SUBJTYPE_INTERFACE:
+        return "interface";
+    case SS_SUBJTYPE_STAT:
+        return "stat";
+    case SS_SUBJTYPE_MAPZONE:
+        return "mapzone";
+    case SS_SUBJTYPE_COORD:
+        return "coord";
+    default:
+        return "subject";
+    }
+}
+
 /**
  * Parse `[trigger,subject]` and everything the header implies.
  *
@@ -2326,6 +3169,7 @@ parse_header(
     int trigger;
     int subject_is_coord = 0;
     int32_t subject_value = 0;
+    const struct SS_TriggerSubject* subject_mode;
 
     if( !SSC_LexIsPunct(lexer, "[") )
         return fail(compiler, "expected '[' to start a script header");
@@ -2380,23 +3224,59 @@ parse_header(
     trigger = SSVM_TriggerFromName(trigger_name);
     if( trigger < 0 )
         return fail(compiler, "unknown trigger '%s'", trigger_name);
+    /* Two triggers this engine no longer fires. Each ran inside another
+     * script's command -- an IF_OPENSUB, a `damage` -- where the script
+     * debugger could not stop in it, and each is content's own call now. A
+     * script written against either would compile and never run. */
+    if( trigger == SS_TRIGGER_IF_OPEN )
+        return fail(compiler,
+                    "[if_open] is not fired: arm an interface in a proc and call it "
+                    "from [proc,if_opened] (player/if_opened.rs2), which its openers call");
+    if( trigger == SS_TRIGGER_PLAYERDEATH )
+        return fail(compiler,
+                    "[playerdeath] is not fired: a fatal hit queues [queue,player_death] "
+                    "(player/damage.rs2), whose head is the place for a death check");
 
     snprintf(out_name, name_capacity, "[%.32s,%.90s]", trigger_name, subject);
 
+    /*
+     * What the subject names is the trigger's to say, not the name's: the
+     * table is RuneScriptTS's own SubjectMode per trigger
+     * (ss_trigger_subject.gen.h, gen_opcode_meta.py). A subject is looked up in
+     * that one namespace and nowhere else.
+     *
+     * This compiler used to look a subject up in every namespace and take the
+     * kind that sorts first, with a hand list for loc/npc/obj triggers patched
+     * in after `[oploc1,grim_pendant]` (obj 11197 and loc 24780) filed the
+     * pendant under the obj. The list never covered the rest: `fishing` is a
+     * music track as well as a skill, so `[advancestat,fishing]` was keyed by
+     * the track, and no Fishing level-up showed for months (2026-12-09).
+     */
+    subject_mode = trigger < (int)(sizeof(g_ss_trigger_subjects) / sizeof(g_ss_trigger_subjects[0]))
+                       ? &g_ss_trigger_subjects[trigger]
+                       : NULL;
+    if( !subject_mode || subject_mode->mode == SS_SUBJECT_UNDEFINED )
+        return fail(compiler, "trigger '%s' declares no subject; add it to the generator's "
+                              "EXTRA_TRIGGER_SUBJECTS", trigger_name);
+
     /* Name-addressed triggers carry -1: they are reached by script id from a
      * gosub or a queue, never looked up by trigger. */
-    if( trigger == SS_TRIGGER_PROC || trigger == SS_TRIGGER_LABEL ||
-        trigger == SS_TRIGGER_DEBUGPROC || trigger == SS_TRIGGER_QUEUE ||
-        trigger == SS_TRIGGER_TIMER || trigger == SS_TRIGGER_SOFTTIMER ||
-        trigger == SS_TRIGGER_WALKTRIGGER )
+    if( subject_mode->mode == SS_SUBJECT_NAME )
     {
         *out_lookup_key = -1;
     }
     else if( strcmp(subject, "_") == 0 )
     {
+        if( !subject_mode->global )
+            return fail(compiler, "trigger '%s' needs a subject, not '_'", trigger_name);
         *out_lookup_key = (int32_t)SSVM_LookupKey(trigger, SS_LOOKUP_GLOBAL, 0);
     }
-    else if( subject_is_coord )
+    else if( subject_mode->mode == SS_SUBJECT_NONE )
+    {
+        return fail(compiler, "trigger '%s' takes no subject; write [%s,_]", trigger_name,
+                    trigger_name);
+    }
+    else if( subject_mode->type == SS_SUBJTYPE_MAPZONE || subject_mode->type == SS_SUBJTYPE_COORD )
     {
         /*
          * A coord subject is **name-addressed**, like a proc: -1, so it is not
@@ -2423,7 +3303,7 @@ parse_header(
          *
          * Neither shape is addressable by key, which is why the engine formats
          * the header's own text and asks `getByName`
-         * (`mock230_scripts_run_trigger_at`, `NetworkPlayer.updateMap`). Writing
+         * (`ToriRSServer_ScriptsRunTriggerAt`, `NetworkPlayer.updateMap`). Writing
          * a key nothing can look up was harmless only while nothing dispatched
          * these triggers; that stopped being true with triage §9 step 5c.
          *
@@ -2431,6 +3311,9 @@ parse_header(
          * compiled pack, so its duplicate counts describe the reference's
          * compiler rather than this one.
          */
+        if( !subject_is_coord )
+            return fail(compiler, "subject '%s' of trigger '%s' is not a coord", subject,
+                        trigger_name);
         (void)subject_value;
         *out_lookup_key = -1;
     }
@@ -2441,77 +3324,36 @@ parse_header(
          * compiled name keeps the underscore (`[oploc1,_outpost_gate]`), so
          * only the lookup strips it. */
         int is_category = subject[0] == '_' && subject[1] != '\0';
-        const struct SSC_Symbol* symbol = NULL;
+        enum SSC_SymbolKind want = subject_kind(subject_mode->type);
+        const struct SSC_Symbol* symbol;
 
-        /*
-         * Resolve the subject in the namespace the trigger implies, before
-         * falling back to "any".
-         *
-         * A name can exist in more than one namespace, and an unqualified
-         * lookup takes whichever kind sorts first. `grim_pendant` is obj 11197
-         * AND loc 24780, so `[oploc1,grim_pendant]` resolved to the OBJ and
-         * filed Grim Tales' pendant under an unrelated loc id, where the
-         * walkthrough fallback owned the key and won. The pendant did nothing,
-         * and nothing said why.
-         *
-         * The fallback is deliberate: only loc/npc/obj are mapped here, so a
-         * trigger family this does not know about resolves exactly as before.
-         */
-        if( !is_category )
+        if( subject_is_coord )
+            return fail(compiler, "subject '%s' of trigger '%s' is a coord, not a %s", subject,
+                        trigger_name, subject_type_name(subject_mode->type));
+        if( is_category && !subject_mode->category )
+            return fail(compiler, "trigger '%s' takes a %s, not a category ('%s')", trigger_name,
+                        subject_type_name(subject_mode->type), subject);
+
+        symbol = SSC_SymbolsFind(compiler->symbols, is_category ? subject + 1 : subject,
+                                 is_category ? SSC_SYM_CATEGORY : want);
+        if( !symbol )
         {
-            enum SSC_SymbolKind want = SSC_SYM_UNKNOWN;
-
-            if( strncmp(trigger_name, "ai_", 3) == 0 )
-                want = SSC_SYM_NPC; /* the npc running the AI, whatever it acts on */
-            else if( strncmp(trigger_name, "oploc", 5) == 0 ||
-                     strncmp(trigger_name, "aplloc", 6) == 0 ||
-                     strncmp(trigger_name, "opheldloc", 9) == 0 )
-                want = SSC_SYM_LOC;
-            else if( strncmp(trigger_name, "opnpc", 5) == 0 ||
-                     strncmp(trigger_name, "apnpc", 5) == 0 )
-                want = SSC_SYM_NPC;
-            else if( strncmp(trigger_name, "opheld", 6) == 0 ||
-                     strncmp(trigger_name, "opobj", 5) == 0 ||
-                     strncmp(trigger_name, "apobj", 5) == 0 )
-                want = SSC_SYM_OBJ;
-
-            /* `opheldt`/`opnpct` and friends take an interface COMPONENT
-             * (`magic_spellbook:magic_dart`), not an obj or npc — the colon is
-             * what says so, and every one of them in this tree has it. */
-            if( want != SSC_SYM_UNKNOWN && !strchr(subject, ':') )
-            {
-                symbol = SSC_SymbolsFind(compiler->symbols, subject, want);
-                if( !symbol && SSC_SymbolsFind(compiler->symbols, subject, SSC_SYM_UNKNOWN) )
-                {
-                    /*
-                     * The name exists, but not as the kind this trigger acts
-                     * on. Falling back would compile it against the wrong
-                     * namespace's id and register the body somewhere unrelated
-                     * — which is how `[opheldu,mdaughter_cliff_boulder]` (a
-                     * loc, written as an item-on-item) meant that using the
-                     * rope on the boulder did nothing, 30 times over. There is
-                     * no reading of that which is correct, so it is an error
-                     * rather than a fallback.
-                     */
-                    return fail(compiler,
-                                "subject '%s' of trigger '%s' is not a %s; "
-                                "use the trigger that matches what it is",
-                                subject, trigger_name,
-                                want == SSC_SYM_LOC   ? "loc"
-                                : want == SSC_SYM_NPC ? "npc"
-                                                      : "obj");
-                }
-            }
-        }
-        if( !symbol )
-            symbol = SSC_SymbolsFind(
-                compiler->symbols,
-                is_category ? subject + 1 : subject,
-                is_category ? SSC_SYM_CATEGORY : SSC_SYM_UNKNOWN);
-
-        if( !symbol )
+            /*
+             * The name exists, but not as the kind this trigger acts on.
+             * Compiling it against another namespace's id would register the
+             * body somewhere unrelated — `[opheldu,mdaughter_cliff_boulder]`
+             * (a loc, written as an item-on-item) did nothing, 30 times over —
+             * so it is an error, not a fallback.
+             */
+            if( !is_category && SSC_SymbolsFind(compiler->symbols, subject, SSC_SYM_UNKNOWN) )
+                return fail(compiler,
+                            "subject '%s' of trigger '%s' is not a %s; "
+                            "use the trigger that matches what it is",
+                            subject, trigger_name, subject_type_name(subject_mode->type));
             return fail(compiler, "unknown %s subject '%s' for trigger '%s'",
-                        is_category ? "category" : "type", subject, trigger_name);
+                        is_category ? "category" : subject_type_name(subject_mode->type),
+                        subject, trigger_name);
+        }
 
         /*
          * The on-disk key is an i32 with the subject at bit 10, so anything at
@@ -2542,10 +3384,7 @@ parse_header(
         }
 
         *out_lookup_key = (int32_t)SSVM_LookupKey(
-            trigger,
-            (is_category || symbol->kind == SSC_SYM_CATEGORY) ? SS_LOOKUP_CATEGORY
-                                                              : SS_LOOKUP_TYPE,
-            symbol->value);
+            trigger, is_category ? SS_LOOKUP_CATEGORY : SS_LOOKUP_TYPE, symbol->value);
     }
     return 1;
 }
@@ -2573,7 +3412,7 @@ parse_header_lists(struct SSC_Compiler* compiler)
 
         if( lexer->current.kind != SSC_TOK_LOCAL )
             return fail(compiler, "expected a $name after the argument type");
-        if( !declare_local(compiler, lexer->current.text, is_string) )
+        if( !declare_local(compiler, lexer->current.text, is_string, param_type_kind(type)) )
             return 0;
         if( is_string )
             compiler->build.string_args++;
@@ -2599,13 +3438,26 @@ parse_header_lists(struct SSC_Compiler* compiler)
         return fail(compiler, "expected ')' to close the argument list");
     SSC_LexNext(lexer);
 
-    /* The return list is parsed and discarded: return arity is not stored in
-     * the format at all — a caller simply reads whatever RETURN left behind. */
+    /* Return arity is not stored in the format at all — a caller simply reads
+     * whatever RETURN left behind. What IS kept is each return's type, for the
+     * default values finish_script pushes when the body falls off its end. */
     if( SSC_LexIsPunct(lexer, "(") )
     {
         SSC_LexNext(lexer);
         while( !SSC_LexIsPunct(lexer, ")") && lexer->current.kind != SSC_TOK_EOF )
+        {
+            if( lexer->current.kind == SSC_TOK_IDENT )
+            {
+                if( compiler->build.return_count >= SS_MAX_PARAM_TYPES )
+                    return fail(compiler, "more than %d declared returns",
+                                SS_MAX_PARAM_TYPES);
+                compiler->build.return_kinds[compiler->build.return_count] =
+                    (uint8_t)param_type_kind(lexer->current.text);
+                compiler->build.return_defaults[compiler->build.return_count++] =
+                    (int8_t)return_default_for_type(lexer->current.text);
+            }
             SSC_LexNext(lexer);
+        }
         if( SSC_LexIsPunct(lexer, ")") )
             SSC_LexNext(lexer);
     }
@@ -2619,40 +3471,32 @@ parse_header_lists(struct SSC_Compiler* compiler)
 struct SSC_Compiler*
 SSC_New(struct SSC_Symbols* symbols)
 {
-    struct SSC_Compiler* compiler = (struct SSC_Compiler*)calloc(1, sizeof(*compiler));
+    struct SSC_Compiler* compiler =
+        (struct SSC_Compiler*)ToriMem_Calloc(ToriMem_Compiler(), 1, sizeof(*compiler));
 
-    assert(compiler);
     compiler->symbols = symbols;
-    compiler->scripts =
-        (struct SSVM_Script*)calloc(SSC_MAX_SCRIPTS, sizeof(struct SSVM_Script));
-    compiler->names = (char(*)[SSC_MAX_NAME])calloc(SSC_MAX_SCRIPTS, SSC_MAX_NAME);
-    compiler->name_int_args = (int8_t*)malloc(SSC_MAX_SCRIPTS);
-    compiler->name_str_args = (int8_t*)malloc(SSC_MAX_SCRIPTS);
-    compiler->name_str_return = (int8_t*)malloc(SSC_MAX_SCRIPTS);
-    compiler->name_int_returns = (int8_t*)malloc(SSC_MAX_SCRIPTS);
-    compiler->name_str_returns = (int8_t*)malloc(SSC_MAX_SCRIPTS);
+    compiler->scripts = (struct SSVM_Script*)ToriMem_Calloc(
+        ToriMem_Compiler(), SSC_MAX_SCRIPTS, sizeof(struct SSVM_Script));
+    compiler->names =
+        (char (*)[SSC_MAX_NAME])ToriMem_Calloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS, SSC_MAX_NAME);
+    compiler->name_int_args = (int8_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS);
+    compiler->name_str_args = (int8_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS);
+    compiler->name_str_return = (int8_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS);
+    compiler->name_int_returns = (int8_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS);
+    compiler->name_str_returns = (int8_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS);
     /* Zeroed, i.e. SSC_SYM_UNKNOWN: a script whose header the declare pass
      * never sees hints nothing, which is how every call site behaved before. */
-    compiler->name_param_kinds = (uint8_t(*)[SS_MAX_PARAM_TYPES])calloc(
-        SSC_MAX_SCRIPTS, SS_MAX_PARAM_TYPES);
+    compiler->name_param_kinds = (uint8_t (*)[SS_MAX_PARAM_TYPES])ToriMem_Calloc(
+        ToriMem_Compiler(), SSC_MAX_SCRIPTS, SS_MAX_PARAM_TYPES);
     compiler->name_capacity = SSC_MAX_SCRIPTS;
-    if( compiler->name_int_args && compiler->name_str_args && compiler->name_str_return &&
-        compiler->name_int_returns && compiler->name_str_returns )
-    {
-        memset(compiler->name_int_args, -1, SSC_MAX_SCRIPTS);
-        memset(compiler->name_str_args, -1, SSC_MAX_SCRIPTS);
-        memset(compiler->name_str_return, -1, SSC_MAX_SCRIPTS);
-        memset(compiler->name_int_returns, -1, SSC_MAX_SCRIPTS);
-        memset(compiler->name_str_returns, -1, SSC_MAX_SCRIPTS);
-    }
-    if( !compiler->scripts || !compiler->names || !compiler->name_int_args ||
-        !compiler->name_str_args || !compiler->name_str_return ||
-        !compiler->name_int_returns || !compiler->name_str_returns ||
-        !compiler->name_param_kinds )
-    {
-        SSC_Free(compiler);
-        return NULL;
-    }
+    compiler->name_slots =
+        (int32_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_NAME_SLOTS * sizeof(int32_t));
+    memset(compiler->name_slots, -1, SSC_NAME_SLOTS * sizeof(int32_t));
+    memset(compiler->name_int_args, -1, SSC_MAX_SCRIPTS);
+    memset(compiler->name_str_args, -1, SSC_MAX_SCRIPTS);
+    memset(compiler->name_str_return, -1, SSC_MAX_SCRIPTS);
+    memset(compiler->name_int_returns, -1, SSC_MAX_SCRIPTS);
+    memset(compiler->name_str_returns, -1, SSC_MAX_SCRIPTS);
     return compiler;
 }
 
@@ -2664,22 +3508,30 @@ SSC_Free(struct SSC_Compiler* compiler)
     if( !compiler )
         return;
     for( i = 0; i < compiler->script_count; i++ )
-        SSVM_ScriptFree(&compiler->scripts[i]);
-    free(compiler->scripts);
-    free(compiler->names);
-    free(compiler->name_int_args);
-    free(compiler->name_str_args);
-    free(compiler->name_str_return);
-    free(compiler->name_int_returns);
-    free(compiler->name_str_returns);
-    free(compiler->name_param_kinds);
-    free(compiler);
+        SSVM_ScriptFreeIn(ToriMem_Compiler(), &compiler->scripts[i]);
+    ToriMem_Free(ToriMem_Compiler(), compiler->scripts);
+    ToriMem_Free(ToriMem_Compiler(), compiler->names);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_slots);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_int_args);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_str_args);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_str_return);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_int_returns);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_str_returns);
+    ToriMem_Free(ToriMem_Compiler(), compiler->name_param_kinds);
+    ToriMem_Free(ToriMem_Compiler(), compiler);
 }
 
 int
 SSC_ScriptCount(const struct SSC_Compiler* compiler)
 {
     return compiler ? compiler->script_count : 0;
+}
+
+int
+SSC_AmbiguousNameCount(const struct SSC_Compiler* compiler)
+{
+    assert(compiler);
+    return compiler->ambiguous_names;
 }
 
 const struct SSVM_Script*
@@ -2717,11 +3569,10 @@ read_file(const char* path, size_t* out_length)
         return NULL;
     }
 
-    data = (char*)malloc((size_t)size + 1);
-    assert(data);
+    data = (char*)ToriMem_Alloc(ToriMem_Compiler(), (size_t)size + 1);
     if( size > 0 && fread(data, 1, (size_t)size, file) != (size_t)size )
     {
-        free(data);
+        ToriMem_Free(ToriMem_Compiler(), data);
         fclose(file);
         return NULL;
     }
@@ -2731,16 +3582,38 @@ read_file(const char* path, size_t* out_length)
     return data;
 }
 
+/*
+ * The declare pass, in two halves.
+ *
+ * SSC_ScanDeclarations reads one file's headers into SSC_Decl records — names
+ * and signatures, nothing that depends on any other file or on the symbol
+ * table — so an incremental build can keep a file's declarations and skip
+ * reading it. SSC_DeclarePrepare and SSC_DeclareAt then register those against
+ * the whole pack: the duplicate rules and the id. The id is the
+ * caller's to choose (ssc_build.c keeps them stable across builds); SSC_Declare
+ * is the old single-call form and hands out the next free id.
+ */
 int
-SSC_Declare(
-    struct SSC_Compiler* compiler,
+SSC_ScanDeclarations(
     const char* path,
+    struct SSC_Decl** out_decls,
+    int* out_count,
     struct SSC_Diag* diag)
 {
     size_t length = 0;
-    char* source = read_file(path, &length);
+    char* source;
     struct SSC_Lexer lexer;
+    struct SSC_Decl* decls = NULL;
+    int count = 0;
+    int capacity = 0;
 
+    assert(path);
+    assert(out_decls);
+    assert(out_count);
+
+    *out_decls = NULL;
+    *out_count = 0;
+    source = read_file(path, &length);
     if( !source )
     {
         if( diag )
@@ -2758,6 +3631,7 @@ SSC_Declare(
         {
             char trigger[64];
             char subject[SSC_MAX_NAME];
+            struct SSC_Decl* decl;
 
             SSC_LexNext(&lexer);
             if( lexer.current.kind != SSC_TOK_IDENT )
@@ -2774,198 +3648,335 @@ SSC_Declare(
             if( strcmp(trigger, "command") == 0 )
                 continue;
 
+            if( count == capacity )
+            {
+                capacity = capacity ? capacity * 2 : 16;
+                decls = (struct SSC_Decl*)ToriMem_Realloc(
+                    ToriMem_Compiler(), decls, (size_t)capacity * sizeof(*decls));
+            }
+            decl = &decls[count++];
+            memset(decl, 0, sizeof(*decl));
+            snprintf(decl->name, sizeof(decl->name), "[%.32s,%.90s]", trigger, subject);
+            decl->line = lexer.current.line;
+            decl->singleton = strcmp(trigger, "debugproc") == 0
+                                  ? 1
+                                  : (strcmp(trigger, "login") == 0 && strcmp(subject, "_") == 0
+                                         ? 2
+                                         : 0);
+            /* -1: no header was seen, which is what an id never declared reads
+             * as to a call site. */
+            decl->int_args = -1;
+            decl->str_args = -1;
+            decl->str_return = -1;
+            decl->int_returns = -1;
+            decl->str_returns = -1;
+
             /*
-             * Some script names are singleton entry points. Two declarations
-             * cannot be composed and there is no meaningful precedence: the
-             * old compiler assigned both declarations a slot and finish_script
-             * then resolved both bodies back to the first matching name,
-             * silently replacing whichever body compiled first.
+             * The argument list, counted the same way parse_arg_list does.
              *
-             * That behavior first hid a second [debugproc,crystal_set]. It also
-             * let quest NPC bootstraps replace [login,_], skipping the canonical
-             * login's IF_SETEVENTS burst and making every backpack item inert.
-             * Reject both singleton families during the declaration pass so a
-             * source-order winner can never reach a script pack.
+             * `lexer.current` is the `]` here; a header with arguments has
+             * `(type $name, ...)` immediately after it. Only the types are
+             * needed — enough to check a call site pushed the right number
+             * onto each of the two stacks — so this reads them and leaves
+             * the real parse to the emit pass.
              */
-            if( strcmp(trigger, "debugproc") == 0 ||
-                (strcmp(trigger, "login") == 0 && strcmp(subject, "_") == 0) )
+            if( SSC_LexIsPunct(&lexer, "]") )
             {
-                char full_name[SSC_MAX_NAME];
-
-                snprintf(full_name, sizeof(full_name), "[%.32s,%.90s]", trigger, subject);
-                if( script_id_for_name(compiler, full_name) >= 0 )
+                SSC_LexNext(&lexer);
+                if( SSC_LexIsPunct(&lexer, "(") )
                 {
-                    if( diag )
-                    {
-                        snprintf(diag->file, sizeof(diag->file), "%s", path);
-                        diag->line = lexer.current.line;
-                        if( strcmp(trigger, "debugproc") == 0 )
-                            snprintf(
-                                diag->message,
-                                sizeof(diag->message),
-                                "duplicate global debug command '%s'; keep exactly one declaration",
-                                full_name);
-                        else
-                            snprintf(
-                                diag->message,
-                                sizeof(diag->message),
-                                "duplicate global login trigger '%s'; keep one canonical declaration and call procedures from it",
-                                full_name);
-                    }
-                    free(source);
-                    return 0;
-                }
-            }
+                    int ints = 0;
+                    int strs = 0;
+                    int params = 0;
 
-            if( compiler->name_count < compiler->name_capacity )
-            {
-                int slot = compiler->name_count;
-
-                snprintf(compiler->names[slot], SSC_MAX_NAME, "[%.32s,%.90s]", trigger, subject);
-                compiler->name_count++;
-
-                /*
-                 * A name declared twice does not compose and has no precedence
-                 * rule: both declarations take an id, but finish_script resolves
-                 * every body back to the FIRST matching name, so the file the
-                 * compiler happens to reach LAST silently replaces the other's
-                 * body and the loser's id is left empty. That is how Sheep
-                 * Shearer, Rune Mysteries and A Tail of Two Cats all became
-                 * unstartable — no diagnostic, correct-looking source, dead
-                 * content.
-                 *
-                 * A hard error, like the singleton families above (debugproc,
-                 * [login,_]): the tree carried a backlog of 67 of these and now
-                 * carries none, so the only thing a duplicate can be from here
-                 * is a regression. Two files that both need one npc or loc share
-                 * it the way areas/lumbridge/scripts/fred_the_farmer.rs2 and
-                 * quest_coldwar do — one trigger, branching into a `[label,...]`
-                 * the other file owns.
-                 */
-                if( script_id_for_name(compiler, compiler->names[slot]) != slot )
-                {
-                    if( diag )
-                    {
-                        snprintf(diag->file, sizeof(diag->file), "%s", path);
-                        diag->line = lexer.current.line;
-                        snprintf(diag->message, sizeof(diag->message),
-                                 "duplicate script name '%s'; declare it once and branch "
-                                 "into a [label,...] from the other file",
-                                 compiler->names[slot]);
-                    }
-                    free(source);
-                    return 0;
-                }
-
-                /*
-                 * The argument list, counted the same way parse_arg_list does.
-                 *
-                 * `lexer.current` is the `]` here; a header with arguments has
-                 * `(type $name, ...)` immediately after it. Only the types are
-                 * needed — enough to check a call site pushed the right number
-                 * onto each of the two stacks — so this reads them and leaves
-                 * the real parse to the emit pass.
-                 */
-                if( SSC_LexIsPunct(&lexer, "]") )
-                {
                     SSC_LexNext(&lexer);
-                    if( SSC_LexIsPunct(&lexer, "(") )
+                    while( !SSC_LexIsPunct(&lexer, ")") && lexer.current.kind != SSC_TOK_EOF )
                     {
-                        int ints = 0;
-                        int strs = 0;
-                        int params = 0;
-
-                        SSC_LexNext(&lexer);
-                        while( !SSC_LexIsPunct(&lexer, ")") &&
-                               lexer.current.kind != SSC_TOK_EOF )
+                        if( lexer.current.kind == SSC_TOK_IDENT )
                         {
-                            if( lexer.current.kind == SSC_TOK_IDENT )
-                            {
-                                if( type_is_string(lexer.current.text) )
-                                    strs++;
-                                else
-                                    ints++;
-                                /* The type is also what a bare argument at that
-                                 * position should resolve as — see
-                                 * name_param_kinds. Read here rather than in
-                                 * parse_header_lists because a call site can be
-                                 * compiled before its callee's body. */
-                                if( params < SS_MAX_PARAM_TYPES )
-                                    compiler->name_param_kinds[slot][params++] =
-                                        (uint8_t)param_type_kind(lexer.current.text);
-                            }
-                            SSC_LexNext(&lexer); /* the type */
-                            if( lexer.current.kind == SSC_TOK_LOCAL )
-                                SSC_LexNext(&lexer); /* the $name */
-                            if( SSC_LexIsPunct(&lexer, ",") )
-                                SSC_LexNext(&lexer);
+                            if( type_is_string(lexer.current.text) )
+                                strs++;
+                            else
+                                ints++;
+                            /* The type is also what a bare argument at that
+                             * position should resolve as — see
+                             * name_param_kinds. Read here rather than in
+                             * parse_header_lists because a call site can be
+                             * compiled before its callee's body. */
+                            if( params < SS_MAX_PARAM_TYPES )
+                                decl->param_kinds[params++] =
+                                    (uint8_t)param_type_kind(lexer.current.text);
                         }
-                        compiler->name_int_args[slot] = (int8_t)ints;
-                        compiler->name_str_args[slot] = (int8_t)strs;
-                        /* Past the `)`, so the return list below is looked for
-                         * where it actually starts. */
-                        if( SSC_LexIsPunct(&lexer, ")") )
+                        SSC_LexNext(&lexer); /* the type */
+                        if( lexer.current.kind == SSC_TOK_LOCAL )
+                            SSC_LexNext(&lexer); /* the $name */
+                        if( SSC_LexIsPunct(&lexer, ",") )
                             SSC_LexNext(&lexer);
                     }
-                    else
-                    {
-                        compiler->name_int_args[slot] = 0;
-                        compiler->name_str_args[slot] = 0;
-                    }
-                    /*
-                     * The return list, which follows the argument list:
-                     * `[proc,stat_name](stat $stat)(string)`. Two things are
-                     * recorded — which stack a single answer landed on
-                     * (name_str_return) and how many values land on each
-                     * (name_int_returns / name_str_returns), which is what lets
-                     * a multi-return call be passed straight into another call's
-                     * argument list.
-                     */
-                    compiler->name_str_return[slot] = 0;
-                    compiler->name_int_returns[slot] = 0;
-                    compiler->name_str_returns[slot] = 0;
-                    if( SSC_LexIsPunct(&lexer, "(") )
-                    {
-                        int returns = 0;
-                        int strings = 0;
-
+                    decl->int_args = (int8_t)ints;
+                    decl->str_args = (int8_t)strs;
+                    /* Past the `)`, so the return list below is looked for
+                     * where it actually starts. */
+                    if( SSC_LexIsPunct(&lexer, ")") )
                         SSC_LexNext(&lexer);
-                        while( !SSC_LexIsPunct(&lexer, ")") &&
-                               lexer.current.kind != SSC_TOK_EOF )
-                        {
-                            if( lexer.current.kind == SSC_TOK_IDENT )
-                            {
-                                returns++;
-                                if( type_is_string(lexer.current.text) )
-                                    strings++;
-                            }
-                            SSC_LexNext(&lexer);
-                            if( SSC_LexIsPunct(&lexer, ",") )
-                                SSC_LexNext(&lexer);
-                        }
-                        compiler->name_str_return[slot] =
-                            (int8_t)(returns == 1 && strings == 1);
-                        compiler->name_int_returns[slot] = (int8_t)(returns - strings);
-                        compiler->name_str_returns[slot] = (int8_t)strings;
-                    }
-                    continue;
                 }
-            }
-            else
-            {
-                /* Never drop a name quietly: the symptom is a later file
-                 * failing to resolve a proc that visibly exists, which reads as
-                 * a parser bug rather than a capacity one. */
-                free(source);
-                return fail(compiler, "more than %d scripts; raise SSC_MAX_SCRIPTS",
-                            SSC_MAX_SCRIPTS);
+                else
+                {
+                    decl->int_args = 0;
+                    decl->str_args = 0;
+                }
+                /*
+                 * The return list, which follows the argument list:
+                 * `[proc,stat_name](stat $stat)(string)`. Two things are
+                 * recorded — which stack a single answer landed on
+                 * (name_str_return) and how many values land on each
+                 * (name_int_returns / name_str_returns), which is what lets
+                 * a multi-return call be passed straight into another call's
+                 * argument list.
+                 */
+                decl->str_return = 0;
+                decl->int_returns = 0;
+                decl->str_returns = 0;
+                if( SSC_LexIsPunct(&lexer, "(") )
+                {
+                    int returns = 0;
+                    int strings = 0;
+
+                    SSC_LexNext(&lexer);
+                    while( !SSC_LexIsPunct(&lexer, ")") && lexer.current.kind != SSC_TOK_EOF )
+                    {
+                        if( lexer.current.kind == SSC_TOK_IDENT )
+                        {
+                            returns++;
+                            if( type_is_string(lexer.current.text) )
+                                strings++;
+                        }
+                        SSC_LexNext(&lexer);
+                        if( SSC_LexIsPunct(&lexer, ",") )
+                            SSC_LexNext(&lexer);
+                    }
+                    decl->str_return = (int8_t)(returns == 1 && strings == 1);
+                    decl->int_returns = (int8_t)(returns - strings);
+                    decl->str_returns = (int8_t)strings;
+                }
+                continue;
             }
         }
         SSC_LexNext(&lexer);
     }
 
-    free(source);
+    ToriMem_Free(ToriMem_Compiler(), source);
+    *out_decls = decls;
+    *out_count = count;
     return 1;
+}
+
+int
+SSC_DeclarePrepare(
+    struct SSC_Compiler* compiler,
+    const struct SSC_Decl* decl,
+    const char* path,
+    struct SSC_Diag* diag)
+{
+    int existing;
+
+    assert(compiler);
+    assert(decl);
+    assert(path);
+
+    existing = script_id_for_name(compiler, decl->name);
+
+    /*
+     * Some script names are singleton entry points. Two declarations
+     * cannot be composed and there is no meaningful precedence: the
+     * old compiler assigned both declarations a slot and finish_script
+     * then resolved both bodies back to the first matching name,
+     * silently replacing whichever body compiled first.
+     *
+     * That behavior first hid a second [debugproc,crystal_set]. It also
+     * let quest NPC bootstraps replace [login,_], skipping the canonical
+     * login's IF_SETEVENTS burst and making every backpack item inert.
+     * Reject both singleton families during the declaration pass so a
+     * source-order winner can never reach a script pack.
+     */
+    if( existing >= 0 && decl->singleton )
+    {
+        if( diag )
+        {
+            snprintf(diag->file, sizeof(diag->file), "%s", path);
+            diag->line = decl->line;
+            if( decl->singleton == 1 )
+                snprintf(diag->message, sizeof(diag->message),
+                         "duplicate global debug command '%s'; keep exactly one declaration",
+                         decl->name);
+            else
+                snprintf(diag->message, sizeof(diag->message),
+                         "duplicate global login trigger '%s'; keep one canonical declaration "
+                         "and call procedures from it",
+                         decl->name);
+        }
+        return -1;
+    }
+
+    /*
+     * A name declared twice does not compose and has no precedence
+     * rule: both declarations take an id, but finish_script resolves
+     * every body back to the FIRST matching name, so the file the
+     * compiler happens to reach LAST silently replaces the other's
+     * body and the loser's id is left empty. That is how Sheep
+     * Shearer, Rune Mysteries and A Tail of Two Cats all became
+     * unstartable — no diagnostic, correct-looking source, dead
+     * content.
+     *
+     * A hard error, like the singleton families above (debugproc,
+     * [login,_]): the tree carried a backlog of 67 of these and now
+     * carries none, so the only thing a duplicate can be from here
+     * is a regression. Two files that both need one npc or loc share
+     * it the way areas/area_lumbridge/osrs243/fred_the_farmer.rs2 and
+     * quest_coldwar do — one trigger, branching into a `[label,...]`
+     * the other file owns.
+     */
+    if( existing >= 0 )
+    {
+        if( diag )
+        {
+            snprintf(diag->file, sizeof(diag->file), "%s", path);
+            diag->line = decl->line;
+            snprintf(diag->message, sizeof(diag->message),
+                     "duplicate script name '%s'; declare it once and branch "
+                     "into a [label,...] from the other file",
+                     decl->name);
+        }
+        return -1;
+    }
+    return 1;
+}
+
+int
+SSC_DeclareAt(
+    struct SSC_Compiler* compiler,
+    const struct SSC_Decl* decl,
+    int id)
+{
+    assert(compiler);
+    assert(decl);
+    assert(id >= 0);
+
+    /* Never drop a name quietly: the symptom is a later file failing to
+     * resolve a proc that visibly exists, which reads as a parser bug rather
+     * than a capacity one. */
+    if( id >= compiler->name_capacity )
+        return fail(compiler, "more than %d scripts; raise SSC_MAX_SCRIPTS", SSC_MAX_SCRIPTS);
+    assert(compiler->names[id][0] == '\0');
+
+    snprintf(compiler->names[id], SSC_MAX_NAME, "%s", decl->name);
+    script_name_index(compiler, id);
+    compiler->name_int_args[id] = decl->int_args;
+    compiler->name_str_args[id] = decl->str_args;
+    compiler->name_str_return[id] = decl->str_return;
+    compiler->name_int_returns[id] = decl->int_returns;
+    compiler->name_str_returns[id] = decl->str_returns;
+    memcpy(compiler->name_param_kinds[id], decl->param_kinds, SS_MAX_PARAM_TYPES);
+    if( id >= compiler->name_count )
+        compiler->name_count = id + 1;
+    return 1;
+}
+
+void
+SSC_ScriptRelease(struct SSC_Compiler* compiler, int id)
+{
+    assert(compiler);
+    assert(id >= 0);
+    if( id >= compiler->script_count )
+        return;
+    SSVM_ScriptFreeIn(ToriMem_Compiler(), &compiler->scripts[id]);
+    memset(&compiler->scripts[id], 0, sizeof(compiler->scripts[id]));
+}
+
+void
+SSC_Undeclare(struct SSC_Compiler* compiler, int id)
+{
+    uint32_t mask = SSC_NAME_SLOTS - 1;
+    uint32_t hole;
+    uint32_t next;
+
+    assert(compiler);
+    assert(id >= 0);
+    assert(id < compiler->name_capacity);
+    assert(compiler->names[id][0] != '\0');
+
+    hole = script_name_slot(compiler, compiler->names[id]);
+    assert(compiler->name_slots[hole] == id);
+    /* Linear probing's deletion: walk the cluster after the hole and pull
+     * back every entry whose home slot does not lie strictly between the hole
+     * and where it sits, so a probe for it still reaches it. */
+    next = hole;
+    for( ;; )
+    {
+        uint32_t home;
+        int32_t moved;
+
+        next = (next + 1) & mask;
+        moved = compiler->name_slots[next];
+        if( moved < 0 )
+            break;
+        home = script_name_hash(compiler->names[moved]) & mask;
+        if( hole <= next ? (home > hole && home <= next) : (home > hole || home <= next) )
+            continue;
+        compiler->name_slots[hole] = moved;
+        hole = next;
+    }
+    compiler->name_slots[hole] = -1;
+    compiler->names[id][0] = '\0';
+    compiler->name_int_args[id] = -1;
+    compiler->name_str_args[id] = -1;
+    compiler->name_str_return[id] = -1;
+    compiler->name_int_returns[id] = -1;
+    compiler->name_str_returns[id] = -1;
+    memset(compiler->name_param_kinds[id], 0, SS_MAX_PARAM_TYPES);
+    SSC_ScriptRelease(compiler, id);
+}
+
+void
+SSC_ResetAmbiguousCount(struct SSC_Compiler* compiler)
+{
+    assert(compiler);
+    compiler->ambiguous_names = 0;
+}
+
+int
+SSC_DeclareTableSize(struct SSC_Compiler* compiler, int size)
+{
+    assert(compiler);
+    if( size > compiler->name_capacity )
+        return fail(compiler, "more than %d scripts; raise SSC_MAX_SCRIPTS", SSC_MAX_SCRIPTS);
+    if( size > compiler->name_count )
+        compiler->name_count = size;
+    return 1;
+}
+
+int
+SSC_Declare(
+    struct SSC_Compiler* compiler,
+    const char* path,
+    struct SSC_Diag* diag)
+{
+    struct SSC_Decl* decls = NULL;
+    int count = 0;
+    int ok;
+
+    if( !SSC_ScanDeclarations(path, &decls, &count, diag) )
+        return 0;
+    ok = 1;
+    for( int i = 0; i < count && ok; i++ )
+    {
+        if( SSC_DeclarePrepare(compiler, &decls[i], path, diag) < 0 )
+            ok = 0;
+        else
+            ok = SSC_DeclareAt(compiler, &decls[i], compiler->name_count);
+    }
+    ToriMem_Free(ToriMem_Compiler(), decls);
+    return ok;
 }
 
 /** Move the finished build into a script slot. */
@@ -2979,9 +3990,57 @@ finish_script(struct SSC_Compiler* compiler)
 
     /* Every script must end in RETURN: the VM errors when pc runs past the last
      * instruction, so a script without one could never complete. Content is not
-     * required to write it. */
-    if( build->op_count == 0 || build->opcodes[build->op_count - 1] != SS_OP_RETURN )
-        emit(compiler, SS_OP_RETURN, 0);
+     * required to write it.
+     *
+     * Unconditionally, and that is the whole point. This used to skip the
+     * append when the last opcode already WAS a return — which is exactly
+     * wrong for the commonest shape in the tree:
+     *
+     *     [proc,clear_desertheat_timer]
+     *     if (<cond>) {
+     *         ...
+     *         return;
+     *     }
+     *
+     * `parse_if` branches over the body to `op_count`, the body's own last
+     * opcode is the RETURN, so the append was skipped and the not-taken branch
+     * jumped one past the end. The script worked whenever the condition held
+     * and aborted with "ran past the last instruction without a return"
+     * whenever it did not — which for that proc meant every player leaving a
+     * desert map square with the heat timer already off.
+     *
+     * The cost of always appending is one unreachable byte per script that did
+     * not need it.
+     *
+     * Ahead of it go the declared returns' defaults (return_defaults), the
+     * reference's generateDefaultReturns: a proc that promises `(int)` and
+     * falls off its end still hands its caller one int. Without them the
+     * caller's POP/assignment underflowed — [proc,forcewalk] into every
+     * ~forcewalk2 — or, worse, took a value the caller had pushed itself. */
+    /* The epilogue belongs to the last statement's line-table row. The lexer
+     * has already reached the NEXT script's header (or one past the end of
+     * the file) by now, and a row for that line put a breakpoint set on the
+     * blank line between two scripts -- or on the next one's header -- on
+     * this script's implicit return. */
+    build->last_line = compiler->lexer.current.line;
+    for( i = 0; i < build->return_count; i++ )
+    {
+        switch( build->return_defaults[i] )
+        {
+        case SSC_RETURN_DEFAULT_EMPTY_STRING:
+            emit_string(compiler, "");
+            break;
+        case SSC_RETURN_DEFAULT_ZERO:
+            emit(compiler, SS_OP_PUSH_CONSTANT_INT, 0);
+            break;
+        default:
+            emit(compiler, SS_OP_PUSH_CONSTANT_INT, -1);
+            break;
+        }
+    }
+    emit(compiler, SS_OP_RETURN, 0);
+    if( compiler->failed )
+        return 0;
 
     index = script_id_for_name(compiler, build->name);
     if( index < 0 )
@@ -2990,11 +4049,12 @@ finish_script(struct SSC_Compiler* compiler)
         return fail(compiler, "too many scripts");
 
     script = &compiler->scripts[index];
-    SSVM_ScriptFree(script);
+    SSVM_ScriptFreeIn(ToriMem_Compiler(), script);
 
     script->id = index;
-    script->name = strdup(build->name);
-    script->source_path = strdup(compiler->source_path);
+    script->name = ToriMem_Strdup(ToriMem_Compiler(), build->name);
+    script->source_path = ToriMem_Strdup(
+        ToriMem_Compiler(), compiler->source_spelling[0] ? compiler->source_spelling : compiler->source_path);
     script->lookup_key = build->lookup_key;
     script->int_local_count = (uint16_t)build->int_locals;
     script->string_local_count = (uint16_t)build->string_locals;
@@ -3005,27 +4065,34 @@ finish_script(struct SSC_Compiler* compiler)
         script->param_types[i] = build->param_types[i];
 
     script->op_count = build->op_count;
-    script->opcodes = (uint16_t*)calloc((size_t)build->op_count, sizeof(uint16_t));
-    script->int_operands = (int32_t*)calloc((size_t)build->op_count, sizeof(int32_t));
-    script->string_operands = (char**)calloc((size_t)build->op_count, sizeof(char*));
+    script->opcodes =
+        (uint16_t*)ToriMem_Calloc(ToriMem_Compiler(), (size_t)build->op_count, sizeof(uint16_t));
+    script->int_operands =
+        (int32_t*)ToriMem_Calloc(ToriMem_Compiler(), (size_t)build->op_count, sizeof(int32_t));
+    script->string_operands =
+        (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)build->op_count, sizeof(char*));
     memcpy(script->opcodes, build->opcodes, (size_t)build->op_count * sizeof(uint16_t));
     memcpy(script->int_operands, build->int_operands,
            (size_t)build->op_count * sizeof(int32_t));
+    /* The script takes the build's strings; the build no longer owns them. */
     for( i = 0; i < build->op_count; i++ )
+    {
         script->string_operands[i] = build->string_operands[i];
+        build->string_operands[i] = NULL;
+    }
 
     script->switch_table_count = (uint8_t)build->table_count;
     if( build->table_count )
     {
-        script->switch_tables = (struct SSVM_SwitchTable*)calloc(
-            (size_t)build->table_count, sizeof(struct SSVM_SwitchTable));
+        script->switch_tables = (struct SSVM_SwitchTable*)ToriMem_Calloc(
+            ToriMem_Compiler(), (size_t)build->table_count, sizeof(struct SSVM_SwitchTable));
         for( i = 0; i < build->table_count; i++ )
         {
             uint16_t count = build->tables[i].case_count;
 
             script->switch_tables[i].case_count = count;
-            script->switch_tables[i].cases =
-                (struct SSVM_SwitchCase*)calloc(count ? count : 1, sizeof(struct SSVM_SwitchCase));
+            script->switch_tables[i].cases = (struct SSVM_SwitchCase*)ToriMem_Calloc(
+                ToriMem_Compiler(), count ? count : 1, sizeof(struct SSVM_SwitchCase));
             memcpy(script->switch_tables[i].cases, build->cases[i],
                    (size_t)count * sizeof(struct SSVM_SwitchCase));
         }
@@ -3034,11 +4101,35 @@ finish_script(struct SSC_Compiler* compiler)
     script->line_count = (uint16_t)build->line_count;
     if( build->line_count )
     {
-        script->line_pcs = (int32_t*)calloc((size_t)build->line_count, sizeof(int32_t));
-        script->line_numbers = (int32_t*)calloc((size_t)build->line_count, sizeof(int32_t));
+        script->line_pcs = (int32_t*)ToriMem_Calloc(
+            ToriMem_Compiler(), (size_t)build->line_count, sizeof(int32_t));
+        script->line_numbers = (int32_t*)ToriMem_Calloc(
+            ToriMem_Compiler(), (size_t)build->line_count, sizeof(int32_t));
         memcpy(script->line_pcs, build->line_pcs, (size_t)build->line_count * sizeof(int32_t));
         memcpy(script->line_numbers, build->line_numbers,
                (size_t)build->line_count * sizeof(int32_t));
+    }
+
+    /* The locals' names, for the debugger's Variables view (script.dbg). */
+    if( script->int_local_count + script->string_local_count > 0 )
+    {
+        int count = script->int_local_count + script->string_local_count;
+
+        script->local_names =
+            (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+        assert(script->local_names);
+        for( i = 0; i < build->local_count; i++ )
+        {
+            const struct SSC_Local* local = &build->locals[i];
+            int at = local->is_string ? script->int_local_count + local->slot : local->slot;
+            size_t n = strlen(local->name);
+
+            if( at < 0 || at >= count || script->local_names[at] )
+                continue;
+            script->local_names[at] = (char*)ToriMem_Alloc(ToriMem_Compiler(), n + 1);
+            assert(script->local_names[at]);
+            memcpy(script->local_names[at], local->name, n + 1);
+        }
     }
 
     if( index >= compiler->script_count )
@@ -3087,34 +4178,39 @@ alias_script(struct SSC_Compiler* compiler, int src_index, const char* name, int
 
     src = &compiler->scripts[src_index];
     dst = &compiler->scripts[index];
-    SSVM_ScriptFree(dst);
+    SSVM_ScriptFreeIn(ToriMem_Compiler(), dst);
 
     *dst = *src;
     dst->id = index;
-    dst->name = strdup(name);
-    dst->source_path = strdup(src->source_path ? src->source_path : "");
+    dst->name = ToriMem_Strdup(ToriMem_Compiler(), name);
+    dst->source_path = ToriMem_Strdup(ToriMem_Compiler(), src->source_path ? src->source_path : "");
     /* Its own trigger, not the body's — that is the whole point of the alias. */
     dst->lookup_key = lookup_key;
 
-    dst->opcodes = (uint16_t*)calloc((size_t)src->op_count, sizeof(uint16_t));
-    dst->int_operands = (int32_t*)calloc((size_t)src->op_count, sizeof(int32_t));
-    dst->string_operands = (char**)calloc((size_t)src->op_count, sizeof(char*));
+    dst->opcodes =
+        (uint16_t*)ToriMem_Calloc(ToriMem_Compiler(), (size_t)src->op_count, sizeof(uint16_t));
+    dst->int_operands =
+        (int32_t*)ToriMem_Calloc(ToriMem_Compiler(), (size_t)src->op_count, sizeof(int32_t));
+    dst->string_operands =
+        (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)src->op_count, sizeof(char*));
     memcpy(dst->opcodes, src->opcodes, (size_t)src->op_count * sizeof(uint16_t));
     memcpy(dst->int_operands, src->int_operands, (size_t)src->op_count * sizeof(int32_t));
     for( i = 0; i < src->op_count; i++ )
-        dst->string_operands[i] = src->string_operands[i] ? strdup(src->string_operands[i]) : NULL;
+        dst->string_operands[i] = src->string_operands[i]
+                                      ? ToriMem_Strdup(ToriMem_Compiler(), src->string_operands[i])
+                                      : NULL;
 
     if( src->switch_table_count )
     {
-        dst->switch_tables = (struct SSVM_SwitchTable*)calloc(
-            (size_t)src->switch_table_count, sizeof(struct SSVM_SwitchTable));
+        dst->switch_tables = (struct SSVM_SwitchTable*)ToriMem_Calloc(
+            ToriMem_Compiler(), (size_t)src->switch_table_count, sizeof(struct SSVM_SwitchTable));
         for( i = 0; i < src->switch_table_count; i++ )
         {
             uint16_t count = src->switch_tables[i].case_count;
 
             dst->switch_tables[i].case_count = count;
-            dst->switch_tables[i].cases =
-                (struct SSVM_SwitchCase*)calloc(count ? count : 1, sizeof(struct SSVM_SwitchCase));
+            dst->switch_tables[i].cases = (struct SSVM_SwitchCase*)ToriMem_Calloc(
+                ToriMem_Compiler(), count ? count : 1, sizeof(struct SSVM_SwitchCase));
             memcpy(dst->switch_tables[i].cases, src->switch_tables[i].cases,
                    (size_t)count * sizeof(struct SSVM_SwitchCase));
         }
@@ -3126,8 +4222,10 @@ alias_script(struct SSC_Compiler* compiler, int src_index, const char* name, int
 
     if( src->line_count )
     {
-        dst->line_pcs = (int32_t*)calloc((size_t)src->line_count, sizeof(int32_t));
-        dst->line_numbers = (int32_t*)calloc((size_t)src->line_count, sizeof(int32_t));
+        dst->line_pcs =
+            (int32_t*)ToriMem_Calloc(ToriMem_Compiler(), (size_t)src->line_count, sizeof(int32_t));
+        dst->line_numbers =
+            (int32_t*)ToriMem_Calloc(ToriMem_Compiler(), (size_t)src->line_count, sizeof(int32_t));
         memcpy(dst->line_pcs, src->line_pcs, (size_t)src->line_count * sizeof(int32_t));
         memcpy(dst->line_numbers, src->line_numbers,
                (size_t)src->line_count * sizeof(int32_t));
@@ -3136,6 +4234,27 @@ alias_script(struct SSC_Compiler* compiler, int src_index, const char* name, int
     {
         dst->line_pcs = NULL;
         dst->line_numbers = NULL;
+    }
+
+    dst->local_names = NULL;
+    if( src->local_names )
+    {
+        int count = src->int_local_count + src->string_local_count;
+
+        dst->local_names =
+            (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+        assert(dst->local_names);
+        for( i = 0; i < count; i++ )
+        {
+            size_t n;
+
+            if( !src->local_names[i] )
+                continue;
+            n = strlen(src->local_names[i]);
+            dst->local_names[i] = (char*)ToriMem_Alloc(ToriMem_Compiler(), n + 1);
+            assert(dst->local_names[i]);
+            memcpy(dst->local_names[i], src->local_names[i], n + 1);
+        }
     }
 
     if( index >= compiler->script_count )
@@ -3156,7 +4275,7 @@ SSC_CompileFile(
      * content actually writes by enough margin to not be a limit anyone meets.
      *
      * Was 64, chosen against a longest stack of 23
-     * (skill_farming/scripts/farming_compost.rs2). Raised to 256 when Barrows
+     * (skill_farming/osrs243/farming_compost.rs2). Raised to 256 when Barrows
      * equipment landed: gear/barrows_ops.rs2 binds Wear and Check across six
      * sets x four pieces x five degrade tiers, which is ~120 headers on each of
      * its two bodies — a legitimate shape, and the first content to pass 64.
@@ -3189,6 +4308,7 @@ SSC_CompileFile(
 
     while( compiler->lexer.current.kind != SSC_TOK_EOF && !compiler->failed )
     {
+        build_release_strings(compiler);
         memset(&compiler->build, 0, sizeof(compiler->build));
         compiler->build.last_line = -1;
 
@@ -3274,8 +4394,10 @@ SSC_CompileFile(
                 break;
         }
     }
+    /* A failed body ends the loop still owning what it emitted. */
+    build_release_strings(compiler);
 
-    free(source);
+    ToriMem_Free(ToriMem_Compiler(), source);
     return !compiler->failed;
 }
 
@@ -3287,64 +4409,20 @@ compare_paths(const void* a, const void* b)
     return strcmp(*(const char* const*)a, *(const char* const*)b);
 }
 
-/** Collect every `.rs2` under `dir`, recursively. */
-static int
-collect_sources(const char* dir, char*** out_paths, int* out_count, int* out_capacity)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-
-    if( !handle )
-        return 0;
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        struct stat info;
-        size_t length;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-
-        if( S_ISDIR(info.st_mode) )
-        {
-            collect_sources(path, out_paths, out_count, out_capacity);
-            continue;
-        }
-
-        length = strlen(entry->d_name);
-        if( length < 4 || strcmp(entry->d_name + length - 4, ".rs2") != 0 )
-            continue;
-
-        if( *out_count == *out_capacity )
-        {
-            int capacity = *out_capacity ? *out_capacity * 2 : 64;
-            char** grown = (char**)realloc(*out_paths, (size_t)capacity * sizeof(char*));
-
-            assert(grown);
-            *out_paths = grown;
-            *out_capacity = capacity;
-        }
-        (*out_paths)[(*out_count)++] = strdup(path);
-    }
-    closedir(handle);
-    return 1;
-}
-
 int
-SSC_CompileDir(
+SSC_CompileFiles(
     struct SSC_Compiler* compiler,
-    const char* dir,
+    const char* const* paths,
+    int count,
     struct SSC_Diag* diag)
 {
-    char** paths = NULL;
-    int count = 0;
-    int capacity = 0;
+    char** sources;
     int ok = 1;
     int i;
+
+    assert(compiler);
+    assert(paths);
+    assert(count > 0);
 
     /* SSC_Declare runs before SSC_CompileFile ever sets compiler->diag, but
      * both go through fail(), which only writes compiler->diag when it is
@@ -3352,23 +4430,89 @@ SSC_CompileDir(
      * drops its message and the caller sees an empty diagnostic. */
     compiler->diag = diag;
 
-    collect_sources(dir, &paths, &count, &capacity);
     /* Sorted so script ids are stable across machines — the container indexes
-     * by id, and a gosub compiled today must still resolve tomorrow. */
-    qsort(paths, (size_t)count, sizeof(char*), compare_paths);
+     * by id, and a gosub compiled today must still resolve tomorrow. The
+     * incremental build (ssc_build.c) numbers a list from nothing in the same
+     * order. */
+    sources = (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+    assert(sources);
+    for( i = 0; i < count; i++ )
+    {
+        assert(paths[i]);
+        sources[i] = ToriMem_Strdup(ToriMem_Compiler(), paths[i]);
+        assert(sources[i]);
+    }
+    qsort(sources, (size_t)count, sizeof(char*), compare_paths);
 
     for( i = 0; i < count && ok; i++ )
-        ok = SSC_Declare(compiler, paths[i], diag);
+        ok = SSC_Declare(compiler, sources[i], diag);
     for( i = 0; i < count && ok; i++ )
-        ok = SSC_CompileFile(compiler, paths[i], diag);
+        ok = SSC_CompileFile(compiler, sources[i], diag);
 
     for( i = 0; i < count; i++ )
-        free(paths[i]);
-    free(paths);
+        ToriMem_Free(ToriMem_Compiler(), sources[i]);
+    ToriMem_Free(ToriMem_Compiler(), sources);
     return ok;
 }
 
 /* ------------------------------------------------------------------ */
+
+/* Recompile a body edit against the already loaded declarations. Compile into
+ * a separate owner so errors cannot partially replace the last good program.
+ * New/removed signatures need a full compile: existing callers embed IDs and
+ * stack arities. This API deliberately refuses such edits. */
+int
+SSC_RecompileFile(struct SSC_Compiler* compiler, const char* path, struct SSC_Diag* diag)
+{
+    struct SSC_Compiler* next = SSC_New(compiler->symbols);
+    int ok = next && SSC_Declare(next, path, diag);
+    int old_count = 0;
+    for( int i = 0; i < compiler->script_count; i++ )
+        if( compiler->scripts[i].source_path && !strcmp(compiler->scripts[i].source_path, path) )
+            old_count++;
+    if( ok && (old_count == 0 || next->name_count != old_count) ) ok = 0;
+    for( int i = 0; ok && i < next->name_count; i++ )
+    {
+        int id = script_id_for_name(compiler, next->names[i]);
+        if( id < 0 || id >= compiler->script_count ||
+            !compiler->scripts[id].source_path || strcmp(compiler->scripts[id].source_path, path) ||
+            next->name_int_args[i] != compiler->name_int_args[id] ||
+            next->name_str_args[i] != compiler->name_str_args[id] ||
+            next->name_str_return[i] != compiler->name_str_return[id] ||
+            next->name_int_returns[i] != compiler->name_int_returns[id] ||
+            next->name_str_returns[i] != compiler->name_str_returns[id] ||
+            memcmp(next->name_param_kinds[i], compiler->name_param_kinds[id], SS_MAX_PARAM_TYPES) )
+            ok = 0;
+    }
+    if( !ok )
+    {
+        if( diag && !diag->message[0] )
+            snprintf(diag->message, sizeof(diag->message), "declarations changed or source not in this pack; full compile required");
+        SSC_Free(next);
+        return 0;
+    }
+    /* The declaration-only candidate owns no script bodies yet. */
+    next->name_count = compiler->name_count;
+    memcpy(next->names, compiler->names, (size_t)compiler->name_count * sizeof(*compiler->names));
+    memcpy(next->name_slots, compiler->name_slots, SSC_NAME_SLOTS * sizeof(int32_t));
+#define COPY_DECL(field) memcpy(next->field, compiler->field, (size_t)compiler->name_count * sizeof(*compiler->field))
+    COPY_DECL(name_int_args); COPY_DECL(name_str_args); COPY_DECL(name_str_return);
+    COPY_DECL(name_int_returns); COPY_DECL(name_str_returns); COPY_DECL(name_param_kinds);
+#undef COPY_DECL
+    ok = SSC_CompileFile(next, path, diag);
+    if( ok )
+    {
+        for( int i = 0; i < next->script_count; i++ )
+        {
+            if( !next->scripts[i].op_count ) continue;
+            SSVM_ScriptFreeIn(ToriMem_Compiler(), &compiler->scripts[i]);
+            compiler->scripts[i] = next->scripts[i];
+            memset(&next->scripts[i], 0, sizeof(next->scripts[i]));
+        }
+    }
+    SSC_Free(next);
+    return ok;
+}
 
 int
 SSC_Write(
@@ -3411,10 +4555,10 @@ SSC_Write(
     header[1] = (uint8_t)(count >> 16);
     header[2] = (uint8_t)(count >> 8);
     header[3] = (uint8_t)count;
-    header[4] = 0;
-    header[5] = 0;
-    header[6] = 0;
-    header[7] = SSVM_COMPILER_VERSION;
+    header[4] = (uint8_t)(SSVM_COMPILER_VERSION >> 24);
+    header[5] = (uint8_t)(SSVM_COMPILER_VERSION >> 16);
+    header[6] = (uint8_t)(SSVM_COMPILER_VERSION >> 8);
+    header[7] = (uint8_t)SSVM_COMPILER_VERSION;
     fwrite(header, 1, 8, dat);
     fwrite(header, 1, 4, idx);
 
@@ -3437,16 +4581,16 @@ SSC_Write(
 
         if( needed > capacity )
         {
-            free(buffer);
+            ToriMem_Free(ToriMem_Compiler(), buffer);
             capacity = needed * 2;
-            buffer = (uint8_t*)malloc(capacity);
+            buffer = (uint8_t*)ToriMem_Alloc(ToriMem_Compiler(), capacity);
         }
         if( !SSVM_ScriptEncode(&compiler->scripts[i], buffer, capacity, &needed, &err) )
         {
             if( diag )
                 snprintf(diag->message, sizeof(diag->message), "encoding script %d: %s", i,
                          err.message);
-            free(buffer);
+            ToriMem_Free(ToriMem_Compiler(), buffer);
             fclose(dat);
             fclose(idx);
             return 0;
@@ -3460,8 +4604,96 @@ SSC_Write(
         fwrite(buffer, 1, needed, dat);
     }
 
-    free(buffer);
+    ToriMem_Free(ToriMem_Compiler(), buffer);
     fclose(dat);
     fclose(idx);
+
+    /* The debugger's sidecar: local names, which the LostCity format has no
+     * room for. */
+    snprintf(path, sizeof(path), "%s/script.dbg", dir);
+    dat = fopen(path, "wb");
+    if( !dat )
+    {
+        if( diag )
+            snprintf(diag->message, sizeof(diag->message), "cannot write %.242s", path);
+        return 0;
+    }
+    fputs("torirs-script-dbg 1\n", dat);
+    for( i = 0; i < compiler->script_count; i++ )
+    {
+        const struct SSVM_Script* script = &compiler->scripts[i];
+        size_t needed;
+        char* text;
+
+        if( !script->op_count || !script->local_names )
+            continue;
+        needed = SSVM_ScriptLocalNamesFormat(script, NULL, 0);
+        if( needed == 0 )
+            continue;
+        text = (char*)ToriMem_Alloc(ToriMem_Compiler(), needed + 1);
+        assert(text);
+        SSVM_ScriptLocalNamesFormat(script, text, needed + 1);
+        fprintf(dat, "%d\t%s\n", i, text);
+        ToriMem_Free(ToriMem_Compiler(), text);
+    }
+    fclose(dat);
     return 1;
+}
+
+void
+SSC_SetObserver(
+    struct SSC_Compiler* compiler,
+    SSC_QueryObserver observe,
+    void* context)
+{
+    assert(compiler);
+    compiler->observe = observe;
+    compiler->observe_context = context;
+    compiler->symbols->observe = observe;
+    compiler->symbols->observe_context = context;
+}
+
+void
+SSC_SetWarningSink(
+    struct SSC_Compiler* compiler,
+    SSC_WarningSink sink,
+    void* context)
+{
+    assert(compiler);
+    compiler->warn_sink = sink;
+    compiler->warn_context = context;
+}
+
+uint64_t
+SSC_ScriptQueryDigest(
+    struct SSC_Compiler* compiler,
+    const char* name)
+{
+    uint64_t h = ssc_hash_u64(SSC_HASH_SEED, SSC_QUERY_SCRIPT);
+    int id;
+
+    assert(compiler);
+    assert(name);
+    id = compiler->name_slots[script_name_slot(compiler, name)];
+    h = ssc_hash_u64(h, (uint64_t)(uint32_t)id);
+    if( id < 0 )
+        return h;
+    h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_int_args[id]);
+    h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_str_args[id]);
+    h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_str_return[id]);
+    h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_int_returns[id]);
+    h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_str_returns[id]);
+    return ssc_hash_u64(h, ssc_hash_bytes(compiler->name_param_kinds[id], SS_MAX_PARAM_TYPES,
+                                          SSC_HASH_SEED));
+}
+
+void
+SSC_SetSourceSpelling(
+    struct SSC_Compiler* compiler,
+    const char* spelled)
+{
+    assert(compiler);
+    assert(spelled);
+    assert(strlen(spelled) < sizeof(compiler->source_spelling));
+    snprintf(compiler->source_spelling, sizeof(compiler->source_spelling), "%s", spelled);
 }

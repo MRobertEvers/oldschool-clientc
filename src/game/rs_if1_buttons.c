@@ -13,16 +13,17 @@
 /* IF1 value-script opcode 5 = "read varp"; a button whose first script starts
  * with it toggles/selects that varp (reference TOGGLE_BUTTON/SELECT_BUTTON). */
 static int
-button_varp_id(struct UITreeComponent const* c)
+button_varp_id(struct UITree const* tree, int c)
 {
-    struct UITreeBehavior const* b = &c->behavior;
-    if( b->scripts_count <= 0 || !b->scripts || !b->scripts[0] )
+    int* const* const scripts = UITree_CompScripts(tree, c);
+    int const* const lengths = UITree_CompScriptsLengths(tree, c);
+    if( UITree_CompScriptsCount(tree, c) <= 0 || !scripts || !scripts[0] )
         return -1;
-    if( !b->scripts_lengths || b->scripts_lengths[0] < 2 )
+    if( !lengths || lengths[0] < 2 )
         return -1;
-    if( b->scripts[0][0] != 5 )
+    if( scripts[0][0] != 5 )
         return -1;
-    return b->scripts[0][1];
+    return scripts[0][1];
 }
 
 static void
@@ -41,64 +42,75 @@ RS_IF1_ApplyButtonClick(
     int action)
 {
     int32_t idx;
-    struct UITreeComponent const* c;
+    int c;
 
     assert(app);
     idx = UITree_FindByComponentId(app->tree, com_id);
     if( idx < 0 )
         return 0;
-    c = &app->tree->components[idx];
+    c = idx;
 
     switch( action )
     {
     case REVCONFIG_MINIMENU_IF_BUTTON:
     {
         int notify = 1;
-        /* client_code is an old-gen (IF1/CS1) baked behavior; modern components
-         * never carry one, but gate on ui logic too so intent is explicit. */
-        if( c->behavior.client_code > 0 && App_UiLogic(app) == APP_UI_LOGIC_CS1 )
-            notify = RS_ClientCode_Button(app, c);
+        /* client_code is an old-gen (IF1) baked behavior; modern components
+         * never carry one. An IF1 component keeps it under the cs2 VM too:
+         * OS1 (rev 1) runs cs2 with IF1 panels, and its design panel's Accept
+         * (326) is what sends IDK_SAVEDESIGN. */
+        if( UITree_CompClientCode(app->tree, c) > 0 )
+            notify = RS_ClientCode_Button(app, app->tree, c);
         if( notify )
             sink_if_button(app, com_id);
-        app->need_redraw = 1;
+        RedrawRequest_Raise(&app->redraw_request);
         return 1;
     }
 
     case REVCONFIG_MINIMENU_IF_BUTTON_TOGGLE:
     {
-        int varp = button_varp_id(c);
+        int varp = button_varp_id(app->tree, c);
         sink_if_button(app, com_id);
         if( varp >= 0 )
         {
             int value = VarPManager_GetVarp(&app->varps, varp);
             VarPManager_SetVarpOptimistic(&app->varps, varp, 1 - value);
         }
-        app->need_redraw = 1;
+        RedrawRequest_Raise(&app->redraw_request);
         return 1;
     }
 
     case REVCONFIG_MINIMENU_IF_BUTTON_SELECT:
     {
-        int varp = button_varp_id(c);
+        int varp = button_varp_id(app->tree, c);
         sink_if_button(app, com_id);
-        if( varp >= 0 && c->behavior.script_operand && c->behavior.comparator_count > 0 )
+        if( varp >= 0 && UITree_CompScriptOperand(app->tree, c) && UITree_CompComparatorCount(app->tree, c) > 0 )
         {
-            int target = c->behavior.script_operand[0];
+            int target = UITree_CompScriptOperand(app->tree, c)[0];
             if( VarPManager_GetVarp(&app->varps, varp) != target )
                 VarPManager_SetVarpOptimistic(&app->varps, varp, target);
         }
-        app->need_redraw = 1;
+        RedrawRequest_Raise(&app->redraw_request);
         return 1;
     }
 
     case REVCONFIG_MINIMENU_RESUME_PAUSEBUTTON:
+        /* One resume per pause. The reference gates the whole of action 30 on
+         * having no answer outstanding, so a second click on a prompt that is
+         * already saying "Please wait..." sends nothing — two resumes for one
+         * p_pausebutton would otherwise skip the page after next. */
+        if( UITree_PausePendingActive(app->tree) )
+            return 1;
         if( app->button_sink.resume_pausebutton )
             app->button_sink.resume_pausebutton(app->button_sink.user, com_id);
+        /* The click has gone; the prompt now says "Please wait..." until the
+         * server's next page (or its close) lands. */
+        UITree_SetPausePending(app->tree, com_id);
         /* Reference waits for the server's next dialog page; offline, clear
          * the dialog so "Click here to continue" still does something. */
         if( !app->button_sink.resume_pausebutton && app->slots.chat_com_id != -1 )
             RS_UISlots_CloseModal(app);
-        app->need_redraw = 1;
+        RedrawRequest_Raise(&app->redraw_request);
         return 1;
 
     case REVCONFIG_MINIMENU_CLOSE_MODAL:

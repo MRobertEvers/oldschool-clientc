@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp		varp_torirs_zq_rash_timer	quests/quest_zombiequeen	zombiequeen.varp	high	script quest_zombiequeen
+varp		varp_torirs_hunter_polar_trig1	skill_hunter	hunter.varp	high	script skill_hunter; family
+varp		varp_torirs_farming_guild_allot_s_state	skill_farming	farming.varp	high	script skill_farming
+varp		varp_torirs_inferno_rev7	minigames/minigame_inferno	inferno.varp	high	scripts inferno; family
+varp	3575	varp_musicmulti_23	interface_music	music.varp	high	family musicmulti; music script
+varp	4440	varp_varlamore_wyrm_agility_rewards	skill_agility	agility.varp	medium	varbit skill_agility user
+varp	627	varp_627	minigames/minigame_mta	mta.varp	medium	nearest ids both minigame_mta
+varp	630	varp_630	minigames/minigame_mta	mta.varp	medium	nearest ids both minigame_mta
+varp	631	varp_631	minigames/minigame_mta	mta.varp	medium	nearest ids both minigame_mta
+varp	632	varp_632	minigames/minigame_mta	mta.varp	low	near ids only
+varp	633	varp_633	quests/quest_handinthesand	handinthesand.varp	low	near ids only
+varp	634	varp_634	quests/quest_handinthesand	handinthesand.varp	low	near ids only
+varp	637	varp_637	general	general.varp	low	near ids only
+varp	639	varp_639	interface_chrome	chrome.varp	low	near ids only
+varp	663	varp_663	interface_music	music.varp	low	near ids only
+varp	672	varp_672	quests/quest_fairytale1	fairytale1.varp	low	near ids only
+varp	676	varp_676	interface_farming	farming.varp	low	near ids only
+varp	677	varp_677	quests/quest_recipefordisaster	recipefordisaster.varp	low	near ids only
+varp	687	varp_687	quests/quest_recipefordisaster	recipefordisaster.varp	medium	nearest ids both quest_recipefordisaster
+varp	708	varp_708	quests/quest_soulsbane	soulsbane.varp	low	near ids only
+varp	717	varp_717	quests/quest_ragandboneman	ragandboneman.varp	low	near ids only
+varp	719	varp_719	skill_construction	construction.varp	low	near ids only
+varp	722	varp_722	interface_music	music.varp	low	near ids only
+varp	726	varp_726	macro_pinball	macro_pinball.varp	low	near ids only
+varp	734	varp_734	quests/quest_royaltrouble	royaltrouble.varp	medium	ids between two royaltrouble records
+varp	739	varp_739	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	740	varp_740	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	763	varp_763	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	764	varp_764	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	765	varp_765	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	766	varp_766	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	782	varp_782	general	general.varp	low	near ids only
+varp	801	varp_801	areas/area_stronghold	stronghold.varp	low	near ids only
+varp	806	varp_806	areas/area_stronghold	stronghold.varp	low	near ids only
+varp	809	varp_809	general	general.varp	medium	nearest ids both general
+varp	811	varp_811	general	general.varp	medium	ids between two general records
+varp	829	varp_829	quests/quest_lunardiplomacy	lunardiplomacy.varp	low	near ids only
+varp	862	varp_862	quests/quest_dragonslayer2	dragonslayer2.varp	medium	nearest ids both quest_dragonslayer2
+varp	863	varp_863	skill_construction	construction.varp	low	near ids only
+varp	871	varp_871	general	general.varp	low	near ids only
+varp	873	varp_873	interface_settings_side	settings_side.varp	low	near ids only
+varp	890	varp_890	player	player.varp	medium	ids between two player records
+varp	893	varp_893	player	player.varp	low	near ids only
+varp	895	varp_895	general	general.varp	medium	nearest ids both general
+varp	899	varp_899	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near ids only
+varp	900	varp_900	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near ids only
+varp	901	varp_901	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near ids only
+varp	902	varp_902	quests	speedrun.varp	low	near ids only
+varp	903	varp_903	quests	speedrun.varp	low	near ids only
+varp	909	varp_909	quests/quest_desertrescue	desertrescue.varp	low	near ids only
+varp	910	varp_910	seasonal	seasonal.varp	low	near ids only
+varp	932	varp_932	tutorial	tutorial.varp	medium	folder of its users
+varp	937	varp_937	quests/quest_itwatchtower	itwatchtower.varp	low	near ids only
+varp	938	varp_938	quests/quest_animalmagnetism	animalmagnetism.varp	low	near ids only
+varp	941	varp_941	quests/quest_animalmagnetism	animalmagnetism.varp	low	near ids only
+varp	943	varp_943	minigames/minigame_barbarianassault	barbarianassault.varp	low	near ids only
+varp	944	varp_944	minigames/minigame_barbarianassault	barbarianassault.varp	medium	nearest ids both minigame_barbarianassault
+varp	945	varp_945	minigames/minigame_barbarianassault	barbarianassault.varp	medium	nearest ids both minigame_barbarianassault
+varp	966	varp_966	interface_skill_guide	skill_guide.varp	low	near ids only
+varp	975	varp_975	areas/alkharid	alkharid.varp	low	near ids only
+varp	979	varp_979	quests/quest_toweroflife	toweroflife.varp	low	near ids only
+varp	1008	varp_1008	interface_music	music.varp	low	near ids only
+varp	1013	varp_1013	areas/varrock	varrock.varp	low	near ids only
+varp	1015	varp_1015	areas/varrock	varrock.varp	low	near ids only
+varp	1019	varp_1019	minigames/minigame_puropuro	puropuro.varp	low	near ids only
+varp	1020	varp_1020	interface_chrome	chrome.varp	low	near ids only
+varp	1024	varp_1024	shop	shop.varp	low	near ids only
+varp	1036	varp_1036	quests/quest_fenkenstrain	fenkenstrain.varp	low	near ids only
+varp	1038	varp_1038	quests/quest_fenkenstrain	fenkenstrain.varp	low	near ids only
+varp	1039	varp_1039	quests/quest_fenkenstrain	fenkenstrain.varp	low	near ids only
+varp	1044	varp_1044	minigames/minigame_pestcontrol	pestcontrol.varp	medium	folder of its users
+varp	1078	varp_1078	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1079	varp_1079	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1080	varp_1080	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1081	varp_1081	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1082	varp_1082	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1083	varp_1083	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1084	varp_1084	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1085	varp_1085	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1086	varp_1086	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1087	varp_1087	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1088	varp_1088	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1089	varp_1089	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1090	varp_1090	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1091	varp_1091	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1092	varp_1092	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1093	varp_1093	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1094	varp_1094	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1095	varp_1095	skill_slayer	slayer.varp	medium	ids between two skill_slayer records
+varp	1097	varp_1097	skill_slayer	slayer.varp	low	near ids only
+varp	1098	varp_1098	skill_slayer	slayer.varp	low	near ids only
+varp	1099	varp_1099	skill_slayer	slayer.varp	low	near ids only
+varp	1100	varp_1100	skill_slayer	slayer.varp	low	near ids only
+varp	1104	varp_1104	player	player.varp	low	near ids only
+varp	1106	varp_1106	player	player.varp	low	near ids only
+varp	1108	varp_1108	interface_settings_side	settings_side.varp	low	near ids only
+varp	1109	varp_1109	interface_settings_side	settings_side.varp	low	near ids only
+varp	1110	varp_1110	minigames/game_trail	trail.varp	medium	nearest ids both game_trail
+varp	1114	varp_1114	minigames/game_trail	trail.varp	medium	ids between two game_trail records
+varp	1118	varp_1118	general	general.varp	medium	ids between two general records
+varp	1119	varp_1119	general	general.varp	medium	ids between two general records
+varp	1120	varp_1120	general	general.varp	medium	ids between two general records
+varp	1121	varp_1121	general	general.varp	medium	ids between two general records
+varp	1122	varp_1122	general	general.varp	medium	ids between two general records
+varp	1123	varp_1123	general	general.varp	medium	ids between two general records
+varp	1124	varp_1124	general	general.varp	medium	ids between two general records
+varp	1125	varp_1125	general	general.varp	medium	ids between two general records
+varp	1126	varp_1126	general	general.varp	medium	ids between two general records
+varp	1144	varp_1144	seasonal	seasonal.varp	low	near ids only
+varp	1146	varp_1146	seasonal	seasonal.varp	low	near ids only
+varp	1147	varp_1147	seasonal	seasonal.varp	low	near ids only
+varp	1148	varp_1148	interface_grandexchange	grandexchange.varp	low	near ids only
+varp	1149	varp_1149	interface_grandexchange	grandexchange.varp	low	near ids only
+varp	1150	varp_1150	interface_grandexchange	grandexchange.varp	low	near ids only
+varp	1153	varp_1153	interface_grandexchange	grandexchange.varp	low	near ids only
+varp	1164	varp_1164	interface_diaries	diaries.varp	low	near ids only
+varp	1165	varp_1165	interface_diaries	diaries.varp	low	near ids only
+varp	1166	varp_1166	interface_diaries	diaries.varp	low	near ids only
+varp	1167	varp_1167	interface_diaries	diaries.varp	low	near ids only
+varp	1168	varp_1168	interface_diaries	diaries.varp	low	near ids only
+varp	1169	varp_1169	interface_diaries	diaries.varp	low	near ids only
+varp	1170	varp_1170	interface_diaries	diaries.varp	low	near ids only
+varp	1171	varp_1171	interface_diaries	diaries.varp	low	near ids only
+varp	1172	varp_1172	interface_diaries	diaries.varp	low	near ids only
+varp	1173	varp_1173	interface_diaries	diaries.varp	medium	nearest ids both interface_diaries
+varp	1174	varp_1174	interface_diaries	diaries.varp	medium	nearest ids both interface_diaries
+varp	1206	varp_1206	interface_diaries	diaries.varp	low	near ids only
+varp	1208	varp_1208	interface_diaries	diaries.varp	low	near ids only
+varp	1209	varp_1209	interface_diaries	diaries.varp	low	near ids only
+varp	1210	varp_1210	interface_diaries	diaries.varp	low	near ids only
+varp	1211	varp_1211	interface_diaries	diaries.varp	low	near ids only
+varp	1212	varp_1212	interface_diaries	diaries.varp	low	near ids only
+varp	1218	varp_1218	interface_settings_side	settings_side.varp	low	near ids only
+varp	1219	varp_1219	interface_settings_side	settings_side.varp	low	near ids only
+varp	1220	varp_1220	interface_settings_side	settings_side.varp	low	near ids only
+varp	1221	varp_1221	interface_settings_side	settings_side.varp	medium	nearest ids both interface_settings_side
+varp	1222	varp_1222	interface_settings_side	settings_side.varp	medium	nearest ids both interface_settings_side
+varp	1223	varp_1223	interface_settings_side	settings_side.varp	medium	nearest ids both interface_settings_side
+varp	1276	varp_1276	interface_chrome	chrome.varp	medium	nearest ids both interface_chrome
+varp	1277	varp_1277	interface_chrome	chrome.varp	medium	nearest ids both interface_chrome
+varp	1278	varp_1278	interface_chrome	chrome.varp	medium	nearest ids both interface_chrome
+varp	1279	varp_1279	interface_chrome	chrome.varp	low	near ids only
+varp	1280	varp_1280	interface_chrome	chrome.varp	low	near ids only
+varp	1281	varp_1281	interface_chrome	chrome.varp	low	near ids only
+varp	1282	varp_1282	interface_chrome	chrome.varp	low	near ids only
+varp	1283	varp_1283	interface_chrome	chrome.varp	low	near ids only
+varp	1284	varp_1284	interface_chrome	chrome.varp	low	near ids only
+varp	1285	varp_1285	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1286	varp_1286	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1287	varp_1287	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1288	varp_1288	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1289	varp_1289	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1290	varp_1290	minigames/minigame_deadman	deadman.varp	medium	nearest ids both minigame_deadman
+varp	1291	varp_1291	minigames/minigame_deadman	deadman.varp	medium	nearest ids both minigame_deadman
+varp	1292	varp_1292	minigames/minigame_deadman	deadman.varp	medium	nearest ids both minigame_deadman
+varp	1294	varp_1294	minigames/minigame_deadman	deadman.varp	medium	ids between two minigame_deadman records
+varp	1297	varp_1297	minigames/minigame_deadman	deadman.varp	medium	ids between two minigame_deadman records
+varp	1298	varp_1298	minigames/minigame_deadman	deadman.varp	medium	ids between two minigame_deadman records
+varp	1315	varp_1315	seasonal	seasonal.varp	low	near ids only
+varp	1316	varp_1316	skill_construction	construction.varp	low	near ids only
+varp	1323	varp_1323	general	general.varp	medium	nearest ids both general
+varp	1324	varp_1324	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1325	varp_1325	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1326	varp_1326	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1331	varp_1331	areas/area_hosidius	hosidius.varp	low	near ids only
+varp	1332	varp_1332	areas/area_hosidius	hosidius.varp	low	near ids only
+varp	1333	varp_1333	areas/area_hosidius	hosidius.varp	low	near ids only
+varp	1334	varp_1334	general	general.varp	low	near ids only
+varp	1335	varp_1335	general	general.varp	low	near ids only
+varp	1341	varp_1341	quests/quest_monkeymadnessii	monkeymadnessii.varp	low	near ids only
+varp	1342	varp_1342	quests/quest_monkeymadnessii	monkeymadnessii.varp	low	near ids only
+varp	1343	varp_1343	interface_slayer	slayer.varp	low	near ids only
+varp	1346	varp_1346	general	general.varp	low	near ids only
+varp	1347	varp_1347	skill_magic	magic.varp	low	near ids only
+varp	1349	varp_1349	skill_magic	magic.varp	low	near ids only
+varp	1350	varp_1350	skill_magic	magic.varp	low	near ids only
+varp	1351	varp_1351	minigames/game_trail	trail.varp	low	near ids only
+varp	1352	varp_1352	minigames/game_trail	trail.varp	low	near ids only
+varp	1374	varp_1374	areas/area_last_man_standing	last_man_standing.varp	medium	ids between two area_last_man_standing records
+varp	1375	varp_1375	areas/area_last_man_standing	last_man_standing.varp	medium	ids between two area_last_man_standing records
+varp	1376	varp_1376	areas/area_last_man_standing	last_man_standing.varp	medium	ids between two area_last_man_standing records
+varp	1381	varp_1381	interface_hiscores	hiscores.varp	low	near ids only
+varp	1422	varp_1422	general	general.varp	low	near ids only
+varp	1426	varp_1426	player	player.varp	low	near ids only
+varp	1433	varp_1433	minigames/minigame_cox	cox.varp	low	near ids only
+varp	1459	varp_1459	seasonal	seasonal.varp	low	near ids only
+varp	1530	varp_1530	interface_hiscores	hiscores.varp	low	near ids only
+varp	1531	varp_1531	minigames/minigame_cox	cox.varp	low	near ids only
+varp	1537	varp_1537	skill_farming	farming.varp	low	near ids only
+varp	1540	varp_1540	interface_farming	farming.varp	medium	nearest ids both interface_farming
+varp	1541	varp_1541	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1553	varp_1553	minigames/minigame_deadman	deadman.varp	low	near ids only
+varp	1554	varp_1554	seasonal	seasonal.varp	low	near ids only
+varp	1555	varp_1555	seasonal	seasonal.varp	low	near ids only
+varp	1556	varp_1556	seasonal	seasonal.varp	low	near ids only
+varp	1557	varp_1557	seasonal	seasonal.varp	low	near ids only
+varp	1558	varp_1558	seasonal	seasonal.varp	low	near ids only
+varp	1559	varp_1559	seasonal	seasonal.varp	low	near ids only
+varp	1560	varp_1560	seasonal	seasonal.varp	low	near ids only
+varp	1561	varp_1561	seasonal	seasonal.varp	low	near ids only
+varp	1562	varp_1562	seasonal	seasonal.varp	low	near ids only
+varp	1569	varp_1569	general	general.varp	low	near ids only
+varp	1571	varp_1571	general	general.varp	medium	ids between two general records
+varp	1572	varp_1572	general	general.varp	medium	ids between two general records
+varp	1586	varp_1586	minigames/minigame_inferno	inferno.varp	low	near ids only
+varp	1594	varp_1594	skill_magic	magic.varp	medium	nearest ids both skill_magic
+varp	1596	varp_1596	skill_combat	combat.varp	low	near ids only
+varp	1597	varp_1597	skill_combat	combat.varp	medium	nearest ids both skill_combat
+varp	1613	varp_1613	skill_hunter	hunter.varp	low	near ids only
+varp	1614	varp_1614	skill_hunter	hunter.varp	medium	nearest ids both skill_hunter
+varp	1615	varp_1615	skill_hunter	hunter.varp	medium	nearest ids both skill_hunter
+varp	1622	varp_1622	skill_hunter	hunter.varp	medium	ids between two skill_hunter records
+varp	1623	varp_1623	skill_hunter	hunter.varp	medium	ids between two skill_hunter records
+varp	1624	varp_1624	skill_hunter	hunter.varp	medium	ids between two skill_hunter records
+varp	1625	varp_1625	skill_hunter	hunter.varp	medium	ids between two skill_hunter records
+varp	1634	varp_1634	skill_hunter	hunter.varp	medium	ids between two skill_hunter records
+varp	1643	varp_1643	skill_hunter	hunter.varp	low	near ids only
+varp	1648	varp_1648	areas/area_fossil_island	fossil_island.varp	medium	ids between two area_fossil_island records
+varp	1651	varp_1651	areas/area_fossil_island	fossil_island.varp	low	near ids only
+varp	1656	varp_1656	skill_hunter	hunter.varp	low	near ids only
+varp	1660	varp_1660	interface_collection	collection.varp	low	near ids only
+varp	1663	varp_1663	seasonal	seasonal.varp	low	near ids only
+varp	1674	varp_1674	minigames/minigame_magearena2	magearena2.varp	low	near ids only
+varp	1688	varp_1688	quests/quest_atailoftwocats	atailoftwocats.varp	low	near ids only
+varp	1690	varp_1690	general	general.varp	low	near ids only
+varp	1692	varp_1692	interface_collection	collection.varp	low	near ids only
+varp	1694	varp_1694	interface_collection	collection.varp	low	near ids only
+varp	1703	varp_1703	interface_farming	farming.varp	low	near ids only
+varp	1705	varp_1705	interface_farming	farming.varp	low	near ids only
+varp	1708	varp_1708	interface_farming	farming.varp	low	near ids only
+varp	1725	varp_1725	interface_diaries	diaries.varp	medium	nearest ids both interface_diaries
+varp	1726	varp_1726	interface_diaries	diaries.varp	medium	nearest ids both interface_diaries
+varp	1730	varp_1730	quests/quest_taleoftherighteous	taleoftherighteous.varp	low	near ids only
+varp	1731	varp_1731	quests/quest_taleoftherighteous	taleoftherighteous.varp	low	near ids only
+varp	1732	varp_1732	interface_hiscores	hiscores.varp	low	near ids only
+varp	1738	varp_1738	player	player.varp	low	near ids only
+varp	1739	varp_1739	minigames/minigame_tob	tob.varp	low	near ids only
+varp	1742	varp_1742	minigames/minigame_tob	tob.varp	medium	ids between two minigame_tob records
+varp	1743	varp_1743	minigames/minigame_tob	tob.varp	medium	ids between two minigame_tob records
+varp	1744	varp_1744	minigames/minigame_tob	tob.varp	medium	ids between two minigame_tob records
+varp	1747	varp_1747	minigames/minigame_tob	tob.varp	low	near ids only
+varp	1749	varp_1749	general	general.varp	low	near ids only
+varp	1751	varp_1751	general	general.varp	low	near ids only
+varp	1752	varp_1752	general	general.varp	low	near ids only
+varp	1753	varp_1753	general	general.varp	low	near ids only
+varp	1776	varp_1776	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.varp	low	near ids only
+varp	1782	varp_1782	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.varp	low	near ids only
+varp	1787	varp_1787	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.varp	low	near ids only
+varp	1788	varp_1788	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.varp	low	near ids only
+varp	1789	varp_1789	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.varp	low	near ids only
+varp	1790	varp_1790	interface_bank	bank.varp	medium	nearest ids both interface_bank
+varp	1791	varp_1791	interface_bank	bank.varp	medium	nearest ids both interface_bank
+varp	1792	varp_1792	interface_bank	bank.varp	medium	nearest ids both interface_bank
+varp	1807	varp_1807	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	1808	varp_1808	skill_construction	construction.varp	medium	ids between two skill_construction records
+varp	1812	varp_1812	skill_construction	construction.varp	medium	nearest ids both skill_construction

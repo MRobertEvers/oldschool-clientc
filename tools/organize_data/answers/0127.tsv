@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	18844	placeholder_wolfengloves_tangerine	stay	-	high	no evidence of home
+obj	18838	placeholder_wolfenhat_crimson	stay	-	high	no evidence of home
+obj	18833	placeholder_wolfenhat_grey	stay	-	high	no evidence of home
+obj	18848	placeholder_wolfenhat_ocean	stay	-	high	no evidence of home
+obj	18853	placeholder_wolfenhat_purple	stay	-	high	no evidence of home
+obj	18843	placeholder_wolfenhat_tangerine	stay	-	high	no evidence of home
+obj	18837	placeholder_wolfenrobebottom_crimson	stay	-	high	no evidence of home
+obj	18832	placeholder_wolfenrobebottom_grey	stay	-	high	no evidence of home
+obj	18847	placeholder_wolfenrobebottom_ocean	stay	-	high	no evidence of home
+obj	18852	placeholder_wolfenrobebottom_purple	stay	-	high	no evidence of home
+obj	18842	placeholder_wolfenrobebottom_tangerine	stay	-	high	no evidence of home
+obj	18836	placeholder_wolfenrobetop_crimson	stay	-	high	no evidence of home
+obj	18831	placeholder_wolfenrobetop_grey	stay	-	high	no evidence of home
+obj	18846	placeholder_wolfenrobetop_ocean	stay	-	high	no evidence of home
+obj	18851	placeholder_wolfenrobetop_purple	stay	-	high	no evidence of home
+obj	18841	placeholder_wolfenrobetop_tangerine	stay	-	high	no evidence of home
+obj	15329	placeholder_wom_book_1	stay	-	high	no evidence of home
+obj	15330	placeholder_wom_book_2	stay	-	high	no evidence of home
+obj	17410	placeholder_wom_chicken_book	stay	-	high	no evidence of home
+obj	15938	placeholder_wom_head	stay	-	high	no evidence of home
+obj	15328	placeholder_wom_message	stay	-	high	no evidence of home
+obj	14938	placeholder_woodplank	stay	-	high	no evidence of home
+obj	16273	placeholder_wool	stay	-	high	no evidence of home
+obj	19057	placeholder_worm_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	19053	placeholder_worm_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	19028	placeholder_worm_hole	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	18959	placeholder_wrapped_oomlie	skill_cooking	skill_cooking.obj	medium	cooked oomlie product
+loc	38453	hallowed_progress_stairs	minigames/minigame_sepulchre	minigame_sepulchre.loc	medium	stem hallowed; Hallowed Sepulchre stairs
+obj	21881	placeholder_wrathrune	skill_runecraft	runecraft.obj	medium	rune product
+obj	16189	placeholder_wreath	stay	-	high	no evidence of home
+obj	33674	placeholder_wriggling_maggot_egg	stay	-	high	no evidence of home
+obj	33676	placeholder_writhing_maggot_egg	stay	-	high	no evidence of home
+obj	18171	placeholder_wwf_toy_amur_leopard	stay	-	high	no evidence of home
+obj	18169	placeholder_wwf_toy_lion	stay	-	high	no evidence of home
+obj	18170	placeholder_wwf_toy_snow_leopard	stay	-	high	no evidence of home
+obj	18168	placeholder_wwf_toy_tiger	stay	-	high	no evidence of home
+obj	22782	placeholder_wyrm_bones	general	bones.obj	medium	bones; many features share
+obj	33883	placeholder_wyrmscraig_noble_boots	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33838	placeholder_wyrmscraig_noble_robetop01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33841	placeholder_wyrmscraig_noble_robetop02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33844	placeholder_wyrmscraig_noble_robetop03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33847	placeholder_wyrmscraig_noble_robetop04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33850	placeholder_wyrmscraig_noble_robetop05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33853	placeholder_wyrmscraig_noble_robetop06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33856	placeholder_wyrmscraig_noble_robetop07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33880	placeholder_wyrmscraig_noble_shoes	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33859	placeholder_wyrmscraig_noble_skirt01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33862	placeholder_wyrmscraig_noble_skirt02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33865	placeholder_wyrmscraig_noble_skirt03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33868	placeholder_wyrmscraig_noble_skirt04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33871	placeholder_wyrmscraig_noble_skirt05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33874	placeholder_wyrmscraig_noble_skirt06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33877	placeholder_wyrmscraig_noble_skirt07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33952	placeholder_wyrmscraig_villager_dress_robetop01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33955	placeholder_wyrmscraig_villager_dress_robetop02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33958	placeholder_wyrmscraig_villager_dress_robetop03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33961	placeholder_wyrmscraig_villager_dress_robetop04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33964	placeholder_wyrmscraig_villager_dress_robetop05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33967	placeholder_wyrmscraig_villager_dress_robetop06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33970	placeholder_wyrmscraig_villager_dress_robetop07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33931	placeholder_wyrmscraig_villager_robebottom01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33934	placeholder_wyrmscraig_villager_robebottom02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33937	placeholder_wyrmscraig_villager_robebottom03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33940	placeholder_wyrmscraig_villager_robebottom04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33943	placeholder_wyrmscraig_villager_robebottom05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33946	placeholder_wyrmscraig_villager_robebottom06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33949	placeholder_wyrmscraig_villager_robebottom07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33910	placeholder_wyrmscraig_villager_robebottom_striped01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33913	placeholder_wyrmscraig_villager_robebottom_striped02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33916	placeholder_wyrmscraig_villager_robebottom_striped03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33919	placeholder_wyrmscraig_villager_robebottom_striped04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+loc	41904	akd_xamphur_prisongateopen	quests/quest_kingdomdivided	quest_kingdomdivided.loc	medium	stem akd; Xamphur prison gate
+obj	33922	placeholder_wyrmscraig_villager_robebottom_striped05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33925	placeholder_wyrmscraig_villager_robebottom_striped06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33928	placeholder_wyrmscraig_villager_robebottom_striped07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33886	placeholder_wyrmscraig_villager_robetop01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33889	placeholder_wyrmscraig_villager_robetop02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33892	placeholder_wyrmscraig_villager_robetop03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33895	placeholder_wyrmscraig_villager_robetop04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33898	placeholder_wyrmscraig_villager_robetop05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33901	placeholder_wyrmscraig_villager_robetop06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33904	placeholder_wyrmscraig_villager_robetop07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33907	placeholder_wyrmscraig_villager_robetop08	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33973	placeholder_wyrmscraig_villager_skirt01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33976	placeholder_wyrmscraig_villager_skirt02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33979	placeholder_wyrmscraig_villager_skirt03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33982	placeholder_wyrmscraig_villager_skirt04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33985	placeholder_wyrmscraig_villager_skirt05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33988	placeholder_wyrmscraig_villager_skirt06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33991	placeholder_wyrmscraig_villager_skirt07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33994	placeholder_wyrmscraig_villager_work_skirt01	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	33997	placeholder_wyrmscraig_villager_work_skirt02	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	34000	placeholder_wyrmscraig_villager_work_skirt03	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	34003	placeholder_wyrmscraig_villager_work_skirt04	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	34006	placeholder_wyrmscraig_villager_work_skirt05	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	34009	placeholder_wyrmscraig_villager_work_skirt06	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	34012	placeholder_wyrmscraig_villager_work_skirt07	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	34015	placeholder_wyrmscraig_villager_work_skirt08	areas/area_wyrmscraig	area_wyrmscraig.obj	medium	stem wyrmscraig_
+obj	19274	placeholder_wyvern_bones	general	bones.obj	medium	bones; many features share
+obj	21639	placeholder_wyvern_visage	stay	-	high	no evidence of home
+obj	15193	placeholder_xbows_bolt_pouch	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	21339	placeholder_xbows_bolt_tips_amethyst	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15190	placeholder_xbows_bolt_tips_diamond	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15191	placeholder_xbows_bolt_tips_dragonstone	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15188	placeholder_xbows_bolt_tips_emerald	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15185	placeholder_xbows_bolt_tips_jade	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15192	placeholder_xbows_bolt_tips_onyx	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15186	placeholder_xbows_bolt_tips_redtopaz	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15189	placeholder_xbows_bolt_tips_ruby	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15187	placeholder_xbows_bolt_tips_sapphire	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	14515	placeholder_xbows_crossbow_bolts_adamantite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15124	placeholder_xbows_crossbow_bolts_adamantite_poisoned	skill_combat	skill_combat.obj	medium	real obj in skill_combat; poisoned bolts
+obj	15158	placeholder_xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15148	placeholder_xbows_crossbow_bolts_adamantite_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15120	placeholder_xbows_crossbow_bolts_blurite_poisoned	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+varp	1046	varp_cws_var_2	stay	-	high	unclear owner; split family
+obj	15144	placeholder_xbows_crossbow_bolts_blurite_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15151	placeholder_xbows_crossbow_bolts_bronze_tipped_opal_enchanted	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15143	placeholder_xbows_crossbow_bolts_bronze_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15121	placeholder_xbows_crossbow_bolts_iron_poisoned	skill_combat	skill_combat.obj	medium	real obj in skill_combat; poisoned bolts
+obj	15145	placeholder_xbows_crossbow_bolts_iron_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	14514	placeholder_xbows_crossbow_bolts_mithril	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15123	placeholder_xbows_crossbow_bolts_mithril_poisoned	skill_combat	skill_combat.obj	medium	real obj in skill_combat; poisoned bolts
+obj	15147	placeholder_xbows_crossbow_bolts_mithril_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	14516	placeholder_xbows_crossbow_bolts_runite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15125	placeholder_xbows_crossbow_bolts_runite_poisoned	skill_combat	skill_combat.obj	medium	real obj in skill_combat; poisoned bolts
+obj	15176	placeholder_xbows_crossbow_bolts_runite_tipped_dragonstone	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15159	placeholder_xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15160	placeholder_xbows_crossbow_bolts_runite_tipped_onyx_enchanted	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15149	placeholder_xbows_crossbow_bolts_runite_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15126	placeholder_xbows_crossbow_bolts_silver_poisoned	skill_combat	skill_combat.obj	medium	real obj in skill_combat; poisoned bolts
+obj	15150	placeholder_xbows_crossbow_bolts_silver_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15122	placeholder_xbows_crossbow_bolts_steel_poisoned	skill_combat	skill_combat.obj	medium	real obj in skill_combat; poisoned bolts
+obj	15146	placeholder_xbows_crossbow_bolts_steel_unfeathered	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15107	placeholder_xbows_crossbow_limbs_adamantite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15103	placeholder_xbows_crossbow_limbs_blurite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15102	placeholder_xbows_crossbow_limbs_bronze	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	21920	placeholder_xbows_crossbow_limbs_dragon	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15104	placeholder_xbows_crossbow_limbs_iron	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15106	placeholder_xbows_crossbow_limbs_mithril	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15108	placeholder_xbows_crossbow_limbs_runite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15105	placeholder_xbows_crossbow_limbs_steel	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	21954	placeholder_xbows_crossbow_stock_magic	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15166	placeholder_xbows_crossbow_stock_mahogany	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15165	placeholder_xbows_crossbow_stock_maple	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15162	placeholder_xbows_crossbow_stock_oak	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15164	placeholder_xbows_crossbow_stock_teak	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15163	placeholder_xbows_crossbow_stock_willow	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15161	placeholder_xbows_crossbow_stock_wood	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15167	placeholder_xbows_crossbow_stock_yew	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15111	placeholder_xbows_crossbow_string	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15117	placeholder_xbows_crossbow_unstrung_adamantite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15113	placeholder_xbows_crossbow_unstrung_blurite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15112	placeholder_xbows_crossbow_unstrung_bronze	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	22292	toxic_tots_i_charged	skill_combat	skill_combat.obj	high	scripts skill_combat; weapon
+obj	21923	placeholder_xbows_crossbow_unstrung_dragon	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15114	placeholder_xbows_crossbow_unstrung_iron	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15116	placeholder_xbows_crossbow_unstrung_mithril	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15118	placeholder_xbows_crossbow_unstrung_runite	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15115	placeholder_xbows_crossbow_unstrung_steel	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15178	placeholder_xbows_grapple_hook	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15180	placeholder_xbows_grapple_tip_bolt_mithril	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15181	placeholder_xbows_grapple_tip_bolt_mithril_rope	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15179	placeholder_xbows_grapple_tip_mithril	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15109	placeholder_xbows_silver_bolt_mould	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	15110	placeholder_xbows_sinew	skill_fletching	skill_fletching.obj	medium	stem xbows_; crossbow fletching
+obj	18460	placeholder_xeric_fabric	stay	-	high	no evidence of home
+obj	18461	placeholder_xeric_hat	stay	-	high	no evidence of home
+obj	18463	placeholder_xeric_robe	stay	-	high	no evidence of home
+obj	18465	placeholder_xeric_talisman	stay	-	high	no evidence of home
+obj	18462	placeholder_xeric_top	stay	-	high	no evidence of home
+obj	26287	placeholder_xm21_armour_cleaned_1	seasonal	seasonal.obj	medium	christmas event stem
+obj	26289	placeholder_xm21_armour_cleaned_2	seasonal	seasonal.obj	medium	christmas event stem
+obj	26291	placeholder_xm21_armour_cleaned_3	seasonal	seasonal.obj	medium	christmas event stem
+obj	26281	placeholder_xm21_armour_stained_1	seasonal	seasonal.obj	medium	christmas event stem
+obj	26283	placeholder_xm21_armour_stained_2	seasonal	seasonal.obj	medium	christmas event stem
+obj	26285	placeholder_xm21_armour_stained_3	seasonal	seasonal.obj	medium	christmas event stem
+obj	26271	placeholder_xm21_cinnamon	seasonal	seasonal.obj	medium	christmas event stem
+obj	26313	placeholder_xm21_festive_hat	seasonal	seasonal.obj	medium	christmas event stem
+obj	26311	placeholder_xm21_festive_slippers	seasonal	seasonal.obj	medium	christmas event stem
+obj	26293	placeholder_xm21_gingerbread_gnome	seasonal	seasonal.obj	medium	christmas event stem
+obj	26273	placeholder_xm21_holly	seasonal	seasonal.obj	medium	christmas event stem
+obj	26295	placeholder_xm21_mulled_wine	seasonal	seasonal.obj	medium	christmas event stem
+obj	26277	placeholder_xm21_notes	seasonal	seasonal.obj	medium	christmas event stem
+obj	26279	placeholder_xm21_potion	seasonal	seasonal.obj	medium	christmas event stem
+obj	26317	placeholder_xm21_present_1	seasonal	seasonal.obj	medium	christmas event stem
+obj	26319	placeholder_xm21_present_2	seasonal	seasonal.obj	medium	christmas event stem
+obj	26321	placeholder_xm21_present_3	seasonal	seasonal.obj	medium	christmas event stem
+obj	26323	placeholder_xm21_present_4	seasonal	seasonal.obj	medium	christmas event stem
+obj	26325	placeholder_xm21_present_5	seasonal	seasonal.obj	medium	christmas event stem
+obj	26309	placeholder_xm21_reward_present_gift	seasonal	seasonal.obj	medium	christmas event stem
+obj	26297	placeholder_xm21_snow	seasonal	seasonal.obj	medium	christmas event stem
+obj	26327	placeholder_xm21_snowball_inv_3	seasonal	seasonal.obj	medium	christmas event stem
+obj	26329	placeholder_xm21_snowball_inv_4	seasonal	seasonal.obj	medium	christmas event stem
+obj	26331	placeholder_xm21_snowball_inv_5	seasonal	seasonal.obj	medium	christmas event stem
+obj	26333	placeholder_xm21_snowball_inv_6	seasonal	seasonal.obj	medium	christmas event stem
+obj	26335	placeholder_xm21_snowball_inv_7	seasonal	seasonal.obj	medium	christmas event stem
+loc	46332	tgod_garden_3_entry_vis	quests/quest_gardenofdeath	quest_gardenofdeath.loc	high	stem tgod; single script folder
+obj	26337	placeholder_xm21_snowball_inv_8	seasonal	seasonal.obj	medium	christmas event stem
+obj	26339	placeholder_xm21_snowball_inv_9	seasonal	seasonal.obj	medium	christmas event stem
+obj	26315	placeholder_xm21_snowman_ring	seasonal	seasonal.obj	medium	christmas event stem
+obj	26299	placeholder_xm21_task2_present1	seasonal	seasonal.obj	medium	christmas event stem
+obj	26301	placeholder_xm21_task2_present2	seasonal	seasonal.obj	medium	christmas event stem
+obj	26303	placeholder_xm21_task2_present3	seasonal	seasonal.obj	medium	christmas event stem
+obj	26305	placeholder_xm21_task3_chips1	seasonal	seasonal.obj	medium	christmas event stem
+obj	26307	placeholder_xm21_task3_chips2	seasonal	seasonal.obj	medium	christmas event stem
+obj	26275	placeholder_xm21_wine	seasonal	seasonal.obj	medium	christmas event stem
+obj	20813	placeholder_xmas16_ball_deflated_blue	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20811	placeholder_xmas16_ball_deflated_green	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20809	placeholder_xmas16_ball_deflated_red	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20807	placeholder_xmas16_ball_inflated_blue	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20805	placeholder_xmas16_ball_inflated_green	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20803	placeholder_xmas16_ball_inflated_red	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20823	placeholder_xmas16_blank_partyhat	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20829	placeholder_xmas16_blue_partyhat	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20827	placeholder_xmas16_green_partyhat	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20817	placeholder_xmas16_marionette_blue	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20819	placeholder_xmas16_marionette_green	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20821	placeholder_xmas16_marionette_red	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20815	placeholder_xmas16_marionette_unpainted	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20825	placeholder_xmas16_red_partyhat	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	20835	placeholder_xmas16_sack	seasonal	seasonal.obj	medium	christmas event stem
+obj	20833	placeholder_xmas16_snowglobe	seasonal	seasonal.obj	medium	christmas event stem
+obj	20831	placeholder_xmas16_teddy	skill_prayer	prayers.obj	medium	dbrow skill_feature_prayer names it
+obj	21850	placeholder_xmas17_imp_body	seasonal	seasonal.obj	medium	christmas event stem
+obj	21858	placeholder_xmas17_imp_boots	seasonal	seasonal.obj	medium	christmas event stem
+obj	21856	placeholder_xmas17_imp_gloves	seasonal	seasonal.obj	medium	christmas event stem
+obj	21848	placeholder_xmas17_imp_head	seasonal	seasonal.obj	medium	christmas event stem
+obj	21852	placeholder_xmas17_imp_legs	seasonal	seasonal.obj	medium	christmas event stem
+obj	21854	placeholder_xmas17_imp_tail	seasonal	seasonal.obj	medium	christmas event stem
+obj	21860	placeholder_xmas17_wom_hat	seasonal	seasonal.obj	medium	christmas event stem
+obj	22714	placeholder_xmas18_hat	seasonal	seasonal.obj	medium	christmas event stem
+obj	22718	placeholder_xmas18_legs	seasonal	seasonal.obj	medium	christmas event stem
+obj	22716	placeholder_xmas18_top	seasonal	seasonal.obj	medium	christmas event stem
+obj	24429	placeholder_xmas19_shield_1	seasonal	seasonal.obj	medium	christmas event stem
+obj	25317	placeholder_xmas20_decor	seasonal	seasonal.obj	medium	christmas event stem
+obj	27565	placeholder_xmas22_cape	seasonal	seasonal.obj	medium	christmas event stem
+obj	27571	placeholder_xmas22_coal_sack	seasonal	seasonal.obj	medium	christmas event stem
+obj	27569	placeholder_xmas22_goggles	seasonal	seasonal.obj	medium	christmas event stem
+obj	27567	placeholder_xmas22_jumper	seasonal	seasonal.obj	medium	christmas event stem
+loc	20412	lotr_mine_wall_coal_single	skill_mining	skill_mining.loc	high	coal vein; follows skill_mining dbrow
+obj	27579	placeholder_xmas22_nutcracker_feet01	seasonal	seasonal.obj	medium	christmas event stem
+obj	27577	placeholder_xmas22_nutcracker_hat01	seasonal	seasonal.obj	medium	christmas event stem
+obj	27575	placeholder_xmas22_nutcracker_legs01	seasonal	seasonal.obj	medium	christmas event stem
+obj	27573	placeholder_xmas22_nutcracker_torso01	seasonal	seasonal.obj	medium	christmas event stem
+obj	27589	placeholder_xmas22_santa_crown	seasonal	seasonal.obj	medium	christmas event stem
+obj	28789	placeholder_xmas23_helmet	seasonal	seasonal.obj	medium	christmas event stem
+obj	28787	placeholder_xmas23_jumper	seasonal	seasonal.obj	medium	christmas event stem
+obj	30492	placeholder_xmas24_dog_boots	seasonal	seasonal.obj	medium	christmas event stem
+obj	30488	placeholder_xmas24_dog_mask	seasonal	seasonal.obj	medium	christmas event stem
+obj	30490	placeholder_xmas24_festive_scarf	seasonal	seasonal.obj	medium	christmas event stem
+obj	30494	placeholder_xmas24_invites	stay	-	high	no evidence of home
+obj	30486	placeholder_xmas24_present_hat_antisanta	seasonal	seasonal.obj	medium	christmas event stem
+obj	30480	placeholder_xmas24_present_hat_festive	seasonal	seasonal.obj	medium	christmas event stem
+obj	30484	placeholder_xmas24_present_hat_icy	seasonal	seasonal.obj	medium	christmas event stem
+obj	30482	placeholder_xmas24_present_hat_simple	seasonal	seasonal.obj	medium	christmas event stem

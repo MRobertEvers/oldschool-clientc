@@ -4,7 +4,7 @@ Rewrite of the osrs renderer.
 
 ## Building
 
-> **[BUILD_AND_RUN.md](BUILD_AND_RUN.md)** is the full cross-platform build and
+> **[BUILD_AND_RUN.md](docs/android/BUILD_AND_RUN.md)** is the full cross-platform build and
 > run guide — every platform, the servers, the content pipeline, RuneLite, and
 > every tool in this repository, with commands. The summary below is the short
 > version.
@@ -22,62 +22,82 @@ make -C src io-server    # cache/boot server used by the browser build
 ```
 
 On Windows, use `./build_windows.ps1 -Opt` for the modern x86_64 artifact or
-`./build_winxp.ps1 -Opt` for the XP-compatible i686 artifact. Omitting `-Opt`
-intentionally builds the corresponding debug lane. Both compiler toolchains
-are pinned in this repository; see [Repository Windows toolchains](tools/toolchain/README.md).
+`./build_winxp.ps1` for the XP-compatible i686 artifact. The two wrappers
+differ on purpose: `build_windows.ps1` builds its debug lane when `-Opt` is
+omitted, whereas the XP lane defaults to release, because it is the lane the
+numbers in `docs/archive/2026-08/xpbench` are measured on and an OPT=0 artifact is not
+comparable to them. Pass `-DebugBuild` for the XP debug lane.
+
+Both compiler toolchains are pinned in this repository; see [Repository Windows toolchains](tools/toolchain/README.md).
 Platform selection, prerequisites, renderer flags, compatibility constraints,
 and known defects are centralized in
 [Platform quirks and contracts](docs/platform_quirks.md). Detailed active guides
 cover the [web build](docs/web_build.md), the
-[performance harness](docs/PERF_HARNESS.md), and the repository's
+[performance harness](docs/archive/2026-08/PERF_HARNESS.md), and the repository's
 [Windows toolchains](tools/toolchain/README.md).
 
-Subsystem guides cover the [incremental JS5 client cache](docs/JS5_INCREMENTAL_CACHE.md),
-the [dedicated JS5 server](docs/JS5_SERVER.md), the
-[developer overlay and root UI layout](docs/debug_overlay.md), and
-[per-model depth testing](docs/toridraw_model_zbuffer.md) for models whose parts
+To make content with the map editor (ToriRSEd), start with
+[Making a quest with the map editor](docs/QUEST_TUTORIAL.md): a four-square
+village, buildings, npcs with a patrol route, dialogue written in VS Code, a
+camera-path cutscene, and an instanced boss fight. The editor opens a world as a
+session on your own content tree ([docs/MAPED_SESSIONS.md](docs/MAPED_SESSIONS.md)):
+a save edits a file in that world's folder in place; a file in another world's
+folder gets a new file at the same path in this world's folder, and this world's
+list line is swapped to it. The editor's state and open issues are in
+[docs/MAPED_STATUS.md](docs/MAPED_STATUS.md), its actions and keys in
+[docs/MAPED_HOTKEYS.md](docs/MAPED_HOTKEYS.md).
+
+Subsystem guides cover the [incremental JS5 client cache](docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md),
+the [dedicated JS5 server](docs/archive/2026-08/JS5_SERVER.md), the
+[developer overlay and root UI layout](docs/archive/2026-08/debug_overlay.md), and
+[per-model depth testing](docs/archive/2026-08/toridraw_model_zbuffer.md) for models whose parts
 interpenetrate and cannot be resolved by face order alone.
+
+Finished plans, handoffs and replaced designs are in the
+[documentation archive](docs/archive/README.md), by the month each was written, with the
+date it stopped being current and what replaced it.
 
 ### Content pipeline
 
-The client boots from a cache built from `OSRS-Content/osrs239-content/`:
+The client boots from a cache built from `OSRS-Content/osrs-content/`:
 
 | Step | Command | Output |
 |---|---|---|
-| ServerScript pack | `make -C src mock230-scripts` | `server/scripts/build/script.dat` |
-| Server bands | `make -C src mock230-servpack` | `server/pack/` (no cache opened) |
-| Cache bake | `make -C src mock230-cache` | `cache.osrs239.baked` |
-| Table check | `make -C src mock230-cache-check` | asserts all 23 tables |
+| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/build/scripts/osrs243/script.dat` |
+| Server pack | `make -C src torirsserver-servpack` | `OSRS-Content/osrs-content/build/serverpack/` (no cache opened) |
+| Cache bake | `make -C src torirsserver-cache` | `cache.osrs243.baked` |
+| Table check | `make -C src torirsserver-cache-check` | asserts all 23 tables |
 
-The bake takes `--base` when a pristine cache is present, so records the tree
-does not change keep the bytes they had. **Without a base it creates the cache**,
-and what lands is exactly what the tree states. Aim it elsewhere with:
+Each world builds from the files its lists name: `pack/<world>/<kind>.packsources`
+in the content tree, one path per line. The bake is the world's client output,
+`torirspack client --exact` on the world's pack revconfig. It reads no base
+cache: every group is built from what the tree states, and osrs243 comes out
+equal to Jagex's cache. Aim it elsewhere with:
 
 ```
-make -C src mock230-cache MOCK230_CACHE_DIR=$PWD/cache.osrs239_packed
-make -C src mock230-cache MOCK230_CACHE_BASE=/path/to/cache.osrs239
+make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs243_packed
 ```
 
-`mock230-cache-check` lists any missing `main_file_cache.idxN` by number. A
+`torirsserver-cache-check` lists any missing `main_file_cache.idxN` by number. A
 table with no idx file is a table the client cannot read, and `idx255`—the
 reference-table index—is what makes every other table reachable at all.
 
 ### Booting a packed cache
 
-[`manifest_osrs239_packed.ini`](manifest_osrs239_packed.ini) is
-`manifest_osrs239.ini` with `dir=cache.osrs239_packed`, so the client boots the
-cache built from content rather than the pristine dump:
+[`manifests/manifest_osrs243_packed.ini`](manifests/manifest_osrs243_packed.ini) states
+`dir=../cache.osrs243_packed`, so the client boots the cache built from content
+rather than the pristine dump:
 
 ```sh
-src/torirs --manifest manifest_osrs239_packed.ini --offline
+src/torirs --manifest manifests/manifest_osrs243_packed.ini --offline
 ```
 
 On Windows, build either repository-owned lane with the wrapper described
 above, then run its staged artifact:
 
 ```powershell
-.\dist\win64\torirs.exe --manifest .\manifest_osrs239_packed.ini
-.\dist\win32\torirs.exe --manifest .\manifest_osrs239_packed.ini
+.\dist\win64\torirs.exe --manifest .\manifests/manifest_osrs243_packed.ini
+.\dist\win32\torirs.exe --manifest .\manifests/manifest_osrs243_packed.ini
 ```
 
 Two things a from-scratch cache needs that a `--base` bake inherits for free,
@@ -94,8 +114,222 @@ complete:
 
 ```
 TORIRS_MAX_FRAMES=150 TORIRS_EXIT_BMP=frame.bmp TORIRS_WORLD_MAP=50,50 \
-    src/torirs --manifest manifest_osrs239_packed.ini --offline
+    src/torirs --manifest manifests/manifest_osrs243_packed.ini --offline
 ```
+
+## Architecture
+
+A **frame** is one pass of the loop. A **picture** is what a frame draws. A frame
+can run without a new picture.
+
+### The parts
+
+| part | where | decides | only carries out |
+|---|---|---|---|
+| Loop | `src/main` | when a frame starts, when it draws, how long the spare time is | |
+| App | `src/app` | the order inside a frame | what the parts below decide; it joins them |
+| Game and world | `src/game`, `src/world` | what is true: positions, menus, chat, collision | |
+| World stream | `src/worldstream` | which part of a new area is made, sent, shown or freed next | |
+| Ledger | `src/ledger` | whether this frame has room for one more piece of work | |
+| Queues | `src/task` (`asyncio.h`, `task_runner.h`) | which waiting task goes next | the tasks |
+| Loaders | `src/engine`, `src/task/kinds` | | turn cache files into models, sounds and zones, here or on a worker thread |
+| Renderer | `src/render`, `src/platform/*renderer*`, `3rd/trspk` | how to draw; which old GPU buffers to give up | draws the frame it is given; bakes and sends the part it is told |
+| Platform | the rest of `src/platform` | | window, sockets, files, sound, threads |
+
+### Who tells whom
+
+| from | to | what |
+|---|---|---|
+| Loop | App | `App_RunOnce`: run the game for this frame |
+| Loop | Renderer | `MainRenderer_PresentFrame`: draw this |
+| Loop | App | `App_RunSliced`: here is the spare time |
+| Loop | Renderer | `trspk_bake_host_step`: the spare time that is left, for its own baking |
+| App | World stream | events: a zone was made, a part is on the GPU, the player moved |
+| World stream | App | one command at a time: make, land, send, show, free |
+| World stream, Queues | Ledger | is there room for this? |
+| App | Renderer | `trspk_host_*`: bake this part, send this part. One file calls it: `app_world_stream.c` |
+| Renderer | App | answers: this zone is held, the GPU was lost, this is under the pointer |
+| App, Game | Queues | start this work |
+| Queues | Loaders | go on |
+| Loaders | Platform | read this file |
+
+### One frame, left to right
+
+```
+input -> packets, game ticks, scripts -> a little small work -> DRAW -> sound -> the spare time -> sleep
+         [-------- the picture waits -------]                          [---- may run later ----]
+```
+
+The picture waits for the main queue, and for whatever the main queue itself waits
+for. Nothing else in the game holds it back. (A replay that is seeking also holds
+the screen.)
+
+There are four queues:
+
+| queue | what is on it | the picture |
+|---|---|---|
+| the main queue, `app->main_queue` | packets, the boot, and what they start behind themselves, one at a time and in order; a client script has its turn between two of them | waits |
+| the load queue, `app->load_queue` | reads and what is decoded from them; every task that can run does, each frame | does not wait, unless the main queue waits for one of them |
+| the landing queue, `app->landing_queue` | changes that wait for something of their own, each until that is here; they land between two turns of the game, oldest first, while the ledger says there is room; what the interface draws and is in memory lands before the interface is drawn, room or not | does not wait |
+| the later queue, `app->later_queue` | work nobody waits for, a unit at a time while the ledger says there is room | does not wait |
+
+The whole rule is the first comment of [`src/app/work/app_work.h`](src/app/work/app_work.h);
+the folder holds the code that carries it out.
+
+### Who may call whom
+
+A part calls downwards. Upwards it answers, or leaves an event to be read.
+`src/world` takes no callbacks at all.
+
+`make -C src check-structure` holds the tree to this and to the other rules of how
+the client is put together. The layers are in
+[`tools/check_layers.py`](tools/check_layers.py): a file may include its own layer
+and any lower one.
+
+### Where to go on
+
+1. [`src/main/main_frame.c`](src/main/main_frame.c), `MainFrame_Step`: one frame.
+2. [`src/app/work/app_work.h`](src/app/work/app_work.h): what a picture waits for, and what it does not.
+3. The first comment of [`src/worldstream/worldstream.h`](src/worldstream/worldstream.h): how a new area comes in.
+4. [Inside the client](docs/CLIENT_INTERNALS.md): the graphics, audio and IO queues, the
+   cache, JS5, the servers, the web lane, the command bus and the boot.
+
+Other guides: [the five servers](docs/WEB_SERVERS.md),
+[platform quirks](docs/platform_quirks.md),
+[the client's own JS5 cache](docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md),
+[the JS5 server](docs/archive/2026-08/JS5_SERVER.md),
+[the browser's cache](docs/archive/2026-08/WEB_CACHE_INDEXEDDB.md),
+[clicks in the interface](docs/archive/2026-06/ui_click_system.md).
+
+## Display scaling (DPI)
+
+Five independent knobs decide how many device pixels a drawn pixel covers.
+They compose, and most scaling complaints are two of them disagreeing rather
+than any one of them being wrong.
+
+### The knobs
+
+| Knob | Where | Values | What it decides |
+| --- | --- | --- | --- |
+| `hidpi` | `[ui:boot]`, env `TORIRS_HIDPI` | `0`/`1` | Web: whether the drawable is device **pixels** (default off). Desktop: what HighDPI "automatic" means — `0` is window points, else device pixels |
+| HighDPI | device option 34, in-client | automatic / device pixels / window points | What 100% interface scaling is one pixel **of** |
+| Render resolution (the pixel limit) | device options 31/35, in-client | a resolution, or Match window | The largest buffer the game renders into: it caps what 100% interface scaling is, and the scale divides that |
+| Renderer | device option 36, in-client and saved; a renderer flag (`--opengl3[-zbuffer]`, `--d3d9[-zbuffer]`, `--gles2[-zbuffer]`, `--soft3d[-zbuffer|-rszbuffer]`, on the command line or in the manifest) always wins at launch | the renderers this build and window can start | Swapped live between two frames: the old renderer is freed, the window changes how it presents, the new one starts and is handed the scene again. The game, network and plugins keep running. Desktop SDL: Software / Software (depth buffer) / OpenGL / OpenGL (depth buffer). Windows XP: Software (GDI) / Software (depth buffer) / Direct3D 9 / Direct3D 9 (depth buffer). Every lane that offers Software offers Software (depth buffer), and on XRGB8888 lanes Software (OSRS z-buffer), the rev-241 client's own depth buffer (docs/archive/2026-10/toridraw_rszbuffer.md). Android and the browser keep the renderer they launched with. With no renderer flag, the saved pick is applied once preferences load. A pick that cannot start falls back and the page says so |
+| Integer scaling | device option 30 = 1, in-client toggle beside interface scaling | on/off | Interface scaling rounded to whole multiples so every buffer pixel covers a whole number of window pixels |
+| Stretch mode | device option 30 = 0/2, in-client, shown only when it can matter | keep aspect / stretch to fill | Placing a buffer that is NOT the window's shape: a fixed frame, or a resizable one the window could not hold. A resizable buffer is otherwise the window's own shape and both modes draw the same picture |
+| `chrome_scale` | `[ui:boot]`, env `TORIRS_CHROME_SCALE` | `1..3` or a decimal (`1.5`, `1.25`), `dynamic`, unset | Device pixels per ToriRSChrome pixel, kept in quarters (`src/ui/torirs_chrome_scale_q.h`); the map editor's View > Chrome scale outranks the manifest |
+| `windowmode` | `[ui:boot]`, `--windowmode` | `fixed`/`resizable` | Whether the canvas tracks the window at all |
+| Interface scaling | device option 27, in-client | percent | The interface's layout size (buffer / percent); every 2D element is drawn scaled into the buffer. Never the 3D world |
+
+Precedence for `hidpi` and `chrome_scale` is env, then manifest, then the
+platform default; for `chrome_scale` the map editor's View > Chrome scale
+(a device-local `editor_prefs.ini`) sits between env and manifest when it is
+not Auto.
+
+Off the web the window is always created with `SDL_WINDOW_ALLOW_HIGHDPI`
+(`TORIRS_HIDPI=0` still declines it), so the client can always **detect** the
+display density — drawable pixels per window point — and every HighDPI mode is
+live-switchable from Client Settings:
+
+- **Device pixels** — 100% is one buffer pixel per drawable pixel. Sharpest and
+  roomiest; the interface is half size on a 2x display.
+- **Window points** — 100% is one buffer pixel per window point: what `hidpi=0`
+  used to buy by declining the drawable, stretched by the present instead of
+  the window server.
+
+Every renderer — Soft3D, GL3, GLES2, D3D9 — runs one pipeline: the game renders
+into a buffer the size of the frame's place in the window (in HighDPI's unit, and
+no larger than the render resolution). The 3D world is drawn at the buffer's own
+pixels. The interface is laid out at the buffer divided by interface scaling and
+every 2D element — fills, sprites, text, lines, polygons, item and head models —
+is written scaled into the buffer (Soft3D scales each primitive; the GPU lanes
+scale their 2D vertices). Then stretch mode and the frame filter fit the buffer
+to the window. Interface scaling therefore never lowers the world's resolution,
+and the limit applies before the scaling, so every scale step still draws a
+different interface under a limit. A resizable window is grown
+to, and held at, the frame at the chosen scale (capped at the display and at
+what the limit can hold); only a buffer that still cannot hold the frame has
+its scale lowered.
+
+"Automatic" (the stored default) resolves per lane, so a shared
+`preferences.ini` never pins one lane's choice onto another: `hidpi=0`
+manifests get window points, everything else (and every Android lane, which has
+no points layer) gets device pixels. The web lane keeps `hidpi` as the creation
+flag and defaults off: there the density is `devicePixelRatio`, 3 on a phone
+rather than 2 on a desk, against a software rasteriser in wasm.
+
+### The two layers
+
+Only one of them has authored sizes, and that asymmetry is the source of most
+of the confusion:
+
+- **ToriRSChrome** — editor panels, debug overlay, minimenu. Scales by picking
+  a **baked** face, never by stretching. `fontbake` writes Small/Body/Menu at
+  @1/@2/@3 (`TORIRS_CHROME_SCALE_MAX` is what the bake carries, not a taste), and
+  every metric in `uitree_debug_overlay.c` goes through `DBG_PX()`, so the
+  layout reflows rather than blurs.
+- **The UITree / IF3 game layer**, and the world's 2D overlays (click cross,
+  loc outlines, hover text, minimap) — **no density concept at all**. One art
+  pixel is one canvas pixel, always. Its art is 1x cache sprites, and there is
+  no second size to pick.
+
+The 3D world is neither: the projection's field of view is a function of the
+canvas, so geometry keeps its physical size and merely gains resolution. Turn
+`hidpi` on and the world gets sharper while the 2D overlays over it halve.
+
+### `chrome_scale=dynamic`
+
+    scale = snap(display ratio) to 1, 1.25, 1.5, 1.75, 2, 2.5, 3   (never under 2 on touch)
+
+The display's device pixel ratio, exactly (workbench step 6.0b): the
+drawable-to-window ratio (`devicePixelRatio` on the web), or where the backend
+has one coordinate space, the display's own DPI when the platform states one
+worth trusting (Windows under SDL; `PlatformWindow_ChromeDensityPercent`).
+Before 6.0b the ladder also stepped up by 500 points of window height, so a
+tall window on a 1x display drew 2x chrome; that was room, and room is the
+user's to spend now: the map editor's View > Chrome scale picks 100 % to 300 %
+per device, and Auto is the display. Until the chrome model takes quarter
+scales (`ToriRSChrome_SetScaleQ`, built with `TORIRS_CHROME_SCALEQ`) a
+fractional scale is drawn at the integer scale `(q + 2) / 4`. The ratio is
+still read from the platform, never divided out of a canvas size, so density
+is never counted twice.
+
+### Points vs pixels
+
+SDL delivers **mouse positions in points**. `SDL_RenderCopy` destinations and
+GL viewports are in **pixels**. `letterbox_dst` is therefore called in both
+units, at two sites, on purpose:
+
+- `PlatformWindow_MapMouse` builds its box from `SDL_GetWindowSize` (points).
+- `PlatformWindow_Present` builds its box from `sdl_drawable_size` (pixels).
+
+Making those two agree "for consistency" breaks either picking or presentation.
+Likewise `PlatformWindow_PixelDensity` re-reads rather than answering from a
+cache: on macOS the drawable is not backed at device size until the window is
+shown, so a value taken at creation reports 1 on a Retina display.
+
+### Recognising the failure modes
+
+| Symptom | Cause |
+| --- | --- |
+| Whole frame soft/blocky, world included | The buffer is smaller than the window: HighDPI is window points (a `hidpi=0` lane on automatic), interface scaling is above 100%, or the render resolution is below the window |
+| Frame in the top-left quarter, rest black | A present path sizing its destination in points against a pixel target |
+| Panels grow just from enabling `hidpi` | A dynamic ladder reading the raw canvas — density counted twice |
+| Chrome correct, game UI half-size | HighDPI is device pixels. Window points counts interface scaling in points |
+| Chrome text crisp, arrows and scrollbars chunky | `spritebake` has no scale variants — see below |
+
+### Known gaps
+
+- **The skin bake is 1x only.** `fontbake` writes three sizes; `spritebake`
+  writes one. At `chrome_scale=2` the boxed blits (dropdown and scrollbar
+  arrows, grip caps) get an integer nearest stretch while the text beside them
+  is a true 2x bake, and the tiled fills (`PanelBody`, `DropdownBody`) keep
+  tiling at *native* size, so the parchment grain stays 1x. Closing it means
+  baking scaled variants, not changing the blitter.
+- **The IF3 layer follows the density only by shrinking the buffer.** A larger
+  interface is a smaller buffer, the 3D world included, on every renderer.
+- **Win32 GDI reports a 1x density.** The process is not DPI aware, so Windows
+  scales the finished window and every HighDPI mode lays out alike there.
 
 ## Engine notes
 
@@ -623,12 +857,12 @@ same — *nothing happens* — and the cause can be at any of eight stages.
 |---|---|---|
 | 1 | Painter emits a terrain command per (tile, mesh level) | [painters_bucket.u.c](src/painters/painters_bucket.u.c) `bucket_emit_terrain` |
 | 2 | Frame resolves the command to a scene element and stamps `pick_terrain` + the tile coords | [torirs_frame.c](src/render/torirs_frame.c) `try_emit_world_draw_model` |
-| 3 | Renderer projects the mesh and hit-tests the cursor against it | [soft3d](src/platform/platform_sdl2_renderer_soft3d.c) / [gl3](src/platform/platform_sdl2_renderer_gl3.c) / [d3d9](src/platform/platform_win32_renderer_d3d9_core.c) → [toridraw_render.u.c](3rd/toridraw/toridraw_render.u.c) |
+| 3 | Renderer projects the mesh and hit-tests the cursor against it | [soft3d](src/platform/platform_renderer_soft3d.c) / [gl3](src/platform/platform_sdl2_renderer_gl3.c) / [d3d9](src/platform/platform_win32_renderer_d3d9_core.c) → [toridraw_render.u.c](3rd/toridraw/toridraw_render.u.c) |
 | 4 | Raw hits are classified into the pickset + hover tile | [torirs_pick.c](src/render/torirs_pick.c) `ToriRS_PickHitsClassify` |
 | 5 | Minimenu turns the pickset into rows; the terrain row becomes `Walk here` | [rs_minimenu_world.c](src/game/rs_minimenu_world.c) `RS_Minimenu_AddWorldRows` |
-| 6 | The default row runs → `MOVE_GAMECLICK` | [app.c](src/app.c) `app_try_move` |
-| 7 | Server routes, queues waypoints, sends `SET_MAP_FLAG` | [mock230_world.c](src/net/mock/mock230_world.c) `handle_move` → `mock230_world_walk_to` |
-| 8 | BFS + the unreachable fallback | [collision_map.c](src/engine/world_builder/collision_map.c) `collision_map_route_tiles` |
+| 6 | The default row runs → `MOVE_GAMECLICK` | [app_world_click.c](src/app/app_world_click.c) `app_try_move` |
+| 7 | Server routes, queues waypoints, sends `SET_MAP_FLAG` | [torirs_server_world.c](src/torirsserver/torirs_server_world.c) `handle_move` → `ToriRSServer_WorldWalkTo` |
+| 8 | BFS + the unreachable fallback | [collision_map.c](src/world/map/collision_map.c) `collision_map_route_tiles` |
 
 Stages 1–6 are the client deciding **which tile you clicked**. Stages 7–8 are
 the server deciding **where you end up**. Under a modern OSRS era the client
@@ -752,11 +986,11 @@ fought the echo and made the player stutter.
 `handle_move` rejects a click more than a scene away, ends any pending
 interaction (walking off *is* a new interaction — it stops you swinging at
 what you were fighting, retires a queued op, and closes an open dialogue), then
-calls `mock230_world_walk_to`, which BFS-routes and subsamples the path into at
+calls `ToriRSServer_WorldWalkTo`, which BFS-routes and subsamples the path into at
 most 25 dest-first **corner** waypoints. `SET_MAP_FLAG` is sent only if a route
 was found.
 
-The BFS ([`collision_map_route_tiles`](src/engine/world_builder/collision_map.c))
+The BFS ([`collision_map_route_tiles`](src/world/map/collision_map.c))
 floods a 128-tile window centred on the mover, expanding W E S N SW SE NW NE.
 If it never reaches the destination the flood is complete rather than wasted,
 and `collision_nearest_fallback` runs over it — **this is "walk to nearest"**:
@@ -774,12 +1008,12 @@ movement at all* when the box is empty. The era table picks one as
 decides, because the client never routes; set both ends anyway so they cannot
 disagree when the era changes. Overrides:
 `[features:boot] ground_click_nearest=` and `TORIRS_GROUND_CLICK_NEAREST` on
-the client, `MOCK230_GROUND_CLICK_NEAREST` on the server (which prints the
+the client, `TORIRSSERVER_GROUND_CLICK_NEAREST` on the server (which prints the
 resolved value in its boot line).
 
 This is the whole of "click across a river and walk up to the bank instead of
 doing nothing". Full pathing detail, including the op/interaction click's
-separate settings: [docs/OSRS_PATHING_LOS.md](docs/OSRS_PATHING_LOS.md).
+separate settings: [docs/archive/2026-08/OSRS_PATHING_LOS.md](docs/archive/2026-08/OSRS_PATHING_LOS.md).
 
 #### Worked example: the Inferno lava
 
@@ -811,7 +1045,7 @@ arena edge:
 ```
 world_pick: mouse=120,140 count=3 hover_tile=50,55,0
 minimenu: walk-click scene=50,55 abs=6426,111
-mock230: route from=6431,104 to=6426,111 steps=6 nearest=1 arrive=6426,110
+torirsserver: route from=6431,104 to=6426,111 steps=6 nearest=1 arrive=6426,110
 ```
 
 `nearest=1` is the `box10_rect` fallback firing.
@@ -834,15 +1068,15 @@ Work down the chain — each variable answers exactly one stage.
 | `TORIRS_PICK_DEBUG=1\|all` | what the raster says is under the pointer |
 | `TORIRS_LOC_DEBUG=1` | lifts the non-interactive gate, so inactive locs show in the pickset |
 | `TORIRS_NET_DEBUG=1` | `minimenu: walk-click`, `trymove:`, and the packet |
-| `MOCK230_VERBOSE=1` | `mock230: route ... nearest=N arrive=x,z` |
+| `TORIRSSERVER_VERBOSE=1` | `torirsserver: route ... nearest=N arrive=x,z` |
 
 The whole thing reproduces headlessly, no human at the mouse:
 
 ```sh
 TORIRS_MAX_FRAMES=600 TORIRS_EXIT_BMP=out.bmp TORIRS_NET_CHEAT=zuk \
 TORIRS_SIM_CLICK_AT="560,120,140" TORIRS_WORLD_PICK_DEBUG=1 \
-TORIRS_NET_DEBUG=1 MOCK230_VERBOSE=1 \
-    src/torirs --manifest manifest_osrs239.ini --user testc --pass test
+TORIRS_NET_DEBUG=1 TORIRSSERVER_VERBOSE=1 \
+    src/torirs --manifest manifests/manifest_osrs239.ini --user testc --pass test
 ```
 
 (`dist\win64\torirs.exe` on Windows; add `--soft3d` to exercise the software
@@ -860,7 +1094,7 @@ A UI container that clips its children (`RS_LAYER`, sidebar, chat, inv) restrict
 
 **This is deliberately different from the earlier torirs behavior**, which _compounded_ — it intersected every layer's box with the cumulative ancestor clip, cutting overflowing widgets (the visible symptom was a chat-dialogue chathead clipped even though the chatback is 479 wide). The rule is behaviour-preserving for the normal case (a child within its parent, `own ∩ surface == own ∩ parent`) and a layer's own box still bounds its children, so scroll viewports are unchanged; only genuine overflow now renders to the surface edge.
 
-The rule lives in **one** helper, `UITree_LayerChildClip` (`src/ui/uitree_scroll.c`), shared by all four tree walks — emit/render (`uitree_emit.c`), hit-test + menu-collect (`uitree_input.c`), hover (`uitree_hover.c`), and drag drop-target (`uitree.c`) — so drawn pixels, click areas, and hover areas agree by construction (implemented once, no drift). Full detail: [`src/ui/README.md` → Interface layer clipping](src/ui/README.md) and [docs/CLIENT_TS_PARITY.md §18](docs/CLIENT_TS_PARITY.md).
+The rule lives in **one** helper, `UITree_LayerChildClip` (`src/ui/uitree_scroll.c`), shared by all four tree walks — emit/render (`uitree_emit.c`), hit-test + menu-collect (`uitree_input.c`), hover (`uitree_hover.c`), and drag drop-target (`uitree.c`) — so drawn pixels, click areas, and hover areas agree by construction (implemented once, no drift). Full detail: [`src/ui/README.md` → Interface layer clipping](src/ui/README.md) and [docs/archive/2026-07/CLIENT_TS_PARITY.md §18](docs/archive/2026-07/CLIENT_TS_PARITY.md).
 
 ### Sequence from RuneLite
 
@@ -908,7 +1142,7 @@ Frame timing: each frame is shown for `frameLengths[frame]` client cycles at 50h
 ## Profiling
 
 The current counters, CSV format, work-versus-pacing boundary, and reproducible
-benchmarks are documented in [the performance harness](docs/PERF_HARNESS.md).
+benchmarks are documented in [the performance harness](docs/archive/2026-08/PERF_HARNESS.md).
 
 ### Profiling without sudo (macOS `sample`)
 
@@ -919,8 +1153,8 @@ if the port is idle, boot the client headless, sample it, render the SVG, and
 print the main-thread breakdown:
 
 ```
-./profile-mac.sh                              # manifest_osrs230.ini, 25s sample
-./profile-mac.sh manifest_rs254.ini 40        # another manifest, 40s
+./profile-mac.sh                              # manifests/manifest_osrs243.ini, 25s sample
+./profile-mac.sh manifests/manifest_rs254lc.ini 40        # another manifest, 40s
 TORIRS_PROFILE_WINDOWED=1 ./profile-mac.sh    # real window instead of SDL dummy
 TORIRS_PROFILE_ATTACH=$(pgrep -f src/torirs) ./profile-mac.sh   # client already running
 OUT=before ./profile-mac.sh                   # names the outputs before.svg/.folded
@@ -930,7 +1164,7 @@ It finds FlameGraph under `~/Documents/git_repos/FlameGraph`,
 `~/git_repos/FlameGraph`, `../FlameGraph` or `$FLAMEGRAPH_DIR`. By hand it is:
 
 ```
-./run-live.sh manifest_osrs230.ini &          # or a headless run, see below
+./run-live.sh manifests/manifest_osrs243.ini &          # or a headless run, see below
 sample $(pgrep -f 'src/torirs') 20 1 -f out.sample
 awk -f ~/git_repos/FlameGraph/stackcollapse-sample.awk out.sample > out.folded
 ~/git_repos/FlameGraph/flamegraph.pl out.folded > flamegraph.svg
@@ -942,7 +1176,7 @@ regressions until frames blow past 20 ms):
 
 ```
 time SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=1000 \
-    src/torirs --manifest manifest_osrs230.ini --user asdf --pass a
+    src/torirs --manifest manifests/manifest_osrs243.ini --user asdf --pass a
 ```
 
 Note the main thread is only half the samples — the other ~50% is AppKit's event
@@ -952,12 +1186,12 @@ thread parked in `mach_msg2_trap`. Filter to the main thread
 ## UITree performance — what pegged the CPU on rev230
 
 > **2026-08-03 update:** for live frame-budget work see
-> [`docs/PERF_HARNESS.md`](docs/PERF_HARNESS.md). On `manifest_osrs230_embed.ini`
+> [`docs/archive/2026-08/PERF_HARNESS.md`](docs/archive/2026-08/PERF_HARNESS.md). On `manifests/manifest_osrs230_embed.ini`
 > with `-O0` + `TORIDRAW_OPT=1`, idle/ui frame p95 is ~8 ms (50 fps gate is
 > 20 ms). Soft3D remains the dominant stage; the numbers below are the
 > historical UITree-only story.
 
-`./run-live.sh manifest_osrs230.ini` used to sit at 100% CPU: 33 s of CPU per
+`./run-live.sh manifests/manifest_osrs230.ini` used to sit at 100% CPU: 33 s of CPU per
 1000 frames (~33 ms/frame) against a 20 ms budget, in the default `-O0` build.
 Almost none of it was the renderer. Three things compounded, all of them widget
 bookkeeping:
@@ -1016,7 +1250,7 @@ where the ids are recorded now. `app_sync_textures` drains them with
 nothing on a tick that built no geometry. `CollectMissingTextures` is still there
 for one-shot audits of a built scene; nothing calls it per frame.
 
-Measured, `-O0`, 1000 frames headless against `src/build/mock230`:
+Measured, `-O0`, 1000 frames headless against `src/build/torirsserver`:
 
 | build                              | CPU for 1000 frames | ms/frame | CPU% at the 50 fps cap |
 | ---------------------------------- | ------------------- | -------- | ---------------------- |
@@ -1033,9 +1267,9 @@ geometry). In the `-O0` profile now, everything `UITree_*`/`uitree_*` adds up to
 sync and the var-transmit scripts are 0.0%, `app_logic_tick` as a whole is 0.3%,
 and **84% is inside `ToriDraw`** — the software renderer, which is where it
 belongs. `flamegraph_osrs230_before.svg` and `flamegraph_osrs230_after.svg` in
-the repo root are those two profiles. Re-measure with `./tools/perf/run_perf.sh`
-/ `./profile-mac.sh manifest_osrs230_embed.ini` before citing these percentages —
-they are from an older tree; live numbers live in `docs/PERF_HARNESS.md`.
+the repo root are those two profiles. Re-measure with
+`./profile-mac.sh manifests/manifest_osrs243.ini` before citing these percentages —
+they are from an older tree; live numbers live in `docs/archive/2026-08/PERF_HARNESS.md`.
 
 ### The rebuild burst — node size and the by-sub-id scan
 
@@ -1253,15 +1487,15 @@ new Int8Array([19, 0, 79, 0, -6, 1, -12, 20, 0, 5, 8, -120, 8, -119, 8, 25, 8, 2
 On linux
 
 ```
-valgrind --leak-check=full src/torirs --manifest manifest_osrs230.ini --offline
+valgrind --leak-check=full src/torirs --manifest manifests/manifest_osrs243.ini --offline
 
 # Callgrind must be built without ASan
-valgrind --tool=callgrind src/torirs --manifest manifest_osrs230.ini --offline > log.txt 2>&1
+valgrind --tool=callgrind src/torirs --manifest manifests/manifest_osrs243.ini --offline > log.txt 2>&1
 callgrind_annotate $(ls callgrind.out.* | sort -V | tail -n 1) | less
 kcachegrind $(ls callgrind.out.* | sort -V | tail -n 1) | less
 
 valgrind --tool=massif --threshold=0.1 --massif-out-file=massif.out \
-  src/torirs --manifest manifest_osrs230.ini --offline
+  src/torirs --manifest manifests/manifest_osrs243.ini --offline
 ms_print massif.out > log_mem.txt
 massif-visualizer massif.out
 ```
@@ -1423,8 +1657,8 @@ dat2 model task adapts a _copy_ — drop the field and everything silently
 un-scales again.
 
 Full write-ups: `3rd/rscache/EXCEPTIONS.md` B12 (scale) and B18 "The SD gate"
-(materials); `manifest_rs643.ini` carries the status and the debug tooling
-(`test_rs2_sweep <root> loc|model|spawns|materials`).
+(materials); the debug tooling is
+`test_rs2_sweep <root> loc|model|spawns|materials`.
 
 ## Server
 
@@ -1518,10 +1752,10 @@ lanes documented in
 Windows s4 performance (sorting triangle points before rendering) is slower with msvc. Faster with GCC. GCC is about the same on Linux.
 
 MSVC
-![msvc_release_s4_slower_than_deob](./res/perf/windows/win64_msvc_release_s4_slower.png.png)
+![msvc_release_s4_slower_than_deob](./res/perf/windows/win64_msvc_release_s4_slower.png)
 
 GCC with MingGW
-![mingw_release](./res/perf/windows/win64_mingw_s4_faster.png.png)
+![mingw_release](./res/perf/windows/win64_mingw_s4_faster.png)
 
 Thinkpad 14
 
@@ -2828,3 +3062,24 @@ var2855 := Client Layout/ fixed, etc
 Hands on level 1
 Near clipping busted
 Wrong painter algorithm
+
+
+### WinXP SP3 Pentium4@2.8GHz and DDR1
+
+┌──────────────────────────┬──────────────┬───────────────┬──────────────┐
+│    client / renderer     │ fps (median) │ CPU of 1 core │ ms CPU/frame │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ Java client              │        24.80 │         59.6% │        24.03 │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ Java client (repeat)     │        24.80 │         59.2% │        23.89 │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ ToriRS --soft3d          │        48.90 │         78.1% │        15.97 │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ ToriRS --soft3d (repeat) │        48.80 │         77.5% │        15.88 │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ ToriRS --d3d9            │        49.40 │         31.1% │         6.29 │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ ToriRS --d3d9 (repeat)   │        49.60 │         31.8% │         6.41 │
+├──────────────────────────┼──────────────┼───────────────┼──────────────┤
+│ ToriRS --d3d9-zbuffer    │        49.00 │         27.3% │         5.57 │
+└──────────────────────────┴──────────────┴───────────────┴──────────────┘

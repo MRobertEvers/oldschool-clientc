@@ -2,6 +2,7 @@
 #define WORLD_ENTITY_REGISTRY_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 enum World_EntityKind
 {
@@ -28,12 +29,26 @@ struct World_EntityRecord
     int world_index;
 };
 
-/** Maps protocol entity ids to scene element ids and world entity indices. */
+/** Kinds a registry keeps a slot table for (World_EntityKind values). */
+#define WORLD_ENTITY_REGISTRY_KINDS 4
+
+/**
+ * Maps protocol entity ids to scene element ids and world entity indices.
+ *
+ * `records` is dense (a removal moves the last record into the hole), for the
+ * callers that walk every registered entity. Finding one is a direct table per
+ * kind, indexed by the server slot: `slot_index[kind][slot]` is the record's
+ * index plus one, 0 for none. Every info-packet entry asks it, and a scan of
+ * `records` was what that cost before. A table grows to the highest slot its
+ * kind has registered: a player pid is 11 bits (4 KB), an npc slot 16.
+ */
 struct World_EntityRegistry
 {
     struct World_EntityRecord* records;
     int count;
     int cap;
+    uint16_t* slot_index[WORLD_ENTITY_REGISTRY_KINDS];
+    int slot_cap[WORLD_ENTITY_REGISTRY_KINDS];
     int next_projectile_index;
     int next_player_index;
     int next_npc_index;
@@ -63,5 +78,12 @@ World_EntityRegistryRegister(
     int entity_id,
     int element_id,
     int world_index);
+
+/** Forget `entity_id`; nothing when it is not registered. The last record
+ *  moves into its place. */
+void
+World_EntityRegistryRemove(
+    struct World_EntityRegistry* reg,
+    int entity_id);
 
 #endif

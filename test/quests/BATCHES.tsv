@@ -1,0 +1,72 @@
+batch	date	author_model	tests	green	blocked	content_bug	rejected	artifact
+sonnet-b4	2026-09-20	sonnet	fluffs,mortton,makinghistory,fishingcompo,cog,hunt,golem,biohazard	0	5	1	2	https://claude.ai/artifact/FgxLiMYpSus5hDwms9JzdR
+sonnet-b5	2026-09-20	sonnet	fluffs,hunt,elemental_workshop,seaslug,murder,prince,rovingelves,blackknight	3	2	2	1	https://claude.ai/artifact/PcLqnt6MZFuo7cmFqAUwvq
+sonnet-b6	2026-09-20	sonnet	hunt,betweenarock,blackarmgang,eadgar,hero,misc,mourningsendparti,mourningsendpartii	1	2	2	3	https://claude.ai/artifact/5rJvMVL2JuqUoJPnVtzSGy
+sonnet-b7	2026-09-20	sonnet	makinghistory,rovingelves,betweenarock,eadgar,mourningsendparti,cog	2	1	3	0	https://claude.ai/artifact/4XHgTiCxg1KNXbc6nQ8vh8
+sonnet-b8	2026-09-20	sonnet	biohazard,cog,eadgar,golem,haunted,hero,hunt,mortton,tearsofguthix	4	0	3	2	https://claude.ai/artifact/NscdT6LHsYQcVm6zaKp3yq
+sonnet-b9	2026-09-21	sonnet	murder,biohazard,currentaffairs,fishingcompo,tearsofguthix,hero,mourningsendparti,mourningsendpartii,haunted,entertheabyss,atailoftwocats,betweenarock,pryingtimes,mortton	7	2	1	4	https://claude.ai/artifact/4s2jkwDbBuE4HfgT1gCyfA
+sonnet-b10	2026-09-21	sonnet	atailoftwocats,prince,seaslug,rovingelves,misc,makinghistory,mourningsendparti,mourningsendpartii,blackarmgang,fishingcompo,hero,betweenarock	5	1	2	4	https://claude.ai/artifact/37QX4YPdLzC69fdnho4A1t
+sonnet-b11	2026-09-22	sonnet	misc,blackarmgang,seaslug,mortton,atailoftwocats,sheepherder,mourningsendparti,hero,betweenarock	5	1	1	2	https://claude.ai/artifact/RZ8bd9j1EYuiDR7jvUXe4d
+sonnet-b12	2026-09-22	sonnet	mortton,betweenarock,sheepherder,mourningsendparti	1	0	1	2	https://claude.ai/artifact/55GsL65xv68qszKaqZDvTx
+sonnet-b13	2026-09-22	sonnet	mortton,mourningsendparti,sheepherder	2	0	0	1	https://claude.ai/artifact/S48en3WRDaJer9WPTHv1F4
+sonnet-b14	2026-09-22	sonnet	mortton	1	0	0	0	https://claude.ai/artifact/HybhnUKy9TQaTuJq8s1ZNw
+sonnet-b15	2026-09-23	sonnet	hero,blackarmgang,mourningsendparti,drunkmonk,scorpcatcher,entertheabyss,murder,golem,hetty,druid,cooks_assistant	10	0	1	0	https://claude.ai/artifact/FbmKGaX2tstqrzK7vre17M
+sonnet-b16	2026-09-23	sonnet	rovingelves,fishingcompo,prince,mortton,elemental_workshop,blackknight,hunt,cog,biohazard,haunted	8	0	0	2	https://claude.ai/artifact/SUS9DnT3bCs9DqCYYc2UaQ
+sonnet-b17	2026-09-23	sonnet	mourningsendpartii,atailoftwocats,betweenarock,currentaffairs,eadgar,misc,pryingtimes,tearsofguthix,rovingelves,fishingcompo,hero	8	1	0	2	https://claude.ai/artifact/5cYr95sEqC9b2xqDgS6xf3
+sonnet-b18	2026-09-24	sonnet	betweenarock,fishingcompo,cog,sheepherder	3	1	0	0	https://claude.ai/artifact/9iwvXy96kvwFMgQLt8Lu1D
+sonnet-b19	2026-09-24	sonnet	mourningsendpartii,betweenarock,sheepherder	1	0	1	1	https://claude.ai/artifact/CZtF3sRfMBQ2bC9GArTiWn
+sonnet-b20	2026-09-24	sonnet	sheepherder	0	1	0	0	https://claude.ai/artifact/1M5AHC68VEDWbQo1awYjnC
+sonnet-b21	2026-09-25	sonnet	mourningsendpartii,sheepherder	1	0	1	0	https://claude.ai/artifact/LvT8wRvTdtVBjQBUxfcGjD
+sonnet-b22	2026-09-25	sonnet	misc,sheepherder	2	0	0	0	https://claude.ai/artifact/8rmZRXFbKfzYmwnmXT15QL
+sonnet-b23	2026-09-25	sonnet	mourningsendpartii	1	0	0	0	https://claude.ai/artifact/VgHoAsas3CFjWU55LTCAVW
+sonnet-b24	2026-09-25	sonnet	mourningsendpartii	1	0	0	0	https://claude.ai/artifact/TK3ijGHykFWtXmkvVR7Vqk
+sonnet-b25	2026-09-26	sonnet	currentaffairs,pryingtimes,mourningsendparti,atailoftwocats,betweenarock,blackarmgang,eadgar,fishingcompo,misc_astrid	8	0	0	1	https://claude.ai/artifact/HpHauBruEjeJKWWop8urx9
+sonnet-b26	2026-09-27	sonnet	atailoftwocats,currentaffairs,pryingtimes	3	0	0	0	https://claude.ai/artifact/5msgnviUvB3CpqoKddAkB9
+sonnet-b27	2026-09-28	sonnet	grail,tree,vampire,mountaindaughter,itwatchtower,fenkenstrain,spiritsoftheelid,rumdeal,desertrescue	2	0	2	5	https://claude.ai/artifact/SDSnzScXyKZ5ENzjUrHnLh
+sonnet-b28	2026-09-28	sonnet	tree,mountaindaughter,vampire,spiritsoftheelid,grail,desertrescue,zogreflesheaters,ghostsahoy	5	0	0	3	https://claude.ai/artifact/KfZotiZB7aSKTphgY1jymx
+sonnet-b29	2026-09-28	sonnet	ball,crest,idesofmilk,onesmallfavour,recruitmentdrive,shadowstorm,thefeud,wanted	2	1	3	2	https://claude.ai/artifact/T3KCqfkErENfM6q25FjdoZ
+sonnet-b30	2026-09-28	claude-sonnet-5-5	crest,idesofmilk,itwatchtower,onesmallfavour,thefeud,zogreflesheaters	1	0	4	1	https://claude.ai/artifact/UB2MdVV7WBc6SWmaEY5uyw
+sonnet-b31	2026-09-28	claude-sonnet-5-5	crest,onesmallfavour,recruitmentdrive,shadowstorm,thefeud	0	0	1	4	https://claude.ai/artifact/SWj8kriN4dNFR5LFaULoJp
+sonnet-b32	2026-09-28	opus	crest,onesmallfavour,thefeud	2	0	1	0	https://claude.ai/artifact/VoE81pF3aTAQffsfJtmRpe
+sonnet-b33	2026-09-29	claude-sonnet-5-5	arena,arthur,chompybird,death,demon,dragon,druidspirit	2	0	1	4	https://claude.ai/artifact/UjVdEjwhYKFV7AAA3gfDkf
+sonnet-b34	2026-09-29	claude-sonnet-5-5	elena,gobdip,grandtree,hazeelcult,ikov,imp,itexam	5	0	0	2	https://claude.ai/artifact/2CZft1KcnVECUiozfSNQJo
+sonnet-b35	2026-09-29	claude-sonnet-5-5	chompybird,death,dragon,druidspirit,ikov,imp	4	0	0	2	https://claude.ai/artifact/9X3SV2LrV6FpwiS1KtRJKs
+sonnet-b36	2026-09-30	claude-sonnet-5-5	dragon,itgronigen,junglepotion,mcannon,priestperil,totem,troll	6	0	0	1	https://claude.ai/artifact/JqM5zE8ZFjTapACtwQEVLC
+sonnet-b37	2026-09-30	claude-sonnet-5-5	legends	0	0	0	1	https://claude.ai/artifact/YPXhKWG42Uut8fPb1biPeD
+sonnet-b38	2026-09-30	claude-sonnet-5-5	legends	0	0	0	1	https://claude.ai/artifact/NGavySyUy2CsCroyerensF
+sonnet-b39	2026-09-30	claude-sonnet-5-5	legends	1	0	0	0	https://claude.ai/artifact/4kX9AVwKAMWtuVSK4rXDFy
+sonnet-b40	2026-09-30	claude-sonnet-5-5	upass deserttreasure forgettabletale waterfall zanaris zombiequeen deviousminds	1	0	0	6	https://claude.ai/artifact/QRo9akhr2N6p2sKaxQVNwX
+sonnet-b41	2026-09-30	claude-sonnet-5-5	upass deserttreasure zanaris zombiequeen deviousminds	1	0	1	3	https://claude.ai/artifact/U93HQyoDNAJ4BmRpqBWsmm
+sonnet-b42	2026-09-30	claude-sonnet-5-5	deserttreasure zombiequeen upass forgettabletale deviousminds gardenoftranquility giantdwarf	3	0	0	4	https://claude.ai/artifact/DV6QeCHM9UwjDmKKF7fb76
+sonnet-b43	2026-10-01	claude-sonnet-5-5	deserttreasure upass deviousminds giantdwarf hauntedmine horror icthlarin	2	0	1	4	https://claude.ai/artifact/9FxPhK5LekRGhGQ6RSu4np
+sonnet-b44	2026-10-01	claude-sonnet-5-5	losttribe mm ratcatchers redreef regicide routequest	2	0	2	2	https://claude.ai/artifact/GoT1RrGGWhkE2Q64AxF3xV
+sonnet-b45	2026-10-01	claude-sonnet-5-5	upass mm horror hauntedmine deserttreasure legends	3	0	1	2	https://claude.ai/artifact/4yrUGyjJ11vo25i9bmMRxu
+sonnet-b46	2026-10-01	claude-sonnet-5-5	upass mm deserttreasure regicide giantdwarf losttribe ratcatchers	2	0	0	5	https://claude.ai/artifact/MMi1YLVcSYqn3fVAc4mwUA
+matthew-mbp-m4-b47	2026-10-01	claude-sonnet-5-5	tbwt theslugmenace troll_love viking upass regicide giantdwarf losttribe ratcatchers onesmallfavour	5	0	1	4	https://claude.ai/artifact/Pa3K8x4p5Z9JCtYcZa2tyU
+vm-b1	2026-10-02	claude-sonnet-5-5	royaltrouble darknessofhallowvale thefremennikisles coldwar	4	0	0	0	https://claude.ai/artifact/BEUvLdt81XZWwc8UgWWy7M
+matthew-mbp-m4-b48	2026-10-02	claude-sonnet-5-5	regicide	1	0	0	0	https://claude.ai/artifact/381SAKAGBvETNQtu2KNZWt
+matthew-mbp-m4-b49	2026-10-02	claude-sonnet-5-5	troll_love tbwt ratcatchers upass	3	0	0	1	https://claude.ai/artifact/AYo9C2jBKrX5b6Xxz1R9di
+matthew-mbp-m4-b50	2026-10-02	claude-sonnet-5-5	bearyoursoul clientofkourend enlightenedjourney eaglepeak animalmagnetism gettingahead	6	0	0	0	https://claude.ai/artifact/CJtdJqb8T92gfnZr96YU1c
+matthew-mbp-m4-b51	2026-10-02	claude-sonnet-5-5	blackknight desertrescue eadgar hero mourningsendparti mourningsendpartii recruitmentdrive rumdeal totem troll legends	11	0	0	0	https://claude.ai/artifact/PzdrehkyJzbfy9P3f8hSEM
+matthew-mbp-m4-b52	2026-10-02	claude-sonnet-5-5	xmarksthespot porcineofinterest childrenofthesun depthsofdespair insearchofknowledge belowicemountain upass	7	0	0	0	https://claude.ai/artifact/62zkNvRkK5jLsMpvmcLwwZ
+matthew-mbp-m4-b53	2026-10-03	claude-sonnet-5-5	forsakentower whatliesbelow contact ribbitingtale queenofthieves olafsquest	6	0	0	0	https://claude.ai/artifact/EpfXn8sap4a3DTv5bLSto6
+matthew-mbp-m4-b54	2026-10-03	claude-sonnet-5-5	soulsbane bonevoyage ethicallyacquiredantiquities ragandboneman shadowsofcustodia swansong	6	0	0	0	https://claude.ai/artifact/ES9a5ZetrRTZ6nWTuAWLHV
+matthew-mbp-m4-b55	2026-10-03	claude-sonnet-5-5	handinthesand troubledtortugans meatandgreet ascentofarceuus theeyesofglouphrie eadgar anothersliceofham	6	0	0	1	https://claude.ai/artifact/FBovc2gWLhyhDuoQEUdSEK
+matthew-mbp-m4-b56	2026-10-03	claude-sonnet-5-5	anothersliceofham atfirstlight taleoftherighteous sleepinggiants dreammentor gardenofdeath twilightspromise wanted	8	0	0	0	https://claude.ai/artifact/QDMWu55ZXphn7nPBr8tTZE
+matthew-mbp-m4-b57	2026-10-04	claude-sonnet-5-5	cooks_assistant hetty romeojuliet priest fluffs cog mortton blackknight	8	0	0	0	https://claude.ai/artifact/RdhU9QkQGYAop434eRvRvj
+matthew-mbp-m4-b58	2026-10-04	claude-sonnet-5-5	currentaffairs atailoftwocats haunted entertheabyss blackarmgang biohazard eadgar betweenarock legends	7	0	1	1	https://claude.ai/artifact/5GddFMdcj2bVLEfFVfV3hy
+matthew-mbp-m4-b59	2026-10-04	claude-opus-5-5	makinghistory hunt hero seaslug murder mourningsendparti mourningsendpartii misc misc_astrid rovingelves	10	0	0	0	https://claude.ai/artifact/7Hu8ozH1S7ngiStumUYn2C
+matthew-mbp-m4-b60	2026-10-05	claude-opus-5-5	idesofmilk fenkenstrain crest spiritsoftheelid vampire mountaindaughter desertrescue onesmallfavour	8	0	0	0	https://claude.ai/artifact/DshhREhChb1jCtMWvK8PK6
+matthew-mbp-m4-b61	2026-10-05	claude-opus-5-5	ghostsahoy grail recruitmentdrive zogreflesheaters deviousminds deserttreasure arena arthur	8	0	0	0	https://claude.ai/artifact/N5sJPcjLwdFemBT58ynA8k
+matthew-mbp-m4-b62	2026-10-05	claude-opus-5-5	death demon dragon elena forgettabletale gardenoftranquility giantdwarf grandtree zogreflesheaters anothersliceofham grail itwatchtower	12	0	0	0	https://claude.ai/artifact/Lqz4vcSKQpfi27peBE54cx
+matthew-mbp-m4-b63	2026-10-05	claude-opus-5-5	mcannon itgronigen losttribe itexam priestperil ikov hauntedmine ratcatchers	8	0	0	0	https://claude.ai/artifact/5NnD8vwNdzg6LaBLmpH5wD
+matthew-mbp-m4-b64	2026-10-05	claude-opus-5-5	atailoftwocats biohazard doric druid drunkmonk eadgar elemental_workshop entertheabyss ratcatchers itwatchtower	10	0	0	0	https://claude.ai/artifact/RqxcQDTHZN2fB737NJxD1A
+matthew-mbp-m4-b65	2026-10-05	claude-opus-5-5	currentaffairs fishingcompo golem makinghistory murder prince pryingtimes runemysteries	7	1	0	0	https://claude.ai/artifact/4qtFkgPavGbgQ5yfkQsDC6
+matthew-mbp-m4-b66	2026-10-06	claude-opus-5-5	cog golem mortton mourningsendpartii scorpcatcher shadowstorm sheep sheepherder squire tearsofguthix	10	0	0	0	https://claude.ai/artifact/11LDh8EzGnSMzGQh7hKnsh
+matthew-mbp-m4-b67	2026-10-06	claude-opus-5-5	ball betweenarock crest fenkenstrain rumdeal thefeud tree wanted	8	0	0	0	https://claude.ai/artifact/HaEkovNrTxsu8EqTdoue5W https://claude.ai/artifact/K27BQ6LdwbtXPD4PLhX21D
+matthew-mbp-m4-b68	2026-10-06	claude-opus-5-5	chompybird death druidspirit gobdip ikov imp junglepotion recruitmentdrive rumdeal spiritsoftheelid zanaris	11	0	0	0	https://claude.ai/artifact/GJq9umurKtpdSyMoWyRFPG https://claude.ai/artifact/VnxjXLYQRVk3gAmoprwLEA
+matthew-mbp-m4-b69	2026-10-06	claude-opus-5-5	elena hazeelcult horror icthlarin mm redreef routequest tbwt theslugmenace totem troll troll_love upass viking waterfall zombiequeen	16	0	0	0	https://claude.ai/artifact/7MnPrmAxcoFyXSkCDG9icT https://claude.ai/artifact/71Hb2KjCfqZ2ovQTskLRnD https://claude.ai/artifact/C5K3w8wUQcBDszM918WPvq https://claude.ai/artifact/GzpEfdkbvbfsey1YpnHvaK
+matthew-mbp-m4-b70	2026-10-06	claude-opus-5-5	atfirstlight bearyoursoul depthsofdespair dreammentor gardenofdeath legends porcineofinterest queenofthieves regicide ribbitingtale shadowsofcustodia sleepinggiants soulsbane taleoftherighteous tbwt theeyesofglouphrie troubledtortugans twilightspromise upass	19	0	0	0	https://claude.ai/artifact/JgN9rPrSbYYUMfM7jputrP https://claude.ai/artifact/XV4SHk4uJ8BkDYVwG8zY8Q https://claude.ai/artifact/85zWLKpCUbQE581FQSPN6C https://claude.ai/artifact/Khv3hoZZ1oyhyNL2Dzy8R4
+matthew-mbp-m4-b71	2026-10-07	claude-opus-5-5	animalmagnetism ascentofarceuus belowicemountain bonevoyage clientofkourend enlightenedjourney ethicallyacquiredantiquities forsakentower gettingahead handinthesand insearchofknowledge meatandgreet olafsquest ragandboneman whatliesbelow xmarksthespot	15	0	1	0	https://claude.ai/artifact/PZryiigvGdo65NJ6reLsgT https://claude.ai/artifact/1ExmFLmaZghGaaYDqQnvrv
+matthew-mbp-m4-b72	2026-10-07	claude-opus-5-5	bonevoyage coldwar contact darknessofhallowvale defenderofvarrock eaglepeak elementalworkshopii enakhraslament misthalinmystery royaltrouble scrambled swansong templeoftheeye thefremennikisles toweroflife viking	16	0	0	0	https://claude.ai/artifact/JfSaijZ79dQMfBUb5ATKSS https://claude.ai/artifact/Nb3EcdUjxVbdKRntTD78VM https://claude.ai/artifact/DAR7M6SbExvcrwSiZTQKP8 https://claude.ai/artifact/HVFrHJHecmtBTHrZTiu9Et https://claude.ai/artifact/ESYW9KFWKCKraj4iRsZwMo
+natt-b1	2026-10-20	claude-opus-5-5	nightatthetheatre	1	0	0	0	https://claude.ai/artifact/QA4SagHnxpg4QPcHy2rYXG

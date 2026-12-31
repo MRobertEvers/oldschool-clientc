@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "audio/torirs_soundbank.h"
 #include <assert.h>
 
@@ -21,7 +22,7 @@ free_sample_slot(
     struct ToriRS_SoundBankSample* sample)
 {
     bank->sample_bytes -= (long)sample->sound.sample_count * (long)sizeof(int16_t);
-    free(sample->samples);
+    ToriMem_Free(ToriMem_Assets(), sample->samples);
     memset(sample, 0, sizeof(*sample));
     sample->table = -1;
     sample->id = -1;
@@ -44,8 +45,8 @@ ToriRS_SoundBank_Free(struct ToriRS_SoundBank* bank)
         free_patch_slot(&bank->patches[i]);
     for( int i = 0; i < bank->sample_count; i++ )
         free_sample_slot(bank, &bank->samples[i]);
-    free(bank->patches);
-    free(bank->samples);
+    ToriMem_Free(ToriMem_Audio(), bank->patches);
+    ToriMem_Free(ToriMem_Audio(), bank->samples);
     memset(bank, 0, sizeof(*bank));
 }
 
@@ -90,11 +91,13 @@ ToriRS_SoundBank_AddPatch(
 {
     struct ToriRS_SoundBankPatch* slot;
 
-    if( !bank || patch_id < 0 || !patch )
+    if( patch_id < 0 )
     {
         RSCache_MusicPatchFree(patch);
         return NULL;
     }
+    assert(bank);
+    assert(patch);
     slot = ToriRS_SoundBank_FindPatch(bank, patch_id);
     if( slot )
     {
@@ -106,12 +109,7 @@ ToriRS_SoundBank_AddPatch(
         {
             int next = bank->patch_capacity > 0 ? bank->patch_capacity * 2 : 16;
             struct ToriRS_SoundBankPatch* grown =
-                realloc(bank->patches, (size_t)next * sizeof(*grown));
-            if( !grown )
-            {
-                RSCache_MusicPatchFree(patch);
-                return NULL;
-            }
+                ToriMem_Realloc(ToriMem_Audio(), bank->patches, (size_t)next * sizeof(*grown));
             bank->patches = grown;
             bank->patch_capacity = next;
         }
@@ -140,11 +138,18 @@ ToriRS_SoundBank_AddSample(
 {
     struct ToriRS_SoundBankSample* slot;
 
-    if( !bank || id < 0 || !samples || sample_count <= 0 )
+    /* The bank takes `samples` (an ASSET block) whatever happens next: kept,
+     * or freed on every failure below. The caller drops its pointer either
+     * way, and puts a decoder's buffer in ASSET first (ToriMem_TakeFromRSCache). */
+    if( samples )
+        assert(ToriMem_GroupOf(samples) == ToriMem_Assets());
+    if( id < 0 || sample_count <= 0 )
     {
-        free(samples);
+        ToriMem_Free(ToriMem_Assets(), samples);
         return NULL;
     }
+    assert(bank);
+    assert(samples);
     slot = ToriRS_SoundBank_FindSample(bank, table, id);
     if( slot )
     {
@@ -156,12 +161,7 @@ ToriRS_SoundBank_AddSample(
         {
             int next = bank->sample_capacity > 0 ? bank->sample_capacity * 2 : 64;
             struct ToriRS_SoundBankSample* grown =
-                realloc(bank->samples, (size_t)next * sizeof(*grown));
-            if( !grown )
-            {
-                free(samples);
-                return NULL;
-            }
+                ToriMem_Realloc(ToriMem_Audio(), bank->samples, (size_t)next * sizeof(*grown));
             bank->samples = grown;
             bank->sample_capacity = next;
             /*

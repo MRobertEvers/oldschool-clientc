@@ -1,3 +1,30 @@
+/*
+ * THE STATIC WORLD, AS ZONES (2026-12-13): every GL3 renderer takes its static
+ * world as ZONES (core/trspk_zone.h, render/torirs_render.h's ZONE_BEGIN ..
+ * WORLD_PRESENT): each zone baked once, zone-local, into a GL buffer of its
+ * own (gl3_bake_buffer_create, gl3_bake_zone_upload), drawn through its own
+ * vertex array with the zone's origin added by the world program
+ * (u_zone_origin, gl3_bind_draw_binding); WORLD_PRESENT is the only swap.
+ * Nothing is baked on arrival:
+ *
+ *   ADD          is a zone's record (trspk_zone_add), baked with its part when
+ *                the game asks (core/trspk_host.h), never inside a draw: a draw
+ *                of a record whose zone is not up yet draws nothing that frame
+ *                (trspk_bake_hold).
+ *   ANIM_LOAD    announces a track (core/trspk_anim_track.h); each pose is
+ *                baked into the retained group on the first draw that asks
+ *                for it (gl3_bake_track_pose_os1).
+ *
+ * A rebuild's zones come one at a time and are drawn as they come up
+ * (core/trspk_zone.h). What is here is the bake, the buffers, the
+ * upload and the draw.
+ */
+#include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
+#include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
+#include "mem/torimem_toridraw.h"
+#include "engine/boot_bar.h"
 #include "platform/platform_sdl2_renderer_gl3.h"
 
 #include "core/trspk_atlas.h"
@@ -11,7 +38,7 @@
 #include "opengl3/opengl3_2d_shaders.h"
 #include "opengl3/opengl3_sdlgl.h"
 #include "opengl3/trspk_opengl3.h"
-#include "perf/torirs_perf.h"
+#include "perf/client_monitor.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_pick.h"
 #include "render/trspk_sprite.h"
@@ -26,7 +53,9 @@
 #include "toridraw_sprite.h"
 #include "toridraw_types.h"
 
-#include <SDL.h>
+#include "platform/platform_gl_context.h"
+#include "platform/platform_gl_world_hold.u.h"
+#include "platform/platform_gl_world_overlay.u.h"
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
@@ -38,80 +67,277 @@
 
 #include "platform/platform_sdl2_renderer_gl3_internal.h"
 #include "platform/platform_sdl2_renderer_gl3zb.h"
+#include "torirs_env.h"
+
+#include <SDL_timer.h>
+
+/* TORIRS_REBUILD_TIMING's clock: 0 when the timing is off, so a disabled
+ * build pays one load and a branch per site. */
 
 /* -----------------------------------------------------------------------
  * Helpers
  * ----------------------------------------------------------------------- */
 
 /*
- * Point the world attributes at `vbo_gpu`, `base_vertex` vertices in.
+ * Interface art is always sampled nearest. The interface filter is not a
+ * property of each sprite: a Linear or Bicubic interface is drawn 1:1 into the
+ * interface layer and filtered once as a picture (gl3_ui_layer_composite), and
+ * a Nearest one is nearest either way.
+ */
+static GLint
+gl3_interface_filter(struct ToriPlatformSDL2_Renderer_GL3 const* renderer)
+{
+    (void)renderer;
+    return GL_NEAREST;
+}
+
+/*
+ * The 2D blend. Colour is ordinary straight-alpha "over"; alpha accumulates as
+ * a + dst*(1-a). On the default framebuffer the alpha channel is never read.
+ * In the interface layer, cleared to transparent black, the pair leaves the
+ * layer holding premultiplied colour and coverage, which is what makes it
+ * filterable without dark fringes and composable with (ONE, 1-SRC_ALPHA).
+ */
+static void
+gl3_blend_ui(void)
+{
+    glEnable(GL_BLEND);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+/* One float input from `vbo_gpu`, when the linked program has it. */
+static void
+gl3_attrib(
+    GLint location,
+    GLint size,
+    GLenum type,
+    GLboolean normalized,
+    GLsizei stride,
+    uintptr_t offset)
+{
+    if( location < 0 )
+        return;
+    glEnableVertexAttribArray((GLuint)location);
+    glVertexAttribPointer((GLuint)location, size, type, normalized, stride, (const void*)offset);
+}
+
+/*
+ * Point the world attributes at `vbo_gpu`, read as `format` vertices from its
+ * start (into the vertex array bound). GL3 indexes a whole buffer with 32-bit
+ * indices, so a draw never shifts the pointers.
  *
- * The base is how WebGL1 draws past index 65535 without
- * OES_element_index_uint: shifting every attribute pointer by whole vertices
- * makes 16-bit indices read from a window starting there, which is
- * glDrawElementsBaseVertex expressed in the only terms GLES2 has. The GL3 path
- * always passes 0 — it indexes the whole arena directly with 32-bit indices.
+ * The Post-TFA program reads three vertices (opengl3_os241tfa_vertex.h) through
+ * the same float inputs: the int16 ones converted exactly, the widget's as
+ * they are. An input a vertex does not carry is left off, and reads the
+ * constant gl3_os241_attrib_constants set.
  */
 static void
 bind_vbo_attribs(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint vbo_gpu,
-    uint32_t base_vertex)
+    enum TRSPK_VertexFormat format)
 {
-    const GLsizei stride = (GLsizei)sizeof(struct TRSPK_VertexOpenGl3);
-    const uintptr_t base = (uintptr_t)base_vertex * sizeof(struct TRSPK_VertexOpenGl3);
-    const uintptr_t offset_position = base + offsetof(struct TRSPK_VertexOpenGl3, position);
-    const uintptr_t offset_color = base + offsetof(struct TRSPK_VertexOpenGl3, color);
-    const uintptr_t offset_texcoord = base + offsetof(struct TRSPK_VertexOpenGl3, texcoord);
-    const uintptr_t offset_tex_id = base + offsetof(struct TRSPK_VertexOpenGl3, tex_id);
-    const uintptr_t offset_uv_mode = base + offsetof(struct TRSPK_VertexOpenGl3, uv_mode);
+    GLsizei const stride = (GLsizei)trspk_vbo_vertex_size(format);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_gpu);
-    if( renderer->a_position >= 0 )
+    switch( format )
     {
-        glEnableVertexAttribArray((GLuint)renderer->a_position);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_position,
-            4,
-            GL_FLOAT,
-            GL_FALSE,
-            stride,
-            (const void*)offset_position);
-    }
-    if( renderer->a_color >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_color);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_color, 4, GL_FLOAT, GL_FALSE, stride, (const void*)offset_color);
-    }
-    if( renderer->a_texcoord >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_texcoord);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_texcoord,
-            2,
-            GL_FLOAT,
-            GL_FALSE,
-            stride,
-            (const void*)offset_texcoord);
-    }
-    if( renderer->a_tex_id >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_tex_id);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_tex_id, 1, GL_FLOAT, GL_FALSE, stride, (const void*)offset_tex_id);
-    }
-    if( renderer->a_uv_mode >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_uv_mode);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_uv_mode,
-            1,
-            GL_FLOAT,
-            GL_FALSE,
-            stride,
-            (const void*)offset_uv_mode);
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS1:
+        gl3_attrib(renderer->a_position, 4, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os1, position));
+        gl3_attrib(renderer->a_color, 4, GL_FLOAT, GL_FALSE, stride, offsetof(struct TRSPK_VertexOpenGl3Os1, color));
+        gl3_attrib(renderer->a_texcoord, 2, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os1, texcoord));
+        gl3_attrib(renderer->a_tex_id, 1, GL_FLOAT, GL_FALSE, stride, offsetof(struct TRSPK_VertexOpenGl3Os1, tex_id));
+        gl3_attrib(
+            renderer->a_uv_mode, 1, GL_FLOAT, GL_FALSE, stride, offsetof(struct TRSPK_VertexOpenGl3Os1, uv_mode));
+        break;
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA:
+        gl3_attrib(renderer->a_position, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241Tfa, position));
+        gl3_attrib(renderer->a_color, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, offsetof(struct TRSPK_VertexES3Os241Tfa, rgba));
+        gl3_attrib(renderer->a_texcoord, 2, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241Tfa, texcoord));
+        break;
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR:
+        gl3_attrib(renderer->a_position, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, position));
+        gl3_attrib(renderer->a_color, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, rgba));
+        gl3_attrib(renderer->a_proj_a, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p));
+        gl3_attrib(renderer->a_proj_b, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p) + 4u * sizeof(int16_t));
+        gl3_attrib(renderer->a_proj_c, 2, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p) + 8u * sizeof(int16_t));
+        break;
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET:
+        gl3_attrib(renderer->a_position, 4, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os241TfaWidget, position));
+        gl3_attrib(renderer->a_color, 4, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os241TfaWidget, color));
+        gl3_attrib(renderer->a_texcoord, 2, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os241TfaWidget, texcoord));
+        break;
+    default:
+        assert(false && "not a GL3 vertex");
+        break;
     }
 }
+
+/*
+ * What a Post-TFA input that is not an array reads (context state, set once
+ * per context after the program links): the projector zero -- U = 0, so a
+ * COMMON or WIDGET vertex takes its texcoord, as a face with no projector
+ * always did -- and the texcoord (1024, 1024) = 0.5 in s3.11, which a
+ * PROJECTOR vertex reads only for a face with no projector. The GL default
+ * (0, 0, 0, 1) would put 1 in U.x and send every common face down the
+ * projector path. Since GL 3.1 a draw leaves the current values of enabled
+ * arrays alone, so the projector vertex array's draws do not disturb them.
+ */
+static void
+gl3_os241_attrib_constants(const struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    if( renderer->a_proj_a >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_proj_a, 0.0f, 0.0f, 0.0f, 0.0f);
+    if( renderer->a_proj_b >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_proj_b, 0.0f, 0.0f, 0.0f, 0.0f);
+    if( renderer->a_proj_c >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_proj_c, 0.0f, 0.0f, 0.0f, 0.0f);
+    if( renderer->a_texcoord >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_texcoord, 1024.0f, 1024.0f, 0.0f, 1.0f);
+}
+
+/* The GL buffer entry of part `part` of the zones (core/trspk_zone.h): it is
+ * up and drawn from, so it has one. */
+static const struct GL3ZoneBuffer*
+gl3_zone_buffer_of_part(
+    const struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t part)
+{
+    uint32_t const name = trspk_zone_part(renderer->bake.zones, part)->buffer;
+    assert(name > 0u);
+    return (const struct GL3ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
+}
+
+GLuint
+gl3_group_vao(
+    const struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t group)
+{
+    if( gl3_binding_is_zone(group) )
+        return gl3_zone_buffer_of_part(renderer, group - GL3_ZONE_BINDING)->vao;
+    if( gl3_binding_is_zone_projector(group) )
+        return gl3_zone_buffer_of_part(renderer, group - GL3_ZONE_PROJECTOR_BINDING)->projector_vao;
+    assert(group < GL3_GROUP_COUNT);
+    return renderer->groups[group].vao;
+}
+
+/* u_zone_origin for a draw from `binding`: its zone's origin less the
+ * presented window's base, zero for any other binding. Sent only when it
+ * changes; the world program is current. */
+static void
+gl3_zone_origin_apply(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t binding)
+{
+    uint32_t part = TRSPK_PART_NONE;
+    int x;
+    int z;
+    if( gl3_binding_is_zone(binding) )
+        part = binding - GL3_ZONE_BINDING;
+    else if( gl3_binding_is_zone_projector(binding) )
+        part = binding - GL3_ZONE_PROJECTOR_BINDING;
+    else if( binding == TRSPK_VBO_GROUP_STATIC )
+        part = TRSPK_PART_RETAINED;
+    if( !trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
+        return;
+    /* Every world program declares it (shaders/vertex*.glsl). */
+    assert(renderer->u_zone_origin >= 0);
+    glUniform3f(renderer->u_zone_origin, (float)x, 0.0f, (float)z);
+}
+
+void
+gl3_bind_draw_binding(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t binding,
+    GLuint* bound_vao)
+{
+    GLuint const vao = gl3_group_vao(renderer, binding);
+    assert(bound_vao);
+    if( vao != *bound_vao )
+    {
+        glBindVertexArray(vao);
+        *bound_vao = vao;
+    }
+    gl3_zone_origin_apply(renderer, binding);
+}
+
+void
+gl3_ibo_push(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t binding,
+    const uint32_t* indices,
+    uint32_t count)
+{
+    /* The chain's node offset is the zones' part + 1 (0: not a zone); see
+     * GL3_ZONE_BINDING. */
+    if( gl3_binding_is_zone(binding) )
+        trspk_ibochain_push32(
+            renderer->ibo_chain, TRSPK_VBO_GROUP_WORLD, binding - GL3_ZONE_BINDING + 1u, indices, count);
+    else if( gl3_binding_is_zone_projector(binding) )
+        trspk_ibochain_push32(renderer->ibo_chain, TRSPK_VBO_GROUP_WORLD_PROJECTOR,
+            binding - GL3_ZONE_PROJECTOR_BINDING + 1u, indices, count);
+    else
+    {
+        assert(binding < GL3_GROUP_COUNT);
+        trspk_ibochain_push32(renderer->ibo_chain, binding, 0u, indices, count);
+    }
+}
+
+/* The binding a draw range was pushed as (gl3_ibo_push). */
+static uint32_t
+gl3_range_binding(const struct TRSPK_DrawRange* range)
+{
+    if( range->base_offset == 0u )
+    {
+        assert(range->group < GL3_GROUP_COUNT);
+        return range->group;
+    }
+    assert(range->base_offset <= TRSPK_PART_CAP);
+    if( range->group == TRSPK_VBO_GROUP_WORLD )
+        return GL3_ZONE_BINDING + range->base_offset - 1u;
+    assert(range->group == TRSPK_VBO_GROUP_WORLD_PROJECTOR);
+    return GL3_ZONE_PROJECTOR_BINDING + range->base_offset - 1u;
+}
+
+/* A group's vertex array over its buffer, the element buffer attached. */
+static void
+gl3_group_make_vao(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3ModelGroup* g)
+{
+    glGenVertexArrays(1, &g->vao);
+    glBindVertexArray(g->vao);
+    bind_vbo_attribs(renderer, g->vbo_gpu, g->vbo_cpu->format);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
+    glBindVertexArray(0);
+}
+
+/* A group's vertex array and buffer go back. */
+static void
+gl3_group_delete_gl(struct GL3ModelGroup* g)
+{
+    if( g->vao )
+        glDeleteVertexArrays(1, &g->vao);
+    if( g->vbo_gpu )
+        glDeleteBuffers(1, &g->vbo_gpu);
+    g->vao = 0u;
+    g->vbo_gpu = 0u;
+    g->gpu_capacity = 0u;
+}
+
+static void
+gl3_slot_table_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 
 /*
  * Vertex-array objects, or the lack of them.
@@ -123,7 +349,7 @@ bind_vbo_attribs(
  */
 void
 gl3_bind_group_attribs(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3ModelGroup* group,
     uint32_t base_vertex)
 {
@@ -134,13 +360,13 @@ gl3_bind_group_attribs(
 
 
 static void
-gl3_bind_quad_attribs(struct ToriRS_GL3* renderer)
+gl3_bind_quad_attribs(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     glBindVertexArray(renderer->quad_vao);
 }
 
 static void
-gl3_unbind_attribs(struct ToriRS_GL3* renderer)
+gl3_unbind_attribs(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     (void)renderer;
     glBindVertexArray(0);
@@ -156,22 +382,21 @@ gl3_unbind_attribs(struct ToriRS_GL3* renderer)
  */
 static void
 gl3_set_world_uniforms(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     const TRSPK_UboWorld* u)
 {
     renderer->ubo_cpu = *u;
     glBindBuffer(GL_UNIFORM_BUFFER, renderer->ubo);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, (GLsizeiptr)sizeof(TRSPK_UboWorld), u);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
-    glBindBufferRange(GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)sizeof(TRSPK_UboWorld));
+    glBindBufferRange(GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)renderer->ubo_bytes);
 }
 
 /** Make the current world uniforms visible to program3d (must be current). */
 static void
-gl3_push_world_uniforms(struct ToriRS_GL3* renderer)
+gl3_push_world_uniforms(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
-    glBindBufferRange(
-        GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)sizeof(TRSPK_UboWorld));
+    glBindBufferRange(GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)renderer->ubo_bytes);
 }
 
 static bool
@@ -216,25 +441,20 @@ gl3_compile_shader(
 }
 
 static void
-gl3_destroy_gl_resources(struct ToriRS_GL3* renderer)
+gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
+    /* The zones' buffers and vertex arrays (gl3_bake_buffer_delete); every
+     * zone with records is queued to be baked again. */
+    trspk_bake_pool_release(&renderer->bake);
     if( renderer->program3d )
         glDeleteProgram(renderer->program3d);
     if( renderer->ubo )
         glDeleteBuffers(1, &renderer->ubo);
     if( renderer->ebo )
         glDeleteBuffers(1, &renderer->ebo);
-    for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
-    {
-        struct GL3ModelGroup* g = &renderer->groups[gi];
-        if( g->vao )
-            glDeleteVertexArrays(1, &g->vao);
-        if( g->vbo_gpu )
-            glDeleteBuffers(1, &g->vbo_gpu);
-        g->vao = 0u;
-        g->vbo_gpu = 0u;
-        g->gpu_capacity = 0u;
-    }
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT; ++gi )
+        gl3_group_delete_gl(&renderer->groups[gi]);
+    gl3_group_delete_gl(&renderer->widget_group);
     if( renderer->atlas_texture )
         glDeleteTextures(1, &renderer->atlas_texture);
     if( renderer->program2d )
@@ -251,6 +471,8 @@ gl3_destroy_gl_resources(struct ToriRS_GL3* renderer)
     renderer->rotmask_last_texture = 0u;
     if( renderer->white_texture )
         glDeleteTextures(1, &renderer->white_texture);
+    if( renderer->chrome_texture )
+        glDeleteTextures(1, &renderer->chrome_texture);
     if( renderer->quad_vao )
         glDeleteVertexArrays(1, &renderer->quad_vao);
     if( renderer->quad_vbo )
@@ -267,10 +489,68 @@ gl3_destroy_gl_resources(struct ToriRS_GL3* renderer)
     renderer->atlas_texture = 0u;
     renderer->sprite_atlas_texture = 0u;
     renderer->white_texture = 0u;
+    renderer->chrome_texture = 0u;
+    renderer->chrome_texture_w = 0;
+    renderer->chrome_texture_h = 0;
+    platform_gl_world_hold_release(&renderer->world_hold);
+    platform_gl_world_overlay_release(&renderer->world_overlay);
+    if( renderer->scale_fbo )
+        glDeleteFramebuffers(1, &renderer->scale_fbo);
+    if( renderer->scale_color_texture )
+        glDeleteTextures(1, &renderer->scale_color_texture);
+    if( renderer->scale_depth_stencil )
+        glDeleteRenderbuffers(1, &renderer->scale_depth_stencil);
+    renderer->scale_fbo = 0u;
+    if( renderer->ui_layer_fbo )
+        glDeleteFramebuffers(1, &renderer->ui_layer_fbo);
+    if( renderer->ui_layer_texture )
+        glDeleteTextures(1, &renderer->ui_layer_texture);
+    if( renderer->ui_composite_program )
+        glDeleteProgram(renderer->ui_composite_program);
+    if( renderer->ui_composite_vao )
+        glDeleteVertexArrays(1, &renderer->ui_composite_vao);
+    if( renderer->ui_composite_vbo )
+        glDeleteBuffers(1, &renderer->ui_composite_vbo);
+    renderer->ui_layer_fbo = 0u;
+    renderer->ui_layer_texture = 0u;
+    renderer->ui_layer_w = 0;
+    renderer->ui_layer_h = 0;
+    renderer->ui_composite_program = 0u;
+    renderer->ui_composite_vao = 0u;
+    renderer->ui_composite_vbo = 0u;
+    renderer->scale_color_texture = 0u;
+    renderer->scale_depth_stencil = 0u;
+    renderer->scale_fbo_w = 0;
+    renderer->scale_fbo_h = 0;
+    renderer->frame_used_scale_fbo = false;
+}
+
+/* A texture just allocated reads as whatever was in its memory: zeroed on the
+ * GPU, as the atlas behind it is. */
+static void
+gl3_zero_texture(GLuint texture)
+{
+    GLint framebuffer = 0;
+    GLfloat color[4];
+    GLboolean const scissor = glIsEnabled(GL_SCISSOR_TEST);
+    GLuint target = 0u;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &framebuffer);
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, color);
+    glGenFramebuffers(1, &target);
+    glBindFramebuffer(GL_FRAMEBUFFER, target);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if( scissor )
+        glEnable(GL_SCISSOR_TEST);
+    glClearColor(color[0], color[1], color[2], color[3]);
+    glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)framebuffer);
+    glDeleteFramebuffers(1, &target);
 }
 
 static void
-gl3_upload_sprite_atlas(struct ToriRS_GL3* renderer)
+gl3_upload_sprite_atlas(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     if( !trspk_atlas_is_initialized(&renderer->sprite_atlas) )
         return;
@@ -286,58 +566,86 @@ gl3_upload_sprite_atlas(struct ToriRS_GL3* renderer)
         return;
 
     glBindTexture(GL_TEXTURE_2D, renderer->sprite_atlas_texture);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl3_interface_filter(renderer));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl3_interface_filter(renderer));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    if( !renderer->sprite_atlas_texture_allocated )
+    /*
+     * Push only the rectangle that changed -- the discipline D3D9 has followed
+     * since it was written (WINDOWS-D3D9-UPLOAD-001) and the one this path
+     * lacked. The writers (trspk_atlas_update_rect) merge an exact dirty
+     * rectangle; the upload used to ignore it and push the whole 2048^2 RGBA
+     * atlas -- 16 MB -- on every dirty frame. The title flames dirty it EVERY
+     * frame. A desktop bus hides that; the GLES2 lane, which shares this
+     * function's shape, measured it at 60-70 ms of render per frame on the
+     * phone. Rows are packed rather than GL_UNPACK_ROW_LENGTH'd so both GL
+     * backends run one path and a bug in it cannot hide on the host nobody
+     * tests.
+     */
     {
-        glTexImage2D(
+        struct TRSPK_AtlasDirtyRect dirty;
+        size_t need;
+
+        if( !renderer->sprite_atlas_texture_allocated )
+        {
+            glTexImage2D(
+                GL_TEXTURE_2D,
+                0,
+                TORIRS_GL_TEX_RGBA,
+                (GLsizei)renderer->sprite_atlas.width,
+                (GLsizei)renderer->sprite_atlas.height,
+                0,
+                GL_RGBA,
+                GL_UNSIGNED_BYTE,
+                NULL);
+            gl3_zero_texture(renderer->sprite_atlas_texture);
+            renderer->sprite_atlas_texture_allocated = true;
+        }
+        if( !trspk_atlas_get_dirty_rect(&renderer->sprite_atlas, &dirty) || dirty.w == 0u ||
+            dirty.h == 0u )
+        {
+            trspk_atlas_clear_dirty(&renderer->sprite_atlas);
+            glBindTexture(GL_TEXTURE_2D, 0);
+            return;
+        }
+        need = (size_t)dirty.w * (size_t)dirty.h * 4u;
+        if( need > renderer->atlas_stage_capacity )
+        {
+            size_t cap = renderer->atlas_stage_capacity ? renderer->atlas_stage_capacity : 65536u;
+            uint8_t* grown;
+            while( cap < need )
+                cap *= 2u;
+            grown = (uint8_t*)ToriMem_Realloc(ToriMem_Renderer(), renderer->atlas_stage, cap);
+            assert(grown);
+            renderer->atlas_stage = grown;
+            renderer->atlas_stage_capacity = cap;
+        }
+        for( uint32_t y = 0u; y < dirty.h; y++ )
+        {
+            const uint8_t* src = renderer->sprite_atlas.pixels +
+                                 (size_t)(dirty.y + y) * renderer->sprite_atlas.stride +
+                                 (size_t)dirty.x * 4u;
+            memcpy(renderer->atlas_stage + (size_t)y * dirty.w * 4u, src, (size_t)dirty.w * 4u);
+        }
+        glTexSubImage2D(
             GL_TEXTURE_2D,
             0,
-            TORIRS_GL_TEX_RGBA,
-            (GLsizei)renderer->sprite_atlas.width,
-            (GLsizei)renderer->sprite_atlas.height,
-            0,
+            (GLint)dirty.x,
+            (GLint)dirty.y,
+            (GLsizei)dirty.w,
+            (GLsizei)dirty.h,
             GL_RGBA,
             GL_UNSIGNED_BYTE,
-            NULL);
-        renderer->sprite_atlas_texture_allocated = true;
+            renderer->atlas_stage);
     }
-
-    glTexSubImage2D(
-        GL_TEXTURE_2D,
-        0,
-        0,
-        0,
-        (GLsizei)renderer->sprite_atlas.width,
-        (GLsizei)renderer->sprite_atlas.height,
-        GL_RGBA,
-        GL_UNSIGNED_BYTE,
-        renderer->sprite_atlas.pixels);
     trspk_atlas_clear_dirty(&renderer->sprite_atlas);
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 static void
-gl3_sprite_uv_clamp_set(
-    struct ToriRS_GL3* renderer,
-    bool enable,
-    float u0,
-    float v0,
-    float u1,
-    float v1)
-{
-    if( renderer->u2d_uv_clamp >= 0 )
-        glUniform1i(renderer->u2d_uv_clamp, enable ? 1 : 0);
-    if( enable && renderer->u2d_uv_bounds >= 0 )
-        glUniform4f(renderer->u2d_uv_bounds, u0, v0, u1, v1);
-}
-
-static void
 gl3_apply_logical_scissor(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int logical_x,
     int logical_y,
     int logical_w,
@@ -378,16 +686,16 @@ gl3_text_debug_enabled(void)
 {
     static int cached = -1;
     if( cached < 0 )
-        cached = getenv("TORIRS_GL3_TEXT_DEBUG") != NULL;
+        cached = ToriTelemetry_DebugEnv("TORIRS_GL3_TEXT_DEBUG") != NULL;
     return cached;
 }
 
 static void
-gl3_flush_2d_batch(struct ToriRS_GL3* renderer);
+gl3_flush_2d_batch(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 
 static void
 gl3_batch2d_flush_if_needed(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint texture,
     int text_mode,
     bool uv_clamp,
@@ -400,7 +708,7 @@ gl3_batch2d_flush_if_needed(
 
 static void
 gl3_batch2d_append_verts(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint texture,
     int text_mode,
     bool uv_clamp,
@@ -450,7 +758,7 @@ gl3_batch2d_append_verts(
 
 static void
 gl3_set_draw_scissor(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int logical_x,
     int logical_y,
     int logical_w,
@@ -463,7 +771,7 @@ gl3_set_draw_scissor(
 }
 
 static void
-gl3_batch2d_reset(struct ToriRS_GL3* renderer)
+gl3_batch2d_reset(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     struct GL3Batch2DState* b = &renderer->batch2d;
     b->vert_count = 0u;
@@ -474,20 +782,18 @@ gl3_batch2d_reset(struct ToriRS_GL3* renderer)
 }
 
 static void
-gl3_batch2d_free(struct ToriRS_GL3* renderer)
+gl3_batch2d_free(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
-    free(renderer->batch2d.verts);
+    ToriMem_Free(ToriMem_Renderer(), renderer->batch2d.verts);
     renderer->batch2d.verts = NULL;
     renderer->batch2d.vert_count = 0u;
 }
 
 static bool
-gl3_batch2d_init(struct ToriRS_GL3* renderer)
+gl3_batch2d_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
-    renderer->batch2d.verts =
-        (struct GL3Vertex2D*)malloc((size_t)GL3_2D_BATCH_MAX_VERTS * sizeof(struct GL3Vertex2D));
-    if( !renderer->batch2d.verts )
-        return false;
+    renderer->batch2d.verts = (struct GL3Vertex2D*)ToriMem_Alloc(
+        ToriMem_Renderer(), (size_t)GL3_2D_BATCH_MAX_VERTS * sizeof(struct GL3Vertex2D));
     gl3_batch2d_reset(renderer);
     return true;
 }
@@ -510,11 +816,11 @@ gl3_batch2d_scissor_matches(
 }
 
 static void
-gl3_flush_2d_batch(struct ToriRS_GL3* renderer);
+gl3_flush_2d_batch(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 
 static void
 gl3_batch2d_flush_if_needed(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint texture,
     int text_mode,
     bool uv_clamp,
@@ -566,7 +872,7 @@ gl3_batch2d_flush_if_needed(
      * frame — a getenv there would cost more than the thing it measures. */
     static int batch_debug = -1;
     if( batch_debug < 0 )
-        batch_debug = getenv("TORIRS_GL3_BATCH_DEBUG") != NULL;
+        batch_debug = ToriTelemetry_DebugEnv("TORIRS_GL3_BATCH_DEBUG") != NULL;
     if( batch_debug )
     {
         static long tex, mode, clamp, scissor, bounds, full, total;
@@ -597,7 +903,7 @@ gl3_batch2d_flush_if_needed(
 
 static void
 gl3_batch2d_append_quad(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint texture,
     int text_mode,
     bool uv_clamp,
@@ -685,7 +991,7 @@ gl3_batch2d_append_quad(
  */
 static uint32_t
 gl3_quad_ring_upload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3Vertex2D const* verts,
     uint32_t count)
 {
@@ -731,7 +1037,7 @@ gl3_quad_ring_upload(
 }
 
 static void
-gl3_flush_2d_batch(struct ToriRS_GL3* renderer)
+gl3_flush_2d_batch(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     struct GL3Batch2DState* b = &renderer->batch2d;
     uint32_t first;
@@ -745,7 +1051,6 @@ gl3_flush_2d_batch(struct ToriRS_GL3* renderer)
      * matters because each flush ends in a glBufferSubData over the *same*
      * quad_vbo range this function is about to draw from, which is a GPU
      * synchronisation point on drivers that will not orphan the buffer. */
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_2D_BATCH_FLUSHES, 1);
 
     if( b->scissor_set )
     {
@@ -795,8 +1100,7 @@ gl3_flush_2d_batch(struct ToriRS_GL3* renderer)
     else
         glDisable(GL_SCISSOR_TEST);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    gl3_blend_ui();
     glUseProgram(renderer->program2d);
     glUniformMatrix4fv(renderer->u2d_projection, 1, GL_FALSE, renderer->proj2d);
     gl3_bind_quad_attribs(renderer);
@@ -823,7 +1127,7 @@ gl3_flush_2d_batch(struct ToriRS_GL3* renderer)
 
 static void
 gl3_draw_textured_quad_immediate(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     float x0,
     float y0,
     float x1,
@@ -848,7 +1152,7 @@ gl3_draw_textured_quad_immediate(
 
 static void
 gl3_draw_textured_quad(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint texture,
     int text_mode,
     bool uv_clamp,
@@ -886,7 +1190,7 @@ gl3_draw_textured_quad(
 
 static void
 gl3_draw_textured_quad_uv4(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     float const pos[4][2],
     float const uv[4][2],
     float const rgba[4])
@@ -928,7 +1232,7 @@ gl3_draw_textured_quad_uv4(
 
 static void
 gl3_draw_sprite_rotated(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command,
     struct ToriDraw_Sprite* sp,
     float u0,
@@ -971,7 +1275,7 @@ gl3_draw_sprite_rotated(
 
 static int
 gl3_sprite_slot_index(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int scene_id,
     bool create)
 {
@@ -983,51 +1287,24 @@ gl3_sprite_slot_index(
         if( free_idx < 0 && renderer->sprite_slots[i].scene_id <= 0 )
             free_idx = i;
     }
-    if( !create || free_idx < 0 )
+    if( !create )
+        return -1;
+    if( free_idx < 0 )
     {
-        if( create && free_idx < 0 )
-        {
-            static int warned = 0;
-            if( !warned )
-            {
-                warned = 1;
-                fprintf(
-                    stderr,
-                    "gl3: 2D sprite slot table full (%d entries); further scene "
-                    "sprites dropped\n",
-                    TRSPK_GL3_SPRITE_CAP);
-            }
-        }
+        renderer->sprite_sheet_full = true;
         return -1;
     }
     renderer->sprite_slots[free_idx].scene_id = scene_id;
     renderer->sprite_slots[free_idx].count = 0;
-    free(renderer->sprite_slots[free_idx].uvs);
-    free(renderer->sprite_slots[free_idx].loaded);
+    ToriMem_Free(ToriMem_Renderer(), renderer->sprite_slots[free_idx].uvs);
+    ToriMem_Free(ToriMem_Renderer(), renderer->sprite_slots[free_idx].loaded);
+    /* The tiles belong to whatever sprite used to live in this slot;
+     * reusing them for a different id would overwrite it. */
+    ToriMem_Free(ToriMem_Renderer(), renderer->sprite_slots[free_idx].tiles);
+    renderer->sprite_slots[free_idx].tiles = NULL;
     renderer->sprite_slots[free_idx].uvs = NULL;
     renderer->sprite_slots[free_idx].loaded = NULL;
     return free_idx;
-}
-
-static void
-gl3_scale_pixel_alpha(
-    uint32_t* buf,
-    size_t count,
-    int alpha)
-{
-    size_t i;
-    if( alpha >= 255 )
-        return;
-    assert(buf);
-    if( alpha < 0 )
-        alpha = 0;
-    for( i = 0; i < count; i++ )
-    {
-        uint32_t p = buf[i];
-        int a = (int)((p >> 24) & 0xFF);
-        a = (a * alpha) / 255;
-        buf[i] = (p & 0x00FFFFFFu) | ((uint32_t)a << 24);
-    }
 }
 
 /*
@@ -1065,7 +1342,7 @@ gl3_clamp_to_nominal(
     if( nominal_w <= 0 || nominal_h <= 0 || src_w <= 0 || src_h <= 0 )
         return NULL;
     assert(src);
-    dst = calloc((size_t)nominal_w * (size_t)nominal_h, sizeof(uint32_t));
+    dst = TORIDRAW_CALLOC((size_t)nominal_w * (size_t)nominal_h, sizeof(uint32_t));
     assert(dst);
     for( y = 0; y < src_h; y++ )
     {
@@ -1085,22 +1362,53 @@ gl3_clamp_to_nominal(
 
 static bool
 gl3_sprite_upload_rgba(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     uint8_t const* crop_pixels,
     uint32_t src_stride,
     int upload_w,
     int upload_h,
+    struct GL3SpriteTile* tile_io,
     float* out_uv)
 {
     struct TRSPK_AtlasTile tile;
-    if( !trspk_atlas_binpack_insert(
-            &renderer->sprite_atlas,
-            crop_pixels,
-            src_stride,
-            (uint32_t)upload_w,
-            (uint32_t)upload_h,
-            &tile) )
-        return false;
+
+    /* Overwrite the tile this sprite already holds when the replacement
+     * is the same size, and only ask the packer for a new one otherwise.
+     * Without this a sprite replaced every frame walks the sheet until
+     * inserts fail and it silently stops drawing. */
+    if( tile_io && tile_io->valid && tile_io->tile.w == (uint32_t)upload_w &&
+        tile_io->tile.h == (uint32_t)upload_h )
+    {
+        if( !trspk_atlas_update_rect(
+                &renderer->sprite_atlas,
+                tile_io->tile.x,
+                tile_io->tile.y,
+                crop_pixels,
+                src_stride,
+                (uint32_t)upload_w,
+                (uint32_t)upload_h) )
+            return false;
+        tile = tile_io->tile;
+    }
+    else
+    {
+        if( !trspk_atlas_binpack_insert(
+                &renderer->sprite_atlas,
+                crop_pixels,
+                src_stride,
+                (uint32_t)upload_w,
+                (uint32_t)upload_h,
+                &tile) )
+        {
+            renderer->sprite_sheet_full = true;
+            return false;
+        }
+        if( tile_io )
+        {
+            tile_io->tile = tile;
+            tile_io->valid = 1u;
+        }
+    }
     out_uv[0] = tile.u_start;
     out_uv[1] = tile.v_start;
     out_uv[2] = tile.u_end;
@@ -1132,8 +1440,9 @@ gl3_sprite_prepare_pixels(
     ox = sp->crop_x;
     oy = sp->crop_y;
     pixel_count = (size_t)sw * (size_t)sh;
-    spr_px = malloc(pixel_count * sizeof(uint32_t));
-    assert(spr_px);
+    /* lib:toridraw: the variant path hands this to ToriDraw_SpriteTransformPixels
+     * and the outline/shadow builders, which free it and return their own. */
+    spr_px = TORIDRAW_MALLOC(pixel_count * sizeof(uint32_t));
     memcpy(spr_px, sp->pixels_argb, pixel_count * sizeof(uint32_t));
     *out_px = spr_px;
     *out_w = sw;
@@ -1145,50 +1454,49 @@ gl3_sprite_prepare_pixels(
 
 static struct GL3SpriteVariant*
 gl3_sprite_find_variant(
-    int scene_id,
-    int atlas_index,
-    int outline,
-    int graphic_shadow,
-    int angle,
-    uint8_t flip_h,
-    uint8_t flip_v,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Sprite const* cmd,
     bool create)
 {
-    static struct GL3SpriteVariant variants[GL3_SPRITE_VARIANT_CAP];
-    static bool inited = false;
-    if( !inited )
-    {
-        memset(variants, 0, sizeof(variants));
-        inited = true;
-    }
+    struct GL3SpriteVariant* free_variant = NULL;
+    uint8_t const if3_transform = (uint8_t)(cmd->if3 && !cmd->tiled);
     for( size_t i = 0; i < GL3_SPRITE_VARIANT_CAP; i++ )
     {
-        struct GL3SpriteVariant* v = &variants[i];
+        struct GL3SpriteVariant* v = &renderer->sprite_variants[i];
         if( !v->valid )
         {
-            if( !create )
-                return NULL;
-            memset(v, 0, sizeof(*v));
-            v->scene_id = scene_id;
-            v->atlas_index = atlas_index;
-            v->outline = outline;
-            v->graphic_shadow = graphic_shadow;
-            v->angle = angle;
-            v->flip_h = flip_h;
-            v->flip_v = flip_v;
-            return v;
+            if( !free_variant )
+                free_variant = v;
+            continue;
         }
-        if( v->scene_id == scene_id && v->atlas_index == atlas_index && v->outline == outline &&
-            v->graphic_shadow == graphic_shadow && v->angle == angle && v->flip_h == flip_h &&
-            v->flip_v == flip_v )
+        if( v->scene_id == cmd->scene_id && v->atlas_index == cmd->atlas_index &&
+            v->outline == cmd->outline && v->graphic_shadow == cmd->graphic_shadow &&
+            v->angle == cmd->sprite_angle_r2pi65536 && v->flip_h == cmd->flip_h &&
+            v->flip_v == cmd->flip_v && v->if3_transform == if3_transform )
             return v;
     }
-    return NULL;
+    if( !create )
+        return NULL;
+    if( !free_variant )
+    {
+        renderer->sprite_sheet_full = true;
+        return NULL;
+    }
+    memset(free_variant, 0, sizeof(*free_variant));
+    free_variant->scene_id = cmd->scene_id;
+    free_variant->atlas_index = cmd->atlas_index;
+    free_variant->outline = cmd->outline;
+    free_variant->graphic_shadow = cmd->graphic_shadow;
+    free_variant->angle = cmd->sprite_angle_r2pi65536;
+    free_variant->flip_h = cmd->flip_h;
+    free_variant->flip_v = cmd->flip_v;
+    free_variant->if3_transform = if3_transform;
+    return free_variant;
 }
 
 static bool
 gl3_sprite_ensure_base(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int scene_id,
     int atlas_index,
     struct ToriDraw_Sprite** out_sprite,
@@ -1214,12 +1522,15 @@ gl3_sprite_ensure_base(
     if( slot->count != count )
     {
         slot->count = count;
-        free(slot->uvs);
-        free(slot->loaded);
-        slot->uvs = calloc((size_t)count * 4u, sizeof(float));
-        slot->loaded = calloc((size_t)count, sizeof(uint8_t));
+        ToriMem_Free(ToriMem_Renderer(), slot->uvs);
+        ToriMem_Free(ToriMem_Renderer(), slot->loaded);
+        ToriMem_Free(ToriMem_Renderer(), slot->tiles);
+        slot->uvs = ToriMem_Calloc(ToriMem_Renderer(), (size_t)count * 4u, sizeof(float));
+        slot->loaded = ToriMem_Calloc(ToriMem_Renderer(), (size_t)count, sizeof(uint8_t));
+        slot->tiles = ToriMem_Calloc(ToriMem_Renderer(), (size_t)count, sizeof(*slot->tiles));
         assert(slot->uvs);
         assert(slot->loaded);
+        assert(slot->tiles);
     }
     if( slot->loaded[atlas_index] )
     {
@@ -1235,11 +1546,11 @@ gl3_sprite_ensure_base(
         int upload_y = 0;
         int upload_w = sp->width;
         int upload_h = sp->height;
-        uint32_t* rgba = malloc((size_t)sp->width * (size_t)sp->height * sizeof(uint32_t));
+        uint32_t* rgba = ToriMem_Alloc(
+            ToriMem_Renderer(), (size_t)sp->width * (size_t)sp->height * sizeof(uint32_t));
         float uv[4];
-        if( !rgba )
-            return false;
-        trspk_sprite_argb_to_rgba(
+        trspk_sprite_argb_to_rgba_for(
+            sp->alpha_channel,
             (uint32_t const*)sp->pixels_argb, rgba, (size_t)sp->width * (size_t)sp->height);
         if( sp->crop_width > 0 &&
             (sp->crop_width < sp->width || sp->crop_height < sp->height) )
@@ -1256,12 +1567,12 @@ gl3_sprite_ensure_base(
                 (uint32_t)sp->width * 4u,
                 upload_w,
                 upload_h,
-                uv) )
+                &slot->tiles[atlas_index], uv) )
         {
-            free(rgba);
+            ToriMem_Free(ToriMem_Renderer(), rgba);
             return false;
         }
-        free(rgba);
+        ToriMem_Free(ToriMem_Renderer(), rgba);
         slot->uvs[atlas_index * 4 + 0] = uv[0];
         slot->uvs[atlas_index * 4 + 1] = uv[1];
         slot->uvs[atlas_index * 4 + 2] = uv[2];
@@ -1278,7 +1589,7 @@ gl3_sprite_ensure_base(
 
 static bool
 gl3_sprite_ensure_variant(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand_Sprite const* cmd,
     struct ToriDraw_Sprite** out_sprite,
     float* out_uv,
@@ -1297,11 +1608,12 @@ gl3_sprite_ensure_variant(
     int oy;
     int nominal_w;
     int nominal_h;
-    int alpha;
     if( !gl3_sprite_ensure_base(renderer, cmd->scene_id, cmd->atlas_index, &sp, base_uv) )
         return false;
-    if( cmd->outline <= 0 && cmd->graphic_shadow == 0 && cmd->trans <= 0 && !cmd->flip_h &&
-        !cmd->flip_v && cmd->sprite_angle_r2pi65536 == 0 )
+    /* `trans` is not baked: every draw applies it as vertex alpha, as GLES2
+     * and D3D9 do. Baking it too drew a trans=100 sprite at 37%, not 61%. */
+    if( cmd->outline <= 0 && cmd->graphic_shadow == 0 && !cmd->flip_h && !cmd->flip_v &&
+        cmd->sprite_angle_r2pi65536 == 0 )
     {
         *out_sprite = sp;
         out_uv[0] = base_uv[0];
@@ -1314,15 +1626,7 @@ gl3_sprite_ensure_variant(
         *out_sh = sp->height;
         return true;
     }
-    variant = gl3_sprite_find_variant(
-        cmd->scene_id,
-        cmd->atlas_index,
-        cmd->outline,
-        cmd->graphic_shadow,
-        cmd->sprite_angle_r2pi65536,
-        cmd->flip_h,
-        cmd->flip_v,
-        true);
+    variant = gl3_sprite_find_variant(renderer, cmd, true);
     if( !variant )
         return false;
     if( variant->valid )
@@ -1350,7 +1654,7 @@ gl3_sprite_ensure_variant(
             ToriDraw_SpriteNewGraphicOutline(spr_px, sw, sh, cmd->outline, &sw2, &sh2);
         if( outlined )
         {
-            free(spr_px);
+            TORIDRAW_FREE(spr_px);
             spr_px = outlined;
             sw = sw2;
             sh = sh2;
@@ -1364,14 +1668,12 @@ gl3_sprite_ensure_variant(
             ToriDraw_SpriteNewGraphicShadow(spr_px, sw, sh, cmd->graphic_shadow, &sw2, &sh2);
         if( shadowed )
         {
-            free(spr_px);
+            TORIDRAW_FREE(spr_px);
             spr_px = shadowed;
             sw = sw2;
             sh = sh2;
         }
     }
-    alpha = 255 - cmd->trans;
-    gl3_scale_pixel_alpha(spr_px, (size_t)sw * (size_t)sh, alpha);
     if( cmd->if3 && !cmd->tiled )
     {
         ToriDraw_SpriteTransformPixels(&spr_px, &sw, &sh, cmd->flip_h, cmd->flip_v, 0);
@@ -1381,7 +1683,7 @@ gl3_sprite_ensure_variant(
                 gl3_clamp_to_nominal(spr_px, sw, sh, ox, oy, nominal_w, nominal_h);
             if( clamped )
             {
-                free(spr_px);
+                TORIDRAW_FREE(spr_px);
                 spr_px = clamped;
                 sw = nominal_w;
                 sh = nominal_h;
@@ -1399,11 +1701,11 @@ gl3_sprite_ensure_variant(
     {
         float uv[4];
         /* Transforms leave ToriDraw ARGB in spr_px; GL_RGBA wants R,G,B,A. */
-        trspk_sprite_argb_to_rgba(spr_px, spr_px, (size_t)sw * (size_t)sh);
+        trspk_sprite_argb_to_rgba_for(sp->alpha_channel, spr_px, spr_px, (size_t)sw * (size_t)sh);
         if( !gl3_sprite_upload_rgba(
-                renderer, (uint8_t const*)spr_px, (uint32_t)sw * 4u, sw, sh, uv) )
+                renderer, (uint8_t const*)spr_px, (uint32_t)sw * 4u, sw, sh, NULL, uv) )
         {
-            free(spr_px);
+            TORIDRAW_FREE(spr_px);
             return false;
         }
         variant->u0 = uv[0];
@@ -1425,13 +1727,13 @@ gl3_sprite_ensure_variant(
         *out_sw = sw;
         *out_sh = sh;
     }
-    free(spr_px);
+    TORIDRAW_FREE(spr_px);
     return true;
 }
 
 static struct GL3RotmaskDedicated*
 gl3_rotmask_dedicated_slot(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int scene_id,
     int mask_scene_id,
     int dst_w,
@@ -1469,6 +1771,7 @@ gl3_rotmask_dedicated_slot(
 
 static bool
 gl3_rotmask_upload_to_slot(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3RotmaskDedicated* slot,
     uint8_t const* rgba,
     int w,
@@ -1483,8 +1786,8 @@ gl3_rotmask_upload_to_slot(
     if( !slot->texture )
         return false;
     glBindTexture(GL_TEXTURE_2D, slot->texture);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl3_interface_filter(renderer));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl3_interface_filter(renderer));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     if( slot->tex_w != w || slot->tex_h != h )
@@ -1506,7 +1809,7 @@ gl3_rotmask_upload_to_slot(
 
 static bool
 gl3_sprite_ensure_rotated_masked(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand_Sprite const* cmd,
     struct ToriDraw_Sprite* sp,
     float* out_uv,
@@ -1542,7 +1845,7 @@ gl3_sprite_ensure_rotated_masked(
     baked = trspk_sprite_rotmask_bake(&renderer->rotmask_bake, cmd, sp, mask_sp, dst_w, dst_h);
     if( !baked )
         return false;
-    if( !gl3_rotmask_upload_to_slot(slot, (uint8_t const*)baked, dst_w, dst_h) )
+    if( !gl3_rotmask_upload_to_slot(renderer, slot, (uint8_t const*)baked, dst_w, dst_h) )
         return false;
     out_uv[0] = 0.0f;
     out_uv[1] = 0.0f;
@@ -1555,6 +1858,7 @@ gl3_sprite_ensure_rotated_masked(
 
 static bool
 gl3_bake_font_atlas(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3FontSlot* slot,
     int font_id)
 {
@@ -1585,7 +1889,7 @@ gl3_bake_font_atlas(
     int const atlas_w = max_w;
     int const atlas_h = total_h;
     size_t const pixel_count = (size_t)atlas_w * (size_t)atlas_h;
-    uint8_t* alpha = calloc(pixel_count, 1);
+    uint8_t* alpha = ToriMem_Calloc(ToriMem_Renderer(), pixel_count, 1);
     assert(alpha);
 
     int y = 0;
@@ -1621,7 +1925,7 @@ gl3_bake_font_atlas(
     glGenTextures(1, &tex);
     if( tex == 0u )
     {
-        free(alpha);
+        ToriMem_Free(ToriMem_Renderer(), alpha);
         fprintf(stderr, "gl3_bake_font_atlas: glGenTextures failed font_id=%d\n", font_id);
         return false;
     }
@@ -1643,7 +1947,7 @@ gl3_bake_font_atlas(
             alpha);
         glPixelStorei(GL_UNPACK_ALIGNMENT, unpack_align);
     }
-    free(alpha);
+    ToriMem_Free(ToriMem_Renderer(), alpha);
 
     if( !gl3_check_error("gl3_bake_font_atlas glTexImage2D") )
     {
@@ -1657,8 +1961,8 @@ gl3_bake_font_atlas(
         return false;
     }
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl3_interface_filter(renderer));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl3_interface_filter(renderer));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -1699,7 +2003,7 @@ gl3_bake_font_atlas(
 
 static int
 gl3_font_slot_index(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int font_id,
     bool create)
 {
@@ -1731,7 +2035,7 @@ gl3_font_slot_index(
 
 static struct GL3FontSlot*
 gl3_ensure_font_slot(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int font_id)
 {
     int slot_i = gl3_font_slot_index(renderer, font_id, true);
@@ -1747,7 +2051,7 @@ gl3_ensure_font_slot(
     }
     if( slot->font && !slot->baked )
     {
-        if( !gl3_bake_font_atlas(slot, font_id) )
+        if( !gl3_bake_font_atlas(renderer, slot, font_id) )
         {
             struct ToriDraw_Font* font = slot->font;
             fprintf(stderr,
@@ -1759,297 +2063,9 @@ gl3_ensure_font_slot(
     return slot;
 }
 
-static bool
-gl3_font_char_eq_icase(
-    char a,
-    char b)
-{
-    if( a >= 'A' && a <= 'Z' )
-        a = (char)(a + ('a' - 'A'));
-    if( b >= 'A' && b <= 'Z' )
-        b = (char)(b + ('a' - 'A'));
-    return a == b;
-}
-
-static bool
-gl3_font_line_break_at(
-    char const* p,
-    int* advance_out)
-{
-    assert(p);
-    if( p[0] == '\0' )
-        return false;
-    if( p[0] == '\\' && p[1] == 'n' )
-    {
-        *advance_out = 2;
-        return true;
-    }
-    if( p[0] == '\r' && p[1] == '\n' )
-    {
-        *advance_out = 2;
-        return true;
-    }
-    if( p[0] == '\n' || p[0] == '\r' )
-    {
-        *advance_out = 1;
-        return true;
-    }
-    if( p[0] == '<' && gl3_font_char_eq_icase(p[1], 'b') && gl3_font_char_eq_icase(p[2], 'r') &&
-        p[3] == '/' && gl3_font_char_eq_icase(p[4], '>') )
-    {
-        *advance_out = 5;
-        return true;
-    }
-    if( p[0] == '<' && gl3_font_char_eq_icase(p[1], 'b') && gl3_font_char_eq_icase(p[2], 'r') &&
-        p[3] == '>' )
-    {
-        *advance_out = 4;
-        return true;
-    }
-    return false;
-}
-
-static char const*
-gl3_font_next_line(
-    char const* rest,
-    int* line_len_out,
-    int* break_advance_out)
-{
-    char const* p = rest;
-    while( p[0] != '\0' )
-    {
-        if( gl3_font_line_break_at(p, break_advance_out) )
-        {
-            *line_len_out = (int)(p - rest);
-            return p;
-        }
-        p++;
-    }
-    *line_len_out = (int)(p - rest);
-    *break_advance_out = 0;
-    return p;
-}
-
-static bool
-gl3_font_is_space(unsigned char ch)
-{
-    return ch == ' ' || ch == '|';
-}
-
-static int
-gl3_font_measure_substring(
-    struct ToriDraw_Font* font,
-    char const* text,
-    int len)
-{
-    char tmp[4096];
-    if( len <= 0 )
-        return 0;
-    if( len >= (int)sizeof(tmp) )
-        len = (int)sizeof(tmp) - 1;
-    memcpy(tmp, text, (size_t)len);
-    tmp[len] = '\0';
-    return ToriDraw2D_MeasureString(font, tmp);
-}
-
-static void
-gl3_font_vertical_metrics(
-    struct ToriDraw_Font const* font,
-    int* max_ascent_out,
-    int* max_descent_out)
-{
-    int const fallback_lh = font->line_height > 0 ? font->line_height : 1;
-    int min_oy = 0;
-    int max_bottom = 0;
-    bool any = false;
-
-    for( int i = 0; i < TORIDRAW_FONT_GLYPH_COUNT; i++ )
-    {
-        if( font->glyph_width[i] <= 0 || font->glyph_height[i] <= 0 ||
-            !font->glyph_alpha[i] )
-            continue;
-        int const oy = font->offset_y[i];
-        int const bottom = oy + font->glyph_height[i];
-        if( !any || oy < min_oy )
-            min_oy = oy;
-        if( !any || bottom > max_bottom )
-            max_bottom = bottom;
-        any = true;
-    }
-    if( !any )
-    {
-        *max_ascent_out = fallback_lh;
-        *max_descent_out = 0;
-        return;
-    }
-    int const ascent = fallback_lh;
-    int max_ascent = ascent - min_oy;
-    int max_descent = max_bottom - ascent;
-    if( max_ascent <= 0 )
-        max_ascent = fallback_lh;
-    if( max_descent < 0 )
-        max_descent = 0;
-    *max_ascent_out = max_ascent;
-    *max_descent_out = max_descent;
-}
-
-static bool
-gl3_font_should_auto_wrap(
-    int widget_height,
-    int line_height,
-    int max_ascent,
-    int max_descent)
-{
-    int const resolved_lh = line_height > 0 ? line_height : 1;
-    int const ascent = max_ascent > 0 ? max_ascent : 0;
-    int const descent = max_descent > 0 ? max_descent : 0;
-    int const height = widget_height > 0 ? widget_height : 0;
-    return !(height < resolved_lh + ascent + descent && height < resolved_lh * 2);
-}
-
-static bool
-gl3_font_append_line(
-    char const* lines[],
-    int line_lens[],
-    int* line_count,
-    int max_lines,
-    char const* start,
-    int len)
-{
-    if( *line_count >= max_lines )
-        return false;
-    lines[*line_count] = start;
-    line_lens[*line_count] = len;
-    (*line_count)++;
-    return true;
-}
-
-static bool
-gl3_font_wrap_segment(
-    struct ToriDraw_Font* font,
-    char const* text,
-    int len,
-    int max_width,
-    char const* lines[],
-    int line_lens[],
-    int* line_count,
-    int max_lines)
-{
-    int const space_adv = gl3_font_measure_substring(font, " ", 1);
-    int cur_start = -1;
-    int cur_len = 0;
-    int cur_w = 0;
-    int word_start = 0;
-
-    if( len <= 0 )
-        return gl3_font_append_line(lines, line_lens, line_count, max_lines, text, 0);
-
-    for( int i = 0; i <= len; i++ )
-    {
-        bool const at_end = i == len;
-        bool const is_space = !at_end && gl3_font_is_space((unsigned char)text[i]);
-        if( !at_end && !is_space )
-            continue;
-
-        int const word_len = i - word_start;
-        if( word_len <= 0 )
-        {
-            word_start = at_end ? i : i + 1;
-            continue;
-        }
-
-        int const word_w = gl3_font_measure_substring(font, text + word_start, word_len);
-        if( cur_len <= 0 )
-        {
-            cur_start = word_start;
-            cur_len = word_len;
-            cur_w = word_w;
-        }
-        else
-        {
-            int const candidate = cur_w + space_adv + word_w;
-            if( candidate > max_width )
-            {
-                if( !gl3_font_append_line(
-                        lines, line_lens, line_count, max_lines, text + cur_start, cur_len) )
-                    return false;
-                cur_start = word_start;
-                cur_len = word_len;
-                cur_w = word_w;
-            }
-            else
-            {
-                cur_len = i - cur_start;
-                cur_w = candidate;
-            }
-        }
-        word_start = at_end ? i : i + 1;
-    }
-    if( cur_len > 0 )
-        return gl3_font_append_line(
-            lines, line_lens, line_count, max_lines, text + cur_start, cur_len);
-    return true;
-}
-
-static int
-gl3_font_collect_lines(
-    struct ToriDraw_Font* font,
-    char const* text,
-    int w,
-    int h,
-    int line_height,
-    char const* lines[],
-    int line_lens[])
-{
-    int line_count = 0;
-    assert(text);
-    if( text[0] == '\0' )
-        return 0;
-
-    int const resolved_lh =
-        line_height > 0 ? line_height : (font->line_height > 0 ? font->line_height : 1);
-    int const logical_w = w > 0 ? w : 1;
-    int max_ascent = resolved_lh;
-    int max_descent = 0;
-    gl3_font_vertical_metrics(font, &max_ascent, &max_descent);
-    bool const auto_wrap =
-        w > 0 && h > 0 && gl3_font_should_auto_wrap(h, resolved_lh, max_ascent, max_descent);
-
-    char const* rest = text;
-    while( rest && rest[0] != '\0' && line_count < GL3_FONT_BOX_MAX_LINES )
-    {
-        int segment_len = 0;
-        int break_advance = 0;
-        char const* break_at = gl3_font_next_line(rest, &segment_len, &break_advance);
-        if( auto_wrap )
-        {
-            if( !gl3_font_wrap_segment(
-                    font,
-                    rest,
-                    segment_len,
-                    logical_w,
-                    lines,
-                    line_lens,
-                    &line_count,
-                    GL3_FONT_BOX_MAX_LINES) )
-                break;
-        }
-        else
-        {
-            if( !gl3_font_append_line(
-                    lines, line_lens, &line_count, GL3_FONT_BOX_MAX_LINES, rest, segment_len) )
-                break;
-        }
-        if( break_advance == 0 )
-            break;
-        rest = break_at + break_advance;
-    }
-    return line_count;
-}
-
 struct GL3FontGlyphCtx
 {
-    struct ToriRS_GL3* renderer;
+    struct ToriPlatformSDL2_Renderer_GL3* renderer;
     struct GL3FontSlot* slot;
     float alpha;
     bool shadow;
@@ -2067,7 +2083,7 @@ gl3_font_glyph_callback(
 {
     (void)font;
     struct GL3FontGlyphCtx* gctx = (struct GL3FontGlyphCtx*)ctx;
-    struct ToriRS_GL3* renderer = gctx->renderer;
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = gctx->renderer;
     struct GL3FontSlot* slot = gctx->slot;
 
     int const gw = slot->font->glyph_width[gi];
@@ -2085,10 +2101,12 @@ gl3_font_glyph_callback(
     int const rgb = gctx->shadow ? 0 : color_rgb;
     float rgba[4];
     trspk_color_rgb_to_rgba(rgb, gctx->alpha, rgba);
+    /* Text mode 2 for a coverage atlas: its edge texels are partial alpha by
+     * design, and mode 1's threshold would draw them solid. */
     gl3_draw_textured_quad(
         renderer,
         slot->texture,
-        1,
+        slot->font->coverage ? 2 : 1,
         false,
         NULL,
         gx,
@@ -2104,8 +2122,36 @@ gl3_font_glyph_callback(
 }
 
 static void
+gl3_ev_sprite(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command);
+
+/* An `<img=N>` icon goes through the sprite path, so it shares the sprite
+ * atlas and the scissor the font command set. The shadow passes only advance
+ * past it. */
+static void
+gl3_font_icon_callback(void* ctx, struct ToriDraw_FontIcon const* icon, int x, int y)
+{
+    struct GL3FontGlyphCtx* gctx = (struct GL3FontGlyphCtx*)ctx;
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = gctx->renderer;
+    struct ToriRS_RenderCommand command = { 0 };
+    if( gctx->shadow )
+        return;
+    command.kind = TORIRSRC_SPRITE;
+    command.u.sprite.scene_id = icon->scene_id;
+    command.u.sprite.atlas_index = icon->frame;
+    command.u.sprite.x = x;
+    command.u.sprite.y = y;
+    command.u.sprite.scissor_x = renderer->draw_scissor_x;
+    command.u.sprite.scissor_y = renderer->draw_scissor_y;
+    command.u.sprite.scissor_w = renderer->draw_scissor_w;
+    command.u.sprite.scissor_h = renderer->draw_scissor_h;
+    gl3_ev_sprite(renderer, &command);
+}
+
+static void
 gl3_draw_font_glyphs(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3FontSlot* slot,
     struct ToriDraw_Font* font,
     char const* text,
@@ -2114,10 +2160,13 @@ gl3_draw_font_glyphs(
     int default_color_rgb,
     float alpha,
     bool shadow,
-    bool center)
+    bool center,
+    bool plain)
 {
-    if( !text || !slot->baked || !font || slot->texture == 0u )
+    if( !slot->baked || slot->texture == 0u )
         return;
+    assert(font);
+    assert(text);
 
     gl3_flush_2d_batch(renderer);
 
@@ -2128,8 +2177,20 @@ gl3_draw_font_glyphs(
         .shadow = shadow,
         .quad_count = 0,
     };
-    ToriDraw_FontVisitGlyphsStyled(
-        font, text, x, y, default_color_rgb, center, gl3_font_glyph_callback, &ctx);
+    /* Plain text (the chrome's): every byte a glyph, no icon. */
+    if( plain )
+        ToriDraw_FontVisitGlyphsPlain(font, text, x, y, default_color_rgb, center, gl3_font_glyph_callback, &ctx);
+    else
+        ToriDraw_FontVisitGlyphsStyledIcons(
+            font,
+            text,
+            x,
+            y,
+            default_color_rgb,
+            center,
+            gl3_font_glyph_callback,
+            gl3_font_icon_callback,
+            &ctx);
 
     if( gl3_text_debug_enabled() )
     {
@@ -2149,106 +2210,67 @@ gl3_draw_font_glyphs(
     gl3_batch2d_reset(renderer);
 }
 
+/* One laid-out box line, from the style it starts in: a line the box wrapped
+ * onto keeps the colour the line before it ended in. */
 static void
-gl3_draw_font_glyphs_len(
-    struct ToriRS_GL3* renderer,
+gl3_draw_font_box_line(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3FontSlot* slot,
     struct ToriDraw_Font* font,
-    char const* text,
-    int len,
-    int x,
-    int y,
-    int default_color_rgb,
-    float alpha,
+    struct ToriDraw_FontBoxLine const* line,
+    int dx,
+    int dy,
+    int color,
     bool shadow)
 {
-    char tmp[4096];
-    if( len <= 0 )
+    assert(slot);
+    assert(slot->baked);
+    if( slot->texture == 0u )
         return;
-    if( len >= (int)sizeof(tmp) )
-        len = (int)sizeof(tmp) - 1;
-    memcpy(tmp, text, (size_t)len);
-    tmp[len] = '\0';
-    gl3_draw_font_glyphs(renderer, slot, font, tmp, x, y, default_color_rgb, alpha, shadow, false);
+
+    gl3_flush_2d_batch(renderer);
+
+    struct GL3FontGlyphCtx ctx = {
+        .renderer = renderer,
+        .slot = slot,
+        .alpha = 1.0f,
+        .shadow = shadow,
+        .quad_count = 0,
+    };
+    ToriDraw_FontVisitBoxLine(
+        font, line, dx, dy, color, gl3_font_glyph_callback, gl3_font_icon_callback, &ctx);
+
+    gl3_flush_2d_batch(renderer);
+    gl3_batch2d_reset(renderer);
 }
 
 static void
 gl3_draw_font_box(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3FontSlot* slot,
     struct ToriDraw_Font* font,
     struct ToriRS_RenderCommand_Font const* cmd)
 {
-    char const* lines[GL3_FONT_BOX_MAX_LINES];
-    int line_lens[GL3_FONT_BOX_MAX_LINES];
-    int const line_count =
-        gl3_font_collect_lines(font, cmd->text, cmd->w, cmd->h, cmd->line_height, lines, line_lens);
-    if( line_count <= 0 )
-        return;
-
-    int const resolved_lh = cmd->line_height > 0 ? cmd->line_height
-                                                 : (font->line_height > 0 ? font->line_height : 1);
-    int const logical_w = cmd->w > 0 ? cmd->w : 1;
-    int const font_ascent = font->line_height > 0 ? font->line_height : resolved_lh;
-    int max_ascent = resolved_lh;
-    int max_descent = 0;
-    gl3_font_vertical_metrics(font, &max_ascent, &max_descent);
-    int const block_h = line_count > 0 ? resolved_lh * (line_count - 1) + max_ascent + max_descent
-                                       : max_ascent + max_descent;
-    int const logical_h = cmd->h > 0 ? cmd->h : block_h;
-
-    int base_y0 = max_ascent;
-    if( cmd->y_align == 1 )
-    {
-        int const space = logical_h - max_ascent - max_descent - resolved_lh * (line_count - 1);
-        base_y0 = max_ascent + space / 2;
-    }
-    else if( cmd->y_align == 2 )
-        base_y0 = logical_h - max_descent - resolved_lh * (line_count - 1);
+    struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
+    int const line_count = ToriDraw2D_LayoutStringBox(
+        font, cmd->x, cmd->y, cmd->w, cmd->h, cmd->text, cmd->color, cmd->center, cmd->y_align,
+        cmd->line_height, lines);
 
     for( int i = 0; i < line_count; i++ )
     {
-        int line_x = cmd->x;
-        if( line_lens[i] > 0 )
+        struct ToriDraw_FontBoxLine const* line = &lines[i];
+        for( int pass=0;pass<ToriDraw_FontShadowPassCount(cmd->shadowed);++pass )
         {
-            int const tw = gl3_font_measure_substring(font, lines[i], line_lens[i]);
-            if( cmd->center == 1 )
-                line_x = cmd->x + (logical_w - tw) / 2;
-            else if( cmd->center == 2 )
-                line_x = cmd->x + logical_w - tw;
+            int dx,dy;ToriDraw_FontShadowOffset(cmd->shadowed,pass,&dx,&dy);
+            gl3_draw_font_box_line(renderer, slot, font, line, dx, dy, cmd->color, true);
         }
-        int const draw_y = cmd->y + base_y0 + i * resolved_lh - font_ascent;
-        if( line_lens[i] <= 0 )
-            continue;
-        if( cmd->shadowed )
-            gl3_draw_font_glyphs_len(
-                renderer,
-                slot,
-                font,
-                lines[i],
-                line_lens[i],
-                line_x + 1,
-                draw_y + 1,
-                cmd->color,
-                1.0f,
-                true);
-        gl3_draw_font_glyphs_len(
-            renderer,
-            slot,
-            font,
-            lines[i],
-            line_lens[i],
-            line_x,
-            draw_y,
-            cmd->color,
-            1.0f,
-            false);
+        gl3_draw_font_box_line(renderer, slot, font, line, 0, 0, cmd->color, false);
     }
 }
 
 static void
 gl3_ev_fill_rect(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     if( !renderer->in2d )
@@ -2314,18 +2336,167 @@ gl3_ev_fill_rect(
     }
 }
 
+/* ---- interface layer --------------------------------------------------- */
+
+/* A layer only where it changes the picture: an interface filter that is not
+ * Nearest, on an interface drawn at a size other than its own. */
+static bool
+gl3_ui_layer_wanted(struct ToriPlatformSDL2_Renderer_GL3 const* renderer)
+{
+    return renderer->interface_scale_mode != 0 &&
+           (renderer->lb_w != renderer->width || renderer->lb_h != renderer->height);
+}
+
+static void
+gl3_ui_layer_ensure(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    int const w = renderer->width;
+    int const h = renderer->height;
+
+    if( renderer->ui_layer_fbo && renderer->ui_layer_w == w && renderer->ui_layer_h == h )
+        return;
+    if( !renderer->ui_layer_fbo )
+        glGenFramebuffers(1, &renderer->ui_layer_fbo);
+    if( !renderer->ui_layer_texture )
+        glGenTextures(1, &renderer->ui_layer_texture);
+    assert(renderer->ui_layer_fbo);
+    assert(renderer->ui_layer_texture);
+    glBindTexture(GL_TEXTURE_2D, renderer->ui_layer_texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    /* No depth or stencil: 2D disables both, and the one 3D draw inside a
+     * segment (a model widget) runs with the depth test off. */
+    glBindFramebuffer(GL_FRAMEBUFFER, renderer->ui_layer_fbo);
+    glFramebufferTexture2D(
+        GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderer->ui_layer_texture, 0);
+    assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
+    renderer->ui_layer_w = w;
+    renderer->ui_layer_h = h;
+}
+
+static void
+gl3_ui_composite_ensure(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    static float const quad[8] = { -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f };
+    GLuint vs;
+    GLuint fs;
+    GLint link_ok = 0;
+
+    if( renderer->ui_composite_program )
+        return;
+    vs = gl3_compile_shader(GL_VERTEX_SHADER, trspk_opengl3_ui_composite_vertex_shader);
+    fs = gl3_compile_shader(GL_FRAGMENT_SHADER, trspk_opengl3_ui_composite_fragment_shader);
+    assert(vs);
+    assert(fs);
+    renderer->ui_composite_program = glCreateProgram();
+    assert(renderer->ui_composite_program);
+    glAttachShader(renderer->ui_composite_program, vs);
+    glAttachShader(renderer->ui_composite_program, fs);
+    glBindAttribLocation(renderer->ui_composite_program, 0, "a_position");
+    glLinkProgram(renderer->ui_composite_program);
+    glGetProgramiv(renderer->ui_composite_program, GL_LINK_STATUS, &link_ok);
+    assert(link_ok);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    renderer->ui_composite_u_layer = glGetUniformLocation(renderer->ui_composite_program, "u_layer");
+    renderer->ui_composite_u_size = glGetUniformLocation(renderer->ui_composite_program, "u_size");
+    renderer->ui_composite_u_filter =
+        glGetUniformLocation(renderer->ui_composite_program, "u_filter");
+
+    glGenVertexArrays(1, &renderer->ui_composite_vao);
+    glGenBuffers(1, &renderer->ui_composite_vbo);
+    assert(renderer->ui_composite_vao);
+    assert(renderer->ui_composite_vbo);
+    glBindVertexArray(renderer->ui_composite_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, renderer->ui_composite_vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (void*)0);
+    glBindVertexArray(0);
+}
+
+/* Redirect the 2D segment into the layer: layout-sized, 1:1, transparent. */
+static void
+gl3_ui_layer_begin(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    GLint bound = 0;
+
+    assert(!renderer->ui_layer_open);
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &bound);
+    gl3_ui_layer_ensure(renderer);
+    glBindFramebuffer(GL_FRAMEBUFFER, renderer->ui_layer_fbo);
+    renderer->ui_layer_saved_fbo = bound;
+    renderer->ui_layer_saved_lb_x = renderer->lb_x;
+    renderer->ui_layer_saved_lb_y = renderer->lb_y;
+    renderer->ui_layer_saved_lb_w = renderer->lb_w;
+    renderer->ui_layer_saved_lb_h = renderer->lb_h;
+    renderer->lb_x = 0;
+    renderer->lb_y = 0;
+    renderer->lb_w = renderer->width;
+    renderer->lb_h = renderer->height;
+    glViewport(0, 0, renderer->width, renderer->height);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    renderer->ui_layer_open = true;
+}
+
+/* Filter the finished segment onto the output rect it would have drawn to. */
+static void
+gl3_ui_layer_composite(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    GLint const filter = renderer->interface_scale_mode == 1 ? GL_LINEAR : GL_NEAREST;
+
+    assert(renderer->ui_layer_open);
+    renderer->ui_layer_open = false;
+    glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)renderer->ui_layer_saved_fbo);
+    renderer->lb_x = renderer->ui_layer_saved_lb_x;
+    renderer->lb_y = renderer->ui_layer_saved_lb_y;
+    renderer->lb_w = renderer->ui_layer_saved_lb_w;
+    renderer->lb_h = renderer->ui_layer_saved_lb_h;
+    glViewport(renderer->lb_x, renderer->lb_y, renderer->lb_w, renderer->lb_h);
+
+    gl3_ui_composite_ensure(renderer);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(renderer->ui_composite_program);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, renderer->ui_layer_texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glUniform1i(renderer->ui_composite_u_layer, 0);
+    glUniform2f(
+        renderer->ui_composite_u_size, (float)renderer->ui_layer_w, (float)renderer->ui_layer_h);
+    glUniform1i(renderer->ui_composite_u_filter, renderer->interface_scale_mode);
+    glBindVertexArray(renderer->ui_composite_vao);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glBindVertexArray(0);
+    gl3_blend_ui();
+    glUseProgram(renderer->program2d);
+}
+
 static void
 gl3_ev_begin_2d(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     (void)command;
     renderer->in2d = true;
+    renderer->sprite_sheet_restarted = false;
     glDisable(GL_DEPTH_TEST);
+    /* Off for 2D. GL state is global and sticky, and the z-buffer world
+     * pass turns culling ON -- a UI quad wound the other way would vanish.
+     * The D3D9 lane gets this for free because d3d9_ui_set_states sets
+     * D3DCULL_NONE outright; here it has to be said. */
+    glDisable(GL_CULL_FACE);
     glDisable(GL_STENCIL_TEST);
     glDisable(GL_SCISSOR_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    gl3_blend_ui();
+    if( gl3_ui_layer_wanted(renderer) )
+        gl3_ui_layer_begin(renderer);
     glUseProgram(renderer->program2d);
     glViewport(renderer->lb_x, renderer->lb_y, renderer->lb_w, renderer->lb_h);
     trspk_mat4_ortho2d_top_left(renderer->proj2d, 0.0f, (float)renderer->width, (float)renderer->height, 0.0f);
@@ -2347,7 +2518,7 @@ gl3_ev_begin_2d(
 
 static void
 gl3_ev_end_2d(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     (void)command;
@@ -2355,12 +2526,14 @@ gl3_ev_end_2d(
     gl3_unbind_attribs(renderer);
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_STENCIL_TEST);
+    if( renderer->ui_layer_open )
+        gl3_ui_layer_composite(renderer);
     renderer->in2d = false;
 }
 
 static void
 gl3_draw_sprite_tiled(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriDraw_Sprite* sp,
     struct ToriRS_RenderCommand* command,
     int tile_sw,
@@ -2399,6 +2572,10 @@ gl3_draw_sprite_tiled(
         &clip_y,
         &clip_w,
         &clip_h);
+    /* Disjoint comes back 0x0, which the batch reads as "no scissor". */
+    if( command->u.sprite.scissor_w > 0 && command->u.sprite.scissor_h > 0 &&
+        (clip_w <= 0 || clip_h <= 0) )
+        return;
     gl3_set_draw_scissor(renderer, clip_x, clip_y, clip_w, clip_h);
 
     int start_x = 0;
@@ -2434,7 +2611,7 @@ gl3_draw_sprite_tiled(
 
 static void
 gl3_ev_sprite_load(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     (void)renderer;
@@ -2443,24 +2620,81 @@ gl3_ev_sprite_load(
 
 static void
 gl3_ev_sprite_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     int scene_id = command->u.sprite_load.element_id;
     int slot_i = gl3_sprite_slot_index(renderer, scene_id, false);
     if( slot_i < 0 )
         return;
-    free(renderer->sprite_slots[slot_i].uvs);
-    free(renderer->sprite_slots[slot_i].loaded);
-    renderer->sprite_slots[slot_i].uvs = NULL;
-    renderer->sprite_slots[slot_i].loaded = NULL;
-    renderer->sprite_slots[slot_i].count = 0;
-    renderer->sprite_slots[slot_i].scene_id = 0;
+    /*
+     * Mark the pixels stale; keep the slot and its tiles.
+     *
+     * Releasing the slot here is what made a replaced sprite take a new
+     * atlas tile on every upload. The next draw re-uploads into the tile
+     * this slot already owns whenever the size is unchanged, which for a
+     * sprite replaced in place it always is.
+     */
+    if( renderer->sprite_slots[slot_i].loaded )
+        memset(renderer->sprite_slots[slot_i].loaded,
+               0,
+               (size_t)renderer->sprite_slots[slot_i].count *
+                   sizeof(*renderer->sprite_slots[slot_i].loaded));
+    /* Variants were baked from the old pixels. */
+    for( size_t i = 0; i < GL3_SPRITE_VARIANT_CAP; i++ )
+    {
+        if( renderer->sprite_variants[i].valid && renderer->sprite_variants[i].scene_id == scene_id )
+            renderer->sprite_variants[i].valid = false;
+    }
+}
+
+/*
+ * Start the 2D sprite sheet over, after it ran out on the sprite being drawn.
+ *
+ * The sheet only ever grew. A slot keeps its scene id for the life of the
+ * renderer, the bin-pack allocator has no per-tile free, and a sprite put
+ * back under its id at another size takes a new tile and strands the old
+ * one. So a client that keeps drawing new pictures -- the editor's Gallery
+ * paging through records, its thumbnails re-rendered at S/M/L/XL/XXL under
+ * the same ids, an obj icon per item browsed -- eventually filled it, and
+ * from then on every sprite not already resident drew nothing, for the rest
+ * of the session.
+ *
+ * Every tile is lazily uploaded from the scene on its first draw, so the
+ * sheet can be emptied at any point: the quads already queued are drawn
+ * first (they sample the old tiles), then every slot and variant is
+ * forgotten and the next draw of each re-uploads it. At most once a 2D
+ * pass, so a pass that does not fit even in an empty sheet evicts nothing
+ * more than once.
+ */
+static bool
+gl3_sprite_sheet_restart(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    assert(renderer);
+    if( !renderer->sprite_sheet_full || renderer->sprite_sheet_restarted )
+        return false;
+    gl3_flush_2d_batch(renderer);
+    trspk_atlas_binpack_reset(&renderer->sprite_atlas);
+    for( int i = 0; i < TRSPK_GL3_SPRITE_CAP; i++ )
+    {
+        struct GL3SpriteSlot* slot = &renderer->sprite_slots[i];
+        ToriMem_Free(ToriMem_Renderer(), slot->uvs);
+        ToriMem_Free(ToriMem_Renderer(), slot->loaded);
+        ToriMem_Free(ToriMem_Renderer(), slot->tiles);
+        memset(slot, 0, sizeof(*slot));
+    }
+    for( size_t v = 0; v < GL3_SPRITE_VARIANT_CAP; v++ )
+        renderer->sprite_variants[v].valid = false;
+    renderer->sprite_sheet_full = false;
+    renderer->sprite_sheet_restarted = true;
+    if( renderer->sprite_sheet_restarts++ == 0u )
+        fprintf(stderr, "gl3: the 2D sprite sheet filled; started it over (it refills as sprites are drawn)\n");
+    return true;
 }
 
 static void
 gl3_ev_sprite(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     struct ToriRS_RenderCommand_Sprite const* spr_cmd = &command->u.sprite;
@@ -2487,7 +2721,7 @@ gl3_ev_sprite(
         static int dbg = -1;
         static int printed = 0;
         if( dbg < 0 )
-            dbg = getenv("TORIRS_GL_SPRITE_DEBUG") != NULL;
+            dbg = ToriTelemetry_DebugEnv("TORIRS_GL_SPRITE_DEBUG") != NULL;
         if( dbg && printed < 40 )
         {
             printed++;
@@ -2548,7 +2782,10 @@ gl3_ev_sprite(
     }
     {
         float uvtmp[4];
-        if( !gl3_sprite_ensure_variant(renderer, spr_cmd, &sp, uvtmp, &ox, &oy, &sw, &sh) )
+        renderer->sprite_sheet_full = false;
+        if( !gl3_sprite_ensure_variant(renderer, spr_cmd, &sp, uvtmp, &ox, &oy, &sw, &sh) &&
+            (!gl3_sprite_sheet_restart(renderer) ||
+             !gl3_sprite_ensure_variant(renderer, spr_cmd, &sp, uvtmp, &ox, &oy, &sw, &sh)) )
             return;
         u0 = uvtmp[0]; v0 = uvtmp[1]; u1 = uvtmp[2]; v1 = uvtmp[3];
     }
@@ -2603,6 +2840,11 @@ gl3_ev_sprite(
             &clip_y,
             &clip_w,
             &clip_h);
+        /* A disjoint intersection comes back 0x0, which the batch reads as "no
+         * scissor": a world map region wholly outside its widget would then
+         * paint unclipped across the rest of the frame. Nothing shows. */
+        if( spr_cmd->scissor_w > 0 && spr_cmd->scissor_h > 0 && (clip_w <= 0 || clip_h <= 0) )
+            return;
         gl3_set_draw_scissor(renderer, clip_x, clip_y, clip_w, clip_h);
         gl3_draw_textured_quad(
             renderer,
@@ -2644,7 +2886,7 @@ gl3_ev_sprite(
 
 static void
 gl3_ev_font_load(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     const int font_id = command->u.font_load.font_id;
@@ -2669,7 +2911,7 @@ gl3_ev_font_load(
 
 static void
 gl3_ev_font(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     if( !renderer->in2d )
@@ -2717,16 +2959,19 @@ gl3_ev_font(
         int line_count = 0;
         if( !command->u.font.baseline )
         {
-            char const* lines[GL3_FONT_BOX_MAX_LINES];
-            int line_lens[GL3_FONT_BOX_MAX_LINES];
-            line_count = gl3_font_collect_lines(
+            struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
+            line_count = ToriDraw2D_LayoutStringBox(
                 font,
-                command->u.font.text,
+                command->u.font.x,
+                command->u.font.y,
                 command->u.font.w,
                 command->u.font.h,
+                command->u.font.text,
+                command->u.font.color,
+                command->u.font.center,
+                command->u.font.y_align,
                 command->u.font.line_height,
-                lines,
-                line_lens);
+                lines);
         }
         fprintf(
             stderr,
@@ -2752,6 +2997,8 @@ gl3_ev_font(
 
     if( !command->u.font.baseline )
     {
+        /* Plain is a baseline line (the chrome's), never a laid-out box. */
+        assert(!command->u.font.plain);
         gl3_draw_font_box(renderer, slot, font, &command->u.font);
         return;
     }
@@ -2762,18 +3009,22 @@ gl3_ev_font(
 
     y -= font->line_height;
 
-    if( command->u.font.shadowed )
+    for( int pass=0;pass<ToriDraw_FontShadowPassCount(command->u.font.shadowed);++pass )
+    {
+        int dx,dy;ToriDraw_FontShadowOffset(command->u.font.shadowed,pass,&dx,&dy);
         gl3_draw_font_glyphs(
             renderer,
             slot,
             font,
             command->u.font.text,
-            x + 1,
-            y + 1,
+            x + dx,
+            y + dy,
             command->u.font.color,
             1.0f,
             true,
-            center);
+            center,
+            command->u.font.plain != 0);
+    }
 
     gl3_draw_font_glyphs(
         renderer,
@@ -2785,22 +3036,36 @@ gl3_ev_font(
         command->u.font.color,
         1.0f,
         false,
-        center);
+        center,
+        command->u.font.plain != 0);
 }
 
 
+/* The world block. `depth_mode` is what the pass's program does with depth:
+ * 0 the painter's (none), 1 the depth pass's biased mapping
+ * (shaders/vertex.glsl), 2 the rev-241 client's key (vertex_os235sailing.glsl,
+ * vertex_os241tfa.glsl). */
 static void
 upload_world_ubo(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     const float* view,
-    const float* proj)
+    const float* proj,
+    float depth_mode)
 {
     TRSPK_UboWorld u = { 0 };
     memcpy(u.modelViewMatrix, view, sizeof(float) * 16u);
     memcpy(u.projectionMatrix, proj, sizeof(float) * 16u);
-    u.uClock = (float)renderer->frame_clock;
+    u.uClock = (float)ToriDraw_SceneTexState(renderer->scene)->scroll_cycles;
     u.uAtlasDim = (float)renderer->atlas_dim;
     u.uAtlasSlots = (float)renderer->tex_cap;
+    u.uDepthBias = depth_mode;
+    /* The eye the pass's matrices were built from: the Post-TFA program's
+     * texture rays start here (shaders/vertex_os241tfa.glsl); the others do
+     * not declare it. */
+    u.uEye[0] = (float)renderer->cur_3d.camera_position.x;
+    u.uEye[1] = (float)renderer->cur_3d.camera_position.y;
+    u.uEye[2] = (float)renderer->cur_3d.camera_position.z;
+    u.uEye[3] = 1.0f;
     gl3_set_world_uniforms(renderer, &u);
 }
 
@@ -2826,7 +3091,7 @@ upload_world_ubo(
  * has to swizzle to BGRA as it copies).
  */
 static void
-gl3_upload_atlas_texture(struct ToriRS_GL3* renderer)
+gl3_upload_atlas_texture(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     struct TRSPK_AtlasDirtyRect dirty;
     size_t need;
@@ -2840,34 +3105,6 @@ gl3_upload_atlas_texture(struct ToriRS_GL3* renderer)
 
     glBindTexture(GL_TEXTURE_2D, renderer->atlas_texture);
 
-    if( !renderer->atlas_storage_ready )
-    {
-        /* Allocate the texture once. TORIRS_GL_TEX_RGBA is a sized internal
-         * format on Core Profile / Metal-backed GL and plain GL_RGBA on GLES2,
-         * where internalformat must equal format. */
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(
-            GL_TEXTURE_2D,
-            0,
-            TORIRS_GL_TEX_RGBA,
-            (GLsizei)renderer->atlas.width,
-            (GLsizei)renderer->atlas.height,
-            0,
-            GL_RGBA,
-            GL_UNSIGNED_BYTE,
-            renderer->atlas.pixels);
-        renderer->atlas_storage_ready = true;
-        TORIRS_PERF_COUNT(
-            TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES,
-            (int64_t)((uint64_t)renderer->atlas.width * renderer->atlas.height * 4u));
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
-        trspk_atlas_clear_dirty(&renderer->atlas);
-        return;
-    }
-
     need = (size_t)dirty.w * (size_t)dirty.h * 4u;
     if( need > renderer->atlas_stage_capacity )
     {
@@ -2877,7 +3114,7 @@ gl3_upload_atlas_texture(struct ToriRS_GL3* renderer)
         uint8_t* grown;
         while( cap < need )
             cap *= 2u;
-        grown = (uint8_t*)realloc(renderer->atlas_stage, cap);
+        grown = (uint8_t*)ToriMem_Realloc(ToriMem_Renderer(), renderer->atlas_stage, cap);
         assert(grown);
         renderer->atlas_stage = grown;
         renderer->atlas_stage_capacity = cap;
@@ -2902,38 +3139,64 @@ gl3_upload_atlas_texture(struct ToriRS_GL3* renderer)
         GL_UNSIGNED_BYTE,
         renderer->atlas_stage);
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, (int64_t)need);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     trspk_atlas_clear_dirty(&renderer->atlas);
 }
 
+/* The Post-TFA slot table, when a texture landed or went since it last went
+ * up: 2 KB after the world block, once per change, never per frame. */
 static void
-gl3_bind_world_draw_state(struct ToriRS_GL3* renderer)
+gl3_slot_table_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    if( !renderer->tex_slot_info_dirty )
+        return;
+    assert(renderer->ubo_bytes == sizeof(TRSPK_UboWorld) + sizeof(renderer->tex_slot_info));
+    glBindBuffer(GL_UNIFORM_BUFFER, renderer->ubo);
+    glBufferSubData(GL_UNIFORM_BUFFER, (GLintptr)sizeof(TRSPK_UboWorld), (GLsizeiptr)sizeof(renderer->tex_slot_info),
+        renderer->tex_slot_info);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    renderer->tex_slot_info_dirty = false;
+}
+
+/* The world program, its uniforms and atlas, and blending: every world pass
+ * binds this, then its own depth state. */
+void
+gl3_bind_world_program(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     glUseProgram(renderer->program3d);
     gl3_push_world_uniforms(renderer);
+    /* No zone placed until a zone's binding is bound (gl3_bind_draw_binding):
+     * a widget model, drawn through this program too, is placed at zero. */
+    trspk_zone_origin_cache_reset(&renderer->zone_origin);
+    gl3_zone_origin_apply(renderer, TRSPK_VBO_GROUP_DYNAMIC);
     if( renderer->s_atlas >= 0 )
     {
         glUniform1i(renderer->s_atlas, 0);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, renderer->atlas_texture);
     }
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    gl3_blend_ui();
+}
+
+static void
+gl3_bind_world_draw_state(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    gl3_bind_world_program(renderer);
     if( renderer->z_buffer_enabled )
         GL3ZB_BindDrawState(renderer);
     else
     {
         /* Painter order: the submission order IS the depth order, so the test
-         * must never reject. */
+         * must never reject. And no culling: the painter sorts faces and has
+         * its own reasons to see every one of them. */
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_ALWAYS);
         glDepthMask(GL_FALSE);
+        glDisable(GL_CULL_FACE);
     }
 }
 
 static void
-gl3_release_gpu_mesh_buffers(struct ToriRS_GL3* renderer)
+gl3_release_gpu_mesh_buffers(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     /*
      * Shrink by reallocating storage in place — never glDeleteBuffers +
@@ -2943,7 +3206,7 @@ gl3_release_gpu_mesh_buffers(struct ToriRS_GL3* renderer)
      * glGenBuffers hands the same *name* to a fresh one. From then on the
      * frame's index upload writes the new object and glDrawElements reads the
      * zombie — no GL error anywhere, the world just stops drawing (this is
-     * exactly what happened on the Mac core profile: BATCH3D_CLEAR fires on
+     * exactly what happened on the Mac core profile: the world clear fires on
      * world load, and every frame after drew 147k indices of zero).
      * glBufferData(NULL) on the same object returns the memory just as well
      * and every attachment stays valid.
@@ -2952,15 +3215,20 @@ gl3_release_gpu_mesh_buffers(struct ToriRS_GL3* renderer)
      * belongs to the object, not the binding point, and the ARRAY binding is
      * context state — no VAO's element attachment is disturbed by it.
      */
-    for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
+        /* The retained group keeps its storage: it refills lazily after a
+         * rebuild (track poses baked on first draw), and every doubling from
+         * the minimum re-sent the whole arena in one frame (~9 ms at 100 MB). */
+        if( gi == TRSPK_VBO_GROUP_STATIC )
+            continue;
         if( g->vbo_gpu )
         {
             glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
             glBufferData(
                 GL_ARRAY_BUFFER,
-                TRSPK_GL3_GPU_VBO_INIT * sizeof(struct TRSPK_VertexOpenGl3),
+                TRSPK_GL3_GPU_VBO_INIT * trspk_vbo_vertex_size(g->vbo_cpu->format),
                 NULL,
                 GL_DYNAMIC_DRAW);
             g->gpu_capacity = TRSPK_GL3_GPU_VBO_INIT;
@@ -2987,6 +3255,44 @@ gl3_reset_model_group(struct GL3ModelGroup* g)
         trspk_modelarena_clear(g->arena);
 }
 
+/*
+ * Reclaim the retained arena's unloaded ranges, once a frame, before any
+ * command reads the pose table. Without it the arena only grows: every model
+ * unloaded leaves its poses behind. The GLES3/WebGL2 cores do the same
+ * (es3_compact_static_group).
+ *
+ * Between frames on purpose: the IBO chain holds vertex bases from the draws
+ * already issued this frame, and a compaction mid-frame would move them.
+ */
+static void
+gl3_compact_static_group(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    struct GL3ModelGroup* g = &renderer->groups[TRSPK_VBO_GROUP_STATIC];
+    if( !g->arena )
+        return;
+    /* The cap on baked poses, right before the gc that reclaims what it evicts and what
+     * a loc left when it moved on (trspk_pose_cache_trim, trspk_pose_replace). */
+    trspk_pose_table_tick(&renderer->poses);
+    (void)trspk_pose_cache_trim(&renderer->poses, g->arena, TRSPK_POSE_CACHE_VERTICES);
+    if( !trspk_modelarena_gc(g->arena).did_compact )
+        return;
+    /* Every retained pose was baked into this arena, so the arena is the
+     * whole truth: rebuild the table from the slots' new bases. */
+    trspk_pose_table_clear(&renderer->poses);
+    for( uint32_t slot_index = 0u; slot_index < g->arena->slot_count; slot_index++ )
+    {
+        const struct TRSPK_ModelSlot* slot = &g->arena->slots[slot_index];
+        if( !trspk_modelslot_is_alive(slot) )
+            continue;
+        trspk_pose_table_relocate(
+            &renderer->poses,
+            slot->element_id,
+            slot->pose_id % TRSPK_POSE_TRACK_COUNT,
+            slot->pose_id / TRSPK_POSE_TRACK_COUNT,
+            slot->vertex_base);
+    }
+}
+
 static bool
 gl3_upload_group(struct GL3ModelGroup* g)
 {
@@ -3003,7 +3309,10 @@ gl3_upload_group(struct GL3ModelGroup* g)
     if( !g->reset_each_frame && !trspk_vbo_is_dirty(g->vbo_cpu) )
         return true;
 
-    const GLsizeiptr byte_size = (GLsizeiptr)(vert_count * sizeof(struct TRSPK_VertexOpenGl3));
+    /* Only the spans the bakes since the last upload marked (trspk_vbo_next_dirty). The
+     * per-frame group and a GPU buffer about to be replaced go whole. */
+    if( g->reset_each_frame || vert_count > g->gpu_capacity )
+        trspk_vbo_set_dirty(g->vbo_cpu);
     if( vert_count > g->gpu_capacity )
     {
         uint32_t cap = g->gpu_capacity ? g->gpu_capacity : TRSPK_GL3_GPU_VBO_INIT;
@@ -3016,38 +3325,37 @@ gl3_upload_group(struct GL3ModelGroup* g)
             ; /* drain, so the next check is about this allocation */
         glBufferData(
             GL_ARRAY_BUFFER,
-            (GLsizeiptr)((size_t)cap * sizeof(struct TRSPK_VertexOpenGl3)),
+            (GLsizeiptr)((size_t)cap * trspk_vbo_vertex_size(g->vbo_cpu->format)),
             NULL,
             GL_DYNAMIC_DRAW);
         {
             GLenum e = glGetError();
-            if( e != GL_NO_ERROR || getenv("TORIRS_GL3_VBO_DEBUG") )
+            if( e != GL_NO_ERROR || ToriTelemetry_DebugEnv("TORIRS_GL3_VBO_DEBUG") )
                 fprintf(stderr,
                         "gl3_upload_group: group %s grow to %u verts (%.1f MiB) err=0x%x%s\n",
                         g->reset_each_frame ? "dynamic" : "static", cap,
-                        (double)((size_t)cap * sizeof(struct TRSPK_VertexOpenGl3)) / 1048576.0,
+                        (double)((size_t)cap * trspk_vbo_vertex_size(g->vbo_cpu->format)) / 1048576.0,
                         (unsigned)e,
                         e != GL_NO_ERROR ? "  <== ALLOCATION FAILED" : "");
         }
     }
 
     glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, byte_size, g->vbo_cpu->vertices.as_opengl3);
+    /* A page's run at a time (core/trspk_vbo.h): the buffer holds vertex i at
+     * byte i * stride, so the runs land where one copy would have put them. */
+    struct TRSPK_VBOSpan span = { 0u, 0u };
+    for( uint32_t at = 0u; trspk_vbo_next_dirty(g->vbo_cpu, at, &span); at = span.end )
+        for( uint32_t from = span.first; from < span.end; )
+        {
+            uint32_t const run = trspk_vbo_run(g->vbo_cpu, from, span.end);
+            glBufferSubData(
+                GL_ARRAY_BUFFER,
+                (GLintptr)((size_t)from * g->vbo_cpu->stride),
+                (GLsizeiptr)((size_t)run * g->vbo_cpu->stride),
+                trspk_vbo_at(g->vbo_cpu, from));
+            from += run;
+        }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    /* Counted per group so a steady scene can be asserted to move no static
-     * vertices — the dynamic group is reset and re-uploaded every frame by
-     * design, the static one must not be. */
-    if( g->reset_each_frame )
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)byte_size);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
-    }
-    else
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_size);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
-    }
     trspk_vbo_clear_dirty(g->vbo_cpu);
     return true;
 }
@@ -3055,7 +3363,7 @@ gl3_upload_group(struct GL3ModelGroup* g)
 
 bool
 gl3_ensure_gpu_ibo(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     uint32_t index_count)
 {
     if( index_count == 0u )
@@ -3077,8 +3385,10 @@ gl3_ensure_gpu_ibo(
     return true;
 }
 
+/* One os1 world vertex: the painter, the depth pass and Sailing OSRS bake
+ * these. position.w carries the face's depth bias. */
 static void
-gl3_write_vertex_opengl3(
+gl3_write_vertex_os1(
     struct TRSPK_VBO* vbo,
     uint32_t index,
     float x,
@@ -3088,12 +3398,60 @@ gl3_write_vertex_opengl3(
     float u,
     float v,
     float tex_id,
-    float uv_mode)
+    float uv_mode,
+    float depth_bias)
 {
-    trspk_vbo_write_vertex_opengl3(vbo, index, x, y, z, color, u, v, tex_id);
-    vbo->vertices.as_opengl3[index].uv_mode = uv_mode;
+    struct TRSPK_VertexOpenGl3Os1* const vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os1, index);
+    trspk_vbo_write_vertex_opengl3_os1(vbo, index, x, y, z, color, u, v, tex_id);
+    vertex->uv_mode = uv_mode;
+    vertex->position[3] = depth_bias;
 }
 
+/* One widget-model vertex into the handle's widget buffer: the os1 vertex
+ * (the DYNAMIC group's), or a Post-TFA handle's widget vertex
+ * (opengl3_os241tfa_vertex.h), whose `word` names the atlas cell and whose
+ * texcoord is in the program's s3.11 units. */
+static void
+gl3_write_widget_vertex(
+    struct TRSPK_VBO* vbo,
+    uint32_t index,
+    float x,
+    float y,
+    float z,
+    float color[4],
+    float u,
+    float v,
+    float tex_id,
+    float uv_mode,
+    int16_t word)
+{
+    if( vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET )
+    {
+        struct TRSPK_VertexOpenGl3Os241TfaWidget* vertex =
+            TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os241TfaWidget, index);
+        vertex->position[0] = x;
+        vertex->position[1] = y;
+        vertex->position[2] = z;
+        vertex->position[3] = (float)word;
+        memcpy(vertex->color, color, sizeof(vertex->color));
+        vertex->texcoord[0] = u * TRSPK_ES3_OS241_TEXCOORD_ONE;
+        vertex->texcoord[1] = v * TRSPK_ES3_OS241_TEXCOORD_ONE;
+        return;
+    }
+    {
+        struct TRSPK_VertexOpenGl3Os1* vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os1, index);
+        assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1);
+        memset(vertex, 0, sizeof(*vertex));
+        vertex->position[0] = x;
+        vertex->position[1] = y;
+        vertex->position[2] = z;
+        memcpy(vertex->color, color, sizeof(vertex->color));
+        vertex->texcoord[0] = u;
+        vertex->texcoord[1] = v;
+        vertex->tex_id = tex_id;
+        vertex->uv_mode = uv_mode;
+    }
+}
 
 static void
 gl3_decode_texture_rgba(
@@ -3135,14 +3493,14 @@ gl3_decode_texture_rgba(
 
 static void
 gl3_ev_model_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command);
 
 /** Allocate or look up the atlas slot for a cache texture id. Returns -1 when
  *  the id is out of range or the atlas is full. */
 static int
 gl3_texture_slot(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int tex_id)
 {
     int slot;
@@ -3171,9 +3529,48 @@ gl3_texture_slot(
     return slot;
 }
 
+/*
+ * The Post-TFA slot table (TRSPK_UboSlots): a slot's texture has landed in
+ * the atlas, with its scroll and cutout -- what each of its vertices used to
+ * carry, decided from the same texture fields (trspk_pack_gpu_uv_mode,
+ * `opaque`) -- or has gone. Every face naming the slot reads it from the next
+ * frame on: one baked before its texture arrived shows it then, without a
+ * re-bake. No other handle keeps the table.
+ */
+static void
+gl3_texture_slot_land(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int slot,
+    const struct ToriDraw_Texture* tex)
+{
+    int anim;
+    assert(tex);
+    assert(slot >= 0);
+    assert((uint32_t)slot < renderer->tex_cap);
+    if( renderer->vertex_format != TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        return;
+    anim = (int)(trspk_pack_gpu_uv_mode(tex->animation_direction, tex->animation_speed) * 0.5f);
+    assert(anim >= 0);
+    assert(anim < 1024);
+    renderer->tex_slot_info[slot] =
+        (uint16_t)((uint32_t)anim | (tex->opaque ? 0u : 1u << 14) | 1u << 15);
+    renderer->tex_slot_info_dirty = true;
+}
+
+static void
+gl3_texture_slot_leave(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int slot)
+{
+    if( renderer->vertex_format != TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        return;
+    renderer->tex_slot_info[slot] = 0u;
+    renderer->tex_slot_info_dirty = true;
+}
+
 static void
 gl3_ev_tex_load(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     assert(command->kind == TORIRSRC_TEX_LOAD);
@@ -3200,11 +3597,12 @@ gl3_ev_tex_load(
         TRSPK_ATLAS_TILE,
         NULL);
     renderer->tex_resident[slot] = 1u;
+    gl3_texture_slot_land(renderer, slot, tex);
 }
 
 static void
 gl3_ev_tex_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     assert(command->kind == TORIRSRC_TEX_UNLOAD);
@@ -3222,22 +3620,16 @@ gl3_ev_tex_unload(
     if( !trspk_atlas_grid_tile_for_slot(&renderer->atlas, (uint32_t)slot, &tile) )
         return;
 
-    const size_t row_bytes = (size_t)tile.w * renderer->atlas.channels;
-    for( uint32_t row = 0; row < tile.h; row++ )
-    {
-        uint8_t* dst = renderer->atlas.pixels + (size_t)(tile.y + row) * renderer->atlas.stride +
-                       (size_t)tile.x * renderer->atlas.channels;
-        memset(dst, 0, row_bytes);
-    }
-    trspk_atlas_set_dirty(&renderer->atlas);
+    (void)trspk_atlas_clear_rect(&renderer->atlas, tile.x, tile.y, tile.w, tile.h);
     renderer->tex_resident[slot] = 0u;
+    gl3_texture_slot_leave(renderer, slot);
     /* Keep the slot mapping so a re-load reuses the same tile; the encode
      * already baked the slot into resident VBOs. */
 }
 
 static void
 gl3_ev_font_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     const int font_id = command->u.font_load.font_id;
@@ -3261,23 +3653,37 @@ gl3_ev_font_unload(
 
 static void
 gl3_ev_anim_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     assert(command->kind == TORIRSRC_ANIM_UNLOAD);
     gl3_ev_model_unload(renderer, command);
 }
 
-static void
-gl3_ev_begin_3d(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
+/*
+ * BEGIN_3D's camera and viewport: the pass is open from here. `out_rect` is
+ * the world viewport in framebuffer pixels, for the depth clear.
+ */
+void
+gl3_begin_3d_viewport(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command,
+    int out_rect[4])
 {
     assert(command->kind == TORIRSRC_BEGIN_3D);
 
     renderer->cur_3d = command->u.begin_3d;
     renderer->has_3d = true;
+    trspk_pose_pool_tick(&renderer->pose_pool);
     renderer->in3d = true;
+    /* Publish the prepared camera block. The prepared projection kernels
+     * (the AArch64 assembly, the SSE2 fused-yaw family) are gated on
+     * `scene->projection_prepared_camera_source == camera`; until this was
+     * here only the soft3d and D3D9 renderers published one, so every model
+     * on the GL lanes took the unprepared kernel. The pointer must be the
+     * one the projection is called with: &renderer->cur_3d.camera. */
+    if( renderer->scene )
+        ToriDraw_ScenePrepareProjectionCamera(renderer->scene, &renderer->cur_3d.camera);
 
     {
         const struct ToriDraw_ViewPort* vp = &renderer->cur_3d.view_port;
@@ -3285,10 +3691,6 @@ gl3_ev_begin_3d(
         const int vp_h = vp->height > 0 ? vp->height : renderer->height;
         const int wx = vp->x_center - vp_w / 2;
         const int wy = vp->y_center - vp_h / 2;
-        int gl_x = 0;
-        int gl_y = 0;
-        int gl_w = 0;
-        int gl_h = 0;
         trspk_logical_rect_to_framebuffer(
             wx,
             wy,
@@ -3301,45 +3703,52 @@ gl3_ev_begin_3d(
             renderer->lb_h,
             renderer->width,
             renderer->height,
-            &gl_x,
-            &gl_y,
-            &gl_w,
-            &gl_h);
-        glViewport(gl_x, gl_y, gl_w, gl_h);
-        if( renderer->z_buffer_enabled )
-            GL3ZB_BeginPass(renderer, gl_x, gl_y, gl_w, gl_h);
+            &out_rect[0],
+            &out_rect[1],
+            &out_rect[2],
+            &out_rect[3]);
+        glViewport(out_rect[0], out_rect[1], out_rect[2], out_rect[3]);
     }
+}
 
-    {
-        const struct ToriDraw_ViewPort* vp = &renderer->cur_3d.view_port;
-        const struct ToriDraw_Camera* cam = &renderer->cur_3d.camera;
-        const struct ToriDraw_Position* cam_pos = &renderer->cur_3d.camera_position;
-        const int pass_w = vp->width > 0 ? vp->width : renderer->width;
-        const int pass_h = vp->height > 0 ? vp->height : renderer->height;
-        trspk_compute_pass_matrices(
-            renderer->view,
-            renderer->proj,
-            (float)cam_pos->x,
-            (float)cam_pos->y,
-            (float)cam_pos->z,
-            ToriDraw_AngleToRadians(cam->pitch),
-            ToriDraw_AngleToRadians(cam->yaw),
-            pass_w,
-            pass_h,
-            /* The camera's own projection, not an assumed one. The GPU used to
-             * project at a hardcoded scale of 512 while the rasterizer used
-             * whatever the layout computed — at this boot's viewport that is
-             * ~191, so the GPU drew the world 2.7x magnified about the viewport
-             * centre. Identical camera, identical scene, different size. */
-            (int)cam->proj_mode,
-            cam->proj_scale,
-            cam->fov_rpi2048,
-            cam->parallel_zoom16);
+/* The pass's view and projection from its camera (renderer->view, ->proj). */
+void
+gl3_begin_3d_matrices(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    const struct ToriDraw_ViewPort* vp = &renderer->cur_3d.view_port;
+    const struct ToriDraw_Camera* cam = &renderer->cur_3d.camera;
+    const struct ToriDraw_Position* cam_pos = &renderer->cur_3d.camera_position;
+    const int pass_w = vp->width > 0 ? vp->width : renderer->width;
+    const int pass_h = vp->height > 0 ? vp->height : renderer->height;
+    trspk_compute_pass_matrices(
+        renderer->view,
+        renderer->proj,
+        (float)cam_pos->x,
+        (float)cam_pos->y,
+        (float)cam_pos->z,
+        ToriDraw_AngleToRadians(cam->pitch),
+        ToriDraw_AngleToRadians(cam->yaw),
+        pass_w,
+        pass_h,
+        /* The camera's own projection, not an assumed one. The GPU used to
+         * project at a hardcoded scale of 512 while the rasterizer used
+         * whatever the layout computed — at this boot's viewport that is
+         * ~191, so the GPU drew the world 2.7x magnified about the viewport
+         * centre. Identical camera, identical scene, different size. */
+        (int)cam->projection_mode,
+        cam->projection_scale,
+        cam->fov_rpi2048,
+        cam->parallel_zoom16);
+}
 
-        if( renderer->z_buffer_enabled )
-            GL3ZB_ApplyProjectionDepth(renderer, cam);
-    }
-    upload_world_ubo(renderer, renderer->view, renderer->proj);
+/* The pass's uniforms (see upload_world_ubo for `depth_mode`), its atlas, and
+ * the per-frame groups emptied. */
+void
+gl3_begin_3d_finish(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    float depth_mode)
+{
+    upload_world_ubo(renderer, renderer->view, renderer->proj, depth_mode);
 
     if( trspk_atlas_is_dirty(&renderer->atlas) )
         gl3_upload_atlas_texture(renderer);
@@ -3351,24 +3760,499 @@ gl3_ev_begin_3d(
     }
 }
 
+/* TORIRSRC_WORLD_HOLD: the held world picture, on the rectangle the pass's
+ * BEGIN_3D opened (cur_3d), in the target's GL pixels. */
 static void
-gl3_ev_batch3d_clear(
-    struct ToriRS_GL3* renderer,
+gl3_ev_world_hold(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
-    (void)command;
+    const struct ToriDraw_ViewPort* vp = &renderer->cur_3d.view_port;
+    const int vp_w = vp->width > 0 ? vp->width : renderer->width;
+    const int vp_h = vp->height > 0 ? vp->height : renderer->height;
+    int rect[4];
 
-    if( !renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+    assert(command->kind == TORIRSRC_WORLD_HOLD);
+    trspk_logical_rect_to_framebuffer(
+        vp->x_center - vp_w / 2,
+        vp->y_center - vp_h / 2,
+        vp_w,
+        vp_h,
+        renderer->height,
+        renderer->lb_x,
+        renderer->lb_y,
+        renderer->lb_w,
+        renderer->lb_h,
+        renderer->width,
+        renderer->height,
+        &rect[0],
+        &rect[1],
+        &rect[2],
+        &rect[3]);
+    gl3_flush_2d_batch(renderer);
+    if( command->u.world_hold.op == TORIRS_WORLD_HOLD_KEEP )
+        platform_gl_world_hold_keep(&renderer->world_hold, rect[0], rect[1], rect[2], rect[3]);
+    else if( command->u.world_hold.op == TORIRS_WORLD_HOLD_DRAW )
+        platform_gl_world_hold_draw(&renderer->world_hold, rect[0], rect[1], rect[2], rect[3]);
+    else if( command->u.world_hold.op == TORIRS_WORLD_HOLD_DROP )
+        platform_gl_world_hold_release(&renderer->world_hold);
+}
+
+static void
+gl3_ev_begin_3d(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    int rect[4];
+    gl3_begin_3d_viewport(renderer, command, rect);
+    if( renderer->z_buffer_enabled )
+        GL3ZB_BeginPass(renderer, rect[0], rect[1], rect[2], rect[3]);
+    gl3_begin_3d_matrices(renderer);
+    if( renderer->z_buffer_enabled )
+        GL3ZB_ApplyProjectionDepth(renderer, &renderer->cur_3d.camera);
+    gl3_begin_3d_finish(renderer, renderer->z_buffer_enabled ? 1.0f : 0.0f);
+}
+
+static void
+gl3_bake_pose_vertices_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t base,
+    struct ToriDraw_ModelHandle model_handle,
+    const struct ToriDraw_Position* world_position);
+
+static void
+gl3_zone_projector_drop(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int record);
+
+void
+gl3_world_record_count(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriDraw_ModelHandle model)
+{
+    if( renderer->dbg_timing.on )
+        renderer->dbg_timing.add_faces += (uint32_t)trspk_toridraw_face_count(model);
+}
+
+/* ---- the bake's back end (core/trspk_bake.h) ------------------------ */
+
+/* The performance counter in microseconds, without the multiply overflowing
+ * on a counter that ticks in nanoseconds. */
+static uint64_t
+gl3_bake_now_us(void* ctx)
+{
+    uint64_t const freq = SDL_GetPerformanceFrequency();
+    uint64_t const now = SDL_GetPerformanceCounter();
+    (void)ctx;
+    return now / freq * 1000000u + now % freq * 1000000u / freq;
+}
+
+static void
+gl3_bake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
+{
+    (void)ctx;
+    TORI_TELEM_LINE(BAKE_PROFILE, "gl3_world: %s %s\n", kind, json);
+}
+
+#if TORIRS_BAKE_PROFILING
+/* BAKE_PROFILING only: the GPU and driver the profile was taken on. */
+static char const*
+gl3_bake_device(void* ctx)
+{
+    (void)ctx;
+    return (char const*)glGetString(GL_RENDERER);
+}
+#endif
+
+/* ---- THE ZONED WORLD's back end (core/trspk_zone.h) ------------------------ */
+
+/* A zone's buffer: `vertices` world vertices of GL storage, contents
+ * undefined, with its vertex array (and a Post-TFA handle's projector view of
+ * it), the element buffer attached to each. Its name for the bake is its
+ * entry here + 1; 0 without a context (the zone stays queued). Only zones
+ * ask: the retained group keeps its own buffer (gl3_upload_group), so no
+ * page buffer is ever asked for. */
+static uint32_t
+gl3_bake_buffer_create(
+    void* ctx,
+    uint32_t vertices,
+    bool zone)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct GL3ZoneBuffer* entry;
+    uint32_t name;
+    GLenum error;
+    (void)zone; /* the assert alone reads it under NDEBUG */
+    assert(zone);
+    assert(vertices > 0u);
+    if( !renderer->gl_context )
+        return 0u;
+    name = trspk_slots_take(&renderer->zone_buffers);
+    entry = (struct GL3ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
+    while( glGetError() != GL_NO_ERROR )
+        ; /* drain, so the check below is about this buffer */
+    glGenBuffers(1, &entry->vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, entry->vbo);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)((size_t)vertices * renderer->vertex_size), NULL, GL_STATIC_DRAW);
+    error = glGetError();
+    if( error != GL_NO_ERROR )
+    {
+        fprintf(stderr, "gl3_zone: buffer of %u vertices refused: glGetError 0x%x\n", vertices, (unsigned)error);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glDeleteBuffers(1, &entry->vbo);
+        trspk_slots_put(&renderer->zone_buffers, name);
+        return 0u;
+    }
+    entry->vertices = vertices;
+    glGenVertexArrays(1, &entry->vao);
+    glBindVertexArray(entry->vao);
+    bind_vbo_attribs(renderer, entry->vbo, renderer->vertex_format);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
+    glBindVertexArray(0);
+    if( renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+    {
+        glGenVertexArrays(1, &entry->projector_vao);
+        glBindVertexArray(entry->projector_vao);
+        bind_vbo_attribs(renderer, entry->vbo, TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
+        glBindVertexArray(0);
+    }
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    return name;
+}
+
+static void
+gl3_bake_buffer_delete(
+    void* ctx,
+    uint32_t buffer)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct GL3ZoneBuffer* entry = (struct GL3ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, buffer);
+    assert(entry->vbo);
+    if( entry->vao )
+        glDeleteVertexArrays(1, &entry->vao);
+    if( entry->projector_vao )
+        glDeleteVertexArrays(1, &entry->projector_vao);
+    glDeleteBuffers(1, &entry->vbo);
+    trspk_slots_put(&renderer->zone_buffers, buffer);
+}
+
+/* One record of a zone into the scratch, by the renderer's record bake
+ * (zone_record_bake), at its zone-local position. */
+static void
+gl3_bake_zone_record(
+    void* ctx,
+    uint32_t part,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    /* Every handle names its bake when it is made. */
+    assert(renderer->zone_record_bake);
+    renderer->zone_record_bake(renderer, part, record, vbo, triangles, vertex_base);
+}
+
+/* A part's scratch into its buffer, whole: a run a
+ * scratch page, all in this one call. The buffer was never drawn from (a zone
+ * is immutable), so nothing in flight reads what this writes. */
+static bool
+gl3_bake_zone_upload(
+    void* ctx,
+    uint32_t buffer,
+    const struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t end)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct GL3ZoneBuffer const* entry;
+    GLenum error;
+    assert(vbo);
+    if( !renderer->gl_context )
+        return false;
+    entry = (struct GL3ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, buffer);
+    assert(entry->vbo);
+    assert(end <= entry->vertices);
+    assert(vbo->stride == renderer->vertex_size);
+    while( glGetError() != GL_NO_ERROR )
+        ; /* drain, so the check below is about this upload */
+    glBindBuffer(GL_ARRAY_BUFFER, entry->vbo);
+    for( uint32_t from = first; from < end; )
+    {
+        uint32_t const run = trspk_vbo_run(vbo, from, end);
+        glBufferSubData(GL_ARRAY_BUFFER, (GLintptr)((size_t)from * vbo->stride), (GLsizeiptr)((size_t)run * vbo->stride),
+            trspk_vbo_at(vbo, from));
+        from += run;
+    }
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    error = glGetError();
+    if( error != GL_NO_ERROR )
+    {
+        fprintf(stderr, "gl3_zone: upload of %u vertices refused: glGetError 0x%x\n", end - first, (unsigned)error);
+        return false;
+    }
+    if( renderer->dbg_timing.on )
+        renderer->dbg_timing.zone_upload_bytes += (uint64_t)(end - first) * vbo->stride;
+    return true;
+}
+
+/* The elements of zone `zone`'s records go: their face classes, which are kept
+ * by element (an id is the next element's to reuse). */
+static void
+gl3_bake_zone_unbound(
+    void* ctx,
+    uint32_t zone)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct TRSPK_ZoneTable const* table = renderer->bake.zones;
+    struct TRSPK_Zone const* z = trspk_zone_get(table, zone);
+    for( uint32_t i = 0u; i < z->record_count; i++ )
+        if( trspk_zone_record(table, z->records[i])->element_id >= 0 )
+            GL3ZB_ForgetElement(renderer, trspk_zone_record(table, z->records[i])->element_id);
+}
+
+/* Zone `zone`'s records are about to go, or to be baked again: a Post-TFA
+ * record's projector run goes (keyed by record), and the depth pass's face
+ * classes of the elements its records still name (that cache is keyed by
+ * element and classifies again on the next draw; a record unbound at a
+ * WORLD_CLEAR names none, its element's classes went there). */
+static void
+gl3_bake_zone_dropped(
+    void* ctx,
+    uint32_t zone)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
+    gl3_bake_zone_unbound(ctx, zone);
+    for( uint32_t i = 0u; i < z->record_count; i++ )
+        gl3_zone_projector_drop(renderer, z->records[i]);
+}
+
+/* The retained group's poses go; the tracks stay (core/trspk_zone.h THE
+ * ANCHOR). */
+static void
+gl3_bake_poses_moved(void* ctx)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    trspk_pose_table_clear(&renderer->poses);
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+        trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
+}
+
+/* TORIRS_REBUILD_TIMING: one line a window presented ("present": its zones,
+ * those up, those sent for it, the uploads and bytes of those, frames from
+ * the first ZONE_BEGIN) and one when it is whole ("whole"). */
+static void
+gl3_bake_zone_window(
+    void* ctx,
+    char const* what,
+    const struct TRSPK_ZoneWindowStats* stats)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    char line[512];
+    if( !renderer->dbg_timing.on )
         return;
+    trspk_zone_window_text(line, sizeof(line), stats, trspk_zone_gpu_bytes(renderer->bake.zones, renderer->vertex_size));
+    TORI_TELEM_LINE(REBUILD_TIMING, "gl3_zone: %s %s\n", what, line);
+}
+
+void
+gl3_zone_record_bake_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t part,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_ZoneRecord const* baking;
+    assert(renderer);
+    (void)part;
+    baking = trspk_zone_record(renderer->bake.zones, record);
+    gl3_bake_pose_vertices_os1(renderer, vbo, triangles, vertex_base, baking->model, &baking->position);
+    gl3_world_record_count(renderer, baking->model);
+}
+
+bool
+gl3_zone_place(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    int face_count,
+    uint32_t* out_binding,
+    uint32_t* out_vertex_base,
+    int* out_record)
+{
+    struct TRSPK_ZonePlacement placement;
+    assert(renderer);
+    assert(out_binding);
+    assert(out_vertex_base);
+    assert(out_record);
+    if( !trspk_zone_place(renderer->bake.zones, element_id, anim_index, pose_id, &placement) )
+        return false;
+    /* The zone does not describe the element as it is drawn now (its model
+     * has another face count): the other paths. */
+    if( placement.vertex_count != (uint32_t)face_count * 3u )
+        return false;
+    *out_binding = GL3_ZONE_BINDING + placement.part;
+    *out_vertex_base = placement.vertex_base;
+    *out_record = placement.record;
+    return true;
+}
+
+/* BATCH3D_MODEL_ADD: a record of the open zone (render/torirs_render.h), the
+ * element's rest pose (track 0, pose 0). */
+static void
+gl3_ev_zone_add(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    const struct ToriRS_RenderCommand_Batch* batch = &command->u.batch;
+    uint64_t const t0 = GL3_TICKS(renderer);
+    assert(command->kind == TORIRSRC_BATCH3D_MODEL_ADD);
+    trspk_zone_add_batch(&renderer->bake, batch, trspk_toridraw_face_count(batch->model));
+    if( renderer->dbg_timing.on )
+        renderer->dbg_timing.record_ticks += SDL_GetPerformanceCounter() - t0;
+}
+
+
+static void
+gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = renderer;
+    backend.now_us = gl3_bake_now_us;
+    backend.device = TRSPK_BAKE_PROF_HOOK(gl3_bake_device);
+    backend.report = gl3_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
+    /* The static world is zones (core/trspk_zone.h): a buffer each, baked
+     * zone-local, the window presented the only swap. The retained group
+     * keeps its own buffer (gl3_upload_group): no page buffer is asked for. */
+    backend.buffer_create = gl3_bake_buffer_create;
+    backend.buffer_delete = gl3_bake_buffer_delete;
+    backend.zone_bake = gl3_bake_zone_record;
+    backend.zone_upload = gl3_bake_zone_upload;
+    backend.zone_dropped = gl3_bake_zone_dropped;
+    backend.zone_unbound = gl3_bake_zone_unbound;
+    backend.poses_moved = gl3_bake_poses_moved;
+    backend.zone_window = gl3_bake_zone_window;
+    /* gpu_world_cap_bytes stays 0: no GPU cap. */
+    memset(&caps, 0, sizeof(caps));
+    caps.vertex_bytes = renderer->vertex_size;
+    caps.page_vertex_bytes = renderer->group_vertex_size;
+    caps.layout = renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA
+                      ? "i16x4 un8x4 i16x2 (common) / i16x4 un8x4 i16x4 i16x4 i16x2 (projector), DYNAMIC (native GL)"
+                      : "f32 attributes only, DYNAMIC (native GL)";
+    caps.zone_format = renderer->vertex_format;
+    trspk_slots_init(&renderer->zone_buffers, sizeof(struct GL3ZoneBuffer));
+    trspk_bake_init(&renderer->bake, &backend, caps);
+}
+
+void
+gl3_bake_frame(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    const struct GL3FrameState* state)
+{
+    uint64_t const freq = SDL_GetPerformanceFrequency();
+    uint64_t const start = state->t_render_start;
+    trspk_bake_drawn(&gl3->bake, start / freq * 1000000u + start % freq * 1000000u / freq);
+}
+
+/* Entry `index` of a projector table, the table grown (zeroed) to hold it. */
+static struct GL3WorldProjector*
+gl3_projector_table_slot(
+    struct GL3WorldProjector** table,
+    uint32_t* cap,
+    uint32_t index)
+{
+    if( index >= *cap )
+    {
+        uint32_t grown_cap = *cap ? *cap : 1024u;
+        struct GL3WorldProjector* grown;
+        while( grown_cap <= index )
+            grown_cap *= 2u;
+        grown = (struct GL3WorldProjector*)ToriMem_Realloc(
+            ToriMem_Renderer(), *table, (size_t)grown_cap * sizeof(*grown));
+        assert(grown);
+        memset(grown + *cap, 0, (size_t)(grown_cap - *cap) * sizeof(*grown));
+        *table = grown;
+        *cap = grown_cap;
+    }
+    return &(*table)[index];
+}
+
+struct GL3WorldProjector*
+gl3_zone_projector_slot(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int record)
+{
+    assert(renderer);
+    assert(record >= 0);
+    return gl3_projector_table_slot(&renderer->zone_projectors, &renderer->zone_projector_cap, (uint32_t)record);
+}
+
+const struct GL3WorldProjector*
+gl3_zone_projector_of(
+    const struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int record)
+{
+    assert(renderer);
+    assert(record >= 0);
+    if( (uint32_t)record >= renderer->zone_projector_cap || renderer->zone_projectors[record].faces == 0u )
+        return NULL;
+    return &renderer->zone_projectors[record];
+}
+
+/* A zone record's projector run forgotten (its rank freed): the record is
+ * baked again, or goes. */
+static void
+gl3_zone_projector_drop(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int record)
+{
+    struct GL3WorldProjector* projector;
+    if( (uint32_t)record >= renderer->zone_projector_cap )
+        return;
+    projector = &renderer->zone_projectors[record];
+    ToriMem_Free(ToriMem_Renderer(), projector->rank);
+    memset(projector, 0, sizeof(*projector));
+}
+
+/*
+ * WORLD_CLEAR (render/torirs_render.h): view 0's static pool was cleared, so its
+ * retained per-element models go -- the pose table, the announced tracks, the
+ * retained group's pages. Its zones went by their own events; with scene_reset
+ * any left go too.
+ */
+static void
+gl3_ev_world_clear(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    assert(command->kind == TORIRSRC_WORLD_CLEAR);
+    trspk_zone_world_clear(&renderer->bake, command->u.world_clear.scene_reset);
 
     trspk_pose_table_clear(&renderer->poses);
-    gl3_reset_model_group(&renderer->groups[TRSPK_VBO_GROUP_STATIC]);
+    trspk_anim_track_forget_all(&renderer->anim_tracks);
+    /* Its pages too (trspk_modelarena_release): the next region is made of
+     * them. */
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+        trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
     gl3_release_gpu_mesh_buffers(renderer);
 }
 
 static void
 gl3_ev_model_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     assert(command->kind == TORIRSRC_MODEL_UNLOAD || command->kind == TORIRSRC_ANIM_UNLOAD);
@@ -3376,13 +4260,17 @@ gl3_ev_model_unload(
     const int element_id = command->u.model_load.element_id;
     trspk_modelarena_unload_element(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena, element_id);
     trspk_pose_table_remove_element(&renderer->poses, element_id);
+    trspk_anim_track_forget_element(&renderer->anim_tracks, element_id);
     GL3ZB_ForgetElement(renderer, element_id);
+    /* A zone's record of it is drawn no more (core/trspk_zone.h: a runtime
+     * change hides its record; the replacement is drawn the retained way). */
+    trspk_zone_hide(&renderer->bake, element_id);
 }
 
 /** Ensure `tex_id` is resident in the atlas. Returns the atlas slot, or -1. */
 static int
 gl3_ensure_texture(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int tex_id)
 {
     struct ToriDraw_Texture* tex;
@@ -3411,12 +4299,159 @@ gl3_ensure_texture(
             NULL) )
         return -1;
     renderer->tex_resident[slot] = 1u;
+    gl3_texture_slot_land(renderer, slot, tex);
     return slot;
 }
 
+uint32_t
+gl3_texture_cell(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int tex_id)
+{
+    if( tex_id < 0 )
+        return 0u;
+    /* Loaded now when the scene has it; the slot is the id's either way. */
+    (void)gl3_ensure_texture(renderer, tex_id);
+    if( tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY || renderer->tex_slot_of_id[tex_id] < 0 )
+        return 0u;
+    return (uint32_t)renderer->tex_slot_of_id[tex_id] + 1u;
+}
+
+/*
+ * One face of a model pose, ready to write: baked, its texture made resident
+ * and encoded, its triangle's draw config set, and its rev-241 depth bias.
+ * False: the face has nothing to bake. Every GL3 world bake runs its faces
+ * through this and writes them in its own vertex.
+ */
+bool
+gl3_bake_face(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    struct TRSPK_Triangles* triangles,
+    uint32_t base,
+    struct TRSPK_ToriDrawBakeFaceVerts* face,
+    float* out_depth_bias)
+{
+    if( !trspk_toridraw_bake_face_handle(
+            model_handle, face_index, placement, renderer->scene, true,
+            TRSPK_BAKE_COLOR_FLOAT, face) )
+        return false;
+    {
+        int const slot = gl3_ensure_texture(renderer, face->tex_id);
+        face->tex_id_encoded = trspk_encode_vertex_tex_id(
+            slot, face->tex_cutout, (int)renderer->tex_cap);
+    }
+
+    trspk_triangles_set(triangles, (base / 3u) + face_index, TRSPK_TRIANGLES_ATLAS);
+
+    /* The rev-241 depth buffer keys a face at its camera depth less
+     * twice this [class174.field2408]: a floor glow or a sword's shadow
+     * authored on the ground wins the floor by it. */
+    *out_depth_bias = 0.0f;
+    if( ToriDraw_ModelKindIsFull(model_handle.kind) &&
+        model_handle.u.model.model->face_z_offsets )
+        *out_depth_bias = 2.0f * (float)model_handle.u.model.model->face_z_offsets[face_index];
+    return true;
+}
+
+/*
+ * Write one model pose, three os1 vertices per face, into `vbo` at `base`, and
+ * its triangles' draw config into `triangles`. The storage is the caller's: a
+ * slot of an arena group, or a zone's scratch at a record's base.
+ */
+static void
+gl3_bake_pose_vertices_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t base,
+    struct ToriDraw_ModelHandle model_handle,
+    const struct ToriDraw_Position* world_position)
+{
+    const uint32_t tri_count = (uint32_t)trspk_toridraw_face_count(model_handle);
+    assert(renderer->scene);
+    assert(vbo);
+    assert(triangles);
+    assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1);
+
+    /* Resolved once for the model, not once per corner. */
+    struct TRSPK_WorldPlacement placement;
+    trspk_toridraw_placement_init(&placement, world_position);
+
+    for( uint32_t face_index = 0; face_index < tri_count; face_index++ )
+    {
+        const uint32_t vi = base + face_index * 3u;
+        struct TRSPK_ToriDrawBakeFaceVerts face;
+        float depth_bias;
+        if( !gl3_bake_face(
+                renderer, model_handle, face_index, &placement, triangles, base, &face,
+                &depth_bias) )
+            continue;
+        gl3_write_vertex_os1(
+            vbo, vi + 0u, face.wx_a, face.wy_a, face.wz_a, face.color_a, face.uv.u1, face.uv.v1,
+            face.tex_id_encoded, face.uv_mode, depth_bias);
+        gl3_write_vertex_os1(
+            vbo, vi + 1u, face.wx_b, face.wy_b, face.wz_b, face.color_b, face.uv.u2, face.uv.v2,
+            face.tex_id_encoded, face.uv_mode, depth_bias);
+        gl3_write_vertex_os1(
+            vbo, vi + 2u, face.wx_c, face.wy_c, face.wz_c, face.color_c, face.uv.u3, face.uv.v3,
+            face.tex_id_encoded, face.uv_mode, depth_bias);
+    }
+    trspk_vbo_mark_dirty_range(vbo, base, tri_count * 3u);
+}
+
+/* An arena slot for one pose of `face_count` faces, the pose's old slot
+ * released first when it goes in the pose table. Its vertex base, or
+ * UINT32_MAX when there is none to give. */
+uint32_t
+gl3_arena_reserve(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3ModelGroup* g,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    int face_count,
+    bool update_pose_table)
+{
+    int arena_pose_id;
+    assert(g->arena);
+    assert(g->vbo_cpu);
+    if( face_count <= 0 )
+        return UINT32_MAX;
+    if( anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 ||
+        pose_id > (INT_MAX - anim_index) / TRSPK_POSE_TRACK_COUNT )
+        return UINT32_MAX;
+    arena_pose_id = pose_id * TRSPK_POSE_TRACK_COUNT + anim_index;
+
+    if( update_pose_table )
+        trspk_pose_replace(&renderer->poses, g->arena, element_id, anim_index, pose_id);
+    const uint32_t slot_index =
+        trspk_modelarena_load(g->arena, element_id, arena_pose_id, (uint32_t)face_count * 3u);
+    const struct TRSPK_ModelSlot* model_slot = trspk_modelarena_get(g->arena, slot_index);
+    if( !model_slot )
+        return UINT32_MAX;
+    return model_slot->vertex_base;
+}
+
+/* The baked pose at `base` into the pose table, when it goes there. */
+void
+gl3_arena_commit(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t base,
+    bool update_pose_table)
+{
+    if( update_pose_table )
+        trspk_pose_table_set(&renderer->poses, element_id, anim_index, pose_id, base);
+}
+
 static uint32_t
-gl3_bake_into_arena(
-    struct ToriRS_GL3* renderer,
+gl3_bake_into_arena_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3ModelGroup* g,
     int element_id,
     int anim_index,
@@ -3425,109 +4460,113 @@ gl3_bake_into_arena(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
-    int face_count_faces;
-    assert(g->arena && g->vbo_cpu);
-    face_count_faces = trspk_toridraw_face_count(model_handle);
-    if( face_count_faces <= 0 )
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
+    uint32_t const base = gl3_arena_reserve(
+        renderer, g, element_id, anim_index, pose_id, trspk_toridraw_face_count(model_handle),
+        update_pose_table);
+    if( base == UINT32_MAX )
         return UINT32_MAX;
-    struct ToriDraw_Scene* ctx = renderer->scene;
-    assert(ctx);
-    const uint32_t vert_count = (uint32_t)face_count_faces * 3u;
-    const uint32_t tri_count = (uint32_t)face_count_faces;
-
-    int arena_pose_id;
-    if( anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 ||
-        pose_id > (INT_MAX - anim_index) / TRSPK_POSE_TRACK_COUNT )
-        return UINT32_MAX;
-    arena_pose_id = pose_id * TRSPK_POSE_TRACK_COUNT + anim_index;
-
-    uint32_t slot_index = TRSPK_MODELSLOT_NULL_IDX;
-
-    if( update_pose_table )
-    {
-        const uint32_t existing_slot = trspk_modelarena_find(g->arena, element_id, arena_pose_id);
-        if( existing_slot != TRSPK_MODELSLOT_NULL_IDX )
-            trspk_modelarena_unload(g->arena, existing_slot);
-        slot_index = trspk_modelarena_load(g->arena, element_id, arena_pose_id, vert_count);
-    }
-    else
-    {
-        slot_index = trspk_modelarena_load(g->arena, element_id, arena_pose_id, vert_count);
-    }
-
-    const struct TRSPK_ModelSlot* model_slot = trspk_modelarena_get(g->arena, slot_index);
-    if( !model_slot )
-        return UINT32_MAX;
-
-    const uint32_t base = model_slot->vertex_base;
-
-    for( uint32_t face_index = 0; face_index < tri_count; face_index++ )
-    {
-        const uint32_t vi = base + face_index * 3u;
-        struct TRSPK_ToriDrawBakeFaceVerts face;
-        if( !trspk_toridraw_bake_face_handle(
-                model_handle, face_index, world_position, ctx, true, &face) )
-            continue;
-        {
-            int const slot = gl3_ensure_texture(renderer, face.tex_id);
-            face.tex_id_encoded = trspk_encode_vertex_tex_id(
-                slot, face.tex_cutout, (int)renderer->tex_cap);
-        }
-
-        trspk_triangles_set(&g->triangles, (base / 3u) + face_index, TRSPK_TRIANGLES_ATLAS);
-
-        gl3_write_vertex_opengl3(
-            g->vbo_cpu,
-            vi + 0u,
-            face.wx_a,
-            face.wy_a,
-            face.wz_a,
-            face.color_a,
-            face.uv.u1,
-            face.uv.v1,
-            face.tex_id_encoded,
-            face.uv_mode);
-        gl3_write_vertex_opengl3(
-            g->vbo_cpu,
-            vi + 1u,
-            face.wx_b,
-            face.wy_b,
-            face.wz_b,
-            face.color_b,
-            face.uv.u2,
-            face.uv.v2,
-            face.tex_id_encoded,
-            face.uv_mode);
-        gl3_write_vertex_opengl3(
-            g->vbo_cpu,
-            vi + 2u,
-            face.wx_c,
-            face.wy_c,
-            face.wz_c,
-            face.color_c,
-            face.uv.u3,
-            face.uv.v3,
-            face.tex_id_encoded,
-            face.uv_mode);
-    }
-
-    if( update_pose_table )
-        trspk_pose_table_set(&renderer->poses, element_id, anim_index, pose_id, base);
-
+    gl3_bake_pose_vertices_os1(renderer, g->vbo_cpu, &g->triangles, base, model_handle, &placed);
+    gl3_arena_commit(renderer, element_id, anim_index, pose_id, base, update_pose_table);
     return base;
 }
 
+/*
+ * One pose of an announced track, as a model of its own: the model's bind
+ * pose copied and posed to `frame`. Exactly what ANIM_LOAD baked for every
+ * frame up front before poses were baked on first draw. The caller bakes it
+ * and frees it (ToriDraw_ModelFree).
+ */
+struct ToriDraw_Model*
+gl3_track_pose_copy(
+    struct ToriDraw_Model* source,
+    struct ToriDraw_Animation* animation,
+    int frame)
+{
+    struct ToriDraw_SkeletalAnim* skeletal = animation->skeletal;
+    struct ToriDraw_Model* baked = ToriDraw_ModelCopy(source);
+    assert(baked);
+    const struct ToriDraw_ModelCold* source_bind = ToriDraw_ModelColdRead(source);
+
+    if( source_bind->original_vertices_x && source_bind->original_vertices_y &&
+        source_bind->original_vertices_z && baked->vertex_count == source->vertex_count )
+    {
+        size_t vertex_bytes = (size_t)baked->vertex_count * sizeof(*baked->vertices_x);
+        memcpy(baked->vertices_x, source_bind->original_vertices_x, vertex_bytes);
+        memcpy(baked->vertices_y, source_bind->original_vertices_y, vertex_bytes);
+        memcpy(baked->vertices_z, source_bind->original_vertices_z, vertex_bytes);
+    }
+    if( baked->face_alphas && source_bind->original_face_alphas &&
+        baked->face_count == source->face_count )
+        memcpy(
+            baked->face_alphas,
+            source_bind->original_face_alphas,
+            (size_t)baked->face_count * sizeof(*baked->face_alphas));
+    ToriDraw_ModelCaptureOriginalVertices(baked);
+    const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(baked);
+    bool posed = false;
+    if( skeletal )
+    {
+        int skeletal_frame = frame < skeletal->frame_count ? frame : 0;
+        if( skeletal->frame_count > 0 && ToriDraw_SkeletalTrackBaked(&skeletal->palette) && skin->animaya_vertex_count > 0 &&
+            skin->animaya_group_counts && skin->animaya_groups && skin->animaya_scales )
+        {
+            ToriDraw_ModelAnimateSkeletal(baked, skeletal, skeletal_frame);
+            posed = true;
+        }
+    }
+    else if( animation->frames[frame].length > 0 )
+    {
+        ToriDraw_ModelAnimateFrame(baked, animation->base, &animation->frames[frame]);
+        posed = true;
+    }
+    /* Every pose that DID run has already re-applied the model's
+     * post-animation resize; the rest pose is the one path that has not,
+     * and it still has to be baked at render scale. */
+    if( !posed )
+        ToriDraw_ModelApplyPostTransforms(baked);
+    return baked;
+}
+
+/* One pose of an announced track into the static arena. */
+static void
+gl3_bake_track_pose_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int element_id,
+    int anim_index,
+    int frame,
+    struct ToriDraw_Model* source,
+    struct ToriDraw_Animation* animation,
+    const struct ToriDraw_Position* world_position)
+{
+    struct ToriDraw_Model* baked = gl3_track_pose_copy(source, animation, frame);
+    struct ToriDraw_ModelHandle baked_handle = {
+        .kind = TORIDRAWMK_MODEL,
+        .u.model.model = baked,
+    };
+    gl3_bake_into_arena_os1(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
+        element_id,
+        anim_index,
+        frame,
+        baked_handle,
+        world_position,
+        true);
+    ToriDraw_ModelFree(baked);
+}
+
+
 static void
 gl3_animation_track_unload(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int element_id,
     int anim_index)
 {
     struct TRSPK_ModelArena* arena;
 
-    if( !renderer || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return;
+    assert(renderer);
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
     if( !arena )
         return;
@@ -3541,11 +4580,12 @@ gl3_animation_track_unload(
     }
     trspk_pose_table_remove_track(&renderer->poses, element_id, anim_index);
     GL3ZB_ForgetTrack(renderer, element_id, anim_index);
+    trspk_anim_track_forget(&renderer->anim_tracks, element_id, anim_index);
 }
 
 static void
 gl3_ev_anim_load(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     assert(command->kind == TORIRSRC_ANIM_LOAD);
@@ -3560,7 +4600,7 @@ gl3_ev_anim_load(
     if( !animation || animation->frame_count <= 0 ||
         (!skeletal && (!animation->base || !animation->frames)) ||
         anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT ||
-        base_handle->kind != TORIDRAWMK_MODEL ||
+        !ToriDraw_ModelKindIsFull(base_handle->kind) ||
         !base_handle->u.model.model )
         return;
 
@@ -3569,69 +4609,47 @@ gl3_ev_anim_load(
     /* Pose keys do not carry a sequence id.  Clear the old track so frame zero
      * cannot keep resolving to MODEL_LOAD's rest pose and a shorter replacement
      * cannot serve stale tail frames. */
+    uint64_t const t_scan = GL3_TICKS(renderer);
     gl3_animation_track_unload(renderer, element_id, anim_index);
+    /* A zone's record of it is drawn no more (core/trspk_zone.h: a runtime
+     * change hides its record; the replacement is drawn the retained way). */
+    trspk_zone_hide(&renderer->bake, element_id);
+    if( renderer->dbg_timing.on )
+        renderer->dbg_timing.anim_scan_ticks += SDL_GetPerformanceCounter() - t_scan;
 
-    for( int frame = 0; frame < animation->frame_count; frame++ )
-    {
-        struct ToriDraw_Model* baked = ToriDraw_ModelCopy(source);
-        assert(baked);
-
-        if( source->original_vertices_x && source->original_vertices_y &&
-            source->original_vertices_z && baked->vertex_count == source->vertex_count )
-        {
-            size_t vertex_bytes =
-                (size_t)baked->vertex_count * sizeof(*baked->vertices_x);
-            memcpy(baked->vertices_x, source->original_vertices_x, vertex_bytes);
-            memcpy(baked->vertices_y, source->original_vertices_y, vertex_bytes);
-            memcpy(baked->vertices_z, source->original_vertices_z, vertex_bytes);
-        }
-        if( baked->face_alphas && source->original_face_alphas &&
-            baked->face_count == source->face_count )
-            memcpy(
-                baked->face_alphas,
-                source->original_face_alphas,
-                (size_t)baked->face_count * sizeof(*baked->face_alphas));
-        ToriDraw_ModelCaptureOriginalVertices(baked);
-        if( skeletal )
-        {
-            int skeletal_frame = frame < skeletal->frame_count ? frame : 0;
-            if( skeletal->frame_count > 0 && skeletal->matrices &&
-                baked->animaya_vertex_count > 0 && baked->animaya_group_counts &&
-                baked->animaya_groups && baked->animaya_scales )
-                ToriDraw_ModelAnimateSkeletal(baked, skeletal, skeletal_frame);
-        }
-        else if( animation->frames[frame].length > 0 )
-            ToriDraw_ModelAnimateFrame(baked, animation->base, &animation->frames[frame]);
-
-        struct ToriDraw_ModelHandle baked_handle = {
-            .kind = TORIDRAWMK_MODEL,
-            .u.model.model = baked,
-        };
-        gl3_bake_into_arena(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
-            element_id,
-            anim_index,
-            frame,
-            baked_handle,
-            world_position,
-            true);
-
-        ToriDraw_ModelFree(baked);
-    }
+    /* Announced, not baked: each pose is baked the first time a draw asks
+     * for it (gl3_ev_model_draw -> gl3_bake_track_pose_os1). */
+    trspk_anim_track_announce(
+        &renderer->anim_tracks, element_id, anim_index, source, animation, world_position);
 }
 
-static void
-gl3_ev_model_load(
-    struct ToriRS_GL3* renderer,
+/* What a MODEL_LOAD replaces: every pose the element had, its tracks, its
+ * depth-pass materials and its zone record (hidden). */
+void
+gl3_model_load_forget(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int element_id)
+{
+    trspk_modelarena_unload_element(
+        renderer->groups[TRSPK_VBO_GROUP_STATIC].arena, element_id);
+    trspk_pose_table_remove_element(&renderer->poses, element_id);
+    trspk_anim_track_forget_element(&renderer->anim_tracks, element_id);
+    GL3ZB_ForgetElement(renderer, element_id);
+    /* A zone's record of it is drawn no more (core/trspk_zone.h: a runtime
+     * change hides its record; the replacement is drawn the retained way). */
+    trspk_zone_hide(&renderer->bake, element_id);
+}
+
+void
+gl3_model_load_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     int element_id;
     assert(command->kind == TORIRSRC_MODEL_LOAD);
     element_id = command->u.model_load.element_id;
-    trspk_modelarena_unload_element(
-        renderer->groups[TRSPK_VBO_GROUP_STATIC].arena, element_id);
-    trspk_pose_table_remove_element(&renderer->poses, element_id);
-    GL3ZB_ForgetElement(renderer, element_id);
-    gl3_bake_into_arena(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
+    gl3_model_load_forget(renderer, element_id);
+    gl3_bake_into_arena_os1(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
         element_id,
         0,
         0,
@@ -3640,93 +4658,16 @@ gl3_ev_model_load(
         true);
 }
 
+/* The pick for a model whose projection is on the scene's bench. */
 static void
-gl3_ev_batch3d_begin(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
+gl3_pick_test(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Model const* mcmd)
 {
-    (void)renderer;
-    (void)command;
-}
-
-static void
-gl3_ev_batch3d_model_add(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
-{
-    assert(command->kind == TORIRSRC_BATCH3D_MODEL_ADD);
-    trspk_modelarena_unload_element(
-        renderer->groups[TRSPK_VBO_GROUP_STATIC].arena,
-        command->u.batch.element_id);
-    trspk_pose_table_remove_element(&renderer->poses, command->u.batch.element_id);
-    gl3_bake_into_arena(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
-        command->u.batch.element_id,
-        0,
-        command->u.batch.pose_id,
-        command->u.batch.model,
-        &command->u.batch.world_position,
-        true);
-}
-
-static void
-gl3_ev_batch3d_anim_add(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
-{
-    assert(command->kind == TORIRSRC_BATCH3D_ANIM_ADD);
-    gl3_bake_into_arena(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
-        command->u.batch.element_id,
-        command->u.batch.anim_index,
-        command->u.batch.pose_id,
-        command->u.batch.model,
-        &command->u.batch.world_position,
-        true);
-}
-
-static void
-gl3_ev_batch3d_end(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
-{
-    (void)command;
-
-    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
-        trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
-}
-
-static void
-gl3_ev_model_draw(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
-{
-    struct ToriRS_RenderCommand_Model const* mcmd = &command->u.model;
-    struct ToriDraw_Position position;
-    int anim_index;
-    int pose_id;
-    uint32_t group = TRSPK_VBO_GROUP_STATIC;
-    uint32_t vertex_base = 0u;
-    struct ToriDraw_Scene* ctx;
-    assert(command->kind == TORIRSRC_DRAW_MODEL);
-    if( !renderer->has_3d || !renderer->ibo_chain )
-        return;
-    if( mcmd->model.kind == TORIDRAWMK_NONE )
-        return;
-    ctx = renderer->scene;
-    assert(ctx);
-    if( mcmd->animation && mcmd->element_id >= 0 )
-        ToriDraw_SceneElementApplyAnimation(
-            ctx, mcmd->element_id, mcmd->anim_index == 0, mcmd->anim_frame);
-    position = mcmd->position;
-    if( ToriDraw_RenderModel1Project(
-            mcmd->model, ctx, &position, &renderer->cur_3d.view_port, &renderer->cur_3d.camera) !=
-        TORIDRAW_CULL_VISIBLE )
-        return;
-    /* Hittest before the face sort: the scene scratch holds this model's
-     * projection only until the next model projects, and a model whose faces
-     * all sort away must still pick. */
+    struct ToriDraw_Scene* ctx = renderer->scene;
     if( renderer->pick_enabled && mcmd->pickable && mcmd->element_id >= 0 &&
         (mcmd->pick_aabb
-             ? ToriDraw_ProjectedModelContainsAabb(ctx, renderer->pick_mouse_x, renderer->pick_mouse_y)
+             ? ToriDraw_ProjectedModelBoxHitTest(ctx, mcmd->model, &renderer->cur_3d.view_port, renderer->pick_mouse_x, renderer->pick_mouse_y)
          : mcmd->pick_terrain
              ? ToriDraw_ProjectedTileMouseHitTest(
                    ctx, mcmd->model, &renderer->cur_3d.view_port, renderer->pick_mouse_x,
@@ -3740,7 +4681,263 @@ gl3_ev_model_draw(
             mcmd->pick_terrain,
             mcmd->pick_tile_x,
             mcmd->pick_tile_z,
-            mcmd->pick_tile_level);
+            mcmd->pick_tile_level,
+            mcmd->pick_view);
+}
+
+/*
+ * A dynamic model from the pose pool, when the same model in the same pose at
+ * the same place was baked recently (render/trspk_pose_pool.h): its vertex
+ * base, or UINT32_MAX to bake it. `key` and `keyed` go on to gl3_dynamic_keep.
+ */
+uint32_t
+gl3_dynamic_reuse(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3ModelGroup* g,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    int anim_index,
+    int pose_id,
+    struct TRSPK_PoseKey* key,
+    bool* keyed)
+{
+    *keyed = trspk_pose_key_for_command(renderer->scene, mcmd, key);
+    if( *keyed && pose_id >= 0 && pose_id <= (INT_MAX - anim_index) / TRSPK_POSE_TRACK_COUNT )
+        return trspk_pose_pool_place(&renderer->pose_pool, key, g->arena, g->vbo_cpu,
+            &g->triangles, mcmd->element_id, pose_id * TRSPK_POSE_TRACK_COUNT + anim_index);
+    return UINT32_MAX;
+}
+
+/* A dynamic model just baked at `vertex_base` into the pose pool. */
+void
+gl3_dynamic_keep(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3ModelGroup* g,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    const struct TRSPK_PoseKey* key,
+    bool keyed,
+    uint32_t vertex_base)
+{
+    if( keyed && vertex_base != UINT32_MAX )
+        trspk_pose_pool_store(&renderer->pose_pool, key, g->vbo_cpu, &g->triangles, vertex_base,
+            (uint32_t)trspk_toridraw_face_count(mcmd->model) * 3u);
+}
+
+/* A dynamic model into this frame's arena, from the pose pool or baked. */
+static uint32_t
+gl3_bake_dynamic_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3ModelGroup* g,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    int anim_index,
+    int pose_id)
+{
+    struct TRSPK_PoseKey key;
+    bool keyed;
+    uint32_t vertex_base = gl3_dynamic_reuse(renderer, g, mcmd, anim_index, pose_id, &key, &keyed);
+    if( vertex_base != UINT32_MAX )
+        return vertex_base;
+    vertex_base = gl3_bake_into_arena_os1(
+        renderer, g, mcmd->element_id, anim_index, pose_id, mcmd->model, &mcmd->world_position, false);
+    gl3_dynamic_keep(renderer, g, mcmd, &key, keyed, vertex_base);
+    return vertex_base;
+}
+
+/*
+ * A draw's model up to the point a world pass takes over: false when there is
+ * nothing to draw (no 3D pass open, no model).
+ */
+bool
+gl3_model_draw_begin(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    struct ToriRS_RenderCommand_Model const* mcmd = &command->u.model;
+    assert(command->kind == TORIRSRC_DRAW_MODEL);
+    if( !renderer->has_3d || !renderer->ibo_chain )
+        return false;
+    if( mcmd->model.kind == TORIDRAWMK_NONE )
+        return false;
+    assert(renderer->scene);
+    return true;
+}
+
+/*
+ * A depth-buffered pass's cull and pick. The pass draws the baked vertices and
+ * lets the GPU test depth, so the software projection is wanted for the pick
+ * only (and a translucent model's face sort, which the submit projects for
+ * itself). The cylinder cull decides visibility without projecting a vertex
+ * and says whether the cursor could be on the model; only then -- or for a box
+ * pick, whose box can outgrow a small model -- is it projected. False: not
+ * visible. `projected`: the scene's bench holds this model's projection.
+ */
+bool
+gl3_model_cull_depth(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    bool* projected)
+{
+    struct ToriDraw_Scene* ctx = renderer->scene;
+    struct ToriDraw_Position position = mcmd->position;
+    bool const pick_wanted = renderer->pick_enabled && mcmd->pickable && mcmd->element_id >= 0;
+    bool cursor_inside = false;
+    *projected = false;
+    if( ToriDraw_RenderModel1CullPoint(
+            mcmd->model, ctx, &position, &renderer->cur_3d.view_port, &renderer->cur_3d.camera,
+            renderer->pick_mouse_x, renderer->pick_mouse_y,
+            pick_wanted && !mcmd->pick_aabb ? &cursor_inside : NULL) != TORIDRAW_CULL_VISIBLE )
+        return false;
+    if( pick_wanted && (mcmd->pick_aabb || cursor_inside) )
+    {
+        if( ToriDraw_RenderModel1ProjectWithTable(
+                mcmd->model, ctx, &position, &renderer->cur_3d.view_port,
+                &renderer->cur_3d.camera, renderer->kernel) != TORIDRAW_CULL_VISIBLE )
+            return false;
+        *projected = true;
+        gl3_pick_test(renderer, mcmd);
+    }
+    return true;
+}
+
+/* The pose a draw names: its track, clamped, and its frame (0 past the end). */
+void
+gl3_model_pose_ids(
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    int* out_anim_index,
+    int* out_pose_id)
+{
+    int anim_index = mcmd->anim_index;
+    int pose_id;
+    if( anim_index < 0 )
+        anim_index = 0;
+    else if( anim_index >= TRSPK_POSE_TRACK_COUNT )
+        anim_index = TRSPK_POSE_TRACK_COUNT - 1;
+    pose_id = mcmd->animation && mcmd->anim_frame >= 0 ? mcmd->anim_frame : 0;
+    if( mcmd->animation && mcmd->animation->frame_count > 0 &&
+        pose_id >= mcmd->animation->frame_count )
+        pose_id = 0;
+    *out_anim_index = anim_index;
+    *out_pose_id = pose_id;
+}
+
+/* The announced track a static draw's pose bakes from, or NULL to bake the
+ * draw's own model. */
+const struct TRSPK_AnimTrack*
+gl3_static_track(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    int anim_index,
+    int pose_id)
+{
+    struct TRSPK_AnimTrack const* track =
+        mcmd->animation && mcmd->element_id >= 0 && ToriDraw_ModelKindIsFull(mcmd->model.kind)
+            ? trspk_anim_track_match(&renderer->anim_tracks, mcmd->element_id, anim_index,
+                  mcmd->model.u.model.model, mcmd->animation)
+            : NULL;
+    if( track && pose_id < mcmd->animation->frame_count )
+        return track;
+    return NULL;
+}
+
+void
+gl3_lazy_bake_timed(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    uint64_t t0)
+{
+    if( renderer->dbg_timing.on )
+    {
+        renderer->dbg_timing.lazy_bake_ticks += SDL_GetPerformanceCounter() - t0;
+        renderer->dbg_timing.lazy_bakes++;
+        renderer->dbg_timing.lazy_faces += (uint32_t)trspk_toridraw_face_count(mcmd->model);
+    }
+}
+
+/*
+ * Where a draw's os1 vertices are: the frame's dynamic arena, a presented
+ * zone's buffer, or the static arena's pose table, baking the pose on the
+ * first draw that needs it. False: nowhere.
+ */
+bool
+gl3_model_vertices_os1(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_group,
+    uint32_t* out_vertex_base)
+{
+    if( mcmd->dynamic )
+    {
+        *out_group = TRSPK_VBO_GROUP_DYNAMIC;
+        *out_vertex_base = gl3_bake_dynamic_os1(
+            renderer, &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC], mcmd, anim_index, pose_id);
+        return *out_vertex_base != UINT32_MAX;
+    }
+    /* A record of a presented zone that is not up yet is not drawn this frame
+     * (core/trspk_bake.h). */
+    if( trspk_bake_hold(&renderer->bake, mcmd->element_id, anim_index, pose_id) )
+        return false;
+    /* A zone's record (core/trspk_zone.h): drawn from its zone's buffer, the
+     * zone's origin added as its binding is bound (gl3_bind_draw_binding). */
+    {
+        int record;
+        if( gl3_zone_place(renderer, mcmd->element_id, anim_index, pose_id, trspk_toridraw_face_count(mcmd->model),
+                out_group, out_vertex_base, &record) )
+        {
+            if( renderer->dbg_timing.on )
+                renderer->dbg_timing.world_hits++;
+            return true;
+        }
+    }
+    *out_group = TRSPK_VBO_GROUP_STATIC;
+    if( trspk_pose_table_get(&renderer->poses, mcmd->element_id, anim_index, pose_id, out_vertex_base) )
+        return true;
+    {
+        uint64_t const t0 = GL3_TICKS(renderer);
+        const struct TRSPK_AnimTrack* track = gl3_static_track(renderer, mcmd, anim_index, pose_id);
+        if( track )
+            gl3_bake_track_pose_os1(renderer, track->announced_id, anim_index, pose_id,
+                mcmd->model.u.model.model, mcmd->animation, &track->world_position);
+        else
+            gl3_bake_into_arena_os1(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
+                mcmd->element_id, anim_index, pose_id, mcmd->model, &mcmd->world_position, true);
+        gl3_lazy_bake_timed(renderer, mcmd, t0);
+    }
+    return trspk_pose_table_get(&renderer->poses, mcmd->element_id, anim_index, pose_id, out_vertex_base);
+}
+
+static void
+gl3_ev_model_draw(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    struct ToriRS_RenderCommand_Model const* mcmd = &command->u.model;
+    struct ToriDraw_Scene* ctx = renderer->scene;
+    int anim_index;
+    int pose_id;
+    uint32_t group;
+    uint32_t vertex_base;
+    bool projected = false;
+    if( !gl3_model_draw_begin(renderer, command) )
+        return;
+    if( renderer->z_buffer_enabled )
+    {
+        if( !gl3_model_cull_depth(renderer, mcmd, &projected) )
+            return;
+    }
+    else
+    {
+        struct ToriDraw_Position position = mcmd->position;
+        if( ToriDraw_RenderModel1ProjectWithTable(
+                mcmd->model, ctx, &position, &renderer->cur_3d.view_port, &renderer->cur_3d.camera,
+                renderer->kernel) != TORIDRAW_CULL_VISIBLE )
+            return;
+        projected = true;
+        /* Hittest before the face sort: the scene scratch holds this model's
+         * projection only until the next model projects, and a model whose
+         * faces all sort away must still pick. */
+        gl3_pick_test(renderer, mcmd);
+    }
     if( mcmd->pick_only )
         return;
     {
@@ -3759,44 +4956,17 @@ gl3_ev_model_draw(
          */
         int face_count = renderer->z_buffer_enabled
                              ? trspk_toridraw_face_count(mcmd->model)
-                             : ToriDraw_RenderModel2SortFaces(mcmd->model, ctx);
+                             : ToriDraw_RenderModel2SortFacesWithTable(
+                                   mcmd->model, ctx, renderer->kernel);
         int* face_order;
         if( face_count <= 0 )
             return;
-        anim_index = mcmd->anim_index;
-        if( anim_index < 0 )
-            anim_index = 0;
-        else if( anim_index >= TRSPK_POSE_TRACK_COUNT )
-            anim_index = TRSPK_POSE_TRACK_COUNT - 1;
-        pose_id = mcmd->animation && mcmd->anim_frame >= 0
-                      ? mcmd->anim_frame
-                      : 0;
-        if( mcmd->animation && mcmd->animation->frame_count > 0 &&
-            pose_id >= mcmd->animation->frame_count )
-            pose_id = 0;
-        if( mcmd->dynamic )
-        {
-            vertex_base = gl3_bake_into_arena(renderer, &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC],
-                mcmd->element_id, anim_index, pose_id, mcmd->model, &mcmd->world_position, false);
-            if( vertex_base == UINT32_MAX )
-                return;
-            group = TRSPK_VBO_GROUP_DYNAMIC;
-        }
-        else
-        {
-            if( !trspk_pose_table_get(
-                    &renderer->poses, mcmd->element_id, anim_index, pose_id, &vertex_base) )
-            {
-                gl3_bake_into_arena(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC],
-                    mcmd->element_id, anim_index, pose_id, mcmd->model, &mcmd->world_position, true);
-                if( !trspk_pose_table_get(
-                        &renderer->poses, mcmd->element_id, anim_index, pose_id, &vertex_base) )
-                    return;
-            }
-        }
+        gl3_model_pose_ids(mcmd, &anim_index, &pose_id);
+        if( !gl3_model_vertices_os1(renderer, mcmd, anim_index, pose_id, &group, &vertex_base) )
+            return;
         if( renderer->z_buffer_enabled )
         {
-            GL3ZB_SubmitModel(renderer, mcmd, ctx, group, vertex_base, face_count);
+            GL3ZB_SubmitModel(renderer, mcmd, ctx, group, vertex_base, face_count, projected);
             return;
         }
 
@@ -3806,81 +4976,127 @@ gl3_ev_model_draw(
             uint32_t face = (uint32_t)face_order[i];
             uint32_t b = vertex_base + face * 3u;
             uint32_t idx[3] = { b, b + 1u, b + 2u };
-            trspk_ibochain_push32(renderer->ibo_chain, group, 0u, idx, 3u);
+            gl3_ibo_push(renderer, group, idx, 3u);
         }
     }
 }
 
-static void
-gl3_ev_end_3d(
-    struct ToriRS_GL3* renderer,
-    struct ToriRS_RenderCommand* command)
-{
-    (void)command;
-    if( !renderer->has_3d )
-        goto done;
 
+/*
+ * END_3D's uploads: the atlas and every group's dirty span. False: a group
+ * could not go up, and the pass draws nothing. (The zones go up in the
+ * after-frame bake, gl3_bake_zone_upload.)
+ */
+bool
+gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
     if( trspk_atlas_is_dirty(&renderer->atlas) )
         gl3_upload_atlas_texture(renderer);
+    gl3_slot_table_upload(renderer);
 
-    for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT; ++gi )
     {
-        if( !gl3_upload_group(&renderer->groups[gi]) )
-            goto done;
+        struct GL3ModelGroup* g = &renderer->groups[gi];
+        uint64_t const t0 = GL3_TICKS(renderer);
+        uint32_t const cap0 = g->gpu_capacity;
+        bool const dirty = g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu);
+        uint32_t span = 0u;
+        struct TRSPK_VBOSpan part = { 0u, 0u };
+        for( uint32_t at = 0u; g->vbo_cpu && trspk_vbo_next_dirty(g->vbo_cpu, at, &part); at = part.end )
+            span += part.end - part.first;
+        /* The retained group is drawn every frame: a pose baked into it (an
+         * animated loc, a changed loc) is a write into a drawn buffer.
+         * Counted (core/trspk_bake.h); its own page buffers are not done yet. */
+        uint64_t const pose_bytes = gi == TRSPK_VBO_GROUP_STATIC && g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu)
+                                        ? (uint64_t)span * renderer->group_vertex_size
+                                        : 0u;
+        if( !gl3_upload_group(g) )
+            return false;
+        if( pose_bytes )
+            trspk_bake_note_pose_write(&renderer->bake, pose_bytes);
+        if( renderer->dbg_timing.on )
+        {
+            renderer->dbg_timing.upload_ticks[gi] += SDL_GetPerformanceCounter() - t0;
+            if( dirty || g->reset_each_frame )
+                renderer->dbg_timing.upload_bytes[gi] +=
+                    (uint64_t)(g->gpu_capacity != cap0 ? g->vbo_cpu->vertex_count : span) *
+                    trspk_vbo_vertex_size(g->vbo_cpu->format);
+            if( g->gpu_capacity != cap0 )
+                renderer->dbg_timing.upload_grew[gi]++;
+        }
     }
+    return true;
+}
+
+/*
+ * The frame's opaque draw order into the index staging, with room after it
+ * for the pass's queued runs (alpha_index_count of them): they ride at the
+ * tail of the same upload, because a second glBufferSubData into a buffer the
+ * opaque draws are queued against makes the CPU wait for the GPU (see
+ * GL3ZB_StageAlphaPass). False: nothing to draw.
+ */
+bool
+gl3_end_3d_stage(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3End3D* pass)
+{
+    pass->t_ibo = GL3_TICKS(renderer);
 
     if( !renderer->ibo_chain || !renderer->ibo_chain->head )
-        goto done;
+        return false;
 
-    gl3_bind_world_draw_state(renderer);
-
-    uint32_t total_indices = 0u;
+    pass->total_indices = 0u;
     for( struct TRSPK_IBOChainNode* node = renderer->ibo_chain->head; node != NULL;
          node = node->next )
-        total_indices += node->ibo.index_count;
+        pass->total_indices += node->ibo.index_count;
 
-    if( total_indices == 0u )
-        goto done;
+    if( pass->total_indices == 0u )
+        return false;
 
-    {
-        /* Painter-order fragmentation: how many separate ranges the frame's
-         * draw order produced, against the draw calls they turn into. On
-         * WebGL1 the second can exceed the first, because a range crossing a
-         * 65536-vertex window has to be split. */
-        uint32_t range_count = 0u;
-        for( const struct TRSPK_DrawRange* r = trspk_drawrangelist_head(renderer->draw_ranges);
-             r != NULL;
-             r = trspk_drawrangelist_next(renderer->draw_ranges, r) )
-            range_count++;
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, (int64_t)range_count);
-    }
 
-    if( !gl3_ensure_gpu_ibo(renderer, total_indices) )
-        goto done;
+    pass->upload_indices = pass->total_indices + renderer->alpha_index_count;
 
-    if( !trspk_ibo_reserve(renderer->ibo_staging, total_indices) )
-        goto done;
+    if( !gl3_ensure_gpu_ibo(renderer, pass->upload_indices) )
+        return false;
 
-    uint32_t* staging = renderer->ibo_staging->indices.as_u32;
+    if( !trspk_ibo_reserve(renderer->ibo_staging, pass->upload_indices) )
+        return false;
 
-    const struct TRSPK_Triangles* triangles_by_group[TRSPK_VBO_GROUP_COUNT] = {
-        &renderer->groups[TRSPK_VBO_GROUP_STATIC].triangles,
-        &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].triangles,
+    pass->staging = renderer->ibo_staging->indices.as_u32;
+
+    /* The WORLD and WORLD_PROJECTOR nodes are zones' (gl3_ibo_push), whose
+     * triangle configs went with each zone's scratch -- every GL3 world face
+     * is TRSPK_TRIANGLES_ATLAS: a range per node. */
+    const struct TRSPK_Triangles* triangles_by_group[TRSPK_DRAW_GROUP_COUNT] = {
+        [TRSPK_VBO_GROUP_STATIC] = &renderer->groups[TRSPK_VBO_GROUP_STATIC].triangles,
+        [TRSPK_VBO_GROUP_DYNAMIC] = &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].triangles,
+        [TRSPK_VBO_GROUP_WORLD] = NULL,
+        [TRSPK_VBO_GROUP_WORLD_PROJECTOR] = NULL,
     };
 
     const uint32_t built = trspk_drawrangeex_build32(
-        renderer->draw_ranges, triangles_by_group, renderer->ibo_chain, staging);
+        renderer->draw_ranges, triangles_by_group, renderer->ibo_chain, pass->staging);
 
-    assert(built == total_indices);
+    assert(built == pass->total_indices);
     (void)built;
+    return true;
+}
 
+/* The staging up, and the opaque ranges drawn. The runs at the tail are the
+ * pass's to draw after this (index base pass->total_indices). */
+void
+gl3_end_3d_draw_opaque(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3End3D* pass)
+{
+    uint32_t const* staging = pass->staging;
     /* TORIRS_GL3_3D_DEBUG=1: error-check the index upload and each world draw,
      * and verify the drawn range against the CPU staging. The failure this
      * exists for is silent: a VAO whose element-buffer attachment went stale
      * draws stale indices with no GL error — see gl3_release_gpu_mesh_buffers. */
     static int dbg3d = -1;
     if( dbg3d < 0 )
-        dbg3d = getenv("TORIRS_GL3_3D_DEBUG") != NULL;
+        dbg3d = ToriTelemetry_DebugEnv("TORIRS_GL3_3D_DEBUG") != NULL;
     if( dbg3d )
     {
         while( glGetError() != GL_NO_ERROR )
@@ -3888,12 +5104,15 @@ gl3_ev_end_3d(
     }
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
     glBufferSubData(
-        GL_ELEMENT_ARRAY_BUFFER, 0, (GLsizeiptr)(total_indices * sizeof(uint32_t)), staging);
+        GL_ELEMENT_ARRAY_BUFFER, 0, (GLsizeiptr)(pass->upload_indices * sizeof(uint32_t)), staging);
     if( dbg3d )
         gl3_check_error("3d ebo upload");
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)(total_indices * sizeof(uint32_t)));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
+    pass->t_draw = GL3_TICKS(renderer);
+    if( renderer->dbg_timing.on )
+    {
+        renderer->dbg_timing.ibo_ticks += pass->t_draw - pass->t_ibo;
+        renderer->dbg_timing.ibo_indices += pass->upload_indices;
+    }
 
     GLuint bound_vao = 0u;
     const struct TRSPK_DrawRange* range = trspk_drawrangelist_head(renderer->draw_ranges);
@@ -3904,13 +5123,7 @@ gl3_ev_end_3d(
 
         if( prim_count > 0u )
         {
-            const GLuint group_vao = renderer->groups[range->group].vao;
-            if( group_vao != bound_vao )
-            {
-                glBindVertexArray(group_vao);
-                bound_vao = group_vao;
-                TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATTRIB_REBINDS, 1);
-            }
+            gl3_bind_draw_binding(renderer, gl3_range_binding(range), &bound_vao);
 
             if( dbg3d )
             {
@@ -3928,7 +5141,7 @@ gl3_ev_end_3d(
                     fprintf(stderr,
                             "gl3_3d_draw: vao %u draws %u,%u,%u where staging has "
                             "%u,%u,%u — element attachment is stale\n",
-                            group_vao, fi[0], fi[1], fi[2], staging[range->start],
+                            bound_vao, fi[0], fi[1], fi[2], staging[range->start],
                             staging[range->start + 1], staging[range->start + 2]);
             }
             glDrawElements(
@@ -3938,46 +5151,29 @@ gl3_ev_end_3d(
                 (const void*)(uintptr_t)(range->start * sizeof(uint32_t)));
             if( dbg3d )
                 gl3_check_error("3d draw");
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
         }
 
         range = trspk_drawrangelist_next(renderer->draw_ranges, range);
     }
+}
 
-    /* Translucent models last, back to front, depth-tested but not written. */
-    GL3ZB_DrawAlphaPass(renderer);
-
+/* The pass's draws are done. */
+void
+gl3_end_3d_drawn(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    const struct GL3End3D* pass)
+{
     gl3_unbind_attribs(renderer);
+    if( renderer->dbg_timing.on )
+        renderer->dbg_timing.draw_ticks += SDL_GetPerformanceCounter() - pass->t_draw;
+}
 
-    /* TORIRS_GL3_READBACK=path.ppm: dump the GL back buffer right after the 3D
-     * pass. TORIRS_EXIT_BMP re-renders through the software path, so it cannot
-     * show a GL-only defect. */
-    {
-        static int readback = -1;
-        static long rb_frame;
-        if( readback < 0 )
-            readback = getenv("TORIRS_GL3_READBACK") != NULL;
-        if( readback && ++rb_frame % 64 == 0 )
-        {
-            int w = renderer->width, h = renderer->height;
-            unsigned char* px = malloc((size_t)w * h * 3);
-            assert(px);
-            FILE* f;
-            glPixelStorei(GL_PACK_ALIGNMENT, 1);
-            glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px);
-            f = fopen(getenv("TORIRS_GL3_READBACK"), "wb");
-            if( f )
-            {
-                fprintf(f, "P6\n%d %d\n255\n", w, h);
-                for( int y = h - 1; y >= 0; y-- )
-                    fwrite(px + (size_t)y * w * 3, 1, (size_t)w * 3, f);
-                fclose(f);
-            }
-            free(px);
-        }
-    }
-
-done:
+/* The pass closed, drawn or not. */
+void
+gl3_end_3d_close(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    if( renderer->scene )
+        ToriDraw_SceneClearProjectionCamera(renderer->scene);
     renderer->has_3d = false;
     renderer->in3d = false;
     /* World pass leaves a world-sized viewport and depth state; restore so any
@@ -3987,16 +5183,41 @@ done:
     glDepthMask(GL_FALSE);
     if( renderer->ibo_chain )
         trspk_ibochain_reset(renderer->ibo_chain);
-    /* Reset even on the `done` path: a frame that bailed early must not leave
-     * its queued translucent models to be drawn against the next frame's
-     * depth buffer and camera. */
+    /* Reset even on a pass that bailed early: it must not leave its queued
+     * translucent models to be drawn against the next frame's depth buffer
+     * and camera. */
     GL3ZB_ResetFrame(renderer);
+}
+
+static void
+gl3_ev_end_3d(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    struct GL3End3D pass;
+    struct ToriRS_RenderCommand_End3D const* end = &command->u.end_3d;
+    if( renderer->has_3d && gl3_end_3d_upload(renderer) && gl3_end_3d_stage(renderer, &pass) )
+    {
+        gl3_bind_world_draw_state(renderer);
+        GL3ZB_StageAlphaPass(renderer, pass.staging + pass.total_indices);
+        gl3_end_3d_draw_opaque(renderer, &pass);
+        /* Translucent models last, back to front, depth-tested but not written. */
+        GL3ZB_DrawAlphaPass(renderer, pass.total_indices);
+        /* Then the world overlay, depth-tested against all of it, as the
+         * D3D9 z-buffer draws it. Only a depth pass has a depth buffer to
+         * test against (the App fills it only for that kind). */
+        if( renderer->z_buffer_enabled && end->overlay_vertex_count > 0 )
+            platform_gl_world_overlay_draw(
+                &renderer->world_overlay, "#version 150 core\n", renderer->proj, renderer->view, end);
+        gl3_end_3d_drawn(renderer, &pass);
+    }
+    gl3_end_3d_close(renderer);
 }
 
 
 static void
 gl3_ev_clear_rect(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     struct ToriRS_RenderCommand_ClearRect const* cmd = &command->u.clear_rect;
@@ -4010,9 +5231,73 @@ gl3_ev_clear_rect(
         0, 0, 1, 1, rgba);
 }
 
+
+/* ---- convex polygon ------------------------------------------------------ *
+ *
+ * The shared decomposition (render/torirs_polygon.c) turns the polygon into
+ * horizontal runs and this draws each as a one-pixel-tall quad, on the same
+ * white-texture path the line primitive already uses. Spans rather than a
+ * triangle fan so that all four backends run the SAME geometry: a highlight
+ * that covers different pixels in the GL and software paths is the kind of
+ * difference nobody goes looking for.
+ */
+
+struct gl3_span_ctx
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer;
+    float rgba[4];
+};
+
+static void
+gl3_polygon_span(
+    void* user_data,
+    int x,
+    int y,
+    int count)
+{
+    struct gl3_span_ctx* ctx = user_data;
+    if( count <= 0 )
+        return;
+    gl3_draw_textured_quad(
+        ctx->renderer, ctx->renderer->white_texture, 0, false, NULL,
+        (float)x, (float)y, (float)(x + count), (float)(y + 1), 0, 0, 1, 1, ctx->rgba);
+}
+
+static void
+gl3_polygon_end(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    struct gl3_span_ctx ctx;
+    int alpha;
+
+    if( !renderer->polygon_open )
+        return;
+    renderer->polygon_open = 0;
+    if( !renderer->in2d )
+        return;
+
+    gl3_set_draw_scissor(
+        renderer, renderer->polygon.scissor_x, renderer->polygon.scissor_y,
+        renderer->polygon.scissor_w, renderer->polygon.scissor_h);
+    trspk_color_argb_to_rgba(renderer->polygon.argb, ctx.rgba);
+    /* `trans` is the sprite path's sense: 0 opaque, 255 invisible. A highlight
+     * is a wash over the model it marks, so this is normally well under 255. */
+    alpha = 255 - (renderer->polygon.trans & 0xFF);
+    ctx.rgba[3] = (float)alpha / 255.0f;
+    ctx.renderer = renderer;
+
+    gl3_flush_2d_batch(renderer);
+    ToriRS_PolygonFillConvex(
+        renderer->polygon_x, renderer->polygon_y, renderer->polygon_count,
+        renderer->polygon.scissor_w > 0 ? renderer->polygon.scissor_x : 0,
+        renderer->polygon.scissor_h > 0 ? renderer->polygon.scissor_y : 0,
+        renderer->polygon.scissor_w > 0 ? renderer->polygon.scissor_w : 1 << 15,
+        renderer->polygon.scissor_h > 0 ? renderer->polygon.scissor_h : 1 << 15,
+        gl3_polygon_span, &ctx);
+}
+
 static void
 gl3_ev_line(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     struct ToriRS_RenderCommand_Line const* cmd = &command->u.line;
@@ -4035,14 +5320,45 @@ gl3_ev_line(
     {
         x1 = cmd->x; y1 = cmd->y; x2 = cmd->x + cmd->w; y2 = cmd->y + cmd->h;
     }
-    gl3_flush_2d_batch(renderer);
-    gl3_draw_textured_quad(renderer, renderer->white_texture, 0, false, NULL,
-        (float)x1, (float)y1 - (float)(thickness - 1) * 0.5f,
-        (float)x2, (float)y1 + (float)thickness * 0.5f, 0, 0, 1, 1, rgba);
-    if( y2 != y1 )
-        gl3_draw_textured_quad(renderer, renderer->white_texture, 0, false, NULL,
-            (float)x2 - (float)thickness * 0.5f, (float)y1,
-            (float)x2 + (float)thickness * 0.5f, (float)y2, 0, 0, 1, 1, rgba);
+    /*
+     * A line is a quad extruded along its own direction -- not the axis-
+     * aligned L this used to draw. The old shape rendered any diagonal as a
+     * horizontal run plus a vertical drop, which turned every slanted edge of
+     * a selection outline into staircase chrome: the "contour lines only go
+     * in cardinal directions" bug, visible on every hull the overlay draws
+     * over sloped ground. The soft rasteriser always drew true diagonals;
+     * this brings GL to parity.
+     */
+    {
+        float const fx1 = (float)x1;
+        float const fy1 = (float)y1;
+        float const fx2 = (float)x2;
+        float const fy2 = (float)y2;
+        float const dx = fx2 - fx1;
+        float const dy = fy2 - fy1;
+        float const len = sqrtf(dx * dx + dy * dy);
+        float px;
+        float py;
+        struct GL3Vertex2D verts[6];
+
+        if( len <= 0.0f )
+            return;
+        /* Perpendicular, scaled to half the stroke width. */
+        px = -dy / len * (float)thickness * 0.5f;
+        py = dx / len * (float)thickness * 0.5f;
+
+        verts[0] = (struct GL3Vertex2D){ { fx1 - px, fy1 - py }, { 0, 0 }, { rgba[0], rgba[1], rgba[2], rgba[3] } };
+        verts[1] = (struct GL3Vertex2D){ { fx2 - px, fy2 - py }, { 0, 0 }, { rgba[0], rgba[1], rgba[2], rgba[3] } };
+        verts[2] = (struct GL3Vertex2D){ { fx2 + px, fy2 + py }, { 0, 0 }, { rgba[0], rgba[1], rgba[2], rgba[3] } };
+        verts[3] = (struct GL3Vertex2D){ { fx1 - px, fy1 - py }, { 0, 0 }, { rgba[0], rgba[1], rgba[2], rgba[3] } };
+        verts[4] = (struct GL3Vertex2D){ { fx2 + px, fy2 + py }, { 0, 0 }, { rgba[0], rgba[1], rgba[2], rgba[3] } };
+        verts[5] = (struct GL3Vertex2D){ { fx1 + px, fy1 + py }, { 0, 0 }, { rgba[0], rgba[1], rgba[2], rgba[3] } };
+
+        gl3_batch2d_append_verts(
+            renderer, renderer->white_texture, 0, false, NULL, renderer->draw_scissor_x,
+            renderer->draw_scissor_y, renderer->draw_scissor_w, renderer->draw_scissor_h, verts,
+            6u);
+    }
 }
 
 static void
@@ -4125,14 +5441,77 @@ gl3_widget_model_project_vertex(
     return true;
 }
 
+/*
+ * Order a widget model's faces the way Soft3D does: back to front by depth
+ * within the face render priorities, with back faces dropped. The widget pass
+ * runs with the depth test OFF (a hidden face written to depth would punch a
+ * hole through a chathead), so submission order is the only visibility this
+ * draw has. Submitting in model index order drew a far foot over the near leg
+ * and the back of the torso over its front as the character designer's player
+ * turned. GLES2 and D3D9 already sort here; this is the same sort.
+ *
+ * Only the winding and relative depth reach the sort, so the screen positions
+ * are left origin-free.
+ */
+static int
+gl3_widget_model_sort_faces(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriDraw_ModelHandle model_handle,
+    struct ToriDraw_WidgetModelTransform const* xf,
+    int mid_z)
+{
+    struct ToriDraw_Scene* scene = renderer->scene;
+    int const vc = ToriDraw_ModelGetVertexCount(model_handle);
+    vertexint_t* vertices_x = ToriDraw_ModelGetVerticesX(model_handle);
+    vertexint_t* vertices_y = ToriDraw_ModelGetVerticesY(model_handle);
+    vertexint_t* vertices_z = ToriDraw_ModelGetVerticesZ(model_handle);
+    int const ortho_scale = xf->zoom2d > 100 ? xf->zoom2d : 100;
+
+    assert(scene);
+    if( vc <= 0 || vc > scene->max_vertices ||
+        trspk_toridraw_face_count(model_handle) > scene->max_faces )
+        return 0;
+    scene->active_hnd = model_handle;
+    scene->near_clipped = false;
+    for( int i = 0; i < vc; i++ )
+    {
+        int cx;
+        int cy;
+        int cz;
+        gl3_widget_model_transform_vertex(
+            xf, vertices_x[i], vertices_y[i], vertices_z[i], &cx, &cy, &cz);
+        scene->orthographic_vertices_x[i] = cx;
+        scene->orthographic_vertices_y[i] = cy;
+        scene->orthographic_vertices_z[i] = cz;
+        scene->screen_vertices_z[i] = cz - mid_z;
+        if( xf->orthographic )
+        {
+            scene->screen_vertices_x[i] = (int)((int64_t)cx * xf->zoom3d / ortho_scale);
+            scene->screen_vertices_y[i] = (int)((int64_t)cy * xf->zoom3d / ortho_scale);
+        }
+        else if( cz <= GL3_WIDGET_MODEL_NEAR )
+        {
+            scene->screen_vertices_x[i] = -5000;
+            scene->screen_vertices_y[i] = 0;
+        }
+        else
+        {
+            scene->screen_vertices_x[i] = (int)((int64_t)cx * xf->zoom3d / cz);
+            scene->screen_vertices_y[i] = (int)((int64_t)cy * xf->zoom3d / cz);
+        }
+    }
+    return ToriDraw_RenderModel2SortFacesWithTable(model_handle, scene, renderer->kernel);
+}
+
 static uint32_t
 gl3_bake_widget_model(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3ModelGroup* g,
     struct ToriDraw_ModelHandle model_handle,
     struct ToriDraw_WidgetModelTransform const* xf,
     float origin_x,
-    float origin_y)
+    float origin_y,
+    uint32_t* out_tri_count)
 {
     int face_count_faces;
     int vc;
@@ -4146,8 +5525,12 @@ gl3_bake_widget_model(
     struct TRSPK_ModelSlot const* model_slot;
     uint32_t base;
     uint32_t tri_count;
+    int const* face_order;
+    int sorted_face_count;
 
     assert(g->arena && g->vbo_cpu);
+    assert(out_tri_count);
+    *out_tri_count = 0u;
     face_count_faces = trspk_toridraw_face_count(model_handle);
     if( face_count_faces <= 0 )
         return UINT32_MAX;
@@ -4175,40 +5558,50 @@ gl3_bake_widget_model(
         mid_z = z_count > 0 ? z_sum / z_count : 0;
     }
 
+    sorted_face_count = gl3_widget_model_sort_faces(renderer, model_handle, xf, mid_z);
+    if( sorted_face_count <= 0 )
+        return UINT32_MAX;
+    face_order = ToriDraw_FaceOrder(renderer->scene);
+
     {
-        uint32_t const vert_count = (uint32_t)face_count_faces * 3u;
+        uint32_t const vert_count = (uint32_t)sorted_face_count * 3u;
         slot_index = trspk_modelarena_load(g->arena, GL3_WIDGET_ARENA_ELEMENT_ID, 0, vert_count);
         model_slot = trspk_modelarena_get(g->arena, slot_index);
         if( !model_slot )
             return UINT32_MAX;
         base = model_slot->vertex_base;
-        tri_count = (uint32_t)face_count_faces;
+        tri_count = 0u;
 
-        for( uint32_t face_index = 0; face_index < tri_count; face_index++ )
+        for( int order_index = 0; order_index < sorted_face_count; order_index++ )
         {
             struct ToriDraw_Scene* ctx = renderer->scene;
             struct TRSPK_ToriDrawBakeFaceVerts face;
-            uint32_t const vi = base + face_index * 3u;
+            int const face_index = face_order[order_index];
+            uint32_t const vi = base + tri_count * 3u;
             float sx[3];
             float sy[3];
             float sz[3];
             int visible = 0;
+            int16_t word = 0;
 
             assert(ctx);
             if( !trspk_toridraw_bake_face_handle(
-                    model_handle, face_index, NULL, ctx, true, &face) )
+                    model_handle, face_index, &trspk_world_placement_identity, ctx, true,
+                    TRSPK_BAKE_COLOR_FLOAT, &face) )
                 continue;
-            /* Soft3D never rasterizes HIDDEN / fully-transparent faces. Leave
-             * the slot zeroed (alpha 0) so painter order cannot punch holes. */
+            /* Soft3D never rasterizes HIDDEN / fully-transparent faces. Such a
+             * face takes no slot, so it cannot punch a hole in painter order. */
             if( face.color_a[3] <= (1.0f / 255.0f) )
                 continue;
 
+            if( g->vbo_cpu->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET )
+                word = trspk_gl3_os241_bias_cell(0, gl3_texture_cell(renderer, face.tex_id));
+            else
             {
                 int const slot = gl3_ensure_texture(renderer, face.tex_id);
                 face.tex_id_encoded = trspk_encode_vertex_tex_id(
                     slot, face.tex_cutout, (int)renderer->tex_cap);
             }
-            trspk_triangles_set(&g->triangles, (base / 3u) + face_index, TRSPK_TRIANGLES_ATLAS);
 
             {
                 int const locals[3][3] = {
@@ -4248,7 +5641,9 @@ gl3_bake_widget_model(
                 }
             }
 
-            gl3_write_vertex_opengl3(
+            trspk_triangles_set(&g->triangles, (base / 3u) + tri_count, TRSPK_TRIANGLES_ATLAS);
+            tri_count++;
+            gl3_write_widget_vertex(
                 g->vbo_cpu,
                 vi + 0u,
                 sx[0],
@@ -4258,8 +5653,9 @@ gl3_bake_widget_model(
                 face.uv.u1,
                 face.uv.v1,
                 face.tex_id_encoded,
-                face.uv_mode);
-            gl3_write_vertex_opengl3(
+                face.uv_mode,
+                word);
+            gl3_write_widget_vertex(
                 g->vbo_cpu,
                 vi + 1u,
                 sx[1],
@@ -4269,8 +5665,9 @@ gl3_bake_widget_model(
                 face.uv.u2,
                 face.uv.v2,
                 face.tex_id_encoded,
-                face.uv_mode);
-            gl3_write_vertex_opengl3(
+                face.uv_mode,
+                word);
+            gl3_write_widget_vertex(
                 g->vbo_cpu,
                 vi + 2u,
                 sx[2],
@@ -4280,9 +5677,11 @@ gl3_bake_widget_model(
                 face.uv.u3,
                 face.uv.v3,
                 face.tex_id_encoded,
-                face.uv_mode);
+                face.uv_mode,
+                word);
         }
     }
+    *out_tri_count = tri_count;
     return base;
 }
 
@@ -4309,14 +5708,14 @@ gl3_mat4_ortho_top_left_zf(
 
 static void
 gl3_upload_widget_ubo(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     float const* model_view,
     float const* projection)
 {
     TRSPK_UboWorld u = { 0 };
     memcpy(u.modelViewMatrix, model_view, sizeof(float) * 16u);
     memcpy(u.projectionMatrix, projection, sizeof(float) * 16u);
-    u.uClock = (float)renderer->frame_clock;
+    u.uClock = (float)ToriDraw_SceneTexState(renderer->scene)->scroll_cycles;
     u.uAtlasDim = (float)renderer->atlas_dim;
     u.uAtlasSlots = (float)renderer->tex_cap;
     gl3_set_world_uniforms(renderer, &u);
@@ -4324,7 +5723,7 @@ gl3_upload_widget_ubo(
 
 static void
 gl3_ev_model_widget(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     struct ToriRS_RenderCommand_ModelWidget const* wcmd = &command->u.model_widget;
@@ -4332,6 +5731,7 @@ gl3_ev_model_widget(
     struct GL3ModelGroup* g;
     int face_count;
     uint32_t vertex_base;
+    uint32_t tri_count = 0u;
     float model_view[16];
     float widget_proj[16];
     int scissor_x;
@@ -4354,23 +5754,25 @@ gl3_ev_model_widget(
         wcmd->model_zan,
         wcmd->model_x_offset,
         wcmd->model_y_offset,
-        0,
+        wcmd->model_center_y,
         wcmd->model_orthog != 0,
         wcmd->model_fixed_zoom != 0);
-    g = &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC];
+    g = renderer->widget_group.vbo_cpu ? &renderer->widget_group : &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC];
     gl3_reset_model_group(g);
     face_count = trspk_toridraw_face_count(wcmd->model);
     if( face_count <= 0 )
         return;
     origin_x = (float)(wcmd->x + (wcmd->w > 0 ? wcmd->w / 2 : 0));
     origin_y = (float)(wcmd->y + (wcmd->h > 0 ? wcmd->h / 2 : 0));
-    vertex_base = gl3_bake_widget_model(renderer, g, wcmd->model, &xf, origin_x, origin_y);
-    if( vertex_base == UINT32_MAX )
+    vertex_base =
+        gl3_bake_widget_model(renderer, g, wcmd->model, &xf, origin_x, origin_y, &tri_count);
+    if( vertex_base == UINT32_MAX || tri_count == 0u )
         return;
     if( !gl3_upload_group(g) )
         return;
     if( trspk_atlas_is_dirty(&renderer->atlas) )
         gl3_upload_atlas_texture(renderer);
+    gl3_slot_table_upload(renderer);
     scissor_x = wcmd->scissor_x;
     scissor_y = wcmd->scissor_y;
     scissor_w = wcmd->scissor_w > 0 ? wcmd->scissor_w : wcmd->w;
@@ -4401,8 +5803,13 @@ gl3_ev_model_widget(
     gl3_bind_world_draw_state(renderer);
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
+    /* The z-buffer lane's world state turns culling ON, and nothing in the 2D
+     * pass turns it off again before the next BEGIN_2D: every UI quad after a
+     * chathead (the dialogue text, the whole side panel) was culled. The
+     * widget sort already drops back faces, as the painter lane relies on. */
+    glDisable(GL_CULL_FACE);
     gl3_bind_group_attribs(renderer, g, 0u);
-    glDrawArrays(GL_TRIANGLES, (GLint)vertex_base, (GLsizei)(face_count * 3));
+    glDrawArrays(GL_TRIANGLES, (GLint)vertex_base, (GLsizei)(tri_count * 3u));
     gl3_unbind_attribs(renderer);
     glDisable(GL_DEPTH_TEST);
     glDepthFunc(GL_ALWAYS);
@@ -4412,9 +5819,11 @@ gl3_ev_model_widget(
     gl3_bind_quad_attribs(renderer);
 }
 
-static void
-handle_render_command(
-    struct ToriRS_GL3* renderer,
+/* One command, as the painter and the depth pass take it. The OSRS
+ * renderers take their world commands themselves and the rest through this. */
+void
+gl3_dispatch(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
     switch( command->kind )
@@ -4433,6 +5842,10 @@ handle_render_command(
 
     case TORIRSRC_END_3D:
         gl3_ev_end_3d(renderer, command);
+        break;
+
+    case TORIRSRC_WORLD_HOLD:
+        gl3_ev_world_hold(renderer, command);
         break;
 
     case TORIRSRC_BEGIN_2D:
@@ -4484,31 +5897,29 @@ handle_render_command(
         break;
 
     case TORIRSRC_MODEL_LOAD:
-        gl3_ev_model_load(renderer, command);
+        /* In the handle's vertex: os1, or Post-TFA OSRS's (model_load). */
+        renderer->model_load(renderer, command);
         break;
 
     case TORIRSRC_MODEL_UNLOAD:
         gl3_ev_model_unload(renderer, command);
         break;
 
-    case TORIRSRC_BATCH3D_BEGIN:
-        gl3_ev_batch3d_begin(renderer, command);
-        break;
-
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        gl3_ev_batch3d_model_add(renderer, command);
+        gl3_ev_zone_add(renderer, command);
         break;
 
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-        gl3_ev_batch3d_anim_add(renderer, command);
+    case TORIRSRC_WORLD_CLEAR:
+        gl3_ev_world_clear(renderer, command);
         break;
 
-    case TORIRSRC_BATCH3D_END:
-        gl3_ev_batch3d_end(renderer, command);
-        break;
-
-    case TORIRSRC_BATCH3D_CLEAR:
-        gl3_ev_batch3d_clear(renderer, command);
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_UNBIND:
+    case TORIRSRC_ZONE_KEEP:
+    case TORIRSRC_WORLD_PRESENT:
+        trspk_zone_command(&renderer->bake, command);
         break;
 
     case TORIRSRC_DRAW_MODEL:
@@ -4521,6 +5932,29 @@ handle_render_command(
 
     case TORIRSRC_LINE:
         gl3_ev_line(renderer, command);
+        break;
+
+    case TORIRSRC_POLYGON_BEGIN:
+        renderer->polygon = command->u.polygon_begin;
+        renderer->polygon_count = 0;
+        renderer->polygon_open = 1;
+        break;
+
+    case TORIRSRC_POLYGON_POINT:
+        /* Points past the cap are dropped rather than growing the run: the cap
+         * is far above any highlight, so reaching it means something upstream
+         * is wrong, and a dropped tail distorts the shape less than a wrapped
+         * write would destroy memory. */
+        if( renderer->polygon_open && renderer->polygon_count < TORIRS_POLYGON_MAX_POINTS )
+        {
+            renderer->polygon_x[renderer->polygon_count] = command->u.polygon_point.x;
+            renderer->polygon_y[renderer->polygon_count] = command->u.polygon_point.y;
+            renderer->polygon_count++;
+        }
+        break;
+
+    case TORIRSRC_POLYGON_END:
+        gl3_polygon_end(renderer);
         break;
 
     case TORIRSRC_NONE:
@@ -4543,19 +5977,35 @@ handle_render_command(
  * Public API
  * ----------------------------------------------------------------------- */
 
-struct ToriRS_GL3*
-ToriRS_GL3_New(
+/* Every arena and the zones' scratch are made in `format` here, before Init:
+ * the Post-TFA OSRS handle comes from ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa for that
+ * reason. */
+struct ToriPlatformSDL2_Renderer_GL3*
+gl3_renderer_new(
     int width,
-    int height)
+    int height,
+    enum TRSPK_VertexFormat format)
 {
-    struct ToriRS_GL3* renderer =
-        (struct ToriRS_GL3*)calloc(
-            1, sizeof(struct ToriRS_GL3));
-    if( !renderer )
-        return NULL;
+    struct ToriPlatformSDL2_Renderer_GL3* renderer =
+        (struct ToriPlatformSDL2_Renderer_GL3*)ToriMem_Calloc(
+            ToriMem_Renderer(), 1, sizeof(struct ToriPlatformSDL2_Renderer_GL3));
+
+    assert(format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1 || format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
+    renderer->vertex_format = format;
+    renderer->vertex_size = (uint32_t)trspk_vbo_vertex_size(format);
+    /* Post-TFA OSRS: the zones in the COMMON vertex, the model groups
+     * in the PROJECTOR one (opengl3_os241tfa_vertex.h). */
+    renderer->group_vertex_format =
+        format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA ? TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR : format;
+    renderer->group_vertex_size = (uint32_t)trspk_vbo_vertex_size(renderer->group_vertex_format);
 
     renderer->width = width;
     renderer->height = height;
+    renderer->interface_scale_mode = 2;
+    {
+        /* Telemetry's rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->dbg_timing.on = TORI_TELEM_ON(REBUILD_TIMING);
+    }
 
     renderer->ibo_chain = trspk_ibochain_create(TRSPK_INDEX_FORMAT_U32);
     renderer->ibo_staging = trspk_ibo_create(TRSPK_GL3_GPU_IBO_INIT, TRSPK_INDEX_FORMAT_U32);
@@ -4567,7 +6017,10 @@ ToriRS_GL3_New(
     for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
-        g->vbo_cpu = trspk_vbo_create(0, TRSPK_VERTEX_FORMAT_OPENGL3);
+        g->vbo_cpu = trspk_vbo_create(0, renderer->group_vertex_format);
+        assert(g->vbo_cpu);
+        trspk_vbo_set_label(
+            g->vbo_cpu, gi == TRSPK_VBO_GROUP_DYNAMIC ? "dynamic models" : "static models");
         if( !g->vbo_cpu )
             goto fail;
 
@@ -4578,6 +6031,25 @@ ToriRS_GL3_New(
         g->reset_each_frame = (gi == TRSPK_VBO_GROUP_DYNAMIC);
         trspk_vbo_set_dirty(g->vbo_cpu);
     }
+
+    if( format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+    {
+        struct GL3ModelGroup* g = &renderer->widget_group;
+        g->vbo_cpu = trspk_vbo_create(0, TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET);
+        assert(g->vbo_cpu);
+        trspk_vbo_set_label(g->vbo_cpu, "widget models");
+        g->arena = trspk_modelarena_create(g->vbo_cpu, &g->triangles, TRSPK_GL3_VBO_PAGE, 4u);
+        assert(g->arena);
+        g->reset_each_frame = true;
+    }
+
+    gl3_bake_init(renderer);
+    /* A zone's records in the os1 vertex; Post-TFA OSRS names its own
+     * (ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa). */
+    renderer->zone_record_bake = gl3_zone_record_bake_os1;
+    renderer->model_load = gl3_model_load_os1;
+    renderer->u_zone_origin = -1;
+
 
     trspk_pose_table_init(&renderer->poses);
 
@@ -4593,7 +6065,7 @@ ToriRS_GL3_New(
      * back when the driver cannot allocate that size. GL context may not exist
      * yet here — probe later at GL bring-up, or use preferred and let
      * glTexImage2D fail into the fallback path below if needed. Default to
-     * preferred; ToriRS_GL3_CreateGL overrides after querying MAX_TEXTURE_SIZE. */
+     * preferred; ToriPlatformSDL2_Renderer_GL3_CreateGL overrides after querying MAX_TEXTURE_SIZE. */
     renderer->atlas_dim = TRSPK_GL3_ATLAS_DIM_PREF;
     renderer->atlas_cols = TRSPK_GL3_ATLAS_COLS_PREF;
     renderer->tex_cap = TRSPK_GL3_TEX_CAP_PREF;
@@ -4615,6 +6087,11 @@ ToriRS_GL3_New(
     return renderer;
 
 fail:
+    if( renderer->widget_group.arena )
+        trspk_modelarena_free(renderer->widget_group.arena);
+    if( renderer->widget_group.vbo_cpu )
+        trspk_vbo_free(renderer->widget_group.vbo_cpu);
+    trspk_triangles_free(&renderer->widget_group.triangles);
     for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
@@ -4631,15 +6108,26 @@ fail:
     if( renderer->draw_ranges )
         trspk_drawrangelist_free(renderer->draw_ranges);
     trspk_pose_table_free(&renderer->poses);
+    trspk_pose_pool_free(&renderer->pose_pool);
     if( trspk_atlas_is_initialized(&renderer->atlas) )
         trspk_atlas_free(&renderer->atlas);
-    free(renderer);
+    if( trspk_atlas_is_initialized(&renderer->sprite_atlas) )
+        trspk_atlas_free(&renderer->sprite_atlas);
+    ToriMem_Free(ToriMem_Renderer(), renderer);
     return NULL;
 }
 
+struct ToriPlatformSDL2_Renderer_GL3*
+ToriPlatformSDL2_Renderer_GL3_New(
+    int width,
+    int height)
+{
+    return gl3_renderer_new(width, height, TRSPK_VERTEX_FORMAT_OPENGL3_OS1);
+}
+
 void
-ToriRS_GL3_SetViewport(
-    struct ToriRS_GL3* renderer,
+ToriPlatformSDL2_Renderer_GL3_SetViewport(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int width,
     int height)
 {
@@ -4655,13 +6143,32 @@ ToriRS_GL3_SetViewport(
 }
 
 void
-ToriRS_GL3_Free(struct ToriRS_GL3* renderer)
+ToriPlatformSDL2_Renderer_GL3_SetClientScaling(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ClientScaleSettings const* settings)
+{
+    assert(renderer);
+    assert(settings);
+    renderer->client_scale = *settings;
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_SetHostRightInset(struct ToriPlatformSDL2_Renderer_GL3* renderer, int pixels)
+{
+    assert(renderer);
+    if( pixels < 0 )
+        pixels = 0;
+    renderer->host_right_inset = pixels;
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_Free(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     if( !renderer )
         return;
 
     if( renderer->window && renderer->gl_context )
-        SDL_GL_MakeCurrent(renderer->window, renderer->gl_context);
+        ToriPlatform_GLContext_MakeCurrent(renderer->window, renderer->gl_context);
 
     gl3_batch2d_free(renderer);
     gl3_destroy_gl_resources(renderer);
@@ -4684,6 +6191,23 @@ ToriRS_GL3_Free(struct ToriRS_GL3* renderer)
     }
 
     trspk_pose_table_free(&renderer->poses);
+    trspk_pose_pool_free(&renderer->pose_pool);
+    trspk_triangles_free(&renderer->widget_group.triangles);
+    if( renderer->widget_group.arena )
+        trspk_modelarena_free(renderer->widget_group.arena);
+    if( renderer->widget_group.vbo_cpu )
+        trspk_vbo_free(renderer->widget_group.vbo_cpu);
+    renderer->widget_group.arena = NULL;
+    renderer->widget_group.vbo_cpu = NULL;
+    for( uint32_t i = 0u; i < renderer->zone_projector_cap; i++ )
+        ToriMem_Free(ToriMem_Renderer(), renderer->zone_projectors[i].rank);
+    ToriMem_Free(ToriMem_Renderer(), renderer->zone_projectors);
+    renderer->zone_projectors = NULL;
+    renderer->zone_projector_cap = 0u;
+    /* Their GL objects went with gl3_destroy_gl_resources. */
+    trspk_slots_free(&renderer->zone_buffers);
+    trspk_bake_free(&renderer->bake);
+    trspk_anim_tracks_free(&renderer->anim_tracks);
 
     if( renderer->ibo_chain )
     {
@@ -4705,72 +6229,90 @@ ToriRS_GL3_Free(struct ToriRS_GL3* renderer)
 
     if( trspk_atlas_is_initialized(&renderer->atlas) )
         trspk_atlas_free(&renderer->atlas);
+    if( trspk_atlas_is_initialized(&renderer->sprite_atlas) )
+        trspk_atlas_free(&renderer->sprite_atlas);
 
-    free(renderer->atlas_stage);
+    for( int i = 0; i < TRSPK_GL3_SPRITE_CAP; i++ )
+    {
+        ToriMem_Free(ToriMem_Renderer(), renderer->sprite_slots[i].uvs);
+        ToriMem_Free(ToriMem_Renderer(), renderer->sprite_slots[i].loaded);
+        ToriMem_Free(ToriMem_Renderer(), renderer->sprite_slots[i].tiles);
+    }
+
+    ToriMem_Free(ToriMem_Renderer(), renderer->atlas_stage);
     GL3ZB_Free(renderer);
 
     if( renderer->gl_context )
     {
-        SDL_GL_DeleteContext(renderer->gl_context);
+        ToriPlatform_GLContext_Delete(renderer->gl_context);
         renderer->gl_context = NULL;
     }
 
-    free(renderer);
+    ToriMem_Free(ToriMem_Renderer(), renderer);
 }
 
+/*
+ * Everything a GL3 handle needs to draw: the context (with a depth buffer when
+ * `z_buffer`), the atlas, the world program linked from `vs_src` / `fs_src`,
+ * the groups' buffers. Each renderer's Init names its own program.
+ */
 bool
-ToriRS_GL3_Init(
-    struct ToriRS_GL3* gl3,
-    SDL_Window* window,
+gl3_init(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    ToriPlatform_GLWindow* window,
     struct ToriDraw_Scene* scene,
-    bool z_buffer)
+    bool z_buffer,
+    const char* vs_src,
+    const char* fs_src)
 {
-    assert(gl3 && window && scene);
+    GLuint vertexShader = 0u;
+    GLuint fragmentShader = 0u;
+
+    assert(gl3);
+    assert(window);
+    assert(scene);
+    assert(vs_src);
+    assert(fs_src);
     gl3->scene = scene;
+    gl3->kernel = ToriDraw_KernelGetGpu();
     gl3->window = window;
     gl3->z_buffer_enabled = z_buffer;
-    if( z_buffer )
-    {
-        /*
-         * Before the context exists, because it is part of the pixel format.
-         * A WebGL1 context is created with depth by default, but SDL only
-         * requests one if it is asked to, and a context without a depth buffer
-         * fails silently: the depth test simply never rejects anything and the
-         * result looks like painter order with the sort removed.
-         *
-         * 24 rather than D3D9's D16: WebGL1's DEPTH_COMPONENT16 renderbuffer is
-         * the guaranteed one, but SDL asks the browser for a canvas depth
-         * attachment and the implementation picks; asking for more and getting
-         * 16 is fine, asking for 16 cannot get more.
-         */
-        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-    }
-    gl3->gl_context = SDL_GL_CreateContext(window);
+    /*
+     * Depth is a CREATION attribute -- part of the pixel format -- which is why
+     * it is a parameter of the create call and not a setting applied to a
+     * context that already exists. A context without a depth buffer fails
+     * SILENTLY: the depth test never rejects anything, and the result looks
+     * like painter order with the sort removed.
+     *
+     * 24 rather than D3D9's D16: the guaranteed GLES2/WebGL1 renderbuffer
+     * format is DEPTH_COMPONENT16, but the host picks what it actually hands
+     * back -- asking for more and getting 16 is fine, asking for 16 cannot get
+     * more.
+     *
+     * Create also makes the context current, so there is no separate
+     * make-current step here; the calls later in the frame exist because this
+     * renderer is written to survive sharing a thread with another context.
+     */
+    gl3->gl_context = ToriPlatform_GLContext_Create(window, z_buffer ? 24 : 0, TORIPLATFORM_GL_CLIENT_DEFAULT);
     if( !gl3->gl_context )
     {
-        fprintf(stderr, "OpenGL3: SDL_GL_CreateContext failed: %s\n", SDL_GetError());
+        fprintf(
+            stderr,
+            "OpenGL3: context creation failed: %s\n",
+            ToriPlatform_GLContext_LastError());
         return false;
     }
-
-    if( SDL_GL_MakeCurrent(window, gl3->gl_context) != 0 )
-    {
-        fprintf(stderr, "OpenGL3: SDL_GL_MakeCurrent failed: %s\n", SDL_GetError());
-        SDL_GL_DeleteContext(gl3->gl_context);
-        gl3->gl_context = NULL;
-        return false;
-    }
-
     /* Desktop GL needs its entry points resolved; emscripten links the GLES2
      * ones straight into the module. */
     if( !trspk_sdlgl_init() )
     {
         fprintf(stderr, "OpenGL3: trspk_sdlgl_init failed\n");
-        SDL_GL_DeleteContext(gl3->gl_context);
+        ToriPlatform_GLContext_Delete(gl3->gl_context);
         gl3->gl_context = NULL;
         return false;
     }
 
-    SDL_GL_SetSwapInterval(0);
+    ToriPlatform_GLContext_SetSwapInterval(0);
 
     /* Say what we actually got. The renderer is written against one feature
      * set; if the context is not the one it expects, that is worth seeing on
@@ -4829,10 +6371,8 @@ ToriRS_GL3_Init(
         }
     }
 
-    const char* vs_src = trspk_opengl3_vertex_shader;
-    const char* fs_src = trspk_opengl3_fragment_shader;
-    GLuint vertexShader = gl3_compile_shader(GL_VERTEX_SHADER, vs_src);
-    GLuint fragmentShader = gl3_compile_shader(GL_FRAGMENT_SHADER, fs_src);
+    vertexShader = gl3_compile_shader(GL_VERTEX_SHADER, vs_src);
+    fragmentShader = gl3_compile_shader(GL_FRAGMENT_SHADER, fs_src);
     if( vertexShader == 0u || fragmentShader == 0u )
         goto fail_gl;
 
@@ -4847,6 +6387,9 @@ ToriRS_GL3_Init(
     glBindAttribLocation(gl3->program3d, 2u, "a_texcoord");
     glBindAttribLocation(gl3->program3d, 3u, "a_tex_id");
     glBindAttribLocation(gl3->program3d, 4u, "a_uv_mode");
+    glBindAttribLocation(gl3->program3d, 5u, "a_proj_a");
+    glBindAttribLocation(gl3->program3d, 6u, "a_proj_b");
+    glBindAttribLocation(gl3->program3d, 7u, "a_proj_c");
     glLinkProgram(gl3->program3d);
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
@@ -4869,37 +6412,56 @@ ToriRS_GL3_Init(
     if( block_ix != GL_INVALID_INDEX )
         glUniformBlockBinding(gl3->program3d, block_ix, 0u);
 
+    /* std140 puts the Post-TFA program's slot table right after uEye. */
+    _Static_assert(sizeof(TRSPK_UboWorld) == 160u, "the world block is 160 bytes");
+    gl3->ubo_bytes = (uint32_t)sizeof(TRSPK_UboWorld) +
+                     (gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA ? (uint32_t)sizeof(gl3->tex_slot_info) : 0u);
     glGenBuffers(1, &gl3->ubo);
     glBindBuffer(GL_UNIFORM_BUFFER, gl3->ubo);
-    glBufferData(GL_UNIFORM_BUFFER, (GLsizeiptr)sizeof(TRSPK_UboWorld), NULL, GL_DYNAMIC_DRAW);
+    glBufferData(GL_UNIFORM_BUFFER, (GLsizeiptr)gl3->ubo_bytes, NULL, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    if( gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        gl3->tex_slot_info_dirty = true;
 
     gl3->a_position = glGetAttribLocation(gl3->program3d, "a_position");
     gl3->a_color = glGetAttribLocation(gl3->program3d, "a_color");
     gl3->a_texcoord = glGetAttribLocation(gl3->program3d, "a_texcoord");
     gl3->a_tex_id = glGetAttribLocation(gl3->program3d, "a_tex_id");
     gl3->a_uv_mode = glGetAttribLocation(gl3->program3d, "a_uv_mode");
+    gl3->a_proj_a = glGetAttribLocation(gl3->program3d, "a_proj_a");
+    gl3->a_proj_b = glGetAttribLocation(gl3->program3d, "a_proj_b");
+    gl3->a_proj_c = glGetAttribLocation(gl3->program3d, "a_proj_c");
     gl3->s_atlas = glGetUniformLocation(gl3->program3d, "s_atlas");
+    /* The zoned world's placement (shaders/vertex*.glsl): every world program
+     * declares and reads it. */
+    gl3->u_zone_origin = glGetUniformLocation(gl3->program3d, "u_zone_origin");
+    if( gl3->u_zone_origin < 0 )
+    {
+        fprintf(stderr, "OpenGL3: the world program has no u_zone_origin\n");
+        goto fail_gl;
+    }
+    trspk_zone_origin_cache_reset(&gl3->zone_origin);
 
     glGenBuffers(1, &gl3->ebo);
 
-    for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT + 1u; ++gi )
     {
-        struct GL3ModelGroup* g = &gl3->groups[gi];
+        /* The arenas, and a Post-TFA handle's widget models. */
+        struct GL3ModelGroup* g = gi < GL3_GROUP_COUNT ? &gl3->groups[gi] : &gl3->widget_group;
+        if( !g->vbo_cpu )
+            continue;
         glGenBuffers(1, &g->vbo_gpu);
-        glGenVertexArrays(1, &g->vao);
-        glBindVertexArray(g->vao);
         glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
         glBufferData(
             GL_ARRAY_BUFFER,
-            TRSPK_GL3_GPU_VBO_INIT * sizeof(struct TRSPK_VertexOpenGl3),
+            TRSPK_GL3_GPU_VBO_INIT * trspk_vbo_vertex_size(g->vbo_cpu->format),
             NULL,
             GL_DYNAMIC_DRAW);
-        bind_vbo_attribs(gl3, g->vbo_gpu, 0u);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3->ebo);
-        gl3_unbind_attribs(gl3);
+        gl3_group_make_vao(gl3, g);
         g->gpu_capacity = TRSPK_GL3_GPU_VBO_INIT;
     }
+    if( gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        gl3_os241_attrib_constants(gl3);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3->ebo);
@@ -4921,7 +6483,8 @@ ToriRS_GL3_Init(
         0,
         GL_RGBA,
         GL_UNSIGNED_BYTE,
-        gl3->atlas.pixels);
+        NULL);
+    gl3_zero_texture(gl3->atlas_texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -5009,8 +6572,8 @@ ToriRS_GL3_Init(
             uint32_t const white_pixel = 0xFFFFFFFFu;
             glGenTextures(1, &gl3->white_texture);
             glBindTexture(GL_TEXTURE_2D, gl3->white_texture);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl3_interface_filter(gl3));
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl3_interface_filter(gl3));
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
             glTexImage2D(
@@ -5018,6 +6581,7 @@ ToriRS_GL3_Init(
             glBindTexture(GL_TEXTURE_2D, 0);
         }
     }
+    trspk_zone_origin_cache_reset(&gl3->zone_origin);
     return true;
 
 fail_gl:
@@ -5026,13 +6590,27 @@ fail_gl:
     if( fragmentShader )
         glDeleteShader(fragmentShader);
     gl3_destroy_gl_resources(gl3);
-    SDL_GL_DeleteContext(gl3->gl_context);
+    ToriPlatform_GLContext_Delete(gl3->gl_context);
     gl3->gl_context = NULL;
     return false;
 }
 
+/* The painter (`z_buffer` false) and the depth pass share the generic pair. */
+bool
+ToriPlatformSDL2_Renderer_GL3_Init(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    ToriPlatform_GLWindow* window,
+    struct ToriDraw_Scene* scene,
+    bool z_buffer)
+{
+    assert(gl3);
+    assert(gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1);
+    return gl3_init(
+        gl3, window, scene, z_buffer, trspk_opengl3_vertex_shader, trspk_opengl3_fragment_shader);
+}
+
 void
-ToriRS_GL3_SetPick(struct ToriRS_GL3* gl3, int mouse_x, int mouse_y)
+ToriPlatformSDL2_Renderer_GL3_SetPick(struct ToriPlatformSDL2_Renderer_GL3* gl3, int mouse_x, int mouse_y)
 {
     assert(gl3);
     gl3->pick_enabled = true;
@@ -5041,50 +6619,219 @@ ToriRS_GL3_SetPick(struct ToriRS_GL3* gl3, int mouse_x, int mouse_y)
     ToriRS_PickHitsReset(&gl3->pick_hits);
 }
 
+void
+ToriPlatformSDL2_Renderer_GL3_SetInterfaceScaleMode(struct ToriPlatformSDL2_Renderer_GL3* gl3, int mode)
+{
+    assert(gl3);
+    if( mode < 0 )
+        mode = 0;
+    if( mode > 2 )
+        mode = 2;
+    /* Read at the next BEGIN_2D; no texture is refiltered. */
+    gl3->interface_scale_mode = mode;
+}
+
 struct ToriRS_PickHits const*
-ToriRS_GL3_PickHits(struct ToriRS_GL3 const* gl3)
+ToriPlatformSDL2_Renderer_GL3_PickHits(struct ToriPlatformSDL2_Renderer_GL3 const* gl3)
 {
     assert(gl3);
     return &gl3->pick_hits;
 }
 
-void
-ToriRS_GL3_Execute(struct ToriRS_GL3* gl3, struct ToriRS_RenderCommand const* cmd)
+bool
+ToriPlatformSDL2_Renderer_GL3_Ready(struct ToriPlatformSDL2_Renderer_GL3* gl3)
 {
     assert(gl3);
-    assert(cmd);
-    handle_render_command(gl3, (struct ToriRS_RenderCommand*)cmd);
+    if( ToriPlatform_GLContext_MakeCurrent(gl3->window, gl3->gl_context) != 0 )
+        return false;
+    trspk_bake_host_use(&gl3->bake);
+    return true;
 }
 
 void
-ToriRS_GL3_DrawBootBar(struct ToriRS_GL3* gl3, int progress)
+ToriPlatformSDL2_Renderer_GL3_Execute(struct ToriPlatformSDL2_Renderer_GL3* gl3, struct ToriRS_RenderCommand const* cmd)
+{
+    uint64_t const t0 = GL3_TICKS(gl3);
+
+    assert(gl3);
+    assert(cmd);
+    gl3_dispatch(gl3, (struct ToriRS_RenderCommand*)cmd);
+    /* Outside a frame, and in the next one's report. */
+    if( gl3->dbg_timing.on )
+    {
+        uint64_t const ticks = SDL_GetPerformanceCounter() - t0;
+
+        gl3->dbg_timing.kind_ticks[(unsigned)cmd->kind & 63u] += ticks;
+        gl3->dbg_timing.kind_n[(unsigned)cmd->kind & 63u]++;
+        gl3->dbg_timing.frame_ticks += ticks;
+    }
+}
+
+/*
+ * The bar's caption, in a 2D pass of its own.
+ *
+ * The same two facts the software lane draws (App_BootBarCaption), through the
+ * same command the retained frame carries, so a boot sentence is one picture
+ * and not one per renderer. Baseline + centred: the reference draws it with
+ * centreString on the track's baseline, not into a widget box.
+ *
+ * gl3_ev_begin_2d sets the whole 2D state up itself, so this does not lean on
+ * the bar's own setup above -- and it is what the text path's `in2d` gate
+ * wants. The font id is a scene font id, which gl3_ensure_font_slot resolves
+ * out of the scene: no TORIRSRC_FONT_LOAD reaches this lane during a boot,
+ * because no frame is being walked to carry one.
+ */
+static void
+gl3_draw_boot_caption(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    int caption_font_id,
+    char const* caption)
+{
+    struct ToriRS_RenderCommand command;
+
+    assert(gl3);
+    assert(caption);
+    assert(caption_font_id >= 0);
+
+    memset(&command, 0, sizeof(command));
+    command.kind = TORIRSRC_FONT;
+    command.u.font.font_id = caption_font_id;
+    command.u.font.x = BootBar_OriginX(gl3->width) + BOOT_BAR_W / 2;
+    command.u.font.y = BootBar_OriginY(gl3->height) + BOOT_BAR_TEXT_BASELINE;
+    command.u.font.color = 0xFFFFFF;
+    command.u.font.center = 1;
+    command.u.font.baseline = 1;
+    command.u.font.text = caption;
+    command.u.font.scissor_w = gl3->width;
+    command.u.font.scissor_h = gl3->height;
+
+    gl3_ev_begin_2d(gl3, &command);
+    gl3_ev_font(gl3, &command);
+    gl3_ev_end_2d(gl3, &command);
+}
+
+/* The output rect for the game area (drawable minus the plugin pane), with its
+ * y turned into GL's bottom-left origin. */
+static void
+gl3_client_scale_present(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    int area_w,
+    int area_h,
+    struct ClientScalePresent* present,
+    int* out_gl_y)
 {
     assert(gl3);
+    assert(present);
+    assert(out_gl_y);
+    ClientScale_Present(
+        &gl3->client_scale, gl3->width, gl3->height, area_w, area_h, present);
+    *out_gl_y = area_h - present->output.y - present->output.h;
+}
+
+/* (Re)allocate the scale FBO at render_w x render_h; no-op when the size holds. */
+static void
+gl3_ensure_scale_fbo(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    int render_w,
+    int render_h)
+{
+    assert(gl3);
+    assert(render_w > 0);
+    assert(render_h > 0);
+    if( gl3->scale_fbo && gl3->scale_fbo_w == render_w && gl3->scale_fbo_h == render_h )
+        return;
+
+    if( !gl3->scale_fbo )
+        glGenFramebuffers(1, &gl3->scale_fbo);
+    if( !gl3->scale_color_texture )
+        glGenTextures(1, &gl3->scale_color_texture);
+    if( !gl3->scale_depth_stencil )
+        glGenRenderbuffers(1, &gl3->scale_depth_stencil);
+    assert(gl3->scale_fbo);
+    assert(gl3->scale_color_texture);
+    assert(gl3->scale_depth_stencil);
+
+    glBindTexture(GL_TEXTURE_2D, gl3->scale_color_texture);
+    glTexImage2D(
+        GL_TEXTURE_2D, 0, GL_RGBA8, render_w, render_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glBindRenderbuffer(GL_RENDERBUFFER, gl3->scale_depth_stencil);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, render_w, render_h);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, gl3->scale_fbo);
+    glFramebufferTexture2D(
+        GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gl3->scale_color_texture, 0);
+    glFramebufferRenderbuffer(
+        GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, gl3->scale_depth_stencil);
+    assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    gl3->scale_fbo_w = render_w;
+    gl3->scale_fbo_h = render_h;
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    int progress,
+    int caption_font_id,
+    char const* caption)
+{
+    assert(gl3);
+    /* progress < 0: clear to black and draw no bar -- the post-login loading
+     * screen, which is a black screen and the sentence alone on every lane. */
+    int const clear_only = progress < 0;
     if( progress < 0 )
         progress = 0;
     if( progress > 100 )
         progress = 100;
 
-    SDL_GL_MakeCurrent(gl3->window, gl3->gl_context);
+    ToriPlatform_GLContext_MakeCurrent(gl3->window, gl3->gl_context);
 
     int drawable_w = gl3->width;
     int drawable_h = gl3->height;
-    SDL_GL_GetDrawableSize(gl3->window, &drawable_w, &drawable_h);
+    ToriPlatform_GLContext_DrawableSize(gl3->window, &drawable_w, &drawable_h);
+    int const full_drawable_w = drawable_w;
+    if( gl3->host_right_inset > 0 )
+    {
+        drawable_w -= gl3->host_right_inset;
+        if( drawable_w < 1 )
+            drawable_w = 1;
+    }
 
-    struct TRSPK_Letterbox lb;
-    trspk_compute_letterbox(gl3->width, gl3->height, drawable_w, drawable_h, &lb);
-    gl3->lb_x = lb.x;
-    gl3->lb_y = lb.y;
-    gl3->lb_w = lb.w;
-    gl3->lb_h = lb.h;
+    /* No frame to scale yet: the bar draws straight onto the output rect. */
+    struct ClientScalePresent present;
+    int output_gl_y = 0;
+    gl3_client_scale_present(gl3, drawable_w, drawable_h, &present, &output_gl_y);
+    gl3->lb_x = present.output.x;
+    gl3->lb_y = output_gl_y;
+    gl3->lb_w = present.output.w;
+    gl3->lb_h = present.output.h;
+    gl3->frame_used_scale_fbo = false;
 
-    glViewport(0, 0, drawable_w, drawable_h);
-    glClearColor(0.125f, 0.141f, 0.157f, 1.0f);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glViewport(0, 0, full_drawable_w, drawable_h);
+    if( clear_only )
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    else
+        glClearColor(0.125f, 0.141f, 0.157f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if( clear_only )
+    {
+        if( caption && caption[0] && caption_font_id >= 0 )
+            gl3_draw_boot_caption(gl3, caption_font_id, caption);
+        return;
+    }
 
     glDisable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    gl3_blend_ui();
     glUseProgram(gl3->program2d);
     glViewport(gl3->lb_x, gl3->lb_y, gl3->lb_w, gl3->lb_h);
     trspk_mat4_ortho2d_top_left(gl3->proj2d, 0.0f, (float)gl3->width, (float)gl3->height, 0.0f);
@@ -5099,112 +6846,640 @@ ToriRS_GL3_DrawBootBar(struct ToriRS_GL3* gl3, int progress)
         glUniform1i(gl3->u2d_uv_clamp, 0);
     glDisable(GL_SCISSOR_TEST);
 
-    int const bar_w = gl3->width / 3;
-    int const bar_h = 12;
-    int const bar_x = (gl3->width - bar_w) / 2;
-    int const bar_y = (gl3->height - bar_h) / 2;
-    int const fill_w = bar_w * progress / 100;
-    float const border_rgba[4] = { 0.545f, 0.0f, 0.0f, 1.0f };
-    float const fill_rgba[4] = { 0.545f, 0.0f, 0.0f, 1.0f };
-    float const empty_rgba[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    /*
+     * The references' bar, not one of ours. @see engine/boot_bar.h -- the
+     * constants are shared with the software lane so the same boot does
+     * not draw two different pictures depending on the renderer.
+     */
+    int const bar_x = gl3->width / 2 - BOOT_BAR_W / 2;
+    int const bar_y = gl3->height / 2 - BOOT_BAR_ABOVE_CENTRE;
+    int const fill_w = progress * BOOT_BAR_PX_PER_PERCENT;
+    float const red_rgba[4] = {
+        (float)((BOOT_BAR_COLOR >> 16) & 0xFF) / 255.0f,
+        (float)((BOOT_BAR_COLOR >> 8) & 0xFF) / 255.0f,
+        (float)(BOOT_BAR_COLOR & 0xFF) / 255.0f,
+        1.0f
+    };
+    float const black_rgba[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     gl3_flush_2d_batch(gl3);
-    gl3_draw_textured_quad_immediate(gl3, (float)(bar_x - 1), (float)(bar_y - 1), (float)(bar_x + bar_w + 1), (float)(bar_y + bar_h + 1), 0, 0, 1, 1, border_rgba);
-    gl3_draw_textured_quad_immediate(gl3, (float)bar_x, (float)bar_y, (float)(bar_x + fill_w), (float)(bar_y + bar_h), 0, 0, 1, 1, fill_rgba);
-    if( fill_w < bar_w )
-        gl3_draw_textured_quad_immediate(gl3, (float)(bar_x + fill_w), (float)bar_y, (float)(bar_x + bar_w), (float)(bar_y + bar_h), 0, 0, 1, 1, empty_rgba);
+    /* Filled track, a black inset one pixel in that leaves the red as a
+     * border and blacks the unfilled remainder, then the fill two pixels
+     * in. The black ring between border and fill is the deob's. */
+    gl3_draw_textured_quad_immediate(gl3,
+        (float)bar_x, (float)bar_y,
+        (float)(bar_x + BOOT_BAR_W), (float)(bar_y + BOOT_BAR_H),
+        0, 0, 1, 1, red_rgba);
+    gl3_draw_textured_quad_immediate(gl3,
+        (float)(bar_x + 1), (float)(bar_y + 1),
+        (float)(bar_x + BOOT_BAR_W - 1), (float)(bar_y + BOOT_BAR_H - 1),
+        0, 0, 1, 1, black_rgba);
+    if( fill_w > 0 )
+        gl3_draw_textured_quad_immediate(gl3,
+            (float)(bar_x + BOOT_BAR_INSET), (float)(bar_y + BOOT_BAR_INSET),
+            (float)(bar_x + BOOT_BAR_INSET + fill_w),
+            (float)(bar_y + BOOT_BAR_INSET + BOOT_BAR_FILL_H),
+            0, 0, 1, 1, red_rgba);
     gl3_unbind_attribs(gl3);
+
+    if( caption && caption[0] && caption_font_id >= 0 )
+        gl3_draw_boot_caption(gl3, caption_font_id, caption);
 }
 
+/*
+ * TORIRS_REBUILD_TIMING: one line for a frame that carried a world clear or a
+ * WORLD_PRESENT (marked BATCH), the three after it, a frame that carried zone
+ * records, and any frame whose renderer work passed 16 ms. `build_us`
+ * (App_BuildFrame) and `present_us` (the swap) are the host's; the rest is
+ * this renderer's, by command kind and by stage.
+ */
 void
-ToriRS_GL3_RenderFrame(struct ToriRS_GL3* gl3, struct ToriRS_Frame* frame)
+ToriPlatformSDL2_Renderer_GL3_TimingReport(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    uint64_t before_us,
+    uint64_t build_us,
+    uint64_t present_us)
+{
+    assert(gl3);
+    if( !gl3->dbg_timing.on )
+        return;
+    double const ms = 1000.0 / (double)SDL_GetPerformanceFrequency();
+    unsigned const k_add = (unsigned)TORIRSRC_BATCH3D_MODEL_ADD & 63u;
+    unsigned const k_clear = (unsigned)TORIRSRC_WORLD_CLEAR & 63u;
+    unsigned const k_anim = (unsigned)TORIRSRC_ANIM_LOAD & 63u;
+    unsigned const k_load = (unsigned)TORIRSRC_MODEL_LOAD & 63u;
+    unsigned const k_unload = (unsigned)TORIRSRC_MODEL_UNLOAD & 63u;
+    unsigned const k_aunload = (unsigned)TORIRSRC_ANIM_UNLOAD & 63u;
+    unsigned const k_draw = (unsigned)TORIRSRC_DRAW_MODEL & 63u;
+    unsigned const k_begin3d = (unsigned)TORIRSRC_BEGIN_3D & 63u;
+    unsigned const k_end3d = (unsigned)TORIRSRC_END_3D & 63u;
+    /* WORLD_PRESENT is the swap. */
+    unsigned const k_present = (unsigned)TORIRSRC_WORLD_PRESENT & 63u;
+    bool const batch_frame = gl3->dbg_timing.kind_n[k_clear] || gl3->dbg_timing.kind_n[k_present];
+    double const frame_ms = (double)gl3->dbg_timing.frame_ticks * ms;
+    if( batch_frame )
+        gl3->dbg_timing.after_batch = 4;
+    if( gl3->dbg_timing.after_batch > 0 || gl3->dbg_timing.kind_n[k_add] > 0 ||
+        frame_ms + (double)present_us / 1000.0 >= 16.0 )
+    {
+        uint64_t other = gl3->dbg_timing.frame_ticks - gl3->dbg_timing.compact_ticks;
+        unsigned const named[] = { k_add, k_clear, k_anim, k_load, k_unload, k_aunload, k_draw, k_begin3d,
+                                   k_end3d };
+        for( unsigned i = 0; i < sizeof(named) / sizeof(named[0]); i++ )
+            other -= gl3->dbg_timing.kind_ticks[named[i]];
+        fprintf(stderr,
+            "gl3_frame_timing: frame=%.0f%s before=%.2f build=%.2f render=%.2f present=%.2f | "
+            "compact=%.2f clear=%u/%.2f add=%u/%.2f(bake %.2f, %u faces) "
+            "anim_load=%u/%.2f(scan %.2f bake %.2f, %u poses) "
+            "model_load=%u/%.2f unload=%u/%.2f anim_unload=%u/%.2f "
+            "draw=%u/%.2f(zone %u, lazy %u/%.2f %u faces) begin3d=%.2f "
+            "end3d=%.2f(up s %.2f/%.1fMB%s d %.2f/%.1fMB ibo %.2f/%u draw %.2f) zones up %.1fMB "
+            "other=%.2f record=%.2f "
+            "(the bake's own breakdown: BAKE_PROFILING=1, core/trspk_bake_profiling.h)",
+            gl3->frame_clock,
+            batch_frame ? " BATCH" : "",
+            (double)before_us / 1000.0,
+            (double)build_us / 1000.0,
+            frame_ms,
+            (double)present_us / 1000.0,
+            (double)gl3->dbg_timing.compact_ticks * ms,
+            gl3->dbg_timing.kind_n[k_clear], (double)gl3->dbg_timing.kind_ticks[k_clear] * ms,
+            gl3->dbg_timing.kind_n[k_add], (double)gl3->dbg_timing.kind_ticks[k_add] * ms,
+            (double)gl3->dbg_timing.add_bake_ticks * ms, gl3->dbg_timing.add_faces,
+            gl3->dbg_timing.kind_n[k_anim], (double)gl3->dbg_timing.kind_ticks[k_anim] * ms,
+            (double)gl3->dbg_timing.anim_scan_ticks * ms,
+            (double)gl3->dbg_timing.anim_bake_ticks * ms, gl3->dbg_timing.anim_poses,
+            gl3->dbg_timing.kind_n[k_load], (double)gl3->dbg_timing.kind_ticks[k_load] * ms,
+            gl3->dbg_timing.kind_n[k_unload], (double)gl3->dbg_timing.kind_ticks[k_unload] * ms,
+            gl3->dbg_timing.kind_n[k_aunload], (double)gl3->dbg_timing.kind_ticks[k_aunload] * ms,
+            gl3->dbg_timing.kind_n[k_draw], (double)gl3->dbg_timing.kind_ticks[k_draw] * ms,
+            gl3->dbg_timing.world_hits,
+            gl3->dbg_timing.lazy_bakes,
+            (double)gl3->dbg_timing.lazy_bake_ticks * ms, gl3->dbg_timing.lazy_faces,
+            (double)gl3->dbg_timing.kind_ticks[k_begin3d] * ms,
+            (double)gl3->dbg_timing.kind_ticks[k_end3d] * ms,
+            (double)gl3->dbg_timing.upload_ticks[TRSPK_VBO_GROUP_STATIC] * ms,
+            (double)gl3->dbg_timing.upload_bytes[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
+            gl3->dbg_timing.upload_grew[TRSPK_VBO_GROUP_STATIC] ? " grew" : "",
+            (double)gl3->dbg_timing.upload_ticks[TRSPK_VBO_GROUP_DYNAMIC] * ms,
+            (double)gl3->dbg_timing.upload_bytes[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
+            (double)gl3->dbg_timing.ibo_ticks * ms, gl3->dbg_timing.ibo_indices,
+            (double)gl3->dbg_timing.draw_ticks * ms,
+            (double)gl3->dbg_timing.zone_upload_bytes / 1048576.0,
+            (double)other * ms,
+            (double)gl3->dbg_timing.record_ticks * ms);
+        /* The unnamed kinds that cost anything, by enum value. */
+        for( unsigned k = 0; k < 64u; k++ )
+        {
+            bool is_named = false;
+            for( unsigned i = 0; i < sizeof(named) / sizeof(named[0]); i++ )
+                is_named = is_named || named[i] == k;
+            if( !is_named && (double)gl3->dbg_timing.kind_ticks[k] * ms >= 0.5 )
+                fprintf(stderr, " kind%u=%u/%.2f", k, gl3->dbg_timing.kind_n[k],
+                    (double)gl3->dbg_timing.kind_ticks[k] * ms);
+        }
+        fprintf(stderr, "\n");
+        if( !batch_frame && gl3->dbg_timing.after_batch > 0 )
+            gl3->dbg_timing.after_batch--;
+    }
+    {
+        int const after = gl3->dbg_timing.after_batch;
+        memset(&gl3->dbg_timing, 0, sizeof(gl3->dbg_timing));
+        gl3->dbg_timing.on = true;
+        gl3->dbg_timing.after_batch = after;
+    }
+}
+
+/* A frame up to its first command: the output rect, the scale FBO, the clear,
+ * the static group compacted, and the frame's walk begun. */
+void
+gl3_frame_begin(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    struct ToriRS_Frame* frame,
+    struct GL3FrameState* state)
 {
     assert(gl3);
     assert(frame);
+    assert(state);
 
-    SDL_GL_MakeCurrent(gl3->window, gl3->gl_context);
+    ToriPlatform_GLContext_MakeCurrent(gl3->window, gl3->gl_context);
 
     int drawable_w = gl3->width;
     int drawable_h = gl3->height;
-    SDL_GL_GetDrawableSize(gl3->window, &drawable_w, &drawable_h);
-
+    ToriPlatform_GLContext_DrawableSize(gl3->window, &drawable_w, &drawable_h);
+    int const full_drawable_w = drawable_w;
+    state->full_drawable_w = full_drawable_w;
+    state->drawable_h = drawable_h;
+    if( gl3->host_right_inset > 0 )
     {
-        struct TRSPK_Letterbox lb;
-        trspk_compute_letterbox(gl3->width, gl3->height, drawable_w, drawable_h, &lb);
-        gl3->lb_x = lb.x;
-        gl3->lb_y = lb.y;
-        gl3->lb_w = lb.w;
-        gl3->lb_h = lb.h;
+        drawable_w -= gl3->host_right_inset;
+        if( drawable_w < 1 )
+            drawable_w = 1;
     }
 
-    glViewport(0, 0, drawable_w, drawable_h);
+    struct ClientScalePresent present;
+    int output_gl_y = 0;
+    gl3_client_scale_present(gl3, drawable_w, drawable_h, &present, &output_gl_y);
+    state->present = present;
+    state->output_gl_y = output_gl_y;
+    { static int pw,ph,ox,oy,ow,oh,lw,lh,aw,ah; if(getenv("TORIRS_PROBE") && (pw!=present.render_w||ph!=present.render_h||ox!=present.output.x||oy!=present.output.y||ow!=present.output.w||oh!=present.output.h||lw!=gl3->width||lh!=gl3->height||aw!=drawable_w||ah!=drawable_h)){pw=present.render_w;ph=present.render_h;ox=present.output.x;oy=present.output.y;ow=present.output.w;oh=present.output.h;lw=gl3->width;lh=gl3->height;aw=drawable_w;ah=drawable_h; fprintf(stderr,"PROBE gl3 frame %.0f layout %dx%d area %dx%d -> render %dx%d output %d,%d %dx%d\n",gl3->frame_clock,lw,lh,aw,ah,pw,ph,ox,oy,ow,oh);} }
+    /* The pixel limit made the render buffer smaller than the output rect:
+     * draw into the scale FBO and blit it up. Otherwise draw in place. */
+    bool const use_fbo =
+        present.render_w != present.output.w || present.render_h != present.output.h;
+
+    glDisable(GL_SCISSOR_TEST);
     glClearColor(0.125f, 0.141f, 0.157f, 1.0f);
+    if( use_fbo )
+    {
+        gl3_ensure_scale_fbo(gl3, present.render_w, present.render_h);
+        glBindFramebuffer(GL_FRAMEBUFFER, gl3->scale_fbo);
+        gl3->lb_x = 0;
+        gl3->lb_y = 0;
+        gl3->lb_w = present.render_w;
+        gl3->lb_h = present.render_h;
+        glViewport(0, 0, present.render_w, present.render_h);
+    }
+    else
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        gl3->lb_x = present.output.x;
+        gl3->lb_y = output_gl_y;
+        gl3->lb_w = present.output.w;
+        gl3->lb_h = present.output.h;
+        glViewport(0, 0, full_drawable_w, drawable_h);
+    }
+    gl3->frame_used_scale_fbo = use_fbo;
+    state->use_fbo = use_fbo;
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     gl3->in3d = false;
     gl3->has_3d = false;
     gl3->frame_clock += 1.0;
 
+    state->t_frame = GL3_TICKS(gl3);
+    state->t_render_start = SDL_GetPerformanceCounter();
+    gl3_compact_static_group(gl3);
+    if( gl3->dbg_timing.on )
+        gl3->dbg_timing.compact_ticks += SDL_GetPerformanceCounter() - state->t_frame;
+
     ToriRS_FrameBegin(frame);
-    struct ToriRS_RenderCommand command;
-    while( ToriRS_FrameNextCommand(frame, &command) )
-        ToriRS_GL3_Execute(gl3, &command);
+    state->t_command = GL3_TICKS(gl3);
+}
+
+/* One command's share of the frame, under rebuild timing (dbg_timing). */
+void
+gl3_frame_command_timed(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    struct GL3FrameState* state,
+    const struct ToriRS_RenderCommand* command)
+{
+    if( gl3->dbg_timing.on )
+    {
+        unsigned const kind = (unsigned)command->kind & 63u;
+        uint64_t const t_now = SDL_GetPerformanceCounter();
+        gl3->dbg_timing.kind_ticks[kind] += t_now - state->t_command;
+        gl3->dbg_timing.kind_n[kind]++;
+        state->t_command = t_now;
+    }
+}
+
+/* The frame's walk ended and the scale FBO blitted to the output rect. */
+void
+gl3_frame_present(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    struct ToriRS_Frame* frame,
+    const struct GL3FrameState* state)
+{
+    struct ClientScalePresent const present = state->present;
+    int const output_gl_y = state->output_gl_y;
     ToriRS_FrameEnd(frame);
 
-    /* TORIRS_GL3_READBACK=path dumps one GL frame (after READBACK_FRAME, default 90). */
+    if( state->use_fbo )
+    {
+        gl3_flush_2d_batch(gl3);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_SCISSOR_TEST);
+        glViewport(0, 0, state->full_drawable_w, state->drawable_h);
+        glClearColor(0.125f, 0.141f, 0.157f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, gl3->scale_fbo);
+        glBlitFramebuffer(
+            0,
+            0,
+            present.render_w,
+            present.render_h,
+            present.output.x,
+            output_gl_y,
+            present.output.x + present.output.w,
+            output_gl_y + present.output.h,
+            GL_COLOR_BUFFER_BIT,
+            gl3->client_scale.output_filter == CLIENT_SCALE_FILTER_NEAREST ? GL_NEAREST
+                                                                           : GL_LINEAR);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
+}
+
+/* The frame's timing and its debug dumps. */
+void
+gl3_frame_finish(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    const struct GL3FrameState* state)
+{
+    struct ClientScalePresent const present = state->present;
+    bool const use_fbo = state->use_fbo;
+    if( gl3->dbg_timing.on )
+        gl3->dbg_timing.frame_ticks += SDL_GetPerformanceCounter() - state->t_frame;
+    if( getenv("TORIRS_PROBE_DIR") && use_fbo )
+    {
+        static int probe_last = -1;
+        int const f = (int)gl3->frame_clock;
+        if( f % 40 == 0 && f != probe_last )
+        {
+            void bmp_write_file(const char* filename, int* px, int w, int h);
+            int const w = present.render_w, h = present.render_h;
+            unsigned char* raw = ToriMem_Alloc(ToriMem_Renderer(), (size_t)w * h * 4);
+            int* px = ToriMem_Alloc(ToriMem_Renderer(), (size_t)w * h * sizeof(int));
+            char path[512];
+            probe_last = f;
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, gl3->scale_fbo);
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, raw);
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+            for( int y = 0; y < h; y++ )
+                for( int x = 0; x < w; x++ )
+                {
+                    unsigned char* c = raw + ((size_t)(h - 1 - y) * w + x) * 4;
+                    px[y * w + x] = (c[0] << 16) | (c[1] << 8) | c[2];
+                }
+            snprintf(path, sizeof(path), "%s/gl_%04d.bmp", getenv("TORIRS_PROBE_DIR"), f);
+            bmp_write_file(path, px, w, h);
+            fprintf(stderr, "PROBE wrote %s layout %dx%d render %dx%d\n", path, gl3->width, gl3->height, w, h);
+            ToriMem_Free(ToriMem_Renderer(), raw);
+            ToriMem_Free(ToriMem_Renderer(), px);
+        }
+    }
+
+    /* TORIRS_GL3_READBACK=path dumps one GL frame (after READBACK_FRAME, default 90).
+     * The readback itself is ToriPlatformSDL2_Renderer_GL3_ReadPixels, which the app also uses for
+     * plugin screenshots -- one path, so a bug in the output-rect arithmetic
+     * cannot show up in a debug dump and not in a screenshot.
+     *
+     * With TORIRS_GL3_READBACK_TO=<frame> the path is a prefix and every
+     * TORIRS_GL3_READBACK_EVERY'th frame (default 1) from READBACK_FRAME to
+     * that one is written as <path>_<frame>.bmp: consecutive frames are what
+     * show a scene swap that drew one frame blank or stale. */
     {
         char const* path = getenv("TORIRS_GL3_READBACK");
         static int done = 0;
         long const want = getenv("TORIRS_GL3_READBACK_FRAME")
                               ? atol(getenv("TORIRS_GL3_READBACK_FRAME"))
                               : 90;
-        if( path && path[0] && !done && gl3->frame_clock >= (double)want )
+        long const last = getenv("TORIRS_GL3_READBACK_TO")
+                              ? atol(getenv("TORIRS_GL3_READBACK_TO"))
+                              : -1;
+        long const every = getenv("TORIRS_GL3_READBACK_EVERY")
+                               ? atol(getenv("TORIRS_GL3_READBACK_EVERY"))
+                               : 1;
+        long const frame = (long)gl3->frame_clock;
+        assert(every > 0);
+        if( path && path[0] && !done && frame >= want && (last < 0 || (frame - want) % every == 0) )
         {
-            int fb_w = 0;
-            int fb_h = 0;
-            int* fb;
-            done = 1;
-            SDL_GL_GetDrawableSize(gl3->window, &fb_w, &fb_h);
-            fb = (int*)malloc((size_t)fb_w * (size_t)fb_h * sizeof(int));
-            assert(fb);
-            int* top = (int*)malloc((size_t)gl3->width * (size_t)gl3->height * sizeof(int));
+            int* top = (int*)ToriMem_Alloc(
+                ToriMem_Renderer(), (size_t)gl3->width * (size_t)gl3->height * sizeof(int));
             void bmp_write_file(const char* filename, int* px, int w, int h);
-            glPixelStorei(GL_PACK_ALIGNMENT, 1);
-            glReadBuffer(GL_BACK);
-            glReadPixels(0, 0, fb_w, fb_h, TORIRS_GL_READ_FORMAT, GL_UNSIGNED_BYTE, fb);
-            if( top )
+            char name[1024];
+            if( last < 0 )
+                snprintf(name, sizeof(name), "%s", path);
+            else
+                snprintf(name, sizeof(name), "%s_%06ld.bmp", path, frame);
+            if( last < 0 || frame + every > last )
+                done = 1;
+            assert(top);
+            if( ToriPlatformSDL2_Renderer_GL3_ReadPixels(gl3, top, gl3->width, gl3->height) )
             {
-                float const sx = (float)gl3->lb_w / (float)gl3->width;
-                float const sy = (float)gl3->lb_h / (float)gl3->height;
                 int resident = 0;
-                for( int y = 0; y < gl3->height; y++ )
-                {
-                    int src_y = gl3->lb_y + (int)((float)(gl3->height - 1 - y) * sy);
-                    if( src_y < 0 )
-                        src_y = 0;
-                    if( src_y >= fb_h )
-                        src_y = fb_h - 1;
-                    for( int x = 0; x < gl3->width; x++ )
-                    {
-                        int src_x = gl3->lb_x + (int)((float)x * sx);
-                        if( src_x < 0 )
-                            src_x = 0;
-                        if( src_x >= fb_w )
-                            src_x = fb_w - 1;
-                        top[y * gl3->width + x] = fb[src_y * fb_w + src_x];
-                    }
-                }
                 for( int i = 0; i < (int)gl3->tex_cap; i++ )
                     resident += gl3->tex_resident[i] ? 1 : 0;
-                bmp_write_file(path, top, gl3->width, gl3->height);
-                fprintf(
-                    stderr,
-                    "gl3_readback: wrote %s tex_resident=%d\n",
-                    path,
-                    resident);
-                free(top);
+                bmp_write_file(name, top, gl3->width, gl3->height);
+                fprintf(stderr, "gl3_readback: wrote %s tex_resident=%d\n", name, resident);
             }
-            free(fb);
+            ToriMem_Free(ToriMem_Renderer(), top);
         }
     }
 }
+
+void
+ToriPlatformSDL2_Renderer_GL3_RenderFrame(struct ToriPlatformSDL2_Renderer_GL3* gl3, struct ToriRS_Frame* frame)
+{
+    struct GL3FrameState state;
+    struct ToriRS_RenderCommand command;
+    gl3_frame_begin(gl3, frame, &state);
+    while( ToriRS_FrameNextCommand(frame, &command) )
+    {
+        gl3_dispatch(gl3, &command);
+        gl3_frame_command_timed(gl3, &state, &command);
+    }
+    gl3_frame_present(gl3, frame, &state);
+    gl3_bake_frame(gl3, &state);
+    gl3_frame_finish(gl3, &state);
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_DrawChromePixels(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3, int const* pixels, int width, int height)
+{
+    int drawable_w = 0;
+    int drawable_h = 0;
+    int pane_w;
+    float projection[16];
+    float const white[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+    assert(gl3);
+    if( width <= 0 || height <= 0 || gl3->host_right_inset <= 0 )
+        return;
+    ToriPlatform_GLContext_MakeCurrent(gl3->window, gl3->gl_context);
+    ToriPlatform_GLContext_DrawableSize(gl3->window, &drawable_w, &drawable_h);
+    if( drawable_w <= 0 || drawable_h <= 0 )
+        return;
+    pane_w = gl3->host_right_inset;
+    if( pane_w > drawable_w )
+        pane_w = drawable_w;
+
+    if( !gl3->chrome_texture )
+        glGenTextures(1, &gl3->chrome_texture);
+    if( !gl3->chrome_texture )
+        return;
+    glBindTexture(GL_TEXTURE_2D, gl3->chrome_texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    if( pixels )
+    {
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        if( gl3->chrome_texture_w != width || gl3->chrome_texture_h != height )
+        {
+            glTexImage2D(
+                GL_TEXTURE_2D,
+                0,
+                GL_RGBA8,
+                width,
+                height,
+                0,
+                GL_BGRA,
+                GL_UNSIGNED_BYTE,
+                pixels);
+            gl3->chrome_texture_w = width;
+            gl3->chrome_texture_h = height;
+        }
+        else
+            glTexSubImage2D(
+                GL_TEXTURE_2D,
+                0,
+                0,
+                0,
+                width,
+                height,
+                GL_BGRA,
+                GL_UNSIGNED_BYTE,
+                pixels);
+    }
+    if( gl3->chrome_texture_w <= 0 || gl3->chrome_texture_h <= 0 )
+    {
+        glBindTexture(GL_TEXTURE_2D, 0);
+        return;
+    }
+
+    /* One retained textured quad after the game. The game renderer already
+     * cleared the full drawable and restricted its output rect to the space
+     * left of host_right_inset, so this cannot cover a gameframe pixel. */
+    gl3_flush_2d_batch(gl3);
+    glViewport(drawable_w - pane_w, 0, pane_w, drawable_h);
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_BLEND);
+    glUseProgram(gl3->program2d);
+    trspk_mat4_ortho2d_top_left(projection, 0.0f, (float)width, (float)height, 0.0f);
+    glUniformMatrix4fv(gl3->u2d_projection, 1, GL_FALSE, projection);
+    gl3_bind_quad_attribs(gl3);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, gl3->chrome_texture);
+    glUniform1i(gl3->u2d_texture, 0);
+    if( gl3->u2d_text_mode >= 0 )
+        glUniform1i(gl3->u2d_text_mode, 0);
+    if( gl3->u2d_uv_clamp >= 0 )
+        glUniform1i(gl3->u2d_uv_clamp, 0);
+    gl3_draw_textured_quad_immediate(
+        gl3, 0.0f, 0.0f, (float)width, (float)height, 0.0f, 0.0f, 1.0f, 1.0f,
+        white);
+    gl3_unbind_attribs(gl3);
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+/*
+ * The frame that is on screen, sampled back onto the canvas grid.
+ *
+ *   - A frame drawn through the scale FBO is read whole from it; otherwise the
+ *     front buffer is read and lb_x/lb_y/lb_w/lb_h is the output rect inside
+ *     it (everything outside is bars).
+ *   - GL reports rows bottom-up. The client's buffers are top-down, so the
+ *     row index is walked backwards -- RuneLite's GpuPlugin.screenshot ends
+ *     with the same flip, for the same reason.
+ */
+bool
+ToriPlatformSDL2_Renderer_GL3_ReadPixels(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    int* pixels,
+    int width,
+    int height)
+{
+    int fb_w = 0;
+    int fb_h = 0;
+    int src_x0 = 0;
+    int src_y0 = 0;
+    int src_w = 0;
+    int src_h = 0;
+    int* fb;
+    float sx;
+    float sy;
+
+    assert(gl3);
+    assert(pixels);
+    assert(width > 0);
+    assert(height > 0);
+
+    if( !gl3->window )
+        return false;
+
+    if( gl3->frame_used_scale_fbo )
+    {
+        assert(gl3->scale_fbo);
+        fb_w = gl3->scale_fbo_w;
+        fb_h = gl3->scale_fbo_h;
+        src_w = fb_w;
+        src_h = fb_h;
+    }
+    else
+    {
+        ToriPlatform_GLContext_DrawableSize(gl3->window, &fb_w, &fb_h);
+        if( fb_w <= 0 || fb_h <= 0 )
+            return false;
+        src_x0 = gl3->lb_x;
+        src_y0 = gl3->lb_y;
+        src_w = gl3->lb_w;
+        src_h = gl3->lb_h;
+    }
+
+    fb = (int*)ToriMem_Alloc(ToriMem_Renderer(), (size_t)fb_w * (size_t)fb_h * sizeof(int));
+    assert(fb);
+
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    if( gl3->frame_used_scale_fbo )
+    {
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, gl3->scale_fbo);
+        glReadBuffer(GL_COLOR_ATTACHMENT0);
+        glReadPixels(0, 0, fb_w, fb_h, TORIRS_GL_READ_FORMAT, GL_UNSIGNED_BYTE, fb);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    }
+    else
+    {
+        /* App_DrawComplete requests the presented frame after the swap. The
+         * back buffer is then reusable/undefined and can contain the next
+         * clear. */
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+        glReadBuffer(GL_FRONT);
+        glReadPixels(0, 0, fb_w, fb_h, TORIRS_GL_READ_FORMAT, GL_UNSIGNED_BYTE, fb);
+    }
+    glReadBuffer(GL_BACK);
+
+    sx = (float)src_w / (float)width;
+    sy = (float)src_h / (float)height;
+    for( int y = 0; y < height; y++ )
+    {
+        int src_y = src_y0 + (int)((float)(height - 1 - y) * sy);
+
+        if( src_y < 0 )
+            src_y = 0;
+        if( src_y >= fb_h )
+            src_y = fb_h - 1;
+        for( int x = 0; x < width; x++ )
+        {
+            int src_x = src_x0 + (int)((float)x * sx);
+
+            if( src_x < 0 )
+                src_x = 0;
+            if( src_x >= fb_w )
+                src_x = fb_w - 1;
+            pixels[y * width + x] = fb[src_y * fb_w + src_x];
+        }
+    }
+
+    ToriMem_Free(ToriMem_Renderer(), fb);
+    return true;
+}
+
+#if TORIRS_CLIENT_MONITOR
+/* The GL string `name`, cut to `size`; false when no context is current. */
+static bool
+gl3_monitor_string(
+    GLenum name,
+    char* out,
+    size_t size)
+{
+    char const* const value = (char const*)glGetString(name);
+    size_t len;
+
+    if( !value )
+        return false;
+    len = strlen(value);
+    if( len >= size )
+        len = size - 1;
+    memcpy(out, value, len);
+    out[len] = '\0';
+    return true;
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_MonitorInfo(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes)
+{
+    uint64_t bytes = 0;
+
+    assert(renderer);
+    assert(out_gpu);
+    assert(out_version);
+    assert(out_gpu_bytes);
+    if( !renderer->monitor_gpu[0] &&
+        gl3_monitor_string(GL_RENDERER, renderer->monitor_gpu, sizeof(renderer->monitor_gpu)) )
+        (void)gl3_monitor_string(GL_VERSION, renderer->monitor_version, sizeof(renderer->monitor_version));
+    *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
+    *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
+
+    /* The storage this renderer asked GL for, from the capacities it keeps to
+     * decide when to grow: each group's vertex buffer, the zones', the
+     * shared index buffer, and the three atlases. */
+    for( uint32_t gi = 0; gi < GL3_GROUP_COUNT; gi++ )
+    {
+        struct GL3ModelGroup const* g = &renderer->groups[gi];
+        if( g->vbo_gpu && g->vbo_cpu )
+            bytes += (uint64_t)g->gpu_capacity * trspk_vbo_vertex_size(g->vbo_cpu->format);
+    }
+    /* The zones' buffers and the dropped ones kept for reuse. */
+    bytes += trspk_zone_gpu_bytes(renderer->bake.zones, renderer->vertex_size);
+    if( renderer->ebo )
+        bytes += (uint64_t)renderer->gpu_ibo_capacity * TORIRS_GL_INDEX_SIZE;
+    if( renderer->atlas_texture )
+        bytes += (uint64_t)renderer->atlas.width * renderer->atlas.height * 4u;
+    if( renderer->sprite_atlas_texture )
+        bytes += (uint64_t)renderer->sprite_atlas.width * renderer->sprite_atlas.height * 4u;
+    for( int i = 0; i < TRSPK_GL3_FONT_CAP; i++ )
+        if( renderer->font_slots[i].texture )
+            bytes += (uint64_t)renderer->font_slots[i].atlas_w * (uint64_t)renderer->font_slots[i].atlas_h;
+    *out_gpu_bytes = bytes;
+}
+#endif /* TORIRS_CLIENT_MONITOR */

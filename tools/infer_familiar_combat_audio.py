@@ -10,7 +10,7 @@ grades each one, and writes a ledger for review. Nothing here writes content.
 
 The whole method rests on one fact about the target cache: **osrs239 names its
 sound effects**, and the names are creature-shaped.
-`OSRS-Content/osrs239-content/pack/4_soundeffects.pack` carries a name for all
+`OSRS-Content/osrs-content/pack/<rev>/4_soundeffects.pack` carries a name for all
 12,010 records, and 279 stems have a complete `<stem>_attack` / `<stem>_hit` /
 `<stem>_death` triple. `_hit` is the sound the creature makes when it is hit —
 the defend slot.
@@ -39,7 +39,7 @@ layers is what turns a guess into a finding.
                   animation set — stand, walk, run — and that is the closest
                   thing the rev-530 record has to "is the same creature". It is
                   the rig gate this tree already trusts over name matching
-                  (docs/DEATH_ATK_DEF_ANIMS.md, and the 35% of LostCity anim
+                  (docs/archive/2026-08/DEATH_ATK_DEF_ANIMS.md, and the 35% of LostCity anim
                   rows that fail it). Note that the familiars' own `anim_stand`
                   / `anim_walk` columns are -1 in a 530 dump — RS2 keeps those
                   in the bas type, not on the npc — so joining on frame
@@ -116,9 +116,13 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import config_text
+import content_layout
+import name_ids
+
 REPO = Path(__file__).resolve().parents[1]
-CONTENT = REPO / "OSRS-Content" / "osrs239-content"
-SOUND_PACK = CONTENT / "pack" / "4_soundeffects.pack"
+CONTENT = REPO / "OSRS-Content" / "osrs-content"
+SOUND_PACK = Path(name_ids.tree_pack(str(CONTENT))) / "4_soundeffects.pack"
 ROSTER = REPO / "docs" / "summoning_port" / "roster_assets_530.csv"
 SCAPE = Path.home() / "Documents" / "git_repos" / "2009scape"
 NPC_CONFIGS = SCAPE / "Server" / "data" / "configs" / "npc_configs.json"
@@ -188,7 +192,7 @@ def load_sound_names() -> dict[int, str]:
         if "=" not in line:
             continue
         left, right = line.split("=", 1)
-        names[int(left)] = right.strip()
+        names[int(left)] = right.split()[0] if right.split() else ""  # not its file()
     return names
 
 
@@ -236,7 +240,8 @@ def load_seq_archives(scratch: Path) -> dict[int, set[int]]:
     high half names the archive — and two npcs animating out of the same archive
     are on the same rig. This avoids having to decode framemaps at all.
     """
-    path = scratch / "src530" / "configs" / "all.seq"
+    # The unpack's records are its dump (content_layout.unpack_dir).
+    path = scratch / "src530" / content_layout.unpack_dir("530") / "all.seq"
     if not path.exists():
         die(
             f"{path} is missing. Make it with:\n"
@@ -246,7 +251,7 @@ def load_seq_archives(scratch: Path) -> dict[int, set[int]]:
         )
     out: dict[int, set[int]] = {}
     current = None
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in config_text.read_lines(path, encoding="utf-8"):
         header = re.match(r"^\[seq_(\d+)\]", line)
         if header:
             current = int(header.group(1))
@@ -282,7 +287,7 @@ def audio_of(row: dict) -> tuple[int, int, int] | None:
     A triple containing 0 is not a sound: `NPC.getAudio` explicitly refuses
     `audio.id != 0` because effect 0 is a real clip and cannot double as "no
     sound" — the same distinction that costs this tree a bug whenever it is
-    forgotten (docs/WEAPON_FX.md 6.6). Several records carry all-zero arrays.
+    forgotten (docs/archive/2026-08/WEAPON_FX.md 6.6). Several records carry all-zero arrays.
     """
     raw = row.get("combat_audio")
     if not raw:

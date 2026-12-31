@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+param	1452	param_1452	stay	-	high	no evidence points anywhere
+param	1453	param_1453	stay	-	high	no evidence points anywhere
+param	1454	param_1454	stay	-	high	no evidence points anywhere
+param	1455	param_1455	stay	-	high	no evidence points anywhere
+param	1456	param_1456	stay	-	high	no evidence points anywhere
+param	1457	param_1457	stay	-	high	no evidence points anywhere
+param	1458	param_1458	stay	-	high	no evidence points anywhere
+param	1459	param_1459	stay	-	high	no evidence points anywhere
+param	1460	param_1460	stay	-	high	no evidence points anywhere
+param	1461	param_1461	stay	-	high	no evidence points anywhere
+param	1462	param_1462	stay	-	high	no evidence points anywhere
+param	1463	param_1463	stay	-	high	no evidence points anywhere
+param	1464	param_1464	stay	-	high	no evidence points anywhere
+param	1465	param_1465	stay	-	high	no evidence points anywhere
+param	1466	param_1466	stay	-	high	no evidence points anywhere
+param	1467	param_1467	stay	-	high	no evidence points anywhere
+param	1468	param_1468	stay	-	high	no evidence points anywhere
+param	1469	param_1469	stay	-	high	no evidence points anywhere
+param	1470	param_1470	stay	-	high	no evidence points anywhere
+param	1471	param_1471	stay	-	high	no evidence points anywhere
+param	1472	param_1472	stay	-	high	no evidence points anywhere
+param	1473	param_1473	stay	-	high	no evidence points anywhere
+param	1474	param_1474	stay	-	high	no evidence points anywhere
+param	1475	param_1475	stay	-	high	no evidence points anywhere
+param	1476	param_1476	stay	-	high	no evidence points anywhere
+param	1477	param_1477	stay	-	high	no evidence points anywhere
+param	1478	param_1478	stay	-	high	no evidence points anywhere
+param	1480	param_1480	stay	-	high	no evidence points anywhere
+param	1481	param_1481	stay	-	high	no evidence points anywhere
+param	1482	param_1482	stay	-	high	no evidence points anywhere
+param	1483	param_1483	stay	-	high	no evidence points anywhere
+param	1521	param_1521	stay	-	high	no evidence points anywhere
+param	1525	param_1525	stay	-	high	no evidence points anywhere
+param	1526	param_1526	stay	-	high	no evidence points anywhere
+param	1527	param_1527	stay	-	high	no evidence points anywhere
+param	1528	param_1528	stay	-	high	no evidence points anywhere
+param	1529	param_1529	stay	-	high	no evidence points anywhere
+param	1536	param_1536	stay	-	high	no evidence points anywhere
+param	1537	param_1537	stay	-	high	no evidence points anywhere
+param	1538	param_1538	stay	-	high	no evidence points anywhere
+param	1539	param_1539	stay	-	high	no evidence points anywhere
+param	1540	param_1540	stay	-	high	no evidence points anywhere
+param	1541	param_1541	stay	-	high	no evidence points anywhere
+param	1545	param_1545	skill_farming	farming.param	medium	owners are farming patches
+param	1546	param_1546	stay	-	high	no evidence points anywhere
+param	1547	param_1547	stay	-	high	no evidence points anywhere
+param	1548	param_1548	stay	-	high	no evidence points anywhere
+param	1549	param_1549	stay	-	high	no evidence points anywhere
+param	1550	param_1550	stay	-	high	no evidence points anywhere
+param	1551	param_1551	stay	-	high	no evidence points anywhere
+param	1552	param_1552	stay	-	high	no evidence points anywhere
+param	1553	param_1553	stay	-	high	no evidence points anywhere
+param	1555	param_1555	stay	-	high	no evidence points anywhere
+param	1562	param_1562	skill_combat	combat.param	medium	owners are combat gear in skill_combat
+param	1563	param_1563	skill_combat	combat.param	medium	owners are combat gear in skill_combat
+param	1564	param_1564	stay	-	high	no evidence points anywhere
+param	1565	param_1565	stay	-	high	no evidence points anywhere
+param	1585	param_1585	minigames/minigame_gotr	gotr.param	high	owners gotr_ barriers and cells
+param	1586	param_1586	minigames/minigame_gotr	gotr.param	high	owners gotr_ barriers and cells
+param	1588	param_1588	minigames/minigame_gotr	gotr.param	high	owners gotr_ barriers and cells
+param	1589	param_1589	minigames/minigame_gotr	gotr.param	high	owners gotr_ barriers and cells
+param	1600	param_1600	stay	-	high	no evidence points anywhere
+param	1608	param_1608	stay	-	high	no evidence points anywhere
+param	1609	param_1609	stay	-	high	no evidence points anywhere
+param	1612	param_1612	stay	-	high	no evidence points anywhere
+param	1613	param_1613	stay	-	high	no evidence points anywhere
+param	1614	param_1614	stay	-	high	no evidence points anywhere
+param	1615	param_1615	stay	-	high	no evidence points anywhere
+param	1616	param_1616	stay	-	high	no evidence points anywhere
+param	1617	param_1617	stay	-	high	no evidence points anywhere
+param	1618	param_1618	stay	-	high	no evidence points anywhere
+param	1621	param_1621	stay	-	high	no evidence points anywhere
+param	1622	param_1622	quests/quest_sleepinggiants	sleepinggiants.param	medium	script quest_sleepinggiants
+param	1623	param_1623	stay	-	high	no evidence points anywhere
+param	1624	param_1624	stay	-	high	no evidence points anywhere
+param	1625	param_1625	quests/quest_sleepinggiants	sleepinggiants.param	medium	script quest_sleepinggiants
+param	1626	param_1626	quests/quest_sleepinggiants	sleepinggiants.param	medium	script quest_sleepinggiants
+param	1627	param_1627	quests/quest_sleepinggiants	sleepinggiants.param	medium	script quest_sleepinggiants
+param	1628	param_1628	stay	-	high	no evidence points anywhere
+param	1636	param_1636	stay	-	high	no evidence points anywhere
+param	1637	param_1637	stay	-	high	no evidence points anywhere
+param	1638	param_1638	stay	-	high	no evidence points anywhere
+param	1639	param_1639	stay	-	high	no evidence points anywhere
+param	1640	param_1640	skill_smithing	smithing.param	medium	owners smithing uniform
+param	1641	param_1641	skill_smithing	smithing.param	medium	owners smithing uniform
+param	1642	param_1642	stay	-	high	no evidence points anywhere
+param	1643	param_1643	stay	-	high	no evidence points anywhere
+param	1644	param_1644	stay	-	high	no evidence points anywhere
+param	1645	param_1645	stay	-	high	no evidence points anywhere
+param	1646	param_1646	stay	-	high	no evidence points anywhere
+param	1647	param_1647	stay	-	high	no evidence points anywhere
+param	1704	param_1704	stay	-	high	no evidence points anywhere
+param	1723	param_1723	stay	-	high	no evidence points anywhere
+param	1724	param_1724	stay	-	high	no evidence points anywhere
+param	1725	param_1725	stay	-	high	no evidence points anywhere
+param	1726	param_1726	stay	-	high	no evidence points anywhere
+param	1727	param_1727	stay	-	high	no evidence points anywhere
+param	1728	param_1728	stay	-	high	no evidence points anywhere
+param	1729	param_1729	stay	-	high	no evidence points anywhere
+param	1733	param_1733	stay	-	high	no evidence points anywhere
+param	1737	param_1737	skill_combat	combat.param	medium	owners are combat gear in skill_combat
+param	1751	param_1751	stay	-	high	no evidence points anywhere
+param	1752	param_1752	stay	-	high	no evidence points anywhere
+param	1753	param_1753	stay	-	high	no evidence points anywhere
+param	1754	param_1754	stay	-	high	no evidence points anywhere
+param	1755	param_1755	stay	-	high	no evidence points anywhere
+param	1756	param_1756	stay	-	high	no evidence points anywhere
+param	1757	param_1757	stay	-	high	no evidence points anywhere
+param	1758	param_1758	stay	-	high	no evidence points anywhere
+param	1759	param_1759	stay	-	high	no evidence points anywhere
+param	1760	param_1760	stay	-	high	no evidence points anywhere
+param	1784	param_1784	stay	-	high	no evidence points anywhere
+param	1785	param_1785	stay	-	high	no evidence points anywhere
+param	1787	param_1787	stay	-	high	no evidence points anywhere
+param	1788	param_1788	stay	-	high	no evidence points anywhere
+param	1789	param_1789	stay	-	high	no evidence points anywhere
+param	1791	param_1791	forestry	forestry.param	medium	forestry baskets and outfit owners
+param	1792	param_1792	forestry	forestry.param	medium	forestry baskets and outfit owners
+param	1793	param_1793	forestry	forestry.param	medium	forestry baskets and outfit owners
+param	1799	param_1799	stay	-	high	no evidence points anywhere
+param	1819	param_1819	stay	-	high	no evidence points anywhere
+param	1820	param_1820	stay	-	high	no evidence points anywhere
+param	1853	param_1853	stay	-	high	no evidence points anywhere
+param	1854	param_1854	stay	-	high	no evidence points anywhere
+param	1855	param_1855	stay	-	high	no evidence points anywhere
+param	1856	param_1856	stay	-	high	no evidence points anywhere
+param	1857	param_1857	stay	-	high	no evidence points anywhere
+param	1860	param_1860	stay	-	high	no evidence points anywhere
+param	1862	param_1862	stay	-	high	no evidence points anywhere
+param	1863	param_1863	stay	-	high	no evidence points anywhere
+param	1866	param_1866	stay	-	high	no evidence points anywhere
+param	1868	param_1868	stay	-	high	no evidence points anywhere
+param	1871	param_1871	stay	-	high	no evidence points anywhere
+param	1872	param_1872	stay	-	high	no evidence points anywhere
+param	1873	param_1873	stay	-	high	no evidence points anywhere
+param	1874	param_1874	stay	-	high	no evidence points anywhere
+param	1875	param_1875	stay	-	high	no evidence points anywhere
+param	1876	param_1876	stay	-	high	no evidence points anywhere
+param	1877	param_1877	stay	-	high	no evidence points anywhere
+param	1878	param_1878	stay	-	high	no evidence points anywhere
+param	1879	param_1879	stay	-	high	no evidence points anywhere
+param	1880	param_1880	stay	-	high	no evidence points anywhere
+param	1881	param_1881	stay	-	high	no evidence points anywhere
+param	1882	param_1882	stay	-	high	no evidence points anywhere
+param	1883	param_1883	stay	-	high	no evidence points anywhere
+param	1884	param_1884	skill_magic	magic.param	high	script and owners are spells/teleports
+param	1895	param_1895	stay	-	high	no evidence points anywhere
+param	1896	param_1896	stay	-	high	no evidence points anywhere
+param	1897	param_1897	stay	-	high	no evidence points anywhere
+param	1898	param_1898	stay	-	high	no evidence points anywhere
+param	1899	param_1899	stay	-	high	no evidence points anywhere
+param	1900	param_1900	stay	-	high	no evidence points anywhere
+param	1901	param_1901	stay	-	high	no evidence points anywhere
+param	1903	param_1903	stay	-	high	no evidence points anywhere
+param	1910	param_1910	interface_equipment	quiver.param	medium	quiver owners; script equipment
+param	1914	param_1914	stay	-	high	no evidence points anywhere
+param	1935	param_1935	skill_magic	magic.param	high	script and owners are spells/teleports
+param	1951	param_1951	minigames/minigame_mta	mta.param	medium	magictraining_ owners
+param	1957	param_1957	stay	-	high	no evidence points anywhere
+param	1977	param_1977	minigames/minigame_mastering_mixology	mastering_mixology.param	medium	mm_prepot_device owner
+param	1978	param_1978	minigames/minigame_mastering_mixology	mastering_mixology.param	medium	mm_prepot_device owner
+param	1982	param_1982	stay	-	high	no evidence points anywhere
+param	1986	param_1986	stay	-	high	no evidence points anywhere
+param	1987	param_1987	stay	-	high	no evidence points anywhere
+param	1988	param_1988	stay	-	high	no evidence points anywhere
+param	1989	param_1989	stay	-	high	no evidence points anywhere
+param	1990	param_1990	stay	-	high	no evidence points anywhere
+param	1991	param_1991	stay	-	high	no evidence points anywhere
+param	1992	param_1992	stay	-	high	no evidence points anywhere
+param	1993	param_1993	stay	-	high	no evidence points anywhere
+param	1995	param_1995	stay	-	high	no evidence points anywhere
+param	1996	param_1996	stay	-	high	no evidence points anywhere
+param	1997	param_1997	stay	-	high	no evidence points anywhere
+param	1998	param_1998	stay	-	high	no evidence points anywhere
+param	1999	param_1999	stay	-	high	no evidence points anywhere
+param	2007	param_2007	stay	-	high	no evidence points anywhere
+param	2020	param_2020	stay	-	high	no evidence points anywhere
+param	2021	param_2021	stay	-	high	no evidence points anywhere
+param	2022	param_2022	stay	-	high	no evidence points anywhere
+param	2023	param_2023	stay	-	high	no evidence points anywhere
+param	2024	param_2024	skill_combat	combat.param	medium	owners are combat gear in skill_combat
+param	2025	param_2025	stay	-	high	no evidence points anywhere
+param	2026	param_2026	stay	-	high	no evidence points anywhere
+param	2027	param_2027	stay	-	high	no evidence points anywhere
+param	2028	param_2028	stay	-	high	no evidence points anywhere
+param	2031	param_2031	stay	-	high	no evidence points anywhere
+param	2032	param_2032	stay	-	high	no evidence points anywhere
+param	2033	param_2033	stay	-	high	no evidence points anywhere
+param	2034	param_2034	stay	-	high	no evidence points anywhere
+param	2035	param_2035	stay	-	high	no evidence points anywhere
+param	2036	param_2036	stay	-	high	no evidence points anywhere
+param	2041	param_2041	stay	-	high	no evidence points anywhere
+param	2045	param_2045	stay	-	high	no evidence points anywhere
+param	2047	param_2047	stay	-	high	no evidence points anywhere
+param	2048	param_2048	stay	-	high	no evidence points anywhere
+param	2049	param_2049	stay	-	high	no evidence points anywhere
+param	2050	param_2050	stay	-	high	no evidence points anywhere
+param	2051	param_2051	stay	-	high	no evidence points anywhere
+param	2052	param_2052	stay	-	high	no evidence points anywhere
+param	2053	param_2053	stay	-	high	no evidence points anywhere
+param	2054	param_2054	stay	-	high	no evidence points anywhere
+param	2055	param_2055	stay	-	high	no evidence points anywhere
+param	2058	param_2058	stay	-	high	no evidence points anywhere
+param	2059	param_2059	stay	-	high	no evidence points anywhere
+param	2060	param_2060	stay	-	high	no evidence points anywhere
+param	2061	param_2061	stay	-	high	no evidence points anywhere
+param	2068	param_2068	stay	-	high	no evidence points anywhere
+param	2069	param_2069	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2070	param_2070	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2071	param_2071	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2072	param_2072	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2074	param_2074	stay	-	high	no evidence points anywhere
+param	2075	param_2075	stay	-	high	no evidence points anywhere
+param	2076	param_2076	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2077	param_2077	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2078	param_2078	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2079	param_2079	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2080	param_2080	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2082	param_2082	stay	-	high	no evidence points anywhere
+param	2083	param_2083	stay	-	high	no evidence points anywhere
+param	2084	param_2084	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2085	param_2085	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2086	param_2086	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2087	param_2087	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2088	param_2088	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2090	param_2090	stay	-	high	no evidence points anywhere
+param	2091	param_2091	stay	-	high	no evidence points anywhere
+param	2092	param_2092	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2093	param_2093	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2094	param_2094	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2095	param_2095	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2096	param_2096	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2098	param_2098	stay	-	high	no evidence points anywhere
+param	2099	param_2099	stay	-	high	no evidence points anywhere
+param	2100	param_2100	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2101	param_2101	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2102	param_2102	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2103	param_2103	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2104	param_2104	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2106	param_2106	stay	-	high	no evidence points anywhere
+param	2107	param_2107	stay	-	high	no evidence points anywhere
+param	2109	param_2109	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2110	param_2110	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2112	param_2112	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2114	param_2114	stay	-	high	no evidence points anywhere
+param	2115	param_2115	stay	-	high	no evidence points anywhere
+param	2118	param_2118	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2122	param_2122	stay	-	high	no evidence points anywhere
+param	2123	param_2123	stay	-	high	no evidence points anywhere
+param	2126	param_2126	player	player.param	medium	follows owner skillcape_max_worn@player

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	42771	quest_start_icon_shilovillage	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42772	quest_start_icon_sinsofthefather	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	44618	quest_start_icon_sleepinggiants	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42773	quest_start_icon_slugmenace	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42774	quest_start_icon_songoftheelves	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42775	quest_start_icon_soulsbane	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42776	quest_start_icon_spiritsoftheelid	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42777	quest_start_icon_swansong	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42778	quest_start_icon_taibwowannaitrio	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42779	quest_start_icon_tailoftwocats	quests	quest_start_icons.loc	medium	quest start map icon family
+obj	20260	piscarilius_banner	trail	trail_rewards.obj	medium	trail reward dbrow; banner
+loc	42780	quest_start_icon_taleoftherighteous	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42781	quest_start_icon_tasteofhope	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42782	quest_start_icon_tearsofguthix	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42783	quest_start_icon_templeofikov	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	43823	quest_start_icon_templeoftheeye	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42784	quest_start_icon_throneofmiscellania	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42785	quest_start_icon_touristtrap	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42786	quest_start_icon_toweroflife	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42787	quest_start_icon_treegnomevillage	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42788	quest_start_icon_tribaltotem	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42789	quest_start_icon_trollromance	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42790	quest_start_icon_trollstronghold	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	58163	quest_start_icon_troubledtortugans	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50882	quest_start_icon_twilightspromise	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42791	quest_start_icon_undergroundpass	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42792	quest_start_icon_vampyreslayer	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42793	quest_start_icon_wanted	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42794	quest_start_icon_watchtower	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42795	quest_start_icon_waterfall	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42796	quest_start_icon_whatliesbelow	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	53264	quest_start_icon_whileguthixsleeps	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42797	quest_start_icon_witchshouse	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42798	quest_start_icon_witchspotion	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50785	quest_start_icon_writingsonthewall	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42799	quest_start_icon_xmarksthespot	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42800	quest_start_icon_zogreflesheaters	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	56967	quetzacalli_bookshelf	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	55314	quetzacalli_dugupsoil01	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	55315	quetzacalli_dugupsoil02	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	55316	quetzacalli_dugupsoil03	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	55322	quetzacalli_gate_in	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	55323	quetzacalli_gate_out	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	52815	quetzal_landing_site_built	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	52817	quetzal_landing_site_camtorum	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	52818	quetzal_landing_site_colossalwyrm	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	52820	quetzal_landing_site_colosseum	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	57215	quetzal_landing_site_kastori	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	52819	quetzal_landing_site_outerfortis	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	55331	quetzal_landing_site_salvageroverlook	areas/area_varlamore	varlamore.loc	medium	quetzal stem; placed varlamore
+loc	63379	rag3_arena_bone_entrance_1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63380	rag3_arena_bone_entrance_2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63390	rag3_arena_bone_large1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63391	rag3_arena_bone_small1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63392	rag3_arena_bone_small2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63384	rag3_arena_bone_wall1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63385	rag3_arena_bone_wall2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63386	rag3_arena_bone_wall3	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63383	rag3_arena_bone_wall_corner	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63381	rag3_arena_bone_wall_entrance	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63382	rag3_arena_bone_wall_entrance_mirror	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63387	rag3_arena_bone_wall_small1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63388	rag3_arena_bone_wall_small2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63389	rag3_arena_bone_wall_small3	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63396	rag3_arena_bones1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63397	rag3_arena_bones2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63398	rag3_arena_bones3	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63399	rag3_arena_bones4	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63400	rag3_arena_bones5	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63393	rag3_arena_dugupsoil1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63394	rag3_arena_dugupsoil2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63395	rag3_arena_dugupsoil3	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63438	rag3_asylum_bed01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63441	rag3_asylum_brazier01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63436	rag3_asylum_bucket01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63448	rag3_asylum_cage_small	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63449	rag3_asylum_cage_small_broken	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63450	rag3_asylum_cage_tall	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+npc	10788	nylocas_boss_magic_story	minigames/minigame_tob	tob.npc	high	tob script; nylocas
+loc	63451	rag3_asylum_cage_tall_broken	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63458	rag3_asylum_chair01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63437	rag3_asylum_chest01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63439	rag3_asylum_crate01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63440	rag3_asylum_crate02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63359	rag3_asylum_desk	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63452	rag3_asylum_desk01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63453	rag3_asylum_desk02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63454	rag3_asylum_dugupsoil01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63455	rag3_asylum_dugupsoil02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63456	rag3_asylum_dugupsoil03	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63369	rag3_asylum_gate_open	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63363	rag3_asylum_gate_locked	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63367	rag3_asylum_gate_locked_code	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63365	rag3_asylum_gate_locked_key_1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63366	rag3_asylum_gate_locked_key_2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63364	rag3_asylum_gate_locked_keystone	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63368	rag3_asylum_gate_unlocked	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63435	rag3_asylum_rack01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63463	rag3_asylum_shackles01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63457	rag3_asylum_stairs01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63361	rag3_asylum_stairs_down	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63362	rag3_asylum_stairs_up	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63442	rag3_asylum_torch01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63434	rag3_asylum_wheelchair01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63375	rag3_bone_sack_empty1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63376	rag3_bone_sack_empty2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63377	rag3_bone_sack_empty3	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63378	rag3_bone_sack_empty4	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63371	rag3_fire_pit_empty	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63372	rag3_fire_pit_logs	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63373	rag3_fire_pit_logs_op	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63353	rag3_gatestone_1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63354	rag3_gatestone_2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63355	rag3_gatestone_3	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63356	rag3_gatestone_4	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63358	rag3_gatestone_gone	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63357	rag3_gatestone_vis	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63426	rag3_hut_bed	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63428	rag3_hut_bones1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63429	rag3_hut_bones2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63417	rag3_hut_crate	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63419	rag3_hut_crate_open	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63420	rag3_hut_crate_open_diary	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63418	rag3_hut_crate_stacked	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63423	rag3_hut_pelt	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63424	rag3_hut_pelt2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63374	rag3_hut_ribs_empty	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63411	rag3_hut_roof	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63414	rag3_hut_roof_corner	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63415	rag3_hut_roof_door	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63416	rag3_hut_roof_door_mirror	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63413	rag3_hut_roof_end	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63412	rag3_hut_roof_top	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+obj	4421	cup_guthix_rest_2	skill_herblore	cup_guthix_rest.obj	medium	family skill_herblore; herblore enum
+loc	63422	rag3_hut_rug_back	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63421	rag3_hut_rug_front	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63425	rag3_hut_skull	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63427	rag3_hut_table	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63401	rag3_hut_wall1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63402	rag3_hut_wall2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63403	rag3_hut_wall2_mirror	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63410	rag3_hut_wall_corner	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63405	rag3_hut_wall_door1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63407	rag3_hut_wall_door2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63406	rag3_hut_wall_door1_mirror	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63408	rag3_hut_wall_door2_mirror	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63409	rag3_hut_wall_support	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63404	rag3_hut_wall_window	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+npc	3118	tzhaar_fightcave_swarm_2a	minigames/minigame_fightcave	fightcave.npc	high	fightcave script; tz-kek
+loc	63360	rag3_inner_asylum_desk	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63347	rag3_newbie_door1	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63348	rag3_newbiegateclosedl2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63349	rag3_newbiegateclosedr2	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63370	rag3_pit	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63475	rag3_plank01_piled01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63460	rag3_skeleton_bones01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63461	rag3_skeleton_bones02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63462	rag3_skeleton_bones03	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63444	rag3_skeleton_corpse01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63445	rag3_skeleton_corpse02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63446	rag3_skeleton_corpse03	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63467	rag3_skeleton_corpse04	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63469	rag3_skeleton_corpse05	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63471	rag3_skeleton_corpse06	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63472	rag3_skeleton_corpse07	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63473	rag3_skeleton_corpse08	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63468	rag3_skeleton_corpse04_noblocking	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63470	rag3_skeleton_corpse05_noblocking	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63464	rag3_skeleton_shadow01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63465	rag3_skeleton_shadow01_spirals01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63466	rag3_skeleton_shadow01_spirals02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63443	rag3_skeleton_stocks01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63447	rag3_skeleton_wall01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63474	rag3_skeleton_wall02	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63459	rag3_spiderweb01	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63350	rag3_wizard_bed	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63352	rag3_wizard_bed_made	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	63351	rag3_wizard_bed_messy	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	14008	rag_potboiler_onfire	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	14010	rag_shopping_list	quests/quest_ragandboneman	ragandboneman.loc	high	stem rag3; Rag and Bone Man
+loc	46201	raid_icon	general	raid_icon.loc	low	map icon placed in many areas
+loc	30091	raidquest_lib_bookcase_left_door	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30092	raidquest_lib_bookcase_left_end	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30094	raidquest_lib_bookcase_right_door	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30093	raidquest_lib_bookcase_right_end	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30103	raidquest_lib_bookincase_1	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30097	raidquest_lib_mountedbook_1	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30098	raidquest_lib_mountedbook_2	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30099	raidquest_lib_mountedbook_3	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30100	raidquest_lib_mountedbook_4	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30101	raidquest_lib_mountedbook_5	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30102	raidquest_lib_mountedbook_6	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30096	raidquest_lib_mountedrelic	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	30095	raidquest_lib_timeline	minigames/minigame_cox	cox.loc	low	raid stem; Chronicles of Xeric books
+loc	47420	raids_bank_chest_lobby_working	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30015	raids_blockage_purple	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30014	raids_blood_crystal	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30085	raids_bucket_of_blood	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29794	raids_crytal1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+varp	5068	varp_sailing_boat_1_customisation_4	sailing	sailing.varp	medium	sailing boat varbits; family says combat
+loc	29795	raids_crytal2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29796	raids_crytal3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29797	raids_crytal4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29798	raids_crytal5	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29799	raids_crytal6	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30067	raids_energy_pool_glow	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29777	raids_entrance_steps	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30052	raids_floor_abyss_corner1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30053	raids_floor_abyss_corner2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30054	raids_floor_abyss_corner3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30055	raids_floor_abyss_corner4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30050	raids_floor_abyss_edge1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30051	raids_floor_abyss_edge2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30061	raids_floor_abyss_outer_centre	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30058	raids_floor_abyss_outer_corner1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30059	raids_floor_abyss_outer_corner2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30060	raids_floor_abyss_outer_corner3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30056	raids_floor_abyss_outer_edge1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30057	raids_floor_abyss_outer_edge2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30062	raids_floor_abyss_pillar1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+varp	4631	varp_collection_overview_last_item4	interface_collection	collection.varp	high	family interface_collection 11
+loc	30064	raids_floor_abyss_pillar2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30063	raids_floor_abyss_pillar1_mirror	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30065	raids_floor_abyss_pillar2_mirror	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30046	raids_floor_abyss_plane1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30047	raids_floor_abyss_plane2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30048	raids_floor_abyss_plane3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30049	raids_floor_abyss_plane4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29838	raids_floor_lava_corner1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29839	raids_floor_lava_corner2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29840	raids_floor_lava_corner3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29841	raids_floor_lava_corner4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29842	raids_floor_lava_corner5	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29836	raids_floor_lava_edge1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29837	raids_floor_lava_edge2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29843	raids_floor_lava_plane1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29826	raids_floor_pit_corner1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29828	raids_floor_pit_corner2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29829	raids_floor_pit_corner3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29830	raids_floor_pit_corner4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29827	raids_floor_pit_corner1_double	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29831	raids_floor_pit_edge1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29832	raids_floor_pit_edge2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29835	raids_floor_pit_edge1_tightrope	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29833	raids_floor_pit_plane	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	29834	raids_floor_pit_plane_tightrope	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30040	raids_floor_sand_corner1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30041	raids_floor_sand_corner2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30042	raids_floor_sand_corner3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30043	raids_floor_sand_corner4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30044	raids_floor_sand_corner5	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30036	raids_floor_sand_edge1	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30037	raids_floor_sand_edge2	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30038	raids_floor_sand_edge3	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30039	raids_floor_sand_edge4	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox
+loc	30045	raids_floor_sand_plane	minigames/minigame_cox	cox.loc	high	stem raids; placed minigame_cox

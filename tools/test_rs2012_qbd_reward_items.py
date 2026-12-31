@@ -1,18 +1,39 @@
 #!/usr/bin/env python3
-"""Deterministic source contract for the usable 2012 QBD reward chain."""
+"""Deterministic source contract for the torirs_extras world's 2012 QBD reward chain."""
 
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
+import config_text
 
-ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "OSRS-Content" / "osrs239-content"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
 
-def read(relative: str) -> str:
-    return (CONTENT / relative).read_text(encoding="utf-8")
+CONTENT = world.content()
+# Every contract below is checked; the failures are reported together.
+FAILURES: list[str] = []
+
+
+def read(spec: str) -> str:
+    """The file of the world's lists `spec` names, as the world compiles it
+    (its own version where its list names one; torirs_extras_world.file)."""
+    return world.file(CONTENT, spec).read_text(encoding="utf-8")
+
+
+def read_config(spec: str) -> str:
+    """A `[name]` config file with `key=default`/`key=empty` lines dropped."""
+    return config_text.read_text(world.file(CONTENT, spec), encoding="utf-8")
+
+
+def read_records(kind: str, prefix: str) -> str:
+    """read_config() of every file of the world's <kind> list named <prefix>...,
+    one after another (the QBD's and the Tormented Demons' rs2012 records)."""
+    return "".join(config_text.read_text(path, encoding="utf-8")
+                   for path in world.listed(CONTENT, kind, prefix))
 
 
 def block(text: str, name: str) -> str:
@@ -26,7 +47,7 @@ def block(text: str, name: str) -> str:
 
 def require(haystack: str, needle: str, context: str) -> None:
     if needle not in haystack:
-        raise AssertionError(f"{context}: missing {needle!r}")
+        FAILURES.append(f"{context}: missing {needle!r}")
 
 
 def config_field(config: str, field: str, context: str) -> str:
@@ -38,48 +59,28 @@ def config_field(config: str, field: str, context: str) -> str:
     return values[0]
 
 
-def obj_ledger() -> dict[int, int]:
-    path = CONTENT / "port/rs2012_qbd_td.map"
-    rows: dict[int, int] = {}
-    for line_number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        fields = raw.split("\t")
-        if fields[0] != "obj":
-            continue
-        if len(fields) < 4:
-            raise AssertionError(f"{path}:{line_number}: incomplete object row")
-        source, destination = int(fields[1]), int(fields[3])
-        if source in rows:
-            raise AssertionError(f"{path}:{line_number}: duplicate object {source}")
-        rows[source] = destination
-    return rows
-
-
 def main() -> None:
-    reward = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
-        "rs2012_qbd_reward_items.rs2"
-    )
-    coffer = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
-        "rs2012_qbd_rewards.rs2"
-    )
-    qbd_selftest = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
-        "rs2012_qbd_selftest.rs2"
-    )
-    qbd_obj = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.obj"
-    )
-    qbd_rows = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.dbrow"
-    )
-    imported = read("ported/rs2012_qbd_td/configs/rs2012.obj")
-    leather = read("server/scripts/skill_crafting/scripts/leather/leather.rs2")
-    tanner = read("server/scripts/areas/alkharid/scripts/tanner.rs2")
-    sbott = read("server/scripts/areas/area_canifis/scripts/sbott.rs2")
-    disputed = read("server/scripts/skill_combat/configs/equipment_disputed.obj")
-    level_rows = read("server/scripts/skill_combat/configs/levelrequire.dbrow")
-    ranged = read("server/scripts/skill_combat/scripts/player/player_ranged.rs2")
+    reward = read("rs2012_qbd_reward_items.rs2")
+    coffer = read("rs2012_qbd_rewards.rs2")
+    qbd_selftest = read("rs2012_qbd_selftest.rs2")
+    # The world's rs2012 obj records: the QBD's and the Tormented Demons'.
+    imported = read_records("obj", "rs2012")
+    qbd_obj = imported
+    qbd_rows = read_config("rs2012_qbd.dbrow")
+    # The Royal bindings live in the world's own scripts: an official script
+    # names no `rs2012_obj_*`. The panel and the batch loop they call are the
+    # official ones.
+    leather = read("rs2012_royal_leather.rs2")
+    # The tanners are the official scripts unless the world keeps its own copy.
+    tanner = read("areas/area_alkharid/tanner.rs2")
+    sbott = read("areas/area_canifis/sbott.rs2")
+    # The world's wearing gates: its own obj sections and the levelrequire rows
+    # kept beside them (first written by tools/gen_levelrequire_dbrow.py).
+    disputed = imported
+    level_rows = read_config("rs2012_levelrequire.dbrow")
+    # The Royal crossbow's ammo pairing: the world's ranged swing asks its proc.
+    ranged = read("skill_combat/player/player_ranged.rs2")
+    crossbow = read("rs2012_royal_crossbow.rs2")
 
     conversions = (
         ("magictraining_infinityhat", "rs2012_obj_24354"),
@@ -128,14 +129,17 @@ def main() -> None:
         "Royal leather product menu",
     )
 
-    require(tanner, '"Royal.", 5', "tanner Royal-hide choice")
+    # Ellis tans Royal dragonhide into Royal leather (docs/archive/2026-08/RS2012_QBD_TD.md
+    # "Reward items": both standard tanners accept Royal hide), in whatever form the world's
+    # tanner script offers its dragonhides.
+    require(tanner, "rs2012_obj_24372", "tanner Royal-hide choice")
     require(
         tanner,
-        "@tan_dragonhide(rs2012_obj_24372, rs2012_obj_24374, $count);",
+        "@tan_dragonhide(rs2012_obj_24372, rs2012_obj_24374",
         "Royal hide-to-leather conversion",
     )
     require(
-        read("server/scripts/areas/alkharid/configs/tanner.constant"),
+        read("areas/area_alkharid/tanner.constant"),
         "^tanner_dragonhide_cost = 20",
         "period 20-coin tanning cost",
     )
@@ -146,7 +150,7 @@ def main() -> None:
     )
     require(sbott, "@tan_leather_choices;", "Sbott shares Royal tanning menu")
     require(
-        read("server/scripts/areas/alkharid/configs/tanner.constant"),
+        read("areas/area_alkharid/tanner.constant"),
         "^werewolftanner_dragonhide_cost = 45",
         "Sbott 45-coin tanning cost",
     )
@@ -187,9 +191,10 @@ def main() -> None:
     for obj, pairs in requirements.items():
         authored = block(disputed, obj)
         for stat, level in pairs:
-            require(authored, f"param=levelrequire,{stat},{level}", f"{obj} gate")
+            if re.search(rf"(?m)^levelrequire[0-9]+={stat},{level}$", authored) is None:
+                raise AssertionError(f"{obj} gate: missing 'levelrequire<N>={stat},{level}'")
             require(
-                block(level_rows, f"levelrequire_{stat}_{level}"),
+                block(level_rows, f"levelrequire_rs2012_{stat}_{level}"),
                 f"data=obj,{obj}",
                 f"{obj} generated gate index",
             )
@@ -198,7 +203,7 @@ def main() -> None:
     # untradeable source gloves are the prerequisite and revision 727 supplies
     # no skill/level pair on object 24361.
     unsupported_glove_gate = re.search(
-        r"(?ms)^\[rs2012_obj_24361\]\n.*?param=levelrequire",
+        r"(?ms)^\[rs2012_obj_24361\]\n(?:(?!^\[).)*?^levelrequire[0-9]+=",
         disputed,
     )
     if unsupported_glove_gate is not None:
@@ -209,11 +214,11 @@ def main() -> None:
     kite = block(imported, "rs2012_obj_24365")
     for param in (
         "wearpos=5",
-        "param=stabdefence,int,52",
-        "param=slashdefence,int,54",
-        "param=crushdefence,int,53",
-        "param=rangedefence,int,51",
-        "param=magicdefence,int,-1",
+        "param=stabdefence,52",
+        "param=slashdefence,54",
+        "param=crushdefence,53",
+        "param=rangedefence,51",
+        "param=magicdefence,-1",
     ):
         require(kite, param, "imported 2012 Dragon kiteshield")
 
@@ -223,19 +228,26 @@ def main() -> None:
     require(block(qbd_obj, "rs2012_obj_24336"), "param=rangebonus_ammo,125", "Royal bolt strength")
     require(
         ranged,
-        "$rhand = rs2012_obj_24338 & $ammo ! rs2012_obj_24336",
+        "if (~rs2012_ranged_ammo_mismatch($rhand, $ammo) = true)",
+        "the world's ranged swing asks the Royal ammo pairing",
+    )
+    mismatch = block(crossbow, "proc,rs2012_ranged_ammo_mismatch")
+    require(
+        mismatch,
+        "$weapon = rs2012_obj_24338 & $ammo ! rs2012_obj_24336",
         "Royal crossbow rejects foreign ammo",
     )
     require(
-        ranged,
-        "$rhand ! rs2012_obj_24338 & $ammo = rs2012_obj_24336",
+        mismatch,
+        "$weapon ! rs2012_obj_24338 & $ammo = rs2012_obj_24336",
         "foreign crossbows reject Royal bolts",
     )
 
     # These source objects are adjacent unnoted/noted pairs.  Omitting the
     # note forms from the isolated import previously made cachepack resolve
     # their numeric source IDs against unrelated OSRS239 objects (including
-    # placeholder knives and the white unicorn mask).
+    # placeholder knives and the white unicorn mask). Their ids are the
+    # world's pins (pack/torirs_extras/obj.pack), append-only.
     note_pairs = {
         14472: (14473, 45007, 45063),
         14474: (14475, 45008, 45064),
@@ -244,21 +256,21 @@ def main() -> None:
         15272: (15273, 45011, 45067),
         20268: (20269, 45062, 45068),
     }
-    ledger = obj_ledger()
+    obj_pins = world.pinned(CONTENT, "obj")
     for unnoted, (noted, unnoted_dest, noted_dest) in note_pairs.items():
         unnoted_name = f"rs2012_obj_{unnoted}"
         noted_name = f"rs2012_obj_{noted}"
         unnoted_block = block(imported, unnoted_name)
         noted_block = block(imported, noted_name)
         if config_field(unnoted_block, "certlink", unnoted_name) != noted_name:
-            raise AssertionError(f"{unnoted_name}: note link escaped RS2012 lane")
+            raise AssertionError(f"{unnoted_name}: note link escaped the RS2012 port")
         if config_field(noted_block, "certlink", noted_name) != unnoted_name:
-            raise AssertionError(f"{noted_name}: unnoted link escaped RS2012 lane")
+            raise AssertionError(f"{noted_name}: unnoted link escaped the RS2012 port")
         if config_field(noted_block, "certtemplate", noted_name) != "template_for_cert":
             raise AssertionError(f"{noted_name}: incorrect note template")
-        if ledger.get(unnoted) != unnoted_dest:
+        if obj_pins.get(unnoted_name) != unnoted_dest:
             raise AssertionError(f"{unnoted_name}: published allocation changed")
-        if ledger.get(noted) != noted_dest:
+        if obj_pins.get(noted_name) != noted_dest:
             raise AssertionError(f"{noted_name}: note allocation is not append-only")
 
     # The coffer is a compact display container: it may hold five unstackable
@@ -348,6 +360,10 @@ def main() -> None:
         "runtime claim debug entry",
     )
 
+    if FAILURES:
+        for failure in FAILURES:
+            print(f"rs2012 QBD reward-item contract: FAIL: {failure}", file=sys.stderr)
+        raise SystemExit(1)
     print(
         "rs2012 QBD reward-item contract: 11 reversible kit maps, Royal "
         "tanning/crafting, 4 journals, wear gates, kite, bolts, and 6 note "

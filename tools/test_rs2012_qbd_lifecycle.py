@@ -4,23 +4,30 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
+
+import config_text
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
-QBD = (
-    ROOT
-    / "OSRS-Content/osrs239-content/server/scripts/minigames/minigame_rs2012_qbd"
-)
-SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
-ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"
-COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
-VARPS = QBD / "configs/rs2012_qbd.varp"
-CONSTANTS = QBD / "configs/rs2012_qbd.constant"
-MANIFEST = ROOT / "manifest_osrs239_rs2012.ini"
-LOGOUT = ROOT / "OSRS-Content/osrs239-content/server/scripts/player/logout.rs2"
-DEATH = ROOT / "OSRS-Content/osrs239-content/server/scripts/player/death.rs2"
-WORLD = ROOT / "src/net/mock/mock230_world.c"
+CONTENT = world.content()
+# The world's files, found by its lists (torirs_extras_world.file): the
+# official logout and death scripts or the world's own versions of them.
+SESSION = world.file(CONTENT, "rs2012_qbd_session.rs2")
+ADDS = world.file(CONTENT, "rs2012_qbd_adds.rs2")
+COMBAT = world.file(CONTENT, "rs2012_qbd_combat.rs2")
+VARPS = world.file(CONTENT, "rs2012_qbd.varp")
+CONSTANTS = world.file(CONTENT, "rs2012_qbd.constant")
+LOGOUT = world.file(CONTENT, "player/logout.rs2")
+DEATH = world.file(CONTENT, "player/death.rs2")
+WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
+# The coffer fixture below is a self-test stanza, and the self-test is its own
+# translation unit since it outgrew the world. Read both as one text.
+WORLD_SELFTEST = ROOT / "src/torirsserver/torirs_server_world_selftest.c"
 
 
 def block(text: str, header: str) -> str:
@@ -35,10 +42,10 @@ def block(text: str, header: str) -> str:
 
 def main() -> None:
     session = SESSION.read_text(encoding="utf-8")
-    varps = VARPS.read_text(encoding="utf-8")
+    varps = config_text.read_text(VARPS, encoding="utf-8")
     constants = CONSTANTS.read_text(encoding="utf-8")
 
-    handle_varp = block(varps, "rs2012_qbd_handle")
+    handle_varp = block(varps, "varp_torirs_rs2012_qbd_handle")
     assert "scope=temp" in handle_varp and "transmit=no" in handle_varp
     assert "^rs2012_qbd_lifecycle_ticks = 1" in constants
 
@@ -47,26 +54,26 @@ def main() -> None:
     for proc in (
         "proc,rs2012_qbd_coord",
         "proc,rs2012_qbd_reward_coord",
-        "proc,rs2012_qbd_lower_coord",
+        "proc,rs2012_qbd_floor_coord",
     ):
         body = block(session, proc)
-        assert "%rs2012_qbd_handle" in body
-        assert "%map_instance_handle" not in body
+        assert "%varp_torirs_rs2012_qbd_handle" in body
+        assert "%varp_torirs_map_instance_handle" not in body
     for text in (
         session,
         ADDS.read_text(encoding="utf-8"),
         COMBAT.read_text(encoding="utf-8"),
     ):
-        assert "map_instance_find(coord) ! %map_instance_handle" not in text
+        assert "map_instance_find(coord) ! %varp_torirs_map_instance_handle" not in text
 
     enter = block(session, "proc,rs2012_qbd_enter_checked")
     assert "$summoning_bypass = false & stat_base(summoning) < 60" in enter
-    assert enter.count("%rs2012_qbd_handle = ") == 2
+    assert enter.count("%varp_torirs_rs2012_qbd_handle = ") == 2
     assert enter.count(
         "softtimer(rs2012_qbd_lifecycle, ^rs2012_qbd_lifecycle_ticks);"
     ) == 2
     assert "stat_add" not in enter and "stat_boost" not in enter
-    assert "%rs2012_song_from_depths_complete =" not in enter
+    assert "%varp_torirs_rs2012_song_from_depths_complete =" not in enter
 
     production = block(session, "proc,rs2012_qbd_enter")
     assert "~rs2012_qbd_enter_checked($ruleset, false);" in production
@@ -77,11 +84,11 @@ def main() -> None:
         session, "debugproc,qbd"
     )
     manifest_entry = block(session, "debugproc,rs2012qbdmanifest")
+    # The QA entry (`::rs2012qbdmanifest`) is the only one that bypasses the gate.
     assert (
         "~rs2012_qbd_enter_checked(^rs2012_qbd_release_profile, true);"
         in manifest_entry
     )
-    assert "cheat=rs2012qbdmanifest" in MANIFEST.read_text(encoding="utf-8")
 
     clear = block(session, "proc,rs2012_qbd_clear_state")
     for fragment in (
@@ -96,18 +103,20 @@ def main() -> None:
     for queue in (
         "wake",
         "begin",
-        "wall_begin",
         "wall_step",
+        "wall_loop",
+        "wall_stop",
         "shadow_step",
         "time_channel",
         "time_end",
         "worm_spawn",
         "coffer_arrive",
+        "stairs_rise",
         "damage_player",
         "extreme_pulse",
     ):
         assert f"clearqueue(rs2012_qbd_{queue});" in clear
-    assert "%rs2012_qbd_reward_ready =" not in clear
+    assert "%varp_torirs_rs2012_qbd_reward_ready =" not in clear
     assert "inv_clear(rs2012_qbd_rewardinv)" not in clear
 
     release = block(session, "proc,rs2012_qbd_release_handle")
@@ -115,15 +124,15 @@ def main() -> None:
     assert "~rs2012_qbd_despawn_handle($handle);" in release
     assert "~rs2012_qbd_clear_state;" in release
     assert "map_instance_free($handle);" in release
-    assert "%rs2012_qbd_handle = ^map_instance_none;" in release
+    assert "%varp_torirs_rs2012_qbd_handle = ^map_instance_none;" in release
     assert (
-        "if (%map_instance_handle = $handle) %map_instance_handle = ^map_instance_none;"
+        "if (%varp_torirs_map_instance_handle = $handle) %varp_torirs_map_instance_handle = ^map_instance_none;"
         in release
     )
     assert "p_teleport" not in release
 
     lifecycle = block(session, "proc,rs2012_qbd_lifecycle_tick")
-    assert "def_int $handle = %rs2012_qbd_handle;" in lifecycle
+    assert "def_int $handle = %varp_torirs_rs2012_qbd_handle;" in lifecycle
     assert "map_instance_find(coord) = $handle" in lifecycle
     assert "~rs2012_qbd_release_handle($handle);" in lifecycle
     assert "p_teleport" not in lifecycle
@@ -133,25 +142,25 @@ def main() -> None:
     )
 
     stairs = block(session, "oploc1,rs2012_loc_70790")
-    assert "def_int $old = %rs2012_qbd_handle;" in stairs
-    assert "%rs2012_qbd_handle = $reward;" in stairs
+    assert "def_int $old = %varp_torirs_rs2012_qbd_handle;" in stairs
+    assert "%varp_torirs_rs2012_qbd_handle = $reward;" in stairs
     assert stairs.index("p_teleport(") < stairs.index(
         "~rs2012_qbd_despawn_handle($old);"
     ) < stairs.index("map_instance_free($old);")
     assert "softtimer(rs2012_qbd_lifecycle" in stairs
 
     leave = block(session, "proc,rs2012_qbd_leave")
-    assert leave.index("p_teleport(^rs2012_qbd_outside_safe);") < leave.index(
+    assert leave.index("p_teleport(^rs2012_qbd_outside_portal);") < leave.index(
         "~rs2012_qbd_release_handle($handle);"
     )
     logout = block(session, "proc,rs2012_qbd_on_logout")
-    assert "%rs2012_qbd_handle" in logout
+    assert "%varp_torirs_rs2012_qbd_handle" in logout
     assert "~rs2012_qbd_release_handle($handle);" in logout
     assert "~rs2012_qbd_on_logout;" in LOGOUT.read_text(encoding="utf-8")
 
     death = block(session, "proc,rs2012_qbd_on_death")
     finish = block(session, "proc,rs2012_qbd_finish_death")
-    assert "%rs2012_qbd_handle" in death
+    assert "%varp_torirs_rs2012_qbd_handle" in death
     assert "map_instance_free" not in death
     assert "~rs2012_qbd_despawn_handle($handle);" in death
     assert "map_instance_free($handle);" in finish
@@ -162,9 +171,10 @@ def main() -> None:
     # The composed-cache host fixture must observe work performed on both
     # sides of inv_transmit.  Merely seeing the modal is insufficient because
     # rs2012_qbd_coffer_open mounts it immediately before transmitting ID 2000.
-    world = WORLD.read_text(encoding="utf-8")
+    world = (WORLD.read_text(encoding="utf-8")
+             + WORLD_SELFTEST.read_text(encoding="utf-8"))
     for fragment in (
-        "mock230_bank_inv_size(qbd_reward_inv) == 10",
+        "ToriRSServer_BankInvSize(qbd_reward_inv) == 10",
         "contents_listeners == 1",
         "arrival_queues == 0 && close_armed == 1",
         "player->active_script == NULL",
@@ -174,7 +184,7 @@ def main() -> None:
     print(
         "rs2012 QBD lifecycle: PASS "
         "(owned handle, one-tick departure, preserved coffer, cache-backed coffer "
-        "completion, manifest-only gate bypass)"
+        "completion, debugproc-only gate bypass)"
     )
 
 

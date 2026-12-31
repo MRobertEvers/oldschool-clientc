@@ -1,10 +1,14 @@
 #ifndef WORLD_BUILDER_H
 #define WORLD_BUILDER_H
 
+#include "engine/world_builder/world_paint.h"
 #include "world/world.h"
+#include "engine/world_builder/world_asset_source.h"
+#include "engine/torirs_lowmem.h"
 #include "contour_ground_queue.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 struct CacheProvider;
@@ -20,11 +24,352 @@ struct Shademap2;
 struct FlagMap;
 struct OccluderBuildmap;
 struct SceneOccluders;
+struct ToriRS_MapFloor;
+struct WorldBuilder;
+
+/** Longest placement op label a hidden record keeps, NUL included -- the
+ *  width of a zone LOC_ADD_CHANGE_V2 op label (SpawnContinuation loc_ops). */
+#define WORLD_BUILDER_HIDDEN_LOC_OP_LEN 32
+
+/*
+ * A placement a multiloc hid (-1), remembered so a varp change can bring it back.
+ *
+ * The reference never drops such a placement. A loc with a transform table is a
+ * DynamicObject that stays in the scene with its BASE id, and its model is
+ * re-resolved on every draw: `method4108` walks the transform table and answers
+ * null for a -1 rung, `method4109` then draws nothing -- and draws the child
+ * again the frame the varbit changes (Deobfuscator/src_osrs239/deob/
+ * class123.java, runelite's DynamicObject). This port resolves a multiloc ONCE,
+ * when it places it, so the static build, the instance build and
+ * WorldBuilder_ApplyLocChange write the skipped placement down here instead,
+ * keyed on the tile, the level and the loc LAYER (World_SceneryFindAt's key).
+ *
+ * `op_flags`/`ops` are the placement's OWN menu, the same pair a zone
+ * LOC_ADD_CHANGE_V2 carries (App_WorldLocChangeOps): the scene loc owns them in
+ * the reference, so they survive the hide with it. A map placement has none
+ * (0x1f, every label ""); a zone change that lands while its multiloc is -1
+ * stamps its pair on the record (WorldBuilder_HiddenLocSetOps), and the
+ * re-placement hands it back to the loc-change path.
+ */
+/*
+ * A build's ZONE FACTS (world_zone_facts.u.c): what it read of each zone of its
+ * window. Plain data, no address: it crosses the world rebuild's wire as bytes.
+ */
+struct WorldZoneFacts
+{
+    uint32_t magic;
+    int32_t kind; /* enum WorldBuildKind */
+    int32_t base_tile_x;
+    int32_t base_tile_z;
+    int32_t size_tiles;
+    /* Zones a side. */
+    int32_t size;
+    struct ToriRS_LowMem lowmem;
+    int32_t lowmem_level_only;
+    int32_t lowmem_level;
+    /* Marks made, for the telemetry: locs that made zones unsafe (large,
+     * edge-bound), and what the build missed (a loc's config, multiloc
+     * child or model; a sequence; an overlay texture). */
+    struct WorldZoneFactsMarks
+    {
+        int32_t unsafe_large;
+        int32_t unsafe_edge;
+        int32_t missing_loc;
+        int32_t missing_seq;
+        int32_t missing_texture;
+    } marks;
+    /* By zone, zx + zz * size. Safe: no large loc reaches it and nothing is
+     * missing about it. Edge-bound: a loc reaches it that reads the heights at
+     * the window's end. */
+    uint8_t safe[13 * 13];
+    uint8_t edge_bound[13 * 13];
+    int32_t templates[4][13 * 13];
+};
+
+/** World zone (zone_x, zone_z) is of the same map, with the same settings, in
+ *  both windows, but for what stands at an edge of one; and as it was built for
+ *  `old` it is good for `now`. */
+bool
+WorldZoneFacts_Same(
+    struct WorldZoneFacts const* old,
+    struct WorldZoneFacts const* now,
+    int zone_x,
+    int zone_z);
+
+/** Its zone `zone` (zx + zz * size), made, lacks something a later build of it
+ *  may have. */
+bool
+WorldZoneFacts_Lacks(
+    struct WorldZoneFacts const* facts,
+    int zone);
+
+struct WorldBuilderHiddenLoc
+{
+    int scene_x;
+    int scene_z;
+    int level;
+    int loc_id;
+    int shape;
+    int angle;
+    /** 5-bit shown mask, bit 0 = op1. */
+    int op_flags;
+    /** Replacement label per slot; "" keeps the loctype's. */
+    char ops[5][WORLD_BUILDER_HIDDEN_LOC_OP_LEN];
+};
+
+/* What a lent placement's lighting writes before its colours are interned
+ * (ToriDraw_LitColoursBeginWrite): 3 * colour_faces entries. Grow-only within a
+ * build, released with the transient build maps. */
+struct WorldBuilderLitScratch
+{
+    uint16_t* colours;
+    int colour_faces;
+};
+
+/* Where a build's long passes stand (WorldBuilder_BuildStep), a unit at a time. */
+/* One map square's scenery, a slice of its loc list at a time. */
+struct WorldBuildSquareScenery
+{
+    /* The square's minimap walls and mapfunctions are painted. */
+    int started;
+    int loc_index;
+    /* TORIRS_SCENERY_DEBUG counters, carried across the slices. */
+    int dbg_total;
+    int dbg_no_config;
+    int dbg_no_resolve;
+    int dbg_oob;
+    int dbg_added;
+    int dbg_level[8];
+    int dbg_shape[32];
+};
+
+struct WorldBuildTerrainMesh
+{
+    /* 0 = blend + sunlight not built yet, then one level per unit. */
+    int stage;
+    int level;
+    /* TORIRS_TERRAIN_DEBUG counters, carried across the levels. */
+    int dbg_active;
+    int dbg_inactive;
+};
+
+/**
+ * One loc of a build, from its placement to its zone's turn
+ * (world_zone_build.u.c). The scenery stage PLACES it -- element, world
+ * record, painter entry, collision, shadow, light registration -- and its
+ * model is made, contoured, posed and lit when the zone it stands in is
+ * finished, or a neighbour's light needs it, whichever is first.
+ *
+ * Once the region is complete this is all there is of it, and its number is its
+ * place among the placements, which is the index its first element had. It has an element
+ * again from the making of its model until its zone is written.
+ */
+struct WorldBuildPlacement
+{
+    int32_t element_id;      /* -1: none now */
+    int32_t loc_id;          /* the map's loc: whose config the contour pass reads */
+    int32_t config_id;       /* what its transforms resolved to: whose model it is */
+    int32_t seq_id;          /* the sequence it plays, -1 none */
+    int32_t light;           /* its SharelightMap entry; the region complete, which light of
+                              * its list it is. -1: lit when its model is built */
+    /* Where its element stood when the region was complete. */
+    int32_t pos_x;
+    int32_t pos_y;
+    int32_t pos_z;
+    int16_t yaw;
+    int16_t zone;            /* the zone it is finished with: its position's */
+    int16_t x;               /* the tile it is anchored on */
+    int16_t z;
+    uint16_t height; /* what its place was given; its model's, when made */
+    uint8_t level;
+    uint8_t shape;
+    uint8_t rotation;
+    uint8_t deferred_angle;
+    uint8_t post_orient;
+    uint8_t size_x;
+    uint8_t size_z;
+    uint8_t positioned; /* its element was put on its tile (scenery_element_position_init) */
+    uint8_t binds_seq;  /* its shape binds its sequence (a roof's does not) */
+    uint8_t shared;     /* sharelight, else default-lit; read only with a light entry */
+    uint8_t modelled;   /* its model is made */
+};
+
+/** The last answer of scenery_model_ask, for one map square's slice of locs
+ *  (cleared at the start of each: world_builder_square_scenery_step). */
+struct WorldBuildModelAsk
+{
+    int asked;
+    int config_id;
+    int shape;
+    int missing;   /* a model of it cannot be had */
+    int available; /* it draws something */
+    int height;    /* as it will stand: resized and offset, 0 or more */
+};
+
+/** The build's placements, in placement order, and by zone once the zones'
+ *  turn comes. Freed with the build maps. */
+struct WorldBuildZones
+{
+    struct WorldBuildPlacement* placements;
+    int placement_count;
+    int placement_cap;
+    int size;   /* zones a side */
+    /* Placements by zone: members[member_first[z] .. member_first[z + 1]). */
+    int* members;
+    int* member_first;
+    /* The config the zone's last model was made from: a zone's members come
+     * by loc id, as a square lists them. Good for one zone's unit. */
+    struct ToriRS_Location* config;
+    int config_id;
+    /* WorldBuilder_RegionWants, _ZoneLocs, _ZoneModels: the ids of one answer, id + 1 (0: free). */
+    int32_t* wanted;
+    /* By zone: the arena of what it alone draws, until it is finished
+     * (world_zone_mem.u.c). NULL: no build is under way. */
+    struct ToriMem_Group** mem;
+    int mem_size;
+    /* The zone the model being made is for. */
+    int making;
+    /* By zone, for a builder whose zones are written out: 1 written, 2 and
+     * its models let go (world_zone_wire.u.c). NULL: none is. */
+    uint8_t* written;
+};
+
+/** The window a build bakes (WorldBuilder_BuildBegin*). */
+enum WorldBuildKind
+{
+    WORLD_BUILD_NONE = 0,
+    WORLD_BUILD_CENTERZONE,
+    WORLD_BUILD_CHUNKLIST,
+    WORLD_BUILD_INSTANCE,
+};
+
+/** Where a build stands. Units run in this order. */
+enum WorldBuildStage
+{
+    /* World_ResetScene and the builder's own resets. */
+    WORLD_BUILD_STAGE_RESET = 0,
+    /* The build maps. */
+    WORLD_BUILD_STAGE_RESET_MAPS,
+    /* One map square (instance: one zone) per unit. */
+    WORLD_BUILD_STAGE_TERRAIN,
+    WORLD_BUILD_STAGE_SCENERY,
+    /* The end, in pieces. */
+    WORLD_BUILD_STAGE_END_COLLISION,
+    WORLD_BUILD_STAGE_END_PASSES,
+    WORLD_BUILD_STAGE_END_TERRAIN_MESH,
+    /* THE REGION IS COMPLETE after this one: heights, collision, records,
+     * labels, minimap, area sounds, painter lists. No model has been read. */
+    WORLD_BUILD_STAGE_END_REGION,
+    WORLD_BUILD_STAGE_DONE,
+};
+
+/** The build's request and cursor (one build per builder). */
+struct WorldBuilderBuild
+{
+    /* From BuildBegin* to BuildEnd. */
+    int active;
+    enum WorldBuildKind kind;
+    enum WorldBuildStage stage;
+    /* Square (or flattened zone) index within TERRAIN / SCENERY. */
+    int index;
+    int count;
+    /* Units run in the current stage: names the unit in the timing lines. */
+    int stage_unit;
+
+    int zone_center_x;
+    int zone_center_z;
+    int scene_size;
+    /* Owned copies of the caller's window. */
+    int* chunks_xz;
+    int chunk_count;
+    int32_t* zones;
+
+    /* The reset unit has run: the world is torn down and the maps exist. */
+    int reset_done;
+    /* How many tiles have a ground: those are no elements of its scene, and their
+     * meshes are made with their zones. */
+    int tiles;
+
+    struct WorldBuildSquareScenery square_scenery;
+    struct WorldBuildTerrainMesh terrain_mesh;
+
+    /* TORIRS_REBUILD_TIMING: busy time per stage, the unit count and the
+     * longest unit. Busy, not wall: a build's wall clock includes
+     * every frame between its steps. */
+    double stage_ms[WORLD_BUILD_STAGE_DONE];
+    int units;
+    double longest_ms;
+    char longest_name[48];
+};
+
+/**
+ * Which scene elements in the builder's DYNAMIC pool are owned from outside
+ * its world and must survive the rebuild sweep (SAILING_PLAN C5.1).
+ *
+ * `world_builder_reconcile_dynamic_elements` frees every element in the
+ * builder's dynamic pool that no entity in its world claims. A deck actor's
+ * element is tagged with the deck's pool -- so that the mainland's rebuild does
+ * not sweep it -- and is claimed by an entity the deck world has never heard
+ * of. Without this hook the deck's first rebuild after someone boards frees a
+ * live player's element out from under the root world.
+ *
+ * Writes at most `max` element ids into `out_element_ids` and returns how many.
+ */
+typedef int (*WorldBuilder_ForeignDynamicClaimFn)(
+    void* userdata,
+    struct World* world,
+    int* out_element_ids,
+    int max);
 
 struct WorldBuilder
 {
     struct World* world;
-    struct CacheProvider* cache;
+    /** The world's painter and its per-cycle registration; owned. */
+    struct WorldPaint* paint;
+    /** Optional; NULL when no actor can be aboard. @see
+     *  WorldBuilder_ForeignDynamicClaimFn. */
+    WorldBuilder_ForeignDynamicClaimFn foreign_dynamic_claim_fn;
+    void* foreign_dynamic_claim_userdata;
+    /** What the build reads (world_asset_source.h): the provider's records,
+     *  or the world rebuild worker half's own. */
+    struct WorldAssetSource assets;
+    /** Note each placed model's textures in the game thread's wants table
+     *  (1, WorldBuilder_New's default); 0 in a world rebuild worker half. */
+    int note_texture_wants;
+    /** The reference's low-memory build rules, as the revision's [lowmem]
+     *  row states them (engine/torirs_lowmem.h; all zero places and builds
+     *  everything, WorldBuilder_New's default):
+     *    - ground_decor_filter: a ground decoration (shape 22) none of whose
+     *      ground_decor_keep reasons holds is not placed -- no entity,
+     *      element or model for a daisy nobody can click (ClientBuild.addLoc;
+     *      deob class454.method10145). A build-time rule: a loc spawned at
+     *      runtime is placed regardless.
+     *    - ground_untextured: a textured floor is meshed gouraud from the
+     *      texture's colour and the corner's light (World.java 928/1841;
+     *      deob class155).
+     *    - floor_high_detail / loc_high_detail_skip: a 0x10 tile's floor or
+     *      locs are not built (ClientBuild 480/885; deob rl4 664).
+     *    - build_current_level: only tiles whose VisBelow draw level is
+     *      lowmem_level are built (ClientBuild 480/885), unless the build
+     *      holds a full_build_squares square (Client.mapBuild 5913). */
+    struct ToriRS_LowMem lowmem;
+    /** The player's level the next build is for (the reference's
+     *  ClientBuild.minusedlevel); read only under lowmem.build_current_level.
+     *  The game sets it before each build (App_WorldBuildLevel). */
+    int lowmem_level;
+    /** This build's answer to build_current_level, decided at its start: 0
+     *  when the rule is off or one of its squares is exempt. */
+    int lowmem_level_only;
+    /** ToriRS_FeatureTable::loc_occluders_off for this build: 1 drops the
+     *  occluder marks locs make, leaving only the terrain's flat floors
+     *  (rev 242). 0, WorldBuilder_New's default, is Client-TS's rule. */
+    int loc_occluders_off;
+    /** ToriRS_FeatureTable::ground_decor_blocks_inactive for this build: 1
+     *  (Old School) a blockwalk ground decoration blocks whether or not it is
+     *  active; 0, WorldBuilder_New's default, is the 2004 rule (blockwalk and
+     *  active). world_collision.u.c, and the server's apply_loc_collision
+     *  through the same field. */
+    int ground_decor_blocks_inactive;
     struct ToriDraw_Scene* scene;
     struct VarPManager* varp;
 
@@ -65,7 +410,96 @@ struct WorldBuilder
      *  scenery_load_model call it applies to; that call consumes and clears it,
      *  so a helper that bakes its rotation never has to reset it. */
     int scenery_deferred_angle;
+
+    /**
+     * Scene element pools this builder owns (toridraw_scene.h): the STATIC
+     * half holds its terrain and scenery, the DYNAMIC half its world's
+     * entities. Every world view shares one ToriDraw_Scene, so the pools are
+     * what keep a boat's rebuild from freeing the mainland's elements — and
+     * the mainland's rebuild from sweeping the boat's. WorldBuilder_New binds
+     * the root pair; WorldBuilder_SetSceneView moves a builder onto a view's.
+     */
+    int static_pool;
+    int dynamic_pool;
+
+    /** Placements a multiloc currently hides (struct WorldBuilderHiddenLoc).
+     *  A rebuild begin forgets them all, a loc change on the same tile and
+     *  layer forgets that one, WorldBuilder_Free releases the array. */
+    struct WorldBuilderHiddenLoc* hidden_locs;
+    int hidden_loc_count;
+    int hidden_loc_capacity;
+
+    /** This build's zone facts (world_zone_facts.u.c), recorded from its
+     *  begin while `zone_facts_open` and published to the scene at its end;
+     *  a world rebuild's worker sends them with the scene's last part. */
+    struct WorldZoneFacts zone_facts;
+    int zone_facts_open;
+    /** Raised by an asset lookup under a placement that found nothing
+     *  resident; the placement loop takes it (world_zone_facts_take_missing). */
+    int zone_facts_missing_hit;
+    /** The locs that stand still because their sequence has not come, in this
+     *  builder's scene whatever window it is (WorldBuilder_BindLocSequence). */
+    struct WorldLateSequence
+    {
+        int element_id;
+        uint32_t serial;
+        int seq_id;
+    }* late;
+    int late_count;
+    int late_capacity;
+
+    struct WorldBuilderLitScratch lit_scratch;
+    struct WorldBuildZones zones;
+    struct WorldBuildModelAsk model_ask;
+    /** The build (WorldBuilder_BuildBegin*); idle when !build.active. */
+    struct WorldBuilderBuild build;
 };
+
+/**
+ * The loc a placement of base loc `loc_id` draws: its multiloc chain walked
+ * the way every placement walks it (VarPManager_ResolveTransform over this
+ * builder's varps, the map editor's var preview included). The base's own id
+ * for a plain loc; -1 when the chain hides it (or a child is not resident
+ * yet, or the chain loops); WORLD_BUILDER_LOC_NOT_RESIDENT when the base's
+ * config is not resident.
+ */
+#define WORLD_BUILDER_LOC_NOT_RESIDENT (-2)
+int
+WorldBuilder_ResolveLocId(
+    struct WorldBuilder* builder,
+    int loc_id);
+
+/** How many placements a multiloc hides in this builder's scene right now. */
+int
+WorldBuilder_HiddenLocCount(struct WorldBuilder const* builder);
+
+/** One more, as another build of the same map found it. */
+void
+WorldBuilder_HiddenLocAdd(
+    struct WorldBuilder* builder,
+    struct WorldBuilderHiddenLoc const* hidden);
+
+/** The `index`th hidden placement, 0 <= index < WorldBuilder_HiddenLocCount.
+ *  Valid until the next builder call that places, changes or rebuilds. */
+struct WorldBuilderHiddenLoc const*
+WorldBuilder_HiddenLocGet(
+    struct WorldBuilder const* builder,
+    int index);
+
+/**
+ * Stamp a placement menu on the hidden record at this tile, level and loc
+ * layer. Returns 1 when a record took it, 0 when nothing is hidden there --
+ * the ordinary answer for a change whose loc is shown or was refused.
+ */
+int
+WorldBuilder_HiddenLocSetOps(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int shape,
+    int op_flags,
+    char const ops[5][WORLD_BUILDER_HIDDEN_LOC_OP_LEN]);
 
 /**
  * Rewrite a loc's resize/offset so that applying them BEFORE `quarter_turns`
@@ -93,6 +527,31 @@ world_builder_prerotate_placement(
     int* offset_x,
     int* offset_z);
 
+/**
+ * The sequences the built scene's locs play that the scene does not hold yet,
+ * or has not the matrices of, each once: a rebuild waits for its map squares and loc models, not for
+ * these (they are only drawn), so the locs that play them are built still and
+ * animate once their sequence is here (WorldBuilder_BindLocSequence).
+ * Writes up to `cap` (asserted to hold them); returns how many.
+ */
+int
+WorldBuilder_LocSequencesMissing(
+    struct WorldBuilder* builder,
+    int* out,
+    int cap);
+
+/**
+ * Sequence `seq_id` is here: bind it to every placed loc of the builder's
+ * world that plays it and has none bound, as the build would have, each
+ * advanced `catch_up_cycles` client cycles: how much later the bind is than
+ * the REBUILD whose scene it is. Returns how many it bound.
+ */
+int
+WorldBuilder_BindLocSequence(
+    struct WorldBuilder* builder,
+    int seq_id,
+    int catch_up_cycles);
+
 /** Apply a zone LOC change at runtime (Client-TS locChangeUnchecked): remove the
  * existing loc in the shape's layer on the tile (scene element + collision) and,
  * when loc_id >= 0, spawn the replacement (scene + collision, re-registered with
@@ -107,6 +566,102 @@ WorldBuilder_ApplyLocChange(
     int shape,
     int angle);
 
+/** The models loc `loc_id` draws at `shape` that are not resident, into `ids`, which has
+ *  room for all of them. How many; 0 too for one that draws nothing, or whose config
+ *  is not here. */
+#define WORLD_BUILDER_LOC_MODELS_MAX 10
+int
+WorldBuilder_LocModelsMissing(
+    struct WorldBuilder* builder,
+    int loc_id,
+    int shape,
+    int* ids,
+    int cap);
+
+/** A loc that is only looked at (the map editor's, under the pointer): it stands in the
+ *  scene as WorldBuilder_ApplyLocChange would have it, and blocks nothing, sounds
+ *  nothing and is on no map. Nothing stands in the shape's layer there. The End takes
+ *  it away again, as if it had never been. */
+void
+WorldBuilder_PreviewLoc(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_id,
+    int shape,
+    int angle);
+
+void
+WorldBuilder_PreviewLocEnd(
+    struct WorldBuilder* builder,
+    int scene_x,
+    int scene_z,
+    int level,
+    int shape);
+
+/*
+ * The collision a loc change will leave once WorldBuilder_ApplyLocChange lands
+ * it, written into `maps` (COLLISION_LEVELS entries, each NULL or a copy of
+ * the world's map for that level) instead of into the world's own: whatever
+ * stands in the shape's layer on the tile now is undone, then the new loc is
+ * stamped through its multiloc rung. The world is not touched, so a preview
+ * can never unbalance the add/del pairs the landing will make.
+ *
+ * For a reader that must see the change on its packet's tick while the scene
+ * waits on the new loc's models (the quest driver's route/plan collision,
+ * torirs_plugin_drive_ui.c). One difference from the landing, deliberate: the
+ * new loc is stamped whether or not its models exist, as the server and the
+ * scriptrun lane stamp it -- ApplyLocChange stamps only a loc that spawned.
+ *
+ * Returns 0, having undone the old loc only, when the new loc's config is not
+ * resident: the caller says so rather than read the gap as open ground.
+ */
+int
+WorldBuilder_LocChangeCollisionInto(
+    struct WorldBuilder* builder,
+    struct CollisionMap* const* maps,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_id,
+    int shape,
+    int angle);
+
+/** Read the environment switches a build caches, on the game thread before a
+ *  worker thread builds (the world rebuild pair's prepare). */
+void
+WorldBuilder_PrepareStatics(void);
+
+/**
+ * The level this builder's last build was restricted to under the
+ * low-memory rule build_current_level (WorldBuilder::lowmem_level), or -1
+ * when it built every level (the rule off, or an exempt square in the build).
+ */
+int
+WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder);
+
+/**
+ * The low-memory build's tile rule, pure: is a floor (is_loc 0) or a map loc
+ * (is_loc 1) at cache level `level` left unbuilt? `settings*` are the tile's
+ * settings bytes (the reference's mapl) at `level`, at 0 and at 1;
+ * `level_only` / `built_level` the build's build_current_level answer and its
+ * level. A 0x10 tile goes under floor_high_detail / loc_high_detail_skip
+ * (ClientBuild 480/885; deob rl4 664), and under level_only every tile whose
+ * VisBelow draw level is not built_level (ClientBuild.getVisBelowLevel).
+ */
+int
+WorldBuilder_LowmemSkips(
+    struct ToriRS_LowMem const* lowmem,
+    int level_only,
+    int built_level,
+    int level,
+    uint8_t settings,
+    uint8_t settings_level0,
+    uint8_t settings_level1,
+    int is_loc);
+
+/** A builder reading the provider's records (world_asset_source_provider.c). */
 struct WorldBuilder*
 WorldBuilder_New(
     struct World* world,
@@ -114,55 +669,210 @@ WorldBuilder_New(
     struct ToriDraw_Scene* scene,
     struct VarPManager* varp);
 
+/** A builder reading `assets` (copied: the table and its userdata, which must
+ *  outlive the builder). */
+struct WorldBuilder*
+WorldBuilder_NewWithSource(
+    struct World* world,
+    struct WorldAssetSource const* assets,
+    struct ToriDraw_Scene* scene,
+    struct VarPManager* varp);
+
 void
 WorldBuilder_Free(struct WorldBuilder* builder);
 
+struct WorldviewRegistry;
+
+/** Despawn non-root view `id`: free its builder, then let the registry free
+ *  its world and clear the slot (WorldviewRegistry_Release). */
 void
-WorldBuilder_RebuildCenterzone(
+WorldBuilder_ReleaseView(
+    struct WorldviewRegistry* reg,
+    int id);
+
+/** Teardown: every owned view's builder and world, then the registry
+ *  (WorldviewRegistry_Free). NULL is a no-op. */
+void
+WorldBuilder_FreeViews(struct WorldviewRegistry* reg);
+
+/** @see WorldBuilder_ForeignDynamicClaimFn. NULL detaches. */
+void
+WorldBuilder_SetForeignDynamicClaimFn(
+    struct WorldBuilder* builder,
+    WorldBuilder_ForeignDynamicClaimFn fn,
+    void* userdata);
+
+/**
+ * Bind this builder's scene elements to world view `view_id` (worldview.h) —
+ * SAILING_PLAN C2. Every view builds into the ONE shared ToriDraw_Scene, so
+ * the element pools are what separate them: after this call the builder
+ * allocates its terrain/scenery in the view's static pool, frees only that
+ * pool on a rebuild, and sweeps only the view's dynamic pool for orphaned
+ * entity elements. WorldBuilder_New leaves a builder on WORLDVIEW_ROOT's pair
+ * (the historic STATIC/DYNAMIC), which is why nothing single-world changes.
+ *
+ * Call it before the first rebuild: elements already placed keep the pool they
+ * were allocated in, and the old pool's clear would no longer reach them.
+ */
+void
+WorldBuilder_SetSceneView(
+    struct WorldBuilder* builder,
+    int view_id);
+
+/* TORIRS_REBUILD_TIMING=1 -- the rebuild's own wall clock, for whoever times what is
+ * around a build. */
+int
+WorldBuilder_TimingOn(void);
+
+double
+WorldBuilder_TimingNowMs(void);
+
+/* ------------------------------------------------------------------ */
+/* Stepped build                                                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A BUILD is a region and its zones, in a World and a scene of the builder's own,
+ * which nothing else builds into. Every record it reads is there when it is read, or
+ * is not to be had; it loads nothing itself, and says what it needs:
+ *
+ *   WorldBuilder_BuildBegin*(...);
+ *   until WorldBuilder_BuildStep says the region is complete:
+ *       bring what WorldBuilder_RegionWants answers;
+ *   each zone, in any order (world_wire_parts.h):
+ *       bring what WorldBuilder_ZoneLocs and _ZoneModels answer; WorldBuilder_ZoneMake;
+ *   WorldBuilder_BuildEnd(builder);
+ *
+ * as the rebuild's sealed tasks do it (task/kinds/task_world.h). The region is cut into
+ * units a caller can spread: the reset, each map square's (instance: zone's) terrain,
+ * each one's scenery, then collision, the bridge/flag passes, the terrain mesh a level
+ * at a time and what is left. No loc change may land in the World of a build under way
+ * (asserted).
+ *
+ * A model that cannot be had: one the region did not know gives its loc no place, as an
+ * absent model always has; one it knew (ModelFacts) leaves a loc in its place that draws
+ * nothing.
+ */
+
+/** Nonzero = the caller's time slice is over: stop after the unit in hand. */
+typedef int (*WorldBuildSpentFn)(void* userdata);
+
+/** Record a REBUILD_NORMAL window. Cheap: the reset runs in the first step. */
+void
+WorldBuilder_BuildBeginCenterzone(
     struct WorldBuilder* builder,
     int zone_center_x,
     int zone_center_z,
     int scene_size);
 
+/** Record an explicit square list (copied: `chunks_xz` is the caller's). */
 void
-WorldBuilder_RebuildCenterzoneBegin(
+WorldBuilder_BuildBeginChunklist(
+    struct WorldBuilder* builder,
+    const int* chunks_xz,
+    int count);
+
+/** Record a REBUILD_REGION grid (PKT_MAP_REBUILD_ZONES ints, copied). */
+void
+WorldBuilder_BuildBeginInstance(
     struct WorldBuilder* builder,
     int zone_center_x,
     int zone_center_z,
-    int scene_size);
+    int scene_size,
+    const int32_t* zones);
 
-void
-WorldBuilder_RebuildCenterzoneChunkTerrain(
+/**
+ * Run units until the region is complete or `spent(userdata)` says the slice is over
+ * (NULL: it never is), or it is about to place its locs, whose models' facts may be
+ * wanted. At least one. Returns 1 when the region is complete.
+ */
+int
+WorldBuilder_BuildStep(
     struct WorldBuilder* builder,
-    int mapx,
-    int mapz);
+    WorldBuildSpentFn spent,
+    void* userdata);
 
-void
-WorldBuilder_RebuildCenterzoneChunkScenery(
+/** The models whose facts the region needs and nobody has yet (all of the
+ *  window's at once, each id once), where the build stands before it places its
+ *  locs; 0 anywhere else, and 0 when every fact is known. Returns how many;
+ *  writes at most `cap`. To give one: have it resident at the next step, which
+ *  takes the facts of them all (it need not stay), or tell its facts
+ *  (WorldAssets_ModelFacts). */
+int
+WorldBuilder_RegionWants(
     struct WorldBuilder* builder,
-    int mapx,
-    int mapz);
+    int* ids,
+    int cap);
+
+/** Whether the build under way has completed its region: nothing it does from
+ *  here writes the World or the painter. */
+int
+WorldBuilder_RegionComplete(struct WorldBuilder const* builder);
+
+/** The next unit is the first that places locs: the window is known, and
+ *  WorldBuilder_RegionWants says what it lacks for them. */
+int
+WorldBuilder_AtLocs(struct WorldBuilder const* builder);
+
+/** A build is under way on this builder. */
+int
+WorldBuilder_BuildActive(const struct WorldBuilder* builder);
+
+/** The build is over, wherever it stands: its build maps are freed. Before its first
+ *  step nothing was touched. */
+void
+WorldBuilder_BuildEnd(struct WorldBuilder* builder);
+
+/**
+ * The region `staged` was read (world_wire_parts.h, WorldRegionReader) goes into
+ * `live`'s world: from here the game walks, collides and picks in the new window.
+ * `live`'s world has the new scene half (World_SwapScene), and every player, npc,
+ * stack, projectile and spotanim and its element is where it was; `staged` and its
+ * World have the old one, for the caller to free. What is drawn is told apart
+ * (toridraw_scene_zones.h). A constant amount of work.
+ *
+ * The caller drains `live`'s EntityRemoved first.
+ */
+void
+WorldBuilder_RegionSwap(
+    struct WorldBuilder* live,
+    struct WorldBuilder* staged);
+
+/**
+ * `live` has no region from here on (World_LeaveScene); `empty`, just made with a World
+ * of its own over the same scene, has the one it had, for the caller to free. What is
+ * drawn is told apart, as in WorldBuilder_RegionSwap.
+ */
+void
+WorldBuilder_RegionLeave(
+    struct WorldBuilder* live,
+    struct WorldBuilder* empty);
+
+/** The elements of `builder`'s dynamic pool that none of its world's movers, stacks
+ *  or effects has are freed, and an entity that names a dead or another's element
+ *  names none. Once a rebuild. */
+void
+WorldBuilder_ReconcileElements(struct WorldBuilder* builder);
+
+/** A loc or model config changed: no build after this one shares a model with
+ *  those before it. */
+void
+WorldBuilder_SharedModelsForget(void);
+
+/* The placements a finished build found hidden as bytes, and back into a builder
+ * that has not built. */
+struct ToriDraw_WireOut;
+struct ToriDraw_WireIn;
 
 void
-WorldBuilder_RebuildCenterzoneChunk(
-    struct WorldBuilder* builder,
-    int mapx,
-    int mapz);
+WorldBuilder_WireHiddenPut(
+    struct ToriDraw_WireOut* out,
+    struct WorldBuilder const* builder);
 
 void
-WorldBuilder_RebuildCenterzoneEnd(struct WorldBuilder* builder);
-
-void
-WorldBuilder_RebuildChunklist(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count);
-
-void
-WorldBuilder_RebuildChunklistBegin(
-    struct WorldBuilder* builder,
-    const int* chunks_xz,
-    int count);
+WorldBuilder_WireHiddenGet(
+    struct ToriDraw_WireIn* in,
+    struct WorldBuilder* builder);
 
 /* ------------------------------------------------------------------ */
 /* Instanced scenes                                                    */
@@ -170,53 +880,10 @@ WorldBuilder_RebuildChunklistBegin(
 
 /** Zones per axis in a REBUILD_REGION descriptor grid. 13, because that is a
  *  104-tile scene in 8-tile zones — the same 13 as PKT_MAP_REBUILD_ZONES, which
- *  is the wire's count of the same grid. */
+ *  is the wire's count of the same grid (WorldBuilder_BuildBeginInstance):
+ *  `[level * 13 * 13 + zone_x * 13 + zone_z]`, each 0 (void) or the client's packed
+ *  template-chunk form, see struct PktMapRebuild. */
 #define WORLD_INSTANCE_ZONES 13
-
-/**
- * Rebuild the scene from a REBUILD_REGION descriptor grid rather than from the
- * map squares under it.
- *
- * `zones` is PKT_MAP_REBUILD_ZONES ints indexed
- * `[level * 13 * 13 + zone_x * 13 + zone_z]`, each 0 (void) or the client's
- * packed template-chunk form — see struct PktMapRebuild. The scene base is
- * `(zone_center - 6) * 8` exactly as in the ordinary rebuild, so everything
- * downstream (entity coords, the minimap, the shift on the next rebuild) is
- * unchanged; only where the tiles come from differs.
- */
-void
-WorldBuilder_RebuildInstance(
-    struct WorldBuilder* builder,
-    int zone_center_x,
-    int zone_center_z,
-    int scene_size,
-    const int32_t* zones);
-
-/** One zone's terrain, copied from `src_zone_*` with `rotation` quarter-turns.
- *  Destination zone coords are scene-relative (0..12). */
-void
-WorldBuilder_RebuildInstanceZoneTerrain(
-    struct WorldBuilder* builder,
-    int dst_zone_x,
-    int dst_zone_z,
-    int dst_level,
-    int src_zone_x,
-    int src_zone_z,
-    int src_level,
-    int rotation);
-
-/** One zone's scenery, same arguments. Must run after every zone's terrain: the
- *  loc placement reads heights the terrain pass writes. */
-void
-WorldBuilder_RebuildInstanceZoneScenery(
-    struct WorldBuilder* builder,
-    int dst_zone_x,
-    int dst_zone_z,
-    int dst_level,
-    int src_zone_x,
-    int src_zone_z,
-    int src_level,
-    int rotation);
 
 /**
  * Where in a source zone the destination tile (dx, dz) comes from.
@@ -224,10 +891,15 @@ WorldBuilder_RebuildInstanceZoneScenery(
  * The terrain copy's direction: it walks the destination and reads the source.
  * For rotation r and local coords in 0..7,
  *
- *     r=0  (dx, dz)        r=1  (dz, 7-dx)
- *     r=2  (7-dx, 7-dz)    r=3  (7-dz, dx)
+ *     r=0  (dx, dz)        r=1  (7-dz, dx)
+ *     r=2  (7-dx, 7-dz)    r=3  (dz, 7-dx)
  *
- * This is `mock230_mapinstance_rotate_to_src`'s twin, and the two must agree or
+ * r is quarter-turns clockwise, the reference's sense: its instanced loader
+ * puts source (x, z) at (z, 7-x) for r=1, and a loc's angle gains +r in the
+ * same direction. The two must turn the same way or a turned zone's walls face
+ * out of it.
+ *
+ * This is `ToriRSServer_MapInstanceRotateToSrc`'s twin, and the two must agree or
  * the server's collision and the client's geometry describe mirrored rooms.
  */
 static inline void
@@ -241,16 +913,16 @@ world_instance_rotate_to_src(
     switch( rotation & 3 )
     {
     case 1:
-        *out_sx = dz;
-        *out_sz = 7 - dx;
+        *out_sx = 7 - dz;
+        *out_sz = dx;
         break;
     case 2:
         *out_sx = 7 - dx;
         *out_sz = 7 - dz;
         break;
     case 3:
-        *out_sx = 7 - dz;
-        *out_sz = dx;
+        *out_sx = dz;
+        *out_sz = 7 - dx;
         break;
     default:
         *out_sx = dx;
@@ -286,16 +958,16 @@ world_instance_rotate_to_dst(
     switch( rotation & 3 )
     {
     case 1:
-        *out_dx = 7 - sz - (size_z - 1);
-        *out_dz = sx;
+        *out_dx = sz;
+        *out_dz = 7 - sx - (size_x - 1);
         break;
     case 2:
         *out_dx = 7 - sx - (size_x - 1);
         *out_dz = 7 - sz - (size_z - 1);
         break;
     case 3:
-        *out_dx = sz;
-        *out_dz = 7 - sx - (size_x - 1);
+        *out_dx = 7 - sz - (size_z - 1);
+        *out_dz = sx;
         break;
     default:
         *out_dx = sx;

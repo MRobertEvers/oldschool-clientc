@@ -38,7 +38,8 @@ tool_copy_cache_dir(
     const char* src_dir,
     const char* out_dir)
 {
-    assert(src_dir && out_dir);
+    assert(src_dir);
+    assert(out_dir);
     if( ensure_dir(out_dir) != 0 )
     {
         fprintf(stderr, "Failed to create %s: %s\n", out_dir, strerror(errno));
@@ -340,7 +341,8 @@ dat1_archive_present(
 int
 tool_dat1_npc_count(struct Tool_Dat1Cache* c)
 {
-    assert(c && c->configs);
+    assert(c);
+    assert(c->configs);
     int data_idx = RSCache_FileListDatFindFileByName(c->configs, "npc.dat");
     int index_idx = RSCache_FileListDatFindFileByName(c->configs, "npc.idx");
     if( data_idx < 0 || index_idx < 0 )
@@ -458,6 +460,55 @@ put_config_record(
     return RSCache_Dat2EditPutFile(edit, table, archive_id, file_id, data, size) ? 0 : 1;
 }
 
+/**
+ * Put one source model into the destination's models table, in the layout
+ * the destination writes (RSCache_ModelAuthorForm). A file already in that
+ * layout is copied as it is; any other is converted: decoded, cut down to
+ * what the destination's layout carries, and re-encoded in it -- with a plan
+ * warning for what was dropped, and one for a model that cannot be converted
+ * (which is then not written). The comparison is by the file's own layout,
+ * not by the two profiles' codec: a cache mixes layouts, so two profiles with
+ * the same author can still be handed a file in another one.
+ */
+static void
+tool_port_put_model(
+    struct RSCache_Dat2Edit* edit,
+    int models_table,
+    int dst_id,
+    struct Tool_Dat2Cache* src,
+    struct Tool_Dat2Cache* dst,
+    const struct Tool_Bytes* bytes,
+    const char* what,
+    struct Tool_PortPlan* plan)
+{
+    const struct RSCache_ModelForm* target = RSCache_ModelAuthorForm(&dst->profile);
+    assert(target);
+    struct RSCache_ModelProvenance* prov = NULL;
+    struct RSCache_Model* model =
+        RSCache_ModelNewDecodeProfileProvenance(&src->profile, bytes->data, bytes->size, &prov);
+    if( !model )
+    {
+        tool_port_plan_add_warning(plan, "%s does not decode; not written", what);
+        RSCache_ModelProvenanceFree(prov);
+        return;
+    }
+    if( prov->form == target )
+    {
+        RSCache_Dat2EditPutArchive(edit, models_table, dst_id, bytes->data, (uint32_t)bytes->size);
+    }
+    else
+    {
+        uint32_t size = 0;
+        uint8_t* enc = tool_transcode_model_to_form(target, model, prov, what, &size,
+                                                    &plan->warnings, &plan->warning_count);
+        if( enc )
+            RSCache_Dat2EditPutArchive(edit, models_table, dst_id, enc, size);
+        free(enc);
+    }
+    RSCache_ModelFree(model);
+    RSCache_ModelProvenanceFree(prov);
+}
+
 int
 tool_port_commit_dat2(
     struct Tool_Dat2Cache* src,
@@ -466,11 +517,14 @@ tool_port_commit_dat2(
     struct Tool_PortPlan* plan,
     int emit_bas)
 {
-    assert(src && dst && dst_directory && plan);
+    assert(src);
+    assert(dst);
+    assert(dst_directory);
+    assert(plan);
 
+    /* EditNew fails only when its calloc does. */
     struct RSCache_Dat2Edit* edit = RSCache_Dat2EditNew(dst->disk);
-    if( !edit )
-        return 1;
+    assert(edit);
 
     int models_table = RSCache_Dat2DiskTableId(dst->disk, RSCACHE_DAT2_TABLE_MODELS);
     int skel_table = RSCache_Dat2DiskTableId(dst->disk, RSCACHE_DAT2_TABLE_SKELETONS);
@@ -488,32 +542,9 @@ tool_port_commit_dat2(
             tool_port_plan_add_warning(plan, "failed to load model %d", src_id);
             continue;
         }
-        int same_codec =
-            RSCache_ModelCodecVersion(&src->profile) == RSCache_ModelCodecVersion(&dst->profile);
-        if( same_codec )
-        {
-            RSCache_Dat2EditPutArchive(edit, models_table, dst_id, bytes.data, (uint32_t)bytes.size);
-        }
-        else
-        {
-            struct RSCache_ModelProvenance* prov = NULL;
-            struct RSCache_Model* model =
-                RSCache_ModelNewDecodeProvenance(bytes.data, bytes.size, &prov);
-            if( model )
-            {
-                uint32_t bound = RSCache_ModelEncodeBound(model, prov);
-                uint8_t* enc = malloc(bound);
-                if( enc )
-                {
-                    uint32_t n = RSCache_ModelEncode(&dst->profile, model, prov, enc, bound);
-                    if( n )
-                        RSCache_Dat2EditPutArchive(edit, models_table, dst_id, enc, n);
-                    free(enc);
-                }
-                RSCache_ModelFree(model);
-            }
-            RSCache_ModelProvenanceFree(prov);
-        }
+        char what[64];
+        snprintf(what, sizeof(what), "model %d", src_id);
+        tool_port_put_model(edit, models_table, dst_id, src, dst, &bytes, what, plan);
         tool_bytes_free(&bytes);
     }
 
@@ -538,7 +569,9 @@ tool_port_commit_dat2(
         int src_table = RSCache_Dat2DiskTableId(src->disk, RSCACHE_DAT2_TABLE_MODELS);
         if( !tool_dat2_archive_bytes(src, src_table, src_id, &bytes) )
             continue;
-        RSCache_Dat2EditPutArchive(edit, models_table, dst_id, bytes.data, (uint32_t)bytes.size);
+        char what[64];
+        snprintf(what, sizeof(what), "chathead model %d", src_id);
+        tool_port_put_model(edit, models_table, dst_id, src, dst, &bytes, what, plan);
         tool_bytes_free(&bytes);
     }
 
@@ -552,8 +585,8 @@ tool_port_commit_dat2(
         if( !tool_dat2_archive_bytes(src, src_table, src_id, &bytes) )
             continue;
         int same =
-            RSCache_Dat2FramemapCodecVersion(&src->profile) ==
-            RSCache_Dat2FramemapCodecVersion(&dst->profile);
+            RSCache_ProfileRev(&src->profile)->anim.framemap ==
+            RSCache_ProfileRev(&dst->profile)->anim.framemap;
         if( same )
         {
             RSCache_Dat2EditPutArchive(edit, skel_table, dst_id, bytes.data, (uint32_t)bytes.size);
@@ -565,17 +598,15 @@ tool_port_commit_dat2(
             if( fm )
             {
                 fm->id = dst_id;
-                int dst_codec = RSCache_Dat2FramemapCodecVersion(&dst->profile);
-                uint32_t bound = RSCache_Dat2FramemapEncodeBoundCodec(fm, dst_codec);
+                uint32_t bound = RSCache_Dat2FramemapEncodeBoundProfile(&dst->profile, fm);
                 uint8_t* enc = malloc(bound);
-                if( enc )
-                {
-                    uint32_t n =
-                        RSCache_Dat2FramemapEncodeCodec(fm, dst_codec, enc, bound);
-                    if( n )
-                        RSCache_Dat2EditPutArchive(edit, skel_table, dst_id, enc, n);
-                    free(enc);
-                }
+                assert(enc);
+                uint32_t n = RSCache_Dat2FramemapEncodeProfile(&dst->profile, fm, enc, bound);
+                if( n )
+                    RSCache_Dat2EditPutArchive(edit, skel_table, dst_id, enc, n);
+                else
+                    tool_port_plan_add_warning(plan, "framemap %d encode failed", src_id);
+                free(enc);
                 RSCache_Dat2FramemapFree(fm);
             }
         }
@@ -606,8 +637,8 @@ tool_port_commit_dat2(
         }
 
         int same_frame_codec =
-            RSCache_Dat2FrameCodecVersion(&src->profile) ==
-            RSCache_Dat2FrameCodecVersion(&dst->profile);
+            RSCache_ProfileRev(&src->profile)->anim.frame ==
+            RSCache_ProfileRev(&dst->profile)->anim.frame;
 
         for( int f = 0; f < files->file_count; f++ )
         {
@@ -634,10 +665,9 @@ tool_port_commit_dat2(
             {
                 /* Patch framemap id in-place in a copy. */
                 uint8_t* copy = malloc((size_t)files->file_sizes[f]);
-                if( !copy )
-                    continue;
+                assert(copy);
                 memcpy(copy, files->files[f], (size_t)files->file_sizes[f]);
-                int off = (RSCache_Dat2FrameCodecVersion(&src->profile) == RSCACHE_CODEC_FRAME_V2)
+                int off = (RSCache_ProfileRev(&src->profile)->anim.frame == &RSCACHE_FRAME_V2)
                               ? 1
                               : 0;
                 if( files->file_sizes[f] >= off + 2 )
@@ -660,21 +690,22 @@ tool_port_commit_dat2(
                     frame->framemap_id = new_fm;
                     if( fm )
                         fm->id = new_fm;
-                    uint32_t bound = RSCache_Dat2FrameEncodeBoundCodec(
-                        frame, RSCache_Dat2FrameCodecVersion(&dst->profile));
+                    uint32_t bound =
+                        RSCache_Dat2FrameEncodeBoundProfile(&dst->profile, frame);
                     uint8_t* enc = malloc(bound);
-                    if( enc )
-                    {
-                        uint32_t n = RSCache_Dat2FrameEncodeCodec(
-                            frame,
-                            RSCache_Dat2FrameCodecVersion(&dst->profile),
-                            fm,
-                            enc,
-                            bound);
-                        if( n )
-                            RSCache_Dat2EditPutFile(edit, anim_table, dst_arch, file_id, enc, n);
-                        free(enc);
-                    }
+                    assert(enc);
+                    uint32_t n = RSCache_Dat2FrameEncodeProfile(
+                        &dst->profile,
+                        frame,
+                        fm,
+                        enc,
+                        bound);
+                    if( n )
+                        RSCache_Dat2EditPutFile(edit, anim_table, dst_arch, file_id, enc, n);
+                    else
+                        tool_port_plan_add_warning(
+                            plan, "frame %d in archive %d encode failed", file_id, src_arch);
+                    free(enc);
                     RSCache_Dat2FrameFree(frame);
                 }
                 RSCache_Dat2FramemapFree(fm);
@@ -703,22 +734,23 @@ tool_port_commit_dat2(
         }
         uint32_t bound = 65536;
         uint8_t* enc = malloc(bound);
-        if( enc )
+        assert(enc);
+        uint32_t n = RSCache_Dat2ConfigSequenceEncode(&dst->profile, seq, enc, bound);
+        if( n == 0 )
         {
-            uint32_t n = RSCache_Dat2ConfigSequenceEncode(&dst->profile, seq, enc, bound);
-            if( n == 0 )
-            {
-                free(enc);
-                bound = 256 * 1024;
-                enc = malloc(bound);
-                if( enc )
-                    n = RSCache_Dat2ConfigSequenceEncode(&dst->profile, seq, enc, bound);
-            }
-            if( enc && n )
-                put_config_record(
-                    edit, dst, RSCACHE_TYPE_SEQUENCE, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, dst_id, enc, n);
+            /* Too big for the first buffer: one larger try. */
             free(enc);
+            bound = 256 * 1024;
+            enc = malloc(bound);
+            assert(enc);
+            n = RSCache_Dat2ConfigSequenceEncode(&dst->profile, seq, enc, bound);
         }
+        if( n )
+            put_config_record(
+                edit, dst, RSCACHE_TYPE_SEQUENCE, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, dst_id, enc, n);
+        else
+            tool_port_plan_add_warning(plan, "seq %d encode failed", src_id);
+        free(enc);
         RSCache_Dat2ConfigSequenceFree(seq);
     }
 
@@ -767,17 +799,19 @@ tool_port_commit_dat2(
             }
             uint32_t bound = RSCache_Dat2ConfigBasEncodeBound(&bas);
             uint8_t* enc = malloc(bound ? bound : 64);
-            if( enc )
+            assert(enc);
+            /* In the destination's layout: an RS2-727 bas is BigSmart, and
+             * the u16 layout refuses an id above 65534 (it used to be cut). */
+            uint32_t n = RSCache_Dat2ConfigBasEncodeProfile(&dst->profile, &bas, enc, bound ? bound : 64);
+            if( n )
             {
-                uint32_t n = RSCache_Dat2ConfigBasEncode(&bas, enc, bound ? bound : 64);
-                if( n )
-                {
-                    int table = RSCache_Dat2DiskTableId(dst->disk, RSCACHE_DAT2_TABLE_CONFIGS);
-                    RSCache_Dat2EditPutFile(
-                        edit, table, RSCACHE_DAT2_CONFIG_KIND_BAS, dst_bas, enc, n);
-                }
-                free(enc);
+                int table = RSCache_Dat2DiskTableId(dst->disk, RSCACHE_DAT2_TABLE_CONFIGS);
+                RSCache_Dat2EditPutFile(
+                    edit, table, RSCACHE_DAT2_CONFIG_KIND_BAS, dst_bas, enc, n);
             }
+            else
+                tool_port_plan_add_warning(plan, "bas %d encode failed", dst_bas);
+            free(enc);
             (void)dst_bas;
         }
     }
@@ -795,6 +829,7 @@ tool_port_commit_dat2(
         if( remapped.models_count > 0 )
         {
             models = malloc((size_t)remapped.models_count * sizeof(int));
+            assert(models);
             for( int i = 0; i < remapped.models_count; i++ )
             {
                 int d = remapped.models[i];
@@ -806,6 +841,7 @@ tool_port_commit_dat2(
         if( remapped.chathead_models_count > 0 )
         {
             heads = malloc((size_t)remapped.chathead_models_count * sizeof(int));
+            assert(heads);
             for( int i = 0; i < remapped.chathead_models_count; i++ )
             {
                 int d = remapped.chathead_models[i];
@@ -825,25 +861,14 @@ tool_port_commit_dat2(
 
         int dest_npc_id = plan->npc.source_id;
         tool_id_map_lookup(&plan->model_map, -1, &dest_npc_id); /* no-op guard */
-        /* NPC id lives in seq_map? No — use a dedicated lookup. Stored as first
-         * related or we keep source_id remapped via a synthetic entry. */
         dest_npc_id = plan->npc.source_id;
         for( int i = 0; i < plan->seq_map.count; i++ )
         {
-            /* placeholder — npc dest id is plan->npc.source_id remapped via
-             * allocating into npc map; we store it in bas_map unused slot? 
-             * Better: look for warning. Actually port_npc stores dest npc in
-             * related_seq_ids[-1] hack — instead use chathead_map with key -1.
-             * Simplest: dest npc id equals source if free else remapped; store
-             * in plan by convention as model_map entry with source -npc?
-             * We'll pass dest via plan->npc.source_id already remapped by caller.
-             */
+            /* Does nothing: the destination id arrives in plan->npc.source_id. */
             break;
         }
-        /* Caller sets plan->npc.source_id to the DESTINATION id before commit
-         * when remapped; keep original in model_map? port_npc will set
-         * plan->related_seq_count field... Actually port_npc keeps dest npc id
-         * in plan by rewriting source_id. Document that. */
+        /* The caller rewrites plan->npc.source_id to the DESTINATION id before
+         * commit when it remaps the npc. */
 
         struct RSCache_Dat2ConfigNpc* npc = tool_neutral_npc_to_dat2(
             &remapped, &dst->profile, emit_bas, bas_dest, &plan->warnings, &plan->warning_count);
@@ -860,6 +885,10 @@ tool_port_commit_dat2(
                     remapped.source_id,
                     enc,
                     n);
+            else
+                tool_port_plan_add_warning(
+                    plan, "npc %d encode failed (over %d bytes?)", remapped.source_id,
+                    (int)sizeof(enc));
             RSCache_Dat2ConfigNpcFree(npc);
         }
         free(models);
@@ -879,12 +908,14 @@ tool_port_commit_dat1(
     const char* dst_directory,
     struct Tool_PortPlan* plan)
 {
-    assert(dst && dst_directory && plan);
+    assert(dst);
+    assert(dst_directory);
+    assert(plan);
     (void)src_dat1;
 
+    /* EditNew fails only when its calloc does. */
     struct RSCache_Dat1Edit* edit = RSCache_Dat1EditNew(dst->disk);
-    if( !edit )
-        return 1;
+    assert(edit);
 
     if( src_dat2 )
     {
@@ -909,8 +940,8 @@ tool_port_commit_dat1(
                 if( !tool_dat2_archive_bytes(src_dat2, table, src_id, &bytes) )
                     continue;
                 struct RSCache_ModelProvenance* prov = NULL;
-                struct RSCache_Model* model =
-                    RSCache_ModelNewDecodeProvenance(bytes.data, bytes.size, &prov);
+                struct RSCache_Model* model = RSCache_ModelNewDecodeProfileProvenance(
+                    &src_dat2->profile, bytes.data, bytes.size, &prov);
                 if( model )
                 {
                     uint32_t ob2_size = 0;
@@ -989,13 +1020,9 @@ tool_port_commit_dat1(
                     {
                         int nc = ncap == 0 ? 64 : ncap * 2;
                         int* ns = realloc(src_composites, (size_t)nc * sizeof(int));
+                        assert(ns);
                         int* nd = realloc(dst_frame_ids, (size_t)nc * sizeof(int));
-                        if( !ns || !nd )
-                        {
-                            free(ns);
-                            free(nd);
-                            break;
-                        }
+                        assert(nd);
                         src_composites = ns;
                         dst_frame_ids = nd;
                         ncap = nc;
@@ -1008,31 +1035,12 @@ tool_port_commit_dat1(
             }
 
             struct RSCache_Dat1AnimBaseFrames* abf = calloc(1, sizeof(*abf));
-            if( !abf )
-            {
-                for( int bi = 0; bi < base->length; bi++ )
-                    free(base->labels[bi]);
-                free(base->types);
-                free(base->labels);
-                free(base->label_counts);
-                free(base);
-                free(src_composites);
-                free(dst_frame_ids);
-                RSCache_Dat2FramemapFree(fm);
-                continue;
-            }
+            assert(abf);
             abf->base = base;
             if( nframes > 0 )
             {
                 abf->frames = calloc((size_t)nframes, sizeof(*abf->frames));
-                if( !abf->frames )
-                {
-                    RSCache_Dat1AnimBaseFramesFree(abf);
-                    free(src_composites);
-                    free(dst_frame_ids);
-                    RSCache_Dat2FramemapFree(fm);
-                    continue;
-                }
+                assert(abf->frames);
             }
 
             for( int f = 0; f < nframes; f++ )
@@ -1105,21 +1113,19 @@ tool_port_commit_dat1(
             if( bound == 0 )
                 bound = 64;
             uint8_t* enc = malloc(bound);
-            if( enc )
-            {
-                uint32_t n = RSCache_Dat1AnimBaseFramesEncode(abf, enc, bound);
-                if( n )
-                    RSCache_Dat1EditPutAnimArchive(edit, dst_arch, enc, n, false);
-                else
-                    tool_port_plan_add_warning(
-                        plan,
-                        "dat1 anim archive encode failed for framemap %d (%d frames); "
-                        "section lengths must fit in u16 — drop --include-related-anims "
-                        "or split across archives",
-                        src_fm,
-                        abf->frame_count);
-                free(enc);
-            }
+            assert(enc);
+            uint32_t n = RSCache_Dat1AnimBaseFramesEncode(abf, enc, bound);
+            if( n )
+                RSCache_Dat1EditPutAnimArchive(edit, dst_arch, enc, n, false);
+            else
+                tool_port_plan_add_warning(
+                    plan,
+                    "dat1 anim archive encode failed for framemap %d (%d frames); "
+                    "section lengths must fit in u16 — drop --include-related-anims "
+                    "or split across archives",
+                    src_fm,
+                    abf->frame_count);
+            free(enc);
             RSCache_Dat1AnimBaseFramesFree(abf);
             RSCache_Dat2FramemapFree(fm);
         }
@@ -1159,16 +1165,11 @@ tool_port_commit_dat1(
             {
                 seq.frame_count = src_seq->frame_count;
                 seq.frames = calloc((size_t)seq.frame_count, sizeof(int));
+                assert(seq.frames);
                 seq.iframes = calloc((size_t)seq.frame_count, sizeof(int));
+                assert(seq.iframes);
                 seq.delay = calloc((size_t)seq.frame_count, sizeof(int));
-                if( !seq.frames || !seq.iframes || !seq.delay )
-                {
-                    free(seq.frames);
-                    free(seq.iframes);
-                    free(seq.delay);
-                    RSCache_Dat2ConfigSequenceFree(src_seq);
-                    continue;
-                }
+                assert(seq.delay);
                 for( int f = 0; f < seq.frame_count; f++ )
                 {
                     int dst_fid = 0;
@@ -1191,16 +1192,14 @@ tool_port_commit_dat1(
 
             uint32_t bound = RSCache_Dat1ConfigSeqEncodeBound(&seq);
             uint8_t* enc = malloc(bound ? bound : 16);
-            if( enc )
-            {
-                uint32_t n = RSCache_Dat1ConfigSeqEncode(&seq, enc, bound ? bound : 16);
-                if( n )
-                    RSCache_Dat1EditPutSeq(edit, dst_id, enc, n);
-                else
-                    tool_port_plan_add_warning(
-                        plan, "dat1 seq encode failed for src %d", src_id);
-                free(enc);
-            }
+            assert(enc);
+            uint32_t n = RSCache_Dat1ConfigSeqEncode(&seq, enc, bound ? bound : 16);
+            if( n )
+                RSCache_Dat1EditPutSeq(edit, dst_id, enc, n);
+            else
+                tool_port_plan_add_warning(
+                    plan, "dat1 seq encode failed for src %d", src_id);
+            free(enc);
             free(seq.frames);
             free(seq.iframes);
             free(seq.delay);
@@ -1217,6 +1216,7 @@ tool_port_commit_dat1(
         if( remapped.models_count > 0 )
         {
             models = malloc((size_t)remapped.models_count * sizeof(int));
+            assert(models);
             for( int i = 0; i < remapped.models_count; i++ )
             {
                 int d = remapped.models[i];
@@ -1228,6 +1228,7 @@ tool_port_commit_dat1(
         if( remapped.chathead_models_count > 0 )
         {
             heads = malloc((size_t)remapped.chathead_models_count * sizeof(int));
+            assert(heads);
             for( int i = 0; i < remapped.chathead_models_count; i++ )
             {
                 int d = remapped.chathead_models[i];
@@ -1252,13 +1253,14 @@ tool_port_commit_dat1(
         {
             uint32_t bound = RSCache_Dat1ConfigNpcEncodeBound(npc);
             uint8_t* enc = malloc(bound ? bound : 256);
-            if( enc )
-            {
-                uint32_t n = RSCache_Dat1ConfigNpcEncode(npc, enc, bound ? bound : 256);
-                if( n )
-                    RSCache_Dat1EditPutNpc(edit, remapped.source_id, enc, n);
-                free(enc);
-            }
+            assert(enc);
+            uint32_t n = RSCache_Dat1ConfigNpcEncode(npc, enc, bound ? bound : 256);
+            if( n )
+                RSCache_Dat1EditPutNpc(edit, remapped.source_id, enc, n);
+            else
+                tool_port_plan_add_warning(
+                    plan, "dat1 npc %d encode failed", remapped.source_id);
+            free(enc);
             RSCache_Dat1ConfigNpcFree(npc);
         }
         free(models);

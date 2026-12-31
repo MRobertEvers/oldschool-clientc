@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	774	loc_774	general	scenery.loc	low	many areas; near tbwt, regicide
+loc	775	loc_775	general	scenery.loc	low	many areas; near tbwt, regicide
+loc	776	loc_776	general	scenery.loc	low	one Camelot square; near general
+loc	781	loc_781	areas/area_tirannwn	tirannwn.loc	low	one Tirannwn square each
+loc	783	loc_783	areas/area_tirannwn	tirannwn.loc	low	one Tirannwn square each
+loc	784	loc_784	areas/area_tirannwn	tirannwn.loc	low	one Tirannwn square each
+loc	785	loc_785	areas/area_tirannwn	tirannwn.loc	low	one Tirannwn square each
+loc	786	loc_786	areas/area_tirannwn	tirannwn.loc	low	one Tirannwn square each
+loc	793	loc_793	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	794	loc_794	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	795	loc_795	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	796	loc_796	transport_ship	ship.loc	low	port towns of ship routes
+loc	797	loc_797	transport_ship	ship.loc	low	port towns of ship routes
+loc	798	loc_798	transport_ship	ship.loc	low	port towns of ship routes
+loc	799	loc_799	general	scenery.loc	low	many areas; near regicide
+loc	800	loc_800	transport_ship	ship.loc	low	port towns of ship routes
+loc	801	loc_801	transport_ship	ship.loc	low	port towns of ship routes
+loc	802	loc_802	transport_ship	ship.loc	low	port towns of ship routes
+loc	803	loc_803	transport_ship	ship.loc	low	port towns of ship routes
+loc	804	loc_804	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	805	loc_805	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	806	loc_806	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	807	loc_807	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	809	loc_809	quests/quest_regicide	regicide.loc	low	unplaced; near regicide ids
+loc	810	loc_810	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	811	loc_811	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	812	loc_812	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	814	loc_814	general	scenery.loc	low	many areas; near regicide
+loc	815	loc_815	areas/area_port_khazard	port_khazard.loc	low	Port Khazard only
+loc	816	loc_816	general	scenery.loc	low	many areas; near regicide
+loc	825	loc_825	general	scenery.loc	low	many areas; near gnome, burthorpe
+loc	826	loc_826	general	scenery.loc	low	many areas; near gnome, burthorpe
+loc	827	loc_827	general	scenery.loc	low	many areas; near gnome, burthorpe
+loc	828	loc_828	general	scenery.loc	low	many areas; near gnome, burthorpe
+loc	830	loc_830	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	831	loc_831	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	832	loc_832	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	833	loc_833	areas/draynor	draynor.loc	low	Draynor only
+loc	840	loc_840	general	scenery.loc	low	many areas; near general
+loc	841	loc_841	general	scenery.loc	low	many areas; near general
+loc	842	loc_842	general	scenery.loc	low	many areas; near general
+loc	843	loc_843	general	scenery.loc	low	many areas; near general
+loc	844	loc_844	general	scenery.loc	low	many areas; near general
+loc	845	loc_845	general	scenery.loc	low	many areas; near general
+loc	846	loc_846	general	scenery.loc	low	many areas; near general
+loc	847	loc_847	general	scenery.loc	low	many areas; near general
+loc	850	loc_850	general	scenery.loc	low	many areas; near general
+loc	876	loc_876	general_use	general_use.loc	low	many areas; near general_use
+loc	877	loc_877	general_use	general_use.loc	low	many areas; near general_use
+loc	910	loc_910	general	decoration.loc	low	decoration in two areas
+loc	912	loc_912	areas/area_desert	desert.loc	low	Desert only
+loc	914	loc_914	general	scenery.loc	low	many areas; near general
+loc	916	loc_916	general	scenery.loc	low	many areas; near general
+loc	917	loc_917	general	scenery.loc	low	many areas; near general
+loc	918	loc_918	general	scenery.loc	low	many areas; near general
+loc	919	loc_919	general	scenery.loc	low	many areas; near general
+loc	920	loc_920	general	scenery.loc	low	many areas; near general
+loc	921	loc_921	general	scenery.loc	low	many areas; near general
+loc	922	loc_922	areas/area_desert	desert.loc	low	Desert only
+loc	923	loc_923	general	scenery.loc	low	many areas; near general
+loc	924	loc_924	general	scenery.loc	low	many areas; near general
+loc	925	loc_925	general	scenery.loc	low	many areas; near general
+loc	926	loc_926	general	scenery.loc	low	many areas; near general
+loc	927	loc_927	general	scenery.loc	low	many areas; near general
+loc	928	loc_928	general	scenery.loc	low	many areas; near general
+loc	929	loc_929	general	scenery.loc	low	many areas; near general
+loc	930	loc_930	general	scenery.loc	low	many areas; near general
+loc	931	loc_931	general	scenery.loc	low	many areas; near general
+loc	932	loc_932	general	scenery.loc	low	many areas; near general
+loc	933	loc_933	general	scenery.loc	low	many areas; near general
+loc	934	loc_934	areas/area_desert	desert.loc	low	Desert only
+loc	935	loc_935	areas/area_desert	desert.loc	low	Desert only
+loc	936	loc_936	areas/area_desert	desert.loc	low	Desert only
+loc	937	loc_937	general	scenery.loc	low	many areas; near general
+loc	938	loc_938	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	939	loc_939	general	scenery.loc	low	many areas; near general
+loc	940	loc_940	general	scenery.loc	low	many areas; near general
+loc	941	loc_941	general	scenery.loc	low	many areas; near general
+loc	942	loc_942	general	scenery.loc	low	many areas; near general
+loc	943	loc_943	general	scenery.loc	low	many areas; near general
+loc	944	loc_944	general	scenery.loc	low	many areas; near general
+loc	945	loc_945	general	scenery.loc	low	many areas; near general
+loc	946	loc_946	general	scenery.loc	low	many areas; near general
+loc	947	loc_947	general	scenery.loc	low	many areas; near general
+loc	948	loc_948	general	scenery.loc	low	many areas; near general
+loc	949	loc_949	general	scenery.loc	low	many areas; near general
+loc	950	loc_950	general	scenery.loc	low	many areas; near general
+loc	951	loc_951	general	scenery.loc	low	many areas; near general
+loc	952	loc_952	general	scenery.loc	low	many areas; near general
+loc	953	loc_953	general	scenery.loc	low	many areas; near general
+loc	954	loc_954	general_use	general_use.loc	low	Varrock square; names general_use
+loc	956	loc_956	areas/area_lostcity	lostcity.loc	low	Lost City square
+loc	957	loc_957	areas/area_lostcity	lostcity.loc	low	Lost City square
+loc	958	loc_958	areas/area_lostcity	lostcity.loc	low	Lost City square
+loc	976	loc_976	skill_agility	agility.loc	low	near agility; Burthorpe, desert
+loc	977	loc_977	skill_agility	agility.loc	low	near agility; Burthorpe, desert
+loc	978	loc_978	skill_agility	agility.loc	low	near agility; Burthorpe, desert
+loc	979	loc_979	general	scenery.loc	low	many areas; near agility
+loc	980	loc_980	general	scenery.loc	low	many areas; near agility
+loc	981	loc_981	general	scenery.loc	low	many areas; near agility
+loc	982	loc_982	general	scenery.loc	low	many areas; near agility
+loc	983	loc_983	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	984	loc_984	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	985	loc_985	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	986	loc_986	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	987	loc_987	areas/area_alkharid	alkharid.loc	low	Al Kharid only
+loc	988	loc_988	areas/area_alkharid	alkharid.loc	low	Al Kharid only
+loc	989	loc_989	areas/area_alkharid	alkharid.loc	low	Al Kharid only
+loc	990	loc_990	areas/area_alkharid	alkharid.loc	low	Al Kharid only
+loc	991	loc_991	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	992	loc_992	general	scenery.loc	low	many areas; near agility
+loc	994	loc_994	general	scenery.loc	low	many areas; near agility
+loc	995	loc_995	general	scenery.loc	low	many areas; near agility
+loc	997	loc_997	general	scenery.loc	low	many areas; near agility
+loc	1000	loc_1000	general	scenery.loc	low	many areas; near agility
+loc	1001	loc_1001	areas/area_falador	falador.loc	low	Falador only
+loc	1003	loc_1003	minigames/minigame_warriorsguild	warriorsguild.loc	low	Warriors Guild only
+loc	1007	loc_1007	general	scenery.loc	low	many areas; near general
+loc	1008	loc_1008	general	scenery.loc	low	many areas; near general
+loc	1022	loc_1022	general	scenery.loc	low	many areas; near general
+loc	1023	loc_1023	general	scenery.loc	low	many areas; near general
+loc	1026	loc_1026	skill_crafting	crafting.loc	low	unplaced; near crafting
+loc	1036	loc_1036	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1037	loc_1037	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1039	loc_1039	general	scenery.loc	low	many areas; near general
+loc	1043	loc_1043	areas/area_alkharid	alkharid.loc	low	Al Kharid only
+loc	1044	loc_1044	general	scenery.loc	low	several areas; near brimhaven
+loc	1045	loc_1045	areas/area_seers	seers.loc	low	Seers only
+loc	1049	loc_1049	general	scenery.loc	low	several areas; near brimhaven
+loc	1050	loc_1050	areas/area_port_sarim	port_sarim.loc	low	Port Sarim only
+loc	1051	loc_1051	areas/area_port_sarim	port_sarim.loc	low	Port Sarim only
+loc	1052	loc_1052	areas/area_port_sarim	port_sarim.loc	low	Port Sarim only
+loc	1054	loc_1054	areas/area_taverly	taverly.loc	low	Taverley only
+loc	1055	loc_1055	areas/area_taverly	taverly.loc	low	Taverley only
+loc	1056	loc_1056	areas/area_catherby	catherby.loc	low	Catherby only
+loc	1058	loc_1058	areas/area_brimhaven	brimhaven.loc	low	Brimhaven only; near brimhaven
+loc	1061	loc_1061	areas/area_seers	seers.loc	low	Seers only
+loc	1063	loc_1063	areas/area_ardougne_east	ardougne_east.loc	low	East Ardougne only
+loc	1066	loc_1066	areas/area_yanille	yanille.loc	low	Yanille only
+loc	1101	loc_1101	general	chair.loc	medium	chair in many areas
+loc	1107	loc_1107	general	scenery.loc	low	many areas
+loc	1127	loc_1127	general	scenery.loc	low	garden items, several areas
+loc	1128	loc_1128	general	scenery.loc	low	garden items, several areas
+loc	1129	loc_1129	general	scenery.loc	low	garden items, several areas
+loc	1130	loc_1130	general	scenery.loc	low	garden items, several areas
+loc	1131	loc_1131	general	scenery.loc	low	garden items, several areas
+loc	1132	loc_1132	general	scenery.loc	low	garden items, several areas
+loc	1133	loc_1133	general	scenery.loc	low	garden items, several areas
+loc	1134	loc_1134	general	scenery.loc	low	garden items, several areas
+loc	1135	loc_1135	general	scenery.loc	low	garden items, several areas
+loc	1136	loc_1136	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1137	loc_1137	general	scenery.loc	low	garden items, several areas
+loc	1138	loc_1138	general	scenery.loc	low	garden items, several areas
+loc	1139	loc_1139	general	scenery.loc	low	garden items, several areas
+loc	1140	loc_1140	general	scenery.loc	low	garden items, several areas
+loc	1141	loc_1141	general	scenery.loc	low	garden items, several areas
+loc	1142	loc_1142	general	scenery.loc	low	garden items, several areas
+loc	1143	loc_1143	general	scenery.loc	low	garden items, several areas
+loc	1144	loc_1144	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1145	loc_1145	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1146	loc_1146	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1159	loc_1159	general	scenery.loc	low	many areas
+loc	1182	loc_1182	general	scenery.loc	low	several areas; near ghostsahoy
+loc	1183	loc_1183	general	scenery.loc	low	several areas; near ghostsahoy
+loc	1222	loc_1222	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1223	loc_1223	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1224	loc_1224	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1225	loc_1225	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1226	loc_1226	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1227	loc_1227	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1228	loc_1228	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1229	loc_1229	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1230	loc_1230	areas/area_shilo	shilo.loc	low	Karamja and Shilo; near shilo
+loc	1232	loc_1232	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1233	loc_1233	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1234	loc_1234	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1235	loc_1235	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1236	loc_1236	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1237	loc_1237	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1238	loc_1238	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1239	loc_1239	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1240	loc_1240	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1241	loc_1241	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1242	loc_1242	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1243	loc_1243	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1244	loc_1244	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1245	loc_1245	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1246	loc_1246	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1247	loc_1247	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1248	loc_1248	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1249	loc_1249	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1250	loc_1250	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1251	loc_1251	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1252	loc_1252	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1253	loc_1253	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1254	loc_1254	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1255	loc_1255	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1256	loc_1256	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1257	loc_1257	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1258	loc_1258	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1259	loc_1259	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1260	loc_1260	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1261	loc_1261	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1262	loc_1262	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1263	loc_1263	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1264	loc_1264	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1265	loc_1265	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1266	loc_1266	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1267	loc_1267	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1268	loc_1268	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1269	loc_1269	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1270	loc_1270	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1271	loc_1271	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1272	loc_1272	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1273	loc_1273	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1274	loc_1274	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1275	loc_1275	skill_woodcutting	woodcutting.loc	low	tree-like; neighbours woodcutting
+loc	1281	loc_1281	skill_woodcutting	woodcutting.loc	high	named tree, chop down
+loc	1293	loc_1293	areas/area_gnome	gnome.loc	medium	spirit tree; names area_gnome
+loc	1294	loc_1294	areas/area_gnome	gnome.loc	medium	spirit tree; names area_gnome
+loc	1295	loc_1295	areas/area_gnome	gnome.loc	medium	spirit tree; names area_gnome
+loc	1305	loc_1305	skill_woodcutting	woodcutting.loc	medium	tree in Karamja
+loc	1307	loc_1307	skill_woodcutting	woodcutting.loc	high	named tree, chop down
+loc	1308	loc_1308	skill_woodcutting	woodcutting.loc	high	named tree, chop down
+loc	1309	loc_1309	skill_woodcutting	woodcutting.loc	high	named tree, chop down
+loc	1315	loc_1315	skill_woodcutting	woodcutting.loc	medium	evergreen chop down
+loc	1316	loc_1316	skill_woodcutting	woodcutting.loc	medium	evergreen chop down
+loc	1318	loc_1318	skill_woodcutting	woodcutting.loc	medium	evergreen chop down
+loc	1319	loc_1319	skill_woodcutting	woodcutting.loc	medium	evergreen chop down
+loc	1385	loc_1385	skill_woodcutting	woodcutting.loc	low	unplaced; near woodcutting
+loc	1390	loc_1390	skill_woodcutting	woodcutting.loc	low	jungle plant; near woodcutting
+loc	1414	loc_1414	general	scenery.loc	low	many areas; near brimhaven
+loc	1415	loc_1415	general	scenery.loc	low	many areas; near brimhaven
+loc	1416	loc_1416	general	scenery.loc	low	many areas; near brimhaven
+loc	1417	loc_1417	general	scenery.loc	low	many areas; near brimhaven
+loc	1419	loc_1419	areas/area_brimhaven	brimhaven.loc	low	unplaced; near brimhaven ids
+loc	1422	loc_1422	areas/area_dwarven_mines	dwarven_mines.loc	low	Dwarven Mines only
+loc	1423	loc_1423	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1424	loc_1424	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	1425	loc_1425	general	scenery.loc	low	many areas; near brimhaven
+loc	1426	loc_1426	general	scenery.loc	low	many areas; near brimhaven
+loc	1428	loc_1428	general	scenery.loc	low	many areas; near brimhaven
+loc	1429	loc_1429	general	scenery.loc	low	many areas; near brimhaven
+loc	1430	loc_1430	areas/area_ardougne_underground	ardougne_underground.loc	low	Ardougne underground only
+loc	1431	loc_1431	general	scenery.loc	low	many areas; near brimhaven
+loc	1432	loc_1432	areas/area_brimhaven	brimhaven.loc	low	unplaced; near brimhaven ids
+loc	1434	loc_1434	general	scenery.loc	low	many areas; near brimhaven
+loc	1435	loc_1435	general	scenery.loc	low	many areas; near brimhaven
+loc	1436	loc_1436	general	scenery.loc	low	many areas; near brimhaven
+loc	1437	loc_1437	areas/area_brimhaven	brimhaven.loc	low	unplaced; near brimhaven ids

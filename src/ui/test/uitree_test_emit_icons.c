@@ -46,22 +46,25 @@ test_emit_icons(void)
     gfx.height = 32;
     gfx.u.rs_graphic.scene_id = 7; /* SETGRAPHIC chrome; item overlay wins */
     int32_t gi = UITree_Push(tree, -1, &gfx);
-    tree->components[gi].item_id = 4151;
-    tree->components[gi].item_count = 1;
-    tree->components[gi].item_scene_id = 42;
-    tree->components[gi].item_atlas_index = 0;
+    UITree_CompSetItemId(tree, gi, 4151);
+    UITree_CompSetItemCount(tree, gi, 1);
+    UITree_CompSetItemSceneId(tree, gi, 42);
+    UITree_CompSetItemAtlasIndex(tree, gi, 0);
 
     /* RS_INV grid: slot 1 at col1/row0 with per-slot offsets. */
     int32_t grid = UITree_TestPushXy(tree, -1, UIELEM_RS_INV, 901, 200, 0, 100, 100);
-    tree->components[grid].u.rs_inv.inv_source_id = 1;
-    tree->components[grid].u.rs_inv.cols = 4;
-    tree->components[grid].u.rs_inv.rows = 7;
-    tree->components[grid].u.rs_inv.margin_x = 0;
-    tree->components[grid].u.rs_inv.margin_y = 0;
-    tree->components[grid].u.rs_inv.inv_slot_offset_x[1] = 5;
-    tree->components[grid].u.rs_inv.inv_slot_offset_y[1] = 3;
-    for( int i = 0; i < UI_INV_SLOT_OFFSET_MAX; i++ )
-        tree->components[grid].u.rs_inv.inv_slot_bg_scene_id[i] = -1;
+    UITree_CompRsInvMut(tree, grid)->inv_source_id = 1;
+    UITree_CompRsInvMut(tree, grid)->cols = 4;
+    UITree_CompRsInvMut(tree, grid)->rows = 7;
+    UITree_CompRsInvMut(tree, grid)->margin_x = 0;
+    UITree_CompRsInvMut(tree, grid)->margin_y = 0;
+    {
+        struct UITreeInvSlots* slots = UITree_InvSlotsMut(tree, grid);
+        slots->offset_x[1] = 5;
+        slots->offset_y[1] = 3;
+        for( int i = 0; i < UI_INV_SLOT_OFFSET_MAX; i++ )
+            slots->bg_scene_id[i] = -1;
+    }
 
     hs.inv_source_id = 1;
     hs.inv_slots[1].obj_id = 995;
@@ -139,7 +142,7 @@ test_emit_stack_count_zero(void)
     spec.width = 36;
     spec.height = 32;
     int32_t idx = UITree_Push(tree, -1, &spec);
-    tree->components[idx].dynamic = 1;
+    UITree_CompSetDynamic(tree, idx, 1);
 
     TEST_ASSERT(
         UITree_ApplyObject(tree, 950, /*obj_id=*/5323 /* strawberry seed */, /*count=*/0,
@@ -164,9 +167,72 @@ test_emit_stack_count_zero(void)
     TEST_ASSERT(text_idx >= 0, "stack count text emitted for a 0-count item cell");
     if( text_idx >= 0 )
     {
-        char const* txt = buf.cmds[text_idx].text_formatted;
+        char const* txt = UITree_EmitDescText(&buf.text, &buf.cmds[text_idx]);
         TEST_ASSERT(strstr(txt, "0") != NULL, "count text contains \"0\"");
         TEST_ASSERT(strstr(txt, "1") == NULL, "count text does NOT read \"1\"");
+    }
+
+    UITree_EmitBufferFree(&buf);
+    UITree_Free(tree);
+}
+
+/*
+ * ...and a bank placeholder, the same way.
+ *
+ * `bankmain_drawitem` (clientscript 278) draws a placeholder with the plain
+ * opcode at a count of zero — `cc_setobject($obj, 0)` — which is byte for byte
+ * what the shop line above does, and the reference rasteriser (osrs239 deob
+ * Statics.method6735) has no placeholder test on its number: a placeholder
+ * wears a yellow "0". This client once suppressed it on the obj record's
+ * placeholder template (2026-08-21) — a guess the deob never supported.
+ */
+void
+test_emit_stack_count_placeholder(void)
+{
+    printf("TEST: a bank placeholder at count 0 draws \"0\"\n");
+
+    struct UITree* tree = UITree_New(4);
+    struct TestHostState hs;
+    struct UITreeHost host;
+    UITree_TestHostInit(&host, &hs);
+    /* 14730: bronze sword's placeholder — the pair the server selftest uses. */
+    hs.placeholder_obj_id = 14730;
+
+    struct UITreeNodeSpec spec;
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_CC_OBJ;
+    spec.component_id = 951;
+    spec.x = 10;
+    spec.y = 10;
+    spec.width = 36;
+    spec.height = 32;
+    int32_t idx = UITree_Push(tree, -1, &spec);
+    UITree_CompSetDynamic(tree, idx, 1);
+
+    TEST_ASSERT(UITree_ApplyObject(tree, 951, /*obj_id=*/14730, /*count=*/0,
+                                   /*scene_id=*/7, /*atlas_index=*/0, /*num_mode=*/0),
+                "ApplyObject(placeholder, count=0) accepted");
+
+    UITree_TestResolve(tree);
+
+    struct UITreeEmitBuffer buf;
+    UITree_EmitBufferInit(&buf);
+    UITree_EmitWalk(tree, &host, &buf, -1);
+
+    int text_idx = -1;
+    for( int i = 0; i < buf.count; i++ )
+    {
+        if( buf.cmds[i].kind == UITREE_EMIT_TEXT && buf.cmds[i].component_id == 951 )
+        {
+            text_idx = i;
+            break;
+        }
+    }
+    TEST_ASSERT(text_idx >= 0, "a placeholder cell carries count text");
+    if( text_idx >= 0 )
+    {
+        char const* txt = UITree_EmitDescText(&buf.text, &buf.cmds[text_idx]);
+        TEST_ASSERT(strcmp(txt, "<col=ffff00>0</col>") == 0, "placeholder count reads a yellow \"0\"");
     }
 
     UITree_EmitBufferFree(&buf);

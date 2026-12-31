@@ -3,9 +3,14 @@
 #include "rs_minimenu_build.h"
 
 #include "rs_attack_option.h"
+#include "game/rs_player_ops.h"
 #include "world/entity_player.h"
 #include "world/world.h"
+#include "world/wev.h"
 #include "world/world_pickset.h"
+#include "engine/world_builder/scenery_element.h"
+
+#include <datatypes/dat2_config_loc.h>
 
 #include <assert.h>
 #include <stdio.h>
@@ -54,7 +59,9 @@ combat_colour_code(int viewer, int other)
  * a lookup so RS_Minimenu_CrossModeForAction (an exact-id switch) still matches
  * and the interact cross appears for ops in slots 1..4 (bug: NPC attack/talk
  * often lands on a non-zero slot → no red cross). */
-static int
+/* Exported in rs_minimenu_world.h (verbs-pointer, docs/archive/2026-09/ARCHITECT.md): the
+ * quest driver's DrivePointer_ActionForSlot needs this exact table. */
+int
 opnpc_action_for_slot(int slot)
 {
     static int const ids[5] = {
@@ -64,7 +71,7 @@ opnpc_action_for_slot(int slot)
     return (slot >= 0 && slot < 5) ? ids[slot] : REVCONFIG_MINIMENU_OPNPC1;
 }
 
-static int
+int
 oploc_action_for_slot(int slot)
 {
     static int const ids[5] = {
@@ -74,7 +81,7 @@ oploc_action_for_slot(int slot)
     return (slot >= 0 && slot < 5) ? ids[slot] : REVCONFIG_MINIMENU_OPLOC1;
 }
 
-static int
+int
 opobj_action_for_slot(int slot)
 {
     static int const ids[5] = {
@@ -124,24 +131,138 @@ add_world_select_row(
     return false;
 }
 
+/* An Attack row is what makes a vislevel reorder the menu. A talkable NPC can
+ * still carry one (the tutorial combat instructor, "Vannaka", is vislevel 146
+ * and has only Talk-to). The deob still prints "(level-N)" whenever vislevel
+ * is set (Client-TS addNpcOptions); it only sinks the Attack row. */
+static bool
+npc_has_attack_option(struct WorldEntity_NPC const* npc)
+{
+    assert(npc);
+    for( int i = 0; i < 5; i++ )
+    {
+        if( (npc->visible_ops & (1u << i)) == 0 )
+            continue;
+        if( strcasecmp(npc->labels->actions[i].name, "attack") == 0 )
+            return true;
+    }
+    return false;
+}
+
 /*
  * "Depends on combat levels", the half of the NPC Attack option that is not
  * about the Attack row at all.
  *
- * The reference's per-op priority bump (Statics.method7229) tests the option
- * and the level difference OUTSIDE its is-this-the-attack-pass branch, so with
- * Depends selected a higher-level NPC has EVERY row deprioritized, not just
- * Attack — left-clicking a level-21 guard at level 10 walks rather than
- * pickpockets. Only the "Always right-click" arm is attack-pass-only.
+ * The settings-era reference's per-op priority bump (Statics.method7229) tests
+ * the option and the level difference OUTSIDE its is-this-the-attack-pass
+ * branch, so with Depends selected a higher-level NPC has EVERY row
+ * deprioritized, not just Attack — left-clicking a level-21 guard at level 10
+ * walks rather than pickpockets. Only the "Always right-click" arm is
+ * attack-pass-only.
+ *
+ * That spread is about who you would Attack. A talkable NPC with a vislevel
+ * and no Attack row keeps Talk-to where a talkable NPC has it.
+ *
+ * The 2004 client computes the same comparison inside its attack pass and
+ * nowhere else (Client-TS addNpcOptions), so under the classic model this
+ * spread does not happen and Pickpocket stays the left click.
  */
 static bool
 npc_option_deprioritizes(
+    int attack_option_model,
+    int npc_attack_option,
+    struct WorldEntity_NPC const* npc,
+    int viewer_combat_level)
+{
+    return attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS &&
+           npc_attack_option == RS_ATTACK_OPTION_DEPENDS && viewer_combat_level >= 0 &&
+           npc->combat_level > viewer_combat_level && npc_has_attack_option(npc);
+}
+
+/* The attack pass's own bump, which both eras compute: the target out-levels
+ * the viewer. Shared so the classic model still gets it with the spread above
+ * turned off. */
+static bool
+npc_attack_row_deprioritizes(
     int npc_attack_option,
     struct WorldEntity_NPC const* npc,
     int viewer_combat_level)
 {
     return npc_attack_option == RS_ATTACK_OPTION_DEPENDS && viewer_combat_level >= 0 &&
            npc->combat_level > viewer_combat_level;
+}
+
+/*
+ * SET_INTERACTION_MODE's entity filter (deob Statics.method6243 over class500).
+ * Each entity mode is four masks -- loc, obj, npc, player (class500.field5959 /
+ * 5954 / 5955 / 5956) -- tested against the row's world: an op row by
+ * method11030 (1 root, 8 a hull's world else 32, 128 the local player's
+ * world), an Examine by method11025 (2 root, 16 a hull's world else 64, 256 the
+ * local player's world). This fills the ROOT view's answers.
+ */
+static int const k_interaction_masks[4][4] = {
+    { 0, 0, 0, 0 },         /* class500.field5952 */
+    { 507, 507, 507, 507 }, /* field5949, the default */
+    { 338, 338, 338, 507 }, /* field5950 */
+    { 499, 499, 499, 507 }, /* field5951 */
+};
+
+void
+RS_Minimenu_SetInteractionModes(
+    struct RS_MinimenuSelection* sel,
+    int tile_mode,
+    int entity_mode,
+    bool local_on_root)
+{
+    int const op_bits = 1 | 32 | (local_on_root ? 128 : 0);
+    int const examine_bits = 2 | 64 | (local_on_root ? 256 : 0);
+
+    assert(sel);
+    assert(tile_mode >= 0 && tile_mode <= 2);
+    assert(entity_mode >= 0 && entity_mode <= 3);
+    /* class108: tile mode 1 adds "Walk here"; 2 is the sail-heading control,
+     * 0 nothing. */
+    sel->root_walk_denied = tile_mode != 1;
+    for( int kind = 0; kind < 4; kind++ )
+    {
+        sel->root_ops_denied[kind] = (k_interaction_masks[entity_mode][kind] & op_bits) == 0;
+        sel->root_examine_denied[kind] =
+            (k_interaction_masks[entity_mode][kind] & examine_bits) == 0;
+    }
+}
+
+static bool
+interaction_allows(
+    struct RS_MinimenuSelection const* sel,
+    int view_id,
+    enum RS_MinimenuInteractionKind kind,
+    bool examine)
+{
+    assert(sel);
+    if( view_id != 0 )
+        return true;
+    return examine ? !sel->root_examine_denied[kind] : !sel->root_ops_denied[kind];
+}
+
+/* The map editor's link rows for one subject (RS_Minimenu_MapeditLinks):
+ * "Open trigger <name>" and so on, each RS_MINIMENU_ACTION_MAPEDIT_LINK with
+ * the link in `action_index` and the subject's pick. */
+static void
+add_mapedit_link_rows(
+    struct UIMinimenu* menu,
+    struct UIMinimenuPick pick,
+    char const* colour,
+    char const* name)
+{
+    char text[UITREE_MINIMENU_OPTION_LEN];
+    int links[RS_MAPEDIT_LINK_COUNT];
+    int const n = RS_Minimenu_MapeditLinks((int)pick.kind, links);
+
+    for( int i = 0; i < n; i++ )
+    {
+        snprintf(text, sizeof(text), "%s %s%s", RS_Minimenu_MapeditLinkLabel(links[i]), colour, name);
+        UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_LINK, links[i], pick);
+    }
 }
 
 static void
@@ -164,6 +285,22 @@ add_npc_rows(
         .quaternary_id = picked->tile_z,
     };
 
+    if( npc->multinpc_hidden )
+        return;
+    /* The map editor's spawn preview is no npc of any server: one row, and
+     * the type's ops (which would go nowhere) stay off the menu. */
+    if( npc->editor_preview )
+    {
+        snprintf(text, sizeof(text), "Select spawn @yel@%s", npc->labels->name[0] ? npc->labels->name : "NPC");
+        UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
+        /* Only the editor previews spawns: its link rows, which select
+         * this spawn and then act on it. */
+        add_mapedit_link_rows(menu, pick, "@yel@", npc->labels->name[0] ? npc->labels->name : "NPC");
+        return;
+    }
+    bool const ops_ok = interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_NPC, false);
+    bool const examine_ok = interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_NPC, true);
+
     /* Colour the level by its distance from the local player's combat level
      * (reference addNpcOptions:9695 — `name + combatColourCode(localPlayer,
      * vislevel) + ' (level-N)'`). The suffix is gated on a local player being
@@ -173,14 +310,24 @@ add_npc_rows(
             tooltip,
             sizeof(tooltip),
             "%s%s (level-%d)",
-            npc->name[0] ? npc->name : "NPC",
+            npc->labels->name[0] ? npc->labels->name : "NPC",
             combat_colour_code(viewer_combat_level, npc->combat_level),
             npc->combat_level);
     else
-        snprintf(tooltip, sizeof(tooltip), "%s", npc->name[0] ? npc->name : "NPC");
+        snprintf(tooltip, sizeof(tooltip), "%s", npc->labels->name[0] ? npc->labels->name : "NPC");
 
+    /* Hidden ops (sel->hide_npc_ops): Examine alone, and nothing at all while a
+     * spell is armed (deob Statics npc builder; RS_MinimenuSelection). */
+    if( sel->hide_npc_ops || !ops_ok )
+    {
+        if( sel->mode == RS_MINIMENU_SELECT_TARGET || !examine_ok )
+            return;
+        snprintf(text, sizeof(text), "Examine @yel@%s", tooltip);
+        UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_OPNPC6, 0, pick);
+        return;
+    }
     if( add_world_select_row(
-            menu, sel, pick, "@yel@ ", tooltip, 0x2, REVCONFIG_MINIMENU_USEHELD_ONNPC,
+            menu, sel, pick, "@yel@", tooltip, 0x2, REVCONFIG_MINIMENU_USEHELD_ONNPC,
             REVCONFIG_MINIMENU_TGT_NPC) )
         return;
 
@@ -192,14 +339,15 @@ add_npc_rows(
         int action;
         if( (npc->visible_ops & (1u << i)) == 0 )
             continue;
-        if( npc->actions[i].name[0] == '\0' )
+        if( npc->labels->actions[i].name[0] == '\0' )
             continue;
-        if( strcasecmp(npc->actions[i].name, "attack") == 0 )
+        if( strcasecmp(npc->labels->actions[i].name, "attack") == 0 )
             continue;
         action = opnpc_action_for_slot(i);
-        if( npc_option_deprioritizes(attack_option, npc, viewer_combat_level) )
+        if( npc_option_deprioritizes(
+                ctx->attack_option_model, attack_option, npc, viewer_combat_level) )
             action = UIMinimenu_ActionDeprioritize(action);
-        snprintf(text, sizeof(text), "%s @yel@ %s", npc->actions[i].name, tooltip);
+        snprintf(text, sizeof(text), "%s @yel@%s", npc->labels->actions[i].name, tooltip);
         UIMinimenu_AddOption(menu, text, action, i, pick);
     }
     /* "Hidden" drops the whole attack pass; the reference `continue`s before
@@ -212,20 +360,22 @@ add_npc_rows(
             int action;
             if( (npc->visible_ops & (1u << i)) == 0 )
                 continue;
-            if( npc->actions[i].name[0] == '\0' )
+            if( npc->labels->actions[i].name[0] == '\0' )
                 continue;
-            if( strcasecmp(npc->actions[i].name, "attack") != 0 )
+            if( strcasecmp(npc->labels->actions[i].name, "attack") != 0 )
                 continue;
             action = opnpc_action_for_slot(i);
             if( attack_option == RS_ATTACK_OPTION_RIGHTCLICK ||
-                npc_option_deprioritizes(attack_option, npc, viewer_combat_level) )
+                npc_attack_row_deprioritizes(attack_option, npc, viewer_combat_level) )
                 action = UIMinimenu_ActionDeprioritize(action);
-            snprintf(text, sizeof(text), "%s @yel@ %s", npc->actions[i].name, tooltip);
+            snprintf(text, sizeof(text), "%s @yel@%s", npc->labels->actions[i].name, tooltip);
             UIMinimenu_AddOption(menu, text, action, i, pick);
         }
     }
 
-    snprintf(text, sizeof(text), "Examine @yel@ %s", tooltip);
+    if( !examine_ok )
+        return;
+    snprintf(text, sizeof(text), "Examine @yel@%s", tooltip);
     UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_OPNPC6, 0, pick);
 }
 
@@ -243,21 +393,29 @@ scenery_debug_name(
     char* buf,
     int cap)
 {
-    char const* name = scenery->name[0] ? scenery->name : "Scenery";
+    char const* name = scenery->info->name[0] ? scenery->info->name : "Scenery";
 
     if( !WorldEntity_SceneryDebugEnabled() )
         return name;
     assert(world);
 
+    /* The footprint rides here, not only on the detail row: the painter orders
+     * scenery by its width x depth, so "which tiles does the client think this
+     * loc covers" is the first question of every placement or draw-order bug,
+     * and this is the one string that reaches the hover line. `draw_size_*` is
+     * the placed footprint (orientation applied), which is the one the painter
+     * used — the config's own size is on the detail row beside it. */
     snprintf(
         buf,
         cap,
-        "%s @whi@sc(%d,%d) abs(%d,%d)",
+        "%s @whi@sc(%d,%d) abs(%d,%d) %dx%d",
         name,
         scenery->grid_position.x,
         scenery->grid_position.z,
         world->_base_tile_x + scenery->grid_position.x,
-        world->_base_tile_z + scenery->grid_position.z);
+        world->_base_tile_z + scenery->grid_position.z,
+        scenery->draw_size_x,
+        scenery->draw_size_z);
     return buf;
 }
 
@@ -279,6 +437,7 @@ scenery_debug_name(
  * the hover line, which is the whole ask. Clicking: the pick dispatch switches
  * on kind alone, so this walks to the tile the loc claims — the same thing
  * "Walk here" does, and a direct check of the claim. */
+#if TORIRS_LOC_PROVENANCE
 /* Rotate a model-local AABB by the element's draw yaw, in place.
  *
  * Needed because a loc's angle reaches the geometry by one of two routes. A
@@ -410,6 +569,40 @@ add_scenery_debug_row(
     };
     char text[UITREE_MINIMENU_OPTION_LEN];
 
+    /* The ground this loc stands on, in the same spelling the Walk-here row
+     * uses (World_TileSettingsText). A loc's own record cannot say why it draws
+     * or picks the way it does when the column under it is a bridge deck or
+     * carries VIS_BELOW, and reading that off a second hover — of the tile, not
+     * the loc — means the two readings are of different frames. `l` is the
+     * loc's own level, `d` the level the floor beneath it draws at.
+     *
+     * First of the three debug rows so the geometry and placement rows keep
+     * their existing order, and the placement row stays the last inserted. */
+    {
+        char settings[4 * 6 + 1];
+        char meshes[WORLD_MAP_TERRAIN_LEVELS + 1];
+
+        World_TileSettingsText(
+            world, scenery->grid_position.x, scenery->grid_position.z, settings,
+            (int)sizeof(settings));
+        World_TerrainMeshLevelsText(
+            world, scenery->grid_position.x, scenery->grid_position.z, meshes,
+            (int)sizeof(meshes));
+        snprintf(
+            text,
+            sizeof(text),
+            "@whi@tile sc(%d,%d) l%d d%d s[%s] m[%s]",
+            scenery->grid_position.x,
+            scenery->grid_position.z,
+            scenery->grid_position.level,
+            World_TerrainDrawLevel(
+                world, scenery->grid_position.x, scenery->grid_position.z,
+                scenery->grid_position.level),
+            settings,
+            meshes);
+        UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_WALK, -1, pick);
+    }
+
     /* Geometry first so the placement row stays the last-inserted one, and so
      * stays the row the hover line is composed from. */
     add_scenery_geometry_row(menu, world, scenery, pick);
@@ -433,17 +626,51 @@ add_scenery_debug_row(
         scenery->angle,
         dbg->draw_x,
         dbg->draw_z,
-        (dbg->draw_x - 64 * dbg->draw_size_x) >> 7,
-        (dbg->draw_z - 64 * dbg->draw_size_z) >> 7,
+        (dbg->draw_x - 64 * scenery->draw_size_x) >> 7,
+        (dbg->draw_z - 64 * scenery->draw_size_z) >> 7,
         dbg->draw_yaw,
         dbg->config_size_x,
         dbg->config_size_z,
-        dbg->draw_size_x,
-        dbg->draw_size_z,
+        scenery->draw_size_x,
+        scenery->draw_size_z,
         scenery->size_x,
         scenery->size_z,
         scenery->element_id);
     UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_WALK, -1, pick);
+}
+#endif /* TORIRS_LOC_PROVENANCE: the provenance rows */
+
+/* The map editor SELECT tool's row label: which LAYER a loc occupies, since
+ * that (not the loc's own name) is what a tile-tool session cares about --
+ * "Select Wall" says which of a stacked wall + wall-decor + ground-decor the
+ * row will latch, the way the loc's own actions row already says what it is. */
+static char const*
+mapedit_select_category(int shape)
+{
+    switch( shape )
+    {
+    case RSCACHE_LOC_SHAPE_WALL_SINGLE_SIDE:
+    case RSCACHE_LOC_SHAPE_WALL_TRI_CORNER:
+    case RSCACHE_LOC_SHAPE_WALL_TWO_SIDES:
+    case RSCACHE_LOC_SHAPE_WALL_RECT_CORNER:
+    case RSCACHE_LOC_SHAPE_WALL_DIAGONAL:
+        return "Wall";
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_INSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_OUTSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_OUTSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_INSIDE:
+    case RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE:
+        return "Wall Decor";
+    case RSCACHE_LOC_SHAPE_SCENERY:
+    case RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL:
+        return "Object";
+    case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
+        return "Ground Decor";
+    default:
+        /* Roof shapes (12-21): rare on a right-click menu, and share no
+         * single-word name worth inventing one for. */
+        return "Loc";
+    }
 }
 
 static void
@@ -453,7 +680,9 @@ add_scenery_rows(
     struct World* world,
     struct WorldEntity_Scenery const* scenery,
     struct World_Picked const* picked,
-    bool locedit_active)
+    bool locedit_active,
+    bool mapedit_select_active,
+    int mapedit_selected_element_plus1)
 {
     char text[UITREE_MINIMENU_OPTION_LEN];
     char name_buf[UITREE_MINIMENU_OPTION_LEN];
@@ -464,25 +693,40 @@ add_scenery_rows(
         .secondary_id = scenery->loc_id,
         .tertiary_id = picked->tile_x,
         .quaternary_id = picked->tile_z,
+        .view_id = picked->view_id,
     };
 
-    if( add_world_select_row(
+    bool const hide_ops =
+        sel->hide_loc_ops || !interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_LOC, false);
+
+    /* Hidden ops (sel->hide_loc_ops, or an interaction mode): the deob's `!hidden &&` guards skip the
+     * Use row, the target row and every op; with a spell armed nothing is
+     * added, otherwise the menu falls through to Examine (class108). */
+    if( hide_ops && sel->mode == RS_MINIMENU_SELECT_TARGET )
+        return;
+    if( !hide_ops &&
+        add_world_select_row(
             menu, sel, pick, "@cya@", name, 0x4, REVCONFIG_MINIMENU_USEHELD_ONLOC,
             REVCONFIG_MINIMENU_TGT_LOC) )
         return;
 
+#if TORIRS_LOC_PROVENANCE
     if( WorldEntity_SceneryDebugEnabled() )
         add_scenery_debug_row(menu, world, scenery);
+#endif
 
-    for( int i = 4; i >= 0; i-- )
+    for( int i = 4; i >= 0 && !hide_ops; i-- )
     {
-        if( scenery->actions[i].name[0] == '\0' )
+        if( scenery->info->actions[i].name[0] == '\0' )
             continue;
-        snprintf(text, sizeof(text), "%s @cya@ %s", scenery->actions[i].name, name);
+        snprintf(
+            text, sizeof(text), "%s @cya@%s", scenery->info->actions[i].name, name);
         UIMinimenu_AddOption(menu, text, oploc_action_for_slot(i), i, pick);
     }
 
-    snprintf(text, sizeof(text), "Examine @cya@ %s", name);
+    if( !interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_LOC, true) )
+        return;
+    snprintf(text, sizeof(text), "Examine @cya@%s", name);
     UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_OPLOC6, 0, pick);
 
     /* Loc editor dev tool (src/app.c): every loc that earns an Examine row
@@ -493,9 +737,25 @@ add_scenery_rows(
      * can reach the real OPLOC dispatch; never sent to a server. */
     if( locedit_active )
     {
-        snprintf(text, sizeof(text), "Select @cya@ %s", name);
+        snprintf(text, sizeof(text), "Select @cya@%s", name);
         UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_LOCEDIT_SELECT, 0, pick);
     }
+
+    /* Map editor's own twin, labeled by shape category rather than name --
+     * see mapedit_select_category. Both tools may be open at once, on
+     * different subjects, so this is additive to the row above, not a
+     * replacement for it. */
+    if( mapedit_select_active )
+    {
+        snprintf(
+            text, sizeof(text), "Select %s @cya@%s", mapedit_select_category(scenery->shape),
+            name);
+        UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT, 0, pick);
+        /* The selected loc's link rows (only the selection's). */
+        if( mapedit_selected_element_plus1 == picked->element_id + 1 )
+            add_mapedit_link_rows(menu, pick, "@cya@", name);
+    }
+
 }
 
 /* Ground-item rows (Client.ts addWorldOptions entityType 3): ObjType.op in
@@ -516,28 +776,49 @@ add_obj_rows(
         .secondary_id = stack->obj_id,
         .tertiary_id = picked->tile_x,
         .quaternary_id = picked->tile_z,
+        /* A deck stack's tiles are its VIEW's own; dispatch adds the view's
+         * staging base, exactly as for a deck loc. */
+        .view_id = picked->view_id,
     };
 
-    if( add_world_select_row(
-            menu, sel, pick, "@lre@ ", name, 0x1, REVCONFIG_MINIMENU_USEHELD_ONOBJ,
+    if( stack->editor_preview )
+    {
+        snprintf(text, sizeof(text), "Select spawn @lre@%s", name);
+        UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
+        add_mapedit_link_rows(menu, pick, "@lre@", name);
+        return;
+    }
+
+    bool const hide_ops =
+        sel->hide_obj_ops || !interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_OBJ, false);
+
+    /* Hidden ops (sel->hide_obj_ops, or an interaction mode): as for locs, Examine alone, or nothing
+     * while a spell is armed (class108's `!Statics.field4203` guards). */
+    if( hide_ops && sel->mode == RS_MINIMENU_SELECT_TARGET )
+        return;
+    if( !hide_ops &&
+        add_world_select_row(
+            menu, sel, pick, "@lre@", name, 0x1, REVCONFIG_MINIMENU_USEHELD_ONOBJ,
             REVCONFIG_MINIMENU_TGT_OBJ) )
         return;
 
-    for( int i = 4; i >= 0; i-- )
+    for( int i = 4; i >= 0 && !hide_ops; i-- )
     {
         if( stack->actions[i].name[0] != '\0' )
         {
-            snprintf(text, sizeof(text), "%s @lre@ %s", stack->actions[i].name, name);
+            snprintf(text, sizeof(text), "%s @lre@%s", stack->actions[i].name, name);
             UIMinimenu_AddOption(menu, text, opobj_action_for_slot(i), i, pick);
         }
         else if( i == 2 )
         {
-            snprintf(text, sizeof(text), "Take @lre@ %s", name);
+            snprintf(text, sizeof(text), "Take @lre@%s", name);
             UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_OPOBJ3, 2, pick);
         }
     }
 
-    snprintf(text, sizeof(text), "Examine @lre@ %s", name);
+    if( !interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_OBJ, true) )
+        return;
+    snprintf(text, sizeof(text), "Examine @lre@%s", name);
     UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_OPOBJ6, 0, pick);
 }
 
@@ -563,12 +844,15 @@ menu_has_obj_on_tile(
 
 /* Client-TS entityType 3: one ground-obj pick lists every obj on the tile.
  * Entity models often occlude the item pick here, so NPC/player stack expansion
- * also pulls in every ObjStack on the same grid tile (deduped). */
+ * also pulls in every ObjStack on the same grid tile (deduped). `world` is the
+ * world that OWNS the stacks and `view_id` names it (0 = root; a deck's stacks
+ * live in its view's world, with deck-local tiles). */
 static void
 add_objs_on_tile(
     struct UIMinimenu* menu,
     struct RS_MinimenuSelection const* sel,
     struct World* world,
+    int view_id,
     int tile_x,
     int tile_z,
     int tile_level)
@@ -594,6 +878,7 @@ add_objs_on_tile(
             .tile_x = tile_x,
             .tile_z = tile_z,
             .tile_level = tile_level,
+            .view_id = view_id,
         };
         add_obj_rows(menu, sel, stack, &other_picked);
     }
@@ -642,7 +927,7 @@ add_npc_stack_rows(
     /* Ground items sit under entities and are often occluded from the pick
      * pass — always list every ObjStack on this grid tile. */
     add_objs_on_tile(
-        menu, sel, world, picked->tile_x, picked->tile_z, picked->tile_level);
+        menu, sel, world, 0, picked->tile_x, picked->tile_z, picked->tile_level);
 
     if( npc->size == 1 && ((int)npc->draw_position.x & 0x7f) == 64 &&
         ((int)npc->draw_position.z & 0x7f) == 64 )
@@ -676,16 +961,21 @@ add_npc_stack_rows(
 static int
 opplayer_action_for_slot(int slot)
 {
-    static int const ids[5] = {
+    static int const ids[RS_PLAYER_OPS_SLOTS] = {
         REVCONFIG_MINIMENU_OPPLAYER1, REVCONFIG_MINIMENU_OPPLAYER2,
         REVCONFIG_MINIMENU_OPPLAYER3, REVCONFIG_MINIMENU_OPPLAYER4,
-        REVCONFIG_MINIMENU_OPPLAYER5,
+        REVCONFIG_MINIMENU_OPPLAYER5, REVCONFIG_MINIMENU_OPPLAYER6,
+        REVCONFIG_MINIMENU_OPPLAYER7, REVCONFIG_MINIMENU_OPPLAYER8,
     };
-    return (slot >= 0 && slot < 5) ? ids[slot] : REVCONFIG_MINIMENU_OPPLAYER1;
+    assert(slot >= 0);
+    assert(slot < RS_PLAYER_OPS_SLOTS);
+    return ids[slot];
 }
 
 /* Client-TS addPlayerOptions: never emit rows for the local player. Use/target
- * modes short-circuit; otherwise SET_PLAYER_OP text drives OPPLAYER1..5. */
+ * modes short-circuit; otherwise SET_PLAYER_OP text drives OPPLAYER1..8, added
+ * slot 8 first (deob Statics ~29066: `for (var18 = 7; var18 >= 0; var18--)`,
+ * each row's action field724[slot], 44..51). */
 static void
 add_player_rows(
     struct UIMinimenu* menu,
@@ -708,32 +998,53 @@ add_player_rows(
     };
 
     assert(menu && ctx && world && player && picked);
+
+    if( player->editor_preview )
+    {
+        snprintf(text, sizeof(text), "Select player @whi@%s", World_PlayerName(world, player)[0] ? World_PlayerName(world, player) : "Player");
+        UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
+        return;
+    }
     if( world->local_pid >= 0 && player->server_pid == world->local_pid )
         return;
 
     sel = &ctx->selection;
+    if( !interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_PLAYER, false) )
+        return;
     viewer_combat_level = world_local_combat_level(world);
     viewer_team = world_local_team(world);
+    /* The name decorations around the name and after the level (deob
+     * Statics ~29047: extras[0] + name + extras[1] + level + extras[2]). */
     if( player->combat_level > 0 && viewer_combat_level >= 0 )
         snprintf(
             tooltip,
             sizeof(tooltip),
-            "%s%s (level-%d)",
-            player->name[0] ? player->name : "Player",
+            "%s%s%s%s (level-%d)%s",
+            World_PlayerNameExtra(world, player, 0),
+            World_PlayerName(world, player)[0] ? World_PlayerName(world, player) : "Player",
+            World_PlayerNameExtra(world, player, 1),
             combat_colour_code(viewer_combat_level, player->combat_level),
-            player->combat_level);
+            player->combat_level,
+            World_PlayerNameExtra(world, player, 2));
     else
-        snprintf(tooltip, sizeof(tooltip), "%s", player->name[0] ? player->name : "Player");
+        snprintf(
+            tooltip,
+            sizeof(tooltip),
+            "%s%s%s%s",
+            World_PlayerNameExtra(world, player, 0),
+            World_PlayerName(world, player)[0] ? World_PlayerName(world, player) : "Player",
+            World_PlayerNameExtra(world, player, 1),
+            World_PlayerNameExtra(world, player, 2));
 
     if( add_world_select_row(
-            menu, sel, pick, "@whi@ ", tooltip, 0x8, REVCONFIG_MINIMENU_USEHELD_ONPLAYER,
+            menu, sel, pick, "@whi@", tooltip, 0x8, REVCONFIG_MINIMENU_USEHELD_ONPLAYER,
             REVCONFIG_MINIMENU_TGT_PLAYER) )
         return;
 
     if( !ctx->player_ops )
         return;
 
-    for( int i = 4; i >= 0; i-- )
+    for( int i = RS_PLAYER_OPS_SLOTS - 1; i >= 0; i-- )
     {
         int action;
         bool deprioritize;
@@ -763,7 +1074,7 @@ add_player_rows(
                 deprioritize = player->team == viewer_team;
             else if(
                 ctx->player_attack_option == RS_ATTACK_OPTION_CLAN && ctx->is_clan_member &&
-                ctx->is_clan_member(ctx->clan_user, player->name) )
+                ctx->is_clan_member(ctx->clan_user, World_PlayerName(world, player)) )
                 deprioritize = true;
         }
         else
@@ -775,7 +1086,7 @@ add_player_rows(
         }
         if( deprioritize )
             action = UIMinimenu_ActionDeprioritize(action);
-        snprintf(text, sizeof(text), "%s @whi@ %s", op, tooltip);
+        snprintf(text, sizeof(text), "%s @whi@%s", op, tooltip);
         UIMinimenu_AddOption(menu, text, action, i, pick);
     }
 
@@ -787,7 +1098,7 @@ add_player_rows(
             snprintf(
                 menu->options[i].text,
                 sizeof(menu->options[i].text),
-                "Walk here @whi@ %s",
+                "Walk here @whi@%s",
                 tooltip);
             break;
         }
@@ -811,7 +1122,7 @@ add_player_stack_rows(
     assert(menu && ctx && world && player && picked);
 
     add_objs_on_tile(
-        menu, &ctx->selection, world, picked->tile_x, picked->tile_z, picked->tile_level);
+        menu, &ctx->selection, world, 0, picked->tile_x, picked->tile_z, picked->tile_level);
 
     if( ((int)player->draw_position.x & 0x7f) == 64 &&
         ((int)player->draw_position.z & 0x7f) == 64 )
@@ -881,12 +1192,41 @@ RS_Minimenu_AddWorldRows(
      * back-to-front, so that is the LAST terrain item (matches the hover
      * tile the click cross and spawn hotkeys use). Suppressed while a use/
      * target mode is armed (reference gates it on useMode==0 && targetMode==0). */
-    if( sel->mode == RS_MINIMENU_SELECT_NONE )
+    if( sel->mode == RS_MINIMENU_SELECT_NONE && ctx->sailing_navigating )
+    {
+        if( ctx->sailing_heading_valid )
+        {
+            struct UIMinimenuPick pick = {
+                .kind = UI_MINIMENU_PICK_HEADING,
+                .id = ctx->sailing_heading,
+            };
+            /* class108.method3786 / action 60: a compass choice, not a
+             * destination tile. Interactive facilities keep their own rows. */
+            UIMinimenu_AddOption(menu, "Set heading", REVCONFIG_MINIMENU_WALK, 0, pick);
+        }
+    }
+    else if( sel->mode == RS_MINIMENU_SELECT_NONE )
     {
         struct World_Picked const* terrain = NULL;
+        struct World_Picked const* view_terrain = NULL;
+
         for( int i = 0; i < picks->count; i++ )
             if( picks->items[i].type == WORLD_PICK_TERRAIN )
+            {
                 terrain = &picks->items[i];
+                if( picks->items[i].view_id != 0 )
+                    view_terrain = &picks->items[i];
+            }
+        /* A DECK tile outranks every root tile in the same click: the ray
+         * only reaches root ground by passing the hull, so the deck is
+         * always the depth-nearer surface — the deob's per-view hovered-tile
+         * race resolves by depth, and paint order (our usual nearest proxy)
+         * misorders the deck against the near-side ground BELOW the hull.
+         * Without this, clicking the planking of a beached boat walked the
+         * grass underneath it, which the gunwale then refused: "pathing on
+         * the boat does not work". */
+        if( view_terrain )
+            terrain = view_terrain;
         if( terrain )
         {
             struct UIMinimenuPick pick = {
@@ -895,33 +1235,77 @@ RS_Minimenu_AddWorldRows(
                 .secondary_id = terrain->tile_x,
                 .tertiary_id = terrain->tile_z,
                 .quaternary_id = terrain->tile_level,
+                .view_id = terrain->view_id,
             };
             /* TORIRS_LOC_DEBUG: name the tile the pointer is actually over,
              * so a loc's slot can be read against the ground under it — and
              * the local player's own tile, which is what the minimap centres
-             * on. */
-            if( WorldEntity_SceneryDebugEnabled() )
+             * on.
+             *
+             * `l` is the picked mesh level and `d` the level that mesh actually
+             * draws and picks against; they differ on exactly the columns where
+             * ground behaves surprisingly (a bridge deck reads l1 d0), so the
+             * pair is worth more than either alone. `s` is the column's land
+             * settings and `m` the levels carrying a floor — see the two
+             * helpers above. The local player's fine position stays last
+             * because it is the field most often read against a loc's own
+             * draw position on the row below. */
+            if( WorldEntity_SceneryDebugEnabled() && terrain->view_id == 0 )
             {
+                /* Root tiles only: a view pick's tiles are DECK-LOCAL, and
+                 * every lookup below (settings, mesh levels, base rebasing)
+                 * reads the ROOT world — the readout would be confidently
+                 * wrong. The view tile keeps the plain row below. */
                 struct WorldEntity_Player* lp =
                     World_PlayerGetByServerPid(ctx->world, ctx->world->local_pid);
                 char text[UITREE_MINIMENU_OPTION_LEN];
+                char settings[4 * 6 + 1];
+                char meshes[WORLD_MAP_TERRAIN_LEVELS + 1];
+
+                World_TileSettingsText(
+                    ctx->world, terrain->tile_x, terrain->tile_z, settings, (int)sizeof(settings));
+                World_TerrainMeshLevelsText(
+                    ctx->world, terrain->tile_x, terrain->tile_z, meshes, (int)sizeof(meshes));
                 snprintf(
                     text,
                     sizeof(text),
-                    "Walk here @whi@sc(%d,%d) abs(%d,%d) l%d | you sc(%d,%d) f(%d,%d)",
+                    "Walk here @whi@sc(%d,%d) abs(%d,%d) l%d d%d s[%s] m[%s] | you sc(%d,%d) "
+                    "f(%d,%d)",
                     terrain->tile_x,
                     terrain->tile_z,
                     ctx->world->_base_tile_x + terrain->tile_x,
                     ctx->world->_base_tile_z + terrain->tile_z,
                     terrain->tile_level,
+                    World_TerrainDrawLevel(
+                        ctx->world, terrain->tile_x, terrain->tile_z, terrain->tile_level),
+                    settings,
+                    meshes,
                     lp ? lp->grid_position.x : -1,
                     lp ? lp->grid_position.z : -1,
                     lp ? (int)lp->draw_position.x : -1,
                     lp ? (int)lp->draw_position.z : -1);
                 UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_WALK, 0, pick);
             }
-            else
+            else if( terrain->view_id != 0 || !ctx->selection.root_walk_denied )
                 UIMinimenu_AddOption(menu, "Walk here", REVCONFIG_MINIMENU_WALK, 0, pick);
+
+            /* Loc editor: the ground is selectable too, and by the same
+             * disambiguated route the Select rows use — the pick set already
+             * names the exact tile the pointer is over, so this needs no
+             * second hit test and cannot disagree with the row above it. */
+            if( ctx->locedit_active )
+                UIMinimenu_AddOption(
+                    menu, "Select @whi@terrain", RS_MINIMENU_ACTION_LOCEDIT_SELECT_TERRAIN, 0,
+                    pick);
+
+            /* Map editor's own twin -- same pick, different tool, both may be
+             * open at once. */
+            if( ctx->mapedit_select_active )
+            {
+                UIMinimenu_AddOption(
+                    menu, "Select Terrain", RS_MINIMENU_ACTION_MAPEDIT_SELECT_TERRAIN, 0, pick);
+                add_mapedit_link_rows(menu, pick, "@whi@", "tile");
+            }
         }
         else
         {
@@ -943,9 +1327,55 @@ RS_Minimenu_AddWorldRows(
                 pick.tertiary_id = ctx->ground_fallback_z;
                 pick.quaternary_id = ctx->ground_fallback_level;
             }
-            UIMinimenu_AddOption(menu, "Walk here", REVCONFIG_MINIMENU_WALK, 0, pick);
+            /* SET_INTERACTION_MODE: the root offers "Walk here" in tile mode 1
+             * only (deob class108; 2 is the sail-heading control, 0 nothing). */
+            if( !ctx->selection.root_walk_denied )
+                UIMinimenu_AddOption(menu, "Walk here", REVCONFIG_MINIMENU_WALK, 0, pick);
         }
     }
+
+    /*
+     * A picked HULL's config ops (SAILING_PLAN C5.2 / deob menu-hash type 4):
+     * a click that landed on a boat's own sub-scene carries the view id, and
+     * the WevConfig's five op strings — gated by the wire's 5-bit op mask —
+     * become rows against that hull ("Board" on the Zenith). One hull per
+     * click, the nearest (last) picked, matching the deob's one-boat-menu
+     * rule; flattened hulls never pick, so they never reach here.
+     */
+    if( sel->mode == RS_MINIMENU_SELECT_NONE && ctx->wevs )
+    {
+        struct World_Picked const* hull_pick = NULL;
+
+        for( int i = 0; i < picks->count; i++ )
+            if( picks->items[i].view_id != 0 && picks->items[i].type == WORLD_PICK_WEV )
+                hull_pick = &picks->items[i];
+        if( hull_pick && Wevs_IsLive(ctx->wevs, hull_pick->view_id) )
+        {
+            struct Wev const* wev = Wevs_Get((struct Wevs*)ctx->wevs, hull_pick->view_id);
+
+            if( wev->config && wev->render_visible && !wev->flattened )
+                for( int op = 0; op < WEV_CONFIG_OPS; op++ )
+                {
+                    struct UIMinimenuPick pick = {
+                        .kind = UI_MINIMENU_PICK_WEV,
+                        .id = hull_pick->view_id,
+                        .secondary_id = op,
+                    };
+                    char text[UITREE_MINIMENU_OPTION_LEN];
+
+                    if( !wev->config->ops[op] || !(wev->op_mask & (1u << op)) )
+                        continue;
+                    snprintf(
+                        text,
+                        sizeof(text),
+                        "%s @cya@%s",
+                        wev->config->ops[op],
+                        wev->config->name ? wev->config->name : "Boat");
+                    UIMinimenu_AddOption(menu, text, oploc_action_for_slot(op), op, pick);
+                }
+        }
+    }
+
 
     for( int i = 0; i < picks->count; i++ )
     {
@@ -970,26 +1400,52 @@ RS_Minimenu_AddWorldRows(
         }
         case WORLD_PICK_SCENERY:
         {
-            struct WorldEntity_Scenery* scenery =
-                World_SceneryGetByElementId(ctx->world, picked->element_id);
-            if( scenery )
-                add_scenery_rows(menu, sel, ctx->world, scenery, picked, ctx->locedit_active);
+            /* A deck loc's record lives in its VIEW's world (SAILING_PLAN
+             * C5.2) — resolve the pick against the world that owns it. The
+             * view world's base is the staging base, so the debug rows'
+             * absolute-tile math reads correctly there too. */
+            struct World* pick_world = ctx->world;
+            if( picked->view_id != 0 )
+                pick_world = ctx->view_world_fn
+                                 ? ctx->view_world_fn(ctx->view_world_user, picked->view_id)
+                                 : NULL;
+            if( pick_world )
+            {
+                struct WorldEntity_Scenery* scenery =
+                    SceneryElement_Get(pick_world, picked->element_id);
+                if( scenery )
+                    add_scenery_rows(
+                        menu, sel, pick_world, scenery, picked, ctx->locedit_active,
+                        ctx->mapedit_select_active, ctx->mapedit_selected_element_plus1);
+            }
             break;
         }
         case WORLD_PICK_OBJSTACK:
         {
-            /* Client-TS entityType 3: one pick lists every obj on the tile. */
-            add_objs_on_tile(
-                menu,
-                sel,
-                ctx->world,
-                picked->tile_x,
-                picked->tile_z,
-                picked->tile_level);
+            /* Client-TS entityType 3: one pick lists every obj on the tile.
+             * A DECK stack (a rider's drop, a deck npc's loot) lives in its
+             * VIEW's world with deck-local tiles, like a deck loc — scanning
+             * the root at those tiles found nothing, so a rider could see
+             * the item and never Take it (seam18 C). */
+            struct World* pick_world = ctx->world;
+            if( picked->view_id != 0 )
+                pick_world = ctx->view_world_fn
+                                 ? ctx->view_world_fn(ctx->view_world_user, picked->view_id)
+                                 : NULL;
+            if( pick_world )
+                add_objs_on_tile(
+                    menu,
+                    sel,
+                    pick_world,
+                    picked->view_id,
+                    picked->tile_x,
+                    picked->tile_z,
+                    picked->tile_level);
             break;
         }
         case WORLD_PICK_TERRAIN:    /* Walk here only (above). */
         case WORLD_PICK_PROJECTILE: /* Not clickable (v1 parity). */
+        case WORLD_PICK_WEV:        /* Hull op rows only (above). */
             break;
         }
     }

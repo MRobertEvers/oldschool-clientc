@@ -3,6 +3,7 @@
  */
 
 #include "game/rs_prefs.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include "3rd/ini/ini.h"
@@ -11,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Bumped only when a key changes meaning, never when one is added: an unknown
@@ -47,6 +49,20 @@ RS_Prefs_Path(void)
      * file behind, and a test that changes a volume must not inherit the last
      * run's. */
     return *configured ? configured : NULL;
+}
+
+void
+RS_Prefs_SetFile(struct RS_Prefs* prefs, char const* file)
+{
+    assert(prefs);
+    prefs->file = file;
+}
+
+char const*
+RS_Prefs_File(struct RS_Prefs const* prefs)
+{
+    assert(prefs);
+    return prefs->file;
 }
 
 void
@@ -93,8 +109,9 @@ RS_Prefs_Decode(
 
     assert(prefs);
     RS_Prefs_Defaults(prefs);
-    if( !data || size <= 0 )
+    if( size <= 0 )
         return 0;
+    assert(data);
 
     ini_reader_init(&reader);
     while( ini_reader_next(&reader, (uint8_t*)(uintptr_t)data, (uint32_t)size, &element) ==
@@ -148,8 +165,7 @@ RS_Prefs_Decode(
     }
 
     if( version > RS_PREFS_VERSION )
-        fprintf(stderr,
-                "prefs: the settings file is version %d and this client writes %d — keys "
+        TORIRS_LOG("prefs: the settings file is version %d and this client writes %d — keys "
                 "this client does not know were ignored\n",
                 version, RS_PREFS_VERSION);
     return 1;
@@ -174,7 +190,8 @@ RS_Prefs_Encode(
      * raise.
      */
     char* text;
-    int cap = 512 + RS_CS2_OPTION_KIND_COUNT * (64 + RS_CS2_OPTION_MAX * 24);
+    int cap = 640 +
+              RS_CS2_OPTION_KIND_COUNT * (64 + RS_CS2_OPTION_MAX * 24);
     int len = 0;
 
     assert(prefs);
@@ -182,7 +199,7 @@ RS_Prefs_Encode(
     assert(out_size);
     *out_data = NULL;
     *out_size = 0;
-    text = (char*)malloc((size_t)cap);
+    text = (char*)ToriMem_Alloc(ToriMem_Process(), (size_t)cap);
     assert(text);
 
     len += snprintf(
@@ -227,7 +244,7 @@ RS_Prefs_Encode(
 
     if( len < 0 || len >= cap )
     {
-        free(text);
+        ToriMem_Free(ToriMem_Process(), text);
         return 0;
     }
     *out_data = text;

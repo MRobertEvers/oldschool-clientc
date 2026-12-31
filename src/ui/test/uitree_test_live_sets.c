@@ -10,11 +10,11 @@ ancestor_in_group(
 {
     while( idx >= 0 && (uint32_t)idx < tree->component_count )
     {
-        struct UITreeComponent const* c = &tree->components[idx];
-        if( !c->freed && c->component_id >= 0 &&
-            ((c->component_id >> 16) & 0xffff) == group_id )
+        int c = idx;
+        if( !UITree_CompFreed(tree, c) && UITree_CompComponentId(tree, c) >= 0 &&
+            ((UITree_CompComponentId(tree, c) >> 16) & 0xffff) == group_id )
             return 1;
-        idx = c->parent;
+        idx = UITree_CompParent(tree, c);
     }
     return 0;
 }
@@ -40,8 +40,8 @@ group_set_covers_node(
             int32_t child;
             if( cur == want )
                 return 1;
-            for( child = tree->components[cur].first_child; child >= 0;
-                 child = tree->components[child].next_sibling )
+            for( child = UITree_CompFirstChild(tree, cur); child >= 0;
+                 child = UITree_CompNextSibling(tree, child) )
             {
                 if( sp < (int)(sizeof(stack) / sizeof(stack[0])) )
                     stack[sp++] = child;
@@ -67,41 +67,40 @@ oracle_verify(struct UITree const* tree)
     uint32_t i;
     for( i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
-        if( c->freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
         TEST_ASSERT(
-            set_has(&tree->models, (int32_t)i) == (c->type == UIELEM_RS_MODEL),
+            set_has(&tree->models, (int32_t)i) == (UITree_CompType(tree, i) == UIELEM_RS_MODEL),
             "models set");
         TEST_ASSERT(
-            set_has(&tree->scroll_layers, (int32_t)i) == (c->type == UIELEM_RS_LAYER),
+            set_has(&tree->scroll_layers, (int32_t)i) == (UITree_CompType(tree, i) == UIELEM_RS_LAYER),
             "scroll_layers set");
         TEST_ASSERT(
-            set_has(&tree->client_code, (int32_t)i) == (c->behavior.client_code > 0),
+            set_has(&tree->client_code, (int32_t)i) == (UITree_CompClientCode(tree, i) > 0),
             "client_code set");
         TEST_ASSERT(
             set_has(&tree->timer_hooks, (int32_t)i) ==
-                (c->runtime_hooks && c->runtime_hooks->on_timer.script_id > 0),
+                (UITree_Hook(tree, i, UITREE_HOOK_ON_TIMER).script_id > 0),
             "timer_hooks set");
         TEST_ASSERT(
             set_has(&tree->resize_hooks, (int32_t)i) ==
-                (c->runtime_hooks && c->runtime_hooks->on_resize.script_id > 0),
+                (UITree_Hook(tree, i, UITREE_HOOK_ON_RESIZE).script_id > 0),
             "resize_hooks set");
         TEST_ASSERT(
-            set_has(&tree->opkeys, (int32_t)i) == (UITree_OpKeys(c)->has_bindings != 0),
+            set_has(&tree->opkeys, (int32_t)i) == (UITree_OpKeysBound(tree, i) ? 1 : 0),
             "opkeys set");
-        if( c->component_id >= 0 )
+        if( UITree_CompComponentId(tree, i) >= 0 )
         {
-            int group = (c->component_id >> 16) & 0xffff;
+            int group = (UITree_CompComponentId(tree, i) >> 16) & 0xffff;
             struct UITreeNodeSet const* gset = UITree_GroupNodes(tree, group);
             TEST_ASSERT(gset != NULL, "group bucket exists");
             TEST_ASSERT(
                 gset && set_has(gset, (int32_t)i),
                 "group set contains own-id node");
         }
-        if( c->type == UIELEM_BUILTIN_WORLD )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_WORLD )
             TEST_ASSERT(tree->world_index == (int32_t)i, "world singleton");
-        if( c->type == UIELEM_BUILTIN_WORLDMAP )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_WORLDMAP )
             TEST_ASSERT(tree->worldmap_index == (int32_t)i, "worldmap singleton");
     }
 }
@@ -146,16 +145,28 @@ test_live_node_sets(void)
     memset(&behavior, 0, sizeof(behavior));
     behavior.client_code = 328;
     behavior.over_layer_id = -1;
+    uint32_t dirty_before = tree->dirty_gen;
     UITree_SetBehavior(tree, a, &behavior);
     TEST_ASSERT(tree->client_code.count == 1, "client_code set after SetBehavior");
+    TEST_ASSERT(tree->dirty_gen != dirty_before, "SetBehavior invalidates emit identity");
     behavior.client_code = 0;
     UITree_SetBehavior(tree, a, &behavior);
     TEST_ASSERT(tree->client_code.count == 0, "client_code cleared");
+    {
+        uint32_t const visibility_identity_before = tree->dirty_gen;
+        behavior.hide = 1;
+        UITree_SetBehavior(tree, a, &behavior);
+        TEST_ASSERT(
+            tree->dirty_gen != visibility_identity_before,
+            "SetBehavior hide invalidates reachability identity");
+        behavior.hide = 0;
+        UITree_SetBehavior(tree, a, &behavior);
+    }
 
     /* World singleton. */
     memset(&spec, 0, sizeof(spec));
     spec.type = UIELEM_BUILTIN_WORLD;
-    spec.component_id = (0x7FFE << 16) | 1;
+    spec.component_id = (60 << 16) | 1;
     world = UITree_Push(tree, -1, &spec);
     TEST_ASSERT(tree->world_index == world, "world_index set on push");
 
@@ -188,7 +199,7 @@ test_live_node_sets(void)
             {
                 int chars[1] = { 'a' };
                 int codes[1] = { 1 };
-                (void)UITree_ApplyOpKey(tree, tree->components[idx].component_id, 1, chars, codes, 1);
+                (void)UITree_ApplyOpKey(tree, UITree_CompComponentId(tree, idx), 1, chars, codes, 1);
             }
         }
         else if( action == 2 )
@@ -196,10 +207,8 @@ test_live_node_sets(void)
             int32_t idx = UITree_CcCreate(tree, root, (50 << 16) | 0, 6, round + 50);
             if( idx >= 0 )
             {
-                struct UITreeRuntimeHooks* hooks =
-                    UITree_HooksMut(&tree->components[idx]);
-                hooks->on_timer.script_id = 42;
-                hooks->on_resize.script_id = 43;
+                UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_TIMER, 42, NULL, 0, 0, NULL, 0);
+                UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_RESIZE, 43, NULL, 0, 0, NULL, 0);
                 UITree_SyncHookMembership(tree, idx);
             }
         }
@@ -215,13 +224,118 @@ test_live_node_sets(void)
         oracle_verify(tree);
     }
 
-    TEST_ASSERT(!tree->components[root].freed, "root survives deleteall");
+    TEST_ASSERT(!UITree_CompFreed(tree, root), "root survives deleteall");
     TEST_ASSERT(tree->world_index == world, "world singleton survives");
 
     UITree_Clear(tree);
     TEST_ASSERT(tree->models.count == 0, "clear empties models");
     TEST_ASSERT(tree->world_index < 0, "clear clears world singleton");
     TEST_ASSERT(!UITree_GroupPresent(tree, 50), "clear drops groups");
+
+    UITree_Free(tree);
+}
+
+/* The timer pass runs in the reference walk's order (UITree_SortNodesPreorder).
+ * The shape is toplevel_osm's: safezone holds gameframe (whose side panel
+ * mounts the stats tab and its tooltip layer) and, after it, mouseover. The
+ * tooltip's timer stamps a varc that mouseover's timer reads the same cycle,
+ * so the tooltip has to come first even though mouseover was made first. */
+void
+test_timer_preorder(void)
+{
+    struct UITree* tree = UITree_New(0);
+    struct UITreeNodeSpec spec;
+    int32_t control, safezone, gameframe, mouseover, side, stats, tooltip, cc;
+    int32_t order[6];
+
+    printf("TEST: timer pre-order\n");
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.width = 100;
+    spec.height = 100;
+    spec.component_id = (601 << 16) | 0;
+    control = UITree_Push(tree, -1, &spec);
+    spec.component_id = (601 << 16) | 19;
+    safezone = UITree_Push(tree, control, &spec);
+    spec.component_id = (601 << 16) | 20;
+    gameframe = UITree_Push(tree, safezone, &spec);
+    spec.component_id = (601 << 16) | 132;
+    mouseover = UITree_Push(tree, safezone, &spec);
+    /* Pushed after mouseover, so a later slot: slot order would put it last. */
+    spec.component_id = (601 << 16) | 116;
+    side = UITree_Push(tree, gameframe, &spec);
+    spec.component_id = (320 << 16) | 0;
+    stats = UITree_Push(tree, side, &spec);
+    spec.component_id = (320 << 16) | 1;
+    tooltip = UITree_Push(tree, stats, &spec);
+    cc = UITree_CcCreate(tree, mouseover, (601 << 16) | 132, 6, 0);
+    TEST_ASSERT(control >= 0 && tooltip > mouseover && cc >= 0, "tree built");
+
+    order[0] = cc;
+    order[1] = mouseover;
+    order[2] = tooltip;
+    order[3] = safezone;
+    order[4] = stats;
+    order[5] = gameframe;
+    UITree_SortNodesPreorder(tree, order, 6);
+    TEST_ASSERT(order[0] == safezone, "an ancestor comes before its subtree");
+    TEST_ASSERT(order[1] == gameframe, "earlier sibling's subtree first");
+    TEST_ASSERT(order[2] == stats, "mounted root before its children");
+    TEST_ASSERT(order[3] == tooltip, "stats tooltip before mouseover");
+    TEST_ASSERT(order[4] == mouseover, "mouseover after the gameframe subtree");
+    TEST_ASSERT(order[5] == cc, "a cc child after its parent");
+
+    /* The cached order the timer pass reads. Armed mouseover-first, the way
+     * boot arms the toplevel before a tap arms the tooltip. */
+    {
+        int32_t const armed[3] = { mouseover, tooltip, gameframe };
+        int32_t const* walk = NULL;
+        int n;
+        int32_t leaf;
+        for( int k = 0; k < 3; k++ )
+        {
+            UITree_HookWriteAt(tree, armed[k], UITREE_HOOK_ON_TIMER, 42, NULL, 0, 0, NULL, 0);
+            UITree_SyncHookMembership(tree, armed[k]);
+        }
+        n = UITree_TimerWalkOrder(tree, &walk);
+        TEST_ASSERT(n == 3, "three timers");
+        TEST_ASSERT(
+            walk[0] == gameframe && walk[1] == tooltip && walk[2] == mouseover,
+            "timer pass in walk order");
+        TEST_ASSERT(!tree->timer_walk_order_stale, "sorted once");
+
+        /* Re-arming the same timer -- every cycle -- is not a change. */
+        UITree_SyncHookMembership(tree, tooltip);
+        TEST_ASSERT(!tree->timer_walk_order_stale, "re-arm keeps the order");
+
+        /* The overlay's per-cycle rebuild: a fresh leaf under mouseover. */
+        UITree_CcDeleteAll(tree, mouseover);
+        leaf = UITree_CcCreate(tree, mouseover, (601 << 16) | 132, 6, 1);
+        TEST_ASSERT(leaf >= 0, "leaf created");
+        TEST_ASSERT(!tree->timer_walk_order_stale, "a fresh leaf keeps the order");
+
+        /* Moves. Under the side panel mouseover follows stats, so this one
+         * re-sorts to the same order; the two after it change it. */
+        UITree_Reparent(tree, mouseover, side);
+        TEST_ASSERT(tree->timer_walk_order_stale, "a move marks it stale");
+        n = UITree_TimerWalkOrder(tree, &walk);
+        TEST_ASSERT(
+            n == 3 && walk[0] == gameframe && walk[1] == tooltip && walk[2] == mouseover,
+            "moved timer re-sorted after the earlier sibling's subtree");
+        UITree_Reparent(tree, mouseover, gameframe);
+        UITree_Reparent(tree, side, safezone);
+        n = UITree_TimerWalkOrder(tree, &walk);
+        TEST_ASSERT(
+            n == 3 && walk[0] == gameframe && walk[1] == mouseover && walk[2] == tooltip,
+            "a moved subtree carries its timers");
+
+        /* Clearing one drops it from the order. */
+        UITree_HookWriteAt(tree, tooltip, UITREE_HOOK_ON_TIMER, 0, NULL, 0, 0, NULL, 0);
+        UITree_SyncHookMembership(tree, tooltip);
+        n = UITree_TimerWalkOrder(tree, &walk);
+        TEST_ASSERT(n == 2 && walk[0] == gameframe && walk[1] == mouseover, "cleared timer gone");
+    }
 
     UITree_Free(tree);
 }

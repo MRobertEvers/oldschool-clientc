@@ -6,7 +6,7 @@ wiki_item_charges — pull OSRS Wiki item pages for the charged-items ledger.
     tools/wiki_item_charges.py --fetch            # pull, cache to disk
     tools/wiki_item_charges.py                    # report what's cached, no network
 
-See docs/ITEM_CHARGES_PLAN.md §4b. Same shape and etiquette as
+See docs/archive/2026-08/ITEM_CHARGES_PLAN.md §4b. Same shape and etiquette as
 tools/wiki_fetch.py (which does this for npc pages): batched
 `action=query&titles=` (50/request, `redirects=1`), one request per second, a
 descriptive User-Agent with a contact address, no parallelism, and a
@@ -15,8 +15,8 @@ passed.
 
 ## What gets written
 
-    OSRS-Content/osrs239-content/wiki/items/<title>.wikitext   raw wikitext
-    OSRS-Content/osrs239-content/wiki/items_manifest.tsv       title, revid, requested_as, fetch_date
+    OSRS-Content/osrs-content/wiki/items/<title>.wikitext   raw wikitext
+    OSRS-Content/osrs-content/wiki/items_manifest.tsv       title, revid, requested_as, fetch_date
 
 Titles come from `charged_items.csv`'s own `family` column, restricted (by
 default) to rows whose `status` is `implemented` or `charges_only` — the
@@ -38,13 +38,13 @@ import urllib.parse
 import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 LEDGER = os.path.join(CONTENT, "wiki", "charged_items.csv")
 OUT_DIR = os.path.join(CONTENT, "wiki", "items")
 MANIFEST = os.path.join(CONTENT, "wiki", "items_manifest.tsv")
 
 API = "https://oldschool.runescape.wiki/api.php"
-UA = "3draster-item-charges/1.0 (mrobertevers@gmail.com; docs/ITEM_CHARGES_PLAN.md)"
+UA = "3draster-item-charges/1.0 (mrobertevers@gmail.com; docs/archive/2026-08/ITEM_CHARGES_PLAN.md)"
 BATCH = 50
 
 # A ledger family name that is not the wiki's own page title — mostly the

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	34127	redwood_tree_9_1_8_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34196	redwood_tree_9_1_8_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34128	redwood_tree_9_1_9_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34197	redwood_tree_9_1_9_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34198	redwood_tree_blank	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34312	redwood_tree_fullygrown_1_2_empty	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34313	redwood_tree_fullygrown_1_4_empty	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34314	redwood_tree_fullygrown_1_6_empty	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34315	redwood_tree_fullygrown_1_8_empty	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34205	redwood_tree_seedling_0_5	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34060	redwood_tree_seedling_0_5_dead	skill_farming	farming.loc	high	farming redwood patch loc
+loc	34129	redwood_tree_seedling_0_5_diseased	skill_farming	farming.loc	high	farming redwood patch loc
+loc	29683	redwoodtree_bottom_center	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29673	redwoodtree_bottom_corn1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29674	redwoodtree_bottom_corn2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29675	redwoodtree_bottom_corn3	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29676	redwoodtree_bottom_side1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29677	redwoodtree_bottom_side2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29702	redwoodtree_canopy_highest_blank	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29704	redwoodtree_canopy_highest_corner1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29703	redwoodtree_canopy_highest_side1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29693	redwoodtree_canopy_low_blank	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29696	redwoodtree_canopy_low_corner1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29697	redwoodtree_canopy_low_corner2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29694	redwoodtree_canopy_low_side1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29695	redwoodtree_canopy_low_side2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29698	redwoodtree_canopy_upper_blank	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29700	redwoodtree_canopy_upper_corner1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29701	redwoodtree_canopy_upper_corner2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29699	redwoodtree_canopy_upper_side1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29690	redwoodtree_fence	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29691	redwoodtree_fence_mirror	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29669	redwoodtree_l_cut	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29684	redwoodtree_middle_center	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29678	redwoodtree_middle_corn1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29679	redwoodtree_middle_corn2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29680	redwoodtree_middle_side1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29681	redwoodtree_middle_side2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29682	redwoodtree_middle_side3	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29689	redwoodtree_platform_corner2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29685	redwoodtree_platform_straight1	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29686	redwoodtree_platform_straight2	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29687	redwoodtree_platform_straight3	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29688	redwoodtree_platform_straight4	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	29671	redwoodtree_r_cut	skill_woodcutting	woodcutting.loc	medium	redwood tree pieces; skill resource
+loc	34958	regicide_crystal_lamp_blockwalk_only	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	785	regicide_darkelf_guideropes	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	34827	regicide_darkelf_guideropes_9	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	786	regicide_darkelf_standard	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	781	regicide_darkelf_tentroof	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	782	regicide_darkelf_tentroof_corner	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	784	regicide_darkelf_tentroofcentre	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	783	regicide_darkelf_tentwall	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	58196	regicide_dense_trees	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+obj	23985	crystal_bow_inactive	minigames/minigame_gauntlet	gauntlet.obj	high	single script folder gauntlet
+loc	58197	regicide_dense_trees2	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	58198	regicide_dense_trees3	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	3547	regicide_grass1	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	3548	regicide_grass2	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	3549	regicide_grass3	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	787	regicide_loom	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	34959	regicide_loom_noop	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	5807	regicide_spikes1	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	4053	regicide_tree_dead1swamp	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	42649	regicide_tree_dead1swamp_web	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	4054	regicide_tree_dead2swamp	quests/quest_regicide	regicide.loc	high	stem regicide_; stem table
+loc	37265	rehnison_bed_trapdoor	areas/area_combat_training	combat_training.loc	medium	placed combat training high
+loc	35797	rehnison_bed_trapdoor_noop	areas/area_combat_training	combat_training.loc	medium	placed combat training high
+loc	35798	rehnison_bed_trapdoor_op	areas/area_combat_training	combat_training.loc	medium	placed combat training high
+loc	11407	rehnison_house_wall	areas/area_combat_training	combat_training.loc	medium	placed combat training high
+loc	11408	rehnison_house_window	areas/area_combat_training	combat_training.loc	medium	placed combat training high
+loc	60519	reinforced_pirate_thieving_chest_open	skill_thieving	thieving.loc	medium	picklock thieving chest
+loc	60518	reinforced_pirate_thieving_chest_brittle	skill_thieving	thieving.loc	medium	picklock thieving chest
+loc	60517	reinforced_pirate_thieving_chest_ynysdail	skill_thieving	thieving.loc	medium	picklock thieving chest
+loc	8927	rellekka_well	areas/area_rellekka	rellekka.loc	medium	stem rellekka; placed rellekka
+loc	37631	rental_supplies	stay	-	high	no placement or refs
+loc	15058	restless_crypt_wall	quests/quest_haunted	haunted.loc	medium	restless ghost quest scenery
+loc	2146	restless_ghost_altar	quests/quest_haunted	haunted.loc	medium	restless ghost quest scenery
+loc	7023	ridable_track_curve_a	general	ridable_track.loc	medium	tracks in keldagrim and lovakengj
+loc	7024	ridable_track_curve_b	general	ridable_track.loc	medium	tracks in keldagrim and lovakengj
+loc	7025	ridable_track_curve_c	general	ridable_track.loc	medium	tracks in keldagrim and lovakengj
+loc	7026	ridable_track_curve_d	general	ridable_track.loc	medium	tracks in keldagrim and lovakengj
+loc	7022	ridable_trackstraight_gdecor	general	ridable_track.loc	medium	tracks in keldagrim and lovakengj
+loc	9610	rimmington_artist_easil	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9613	rimmington_big_wooden_table	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9621	rimmington_chair	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9701	rimmington_chemist_spill	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9697	rimmington_chemist_table_1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9698	rimmington_chemist_table_2	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9699	rimmington_chemist_table_3	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9700	rimmington_chemist_table_4	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9691	rimmington_clay_splat_1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9692	rimmington_clay_splat_2	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9693	rimmington_clay_splat_3	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9685	rimmington_clothesequip_table	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9616	rimmington_counter	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9623	rimmington_fencing	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9686	rimmington_floor_cloth	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9677	rimmington_floorsteps	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9678	rimmington_floorsteps_water_source	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9612	rimmington_makeovermage_bed	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9662	rimmington_mining_spade	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9696	rimmington_mom_sign	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9683	rimmington_poor_range_chimney	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9628	rimmington_poor_roof1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9629	rimmington_poor_roof_externalwall1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9630	rimmington_poor_roof_externalwall1_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9626	rimmington_poor_walls	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9627	rimmington_poor_walls_internal	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9622	rimmington_posh_chair	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9669	rimmington_rockslide1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9670	rimmington_rockslide2	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9671	rimmington_rockslide3	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9672	rimmington_rockslide4	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9674	rimmington_rockslide6	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9640	rimmington_rooftop1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9641	rimmington_rooftop2	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+obj	2211	unfinished_spicy_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	high	lostcity crunchies; cooking scripts
+loc	9643	rimmington_rooftop3	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9645	rimmington_rooftop4	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9646	rimmington_rooftop1_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+varp	731	varp_royal_varbits	quests/quest_royaltrouble	royaltrouble.varp	high	royal trouble varbits
+loc	9642	rimmington_rooftop2_flat	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9647	rimmington_rooftop2_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9658	rimmington_rooftop2x2	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9659	rimmington_rooftop2x2_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9644	rimmington_rooftop3_flat	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9648	rimmington_rooftop3_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9649	rimmington_rooftop4_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9660	rimmington_rooftop4x4	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9650	rimmington_rooftop_externalwall1	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9651	rimmington_rooftop_externalwall2	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9652	rimmington_rooftop_externalwall3	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9653	rimmington_rooftop_externalwall1_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9654	rimmington_rooftop_externalwall2_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9655	rimmington_rooftop_externalwall3_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9656	rimmington_rooftopedge	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9657	rimmington_rooftopedge_mirror	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9681	rimmington_rug_corner	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9679	rimmington_rug_middle	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9680	rimmington_rug_side	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	41431	rimmington_shelves4	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9675	rimmington_skewsteps	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9676	rimmington_skewsteps_corner	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9615	rimmington_small_wooden_table	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	34936	rimmington_table	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	20003	rimmington_wood_walls_window_double01	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	20002	rimmington_wood_walls_window_single01	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9614	rimmington_wooden_table	areas/rimmington	rimmington.loc	high	stem rimmington_; placed rimmington high
+loc	9673	rimmingtonrockslide5	areas/rimmington	rimmington.loc	high	rimmington rockslide family
+loc	5607	ripple	general	ripple.loc	medium	used by two quests, many areas
+loc	1073	rising_sun_plaque	areas/area_falador	falador.loc	high	placed falador high
+loc	62191	river_fishing_clickzone	skill_fishing	fishing.loc	high	fishing spot loc
+loc	62192	river_fishing_clickzone_active	skill_fishing	fishing.loc	high	fishing spot loc
+loc	62193	river_fishing_spot	skill_fishing	fishing.loc	high	fishing spot loc
+loc	62194	river_fishing_spot_enter	skill_fishing	fishing.loc	high	fishing spot loc
+loc	62195	river_fishing_spot_exit	skill_fishing	fishing.loc	high	fishing spot loc
+loc	4730	riverbank_dugupsoil1	general	dugupsoil.loc	medium	dug soil in lumbridge, entrana, lms
+loc	4731	riverbank_dugupsoil2	general	dugupsoil.loc	medium	dug soil in lumbridge, entrana, lms
+loc	4732	riverbank_dugupsoil3	general	dugupsoil.loc	medium	dug soil in lumbridge, entrana, lms
+loc	4733	riverbank_dugupsoil4	general	dugupsoil.loc	medium	dug soil in lumbridge, entrana, lms
+loc	4734	riverbank_dugupsoil5	general	dugupsoil.loc	medium	dug soil in lumbridge, entrana, lms
+loc	54258	rock_acid01_large01	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	54259	rock_acid01_large02	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	54260	rock_acid01_large03	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	54262	rock_acid01_medium02	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	54263	rock_acid01_medium03	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	54264	rock_acid01_small01	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	54265	rock_acid01_small02	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	60416	rock_crystal01_flecked01	stay	-	medium	square area unknown
+loc	60417	rock_crystal01_flecked02	stay	-	medium	square area unknown
+loc	60418	rock_crystal01_flecked03	stay	-	medium	square area unknown
+loc	60419	rock_crystal01_flecked04	stay	-	medium	square area unknown
+loc	60420	rock_crystal01_flecked05	stay	-	medium	square area unknown
+loc	60415	rock_crystal02_flecked01	stay	-	medium	square area unknown
+loc	44091	rock_desert_09	areas/area_desert	desert.loc	high	stem desert; placed desert high
+loc	44092	rock_desert_10	areas/area_desert	desert.loc	high	stem desert; placed desert high
+loc	44093	rock_desert_11	areas/area_desert	desert.loc	high	stem desert; placed desert high
+loc	42511	rock_devil_default01	stay	-	medium	square area unknown
+loc	42508	rock_devil_group01	stay	-	medium	square area unknown
+loc	11196	boardgames_runeversi_door_experienced	minigames/game_gamesroom/general	boardgames.loc	medium	boardgames stem; gamesroom
+loc	42509	rock_devil_group02	stay	-	medium	square area unknown
+loc	42510	rock_devil_group03	stay	-	medium	square area unknown
+loc	42512	rock_devil_lava01	stay	-	medium	square area unknown
+loc	42513	rock_devil_lava02	stay	-	medium	square area unknown
+loc	57607	rock_gemstone01_large01	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57610	rock_gemstone01_long01	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57608	rock_gemstone01_medium01	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57609	rock_gemstone01_medium02	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57611	rock_gemstone01_small01	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+varp	4748	varp_scrambled_primary	quests/quest_scrambled	scrambled.varp	high	scrambled quest varbits
+loc	57612	rock_gemstone01_small02	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57621	rock_gemstone_dugupsoil_1	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57622	rock_gemstone_dugupsoil_2	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	57623	rock_gemstone_dugupsoil_3	areas/area_varlamore	varlamore.loc	high	gemstone cave; placed varlamore
+loc	54330	rock_ice01_medium01	stay	-	medium	square area unknown
+loc	54331	rock_ice01_medium02	stay	-	medium	square area unknown
+loc	54328	rock_ice01_small01	stay	-	medium	square area unknown
+loc	54329	rock_ice01_small02	stay	-	medium	square area unknown
+loc	54335	rock_ice02_diagonal01	stay	-	medium	square area unknown
+loc	54336	rock_ice02_diagonal02	stay	-	medium	square area unknown
+loc	54337	rock_ice02_diagonal03	stay	-	medium	square area unknown
+loc	54338	rock_ice02_diagonal04	stay	-	medium	square area unknown
+loc	54332	rock_ice02_small01	stay	-	medium	square area unknown
+loc	54333	rock_ice02_small02	stay	-	medium	square area unknown
+loc	54334	rock_ice02_small03	stay	-	medium	square area unknown
+loc	51313	rock_lava01_large01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51314	rock_lava01_large02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51315	rock_lava01_large03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51316	rock_lava01_medium01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51317	rock_lava01_medium02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51318	rock_lava01_medium03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51319	rock_lava01_small01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	51320	rock_lava01_small02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	56274	rock_lava02_large01	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56275	rock_lava02_large02	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56276	rock_lava02_large03	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56297	rock_lava02_medium01	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56311	rock_lava02_medium02	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56312	rock_lava02_medium03	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56313	rock_lava02_small01	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	56314	rock_lava02_small02	general	rock_lava.loc	medium	placed kourend underground and yama
+loc	5604	rock_pool	general	rock_pool.loc	medium	scripts from several features
+loc	5606	rock_pool_bits	general	rock_pool.loc	medium	scripts from several features
+loc	5605	rock_pool_small	general	rock_pool.loc	medium	scripts from several features
+loc	48569	rock_strangler_big01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48570	rock_strangler_big02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48571	rock_strangler_big03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48572	rock_strangler_small01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48573	rock_strangler_small02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48574	rock_strangler_small03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	2876	rockcounter_grey	areas/area_mage_arena	mage_arena.loc	medium	placed mage arena
+loc	1185	rockery	areas/area_falador	falador.loc	low	placed falador high plus one
+loc	58213	rocko_broken_pipe	stay	-	medium	unknown content stem rocko_
+loc	58216	rocko_customs_office_locker	stay	-	medium	unknown content stem rocko_
+loc	58217	rocko_customs_office_poster1	stay	-	medium	unknown content stem rocko_
+loc	58215	rocko_cutscene_dead_guy	stay	-	medium	unknown content stem rocko_
+loc	58374	rocko_dragontooth_diving_point	stay	-	medium	unknown content stem rocko_
+loc	58324	rocko_idol_covered_boards	stay	-	medium	unknown content stem rocko_
+loc	58325	rocko_idol_covered_sand	stay	-	medium	unknown content stem rocko_
+loc	58326	rocko_idol_uncovered	stay	-	medium	unknown content stem rocko_
+loc	58214	rocko_multi_perch_rock	stay	-	medium	unknown content stem rocko_
+loc	58211	rocko_multi_tapping_pipe	stay	-	medium	unknown content stem rocko_
+loc	58288	rocko_prison_bed01	stay	-	medium	unknown content stem rocko_
+loc	58289	rocko_prison_bed02	stay	-	medium	unknown content stem rocko_
+loc	1549	prisondoor_r	doors	doors.loc	medium	door in two areas; doors owner
+loc	58293	rocko_prison_bookcase	stay	-	medium	unknown content stem rocko_
+loc	58290	rocko_prison_bunk_bed	stay	-	medium	unknown content stem rocko_
+loc	58291	rocko_prison_bunk_bed2	stay	-	medium	unknown content stem rocko_
+loc	58272	rocko_prison_desk01	stay	-	medium	unknown content stem rocko_
+loc	58276	rocko_prison_door_custom	stay	-	medium	unknown content stem rocko_
+loc	58327	rocko_prison_evidence_shelf01	stay	-	medium	unknown content stem rocko_
+loc	58328	rocko_prison_evidence_shelf02	stay	-	medium	unknown content stem rocko_
+loc	58329	rocko_prison_evidence_shelf03	stay	-	medium	unknown content stem rocko_
+loc	58294	rocko_prison_office_locker	stay	-	medium	unknown content stem rocko_
+loc	58373	rocko_prison_pier_dive	stay	-	medium	unknown content stem rocko_

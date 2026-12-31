@@ -6,10 +6,10 @@
 #include <string.h>
 
 bool
-UITree_ComponentClipsChildren(struct UITreeComponent const* component)
+UITree_ComponentClipsChildren(struct UITree const* tree, int component)
 {
-    assert(component);
-    switch( component->type )
+    assert(component >= 0);
+    switch( UITree_CompType(tree, component) )
     {
     case UIELEM_RS_LAYER:
     case UIELEM_BUILTIN_SIDEBAR:
@@ -22,14 +22,14 @@ UITree_ComponentClipsChildren(struct UITreeComponent const* component)
 }
 
 bool
-UITree_ComponentEstablishesSurface(struct UITreeComponent const* component)
+UITree_ComponentEstablishesSurface(struct UITree const* tree, int component)
 {
-    assert(component);
-    if( component->type == UIELEM_BUILTIN_CHAT || component->type == UIELEM_BUILTIN_SIDEBAR )
+    assert(component >= 0);
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_CHAT || UITree_CompType(tree, component) == UIELEM_BUILTIN_SIDEBAR )
         return true;
 
-    /* A scroll viewport is a surface too. Layer clips are deliberately NOT
-     * compounded with ancestor layers (see UITree_LayerChildClip), which is right
+    /* A scroll viewport is a surface too. On a tree that does not compound
+     * layer clips (the 2004 rule, see UITree_LayerChildClip) that is right
      * for plain nested layers but wrong here: an IF3 scroll area is a viewport
      * layer holding a content layer sized to the *scroll extent*, so the content
      * layer's own box is taller/wider than what may be shown. Without the
@@ -40,22 +40,26 @@ UITree_ComponentEstablishesSurface(struct UITreeComponent const* component)
      * Clipping to the viewport is what scrolling *means*, and it is what the
      * reference does — it sets the clip to the scrolling layer's bounds before
      * drawing that layer's children. */
-    return UITree_ScrollLayerNeedsVertical(component) ||
-           UITree_ScrollLayerNeedsHorizontal(component);
+    return UITree_ScrollLayerNeedsVertical(tree, component) ||
+           UITree_ScrollLayerNeedsHorizontal(tree, component);
 }
 
 bool
 UITree_LayerCullsChildren(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int box_w,
     int box_h)
 {
-    return UITree_ComponentClipsChildren(component) && (box_w <= 0 || box_h <= 0);
+    assert(component >= 0);
+    return UITree_ComponentClipsChildren(tree, component) && (box_w <= 0 || box_h <= 0);
 }
 
-bool
+enum UITreeChildClip
 UITree_LayerChildClip(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
+    struct UITreeScrollClip const* enclosing,
     struct UITreeScrollClip const* surface,
     int box_x,
     int box_y,
@@ -66,82 +70,99 @@ UITree_LayerChildClip(
 {
     struct UITreeScrollClip const empty = { 0, 0, 0, 0 };
 
+    assert(tree);
     /* A collapsed clipping layer cannot be answered with a rect: an empty rect
      * means "unbounded" in this API, which is the opposite of what a zero-sized
      * clip means. Callers must ask UITree_LayerCullsChildren first and prune the
      * subtree; reaching here with a degenerate box and taking the inherited clip
      * is what drew the orb "empty" overlays at full size over the fills, so
      * every minimap orb was a black circle. */
-    if( !UITree_ComponentClipsChildren(component) || box_w <= 0 || box_h <= 0 )
-        return false;
+    if( !UITree_ComponentClipsChildren(tree, component) || box_w <= 0 || box_h <= 0 )
+        return UITREE_CHILD_CLIP_INHERIT;
 
-    /* Own box ∩ enclosing surface — NOT compounded with ancestor layers
-     * (reference Pix2D.setClipping overwrites, clamping only to the surface). */
-    *out_child = surface ? *surface : empty;
-    UITree_ScrollIntersectClip(out_child, box_x, box_y, box_w, box_h);
+    if( tree->layer_clip_compounds )
+    {
+        /* Own box ∩ the clip this layer was drawn under (rev 239
+         * class163.method5467). Disjoint is not a rect this API can say. */
+        *out_child = enclosing ? *enclosing : empty;
+        UITree_ScrollIntersectClip(out_child, box_x, box_y, box_w, box_h);
+        if( out_child->clip_w <= 0 || out_child->clip_h <= 0 )
+            return UITREE_CHILD_CLIP_EMPTY;
+    }
+    else
+    {
+        /* Own box ∩ enclosing surface -- NOT compounded with ancestor layers
+         * (2004 Pix2D.setBounds overwrites, clamping only to the surface). */
+        *out_child = surface ? *surface : empty;
+        UITree_ScrollIntersectClip(out_child, box_x, box_y, box_w, box_h);
+    }
 
     *out_surface =
-        UITree_ComponentEstablishesSurface(component) ? *out_child : (surface ? *surface : empty);
-    return true;
+        UITree_ComponentEstablishesSurface(tree, component) ? *out_child : (surface ? *surface : empty);
+    return UITREE_CHILD_CLIP_SET;
 }
 
 bool
-UITree_ScrollLayerNeedsVertical(struct UITreeComponent const* layer)
+UITree_ScrollLayerNeedsVertical(struct UITree const* tree, int layer)
 {
-    assert(layer);
-    if( layer->type != UIELEM_RS_LAYER )
+    assert(layer >= 0);
+    if( UITree_CompType(tree, layer) != UIELEM_RS_LAYER )
         return false;
     int h = 0;
-    UITree_LayoutGetBounds(&layer->position, NULL, NULL, NULL, &h);
-    return layer->u.rs_layer.scroll_height > h;
+    UITree_LayoutGetBounds(tree, layer, NULL, NULL, NULL, &h);
+    return UITree_CompRsLayer(tree, layer)->scroll_height > h;
 }
 
 bool
-UITree_ScrollLayerNeedsHorizontal(struct UITreeComponent const* layer)
+UITree_ScrollLayerNeedsHorizontal(struct UITree const* tree, int layer)
 {
-    assert(layer);
-    if( layer->type != UIELEM_RS_LAYER )
+    assert(layer >= 0);
+    if( UITree_CompType(tree, layer) != UIELEM_RS_LAYER )
         return false;
     int w = 0;
-    UITree_LayoutGetBounds(&layer->position, NULL, NULL, &w, NULL);
-    return layer->u.rs_layer.scroll_width > w;
+    UITree_LayoutGetBounds(tree, layer, NULL, NULL, &w, NULL);
+    return UITree_CompRsLayer(tree, layer)->scroll_width > w;
 }
 
 int
-UITree_ScrollMaxX(struct UITreeComponent const* layer)
+UITree_ScrollMaxX(struct UITree const* tree, int layer)
 {
-    assert(layer);
+    assert(layer >= 0);
     int w = 0;
-    UITree_LayoutGetBounds(&layer->position, NULL, NULL, &w, NULL);
-    int max = layer->u.rs_layer.scroll_width - w;
+    UITree_LayoutGetBounds(tree, layer, NULL, NULL, &w, NULL);
+    int max = UITree_CompRsLayer(tree, layer)->scroll_width - w;
     return max > 0 ? max : 0;
 }
 
 int
-UITree_ScrollMaxY(struct UITreeComponent const* layer)
+UITree_ScrollMaxY(struct UITree const* tree, int layer)
 {
-    assert(layer);
+    assert(layer >= 0);
     int h = 0;
-    UITree_LayoutGetBounds(&layer->position, NULL, NULL, NULL, &h);
-    int max = layer->u.rs_layer.scroll_height - h;
+    UITree_LayoutGetBounds(tree, layer, NULL, NULL, NULL, &h);
+    int max = UITree_CompRsLayer(tree, layer)->scroll_height - h;
     return max > 0 ? max : 0;
 }
 
 void
-UITree_ScrollClampComponent(struct UITreeComponent* layer)
+UITree_ScrollGetClamped(
+    struct UITree const* tree,
+    int layer,
+    int* out_x,
+    int* out_y)
 {
     int sx;
     int sy;
     int max_x;
     int max_y;
 
-    assert(layer);
-    assert(layer->type == UIELEM_RS_LAYER);
+    assert(layer >= 0);
+    assert(UITree_CompType(tree, layer) == UIELEM_RS_LAYER);
 
-    max_x = UITree_ScrollMaxX(layer);
-    max_y = UITree_ScrollMaxY(layer);
-    sx = layer->scroll_x;
-    sy = layer->scroll_y;
+    max_x = UITree_ScrollMaxX(tree, layer);
+    max_y = UITree_ScrollMaxY(tree, layer);
+    sx = UITree_CompScrollX(tree, layer);
+    sy = UITree_CompScrollY(tree, layer);
     if( sx < 0 )
         sx = 0;
     if( sx > max_x )
@@ -150,8 +171,10 @@ UITree_ScrollClampComponent(struct UITreeComponent* layer)
         sy = 0;
     if( sy > max_y )
         sy = max_y;
-    layer->scroll_x = sx;
-    layer->scroll_y = sy;
+    if( out_x )
+        *out_x = sx;
+    if( out_y )
+        *out_y = sy;
 }
 
 void
@@ -229,14 +252,16 @@ UITree_AccumScrollOffset(
         *off_x = 0;
     if( off_y )
         *off_y = 0;
-    if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
-        return;
+    /* Every caller resolves its node first: an index outside the tree is the
+     * caller's bug, not "no scroll". */
+    assert(node_index >= 0);
+    assert((uint32_t)node_index < tree->component_count);
 
-    int32_t cur = tree->components[node_index].parent;
+    int32_t cur = UITree_CompParent(tree, node_index);
     int32_t child = node_index;
     while( cur >= 0 && (uint32_t)cur < tree->component_count )
     {
-        struct UITreeComponent const* layer = &tree->components[cur];
+        int layer = cur;
 
         /* An InterfaceParent mount lives in its container's viewport space:
          * the container's own scroll does not apply to it, but outer
@@ -244,10 +269,10 @@ UITree_AccumScrollOffset(
          * child_is_interface_parent_mount rule). */
         int mounted = 0;
         {
-            int const child_group = (tree->components[child].component_id >> 16) & 0xffff;
+            int const child_group = (UITree_CompComponentId(tree, child) >> 16) & 0xffff;
             for( int mi = 0; mi < tree->interface_parent_count; mi++ )
             {
-                if( tree->interface_parents[mi].container_uid == layer->component_id &&
+                if( tree->interface_parents[mi].container_uid == UITree_CompComponentId(tree, layer) &&
                     tree->interface_parents[mi].group_id == child_group )
                 {
                     mounted = 1;
@@ -256,21 +281,101 @@ UITree_AccumScrollOffset(
             }
         }
 
-        if( !mounted && layer->type == UIELEM_RS_LAYER )
+        if( !mounted && UITree_CompType(tree, layer) == UIELEM_RS_LAYER )
         {
-            if( off_x && UITree_ScrollLayerNeedsHorizontal(layer) )
-                *off_x += layer->scroll_x;
-            if( off_y && UITree_ScrollLayerNeedsVertical(layer) )
-                *off_y += layer->scroll_y;
+            int effective_scroll_x;
+            int effective_scroll_y;
+            UITree_ScrollGetClamped(tree, layer, &effective_scroll_x, &effective_scroll_y);
+            if( off_x && UITree_ScrollLayerNeedsHorizontal(tree, layer) )
+                *off_x += effective_scroll_x;
+            if( off_y && UITree_ScrollLayerNeedsVertical(tree, layer) )
+                *off_y += effective_scroll_y;
         }
         child = cur;
-        cur = layer->parent;
+        cur = UITree_CompParent(tree, layer);
     }
+}
+
+int
+UITree_NodeDrawnBounds(
+    struct UITree const* tree,
+    int32_t node_index,
+    int* out_x,
+    int* out_y,
+    int* out_w,
+    int* out_h)
+{
+    int node;
+    int x = 0;
+    int y = 0;
+    int w = 0;
+    int h = 0;
+    int scroll_x = 0;
+    int scroll_y = 0;
+    int drag_dx = 0;
+    int drag_dy = 0;
+
+    assert(tree);
+    if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
+        return 0;
+    node = node_index;
+    if( UITree_CompFreed(tree, node) )
+        return 0;
+
+    UITree_LayoutGetBounds(tree, node, &x, &y, &w, &h);
+
+    /* These three surfaces are positioned directly by their host descriptors.
+     * emit_walk_node explicitly exempts them from scroll and drag translation. */
+    if( UITree_CompType(tree, node) != UIELEM_BUILTIN_WORLD &&
+        UITree_CompType(tree, node) != UIELEM_BUILTIN_MINIMAP &&
+        UITree_CompType(tree, node) != UIELEM_BUILTIN_COMPASS )
+    {
+        int32_t cur;
+
+        UITree_AccumScrollOffset(tree, node_index, &scroll_x, &scroll_y);
+
+        /* Start at the target and take the first active source in its ancestry.
+         * That is the deepest one. The emit walk traverses root-to-leaf and a
+         * nested active source replaces the inherited delta, so this produces
+         * the identical result without rebuilding the whole DFS state. */
+        for( cur = node_index;
+             cur >= 0 && (uint32_t)cur < tree->component_count;
+             cur = UITree_CompParent(tree, cur) )
+        {
+            int drag = cur;
+            int drag_x = 0;
+            int drag_y = 0;
+            int drag_scroll_x = 0;
+            int drag_scroll_y = 0;
+
+            if( !UITree_CompDragActive(tree, drag) )
+                continue;
+            UITree_LayoutGetBounds(tree, drag, &drag_x, &drag_y, NULL, NULL);
+            UITree_AccumScrollOffset(tree, cur, &drag_scroll_x, &drag_scroll_y);
+            drag_dx = UITree_CompDragVisualX(tree, drag) - (drag_x - drag_scroll_x);
+            drag_dy = UITree_CompDragVisualY(tree, drag) - (drag_y - drag_scroll_y);
+            break;
+        }
+
+        x = x - scroll_x + drag_dx;
+        y = y - scroll_y + drag_dy;
+    }
+
+    if( out_x )
+        *out_x = x;
+    if( out_y )
+        *out_y = y;
+    if( out_w )
+        *out_w = w;
+    if( out_h )
+        *out_h = h;
+    return 1;
 }
 
 static enum UITreeScrollbarHitKind
 hit_vertical_scrollbar(
-    struct UITreeComponent const* layer,
+    struct UITree const* tree,
+    int layer,
     int lx,
     int ly,
     int lw,
@@ -281,14 +386,14 @@ hit_vertical_scrollbar(
     /* Native scrollbar chrome is IF1-only (reference handleIf1Scrollbars gates
      * on isIf3 === false); IF3 scrollbars are CS2-built child components that
      * take input through the generic hit/drag path. */
-    if( layer->if3 || !UITree_ScrollLayerNeedsVertical(layer) )
+    if( UITree_CompIf3(tree, layer) || !UITree_ScrollLayerNeedsVertical(tree, layer) )
         return UITREE_SCROLLBAR_NONE;
 
     int sb_x = lx + lw;
     if( px < sb_x || px >= sb_x + UITREE_SCROLLBAR_THICKNESS || py < ly || py >= ly + lh )
         return UITREE_SCROLLBAR_NONE;
 
-    int hscroll = UITree_ScrollLayerNeedsHorizontal(layer);
+    int hscroll = UITree_ScrollLayerNeedsHorizontal(tree, layer);
     int vh = hscroll ? lh - UITREE_SCROLLBAR_THICKNESS : lh;
     if( py < ly + UITREE_SCROLLBAR_THICKNESS )
         return UITREE_SCROLLBAR_V_UP;
@@ -298,16 +403,17 @@ hit_vertical_scrollbar(
     /* Canonical scroll offset lives on the component (emit + CS2 opcodes use it).
      * Grip math must mirror the drawn grip in torirs_frame.c
      * vertical_scrollbar_grip. */
-    int sy = layer->scroll_y;
+    int sy;
+    UITree_ScrollGetClamped(tree, layer, NULL, &sy);
     int track_h = vh - 32;
     if( track_h <= 0 )
         return UITREE_SCROLLBAR_V_GRIP;
-    int grip_size = (track_h * vh) / layer->u.rs_layer.scroll_height;
+    int grip_size = (track_h * vh) / UITree_CompRsLayer(tree, layer)->scroll_height;
     if( grip_size < 8 )
         grip_size = 8;
     if( grip_size > track_h )
         grip_size = track_h;
-    int range = layer->u.rs_layer.scroll_height - vh;
+    int range = UITree_CompRsLayer(tree, layer)->scroll_height - vh;
     int grip_y = range > 0 ? ((track_h - grip_size) * sy) / range : 0;
     int grip_y0 = ly + UITREE_SCROLLBAR_THICKNESS + grip_y;
     if( py >= grip_y0 && py < grip_y0 + grip_size )
@@ -317,7 +423,8 @@ hit_vertical_scrollbar(
 
 static enum UITreeScrollbarHitKind
 hit_horizontal_scrollbar(
-    struct UITreeComponent const* layer,
+    struct UITree const* tree,
+    int layer,
     int lx,
     int ly,
     int lw,
@@ -326,10 +433,10 @@ hit_horizontal_scrollbar(
     int py)
 {
     /* IF1-only, as above. */
-    if( layer->if3 || !UITree_ScrollLayerNeedsHorizontal(layer) )
+    if( UITree_CompIf3(tree, layer) || !UITree_ScrollLayerNeedsHorizontal(tree, layer) )
         return UITREE_SCROLLBAR_NONE;
 
-    int vscroll = UITree_ScrollLayerNeedsVertical(layer);
+    int vscroll = UITree_ScrollLayerNeedsVertical(tree, layer);
     int sb_y = ly + lh - UITREE_SCROLLBAR_THICKNESS;
     int sw = vscroll ? lw - UITREE_SCROLLBAR_THICKNESS : lw;
     if( py < sb_y || py >= sb_y + UITREE_SCROLLBAR_THICKNESS || px < lx || px >= lx + sw )
@@ -341,16 +448,17 @@ hit_horizontal_scrollbar(
         return UITREE_SCROLLBAR_H_RIGHT;
 
     /* Canonical scroll offset on the component; mirror horizontal_scrollbar_grip. */
-    int sx = layer->scroll_x;
+    int sx;
+    UITree_ScrollGetClamped(tree, layer, &sx, NULL);
     int track_w = sw - 32;
     if( track_w <= 0 )
         return UITREE_SCROLLBAR_H_GRIP;
-    int grip_size = (track_w * sw) / layer->u.rs_layer.scroll_width;
+    int grip_size = (track_w * sw) / UITree_CompRsLayer(tree, layer)->scroll_width;
     if( grip_size < 8 )
         grip_size = 8;
     if( grip_size > track_w )
         grip_size = track_w;
-    int range = layer->u.rs_layer.scroll_width - sw;
+    int range = UITree_CompRsLayer(tree, layer)->scroll_width - sw;
     int grip_x = range > 0 ? ((track_w - grip_size) * sx) / range : 0;
     int grip_x0 = lx + UITREE_SCROLLBAR_THICKNESS + grip_x;
     if( px >= grip_x0 && px < grip_x0 + grip_size )
@@ -373,74 +481,82 @@ find_scrollbar_recursive(
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
         return false;
 
-    struct UITreeComponent const* component = &tree->components[node_index];
-    if( component->behavior.hide )
+    int component = node_index;
+    /* A hidden subtree is display:none, not merely unpainted.  Prune it
+     * exactly as emit/hit/menu do, or an invisible IF1 bar can capture the
+     * pointer before generic hit-testing gets a say. */
+    if( UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component) ||
+        (UITree_CompProjectionHidden(tree, component) || UITree_CompWidgetHidden(tree, component)) )
         return false;
     int bx = 0;
     int by = 0;
     int bw = 0;
     int bh = 0;
-    UITree_LayoutGetBounds(&component->position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, component, &bx, &by, &bw, &bh);
 
-    if( component->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, component) == UIELEM_RS_LAYER )
     {
         int const hit_bx = bx - scroll_off_x;
         int const hit_by = by - scroll_off_y;
 
-        enum UITreeScrollbarHitKind vhit = hit_vertical_scrollbar(
-            component, hit_bx, hit_by, bw, bh, px, py);
+        enum UITreeScrollbarHitKind vhit =
+            hit_vertical_scrollbar(tree, component, hit_bx, hit_by, bw, bh, px, py);
         if( vhit != UITREE_SCROLLBAR_NONE )
         {
             out->kind = vhit;
             out->layer_index = node_index;
+            out->layer_incarnation = UITree_CompIncarnation(tree, component);
             out->layer_x = hit_bx;
             out->layer_y = hit_by;
             out->layer_w = bw;
             out->layer_h = bh;
-            out->scroll_height = component->u.rs_layer.scroll_height;
-            out->scroll_width = component->u.rs_layer.scroll_width;
+            out->scroll_height = UITree_CompRsLayer(tree, component)->scroll_height;
+            out->scroll_width = UITree_CompRsLayer(tree, component)->scroll_width;
             return true;
         }
 
-        enum UITreeScrollbarHitKind hhit = hit_horizontal_scrollbar(
-            component, hit_bx, hit_by, bw, bh, px, py);
+        enum UITreeScrollbarHitKind hhit =
+            hit_horizontal_scrollbar(tree, component, hit_bx, hit_by, bw, bh, px, py);
         if( hhit != UITREE_SCROLLBAR_NONE )
         {
             out->kind = hhit;
             out->layer_index = node_index;
+            out->layer_incarnation = UITree_CompIncarnation(tree, component);
             out->layer_x = hit_bx;
             out->layer_y = hit_by;
             out->layer_w = bw;
             out->layer_h = bh;
-            out->scroll_height = component->u.rs_layer.scroll_height;
-            out->scroll_width = component->u.rs_layer.scroll_width;
+            out->scroll_height = UITree_CompRsLayer(tree, component)->scroll_height;
+            out->scroll_width = UITree_CompRsLayer(tree, component)->scroll_width;
             return true;
         }
 
         int child_scroll_x = scroll_off_x;
         int child_scroll_y = scroll_off_y;
-        /* Descend using the canonical component scroll offset so the strip hitbox
-         * lines up with emit (which also offsets children by component->scroll_*). */
-        if( UITree_ScrollLayerNeedsHorizontal(component) )
-            child_scroll_x += component->scroll_x;
-        if( UITree_ScrollLayerNeedsVertical(component) )
-            child_scroll_y += component->scroll_y;
+        int effective_scroll_x;
+        int effective_scroll_y;
+        UITree_ScrollGetClamped(tree, component, &effective_scroll_x, &effective_scroll_y);
+        /* Descend using the same effective offset as emit. */
+        if( UITree_ScrollLayerNeedsHorizontal(tree, component) )
+            child_scroll_x += effective_scroll_x;
+        if( UITree_ScrollLayerNeedsVertical(tree, component) )
+            child_scroll_y += effective_scroll_y;
 
         /* Accumulate in render order: ordinary children, then InterfaceParent
          * roots. A later hit overwrites `out`, so mounted/sibling content drawn
          * on top wins. Mounted roots use the raw host origin; ordinary children
          * keep the host's accumulated local scroll. */
-        int const has_mounts = UITree_ContainerHasMounts(tree, component->component_id);
+        int const has_mounts = UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, component));
         bool found = false;
         for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
         {
-            for( int32_t child = component->first_child; child >= 0;
-                 child = tree->components[child].next_sibling )
+            for( int32_t child = UITree_CompFirstChild(tree, component); child >= 0;
+                 child = UITree_CompNextSibling(tree, child) )
             {
                 int const is_mount =
                     has_mounts &&
                     UITree_ChildMountType(
-                        tree, component->component_id, &tree->components[child]) >= 0;
+                        tree, UITree_CompComponentId(tree, component), child) >= 0;
                 if( is_mount != mount_sweep )
                     continue;
                 if( find_scrollbar_recursive(
@@ -462,27 +578,27 @@ find_scrollbar_recursive(
         return false;
 
     bool recurse_children = true;
-    if( component->type == UIELEM_BUILTIN_SIDEBAR && host )
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_SIDEBAR && host )
     {
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
-        if( UITree_Host(host, &req) != component->u.sidebar.tabno )
+        if( UITree_Host(host, &req) != UITree_CompSidebar(tree, component)->tabno )
             recurse_children = false;
     }
 
     if( !recurse_children )
         return false;
 
-    int const has_mounts = UITree_ContainerHasMounts(tree, component->component_id);
+    int const has_mounts = UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, component));
     bool found = false;
     for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
     {
-        for( int32_t child = component->first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( int32_t child = UITree_CompFirstChild(tree, component); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
             int const is_mount =
                 has_mounts &&
                 UITree_ChildMountType(
-                    tree, component->component_id, &tree->components[child]) >= 0;
+                    tree, UITree_CompComponentId(tree, component), child) >= 0;
             if( is_mount != mount_sweep )
                 continue;
             if( find_scrollbar_recursive(
@@ -509,7 +625,7 @@ UITree_FindScrollbarAt(
     memset(out, 0, sizeof(*out));
     bool found = false;
     for( int32_t root = tree->root_index; root >= 0;
-         root = tree->components[root].next_sibling )
+         root = UITree_CompNextSibling(tree, root) )
     {
         if( !UITree_RootIsDisplayable(tree, root) )
             continue;
@@ -521,14 +637,15 @@ UITree_FindScrollbarAt(
 
 static bool
 scrollbar_apply_vertical_grip(
-    struct UITreeComponent const* layer,
+    struct UITree const* tree,
+    int layer,
     struct UITreeScrollbarHitInfo const* hit,
     int py,
     int max_y,
     int* sy)
 {
     int vh = hit->layer_h;
-    if( UITree_ScrollLayerNeedsHorizontal(layer) )
+    if( UITree_ScrollLayerNeedsHorizontal(tree, layer) )
         vh -= UITREE_SCROLLBAR_THICKNESS;
     int track_h = vh - 32;
     if( track_h <= 0 )
@@ -552,14 +669,15 @@ scrollbar_apply_vertical_grip(
 
 static bool
 scrollbar_apply_horizontal_grip(
-    struct UITreeComponent const* layer,
+    struct UITree const* tree,
+    int layer,
     struct UITreeScrollbarHitInfo const* hit,
     int px,
     int max_x,
     int* sx)
 {
     int sw = hit->layer_w;
-    if( UITree_ScrollLayerNeedsVertical(layer) )
+    if( UITree_ScrollLayerNeedsVertical(tree, layer) )
         sw -= UITREE_SCROLLBAR_THICKNESS;
     int track_w = sw - 32;
     if( track_w <= 0 )
@@ -583,7 +701,7 @@ scrollbar_apply_horizontal_grip(
 
 bool
 UITree_ScrollbarHandle(
-    struct UITree const* tree,
+    struct UITree* tree,
     struct UITreeScrollbarHitInfo const* hit,
     int px,
     int py,
@@ -594,18 +712,23 @@ UITree_ScrollbarHandle(
     assert(hit);
     if( hit->kind == UITREE_SCROLLBAR_NONE || hit->layer_index < 0 )
         return false;
-
-    /* Write the canonical component scroll offset (what emit + CS2 opcodes read).
-     * tree is const-qualified for the read-only hit path; the layer index came
-     * from FindScrollbarAt on this same tree, so mutating it here is sound. */
-    struct UITreeComponent* layer = &tree->components[hit->layer_index];
-    if( layer->component_id < 0 )
+    if( (uint32_t)hit->layer_index >= tree->component_count ||
+        UITree_CompFreed(tree, hit->layer_index) || hit->layer_incarnation == 0 ||
+        UITree_CompIncarnation(tree, hit->layer_index) != hit->layer_incarnation ||
+        UITree_NodeOrAncestorDisplayHidden(tree, hit->layer_index) )
         return false;
 
-    int sx = layer->scroll_x;
-    int sy = layer->scroll_y;
-    int max_x = UITree_ScrollMaxX(layer);
-    int max_y = UITree_ScrollMaxY(layer);
+    /* The hit was collected from this tree. Publish the resulting canonical
+     * offset through the typed setter so a retained emit cannot reuse the old
+     * child translation. */
+    if( UITree_CompComponentId(tree, hit->layer_index) < 0 )
+        return false;
+
+    int sx;
+    int sy;
+    UITree_ScrollGetClamped(tree, hit->layer_index, &sx, &sy);
+    int max_x = UITree_ScrollMaxX(tree, hit->layer_index);
+    int max_y = UITree_ScrollMaxY(tree, hit->layer_index);
     int const delta = step > 0 ? step : UITREE_SCROLLBAR_ARROW_DELTA;
 
     switch( hit->kind )
@@ -634,14 +757,14 @@ UITree_ScrollbarHandle(
     case UITREE_SCROLLBAR_V_TRACK:
         if( action != UITREE_SCROLLBAR_ACTION_GRIP_DRAG )
             return false;
-        if( !scrollbar_apply_vertical_grip(layer, hit, py, max_y, &sy) )
+        if( !scrollbar_apply_vertical_grip(tree, hit->layer_index, hit, py, max_y, &sy) )
             return false;
         break;
     case UITREE_SCROLLBAR_H_GRIP:
     case UITREE_SCROLLBAR_H_TRACK:
         if( action != UITREE_SCROLLBAR_ACTION_GRIP_DRAG )
             return false;
-        if( !scrollbar_apply_horizontal_grip(layer, hit, px, max_x, &sx) )
+        if( !scrollbar_apply_horizontal_grip(tree, hit->layer_index, hit, px, max_x, &sx) )
             return false;
         break;
     default:
@@ -656,9 +779,7 @@ UITree_ScrollbarHandle(
         sx = max_x;
     if( sy > max_y )
         sy = max_y;
-    layer->scroll_x = sx;
-    layer->scroll_y = sy;
-    return true;
+    return UITree_SetScrollPosAt(tree, hit->layer_index, sx, sy);
 }
 
 bool

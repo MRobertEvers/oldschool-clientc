@@ -1,0 +1,6 @@
+type	id	name	home_folder	home_file	confidence	reason
+inv	0	inv_0	interface_chrome	chrome.inv	low	used only by interface_320 build
+inv	93	inv_93	general	general.inv	medium	player inventory; used by many features
+inv	95	inv_95	interface_bank	bank.inv	medium	bank inventory; used by ssc build
+inv	134	inv_134	general	general.inv	low	interface build users only
+inv	149	inv_149	general	general.inv	low	17 interfaces use it; near shops

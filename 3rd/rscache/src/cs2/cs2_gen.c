@@ -1,8 +1,10 @@
 #include "cs2_gen.h"
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
 #include <assert.h>
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,14 +75,13 @@ cs2_put_int(struct cs2_writer* writer, int value)
 static void
 cs2_put_cache_string(struct cs2_writer* writer, const char* text)
 {
-    if( !text )
-        return;
+    assert(text);
     char stack_buffer[1024];
     char* buffer = stack_buffer;
     int needed = RSCache_Cp1252ToUtf8(text, stack_buffer, (int)sizeof(stack_buffer));
     if( needed >= (int)sizeof(stack_buffer) )
     {
-        buffer = (char*)malloc((size_t)needed + 1);
+        buffer = (char*)RSCACHE_MALLOC((size_t)needed + 1);
         if( !buffer )
         {
             cs2_gen_fail(writer, "out of memory converting a string constant");
@@ -88,16 +89,55 @@ cs2_put_cache_string(struct cs2_writer* writer, const char* text)
         }
         RSCache_Cp1252ToUtf8(text, buffer, needed + 1);
     }
-    /* Quote the two bytes that delimit source strings. The compiler removes
-     * these escapes before converting the text back to cache bytes. */
-    for( const char* cursor = buffer; *cursor; cursor++ )
+    /* A '<' this constant never closes is text, not markup or interpolation:
+     * 243's template strings split one tag across several join pieces
+     * (`"<long_0="`, an expression, `">"`), and a comparison inside a tag
+     * (`<cond,long_0<100000,...>`) leaves one open. Unescaped, the compiler's
+     * string scan counts it and reads to the end of the file. Matched as a
+     * stack, so only the '<' left open is escaped; every string whose brackets
+     * close prints exactly as before. */
+    int length = (int)strlen(buffer);
+    int open_stack[64];
+    int open_count = 0;
+    bool open_overflow = false;
+    char* unmatched = (char*)RSCACHE_MALLOC((size_t)length + 1);
+    if( !unmatched )
     {
-        if( *cursor == '"' || *cursor == '\\' )
-            RSCache_CS2_StrBufAppendChar(writer->out, '\\');
-        RSCache_CS2_StrBufAppendChar(writer->out, *cursor);
+        cs2_gen_fail(writer, "out of memory converting a string constant");
+        if( buffer != stack_buffer )
+            RSCACHE_FREE(buffer);
+        return;
     }
+    memset(unmatched, 0, (size_t)length + 1);
+    for( int i = 0; i < length; i++ )
+    {
+        if( buffer[i] == '<' )
+        {
+            if( open_count < (int)(sizeof(open_stack) / sizeof(open_stack[0])) )
+                open_stack[open_count++] = i;
+            else
+                open_overflow = true;
+        }
+        else if( buffer[i] == '>' && open_count > 0 )
+            open_count--;
+    }
+    for( int i = 0; i < open_count; i++ )
+        unmatched[open_stack[i]] = 1;
+    if( open_overflow )
+        cs2_gen_fail(writer, "a string constant nests '<' more than 64 deep");
+    /* Quote the bytes that delimit source strings, and the open '<'. The
+     * compiler removes these escapes before converting the text back to cache
+     * bytes. */
+    for( int i = 0; i < length; i++ )
+    {
+        char ch = buffer[i];
+        if( ch == '"' || ch == '\\' || unmatched[i] )
+            RSCache_CS2_StrBufAppendChar(writer->out, '\\');
+        RSCache_CS2_StrBufAppendChar(writer->out, ch);
+    }
+    RSCACHE_FREE(unmatched);
     if( buffer != stack_buffer )
-        free(buffer);
+        RSCACHE_FREE(buffer);
 }
 
 static void
@@ -134,8 +174,7 @@ cs2_variable_literal(struct cs2_writer* writer, struct RSCache_CS2_Variable* var
      * that the compiler could not read back. The bank it lives in is known even
      * when the type is not, and that is what `int` and `string` name. */
     if( typing->type == RSCACHE_CS2_TYPE_NONE )
-        return RSCache_CS2_VarStackType(variable->kind) == RSCACHE_CS2_STACK_STRING ? "string"
-                                                                                   : "int";
+        return RSCache_CS2_StackTypeLiteral(RSCache_CS2_VarStackType(variable->kind));
     return RSCache_CS2_TypeLiteral(typing->type);
 }
 
@@ -143,17 +182,121 @@ cs2_variable_literal(struct cs2_writer* writer, struct RSCache_CS2_Variable* var
  * Variables
  * ---------------------------------------------------------------------- */
 
+/**
+ * The array a string local holds, or NULL.
+ *
+ * An array lives in a string local: DEFINE_ARRAY parks its handle there and the
+ * element opcodes reach it through that slot. Where the script moves the handle
+ * itself — passes it to a proc, takes it back from one, stores an
+ * `array_create` — the bytecode reads and writes the string local, so the IR
+ * has a string variable on the same slot as the array. Printing that as
+ * `$string0` beside `$intarray0` gave one variable two names; it prints as the
+ * array. The compiler puts every array local in the string bank, so the name
+ * compiles back to the same PUSH/POP_STRING_LOCAL.
+ */
+static struct RSCache_CS2_Variable*
+cs2_array_of_string_local(struct cs2_writer* writer, struct RSCache_CS2_Variable* variable)
+{
+    if( variable->kind != RSCACHE_CS2_VAR_STRING || !writer->function ||
+        !RSCache_CS2_FunctionIsArraySlot(writer->function, variable->id) )
+        return NULL;
+    return RSCache_CS2_VarIntern(
+        writer->fs, RSCACHE_CS2_VAR_ARRAY, writer->function->id, variable->id);
+}
+
+/** `def_`/signature type of a local: `intarray` for one holding an array. */
+static void
+cs2_write_local_type(struct cs2_writer* writer, struct RSCache_CS2_Variable* variable)
+{
+    struct RSCache_CS2_Variable* array = cs2_array_of_string_local(writer, variable);
+    if( array )
+        variable = array;
+    cs2_put(writer, cs2_variable_literal(writer, variable));
+    if( variable->kind == RSCACHE_CS2_VAR_ARRAY )
+        cs2_put(writer, "array");
+}
+
+/** True for a spelling the compiler reads as a numbered global (`varbit542`). */
+static bool
+cs2_is_numbered_global(const char* name)
+{
+    static const char* const PREFIXES[] = {
+        "varclansetting", "varcstring", "varclong", "varclan", "varcint", "varbit",
+        "varlong", "var",
+    };
+    for( size_t i = 0; i < sizeof(PREFIXES) / sizeof(PREFIXES[0]); i++ )
+    {
+        size_t length = strlen(PREFIXES[i]);
+        if( strncmp(name, PREFIXES[i], length) != 0 || !name[length] )
+            continue;
+        const char* c = name + length;
+        while( isdigit((unsigned char)*c) )
+            c++;
+        if( !*c )
+            return true;
+    }
+    return false;
+}
+
+/** A global variable's name from the tables, or NULL to print it numbered. */
+static const char*
+cs2_global_name(struct cs2_writer* writer, struct RSCache_CS2_Variable* variable)
+{
+    enum RSCache_CS2_NameTable table;
+    switch( variable->kind )
+    {
+    case RSCACHE_CS2_VAR_VARP:
+        table = RSCACHE_CS2_NAMES_VARP;
+        break;
+    case RSCACHE_CS2_VAR_VARBIT:
+        table = RSCACHE_CS2_NAMES_VARBIT;
+        break;
+    case RSCACHE_CS2_VAR_VARCINT:
+        table = RSCACHE_CS2_NAMES_VARCINT;
+        break;
+    case RSCACHE_CS2_VAR_VARCSTRING:
+        table = RSCACHE_CS2_NAMES_VARCSTRING;
+        break;
+    case RSCACHE_CS2_VAR_VARCLONG:
+        table = RSCACHE_CS2_NAMES_VARCLONG;
+        break;
+    case RSCACHE_CS2_VAR_VARPLONG:
+        table = RSCACHE_CS2_NAMES_VARPLONG;
+        break;
+    default:
+        return NULL;
+    }
+    const char* name = writer->names ? RSCache_CS2_NamesLookup(writer->names, table, variable->id)
+                                     : NULL;
+    /* A name that reads as a different numbered global would compile to it. */
+    if( !name || cs2_is_numbered_global(name) )
+        return NULL;
+    return name;
+}
+
 static void
 cs2_write_var_identifier(struct cs2_writer* writer, struct RSCache_CS2_Variable* variable)
 {
+    const char* global_name = cs2_global_name(writer, variable);
+    if( global_name )
+    {
+        cs2_put(writer, global_name);
+        return;
+    }
+    struct RSCache_CS2_Variable* array = cs2_array_of_string_local(writer, variable);
+    if( array )
+        variable = array;
     switch( variable->kind )
     {
     case RSCACHE_CS2_VAR_INT:
     case RSCACHE_CS2_VAR_STRING:
+    case RSCACHE_CS2_VAR_LONG:
     case RSCACHE_CS2_VAR_ARRAY:
     {
         struct RSCache_CS2_Typing* typing = cs2_typing_of_variable(writer, variable);
-        cs2_put(writer, typing->identifier ? typing->identifier : "int");
+        cs2_put(writer, typing->identifier ? typing->identifier
+                                           : (variable->kind == RSCACHE_CS2_VAR_LONG ? "long"
+                                                                                     : "int"));
         if( variable->kind == RSCACHE_CS2_VAR_ARRAY )
             cs2_put(writer, "array");
         cs2_put_int(writer, variable->id);
@@ -176,6 +319,12 @@ cs2_write_var_identifier(struct cs2_writer* writer, struct RSCache_CS2_Variable*
         break;
     case RSCACHE_CS2_VAR_VARCLAN:
         cs2_put(writer, "varclan");
+        break;
+    case RSCACHE_CS2_VAR_VARCLONG:
+        cs2_put(writer, "varclong");
+        break;
+    case RSCACHE_CS2_VAR_VARPLONG:
+        cs2_put(writer, "varlong");
         break;
     default:
         cs2_gen_fail(writer, "an operand-stack slot survived to code generation");
@@ -244,6 +393,15 @@ cs2_write_constant(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
         cs2_put_char(writer, '"');
         return;
     }
+    /* A long literal carries its `L`: the stack it goes on is part of the
+     * value, and `0` would compile as an int push. */
+    if( expr->value.stack_type == RSCACHE_CS2_STACK_LONG )
+    {
+        char text[32];
+        snprintf(text, sizeof(text), "%lldL", (long long)expr->value.long_value);
+        cs2_put(writer, text);
+        return;
+    }
 
     struct RSCache_CS2_Typing* typing =
         RSCache_CS2_TypingsOfElement(&writer->fs->typings, expr);
@@ -285,6 +443,14 @@ cs2_write_operand(
                               : 0;
     bool parenthesise = expr_precedence > op_precedence ||
                         (right_hand_side && op_precedence == expr_precedence);
+    /* Arithmetic outside a calc prints as `calc(...)`, which is already one
+     * operand. `&` and `|` outrank the comparisons, so `(calc($a & 2)) ! 0`
+     * came out — and the compiler reads a leading `(` in a condition as a
+     * grouped condition, which then has no comparison (241 scripts 9991,
+     * 9992). */
+    if( parenthesise && !writer->in_calc && expr->kind == RSCACHE_CS2_EXPR_OPERATION &&
+        RSCache_CS2_CommandCalcInfix(expr->opcode) && RSCache_CS2_CommandBranchInfix(op->opcode) )
+        parenthesise = false;
     if( parenthesise )
         cs2_put_char(writer, '(');
     cs2_write_expr(writer, expr);
@@ -539,8 +705,9 @@ cs2_write_clientscript(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
 static void
 cs2_write_expr(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
 {
-    if( writer->failed || !expr )
+    if( writer->failed )
         return;
+    assert(expr);
     switch( expr->kind )
     {
     case RSCACHE_CS2_EXPR_EVENT_PROPERTY:
@@ -550,6 +717,15 @@ cs2_write_expr(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
         cs2_write_var_access(writer, expr);
         return;
     case RSCACHE_CS2_EXPR_POINTER:
+        /* The array itself, passed as its handle. Spelled like any other use
+         * of the local — `$intarray0` — so a rename reaches it; the compiler
+         * reads an array name without `(index)` as PUSH_STRING_LOCAL. */
+        /* A vartransmit trigger points at a global, and is written bare —
+         * `{varp_awarded_points}` — which is what the hook compiler reads
+         * as a varp; `$varp_awarded_points` would be a local it has never
+         * seen (363 of 241's scripts stayed bytecode on it). */
+        if( !RSCache_CS2_VarIsGlobal(expr->variable->kind) )
+            cs2_put_char(writer, '$');
         cs2_write_var_identifier(writer, expr->variable);
         return;
     case RSCACHE_CS2_EXPR_CONSTANT:
@@ -597,7 +773,7 @@ cs2_write_assignment(struct cs2_writer* writer, struct RSCache_CS2_Insn* insn)
             {
                 /* First write to a local declares it. */
                 cs2_put(writer, "def_");
-                cs2_put(writer, cs2_variable_literal(writer, def->variable));
+                cs2_write_local_type(writer, def->variable);
                 cs2_put_char(writer, ' ');
             }
             cs2_write_var_access(writer, def);
@@ -794,8 +970,9 @@ cs2_write_switch(struct cs2_writer* writer, struct RSCache_CS2_Construct* constr
 static void
 cs2_write_construct(struct cs2_writer* writer, struct RSCache_CS2_Construct* construct)
 {
-    if( writer->failed || !construct )
+    if( writer->failed )
         return;
+    assert(construct);
     switch( construct->kind )
     {
     case RSCACHE_CS2_CONSTRUCT_SEQ:
@@ -828,12 +1005,23 @@ RSCache_CS2_FunctionName(
     char* out,
     int out_capacity)
 {
+    /* A trigger pinned from outside this script — by how the rest of the cache
+     * calls it, or by the tree's decompile settings — beats both the script's own
+     * name and the per-script guess below: a proc that returns nothing reads
+     * exactly like a clientscript from inside, and only its callers can tell. */
+    enum RSCache_CS2_Trigger pinned =
+        names ? RSCache_CS2_NamesScriptTrigger(names, function->id) : RSCACHE_CS2_TRIGGER_NONE;
+
     const char* cache_name = RSCache_CS2_NamesScript(names, function->id);
     if( cache_name )
     {
         struct RSCache_CS2_ScriptName parsed;
         if( RSCache_CS2_ScriptNameParse(cache_name, &fs->arena, &parsed) )
         {
+            if( pinned != RSCACHE_CS2_TRIGGER_NONE &&
+                (parsed.trigger == RSCACHE_CS2_TRIGGER_PROC ||
+                 parsed.trigger == RSCACHE_CS2_TRIGGER_CLIENTSCRIPT) )
+                parsed.trigger = pinned;
             /* Always re-formatted, never echoed: a cache name may be a bare
              * integer that encodes a trigger and a subject, and the source
              * heading wants the `[trigger,name]` form either way. */
@@ -846,7 +1034,9 @@ RSCache_CS2_FunctionName(
         }
     }
 
-    intptr_t trigger = (intptr_t)RSCache_CS2_IntMapGet(&fs->call_triggers, function->id);
+    intptr_t trigger = pinned != RSCACHE_CS2_TRIGGER_NONE
+                           ? (intptr_t)pinned
+                           : (intptr_t)RSCache_CS2_IntMapGet(&fs->call_triggers, function->id);
     if( trigger == 0 )
         trigger = function->return_type_count > 0 ? RSCACHE_CS2_TRIGGER_PROC
                                                   : RSCACHE_CS2_TRIGGER_CLIENTSCRIPT;
@@ -896,6 +1086,7 @@ RSCache_CS2_Generate(
 
     int generated_int_args = 0;
     int generated_string_args = 0;
+    int generated_long_args = 0;
     for( int i = 0; i < function->arguments.count; i++ )
     {
         struct RSCache_CS2_Variable* argument =
@@ -903,13 +1094,16 @@ RSCache_CS2_Generate(
         if( argument->kind == RSCACHE_CS2_VAR_ARRAY ||
             RSCache_CS2_VarStackType(argument->kind) == RSCACHE_CS2_STACK_STRING )
             generated_string_args++;
+        else if( RSCache_CS2_VarStackType(argument->kind) == RSCACHE_CS2_STACK_LONG )
+            generated_long_args++;
         else
             generated_int_args++;
     }
     bool preserve_frame = function->generate_lossless_metadata &&
                           (function->preserve_frame_counts ||
                            generated_int_args != function->original_int_argument_count ||
-                           generated_string_args != function->original_string_argument_count);
+                           generated_string_args != function->original_string_argument_count ||
+                           generated_long_args != function->original_long_argument_count);
     if( preserve_frame )
     {
         cs2_put(&writer, "// @rscache-frame ");
@@ -920,6 +1114,15 @@ RSCache_CS2_Generate(
         cs2_put_int(&writer, function->original_int_argument_count);
         cs2_put_char(&writer, ' ');
         cs2_put_int(&writer, function->original_string_argument_count);
+        /* The long bank's two counts follow only where a frame has one, so a
+         * script without longs keeps its four-number header. */
+        if( function->original_local_long_count || function->original_long_argument_count )
+        {
+            cs2_put_char(&writer, ' ');
+            cs2_put_int(&writer, function->original_local_long_count);
+            cs2_put_char(&writer, ' ');
+            cs2_put_int(&writer, function->original_long_argument_count);
+        }
         cs2_next_line(&writer);
     }
 
@@ -928,10 +1131,18 @@ RSCache_CS2_Generate(
          function->generate_lossless_metadata && returns && i < returns->count;
          i++ )
     {
-        if( !function->return_default_is_int_constant[i] ||
-            RSCache_CS2_TypeStackType(returns->items[i]->type) != RSCACHE_CS2_STACK_INT ||
-            function->return_default_values[i] ==
-                RSCache_CS2_TypeEpilogueDefault(returns->items[i]->type) )
+        /* A long slot's canonical default is 0L; one that pushes anything else
+         * is recorded with its `L`, as a long literal is spelled. */
+        bool long_slot = function->return_default_is_long_constant[i] &&
+                         RSCache_CS2_TypeStackType(returns->items[i]->type) ==
+                             RSCACHE_CS2_STACK_LONG &&
+                         function->return_default_long_values[i] != 0;
+        bool int_slot = function->return_default_is_int_constant[i] &&
+                        RSCache_CS2_TypeStackType(returns->items[i]->type) ==
+                            RSCACHE_CS2_STACK_INT &&
+                        function->return_default_values[i] !=
+                            RSCache_CS2_TypeEpilogueDefault(returns->items[i]->type);
+        if( !long_slot && !int_slot )
             continue;
         if( !wrote_epilogue )
         {
@@ -944,7 +1155,16 @@ RSCache_CS2_Generate(
         }
         cs2_put_int(&writer, i);
         cs2_put_char(&writer, '=');
-        cs2_put_int(&writer, function->return_default_values[i]);
+        if( long_slot )
+        {
+            char text[32];
+            snprintf(text, sizeof(text), "%lldL", (long long)function->return_default_long_values[i]);
+            cs2_put(&writer, text);
+        }
+        else
+        {
+            cs2_put_int(&writer, function->return_default_values[i]);
+        }
     }
     if( wrote_epilogue )
         cs2_next_line(&writer);
@@ -960,9 +1180,7 @@ RSCache_CS2_Generate(
                 cs2_put(&writer, ", ");
             struct RSCache_CS2_Variable* argument =
                 (struct RSCache_CS2_Variable*)function->arguments.items[i];
-            cs2_put(&writer, cs2_variable_literal(&writer, argument));
-            if( argument->kind == RSCACHE_CS2_VAR_ARRAY )
-                cs2_put(&writer, "array");
+            cs2_write_local_type(&writer, argument);
             cs2_put(&writer, " $");
             cs2_write_var_identifier(&writer, argument);
         }

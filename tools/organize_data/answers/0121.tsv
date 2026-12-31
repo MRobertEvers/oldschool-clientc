@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	24471	placeholder_set_twisted_relichunter_t1	stay	-	high	placeholder; no home evidence
+obj	24474	placeholder_set_twisted_relichunter_t2	stay	-	high	placeholder; no home evidence
+obj	24477	placeholder_set_twisted_relichunter_t3	stay	-	high	placeholder; no home evidence
+obj	13965	placeholder_set_unholy_book	stay	-	high	placeholder; no home evidence
+obj	31150	placeholder_set_virtus_armour	stay	-	high	placeholder; no home evidence
+obj	24793	placeholder_severed_leg	stay	-	high	placeholder; no home evidence
+obj	19075	placeholder_sgg	stay	-	high	placeholder; no home evidence
+obj	20076	placeholder_sgs_ornament_kit	stay	-	high	placeholder; no home evidence
+obj	25423	placeholder_shade_bleached_bones	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25431	placeholder_shadekey_gold_black	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25425	placeholder_shadekey_gold_bloodred	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25427	placeholder_shadekey_gold_brown	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25429	placeholder_shadekey_gold_crimson	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25433	placeholder_shadekey_gold_purple	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25477	placeholder_shades_blood_diary	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25483	placeholder_shades_blood_scroll	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25464	placeholder_shades_coffin_black	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25458	placeholder_shades_coffin_broken	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25460	placeholder_shades_coffin_bronze	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25468	placeholder_shades_coffin_gold	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25466	placeholder_shades_coffin_silver	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25462	placeholder_shades_coffin_steel	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25450	placeholder_shades_lock_black	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25444	placeholder_shades_lock_bronze	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25456	placeholder_shades_lock_gold	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25453	placeholder_shades_lock_silver	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25447	placeholder_shades_lock_steel	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25441	placeholder_shades_prayer_boots	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25437	placeholder_shades_prayer_bottom	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25439	placeholder_shades_prayer_helm	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25435	placeholder_shades_prayer_top	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	25475	placeholder_shades_swamp_diary	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+npc	15069	0_50_38_memberfish	skill_fishing	fishing.npc	high	fishing spot; fishing ops and anim
+obj	25480	placeholder_shades_swamp_scroll	minigames/game_mortton	mortton.obj	medium	stem shades; mortton obj file
+obj	16518	placeholder_shadow_maj_seers_note	quests/quest_generalsshadow	generalsshadow.obj	high	stem shadow_maj; declared folder
+obj	16519	placeholder_shadow_maj_severed_leg_inv	quests/quest_generalsshadow	generalsshadow.obj	high	stem shadow_maj; declared folder
+obj	28273	placeholder_shadow_quartz	stay	-	high	placeholder; no home evidence
+obj	17094	placeholder_shaman_robe	stay	-	high	placeholder; no home evidence
+obj	16798	placeholder_shamans_tome	stay	-	high	placeholder; no home evidence
+obj	17222	placeholder_shantay_pass	stay	-	high	placeholder; no home evidence
+obj	15469	placeholder_shark	stay	-	high	placeholder; no home evidence
+obj	30901	placeholder_shark_lure	stay	-	high	placeholder; no home evidence
+obj	34067	placeholder_shark_lure_pack	stay	-	high	placeholder; no home evidence
+obj	18282	placeholder_sharp_ring	stay	-	high	placeholder; no home evidence
+obj	18438	placeholder_shayzien_body_1	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18443	placeholder_shayzien_body_2	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18448	placeholder_shayzien_body_3	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18453	placeholder_shayzien_body_4	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18458	placeholder_shayzien_body_5	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18435	placeholder_shayzien_boots_1	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18440	placeholder_shayzien_boots_2	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18445	placeholder_shayzien_boots_3	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18450	placeholder_shayzien_boots_4	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18455	placeholder_shayzien_boots_5	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18434	placeholder_shayzien_gloves_1	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18439	placeholder_shayzien_gloves_2	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18444	placeholder_shayzien_gloves_3	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18449	placeholder_shayzien_gloves_4	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18454	placeholder_shayzien_gloves_5	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18436	placeholder_shayzien_helm_1	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18441	placeholder_shayzien_helm_2	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18446	placeholder_shayzien_helm_3	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18451	placeholder_shayzien_helm_4	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18456	placeholder_shayzien_helm_5	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18437	placeholder_shayzien_legs_1	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18442	placeholder_shayzien_legs_2	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18447	placeholder_shayzien_legs_3	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18452	placeholder_shayzien_legs_4	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18457	placeholder_shayzien_legs_5	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	25828	placeholder_shayzien_lizardkicker	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+loc	32659	tob_surface_castle_entrance	areas/area_meiyerditch	meiyerditch.loc	medium	placed meiyerditch; entrance maplink
+obj	18459	placeholder_shayzien_medpack	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	18466	placeholder_shayzien_meeting_note	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	25830	placeholder_shayzien_notes	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	25832	placeholder_shayzien_war_scroll	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	25707	placeholder_shayzienquest_note	areas/area_shayzien	shayzien.obj	medium	stem shayzien; area folder
+obj	16272	placeholder_shears	stay	-	high	placeholder; no home evidence
+obj	18872	placeholder_shellpoint_blue	stay	-	high	placeholder; no home evidence
+obj	18869	placeholder_shellpoint_swamp	stay	-	high	placeholder; no home evidence
+obj	18871	placeholder_shellpoint_yellow	stay	-	high	placeholder; no home evidence
+obj	18867	placeholder_shellround_blue	stay	-	high	placeholder; no home evidence
+obj	18868	placeholder_shellround_orange	stay	-	high	placeholder; no home evidence
+obj	18864	placeholder_shellround_swamp	stay	-	high	placeholder; no home evidence
+obj	18866	placeholder_shellround_yellow	stay	-	high	placeholder; no home evidence
+obj	34480	placeholder_shepard_choco_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34552	placeholder_shepard_choco_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34482	placeholder_shepard_merle_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34554	placeholder_shepard_merle_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34484	placeholder_shepard_toasted_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34556	placeholder_shepard_toasted_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34486	placeholder_shiba_tan_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34558	placeholder_shiba_tan_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34490	placeholder_shiba_toasted_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34562	placeholder_shiba_toasted_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34488	placeholder_shiba_white_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34560	placeholder_shiba_white_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	18031	placeholder_shiloshipticket	areas/area_shilo	shilo.obj	medium	shilo ship ticket
+obj	23302	placeholder_shoulder_parrot	stay	-	high	placeholder; no home evidence
+obj	15440	placeholder_shrimp	stay	-	high	placeholder; no home evidence
+obj	17001	placeholder_sickle_mould	stay	-	high	placeholder; no home evidence
+obj	33668	placeholder_sickly_maggot_egg	stay	-	high	placeholder; no home evidence
+obj	14296	placeholder_silk	stay	-	high	placeholder; no home evidence
+obj	13889	placeholder_silver_bar	stay	-	high	placeholder; no home evidence
+obj	17126	placeholder_silver_dust	stay	-	high	placeholder; no home evidence
+obj	16236	placeholder_silver_ore	stay	-	high	placeholder; no home evidence
+obj	17752	placeholder_silverlight_key_2	quests/quest_demon	demon.obj	medium	silverlight keys; demon slayer quest
+obj	17753	placeholder_silverlight_key_1	quests/quest_demon	demon.obj	medium	silverlight keys; demon slayer quest
+obj	17754	placeholder_silverlight_key_3	quests/quest_demon	demon.obj	medium	silverlight keys; demon slayer quest
+inv	391	royal_generalstore	shop/miscellania_and_etceteria_dungeon	miscellanian_general_store.inv	medium	single script folder; royal general store
+obj	22495	placeholder_sinhaza_shroud_tier1	stay	-	high	placeholder; no home evidence
+obj	22497	placeholder_sinhaza_shroud_tier2	stay	-	high	placeholder; no home evidence
+obj	22499	placeholder_sinhaza_shroud_tier3	stay	-	high	placeholder; no home evidence
+obj	22501	placeholder_sinhaza_shroud_tier4	stay	-	high	placeholder; no home evidence
+obj	22503	placeholder_sinhaza_shroud_tier5	stay	-	high	placeholder; no home evidence
+obj	14619	placeholder_sinister_key	stay	-	high	placeholder; no home evidence
+obj	15231	placeholder_sito_foil	stay	-	high	placeholder; no home evidence
+obj	17076	placeholder_skavidmap	quests/quest_itwatchtower	itwatchtower.obj	low	skavid map; watchtower quest
+obj	22008	placeholder_skeletal_visage	stay	-	high	placeholder; no home evidence
+obj	19477	placeholder_skillcape_ad	stay	-	high	placeholder; no home evidence
+obj	14280	placeholder_skillcape_ad_hood	stay	-	high	placeholder; no home evidence
+obj	14279	placeholder_skillcape_ad_trimmed	stay	-	high	placeholder; no home evidence
+obj	20763	placeholder_skillcape_ardy_hood_firecape	stay	-	high	placeholder; no home evidence
+obj	18104	placeholder_skillcape_cabbage	stay	-	high	placeholder; no home evidence
+obj	14231	placeholder_skillcape_hitpoints	stay	-	high	placeholder; no home evidence
+obj	14233	placeholder_skillcape_hitpoints_hood	stay	-	high	placeholder; no home evidence
+obj	14291	placeholder_skillcape_max_anma	stay	-	high	placeholder; no home evidence
+obj	21917	placeholder_skillcape_max_assembler_broken	stay	-	high	placeholder; no home evidence
+obj	27364	placeholder_skillcape_max_assembler_masori	stay	-	high	placeholder; no home evidence
+obj	27362	placeholder_skillcape_max_assembler_masori_broken	stay	-	high	placeholder; no home evidence
+obj	28903	placeholder_skillcape_max_dizanas	stay	-	high	placeholder; no home evidence
+obj	20448	placeholder_skillcape_max_firecape_broken	stay	-	high	placeholder; no home evidence
+obj	21785	placeholder_skillcape_max_guthix2	stay	-	high	placeholder; no home evidence
+obj	24243	placeholder_skillcape_max_guthix2_broken	stay	-	high	placeholder; no home evidence
+obj	14292	placeholder_skillcape_max_hood_anma	stay	-	high	placeholder; no home evidence
+obj	27367	placeholder_skillcape_max_hood_assembler_masori	stay	-	high	placeholder; no home evidence
+obj	28905	placeholder_skillcape_max_hood_dizanas	stay	-	high	placeholder; no home evidence
+obj	21787	placeholder_skillcape_max_hood_guthix2	stay	-	high	placeholder; no home evidence
+obj	24858	placeholder_skillcape_max_hood_mythical	stay	-	high	placeholder; no home evidence
+obj	21779	placeholder_skillcape_max_hood_saradomin2	stay	-	high	placeholder; no home evidence
+obj	21783	placeholder_skillcape_max_hood_zamorak2	stay	-	high	placeholder; no home evidence
+obj	34628	placeholder_skillcape_max_hood_zaros	stay	-	high	placeholder; no home evidence
+obj	21286	placeholder_skillcape_max_infernalcape	stay	-	high	placeholder; no home evidence
+obj	21290	placeholder_skillcape_max_infernalcape_broken	stay	-	high	placeholder; no home evidence
+obj	33497	placeholder_skillcape_max_infernalcape_trouver_broken	stay	-	high	placeholder; no home evidence
+obj	33499	placeholder_skillcape_max_infernalcape_trouver_mangled	stay	-	high	placeholder; no home evidence
+obj	24856	placeholder_skillcape_max_mythical	stay	-	high	placeholder; no home evidence
+loc	53442	luc2_dwt_jailbars_outer_gate_open	quests/quest_whileguthixsleeps	wgs.loc	medium	wgs script; jail gate pair
+obj	21777	placeholder_skillcape_max_saradomin2	stay	-	high	placeholder; no home evidence
+obj	24239	placeholder_skillcape_max_saradomin2_broken	stay	-	high	placeholder; no home evidence
+obj	21781	placeholder_skillcape_max_zamorak2	stay	-	high	placeholder; no home evidence
+obj	24247	placeholder_skillcape_max_zamorak2_broken	stay	-	high	placeholder; no home evidence
+obj	34626	placeholder_skillcape_max_zaros	stay	-	high	placeholder; no home evidence
+obj	34630	placeholder_skillcape_max_zaros_broken	stay	-	high	placeholder; no home evidence
+obj	14276	placeholder_skillcape_qp	stay	-	high	placeholder; no home evidence
+obj	14277	placeholder_skillcape_qp_hood	stay	-	high	placeholder; no home evidence
+obj	14278	placeholder_skillcape_qp_trimmed	stay	-	high	placeholder; no home evidence
+obj	14227	placeholder_skillcape_runecrafting_hood	stay	-	high	placeholder; no home evidence
+obj	31289	placeholder_skillcape_sailing	stay	-	high	placeholder; no home evidence
+obj	31293	placeholder_skillcape_sailing_hood	stay	-	high	placeholder; no home evidence
+obj	31291	placeholder_skillcape_sailing_trimmed	stay	-	high	placeholder; no home evidence
+obj	20660	placeholder_skillpetagility	skill_agility	agility.obj	medium	skill pet; agility
+obj	20662	placeholder_skillpetfarming	skill_farming	farming.obj	medium	skill pet; farming
+obj	24556	placeholder_skillpetfarming_crystal	skill_farming	farming.obj	medium	skill pet; farming
+obj	24558	placeholder_skillpetfarming_dragon	skill_farming	farming.obj	medium	skill pet; farming
+obj	24560	placeholder_skillpetfarming_herb	skill_farming	farming.obj	medium	skill pet; farming
+obj	24562	placeholder_skillpetfarming_lily	skill_farming	farming.obj	medium	skill pet; farming
+obj	24564	placeholder_skillpetfarming_redwood	skill_farming	farming.obj	medium	skill pet; farming
+obj	15340	placeholder_skillpetfish	skill_fishing	fishing.obj	medium	skill pet; fishing
+obj	25601	placeholder_skillpetfish_tempoross	minigames/minigame_tempoross	tempoross.obj	medium	tempoross pet; declared folder
+obj	15345	placeholder_skillpethunter_black	skill_hunter	hunter.obj	medium	skill pet; hunter
+obj	15346	placeholder_skillpethunter_gold	skill_hunter	hunter.obj	medium	skill pet; hunter
+obj	15344	placeholder_skillpethunter_grey	skill_hunter	hunter.obj	medium	skill pet; hunter
+obj	15343	placeholder_skillpethunter_red	skill_hunter	hunter.obj	medium	skill pet; hunter
+obj	15341	placeholder_skillpetmining	skill_mining	mining.obj	medium	skill pet; mining
+obj	20668	placeholder_skillpetrunecrafting_air	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20690	placeholder_skillpetrunecrafting_astral	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20692	placeholder_skillpetrunecrafting_blood	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20676	placeholder_skillpetrunecrafting_body	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20680	placeholder_skillpetrunecrafting_chaos	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20678	placeholder_skillpetrunecrafting_cosmic	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20686	placeholder_skillpetrunecrafting_death	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20674	placeholder_skillpetrunecrafting_earth	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20666	placeholder_skillpetrunecrafting_fire	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	26900	placeholder_skillpetrunecrafting_gotr	minigames/minigame_gotr	gotr.obj	medium	gotr pet; declared folder
+obj	20684	placeholder_skillpetrunecrafting_law	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20670	placeholder_skillpetrunecrafting_mind	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20682	placeholder_skillpetrunecrafting_nature	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20688	placeholder_skillpetrunecrafting_soul	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	20672	placeholder_skillpetrunecrafting_water	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	21991	placeholder_skillpetrunecrafting_wrath	skill_runecraft	runecraft.obj	medium	skill pet; runecrafting
+obj	31284	placeholder_skillpetsailing	sailing	sailing.obj	medium	skill pet; sailing
+obj	20664	placeholder_skillpetthieving	skill_thieving	thieving.obj	medium	skill pet; thieving
+obj	24848	placeholder_skillpetthieving_panda	skill_thieving	thieving.obj	medium	skill pet; thieving
+obj	24850	placeholder_skillpetthieving_tanuki	skill_thieving	thieving.obj	medium	skill pet; thieving
+obj	15342	placeholder_skillpetwc	skill_woodcutting	woodcutting.obj	medium	skill pet; woodcutting
+obj	17060	placeholder_skinpaste	stay	-	high	placeholder; no home evidence
+obj	21274	placeholder_skotizopet	minigames/minigame_skotizo	skotizo.obj	medium	skotizo pet
+obj	14301	placeholder_skull	stay	-	high	placeholder; no home evidence
+obj	17214	placeholder_slave_boots	stay	-	high	placeholder; no home evidence
+obj	17213	placeholder_slave_robe	stay	-	high	placeholder; no home evidence
+obj	17212	placeholder_slave_shirt	stay	-	high	placeholder; no home evidence
+obj	14039	placeholder_slayer_bag_of_salt	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14009	placeholder_slayer_broad_arrowhead	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14038	placeholder_slayer_broad_arrows	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14010	placeholder_slayer_broad_bolt	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21317	placeholder_slayer_broad_bolt_amethyst	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14011	placeholder_slayer_broad_bolt_unfinished	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14012	placeholder_slayer_cave_diary	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21258	placeholder_slayer_enchantment	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21272	placeholder_slayer_eternal_gem	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14041	placeholder_slayer_facemask	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14019	placeholder_slayer_fungicide	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14035	placeholder_slayer_gem	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	29817	placeholder_slayer_helm_araxyte	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+npc	1073	soulbane_hope_monst2	quests/quest_soulsbane	soulsbane.npc	high	soulbane_hope_monst family; soulsbane script
+obj	19640	placeholder_slayer_helm_black	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	19644	placeholder_slayer_helm_green	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	33067	placeholder_slayer_helm_hooded	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	23074	placeholder_slayer_helm_hydra	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14003	placeholder_slayer_helm_i	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	29819	placeholder_slayer_helm_i_araxyte	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	19642	placeholder_slayer_helm_i_black	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	19646	placeholder_slayer_helm_i_green	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	33069	placeholder_slayer_helm_i_hooded	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	23076	placeholder_slayer_helm_i_hydra	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	25901	placeholder_slayer_helm_i_jad	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	19650	placeholder_slayer_helm_i_red	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21891	placeholder_slayer_helm_i_turquoise	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	24445	placeholder_slayer_helm_i_twisted	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	25907	placeholder_slayer_helm_i_verzik	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	25913	placeholder_slayer_helm_i_zuk	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	25899	placeholder_slayer_helm_jad	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	19648	placeholder_slayer_helm_red	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21889	placeholder_slayer_helm_turquoise	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	24371	placeholder_slayer_helm_twisted	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	25905	placeholder_slayer_helm_verzik	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	25911	placeholder_slayer_helm_zuk	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14017	placeholder_slayer_herb_sack	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	33136	placeholder_slayer_herb_sack_silk	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14031	placeholder_slayer_icy_water	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	24943	placeholder_slayer_reinforced_goggles	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14008	placeholder_slayer_ring_8	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21441	placeholder_slayer_ring_1	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21269	placeholder_slayer_ring_eternal	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14040	placeholder_slayer_rock_hammer	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21755	placeholder_slayer_rock_thrownhammer	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	21725	placeholder_slayer_roof_key	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	33134	placeholder_slayer_spider_silk	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	14018	placeholder_slayer_spray_pump_10	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	23491	placeholder_slayer_wilderness_key	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+obj	19167	placeholder_slayers_respite	skill_slayer	slayer.obj	medium	stem slayer; skill folder
+loc	7648	jangerberry_bush_3_diseased	skill_farming	farming.loc	high	farming bush patch crop
+obj	22432	placeholder_slepe_bloody_bracer	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	22417	placeholder_slepe_book_sister1	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	22419	placeholder_slepe_book_sister2	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	22421	placeholder_slepe_book_sister3	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder

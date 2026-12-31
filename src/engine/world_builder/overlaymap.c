@@ -1,12 +1,15 @@
 #include "overlaymap.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
-static inline void
-init_tile(struct OverlaymapTile* tile)
+void
+overlaymap_tile_init(struct OverlaymapTile* tile)
 {
+    assert(tile);
+    tile->active = false;
     tile->minimap_rgb_color = -1;
     tile->rgb_color = -1;
     tile->secondary_rgb_color = -1;
@@ -21,9 +24,12 @@ overlaymap_coord_idx(
     int z,
     int level)
 {
-    assert(x >= 0 && x < overlaymap->width);
-    assert(z >= 0 && z < overlaymap->height);
-    assert(level >= 0 && level < overlaymap->levels);
+    assert(x >= 0);
+    assert(x < overlaymap->width);
+    assert(z >= 0);
+    assert(z < overlaymap->height);
+    assert(level >= 0);
+    assert(level < overlaymap->levels);
     return x + z * overlaymap->width + level * overlaymap->width * overlaymap->height;
 }
 
@@ -33,79 +39,85 @@ overlaymap_new(
     int height,
     int levels)
 {
-    struct Overlaymap* overlaymap = malloc(sizeof(struct Overlaymap));
+    struct Overlaymap* overlaymap = ToriMem_Alloc(ToriMem_Scene(), sizeof(struct Overlaymap));
+    assert(overlaymap);
     memset(overlaymap, 0, sizeof(struct Overlaymap));
-
-    overlaymap->tiles = malloc(width * height * levels * sizeof(struct OverlaymapTile));
-    memset(overlaymap->tiles, 0, width * height * levels * sizeof(struct OverlaymapTile));
-    for( int i = 0; i < width * height * levels; i++ )
-        init_tile(&overlaymap->tiles[i]);
-
+    overlaymap->ids = ToriMem_Calloc(ToriMem_Scene(), (size_t)(width * height * levels), sizeof(uint16_t));
+    assert(overlaymap->ids);
     overlaymap->width = width;
     overlaymap->height = height;
     overlaymap->levels = levels;
-
     return overlaymap;
 }
 
 void
 overlaymap_free(struct Overlaymap* overlaymap)
 {
-    free(overlaymap->tiles);
-    free(overlaymap);
+    if( !overlaymap )
+        return;
+    ToriMem_Free(ToriMem_Scene(), overlaymap->ids);
+    ToriMem_Free(ToriMem_Scene(), overlaymap->kept);
+    ToriMem_Free(ToriMem_Scene(), overlaymap);
 }
 
 void
-overlaymap_set_tile_minimap(
+overlaymap_set_overlay(
     struct Overlaymap* overlaymap,
     int x,
     int z,
     int level,
-    uint32_t minimap_rgb_color)
+    int overlay_id)
 {
-    int idx = overlaymap_coord_idx(overlaymap, x, z, level);
-    struct OverlaymapTile* tile = &overlaymap->tiles[idx];
-    tile->active = true;
-    tile->minimap_rgb_color = minimap_rgb_color;
+    assert(overlaymap);
+    assert(overlay_id >= 0);
+    assert(overlay_id < 0xFFFF);
+    overlaymap->ids[overlaymap_coord_idx(overlaymap, x, z, level)] = (uint16_t)(overlay_id + 1);
 }
 
-void
-overlaymap_set_tile_rgb(
-    struct Overlaymap* overlaymap,
-    int x,
-    int z,
-    int level,
-    uint32_t rgb_color)
-{
-    int idx = overlaymap_coord_idx(overlaymap, x, z, level);
-    struct OverlaymapTile* tile = &overlaymap->tiles[idx];
-    tile->active = true;
-    tile->rgb_color = rgb_color;
-}
-
-void
-overlaymap_set_tile_texture(
-    struct Overlaymap* overlaymap,
-    int x,
-    int z,
-    int level,
-    int16_t texture_id,
-    uint16_t texture_avg_hsl16)
-{
-    int idx = overlaymap_coord_idx(overlaymap, x, z, level);
-    struct OverlaymapTile* tile = &overlaymap->tiles[idx];
-    tile->active = true;
-    tile->texture_id = texture_id;
-    tile->texture_avg_hsl16 = texture_avg_hsl16;
-}
-
-struct OverlaymapTile*
-overlaymap_get_tile(
+int
+overlaymap_overlay(
     struct Overlaymap* overlaymap,
     int x,
     int z,
     int level)
 {
-    int idx = overlaymap_coord_idx(overlaymap, x, z, level);
-    return &overlaymap->tiles[idx];
+    assert(overlaymap);
+    return (int)overlaymap->ids[overlaymap_coord_idx(overlaymap, x, z, level)] - 1;
+}
+
+void
+overlaymap_keep(
+    struct Overlaymap* overlaymap,
+    int overlay_id,
+    struct OverlaymapTile const* tile)
+{
+    assert(overlaymap);
+    assert(overlay_id >= 0);
+    assert(tile);
+    assert(tile->active);
+    if( overlay_id >= overlaymap->kept_count )
+    {
+        int const count = overlay_id + 32;
+
+        overlaymap->kept = ToriMem_Realloc(
+            ToriMem_Scene(), overlaymap->kept, (size_t)count * sizeof(*overlaymap->kept));
+        assert(overlaymap->kept);
+        memset(
+            overlaymap->kept + overlaymap->kept_count,
+            0,
+            (size_t)(count - overlaymap->kept_count) * sizeof(*overlaymap->kept));
+        overlaymap->kept_count = count;
+    }
+    overlaymap->kept[overlay_id] = *tile;
+}
+
+struct OverlaymapTile const*
+overlaymap_kept(
+    struct Overlaymap const* overlaymap,
+    int overlay_id)
+{
+    assert(overlaymap);
+    return overlay_id < overlaymap->kept_count && overlaymap->kept[overlay_id].active
+               ? &overlaymap->kept[overlay_id]
+               : NULL;
 }

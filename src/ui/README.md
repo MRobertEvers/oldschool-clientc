@@ -2,7 +2,7 @@
 
 > For the end-to-end live pipeline (load → layout → emit → input → CS2 scripts),
 > the per-frame ordering rules, and the catalogue of bugs that were fixed along
-> the way, see [docs/UI_RENDERER_ARCHITECTURE.md](../../docs/UI_RENDERER_ARCHITECTURE.md).
+> the way, see [docs/archive/2026-07/UI_RENDERER_ARCHITECTURE.md](../../docs/archive/2026-07/UI_RENDERER_ARCHITECTURE.md).
 > This file is the module reference for `src/ui/` and the RevConfig bake path.
 
 UITree is a flat array of linked nodes representing RS interface widgets and
@@ -95,8 +95,8 @@ around (and under) those packs.
 | `*_ui.ini` | `[component:]`, `[layout:]`, `[inv:]` |
 | `*_cache.ini` | `[sprite:]`, `[font:]` archive bindings (dat2 `archive_id=`, or dat1 jagfile `filename=`/`format=`/`font_name=`) |
 
-Examples: `v0/osrs/revconfig/configs/rev_245_2/rev_osrs_ui.ini`,
-`rev_osrs_ui_cache.ini`, `v1/revs/configs/ui_min.ini`.
+Examples: `revconfig/osrs_static/client_revconfig_osrs_static_ui.ini`,
+`client_revconfig_osrs_static.ini`.
 
 Parser lives under `src/revconfig/`. The modern bake path is
 `src/engine/uitree_builder/`. (Legacy: `v0/osrs/revconfig/uitree_load.c` applied
@@ -380,7 +380,7 @@ trees handle those).
 | `WORLD` / `MINIMAP` / `COMPASS` | Filled by `EmitFill`; Soft3D stubs ignore 2D placeholders |
 
 `main.c` demo path: open interface → live SDL present (`UITree_EmitWalk` →
-Soft3D frame → `PlatformSDL2_Present`); optional `--bmp`.
+Soft3D frame → `PlatformWindow_Present`); optional `--bmp`.
 
 ---
 

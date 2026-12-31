@@ -165,7 +165,7 @@ test_apply_full_partial(void)
     int const src = InvManager_ResolveSource(&mgr, INV_MANAGER_SOURCE_NAME_BACKPACK);
     (void)src;
 
-    int ids[4] = { 1, 2, 0, 4 };
+    int ids[4] = { 1, 2, INV_MANAGER_EMPTY_OBJ_ID, 4 };
     int counts[4] = { 1, 5, 0, 2 };
     TEST_ASSERT(
         InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BACKPACK, ids, counts, 4),
@@ -184,7 +184,7 @@ test_apply_full_partial(void)
         "slot5 cleared");
 
     int slots[2] = { 2, 5 };
-    int pids[2] = { 99, 0 };
+    int pids[2] = { 99, INV_MANAGER_EMPTY_OBJ_ID };
     int pcounts[2] = { 3, 0 };
     TEST_ASSERT(
         InvManager_ApplyPartial(
@@ -201,6 +201,89 @@ test_apply_full_partial(void)
     InvManager_Free(&mgr);
 }
 
+/*
+ * Which slots still need an icon baked.
+ *
+ * A container is filled by a packet and an icon is baked asynchronously. The
+ * client asks this of every slot of a container that changed and bakes one
+ * for each that says yes (App_InvIconsContinuation). An inventory silently one icon
+ * short looks like a cache problem rather than a want that was never raised,
+ * which is why the predicate matters more than its line suggests.
+ */
+static int
+container_wants_icon(
+    struct InvManager* mgr,
+    int container_id)
+{
+    struct InvContainer const* c = InvManager_FindContainer(mgr, container_id);
+    for( int s = 0; c && s < c->slot_count; s++ )
+        if( InvManager_SlotWantsIcon(&c->slots[s]) )
+            return 1;
+    return 0;
+}
+
+static void
+test_slot_wants_icon(void)
+{
+    printf("TEST: unbaked icons\n");
+
+    struct InvManager mgr;
+    struct InvSlot item = { 0 };
+    struct InvSlot empty = { 0 };
+    struct InvContainer* container;
+
+    InvManager_Init(&mgr);
+    InvManager_EnsureContainer(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 28, "Backpack");
+    TEST_ASSERT(
+        !container_wants_icon(&mgr, INV_MANAGER_CONTAINER_BACKPACK), "an empty container wants no icons");
+
+    /* An item arrives with no scene id: that is the whole point. */
+    item.obj_id = 4151;
+    item.obj_count = 1;
+    item.scene_id = INV_MANAGER_NO_SCENE_ID;
+    TEST_ASSERT(InvManager_SlotWantsIcon(&item), "a fresh item does not want an icon");
+    InvManager_SetSlot(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 0, &item);
+    TEST_ASSERT(
+        container_wants_icon(&mgr, INV_MANAGER_CONTAINER_BACKPACK), "the slot it was set in does not");
+
+    /* Baked. */
+    container = InvManager_GetContainer(&mgr, INV_MANAGER_CONTAINER_BACKPACK);
+    TEST_ASSERT(container != NULL, "the backpack exists");
+    container->slots[0].scene_id = 77;
+    TEST_ASSERT(!InvManager_SlotWantsIcon(&container->slots[0]), "a baked item still wants an icon");
+    /* The FAILED sentinel (every part resident, still no icon) is baked too. */
+    container->slots[0].scene_id = -2;
+    TEST_ASSERT(!InvManager_SlotWantsIcon(&container->slots[0]), "a failed bake asks again");
+
+    /* An EMPTY slot has no icon to bake, and must not raise a want forever --
+     * the empty sentinel with no scene id is every unused slot in every
+     * container, so reading it as "wants an icon" never terminates. */
+    empty.obj_id = INV_MANAGER_EMPTY_OBJ_ID;
+    empty.obj_count = 0;
+    empty.scene_id = INV_MANAGER_NO_SCENE_ID;
+    TEST_ASSERT(!InvManager_SlotWantsIcon(&empty), "an empty slot asked for an icon");
+    InvManager_SetSlot(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 1, &empty);
+    TEST_ASSERT(
+        !container_wants_icon(&mgr, INV_MANAGER_CONTAINER_BACKPACK), "an empty slot asked for an icon");
+
+    /* A server write resets the scene id, so a replaced item wants one. */
+    item.obj_id = 995;
+    item.obj_count = 100;
+    item.scene_id = INV_MANAGER_NO_SCENE_ID;
+    InvManager_EnsureContainer(&mgr, INV_MANAGER_CONTAINER_BANK, 8, "Bank");
+    {
+        int ids[1] = { 995 };
+        int counts[1] = { 100 };
+        InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BANK, ids, counts, 1);
+    }
+    TEST_ASSERT(
+        container_wants_icon(&mgr, INV_MANAGER_CONTAINER_BANK), "an item in a second container was missed");
+    TEST_ASSERT(
+        !container_wants_icon(&mgr, INV_MANAGER_CONTAINER_BACKPACK), "and the first is still baked");
+
+    InvManager_Free(&mgr);
+}
+
 static void
 test_total_and_size(void)
 {
@@ -211,7 +294,7 @@ test_total_and_size(void)
 
     InvManager_ResolveSource(&mgr, INV_MANAGER_SOURCE_NAME_BACKPACK);
 
-    int ids[5] = { 4151, 4151, 0, 4151, 100 };
+    int ids[5] = { 4151, 4151, INV_MANAGER_EMPTY_OBJ_ID, 4151, 100 };
     int counts[5] = { 1, 2, 0, 3, 10 };
     InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BACKPACK, ids, counts, 5);
 
@@ -329,6 +412,162 @@ test_clear_selected_slot_deselects(void)
     InvManager_Free(&mgr);
 }
 
+/*
+ * The bug this pins: a container sized from the first packet about it, then
+ * unable to hold anything past that size for the rest of the session.
+ *
+ * ToriRSServer writes UPDATE_INV_FULL's capacity as the *used prefix* of the
+ * container, so a login that restored 17 backpack items announces 17 slots.
+ * Every UPDATE_INV_PARTIAL after that names a real slot 0..27, and the eleven
+ * above the prefix were being dropped: the server placed the item (it fills the
+ * first free slot, and always did), the client never heard about it, and the
+ * inventory grid drew an empty cell there. `::give` then said "did not fit"
+ * while the player was looking at cells that only existed server-side.
+ */
+static void
+test_container_grows_past_first_capacity(void)
+{
+    printf("TEST: a container widens past the capacity it was first announced with\n");
+
+    struct InvManager mgr;
+    InvManager_Init(&mgr);
+
+    /* Login: UPDATE_INV_FULL for the backpack, capacity = the used prefix. */
+    int const src =
+        InvManager_EnsureContainer(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 17, "server-inv");
+    TEST_ASSERT(src != INV_MANAGER_SOURCE_INVALID, "backpack registered");
+
+    /* UPDATE_INV_PARTIAL: the server put a raw chicken in slot 17. */
+    struct InvSlot chicken = { .obj_id = 2138, .obj_count = 1, .scene_id = -1, .atlas_index = 0 };
+    TEST_ASSERT(InvManager_SetSlot(&mgr, src, 17, &chicken), "slot past the prefix accepted");
+
+    struct InvSlot out;
+    TEST_ASSERT(InvManager_GetSlot(&mgr, src, 17, &out), "slot 17 readable");
+    TEST_ASSERT(out.obj_id == 2138, "slot 17 holds the chicken");
+    TEST_ASSERT(InvManager_Size(&mgr, INV_MANAGER_CONTAINER_BACKPACK) >= 18, "container widened");
+
+    /* And the whole 28-slot backpack is reachable, one partial at a time. */
+    struct InvSlot last = { .obj_id = 2140, .obj_count = 1, .scene_id = -1, .atlas_index = 0 };
+    TEST_ASSERT(InvManager_SetSlot(&mgr, src, 27, &last), "last backpack slot accepted");
+    TEST_ASSERT(InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 27) == 2140, "slot 27");
+
+    /* A later, shorter FULL still clears its tail — that is the server saying
+     * those slots are empty, not that the container shrank. */
+    int const ids[3] = { 995, INV_MANAGER_EMPTY_OBJ_ID, INV_MANAGER_EMPTY_OBJ_ID };
+    int const counts[3] = { 12, 0, 0 };
+    TEST_ASSERT(InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BACKPACK, ids, counts, 3),
+                "short full applied");
+    TEST_ASSERT(InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 27) ==
+                    INV_MANAGER_EMPTY_OBJ_ID,
+                "tail cleared");
+    TEST_ASSERT(InvManager_Size(&mgr, INV_MANAGER_CONTAINER_BACKPACK) >= 28, "and still 28 wide");
+
+    /* A FULL wider than the container widens it rather than truncating: the
+     * bank's shape, where every update is a whole-container resend. */
+    int bank_ids[40];
+    int bank_counts[40];
+    for( int i = 0; i < 40; i++ )
+    {
+        bank_ids[i] = 1000 + i;
+        bank_counts[i] = 1;
+    }
+    TEST_ASSERT(InvManager_EnsureContainer(&mgr, INV_MANAGER_CONTAINER_BANK, 8, "bank") !=
+                    INV_MANAGER_SOURCE_INVALID,
+                "bank registered at its prefix");
+    TEST_ASSERT(InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BANK, bank_ids, bank_counts, 40),
+                "wider bank full applied");
+    TEST_ASSERT(InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BANK, 39) == 1039,
+                "bank slot 39 survived");
+
+    InvManager_Free(&mgr);
+}
+
+/* Obj id 0 is a real item (Dwarf remains, `0=mcannonremains`), not an empty
+ * slot: the wire's empty is 0, which every parser decodes as -1. A container
+ * that treated 0 as empty showed the item as a blank cell and never counted
+ * it, while the server held it. */
+static void
+test_obj_id_zero_is_an_item(void)
+{
+    printf("TEST: obj id 0 is an item\n");
+
+    struct InvManager mgr;
+    InvManager_Init(&mgr);
+    int const src = InvManager_ResolveSource(&mgr, INV_MANAGER_SOURCE_NAME_BACKPACK);
+
+    int ids[3] = { 0, INV_MANAGER_EMPTY_OBJ_ID, 1 };
+    int counts[3] = { 1, 0, 1 };
+    TEST_ASSERT(
+        InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BACKPACK, ids, counts, 3),
+        "apply full with obj 0");
+    TEST_ASSERT(InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 0) == 0, "slot0 holds obj 0");
+    TEST_ASSERT(InvManager_GetNum(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 0) == 1, "slot0 count");
+    TEST_ASSERT(
+        InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 1) == INV_MANAGER_EMPTY_OBJ_ID,
+        "slot1 empty");
+    TEST_ASSERT(InvManager_Total(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 0) == 1, "obj 0 counted");
+    TEST_ASSERT(container_wants_icon(&mgr, INV_MANAGER_CONTAINER_BACKPACK), "obj 0 wants an icon");
+
+    int slots[1] = { 5 };
+    int pids[1] = { 0 };
+    int pcounts[1] = { 1 };
+    TEST_ASSERT(
+        InvManager_ApplyPartial(&mgr, INV_MANAGER_CONTAINER_BACKPACK, slots, pids, pcounts, 1),
+        "partial with obj 0");
+    TEST_ASSERT(InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 5) == 0, "partial obj 0 lands");
+    TEST_ASSERT(InvManager_Total(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 0) == 2, "both obj 0 counted");
+
+    struct InvSlot zero = { .obj_id = 0, .obj_count = 1, .scene_id = -1, .atlas_index = 0 };
+    TEST_ASSERT(InvManager_SetSlot(&mgr, src, 40, &zero), "obj 0 past the end widens");
+    TEST_ASSERT(InvManager_GetObj(&mgr, INV_MANAGER_CONTAINER_BACKPACK, 40) == 0, "slot 40 obj 0");
+
+    InvManager_SelectionSet(&mgr, src, 0);
+    TEST_ASSERT(
+        InvManager_ApplyFull(&mgr, INV_MANAGER_CONTAINER_BACKPACK, ids, counts, 3),
+        "re-apply");
+    TEST_ASSERT(InvManager_SelectionIsSet(&mgr), "a selection on obj 0 survives");
+
+    InvManager_Free(&mgr);
+}
+
+/* A session may be told of any number of inventories: every shop it opens is
+ * one. The 63rd was dropped while each took a named source. */
+static void
+test_many_server_inventories(void)
+{
+    printf("TEST: many inventories of the server's\n");
+
+    struct InvManager mgr;
+    InvManager_Init(&mgr);
+    int const src = InvManager_ResolveSource(&mgr, INV_MANAGER_SOURCE_NAME_BACKPACK);
+
+    for( int i = 0; i < 400; i++ )
+    {
+        int obj = 1000 + i;
+        int count = i + 1;
+        int const inv = i < 200 ? 100 + i : 28672 + i;
+
+        (void)InvManager_ServerContainer(&mgr, inv, 1);
+        (void)InvManager_ApplyFull(&mgr, inv, &obj, &count, 1);
+    }
+    TEST_ASSERT(InvManager_GetObj(&mgr, 100, 0) == 1000, "the first is kept");
+    TEST_ASSERT(InvManager_GetNum(&mgr, 28672 + 399, 0) == 400, "the last is held");
+    TEST_ASSERT(mgr.source_count == 1 && InvManager_ContainerForSource(&mgr, src) == INV_MANAGER_CONTAINER_BACKPACK,
+                "and none took a source");
+    {
+        struct InvManager* cp = InvManager_CheckpointTake(&mgr);
+        char why[128];
+
+        TEST_ASSERT(InvManager_CheckpointEqual(&mgr, cp, why, sizeof(why)), "a checkpoint holds them");
+        (void)InvManager_ServerContainer(&mgr, 40000, 1);
+        TEST_ASSERT(!InvManager_CheckpointEqual(&mgr, cp, why, sizeof(why)), "and sees one more");
+        InvManager_CheckpointRestore(&mgr, cp);
+        TEST_ASSERT(InvManager_CheckpointEqual(&mgr, cp, why, sizeof(why)), "and puts them back");
+        InvManager_CheckpointFree(cp);
+    }
+    InvManager_Free(&mgr);
+}
+
 int
 main(void)
 {
@@ -338,10 +577,14 @@ main(void)
     test_set_get_clear_slot();
     test_apply_full_partial();
     test_total_and_size();
+    test_obj_id_zero_is_an_item();
+    test_many_server_inventories();
+    test_slot_wants_icon();
     test_change_callback();
     test_selection();
     test_swap_slots();
     test_clear_selected_slot_deselects();
+    test_container_grows_past_first_capacity();
 
     if( g_failures )
     {

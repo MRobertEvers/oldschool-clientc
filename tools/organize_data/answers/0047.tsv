@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	16585	lunar_dream_log1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16586	lunar_dream_log2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16587	lunar_dream_log3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16588	lunar_dream_log4	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16589	lunar_dream_log5	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16590	lunar_dream_log6	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16591	lunar_dream_log7	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16592	lunar_dream_log8	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16593	lunar_dream_log9	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	16594	lunar_dream_log10	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_dream; stem table lunar_isle
+loc	15251	lunar_mine_stalagmite_small	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_mine; stem table
+obj	32539	cargo_crate_logs_deepfin_point	sailing	cargo_crates_bas.obj	high	cargo crate; port task dbrow
+loc	16813	lunar_moonclan_anim_loc_clothes_rack	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_moonclan; stem table
+loc	16705	lunar_moonclan_sink	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar_moonclan; stem table
+loc	16880	lunar_pirate_cannonball_pile	areas/area_lunar_isle	lunar_isle.loc	high	stem lunar_pirate; placed lunar_isle
+loc	16879	lunar_pirate_cannonballs	areas/area_lunar_isle	lunar_isle.loc	high	stem lunar_pirate; placed lunar_isle
+loc	16878	lunar_pirate_grain_sack	areas/area_lunar_isle	lunar_isle.loc	high	stem lunar_pirate; placed lunar_isle
+loc	16861	lunar_pirate_hammock_swinging	areas/area_lunar_isle	lunar_isle.loc	high	stem lunar_pirate; placed lunar_isle
+loc	10057	macro_digger_stump	skill_woodcutting	woodcutting.loc	low	tree stump; lostcity woodcutting stumps
+loc	162	madmachine1	stay	-	medium	no evidence of a home
+loc	163	madmachine2	stay	-	medium	no evidence of a home
+loc	164	madmachine3	stay	-	medium	no evidence of a home
+loc	9713	magic_tree_stump_new	skill_woodcutting	woodcutting.loc	medium	tree stump of a chopped tree
+loc	41759	magictraining_telescope_mahogany_active	stay	-	medium	no evidence of a home
+loc	50584	mah3_blockedtunnel	stay	-	medium	mah3 family has no identifiable home
+loc	50605	mah3_falling_impassable_rubble	stay	-	medium	mah3 family has no identifiable home
+loc	55780	mah3_falling_impassable_rubble_fallen	stay	-	medium	mah3 family has no identifiable home
+loc	50591	mah3_rubble_1_east	stay	-	medium	mah3 family has no identifiable home
+loc	50595	mah3_rubble_1_east_south	stay	-	medium	mah3 family has no identifiable home
+loc	50596	mah3_rubble_1_east_west	stay	-	medium	mah3 family has no identifiable home
+loc	50588	mah3_rubble_1_north	stay	-	medium	mah3 family has no identifiable home
+loc	50592	mah3_rubble_1_north_east	stay	-	medium	mah3 family has no identifiable home
+loc	50593	mah3_rubble_1_north_south	stay	-	medium	mah3 family has no identifiable home
+loc	50594	mah3_rubble_1_north_west	stay	-	medium	mah3 family has no identifiable home
+loc	50589	mah3_rubble_1_south	stay	-	medium	mah3 family has no identifiable home
+loc	50597	mah3_rubble_1_south_west	stay	-	medium	mah3 family has no identifiable home
+loc	50590	mah3_rubble_1_west	stay	-	medium	mah3 family has no identifiable home
+loc	50600	mah3_rubble_2_east	stay	-	medium	mah3 family has no identifiable home
+loc	50599	mah3_rubble_2_north	stay	-	medium	mah3 family has no identifiable home
+loc	50601	mah3_rubble_2_south	stay	-	medium	mah3 family has no identifiable home
+loc	50602	mah3_rubble_2_west	stay	-	medium	mah3 family has no identifiable home
+loc	50585	mah3_tunnel_exit	stay	-	medium	mah3 family has no identifiable home
+loc	55781	mah3_tunnel_rubble_1	stay	-	medium	mah3 family has no identifiable home
+loc	55782	mah3_tunnel_rubble_2	stay	-	medium	mah3 family has no identifiable home
+loc	55783	mah3_tunnel_rubble_3	stay	-	medium	mah3 family has no identifiable home
+loc	50587	mah3_tunnel_rubble_mine_1	stay	-	medium	mah3 family has no identifiable home
+obj	13668	zeah_graceful_hood_kourend_worn	player	graceful.obj	medium	graceful hood; weight enums of player
+loc	50598	mah3_tunnel_rubble_mine_2	stay	-	medium	mah3 family has no identifiable home
+loc	50603	mah3_tunnel_rubble_mine_3	stay	-	medium	mah3 family has no identifiable home
+loc	50604	mah3_tunnel_rubble_mine_collapse	stay	-	medium	mah3 family has no identifiable home
+loc	50586	mah3_tunnel_rubble_unbreakable	stay	-	medium	mah3 family has no identifiable home
+loc	55779	mah3_unblockedtunnel	stay	-	medium	mah3 family has no identifiable home
+loc	9712	maple_tree_stump_new	skill_woodcutting	woodcutting.loc	medium	tree stump of a chopped tree
+loc	634	market	general	market_stall.loc	medium	market stall in many areas
+loc	51547	market_imcando01_empty01	general	market_stall.loc	medium	market stall in many areas
+loc	27065	max_lograft	stay	-	medium	no evidence of a home
+loc	27062	max_rockslide	stay	-	medium	no evidence of a home
+loc	27063	max_rockslide1	stay	-	medium	no evidence of a home
+loc	5843	mdaughter_cliff_boulder_withrope	quests/quest_mountaindaughter	mountaindaughter.loc	high	stem mdaughter_; stem table
+loc	5884	mdaughter_lakebubbles1	quests/quest_mountaindaughter	mountaindaughter.loc	high	stem mdaughter_; stem table
+loc	5881	mdaughter_torch	quests/quest_mountaindaughter	mountaindaughter.loc	high	stem mdaughter_; stem table
+loc	9703	melzar_oldcandles	quests/quest_dragon	dragon.loc	medium	stem melzar_ Melzar maze
+loc	1778	mill	general_use	hopper.loc	medium	flour mill pieces; hopper system
+loc	5792	millbase_empty	general_use	hopper.loc	medium	flour mill pieces; hopper system
+loc	1782	millbase_flour	general_use	hopper.loc	medium	flour mill pieces; hopper system
+loc	1779	millsail	general_use	hopper.loc	medium	flour mill pieces; hopper system
+loc	15075	misc_flax_heavyweeds	areas/area_miscellania	miscellania.loc	medium	stem misc_flax; stem table
+loc	15077	misc_flax_lightweeds	areas/area_miscellania	miscellania.loc	medium	stem misc_flax; stem table
+loc	15076	misc_flax_medweeds	areas/area_miscellania	miscellania.loc	medium	stem misc_flax; stem table
+loc	15078	misc_flax_noweeds	areas/area_miscellania	miscellania.loc	medium	stem misc_flax; stem table
+loc	28721	mm2_cave_boss_boulder	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	27261	mm2_demonicmonkey_remains	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28662	mm2_gloughs_fireplace_empty	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28661	mm2_gloughs_fireplace_note	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28671	mm2_kruks_tracks	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28757	mm2_ledge_walk	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28727	mm2_monkeybars_end	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28672	mm2_other_tracks	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28758	mm2_rock_fall	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28788	mm2_rocks_unbreakable	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28647	mm2_shipyard_anchor	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	29600	herb_lantadyme_diseased_3	skill_farming	farming.loc	high	herb patch loc uses it
+loc	28790	mm2_sliced_web	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28782	mm2_trap_axes	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28779	mm2_trap_saw	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28780	mm2_trap_saw_floor	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28781	mm2_trap_saw_floor2	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	28777	mm2_trap_spikes	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	stem mm2_; ruling; ape atoll squares
+loc	29107	mm_inactive_deposit_box	quests/quest_mm	quest_mm.loc	medium	stem mm_ deposit box; lostcity quest_mm pot
+loc	54903	mm_lab_hopper	minigames/minigame_mastering_mixology	mastering_mixology.loc	high	stem mm_lab; placed varlamore_underground
+loc	56616	moki_entrance_to_dom_boss_enter	minigames/minigame_dom	dom.loc	high	stem moki_ dom boss entrance
+loc	56615	moki_entrance_to_dom_boss_inspect	minigames/minigame_dom	dom.loc	high	stem moki_ dom boss entrance
+loc	56614	moki_entrance_to_dom_boss_noop	minigames/minigame_dom	dom.loc	high	stem moki_ dom boss entrance
+loc	56617	moki_exit_to_dom_boss	minigames/minigame_dom	dom.loc	high	stem moki_ dom boss entrance
+loc	34427	molch_temple_vase1	areas/area_kebos_underground	kebos_underground.loc	medium	placed 20_157 kebos_underground
+loc	34428	molch_temple_vase2	areas/area_kebos_underground	kebos_underground.loc	medium	placed 20_157 kebos_underground
+loc	23566	monkeybars_end1	skill_agility	agility.loc	medium	monkeybars and stone; agility shortcut enums
+loc	23565	monkeybars_mid	skill_agility	agility.loc	medium	monkeybars and stone; agility shortcut enums
+loc	19042	mos_les_stepping_stone	skill_agility	agility.loc	medium	monkeybars and stone; agility shortcut enums
+loc	11182	moss_covered_rock_1	general	mossy_rock.loc	medium	mossy rock in several areas
+loc	11183	moss_covered_rock_2	general	mossy_rock.loc	medium	mossy rock in several areas
+loc	1320	mossbranch1	stay	-	medium	no placement, refs or stem
+loc	1321	mossbranch2	stay	-	medium	no placement, refs or stem
+loc	26678	motherlode_sack_full	minigames/minigame_motherlode	motherlode.loc	high	stem motherlode_; stem table
+loc	8840	mourning_stocks	stay	-	medium	mourning stocks; no clear home
+loc	7044	mourning_trackbuffer	general	track_buffer.loc	medium	mine cart buffers in several areas
+loc	310	mudpatch	stay	-	medium	no placement, refs or stem
+loc	11868	multicannon_display	cannon	cannon.loc	medium	dwarf multicannon display
+loc	25668	murder_qip_garden_hedge	quests/quest_murder	murder.loc	high	stem murder_qip; placed seers
+loc	25669	murder_qip_garden_hedge_corner	quests/quest_murder	murder.loc	high	stem murder_qip; placed seers
+loc	25670	murder_qip_garden_hedge_end	quests/quest_murder	murder.loc	high	stem murder_qip; placed seers
+loc	1166	mushrooms2	general	mushrooms.loc	medium	mushrooms in several areas
+loc	1168	mushrooms2_dark	general	mushrooms.loc	medium	mushrooms in several areas
+loc	46700	muspah_scoreboard	bosses/boss_muspah	muspah.loc	high	stem muspah_; folder exists
+loc	46839	my2arm_mine_wall_cave_exit_02_vis	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm_; ruling
+loc	18053	myq3_crumbled_wall_climb_helper	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3_; ruling
+loc	44040	sophanem_gate_small	areas/area_desert	desert.loc	medium	sophanem gate placed desert
+loc	17657	myq3_hideout_crates_small2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3_; ruling
+loc	17907	myq3_lab_crates_small2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3_; ruling
+loc	17626	myq3_outer_crumble_slope	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3_; ruling
+loc	32550	myq4_obstacle_rubble_01_noop	quests/quest_tasteofhope	tasteofhope.loc	high	stem myq4_; ruling
+loc	43755	myq5_wall_cave_shortcut_1	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43756	myq5_wall_cave_shortcut_2	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43757	myq5_wall_cave_shortcut_3	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43758	myq5_wall_cave_shortcut_4	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43759	myq5_wall_cave_shortcut_5	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43762	myq5_wall_cave_shortcut_7	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43763	myq5_wall_cave_shortcut_8	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	43761	myq5_wall_cave_shortcut_6_child_cleared	quests/quest_sinsofthefather	sinsofthefather.loc	high	stem myq5_; ruling
+loc	62165	myq6_entry_hall_defence_door	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61197	myq6_mine_cart_tunnel	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61255	myq6_old_lab_entry_hidden	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	62144	myq6_sugadinti_hideout_entry	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	62146	myq6_sugadinti_hideout_entry_escape	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	62145	myq6_sugadinti_hideout_entry_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	62147	myq6_sugadinti_hideout_exit	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	62148	myq6_sugadinti_hideout_exit_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	62149	myq6_sugadinti_hideout_exit_open_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61247	myq6_theatre_door_closed	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61248	myq6_theatre_door_open	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61249	myq6_theatre_door_escape	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61201	myq6_vampyrification_lab_exit	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	61202	myq6_vampyrification_lab_exit_escape	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6_; ruling bloodmoonrises
+loc	7091	narrow_studydesk	general_use	tables.loc	medium	study desk; lostcity general_use tables
+loc	1170	nastyfungus	general	fungus.loc	medium	fungus in many areas
+loc	1171	nastyfungus_dark	general	fungus.loc	medium	fungus in many areas
+loc	21741	nastyfungus_dark_big	general	fungus.loc	medium	fungus in many areas
+loc	44289	necropolis_camp_tanningline01	areas/area_desert	desert.loc	high	stem necropolis_; placed desert
+loc	44296	necropolis_obelisk	areas/area_desert	desert.loc	high	stem necropolis_; placed desert
+loc	21742	new_nastyfungus_dark	general	fungus.loc	medium	fungus in many areas
+loc	21743	new_nastyfungus_small_dark	general	fungus.loc	medium	fungus in many areas
+npc	7698	inferno_creature_ranger	minigames/minigame_inferno	inferno.npc	high	stem inferno_; inferno scripts
+loc	42857	nex_scoreboard_noop	stay	-	medium	no evidence of a home
+loc	29708	nightmare_challenge_scoreboard	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; stem table
+loc	37949	nightmare_scoreboard	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; stem table
+loc	962	noticeboard	general	noticeboard.loc	medium	noticeboard in many areas
+loc	46847	noticeboard_alt	general	noticeboard.loc	medium	noticeboard in many areas
+loc	20955	ntk_obelisk	stay	-	medium	no evidence of a home
+loc	25393	observatory_telescope	stay	-	medium	no evidence of a home
+loc	23133	obstical_net	skill_agility	agility.loc	medium	obstacle net; lostcity agility courses
+loc	23168	olaf2_cave_exit_filler_left	quests/quest_olafsquest	olafsquest.loc	medium	stem olaf2_ cave fillers
+loc	23169	olaf2_cave_exit_filler_right	quests/quest_olafsquest	olafsquest.loc	medium	stem olaf2_ cave fillers
+loc	23170	olaf2_cave_exit_filler_left_back	quests/quest_olafsquest	olafsquest.loc	medium	stem olaf2_ cave fillers
+loc	23171	olaf2_cave_exit_filler_right_back	quests/quest_olafsquest	olafsquest.loc	medium	stem olaf2_ cave fillers
+loc	1897	oldcandles	general	candlestick.loc	low	candlestick on two unknown squares
+loc	1662	oldpileofbricks	general	pile_of_bricks.loc	medium	bricks on several squares
+loc	1661	oldpileofbricks_l	general	pile_of_bricks.loc	medium	bricks on several squares
+loc	1663	oldpileofbricks_r	general	pile_of_bricks.loc	medium	bricks on several squares
+loc	838	orangecabinet_axes	areas/varrock	varrock.loc	medium	axe cabinet placed varrock high
+loc	835	orangecabinet_swords	minigames/minigame_warriorsguild	warriorsguild.loc	medium	sword cabinet placed 44_55
+loc	10795	overhang3rock	stay	-	medium	no area evidence
+loc	58080	pandemonium_bar_pumps01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ quest folder
+loc	58025	pandemonium_cooking_pot	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ quest folder
+loc	21127	peng_jump_stone_clickzone_01_5	stay	-	medium	no evidence of a home
+loc	14373	pest_blacksmithtools	minigames/minigame_pestcontrol	pestcontrol.loc	high	stem pest_; placed 41_41
+loc	14335	pest_bones	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; stem table
+loc	14371	pest_boxes	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; stem table
+loc	14364	pest_rune_rocking_chair	minigames/minigame_pestcontrol	pestcontrol.loc	medium	stem pest_; stem table
+loc	14362	pest_witchescharms	minigames/minigame_pestcontrol	pestcontrol.loc	high	stem pest_; placed 41_41
+loc	1112	pew	general	pew.loc	medium	pew in entrana and mortmyre
+loc	682	piano_b	general	piano_stool.loc	medium	piano stool in many areas
+loc	658	pile_of_skulls	general	pile_of_skulls.loc	medium	skulls in many areas
+loc	668	pile_of_skulls_grubby	general	pile_of_skulls.loc	medium	skulls in many areas
+loc	1950	pileofbricks	areas/area_burthorpe	burthorpe.loc	medium	placed 45_55 burthorpe
+loc	1949	pileofbricks_l	areas/area_burthorpe	burthorpe.loc	medium	placed 45_55 burthorpe
+loc	1951	pileofbricks_r	areas/area_burthorpe	burthorpe.loc	medium	placed 45_55 burthorpe
+loc	52601	fortis_door_l_reverse_open	doors	doors.loc	medium	owner fortis_door_l_reverse is in doors
+loc	227	pileofrope	general	rope_pile.loc	medium	pile of rope in several areas
+loc	48448	pillar_strangler04_large01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48449	pillar_strangler04_large02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48450	pillar_strangler04_large03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48451	pillar_strangler04_large04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	58204	pirate_leaning_anchor	stay	-	medium	no area evidence
+loc	968	piratemap	general	pirate_map.loc	medium	pirate map in several areas
+loc	15045	piratetreasure_bar	quests/quest_piratetreasure	piratetreasure.loc	medium	stem piratetreasure_; placed karamja
+loc	15046	piratetreasure_warehouse_shelves	quests/quest_piratetreasure	piratetreasure.loc	medium	stem piratetreasure_; placed karamja
+loc	15047	piratetreasure_warehouse_shelves2	quests/quest_piratetreasure	piratetreasure.loc	medium	stem piratetreasure_; placed karamja
+loc	15048	piratetreasure_warehouse_shelves3	quests/quest_piratetreasure	piratetreasure.loc	medium	stem piratetreasure_; placed karamja
+loc	15049	piratetreasure_warehouse_shelves4	quests/quest_piratetreasure	piratetreasure.loc	medium	stem piratetreasure_; placed karamja
+loc	27709	piscarilius_pots_01	areas/area_piscarilius	piscarilius.loc	medium	stem piscarilius_; stem table
+loc	27710	piscarilius_pots_02	areas/area_piscarilius	piscarilius.loc	medium	stem piscarilius_; stem table
+loc	11423	plague_grill_vis	stay	-	medium	plague grill; no quest folder
+loc	898	plaguecross	areas/area_ardougne_east	ardougne_east.loc	medium	plague cross placed ardougne east
+loc	51085	plant_sunflower01_default01	areas/area_varlamore	varlamore.loc	medium	sunflowers placed varlamore
+loc	51086	plant_sunflower01_default02	areas/area_varlamore	varlamore.loc	medium	sunflowers placed varlamore
+loc	44126	plant_swamp01_grass01	areas/area_desert	desert.loc	medium	swamp grass placed desert high
+loc	44127	plant_swamp01_grass02	areas/area_desert	desert.loc	medium	swamp grass placed desert high
+loc	296	plough	general	plough.loc	medium	plough in many areas
+loc	49619	pog_cave_wall_entrance_golrie_waterfall	quests/quest_pathofglouphrie	pathofglouphrie.loc	high	stem pog_; stem table
+loc	49890	pog_sewer_grate_door_noop	quests/quest_pathofglouphrie	pathofglouphrie.loc	high	stem pog_; stem table
+loc	49655	pog_smashedchair	quests/quest_pathofglouphrie	pathofglouphrie.loc	high	stem pog_; stem table
+loc	49891	pog_terrorbird_fight_escape	quests/quest_pathofglouphrie	pathofglouphrie.loc	high	stem pog_; stem table
+loc	13659	poh_crystalball_1	skill_construction	construction.loc	high	poh furniture dbrow use it
+loc	13656	poh_telescope_1	skill_construction	construction.loc	high	poh furniture dbrow use it
+loc	13657	poh_telescope_2	skill_construction	construction.loc	high	poh furniture dbrow use it
+loc	13658	poh_telescope_3	skill_construction	construction.loc	high	poh furniture dbrow use it
+loc	401	poorgravestone	general	grave.loc	medium	grave marker in several areas
+loc	58099	port_roberts_market_stall	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; stem table
+loc	395	pot_bamboo	areas/area_shilo	shilo.loc	medium	bamboo pots placed shilo high
+loc	396	pots_bamboo	areas/area_shilo	shilo.loc	medium	bamboo pots placed shilo high
+loc	1156	pottedblueflower	general	potted_flower.loc	medium	potted flower in many areas
+loc	1157	pottedredflower	general	potted_flower.loc	medium	potted flower in many areas
+loc	46104	pottery_lobby01_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46118	pottery_lobby01_cluster01	stay	-	medium	pottery family has no identifiable home
+loc	46119	pottery_lobby01_cluster02	stay	-	medium	pottery family has no identifiable home
+loc	46105	pottery_lobby01_default01	stay	-	medium	pottery family has no identifiable home
+loc	46106	pottery_lobby02_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46107	pottery_lobby02_default01	stay	-	medium	pottery family has no identifiable home
+loc	46108	pottery_lobby03_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46109	pottery_lobby03_default01	stay	-	medium	pottery family has no identifiable home
+loc	46110	pottery_lobby04_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46111	pottery_lobby04_default01	stay	-	medium	pottery family has no identifiable home
+loc	46112	pottery_lobby05_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46113	pottery_lobby05_default01	stay	-	medium	pottery family has no identifiable home
+loc	46114	pottery_lobby06_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46115	pottery_lobby06_default01	stay	-	medium	pottery family has no identifiable home
+loc	46116	pottery_lobby07_broken01	stay	-	medium	pottery family has no identifiable home
+loc	46117	pottery_lobby07_default01	stay	-	medium	pottery family has no identifiable home
+loc	45249	pottery_tomb01_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45250	pottery_tomb01_default01	stay	-	medium	pottery family has no identifiable home
+loc	45251	pottery_tomb02_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45252	pottery_tomb02_default01	stay	-	medium	pottery family has no identifiable home
+loc	45253	pottery_tomb03_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45254	pottery_tomb03_default01	stay	-	medium	pottery family has no identifiable home
+loc	45255	pottery_tomb04_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45256	pottery_tomb04_default01	stay	-	medium	pottery family has no identifiable home
+loc	45257	pottery_tomb05_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45258	pottery_tomb05_default01	stay	-	medium	pottery family has no identifiable home
+loc	45259	pottery_tomb06_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45260	pottery_tomb06_default01	stay	-	medium	pottery family has no identifiable home
+loc	45261	pottery_tomb07_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45262	pottery_tomb07_default01	stay	-	medium	pottery family has no identifiable home
+loc	45265	pottery_tomb08_broken01	stay	-	medium	pottery family has no identifiable home
+loc	45266	pottery_tomb08_broken02	stay	-	medium	pottery family has no identifiable home
+loc	45263	pottery_tomb08_default01	stay	-	medium	pottery family has no identifiable home
+loc	45264	pottery_tomb08_sunken01	stay	-	medium	pottery family has no identifiable home

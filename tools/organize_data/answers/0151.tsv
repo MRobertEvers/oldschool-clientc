@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	9376	xbows_crossbow_bolts_blurite_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9387	xbows_crossbow_bolts_blurite_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9388	xbows_crossbow_bolts_blurite_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9389	xbows_crossbow_bolts_blurite_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9390	xbows_crossbow_bolts_blurite_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9236	xbows_crossbow_bolts_bronze_tipped_opal_enchanted	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9246	xbows_crossbow_bolts_bronze_tipped_opal_enchanted_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9247	xbows_crossbow_bolts_bronze_tipped_opal_enchanted_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9248	xbows_crossbow_bolts_bronze_tipped_opal_enchanted_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9249	xbows_crossbow_bolts_bronze_tipped_opal_enchanted_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9375	xbows_crossbow_bolts_bronze_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9383	xbows_crossbow_bolts_bronze_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9384	xbows_crossbow_bolts_bronze_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9385	xbows_crossbow_bolts_bronze_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9386	xbows_crossbow_bolts_bronze_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9294	xbows_crossbow_bolts_iron_poisoned+	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9301	xbows_crossbow_bolts_iron_poisoned++	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9377	xbows_crossbow_bolts_iron_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9391	xbows_crossbow_bolts_iron_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9392	xbows_crossbow_bolts_iron_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9393	xbows_crossbow_bolts_iron_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9394	xbows_crossbow_bolts_iron_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9158	xbows_crossbow_bolts_mithril_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9159	xbows_crossbow_bolts_mithril_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9160	xbows_crossbow_bolts_mithril_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9161	xbows_crossbow_bolts_mithril_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9296	xbows_crossbow_bolts_mithril_poisoned+	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9303	xbows_crossbow_bolts_mithril_poisoned++	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9379	xbows_crossbow_bolts_mithril_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9399	xbows_crossbow_bolts_mithril_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9400	xbows_crossbow_bolts_mithril_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9401	xbows_crossbow_bolts_mithril_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9402	xbows_crossbow_bolts_mithril_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9166	xbows_crossbow_bolts_runite_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9167	xbows_crossbow_bolts_runite_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9168	xbows_crossbow_bolts_runite_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9169	xbows_crossbow_bolts_runite_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9298	xbows_crossbow_bolts_runite_poisoned+	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9305	xbows_crossbow_bolts_runite_poisoned++	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9341	xbows_crossbow_bolts_runite_tipped_dragonstone	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9367	xbows_crossbow_bolts_runite_tipped_dragonstone_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9368	xbows_crossbow_bolts_runite_tipped_dragonstone_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9369	xbows_crossbow_bolts_runite_tipped_dragonstone_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9370	xbows_crossbow_bolts_runite_tipped_dragonstone_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9278	xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9279	xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+npc	11830	toa_osmumten_baba	minigames/minigame_toa	toa.npc	high	single script folder minigame_toa
+obj	9280	xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9281	xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9282	xbows_crossbow_bolts_runite_tipped_onyx_enchanted_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9283	xbows_crossbow_bolts_runite_tipped_onyx_enchanted_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9284	xbows_crossbow_bolts_runite_tipped_onyx_enchanted_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9285	xbows_crossbow_bolts_runite_tipped_onyx_enchanted_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9381	xbows_crossbow_bolts_runite_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9407	xbows_crossbow_bolts_runite_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9408	xbows_crossbow_bolts_runite_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9409	xbows_crossbow_bolts_runite_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9410	xbows_crossbow_bolts_runite_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9299	xbows_crossbow_bolts_silver_poisoned+	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9306	xbows_crossbow_bolts_silver_poisoned++	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9382	xbows_crossbow_bolts_silver_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9411	xbows_crossbow_bolts_silver_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9412	xbows_crossbow_bolts_silver_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9413	xbows_crossbow_bolts_silver_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9414	xbows_crossbow_bolts_silver_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9295	xbows_crossbow_bolts_steel_poisoned+	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9302	xbows_crossbow_bolts_steel_poisoned++	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9378	xbows_crossbow_bolts_steel_unfeathered	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9395	xbows_crossbow_bolts_steel_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9396	xbows_crossbow_bolts_steel_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9397	xbows_crossbow_bolts_steel_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9398	xbows_crossbow_bolts_steel_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	crossbow bolts family; fletching dbrows
+obj	9429	xbows_crossbow_limbs_adamantite	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9422	xbows_crossbow_limbs_blurite	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9420	xbows_crossbow_limbs_bronze	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	21918	xbows_crossbow_limbs_dragon	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9423	xbows_crossbow_limbs_iron	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9427	xbows_crossbow_limbs_mithril	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9431	xbows_crossbow_limbs_runite	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9425	xbows_crossbow_limbs_steel	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	21952	xbows_crossbow_stock_magic	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9450	xbows_crossbow_stock_mahogany	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9448	xbows_crossbow_stock_maple	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9442	xbows_crossbow_stock_oak	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9446	xbows_crossbow_stock_teak	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9444	xbows_crossbow_stock_willow	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9440	xbows_crossbow_stock_wood	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9452	xbows_crossbow_stock_yew	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9438	xbows_crossbow_string	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9463	xbows_crossbow_unstrung_adamantite	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9456	xbows_crossbow_unstrung_blurite	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9454	xbows_crossbow_unstrung_bronze	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	21921	xbows_crossbow_unstrung_dragon	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9457	xbows_crossbow_unstrung_iron	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9461	xbows_crossbow_unstrung_mithril	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9465	xbows_crossbow_unstrung_runite	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9459	xbows_crossbow_unstrung_steel	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9415	xbows_grapple_hook	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9418	xbows_grapple_tip_bolt_mithril	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9419	xbows_grapple_tip_bolt_mithril_rope	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9416	xbows_grapple_tip_mithril	skill_fletching	crossbow/crossbow.obj	high	crossbow part; fletching scripts
+obj	9434	xbows_silver_bolt_mould	skill_crafting	crafting.obj	medium	script skill_crafting; bolt mould
+obj	9436	xbows_sinew	skill_cooking	cooking.obj	low	script skill_cooking only
+obj	13383	xeric_fabric	skill_crafting	crafting.obj	medium	xerician fabric crafting dbrows
+obj	13392	xeric_talisman_empty	general	xeric_talisman.obj	medium	used by drop, construction, slayer scripts
+obj	13393	xeric_talisman	general	xeric_talisman.obj	medium	used by drop, construction, slayer scripts
+obj	26286	xm21_armour_cleaned_1	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26288	xm21_armour_cleaned_2	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26290	xm21_armour_cleaned_3	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26280	xm21_armour_stained_1	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26282	xm21_armour_stained_2	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26284	xm21_armour_stained_3	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26270	xm21_cinnamon	seasonal	xmas.obj	medium	christmas event item stem xm21
+varp	1681	varp_musicmulti_18	interface_music	music.varp	high	varp_musicmulti family; music scripts
+obj	26312	xm21_festive_hat	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26310	xm21_festive_slippers	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26292	xm21_gingerbread_gnome	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26272	xm21_holly	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26294	xm21_mulled_wine	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26276	xm21_notes	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26278	xm21_potion	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26316	xm21_present_1	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26318	xm21_present_2	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26320	xm21_present_3	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26322	xm21_present_4	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26324	xm21_present_5	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26308	xm21_reward_present_gift	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26296	xm21_snow	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26326	xm21_snowball_inv_3	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26328	xm21_snowball_inv_4	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26330	xm21_snowball_inv_5	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26332	xm21_snowball_inv_6	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26334	xm21_snowball_inv_7	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26336	xm21_snowball_inv_8	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26338	xm21_snowball_inv_9	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26314	xm21_snowman_ring	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26298	xm21_task2_present1	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26300	xm21_task2_present2	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26302	xm21_task2_present3	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26304	xm21_task3_chips1	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26306	xm21_task3_chips2	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	26274	xm21_wine	seasonal	xmas.obj	medium	christmas event item stem xm21
+obj	13345	xmas15_antipresent	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13346	xmas15_present	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13347	xmas15_tears_vial_empty	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13348	xmas15_tears_vial_1	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13349	xmas15_tears_vial_2	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13350	xmas15_tears_vial_3	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13351	xmas15_tears_vial_full	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	13352	xmas15_vial_of_sorrow	seasonal	xmas.obj	medium	christmas event item stem xmas15
+obj	20812	xmas16_ball_deflated_blue	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20810	xmas16_ball_deflated_green	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20808	xmas16_ball_deflated_red	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20806	xmas16_ball_inflated_blue	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20804	xmas16_ball_inflated_green	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20802	xmas16_ball_inflated_red	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20822	xmas16_blank_partyhat	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20828	xmas16_blue_partyhat	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20826	xmas16_green_partyhat	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20816	xmas16_marionette_blue	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20818	xmas16_marionette_green	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20820	xmas16_marionette_red	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20814	xmas16_marionette_unpainted	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20824	xmas16_red_partyhat	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20834	xmas16_sack	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20832	xmas16_snowglobe	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	20830	xmas16_teddy	seasonal	xmas.obj	medium	christmas event item stem xmas16
+obj	21861	xmas17_enchanted_cloth	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21862	xmas17_enchanted_snowy_cloth	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21842	xmas17_event_imp_body	seasonal	xmas.obj	medium	christmas event item stem xmas17
+loc	34772	wrath_altar	skill_runecraft	runecraft.loc	high	Craft-rune altar; lostcity runecraft
+obj	21846	xmas17_event_imp_boots	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21845	xmas17_event_imp_gloves	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21841	xmas17_event_imp_head	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21843	xmas17_event_imp_legs	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21844	xmas17_event_imp_tail	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21849	xmas17_imp_body	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21857	xmas17_imp_boots	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21855	xmas17_imp_gloves	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21847	xmas17_imp_head	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21851	xmas17_imp_legs	seasonal	xmas.obj	medium	christmas event item stem xmas17
+loc	3416	elemental_workshop_spiralstairs	quests/quest_elemental_workshop	quest_elemental_workshop.loc	high	script quest_elemental_workshop; stairs
+obj	21853	xmas17_imp_tail	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21875	xmas17_kebab	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21869	xmas17_kindling	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21870	xmas17_note	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21873	xmas17_santa_sack_empty	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21874	xmas17_santa_sack_full	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21868	xmas17_santa_suit_dry	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21866	xmas17_santa_suit_original	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21867	xmas17_santa_suit_wet	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21871	xmas17_seal	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21864	xmas17_sprite	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21865	xmas17_sprite_net	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21863	xmas17_teletab	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21872	xmas17_vault_key	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	21859	xmas17_wom_hat	seasonal	xmas.obj	medium	christmas event item stem xmas17
+obj	22727	xmas18_amulet	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22723	xmas18_branch	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22722	xmas18_chair	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22730	xmas18_cow_tail	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22724	xmas18_gems	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22713	xmas18_hat	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22729	xmas18_knight_summoner	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22717	xmas18_legs	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22726	xmas18_pear_sapling	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22728	xmas18_rings	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22725	xmas18_star	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22721	xmas18_task_list	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	22715	xmas18_top	seasonal	xmas.obj	medium	christmas event item stem xmas18
+obj	24432	xmas19_cinnamon	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24434	xmas19_egg	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24435	xmas19_flour_pot_empty	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24436	xmas19_flour_pot	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24433	xmas19_ginger	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24443	xmas19_gingerbread_gnome	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24438	xmas19_gingerbread_iced	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24439	xmas19_gingerbread_iced_2	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24440	xmas19_gingerbread_iced_3	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24437	xmas19_gingerbread_shield	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24428	xmas19_shield_1	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24430	xmas19_shield_2	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24431	xmas19_shield_3	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24442	xmas19_storage_key	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	24441	xmas19_tablet_scape_rune	seasonal	xmas.obj	medium	christmas event item stem xmas19
+obj	25288	xmas20_bread	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25316	xmas20_decor	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25284	xmas20_firefly_green	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25283	xmas20_firefly_red	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25290	xmas20_gifts	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25287	xmas20_meat	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25286	xmas20_sawdust	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25289	xmas20_stew	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	25285	xmas20_stick	seasonal	xmas.obj	medium	christmas event item stem xmas20
+obj	27561	xmas22_beer	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27564	xmas22_cape	seasonal	xmas.obj	medium	christmas event item stem xmas22
+loc	37456	hosidius_poh_doubledoor_open	doors	doubledoors.loc	medium	follows owner doubledoor; no area placement
+obj	27570	xmas22_coal_sack	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27558	xmas22_coal_sack_game_1	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27563	xmas22_eggnog	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27554	xmas22_gingerbread_high	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27556	xmas22_gingerbread_low	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27555	xmas22_gingerbread_medium	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27557	xmas22_gingerbread_negative	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27568	xmas22_goggles	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27566	xmas22_jumper	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27578	xmas22_nutcracker_feet01	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27585	xmas22_nutcracker_feet02	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27576	xmas22_nutcracker_hat01	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	3695	vt_useless_rock	quests/quest_viking	viking.obj	medium	script quest_viking; lostcity viking.obj
+obj	27584	xmas22_nutcracker_hat02	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27574	xmas22_nutcracker_legs01	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27583	xmas22_nutcracker_legs02	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27572	xmas22_nutcracker_torso01	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27582	xmas22_nutcracker_torso02	seasonal	xmas.obj	medium	christmas event item stem xmas22
+obj	27562	xmas22_pine	seasonal	xmas.obj	medium	christmas event item stem xmas22

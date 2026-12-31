@@ -1,0 +1,11 @@
+# Notes for batches 0556-0559 (least sure)
+- brut_* (33 objs + 2 npcs): chose new quests/quest_barbariantraining (near ids already there); npcs brut_otto_hammer/ascending_spirit alternative area_barbarian_outpost.
+- brew_* (7): chose proposed minigames/minigame_trouble_brewing (red/blue monkeys, trees); alternative quest_thegreatbrainrobbery (brew_swarm sits there).
+- test_silly*, debug_*: npc / staff_potato, low; alternative staff_potato for all.
+- cert_dummy_* and highwayman mask: game_trail; alternative general.
+- Dni23_*, dark_acorn/dye, aranea_boots, alchemist_ring, brassica_halo: general, low, no owner found.
+- Leagues/holiday items (demonic kits, cow outfit, santa hat, bunny feet): seasonal; alternative wintertodt warm items for santa hat and bunny feet.
+- Spells and tablets (NN_name): skill_magic; poh tablets alternative skill_construction.
+- bucket_aranei, bloodwood_headbar, player_axe_clickbox: guessed quest_bloodmoonrises and skill_woodcutting; alternative area_daeyalt_mine.
+- Mac (43_55) and Biles (36_43): squares unknown; near ids only.
+- Macro random-event npcs (beekeeper, gravedigger): general/macro; no folder exists.

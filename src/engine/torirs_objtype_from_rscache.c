@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "engine/torirs_objtype_from_rscache.h"
 
 #include <assert.h>
@@ -11,11 +12,9 @@ torirs_copy_menu_actions(
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN],
     char* const* src_actions)
 {
+    assert(src_actions);
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
-
-    if( !src_actions )
-        return;
 
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
     {
@@ -38,8 +37,8 @@ torirs_objtype_copy_recolors(
     if( count <= 0 )
         return;
 
-    dst->recolors_from = malloc((size_t)count * sizeof(int));
-    dst->recolors_to = malloc((size_t)count * sizeof(int));
+    dst->recolors_from = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(int));
+    dst->recolors_to = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(int));
     assert(dst->recolors_from);
     assert(dst->recolors_to);
     memcpy(dst->recolors_from, from, (size_t)count * sizeof(int));
@@ -87,7 +86,7 @@ ToriRS_ObjtypeFromRSCacheDat1(
 
     assert(src);
 
-    objtype = calloc(1, sizeof(*objtype));
+    objtype = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*objtype));
     assert(objtype);
     objtype->wearpos = -1;
     objtype->wearpos2 = -1;
@@ -108,8 +107,10 @@ ToriRS_ObjtypeFromRSCacheDat1(
         objtype->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(objtype->inv_actions, src->iop);
-    torirs_copy_menu_actions(objtype->ground_actions, src->op);
+    if( src->iop )
+        torirs_copy_menu_actions(objtype->inv_actions, src->iop);
+    if( src->op )
+        torirs_copy_menu_actions(objtype->ground_actions, src->op);
     torirs_default_inv_drop_op(objtype, false);
     objtype->stackable = src->stackable ? 1 : 0;
     objtype->cost = src->cost;
@@ -119,6 +120,8 @@ ToriRS_ObjtypeFromRSCacheDat1(
     /* dat1 has no placeholder opcodes — the feature postdates the epoch. */
     objtype->placeholder_link = -1;
     objtype->placeholder_template = -1;
+    objtype->bought_template = -1;
+    objtype->members = src->members ? 1 : 0;
     objtype->zoom2d = src->zoom2d;
     objtype->xan2d = src->xan2d;
     objtype->yan2d = src->yan2d;
@@ -168,7 +171,7 @@ torirs_objtype_copy_params(
         return;
 
     dst->param_count = src->count;
-    dst->params = calloc((size_t)src->count, sizeof(*dst->params));
+    dst->params = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->count, sizeof(*dst->params));
     assert(dst->params);
     for( i = 0; i < src->count; i++ )
     {
@@ -176,7 +179,7 @@ torirs_objtype_copy_params(
         if( src->kinds && src->kinds[i] == RSCACHE_PARAM_STRING )
         {
             char const* s = (char const*)src->values[i];
-            dst->params[i].string_value = strdup(s ? s : "");
+            dst->params[i].string_value = ToriMem_Strdup(ToriMem_Assets(), s ? s : "");
             assert(dst->params[i].string_value);
         }
         else if( src->values[i] )
@@ -198,7 +201,7 @@ ToriRS_ObjtypeFromRSCacheDat2(
 
     assert(src);
 
-    objtype = calloc(1, sizeof(*objtype));
+    objtype = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*objtype));
     assert(objtype);
     objtype->wearpos = src->wearpos_1;
     objtype->wearpos2 = src->wearpos_2;
@@ -219,8 +222,10 @@ ToriRS_ObjtypeFromRSCacheDat2(
         objtype->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(objtype->inv_actions, src->if_actions);
-    torirs_copy_menu_actions(objtype->ground_actions, src->actions);
+    if( src->if_actions )
+        torirs_copy_menu_actions(objtype->inv_actions, src->if_actions);
+    if( src->actions )
+        torirs_copy_menu_actions(objtype->ground_actions, src->actions);
     torirs_default_inv_drop_op(objtype, src->placeholder_template_id >= 0);
     /* ObjType.stackingBehaviour is an enum at this revision. Only value 1 is
      * stackable; value 2 has different semantics and the authoritative client
@@ -230,6 +235,9 @@ ToriRS_ObjtypeFromRSCacheDat2(
     objtype->stackable = src->stacking_behaviour == 1 ? 1 : 0;
     objtype->category = src->category;
     objtype->cost = src->cost;
+    objtype->ge_tradeable = src->ge_tradeable ? 1 : 0;
+    objtype->members = src->is_members ? 1 : 0;
+    objtype->bought_template = src->bought_template_id;
     objtype->team = src->team;
     objtype->inventory_model_id = src->inventory_model_id;
     objtype->cert_link = src->noted_id;
@@ -253,6 +261,18 @@ ToriRS_ObjtypeFromRSCacheDat2(
     if( src->recolor_count > 0 )
         torirs_objtype_copy_recolors(
             objtype, src->recolors_from, src->recolors_to, src->recolor_count);
+    if( src->retexture_count > 0 )
+    {
+        size_t const bytes = (size_t)src->retexture_count * sizeof(int);
+
+        objtype->retexture_count = src->retexture_count;
+        objtype->retextures_from = ToriMem_Alloc(ToriMem_Assets(), bytes);
+        objtype->retextures_to = ToriMem_Alloc(ToriMem_Assets(), bytes);
+        assert(objtype->retextures_from);
+        assert(objtype->retextures_to);
+        memcpy(objtype->retextures_from, src->retextures_from, bytes);
+        memcpy(objtype->retextures_to, src->retextures_to, bytes);
+    }
 
     torirs_objtype_copy_params(objtype, &src->params);
 

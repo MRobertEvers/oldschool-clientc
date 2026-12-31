@@ -1,13 +1,15 @@
 #include "cp_walk.h"
 
-#include <dirent.h>
+#include "cachepack.h"
+#include "rscache_packsources.h"
+
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 static int
-push(struct CP_Walk* walk, const char* path, int rank)
+push(struct CP_Walk* walk, const char* path)
 {
     struct CP_WalkFile* slot;
     const char* base;
@@ -27,7 +29,6 @@ push(struct CP_Walk* walk, const char* path, int rank)
     slot = &walk->files[walk->count++];
     memset(slot, 0, sizeof(*slot));
     snprintf(slot->path, sizeof(slot->path), "%s", path);
-    slot->rank = rank;
 
     /*
      * The extension is what follows the *final* dot of the basename. Searching the
@@ -42,63 +43,74 @@ push(struct CP_Walk* walk, const char* path, int rank)
     return 1;
 }
 
-static void
-walk_dir(struct CP_Walk* walk, const char* dir, int rank)
+/* Every file `list` names, in the list's order. */
+static int
+listed_push(
+    struct CP_Walk* walk,
+    const char* srcdir,
+    const char* list,
+    const char* const* tails,
+    int tail_count,
+    int only_kind,
+    char* why,
+    size_t why_size)
 {
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
+    struct RSCache_PackSources listed;
 
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
+    if( !RSCache_PackSourcesRead(list, tails, tail_count, &listed, why, why_size) )
+        return 0;
+    for( int i = 0; i < listed.count; i++ )
     {
         char path[CP_WALK_PATH];
-        struct stat info;
 
-        if( entry->d_name[0] == '.' )
+        if( only_kind >= 0 && listed.kinds[i] != only_kind )
             continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-        if( S_ISDIR(info.st_mode) )
-            walk_dir(walk, path, rank);
-        else
-            push(walk, path, rank);
+        snprintf(path, sizeof(path), "%s/%s", srcdir, listed.paths[i]);
+        if( !push(walk, path) )
+            assert(0 && "the walk's list does not grow");
     }
-    closedir(handle);
+    RSCache_PackSourcesFree(&listed);
+    return 1;
 }
 
 int
-cp_walk_tree(
+cp_walk_listed(
     struct CP_Walk* walk,
     const char* srcdir,
-    const char* const* roots,
-    const int* ranks,
-    int root_count)
+    const char* listdir,
+    char* why,
+    size_t why_size)
 {
+    char list[CP_WALK_PATH];
+
+    assert(walk);
+    assert(srcdir);
+    assert(listdir);
+    assert(why);
     memset(walk, 0, sizeof(*walk));
-    for( int i = 0; i < root_count && i < CP_WALK_MAX_ROOTS; i++ )
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
     {
-        char dir[CP_WALK_PATH];
+        char tail[64];
+        const char* const tails[1] = { tail };
 
-        snprintf(dir, sizeof(dir), "%s/%s", srcdir, roots[i]);
-        /* A missing root is not an error: a tree with no `server/` is a normal
-         * tree, and so is one exported without configs. */
-        walk_dir(walk, dir, ranks[i]);
+        snprintf(list, sizeof(list), "%s/%s.packsources", listdir, cp_type((enum CP_TypeId)t)->name);
+        snprintf(tail, sizeof(tail), ".%s", cp_type((enum CP_TypeId)t)->name);
+        if( !listed_push(walk, srcdir, list, tails, 1, -1, why, why_size) )
+            return 0;
     }
-    return walk->count;
+    /* The `^constants` records state: the world's constant files. */
+    {
+        static const char* const tails[2] = { ".rs2", ".constant" };
+
+        snprintf(list, sizeof(list), "%s/script.packsources", listdir);
+        if( !listed_push(walk, srcdir, list, tails, 2, 1, why, why_size) )
+            return 0;
+    }
+    return 1;
 }
 
-static int
-compare(const void* a, const void* b)
-{
-    const struct CP_WalkFile* x = (const struct CP_WalkFile*)a;
-    const struct CP_WalkFile* y = (const struct CP_WalkFile*)b;
-
-    if( x->rank != y->rank )
-        return x->rank - y->rank;
-    return strcmp(x->path, y->path);
-}
+static void (*g_observer)(void* user, const char* ext, const char* const* paths, int count);
+static void* g_observer_user;
 
 int
 cp_walk_find(
@@ -107,38 +119,30 @@ cp_walk_find(
     const char** out_paths,
     int out_capacity)
 {
-    struct CP_WalkFile* ordered;
     int matched = 0;
 
-    if( walk->count <= 0 )
-        return 0;
-    /*
-     * Sorted per call rather than once, because the set is tiny (104 files across
-     * the two roots that use this) and a sort here cannot be forgotten by a caller
-     * that adds a root later. Rank first, then path: the order a merge depends on.
-     */
-    ordered = (struct CP_WalkFile*)malloc((size_t)walk->count * sizeof(*ordered));
-    if( !ordered )
-        return 0;
-    memcpy(ordered, walk->files, (size_t)walk->count * sizeof(*ordered));
-    qsort(ordered, (size_t)walk->count, sizeof(*ordered), compare);
-
-    for( int i = 0; i < walk->count && matched < out_capacity; i++ )
+    for( int i = 0; i < walk->count; i++ )
     {
-        if( strcmp(ordered[i].ext, ext) != 0 )
+        const struct CP_WalkFile* file = &walk->files[i];
+
+        if( strcmp(file->ext, ext) != 0 )
             continue;
-        /* Borrowed from `walk`, not from `ordered`, which is about to go away. */
-        for( int j = 0; j < walk->count; j++ )
-        {
-            if( strcmp(walk->files[j].path, ordered[i].path) == 0 )
-            {
-                out_paths[matched++] = walk->files[j].path;
-                break;
-            }
-        }
+        /* A file past the caller's room would be every record in it gone. */
+        assert(matched < out_capacity);
+        out_paths[matched++] = file->path;
     }
-    free(ordered);
+    if( g_observer )
+        g_observer(g_observer_user, ext, out_paths, matched);
     return matched;
+}
+
+void
+cp_walk_observe(
+    void (*observer)(void* user, const char* ext, const char* const* paths, int count),
+    void* user)
+{
+    g_observer = observer;
+    g_observer_user = user;
 }
 
 void

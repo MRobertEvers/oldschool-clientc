@@ -1,4 +1,5 @@
 #include "dat1_anim_frame.h"
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
@@ -15,7 +16,7 @@ RSCache_Dat1AnimBaseFramesNewDecode(
     assert(data_size >= 8);
 
     struct RSCache_Dat1AnimBaseFrames* animbaseframes =
-        malloc(sizeof(struct RSCache_Dat1AnimBaseFrames));
+        RSCACHE_MALLOC(sizeof(struct RSCache_Dat1AnimBaseFrames));
     if( !animbaseframes )
         return NULL;
     memset(animbaseframes, 0, sizeof(struct RSCache_Dat1AnimBaseFrames));
@@ -38,10 +39,10 @@ RSCache_Dat1AnimBaseFramesNewDecode(
 
     buffer.position = data_size - 8;
 
-    int head_length = g2(&buffer);
-    int tran1_length = g2(&buffer);
-    int tran2_length = g2(&buffer);
-    int del_length = g2(&buffer);
+    int head_length = g2_12(&buffer);
+    int tran1_length = g2_12(&buffer);
+    int tran2_length = g2_12(&buffer);
+    int del_length = g2_12(&buffer);
 
     int pos = 0;
     head_buffer.position = pos;
@@ -59,11 +60,11 @@ RSCache_Dat1AnimBaseFramesNewDecode(
     animbaseframes->base = RSCache_Dat1AnimBaseNewDecode(data + pos, data_size - pos);
     if( !animbaseframes->base )
     {
-        free(animbaseframes);
+        RSCACHE_FREE(animbaseframes);
         return NULL;
     }
 
-    int total = g2(&head_buffer);
+    int total = g2_12(&head_buffer);
     static int labels[500];
     static int x[500];
     static int y[500];
@@ -75,7 +76,7 @@ RSCache_Dat1AnimBaseFramesNewDecode(
     memset(z, 0, 500 * sizeof(int));
     memset(synthesized_scratch, 0, 500 * sizeof(bool));
 
-    animbaseframes->frames = malloc((size_t)total * sizeof(struct RSCache_Dat1AnimFrame));
+    animbaseframes->frames = RSCACHE_MALLOC((size_t)total * sizeof(struct RSCache_Dat1AnimFrame));
     if( !animbaseframes->frames )
     {
         RSCache_Dat1AnimBaseFramesFree(animbaseframes);
@@ -87,27 +88,16 @@ RSCache_Dat1AnimBaseFramesNewDecode(
     for( int i = 0; i < total; i++ )
     {
         struct RSCache_Dat1AnimFrame* animframe = &animbaseframes->frames[i];
-        int id = g2(&head_buffer);
+        int id = g2_12(&head_buffer);
 
         animframe->id = id;
         animframe->base = animbaseframes->base;
         animframe->delay = g1(&del_buffer);
 
         int group_count = g1(&head_buffer);
+        /* The flag stream, copied into the frame's block below. */
+        uint8_t const* const flags_src = tran1_buffer.data + tran1_buffer.position;
         animframe->flag_count = group_count;
-        if( group_count > 0 )
-        {
-            animframe->bone_flags = malloc((size_t)group_count);
-            if( !animframe->bone_flags )
-            {
-                RSCache_Dat1AnimBaseFramesFree(animbaseframes);
-                return NULL;
-            }
-            memcpy(
-                animframe->bone_flags,
-                tran1_buffer.data + tran1_buffer.position,
-                (size_t)group_count);
-        }
 
         int last_group = -1;
         int current = 0;
@@ -150,7 +140,7 @@ RSCache_Dat1AnimBaseFramesNewDecode(
                 }
                 else
                 {
-                    x[current] = gshortsmart(&tran2_buffer);
+                    x[current] = gsmart1or2s(&tran2_buffer);
                 }
 
                 if( (flags & 2) == 0 )
@@ -159,7 +149,7 @@ RSCache_Dat1AnimBaseFramesNewDecode(
                 }
                 else
                 {
-                    y[current] = gshortsmart(&tran2_buffer);
+                    y[current] = gsmart1or2s(&tran2_buffer);
                 }
 
                 if( (flags & 4) == 0 )
@@ -168,7 +158,7 @@ RSCache_Dat1AnimBaseFramesNewDecode(
                 }
                 else
                 {
-                    z[current] = gshortsmart(&tran2_buffer);
+                    z[current] = gsmart1or2s(&tran2_buffer);
                 }
 
                 last_group = j;
@@ -177,19 +167,33 @@ RSCache_Dat1AnimBaseFramesNewDecode(
         }
 
         animframe->length = current;
+        /* One block: groups, x, y, z (int16 each), then synthesized, then the
+         * flag stream -- the order keeps every array aligned to its type. */
+        if( current > 0 || group_count > 0 )
+        {
+            size_t const n = (size_t)current;
+            size_t const bytes = 4 * n * sizeof(int16_t) + n * sizeof(bool) + (size_t)group_count;
+            unsigned char* block = RSCACHE_MALLOC(bytes);
+
+            assert(block);
+            animframe->block = block;
+            if( current > 0 )
+            {
+                animframe->groups = (int16_t*)block;
+                animframe->x = animframe->groups + n;
+                animframe->y = animframe->x + n;
+                animframe->z = animframe->y + n;
+                animframe->synthesized = (bool*)(animframe->z + n);
+                memset(animframe->synthesized, 0, n * sizeof(bool));
+            }
+            if( group_count > 0 )
+            {
+                animframe->bone_flags = block + 4 * n * sizeof(int16_t) + n * sizeof(bool);
+                memcpy(animframe->bone_flags, flags_src, (size_t)group_count);
+            }
+        }
         if( current > 0 )
         {
-            animframe->groups = malloc((size_t)current * sizeof(int16_t));
-            animframe->x = malloc((size_t)current * sizeof(int16_t));
-            animframe->y = malloc((size_t)current * sizeof(int16_t));
-            animframe->z = malloc((size_t)current * sizeof(int16_t));
-            animframe->synthesized = calloc((size_t)current, sizeof(bool));
-            if( !animframe->groups || !animframe->x || !animframe->y || !animframe->z ||
-                !animframe->synthesized )
-            {
-                RSCache_Dat1AnimBaseFramesFree(animbaseframes);
-                return NULL;
-            }
             for( int j = 0; j < current; j++ )
             {
                 animframe->groups[j] = (int16_t)labels[j];
@@ -212,7 +216,7 @@ RSCache_Dat1AnimBaseNewDecode(
     assert(data != NULL);
     (void)data_size;
 
-    struct RSCache_Dat1AnimBase* animbase = malloc(sizeof(struct RSCache_Dat1AnimBase));
+    struct RSCache_Dat1AnimBase* animbase = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1AnimBase));
     if( !animbase )
         return NULL;
     memset(animbase, 0, sizeof(struct RSCache_Dat1AnimBase));
@@ -223,15 +227,15 @@ RSCache_Dat1AnimBaseNewDecode(
 
     int length = g1(&buffer);
     animbase->length = length;
-    animbase->types = malloc((size_t)length * sizeof(uint8_t));
-    animbase->labels = malloc((size_t)length * sizeof(uint8_t*));
-    animbase->label_counts = malloc((size_t)length * sizeof(uint16_t));
+    animbase->types = RSCACHE_MALLOC((size_t)length * sizeof(uint8_t));
+    animbase->labels = RSCACHE_MALLOC((size_t)length * sizeof(uint8_t*));
+    animbase->label_counts = RSCACHE_MALLOC((size_t)length * sizeof(uint16_t));
     if( !animbase->types || !animbase->labels || !animbase->label_counts )
     {
-        free(animbase->types);
-        free(animbase->labels);
-        free(animbase->label_counts);
-        free(animbase);
+        RSCACHE_FREE(animbase->types);
+        RSCACHE_FREE(animbase->labels);
+        RSCACHE_FREE(animbase->label_counts);
+        RSCACHE_FREE(animbase);
         return NULL;
     }
     memset(animbase->types, 0, (size_t)length * sizeof(uint8_t));
@@ -246,15 +250,15 @@ RSCache_Dat1AnimBaseNewDecode(
     for( int i = 0; i < length; i++ )
     {
         int count = g1(&buffer);
-        animbase->labels[i] = malloc((size_t)count * sizeof(uint8_t));
+        animbase->labels[i] = RSCACHE_MALLOC((size_t)count * sizeof(uint8_t));
         if( !animbase->labels[i] )
         {
             for( int k = 0; k < i; k++ )
-                free(animbase->labels[k]);
-            free(animbase->labels);
-            free(animbase->label_counts);
-            free(animbase->types);
-            free(animbase);
+                RSCACHE_FREE(animbase->labels[k]);
+            RSCACHE_FREE(animbase->labels);
+            RSCACHE_FREE(animbase->label_counts);
+            RSCACHE_FREE(animbase->types);
+            RSCACHE_FREE(animbase);
             return NULL;
         }
         animbase->label_counts[i] = (uint16_t)count;
@@ -272,12 +276,12 @@ cache_dat_animbase_free(struct RSCache_Dat1AnimBase* base)
     if( base->labels )
     {
         for( int i = 0; i < base->length; i++ )
-            free(base->labels[i]);
-        free(base->labels);
+            RSCACHE_FREE(base->labels[i]);
+        RSCACHE_FREE(base->labels);
     }
-    free(base->label_counts);
-    free(base->types);
-    free(base);
+    RSCACHE_FREE(base->label_counts);
+    RSCACHE_FREE(base->types);
+    RSCACHE_FREE(base);
 }
 
 void
@@ -285,12 +289,17 @@ RSCache_Dat1AnimFrameFreeInplace(struct RSCache_Dat1AnimFrame* frame)
 {
     if( !frame )
         return;
-    free(frame->groups);
-    free(frame->x);
-    free(frame->y);
-    free(frame->z);
-    free(frame->bone_flags);
-    free(frame->synthesized);
+    if( frame->block )
+        RSCACHE_FREE(frame->block);
+    else
+    {
+        RSCACHE_FREE(frame->groups);
+        RSCACHE_FREE(frame->x);
+        RSCACHE_FREE(frame->y);
+        RSCACHE_FREE(frame->z);
+        RSCACHE_FREE(frame->bone_flags);
+        RSCACHE_FREE(frame->synthesized);
+    }
     memset(frame, 0, sizeof(*frame));
 }
 
@@ -300,7 +309,7 @@ RSCache_Dat1AnimFrameFree(struct RSCache_Dat1AnimFrame* animframe)
     if( !animframe )
         return;
     RSCache_Dat1AnimFrameFreeInplace(animframe);
-    free(animframe);
+    RSCACHE_FREE(animframe);
 }
 
 void
@@ -312,17 +321,16 @@ RSCache_Dat1AnimBaseFramesFree(struct RSCache_Dat1AnimBaseFrames* abf)
     {
         for( int i = 0; i < abf->frame_count; i++ )
             RSCache_Dat1AnimFrameFreeInplace(&abf->frames[i]);
-        free(abf->frames);
+        RSCACHE_FREE(abf->frames);
     }
     cache_dat_animbase_free(abf->base);
-    free(abf);
+    RSCACHE_FREE(abf);
 }
 
 uint32_t
 RSCache_Dat1AnimBaseEncodeBound(const struct RSCache_Dat1AnimBase* base)
 {
-    if( !base )
-        return 0;
+    assert(base);
     uint32_t bound = 1;
     bound += (uint32_t)base->length; /* types */
     for( int i = 0; i < base->length; i++ )
@@ -376,7 +384,8 @@ frame_group_count_for_encode(const struct RSCache_Dat1AnimFrame* frame)
 uint32_t
 RSCache_Dat1AnimBaseFramesEncodeBound(const struct RSCache_Dat1AnimBaseFrames* abf)
 {
-    if( !abf || !abf->base )
+    assert(abf);
+    if( !abf->base )
         return 0;
 
     uint32_t head = 2; /* total */
@@ -427,16 +436,16 @@ RSCache_Dat1AnimBaseFramesEncode(
     }
     uint32_t del_cap = (uint32_t)abf->frame_count;
 
-    uint8_t* head = malloc(head_cap ? head_cap : 1);
-    uint8_t* tran1 = malloc(tran1_cap ? tran1_cap : 1);
-    uint8_t* tran2 = malloc(tran2_cap ? tran2_cap : 1);
-    uint8_t* del = malloc(del_cap ? del_cap : 1);
+    uint8_t* head = RSCACHE_MALLOC(head_cap ? head_cap : 1);
+    uint8_t* tran1 = RSCACHE_MALLOC(tran1_cap ? tran1_cap : 1);
+    uint8_t* tran2 = RSCACHE_MALLOC(tran2_cap ? tran2_cap : 1);
+    uint8_t* del = RSCACHE_MALLOC(del_cap ? del_cap : 1);
     if( !head || !tran1 || !tran2 || !del )
     {
-        free(head);
-        free(tran1);
-        free(tran2);
-        free(del);
+        RSCACHE_FREE(head);
+        RSCACHE_FREE(tran1);
+        RSCACHE_FREE(tran2);
+        RSCACHE_FREE(del);
         return 0;
     }
 
@@ -446,14 +455,14 @@ RSCache_Dat1AnimBaseFramesEncode(
     RSCache_BufferInit(&tran2_b, tran2, tran2_cap ? tran2_cap : 1);
     RSCache_BufferInit(&del_b, del, del_cap ? del_cap : 1);
 
-    p2(&head_b, abf->frame_count);
+    p2_12(&head_b, abf->frame_count);
 
     for( int i = 0; i < abf->frame_count; i++ )
     {
         const struct RSCache_Dat1AnimFrame* frame = &abf->frames[i];
         int group_count = frame_group_count_for_encode(frame);
 
-        p2(&head_b, frame->id);
+        p2_12(&head_b, frame->id);
         p1(&head_b, group_count);
         p1(&del_b, frame->delay);
 
@@ -469,31 +478,31 @@ RSCache_Dat1AnimBaseFramesEncode(
                 int bone = frame->groups[j];
                 if( bone < 0 || bone >= frame->flag_count )
                 {
-                    free(head);
-                    free(tran1);
-                    free(tran2);
-                    free(del);
+                    RSCACHE_FREE(head);
+                    RSCACHE_FREE(tran1);
+                    RSCACHE_FREE(tran2);
+                    RSCACHE_FREE(del);
                     return 0;
                 }
                 int flags = frame->bone_flags[bone];
                 if( flags & 1 )
-                    pshortsmart(&tran2_b, frame->x[j]);
+                    psmart1or2s(&tran2_b, frame->x[j]);
                 if( flags & 2 )
-                    pshortsmart(&tran2_b, frame->y[j]);
+                    psmart1or2s(&tran2_b, frame->y[j]);
                 if( flags & 4 )
-                    pshortsmart(&tran2_b, frame->z[j]);
+                    psmart1or2s(&tran2_b, frame->z[j]);
             }
         }
         else
         {
             /* Semantic fallback: one non-zero flag byte per real group index. */
-            uint8_t* flags_tmp = calloc((size_t)group_count, 1);
+            uint8_t* flags_tmp = RSCACHE_CALLOC((size_t)group_count, 1);
             if( group_count > 0 && !flags_tmp )
             {
-                free(head);
-                free(tran1);
-                free(tran2);
-                free(del);
+                RSCACHE_FREE(head);
+                RSCACHE_FREE(tran1);
+                RSCACHE_FREE(tran2);
+                RSCACHE_FREE(del);
                 return 0;
             }
             for( int j = 0; j < frame->length; j++ )
@@ -501,11 +510,11 @@ RSCache_Dat1AnimBaseFramesEncode(
                 int bone = frame->groups[j];
                 if( bone < 0 || bone >= group_count )
                 {
-                    free(flags_tmp);
-                    free(head);
-                    free(tran1);
-                    free(tran2);
-                    free(del);
+                    RSCACHE_FREE(flags_tmp);
+                    RSCACHE_FREE(head);
+                    RSCACHE_FREE(tran1);
+                    RSCACHE_FREE(tran2);
+                    RSCACHE_FREE(del);
                     return 0;
                 }
                 int flags = 0;
@@ -527,13 +536,13 @@ RSCache_Dat1AnimBaseFramesEncode(
                 int bone = frame->groups[j];
                 int flags = flags_tmp[bone];
                 if( flags & 1 )
-                    pshortsmart(&tran2_b, frame->x[j]);
+                    psmart1or2s(&tran2_b, frame->x[j]);
                 if( flags & 2 )
-                    pshortsmart(&tran2_b, frame->y[j]);
+                    psmart1or2s(&tran2_b, frame->y[j]);
                 if( flags & 4 )
-                    pshortsmart(&tran2_b, frame->z[j]);
+                    psmart1or2s(&tran2_b, frame->z[j]);
             }
-            free(flags_tmp);
+            RSCACHE_FREE(flags_tmp);
         }
     }
 
@@ -549,50 +558,50 @@ RSCache_Dat1AnimBaseFramesEncode(
     if( head_length > 0xFFFFu || tran1_length > 0xFFFFu || tran2_length > 0xFFFFu ||
         del_length > 0xFFFFu )
     {
-        free(head);
-        free(tran1);
-        free(tran2);
-        free(del);
+        RSCACHE_FREE(head);
+        RSCACHE_FREE(tran1);
+        RSCACHE_FREE(tran2);
+        RSCACHE_FREE(del);
         return 0;
     }
 
     uint32_t base_bound = RSCache_Dat1AnimBaseEncodeBound(abf->base);
-    uint8_t* base_bytes = malloc(base_bound ? base_bound : 1);
+    uint8_t* base_bytes = RSCACHE_MALLOC(base_bound ? base_bound : 1);
     if( !base_bytes )
     {
-        free(head);
-        free(tran1);
-        free(tran2);
-        free(del);
+        RSCACHE_FREE(head);
+        RSCACHE_FREE(tran1);
+        RSCACHE_FREE(tran2);
+        RSCACHE_FREE(del);
         return 0;
     }
     uint32_t base_size = RSCache_Dat1AnimBaseEncode(abf->base, base_bytes, base_bound);
     if( base_size == 0 )
     {
-        free(base_bytes);
-        free(head);
-        free(tran1);
-        free(tran2);
-        free(del);
+        RSCACHE_FREE(base_bytes);
+        RSCACHE_FREE(head);
+        RSCACHE_FREE(tran1);
+        RSCACHE_FREE(tran2);
+        RSCACHE_FREE(del);
         return 0;
     }
 
     struct RSCache_Buffer out_b;
     RSCache_BufferInit(&out_b, out, out_capacity);
-    pbuf(&out_b, head, (int)head_b.position);
-    pbuf(&out_b, tran1, (int)tran1_length);
-    pbuf(&out_b, tran2, (int)tran2_length);
-    pbuf(&out_b, del, (int)del_length);
-    pbuf(&out_b, base_bytes, (int)base_size);
-    p2(&out_b, (int)head_length);
-    p2(&out_b, (int)tran1_length);
-    p2(&out_b, (int)tran2_length);
-    p2(&out_b, (int)del_length);
+    pdata(&out_b, head, (int)head_b.position);
+    pdata(&out_b, tran1, (int)tran1_length);
+    pdata(&out_b, tran2, (int)tran2_length);
+    pdata(&out_b, del, (int)del_length);
+    pdata(&out_b, base_bytes, (int)base_size);
+    p2_12(&out_b, (int)head_length);
+    p2_12(&out_b, (int)tran1_length);
+    p2_12(&out_b, (int)tran2_length);
+    p2_12(&out_b, (int)del_length);
 
-    free(base_bytes);
-    free(head);
-    free(tran1);
-    free(tran2);
-    free(del);
+    RSCACHE_FREE(base_bytes);
+    RSCACHE_FREE(head);
+    RSCACHE_FREE(tran1);
+    RSCACHE_FREE(tran2);
+    RSCACHE_FREE(del);
     return out_b.position;
 }

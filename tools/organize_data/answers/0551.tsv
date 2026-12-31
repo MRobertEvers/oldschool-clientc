@@ -1,0 +1,57 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	47173	wild_escapecave_vetion_pillar01	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	near wildy_bosses
+loc	58992	sailing_bt_gwenith_glide_collectable_11	sailing	sailing.loc	medium	sailing family; near
+loc	14428	wild_ladder_middle_inactive	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14818	wild_lava_wall_01	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14819	wild_lava_wall_02	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14820	wild_lava_wall_03	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14821	wild_lava_wall_04	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14822	wild_lava_wall_05	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14824	wild_lava_wall_05_mirror	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	14823	wild_lava_wall_flow	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	53576	wild_temple_walls_no_hillskew	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	near whileguthixsleeps
+loc	30402	wildwars_safezone_indicator_multi	minigames/game_wildyevents	wildyevents.loc	medium	near wildyevents
+loc	39711	wildy_hub_plank_corner_in	areas/area_ferox_enclave	ferox_enclave.loc	high	wildy_hub stem
+loc	39712	wildy_hub_plank_corner_out	areas/area_ferox_enclave	ferox_enclave.loc	high	wildy_hub stem
+loc	39710	wildy_hub_plank_edge	areas/area_ferox_enclave	ferox_enclave.loc	high	wildy_hub stem
+loc	53223	wildy_pirate_boat_locker_open	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	12700	wiz_tower_texture_wall_test	areas/area_wizard_tower	wizard_tower.loc	medium	wiz tower stem
+loc	1009	woodenrailing_blue	general	wood.loc	low	wood kit; near general
+loc	1875	woodensupportpole	general	wood.loc	low	wood kit; near general
+loc	1818	woodfloor_crumbly_l	general	wood.loc	low	wood kit; near general
+loc	1819	woodfloor_crumbly_r	general	wood.loc	low	wood kit; near general
+loc	29720	woodland_stairs	ladders_stairs	ladders_stairs.loc	low	staircase; no area
+loc	38918	hs_npt1_wall_cuts_03	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	1941	woodwall+brickedge_left	general	wood.loc	low	wood kit; near general
+loc	1942	woodwall+brickedge_right	general	wood.loc	low	wood kit; near general
+loc	38004	myq5_swamptree_branch	quests/quest_sinsofthefather	sinsofthefather.loc	high	names sinsofthefather; near
+loc	60014	wrecked_boat	sailing	sailing.loc	medium	sailing family; near
+loc	18774	poh_cos_room_fancy_dress_box_teak	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	17034	xbows_ground_rope	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17035	xbows_over_river_rope	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17072	xbows_raft_rope_tied_east	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17073	xbows_raft_rope_tied_west	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17044	xbows_rope_diag	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17045	xbows_rope_diag_corner	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17078	xbows_tightrope	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17066	xbows_to_island_rope	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	17067	xbows_to_peninsular_rope	skill_agility	agility.loc	medium	rope crossing; near agility
+loc	40867	xmas2020_poh_dungeon_wall	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	40864	xmas2020_poh_dungeon_wall_filler	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	40865	xmas2020_poh_dungeon_wall_fillerl	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	40866	xmas2020_poh_dungeon_wall_fillerr	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	40895	xmas20_boulder_undecorated	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	40898	xmas20_boulder_village	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	50040	xmas23_ramp	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	63890	gy_rocks01_medium01_outcrop01	quests/quest_graveyard	graveyard.loc	medium	gy stem; near graveyard
+loc	50041	xmas23_ramp_mirror	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	46475	xmas_ice01_edge01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	13122	yanille_poh_roof_1	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	13124	yanille_poh_roof_2	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	13123	yanille_poh_roof_1_mirror	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	29727	z_mystery_letter	general	letter.loc	low	letter; near mixed
+loc	28875	zeah_cata_overpass_wall_01	minigames/minigame_catacombs	catacombs.loc	high	stem zeah_cata
+loc	28891	zeah_cata_rock_rubble	minigames/minigame_catacombs	catacombs.loc	high	stem zeah_cata
+loc	42343	zeah_kourend_statue_plinth_noop	quests/quest_kingdomdivided	kingdomdivided.loc	medium	near kingdomdivided; same square
+loc	23277	burgh_trek_sign_multi	minigames/minigame_templetrek	templetrek.loc	high	script user templetrek
+loc	32379	zorgoth_fire	quests/quest_dragonslayer2	dragonslayer2.loc	low	near dragonslayer2; anim names beneathcursedsands

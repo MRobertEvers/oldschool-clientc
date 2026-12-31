@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	8487	1v1arena_makeover	minigames/game_duelarena	duelarena.npc	low	stem 1v1arena duel arena
+npc	8486	1v1arena_marker	minigames/game_duelarena	duelarena.npc	low	stem 1v1arena duel arena
+npc	15634	25th_host	seasonal	seasonal.npc	low	anniversary event host
+npc	8652	3rd_age_amulet_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8658	3rd_age_axe_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8640	3rd_age_bow_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8642	3rd_age_cape_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8647	3rd_age_coif_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8661	3rd_age_druid_bottoms_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8663	3rd_age_druid_cloak_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8662	3rd_age_druid_staff_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	11698	toa_scabaras_guesser_obelisk	minigames/minigame_toa	toa.npc	high	stem toa; used by toa script
+npc	8660	3rd_age_druid_top_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8657	3rd_age_kiteshield_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8651	3rd_age_mage_hat_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8650	3rd_age_mage_legs_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8649	3rd_age_mage_top_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8656	3rd_age_melee_helm_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8654	3rd_age_melee_legs_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8655	3rd_age_melee_skirt_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8653	3rd_age_melee_top_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8659	3rd_age_pickaxe_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8646	3rd_age_range_legs_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8645	3rd_age_range_top_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8664	3rd_age_ring_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8641	3rd_age_sword_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8648	3rd_age_vambraces_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	8639	3rd_age_wand_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	13978	aluinus	areas/area_varlamore	varlamore.npc	medium	near varlamore npcs
+npc	14223	aluinus_dead	areas/area_varlamore	varlamore.npc	medium	near varlamore npcs
+npc	14224	aluinus_dead_vis	areas/area_varlamore	varlamore.npc	medium	near varlamore npcs
+npc	14198	anvil_headbar_npc	skill_smithing	smithing.npc	medium	anvil progress bar
+npc	9244	ap_guide_active	npc	npc.npc	medium	used_by ap_guide_parent in npc
+npc	293	ap_guide_opt_out	npc	npc.npc	medium	used_by ap_guide_parent in npc
+npc	14941	bas_ribs_bar	minigames/minigame_barbarianassault	barbarianassault.npc	low	stem bas guess
+npc	15393	biles	sailing	sailing.npc	low	near sailing npcs
+npc	5583	blank_space	seasonal	seasonal.npc	medium	seasonal event npc
+npc	15733	bloodwood_headbar_npc	skill_woodcutting	woodcutting.npc	low	bloodwood axe bar; near ids only
+npc	14872	brass_hand_harry	quests/quest_pandemonium	pandemonium.npc	medium	placed 47_46; near pandemonium
+npc	5573	break_zomb_head	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem break_; near
+npc	5569	break_zomb_legs	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem break_; near
+npc	5570	break_zomb_torso	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem break_; near
+npc	1113	lathastrainer3	areas/area_combat_training	combat_training.npc	high	lostcity; placed; script
+npc	1822	brew_tree_blue	minigames/minigame_trouble_brewing	trouble_brewing.npc	medium	brew_ red/blue tree; monkeys in trouble brewing
+npc	1824	brew_tree_blue_angry	minigames/minigame_trouble_brewing	trouble_brewing.npc	medium	brew_ red/blue tree; monkeys in trouble brewing
+npc	1823	brew_tree_blue_careful	minigames/minigame_trouble_brewing	trouble_brewing.npc	medium	brew_ red/blue tree; monkeys in trouble brewing
+npc	1819	brew_tree_red	minigames/minigame_trouble_brewing	trouble_brewing.npc	medium	brew_ red/blue tree; monkeys in trouble brewing
+npc	1821	brew_tree_red_angry	minigames/minigame_trouble_brewing	trouble_brewing.npc	medium	brew_ red/blue tree; monkeys in trouble brewing
+npc	1820	brew_tree_red_careful	minigames/minigame_trouble_brewing	trouble_brewing.npc	medium	brew_ red/blue tree; monkeys in trouble brewing
+npc	5605	brut_ascending_spirit	quests/quest_barbariantraining	barbariantraining.npc	medium	stem brut; barbariantraining siblings
+npc	2915	brut_otto_hammer	quests/quest_barbariantraining	barbariantraining.npc	medium	stem brut; barbariantraining siblings
+npc	15736	bucket_aranei	quests/quest_bloodmoonrises	bloodmoonrises.npc	low	Aranei is myq6 cast
+npc	15738	bucket_aranei_met	quests/quest_bloodmoonrises	bloodmoonrises.npc	low	Aranei is myq6 cast
+npc	15737	bucket_aranei_not_met	quests/quest_bloodmoonrises	bloodmoonrises.npc	low	Aranei is myq6 cast
+npc	15771	burgh_brewing_helper	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh
+npc	10109	gravestone_default_252	player	player.npc	high	used_by gravestone enum in player
+npc	7314	bush_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	11975	butler_jones_hazeel_cultist_jail	quests/quest_hazeelcult	hazeelcult.npc	high	hazeel cultist family
+npc	11126	cabin_boy_herbert_sarim	quests/quest_kingdomdivided	kingdomdivided.npc	medium	sibling herbert in kingdomdivided
+npc	6591	clanwars_control	minigames/game_clanwars	clanwars.npc	high	stem clanwars
+npc	6592	clanwars_dummy	minigames/game_clanwars	clanwars.npc	high	stem clanwars
+npc	11978	clivet_hazeel_cultist_hideout	quests/quest_hazeelcult	hazeelcult.npc	high	hazeel cultist family
+npc	7315	coins_transmog	minigames/game_trail	trail.npc	low	enum_5871 transmog; trail rewards near
+npc	384	corp_beast_controller	bosses/boss_corp	corp.npc	high	stem corp_beast
+npc	5446	corp_beast_instancemanager	bosses/boss_corp	corp.npc	high	stem corp_beast
+npc	15630	cowboss_invisible_proj_npc	quests/quest_idesofmilk	idesofmilk.npc	high	stem cowboss
+npc	2588	damp_skippy	areas/rimmington	rimmington.npc	high	used_by multi_skippy rimmington
+npc	13611	debug_man	staff_potato	staff_potato.npc	low	debug staff test npc
+npc	16291	debug_man_red	staff_potato	staff_potato.npc	low	debug staff test npc
+npc	13612	debug_woman	staff_potato	staff_potato.npc	low	debug staff test npc
+npc	16292	debug_woman_red	staff_potato	staff_potato.npc	low	debug staff test npc
+npc	5530	diary_emote_npc	interface_diaries	diaries.npc	medium	diary emote
+npc	16276	dr_harlow_myq6	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6
+npc	12197	duke_sucellus_vat_ferment	bosses/boss_dt2	dt2.npc	medium	Duke Sucellus fight helper
+npc	12198	duke_vent_spotanim_npc	bosses/boss_dt2	dt2.npc	medium	Duke Sucellus fight helper
+npc	12753	elias_white_palace_attacked	quests/quest_curseofarrav	curseofarrav.npc	high	elias_white family
+npc	12751	elias_white_palace_downstairs	quests/quest_curseofarrav	curseofarrav.npc	high	elias_white family
+npc	12752	elias_white_palace_upstairs	quests/quest_curseofarrav	curseofarrav.npc	high	elias_white family
+npc	3085	essencemine_data	skill_runecraft	runecraft.npc	medium	essence mine data
+npc	14804	events_guardian_mage	areas/varrock	varrock.npc	low	near events_shop varrock
+npc	14805	events_guardian_melee	areas/varrock	varrock.npc	low	near events_shop varrock
+npc	14803	events_guardian_range	areas/varrock	varrock.npc	low	near events_shop varrock
+npc	13979	fisherman_hugh	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	14227	fisherman_hugh_noop	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	14228	fisherman_hugh_op	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	14226	fisherman_hugh_up	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	14229	fisherman_hugh_up_vis	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	13326	fortis_nelta_ralos_m_1	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	13327	fortis_nelta_ralos_m_2	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	13328	fortis_nelta_ranul_f_1	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	13340	fortis_shop_seamstress	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	13417	fortis_teoki_ralos	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	13418	fortis_teoki_ranul	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	7840	fossil_herbiboar_animate_1	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7841	fossil_herbiboar_animate_2	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7842	fossil_herbiboar_animate_3	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7843	fossil_herbiboar_animate_4	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7844	fossil_herbiboar_animate_5	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7845	fossil_herbiboar_animate_6	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7846	fossil_herbiboar_animate_7	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7847	fossil_herbiboar_animate_8	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7848	fossil_herbiboar_animate_9	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	6623	fountain_of_rune_ai	minigames/minigame_fountain_of_rune	fountain_of_rune.npc	high	stem fountain_of_rune
+npc	10501	ga_gordon_cutscene	quests/quest_gettingahead	gettingahead.npc	high	stem ga_; sibling ga_gordon
+npc	14425	giant_rockcrab_crypt_of_tonali_hidden	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	11225	gim_fisher	npc	npc.npc	low	gim family in npc folder
+npc	11228	gim_miner	npc	npc.npc	low	gim family in npc folder
+npc	11229	gim_regent	npc	npc.npc	low	gim family in npc folder
+npc	11230	gim_tutor_shared_storage	tutorial	tutorial.npc	medium	ironman tutor
+npc	7722	golem_rune_rock_no_ore	skill_mining	mining.npc	medium	ore rocks
+npc	15671	grimstone_uncerter_active	sailing	sailing.npc	low	near sailing npcs
+npc	15580	grimstone_uncerter_bank	sailing	sailing.npc	low	near sailing npcs
+npc	15581	grimstone_uncerter_boat	sailing	sailing.npc	low	near sailing npcs
+npc	15670	grimstone_uncerter_grimstone	sailing	sailing.npc	low	near sailing npcs
+npc	15578	grimstone_uncerter_op1	sailing	sailing.npc	low	near sailing npcs
+npc	15579	grimstone_uncerter_op5	sailing	sailing.npc	low	near sailing npcs
+npc	12512	hagus	quests/quest_pathofglouphrie	pathofglouphrie.npc	low	near pog ids only
+npc	5567	halloween_death	seasonal	seasonal.npc	medium	seasonal event npc
+npc	2589	hungover_skippy	areas/rimmington	rimmington.npc	high	used_by multi_skippy rimmington
+npc	8740	hunting_box_trap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	9384	hunting_box_trap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	15088	hunting_crab_trap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	6821	hunting_deadfall_trap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	6822	hunting_deadfall_trap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	9385	hunting_imptrap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	9386	hunting_imptrap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	9387	hunting_monkeytrap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	9388	hunting_monkeytrap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7211	hunting_ojibway_trap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7547	hunting_ojibway_trap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	6819	hunting_sapling_trap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	6820	hunting_sapling_trap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	8516	hunting_snare_trap_npc	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	8734	hunting_snare_trap_npc_off	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	7210	hunting_spooked_kebbit_dummy	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	10449	hw20_eve_cutscene	seasonal	seasonal.npc	medium	seasonal event npc
+npc	10460	hw20_pumpkin	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11855	hw22_costumed_child_1	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11856	hw22_costumed_child_2	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11857	hw22_costumed_child_3	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11863	hw22_generous_treater_1	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11864	hw22_generous_treater_2	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11865	hw22_generous_treater_3	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11866	hw22_generous_treater_4	seasonal	seasonal.npc	medium	seasonal event npc
+npc	11858	hw22_trick_ghost_invis	seasonal	seasonal.npc	medium	seasonal event npc
+npc	13794	hw24_marika	seasonal	seasonal.npc	medium	seasonal event npc
+npc	14107	hw24_marika_cutscene	seasonal	seasonal.npc	medium	seasonal event npc
+npc	9389	ii_rare_impling_precursor	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	15744	invisible_npc_softblocking	general	invisible.npc	low	invisible helper npc
+npc	15745	invisible_npc_softblocking_nodelete	general	invisible.npc	low	invisible helper npc
+npc	7941	ironman_tutor_2_visible	tutorial	tutorial.npc	medium	ironman tutor
+npc	11231	ironman_tutor_node	tutorial	tutorial.npc	medium	ironman tutor
+npc	11808	itt_maisa_cutscene	minigames/minigame_toa	toa.npc	medium	Maisa near toa_maisa
+npc	6481	jack_frost_transmog	seasonal	seasonal.npc	medium	seasonal event npc
+npc	8106	jardric_travel	minigames/game_trail	trail.npc	high	used_by jardric_boat
+npc	15239	jumbo_jim	sailing	sailing.npc	low	near sailing npcs
+npc	16208	lowerniel_drakan_afterimage_holder	quests/quest_sinsofthefather	sinsofthefather.npc	high	drakan family
+npc	1053	mac	areas/area_mos_leharmless	mos_leharmless.npc	low	near mos_le_harmless ids
+npc	3235	macro_beekeeper	general	macro.npc	low	random event npc; no macro folder
+npc	3209	spice_merchant	areas/area_ardougne_east	ardougne_east.npc	high	lostcity ardougne_east; script
+npc	10444	macro_beekeeper_bees	general	macro.npc	low	random event npc; no macro folder
+npc	6745	macro_gravedigger	general	macro.npc	low	random event npc; no macro folder
+npc	325	macro_maze_data	macro_maze	macro_maze.npc	high	stem macro_maze
+npc	14206	magic_hunter_wizard_dwarf	skill_hunter	hunter.npc	high	hunter trap/herbiboar stem
+npc	11814	messenger_1	general	messenger.npc	low	generic messenger
+npc	11815	messenger_2	general	messenger.npc	low	generic messenger
+npc	11816	messenger_3	general	messenger.npc	low	generic messenger
+npc	6031	dwarf_city_yellow_trader1	areas/area_keldagrim	keldagrim.npc	high	family; placed keldagrim
+npc	11817	messenger_4	general	messenger.npc	low	generic messenger
+npc	15638	minion_imp_chathead	seasonal	seasonal.npc	medium	seasonal event npc
+npc	15386	minotaurs_rest_beastmaster	minigames/minigame_colosseum	colosseum.npc	low	near minotaurs_rest ids
+npc	13919	mm_lab_conveyor_chatter	minigames/minigame_mastering_mixology	mastering_mixology.npc	high	stem mm_lab
+npc	14099	mm_lab_supervisor	minigames/minigame_mastering_mixology	mastering_mixology.npc	high	stem mm_lab
+npc	13918	mm_lab_table_bar	minigames/minigame_mastering_mixology	mastering_mixology.npc	high	stem mm_lab
+npc	8679	morytania_boot_samaritan	npc	npc.npc	low	near morytania_boot in npc
+npc	13911	nasty_nick	areas/area_varlamore	varlamore.npc	medium	varlamore stem/neighbours
+npc	14879	npc_bones	sailing	sailing.npc	low	near sailing npcs
+npc	14880	npc_brain	sailing	sailing.npc	low	near sailing npcs
+npc	15746	npc_spotanim_holder_nodelete	general	invisible.npc	low	invisible helper npc
+npc	12121	osb10_post_architect_1op	forestry	forestry.npc	low	near forestry ids
+npc	12122	osb10_post_architect_3op	forestry	forestry.npc	low	near forestry ids
+npc	12136	osb10_post_architect_parent	forestry	forestry.npc	low	near forestry ids
+npc	1171	paranoid_check_monk	areas/entrana	entrana.npc	medium	near shipmonk entrana
+npc	5870	patchy_the_pirate	areas/area_mos_leharmless	mos_leharmless.npc	high	placed 57_46 Mos Le Harmless
+npc	15734	player_axe_clickbox	skill_woodcutting	woodcutting.npc	low	bloodwood axe bar; near ids only
+npc	15735	player_axe_clickbox_vis	skill_woodcutting	woodcutting.npc	low	bloodwood axe bar; near ids only
+npc	6946	pmod_town_crier_kingstown	areas/area_kingstown	kingstown.npc	medium	placed kingstown
+npc	10887	pmod_town_crier_kingstown_vis	areas/area_kingstown	kingstown.npc	medium	placed kingstown
+npc	280	pmod_town_crier_seers	areas/area_seers	seers.npc	high	placed seers
+npc	6823	pmod_town_crier_zeah	areas/area_hosidius	hosidius.npc	medium	placed hosidius
+npc	5090	qip_ds_dark_wizard_denath	npc	dark_wizard.npc	medium	near qip_ds dark wizards
+npc	12606	rat_boss_biologist	areas/area_misthalin_underground	misthalin_underground.npc	medium	near rat_boss npcs
+npc	7226	rat_boss_biologist_op1	areas/area_misthalin_underground	misthalin_underground.npc	medium	near rat_boss npcs
+npc	7615	rat_boss_biologist_op2	areas/area_misthalin_underground	misthalin_underground.npc	medium	near rat_boss npcs
+npc	7224	rat_boss_giant_rat_patrol_control	areas/area_misthalin_underground	misthalin_underground.npc	medium	near rat_boss npcs
+npc	14813	reinforced_pirate_thieving_chest_gle	skill_thieving	thieving.npc	medium	thieving chest sibling
+npc	14154	royal_titans_area_attack_timer_handler	bosses/boss_royal_titans	royal_titans.npc	high	royal titans stem/near
+npc	14152	rs_loc_attack_fire_hitbox	bosses/boss_royal_titans	royal_titans.npc	high	royal titans stem/near
+npc	14153	rs_loc_attack_ice_hitbox	bosses/boss_royal_titans	royal_titans.npc	high	royal titans stem/near
+npc	324	runefest_cow	seasonal	seasonal.npc	medium	seasonal event npc
+npc	14811	rusty_pirate_thieving_chest_gle	skill_thieving	thieving.npc	medium	thieving chest sibling
+npc	15151	sailing_charting_tutor	sailing	sailing.npc	low	near sailing npcs
+npc	15240	sailing_emote_npc	sailing	sailing.npc	low	near sailing npcs
+npc	15493	sailing_sea_profane_waters_npc_curse	sailing	sailing.npc	low	near sailing npcs
+npc	15494	sailing_sea_profane_waters_npc_orb	sailing	sailing.npc	low	near sailing npcs
+npc	15495	sailing_sea_profane_waters_npc_splash	sailing	sailing.npc	low	near sailing npcs
+npc	3795	sanguinesti_citizen_female_old_1	areas/area_darkmeyer	darkmeyer.npc	low	vampyre citizens
+npc	3796	sanguinesti_citizen_female_old_2	areas/area_darkmeyer	darkmeyer.npc	low	vampyre citizens
+npc	16228	sangvesti_crank_wheel_headbar_npc	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem sangvesti; near sinsofthefather
+npc	12601	santas_scribe_transmog	seasonal	seasonal.npc	medium	seasonal event npc
+npc	6130	shadow_maj_multi_scout1	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	6131	shadow_maj_multi_scout2	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	6133	shadow_maj_multi_scout4	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	3511	shadow_maj_scout1	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	3512	shadow_maj_scout2	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	3513	shadow_maj_scout3	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	3514	shadow_maj_scout4	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj
+npc	7043	sister_soul_jar	areas/area_arceuus	arceuus.npc	medium	near arceuus
+npc	2587	skippy	areas/rimmington	rimmington.npc	high	used_by multi_skippy rimmington
+npc	13653	slayer_master_2_achtryn	interface_slayer	slayer.npc	medium	near slayer_master
+npc	15762	slayer_venator_guardian	skill_slayer	slayer.npc	low	slayer venator
+npc	15390	sleve_mcdichael	minigames/minigame_colosseum	colosseum.npc	low	near minotaurs_rest ids
+npc	2590	sober_skippy	areas/rimmington	rimmington.npc	high	used_by multi_skippy rimmington
+npc	10548	soul_wars_tut_nomad_multi_parent_1	minigames/minigame_soul_wars	soul_wars.npc	high	stem soul_wars
+npc	10549	soul_wars_tut_nomad_multi_parent_2	minigames/minigame_soul_wars	soul_wars.npc	high	stem soul_wars
+npc	10550	soul_wars_tut_nomad_multi_parent_3	minigames/minigame_soul_wars	soul_wars.npc	high	stem soul_wars
+npc	10551	soul_wars_tut_nomad_multi_parent_4	minigames/minigame_soul_wars	soul_wars.npc	high	stem soul_wars
+npc	10552	soul_wars_tut_nomad_multi_parent_5	minigames/minigame_soul_wars	soul_wars.npc	high	stem soul_wars
+npc	10553	soul_wars_tut_nomad_multi_parent_6	minigames/minigame_soul_wars	soul_wars.npc	high	stem soul_wars
+npc	11854	speedrunning_shop	general	speedrunning.npc	low	speedrunning shop
+npc	11852	speedrunning_shop_1op	general	speedrunning.npc	low	speedrunning shop
+npc	11853	speedrunning_shop_3op	general	speedrunning.npc	low	speedrunning shop
+npc	14685	spiritofadventure_bernard	npc	npc.npc	medium	near spiritofadventure in npc
+npc	2226	dwarf_city_director_brown_engine_cutscene	quests/quest_giantdwarf	giantdwarf.npc	high	used_by giantdwarf script
+npc	14686	spiritofadventure_bernard_top	npc	npc.npc	medium	near spiritofadventure in npc
+npc	14687	spiritofadventure_bernard_vis	npc	npc.npc	medium	near spiritofadventure in npc
+npc	14684	spiritofadventure_jasper	npc	npc.npc	medium	near spiritofadventure in npc
+npc	10629	star_headbar_npc	minigames/game_shootingstars	shootingstars.npc	high	near star npcs
+npc	6670	test_silly3akite	npc	test_silly.npc	low	test npc; near npc ids
+npc	2709	test_sillyags	npc	test_silly.npc	low	test npc; near npc ids
+npc	3660	test_sillyags_complete	npc	test_silly.npc	low	test npc; near npc ids
+npc	335	test_sillyarcane	npc	test_silly.npc	low	test npc; near npc ids
+npc	2708	test_sillybankbox	npc	test_silly.npc	low	test npc; near npc ids
+npc	2711	test_sillybgs	npc	test_silly.npc	low	test npc; near npc ids
+npc	2706	test_sillybluepartyhat	npc	test_silly.npc	low	test npc; near npc ids
+npc	309	test_sillychicken	npc	test_silly.npc	low	test npc; near npc ids
+npc	6669	test_sillychin	npc	test_silly.npc	low	test npc; near npc ids
+npc	328	test_sillycorp	npc	test_silly.npc	low	test npc; near npc ids
+npc	2707	test_sillycracker	npc	test_silly.npc	low	test npc; near npc ids
+npc	6673	test_sillydfh	npc	test_silly.npc	low	test npc; near npc ids
+npc	329	test_sillyely	npc	test_silly.npc	low	test npc; near npc ids
+npc	336	test_sillyelyss	npc	test_silly.npc	low	test npc; near npc ids
+npc	2701	test_sillynpc_barrow	npc	test_silly.npc	low	test npc; near npc ids
+npc	2703	test_sillynpc_barrowguy	npc	test_silly.npc	low	test npc; near npc ids
+npc	2700	test_sillynpc_boat	npc	test_silly.npc	low	test npc; near npc ids
+npc	2704	test_sillynpc_bush	npc	test_silly.npc	low	test npc; near npc ids

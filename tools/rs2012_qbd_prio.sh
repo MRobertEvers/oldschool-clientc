@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Face-priority authoring loop for the RS2012 Queen Black Dragon lane.
+# Face-priority authoring loop for the RS2012 Queen Black Dragon (torirs_extras world).
 #
 # Builds the two tools, re-authors face render priorities for every QBD npc
-# form into a SEPARATE output tree (the lane's .ob3 files are never written),
+# form into a SEPARATE output tree (the world's .ob3 files are never written),
 # renders before/after contact sheets, and prints the sort score for each form
 # so an edit is judged by a number instead of by eye.
 #
@@ -19,7 +19,7 @@
 # is not tracked -- a result nobody else can see is not a result:
 #   rs2012_model_*.ob3      the re-authored models, alongside not over
 #   <form>.report.txt       what the solve did, per form
-#   <form>_before.png       the lane model as it ships today
+#   <form>_before.png       the world's model as it ships today
 #   <form>_after.png        the same geometry with authored bands
 #   <form>_after_err.png    sort-error mask: red = a surface behind the truth
 set -euo pipefail
@@ -27,7 +27,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
-LANE="${LANE:-OSRS-Content/osrs239-content/models/ported/rs2012_qbd_td}"
+MODELS="${MODELS:-OSRS-Content/osrs-content/models/torirs_extras}"
 OUT="${OUT:-docs/rs2012_qbd_priorities/run}"
 FORMS="${FORMS:-default crystal hardened soul worm}"
 
@@ -53,7 +53,7 @@ models_for() {
 VIEW_ARGS="${VIEW_ARGS:---angles 3 --pitch 300 --tile 420 --yaw0 1300 --bg 202430}"
 HEAD_FOCUS="${HEAD_FOCUS:---focus -31,-243,261 --radius 270}"
 
-toolchain="$repo/toolchain/mingw64/bin"
+toolchain="$repo/toolchains/mingw64/bin"
 if [ -d "$toolchain" ]; then
     PATH="$toolchain:$PATH"
     MAKE="${MAKE:-mingw32-make}"
@@ -80,9 +80,9 @@ for form in $FORMS; do
     models="$(models_for "$form")"
     in_args=() out_args=() before=() after=()
     for m in $models; do
-        in_args+=(--in "$LANE/rs2012_model_$m.ob3")
+        in_args+=(--in "$MODELS/rs2012_model_$m.ob3")
         out_args+=(--out "$OUT/rs2012_model_$m.ob3")
-        before+=(--model "$LANE/rs2012_model_$m.ob3")
+        before+=(--model "$MODELS/rs2012_model_$m.ob3")
         after+=(--model "$OUT/rs2012_model_$m.ob3")
     done
 

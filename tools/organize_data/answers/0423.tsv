@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	4349	vfx_ocellus_deflect_arena_range_start	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4355	vfx_ocellus_deflect_arena_range_start_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4361	vfx_ocellus_deflect_arena_range_start_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4367	vfx_ocellus_deflect_arena_range_start_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4346	vfx_ocellus_falling_debris	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4232	vfx_ocellus_fire_attack01_projanim	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4231	vfx_ocellus_fire_attack01_spotanim	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4297	vfx_ocellus_magic_projanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4293	vfx_ocellus_magic_projanim_impact01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4294	vfx_ocellus_magic_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4345	vfx_ocellus_null	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4260	vfx_ocellus_p1_charge	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4262	vfx_ocellus_p1_explode_floor	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4263	vfx_ocellus_p1_explode_floor_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4264	vfx_ocellus_p1_explode_floor_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4265	vfx_ocellus_p1_explode_floor_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4261	vfx_ocellus_p1_explode_npc	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4240	vfx_ocellus_p1_floor_crack_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4242	vfx_ocellus_p1_floor_crack_01_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4244	vfx_ocellus_p1_floor_crack_01_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4246	vfx_ocellus_p1_floor_crack_01_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4252	vfx_ocellus_p1_floor_crack_02	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4254	vfx_ocellus_p1_floor_crack_02_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4256	vfx_ocellus_p1_floor_crack_02_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4258	vfx_ocellus_p1_floor_crack_02_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4241	vfx_ocellus_p1_floor_crack_01_end	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4243	vfx_ocellus_p1_floor_crack_01_end_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4245	vfx_ocellus_p1_floor_crack_01_end_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4247	vfx_ocellus_p1_floor_crack_01_end_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4236	vfx_ocellus_p1_floor_crack_01_start	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4237	vfx_ocellus_p1_floor_crack_01_start_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4238	vfx_ocellus_p1_floor_crack_01_start_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4239	vfx_ocellus_p1_floor_crack_01_start_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4253	vfx_ocellus_p1_floor_crack_02_end	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4255	vfx_ocellus_p1_floor_crack_02_end_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4257	vfx_ocellus_p1_floor_crack_02_end_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4259	vfx_ocellus_p1_floor_crack_02_end_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4248	vfx_ocellus_p1_floor_crack_02_start	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4249	vfx_ocellus_p1_floor_crack_02_start_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4250	vfx_ocellus_p1_floor_crack_02_start_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4251	vfx_ocellus_p1_floor_crack_02_start_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4267	vfx_ocellus_p1_teleport_in	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4266	vfx_ocellus_p1_teleport_out	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4268	vfx_ocellus_p1_to_p2_transformation	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4270	vfx_ocellus_p2_aoe_dodge	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4273	vfx_ocellus_p2_safe_portal_despawn	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4272	vfx_ocellus_p2_safe_portal_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4271	vfx_ocellus_p2_safe_portal_spawn	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4305	vfx_ocellus_p2_sword_discharge	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4282	vfx_ocellus_p2_to_p3_arm01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4283	vfx_ocellus_p2_to_p3_arm_glow01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4335	vfx_ocellus_p3_shadow_slash_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4336	vfx_ocellus_p3_shadow_slash_superior_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4321	vfx_ocellus_p3_unleash_spotanim	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4331	vfx_ocellus_phase3_arena_collapse_in	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4332	vfx_ocellus_phase3_arena_collapse_loop	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4333	vfx_ocellus_phase3_arena_collapse_out_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4334	vfx_ocellus_phase3_arena_collapse_out_02	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4328	vfx_ocellus_phase3_melee_hybrid	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4329	vfx_ocellus_phase3_melee_hybrid_magic	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4330	vfx_ocellus_phase3_melee_hybrid_ranged	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4326	vfx_ocellus_phase3_melee_prayer	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4325	vfx_ocellus_phase3_melee_prayer_in	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4327	vfx_ocellus_phase3_melee_prayer_out	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4269	vfx_ocellus_portal_projectile	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4301	vfx_ocellus_quadrant_bomb_drop_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4299	vfx_ocellus_quadrant_bomb_idle_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4300	vfx_ocellus_quadrant_bomb_impact_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4312	vfx_ocellus_soul_fragment_despawn	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4310	vfx_ocellus_soul_fragment_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4315	vfx_ocellus_soul_fragment_ocellus_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4316	vfx_ocellus_soul_fragment_ocellus_levitating_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4313	vfx_ocellus_soul_fragment_player_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4314	vfx_ocellus_soul_fragment_player_regain	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4311	vfx_ocellus_soul_fragment_spawn_12_ticks	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4309	vfx_ocellus_soul_fragment_spawn_6_ticks	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4280	vfx_ocellus_sword_drop	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4278	vfx_ocellus_sword_idle01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4279	vfx_ocellus_sword_idle02	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4277	vfx_ocellus_sword_idle_static	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4304	vfx_ocellus_sword_repair_particles_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4281	vfx_ocellus_sword_root_fire	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4317	vfx_ocellus_unleash_arena	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4318	vfx_ocellus_unleash_arena_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4319	vfx_ocellus_unleash_arena_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4320	vfx_ocellus_unleash_arena_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4303	vfx_ocellus_voidflare_healing_projanim	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4229	vfx_ocellus_water_attack01_projanim	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4228	vfx_ocellus_water_attack01_spotanim	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	3247	vfx_player_yama_magic_fire_impact01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3248	vfx_player_yama_magic_fire_impact_end	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3244	vfx_player_yama_magic_shadow_impact01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3245	vfx_player_yama_magic_shadow_impact_end	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	4071	vfx_projanim_dagonhai_attack_ranged_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	2640	vfx_rat_boss_proj_magic_01	stay	-	medium	only other spotanims name it
+spotanim	2641	vfx_rat_boss_proj_magic_impact_01	stay	-	medium	only other spotanims name it
+spotanim	3779	vfx_sailing_cannon01_small01_chainshot01_adamant_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3775	vfx_sailing_cannon01_small01_chainshot01_bronze_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3781	vfx_sailing_cannon01_small01_chainshot01_dragon_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3764	vfx_sailing_cannon01_small01_chainshot01_impact01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3776	vfx_sailing_cannon01_small01_chainshot01_iron_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3778	vfx_sailing_cannon01_small01_chainshot01_mithril_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3780	vfx_sailing_cannon01_small01_chainshot01_rune_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3777	vfx_sailing_cannon01_small01_chainshot01_steel_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3772	vfx_sailing_cannon01_small01_incendary01_adamant_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3768	vfx_sailing_cannon01_small01_incendary01_bronze_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3774	vfx_sailing_cannon01_small01_incendary01_dragon_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3765	vfx_sailing_cannon01_small01_incendary01_impact01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3769	vfx_sailing_cannon01_small01_incendary01_iron_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3771	vfx_sailing_cannon01_small01_incendary01_mithril_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3773	vfx_sailing_cannon01_small01_incendary01_rune_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	3770	vfx_sailing_cannon01_small01_incendary01_steel_proj01	sailing	sailing.spotanim	high	stem sailing; script sailing
+spotanim	2156	vfx_scarab_explosion01	minigames/minigame_toa	toa.spotanim	medium	script toa
+spotanim	2157	vfx_scarab_explosion02	minigames/minigame_toa	toa.spotanim	medium	script toa
+spotanim	2158	vfx_scarab_explosion03	minigames/minigame_toa	toa.spotanim	medium	script toa
+spotanim	2159	vfx_scarab_explosion04	minigames/minigame_toa	toa.spotanim	medium	script toa
+spotanim	2908	vfx_scorching_bow_impact_01	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	2807	vfx_scorching_bow_projectile	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	2808	vfx_scorching_bow_spotanim	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	3265	vfx_shadow_wall_02	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3266	vfx_shadow_wall_03	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	2863	vfx_skeleton_update_thrall_spawn_01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	medium	script whileguthixsleeps
+spotanim	3139	vfx_smoke_devil_pool_shield	stay	-	high	only a leagues variant uses it
+spotanim	4062	vfx_smork_death_explosion_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4061	vfx_smork_goblins_death_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4057	vfx_smork_mage_attack_projanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4051	vfx_smork_napalm_despawn_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4052	vfx_smork_napalm_despawn_spotanim01_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4053	vfx_smork_napalm_despawn_spotanim01_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4054	vfx_smork_napalm_despawn_spotanim01_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4045	vfx_smork_napalm_fire_projanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4046	vfx_smork_napalm_fire_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4047	vfx_smork_napalm_splat_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4048	vfx_smork_napalm_splat_spotanim01_90	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4049	vfx_smork_napalm_splat_spotanim01_180	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4050	vfx_smork_napalm_splat_spotanim01_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4056	vfx_smork_range_attack_projanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4060	vfx_smork_tower_death_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	3282	vfx_soulflame_horn_spotanim01	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	3551	vfx_strykewyrm_death01	stay	-	high	only used by superior variant
+spotanim	2520	vfx_vardorvis_head_projectile_magic_01	bosses/boss_dt2	dt2.spotanim	medium	stem vardorvis; DT2 boss
+spotanim	2521	vfx_vardorvis_head_projectile_ranged_01	bosses/boss_dt2	dt2.spotanim	medium	stem vardorvis; whisperer ref
+spotanim	3310	vfx_vmq4_ennius_fire_explosion	quests/quest_finaldawn	finaldawn.spotanim	medium	stem vmq4 owns it
+spotanim	3308	vfx_vmq4_ennius_fire_loc_spawn	quests/quest_finaldawn	finaldawn.spotanim	medium	stem vmq4; ruling finaldawn
+spotanim	3300	vfx_vmq4_projectile_magic_water_cast02	quests/quest_finaldawn	finaldawn.spotanim	medium	stem vmq4; ruling finaldawn
+spotanim	4339	vfx_void_chain_explosion	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4340	vfx_void_chain_player_telegraph	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	2567	vfx_warped_sceptre_cast	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	2568	vfx_warped_sceptre_projectile_impact	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	2569	vfx_warped_sceptre_projectile_projectile	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	2646	vfx_weapon_staff_rat01_impact_01	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	2645	vfx_weapon_staff_rat01_spotanim	skill_combat	combat.spotanim	medium	weapon effect; script skill_combat
+spotanim	3857	vfx_wyrd_blood_pool_idle_01	stay	-	medium	refs span loc and npc, no folder
+spotanim	3856	vfx_wyrd_blood_pool_spawn_01	stay	-	high	only another spotanim names it
+spotanim	4387	vfx_xarth_absorb_corpse_fire_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4379	vfx_xarth_aoe_hitanim_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4378	vfx_xarth_aoe_projanim_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4377	vfx_xarth_aoe_stunanim_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4380	vfx_xarth_attack_flame_blast_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4375	vfx_xarth_attack_ranged_hitanim_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4374	vfx_xarth_attack_ranged_projectile_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4373	vfx_xarth_attack_ranged_spotanim_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4386	vfx_xarth_corpse_absorbed_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4385	vfx_xarth_corpse_death_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4384	vfx_xarth_corpse_walk_doused_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4383	vfx_xarth_corpse_walk_fire_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4381	vfx_xarth_death_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	4382	vfx_xarth_rubble_collapse_01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	stem and scripts guthixian archive
+spotanim	3284	vfx_yama_combat_despawn_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3279	vfx_yama_combat_summon_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3255	vfx_yama_flaming_rock_impact_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3254	vfx_yama_flaming_rock_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3253	vfx_yama_flaming_rock_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3271	vfx_yama_meteor_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3272	vfx_yama_meteor_projectile_02	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3270	vfx_yama_meteor_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3286	vfx_yama_noncombat_spawn_spotanim02	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3278	vfx_yama_noncombat_summon_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3276	vfx_yama_portal_shadow_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3261	vfx_yama_shadow_root_impact_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3260	vfx_yama_shadow_root_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3259	vfx_yama_shadow_root_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3257	vfx_yama_shadow_spike_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	3256	vfx_yama_shadow_spike_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	stem yama; scripts chasm of fire
+spotanim	50	vial_launch	stay	-	high	shared by unrelated vial spotanims
+spotanim	49	vial_travel	stay	-	high	shared by unrelated spotanims
+spotanim	1054	vm_specimen_brush_dust_spotanim	quests/quest_anothersliceofham	anothersliceofham.spotanim	medium	script anothersliceofham
+spotanim	3336	vmq4_arkan_blade_special_spotanim	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3337	vmq4_arkan_blade_special_spotanim_f	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3332	vmq4_chamber_guard_smoke01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3333	vmq4_chamber_guard_smoke02	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3334	vmq4_chamber_guard_smoke03	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3335	vmq4_chamber_guard_smoke04	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3296	vmq4_door_spell	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3331	vmq4_ennius_fire	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3299	vmq4_impact_cultist_magic_water_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3302	vmq4_impact_cultist_magic_water_02	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3314	vmq4_impact_cultist_magic_water_03	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3317	vmq4_impact_cultist_magic_water_04	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3304	vmq4_impact_cultist_ranged_fire_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3319	vmq4_impact_metzli_ranged_fire_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3330	vmq4_metzli_moon_fire	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3329	vmq4_metzli_sun_fire	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3344	vmq4_moon_teleport_spotanim	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3295	vmq4_old_one_teleother	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3298	vmq4_projectile_cultist_magic_water_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3301	vmq4_projectile_cultist_magic_water_02	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3316	vmq4_projectile_cultist_magic_water_04	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3303	vmq4_projectile_cultist_ranged_fire_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3313	vmq4_projectile_metzli_magic_water_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3305	vmq4_protection_cultist_magic_absorb	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3311	vmq4_protection_ennius_cast	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	4031	vmq4_protection_ennius_cast_short	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3338	vmq4_puzzle_fire_despawn_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3339	vmq4_puzzle_fire_despawn_02	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3340	vmq4_puzzle_fire_spawn_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3341	vmq4_puzzle_fire_spawn_02	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3342	vmq4_sun_teleport_spotanim	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3343	vmq4_sun_teleport_spotanim_short	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3326	vmq4_teleport_metzli_disappear_despawn_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3325	vmq4_teleport_metzli_reappear_idle_01	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3328	vmq4_transform_metzli_moon	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	3327	vmq4_transform_metzli_sun	quests/quest_finaldawn	finaldawn.spotanim	high	stem vmq4; ruling finaldawn
+spotanim	1481	vorkath_area_travel	stay	-	medium	name vorkath, scripts toa disagree
+spotanim	2266	vorkath_area_travel_small	stay	-	medium	name vorkath, scripts toa disagree
+spotanim	167	vulnerability_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	169	vulnerability_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	168	vulnerability_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	1807	vyrelord_disintegrate	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	stem vyrelord; script sinsofthefather
+spotanim	1809	vyrelord_drakan_despawn	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	stem vyrelord; script sinsofthefather
+spotanim	1810	vyrelord_drakan_imprison	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	stem vyrelord; script sinsofthefather
+spotanim	1808	vyrelord_drakan_spawn	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	stem vyrelord; script sinsofthefather
+spotanim	1811	vyrelord_trapped	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	stem vyrelord; script sinsofthefather
+spotanim	1812	vyrelord_trapped_despawn	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	stem vyrelord; script sinsofthefather
+spotanim	454	wanted_crystal_ball_scan_spotanim	quests/quest_wanted	wanted.spotanim	medium	stem wanted; script wanted
+spotanim	455	wanted_teleport	quests/quest_wanted	wanted.spotanim	medium	stem wanted; script wanted
+spotanim	2200	wardens_burn_warn	minigames/minigame_toa	toa.spotanim	high	stem wardens; script toa
+spotanim	2199	wardens_darkness_warn	minigames/minigame_toa	toa.spotanim	high	stem wardens; script toa
+spotanim	2197	wardens_lightning	minigames/minigame_toa	toa.spotanim	high	stem wardens; script toa
+spotanim	2198	wardens_lightning_warn	minigames/minigame_toa	toa.spotanim	high	stem wardens; script toa
+spotanim	680	warguild_proj_blunt	minigames/minigame_warriorsguild	warriorsguild.spotanim	medium	stem warguild
+spotanim	682	warguild_proj_mage	minigames/minigame_warriorsguild	warriorsguild.spotanim	medium	stem warguild
+spotanim	681	warguild_proj_slash	minigames/minigame_warriorsguild	warriorsguild.spotanim	medium	stem warguild
+spotanim	679	warguild_proj_spike	minigames/minigame_warriorsguild	warriorsguild.spotanim	medium	stem warguild
+spotanim	683	warguild_sparks_spotanim	minigames/minigame_warriorsguild	warriorsguild.spotanim	medium	stem warguild
+spotanim	135	waterblast_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	137	waterblast_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	136	waterblast_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	120	waterbolt_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	122	waterbolt_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat

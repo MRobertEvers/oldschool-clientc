@@ -1,0 +1,2 @@
+minigames/minigame_trouble_brewing	Trouble Brewing minigame: the brew_* locs already live there; game_brew_* flags and bottle machine belong with them.
+macro_gravedigger	Gravedigger random event: its macro_digger_* locs are homed here and the mausoleum drop-off loc belongs with them.

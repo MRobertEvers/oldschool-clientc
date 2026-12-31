@@ -1,8 +1,13 @@
 #include "dat2_config_idk.h"
+#include "../rscache_alloc.h"
 
+#include "../forms/misc/idk_forms.h"
+#include "../forms/parts/opstream.h"
 #include "../rsbuffer.h"
+#include "../rscache_rev.h"
 #include "dat2_configs.h"
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,26 +18,70 @@ RSCache_Dat2ConfigIdkNewDecode(
     char* buffer,
     int buffer_size)
 {
-    struct RSCache_Dat2ConfigIdk* idk = malloc(sizeof(struct RSCache_Dat2ConfigIdk));
+    struct RSCache_Dat2ConfigIdk* idk = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigIdk));
+    assert(idk);
 
     RSCache_Dat2ConfigIdkDecodeInplace(idk, buffer, buffer_size);
     return idk;
 }
 
 void
+RSCache_Dat2ConfigIdkFreeInplace(struct RSCache_Dat2ConfigIdk* idk)
+{
+    /* A deallocator: NULL is a no-op. */
+    if( !idk )
+        return;
+    RSCACHE_FREE(idk->model_ids);
+    RSCACHE_FREE(idk->recolors_from);
+    RSCACHE_FREE(idk->recolors_to);
+    RSCACHE_FREE(idk->retextures_from);
+    RSCACHE_FREE(idk->retextures_to);
+    idk->model_ids = NULL;
+    idk->recolors_from = NULL;
+    idk->recolors_to = NULL;
+    idk->retextures_from = NULL;
+    idk->retextures_to = NULL;
+}
+
+void
 RSCache_Dat2ConfigIdkFree(struct RSCache_Dat2ConfigIdk* idk)
 {
-    free(idk);
+    if( !idk )
+        return;
+    /* The arrays too: this freed only the struct, so every identkit the
+     * client's build cache dropped leaked its model and recolour lists. */
+    RSCache_Dat2ConfigIdkFreeInplace(idk);
+    RSCACHE_FREE(idk);
 }
 
 void
 RSCache_Dat2ConfigIdkInit(struct RSCache_Dat2ConfigIdk* idk)
 {
-    memset(idk, 0, sizeof(struct RSCache_Dat2ConfigIdk));
-    idk->body_part_id = -1;
+    idk_set_defaults(idk);
+}
 
-    for( int i = 0; i < 10; i++ )
-        idk->if_model_ids[i] = -1;
+static const struct RSCache_OpForm*
+idk_form_for_profile(const struct RSCache* cache)
+{
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.idk;
+    assert(form);
+    return form;
+}
+
+static uint32_t
+idk_encode_with(
+    const struct RSCache_OpForm* form,
+    const struct RSCache_Dat2ConfigIdk* idk,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    assert(idk);
+    assert(out);
+    assert(out_capacity >= RSCache_Dat2ConfigIdkEncodeBound(idk));
+
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(form, idk, &buffer);
 }
 
 uint32_t
@@ -41,183 +90,32 @@ RSCache_Dat2ConfigIdkEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !idk || !out )
-        return 0;
+    return idk_encode_with(&idk_osrs_v1, idk, out, out_capacity);
+}
 
-    struct RSCache_Buffer buffer;
-    RSCache_BufferInit(&buffer, out, out_capacity);
-
-    /* body_part_id defaults to -1, which is not representable in the u8 the
-     * opcode writes, so -1 means "field absent". */
-    if( idk->body_part_id != -1 )
-    {
-        p1(&buffer, 1);
-        p1(&buffer, idk->body_part_id);
-    }
-
-    if( idk->model_ids_count > 0 )
-    {
-        bool use_int_ids = false;
-        for( int i = 0; i < idk->model_ids_count; i++ )
-        {
-            if( idk->model_ids[i] < 0 || idk->model_ids[i] > 0xFFFF )
-            {
-                use_int_ids = true;
-                break;
-            }
-        }
-        if( use_int_ids )
-        {
-            p1(&buffer, 5);
-            p1(&buffer, idk->model_ids_count);
-            for( int i = 0; i < idk->model_ids_count; i++ )
-                p4(&buffer, idk->model_ids[i]);
-        }
-        else
-        {
-            p1(&buffer, 2);
-            p1(&buffer, idk->model_ids_count);
-            for( int i = 0; i < idk->model_ids_count; i++ )
-                p2(&buffer, idk->model_ids[i]);
-        }
-    }
-
-    if( idk->is_not_selectable )
-        p1(&buffer, 3);
-
-    if( idk->recolor_count > 0 )
-    {
-        p1(&buffer, 40);
-        p1(&buffer, idk->recolor_count);
-        for( int i = 0; i < idk->recolor_count; i++ )
-        {
-            p2(&buffer, idk->recolors_from[i]);
-            p2(&buffer, idk->recolors_to[i]);
-        }
-    }
-
-    if( idk->retexture_count > 0 )
-    {
-        p1(&buffer, 41);
-        p1(&buffer, idk->retexture_count);
-        for( int i = 0; i < idk->retexture_count; i++ )
-        {
-            p2(&buffer, idk->retextures_from[i]);
-            p2(&buffer, idk->retextures_to[i]);
-        }
-    }
-
-    for( int i = 0; i < 10; i++ )
-    {
-        if( idk->if_model_ids[i] != -1 )
-        {
-            if( idk->if_model_ids[i] < 0 || idk->if_model_ids[i] > 0xFFFF )
-            {
-                p1(&buffer, 70 + i);
-                p4(&buffer, idk->if_model_ids[i]);
-            }
-            else
-            {
-                p1(&buffer, 60 + i);
-                p2(&buffer, idk->if_model_ids[i]);
-            }
-        }
-    }
-
-    p1(&buffer, 0);
-    return buffer.position;
+uint32_t
+RSCache_Dat2ConfigIdkEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigIdk* idk,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    return idk_encode_with(idk_form_for_profile(cache), idk, out, out_capacity);
 }
 
 bool
 RSCache_Dat2ConfigIdkDecodeOp(
     struct RSCache_Dat2ConfigIdk* idk,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
-        switch( opcode )
-        {
-        case 1:
-            idk->body_part_id = g1(buffer);
-            break;
-        case 2:
-            idk->model_ids_count = g1(buffer);
-            idk->model_ids = malloc(idk->model_ids_count * sizeof(int));
-            for( int i = 0; i < idk->model_ids_count; i++ )
-                idk->model_ids[i] = g2(buffer);
-            break;
-        case 3:
-            idk->is_not_selectable = true;
-            break;
-        case 5:
-            idk->model_ids_count = g1(buffer);
-            idk->model_ids = malloc(idk->model_ids_count * sizeof(int));
-            for( int i = 0; i < idk->model_ids_count; i++ )
-                idk->model_ids[i] = g4(buffer);
-            break;
-        case 40:
-            idk->recolor_count = g1(buffer);
-            idk->recolors_from = malloc(idk->recolor_count * sizeof(int));
-            idk->recolors_to = malloc(idk->recolor_count * sizeof(int));
-            for( int i = 0; i < idk->recolor_count; i++ )
-            {
-                idk->recolors_from[i] = g2(buffer);
-                idk->recolors_to[i] = g2(buffer);
-            }
-            break;
-        case 41:
-            idk->retexture_count = g1(buffer);
-            idk->retextures_from = malloc(idk->retexture_count * sizeof(int));
-            idk->retextures_to = malloc(idk->retexture_count * sizeof(int));
-            for( int i = 0; i < idk->retexture_count; i++ )
-            {
-                idk->retextures_from[i] = g2(buffer);
-                idk->retextures_to[i] = g2(buffer);
-            }
-            break;
-        case 60:
-        case 61:
-        case 62:
-        case 63:
-        case 64:
-        case 65:
-        case 66:
-        case 67:
-        case 68:
-        case 69:
-        {
-            idk->if_model_ids[opcode - 60] = g2(buffer);
-            break;
-        }
-        case 70:
-        case 71:
-        case 72:
-        case 73:
-        case 74:
-        case 75:
-        case 76:
-        case 77:
-        case 78:
-        case 79:
-        {
-            idk->if_model_ids[opcode - 70] = g4(buffer);
-            break;
-        }
-            default:
-            /*
-             * There was no `default` here at all: an unknown opcode fell straight
-             * through the switch and the loop read its payload as the next opcode,
-             * decoding from a false position with no error and no short read to
-             * show for it. That is the same failure that hid a real width bug in
-             * `dat2_config_obj.c` opcode 115 — see its note. Stopping is the only
-             * safe answer when a payload width is unknown.
-             */
-            return false;
-        }
-
-    /* Fell out of the switch: a case handled this opcode. */
-    return true;
+    /* No era-dependent opcode in this type: every identkit form decodes the
+     * same codes, and an unknown one stops (its width is unknown). */
+    struct RSCache_OpState state;
+    assert(idk);
+    assert(buffer);
+    RSCache_OpStateInit(&state, &idk_osrs_v1);
+    return RSCache_OpStreamDecodeOp(&idk_osrs_v1, idk, opcode, buffer, &state);
 }
 
 void
@@ -229,21 +127,8 @@ RSCache_Dat2ConfigIdkDecodeInplace(
     struct RSCache_Buffer rsbuf;
 
     RSCache_BufferInit(&rsbuf, (uint8_t*)buffer, (uint32_t)(buffer_size));
-    RSCache_Dat2ConfigIdkInit(idk);
-
-    while( true )
-    {
-        if( rsbuf.position >= rsbuf.size )
-            break;
-
-        int opcode = g1(&rsbuf);
-        if( opcode == 0 )
-            break;
-
-        if( !RSCache_Dat2ConfigIdkDecodeOp(idk, opcode, &rsbuf, 0) )
-            break;
-    }
-    idk->_consumed = (int)rsbuf.position;
+    /* The form inits the record and sets `_consumed`. */
+    RSCache_OpStreamDecode(&idk_osrs_v1, idk, &rsbuf);
 }
 
 uint32_t
@@ -253,8 +138,7 @@ RSCache_Dat2ConfigIdkEncodeBound(const struct RSCache_Dat2ConfigIdk* idk)
      * and retexture pairs, and the ten if-model slots. Worst case g4 per model. */
     uint32_t need = 64u;
 
-    if( !idk )
-        return need;
+    assert(idk);
     need += (uint32_t)idk->model_ids_count * 4u + 2u;
     need += (uint32_t)idk->recolor_count * 4u + 2u;
     need += (uint32_t)idk->retexture_count * 4u + 2u;

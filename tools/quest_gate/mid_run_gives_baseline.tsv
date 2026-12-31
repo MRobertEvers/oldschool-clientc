@@ -1,0 +1,41 @@
+# mid_run_gives_baseline.tsv -- the mid-run `::give` literals committed quest
+# tests carried when lint_quest.py's check_mid_run_gives landed (2026-10-03).
+# Measured with `lint_quest.py --mid-run-gives test/quests/*.lua` over
+# matthew-mbp-m4-b56 458d31771 and origin/v3 a8974744e: the same 113 literals
+# on 98 lines in 23 files. A give listed here is BASELINED -- printed and
+# counted, not refused -- until the orchestrator decides it: move it into
+# setup, drive the item the way the guide does, or mark the line
+# `-- lint: kit-give <reason>` (then delete or lower its row here). Rows are
+# keyed by test and the exact cheat literal (`"::give " .. item` is "::give"),
+# with a count, not a line number; `lines` is where they sat at the measure.
+# The list only shrinks: a row whose give is gone is a lint finding.
+test_id	count	cheat	lines
+icthlarin	1	::give ics_little_bookofembalming 1	319
+icthlarin	1	::give tinderbox 1	55
+icthlarin	1	::give water_skin4 1	56
+legends	2	::give	331,1088
+legends	1	::give 4doseprayerrestore 1	677
+legends	1	::give 4doseprayerrestore 2	1960
+legends	1	::give gold_bar 1	676
+legends	1	::give hammer 1	675
+legends	1	::give shark	1426
+legends	1	::give shark 1	678
+legends	1	::give shark 12	1958
+mm	1	::give 4doseprayerrestore 3	1258
+mm	1	::give banana 5	1080
+mm	1	::give lobster 6	1689
+mm	1	::give lobster 8	1259
+routequest	1	::give lobster 12	320
+routequest	1	::give rune_scimitar 1	319
+theslugmenace	1	::give rune_scimitar 1	358
+theslugmenace	1	::give shark 10	359
+upass	1	::give adamant_scimitar 1	814
+upass	1	::give bucket_empty 1	1077
+upass	1	::give lobster	1298
+upass	3	::give lobster 10	137,547,815
+upass	1	::give lobster 14	378
+upass	1	::give shark	1189
+upass	1	::give spade 1	546
+waterfall	1	::give airrune 6	162
+waterfall	1	::give earthrune 6	163
+waterfall	1	::give waterrune 6	164

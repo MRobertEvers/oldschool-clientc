@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	53190	skeleton	general	skeleton.loc	medium	skeleton scenery used by many quests
+loc	53191	skeleton_2	general	skeleton.loc	medium	skeleton scenery used by many quests
+loc	53192	skeleton_3	general	skeleton.loc	medium	skeleton scenery used by many quests
+loc	55138	skeleton_wyrm01_rib01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55140	skeleton_wyrm01_rib02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55141	skeleton_wyrm01_rib03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55139	skeleton_wyrm01_rib01_diagonal	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55142	skeleton_wyrm01_skull01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55143	skeleton_wyrm01_vertebrae01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55144	skeleton_wyrm01_vertebrae02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55145	skeleton_wyrm01_vertebrae03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55146	skeleton_wyrm01_vertebrae04	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57168	skewkit_redwood01_diag01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	13349	poh_dungeon_rdoor_marble	skill_construction	construction.loc	high	poh dungeon door; single script folder
+loc	57169	skewkit_redwood01_diag02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57170	skewkit_redwood01_edge01_1	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57171	skewkit_redwood01_edge01_2	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57172	skewkit_redwood01_edge01_3	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57173	skewkit_redwood01_edge01_4	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57176	skewkit_redwood01_edge01_e	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57174	skewkit_redwood01_edge01_q	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57177	skewkit_redwood01_edge01_r	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57178	skewkit_redwood01_edge01_t	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57175	skewkit_redwood01_edge01_w	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57165	skewkit_redwood01_middle01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57166	skewkit_redwood01_middle02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57167	skewkit_redwood01_middle03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57164	skewkit_redwood01_plain01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	45190	skewkit_stone01_straight01	stay	-	medium	terrain kit, unplaced area
+loc	45757	skewkit_tomb_debris01	stay	-	medium	terrain kit, unplaced area
+loc	45758	skewkit_tomb_debris02	stay	-	medium	terrain kit, unplaced area
+loc	45759	skewkit_tomb_debris03	stay	-	medium	terrain kit, unplaced area
+loc	45761	skewkit_tomb_debris05	stay	-	medium	terrain kit, unplaced area
+loc	45823	skewramp_tomb01_straight03	stay	-	medium	terrain kit, unplaced area
+loc	1862	skewsteps1	general	skewsteps.loc	medium	steps in many areas
+loc	1893	skewsteps2	general	skewsteps.loc	medium	steps in many areas
+loc	1863	skewsteps1_lbrown	general	skewsteps.loc	medium	steps in many areas
+loc	1894	skewsteps2_side_left	general	skewsteps.loc	medium	steps in many areas
+loc	1895	skewsteps2_side_right	general	skewsteps.loc	medium	steps in many areas
+loc	52345	skewsteps_stone02_civitas01	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	51604	skewsteps_stone_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51606	skewsteps_stone_imcando02	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51605	skewsteps_stone_imcando01_dark01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51607	skewsteps_stone_imcando02_dark01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51608	skewsteps_stone_imcando02_dark02	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51609	skewsteps_stone_imcando02_dark03	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	42349	skewsteps_wood01_default	general	skewsteps.loc	medium	steps in many areas
+loc	46803	skewsteps_wood01_oasis	general	skewsteps.loc	medium	steps in many areas
+loc	60234	skewsteps_wood01_redrock01	general	skewsteps.loc	medium	steps in many areas
+loc	51601	skewwall_ashlar01_corner01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51603	skewwall_ashlar01_corner01_imcando02	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51598	skewwall_ashlar01_straight01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51602	skewwall_ashlar01_straight01_imcando02	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51599	skewwall_ashlar01_straight01_imcando01_dark01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51600	skewwall_ashlar01_straight01_imcando01_dark02	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	57418	skewwall_talteklan01_corner01	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57419	skewwall_talteklan01_corner02	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+obj	7808	soulbane_anger_maceq	quests/quest_soulsbane	soulsbane.obj	high	stem soulbane; single script folder
+loc	57420	skewwall_talteklan01_end01	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57421	skewwall_talteklan01_end02	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57422	skewwall_talteklan01_end03	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57423	skewwall_talteklan01_end04	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57417	skewwall_talteklan01_straight01	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57491	skewwall_talteklan02_default01	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57492	skewwall_talteklan02_default02	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57493	skewwall_talteklan02_default03	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	57494	skewwall_talteklan02_default04	areas/area_varlamore	varlamore.loc	medium	stem talteklan; placed varlamore
+loc	11697	skill_cooking_pie_stall	skill_cooking	cooking.loc	medium	stem skill_cooking
+loc	956	skirtingboard	general	skirtingboard.loc	medium	scenery in many areas
+loc	957	skirtingboard_corners	general	skirtingboard.loc	medium	scenery in many areas
+npc	260	green_dragon	npc	green_dragon.npc	high	generic dragon with real data
+loc	958	skirtingboard_outsidecorners	general	skirtingboard.loc	medium	scenery in many areas
+loc	2773	skirts_store_icon	general	skirtingboard.loc	medium	scenery in many areas
+loc	56324	skulls_human01_pile01	general	skulls_torches.loc	medium	scenery in many areas
+loc	56325	skulls_human01_single01	general	skulls_torches.loc	medium	scenery in many areas
+loc	206	skulltorch	general	skulls_torches.loc	medium	scenery in many areas
+loc	207	skulltorch_grubby	general	skulls_torches.loc	medium	scenery in many areas
+loc	26722	slayer_cave_inactive_roots	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	26715	slayer_cave_poolrock_1	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	26716	slayer_cave_poolrock_2	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	26718	slayer_cave_sack_2	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	26719	slayer_cave_sack_3	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	6820	slayer_cavewall_face1	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	6826	slayer_cavewall_face1_shorter	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	6828	slayer_cavewall_top5_shorter	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	6827	slayer_cavewall_top_shorter	general	slayer_cave.loc	medium	slayer cave scenery in many areas
+loc	2176	slayer_corpse1	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4983	slayer_corpse2	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4984	slayer_corpse3	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2107	slayer_dangersign	general	signs.loc	medium	sign in many areas
+loc	16544	slayer_dungeon_floor_spikes_sc	skill_agility	agility.loc	medium	slayer dungeon agility shortcut
+loc	5116	slayer_gargoyle_statue	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	5117	slayer_gargoyle_statue_open	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	57675	slayer_ivy01_large01_dark01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	57676	slayer_ivy01_medium01_dark01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	30184	slayer_krakencave_shipwreck	minigames/minigame_kraken	kraken.loc	medium	kraken cave scenery
+loc	30181	slayer_krakencave_stalagmite1	minigames/minigame_kraken	kraken.loc	medium	kraken cave scenery
+loc	30182	slayer_krakencave_stalagmite2	minigames/minigame_kraken	kraken.loc	medium	kraken cave scenery
+loc	30183	slayer_krakencave_stalagmite6	minigames/minigame_kraken	kraken.loc	medium	kraken cave scenery
+loc	6830	slayer_kursk_statue	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	34832	slayer_larran_big_chest	minigames/minigame_larran	larran.loc	high	larran chest; stem larran
+loc	34830	slayer_larran_chest_big_open	minigames/minigame_larran	larran.loc	high	larran chest; stem larran
+loc	34828	slayer_larran_chest_small_open	minigames/minigame_larran	larran.loc	high	larran chest; stem larran
+loc	34831	slayer_larran_small_chest	minigames/minigame_larran	larran.loc	high	larran chest; stem larran
+loc	5118	slayer_master_icon	general	icons.loc	medium	map icons in many areas
+loc	6822	slayer_mountain_cavewall_top	general	slayer_cave.loc	medium	slayer cave walls in many areas
+loc	6823	slayer_mountain_cavewall_top5	general	slayer_cave.loc	medium	slayer cave walls in many areas
+loc	6824	slayer_mountaincavewall_top_higher	general	slayer_cave.loc	medium	slayer cave walls in many areas
+obj	30634	twinflame_staff	skill_magic	magic.obj	medium	magic skill feature item
+loc	6825	slayer_mountaincavewall_top_lower	general	slayer_cave.loc	medium	slayer cave walls in many areas
+loc	16540	slayer_river_sc_logbalance_1	skill_agility	agility.loc	medium	slayer dungeon agility shortcut
+loc	16541	slayer_river_sc_logbalance_2	skill_agility	agility.loc	medium	slayer dungeon agility shortcut
+loc	16542	slayer_river_sc_logbalance_3	skill_agility	agility.loc	medium	slayer dungeon agility shortcut
+loc	31669	slayer_roof_bell	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	55814	slayer_roof_bell_noop	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31647	slayer_roof_corner_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31648	slayer_roof_corner_02	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31671	slayer_roof_plinth_dawn	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31670	slayer_roof_plinth_dusk	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31645	slayer_roof_straight_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31646	slayer_roof_straight_02	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31649	slayer_roof_top_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31651	slayer_roof_top_03	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31652	slayer_roof_top_04	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31641	slayer_roof_wall_arch_corner_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31638	slayer_roof_wall_arch_straight_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31639	slayer_roof_wall_arch_straight_02	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31640	slayer_roof_wall_arch_straight_03	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31637	slayer_roof_wall_corner_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31644	slayer_roof_wall_pony_corner_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31642	slayer_roof_wall_pony_straight_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31643	slayer_roof_wall_pony_straight_02	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31635	slayer_roof_wall_straight_01	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4985	slayer_short_grass_1	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4986	slayer_short_grass_2	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4987	slayer_short_grass_3	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4988	slayer_short_grass_4	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4989	slayer_short_grass_3_castle_edge	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	4990	slayer_short_grass_4_castle_edge	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2159	slayer_skewsteps	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2175	slayer_torch	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	30194	slayer_tower_basement_boiler	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	30193	slayer_tower_basement_chest_open	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	30196	slayer_tower_basement_floor_chain	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31653	slayer_tower_roof_top_floor_1a	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31654	slayer_tower_roof_top_floor_1b	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31655	slayer_tower_roof_top_floor_1c	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31656	slayer_tower_roof_top_floor_1d	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31657	slayer_tower_roof_top_floor_2a	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31658	slayer_tower_roof_top_floor_2b	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31659	slayer_tower_roof_top_floor_2c	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31660	slayer_tower_roof_top_floor_2d	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31661	slayer_tower_roof_top_floor_3a	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31662	slayer_tower_roof_top_floor_3b	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31663	slayer_tower_roof_top_floor_3c	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31664	slayer_tower_roof_top_floor_3d	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31665	slayer_tower_roof_top_floor_4a	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31666	slayer_tower_roof_top_floor_4b	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31667	slayer_tower_roof_top_floor_4c	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	31668	slayer_tower_roof_top_floor_4d	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+obj	9013	sos_skull_sceptre	areas/area_stronghold	stronghold.obj	medium	stem sos stronghold of security
+loc	30188	slayertower_candle_unlit	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2164	slayertower_crumblywall1	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2166	slayertower_crumblywall2	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2165	slayertower_crumblywall1r	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2167	slayertower_crumblywalllow	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2168	slayertower_crumblywalllow2	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2109	slayertower_door_arch	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2110	slayertower_door_arch_mirror	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2160	slayertower_exterior_wall	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2161	slayertower_exterior_wall_lvl2	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2162	slayertower_interior_wall	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2163	slayertower_interior_wall_vari	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	30187	slayertower_leak_bucket	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2171	slayertower_pile_bicks	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	30186	slayertower_shopcounter	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2106	slayertower_small_door_arch	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	57674	slayertower_window_broken_bars	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2169	slayertower_window_wall	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	2170	slayertower_window_wall_lvl2	areas/area_slayer_tower	slayer_tower.loc	medium	stem slayer tower
+loc	32601	slepe_boat	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32602	slepe_boat_return	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	39518	slepe_body	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	37985	slepe_body_vis	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32608	slepe_church_parapet	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32609	slepe_church_parapet_join	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32610	slepe_church_parapet_join_m	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32611	slepe_church_rail	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32612	slepe_church_stained_low_right	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32613	slepe_church_stained_low_left	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32614	slepe_church_stained_upp_right	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32615	slepe_church_stained_upp_left	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32603	slepe_church_wall	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32607	slepe_church_wall_inner	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32606	slepe_church_wall_upper	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32604	slepe_church_window	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	39543	slepe_damien_chair	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	39514	slepe_damien_chair_vis	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32616	slepe_decking	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32617	slepe_decking_half1	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32618	slepe_decking_half2	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	32605	slepe_wall_window	areas/area_slepe	slepe.loc	high	ruling slepe
+loc	23288	slice_artifact_hotspot_01_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23289	slice_artifact_hotspot_01_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23291	slice_artifact_hotspot_02_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23292	slice_artifact_hotspot_02_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23294	slice_artifact_hotspot_03_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23295	slice_artifact_hotspot_03_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23297	slice_artifact_hotspot_04_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23298	slice_artifact_hotspot_04_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23299	slice_artifact_hotspot_05_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23300	slice_artifact_hotspot_05_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23302	slice_artifact_hotspot_06_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23303	slice_artifact_hotspot_06_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	8211	krandorian_hops_seed	skill_farming	farming.loc	high	hops patch crop
+loc	23366	slice_barrel	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23535	slice_buried_artifact_1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23536	slice_buried_artifact_2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23537	slice_buried_artifact_3	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23538	slice_buried_artifact_4	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23539	slice_buried_artifact_5	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23540	slice_buried_artifact_6	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23529	slice_buried_artifact_gone	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23528	slice_buried_artifact_there	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23348	slice_cave_wall_corner	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23349	slice_cave_wall_corner2	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23350	slice_cave_wall_corner_m	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23346	slice_cave_walls	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23347	slice_cave_walls_back	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23344	slice_cavewall_face1	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23345	slice_cavewall_face_torch	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23356	slice_crate	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23358	slice_crate_stacked	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23381	slice_deadtree	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23359	slice_dugupsoil_01	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23360	slice_dugupsoil_02	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23361	slice_dugupsoil_03	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23362	slice_dugupsoil_04	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23363	slice_dugupsoil_05	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23364	slice_dugupsoil_06	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23365	slice_dugupsoil_07	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23525	slice_dwarf_station_entrance_side	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23306	slice_goblin_crowd	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23308	slice_goblin_crowd_calm	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23307	slice_goblin_crowd_var	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23050	slice_goblin_station_entrance_side	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23051	slice_goblin_station_entrance_side_mirror	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23530	slice_hiding_crates	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23281	slice_ladder_filled_swamp	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23280	slice_ladder_rocks_swamp	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23533	slice_large_crates	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23503	slice_level_exit_block	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23501	slice_level_exit_edge	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23502	slice_level_exit_edge_mirror	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23333	slice_outpost_broken_wall	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family
+loc	23332	slice_outpost_fort_wall	quests/quest_anothersliceofham	anothersliceofham.loc	high	stem slice; quest family

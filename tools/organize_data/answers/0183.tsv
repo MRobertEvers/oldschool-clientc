@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	20311	contact_chasm_falloff_1	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20312	contact_chasm_falloff_2	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20313	contact_chasm_falloff_3	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20314	contact_chasm_falloff_4	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20315	contact_chasm_falloff_5	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20316	contact_chasm_falloff_6	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20317	contact_chasm_falloff_7	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20318	contact_chasm_falloff_8	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20319	contact_chasm_falloff_9	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20320	contact_chasm_falloff_10	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20321	contact_chasm_falloff_11	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20393	contact_city_wall_tablet_terminator	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20394	contact_city_wall_tablet_terminator_mirror	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20395	contact_city_wall_top_terminator	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20388	contact_clothes_table	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20376	contact_clothesmodel1	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20361	contact_cookingshelf	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20363	contact_cookingshelfempty	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20297	contact_corpse1	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20298	contact_corpse2	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20299	contact_corpse3	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20300	contact_corpse4	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20332	contact_craft_market	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20334	contact_craft_market_multi	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20367	contact_crate_single	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20368	contact_crate_stacked	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20333	contact_dagger_market_multi	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44597	contact_dead_body_kaleef	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44048	contact_dead_body_kaleef_gone	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44047	contact_dead_body_kaleef_noop	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20294	contact_dugupsoil_1	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20295	contact_dugupsoil_2	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20296	contact_dugupsoil_3	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	19168	contact_egypt_column	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20335	contact_floor_trap	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20347	contact_furmarket	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20346	contact_gemmarket	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44033	contact_high_priest_temple_altar_noop	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20380	contact_high_priest_temple_decor	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20355	contact_ladder_incative	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44032	contact_ladder_noop	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20378	contact_lesser_god_temple_altar	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20379	contact_lesser_god_temple_altar_broken	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44034	contact_lesser_god_temple_altar_fixed	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	12987	qip_sheep_shearer_fencegate_r	quests/quest_sheep	quest_sheep.loc	medium	qip sheep shearer; placed Lumbridge
+loc	20373	contact_log_withaxe	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20374	contact_log_withoutaxe	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20389	contact_metal_rail	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20390	contact_metal_rail_gate_top	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44035	contact_metal_rail_gate_top_active	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20366	contact_pier_rail	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20323	contact_private_bank_booth	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20324	contact_private_bank_booth_broken	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20362	contact_shelf_books	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20344	contact_silkmarket	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20293	contact_skew_steps	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20273	contact_speartrap_inmotion	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20348	contact_spicemarket	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20301	contact_stalagmites	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20304	contact_stalagmites_falloff	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20308	contact_stalagmites_falloff_tall	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20302	contact_stalagmites_large	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20309	contact_stalagmites_large_big	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20306	contact_stalagmites_large_tall	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20305	contact_stalagmites_tall	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20303	contact_stalagmites_twin	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20310	contact_stalagmites_twin_big	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20307	contact_stalagmites_twin_tall	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20351	contact_table_small	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20381	contact_temple_decor	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20385	contact_temple_decor_apmeken	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20382	contact_temple_decor_crondis	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20383	contact_temple_decor_het	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20384	contact_temple_decor_scabaras	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20276	contact_temple_trapdoor_multi	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44044	contact_temple_trapdoor_open_noop	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20337	contact_tomb_wall_top_end	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	44045	contact_ug_ladder_twofloors_inactive	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20291	contact_underground_top	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20292	contact_underground_top5	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20290	contact_underground_walls	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20359	contact_wheel_barrow	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	20360	contact_workbench	quests/quest_contact	contact.loc	high	stem contact_; quest_contact
+loc	2770	cooking_store_icon	stay	-	high	no evidence; unplaced/unnamed
+loc	1022	cookingshelf	general	cooking_shelf.loc	medium	shelf scenery placed in many areas
+obj	10156	hunting_crossbow	skill_combat	combat.obj	medium	crossbow; combat scripts and requirements
+loc	1023	cookingshelfempty	general	cooking_shelf.loc	medium	shelf scenery placed in many areas
+loc	1026	cookingshelfempty_dark	general	cooking_shelf.loc	medium	shelf scenery placed in many areas
+loc	57692	cookingshelfempty_offset	general	cooking_shelf.loc	medium	shelf scenery placed in many areas
+loc	1014	cookingshelvesempty	general	cooking_shelf.loc	medium	shelf scenery placed in many areas
+loc	391	cookingutensils	general	cooking_shelf.loc	medium	shelf scenery placed in many areas
+loc	4052	coppicetree_swamp	skill_woodcutting	woodcutting.loc	medium	tree resource
+loc	58676	coral_patch_empty	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58678	coral_patch_elkhorn_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58679	coral_patch_elkhorn_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58680	coral_patch_elkhorn_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58701	coral_patch_elkhorn_dead_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58702	coral_patch_elkhorn_dead_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58703	coral_patch_elkhorn_dead_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58692	coral_patch_elkhorn_diseased_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58693	coral_patch_elkhorn_diseased_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58694	coral_patch_elkhorn_diseased_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58681	coral_patch_elkhorn_fully_grown	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58677	coral_patch_elkhorn_seed	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58683	coral_patch_pillar_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58684	coral_patch_pillar_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	20446	lotr_mine_wall_copper_l	skill_mining	mining.loc	high	copper ore vein; mining rock table
+loc	58685	coral_patch_pillar_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58704	coral_patch_pillar_dead_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58705	coral_patch_pillar_dead_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58706	coral_patch_pillar_dead_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58695	coral_patch_pillar_diseased_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58696	coral_patch_pillar_diseased_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58697	coral_patch_pillar_diseased_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58686	coral_patch_pillar_fully_grown	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58682	coral_patch_pillar_seed	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58688	coral_patch_umbral_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58689	coral_patch_umbral_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58690	coral_patch_umbral_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58707	coral_patch_umbral_dead_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58708	coral_patch_umbral_dead_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58709	coral_patch_umbral_dead_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58698	coral_patch_umbral_diseased_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58699	coral_patch_umbral_diseased_2	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58700	coral_patch_umbral_diseased_3	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58691	coral_patch_umbral_fully_grown	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	58687	coral_patch_umbral_seed	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	60680	coral_seabed_low_wall	quests/quest_redreef	redreef.loc	medium	square holds quest_redreef records
+loc	33612	cormorant_post_empty	skill_fishing	fishing.loc	medium	Lake Molch aerial fishing perch
+loc	33613	cormorant_post	skill_fishing	fishing.loc	medium	Lake Molch aerial fishing perch
+loc	677	corp_beast_entrance	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	676	corp_beast_grave_bottom	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	675	corp_beast_grave_top	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	679	corp_cave_exit	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	41015	corp_ironman_brazier_off	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	41016	corp_ironman_brazier_on	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	9370	corp_privateportal	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	9369	corp_privateportal_inside	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	9368	corp_privateportal_outside	bosses/boss_corp	corp.loc	high	stem corp_; Corporeal Beast lair
+loc	660	corpse	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	661	corpse2	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	662	corpse3	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	663	corpse4	general	corpse.loc	high	Corpse scenery placed in many areas
+inv	265	keldagrim_pickaxe_shop	shop/keldagrim	keldagrim_pickaxe_shop.inv	high	single script folder shop/keldagrim
+loc	665	corpse2_burnt	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	21745	corpse2_noblock	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	666	corpse3_burnt	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	21746	corpse3_noblock	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	667	corpse4_burnt	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	21747	corpse4_noblock	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	664	corpse_burnt	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	60894	corpse_drakan01_skewer01	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	60895	corpse_drakan01_skewer02	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	60896	corpse_drakan01_skewer03	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	60897	corpse_drakan01_skewer04	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61040	corpse_drakan01_stymphike01	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61041	corpse_drakan01_stymphike02	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61060	corpse_maggot_detritus01	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61061	corpse_maggot_detritus02	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61062	corpse_maggot_detritus03	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61063	corpse_maggot_detritus04	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61064	corpse_maggot_detritus05	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61056	corpse_maggot_pile01	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61057	corpse_maggot_pile02	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61058	corpse_maggot_pile03	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61059	corpse_maggot_pile03_m	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	61042	corpse_meathook01_empty01	areas/area_vampyrium	vampyrium.loc	medium	vampyrium placement; drakan corpse props
+loc	21744	corpse_noblock	general	corpse.loc	high	Corpse scenery placed in many areas
+loc	48413	corpse_strangler_bear01	areas/area_stranglewood	stranglewood.loc	high	stem; placed stranglewood
+loc	48414	corpse_strangler_boar01	areas/area_stranglewood	stranglewood.loc	high	stem; placed stranglewood
+loc	48415	corpse_strangler_goat01	areas/area_stranglewood	stranglewood.loc	high	stem; placed stranglewood
+loc	48416	corpse_strangler_lynx01	areas/area_stranglewood	stranglewood.loc	high	stem; placed stranglewood
+loc	48417	corpse_strangler_skeleton01	areas/area_stranglewood	stranglewood.loc	high	stem; placed stranglewood
+loc	11394	corscurs_bankbooth_multi	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	31722	corscurs_driftwood_burning	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	31723	corscurs_driftwood_damp	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	31721	corscurs_driftwood_dry	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	31718	corscurs_sand_medium	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	31720	corscurs_sand_multi	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	31719	corscurs_sand_small	quests/quest_corsaircurse	corsaircurse.loc	high	stem corscurs_; Corsair Curse
+loc	16356	cosmic2_ball	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16357	cosmic2_bubbles	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16360	cosmic2_crystals_large	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16359	cosmic2_crystals_small	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16361	cosmic2_floating_crystals	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16362	cosmic2_floating_crystals2x2	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16358	cosmic2_plant	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16378	cosmic_fairy_cert_large_broken_a	stay	-	medium	broken fairy props; no placement or refs
+loc	16379	cosmic_fairy_cert_large_broken_b	stay	-	medium	broken fairy props; no placement or refs
+loc	16376	cosmic_fairy_shelf_broken	stay	-	medium	broken fairy props; no placement or refs
+loc	16377	cosmic_fairy_shelf_var_broken	stay	-	medium	broken fairy props; no placement or refs
+loc	16374	cosmic_fairy_shelves_broken	stay	-	medium	broken fairy props; no placement or refs
+loc	16532	cosmic_temple_sc_juttingwall	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16531	cosmic_temple_sc_speartrap	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16318	cosmic_wall_face1	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	16319	cosmic_wall_top	skill_runecraft	runecraft.loc	medium	cosmic altar area scenery
+loc	48181	counter_bar01_left01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	48182	counter_bar01_right01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	48183	counter_bar01_left02	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	48184	counter_bar01_right02	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47937	counter_bar01_left01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47939	counter_bar01_left02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	48180	counter_bar01_middle01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	7613	dwellberry_bush_berry_1	skill_farming	farming_patches.loc	high	farming patch loc family
+loc	48185	counter_bar01_middle02	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47936	counter_bar01_middle01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47941	counter_bar01_middle02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47938	counter_bar01_right01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47940	counter_bar01_right02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	48179	counter_store01_general01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47935	counter_store01_general01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	60772	cowboss_demonic_potato	stay	-	medium	no placement evidence; unknown feature
+loc	60770	cowboss_demonic_potato_multi	stay	-	medium	no placement evidence; unknown feature
+loc	60771	cowboss_demonic_potato_noop	stay	-	medium	no placement evidence; unknown feature
+loc	60766	cowboss_scoreboard_multi	stay	-	medium	no placement evidence; unknown feature
+loc	60769	cowboss_sign_warning	stay	-	medium	no placement evidence; unknown feature
+loc	62475	crab_avium_tree_1	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62476	crab_avium_tree_2	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62456	crab_bass	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62461	crab_bass_cutscene	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62458	crab_bass_disaster	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62463	crab_bass_disaster_cutscene	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62464	crab_bass_multi_cutscene	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62459	crab_bass_multi_quest	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62457	crab_bass_namedrop	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62462	crab_bass_namedrop_cutscene	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62455	crab_bass_noname	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62460	crab_bass_noname_cutscene	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62439	crab_bottle	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62438	crab_bottle_multi	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62440	crab_bottle_post	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62479	crab_circle_crab	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62481	crab_circle_crab_final	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62480	crab_circle_human	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62482	crab_circle_human_final	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62465	crab_drums	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62466	crab_drums_multi_1	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62467	crab_drums_multi_2	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62468	crab_drums_multi_3	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62469	crab_drums_multi_4	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62478	crab_enakh_leaflessbush	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62477	crab_groundcover_plant4_withered	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	4969	hauntedmine_laddertop_1sw	quests/quest_hauntedmine	quest_hauntedmine.loc	high	script folder quest_hauntedmine
+loc	62473	crab_magictree	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62474	crab_magictree_noop	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62470	crab_palm_update01	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62471	crab_palm_update02	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62472	crab_palm_update03	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	58883	crab_rock	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62441	crab_shell_1	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62443	crab_shell_2	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62445	crab_shell_3	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62447	crab_shell_4	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62449	crab_shell_5	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62451	crab_shell_6	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest
+loc	62453	crab_shell_7	quests/quest_crabquest	quest_crabquest.loc	medium	stem crab_; quest_crabquest

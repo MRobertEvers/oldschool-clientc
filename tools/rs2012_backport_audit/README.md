@@ -40,7 +40,7 @@ remains browsable; Ctrl+C stops it.
 - Python 3, ideally with Pillow (`pip install pillow`). Without Pillow the
   shots stay BMP and the flicker/crack metrics are skipped.
 - A packed dat2 cache carrying the animations (`cache.osrs239.rs2012` at the
-  repo root for the QBD lane) and the lane's text seq config for frame lists.
+  repo root for the QBD port) and the port's text seq config for frame lists.
 
 ## The live view
 
@@ -156,7 +156,7 @@ recurring set of artifact classes. Each maps to a metric in the UI:
 10. **Texture-path divergence** — the depth-tested texture kernels divide per
     pixel and have no affine twin; textured faces shimmer differently between
     pipelines. The audit reports exposure (textured face count); render both
-    routes with `--textures`/`--lane-textures` on the viewer when it matters.
+    routes with `--textures`/`--world-textures` on the viewer when it matters.
 
 ## Camera discipline (why the numbers are comparable)
 

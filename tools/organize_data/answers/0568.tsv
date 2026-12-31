@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	3555	burgh_dust_human_start	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3563	burgh_gadderanks_fall_over	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3565	burgh_gadderanks_stumble	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3553	burgh_human_capture_pour	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3552	burgh_human_holding_capture_end	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3550	burgh_human_holding_capture_start	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3547	burgh_human_holding_cast	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	14250	burgh_human_holding_cast_hallowed_flail	quests/quest_bloodmoonrises	bloodmoonrises.seq	low	hallowed flail; near ids bloodmoon
+seq	3554	burgh_human_spirit_fade	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3560	burgh_map_route1_pt2	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3562	burgh_map_route2_pt2	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	3564	burgh_pot_scoop	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	high	stem burgh_; near same quest
+seq	1956	burn_firewarrior	quests/quest_deserttreasure	deserttreasure.seq	medium	spotanim firewarrior_flames; fire warrior
+seq	1225	burningbarrel_catapult	quests/quest_regicide	regicide.seq	high	near ids regicide; catapult
+seq	14282	bush_stymphike_shake	skill_hunter	hunter.seq	medium	near ids hunter
+seq	14283	bush_stymphike_shake_long	skill_hunter	hunter.seq	medium	near ids hunter
+seq	3613	cage_throneroom_fall	skill_construction	construction.seq	high	throne room cage; construction near
+seq	3614	cage_throneroom_raise	skill_construction	construction.seq	high	throne room cage; construction near
+seq	638	cairn_khazzard	transport_ship	transport_ship.seq	low	ship journey anim; near ids combat
+seq	641	cairn_sarim	transport_ship	transport_ship.seq	low	ship journey anim; near ids combat
+seq	10021	callisto_attack_enraged	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	10020	callisto_attack_melee	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	10023	callisto_death	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	10022	callisto_defend	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	10019	callisto_idle	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	12580	gryphon_whirlwind_active_idle_lvl5	bosses/boss_gryphon	gryphon.seq	high	used by gryphon boss loc
+seq	3010	callisto_talk	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	10018	callisto_walk	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Callisto wilderness boss
+seq	1898	camel_eat_from_trough	quests/quest_thefeud	thefeud.seq	medium	near ids thefeud
+seq	46	camel_walkbackwards	areas/area_alkharid	alkharid.seq	medium	near ids al kharid camel
+seq	47	camel_walkleft	areas/area_alkharid	alkharid.seq	medium	near ids al kharid camel
+seq	8110	verzik_phase1_defend	minigames/minigame_tob	tob.seq	high	used by tob verzik npcs
+seq	48	camel_walkright	areas/area_alkharid	alkharid.seq	medium	near ids al kharid camel
+seq	13142	camphor_blowpipe_attack	sailing	sailing.seq	low	near ids sailing
+seq	9229	cannon_league03_active	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9238	cannon_league03_aim	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9241	cannon_league03_aim_e	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9239	cannon_league03_aim_n	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9240	cannon_league03_aim_ne	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9246	cannon_league03_aim_nw	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9243	cannon_league03_aim_s	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9242	cannon_league03_aim_se	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9244	cannon_league03_aim_sw	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9245	cannon_league03_aim_w	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9232	cannon_league03_fire_e	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9230	cannon_league03_fire_n	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9231	cannon_league03_fire_ne	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9237	cannon_league03_fire_nw	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9234	cannon_league03_fire_s	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9233	cannon_league03_fire_se	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9235	cannon_league03_fire_sw	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	9236	cannon_league03_fire_w	seasonal	seasonal.seq	high	league cannon; near seasonal
+seq	3307	canoeing_bobbing_inwater_interface	canoes	canoes.seq	high	canoeing interface; near canoes
+seq	3303	canoeing_getting_in	canoes	canoes.seq	high	canoeing interface; near canoes
+seq	3308	canoeing_interface_water	canoes	canoes.seq	high	canoeing interface; near canoes
+seq	9846	card_launch	general	card.seq	low	near ids general; card spotanim
+seq	1823	cat_archback	general	cat.seq	low	generic cat anim
+seq	2160	cat_lay_down	general	cat.seq	low	generic cat anim
+seq	10041	cat_leap	general	cat.seq	low	generic cat anim
+seq	10042	cat_leap_and_die	general	cat.seq	low	generic cat anim
+seq	2663	cat_paw	general	cat.seq	low	generic cat anim
+seq	319	cat_pounce	quests/quest_fluffs	fluffs.seq	medium	used by fluffs and ratcatchers
+seq	318	cat_rollingover	quests/quest_fluffs	fluffs.seq	medium	used by fluffs and ratcatchers
+seq	444	catapult_ready_loaded	quests/quest_regicide	regicide.seq	low	catapult family; burning barrel catapult
+seq	445	catapult_ready_unloaded	quests/quest_regicide	regicide.seq	low	catapult family; burning barrel catapult
+seq	441	catapult_release	quests/quest_regicide	regicide.seq	low	catapult family; burning barrel catapult
+seq	442	catapult_reset	quests/quest_regicide	regicide.seq	low	catapult family; burning barrel catapult
+seq	4272	catpon_attack_breath	areas/area_stronghold	stronghold.seq	high	catablepon; near stronghold
+seq	14450	cattleprod_walkmerge	skill_combat	combat.seq	low	names general and combat
+seq	2120	cave_goblin_bone_spear_attack	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	2124	cave_goblin_bone_spear_ready	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	2119	cave_goblin_bone_spear_walk	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	2122	cave_goblin_bow	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	2125	cave_goblin_dance	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	1786	cave_goblin_defend	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	2118	cave_goblin_mining	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	1783	cave_goblin_ready	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	1784	cave_goblin_walk	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	medium	cave goblin family; near dttd
+seq	4490	cerberus_attack_range	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4491	cerberus_bite	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4495	cerberus_death	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4489	cerberus_defend	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4492	cerberus_fire_breath	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	3412	cerberus_hellhound_pet_angry	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	3411	cerberus_hellhound_pet_happy	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4479	cerberus_hellhound_pet_neutral	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4494	cerberus_howl	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4486	cerberus_idle_to_stand	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4493	cerberus_special_attack_spray	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	4487	cerberus_stand_to_sit	minigames/minigame_cerberus	cerberus.seq	high	used by cerberus npcs
+seq	1068	chainhit	skill_combat	combat.seq	low	near ids combat
+seq	4141	chair_eat_chair1	skill_construction	construction.seq	high	chair anim; names construction
+seq	4143	chair_eat_chair2	skill_construction	construction.seq	high	chair anim; names construction
+seq	4145	chair_eat_chair3	skill_construction	construction.seq	high	chair anim; names construction
+seq	4147	chair_eat_chair4	skill_construction	construction.seq	high	chair anim; names construction
+seq	4149	chair_eat_chair5	skill_construction	construction.seq	high	chair anim; names construction
+seq	4151	chair_eat_chair6	skill_construction	construction.seq	high	chair anim; names construction
+seq	4153	chair_eat_chair7	skill_construction	construction.seq	high	chair anim; names construction
+seq	4142	chair_eat_diagonal_chair1	skill_construction	construction.seq	high	chair anim; names construction
+seq	4144	chair_eat_diagonal_chair2	skill_construction	construction.seq	high	chair anim; names construction
+seq	4146	chair_eat_diagonal_chair3	skill_construction	construction.seq	high	chair anim; names construction
+seq	4148	chair_eat_diagonal_chair4	skill_construction	construction.seq	high	chair anim; names construction
+seq	4150	chair_eat_diagonal_chair5	skill_construction	construction.seq	high	chair anim; names construction
+seq	4152	chair_eat_diagonal_chair6	skill_construction	construction.seq	high	chair anim; names construction
+seq	4154	chair_eat_diagonal_chair7	skill_construction	construction.seq	high	chair anim; names construction
+seq	10429	pog_human_push_2x2_block	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	stem pog_; near same quest
+seq	4090	chair_eat_diningchairs_1	skill_construction	construction.seq	high	chair anim; names construction
+seq	4092	chair_eat_diningchairs_2	skill_construction	construction.seq	high	chair anim; names construction
+seq	4094	chair_eat_diningchairs_3	skill_construction	construction.seq	high	chair anim; names construction
+seq	4096	chair_eat_diningchairs_4	skill_construction	construction.seq	high	chair anim; names construction
+seq	4098	chair_eat_diningchairs_5	skill_construction	construction.seq	high	chair anim; names construction
+seq	4100	chair_eat_diningchairs_6	skill_construction	construction.seq	high	chair anim; names construction
+seq	4102	chair_eat_diningchairs_7	skill_construction	construction.seq	high	chair anim; names construction
+seq	7290	chair_eat_garden_bench_gnome_left	skill_construction	construction.seq	high	chair anim; names construction
+seq	7292	chair_eat_garden_bench_gnome_right	skill_construction	construction.seq	high	chair anim; names construction
+seq	7294	chair_eat_garden_bench_marble_left	skill_construction	construction.seq	high	chair anim; names construction
+seq	7296	chair_eat_garden_bench_marble_right	skill_construction	construction.seq	high	chair anim; names construction
+seq	7298	chair_eat_garden_bench_obsidian_left	skill_construction	construction.seq	high	chair anim; names construction
+seq	7300	chair_eat_garden_bench_obsidian_right	skill_construction	construction.seq	high	chair anim; names construction
+seq	7286	chair_eat_garden_bench_teak_left	skill_construction	construction.seq	high	chair anim; names construction
+seq	7288	chair_eat_garden_bench_teak_right	skill_construction	construction.seq	high	chair anim; names construction
+seq	7087	chair_eat_stool_2	skill_construction	construction.seq	high	chair anim; names construction
+seq	7088	chair_eat_throne_1	skill_construction	construction.seq	high	chair anim; names construction
+seq	7089	chair_eat_throne_2	skill_construction	construction.seq	high	chair anim; names construction
+seq	7090	chair_eat_throne_3	skill_construction	construction.seq	high	chair anim; names construction
+seq	7091	chair_eat_throne_4	skill_construction	construction.seq	high	chair anim; names construction
+seq	1312	horror_crab_attack	general	crab.seq	medium	25 users across many folders
+seq	7092	chair_eat_throne_5	skill_construction	construction.seq	high	chair anim; names construction
+seq	7093	chair_eat_throne_6	skill_construction	construction.seq	high	chair anim; names construction
+seq	7094	chair_eat_throne_7	skill_construction	construction.seq	high	chair anim; names construction
+seq	13904	chair_eat_throne_8	skill_construction	construction.seq	high	chair anim; names construction
+seq	4105	chair_get_up	skill_construction	construction.seq	high	chair anim; names construction
+seq	4106	chair_get_up_diagonal_right	skill_construction	construction.seq	high	chair anim; names construction
+seq	4074	chair_ready_diagonal_chair1	skill_construction	construction.seq	high	chair anim; names construction
+seq	4076	chair_ready_diagonal_chair2	skill_construction	construction.seq	high	chair anim; names construction
+seq	4078	chair_ready_diagonal_chair3	skill_construction	construction.seq	high	chair anim; names construction
+seq	4082	chair_ready_diagonal_chair4	skill_construction	construction.seq	high	chair anim; names construction
+seq	4084	chair_ready_diagonal_chair5	skill_construction	construction.seq	high	chair anim; names construction
+seq	4086	chair_ready_diagonal_chair6	skill_construction	construction.seq	high	chair anim; names construction
+seq	4088	chair_ready_diagonal_chair7	skill_construction	construction.seq	high	chair anim; names construction
+seq	4080	chair_ready_diagonal_rocking_chair3	skill_construction	construction.seq	high	chair anim; names construction
+seq	4103	chair_sit	skill_construction	construction.seq	high	chair anim; names construction
+seq	4104	chair_sit_diagonal_right	skill_construction	construction.seq	high	chair anim; names construction
+seq	4077	chair_sit_ready_chair3	skill_construction	construction.seq	high	chair anim; names construction
+seq	4107	chair_sit_ready_stool_1	skill_construction	construction.seq	high	chair anim; names construction
+seq	4108	chair_sit_ready_stool_2	skill_construction	construction.seq	high	chair anim; names construction
+seq	2980	champion_lesserdemon_fire_launch	quests/quest_championschallenge	championschallenge.seq	medium	champion stem
+seq	2981	champion_lesserdemon_fire_travel	quests/quest_championschallenge	championschallenge.seq	medium	champion stem
+seq	2402	change_jekyll_hyde1	macro_jekyll	macro_jekyll.seq	medium	Jekyll random event
+seq	2412	change_jekyll_hyde2	macro_jekyll	macro_jekyll.seq	medium	Jekyll random event
+seq	3149	chaoselemental_casting	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental; near same
+seq	3148	chaoselemental_discord	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental; near same
+seq	3154	chaoselemental_discord_casting	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental; near same
+seq	3155	chaoselemental_discord_travel	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental; near same
+seq	13193	charting_generic_searock_idle	sailing	sailing.seq	high	sailing charting; near sailing
+seq	1182	chat_baffled	general	chat.seq	medium	chat head anim family
+seq	1187	chat_baffled_idle	general	chat.seq	medium	chat head anim family
+seq	13952	chat_concerned_idle	general	chat.seq	medium	chat head anim family
+seq	13955	chat_determined_idle	general	chat.seq	medium	chat head anim family
+seq	13957	chat_disgruntled_idle	general	chat.seq	medium	chat head anim family
+seq	13959	chat_distant_idle	general	chat.seq	medium	chat head anim family
+seq	13961	chat_embarassed	general	chat.seq	medium	chat head anim family
+seq	13962	chat_embarassed_idle	general	chat.seq	medium	chat head anim family
+seq	13964	chat_evil_idle	general	chat.seq	medium	chat head anim family
+seq	13965	chat_furious	general	chat.seq	medium	chat head anim family
+seq	13966	chat_furious_idle	general	chat.seq	medium	chat head anim family
+seq	13969	chat_pleased_idle	general	chat.seq	medium	chat head anim family
+seq	13973	chat_shattered	general	chat.seq	medium	chat head anim family
+seq	13974	chat_shattered_idle	general	chat.seq	medium	chat head anim family
+seq	13978	chat_smug	general	chat.seq	medium	chat head anim family
+seq	13979	chat_smug_idle	general	chat.seq	medium	chat head anim family
+seq	13981	chat_suspecting_idle	general	chat.seq	medium	chat head anim family
+seq	13982	chat_telepathy_1	general	chat.seq	medium	chat head anim family
+seq	13983	chat_telepathy_2	general	chat.seq	medium	chat head anim family
+seq	13984	chat_telepathy_3	general	chat.seq	medium	chat head anim family
+seq	13985	chat_telepathy_4	general	chat.seq	medium	chat head anim family
+seq	13986	chat_terrified	general	chat.seq	medium	chat head anim family
+seq	13987	chat_tired	general	chat.seq	medium	chat head anim family
+seq	7988	top_spider_magic_idle	minigames/minigame_tob	tob.seq	medium	nylocas anim; tob users first
+seq	13988	chat_tired_idle	general	chat.seq	medium	chat head anim family
+seq	13949	chatang_idle	general	chat.seq	medium	chat head anim family
+seq	565	chatbored4	general	chat.seq	medium	chat head anim family
+seq	13950	chatbored_idle	general	chat.seq	medium	chat head anim family
+seq	13953	chatcon_idle	general	chat.seq	medium	chat head anim family
+seq	13960	chatdrunk_idle	general	chat.seq	medium	chat head anim family
+seq	451	chateasterbunny4	general	chat.seq	medium	chat head anim family
+seq	584	chatent1	general	chat.seq	medium	chat head anim family
+seq	585	chatent2	general	chat.seq	medium	chat head anim family
+seq	586	chatent3	general	chat.seq	medium	chat head anim family
+seq	587	chatent4	general	chat.seq	medium	chat head anim family
+seq	10502	chatent_idle	general	chat.seq	medium	chat head anim family
+seq	581	chatgoblin2	general	chat.seq	medium	chat head anim family
+seq	5832	tol_homonculus_walk	quests/quest_toweroflife	toweroflife.seq	high	used by tol npc
+seq	582	chatgoblin3	general	chat.seq	medium	chat head anim family
+seq	583	chatgoblin4	general	chat.seq	medium	chat head anim family
+seq	4119	chathand1	general	chat.seq	medium	chat head anim family
+seq	4120	chathand2	general	chat.seq	medium	chat head anim family
+seq	4121	chathand3	general	chat.seq	medium	chat head anim family
+seq	4122	chathand4	general	chat.seq	medium	chat head anim family
+seq	10057	chathap_idle	general	chat.seq	medium	used by makeover mage; chat anim
+seq	10716	chathead_rat_boss_idle_01	quests/quest_ratcatchers	ratcatchers.seq	low	rat boss chathead; guess
+seq	10717	chathead_rat_boss_idle_02	quests/quest_ratcatchers	ratcatchers.seq	low	rat boss chathead; guess
+seq	10718	chathead_rat_boss_idle_03	quests/quest_ratcatchers	ratcatchers.seq	low	rat boss chathead; guess
+seq	9080	chathead_xamphur_default	quests/quest_kingdomdivided	kingdomdivided.seq	medium	Xamphur; near kingdomdivided
+seq	9083	chathead_xamphur_default_affirmative	quests/quest_kingdomdivided	kingdomdivided.seq	medium	Xamphur; near kingdomdivided
+seq	9084	chathead_xamphur_default_extroverted	quests/quest_kingdomdivided	kingdomdivided.seq	medium	Xamphur; near kingdomdivided
+seq	9085	chathead_xamphur_default_introverted	quests/quest_kingdomdivided	kingdomdivided.seq	medium	Xamphur; near kingdomdivided
+seq	9082	chathead_xamphur_default_negative	quests/quest_kingdomdivided	kingdomdivided.seq	medium	Xamphur; near kingdomdivided
+seq	9081	chathead_xamphur_default_tilt	quests/quest_kingdomdivided	kingdomdivided.seq	medium	Xamphur; near kingdomdivided
+seq	7175	chathypnobunny4_2006	general	chat.seq	medium	chat head anim family
+seq	608	chatlaugh4	general	chat.seq	medium	chat head anim family
+seq	13970	chatquiz_idle	general	chat.seq	medium	chat head anim family
+seq	13971	chatsad_idle	general	chat.seq	medium	chat head anim family
+seq	598	chatscared3	general	chat.seq	medium	chat head anim family
+seq	599	chatscared4	general	chat.seq	medium	chat head anim family
+seq	13972	chatscared_idle	general	chat.seq	medium	chat head anim family
+seq	13975	chatshifty_idle	general	chat.seq	medium	chat head anim family
+seq	574	chatshock4	general	chat.seq	medium	chat head anim family
+seq	15179	chatshock_freezeframe	general	chat.seq	medium	chat head anim family
+seq	558	chatskull1	general	chat.seq	medium	chat head anim family
+seq	559	chatskull2	general	chat.seq	medium	chat head anim family
+seq	560	chatskull3	general	chat.seq	medium	chat head anim family
+seq	561	chatskull4	general	chat.seq	medium	chat head anim family
+seq	6850	chest_closes	quests/quest_itgronigen	itgronigen.seq	medium	near ids itgronigen
+seq	15077	chest_guthixian01_loot01_sequence	areas/area_guthixian_archive	guthixian_archive.seq	medium	guthixian chest; near archive
+seq	15173	chest_guthixian02_reveal	areas/area_guthixian_archive	guthixian_archive.seq	medium	guthixian chest; near archive
+seq	54	chicken_ready	general	chicken.seq	medium	generic chicken anim
+seq	53	chicken_walk	general	chicken.seq	medium	generic chicken anim
+seq	2842	child_praise	general	child.seq	low	generic child anim
+seq	2841	child_scared	general	child.seq	low	generic child anim
+seq	7182	chinchompa_chathead_idle	general	chat.seq	low	chathead idle
+seq	10941	civitas_fountain01_knight01_dunk_idle_01	quests/quest_twilightspromise	twilightspromise.seq	high	stem civitas; near same quest
+seq	10943	civitas_fountain01_knight01_dunk_walk_02	quests/quest_twilightspromise	twilightspromise.seq	high	stem civitas; near same quest
+seq	13552	clue_turtle_dive01	sailing	sailing.seq	medium	near ids sailing
+seq	9116	combat_achievements_teleport_player_tier_1	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9119	combat_achievements_teleport_player_tier_2	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9122	combat_achievements_teleport_player_tier_3	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9125	combat_achievements_teleport_player_tier_4	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9128	combat_achievements_teleport_player_tier_5	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9131	combat_achievements_teleport_player_tier_6	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9837	combat_achievements_teleport_player_tier_5_avernic	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9840	combat_achievements_teleport_player_tier_6_avernic	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9118	combat_achievements_teleport_reappear_player_tier_1	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9121	combat_achievements_teleport_reappear_player_tier_2	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9124	combat_achievements_teleport_reappear_player_tier_3	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9127	combat_achievements_teleport_reappear_player_tier_4	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9130	combat_achievements_teleport_reappear_player_tier_5	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9133	combat_achievements_teleport_reappear_player_tier_6	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9839	combat_achievements_teleport_reappear_player_tier_5_avernic	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9842	combat_achievements_teleport_reappear_player_tier_6_avernic	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9117	combat_achievements_teleport_woman_tier_1	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9120	combat_achievements_teleport_woman_tier_2	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9123	combat_achievements_teleport_woman_tier_3	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9126	combat_achievements_teleport_woman_tier_4	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9129	combat_achievements_teleport_woman_tier_5	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records
+seq	9132	combat_achievements_teleport_woman_tier_6	interface_combat_achievements	combat_achievements.seq	high	names combat achievements records

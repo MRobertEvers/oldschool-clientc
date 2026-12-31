@@ -1,0 +1,240 @@
+{{Otheruses|the pickpocket-able NPCs|other uses|Pirate (disambiguation)}}
+{{Infobox Monster
+|version1 = 1
+|version2 = 2
+|version3 = 3
+|version4 = 4
+|version5 = 5
+|name = Pirate
+|image1 = [[File:Pirate (Thieving).png|x300px]]
+|image2 = [[File:Pirate (Thieving) (2).png|x300px]]
+|image3 = [[File:Pirate (Thieving) (3).png|x300px]]
+|image4 = [[File:Pirate (Thieving) (4).png|x300px]]
+|image5 = [[File:Pirate (Thieving) (5).png|x300px]]
+|release = [[19 November]] [[2025]]
+|update = Sailing is OUT TODAY!
+|members = Yes
+|combat = 52
+|size = 1
+|examine1 = Yar! Shiver me timbers!
+|examine2 = Avast ye scurvy land lubbers!
+|examine3 = Yar! Shiver me timbers!
+|examine4 = Avast ye scurvy land lubbers!
+|examine5 = Yar! Shiver me timbers!
+|xpbonus = 
+|max hit = 6
+|aggressive = No
+|poisonous = No
+|attack style = [[Slash]]
+|attack speed = 4
+|slayxp = 
+|cat = 
+|assignedby = 
+|hitpoints = 38
+|att = 54
+|str = 50
+|def = 35
+|mage = 10
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 10
+|dslash = 20
+|dcrush = 10
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 0
+|venomresistance = 0
+|id1 = 14933
+|id2 = 14934
+|id3 = 14935
+|id4 = 14936
+|id5 = 14937
+|leagueRegion = N/A
+}}
+{{Synced switch
+|version1 = [[File:Pirate (Thieving) chathead.png|left]]
+|version2 = [[File:Pirate (Thieving) (2) chathead.png|left]]
+|version3 = [[File:Pirate (Thieving) (3) chathead.png|left]]
+|version4 = [[File:Pirate (Thieving) (4) chathead.png|left]]
+|version5 = [[File:Pirate (Thieving) (5) chathead.png|left]]
+}}
+'''Pirates''' are a stronger variant of [[pirate]] who can be [[Thieving#Thievable NPCs|pickpocketed]] at level 60 Thieving, granting 72 experience alongside some loot.
+
+As pickpocketable pirates are exclusive to certain islands at sea, the minimum [[Sailing]] level to steal from them is 47, the level required to dock at [[the Onyx Crest]].
+
+One piece of the [[medallion fragment]] is also obtainable from pickpocketable pirates as common loot, although they are exclusively obtained from those found at the Onyx Crest.
+
+==Locations==
+{{LocTableHead}}
+{{LocLine
+|name=Pirate
+|location=[[The Onyx Crest]]
+|levels=52
+|members=Yes
+|mapID = 0
+|plane = 0
+|2980,2284|2979,2286|2979,2291|2982,2288|2985,2288
+|mtype = pin
+|leagueRegion = N/A
+}}
+{{LocLine
+|name=Pirate
+|location=[[Laguna Aurorae]]
+|levels=52
+|members=Yes
+|mapID = 0
+|plane = 0
+|zoom = 3
+|1160,2778|1165,2776|1169,2783|1165,2782|1161,2786
+|mtype = pin
+|leagueRegion = N/A
+}}
+{{LocLine
+|name = Pirate
+|location = [[Buccaneers' Haven]] ({{FloorNumber|uk=0}})
+|levels = 52
+|members = Yes
+|mapID = 0
+|plane = 0
+|x:2100,y:3682|x:2097,y:3688|x:2092,y:3685|x:2095,y:3684|x:2095,y:3679
+|mtype = pin
+|leagueRegion = N/A
+}}
+{{LocLine
+|name = Pirate
+|location = [[Buccaneers' Haven]] ({{FloorNumber|uk=1}})
+|levels = 52
+|members = Yes
+|mapID = 0
+|plane = 1
+|x:2095,y:3688|x:2100,y:3682
+|mtype = pin
+|leagueRegion = N/A
+}}
+{{LocLine
+|name = Pirate
+|location = [[Buccaneers' Haven]] ({{FloorNumber|uk=2}})
+|levels = 52
+|members = Yes
+|mapID = 0
+|plane = 2
+|x:2073,y:3688
+|mtype = pin
+|leagueRegion = N/A
+}}
+{{LocTableBottom}}
+
+==Drops==
+{{DropLogProject|kills=14220}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Iron dagger|quantity=1|rarity=6/128}}
+{{DropsLine|name=Bronze scimitar|quantity=1|rarity=4/128}}
+{{DropsLine|name=Iron platebody|quantity=1|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Runes and ammunition===
+{{DropsTableHead}}
+{{DropsLine|name=Iron bolts|quantity=2-12|rarity=10/128}}
+{{DropsLine|name=Chaos rune|quantity=2|rarity=6/128}}
+{{DropsLine|name=Nature rune|quantity=2|rarity=5/128}}
+{{DropsLine|name=Bronze arrow|quantity=9|rarity=3/128}}
+{{DropsLine|name=Bronze arrow|quantity=12|rarity=2/128}}
+{{DropsLine|name=Air rune|quantity=10|rarity=2/128}}
+{{DropsLine|name=Earth rune|quantity=9|rarity=2/128}}
+{{DropsLine|name=Fire rune|quantity=5|rarity=2/128}}
+{{DropsLine|name=Law rune|quantity=2|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=4|rarity=29/128}}
+{{DropsLine|name=Coins|quantity=25|rarity=13/128}}
+{{DropsLine|name=Coins|quantity=7|rarity=8/128}}
+{{DropsLine|name=Coins|quantity=12|rarity=6/128}}
+{{DropsLine|name=Coins|quantity=35|rarity=4/128}}
+{{DropsLine|name=Coins|quantity=55|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Right eye patch|quantity=1|rarity=12/128}}
+{{DropsLine|name=Nothing|rarity=8/128}}
+{{DropsLine|name=Chef's hat|quantity=1|rarity=1/128}}
+{{DropsLine|name=Iron bar|quantity=1|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|1/128|naturetalisman=yes}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Medallion fragment#3|alt=Medallion fragment|image=Medallion fragment (3).png|rarity=1/6|quantity=1|raritynotes={{Refn|group=d|name=medallion|The fragment will only drop if the Pirate is located on The Onyx Crest.}}|gemw=no|approx=yes}}
+{{DropsTableBottom}}
+
+==Pickpocketing==
+===Pickpocketing info===
+{{Thieving info
+|name = Pirate
+|level = 60
+|xp = 72
+|type = Pickpocket
+|timename = [[Stun_(status)#Thieving|Stun]] Timer
+|time = 5.4
+|damage = 3
+}}
+
+===Loot===
+{{DropLogProject|kills=110835}}
+
+====Pre-roll====
+{{DropsTableHead}}
+{{DropsLineSkill|name=Medallion fragment#3|alt=Medallion fragment|image=Medallion fragment (3).png|rarity=1/10|quantity=1|raritynotes={{Refn|group=d|name=medallion|The fragment will only drop if the Pirate is located on The Onyx Crest.}}|skill=Thieving|gemw=no}}
+{{DropsLineClue|type=medium|rarity=Very rare|skill=Thieving}}
+{{DropsTableBottom}}
+
+====Main drops====
+{{DropsTableHead}}
+{{DropsLineSkill|name=Coins|quantity=20|rarity=170/200|skill=Thieving}}
+{{DropsLineSkill|name=Bronze cannonball|quantity=1|rarity=14/200|skill=Thieving}}
+{{DropsLineSkill|name=Iron cannonball|quantity=1|rarity=10/200|skill=Thieving}}
+{{DropsLineSkill|name=Steel cannonball|quantity=1|rarity=5/200|skill=Thieving}}
+{{DropsLineSkill|name=Elkhorn frag|quantity=1|rarity=1/200|skill=Thieving}}
+{{DropsTableBottom}}
+
+====Tertiary====
+{{DropsTableHead}}
+{{DropsLineSkill
+|name=Rocky
+|quantity=1
+|skill=thieving
+|rarity=1/255,711
+|altrarity=1/254736
+|altraritydash=yes
+|raritynotes=
+{{CiteTwitter
+|author=Mod Kieren
+|url=https://twitter.com/JagexKieren/status/780410304731709440
+|date=26 September 2016
+|archiveurl=https://reldo.runescape.wiki/i/104505
+|archivedate=26 May 2020
+|quote=Okay... first one! Thieving pet rates! Others soon :). Retweet! [https://pbs.twimg.com/media/CtSTBe9XEAABH3h.jpg]
+}}{{Refn|group=d| The drop rate increases with Thieving level; see [[Rocky#Drop_rates|Rocky]] page for more details.}}
+}}
+{{DropsTableBottom}}
+==References==
+{{Reflist}}
+{{Pickpocket}}

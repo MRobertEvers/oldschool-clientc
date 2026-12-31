@@ -42,6 +42,11 @@
 
 #include "ssvm_script.h"
 
+/** The first server-only content id (docs/PACK_REVCONFIG.md): the server's
+ *  TORIRSSERVER_ID_SERVER_BASE, restated because the compiler includes no
+ *  server header. */
+#define SSC_ID_SERVER_BASE 0x01000000
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -64,7 +69,7 @@ enum
      * Content growing past a compiler ceiling is expected here, not
      * exceptional, so the number is raised with headroom rather than to the
      * exact count observed — 4096->16384 wasn't a tight fit either. */
-    SSC_MAX_SCRIPTS = 32768,
+    SSC_MAX_SCRIPTS = 65536,
     SSC_MAX_OPS = 8192,
     SSC_MAX_LOCALS = 256,
     SSC_MAX_SWITCH_TABLES = 32,
@@ -81,7 +86,7 @@ enum
     SSC_MAX_ASSIGN_TARGETS = 32,
     /* Values in a `queue*(...)(a, b, c)` / `runclientscript*(...)(…)` vararg
      * block. 28 covers `ge_pricechecker_prices` (script 785); keep in lockstep
-     * with MOCK230_RUNCLIENTSCRIPT_ARG_MAX and PKT_RUNCLIENTSCRIPT_ARG_MAX. */
+     * with TORIRSSERVER_RUNCLIENTSCRIPT_ARG_MAX and PKT_RUNCLIENTSCRIPT_ARG_MAX. */
     SSC_MAX_VARARG_TYPES = 28,
 };
 
@@ -144,7 +149,7 @@ enum SSC_SymbolKind
     SSC_SYM_CONSTANT,
     SSC_SYM_SCRIPT,
     /** index-11 archive: `midi_jingle`'s and `midi_length`'s `midi` type,
-     *  named from `pack/11_musicjingles.pack`. See tools/gen_jingle_names.py. */
+     *  named from `pack/<rev>/11_musicjingles.pack`. See tools/gen_jingle_names.py. */
     SSC_SYM_JINGLE,
     SSC_SYM_KIND_COUNT,
 };
@@ -154,14 +159,30 @@ struct SSC_Symbol
     char name[SSC_MAX_NAME];
     int32_t value;
     enum SSC_SymbolKind kind;
-    /** Constants only: the literal text, so `^player_run_off` can expand to a
-     *  string as easily as to a number. */
+    /**
+     * The symbol's source text, for the two kinds that have one.
+     *
+     * SSC_SYM_CONSTANT: the literal, so `^player_run_off` can expand to a string
+     * as easily as to a number.
+     *
+     * SSC_SYM_DBCOLUMN: the `.dbtable` column's declared types and flags, the
+     * text after the column name (`string`, `coord,int,int,int,LIST`). It is the
+     * only record of which STACK a `db_getfield` on that column pushes onto —
+     * the opcode table cannot say, because the answer is data (ss_meta.h,
+     * `runtime_typed`).
+     */
     char* text;
     /** Constants only: `path:line`, kept so a duplicate declaration can name
      *  both sites. A constant is the one symbol kind whose source is a file the
      *  author wrote rather than a generated index, so it is the one worth
      *  carrying provenance for. */
     char* origin;
+    /** Pack entries only: the `file("<path>")` a revision's pack line ends in,
+     *  where the group's files are under its kind's folder when that is not
+     *  its name (`8=ahoy_islandmap file("osrs1/interface_8")`). An interface's
+     *  member index is read from `interfaces/<file>.compack`. NULL when the
+     *  line names its files by the symbol. */
+    char* file;
 };
 
 /**
@@ -169,7 +190,7 @@ struct SSC_Symbol
  *
  * A varbit is a named bit range inside a varp, so `%carrier = value` does not
  * write a variable, it overwrites every variable that shares the container. That
- * is `docs/LOSTCITY_PORT_TRIAGE.md` §7.5's whole-varp-write class, and the reason
+ * is `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` §7.5's whole-varp-write class, and the reason
  * it needs a compiler rule rather than a review habit is that nothing about it
  * fails: the name resolves, the opcode is legal, the write lands, and the damage
  * is to somebody else's state.
@@ -207,19 +228,68 @@ struct SSC_VarpCarrier
     int sample_end[SSC_CARRIER_SAMPLES];
 };
 
+/**
+ * What a compile asked the symbol table, recorded per source file so an
+ * incremental build can ask again and recompile only the files whose answers
+ * moved (ssc_build.c). SSC_QUERY_SCRIPT is the compiler's own table of script
+ * names, asked through the same observer.
+ */
+enum SSC_Query
+{
+    SSC_QUERY_FIND = 1,    /* SSC_SymbolsFind(name, kind) */
+    SSC_QUERY_VALUE = 2,   /* SSC_SymbolsFindValue(name) */
+    SSC_QUERY_KINDS = 3,   /* SSC_SymbolsValueKinds(name) */
+    SSC_QUERY_CARRIER = 4, /* SSC_SymbolsCarrier(varp = arg) */
+    SSC_QUERY_SCRIPT = 5,  /* the script id and signature of `name` */
+    SSC_QUERY_VARBIT_WIDTH = 6, /* SSC_SymbolsVarbitWidth(varbit = arg) */
+};
+
+typedef void (*SSC_QueryObserver)(void* context, int query, const char* name, int32_t arg);
+/** `is_dir`: a directory listed, or searched for a file that was not there. */
+typedef void (*SSC_InputObserver)(void* context, const char* path, int is_dir);
+
+/** One distinct name's chain in the symbol index: its first and last entry. */
+struct SSC_SymbolSlot
+{
+    int32_t head;
+    int32_t tail;
+};
+
 struct SSC_Symbols
 {
     struct SSC_Symbol* entries;
     int count;
     int capacity;
-    /** Sorted index over `entries`, rebuilt when a load adds names. */
+    /** Sorted permutation of `entries`, built only for SSC_SymbolsValidate's
+     *  adjacent-pair rules; lookups go through the name index below. */
     int32_t* order;
     int sorted;
+    /** Name index: open-addressed slots, one per distinct name, each the chain
+     *  of entries carrying that name in insertion order (`name_next`). */
+    struct SSC_SymbolSlot* name_slots;
+    int name_slot_capacity;
+    int name_slot_used;
+    int32_t* name_next;
+    int name_next_capacity;
+
+    /** Optional observers; NULL for an ordinary build. */
+    SSC_QueryObserver observe;
+    SSC_InputObserver observe_input;
+    void* observe_context;
 
     /** Carriers, keyed by varp id, in insertion order. See SSC_SymbolsCarrier. */
     struct SSC_VarpCarrier* carriers;
     int carrier_count;
     int carrier_capacity;
+    /** Bits each varbit holds (`endbit - startbit + 1`), by varbit id; 0 for
+     *  an id no record gave a range. See SSC_SymbolsVarbitWidth. Two ranges:
+     *  client-range ids by id, server-only ids (SSC_ID_SERVER_BASE + n) by n
+     *  in the second, so a server-only varbit costs n + 1 bytes there, not
+     *  16 MB in the first. */
+    uint8_t* varbit_widths;
+    int varbit_width_capacity;
+    uint8_t* varbit_widths_server;
+    int varbit_width_server_capacity;
     /** Varps content declared `wholewrite=allow` for, whether or not they carry
      *  anything — kept separately so an exemption naming a varp that carries
      *  nothing can be reported rather than silently accepted. */
@@ -268,39 +338,39 @@ SSC_SymbolsLoadConstants(
     struct SSC_Symbols* symbols,
     const char* path);
 
-/** Loads every `*.pack` in a directory, mapping the filename to a kind. */
+/** Loads a world's tables, `<dir>/<ns>.pack` for each namespace the register
+ *  names (pack/<world>/npc.pack, pack/<world>/3_interfaces.pack), by name: the
+ *  folder is not listed and nothing below it is read. A table that is not
+ *  there is reported to the input observer as the folder. -1 when `dir` is not
+ *  a directory or a table does not read, else the number of names loaded. */
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,
     const char* dir);
 
-/** Loads every `*.dbtable` under a directory tree, adding `table:column`
- *  symbols. Requires dbtable.pack to be loaded first. */
-int
-SSC_SymbolsLoadDbTableDir(
-    struct SSC_Symbols* symbols,
-    const char* dir);
-
 /**
- * Build the carrier set from a directory's varbit record file (`all.varbit`).
+ * One varbit record file's carriers and widths: the files a world's
+ * varbit.packsources names (the revision's homes, its unpack's `all.varbit`,
+ * the world's own), so a varbit is read where it is authored and nowhere else.
  *
  * The `basevar=` key on each varbit record is the only statement anywhere of
  * which varp a varbit lives inside, and the cache is its author — the same file
- * `mock230_varbit.c` calls "the authority for" the ranges. The compiler reads it
+ * `torirs_server_varbit.c` calls "the authority for" the ranges. The compiler reads it
  * rather than deriving anything: a second opinion about which varps are shared
  * would be a second opinion that can drift.
  *
  * Call *after* the pack directories: it resolves `basevar=<name>` through the
- * varp symbols they load. Returns the number of carrier varps found, or -1 when
- * the directory has no varbit record file (not an error — `pack/` does not).
+ * varp symbols they load. Returns the carrier varps known so far, or -1 when
+ * the file does not open.
  */
 int
-SSC_SymbolsLoadVarbitBases(
+SSC_SymbolsLoadVarbitFile(
     struct SSC_Symbols* symbols,
-    const char* dir);
+    const char* path);
 
 /**
- * Read `wholewrite=allow` out of every `*.varp` under a directory tree.
+ * One `.varp` file's `wholewrite=` / `wholeread=` declarations: the files a
+ * world's `varp.packsources` names. Returns the exemptions read.
  *
  * The escape hatch for the carrier rule, and it is content's to state, not a
  * compiler flag: a tree that genuinely must write a shared container whole says
@@ -310,12 +380,23 @@ SSC_SymbolsLoadVarbitBases(
  * the namespace, and a rule content states in a place only the compiler reads is
  * the same bug wearing a different hat.
  *
- * Call after SSC_SymbolsLoadVarbitBases. Returns the number of exemptions read.
+ * Call after the varbit files.
  */
 int
-SSC_SymbolsLoadVarpDecls(
+SSC_SymbolsLoadVarpDeclFile(
     struct SSC_Symbols* symbols,
-    const char* dir);
+    const char* path);
+
+/**
+ * How many bits a varbit holds, 1..32, or 0 when no `.varbit` record gave the
+ * id a range. A write of a constant is checked against it at compile time
+ * (ssc_compile.c check_varbit_constant): the server masks a value to the
+ * width, so a 40 written to five bits used to be stored as 8 and said nothing.
+ */
+int
+SSC_SymbolsVarbitWidth(
+    const struct SSC_Symbols* symbols,
+    int32_t varbit);
 
 /** The carrier record for a varp id, or NULL when nothing is based on it. */
 const struct SSC_VarpCarrier*
@@ -332,7 +413,14 @@ SSC_SymbolsCarrier(
 void
 SSC_SymbolsSeedBuiltins(struct SSC_Symbols* symbols);
 
-/** Loads every `*.constant` under a directory tree. */
+/** One `.dbtable` file's columns, adding `table:column` symbols: the files a
+ *  world's `dbtable.packsources` names. Requires dbtable.pack to be loaded
+ *  first. Returns the columns added. */
+int
+SSC_SymbolsLoadDbTableFile(
+    struct SSC_Symbols* symbols,
+    const char* path);
+
 /**
  * Component symbols, composed as `(interface << 16) | child` from
  * `<content_dir>/interfaces/<name>.compack`. Call *after* the pack directories:
@@ -343,18 +431,13 @@ SSC_SymbolsLoadComponentDir(
     struct SSC_Symbols* symbols,
     const char* content_dir);
 
-int
-SSC_SymbolsLoadConstantDir(
-    struct SSC_Symbols* symbols,
-    const char* dir);
-
 /*
  * Refuse to compile against a symbol table that answers a name two ways.
  *
  * The compiler used to be *looser than the server it feeds*, in two places, and
  * both are silent:
  *
- *   - **A constant declared twice.** `mock230_content.c`'s loader errors with
+ *   - **A constant declared twice.** `torirs_server_content.c`'s loader errors with
  *     `is declared twice`; `SSC_SymbolsAdd` appends unconditionally and the
  *     binary search then returns whichever copy `qsort` — which is not stable —
  *     happened to land first. So one loader refuses the tree and the other
@@ -364,9 +447,9 @@ SSC_SymbolsLoadConstantDir(
  *
  *   - **A `%name` that is two kinds at once.** `content.ini`'s `vardomain`
  *     column declares varp/varbit/varn/vars to share one RuneScript name domain
- *     and `mock230_content.c` enforces it; the compiler never read the column,
+ *     and `torirs_server_content.c` enforces it; the compiler never read the column,
  *     so `resolve_variable` silently tried VARP first. That precedence is what
- *     `docs/LOSTCITY_PORT_TRIAGE.md` §7.5 is about: a name that is both compiles
+ *     `docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md` §7.5 is about: a name that is both compiles
  *     to the whole-varp write and clobbers every varbit packed into it. The cost
  *     of turning it on is zero today — no name is both — which is the only
  *     moment it is free.
@@ -376,6 +459,26 @@ SSC_SymbolsLoadConstantDir(
  */
 int
 SSC_SymbolsValidate(struct SSC_Symbols* symbols);
+
+/**
+ * Ask `query` again, without observing it, and hash the answer: the value, the
+ * kind and the text of every symbol it returns (0 answers hash too). Two tables
+ * that give one query the same digest compile it to the same thing.
+ */
+uint64_t
+SSC_SymbolsQueryDigest(
+    struct SSC_Symbols* symbols,
+    int query,
+    const char* name,
+    int32_t arg);
+
+struct dirent;
+/** 1 for a directory, 0 for anything else, -1 when it cannot be read. Uses the
+ *  entry's d_type where the platform has one and stat() where it does not. */
+int
+SSC_DirEntryIsDir(
+    const struct dirent* entry,
+    const char* path);
 
 /** NULL when the name is unknown. `kind` may be SSC_SYM_UNKNOWN to match any. */
 const struct SSC_Symbol*
@@ -395,6 +498,34 @@ SSC_SymbolsFind(
  */
 const struct SSC_Symbol*
 SSC_SymbolsFindValue(struct SSC_Symbols* symbols, const char* name);
+
+/**
+ * How many *distinct kinds* carry this name in a value position, writing the
+ * first `max` of them to `out` in the order a bare lookup takes them.
+ *
+ * `SSC_SymbolsFindValue` answers the first of these and says nothing about the
+ * rest, which is how `eadgar_troll_thistle` — npc 4767 and obj 3262 — compiled
+ * to the npc inside `if (last_useitem = eadgar_troll_thistle)`, so the branch
+ * could never be taken and the thistle fell through to "You can't cook that."
+ * 69 names in this tree live in two namespaces. A position that cannot be typed
+ * asks this and reports, because a name the compiler could not decide must not
+ * be answered with a silent wrong id.
+ *
+ * Constants are excluded for the reason SSC_SymbolsFindValue excludes them, and
+ * a second entry of a kind already counted (an alias pack's row) is not a second
+ * kind.
+ */
+int
+SSC_SymbolsValueKinds(
+    struct SSC_Symbols* symbols,
+    const char* name,
+    const struct SSC_Symbol** out,
+    int max);
+
+/** The namespace a kind is spelled with — "obj", "npc". Never NULL; "?" when no
+ *  register row names that kind. */
+const char*
+SSC_SymbolKindLabel(enum SSC_SymbolKind kind);
 
 /* ------------------------------------------------------------------ */
 /* Compiler                                                            */
@@ -421,13 +552,99 @@ SSC_Declare(
     const char* path,
     struct SSC_Diag* diag);
 
+/**
+ * One script header as the declare pass reads it: the name and the signature
+ * call sites check against. A pure function of the file's text — nothing here
+ * depends on another file or on the symbol table — which is what lets an
+ * incremental build keep it per file (ssc_build.c).
+ */
+struct SSC_Decl
+{
+    char name[SSC_MAX_NAME];
+    int line;
+    /** 1 for `[debugproc,*]`, 2 for `[login,_]`: names that must be declared
+     *  once and get their own duplicate diagnostic. */
+    int singleton;
+    int8_t int_args;
+    int8_t str_args;
+    int8_t str_return;
+    int8_t int_returns;
+    int8_t str_returns;
+    uint8_t param_kinds[SS_MAX_PARAM_TYPES];
+};
+
+/** Read `path`'s headers into a malloc'd array the caller frees. */
+int
+SSC_ScanDeclarations(
+    const char* path,
+    struct SSC_Decl** out_decls,
+    int* out_count,
+    struct SSC_Diag* diag);
+
+/**
+ * Check one declaration against everything registered so far.
+ *
+ * Returns 1 when it needs an id (pass it to SSC_DeclareAt), -1 on a
+ * duplicate, with `diag` filled in.
+ */
+int
+SSC_DeclarePrepare(
+    struct SSC_Compiler* compiler,
+    const struct SSC_Decl* decl,
+    const char* path,
+    struct SSC_Diag* diag);
+
+/** Register a prepared declaration at script id `id`, which must be free. */
+int
+SSC_DeclareAt(
+    struct SSC_Compiler* compiler,
+    const struct SSC_Decl* decl,
+    int id);
+
+/** Forget the declaration at `id` (which must hold one) and anything compiled
+ *  there: a resident build re-declaring an edited file (ssc_build.c). */
+void
+SSC_Undeclare(struct SSC_Compiler* compiler, int id);
+
+/** Free what was compiled at `id`, leaving the slot empty (as a fresh
+ *  compiler's is) and its declaration as it was. */
+void
+SSC_ScriptRelease(struct SSC_Compiler* compiler, int id);
+
+/** Start the count of ambiguous bare names (and the cap on how many are
+ *  reported) afresh, as a new compiler would: once per resident build. */
+void
+SSC_ResetAmbiguousCount(struct SSC_Compiler* compiler);
+
+/** Grow the id table to at least `size` slots — the ids of retired scripts
+ *  stay in the pack as empty slots rather than being reused. */
+int
+SSC_DeclareTableSize(struct SSC_Compiler* compiler, int size);
+
 int
 SSC_CompileFile(
     struct SSC_Compiler* compiler,
     const char* path,
     struct SSC_Diag* diag);
 
-/** Compile every `.rs2` under `dir`, recursively, in sorted order. */
+/**
+ * Compile exactly these `.rs2` files as one pack (a world's script list:
+ * nothing is walked), declared and compiled in sorted path order so script
+ * ids are stable. At least one.
+ */
+int
+SSC_CompileFiles(
+    struct SSC_Compiler* compiler,
+    const char* const* paths,
+    int count,
+    struct SSC_Diag* diag);
+
+/**
+ * TEST HELPER, not in the compiler: compile every `.rs2` under a fixture
+ * folder, recursively, in sorted order (SSC_CompileFiles). Defined in
+ * src/serverscript/test/ssc_test_dir.c, which only test programs link; a
+ * product reads a world's lists and never walks a folder for sources.
+ */
 int
 SSC_CompileDir(
     struct SSC_Compiler* compiler,
@@ -435,6 +652,9 @@ SSC_CompileDir(
     struct SSC_Diag* diag);
 
 /** Writes `<dir>/script.dat` and `<dir>/script.idx`. */
+/* Transactional body-only update; declarations must remain compatible. */
+int SSC_RecompileFile(struct SSC_Compiler*, const char* path, struct SSC_Diag*);
+
 int
 SSC_Write(
     struct SSC_Compiler* compiler,
@@ -443,6 +663,47 @@ SSC_Write(
 
 int
 SSC_ScriptCount(const struct SSC_Compiler* compiler);
+
+typedef void (*SSC_WarningSink)(void* context, int ambiguous, const char* text);
+
+/** Observe every symbol-table and script-name query the compiler makes. */
+void
+SSC_SetObserver(
+    struct SSC_Compiler* compiler,
+    SSC_QueryObserver observe,
+    void* context);
+
+/** Take the compiler's warnings (each a whole line, newline included) instead
+ *  of letting it print them. With a sink set every ambiguous-name warning is
+ *  delivered; the "first 20" cut is the sink's to make. */
+void
+SSC_SetWarningSink(
+    struct SSC_Compiler* compiler,
+    SSC_WarningSink sink,
+    void* context);
+
+/** The digest of a SSC_QUERY_SCRIPT answer: the id and the signature callers
+ *  compile against, or "no such script". */
+uint64_t
+SSC_ScriptQueryDigest(
+    struct SSC_Compiler* compiler,
+    const char* name);
+
+/** What the scripts compiled next record as their source path
+ *  (SSVM_Script.source_path) in place of the path they are read from; "" for
+ *  the path read. The pack build (SSC_BuildPack) gives each file its path
+ *  relative to the content root, so the blobs are the same bytes in every
+ *  checkout; a file outside the root keeps its absolute path. */
+void
+SSC_SetSourceSpelling(
+    struct SSC_Compiler* compiler,
+    const char* spelled);
+
+/** Bare names compiled where nothing said which namespace was meant, each one
+ *  already printed by `report_ambiguous_name`. A count on the summary line is
+ *  what makes the number a thing that can go up. */
+int
+SSC_AmbiguousNameCount(const struct SSC_Compiler* compiler);
 
 /** Borrowed; valid until SSC_Free. */
 const struct SSVM_Script*

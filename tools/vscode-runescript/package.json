@@ -1,0 +1,311 @@
+{
+  "name": "runescript",
+  "displayName": "RuneScript",
+  "description": "Syntax highlighting, intellisense and a script debugger for RuneScript (.rs2, .cs2) and the content tree's declaration files",
+  "version": "0.1.0",
+  "publisher": "toridraw",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "workspaceContains:**/*.rs2",
+    "workspaceContains:**/*.cs2",
+    "onDebugResolve:torirs",
+    "onDebugDynamicConfigurations:torirs",
+    "onCommand:torirs.pauseZone",
+    "onCommand:torirs.pauseInstance",
+    "onCommand:torirs.pauseWorld",
+    "onCommand:torirs.resumeZone",
+    "onCommand:torirs.runTrigger",
+    "onLanguage:runescript",
+    "onCommand:torirs.runScript",
+    "onCommand:torirs.runScriptNoDebug"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "runescript",
+        "aliases": [
+          "RuneScript",
+          "ServerScript",
+          "ClientScript"
+        ],
+        "extensions": [
+          ".rs2",
+          ".cs2"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "runeconfig",
+        "aliases": [
+          "RuneScript config"
+        ],
+        "extensions": [
+          ".npc",
+          ".obj",
+          ".loc",
+          ".inv",
+          ".enum",
+          ".struct",
+          ".param",
+          ".seq",
+          ".spotanim",
+          ".varp",
+          ".varc",
+          ".varbit",
+          ".dbtable",
+          ".dbrow",
+          ".dbi",
+          ".if",
+          ".constant",
+          ".pack",
+          ".compack",
+          ".spawn",
+          ".mesanim",
+          ".idk",
+          ".flo",
+          ".flu",
+          ".hitsplat",
+          ".healthbar",
+          ".mapelement",
+          ".overlay",
+          ".underlay"
+        ],
+        "configuration": "./language-configuration-config.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "runescript",
+        "scopeName": "source.runescript",
+        "path": "./syntaxes/runescript.tmLanguage.json"
+      },
+      {
+        "language": "runeconfig",
+        "scopeName": "source.runeconfig",
+        "path": "./syntaxes/runeconfig.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "RuneScript",
+      "properties": {
+        "runescript.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the runescript-lsp binary. Empty means look in the workspace's usual build directories."
+        },
+        "runescript.contentRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra directories to index, for a content tree kept outside the open folder. Absolute paths, or paths relative to the first workspace folder."
+        },
+        "runescript.world": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "The world (revconfig) the language server indexes: the files `pack/<world>/script.packsources` and its pack revconfig name, so definitions, references, completion and diagnostics answer as that world compiles. `auto` is the tree's own revision's world (`meta.ini` `rev_name`); `all` indexes every file in the tree, as before worlds. Any other value names a folder under `pack/`: click the world in the status bar to pick one. Changing it re-indexes without a restart."
+        },
+        "runescript.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Log LSP traffic to the RuneScript output channel."
+        },
+        "runescript.diagnostics.unknownSymbols": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report a ~proc, @label, ^constant, %var or command that the indexed workspace does not declare."
+        },
+        "runescript.diagnostics.unknownLocals": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report a $local the script never declares."
+        },
+        "runescript.diagnostics.unknownNames": {
+          "type": "boolean",
+          "default": false,
+          "description": "Report a bare name that resolves to nothing. Off by default: a tree indexed without its cache packs would light up end to end."
+        },
+        "runescript.codeLens.runDebug": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Run | Debug above each server script's header. Each asks for the player, npc, loc, item and arguments the script needs, then runs it on the attached ToriRS server (attaching first if needed)."
+        },
+        "runescript.debug.stopOnEntry": {
+          "type": "boolean",
+          "default": true,
+          "description": "Debug (above a script's header) stops on the script's first line. Off: it runs to the first breakpoint, like a test runner's Debug."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "runescript.restartServer",
+        "title": "RuneScript: Restart Language Server"
+      },
+      {
+        "command": "runescript.showOutput",
+        "title": "RuneScript: Show Language Server Output"
+      },
+      {
+        "command": "runescript.selectWorld",
+        "title": "RuneScript: Select World"
+      },
+      {
+        "command": "torirs.pauseZone",
+        "title": "Pause Zone…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.resumeZone",
+        "title": "Resume Zone…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.pauseInstance",
+        "title": "Pause Instance…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.pauseWorld",
+        "title": "Pause World",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.runTrigger",
+        "title": "Run Trigger…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.runScript",
+        "title": "Debug This Script…",
+        "category": "ToriRS Debug",
+        "enablement": "resourceExtname == .rs2"
+      },
+      {
+        "command": "torirs.runScriptNoDebug",
+        "title": "Run This Script…",
+        "category": "ToriRS Debug",
+        "enablement": "resourceExtname == .rs2"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "runescript",
+        "scopes": {
+          "property": [
+            "variable.other.enummember.runescript"
+          ],
+          "enumMember": [
+            "constant.other.runescript"
+          ],
+          "type.readonly": [
+            "entity.name.type.runescript"
+          ],
+          "function.defaultLibrary": [
+            "support.function.runescript"
+          ]
+        }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "runescript"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "torirs",
+        "label": "ToriRS server scripts",
+        "languages": [
+          "runescript"
+        ],
+        "configurationAttributes": {
+          "attach": {
+            "properties": {
+              "host": {
+                "type": "string",
+                "default": "127.0.0.1",
+                "description": "Host the server's debugger listens on. The server binds loopback only: use an SSH tunnel for a remote one."
+              },
+              "port": {
+                "type": "number",
+                "description": "The server's --debug-port (or TORIRSSERVER_DEBUG_PORT). Leave it out to attach to the map editor session whose content root holds this folder (build/sessions/*/session.json gives its port and token); 43600 when there is none."
+              },
+              "session": {
+                "type": "string",
+                "description": "With no port: the editor session of this revconfig (world), when several run."
+              },
+              "localRoot": {
+                "type": "string",
+                "default": "${workspaceFolder}",
+                "description": "Where the content tree is on this machine."
+              },
+              "remoteRoot": {
+                "type": "string",
+                "default": "",
+                "description": "Where the scripts were when the server's pack was compiled (the prefix of their source paths). Empty: matched by the longest common path suffix."
+              },
+              "token": {
+                "type": "string",
+                "default": "${env:TORIRSSERVER_DEBUG_TOKEN}",
+                "description": "The server's --debug-token (or TORIRSSERVER_DEBUG_TOKEN), when it was started with one."
+              },
+              "repack": {
+                "type": [
+                  "boolean",
+                  "string"
+                ],
+                "enum": [
+                  true,
+                  false,
+                  "everything"
+                ],
+                "default": true,
+                "description": "Bring the scripts up to date before the session runs: the server asks the map editor attached to it for a scripts-only Submit (true), a Submit of everything (\"everything\"), or nothing (false: debug the scripts as built). With no editor attached nothing is repacked, and the Debug Console says so."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "torirs",
+            "request": "attach",
+            "name": "Attach to ToriRS server",
+            "localRoot": "${workspaceFolder}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "ToriRS: attach to server",
+            "description": "Debug RuneScript in a running torirsserver",
+            "body": {
+              "type": "torirs",
+              "request": "attach",
+              "name": "Attach to ToriRS server",
+              "localRoot": "^\"\\${workspaceFolder}\""
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

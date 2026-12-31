@@ -122,7 +122,8 @@ ev_wire_write_model(
 
     PUT_OPT(out, m->face_colors, m->face_count, m->face_colors[i_]);
     PUT_OPT(out, m->face_alphas, m->face_count, m->face_alphas[i_]);
-    PUT_OPT(out, m->face_infos, m->face_count, m->face_infos[i_]);
+    /* Still an int a face on the wire: the viewer's format is unchanged. */
+    PUT_OPT(out, m->face_infos.words, m->face_count, ToriDraw_FaceInfosTypeAt(m->face_infos, i_));
     PUT_OPT(out, m->face_textures, m->face_count, m->face_textures[i_]);
     /* Two 4-bit priorities per byte, so the array is half as long as the rest. */
     PUT_OPT(out, m->face_priorities, (m->face_count + 1) / 2, m->face_priorities[i_]);
@@ -145,9 +146,10 @@ ev_wire_write_model(
     PUT_OPT(out, m->face_texture_coords, m->face_count, m->face_texture_coords[i_]);
 
     /* The rig binding. Without it the model has no response to a frame at all. */
-    if( !write_bones(out, m->vertex_bones) )
+    const struct ToriDraw_ModelCold* mc = ToriDraw_ModelColdRead(m);
+    if( !write_bones(out, mc->vertex_bones) )
         return 0;
-    if( !write_bones(out, m->face_bones) )
+    if( !write_bones(out, mc->face_bones) )
         return 0;
 
     /*
@@ -159,16 +161,16 @@ ev_wire_write_model(
      * simply left in its bind pose, so the failure looked like a stuck
      * animation rather than a dropped field.
      */
-    if( !put_i32(out, m->animaya_vertex_count) )
+    if( !put_i32(out, mc->animaya_vertex_count) )
         return 0;
-    for( int i = 0; i < m->animaya_vertex_count; i++ )
+    for( int i = 0; i < mc->animaya_vertex_count; i++ )
     {
-        int cnt = m->animaya_group_counts ? m->animaya_group_counts[i] : 0;
+        int cnt = mc->animaya_group_counts ? mc->animaya_group_counts[i] : 0;
         if( !put_i32(out, cnt) )
             return 0;
         for( int j = 0; j < cnt; j++ )
-            if( !put_i32(out, m->animaya_groups[i][j]) ||
-                !put_i32(out, m->animaya_scales[i][j]) )
+            if( !put_i32(out, mc->animaya_groups[i][j]) ||
+                !put_i32(out, mc->animaya_scales[i][j]) )
                 return 0;
     }
 
@@ -262,10 +264,16 @@ ev_wire_write_anim(
         if( !put_i32(out, sk->id) || !put_i32(out, sk->bone_count) ||
             !put_i32(out, sk->frame_count) )
             return 0;
-        size_t floats = (size_t)sk->frame_count * (size_t)sk->bone_count * 16;
-        for( size_t i = 0; i < floats; i++ )
-            if( !put_f32(out, sk->matrices[i]) )
-                return 0;
+        /* The wire carries the palette flat, [frame][bone][16], whatever
+         * the in-memory track shares (ToriDraw_SkeletalTrackMatrix). */
+        for( int f = 0; f < sk->frame_count; f++ )
+            for( int b = 0; b < sk->bone_count; b++ )
+            {
+                const float* m = ToriDraw_SkeletalTrackMatrix(&sk->palette, f, b);
+                for( int i = 0; i < 16; i++ )
+                    if( !put_f32(out, m[i]) )
+                        return 0;
+            }
         return 1;
     }
 
@@ -458,7 +466,14 @@ ev_wire_read_model(
 
     READ_OPT(&cur, m->face_colors, face_count, hsl16_t);
     READ_OPT(&cur, m->face_alphas, face_count, alphaint_t);
-    READ_OPT(&cur, m->face_infos, face_count, int);
+    {
+        int* infos_ = NULL;
+
+        READ_OPT(&cur, infos_, face_count, int);
+        m->face_infos = infos_ ? ToriDraw_FaceInfosPackInts(infos_, face_count)
+                               : ToriDraw_FaceInfosZero(face_count);
+        free(infos_);
+    }
     READ_OPT(&cur, m->face_textures, face_count, faceint_t);
     READ_OPT(&cur, m->face_priorities, (face_count + 1) / 2, uint8_t);
     READ_OPT(&cur, m->face_colors_a, face_count, hsl16_t);
@@ -474,39 +489,50 @@ ev_wire_read_model(
     READ_OPT(&cur, m->texture_render_types, m->textured_face_count, uint8_t);
     READ_OPT(&cur, m->face_texture_coords, face_count, faceint_t);
 
-    m->vertex_bones = read_bones(&cur);
-    m->face_bones = read_bones(&cur);
+    {
+        /* Most models are unrigged: a cold block only for what is there. */
+        struct ToriDraw_Bones* vertex_bones = read_bones(&cur);
+        struct ToriDraw_Bones* face_bones = read_bones(&cur);
+
+        if( vertex_bones )
+            ToriDraw_ModelColdWrite(m)->vertex_bones = vertex_bones;
+        if( face_bones )
+            ToriDraw_ModelColdWrite(m)->face_bones = face_bones;
+    }
     if( cur.bad )
         goto fail;
 
-    m->animaya_vertex_count = get_i32(&cur);
-    if( cur.bad || m->animaya_vertex_count < 0 )
+    int const skin_vertex_count = get_i32(&cur);
+    if( cur.bad || skin_vertex_count < 0 )
         goto fail;
-    if( m->animaya_vertex_count > 0 )
+    if( skin_vertex_count > 0 )
     {
-        int n = m->animaya_vertex_count;
-        m->animaya_group_counts = calloc((size_t)n, 1);
-        m->animaya_groups = calloc((size_t)n, sizeof(uint8_t*));
-        m->animaya_scales = calloc((size_t)n, sizeof(uint8_t*));
-        assert(m->animaya_group_counts);
-        assert(m->animaya_groups);
-        assert(m->animaya_scales);
+        int n = skin_vertex_count;
+        struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdWrite(m);
+
+        skin->animaya_vertex_count = n;
+        skin->animaya_group_counts = calloc((size_t)n, 1);
+        skin->animaya_groups = calloc((size_t)n, sizeof(uint8_t*));
+        skin->animaya_scales = calloc((size_t)n, sizeof(uint8_t*));
+        assert(skin->animaya_group_counts);
+        assert(skin->animaya_groups);
+        assert(skin->animaya_scales);
         for( int i = 0; i < n; i++ )
         {
             int cnt = get_i32(&cur);
             if( cur.bad || cnt < 0 )
                 goto fail;
-            m->animaya_group_counts[i] = (uint8_t)cnt;
+            skin->animaya_group_counts[i] = (uint8_t)cnt;
             if( cnt == 0 )
                 continue;
-            m->animaya_groups[i] = malloc((size_t)cnt);
-            m->animaya_scales[i] = malloc((size_t)cnt);
-            assert(m->animaya_groups[i]);
-            assert(m->animaya_scales[i]);
+            skin->animaya_groups[i] = malloc((size_t)cnt);
+            skin->animaya_scales[i] = malloc((size_t)cnt);
+            assert(skin->animaya_groups[i]);
+            assert(skin->animaya_scales[i]);
             for( int j = 0; j < cnt; j++ )
             {
-                m->animaya_groups[i][j] = (uint8_t)get_i32(&cur);
-                m->animaya_scales[i][j] = (uint8_t)get_i32(&cur);
+                skin->animaya_groups[i][j] = (uint8_t)get_i32(&cur);
+                skin->animaya_scales[i][j] = (uint8_t)get_i32(&cur);
             }
         }
         if( cur.bad )
@@ -563,12 +589,17 @@ ev_wire_read_anim(
         size_t floats = (size_t)sk->frame_count * (size_t)sk->bone_count * 16;
         if( floats > 0 )
         {
-            sk->matrices = malloc(floats * sizeof(float));
-            assert(sk->matrices);
+            float* matrices = malloc(floats * sizeof(float));
+            assert(matrices);
             for( size_t i = 0; i < floats; i++ )
-                sk->matrices[i] = get_f32(&cur);
+                matrices[i] = get_f32(&cur);
             if( cur.bad )
+            {
+                free(matrices);
                 goto bad;
+            }
+            ToriDraw_SkeletalTrackFromArray(&sk->palette, matrices, sk->frame_count, sk->bone_count);
+            free(matrices);
         }
         return a;
     }

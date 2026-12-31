@@ -60,6 +60,22 @@ enum RSCache_CS2_NameTable
     RSCACHE_CS2_NAMES_SETTEXTALIGNV,
     RSCACHE_CS2_NAMES_WINDOWMODE,
 
+    /* Global variables, spelled `%name` (and bare in a vartransmit trigger
+     * list) instead of `%varbit542`. One namespace across the four: a name
+     * resolves to whichever table holds it. A varc is int or string by how the
+     * cache's scripts use it, not by its config, so the two kinds are separate
+     * tables and whoever seeds them says which. */
+    RSCACHE_CS2_NAMES_VARP,
+    RSCACHE_CS2_NAMES_VARBIT,
+    RSCACHE_CS2_NAMES_VARCINT,
+    RSCACHE_CS2_NAMES_VARCSTRING,
+    /* The long-stack accesses of the same ids: a varc the scripts read with
+     * opcode 51/52, a varp with 64/65. Checked before the int tables, because
+     * a `varp_` spelling would otherwise compile as an int
+     * read. Seeded by RSCache_CS2_NamesSeedLongVars. */
+    RSCACHE_CS2_NAMES_VARCLONG,
+    RSCACHE_CS2_NAMES_VARPLONG,
+
     RSCACHE_CS2_NAMES_TABLE_COUNT,
 };
 
@@ -71,6 +87,22 @@ struct RSCache_CS2_Names
     struct RSCache_CS2_IntMap script_names;
     /** param id -> enum RSCache_CS2_Type, stored offset by one so 0 means absent. */
     struct RSCache_CS2_IntMap param_types;
+    /**
+     * script id -> the trigger its header must carry (`proc` or `clientscript`),
+     * decided outside the script itself: by how the rest of the cache calls it
+     * (RSCache_CS2_ScanCallTriggers) or by a settings file
+     * (RSCache_CS2_NamesLoadDecompileSettings). Consulted before a script's own
+     * name, which keeps its subject and loses its trigger to this.
+     */
+    struct RSCache_CS2_IntMap script_triggers;
+    /**
+     * name -> id, per table, built on first reverse lookup and rebuilt when the
+     * table has changed since (`generation`). A linear scan cost a compile of the
+     * named-global tree about a billion string compares.
+     */
+    struct RSCache_CS2_IntMap reverse[RSCACHE_CS2_NAMES_TABLE_COUNT];
+    unsigned reverse_generation[RSCACHE_CS2_NAMES_TABLE_COUNT];
+    unsigned generation;
 };
 
 void
@@ -108,6 +140,17 @@ RSCache_CS2_NamesLookupId(
     enum RSCache_CS2_NameTable table,
     const char* name,
     int* out_id);
+
+/**
+ * Every RSCache_CS2_NamesLookupId answer is handed to `observer` while one is
+ * set (NULL: none), found or not: a packer that reuses a compiled script while
+ * a name table moved notes which names the compile asked for
+ * (tools/cachepack, cp_revconfig.c).
+ */
+void
+RSCache_CS2_NamesObserveLookups(
+    void (*observer)(void* user, int table, const char* name, bool found, int id),
+    void* user);
 
 /**
  * Script name -> script id, under a required trigger.
@@ -164,6 +207,69 @@ RSCache_CS2_NamesSetScript(
     struct RSCache_CS2_Names* names,
     int script_id,
     const char* name);
+
+/** Name record `id` in `table` — from a content tree, say. Replaces what it held. */
+void
+RSCache_CS2_NamesSet(
+    struct RSCache_CS2_Names* names,
+    enum RSCache_CS2_NameTable table,
+    int id,
+    const char* name);
+
+struct RSCache_CS2_Script;
+
+/**
+ * Give every varc a script reads as a long (51/52) and every varp a script reads
+ * as a long (64/65) its name in the long tables.
+ *
+ * A var's stack is not in its config: a varc is int or string by how the
+ * cache's scripts use it (see the varc tables above), and a long varp likewise.
+ * So the long tables are read off the scripts themselves — the varp keeps its
+ * VARP name, which the long table repeats; a varc's name moves out of VARCINT,
+ * since one varc is one stack. Call after the int tables are seeded.
+ */
+void
+RSCache_CS2_NamesSeedLongVars(
+    struct RSCache_CS2_Names* names,
+    const struct RSCache_CS2_Script* const* scripts,
+    int script_count);
+
+/**
+ * Pin the trigger a script's header carries: RSCACHE_CS2_TRIGGER_PROC or
+ * RSCACHE_CS2_TRIGGER_CLIENTSCRIPT. Replaces what the id held.
+ */
+void
+RSCache_CS2_NamesSetScriptTrigger(
+    struct RSCache_CS2_Names* names,
+    int script_id,
+    enum RSCache_CS2_Trigger trigger);
+
+/** The pinned trigger, or RSCACHE_CS2_TRIGGER_NONE. */
+enum RSCache_CS2_Trigger
+RSCache_CS2_NamesScriptTrigger(const struct RSCache_CS2_Names* names, int script_id);
+
+/**
+ * Load a decompile settings file: answers to questions one script's bytecode
+ * cannot settle, recorded so the next decompile gets them right.
+ *
+ *     [trigger]
+ *     41 = proc          ; deltooltip_action
+ *     2046 = clientscript
+ *
+ * `[trigger]` pins a script's header trigger. A proc that returns nothing and a
+ * clientscript look identical from inside; only the callers tell them apart, and
+ * a caller may not be in the cache at all (a hook bound from an interface, or a
+ * `~call` the content tree adds). Lines it pins override the call scan.
+ *
+ * Returns the number of entries loaded, 0 when the file does not exist, or -1
+ * on a malformed line with `error` naming it.
+ */
+int
+RSCache_CS2_NamesLoadDecompileSettings(
+    struct RSCache_CS2_Names* names,
+    const char* path,
+    char* error,
+    int error_capacity);
 
 /**
  * Format an int constant as source, given the prototype the solver assigned.

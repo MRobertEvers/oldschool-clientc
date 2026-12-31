@@ -99,12 +99,11 @@ write_seed_cache(const char* directory)
     if( !table.archives )
         return false;
     for( int i = 0; i < table.archive_count; i++ )
-        table.archives[i].index = -1;
+        RSCache_ReferenceTableSetHasArchive(&table, i, false);
 
-    table.archives[archive_id].index = archive_id;
+    RSCache_ReferenceTableSetHasArchive(&table, archive_id, true);
     table.archives[archive_id].crc = crc;
-    table.archives[archive_id].compressed = compressed;
-    table.archives[archive_id].uncompressed = uncompressed;
+    RSCache_ReferenceTableSetSizes(&table, archive_id, compressed, uncompressed);
     table.archives[archive_id].version = 1;
     table.archives[archive_id].children.count = 1;
     table.archives[archive_id].children.files =
@@ -250,8 +249,8 @@ test_put_file_replace_and_append(void)
             if( loaded )
             {
                 RSCACHE_CHECK_EQ(loaded->id_count, 1);
-                RSCACHE_CHECK_EQ(loaded->archives[9].children.count, 2);
-                RSCACHE_CHECK(loaded->archives[9].version > 1);
+                RSCACHE_CHECK_EQ(RSCache_ReferenceTableChildCount(loaded, 9), 2);
+                RSCACHE_CHECK(RSCache_ReferenceTableVersion(loaded, 9) > 1);
             }
 
             RSCache_Dat2DiskArchiveFree(archive);

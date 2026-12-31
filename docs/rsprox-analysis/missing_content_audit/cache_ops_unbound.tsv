@@ -1,0 +1,2305 @@
+loc	Bait	op2	ominous_fishing_spot_a	Ominous Fishing Spot	placed=1	cat=158	UNBOUND
+loc	Bait	op2	ominous_fishing_spot_b	Ominous Fishing Spot	placed=1	cat=158	UNBOUND
+loc	Bait	op2	ominous_fishing_spot_c	Ominous Fishing Spot	placed=1	cat=158	UNBOUND
+loc	Bait	op1	piscariliusfish	Fishing spot	placed=0	cat=None	UNBOUND
+loc	Bait	op2	saltfish	Fishing spot	placed=0	cat=None	UNBOUND
+npc	Bait	op1	fishing_boat_piscariliusfish	Fishing spot	placed=0	cat=2511	UNBOUND
+npc	Bait	op3	fishing_boat_saltfish	Fishing spot	placed=0	cat=2511	UNBOUND
+npc	Bait	op1	sailing_shoal_ripples		placed=0	cat=None	UNBOUND
+npc	Bank	op3	deadman_banker_neitiznot_model	Financial Seer	placed=1	cat=250	UNBOUND
+npc	Bank	op3	lotr_banker	Odovacar	placed=1	cat=None	UNBOUND
+npc	Bank	op3	pest_squire_bank_deadman	Financial Wizard	placed=1	cat=406	UNBOUND
+npc	Bank	op3	pest_squire_bank_man	Squire	placed=1	cat=406	UNBOUND
+npc	Bank	op1	rc_zmi_banker	Eniola	placed=1	cat=None	UNBOUND
+npc	Bank	op3	myq6_aranei_m4_bankop	Aranei	placed=0	cat=2483	UNBOUND
+npc	Bank	op3	tfa_lobby_banker	Banker	placed=0	cat=None	UNBOUND
+npc	Bank	op3	wom_banker1	Banker	placed=0	cat=None	UNBOUND
+npc	Bank	op3	wom_banker2	Banker	placed=0	cat=None	UNBOUND
+npc	Bank	op3	wom_banker3	Banker	placed=0	cat=None	UNBOUND
+loc	Cage	op2	rarefish	Fishing spot	placed=0	cat=None	UNBOUND
+loc	Cage	op1	rarefish2	Fishing spot	placed=0	cat=None	UNBOUND
+npc	Cage	op1	fishing_boat_rarefish	Fishing spot	placed=0	cat=2511	UNBOUND
+loc	Chop down	op1	mdaughter_impassable_tree2	Dead tree	placed=22	cat=None	UNBOUND
+loc	Chop down	op1	pest_tree2	Tree	placed=9	cat=184	UNBOUND
+loc	Chop down	op1	mdaughter_impassable_tree	Dead tree	placed=4	cat=None	UNBOUND
+loc	Chop down	op1	tut2_dead_tree2	Tree	placed=4	cat=None	UNBOUND
+loc	Chop down	op1	bloodwood_tree1		placed=1	cat=2453	UNBOUND
+loc	Chop down	op1	bloodwood_tree2		placed=1	cat=2453	UNBOUND
+loc	Chop down	op1	bloodwood_tree3		placed=1	cat=2453	UNBOUND
+loc	Chop down	op1	bloodwood_tree4		placed=1	cat=2453	UNBOUND
+loc	Chop down	op1	bloodwood_tree5		placed=1	cat=2453	UNBOUND
+loc	Chop down	op1	bloodwood_tree6		placed=1	cat=2453	UNBOUND
+loc	Chop down	op1	wom_tree	Tree	placed=1	cat=None	UNBOUND
+npc	Chop down	op1	sote_lord_crwys_vis_tree	<col=00ffff>Tree</col>	placed=1	cat=None	UNBOUND
+loc	Chop down	op1	deadoak_snowy	Dead Oak	placed=0	cat=279	UNBOUND
+loc	Chop down	op1	newbiedeadtree	Tree	placed=0	cat=None	UNBOUND
+loc	Chop down	op1	tut2_dead_tree	Tree	placed=0	cat=None	UNBOUND
+loc	Chop down	op1	tut2_tree2	Tree	placed=0	cat=None	UNBOUND
+loc	Chop down	op1	xmas24_oaktree01_snow01	Oak tree	placed=0	cat=279	UNBOUND
+loc	Climb	op1	yanille_wallclimb	Rough wall	placed=4	cat=2512	UNBOUND
+loc	Climb	op1	falador_wallclimb	Rough wall	placed=1	cat=2513	UNBOUND
+loc	Climb	op1	falador_wallclimb2	Rough wall	placed=1	cat=2513	UNBOUND
+loc	Climb	op1	gh_climbing_rocks_bottom	Rocks	placed=1	cat=2206	UNBOUND
+loc	Climb	op1	gh_climbing_rocks_top	Rocks	placed=1	cat=2205	UNBOUND
+loc	Climb	op1	hilltop_shortcut_bottom	Rocks	placed=1	cat=None	UNBOUND
+loc	Climb	op1	hilltop_shortcut_top	Rocks	placed=1	cat=None	UNBOUND
+loc	Climb	op1	wotw_piscarilius_ladder_bottom	Ladder	placed=1	cat=664	UNBOUND
+loc	Climb	op1	wyrmscraig_cathedral_pew_broken_climb	Church pew	placed=1	cat=None	UNBOUND
+loc	Climb	op1	wyrmscraig_cliff_shortcut_bottom	Rocks	placed=1	cat=2206	UNBOUND
+loc	Climb	op1	wyrmscraig_cliff_shortcut_top_vis	Rocks	placed=1	cat=2205	UNBOUND
+loc	Climb-down	op1	pollnivneach_scramble_down	Slope	placed=1	cat=2205	UNBOUND
+loc	Climb-down	op1	rag3_asylum_stairs_down	Stairs	placed=1	cat=None	UNBOUND
+loc	Climb-down	op1	wyrmscraig_cathedral_spiralstairstop	Staircase	placed=1	cat=None	UNBOUND
+loc	Climb-over	op1	ds2_battle_entry_climb	Debris	placed=191	cat=None	UNBOUND
+loc	Climb-over	op1	clan_hall_combat_ringwall	Combat ring	placed=20	cat=None	UNBOUND
+loc	Climb-over	op1	myq3_oldfencing_climb	Broken fence	placed=2	cat=None	UNBOUND
+loc	Climb-over	op1	bcs_necropolis_entry_climbable	Rubble	placed=1	cat=None	UNBOUND
+loc	Climb-over	op1	dt2_stranglewood_barricade_op	Barricade	placed=1	cat=None	UNBOUND
+loc	Climb-over	op1	dt2_stranglewood_boss_entry_op	Rocks	placed=1	cat=None	UNBOUND
+loc	Climb-over	op1	ungael_crater_shortcut_op	Ice chunks	placed=1	cat=None	UNBOUND
+loc	Climb-over	op1	wotw_piscarilius_cell_wall_unblocked	Wall	placed=1	cat=None	UNBOUND
+loc	Climb-over	op1	castlecrumbly	Crumbling wall	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	ghorrock_ice_blockage	Blockage	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	grim_wall_jump_invisible	Crumbling wall	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	max_treestump	Tree stump	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	mcannonrock	Rock pile	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	obstical_net	Obstacle net	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	rag3_arena_bone_entrance_1	Bone stile	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	rag3_arena_bone_entrance_2	Bone stile	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	rocks_obstaclepit_upass	Rock pile	placed=0	cat=None	UNBOUND
+loc	Climb-over	op1	sotfa_forest_dense_tree_stump	Darkwood tree stump	placed=0	cat=2474	UNBOUND
+loc	Climb-over	op1	sotfa_forest_dense_tree_stump02	Darkwood tree stump	placed=0	cat=2474	UNBOUND
+loc	Climb-over	op1	sotfa_forest_dense_tree_stump03	Darkwood tree stump	placed=0	cat=2474	UNBOUND
+loc	Climb-over	op1	ungael_crater_entrance_instance_leave	Ice chunks	placed=0	cat=None	UNBOUND
+loc	Climb-up	op1	civitas_stairs_1x3_bazaar	Staircase	placed=4	cat=None	UNBOUND
+loc	Climb-up	op1	pollnivneach_scramble_up	Slope	placed=1	cat=2206	UNBOUND
+loc	Climb-up	op1	wotw_hideout_ladder	Ladder	placed=1	cat=None	UNBOUND
+loc	Climb-up	op1	wyrmscraig_cathedral_spiralstairs	Staircase	placed=1	cat=None	UNBOUND
+loc	Cross	op1	my2arm_cave_waterline	Water's edge	placed=503	cat=1278	UNBOUND
+loc	Cross	op1	sote_stepping_stone_op	Stepping stone	placed=44	cat=None	UNBOUND
+loc	Cross	op1	my2arm_cave_waterline_2ops	Water's edge	placed=35	cat=1278	UNBOUND
+loc	Cross	op1	fenk_bridgesurface	Bridge	placed=14	cat=None	UNBOUND
+loc	Cross	op1	ds2_agility_diagonal_hop_op	Debris	placed=8	cat=None	UNBOUND
+loc	Cross	op1	ds2_agility_diagonal_hop_ap	Debris	placed=7	cat=None	UNBOUND
+loc	Cross	op1	sailing_generic_shipplank_off	Gangplank	placed=4	cat=None	UNBOUND
+loc	Cross	op1	sailing_generic_shipplank_on	Gangplank	placed=4	cat=None	UNBOUND
+loc	Cross	op1	agility_pyramid_plank_end	Plank	placed=3	cat=None	UNBOUND
+loc	Cross	op1	agility_pyramid_wallhang_end_hotspot	Gap	placed=3	cat=None	UNBOUND
+loc	Cross	op1	arhein_ship_off	Gangplank	placed=2	cat=None	UNBOUND
+loc	Cross	op1	dt2_scar_entry_stepping_stone	Stepping Stone	placed=2	cat=None	UNBOUND
+loc	Cross	op1	laguna_aurorae_shortcut_1	Rocky outcrop	placed=2	cat=2207	UNBOUND
+loc	Cross	op1	pollnivneach_scramble_across	Ditch	placed=2	cat=2209	UNBOUND
+loc	Cross	op1	sailing_prif_shipplank_off	Gangplank	placed=2	cat=None	UNBOUND
+loc	Cross	op1	sailing_prif_shipplank_on	Gangplank	placed=2	cat=None	UNBOUND
+loc	Cross	op1	wyrmscraig_stepping_stone_1	Basalt stepping stone	placed=2	cat=2207	UNBOUND
+loc	Cross	op1	agility_pyramid_ledgebalance_end_south_hotspot	Ledge	placed=1	cat=None	UNBOUND
+loc	Cross	op1	agility_pyramid_ledgebalance_end_west_hotspot	Ledge	placed=1	cat=None	UNBOUND
+loc	Cross	op1	agility_pyramid_wallhang_end_hotspot_ground	Gap	placed=1	cat=None	UNBOUND
+loc	Cross	op1	agility_pyramid_wallhang_end_south_hotspot	Gap	placed=1	cat=None	UNBOUND
+loc	Cross	op1	agility_pyramid_wallhang_end_west_hotspot	Gap	placed=1	cat=None	UNBOUND
+loc	Cross	op1	bcs_stepping_stone	Stepping stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	dt2_scar_stepping_stone_op	Stepping Stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	fever_gangplank_exit_harmless	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	fever_gangplank_harmless	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	great_conch_stepping_stone	Stepping stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	laguna_aurorae_shortcut_2	Rocky outcrop	placed=1	cat=2203	UNBOUND
+loc	Cross	op1	mos_le_harmless_step_1	Stepping Stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	mos_le_harmless_step_2	Stepping Stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	my2arm_cliff_shortcut_4	Ledge	placed=1	cat=None	UNBOUND
+loc	Cross	op1	my2arm_herbpatch_access	Little boulder	placed=1	cat=None	UNBOUND
+loc	Cross	op1	pest_ship_island_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	pest_ship_island_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	pest_ship_sarim_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	pest_ship_sarim_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	rat_boss_exit	Sewage water	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_aldarin_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_aldarin_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_aldarin_to_sunsetcoast_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_aldarin_to_sunsetcoast_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_brimhaven_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_brimhaven_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_catherby_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_catherby_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_fortis_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_fortis_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_karamja_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_karamja_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_pandemonium_shipplank_off_a	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_pandemonium_shipplank_off_b	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_pandemonium_shipplank_on_a	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_pandemonium_shipplank_on_b	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_phantasmys_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_phantasmys_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_harmless_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_harmless_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_khazard_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_khazard_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_sarim_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_sarim_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_tyras_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_port_tyras_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_rimmington_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_sarim_veos_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_sarim_veos_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_shipyard_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_shipyard_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_sunsetcoast_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_sunsetcoast_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_sunsetcoast_to_aldarin_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	sailing_sunsetcoast_to_aldarin_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	snailquest_stepping_stone	Stepping stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	vmq4_crypt_stepstone	Stepping stone	placed=1	cat=2203	UNBOUND
+loc	Cross	op1	wilderness_chaos_temple_shortcut	Stepping stone	placed=1	cat=None	UNBOUND
+loc	Cross	op1	wyrmscraig_stepping_stone_2	Extra slippery basalt stepping stone	placed=1	cat=2203	UNBOUND
+loc	Cross	op1	wyrmscraig_stepping_stone_3	Slippery basalt stepping stone	placed=1	cat=2203	UNBOUND
+loc	Cross	op1	zeah_travel_kourend_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_kourend_shipplank_off_2	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_kourend_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_kourend_shipplank_on_2	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_landsend_shipplank_off	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_landsend_shipplank_off_2	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_landsend_shipplank_on	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	zeah_travel_landsend_shipplank_on_2	Gangplank	placed=1	cat=None	UNBOUND
+loc	Cross	op1	ramble_bridge_beam_fix_3	Fixed bridge	placed=0	cat=650	UNBOUND
+loc	Cross	op1	rooftops_canifis_tightrope	Tightrope	placed=0	cat=None	UNBOUND
+loc	Cross	op1	zeah_ship1_shipplank_off	Gangplank	placed=0	cat=None	UNBOUND
+loc	Cross	op1	zeah_ship1_shipplank_on	Gangplank	placed=0	cat=None	UNBOUND
+loc	Cross	op1	zeah_ship2_shipplank_off	Gangplank	placed=0	cat=None	UNBOUND
+loc	Cross	op1	zeah_ship2_shipplank_on	Gangplank	placed=0	cat=None	UNBOUND
+loc	Deposit	op1	castle_drakan_supply_chest_deposit	Chest	placed=169	cat=None	UNBOUND
+loc	Deposit	op1	bank_deposit_box_2	Bank Deposit Box	placed=28	cat=276	UNBOUND
+loc	Deposit	op1	kr_bank_deposit_box	Bank deposit box	placed=10	cat=276	UNBOUND
+loc	Deposit	op1	corscurs_bank_deposit_box	Bank deposit box	placed=6	cat=276	UNBOUND
+loc	Deposit	op1	mm_active_deposit_box	Bank Deposit Pot	placed=6	cat=None	UNBOUND
+loc	Deposit	op1	sarim_deposit_box	Bank deposit box	placed=5	cat=276	UNBOUND
+loc	Deposit	op1	scar_ventriculus_input	Ventriculus opening	placed=5	cat=None	UNBOUND
+loc	Deposit	op1	blast_mining_sack_deposit	Ore sack	placed=3	cat=None	UNBOUND
+loc	Deposit	op3	castle_drakan_supply_chest_full	Chest	placed=3	cat=None	UNBOUND
+loc	Deposit	op1	tithe_sack_of_fruit_empty	Sack	placed=3	cat=903	UNBOUND
+loc	Deposit	op1	clan_medieval_deposit_box	Bank deposit box	placed=2	cat=276	UNBOUND
+loc	Deposit	op1	lunar_dream_log1	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log10	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log2	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log3	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log4	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log5	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log6	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log7	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log8	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	lunar_dream_log9	Log pile	placed=2	cat=None	UNBOUND
+loc	Deposit	op3	myq6_sotfa_forest_resupply_shelter	Shelter remains	placed=2	cat=None	UNBOUND
+loc	Deposit	op1	storage_postbox01_talkasti01	Bank Deposit Box	placed=2	cat=276	UNBOUND
+loc	Deposit	op1	tzhaar_deposit_box	Bank Deposit Box	placed=2	cat=276	UNBOUND
+loc	Deposit	op1	ahoy_bank_deposit_box	Bank deposit box	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	bank_deposit_chest	Bank Deposit Chest	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	brimstone_depositbox	Bank Deposit Box	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	castle_drakan_deposit_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Deposit	op1	conch_grove_bank_deposit_box	Bank Deposit Box	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	darkm_deposit_box	Bank Deposit Box	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	diary_guild_deposit_box	Bank Deposit Box	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	fossil_underwater_bowlhelm_pile_place	Pile of Fishbowls	placed=1	cat=None	UNBOUND
+loc	Deposit	op4	fossil_underwater_bowlhelm_pile_take	Pile of Fishbowls	placed=1	cat=None	UNBOUND
+loc	Deposit	op1	game_brew_deposit_box	Deposit Box	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	gravedigger_mausoleum	Mausoleum	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	grinder_machine	Grinder	placed=1	cat=None	UNBOUND
+loc	Deposit	op1	mm_lab_hopper	Hopper	placed=1	cat=None	UNBOUND
+loc	Deposit	op1	prif_mine_wall_deposit	Mine cart	placed=1	cat=276	UNBOUND
+loc	Deposit	op1	swan_bank_deposit_box	Bank Deposit Box	placed=1	cat=276	UNBOUND
+loc	Deposit	op2	clan_hall_party_room_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Deposit	op1	hw22_communitygoal_0	Great cauldron	placed=0	cat=1721	UNBOUND
+loc	Deposit	op1	hw22_communitygoal_1	Great cauldron	placed=0	cat=1721	UNBOUND
+loc	Deposit	op1	hw22_communitygoal_2	Great cauldron	placed=0	cat=1721	UNBOUND
+loc	Deposit	op1	hw22_communitygoal_3	Great cauldron	placed=0	cat=1721	UNBOUND
+loc	Deposit	op1	hw22_communitygoal_4	Great cauldron	placed=0	cat=1721	UNBOUND
+loc	Deposit	op1	tithe_sack_of_fruit	Sack	placed=0	cat=903	UNBOUND
+loc	Deposit	op1	wyrmscraig_wall_deposit	Mine cart	placed=0	cat=276	UNBOUND
+npc	Deposit	op3	gathering_event_woodcutting_leprechaun	Woodcutting Leprechaun	placed=0	cat=None	UNBOUND
+npc	Deposit	op3	myq6_ivan_deposit	Ivan Strom	placed=0	cat=None	UNBOUND
+npc	Deposit	op3	myq6_sugadinti_hideout_bank_aranei	Aranei	placed=0	cat=922	UNBOUND
+loc	Enter	op1	myq6_vampyrium_portal_vis	Portal	placed=61	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door	Door	placed=33	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_m	Door	placed=29	cat=2462	UNBOUND
+loc	Enter	op1	darkm_castle_door_outside_op	Castle Gates	placed=26	cat=None	UNBOUND
+loc	Enter	op1	lizardman_lair	Lizardman lair	placed=20	cat=None	UNBOUND
+loc	Enter	op1	roguesden_passage_across	Passageway	placed=20	cat=None	UNBOUND
+loc	Enter	op1	camdozaal_vault_barrier_open	Security Barrier	placed=17	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_alt_m	Door	placed=16	cat=2462	UNBOUND
+loc	Enter	op1	scar_ventriculus_entry_with_op	Passage	placed=13	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_alt	Door	placed=11	cat=2462	UNBOUND
+loc	Enter	op1	roguesden_passage_up	Passageway	placed=11	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_full	Full moon door	placed=9	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_full_m	Full moon door	placed=9	cat=2462	UNBOUND
+loc	Enter	op1	dt2_scar_maze_1_entry_open	Passage	placed=9	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_gibbous	Gibbous moon door	placed=7	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_gibbous_m	Gibbous moon door	placed=7	cat=2462	UNBOUND
+loc	Enter	op1	dt2_scar_maze_2_entry_open	Passage	placed=7	cat=None	UNBOUND
+loc	Enter	op1	dt2_scar_maze_3_entry_open	Passage	placed=7	cat=None	UNBOUND
+loc	Enter	op1	myq6_vampyrium_graveyard_portal_vis	Portal	placed=7	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_crescent	Crescent moon door	placed=6	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_crescent_m	Crescent moon door	placed=6	cat=2462	UNBOUND
+loc	Enter	op1	darkwood_tree_doorway01	Darkwood trees	placed=6	cat=None	UNBOUND
+loc	Enter	op1	dt2_scar_maze_challenge_door_1	Passage	placed=6	cat=1834	UNBOUND
+loc	Enter	op1	dt2_scar_maze_challenge_door_2	Passage	placed=6	cat=1834	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_half	Half moon door	placed=5	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_half_m	Half moon door	placed=5	cat=2462	UNBOUND
+loc	Enter	op1	mm2_maze_exit_hole	Hole	placed=5	cat=None	UNBOUND
+loc	Enter	op1	myq6_old_lab_entry_vis	Entry	placed=5	cat=None	UNBOUND
+loc	Enter	op1	100_dave_crypt_curtains_bigrat	Curtain	placed=4	cat=None	UNBOUND
+loc	Enter	op1	bh_arena_entrance	Arena	placed=4	cat=None	UNBOUND
+loc	Enter	op1	bh_arena_entrance_middle01	Arena	placed=4	cat=None	UNBOUND
+loc	Enter	op1	bh_arena_entrance_top01	Arena	placed=4	cat=None	UNBOUND
+loc	Enter	op1	deadman_allstars_finale_barrier	Barrier	placed=4	cat=None	UNBOUND
+loc	Enter	op1	dt2_scar_maze_challenge_door_3	Passage	placed=4	cat=1834	UNBOUND
+loc	Enter	op1	redwoodtree_middle_center		placed=4	cat=None	UNBOUND
+loc	Enter	op1	tfa_nexus_section1_door_east	Door	placed=4	cat=2561	UNBOUND
+loc	Enter	op1	tfa_nexus_section1_door_west	Door	placed=4	cat=2561	UNBOUND
+loc	Enter	op1	tfa_nexus_section2_door_east	Door	placed=4	cat=2561	UNBOUND
+loc	Enter	op1	tfa_nexus_section2_door_west	Door	placed=4	cat=2561	UNBOUND
+loc	Enter	op1	tfa_nexus_section3_door_east	Door	placed=4	cat=2561	UNBOUND
+loc	Enter	op1	tfa_nexus_section3_door_west	Door	placed=4	cat=2561	UNBOUND
+loc	Enter	op1	tfa_records_room_door_unlocked	Records room	placed=4	cat=None	UNBOUND
+loc	Enter	op1	1v1arena_portal_higher	Portal	placed=3	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_new	New moon door	placed=3	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_moon_new_m	New moon door	placed=3	cat=2462	UNBOUND
+loc	Enter	op1	dt2_scar_maze_teleporter_1_1	Neural Teleporter	placed=3	cat=1835	UNBOUND
+loc	Enter	op1	dt2_scar_maze_teleporter_1_2	Neural Teleporter	placed=3	cat=1835	UNBOUND
+loc	Enter	op1	dt2_scar_maze_teleporter_2_1	Neural Teleporter	placed=3	cat=1835	UNBOUND
+loc	Enter	op1	dt2_scar_maze_teleporter_2_2	Neural Teleporter	placed=3	cat=1835	UNBOUND
+loc	Enter	op1	gim_portal_lumbridge_portal	Portal	placed=3	cat=None	UNBOUND
+loc	Enter	op1	myq6_ivandis_tomb_tunnel_unblocked	Cave entrance	placed=3	cat=None	UNBOUND
+loc	Enter	op1	roguesden_obstacle_contortion_bars	Contortion Bars	placed=3	cat=None	UNBOUND
+loc	Enter	op1	akd_temple_door_open	Doorway	placed=2	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_door_solid	Solid door	placed=2	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_door_solid_m	Solid door	placed=2	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_teleporter_active_a	Portal	placed=2	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_teleporter_active_d	Portal	placed=2	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_wall_destroyed	Hole in wall	placed=2	cat=2462	UNBOUND
+loc	Enter	op1	clan_hub_portal	Clan hall portal	placed=2	cat=None	UNBOUND
+loc	Enter	op1	corp_privateportal_outside	Private portal	placed=2	cat=None	UNBOUND
+loc	Enter	op1	dagannoth_caveentrance_ice	Cave entrance	placed=2	cat=None	UNBOUND
+loc	Enter	op1	doti_bookshelf_open_base	Bookshelf passage	placed=2	cat=205	UNBOUND
+loc	Enter	op1	dt2_ghorrock_shortcut_open	Crevice	placed=2	cat=None	UNBOUND
+loc	Enter	op1	karuulm_dungeon_shortcut_pipe_active	Mysterious pipe	placed=2	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_no_water	Passageway	placed=2	cat=None	UNBOUND
+loc	Enter	op1	luc2_mov_resource_room_tunnel	Tunnel	placed=2	cat=None	UNBOUND
+loc	Enter	op1	mm2_secret_lab_exit	Passage	placed=2	cat=None	UNBOUND
+loc	Enter	op1	prif_rabbit_cave_entrance	Cave	placed=2	cat=None	UNBOUND
+loc	Enter	op1	redwoodtree_bottom_center		placed=2	cat=None	UNBOUND
+loc	Enter	op1	redwoodtree_middle_side2	Carved redwood	placed=2	cat=1044	UNBOUND
+loc	Enter	op1	redwoodtree_middle_side3	Carved redwood	placed=2	cat=1045	UNBOUND
+loc	Enter	op1	slayer_cave_tunnel_left	Tunnel	placed=2	cat=858	UNBOUND
+loc	Enter	op1	sote_orb_cave_entry	Cave	placed=2	cat=None	UNBOUND
+loc	Enter	op1	soul_wars_leave_soulwars_portal	Portal	placed=2	cat=None	UNBOUND
+loc	Enter	op1	sw_dungeon_entrance	Cave	placed=2	cat=None	UNBOUND
+loc	Enter	op1	tfa_records_room_exit	Exit	placed=2	cat=None	UNBOUND
+loc	Enter	op1	100_ilm_cavewall_crack	Exit	placed=1	cat=None	UNBOUND
+loc	Enter	op1	100_ilm_snakepit_entrance	Pit	placed=1	cat=None	UNBOUND
+loc	Enter	op1	100_ilm_vine_hole	Hole	placed=1	cat=None	UNBOUND
+loc	Enter	op1	100_ilm_zombie_cave_crack	Exit	placed=1	cat=None	UNBOUND
+loc	Enter	op1	1v1arena_portal_lower	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	akd_judge_portal_enter_vis	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	akd_temple_door_exit	Doorway	placed=1	cat=None	UNBOUND
+loc	Enter	op1	bh_portal_enter	Bounty Hunter portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	bh_portal_exit	Bounty Hunter portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_draynor_passage	Passage	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_gilded_library_door	Gilded door	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_gilded_library_door_m	Gilded door	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_library_passage_open	Passage	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_lowerniel_library_door	Door	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_roof_door	Door	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_roof_door_m	Door	placed=1	cat=2462	UNBOUND
+loc	Enter	op1	castle_drakan_teleporter_active_b	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	castle_drakan_teleporter_active_c	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	castlewars_random_tele	Guthix Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	cavewall_shortcut_royal_titans_east	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	cavewall_shortcut_royal_titans_west	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	cavewall_shortcut_wyvern_east	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	cavewall_shortcut_wyvern_south	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	cavewall_shortcut_wyvern_west	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	cavewalltunnel_upass_nogo	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	chinchompa_jungle_cave_entrance	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	civitas_death_entrance	Death's domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	clanwars_challengeportal_w	Challenge portal	placed=1	cat=747	UNBOUND
+loc	Enter	op1	conch_gryphon_lair_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	conch_gryphon_task_lair_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	corp_cave_entrance	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	crandor_lab_exit	Cave Entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dagannoth_caveentrance_rock	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	darkwood_tree_doorway01_4x3	Darkwood trees	placed=1	cat=None	UNBOUND
+loc	Enter	op1	darkwood_tree_vampyre_snail_doorway	Darkwood trees	placed=1	cat=None	UNBOUND
+loc	Enter	op1	deadman_allstars_portal	Mysterious Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	death_office_access_browngrave	Death's Domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	death_office_access_coffin	Death's Domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	death_office_access_grave	Death's Domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	death_office_access_prif	Death's Domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	death_office_access_whitecoffin	Death's Domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	deepfin_cave_entrance	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ds2_guild_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ds2_lithkren_dungeon_vault_door_complete	Ancient Doors	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ds2_ogre_corsair_dungeon_exit_to_altar	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_ghorrock_entry_op	Heavy Door	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_ghorrock_shortcut_1_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_ghorrock_shortcut_2_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_ghorrock_shortcut_3_entry	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_ghorrock_shortcut_3_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_lassar_church_entry_op	Drain	placed=1	cat=1825	UNBOUND
+loc	Enter	op1	dt2_lassar_church_entry_op_shadow	Drain	placed=1	cat=1825	UNBOUND
+loc	Enter	op1	dt2_scar_rift	Abyssal Rift	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_stranglewood_hideout_entry	Entry	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_stranglewood_shortcut_entry	Entry	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_stranglewood_shortcut_exit	Entry	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_stranglewood_temple_entry	Entry	placed=1	cat=None	UNBOUND
+loc	Enter	op1	dt2_vault_door_entrance_op	Door	placed=1	cat=None	UNBOUND
+loc	Enter	op1	eaglepeak_cavein_jungle	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	fai_death_crypt_entrance	Crypt	placed=1	cat=None	UNBOUND
+loc	Enter	op1	fossil_underwater_deepwater_agihole	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	fossil_wyvern_cave_entrance	Cave Entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ghorrock_dungeon_cave_entry	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ghorrock_dungeon_cave_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ghorrock_dungeon_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	giants_den_catacomb_entrance	Strange passage	placed=1	cat=None	UNBOUND
+loc	Enter	op1	gim_portal	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	gotr_agility_portal_bottom_child	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	gotr_portal_air	Guardian of Air	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_blood	Guardian of Blood	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_body	Guardian of Body	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_chaos	Guardian of Chaos	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_cosmic	Guardian of Cosmic	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_death	Guardian of Death	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_earth	Guardian of Earth	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_fire	Guardian of Fire	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_law	Guardian of Law	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_mind	Guardian of Mind	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_nature	Guardian of Nature	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	gotr_portal_water	Guardian of Water	placed=1	cat=1616	UNBOUND
+loc	Enter	op1	grim_mouse_grate_mid	Grate	placed=1	cat=None	UNBOUND
+loc	Enter	op1	grim_mouse_hole_mid	Mouse hole	placed=1	cat=None	UNBOUND
+loc	Enter	op1	grimstone_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	kourend_death_entrance	Death's domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	laguna_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotg_portal_flux_there	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotr_entrance_door_unblocked	Entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door	Passageway	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_27a	Passageway	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_27b	Passageway	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_boss_exit	Passageway	placed=1	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_tran_door_closed	Passageway	placed=1	cat=None	UNBOUND
+loc	Enter	op1	magic_hunter_exit	Exit	placed=1	cat=None	UNBOUND
+loc	Enter	op1	mah3_unblockedtunnel	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	minotaurs_rest_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	molch_temple_lizard_dwelling	Lizard dwelling	placed=1	cat=None	UNBOUND
+loc	Enter	op1	molch_temple_lizard_dwelling2	Lizard dwelling	placed=1	cat=None	UNBOUND
+loc	Enter	op1	molch_temple_lizard_dwelling3	Lizard dwelling	placed=1	cat=None	UNBOUND
+loc	Enter	op1	molch_temple_lizard_dwelling4	Lizard dwelling	placed=1	cat=None	UNBOUND
+loc	Enter	op1	my2arm_mine_wall_cave_exit_02_vis	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_1	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_2	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_3	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_4	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_5	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_6_child_cleared	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_7	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq5_wall_cave_shortcut_8	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_castle_drakan_exit_to_lab	Entry	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_ivandis_tomb_tunnel		placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_ivandis_tomb_tunnel_out	Hole	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_mine_cart_tunnel	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_sugadinti_hideout_entry	Doors	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_sugadinti_hideout_exit	Doors	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_vampyrification_lab_castle_exit_op	Entry	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_vampyrification_lab_exit	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	myq6_vampyrium_return_portal	Portal	placed=1	cat=None	UNBOUND
+loc	Enter	op1	pandemonium_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	pog_cave_wall_entrance_golrie_waterfall	Tunnel	placed=1	cat=1872	UNBOUND
+loc	Enter	op1	prif_mine_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	prif_slayer_dungeon_entrance	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	raids_descentto1	Hole	placed=1	cat=1219	UNBOUND
+loc	Enter	op1	rcu_overseer_to_abyss	Passage	placed=1	cat=None	UNBOUND
+loc	Enter	op1	regicide_tent_door	Tent flap	placed=1	cat=None	UNBOUND
+loc	Enter	op1	regicide_tent_door_for_fire	Tent flap	placed=1	cat=None	UNBOUND
+loc	Enter	op1	royal_titans_entrance	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sote_temple_hole_in_open	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sote_temple_hole_out	Tunnel	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sote_well_cave_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sote_well_cave_open	Crevice	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sotfa_cave_entrance_op	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sotfa_cave_exit_op	Exit	placed=1	cat=None	UNBOUND
+loc	Enter	op1	soul_wars_enclave_portal	Soul Wars Portal	placed=1	cat=1487	UNBOUND
+loc	Enter	op1	stonecutter_cave01	Cave Entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	stranglewood_mountain	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	sunbleak_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	tfa_lobby_raid_exit	Opening	placed=1	cat=None	UNBOUND
+loc	Enter	op1	toa_vault_strange_wall_op_vis	Strange tablet	placed=1	cat=None	UNBOUND
+loc	Enter	op1	wilderness_gwd_entrance	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	wildhub_death_entrance	Death's domain	placed=1	cat=1457	UNBOUND
+loc	Enter	op1	wyrmscraig_cave_entrance	Cave	placed=1	cat=None	UNBOUND
+loc	Enter	op1	wyvern_snow_cave_entrance	Icy Cavern	placed=1	cat=None	UNBOUND
+loc	Enter	op1	wyvern_snow_cave_exit	Icy Cavern	placed=1	cat=None	UNBOUND
+loc	Enter	op1	ynysdail_cave_entrance	Cave entrance	placed=1	cat=None	UNBOUND
+loc	Enter	op1	clanwars_challengeportal_e	Challenge portal	placed=0	cat=747	UNBOUND
+loc	Enter	op1	clanwars_challengeportal_s	Challenge portal	placed=0	cat=747	UNBOUND
+loc	Enter	op1	crevice_rock01_entrance01_ruby_ravine	Ravine	placed=0	cat=None	UNBOUND
+loc	Enter	op1	crown_jewel_cave_entrance	Cave	placed=0	cat=None	UNBOUND
+loc	Enter	op1	crystal_wall_maindoor	City Gate	placed=0	cat=1343	UNBOUND
+loc	Enter	op1	crystal_wall_maindoorl	City Gate	placed=0	cat=1343	UNBOUND
+loc	Enter	op1	doti_cellar_stairs	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	ds2_lithkren_vault_door_fixed	Ancient Doors	placed=0	cat=None	UNBOUND
+loc	Enter	op1	ds2_ogre_cave_entrance	Hole	placed=0	cat=None	UNBOUND
+loc	Enter	op1	dt2_lassar_maze_portal	Portal	placed=0	cat=None	UNBOUND
+loc	Enter	op1	dt2_scar_maze_boat_entrance	Passage	placed=0	cat=None	UNBOUND
+loc	Enter	op1	eaglepeak_cave_entrance_multi		placed=0	cat=None	UNBOUND
+loc	Enter	op1	eaglepeak_cave_entrance_open	Cave entrance	placed=0	cat=None	UNBOUND
+loc	Enter	op1	eaglepeak_cavein	Cave	placed=0	cat=None	UNBOUND
+loc	Enter	op1	easter25_rabbithole_entrance_hole	Hole	placed=0	cat=None	UNBOUND
+loc	Enter	op1	fairy2_route_cavewalltunnel2	Cave entrance	placed=0	cat=None	UNBOUND
+loc	Enter	op1	gauntlet_entrance_hm	The Gauntlet	placed=0	cat=None	UNBOUND
+loc	Enter	op1	gotr_agility_portal_top	Portal	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_14a	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_14b	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_29a	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_29b	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_2a	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_2b	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_3a	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_3b	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_4a	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_4b	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_7a	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_7b	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_8a	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_8b	Stairs	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down_lvl1	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down_lvl3	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down_no_water	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down_no_water_lvl1	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down_no_water_lvl2	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_down_no_water_lvl3	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_lvl1	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_lvl2	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_lvl3	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_no_water_lvl1	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_no_water_lvl2	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_no_water_lvl3	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_up	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_up_lvl2	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_up_lvl3	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_up_no_water_lvl1	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_up_no_water_lvl2	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_door_up_no_water_lvl3	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_tran_door_open	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	lotr_ruins_tran_door_opening	Passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	osb5_passageway	Old passageway	placed=0	cat=None	UNBOUND
+loc	Enter	op1	redwoodtree_middle_side1	Carved redwood	placed=0	cat=1044	UNBOUND
+loc	Enter	op1	slp_church_coffin	Coffin	placed=0	cat=None	UNBOUND
+loc	Enter	op1	toa_nexus_apmeken_door_unselected	Path of Apmeken	placed=0	cat=1680	UNBOUND
+loc	Enter	op1	toa_nexus_crondis_door_unselected	Path of Crondis	placed=0	cat=1681	UNBOUND
+loc	Enter	op1	toa_nexus_het_door_unselected	Path of Het	placed=0	cat=1682	UNBOUND
+loc	Enter	op1	toa_nexus_scabaras_door_unselected	Path of Scabaras	placed=0	cat=1679	UNBOUND
+loc	Enter	op1	tol_inviswall	Tower door	placed=0	cat=None	UNBOUND
+loc	Enter	op1	tote_portal_mind_active	Guardian of Mind	placed=0	cat=1616	UNBOUND
+loc	Enter	op1	tote_portal_water_active	Guardian of Water	placed=0	cat=1616	UNBOUND
+loc	Enter	op1	trollromance_piste_tunnel_top	Tunnel	placed=0	cat=None	UNBOUND
+loc	Enter	op1	wallkit_jovkai01_door02	Doors	placed=0	cat=None	UNBOUND
+loc	Enter	op1	wild_vetion_enter_arena	Rubble	placed=0	cat=None	UNBOUND
+loc	Enter	op1	xmas22_entrance_portal	Christmas portal	placed=0	cat=None	UNBOUND
+loc	Enter	op1	xmas22_entrance_portal2	Christmas portal	placed=0	cat=None	UNBOUND
+loc	Harpoon	op2	memberfish	Fishing spot	placed=0	cat=None	UNBOUND
+loc	Harpoon	op1	rarefish	Fishing spot	placed=0	cat=None	UNBOUND
+loc	Harpoon	op2	rarefish2	Fishing spot	placed=0	cat=None	UNBOUND
+npc	Harpoon	op1	0_18_42_lanternfish	Fishing spot	placed=0	cat=2366	UNBOUND
+npc	Harpoon	op1	0_32_40_lanternfish	Fishing spot	placed=0	cat=2366	UNBOUND
+npc	Harpoon	op1	0_32_57_lanternfish	Fishing spot	placed=0	cat=2366	UNBOUND
+npc	Harpoon	op1	0_46_35_lanternfish	Fishing spot	placed=0	cat=2366	UNBOUND
+npc	Harpoon	op3	fishing_boat_memberfish	Fishing spot	placed=0	cat=2511	UNBOUND
+npc	Harpoon	op3	fishing_boat_monkfish	Fishing spot	placed=0	cat=2511	UNBOUND
+npc	Harpoon	op3	fishing_boat_rarefish	Fishing spot	placed=0	cat=2511	UNBOUND
+npc	Harpoon	op1	tempoross_harpoonfish_fishingspot_north	Fishing spot	placed=0	cat=1513	UNBOUND
+npc	Harpoon	op1	tempoross_harpoonfish_fishingspot_south	Fishing spot	placed=0	cat=1513	UNBOUND
+npc	Harpoon	op1	tempoross_harpoonfish_fishingspot_special	Fishing spot	placed=0	cat=1514	UNBOUND
+npc	Harpoon	op1	tempoross_p2_fishingspot	<col=00ffff>Spirit pool</col>	placed=0	cat=1515	UNBOUND
+loc	Jump-over	op1	lunar_dream_hurdles	Hurdle	placed=4	cat=None	UNBOUND
+loc	Jump-over	op1	slayer_dungeon_floor_spikes_sc	Strange floor	placed=2	cat=None	UNBOUND
+loc	Jump-over	op1	burgh_agility_shortcut_fence	Low fence	placed=1	cat=None	UNBOUND
+loc	Jump-over	op1	darkm_wall_rock_shortcut	Rocks	placed=1	cat=None	UNBOUND
+loc	Jump-over	op1	dom_entrance	Gap	placed=1	cat=2220	UNBOUND
+loc	Jump-over	op3	hh_master005		placed=1	cat=960	UNBOUND
+loc	Jump-over	op3	hidey_rock_master_shortcut	STASH (master)	placed=1	cat=trail_stash_built	UNBOUND
+loc	Jump-over	op3	hidey_unbuilt_rock_master_shortcut	Inconspicuous rocks (master)	placed=1	cat=trail_stash_unbuilt	UNBOUND
+loc	Jump-over	op1	max_rockslide1	Rockslide	placed=0	cat=None	UNBOUND
+loc	Lure	op1	ominous_fishing_spot_a	Ominous Fishing Spot	placed=1	cat=158	UNBOUND
+loc	Lure	op1	ominous_fishing_spot_b	Ominous Fishing Spot	placed=1	cat=158	UNBOUND
+loc	Lure	op1	ominous_fishing_spot_c	Ominous Fishing Spot	placed=1	cat=158	UNBOUND
+loc	Mine	op1	dwarf_gold_mine	Gold vein	placed=95	cat=199	UNBOUND
+loc	Mine	op1	scar_amalgamation	Amalgamation	placed=51	cat=2433	UNBOUND
+loc	Mine	op1	lovakite_rock1	Lovakite rocks	placed=42	cat=918	UNBOUND
+loc	Mine	op1	lovakite_rock2	Lovakite rocks	placed=39	cat=918	UNBOUND
+loc	Mine	op1	nickelrock1	Nickel rocks	placed=38	cat=2312	UNBOUND
+loc	Mine	op1	lunar_mine_stalagmite_small	Stalagmite	placed=36	cat=None	UNBOUND
+loc	Mine	op1	gotr_essence_tier_1	Guardian parts	placed=32	cat=1617	UNBOUND
+loc	Mine	op1	dwarf_gold_mine_l	Gold vein	placed=30	cat=199	UNBOUND
+loc	Mine	op1	dwarf_gold_mine_r	Gold vein	placed=30	cat=199	UNBOUND
+loc	Mine	op1	gotr_essence_tier_1b	Guardian parts	placed=28	cat=1617	UNBOUND
+loc	Mine	op1	rubiumrock1	Rubium rocks	placed=24	cat=2311	UNBOUND
+loc	Mine	op1	tut2_copperrock	Copper rocks	placed=20	cat=None	UNBOUND
+loc	Mine	op1	easter24_egg_rock	Easter egg rock	placed=19	cat=None	UNBOUND
+loc	Mine	op1	gotr_essence_tier_1_large	Guardian remains	placed=18	cat=1617	UNBOUND
+loc	Mine	op1	tut2_tinrock	Tin rocks	placed=18	cat=None	UNBOUND
+loc	Mine	op1	easter24_egg_rock2	Easter egg rock	placed=16	cat=None	UNBOUND
+loc	Mine	op1	fossil_ashpile	Ash pile	placed=16	cat=2420	UNBOUND
+loc	Mine	op1	my2arm_saltrock_blue	Efh salt rocks	placed=12	cat=2424	UNBOUND
+loc	Mine	op1	my2arm_saltrock_red	Te salt rocks	placed=12	cat=2425	UNBOUND
+loc	Mine	op1	my2arm_saltrock_green	Urt salt rocks	placed=11	cat=2423	UNBOUND
+loc	Mine	op1	sunstonerock1	Sunstone rocks	placed=11	cat=2509	UNBOUND
+loc	Mine	op1	sunstonerock2	Sunstone rocks	placed=11	cat=2509	UNBOUND
+loc	Mine	op1	lunar_mine_stalagmite_twin	Stalagmites	placed=10	cat=None	UNBOUND
+loc	Mine	op1	swamp_rock1	Pile of Rock	placed=10	cat=2427	UNBOUND
+loc	Mine	op1	camdozaalrock2	Barronite rocks	placed=9	cat=1532	UNBOUND
+loc	Mine	op1	crimson_lovakite2	Infernal shale rocks	placed=8	cat=None	UNBOUND
+loc	Mine	op1	gotr_essence_tier_1_large_b	Guardian remains	placed=8	cat=1617	UNBOUND
+loc	Mine	op1	crimson_lovakite1	Infernal shale rocks	placed=7	cat=None	UNBOUND
+loc	Mine	op1	my2arm_saltrock_special	Basalt rocks	placed=7	cat=2426	UNBOUND
+loc	Mine	op1	scar_amalgamation_2x2	Amalgamation	placed=7	cat=2433	UNBOUND
+loc	Mine	op1	varlamore_mining_rock	Calcified rocks	placed=7	cat=1932	UNBOUND
+loc	Mine	op1	easter24_egg_rock_priest	Easter egg rock	placed=5	cat=None	UNBOUND
+loc	Mine	op1	sulphur_rock_03	Volcanic sulphur	placed=5	cat=912	UNBOUND
+loc	Mine	op1	castlewars_blocked_tunnel_1	Rocks	placed=4	cat=737	UNBOUND
+loc	Mine	op1	gim_ironrock	Iron rocks	placed=4	cat=218	UNBOUND
+loc	Mine	op1	gotr_essence_tier_2	Large guardian remains	placed=4	cat=1617	UNBOUND
+loc	Mine	op1	gotr_essence_tier_3	Huge guardian remains	placed=4	cat=1617	UNBOUND
+loc	Mine	op1	varlamore_mining_rock02	Calcified rocks	placed=4	cat=1932	UNBOUND
+loc	Mine	op1	varlamore_mining_rock04	Calcified rocks	placed=4	cat=1932	UNBOUND
+loc	Mine	op1	ancient_essence_rock_empty	Wall	placed=3	cat=227	UNBOUND
+loc	Mine	op1	fossil_volcano_chamber_blocked	Blocked volcanic chamber	placed=3	cat=None	UNBOUND
+loc	Mine	op1	scar_amalgamation_3x3	Amalgamation	placed=3	cat=2433	UNBOUND
+loc	Mine	op1	fairytale2_enchanted_valley_rocks1	Rocks	placed=2	cat=767	UNBOUND
+loc	Mine	op1	fairytale2_enchanted_valley_rocks2	Rocks	placed=2	cat=767	UNBOUND
+loc	Mine	op1	rubiumdeposit1	Rubium deposit	placed=2	cat=None	UNBOUND
+loc	Mine	op1	crimson_lovakite_large_active	Infernal shale deposit	placed=1	cat=None	UNBOUND
+loc	Mine	op1	daeyalt_stone_top_active	Daeyalt Essence	placed=1	cat=1446	UNBOUND
+loc	Mine	op1	max_rockslide	Rockslide	placed=1	cat=None	UNBOUND
+loc	Mine	op1	my2arm_cave_exit_blocked	Cave exit	placed=1	cat=None	UNBOUND
+loc	Mine	op1	sote_well_cave_blocked_mine	Blocked Crevice	placed=1	cat=None	UNBOUND
+loc	Mine	op1	vampyrium_stepping_stone_nocleared	Rubble	placed=1	cat=None	UNBOUND
+loc	Mine	op1	varlamore_mining_rock03	Calcified rocks	placed=1	cat=1932	UNBOUND
+loc	Mine	op1	wyrmscraig_cliff_shortcut_blockage_vis	Rocks	placed=1	cat=None	UNBOUND
+loc	Mine	op1	wyrmscraig_sunstone01	Sunstone monolith	placed=1	cat=None	UNBOUND
+loc	Mine	op1	zeah_cata_rock_mine	Rocks	placed=1	cat=None	UNBOUND
+loc	Mine	op1	ancient_essence_rock_active	Ancient essence crystals	placed=0	cat=1757	UNBOUND
+loc	Mine	op1	area_sanguine_mine_minerocks_02	Daeyalt rocks	placed=0	cat=544	UNBOUND
+loc	Mine	op1	area_sanguine_mine_minerocks_03	Daeyalt rocks	placed=0	cat=544	UNBOUND
+loc	Mine	op1	burgh_inn_rubble_rock	Rubble	placed=0	cat=None	UNBOUND
+loc	Mine	op1	camdozaalrock1_empty	Rocks	placed=0	cat=227	UNBOUND
+loc	Mine	op1	camdozaalrock2_empty	Rocks	placed=0	cat=227	UNBOUND
+loc	Mine	op1	castlewars_blocked_tunnel_2	Rocks	placed=0	cat=737	UNBOUND
+loc	Mine	op1	duke_sucellus_salt	Salt Deposit	placed=0	cat=None	UNBOUND
+loc	Mine	op1	easter24_egg_rock_empty	Easter egg rock	placed=0	cat=227	UNBOUND
+loc	Mine	op1	easter24_egg_rock_empty2	Easter egg rock	placed=0	cat=227	UNBOUND
+loc	Mine	op1	easter24_egg_rock_empty_priest	Easter egg rock	placed=0	cat=None	UNBOUND
+loc	Mine	op1	fossil_ashpile_empty	Empty ash pile	placed=0	cat=None	UNBOUND
+loc	Mine	op1	fossil_mining_boulder_attached	Giant Boulder	placed=0	cat=1162	UNBOUND
+loc	Mine	op1	fossil_mining_boulder_giant	Giant Boulder	placed=0	cat=1162	UNBOUND
+loc	Mine	op1	fossil_mining_boulder_large	Large Boulder	placed=0	cat=1162	UNBOUND
+loc	Mine	op1	fossil_mining_boulder_medium	Medium Boulder	placed=0	cat=1162	UNBOUND
+loc	Mine	op1	fossil_mining_boulder_small	Small Boulder	placed=0	cat=1162	UNBOUND
+loc	Mine	op1	gotr_fallen_guardian	Fallen guardian	placed=0	cat=1617	UNBOUND
+loc	Mine	op1	mah3_falling_impassable_rubble	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_falling_impassable_rubble_fallen	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_east	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_east_south	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_east_west	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_north	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_north_east	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_north_south	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_north_west	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_south	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_south_west	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_1_west	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_2_east	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_2_north	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_2_south	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_rubble_2_west	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_tunnel_rubble_mine_1	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_tunnel_rubble_mine_2	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_tunnel_rubble_mine_3	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_tunnel_rubble_mine_collapse	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	mah3_tunnel_rubble_unbreakable	Rubble	placed=0	cat=1905	UNBOUND
+loc	Mine	op1	my2arm_saltrock_empty	Rocks	placed=0	cat=None	UNBOUND
+loc	Mine	op1	newbierocks1	Rocks	placed=0	cat=None	UNBOUND
+loc	Mine	op1	nickelrock1_empty	Rocks	placed=0	cat=227	UNBOUND
+loc	Mine	op1	rubiumdeposit1_empty	Rocks	placed=0	cat=227	UNBOUND
+loc	Mine	op1	rubiumrock1_empty	Rocks	placed=0	cat=227	UNBOUND
+loc	Mine	op1	softclayrock1	Soft clay rocks	placed=0	cat=1342	UNBOUND
+loc	Mine	op1	softclayrock2	Soft clay rocks	placed=0	cat=1342	UNBOUND
+loc	Mine	op1	sulphur_rock_01	Volcanic sulphur	placed=0	cat=912	UNBOUND
+loc	Mine	op1	sulphur_rock_02	Volcanic sulphur	placed=0	cat=912	UNBOUND
+loc	Mine	op1	swamp_rock2	Pile of Rock	placed=0	cat=2427	UNBOUND
+loc	Mine	op1	swamp_rock3	Pile of Rock	placed=0	cat=2427	UNBOUND
+loc	Mine	op1	swamp_rock_noore	Pile of Rock	placed=0	cat=2427	UNBOUND
+loc	Mine	op1	tfa_gathering_rock_active01	Ascension rocks	placed=0	cat=2562	UNBOUND
+loc	Mine	op1	tfa_gathering_rock_active02	Ascension rocks	placed=0	cat=2562	UNBOUND
+loc	Mine	op1	tfa_gathering_rock_active03	Ascension rocks	placed=0	cat=2562	UNBOUND
+loc	Mine	op1	tut2_empty_rock	Rocks	placed=0	cat=None	UNBOUND
+loc	Mine	op1	varlamore_mining_rock_empty	Rocks	placed=0	cat=1933	UNBOUND
+loc	Mine	op1	varlamore_mining_rock_empty02	Rocks	placed=0	cat=1933	UNBOUND
+loc	Mine	op1	varlamore_mining_rock_empty03	Rocks	placed=0	cat=1933	UNBOUND
+loc	Mine	op1	varlamore_mining_rock_empty04	Rocks	placed=0	cat=1933	UNBOUND
+loc	Mine	op1	village_gem_rock1	Gem Rock	placed=0	cat=163	UNBOUND
+loc	Mine	op1	village_gem_rock2	Gem Rock	placed=0	cat=163	UNBOUND
+loc	Mine	op1	village_gem_rock3	Gem Rock	placed=0	cat=163	UNBOUND
+loc	Mine	op1	zalcano_rock_active	Rock Formation (Glowing)	placed=0	cat=1368	UNBOUND
+loc	Mine	op1	zalcano_rock_partial	Rock Formation	placed=0	cat=1368	UNBOUND
+npc	Mine	op1	wilderness_golem_rune_rock	<col=00ffff>Runite rocks</col>	placed=0	cat=202	UNBOUND
+npc	Mine	op1	zalcano_weak	Zalcano	placed=0	cat=None	UNBOUND
+loc	Net	op1	tempoross_rewardpool_7	Reward pool	placed=50	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_4	Reward pool	placed=25	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_5	Reward pool	placed=25	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_6	Reward pool	placed=25	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_3	Reward pool	placed=15	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_2	Reward pool	placed=5	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_1	Reward pool	placed=4	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_0	Empty pool	placed=1	cat=1512	UNBOUND
+loc	Net	op1	tempoross_rewardpool_8	Reward pool	placed=1	cat=1512	UNBOUND
+loc	Net	op1	memberfish	Fishing spot	placed=0	cat=None	UNBOUND
+loc	Net	op1	newbiefishing	Fishing spot	placed=0	cat=None	UNBOUND
+loc	Net	op1	saltfish	Fishing spot	placed=0	cat=None	UNBOUND
+npc	Net	op1	aldarin_special_fishing	Fishing spot	placed=0	cat=None	UNBOUND
+npc	Net	op1	crab_flotsam_1	Flotsam	placed=0	cat=2599	UNBOUND
+npc	Net	op1	crab_flotsam_2	Flotsam	placed=0	cat=2599	UNBOUND
+npc	Net	op1	crab_flotsam_3	Flotsam	placed=0	cat=2599	UNBOUND
+npc	Net	op1	fishing_boat_monkfish	Fishing spot	placed=0	cat=2511	UNBOUND
+loc	Open	op1	poordoor_cross_vis	Door	placed=920	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_ardougne_multi		placed=363	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_lumbridge_multi		placed=361	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_catherby_multi		placed=338	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_yanille_multi		placed=338	cat=884	UNBOUND
+loc	Open	op1	br_loot_chest_closed	Chest	placed=225	cat=962	UNBOUND
+loc	Open	op1	deadman_chest_varrock_multi		placed=174	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_ge_multi		placed=132	cat=884	UNBOUND
+loc	Open	op1	compost_bin_rottentomatoes_ready	Compost Bin	placed=90	cat=None	UNBOUND
+loc	Open	op1	compost_bin_supercompost_ready	Compost Bin	placed=90	cat=None	UNBOUND
+loc	Open	op1	fai_varrock_drawers	Drawers	placed=72	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_falador_multi		placed=48	cat=884	UNBOUND
+loc	Open	op1	roguesden_obstacle_blocking_door_enter	Grill	placed=45	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_seers_multi		placed=41	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_gnome_multi		placed=34	cat=884	UNBOUND
+loc	Open	op1	fai_varrock_chest_closed	Closed chest	placed=34	cat=None	UNBOUND
+loc	Open	op1	ogre_wall_coffin	Ogre Coffin	placed=26	cat=232	UNBOUND
+loc	Open	op1	dt2_ghorrock_emerald_chest	Chest	placed=25	cat=None	UNBOUND
+loc	Open	op1	fai_varrock_posh_drawers	Drawers	placed=20	cat=None	UNBOUND
+loc	Open	op1	poordoor_vis	Door	placed=20	cat=None	UNBOUND
+loc	Open	op1	dorgesh_average_chest_closed	Chest	placed=17	cat=None	UNBOUND
+loc	Open	op1	rag3_asylum_gate_unlocked	Gate	placed=17	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_jatizso_multi		placed=16	cat=884	UNBOUND
+loc	Open	op1	compost_bin_dark_rottentomatoes_ready	Compost Bin	placed=15	cat=None	UNBOUND
+loc	Open	op1	compost_bin_dark_supercompost_ready	Compost Bin	placed=15	cat=None	UNBOUND
+loc	Open	op1	drawers2_rotated	Drawers	placed=14	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_ahoy_multi		placed=13	cat=884	UNBOUND
+loc	Open	op1	ogre_coffin	Ogre Coffin	placed=13	cat=232	UNBOUND
+loc	Open	op1	compost_bin_rottentomatoes_rotting	Compost Bin	placed=12	cat=None	UNBOUND
+loc	Open	op1	compost_bin_supercompost_rotting	Compost Bin	placed=12	cat=None	UNBOUND
+loc	Open	op1	treewall1_lvl1door		placed=12	cat=None	UNBOUND
+loc	Open	op1	varlamore_nice_chest	Chest	placed=12	cat=None	UNBOUND
+loc	Open	op1	kr_chestclosed	Closed chest	placed=11	cat=None	UNBOUND
+loc	Open	op1	akd_temple_door_closed_op	Door	placed=9	cat=None	UNBOUND
+loc	Open	op1	fai_falador_drawers	Drawers	placed=9	cat=None	UNBOUND
+loc	Open	op1	ga_fencegate_l_normal	Gate	placed=9	cat=1470	UNBOUND
+loc	Open	op1	ga_fencegate_r_normal	Gate	placed=9	cat=1470	UNBOUND
+loc	Open	op1	mm2_thieving_chest_closed	Chest	placed=9	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_varrock	Deadman chest	placed=8	cat=884	UNBOUND
+loc	Open	op1	dorgesh_rich_chest_closed	Chest	placed=8	cat=None	UNBOUND
+loc	Open	op1	arena_hospital_drawers2	Drawers	placed=7	cat=None	UNBOUND
+loc	Open	op1	dt2_ghorrock_ruby_hint_chest	Chest	placed=7	cat=None	UNBOUND
+loc	Open	op1	fossil_storage_crate1	Fossil Storage	placed=7	cat=1161	UNBOUND
+loc	Open	op1	wild_chest_closed	Chest	placed=7	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_contact_multi		placed=6	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_lightbrown	Deadman chest	placed=6	cat=884	UNBOUND
+loc	Open	op1	eaglepeak_gate_0_feather	Stone door	placed=6	cat=None	UNBOUND
+loc	Open	op1	goblin_outpost_chest_closed	Chest	placed=6	cat=None	UNBOUND
+loc	Open	op1	grim_witch_house_drawers	Drawers	placed=6	cat=None	UNBOUND
+loc	Open	op1	icthalarins_door_arch		placed=6	cat=None	UNBOUND
+loc	Open	op1	icthalarins_door_arch_mirror		placed=6	cat=None	UNBOUND
+loc	Open	op1	slug2_chest	Chest	placed=6	cat=None	UNBOUND
+loc	Open	op1	treewall1_lvl2door		placed=6	cat=None	UNBOUND
+loc	Open	op1	fenk_door_arch		placed=5	cat=None	UNBOUND
+loc	Open	op1	fenk_door_arch_mirror		placed=5	cat=None	UNBOUND
+loc	Open	op1	ga_fencegate_l_flour	Gate	placed=5	cat=1470	UNBOUND
+loc	Open	op1	ga_fencegate_r_flour	Gate	placed=5	cat=1470	UNBOUND
+loc	Open	op1	compost_bigbin_compost_rotting	Big Compost Bin	placed=4	cat=None	UNBOUND
+loc	Open	op1	compost_bigbin_rottentomatoes_rotting	Big Compost Bin	placed=4	cat=None	UNBOUND
+loc	Open	op1	compost_bigbin_supercompost_rotting	Big Compost Bin	placed=4	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_pest_multi		placed=4	cat=884	UNBOUND
+loc	Open	op1	ogre_wall_coffinl	Ogre Coffin	placed=4	cat=232	UNBOUND
+loc	Open	op1	sw_dungeon_key_chest_closed	Dark Chest	placed=4	cat=None	UNBOUND
+loc	Open	op1	grim_witch_house_spookywardrobe	Wardrobe	placed=3	cat=None	UNBOUND
+loc	Open	op1	group_storage_ardougne	Group storage	placed=3	cat=None	UNBOUND
+loc	Open	op1	kr_seers_village_drawers1	Drawers	placed=3	cat=None	UNBOUND
+loc	Open	op1	sote_trinket_chest	Closed Chest	placed=3	cat=None	UNBOUND
+loc	Open	op1	wildy_pirate_boat_locker	Zombie Pirate's Locker	placed=3	cat=None	UNBOUND
+loc	Open	op1	castlewars_saradomin_spawntrapdoor	Trapdoor	placed=2	cat=None	UNBOUND
+loc	Open	op1	castlewars_zamorak_spawntrapdoor	Trapdoor	placed=2	cat=None	UNBOUND
+loc	Open	op1	champions_statue_trap	Champion Statue	placed=2	cat=None	UNBOUND
+loc	Open	op1	clan_hall_party_room_chest_closed	Chest	placed=2	cat=None	UNBOUND
+loc	Open	op1	compost_bigbin_compost_ready	Big Compost Bin	placed=2	cat=None	UNBOUND
+loc	Open	op1	compost_bigbin_rottentomatoes_ready	Big Compost Bin	placed=2	cat=None	UNBOUND
+loc	Open	op1	compost_bigbin_supercompost_ready	Big Compost Bin	placed=2	cat=None	UNBOUND
+loc	Open	op1	compost_bin_dark_rottentomatoes_rotting	Compost Bin	placed=2	cat=None	UNBOUND
+loc	Open	op1	compost_bin_dark_supercompost_rotting	Compost Bin	placed=2	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_ge	Deadman chest	placed=2	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_textured	Deadman chest	placed=2	cat=884	UNBOUND
+loc	Open	op1	drawers4	Drawers	placed=2	cat=None	UNBOUND
+loc	Open	op1	grim_witch_house_spookywardrobe_cobweb	Wardrobe	placed=2	cat=None	UNBOUND
+loc	Open	op1	group_storage_falador	Group storage	placed=2	cat=None	UNBOUND
+loc	Open	op1	group_storage_ge	Group storage	placed=2	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers_left	Drawers	placed=2	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers_right	Drawers	placed=2	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers_up	Drawers	placed=2	cat=None	UNBOUND
+loc	Open	op1	port_roberts_cell_door_out	Cell door	placed=2	cat=None	UNBOUND
+loc	Open	op1	alchemist_signet_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	baw_fencegate_l	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	baw_fencegate_r	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door_collapsed	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door_crumble	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door_less_barred	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door_multi		placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door_with_barrel	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	brain_mon_entrance_door_with_barrel_fuse	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	camdozaal_vault_door	Vault Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	champions_rewardchest_closed	Chest of Champions	placed=1	cat=None	UNBOUND
+loc	Open	op1	chestlocked	Closed chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	contact_barricade	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	dagannoth_pressure_door	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	dagannoth_pressure_door2	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	dagannoth_pressure_door3	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	deadman_chest_ahoy	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_contact	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_jatizso	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_lumbridge	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_neitiznot	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_neitiznot_multi		placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_pest	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deadman_chest_seers	Deadman chest	placed=1	cat=884	UNBOUND
+loc	Open	op1	deal_broomcupboard	Cupboard	placed=1	cat=None	UNBOUND
+loc	Open	op1	dorgesh_bonedoor_entrance	Bone door	placed=1	cat=None	UNBOUND
+loc	Open	op1	dt2_ghorrock_diamond_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	dt2_ghorrock_equipment_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	dt2_ghorrock_medallion_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	dt2_ghorrock_ruby_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	dt2_ghorrock_sapphire_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	dt2_lassar_chest_maze	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	eaglepeak_gate		placed=1	cat=None	UNBOUND
+loc	Open	op1	eaglepeak_gate_1_feather	Stone door	placed=1	cat=None	UNBOUND
+loc	Open	op1	elid_cupboard_closed	Cupboard	placed=1	cat=None	UNBOUND
+loc	Open	op1	ffg_cathedral_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	frisd_town_wall_door_locked	Large door	placed=1	cat=167	UNBOUND
+loc	Open	op1	gerardus_charred_chest_closed	Old chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	grim_trapdoor_closed	Trapdoor	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_ahoy	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_catherby	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_contact	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_gnome	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_jatizso	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_lumbridge	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_neitiznot	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_pest	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_seers	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	group_storage_yanille	Group storage	placed=1	cat=None	UNBOUND
+loc	Open	op1	hosdun_grubby_chest_closed	Grubby Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	ikov_trapdoor_down	Trapdoor	placed=1	cat=None	UNBOUND
+loc	Open	op1	kebos_farming_guild_seed_vault	Seed vault	placed=1	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers3	Drawers	placed=1	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers_down	Drawers	placed=1	cat=None	UNBOUND
+loc	Open	op1	locked_chest_anglers_light	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	locked_chest_laguna_aurorae	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	locked_chest_pandemonium	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_anglers_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_brittle_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_buccaneers_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_chinchompa_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_crownjewel_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_deepfin_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_grimstone_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_lledrith_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_shimmering_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	lost_schematic_box_sunbleak_closed	Lockbox	placed=1	cat=None	UNBOUND
+loc	Open	op1	luc2_mov_door_rune_back	Old battered door	placed=1	cat=None	UNBOUND
+loc	Open	op1	mad_angel_catherdral_doorl	Cathedral door	placed=1	cat=2508	UNBOUND
+loc	Open	op1	mad_angel_catherdral_doorr	Cathedral door	placed=1	cat=2508	UNBOUND
+loc	Open	op1	mah3_base_chest_closed	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	mm_door_unopenable	Bamboo Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	mourning_outfit_chest_closed	Closed Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	myq3_ghetto_baricade_wall_secretpass	Barricade	placed=1	cat=None	UNBOUND
+loc	Open	op1	myq5_disguise_chest_closed	Closed Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	nex_inner_prison_door	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	nex_outer_prison_door	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	ogre_dark_coffin	Ogre Coffin	placed=1	cat=232	UNBOUND
+loc	Open	op1	pandemonium_chest_closed	Closed chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	peng_base_blast_door	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	pog_golrie_big_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	pog_golrie_small_chest_normal	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	prif_crystal_chest_closed	Elven Crystal Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	qip_obs_door_left	Door	placed=1	cat=94	UNBOUND
+loc	Open	op1	rag3_asylum_gate_locked	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_asylum_gate_locked_code	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_asylum_gate_locked_key_1	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_asylum_gate_locked_key_2	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_asylum_gate_locked_keystone	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_newbie_door1	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_newbiegateclosedl2	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	rag3_newbiegateclosedr2	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op2	rocko_prison_door_custom	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	roguesden_puzzle_door_rotation	Door	placed=1	cat=None	UNBOUND
+loc	Open	op1	sangvesti_bank_trapdoor_closed	Trapdoor	placed=1	cat=None	UNBOUND
+loc	Open	op1	shamangate	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	shamangate2	Gate	placed=1	cat=None	UNBOUND
+loc	Open	op1	slayertower_door_arch		placed=1	cat=None	UNBOUND
+loc	Open	op1	slayertower_door_arch_mirror		placed=1	cat=None	UNBOUND
+loc	Open	op1	slp_church_chest_closed	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	sote_orb_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	tbwcu_bamboo_door_l	Hardwood Grove Doors	placed=1	cat=None	UNBOUND
+loc	Open	op1	tbwcu_bamboo_door_r	Hardwood Grove Doors	placed=1	cat=None	UNBOUND
+loc	Open	op1	toa_vault_strange_chest_closed	Strange Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	tonali_chest_portable_teleporter	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	twilight_temple_metzli_chamber_chest_closed	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	twocats_chest	Closed chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	varlamore_moon_chestclosed	Chest	placed=1	cat=None	UNBOUND
+loc	Open	op1	vmq4_temple_canvas_draw_1_closed	Drawers	placed=1	cat=None	UNBOUND
+loc	Open	op1	vmq4_temple_canvas_draw_2_closed	Drawers	placed=1	cat=None	UNBOUND
+loc	Open	op1	win05_trapdoor	Trapdoor	placed=1	cat=None	UNBOUND
+loc	Open	op1	wotw_hosidius_back_door	Door	placed=1	cat=167	UNBOUND
+loc	Open	op1	wotw_hosidius_front_door	Door	placed=1	cat=167	UNBOUND
+loc	Open	op1	br_door_locked	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	br_loot_chest_looted_closed	Chest	placed=0	cat=964	UNBOUND
+loc	Open	op1	burgh_quest_food_chest_closed	Closed chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	canafis_door_offset	Door	placed=0	cat=167	UNBOUND
+loc	Open	op1	captain_siads_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	cata_boss_loot	Inanimate Altar	placed=0	cat=None	UNBOUND
+loc	Open	op1	chestlockedgold	Closed chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	chronodoorl	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	chronodoorr	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	ctratgateb	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	desert_treasure_opensidemove	Mystical door	placed=0	cat=None	UNBOUND
+loc	Open	op1	desertdoor_animate	Curtain	placed=0	cat=None	UNBOUND
+loc	Open	op1	dorgesh_average_chest_closed_empty	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	dorgesh_rich_chest_closed_empty	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	dragon_slayer_qip_magic_door_close	Magic door	placed=0	cat=None	UNBOUND
+loc	Open	op1	draynor_basement_door_open	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	ds2_varrock_door_exit	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	dt2_lassar_chest_normal_1	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_normal_2	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_normal_3	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_normal_4	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_shadow_1	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_shadow_2	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_shadow_3	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dt2_lassar_chest_shadow_4	Chest	placed=0	cat=1821	UNBOUND
+loc	Open	op1	dungeondoor	Dungeon door	placed=0	cat=None	UNBOUND
+loc	Open	op1	egyptcoffin1	Coffin	placed=0	cat=None	UNBOUND
+loc	Open	op1	egyptcoffin2	Coffin	placed=0	cat=None	UNBOUND
+loc	Open	op1	elid_underground_door	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	emptytrapchest	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	fai_falador_poor_door_taller	Door	placed=0	cat=167	UNBOUND
+loc	Open	op1	fairy_chest_closed	Closed chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	famcrest_doorh2i2	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	fortis_door_double_l_noop	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	fortis_door_double_r_noop	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	fortis_door_r_locked	Door	placed=0	cat=167	UNBOUND
+loc	Open	op1	fossil_storage_crate2	Fossil Storage	placed=0	cat=1161	UNBOUND
+loc	Open	op1	fris_troll_trapdoor_closed	Cave	placed=0	cat=None	UNBOUND
+loc	Open	op1	gerardus_charred_chest_open	Old chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	ghorrock_snow01_chest_closed	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	golem_displaycase_full	Display case	placed=0	cat=None	UNBOUND
+loc	Open	op1	grim_witch_house_door_mirror	Door	placed=0	cat=167	UNBOUND
+loc	Open	op1	hillsideexitl	Tomb exit	placed=0	cat=None	UNBOUND
+loc	Open	op1	hillsideexitr	Tomb exit	placed=0	cat=None	UNBOUND
+loc	Open	op1	icthalarins_door_mirror	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_bankdoor_l	Large door	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_bankdoor_r	Large door	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_cam_chestclosed	Closed chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_doubledoor_l	Large door	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_doubledoor_r	Large door	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers1	Drawers	placed=0	cat=None	UNBOUND
+loc	Open	op1	kr_sin_drawers2	Drawers	placed=0	cat=None	UNBOUND
+loc	Open	op1	luc2_bf_door_close	Large doors	placed=0	cat=167	UNBOUND
+loc	Open	op1	luc2_churchdoorl	Large door	placed=0	cat=None	UNBOUND
+loc	Open	op1	luc2_churchdoorl_inactive		placed=0	cat=None	UNBOUND
+loc	Open	op1	luc2_churchdoorr	Large door	placed=0	cat=None	UNBOUND
+loc	Open	op1	luc2_churchdoorr_inactive		placed=0	cat=None	UNBOUND
+loc	Open	op1	luc2_movario_bed_chest_closed	Bed chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	memberdoor	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	menaphos_gate_left	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	menaphos_gate_right	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	mm2_chest_closed	Locked chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	mm2_platform_door	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	mm_western_warehouse_trapdoor	Trapdoor	placed=0	cat=None	UNBOUND
+loc	Open	op1	mourning_hideout_trap_door_battle	Trapdoor	placed=0	cat=None	UNBOUND
+loc	Open	op1	mourning_inactive_chest_closed	Closed Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	murder_qip_chest	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	myq3_agil_14_locked_door_inactive	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	newbie_door9	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	newbiecbshut	Cupboard	placed=0	cat=None	UNBOUND
+loc	Open	op1	osman_garden_inviswall_autumn	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	osman_garden_inviswall_spring	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	osman_garden_inviswall_summer	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	osman_garden_inviswall_winter	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	porcine_spria_door	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	prisonpete_fakedoor_l	Locked door	placed=0	cat=None	UNBOUND
+loc	Open	op1	prisonpete_fakedoor_r	Locked door	placed=0	cat=None	UNBOUND
+loc	Open	op1	roguesden_obstacle_magic_door	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	roguesden_puzzle_door_gears	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	samplecupboardshut	Cupboard	placed=0	cat=None	UNBOUND
+loc	Open	op1	sangvesti_bridgehouse_door	Door	placed=0	cat=2470	UNBOUND
+loc	Open	op1	slug2_cave_doors_open_left	Imposing Doors	placed=0	cat=None	UNBOUND
+loc	Open	op1	slug2_cave_doors_open_right	Imposing Doors	placed=0	cat=None	UNBOUND
+loc	Open	op1	sotn_ghorrock_chest_1	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	sotn_ghorrock_chest_2	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	surok_newdoor	Door	placed=0	cat=167	UNBOUND
+loc	Open	op1	tithe_door_new	Glass door	placed=0	cat=None	UNBOUND
+loc	Open	op1	tithe_door_new_m	Glass door	placed=0	cat=None	UNBOUND
+loc	Open	op1	trapdoor_level1	Trapdoor	placed=0	cat=None	UNBOUND
+loc	Open	op1	twilight_temple_lower_chest_closed	Chest	placed=0	cat=None	UNBOUND
+loc	Open	op1	ungael_lab_door	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	varlamore_thieving_house_door_locked	Locked Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	vine_glass_house_door_m	Glass door	placed=0	cat=None	UNBOUND
+loc	Open	op1	vm_invisbarrier	Gate	placed=0	cat=None	UNBOUND
+loc	Open	op1	wallkit_drakan01_noble01_doubledoor_damaged_l	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	wallkit_drakan01_noble01_doubledoor_damaged_r	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	wallkit_drakan01_noble01_doubledoor_l	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	wallkit_drakan01_noble01_doubledoor_r	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	wallkit_drakan01_servant01_door	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	wallkit_drakan01_servant01_door_darkmeyer	Door	placed=0	cat=None	UNBOUND
+loc	Open	op1	waterfall_ledge_door_left	Ledge	placed=0	cat=None	UNBOUND
+loc	Open	op1	waterfall_ledge_door_right	Ledge	placed=0	cat=None	UNBOUND
+npc	Open	op1	tfa_unique_chest_vault_closed	<col=00ffff>Chest</col>	placed=0	cat=2589	UNBOUND
+loc	Pass-Through	op1	br_casual_entrance	Casual	placed=2	cat=None	UNBOUND
+loc	Pass-Through	op1	br_competitive_entrance	Competitive	placed=2	cat=None	UNBOUND
+loc	Pass-Through	op1	br_highstake_entrance	High Stakes	placed=2	cat=None	UNBOUND
+loc	Pass-through	op1	hallowed_treasure_prayer_barrier_final	Holy barrier	placed=4	cat=None	UNBOUND
+loc	Pass-through	op1	ds2_dream_barrier	Energy Barrier	placed=3	cat=None	UNBOUND
+loc	Pass-through	op1	hallowed_treasure_magic_final	Portal	placed=3	cat=None	UNBOUND
+loc	Pass-through	op1	hallowed_final_chest_barrier_inactive	Holy Barrier	placed=2	cat=None	UNBOUND
+loc	Pass-through	op1	moki_entrance_to_dom_boss_enter	Entrance	placed=2	cat=2191	UNBOUND
+loc	Pass-through	op1	nightmare_barrier_escape_initial	Energy Barrier	placed=2	cat=None	UNBOUND
+loc	Pass-through	op1	quetzacalli_gate_in	Gate	placed=2	cat=None	UNBOUND
+loc	Pass-through	op1	quetzacalli_gate_out	Gate	placed=2	cat=None	UNBOUND
+loc	Pass-through	op1	bas_lab_entry_open	Door	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	bas_lab_exit	Door	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	custodia_pass_north_cave_in	Cave	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	custodia_pass_north_cave_out	Cave	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	moki_exit_from_dom_boss	Exit	placed=1	cat=2191	UNBOUND
+loc	Pass-through	op1	vmq4_crypt_door_out_of_moki	Entrance	placed=1	cat=2195	UNBOUND
+loc	Pass-through	op1	wildwars_team1_barrier	Shimmering barrier	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	wildwars_team2_barrier	Shimmering barrier	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	wildwars_team3_barrier	Shimmering barrier	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	wildwars_team4_barrier	Shimmering barrier	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	wildwars_team5_barrier	Shimmering barrier	placed=1	cat=None	UNBOUND
+loc	Pass-through	op1	gz_barrier	Red Barrier	placed=0	cat=None	UNBOUND
+loc	Pass-through	op1	moki_exit_to_dom_boss	Entrance	placed=0	cat=2191	UNBOUND
+loc	Pass-through	op1	myq6_entry_hall_barricade_op	Barricade	placed=0	cat=None	UNBOUND
+loc	Pass-through	op1	sarachnis_web_peek_slashed	Slashed web	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	fourdiamonds_sword_bandit_free	Bandit	placed=16	cat=None	UNBOUND
+npc	Pickpocket	op3	fourdiamonds_sword_bandit_1	Bandit	placed=10	cat=None	UNBOUND
+npc	Pickpocket	op3	tzhaar_hur_city3	TzHaar-Hur	placed=10	cat=431	UNBOUND
+npc	Pickpocket	op3	tzhaar_hur_city5	TzHaar-Hur	placed=7	cat=431	UNBOUND
+npc	Pickpocket	op3	tzhaar_hur_city4	TzHaar-Hur	placed=4	cat=431	UNBOUND
+npc	Pickpocket	op3	mourning_town_elf_5_vis	Kelyn	placed=3	cat=None	UNBOUND
+npc	Pickpocket	op4	raidquest_library_historian_3op	Istoria	placed=3	cat=None	UNBOUND
+npc	Pickpocket	op3	tzhaar_hur_city1	TzHaar-Hur	placed=3	cat=431	UNBOUND
+npc	Pickpocket	op3	tzhaar_hur_city2	TzHaar-Hur	placed=3	cat=431	UNBOUND
+npc	Pickpocket	op3	tzhaar_hur_city6	TzHaar-Hur	placed=3	cat=431	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_1	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_4	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_5	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_6	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_7	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_1	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_4	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_5	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_6	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_7	Cave goblin	placed=2	cat=373	UNBOUND
+npc	Pickpocket	op3	mourning_town_elf_1	Goreu	placed=2	cat=None	UNBOUND
+npc	Pickpocket	op3	mourning_town_elf_3	Arvel	placed=2	cat=None	UNBOUND
+npc	Pickpocket	op3	mourning_town_elf_4	Mawrth	placed=2	cat=None	UNBOUND
+npc	Pickpocket	op3	alek_constantine	Alek Constantine	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	caninelle_draynar	Caninelle Draynar	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	carnivus_belamorta	Carnivus Belamorta	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	crimsonette_van_marr	Crimsonette van Marr	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	diphylla_bechstein	Diphylla Bechstein	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	dorgesh_dark_wizard_there	Movario	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_8	Cave goblin	placed=1	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_2	Cave goblin	placed=1	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_8	Cave goblin	placed=1	cat=373	UNBOUND
+npc	Pickpocket	op3	draconis_sanguine	Draconis Sanguine	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	episcula_helsing	Episcula Helsing	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	grigor_rasputin	Grigor Rasputin	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	haemas_lamescus	Haemas Lamescus	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	lasenna_rasputin	Lasenna Rasputin	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	martin_the_master_farmer	Martin the Master Gardener	placed=1	cat=641	UNBOUND
+npc	Pickpocket	op3	misdrievus_shadum	Misdrievus Shadum	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	mort_nightshade	Mort Nightshade	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	mortina_daubenton	Mortina Daubenton	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	nakasa_jovkai	Nakasa Jovkai	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	natalidae_shadum	Natalidae Shadum	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	noctillion_lugosi	Noctillion Lugosi	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	pipistrelle_draynar	Pipistrelle Draynar	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	prif_citizen_anaire	Anaire	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_aranwe	Aranwe	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_aredhel	Aredhel	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_caranthir	Caranthir	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_celebrian	Celebrian	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_celegorm	Celegorm	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_cirdan	Cirdan	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_curufin	Curufin	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_earwen	Earwen	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_edrahil	Edrahil	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_elenwe	Elenwe	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_elladan	Elladan	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_enel	Enel	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_enelye	Enelye	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_enerdhil	Enerdhil	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_erestor	Erestor	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_feanor	Feanor	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_findis	Findis	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_finduilas	Finduilas	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_fingolfin	Fingolfin	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_fingon	Fingon	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_galathil	Galathil	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_gelmir	Gelmir	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_glorfindel	Glorfindel	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_guilin	Guilin	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_hendor	Hendor	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_idril	Idril	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_imin	Imin	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_iminye	Iminye	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_indis	Indis	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_ingwe	Ingwe	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_ingwion	Ingwion	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_lenwe	Lenwe	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_lindir	Lindir	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_maeglin	Maeglin	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_mahtan	Mahtan	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_miriel	Miriel	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_mithrellas	Mithrellas	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_nellas	Nellas	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_nerdanel	Nerdanel	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_nimloth	Nimloth	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_oropher	Oropher	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_orophin	Orophin	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_saeros	Saeros	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_salgant	Salgant	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_tatie	Tatie	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_thingol	Thingol	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_turgon	Turgon	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	prif_citizen_vaire	Vaire	placed=1	cat=1392	UNBOUND
+npc	Pickpocket	op3	remus_kaninus	Remus Kaninus	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	tol_npc_builder01	'Black-eye'	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	tol_npc_builder04	'The Guns'	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	valentin_rasputin	Valentin Rasputin	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	valentina_diaemus	Valentina Diaemus	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vallessia_dracyula	Vallessia Dracyula	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vallessia_von_pitt	Vallessia von Pitt	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vampyressa_van_von	Vampyressa van Von	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vampyrus_diaemus	Vampyrus Diaemus	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	viking_man	Agnar	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_man2	Freidir	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_man3	Borrokar	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_man4	Lanzig	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_man5	Pontak	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_woman2	Lensa	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_woman3	Jennella	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_woman4	Sassilik	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	viking_woman_indoors	Inga	placed=1	cat=None	UNBOUND
+npc	Pickpocket	op3	violetta_sanguine	Violetta Sanguine	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vlad_bechstein	Vlad Bechstein	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vlad_diaemus	Vlad Diaemus	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	von_van_von	Von van Von	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vonnetta_varnis	Vonnetta Varnis	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	vormar_vakan	Vormar Vakan	placed=1	cat=1451	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_2	Cave goblin	placed=0	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_3	Cave goblin	placed=0	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_female_9	Cave goblin	placed=0	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_3	Cave goblin	placed=0	cat=373	UNBOUND
+npc	Pickpocket	op3	dorgesh_male_9	Cave goblin	placed=0	cat=373	UNBOUND
+npc	Pickpocket	op3	grim_gnome_incage_1	Gnome	placed=0	cat=354	UNBOUND
+npc	Pickpocket	op3	lotg_goblin_priest_black_2op	Priest	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	lotg_goblin_priest_blue_2op	Priest	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	lotg_goblin_priest_orange_2op	Priest	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	lotg_goblin_priest_purple_2op	Priest	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	lotg_goblin_priest_white_2op	Priest	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	lotg_goblin_priest_yellow_2op	Priest	placed=0	cat=None	UNBOUND
+npc	Pickpocket	op3	pirate_pickpocketable_1	Pirate	placed=0	cat=2358	UNBOUND
+npc	Pickpocket	op3	pirate_pickpocketable_2	Pirate	placed=0	cat=2358	UNBOUND
+npc	Pickpocket	op3	pirate_pickpocketable_3	Pirate	placed=0	cat=2358	UNBOUND
+npc	Pickpocket	op3	pirate_pickpocketable_4	Pirate	placed=0	cat=2358	UNBOUND
+npc	Pickpocket	op3	pirate_pickpocketable_5	Pirate	placed=0	cat=2358	UNBOUND
+npc	Pickpocket	op3	varlamore_salvager_f_1	Salvager	placed=0	cat=2120	UNBOUND
+npc	Pickpocket	op3	varlamore_salvager_f_2	Salvager	placed=0	cat=2120	UNBOUND
+npc	Pickpocket	op3	varlamore_salvager_f_3	Salvager	placed=0	cat=2120	UNBOUND
+npc	Pickpocket	op3	varlamore_salvager_m_1	Salvager	placed=0	cat=2120	UNBOUND
+npc	Pickpocket	op3	varlamore_salvager_m_2	Salvager	placed=0	cat=2120	UNBOUND
+npc	Pickpocket	op3	varlamore_salvager_m_3	Salvager	placed=0	cat=2120	UNBOUND
+npc	Pickpocket	op1	varlamore_wealthy_citizen_a	Wealthy citizen	placed=0	cat=1997	UNBOUND
+npc	Pickpocket	op1	varlamore_wealthy_citizen_b	Wealthy citizen	placed=0	cat=1997	UNBOUND
+npc	Pickpocket	op1	varlamore_wealthy_citizen_c	Wealthy citizen	placed=0	cat=1997	UNBOUND
+npc	Pickpocket	op1	varlamore_wealthy_citizen_d	Wealthy citizen	placed=0	cat=1997	UNBOUND
+npc	Pickpocket	op3	vmq3_tower_twilight_pickpocket_variant_1	Emissary Ascended	placed=0	cat=2095	UNBOUND
+npc	Pickpocket	op3	vmq3_tower_twilight_pickpocket_variant_2	Emissary Ascended	placed=0	cat=2095	UNBOUND
+npc	Pickpocket	op3	vmq3_tower_twilight_pickpocket_variant_3	Emissary Ascended	placed=0	cat=2095	UNBOUND
+loc	Search	op1	vmq3_ruins_urn_op	Urn	placed=871	cat=2075	UNBOUND
+loc	Search	op1	darkm_corpse_cart_diagonal_vis	Corpse cart	placed=628	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_ration_crate_op	Crate	placed=328	cat=None	UNBOUND
+loc	Search	op1	vmq3_ruins_earth_urn_op	Urn	placed=201	cat=2075	UNBOUND
+loc	Search	op1	fai_varrock_large_crate	Crate	placed=161	cat=209	UNBOUND
+loc	Search	op1	darkm_corpse_cart_vis	Corpse cart	placed=157	cat=None	UNBOUND
+loc	Search	op1	sarim_crate2	Crate	placed=136	cat=209	UNBOUND
+loc	Search	op1	vmq3_ruins_air_urn_op	Urn	placed=134	cat=2075	UNBOUND
+loc	Search	op1	vmq3_ruins_fire_urn_op	Urn	placed=134	cat=2075	UNBOUND
+loc	Search	op1	vmq3_ruins_water_urn_op	Urn	placed=134	cat=2075	UNBOUND
+loc	Search	op5	roguesden_trap_floor_spikes	Floor	placed=131	cat=None	UNBOUND
+loc	Search	op5	roguesden_trap_floor_explosion	Floor	placed=107	cat=None	UNBOUND
+loc	Search	op1	crate	Crate	placed=106	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_large_crates	Crate	placed=92	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_cell_bed_op	Bed	placed=82	cat=None	UNBOUND
+loc	Search	op1	sarim_crate3	Crates	placed=80	cat=2307	UNBOUND
+loc	Search	op1	fai_wiztower_crate2	Crate	placed=73	cat=209	UNBOUND
+loc	Search	op1	hos_crate_01	Crate	placed=68	cat=None	UNBOUND
+loc	Search	op1	hos_crate_02	Crates	placed=67	cat=None	UNBOUND
+loc	Search	op1	fai_wiztower_crate3	Crates	placed=60	cat=209	UNBOUND
+loc	Search	op5	lotr_trap_floor_spike	Floor	placed=48	cat=None	UNBOUND
+loc	Search	op5	roguesden_trap_floor_springtile	Floor	placed=48	cat=None	UNBOUND
+loc	Search	op1	slp_crate	Crate	placed=46	cat=209	UNBOUND
+loc	Search	op1	boxes2	Boxes	placed=43	cat=empty_boxes	UNBOUND
+loc	Search	op1	fai_varrock_posh_bookcase	Bookcase	placed=39	cat=205	UNBOUND
+loc	Search	op5	roguesden_trap_wall_spikes	Wall	placed=39	cat=None	UNBOUND
+loc	Search	op1	luc2_outpost_outdoor_crate	Crate	placed=38	cat=209	UNBOUND
+loc	Search	op1	elid_crate	Crate	placed=35	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_bookcase	Bookcase	placed=33	cat=205	UNBOUND
+loc	Search	op1	pog_crates_stacked	Crates	placed=33	cat=209	UNBOUND
+loc	Search	op1	fai_varrock_red_crate	Crate	placed=32	cat=209	UNBOUND
+loc	Search	op1	fai_varrock_green_crate		placed=31	cat=209	UNBOUND
+loc	Search	op1	akd_forthos_stone_pile_op	Stone Pile	placed=28	cat=None	UNBOUND
+loc	Search	op1	vmq4_sun_puzzle_urn_op	Urn	placed=27	cat=2199	UNBOUND
+loc	Search	op5	lotr_trap_floor_spike_lvl1	Floor	placed=26	cat=None	UNBOUND
+loc	Search	op1	luc2_outpost_outdoor_crate_stacked	Crate	placed=26	cat=209	UNBOUND
+loc	Search	op1	pog_crate	Crate	placed=26	cat=209	UNBOUND
+loc	Search	op1	fai_varrock_small_crates	Crate	placed=25	cat=209	UNBOUND
+loc	Search	op1	darkcaverock	Rock	placed=24	cat=None	UNBOUND
+loc	Search	op1	sarim_crate	Crate	placed=24	cat=209	UNBOUND
+loc	Search	op1	slayertower_chest	Chest	placed=24	cat=None	UNBOUND
+loc	Search	op1	viking_crate	Crate	placed=24	cat=None	UNBOUND
+loc	Search	op1	sarim_boxes	Boxes	placed=23	cat=empty_boxes	UNBOUND
+loc	Search	op1	wild_sack	Sack	placed=23	cat=220	UNBOUND
+loc	Search	op1	fai_varrock_boxes	Boxes	placed=22	cat=empty_boxes	UNBOUND
+loc	Search	op1	fai_varrock_posh_bookcase_short	Bookcase	placed=22	cat=205	UNBOUND
+loc	Search	op5	roguesden_trap_wall_crusher	Wall	placed=22	cat=None	UNBOUND
+loc	Search	op1	bookcase_bamboo	Bookcase	placed=21	cat=None	UNBOUND
+loc	Search	op1	castle_drakan_searchable_crate	Crate	placed=20	cat=2465	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_no_water	Wall	placed=20	cat=None	UNBOUND
+loc	Search	op5	roguesden_trap_wall_poison_gas	Wall	placed=20	cat=None	UNBOUND
+loc	Search	op1	fai_barbarian_small_crates	Crates	placed=19	cat=209	UNBOUND
+loc	Search	op1	death_boxes_2	Boxes	placed=18	cat=208	UNBOUND
+loc	Search	op1	elid_crates	Crates	placed=18	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_posh_bookcase_short2	Bookcase	placed=18	cat=205	UNBOUND
+loc	Search	op1	fai_falador_boxes	Boxes	placed=17	cat=None	UNBOUND
+loc	Search	op1	dt2_scar_maze_chest_closed	Chest	placed=16	cat=None	UNBOUND
+loc	Search	op1	fai_falador_small_crates	Crates	placed=16	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_shelves_books	Shelf	placed=16	cat=205	UNBOUND
+loc	Search	op1	death_boxes_1	Boxes	placed=15	cat=208	UNBOUND
+loc	Search	op1	dttd_crate_closed	Crate	placed=14	cat=None	UNBOUND
+loc	Search	op1	sarim_bookcase2	Bookcase	placed=14	cat=None	UNBOUND
+loc	Search	op1	bcs_well_op	Well	placed=13	cat=1628	UNBOUND
+loc	Search	op1	hos_basket_apple	Apple basket	placed=13	cat=None	UNBOUND
+loc	Search	op1	twilight_temple_lower_bookcase_empty	Bookcase	placed=13	cat=2186	UNBOUND
+loc	Search	op1	kr_crate	Crate	placed=12	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall	Wall	placed=12	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_lvl1	Wall	placed=12	cat=None	UNBOUND
+loc	Search	op1	shelves_bamboo	Bookcase	placed=12	cat=None	UNBOUND
+loc	Search	op1	viking_crate_2	Crate	placed=12	cat=None	UNBOUND
+loc	Search	op1	vmq4_moon_puzzle_old_tools_op	Old tools	placed=12	cat=None	UNBOUND
+loc	Search	op1	canafis_bookshelf_old_short	Old Bookshelf	placed=11	cat=205	UNBOUND
+loc	Search	op1	death_boxes_3	Boxes	placed=11	cat=208	UNBOUND
+loc	Search	op1	elid_boxes	Boxes	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_blue	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_cyan	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_green	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_magenta	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_red	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_white	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_adj_yellow	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_blue	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_cyan	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_green	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_magenta	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_red	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_white	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_tri_yellow	Pillar of Light	placed=11	cat=None	UNBOUND
+loc	Search	op1	clan_medieval_bookcase	Bookcase	placed=10	cat=205	UNBOUND
+loc	Search	op1	dttd_crate	Crate	placed=10	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_lvl1_no_water	Wall	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_blue	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_cyan	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_green	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_magenta	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_red	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_white	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_sin_yellow	Pillar of Light	placed=10	cat=None	UNBOUND
+loc	Search	op1	teomat_shelf01_books01	Bookshelf	placed=10	cat=205	UNBOUND
+loc	Search	op1	elf_village_bookcase_2	Bookcase	placed=9	cat=None	UNBOUND
+loc	Search	op1	elid_small_crates	Crates	placed=9	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_posh_bookcase_short3	Bookcase	placed=9	cat=205	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_blue	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_cyan	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_green	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_magenta	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_red	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_white	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_dbl_op_yellow	Pillar of Light	placed=9	cat=None	UNBOUND
+loc	Search	op1	vmq4_sun_puzzle_urn		placed=9	cat=2199	UNBOUND
+loc	Search	op1	dt2_ghorrock_bookcase_1	Bookcase	placed=8	cat=1830	UNBOUND
+loc	Search	op1	fai_wiztower_bookcase	Bookcase	placed=8	cat=None	UNBOUND
+loc	Search	op1	fairy_crates_small	Crate	placed=8	cat=None	UNBOUND
+loc	Search	op1	grim_basement_crate_many	Boxes	placed=8	cat=empty_boxes	UNBOUND
+loc	Search	op1	hunting_trail_end_bush35_55	Bush	placed=8	cat=None	UNBOUND
+loc	Search	op1	ntk_urn_rough_snake	Urn	placed=8	cat=None	UNBOUND
+loc	Search	op1	ntk_urn_rough_snake_charmed	Urn	placed=8	cat=None	UNBOUND
+loc	Search	op1	prif_library_bookcase_03	Bookcase	placed=8	cat=1371	UNBOUND
+loc	Search	op1	wotw_bed_lands_end_body	Dead Body	placed=8	cat=None	UNBOUND
+loc	Search	op1	bookcase_polybooks	Bookcase	placed=7	cat=None	UNBOUND
+loc	Search	op1	bookshelf_old_tall_double	Old Bookshelf	placed=7	cat=205	UNBOUND
+loc	Search	op1	canafis_crate	Crate	placed=7	cat=209	UNBOUND
+loc	Search	op1	ds2_guild_bookshelf_2	Bookshelf	placed=7	cat=1202	UNBOUND
+loc	Search	op1	dt2_ghorrock_bookcase_2	Bookcase	placed=7	cat=1830	UNBOUND
+loc	Search	op1	dt2_ghorrock_bookcase_3	Bookcase	placed=7	cat=1830	UNBOUND
+loc	Search	op1	kr_bookcase	Bookcase	placed=7	cat=205	UNBOUND
+loc	Search	op1	teomat_shelf01_books02	Bookshelf	placed=7	cat=205	UNBOUND
+loc	Search	op1	aggie_courtyard_crate	Crate	placed=6	cat=209	UNBOUND
+loc	Search	op1	fai_varrock_chest_open	Open chest	placed=6	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_posh_bookcase_short_east_offset	Bookcase	placed=6	cat=205	UNBOUND
+loc	Search	op1	varlamore_thieving_house_chest04	Chest	placed=6	cat=1936	UNBOUND
+loc	Search	op1	chickenquest_vanilla_plant	Vanilla plant	placed=5	cat=None	UNBOUND
+loc	Search	op1	ds2_guild_bookshelf_1	Bookshelf	placed=5	cat=1202	UNBOUND
+loc	Search	op1	dt2_kasonde_desk_op	Desk	placed=5	cat=None	UNBOUND
+loc	Search	op1	fossil_dkl_chest1	Stone chest	placed=5	cat=1155	UNBOUND
+loc	Search	op1	grim_sack	Sack	placed=5	cat=220	UNBOUND
+loc	Search	op1	mourning_temple_pillar_3_a	Pillar of Light	placed=5	cat=None	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_iorwerth_lower	Bookcase	placed=5	cat=1371	UNBOUND
+loc	Search	op1	prison_bucket	Bucket	placed=5	cat=None	UNBOUND
+loc	Search	op1	tourtrap_qip_crate_single	Crate	placed=5	cat=209	UNBOUND
+loc	Search	op1	twilight_temple_lower_barrel	Barrel	placed=5	cat=None	UNBOUND
+loc	Search	op1	twilight_temple_lower_barrel_empty	Barrel	placed=5	cat=None	UNBOUND
+loc	Search	op1	aggie_courtyard_crates_stacked	Crate	placed=4	cat=209	UNBOUND
+loc	Search	op1	aide_small_crates	Crates	placed=4	cat=209	UNBOUND
+loc	Search	op1	akd_rose_book_display_op	Display Case	placed=4	cat=None	UNBOUND
+loc	Search	op1	bookshelf_old_tall3_movedin2	Old Bookshelf	placed=4	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall_movedin3	Old Bookshelf	placed=4	cat=205	UNBOUND
+loc	Search	op1	castle_drakan_searchable_shelves	Shelves	placed=4	cat=2465	UNBOUND
+loc	Search	op1	cookingshelves_search	Cooking shelves	placed=4	cat=None	UNBOUND
+loc	Search	op1	darkcaverock2	Rock	placed=4	cat=None	UNBOUND
+loc	Search	op1	dk_boxes	Boxes	placed=4	cat=empty_boxes	UNBOUND
+loc	Search	op1	fai_varrock_posh_bookcase_short2_east_offset	Bookcase	placed=4	cat=205	UNBOUND
+loc	Search	op1	hg_shelf_hunterguild01_books01	Bookshelf	placed=4	cat=None	UNBOUND
+loc	Search	op1	lotr_trap_button_lvl1	Floor	placed=4	cat=None	UNBOUND
+loc	Search	op1	prif_library_bookcase_02	Bookcase	placed=4	cat=1371	UNBOUND
+loc	Search	op1	sorceress_shelves	Shelves	placed=4	cat=None	UNBOUND
+loc	Search	op1	twilight_temple_lower_bookcase	Bookcase	placed=4	cat=2186	UNBOUND
+loc	Search	op1	vmq4_teumo_basement_shelf_op	Cabinet	placed=4	cat=None	UNBOUND
+loc	Search	op1	akd_hughes_drawers_1_op	Drawers	placed=3	cat=1561	UNBOUND
+loc	Search	op1	aluft_gnome_kitchen_unit	Kitchen cabinet	placed=3	cat=None	UNBOUND
+loc	Search	op1	brain_mill_crate_stacked	Crate	placed=3	cat=209	UNBOUND
+loc	Search	op1	canafis_bookshelf_old_short3	Old Bookshelf	placed=3	cat=205	UNBOUND
+loc	Search	op1	castle_drakan_supply_chest_full	Chest	placed=3	cat=None	UNBOUND
+loc	Search	op1	chicken_coop_2	Chicken coop	placed=3	cat=1469	UNBOUND
+loc	Search	op1	chicken_coop_bare	Coop	placed=3	cat=1469	UNBOUND
+loc	Search	op1	dt2_scar_debris_op	Debris	placed=3	cat=None	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_chest_closed	Chest	placed=3	cat=1836	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_skeleton_1	Skeleton	placed=3	cat=1837	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_skeleton_2	Skeleton	placed=3	cat=1837	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_skeleton_note	Skeleton	placed=3	cat=1837	UNBOUND
+loc	Search	op1	dt2_scar_maze_lore_searchable_1	Crate	placed=3	cat=None	UNBOUND
+loc	Search	op1	dt2_scar_maze_tinderboxes	Crate	placed=3	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_medallion_chest_op	Stone chest	placed=3	cat=None	UNBOUND
+loc	Search	op1	elf_village_bookcase_1	Bookcase	placed=3	cat=None	UNBOUND
+loc	Search	op1	elf_village_bookcase_3	Bookcase	placed=3	cat=None	UNBOUND
+loc	Search	op1	elid_crates_2	Crates	placed=3	cat=None	UNBOUND
+loc	Search	op1	hg_shelf_hunterguild01_books02	Bookshelf	placed=3	cat=None	UNBOUND
+loc	Search	op1	lands_end_hunter_crate	Crate	placed=3	cat=None	UNBOUND
+loc	Search	op1	mourning_dead_slave1	Slave	placed=3	cat=None	UNBOUND
+loc	Search	op1	myq5_lab_shelf_fake_2	Bookshelf	placed=3	cat=1437	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_iorwerth_lower	Bookcase	placed=3	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_ithell_upper	Bookcase	placed=3	cat=1371	UNBOUND
+loc	Search	op1	roving_fire_remains	Fire remains	placed=3	cat=None	UNBOUND
+loc	Search	op1	sarim_bookcase2_offset_westfacing	Bookcase	placed=3	cat=None	UNBOUND
+loc	Search	op1	upassdwarfbrewbarrel	Brew Barrel	placed=3	cat=None	UNBOUND
+loc	Search	op1	varlamore_thieving_house_jewellery_case01	Jewellery case	placed=3	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_wardrobe02	Wardrobe	placed=3	cat=1936	UNBOUND
+loc	Search	op1	wom_bookshelf_old_tall_double	Old Bookshelf	placed=3	cat=205	UNBOUND
+loc	Search	op1	wotw_bed_lands_end_normal	Bed	placed=3	cat=None	UNBOUND
+loc	Search	op1	akd_hughes_cabinet_1_op	Cabinet	placed=2	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_cabinet_2_op	Cabinet	placed=2	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_shelves_2_op	Shelves	placed=2	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_wardrobe_1_op	Wardrobe	placed=2	cat=1561	UNBOUND
+loc	Search	op1	bookshelf_old_short2_movedin3	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short3_movedin2	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short3_movedin3	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short_movedin	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short_movedin2	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short_withsphinx	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall2_movedin	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall2_movedin2	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall2_movedin3	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall3_movedin3	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall_movedin	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall_movedin2	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	boxes2_zamorak	Boxes	placed=2	cat=empty_boxes	UNBOUND
+loc	Search	op1	castle_drakan_searchable_bookcase_4	Bookcase	placed=2	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_tinderbox_crate	Crate	placed=2	cat=2467	UNBOUND
+loc	Search	op1	chicken_coop_bare2	Coop	placed=2	cat=1469	UNBOUND
+loc	Search	op1	chicken_coop_empty	Coop	placed=2	cat=1469	UNBOUND
+loc	Search	op1	coa_mastaba_spear_trap_1	Odd markings	placed=2	cat=1900	UNBOUND
+loc	Search	op1	coa_mastaba_spear_trap_2	Odd markings	placed=2	cat=1900	UNBOUND
+loc	Search	op1	coa_mastaba_spear_trap_3	Odd markings	placed=2	cat=1900	UNBOUND
+loc	Search	op1	coa_mastaba_spear_trap_4	Odd markings	placed=2	cat=1900	UNBOUND
+loc	Search	op1	crate_old_zamorak	Crate	placed=2	cat=None	UNBOUND
+loc	Search	op1	crate_saradomin	Crate	placed=2	cat=None	UNBOUND
+loc	Search	op1	ds2_varrock_bookcase	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_cell_skeleton	Skeleton	placed=2	cat=None	UNBOUND
+loc	Search	op1	eyeglo_chest_of_drawers_books	Drawers	placed=2	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_chemisty_desk	Study desk	placed=2	cat=unusable_table	UNBOUND
+loc	Search	op1	fai_varrock_chemisty_shelves1	Shelves	placed=2	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_chemisty_shelves2	Shelves	placed=2	cat=None	UNBOUND
+loc	Search	op1	hosdun_empty_bookcase	Musty bookshelf	placed=2	cat=None	UNBOUND
+loc	Search	op1	kr_bookcase2	Old bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	lotr_trap_button_lvl2	Floor	placed=2	cat=None	UNBOUND
+loc	Search	op1	mah3_cellar_bookcase1	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	mah3_cellar_bookcase2	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	misc_bookcase	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	mm2_gloughs_barrels	Gnome barrels	placed=2	cat=None	UNBOUND
+loc	Search	op1	mm2_lab_crate_03	Crates	placed=2	cat=None	UNBOUND
+loc	Search	op1	myq4_empty_barrel	Barrel	placed=2	cat=None	UNBOUND
+loc	Search	op1	myq4_empty_crate	Crate	placed=2	cat=None	UNBOUND
+loc	Search	op1	myq5_lab_shelf_fake	Bookshelf	placed=2	cat=1437	UNBOUND
+loc	Search	op1	myq6_sotfa_forest_resupply_shelter	Shelter remains	placed=2	cat=None	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_hefin_lower	Bookcase	placed=2	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_iorwerth_upper	Bookcase	placed=2	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_amlodd_lower	Bookcase	placed=2	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_meilyr_upper	Bookcase	placed=2	cat=1371	UNBOUND
+loc	Search	op1	qip_cook_crate_stacked	Crate	placed=2	cat=209	UNBOUND
+loc	Search	op1	sarim_bookcase2_offset	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_elf_village_range	Cooking range	placed=2	cat=1347	UNBOUND
+loc	Search	op1	sote_elf_village_table	Table	placed=2	cat=1347	UNBOUND
+loc	Search	op1	sote_lletya_sack_full	Sack	placed=2	cat=1347	UNBOUND
+loc	Search	op1	sote_pillar_quad	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_blue	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_cyan	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_green	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_magenta	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_red	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_white	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_quad_yellow	Pillar of Light	placed=2	cat=None	UNBOUND
+loc	Search	op1	sote_potsandpans2	Cooking Pots	placed=2	cat=1347	UNBOUND
+loc	Search	op1	surok_bookcase	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	surok_bookcase2	Bookcase	placed=2	cat=None	UNBOUND
+loc	Search	op1	upass_crate_rope	Crate	placed=2	cat=None	UNBOUND
+loc	Search	op1	wom_bookshelf_old_tall_double2	Old Bookshelf	placed=2	cat=205	UNBOUND
+loc	Search	op1	zogre_signpost	Signpost	placed=2	cat=None	UNBOUND
+loc	Search	op1	akd_hughes_bath_1_op	Bathtub	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_bed_1_op	Bed	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_desk_1_op	Desk	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_dresser_1_op	Dresser	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_roses_1_op	Roses	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_shelves_4_op	Shelves	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_skeleton_1_op	Skeleton	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_table_1_op	Table	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_table_2_op	Table	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_hughes_table_3_op	Table	placed=1	cat=1561	UNBOUND
+loc	Search	op1	akd_rose_book_display_empty	Display Case	placed=1	cat=None	UNBOUND
+loc	Search	op1	akd_xamphur_table_01_op	Table	placed=1	cat=unusable_table	UNBOUND
+loc	Search	op1	aldarin_donation_nest_eggs	Nest	placed=1	cat=None	UNBOUND
+loc	Search	op1	aldarin_wine_bookshelf	Bookshelf	placed=1	cat=None	UNBOUND
+loc	Search	op1	anl_crate_stacked	Crates	placed=1	cat=None	UNBOUND
+loc	Search	op1	bcs_camping_equipment	Camping Equipment	placed=1	cat=None	UNBOUND
+loc	Search	op1	bcs_maisa_camp_tent_op	Tent	placed=1	cat=None	UNBOUND
+loc	Search	op1	blood_altar_skeleton	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	bookshelf_old_short3	Old Bookshelf	placed=1	cat=205	UNBOUND
+loc	Search	op1	boulder4_search	Stones	placed=1	cat=None	UNBOUND
+loc	Search	op1	brut_barbarian_bed	Barbarian bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	burgh_library_bookcase_search	Bookcase	placed=1	cat=None	UNBOUND
+loc	Search	op1	cabbage_crate	Crate	placed=1	cat=209	UNBOUND
+loc	Search	op1	canafis_bookshelf_old_tall	Old Bookshelf	placed=1	cat=205	UNBOUND
+loc	Search	op1	castle_drakan_armoury_chest	Chest	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_armoury_weapon_case	Weapons rack	placed=1	cat=2467	UNBOUND
+loc	Search	op1	castle_drakan_chapel_altar	Altar	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_chapel_shelves	Shelves	placed=1	cat=2467	UNBOUND
+loc	Search	op1	castle_drakan_gallery_chest	Chest	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_full	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_hourglass	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_hourglass_knife	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_hourglass_skull	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_knife	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_knife_skull	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gallery_display_case_skull	Display case	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_gilded_bookcase_all_books	Bookcase	placed=1	cat=2467	UNBOUND
+loc	Search	op1	castle_drakan_gilded_bookcase_all_books_ordered	Bookcase	placed=1	cat=2467	UNBOUND
+loc	Search	op1	castle_drakan_gilded_bookcase_missing_book	Bookcase	placed=1	cat=2467	UNBOUND
+loc	Search	op1	castle_drakan_kitchen_chest	Chest	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_lab_shelves	Shelves	placed=1	cat=2467	UNBOUND
+loc	Search	op1	castle_drakan_lowerniel_chest	Chest	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_parlour_fireplace_crest	Fireplace	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_searchable_bookcase_3	Bookcase	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_shield_mount_full	Mounted shield	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_throne	Throne	placed=1	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_venator_head_both_eyes	Mounted head	placed=1	cat=2465	UNBOUND
+loc	Search	op1	cave_temple_altar	Well	placed=1	cat=None	UNBOUND
+loc	Search	op1	champions_rewardchest_open	Chest of Champions	placed=1	cat=None	UNBOUND
+loc	Search	op1	chicken_crate	Crates	placed=1	cat=209	UNBOUND
+loc	Search	op1	clan_hall_weapons_rack_gloves+woodenstuff	Weapons Rack	placed=1	cat=None	UNBOUND
+loc	Search	op1	contact_spicemarket	Spice stall	placed=1	cat=None	UNBOUND
+loc	Search	op1	darkcaverock3	Rock	placed=1	cat=None	UNBOUND
+loc	Search	op1	darkm_rich_coffee_table_book	Table	placed=1	cat=None	UNBOUND
+loc	Search	op1	death_troll_cauldron	Cooking pot	placed=1	cat=None	UNBOUND
+loc	Search	op1	ds2_maze_skeleton	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_altar	Altar	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_cell_bucket	Bucket	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_diamond_hint_bed	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_emerald_hint_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_evacuation_desk	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_firecracker_pack_op	Pack	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_orders_desk	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_prayer_icon	Ancient Icon	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_protest_skeleton	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_refugees_cabinet	Cabinet	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_request_bed	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_ruby_hint_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_ghorrock_thankyou_bed	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_hideout_bed	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_hideout_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_lassar_ketla_workbench_op	Workbench	placed=1	cat=1823	UNBOUND
+loc	Search	op1	dt2_lassar_ketla_workbench_shadow_op	Workbench	placed=1	cat=1823	UNBOUND
+loc	Search	op1	dt2_scar_maze_1_ritual_clue_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_1	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_2	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_3	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_4	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_5	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_6	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_chest_7	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_lore_tent	Strangled Tent	placed=1	cat=None	UNBOUND
+loc	Search	op1	dt2_stranglewood_stinkbomb_chest	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	easter25_performance_bookcase	Old bookcase	placed=1	cat=205	UNBOUND
+loc	Search	op1	easter25_performance_wardrobe	Wardrobe	placed=1	cat=None	UNBOUND
+loc	Search	op2	elid_cupboard_open	Cupboard	placed=1	cat=None	UNBOUND
+loc	Search	op1	eyeglo_aspidistra_plant	Aspidistra plant	placed=1	cat=None	UNBOUND
+loc	Search	op1	fai_wiztower_bookcase_wall	Bookcase	placed=1	cat=None	UNBOUND
+loc	Search	op1	fai_wiztower_boxes	Boxes	placed=1	cat=None	UNBOUND
+loc	Search	op1	fai_wiztower_crate	Crate	placed=1	cat=209	UNBOUND
+loc	Search	op5	favour_lady_in_wall	Sculpture	placed=1	cat=None	UNBOUND
+loc	Search	op1	ffg_cathedral_bookcase	Bookcase	placed=1	cat=None	UNBOUND
+loc	Search	op1	ffg_notebook_rock	Rocks	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_allotments_loc	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_bushes_loc	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_flowers_loc	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_fruit_loc	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_herbs_loc	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_hops_loc	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	fguild_book_trees_loc	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	fossil_lab_books_searchable	Pile of Ancient Books	placed=1	cat=None	UNBOUND
+loc	Search	op1	gargboss_gravestone_retrieval	Magical Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	godwars_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op3	godwars_dead_paladin	Knight	placed=1	cat=None	UNBOUND
+loc	Search	op1	gotr_reward_rift	<col=ffff00>Rewards Guardian</col>	placed=1	cat=None	UNBOUND
+loc	Search	op1	grim_music_stand	Music Stand	placed=1	cat=None	UNBOUND
+loc	Search	op1	hg_barrel_clay01_food01_clue	Food pot	placed=1	cat=None	UNBOUND
+loc	Search	op1	hg_shelf_hunterguild01_bow01	Bookshelf	placed=1	cat=None	UNBOUND
+loc	Search	op1	hg_shelf_hunterguild01_skull01	Bookshelf	placed=1	cat=None	UNBOUND
+loc	Search	op1	hosidius_servery_cupboard_food	Food cupboard	placed=1	cat=None	UNBOUND
+loc	Search	op1	hosidius_servery_cupboard_utensils	Utensil cupboard	placed=1	cat=None	UNBOUND
+loc	Search	op1	hueycoatl_bookshelf	Bookshelf	placed=1	cat=None	UNBOUND
+loc	Search	op1	ig_mud_patch	Mud mound	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_1	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_2	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_3	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_4	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_5	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_6	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	karuulm_crate_notes_7	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	kebos_farming_guild_chicken_coop	Chicken coop	placed=1	cat=1469	UNBOUND
+loc	Search	op1	kebos_shack_bed	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	kr_sin_bookcase2c	Bookcase	placed=1	cat=205	UNBOUND
+loc	Search	op1	kr_sin_bookcase2d	Bookcase	placed=1	cat=205	UNBOUND
+loc	Search	op1	kr_sin_bookcase3b	Bookcase	placed=1	cat=205	UNBOUND
+loc	Search	op1	kr_sin_bookcase4a	Bookcase	placed=1	cat=205	UNBOUND
+loc	Search	op1	kr_sin_bookcase4b	Bookcase	placed=1	cat=205	UNBOUND
+loc	Search	op1	lithkren_vault_crate_notes	Stone crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	lovaquest_tower_crate_note	Crate	placed=1	cat=209	UNBOUND
+loc	Search	op1	luc2_mov_desk_papers	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	luc2_movario_drawers_scales	Drawers	placed=1	cat=None	UNBOUND
+loc	Search	op1	luc2_skeletal_archive_corpse	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	mah3_base_table_charts1	Table	placed=1	cat=unusable_table	UNBOUND
+loc	Search	op1	mah3_base_table_charts2	Table	placed=1	cat=unusable_table	UNBOUND
+loc	Search	op1	mah3_base_table_charts3	Table	placed=1	cat=unusable_table	UNBOUND
+loc	Search	op1	memoriam_crystal_1_loc	Crystal outcrop	placed=1	cat=None	UNBOUND
+loc	Search	op1	memoriam_crystal_2_loc	Bush	placed=1	cat=None	UNBOUND
+loc	Search	op1	memoriam_crystal_3_loc	Cooking Pots	placed=1	cat=None	UNBOUND
+loc	Search	op1	memoriam_crystal_4_loc	Rock	placed=1	cat=None	UNBOUND
+loc	Search	op1	mm2_crashsite_monkeycrate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	mm2_lab_crate_02	Crates	placed=1	cat=None	UNBOUND
+loc	Search	op1	mm_crate	Crate	placed=1	cat=209	UNBOUND
+loc	Search	op1	mm_lab_notes_bookshelf	Lab books	placed=1	cat=205	UNBOUND
+loc	Search	op1	moki_lore_tablet_skeleton	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	molch_temple_chest_tablet	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	mom2_skeleton_looter_01	Skeleton	placed=1	cat=1904	UNBOUND
+loc	Search	op1	mom2_skeleton_looter_02	Skeleton	placed=1	cat=1904	UNBOUND
+loc	Search	op1	mom2_skeleton_looter_03	Skeleton	placed=1	cat=1904	UNBOUND
+loc	Search	op1	mom2_skeleton_looter_04	Skeleton	placed=1	cat=1904	UNBOUND
+loc	Search	op1	mom2_skeleton_looter_05	Skeleton	placed=1	cat=1904	UNBOUND
+loc	Search	op1	mom2_skeleton_looter_06	Skeleton	placed=1	cat=1904	UNBOUND
+loc	Search	op1	motd_crate	Crate	placed=1	cat=209	UNBOUND
+loc	Search	op1	mourning_dead_guard1	Guard	placed=1	cat=None	UNBOUND
+loc	Search	op1	mourning_dead_guard2	Guard	placed=1	cat=None	UNBOUND
+loc	Search	op1	mourning_dead_guard3	Guard	placed=1	cat=None	UNBOUND
+loc	Search	op1	mourning_dead_slave2	Slave	placed=1	cat=None	UNBOUND
+loc	Search	op1	mourning_office_table_post	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	my2arm_shipwreck	Wrecked boat	placed=1	cat=None	UNBOUND
+loc	Search	op1	my2arm_skeleton	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq3_hideout_papyrus_crates	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq4_empty_crates	Crates	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq4_empty_crates_small	Crates	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq4_serafina_bed	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_blisterwood_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_cupboard	Cupboard	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_diamond_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_shelves	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_sickle_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_tablet_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	myq6_sugadinti_hideout_workbench	Workbench	placed=1	cat=None	UNBOUND
+loc	Search	op1	potato_crate	Crate	placed=1	cat=209	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_amlodd_upper	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_cadarn_upper	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_amlodd_upper	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_hefin_lower	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_hefin_upper	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_iorwerth_upper	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_ithell_upper	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_meilyr_lower	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_trahaearn_lower	Bookcase	placed=1	cat=1371	UNBOUND
+loc	Search	op1	prif_scroll_desk	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	qip_ds_keypipe	Sewer pipe	placed=1	cat=None	UNBOUND
+loc	Search	op1	rag3_asylum_desk	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	rag3_inner_asylum_desk	Desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	rehnison_bed_trapdoor_op	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	rooftops_seers_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	sangvesti_bookshelf_1	Book cabinet	placed=1	cat=None	UNBOUND
+loc	Search	op1	sangvesti_bookshelf_2	Bookshelf	placed=1	cat=None	UNBOUND
+loc	Search	op1	sangvesti_chapel_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	sangvesti_pantry	Food cabinet	placed=1	cat=None	UNBOUND
+loc	Search	op1	sangvesti_shed	Shed	placed=1	cat=None	UNBOUND
+loc	Search	op1	sarim_bookcase2_offset_northfacing	Bookcase	placed=1	cat=None	UNBOUND
+loc	Search	op1	shayzien_altar_broken	Broken altar	placed=1	cat=None	UNBOUND
+loc	Search	op1	shayzien_crate_01_dark_op	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	slug2_crate_single	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	sos_skelly_bag	Dead Explorer	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_chemical_cabinet	Cabinet	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_elf_village_bench	Bench	placed=1	cat=1347	UNBOUND
+loc	Search	op1	sote_library_pack	Pack	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_a_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_a_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_b_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_c_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_c_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_c_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_c_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_c_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_d_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_d_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_d_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_d_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_d_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_e_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_e_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_e_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_e_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_f_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_f_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_f_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_f_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_f_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_g_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_g_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_h_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_0_h_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_a_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_a_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_a_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_a_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_b_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_b_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_c_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_d_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_e_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_e_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_e_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_f_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_f_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_f_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_f_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_f_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_g_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_g_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_g_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_h_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_h_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_h_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_i_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_1_i_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_a_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_a_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_a_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_a_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_b_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_b_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_b_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_b_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_b_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_c_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_c_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_c_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_c_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_c_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_d_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_d_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_d_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_d_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_d_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_e_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_e_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_e_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_f_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_g_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_h_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_i_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_i_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_i_5	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_i_6	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_i_7	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_2_i_8	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_a_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_a_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_a_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_a_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_a_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_b_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_b_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_b_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_b_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_b_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_c_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_c_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_c_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_c_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_c_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_d_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_d_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_d_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_d_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_d_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_e_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_e_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_e_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_e_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_e_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_f_0	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_f_1	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_f_2	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_f_3	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_pillar_ithell_f_4	Pillar of Light	placed=1	cat=None	UNBOUND
+loc	Search	op1	sote_potsandpans1	Cooking Pots	placed=1	cat=1347	UNBOUND
+loc	Search	op1	sotn_ghorrock_chest_empty	Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	surok_rat_cart	Broken cart	placed=1	cat=None	UNBOUND
+loc	Search	op1	swan_desk	Herman's desk	placed=1	cat=None	UNBOUND
+loc	Search	op1	tapo_skeleton_tablet	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	tempoross_lobby_booktable	Book table	placed=1	cat=205	UNBOUND
+loc	Search	op1	tempoross_lobby_egg_crate	Crates	placed=1	cat=None	UNBOUND
+loc	Search	op1	tfa_rewards_chest_lobby_open	Loot Wheelbarrow	placed=1	cat=None	UNBOUND
+loc	Search	op1	thzfe_necro_bookcase	Bookcase	placed=1	cat=None	UNBOUND
+loc	Search	op1	tithe_plant_seed_table	Seed table	placed=1	cat=None	UNBOUND
+loc	Search	op1	tlati_crate_01_dark_clue	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	toa_lobby_cape_chest	Chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	toa_lobby_lamp_crate_op	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	toa_sack_full	Sack	placed=1	cat=220	UNBOUND
+loc	Search	op1	toa_vault_book_sacks	Bags	placed=1	cat=None	UNBOUND
+loc	Search	op1	tob_dungeon_treasure_room_wall_bookcase_a	Grand bookshelf	placed=1	cat=1236	UNBOUND
+loc	Search	op1	tob_dungeon_treasure_room_wall_bookcase_b	Grand bookshelf	placed=1	cat=1236	UNBOUND
+loc	Search	op1	tob_dungeon_treasure_room_wall_bookcase_c	Grand bookshelf	placed=1	cat=1236	UNBOUND
+loc	Search	op1	tob_dungeon_treasure_room_wall_bookcase_d	Grand bookshelf	placed=1	cat=1236	UNBOUND
+loc	Search	op1	tol_crate01	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	tol_crate09	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	trail_mimic_enabler	<col=ffff00>Strange casket</col>	placed=1	cat=None	UNBOUND
+loc	Search	op5	twisted_bow_bush	Twisted bush	placed=1	cat=None	UNBOUND
+loc	Search	op1	ungael_lab_chest_open_quest	Stone chest	placed=1	cat=None	UNBOUND
+loc	Search	op1	vikingexile_boxes_ballad	Boxes	placed=1	cat=None	UNBOUND
+loc	Search	op1	vmq4_janus_basement_crate	Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	vmq4_moki_skeleton_tablet_credits	Skeleton	placed=1	cat=None	UNBOUND
+loc	Search	op1	wildy_hub_crate_in_water	Twisted Crate	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_bed_piscarilius	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_bookcase_hosidius	Bookcase	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_butcher_bed_lands_end	Bed	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_compost_bin_hosidius	Compost Bin	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_drink_shelves_hosidius	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_drink_shelves_shayzien	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_shelves_lands_end	Shelves	placed=1	cat=None	UNBOUND
+loc	Search	op1	wotw_wardrobe_piscarilius	Wardrobe	placed=1	cat=None	UNBOUND
+loc	Search	op1	wyrmscraig_cavern_lore_bones	Bones	placed=1	cat=None	UNBOUND
+loc	Search	op1	wyrmscraig_crafting_tent	Tent	placed=1	cat=None	UNBOUND
+loc	Search	op1	wyrmscraig_lore_note_stalagmite	Stalagmite	placed=1	cat=None	UNBOUND
+loc	Search	op1	zep_piccards_bookcase	Bookcase	placed=1	cat=205	UNBOUND
+npc	Search	op1	fossil_swamp_corrupted_archaeologist	Charles Charlington	placed=1	cat=None	UNBOUND
+npc	Search	op1	slayer_cave_entomologist	Entomologist	placed=1	cat=None	UNBOUND
+loc	Search	op1	aide_bookcase2	Bookcase	placed=0	cat=205	UNBOUND
+loc	Search	op1	akd_hughes_shelves_1_op	Shelves	placed=0	cat=1561	UNBOUND
+loc	Search	op2	anatracks1	Tracks	placed=0	cat=None	UNBOUND
+loc	Search	op2	anatracks2	Tracks	placed=0	cat=None	UNBOUND
+loc	Search	op1	araxxor_easter_egg_skeleton	Skeleton	placed=0	cat=None	UNBOUND
+loc	Search	op2	arena_hospital_drawers2open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	birthday_rewards_table01	Table	placed=0	cat=1893	UNBOUND
+loc	Search	op1	birthday_rewards_table02	Table	placed=0	cat=1893	UNBOUND
+loc	Search	op1	bookshelf_old_short	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short2	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short2_movedin	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short2_movedin2	Old Bookshelf	placed=0	cat=None	UNBOUND
+loc	Search	op1	bookshelf_old_short2_movedin4	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short3_movedin	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short3_movedin4	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short_movedin3	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_short_movedin4	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall2	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall2_movedin4	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall3	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall3_movedin	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall3_movedin4	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	bookshelf_old_tall_movedin4	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	br_loot_chest_looted_open	Chest	placed=0	cat=965	UNBOUND
+loc	Search	op1	br_loot_chest_open	Chest	placed=0	cat=963	UNBOUND
+loc	Search	op1	br_lootcrate	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op1	brain_boat_locker_open	Locker	placed=0	cat=None	UNBOUND
+loc	Search	op1	burgh_inn_crumble_wall	Fallen Wall	placed=0	cat=None	UNBOUND
+loc	Search	op1	canafis_bookshelf_old_tall2	Old Bookshelf	placed=0	cat=205	UNBOUND
+loc	Search	op1	castle_drakan_searchable_bookcase	Bookshelf	placed=0	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_searchable_bookcase_2	Bookshelf	placed=0	cat=2465	UNBOUND
+loc	Search	op1	castle_drakan_searchable_cabinet	Cabinet	placed=0	cat=2465	UNBOUND
+loc	Search	op2	cell_escape_window	Window	placed=0	cat=None	UNBOUND
+loc	Search	op1	chickenquest_evil_chicken_nest	Nest	placed=0	cat=None	UNBOUND
+loc	Search	op2	deal_broomcupboard_open	Open Cupboard	placed=0	cat=None	UNBOUND
+loc	Search	op2	dragonslayer_spookywardrobe_open	Wardrobe	placed=0	cat=None	UNBOUND
+loc	Search	op2	drawers2open_rotated	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op2	drawers4open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op2	draynor_wardrobe_open_skeleton	Wardrobe	placed=0	cat=None	UNBOUND
+loc	Search	op1	dt2_scar_maze_1_ritual_decoy_crate	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op1	dt2_scar_maze_1_ritual_decoy_crates	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_chest_closed_decoy	Chest	placed=0	cat=1836	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_chest_open	Chest	placed=0	cat=1836	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_skeleton_3	Skeleton	placed=0	cat=1837	UNBOUND
+loc	Search	op1	dt2_scar_maze_boat_skeleton_decoy	Skeleton	placed=0	cat=1837	UNBOUND
+loc	Search	op1	dt2_scar_maze_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	dwarf_keldagrim_metal_crate_withpapers	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op1	easter26_first_clue		placed=0	cat=None	UNBOUND
+loc	Search	op1	easter26_first_clue_with_clue	Note on a table	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_falador_drawers_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_castle_battlement_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_castle_battlement_with_egg	Wall	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_chemisty_shelves1_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_chemisty_shelves1_with_egg	Shelves	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_chemisty_shelves1_without_egg	Shelves	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_drawers_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_posh_chair2_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_posh_chair2_with_egg	Oak chair	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_posh_drawers_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_single_bed_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_single_bed_with_egg	Bed	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_stepladders_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_stepladders_with_egg	Stepladder	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_suitofarmour_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_suitofarmour_with_egg	Suit of armour	placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_sword_table_easter26		placed=0	cat=None	UNBOUND
+loc	Search	op1	fai_varrock_sword_table_with_egg	Table	placed=0	cat=156	UNBOUND
+loc	Search	op2	fairy_chest_open	Open chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	fossil_chest_open	Chest	placed=0	cat=1159	UNBOUND
+loc	Search	op1	fossil_clam_open	Clam	placed=0	cat=1159	UNBOUND
+loc	Search	op1	ghorrock_snow01_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op2	goblin_outpost_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op2	grim_witch_house_drawers_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op2	grim_witch_house_spookywardrobe_open	Wardrobe	placed=0	cat=None	UNBOUND
+loc	Search	op2	grim_witch_house_spookywardrobe_open_cobweb	Wardrobe	placed=0	cat=None	UNBOUND
+loc	Search	op1	halfburiedskeleton2	Buried skeleton	placed=0	cat=None	UNBOUND
+loc	Search	op1	hauntedmine_chisel_crate	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op2	hillsideexitl	Tomb exit	placed=0	cat=None	UNBOUND
+loc	Search	op2	hillsideexitr	Tomb exit	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_chestopen	Open chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_seers_village_drawers1open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_bookcase1a	Bookcase	placed=0	cat=205	UNBOUND
+loc	Search	op1	kr_sin_drawers1open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_drawers2open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_drawers3open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_drawers_down_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_drawers_left_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_drawers_right_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	kr_sin_drawers_up_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_sin_murderbarrela	Anna's barrel	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_sin_murderbarrelb	Bob's barrel	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_sin_murderbarrelc	Carol's barrel	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_sin_murderbarreld	David's barrel	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_sin_murderbarrele	Elizabeth's barrel	placed=0	cat=None	UNBOUND
+loc	Search	op2	kr_sin_murderbarrelf	Frank's barrel	placed=0	cat=None	UNBOUND
+loc	Search	op1	league3_basalt_mystery01	Runestone basalt	placed=0	cat=None	UNBOUND
+loc	Search	op1	league3_basalt_mystery02	Runestone basalt	placed=0	cat=None	UNBOUND
+loc	Search	op1	lotr_living_area_crate	Crate	placed=0	cat=209	UNBOUND
+loc	Search	op1	lotr_living_area_crates_stacked	Crate	placed=0	cat=209	UNBOUND
+loc	Search	op1	lotr_trap_button	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op1	lotr_trap_button_lvl3	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op1	lotr_trap_button_pressed	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op1	lotr_trap_button_pressed_lvl1	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op1	lotr_trap_button_pressed_lvl2	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op1	lotr_trap_button_pressed_lvl3	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_floor_spike_lvl2	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_floor_spike_lvl3	Floor	placed=0	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_lvl2	Wall	placed=0	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_lvl2_no_water	Wall	placed=0	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_lvl3	Wall	placed=0	cat=None	UNBOUND
+loc	Search	op5	lotr_trap_spear_wall_lvl3_no_water	Wall	placed=0	cat=None	UNBOUND
+loc	Search	op1	luc2_gt_giant_skull_bottom_air	Recess	placed=0	cat=2012	UNBOUND
+loc	Search	op1	luc2_gt_giant_skull_bottom_air_key	Recessed block	placed=0	cat=2012	UNBOUND
+loc	Search	op1	luc2_gt_giant_skull_bottom_earth	Recess	placed=0	cat=2012	UNBOUND
+loc	Search	op1	luc2_gt_giant_skull_bottom_earth_key	Recessed block	placed=0	cat=2012	UNBOUND
+loc	Search	op1	luc2_gt_giant_skull_bottom_fire	Recess	placed=0	cat=2012	UNBOUND
+loc	Search	op1	luc2_gt_giant_skull_bottom_fire_key	Recessed block	placed=0	cat=2012	UNBOUND
+loc	Search	op1	luc2_gt_tunnel_lock_empty_air	Mechanism	placed=0	cat=2016	UNBOUND
+loc	Search	op1	luc2_gt_tunnel_lock_empty_earth	Mechanism	placed=0	cat=2016	UNBOUND
+loc	Search	op1	luc2_gt_tunnel_lock_empty_water	Mechanism	placed=0	cat=2016	UNBOUND
+loc	Search	op1	luc2_movario_bed_chest_open_looted	Bed chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	macro_maze_chestempty	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	mah3_base_table_charts4	Table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	mask_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op2	mm2_gloughs_cupboard_open	Cupboard	placed=0	cat=None	UNBOUND
+loc	Search	op1	mm2_thieving_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	mm_monkey_wrench_crate	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op1	mm_rocktrap	A rock	placed=0	cat=None	UNBOUND
+loc	Search	op1	mourning_outfit_chest_open	Open Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	murder_qip_bookcase_carol	Bookcase	placed=0	cat=205	UNBOUND
+loc	Search	op1	murder_qip_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	myq3_laboratory_table	Table	placed=0	cat=156	UNBOUND
+loc	Search	op1	myq5_disguise_chest_open	Open Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	newbiecbopen	Cupboard	placed=0	cat=None	UNBOUND
+loc	Search	op1	pandemonium_chest_open	Open chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	pog_crates_stacked_entrance	Crates	placed=0	cat=209	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_amlodd_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_cadarn_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_crwys_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_crwys_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_hefin_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_ithell_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_meilyr_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_meilyr_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_trahaearn_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_01_trahaearn_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_cadarn_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_cadarn_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_crwys_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_crwys_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_ithell_lower	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_02_trahaearn_upper	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op1	prif_library_bookcase_04	Bookcase	placed=0	cat=1371	UNBOUND
+loc	Search	op2	samplecupboardopen	Cupboard	placed=0	cat=None	UNBOUND
+loc	Search	op2	sang_myreque_hideout_symbol_active	Decorated wall	placed=0	cat=None	UNBOUND
+loc	Search	op1	sarim_bookcase2_clue	Bookcase	placed=0	cat=None	UNBOUND
+loc	Search	op2	slug2_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	sote_trinket_chest_open	Open Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	sotn_ghorrock_crate_1	Crate	placed=0	cat=None	UNBOUND
+loc	Search	op1	sotn_ghorrock_table_1	Damaged Table	placed=0	cat=None	UNBOUND
+loc	Search	op1	sotn_ghorrock_table_2	Damaged Table	placed=0	cat=None	UNBOUND
+loc	Search	op1	tgod_garden_big_table_1_op	Stone table	placed=0	cat=157	UNBOUND
+loc	Search	op1	tgod_garden_big_table_3_op	Stone table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	tgod_garden_big_table_4_op	Stone table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	tgod_garden_big_table_5_op	Stone table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	tgod_garden_mushroom_1_op	Huge Mushroom	placed=0	cat=None	UNBOUND
+loc	Search	op1	tgod_garden_small_table_1_op	Stone table	placed=0	cat=155	UNBOUND
+loc	Search	op1	tgod_garden_table_1_op	Stone table	placed=0	cat=169	UNBOUND
+loc	Search	op1	tgod_garden_table_6_op	Stone table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	tgod_garden_table_7_op	Stone table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	tgod_garden_table_8_op	Stone table	placed=0	cat=unusable_table	UNBOUND
+loc	Search	op1	twilight_temple_lower_chest_open	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	twilight_temple_lower_chest_open_empty	Chest	placed=0	cat=None	UNBOUND
+loc	Search	op2	twocats_chest_open	Open chest	placed=0	cat=None	UNBOUND
+loc	Search	op1	varlamore_thieving_house_chest	Chest	placed=0	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_chest01	Chest	placed=0	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_chest02	Chest	placed=0	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_chest03	Chest	placed=0	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_glass_case	Glass case	placed=0	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_wardrobe	Wardrobe	placed=0	cat=1936	UNBOUND
+loc	Search	op1	varlamore_thieving_house_wardrobe01	Wardrobe	placed=0	cat=1936	UNBOUND
+loc	Search	op1	vmq4_sun_puzzle_urn_empty	Urn	placed=0	cat=2199	UNBOUND
+loc	Search	op2	vmq4_temple_canvas_draw_1_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op2	vmq4_temple_canvas_draw_2_open	Drawers	placed=0	cat=None	UNBOUND
+loc	Search	op1	whisperer_medallion_loc_op	Entrails	placed=0	cat=None	UNBOUND
+loc	Search	op1	wild_chest_open	Chest	placed=0	cat=None	UNBOUND
+npc	Search	op1	tfa_unique_chest_vault_open	<col=00ffff>Chest</col>	placed=0	cat=2590	UNBOUND
+loc	Squeeze-Through	op1	wilderness_slayer_cave_crevice	Crevice	placed=8	cat=None	UNBOUND
+loc	Squeeze-Through	op1	legends_quest_cave_shortcut	Crevice	placed=2	cat=None	UNBOUND
+loc	Squeeze-Through	op1	draynor_manor_fence_broken	Broken fence	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	my2arm_town_fence_broken_shortcut	Broken fence	placed=55	cat=None	UNBOUND
+loc	Squeeze-through	op1	dungeonkit_imcando02_door01_2x1	Door	placed=14	cat=None	UNBOUND
+loc	Squeeze-through	op1	araxxor_cave_outer_tunnel_op	Web tunnel	placed=5	cat=None	UNBOUND
+loc	Squeeze-through	op1	araxxor_cave_outer_tunnel_op_2	Web tunnel	placed=2	cat=None	UNBOUND
+loc	Squeeze-through	op1	deepfin_cave_shortcut	Crevice	placed=2	cat=2342	UNBOUND
+loc	Squeeze-through	op1	grimstone_cave_wall_upper_crevice	Crevice	placed=2	cat=2342	UNBOUND
+loc	Squeeze-through	op1	lizardman_cave_tunnel_east	Crevice	placed=2	cat=None	UNBOUND
+loc	Squeeze-through	op1	lizardman_cave_tunnel_north	Crevice	placed=2	cat=None	UNBOUND
+loc	Squeeze-through	op1	lizardman_cave_tunnel_south	Crevice	placed=2	cat=None	UNBOUND
+loc	Squeeze-through	op1	lizardman_cave_tunnel_west	Crevice	placed=2	cat=None	UNBOUND
+loc	Squeeze-through	op1	akd_forthos_vines_cut	Vines	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	araxxor_cave_outer_tunnel_op_3	Web tunnel	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	araxxor_cave_outer_tunnel_op_4	Web tunnel	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	biohazardlooserailing	Loose Railing	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	dttd_cave_entrance_hamside_open	Tunnel	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	karam_dungeon_pipe2_south	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	karam_dungeon_pipe_south	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	mah3_sewer_wall_entrance	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	mah3_sewer_wall_entrance2	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	mah3_sewer_wall_exit1	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	mah3_sewer_wall_exit2	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	my2arm_town_fence_broken_shortcut_multi		placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	rc_zmi_dungeon_wall_crack_entrance	Crack	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	rc_zmi_dungeon_wall_crack_entrance_exit	Crack	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	upass_pipe7	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	upass_pipe8	Pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	varrock_dungeon_pipe_2_sc	Obstacle pipe	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	vmq4_teumo_house_door	Door	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	wyrmscraig_basement_shortcut	Crevice	placed=1	cat=None	UNBOUND
+loc	Squeeze-through	op1	araxxor_boss_tunnel_op	Web tunnel	placed=0	cat=None	UNBOUND
+loc	Squeeze-through	op1	araxxor_easter_egg_cave_outer_tunnel_op	Web tunnel	placed=0	cat=None	UNBOUND
+loc	Squeeze-through	op1	dorgesh_caves_pipe_agility	Hole	placed=0	cat=None	UNBOUND
+loc	Squeeze-through	op1	goblin_cavewall_anotherhole1	Hole	placed=0	cat=None	UNBOUND
+loc	Squeeze-through	op1	lumbridge_sc_railing	Fence	placed=0	cat=None	UNBOUND
+loc	Squeeze-through	op1	obstical_pipe1	Obstacle pipe	placed=0	cat=None	UNBOUND
+loc	Steal-From	op2	rag_market_stall	Market stall	placed=1	cat=None	UNBOUND
+loc	Steal-From	op2	empty_rock_cake_counter	Counter	placed=0	cat=unusable_table	UNBOUND
+loc	Steal-From	op2	rag_market_stall_empty	Market stall	placed=0	cat=None	UNBOUND
+loc	Steal-from	op2	viking_fish_market	Fish stall	placed=3	cat=None	UNBOUND
+loc	Steal-from	op2	misc_fish_market	Fish stall	placed=2	cat=None	UNBOUND
+loc	Steal-from	op2	viking_fur_market	Fur stall	placed=2	cat=None	UNBOUND
+loc	Steal-from	op2	dwarf_market_clothes	Clothes stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	dwarf_market_crafting	Crafting stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	etc_fish_market	Fish stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	etc_veg_market	Veg stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	fish_stall_warrens	Fish stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	hos_stall_bread	Baker's Stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	misc_veg_market	Veg stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_cball	Cannonball stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_fish	Fish stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_fur	Fur stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_gems	Gem stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_ore	Ore stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_silk	Silk stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_silver	Silver stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_spice	Spice stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	port_roberts_market_stall_veg	Veg stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	tzhaar_shopcounter_ore	Shop Counter	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	xbows_dwarf_market	Crossbow stall	placed=1	cat=None	UNBOUND
+loc	Steal-from	op2	contact_tea_stall	Tea stall	placed=0	cat=None	UNBOUND
+loc	Steal-from	op2	icthalarins_tea_stall	Tea stall	placed=0	cat=None	UNBOUND
+npc	Trade	op3	grandtree_narnode_2ops	King Narnode Shareen	placed=122	cat=None	UNBOUND
+npc	Trade	op3	lost_property_merchant_model	Perdu	placed=9	cat=990	UNBOUND
+npc	Trade	op3	minnow_fisherman_unlocked	Kylie Minnow	placed=2	cat=743	UNBOUND
+npc	Trade	op3	soul_wars_nomad_2op	Nomad	placed=2	cat=None	UNBOUND
+npc	Trade	op3	tempoross_pass_guard	Shantay Guard	placed=2	cat=922	UNBOUND
+npc	Trade	op3	boardgames_barmaid2	Rachael	placed=1	cat=676	UNBOUND
+npc	Trade	op3	br_reward_shopkeeper	Justine	placed=1	cat=922	UNBOUND
+npc	Trade	op4	castlewars_judge_model	Lanthus	placed=1	cat=None	UNBOUND
+npc	Trade	op3	darkm_werewolf_3_2op	Werewolf	placed=1	cat=1453	UNBOUND
+npc	Trade	op4	deadman_nigel_regular	Nigel	placed=1	cat=None	UNBOUND
+npc	Trade	op3	duel_mubariz	Mubariz	placed=1	cat=None	UNBOUND
+npc	Trade	op3	events_shop_3op	Nevet	placed=1	cat=922	UNBOUND
+npc	Trade	op3	fairy2_repair_2ops	Fairy Fixit	placed=1	cat=None	UNBOUND
+npc	Trade	op3	feud_bjseller	Blackjack seller	placed=1	cat=None	UNBOUND
+npc	Trade	op3	fever_mama_la_fiette	Mama	placed=1	cat=None	UNBOUND
+npc	Trade	op3	fortis_shop_crafting	Artima	placed=1	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_spices	Spice Merchant	placed=1	cat=2000	UNBOUND
+npc	Trade	op3	fossil_mermaid_deepwater	Mairin	placed=1	cat=None	UNBOUND
+npc	Trade	op4	fossil_mineguard	Petrified Pete	placed=1	cat=None	UNBOUND
+npc	Trade	op3	fossil_shopkeeper	Fossil Collector	placed=1	cat=None	UNBOUND
+npc	Trade	op3	ga_mary_2op	Mary	placed=1	cat=None	UNBOUND
+npc	Trade	op3	hallowed_lobby_npc_3op	Mysterious Stranger	placed=1	cat=922	UNBOUND
+npc	Trade	op3	honest_jimmy	Honest Jimmy	placed=1	cat=None	UNBOUND
+npc	Trade	op3	islwyn_prif	Islwyn	placed=1	cat=None	UNBOUND
+npc	Trade	op3	league_tutor_normal	Leagues Tutor	placed=1	cat=922	UNBOUND
+npc	Trade	op3	lovakengj_thirus_post_diary	Thirus	placed=1	cat=None	UNBOUND
+npc	Trade	op3	lovakengj_thirus_pre_diary	Thirus	placed=1	cat=None	UNBOUND
+npc	Trade	op3	lumbridge_blacksmith	Feoras	placed=1	cat=None	UNBOUND
+npc	Trade	op3	mag_emelio_2op	Emelio	placed=1	cat=None	UNBOUND
+npc	Trade	op3	mguild_rewardseller	Belona	placed=1	cat=None	UNBOUND
+npc	Trade	op3	myq5_ivan_child_blisterwood_trade	Ivan Strom	placed=1	cat=None	UNBOUND
+npc	Trade	op3	myths_guild_cape_seller	Jack	placed=1	cat=None	UNBOUND
+npc	Trade	op3	prif_acorn_trader_spoken	Pennant	placed=1	cat=None	UNBOUND
+npc	Trade	op3	prif_citizen_amrod	Amrod	placed=1	cat=922	UNBOUND
+npc	Trade	op4	prif_sawmill_operator	Sawmill Operator	placed=1	cat=1377	UNBOUND
+npc	Trade	op3	sanguinesti_old_man_ral_2ops	Old Man Ral	placed=1	cat=539	UNBOUND
+npc	Trade	op3	scrambled_king	King	placed=1	cat=922	UNBOUND
+npc	Trade	op3	shayzien_barmaid	Sheryl	placed=1	cat=None	UNBOUND
+npc	Trade	op3	sote_islwyn_upass	Islwyn	placed=1	cat=None	UNBOUND
+npc	Trade	op3	star_trader_2op	Dusuri	placed=1	cat=922	UNBOUND
+npc	Trade	op4	tempoross_lobby_pool_watcher	Spirit Angler	placed=1	cat=922	UNBOUND
+npc	Trade	op3	tortugan_blunn_2ops	Elder Blunn	placed=1	cat=None	UNBOUND
+npc	Trade	op3	tortugan_coco_2ops	Elder Coco	placed=1	cat=None	UNBOUND
+npc	Trade	op3	tortugan_krill_2ops	Elder Krill	placed=1	cat=None	UNBOUND
+npc	Trade	op3	tortugan_strom_2ops	Elder Strom	placed=1	cat=None	UNBOUND
+npc	Trade	op3	tzhaar_merchant_cityequipment	TzHaar-Hur-Zal	placed=1	cat=431	UNBOUND
+npc	Trade	op3	tzhaar_merchant_cityoreandgem	TzHaar-Hur-Rin	placed=1	cat=431	UNBOUND
+npc	Trade	op3	tzhaar_merchant_equipment	TzHaar-Hur-Tel	placed=1	cat=431	UNBOUND
+npc	Trade	op3	tzhaar_merchant_oreandgem	TzHaar-Hur-Lek	placed=1	cat=431	UNBOUND
+npc	Trade	op3	aldarin_bartender	Bartender	placed=0	cat=922	UNBOUND
+npc	Trade	op3	aldarin_food_store	Faustus	placed=0	cat=None	UNBOUND
+npc	Trade	op3	aldarin_gem_store	Toci	placed=0	cat=None	UNBOUND
+npc	Trade	op3	aldarin_general_store	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	aldarin_wine_store	Antonius	placed=0	cat=None	UNBOUND
+npc	Trade	op3	armourmaking_wizard	Wizard Jalarast	placed=0	cat=None	UNBOUND
+npc	Trade	op3	auburn_axe_store	Lunami	placed=0	cat=None	UNBOUND
+npc	Trade	op4	auburn_sawmill_operator	Sawmill Operator	placed=0	cat=1377	UNBOUND
+npc	Trade	op3	auburn_staff_store	Sebamo	placed=0	cat=None	UNBOUND
+npc	Trade	op3	auburn_tanner	Chouani	placed=0	cat=None	UNBOUND
+npc	Trade	op3	baw_bea_3ops	Farmer Bea	placed=0	cat=922	UNBOUND
+npc	Trade	op3	cam_torum_bartender	Bartender	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_baker	Yarnio	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_blacksmith	Blacksmith	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_general	Shopkeeper	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_herbalist	Huito	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_jewellery	Conara	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_magic	Nahta	placed=0	cat=1967	UNBOUND
+npc	Trade	op3	cam_torum_shop_mining	Tizoro	placed=0	cat=1967	UNBOUND
+npc	Trade	op4	deadman_nigel_dmm	Nigel	placed=0	cat=None	UNBOUND
+npc	Trade	op3	deepfin_dwarf_brikka	Brikka	placed=0	cat=None	UNBOUND
+npc	Trade	op3	deepfin_dwarf_durrik_2op	Durrik	placed=0	cat=None	UNBOUND
+npc	Trade	op3	deepfin_dwarf_korgan	Korgan	placed=0	cat=None	UNBOUND
+npc	Trade	op3	dt2_vault_bandit_vis	Mysterious Bandit	placed=0	cat=None	UNBOUND
+npc	Trade	op3	ent_totems_intro_ranulph_2op	Ranulph	placed=0	cat=None	UNBOUND
+npc	Trade	op3	fortis_bartender_1	Bartender	placed=0	cat=922	UNBOUND
+npc	Trade	op3	fortis_bartender_2	Bartender	placed=0	cat=922	UNBOUND
+npc	Trade	op3	fortis_shop_baker	Baker	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_blacksmith	Blacksmith	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_farming	Agelus	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_food	Cobado	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_fur	Fur Merchant	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_gems	Gem Merchant	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_general_1	Shopkeeper	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_general_2	Shopkeeper	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_maces	Spike	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_seamstress_league	Floria	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_seamstress_normal	Floria	placed=0	cat=2000	UNBOUND
+npc	Trade	op3	fortis_shop_silk	Silk Merchant	placed=0	cat=2000	UNBOUND
+npc	Trade	op4	gim_boar_killer	Boar31337Killer	placed=0	cat=1587	UNBOUND
+npc	Trade	op4	gim_fisher	D3ad1i F15her	placed=0	cat=1587	UNBOUND
+npc	Trade	op3	gotr_reward_trader	Apprentice Felix	placed=0	cat=922	UNBOUND
+npc	Trade	op3	ics_little_carpenter_nospots	Carpenter	placed=0	cat=None	UNBOUND
+npc	Trade	op3	ics_little_embalmer_nospots	Embalmer	placed=0	cat=None	UNBOUND
+npc	Trade	op3	kastori_farming_trader	Ameyalli	placed=0	cat=None	UNBOUND
+npc	Trade	op3	kastori_fishing_trader	Sulisal	placed=0	cat=None	UNBOUND
+npc	Trade	op3	kastori_general_store	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	league_3_tutor	League Tutor	placed=0	cat=None	UNBOUND
+npc	Trade	op3	mistrock_mining_store	Necto	placed=0	cat=None	UNBOUND
+npc	Trade	op3	mistrock_shield_store	Ichta	placed=0	cat=None	UNBOUND
+npc	Trade	op3	myq6_efaritay_postquest_vis	Efaritay Hallow	placed=0	cat=None	UNBOUND
+npc	Trade	op3	myq6_veliaf_postquest_vis	Veliaf Hurtz	placed=0	cat=None	UNBOUND
+npc	Trade	op3	nemus_retreat_bartender	Bartender	placed=0	cat=922	UNBOUND
+npc	Trade	op3	pandemonium_fishmonger	Henderson	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_bartender	Bartender	placed=0	cat=922	UNBOUND
+npc	Trade	op3	port_roberts_cannonball_trader	Iron Bill	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_fish_trader	Gregory	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_fur_trader	Perdie	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_gem_trader	Eleanor	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_ore_trader	Delf	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_shopkeeper	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_silk_trader	Doria	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_silver_trader	Amos	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_spice_trader	Samir	placed=0	cat=None	UNBOUND
+npc	Trade	op3	port_roberts_veg_trader	Marla	placed=0	cat=None	UNBOUND
+npc	Trade	op3	pub_mistrock	Bartender	placed=0	cat=None	UNBOUND
+npc	Trade	op3	pvpa_repairman	Chris	placed=0	cat=None	UNBOUND
+npc	Trade	op3	quetzacalli_bartender	Bartender	placed=0	cat=922	UNBOUND
+npc	Trade	op3	quetzacalli_general_store	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	rat_boss_biologist_op2	Historian Aldo	placed=0	cat=922	UNBOUND
+npc	Trade	op3	sailing_shipyard_manager		placed=0	cat=922	UNBOUND
+npc	Trade	op3	sailing_shipyard_manager_vis	Shipwright Seb	placed=0	cat=922	UNBOUND
+npc	Trade	op3	salvager_overlook_general_store	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	salvager_overlook_platebody_store	Salius	placed=0	cat=None	UNBOUND
+npc	Trade	op3	sarim_wydin	Wydin	placed=0	cat=None	UNBOUND
+npc	Trade	op4	slayer_master_mortimer_vis	Mortimer	placed=0	cat=None	UNBOUND
+npc	Trade	op3	speedrunning_shop_3op	Eliza	placed=0	cat=922	UNBOUND
+npc	Trade	op3	stonecutter_stonemason	Metla	placed=0	cat=None	UNBOUND
+npc	Trade	op3	sunset_coast_fishing_shop	Picaria	placed=0	cat=None	UNBOUND
+npc	Trade	op3	sunset_coast_general_store	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	sunset_coast_helmet_shop	Thurid	placed=0	cat=None	UNBOUND
+npc	Trade	op3	tal_teklan_archery_trader	Arcuani	placed=0	cat=None	UNBOUND
+npc	Trade	op3	tal_teklan_dye_trader	Xochitl	placed=0	cat=None	UNBOUND
+npc	Trade	op3	tal_teklan_general_store	Shopkeeper	placed=0	cat=None	UNBOUND
+npc	Trade	op3	tal_teklan_rune_trader	Teicuh	placed=0	cat=None	UNBOUND
+npc	Trade	op3	tortugan_mag_2ops	Mag	placed=0	cat=None	UNBOUND
+npc	Trade	op3	tortugan_reggle_2ops	Elder Reggle	placed=0	cat=None	UNBOUND
+npc	Trade	op5	wom_fakeplayer1	Purepker895	placed=0	cat=None	UNBOUND
+npc	Trade	op5	wom_fakeplayer2	Qutiedoll	placed=0	cat=None	UNBOUND
+npc	Trade	op5	wom_fakeplayer3	1337sp34kr	placed=0	cat=None	UNBOUND
+npc	Trade	op5	wom_fakeplayer4	Elfinlocks	placed=0	cat=None	UNBOUND
+npc	Trade	op5	wom_fakeplayer5	Cool Mom227	placed=0	cat=None	UNBOUND
+npc	Trade	op3	wom_olivia	Olivia	placed=0	cat=None	UNBOUND
+npc	Trade	op3	wyrmscraig_clothier	Declan	placed=0	cat=None	UNBOUND
+npc	Trade	op3	wyrmscraig_shop_keeper	Mr Supplies Jnr	placed=0	cat=None	UNBOUND
+loc	Use	op1	pollbooth_brown_standard	Poll booth	placed=32	cat=761	UNBOUND
+loc	Use	op1	pollbooth_brown_highlight	Poll booth	placed=31	cat=761	UNBOUND
+loc	Use	op1	clanwars_teleporter_broken	Mystic symbol	placed=16	cat=753	UNBOUND
+loc	Use	op1	clanwars_viewing_start_greyrock	Viewing orb	placed=14	cat=756	UNBOUND
+loc	Use	op1	pollbooth_grey_highlight	Poll booth	placed=11	cat=761	UNBOUND
+loc	Use	op1	pollbooth_grey_standard	Poll booth	placed=11	cat=761	UNBOUND
+loc	Use	op1	pollbooth_red_highlight	Poll booth	placed=11	cat=761	UNBOUND
+loc	Use	op1	pollbooth_red_standard	Poll booth	placed=11	cat=761	UNBOUND
+loc	Use	op1	pollbooth_blue_highlight	Poll booth	placed=10	cat=761	UNBOUND
+loc	Use	op1	pollbooth_blue_standard	Poll booth	placed=10	cat=761	UNBOUND
+loc	Use	op1	zep_basket	Basket	placed=9	cat=None	UNBOUND
+loc	Use	op1	clanwars_viewing_start_brownstone	Viewing orb	placed=8	cat=756	UNBOUND
+loc	Use	op1	clanwars_viewing_start_darkrock	Viewing orb	placed=8	cat=756	UNBOUND
+loc	Use	op1	fris_bank_chest_open	Bank chest	placed=8	cat=237	UNBOUND
+loc	Use	op1	dt2_lassar_teleporter_active	Teleporter	placed=7	cat=1820	UNBOUND
+loc	Use	op1	fairy_chest_bank	Bank chest	placed=7	cat=237	UNBOUND
+loc	Use	op1	mm_desk_bankchest	Bank chest	placed=6	cat=237	UNBOUND
+loc	Use	op1	lovakengj_bank_chest_orange	Bank chest	placed=5	cat=237	UNBOUND
+loc	Use	op1	cata_boss_exit_portal	Portal	placed=4	cat=None	UNBOUND
+loc	Use	op1	clanwars_viewing_start_elfwood	Viewing orb	placed=4	cat=756	UNBOUND
+loc	Use	op1	hundred_exit_portal	Portal	placed=4	cat=None	UNBOUND
+loc	Use	op1	pollbooth_greyframe_standard	Poll booth	placed=4	cat=761	UNBOUND
+loc	Use	op1	pollbooth_swamp_highlight	Poll booth	placed=4	cat=761	UNBOUND
+loc	Use	op1	pollbooth_swamp_standard	Poll booth	placed=4	cat=761	UNBOUND
+loc	Use	op1	wcguild_bankchest	Bank chest	placed=4	cat=237	UNBOUND
+loc	Use	op1	champions_bankchest	Bank chest	placed=3	cat=237	UNBOUND
+loc	Use	op1	fossil_magic_mushtree_trunk3	Magic Mushtree	placed=3	cat=1156	UNBOUND
+loc	Use	op1	pollbooth_greyframe_highlight	Poll booth	placed=3	cat=761	UNBOUND
+loc	Use	op1	tempoross_water_pump	Water pump	placed=3	cat=1508	UNBOUND
+loc	Use	op1	wilderness_gwd_crevice	Crevice	placed=3	cat=None	UNBOUND
+loc	Use	op1	barbassault_bank_chest	Bank chest	placed=2	cat=237	UNBOUND
+loc	Use	op1	bh_bankchest	Bank chest	placed=2	cat=237	UNBOUND
+loc	Use	op1	clancup_portal_from_battlearea	Exit portal	placed=2	cat=None	UNBOUND
+loc	Use	op1	clanwars_viewing_start_swamp	Viewing orb	placed=2	cat=756	UNBOUND
+loc	Use	op1	forester_forcewall	Exit portal	placed=2	cat=None	UNBOUND
+loc	Use	op1	fossil_cleaning_bench_built	Fossil cleaning bench	placed=2	cat=None	UNBOUND
+loc	Use	op1	pollbooth_sanguine_highlight	Poll booth	placed=2	cat=761	UNBOUND
+loc	Use	op1	pollbooth_sanguine_standard	Poll booth	placed=2	cat=761	UNBOUND
+loc	Use	op1	pollbooth_tzhaar_highlight	Poll booth	placed=2	cat=761	UNBOUND
+loc	Use	op1	pollbooth_tzhaar_standard	Poll booth	placed=2	cat=761	UNBOUND
+loc	Use	op1	pvpa_battlearea_spectatorportal	Portal	placed=2	cat=None	UNBOUND
+loc	Use	op1	pvpa_lobby_supplies_chest	Supplies	placed=2	cat=1647	UNBOUND
+loc	Use	op1	pvpa_stagingarea_supplies_chest	Staging area supplies	placed=2	cat=1646	UNBOUND
+loc	Use	op1	soul_wars_bankchest	Bank chest	placed=2	cat=237	UNBOUND
+loc	Use	op1	tut2_bankbooth	Bank booth	placed=2	cat=684	UNBOUND
+loc	Use	op1	tzhaar_bank_chest	Bank chest	placed=2	cat=237	UNBOUND
+loc	Use	op1	wilderness_gwd_crevice2	Crevice	placed=2	cat=None	UNBOUND
+loc	Use	op1	zep_basket_entrana	Basket	placed=2	cat=None	UNBOUND
+loc	Use	op1	100_portal_chicken	Portal	placed=1	cat=None	UNBOUND
+loc	Use	op1	amenity_potterywheel_built	Potter's wheel	placed=1	cat=None	UNBOUND
+loc	Use	op1	bh_coffer_chest	Coffer	placed=1	cat=None	UNBOUND
+loc	Use	op1	bim_ruins_bankchest	Bank chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	blast_furnace_automata_coffer_empty	Coffer	placed=1	cat=None	UNBOUND
+loc	Use	op1	blast_furnace_automata_coffer_full	Coffer	placed=1	cat=None	UNBOUND
+loc	Use	op1	br_coffer	Coffer	placed=1	cat=None	UNBOUND
+loc	Use	op1	br_loadout_customiser_open	Supply chest	placed=1	cat=None	UNBOUND
+loc	Use	op1	brimhaven_backdoor_exit	Crevice	placed=1	cat=None	UNBOUND
+loc	Use	op1	brimstone_bankchest	Bank chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	chest_alchemist01_open01	Bank Chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	clan_hall_storage	Clan Coffer	placed=1	cat=1548	UNBOUND
+loc	Use	op1	colosseum_bank	Bank chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	death_office_exitportal	Portal	placed=1	cat=None	UNBOUND
+loc	Use	op1	diary_guild_bankchest	Bank chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	dt2_hideout_entry_vis	Portal	placed=1	cat=None	UNBOUND
+loc	Use	op1	dt2_hideout_exit	Portal	placed=1	cat=None	UNBOUND
+loc	Use	op1	easter25_juice_press	Juice press	placed=1	cat=None	UNBOUND
+loc	Use	op1	fairy_mushroom_ring	Fairy ring	placed=1	cat=None	UNBOUND
+loc	Use	op1	fairy_mushroom_ring3	Fairy ring	placed=1	cat=None	UNBOUND
+loc	Use	op1	fossil_bank_chest_built	Bank chest	placed=1	cat=None	UNBOUND
+loc	Use	op1	fossil_hopper	Hopper	placed=1	cat=None	UNBOUND
+loc	Use	op1	fossil_magic_mushtree_trunk1	Magic Mushtree	placed=1	cat=1156	UNBOUND
+loc	Use	op1	fossil_volcano_bank_chest	Bank chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	fossil_washed_up_chest	Bank Chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	gotr_bankchest	Bank Chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	mimic_door_light	Keyhole	placed=1	cat=None	UNBOUND
+loc	Use	op1	peng_base_door_button	Big Button	placed=1	cat=None	UNBOUND
+loc	Use	op1	pmoon_entry_statue_blood	Statue	placed=1	cat=None	UNBOUND
+loc	Use	op1	pmoon_entry_statue_blue	Statue	placed=1	cat=None	UNBOUND
+loc	Use	op1	pmoon_entry_statue_eclipse	Statue	placed=1	cat=None	UNBOUND
+loc	Use	op1	pog_gnome_machine_03	Yewnock's exchanger	placed=1	cat=None	UNBOUND
+loc	Use	op1	pollbooth_brimstone_highlight	Poll booth	placed=1	cat=761	UNBOUND
+loc	Use	op1	pollbooth_brimstone_standard	Poll booth	placed=1	cat=761	UNBOUND
+loc	Use	op1	pvpa_stagingarea_exit	Staging area steps	placed=1	cat=None	UNBOUND
+loc	Use	op1	pvpa_stagingarea_exit02	Staging area steps	placed=1	cat=None	UNBOUND
+loc	Use	op1	rd_portal_room1_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	rd_portal_room2_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	rd_portal_room3_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	rd_portal_room4_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	rd_portal_room5_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	rd_portal_room6_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	rd_portal_room7_exit	Portal	placed=1	cat=1002	UNBOUND
+loc	Use	op1	scar_coffer	Coffer	placed=1	cat=None	UNBOUND
+loc	Use	op1	slayer_cave_exit_left	Tunnel	placed=1	cat=740	UNBOUND
+loc	Use	op1	slayer_cave_exit_right	Tunnel	placed=1	cat=740	UNBOUND
+loc	Use	op1	slayer_cave_passage_dark	Crevice	placed=1	cat=None	UNBOUND
+loc	Use	op1	sote_library_exit	Portal	placed=1	cat=None	UNBOUND
+loc	Use	op1	tapoyauik_main_entrance_op	Lift Platform	placed=1	cat=None	UNBOUND
+loc	Use	op1	tapoyauik_main_exit_op	Lift Platform	placed=1	cat=None	UNBOUND
+loc	Use	op1	tempoross_lobby_bank_chest	Bank chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	tfa_lobby_bankchest_open	Bank Chest	placed=1	cat=237	UNBOUND
+loc	Use	op1	tournament_clanwars_tempportal_jadfest	Handy portal	placed=1	cat=None	UNBOUND
+loc	Use	op1	tut2_furnace	Furnace	placed=1	cat=None	UNBOUND
+loc	Use	op1	wyrmscraig_bank_chest_built	Bank chest	placed=1	cat=None	UNBOUND
+loc	Use	op1	astraltemple_exit_portal	Portal	placed=0	cat=None	UNBOUND
+loc	Use	op1	chest_alchemist01_closed01	Bank Chest	placed=0	cat=237	UNBOUND
+loc	Use	op1	clanwars_teleporter_active	Mystic symbol	placed=0	cat=753	UNBOUND
+loc	Use	op1	dt2_lassar_revitalising_idol_shadow	Revitalising Idol	placed=0	cat=None	UNBOUND
+loc	Use	op1	dt2_lassar_shadow_puddle_active	Puddle	placed=0	cat=None	UNBOUND
+loc	Use	op1	fairy_mushroom_ring2	Fairy ring	placed=0	cat=None	UNBOUND
+loc	Use	op1	fossil_magic_mushtree_trunk2	Magic Mushtree	placed=0	cat=1156	UNBOUND
+loc	Use	op1	lovakengj_bank_chest_grey	Bank chest	placed=0	cat=237	UNBOUND
+loc	Use	op1	peng_cliffwall_chasm	Chasm	placed=0	cat=None	UNBOUND
+loc	Use	op2	ropepullthingy	Winch	placed=0	cat=None	UNBOUND
+loc	Use	op2	ropepullthingy2	Winch bucket	placed=0	cat=None	UNBOUND
+loc	Use	op1	telescope	Telescope	placed=0	cat=None	UNBOUND
+loc	Use	op1	tournament_castlewars_to_clanwars	Clan Wars portal	placed=0	cat=None	UNBOUND
+loc	Use	op1	tournament_clanwars_tempportal_hub	Handy portal	placed=0	cat=None	UNBOUND

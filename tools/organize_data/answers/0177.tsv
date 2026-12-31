@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	1441	cavewall_top_white	general	cave.loc	medium	cave wall piece in many areas
+obj	13628	zeah_graceful_hood_hosidius_worn	skill_agility	graceful.obj	medium	graceful set; agility reward
+loc	4930	cavewall_tunnel_cart	general	cave.loc	medium	cave wall piece in many areas
+loc	4929	cavewall_tunnel_track	general	cave.loc	medium	cave wall piece in many areas
+loc	1419	cavewall_waterface1	general	cave.loc	medium	cave wall piece in many areas
+loc	1477	cavewalltunnel	general	cave.loc	medium	cave wall piece in many areas
+loc	1478	cavewalltunnel_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	9976	cavewalltunnel_to_temple_blocked	general	cave.loc	medium	cave wall piece in many areas
+loc	7127	cba_trophy_2013	minigames/minigame_clancup	clancup.loc	medium	Clan Cup trophy
+loc	39890	cc_mahogany_homes_sign	skill_construction	mahogany_homes.loc	medium	mahogany homes; construction
+loc	705	ceilingweb	general	web.loc	medium	web scenery in many areas
+loc	33716	celastrus_tree_fullygrown_dead	skill_farming	farming.loc	high	farming tree patch state
+loc	33710	celastrus_tree_fullygrown_diseased	skill_farming	farming.loc	high	farming tree patch state
+loc	51580	chain_imcando01_brazier01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam torum
+loc	2777	chain_shop_icon	general	shop_icon.loc	medium	shop icon in several areas
+loc	1088	chair	general	chair.loc	medium	generic chair in many areas
+loc	1093	chair3	general	chair.loc	medium	generic chair in many areas
+loc	1094	chair4	general	chair.loc	medium	generic chair in many areas
+loc	55076	chair_aldarin01_bench01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+loc	55078	chair_aldarin01_stone01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+loc	55077	chair_aldarin01_wood01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+loc	52454	chair_civitas01_bench01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+loc	52456	chair_civitas01_stone01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+npc	1066	soulbane_fear_reaper	quests/quest_soulsbane	quest_soulsbane.npc	high	soulsbane script; real data
+loc	52455	chair_civitas01_wood01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+loc	57210	chair_civitas01_wood01_orange01	areas/area_varlamore	varlamore.loc	medium	stem aldarin/civitas; varlamore
+loc	1115	chair_dark	general	chair.loc	medium	generic chair in many areas
+loc	51523	chair_hairdresser01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam torum
+loc	51529	chair_imcando01_basic01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam torum
+loc	51530	chair_imcando01_posh01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam torum
+loc	48161	chair_lassar01_default01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar
+loc	47917	chair_lassar01_default01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar
+loc	5614	chair_redseat	general	chair.loc	medium	generic chair in many areas
+loc	61027	chair_sangvesti01_broken01	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61028	chair_sangvesti01_broken02	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61029	chair_sangvesti01_broken02_2x2	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	60939	chair_sangvesti01_default01	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	60940	chair_sangvesti01_default02	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61799	chair_sangvesti_interactable_1	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium only
+loc	61800	chair_sangvesti_interactable_2	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium only
+loc	61801	chair_sangvesti_interactable_3	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium only
+loc	61802	chair_sangvesti_interactable_4	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium only
+loc	61803	chair_sangvesti_interactable_5	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium only
+loc	10563	champions_banner_earthwarrior	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10564	champions_banner_earthwarrior_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10565	champions_banner_ghoul	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10566	champions_banner_ghoul_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10567	champions_banner_giant	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10568	champions_banner_giant_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10569	champions_banner_goblin	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10570	champions_banner_goblin_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10571	champions_banner_hobgoblin	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10572	champions_banner_hobgoblin_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10573	champions_banner_imp	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10574	champions_banner_imp_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10575	champions_banner_jogre	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10576	champions_banner_jogre_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10577	champions_banner_lesserdemon	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10578	champions_banner_lesserdemon_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10579	champions_banner_skeleton	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10580	champions_banner_skeleton_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10581	champions_banner_zombie	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10582	champions_banner_zombie_vis	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10544	champions_dwarf_flag_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10543	champions_dwarf_flag_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10546	champions_elf_flag_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10545	champions_elf_flag_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10548	champions_gnome_flag_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10547	champions_gnome_flag_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	62412	champions_guild_stepstone	skill_agility	skill_agility.loc	medium	agility stepping stone enum
+loc	62413	champions_guild_stepstone_noop	skill_agility	skill_agility.loc	medium	agility stepping stone enum
+loc	10542	champions_human_flag_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10541	champions_human_flag_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10561	champions_human_throne	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10538	champions_pit_1	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10539	champions_pit_2	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10540	champions_pit_5	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10532	champions_pit_wall	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10533	champions_railing	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10534	champions_railing_end_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10535	champions_railing_end_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10536	champions_railing_filler	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10537	champions_railing_filler2	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	22456	champions_rewardchest_closed	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	31944	champions_rewardchest_open	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	31945	champions_rewardchest	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10555	champions_statue	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10552	champions_tzhaar_flag_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10551	champions_tzhaar_flag_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10531	champions_wall	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10550	champions_werewolf_flag_l	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	10549	champions_werewolf_flag_r	quests/quest_championschallenge	quest_championschallenge.loc	high	stem champions_; arena 49_152
+loc	209	chandalier	areas/area_taverly	taverly.loc	high	placed taverly high
+loc	1571	metalgateopenl	doors	doors.loc	medium	gate pair in doors; many scripts
+loc	26765	chaos_fanatic_rift	bosses/boss_wilderness_singles	bosses.loc	medium	chaos fanatic rift
+loc	31581	chaos_temple_table	areas/area_taverly	taverly.loc	low	placed 45_54 taverly
+loc	14837	charcoal_maker_1	areas/area_hosidius	hosidius.loc	medium	placed hosidius; charcoal furnace
+loc	14838	charcoal_maker_2	areas/area_hosidius	hosidius.loc	medium	placed hosidius; charcoal furnace
+loc	27107	charcoal_maker_empty	areas/area_hosidius	hosidius.loc	medium	placed hosidius; charcoal furnace
+loc	27109	charcoal_maker_burning	areas/area_hosidius	hosidius.loc	medium	placed hosidius; charcoal furnace
+loc	27110	charcoal_maker_finished	areas/area_hosidius	hosidius.loc	medium	placed hosidius; charcoal furnace
+loc	27108	charcoal_maker_logs	areas/area_hosidius	hosidius.loc	medium	placed hosidius; charcoal furnace
+loc	21767	charred_skele_01	general	charred_skeleton.loc	medium	scenery in several areas
+loc	21768	charred_skele_02	general	charred_skeleton.loc	medium	scenery in several areas
+loc	21769	charred_skele_03	general	charred_skeleton.loc	medium	scenery in several areas
+loc	21770	charred_skele_04	general	charred_skeleton.loc	medium	scenery in several areas
+loc	56368	chasm_anvil	skill_smithing	smithing.loc	high	anvil
+loc	42947	chasm_snow1	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42950	chasm_snow2	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42948	chasm_snow1_symboll	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42949	chasm_snow1_symbolr	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42951	chasm_snow3_left	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42952	chasm_snow3_left_fade	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42953	chasm_snow4_right	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42954	chasm_snow4_right_fade	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42955	chasm_snowq_left	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42956	chasm_snowq_left_fade	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	8363	spirit_tree_diseased_6	skill_farming	farming.loc	high	farming patch state
+loc	42959	chasm_snowr	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42957	chasm_snoww_right	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	42958	chasm_snoww_right_fade	areas/area_godwars	godwars.loc	medium	placed godwars only
+loc	61016	chest_sangvesti01_default01	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61021	chest_sangvesti01_default01_2x2	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61571	chest_sangvesti01_default01_2x2_darkmeyer	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61570	chest_sangvesti01_default01_darkmeyer	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61019	chest_sangvesti01_default01_offset_e	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61017	chest_sangvesti01_default01_offset_n	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61018	chest_sangvesti01_default01_offset_s	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	61020	chest_sangvesti01_default01_offset_w	general	sangvesti.loc	medium	vampyre decor kit in several areas
+loc	51347	chest_sun01_open01	quests/quest_perilousmoons	quest_perilousmoons.loc	medium	Lunar chest; moons
+loc	51346	chest_sun01_default01	quests/quest_perilousmoons	quest_perilousmoons.loc	medium	Lunar chest; moons
+loc	48177	chest_wooden02_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar
+loc	47933	chest_wooden02_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar
+loc	54672	chest_zema01_closed	stay	-	high	unplaced or generic chest; no owner
+loc	34941	chestclosed_noop	stay	-	high	unplaced or generic chest; no owner
+loc	34942	chestclosedgold_noop	stay	-	high	unplaced or generic chest; no owner
+loc	2995	chestlocked	areas/area_miscellania	miscellania.loc	medium	placed miscellania only
+loc	2996	chestlockedgold	stay	-	high	unplaced or generic chest; no owner
+loc	5571	chicken_coop_empty	general	chicken_coop.loc	medium	coops in two areas
+loc	52822	chicken_coop_2	general	chicken_coop.loc	medium	coops in two areas
+loc	5572	chicken_coop_bare	general	chicken_coop.loc	medium	coops in two areas
+loc	5573	chicken_coop_bare2	general	chicken_coop.loc	medium	coops in two areas
+loc	12257	chickenquest_black_dragon_egg	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12258	chickenquest_dragonfire	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12256	chickenquest_evil_chicken_nest	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12259	chickenquest_evil_chicken_nest_sans_eggs	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12243	chickenquest_skeleton_1	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12244	chickenquest_skeleton_2	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12245	chickenquest_skeleton_3	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12246	chickenquest_skeleton_4	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12247	chickenquest_skeleton_5	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12248	chickenquest_skeleton_6	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12239	chickenquest_vanilla_plant	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12249	chickenquest_war_bones1	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12250	chickenquest_war_bones2	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12251	chickenquest_war_bones3	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	12252	chickenquest_war_bones4	quests/quest_chickenquest	quest_chickenquest.loc	medium	stem chickenquest_
+loc	60012	chinchompa_island_cauldron	stay	-	medium	square unnamed
+loc	60013	chinchompa_island_cushion	stay	-	medium	square unnamed
+loc	47501	chisel	general	chisel.loc	medium	used by many skills and quests
+loc	59751	chum_spreader_2x5a	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59752	chum_spreader_2x5b	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59753	chum_spreader_3x8a	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59754	chum_spreader_3x8b	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59743	chum_station_2x5a	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59744	chum_station_2x5b	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	8253	jute_1_dead	skill_farming	farming.loc	high	farming patch state
+loc	59745	chum_station_3x8a	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59746	chum_station_3x8b	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59747	chum_station_advanced_2x5a	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59748	chum_station_advanced_2x5b	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59749	chum_station_advanced_3x8a	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	59750	chum_station_advanced_3x8b	sailing	sailing.loc	high	sailing boat facility dbrows
+loc	6967	church_streaminglight	general	church.loc	medium	church scenery in several areas
+loc	6968	church_streaminglightl	general	church.loc	medium	church scenery in several areas
+loc	1846	churchwindow	general	church.loc	medium	church scenery in several areas
+loc	52394	civitas_bird_bath	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52683	civitas_boat01_fishing01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52684	civitas_boat01_fishing02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52685	civitas_boat01_fishing03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52488	civitas_colosseum_brazier01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52489	civitas_colosseum_brazier02	minigames/minigame_colosseum	colosseum.loc	medium	placed colosseum only
+loc	52645	civitas_combat_dummy	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52570	civitas_death_entrance	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52435	civitas_decorative01_shield01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52438	civitas_decorative01_shield02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	4623	board_game_stairs_base2	minigames/game_gamesroom/general	boardgames.loc	medium	lostcity boardgames; family stairs_base
+loc	52439	civitas_display_guard01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52440	civitas_display_guard02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52441	civitas_display_guard03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52442	civitas_display_guard04	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52443	civitas_display_guard05	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52444	civitas_display_guard06	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52445	civitas_display_guard07	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52446	civitas_display_guard08	minigames/minigame_colosseum	colosseum.loc	medium	placed colosseum only
+loc	52515	civitas_dugupsoil01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52516	civitas_dugupsoil02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52517	civitas_dugupsoil03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52518	civitas_dugupsoil04	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52519	civitas_dugupsoil05	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52520	civitas_dugupsoil06	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52447	civitas_fountain01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52615	civitas_ladder_noop	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52697	civitas_museum_display_armour	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52696	civitas_museum_display_cape	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52695	civitas_museum_display_crown	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52698	civitas_museum_display_dagger01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52699	civitas_museum_display_dagger02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52700	civitas_museum_display_dagger03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52691	civitas_museum_display_empty_1x1	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52692	civitas_museum_display_empty_2x2	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52705	civitas_museum_display_imafore_history	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52704	civitas_museum_display_kourend_history	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52701	civitas_museum_display_kourend_shield	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52708	civitas_museum_display_perilous_moons	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52694	civitas_museum_display_quiver	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52703	civitas_museum_display_ralos01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52702	civitas_museum_display_scroll	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52707	civitas_museum_display_storm_titan	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52706	civitas_museum_display_tempestus	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52709	civitas_museum_display_wyrm_fang	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52714	civitas_museum_statue_atlazora	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52711	civitas_museum_statue_dizana	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52713	civitas_museum_statue_marhuitz	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52716	civitas_museum_statue_maximus	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52715	civitas_museum_statue_quoatlos	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52710	civitas_museum_statue_taur	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52712	civitas_museum_statue_xerna	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52793	civitas_palace_door_l	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52794	civitas_palace_door_r	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52796	civitas_palace_flatskew_corn_lvl1	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52795	civitas_palace_flatskew_lvl1	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52791	civitas_palace_large_bed	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52782	civitas_palace_wallkit01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52783	civitas_palace_wallkit02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52784	civitas_palace_wallkit03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52787	civitas_palace_wallkit01_fountain	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52788	civitas_palace_wallkit01_fountain_spout	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52789	civitas_palace_wallkit01_hangar01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52790	civitas_palace_wallkit01_hangar02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52785	civitas_palace_wallkit03_join01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52786	civitas_palace_wallkit03_join01_m	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52792	civitas_palace_wardrobe01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	56156	civitas_poh_wall_corner	skill_construction	poh.loc	medium	player house wall style
+loc	56155	civitas_poh_wall_default	skill_construction	poh.loc	medium	player house wall style
+loc	52509	civitas_potted01_fan01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52510	civitas_potted01_fan02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52511	civitas_potted01_fan03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52512	civitas_potted01_fan04	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	57211	civitas_potted01_fan02_fallen	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52402	civitas_pottery01_plant01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52403	civitas_pottery01_plant02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52404	civitas_pottery01_plant03	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52415	civitas_shelf01_books01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	52416	civitas_shelf01_books02	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore
+loc	57200	civitas_shelf01_books01_alt01	areas/area_varlamore	varlamore.loc	medium	stem civitas_; varlamore

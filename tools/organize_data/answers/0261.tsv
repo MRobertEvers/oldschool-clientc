@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	34679	osb6_display_justiciar_a	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34680	osb6_display_justiciar_b	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34683	osb6_display_mobile	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34681	osb6_display_myarm	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34682	osb6_display_myarm_fire	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34678	osb6_display_tob	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34677	osb6_display_verzik	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34687	osb6_displaya_bryo	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34686	osb6_shield_display	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	37726	osb_bday_banner_small	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	37955	tut2_combat_ladder	tutorial	tutorial.loc	medium	stem tut2; tutorial island
+loc	11953	osman_garden_inviswall_autumn	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	11951	osman_garden_inviswall_spring	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	11952	osman_garden_inviswall_summer	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	11954	osman_garden_inviswall_winter	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	4981	osman_herb_patch_autumn	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	4979	osman_herb_patch_spring	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	4980	osman_herb_patch_summer	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	4982	osman_herb_patch_winter	skill_thieving	thieving.loc	medium	Sorceress garden seasons; thieving
+loc	44105	outcrop_desert_rock1x1	areas/area_desert	desert.loc	high	placed desert; stem desert
+loc	44106	outcrop_desert_rock1x102	areas/area_desert	desert.loc	high	placed desert; stem desert
+loc	44107	outcrop_desert_rock1x103	areas/area_desert	desert.loc	high	placed desert; stem desert
+loc	44108	outcrop_desert_rock1x104	areas/area_desert	desert.loc	high	placed desert; stem desert
+obj	28545	deadman_blighted_scythe_of_vitur_uncharged	minigames/minigame_deadman	deadman.obj	medium	stem deadman_
+loc	44109	outcrop_desert_rock2x2	areas/area_desert	desert.loc	high	placed desert; stem desert
+loc	44110	outcrop_desert_rock2x202	areas/area_desert	desert.loc	high	placed desert; stem desert
+loc	2021	overhanging_tree2_waterfall_quest	quests/quest_waterfall	waterfall.loc	medium	stem waterfall_quest
+loc	55100	overlook_general_shelf	shop/salvager_overlook	salvager_overlook.loc	medium	Salvager Overlook shop shelves
+loc	55101	overlook_general_shelf2	shop/salvager_overlook	salvager_overlook.loc	medium	Salvager Overlook shop shelves
+loc	55103	overlook_general_shelf3	shop/salvager_overlook	salvager_overlook.loc	medium	Salvager Overlook shop shelves
+loc	55104	overlook_general_shelf4	shop/salvager_overlook	salvager_overlook.loc	medium	Salvager Overlook shop shelves
+loc	55102	overlook_general_shelf2_offset	shop/salvager_overlook	salvager_overlook.loc	medium	Salvager Overlook shop shelves
+loc	55105	overlook_general_shelf4_offset	shop/salvager_overlook	salvager_overlook.loc	medium	Salvager Overlook shop shelves
+loc	27057	overseer	stay	-	medium	unnamed; port task use only
+loc	1904	paintedbrickwall_1	general	painted_brick_wall.loc	medium	wall kit in several areas
+loc	1905	paintedbrickwall_2	general	painted_brick_wall.loc	medium	wall kit in several areas
+loc	892	painting2_elf	general	painting.loc	medium	paintings in several areas
+loc	890	painting2_king	general	painting.loc	medium	paintings in several areas
+loc	891	painting2_landscape	general	painting.loc	medium	paintings in several areas
+loc	895	painting3_elf	general	painting.loc	medium	paintings in several areas
+loc	893	painting3_king	general	painting.loc	medium	paintings in several areas
+loc	894	painting3_landscape	general	painting.loc	medium	paintings in several areas
+loc	61373	painting_drakan01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61374	painting_drakan02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61375	painting_drakan03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61376	painting_drakan04	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61377	painting_drakan05	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61378	painting_drakan06	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61379	painting_drakan07	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	61380	painting_drakan08	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan paintings
+loc	889	painting_elf	general	painting.loc	medium	paintings in several areas
+loc	887	painting_king	general	painting.loc	medium	paintings in several areas
+loc	888	painting_landscape	general	painting.loc	medium	paintings in several areas
+loc	60565	painting_scrongly01	stay	-	medium	single placement, no evidence
+loc	1311	palm	skill_woodcutting	woodcutting.loc	medium	palm trees; bird nest loot
+loc	1312	palm2	skill_woodcutting	woodcutting.loc	medium	palm trees; bird nest loot
+loc	58541	palm_update01	skill_woodcutting	woodcutting.loc	medium	palm trees; bird nest loot
+loc	58542	palm_update02	skill_woodcutting	woodcutting.loc	medium	palm trees; bird nest loot
+loc	58543	palm_update03	skill_woodcutting	woodcutting.loc	medium	palm trees; bird nest loot
+loc	58054	pandemonium_bar_01a_shiphull	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58055	pandemonium_bar_01a_shiphull_mirror	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58056	pandemonium_bar_01a_window	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58058	pandemonium_bar_01c	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58071	pandemonium_bar_floor_broken01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58072	pandemonium_bar_floor_rug01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58085	pandemonium_bar_roof	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58086	pandemonium_bar_roof_support01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58087	pandemonium_bar_roof_support02	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58073	pandemonium_bar_stool01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58074	pandemonium_bar_stool02	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58075	pandemonium_bar_stool03	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58076	pandemonium_bar_stool04	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58077	pandemonium_bar_stool05	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58061	pandemonium_bar_window_long	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58081	pandemonium_barshelf_empty	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58082	pandemonium_barshelf_full1	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58083	pandemonium_barshelf_full2	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58040	pandemonium_beer_store_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58079	pandemonium_cabinet_shark	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58092	pandemonium_cave_entrance	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58093	pandemonium_cave_exit	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58038	pandemonium_chest_closed	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58066	pandemonium_door_double_l_open_noop	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58068	pandemonium_door_double_l_open_noop_alt	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58067	pandemonium_door_double_r_open_noop	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58069	pandemonium_door_double_r_open_noop_alt	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58070	pandemonium_door_open_noop	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58078	pandemonium_drawers01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58043	pandemonium_dungeonentrance_icon_clickable	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58026	pandemonium_fishing_stall	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58041	pandemonium_fishing_store_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58028	pandemonium_ladder_up_inactive	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58046	pandemonium_ledger_table_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58030	pandemonium_pier	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+obj	13340	skillcape_agility_worn	skill_agility	agility.obj	medium	agility cape; agility scripts
+loc	58033	pandemonium_pier_anvil_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58032	pandemonium_pier_bank_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58034	pandemonium_pier_furnace_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58035	pandemonium_pier_mining_shop_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58036	pandemonium_pier_pub_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58037	pandemonium_pier_range_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58031	pandemonium_pier_shipwright_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58091	pandemonium_pier_support_corner_outside	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+npc	9037	crystal_hunllef_magic_hm	minigames/minigame_gauntlet	gauntlet.npc	high	gauntlet scripts; hunllef
+loc	58088	pandemonium_pier_support_pillar	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58089	pandemonium_pier_support_straight01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58090	pandemonium_pier_support_straight02	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58044	pandemonium_port_task_board_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58048	pandemonium_registrar_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58045	pandemonium_salvaging_station_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58047	pandemonium_shipwright_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58084	pandemonium_table_parrot01	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	58042	pandemonium_water_source_icon	quests/quest_pandemonium	pandemonium.loc	medium	stem pandemonium_ port scenery
+loc	23276	pater_ramble_sign	areas/area_paterdomus	paterdomus.loc	medium	stem pater; temple square
+loc	23278	pater_ramble_sign_multi	areas/area_paterdomus	paterdomus.loc	medium	stem pater; temple square
+loc	9320	pattern_carpet_corner1	stay	-	medium	no refs; single square
+loc	9321	pattern_carpet_corner2	stay	-	medium	no refs; single square
+loc	9322	pattern_carpet_corner3	stay	-	medium	no refs; single square
+loc	9323	pattern_carpet_corner4	stay	-	medium	no refs; single square
+loc	9328	pattern_coat_rack	stay	-	medium	no refs; single square
+loc	9330	pattern_drawers	stay	-	medium	no refs; single square
+loc	9331	pattern_drawers_books	stay	-	medium	no refs; single square
+loc	9335	pattern_empty_desk	stay	-	medium	no refs; single square
+loc	9332	pattern_rat_wheel	stay	-	medium	no refs; single square
+loc	9333	pattern_rocking_horse	stay	-	medium	no refs; single square
+loc	9324	pattern_toys_corner	stay	-	medium	no refs; single square
+loc	9334	pattern_wall_blk	stay	-	medium	no refs; single square
+loc	9325	pattern_wall_deco1	stay	-	medium	no refs; single square
+loc	9326	pattern_wall_deco2	stay	-	medium	no refs; single square
+loc	9327	pattern_wall_deco3	stay	-	medium	no refs; single square
+loc	9351	pattern_wall_sharelight	stay	-	medium	no refs; single square
+loc	9352	pattern_wall_term_right	stay	-	medium	no refs; single square
+loc	9353	pattern_wall_term_left	stay	-	medium	no refs; single square
+loc	9329	pattern_wardrobe	stay	-	medium	no refs; single square
+loc	9336	pattern_window	stay	-	medium	no refs; single square
+loc	9337	pattern_window_join_right	stay	-	medium	no refs; single square
+loc	9350	pattern_window_join_left	stay	-	medium	no refs; single square
+loc	12466	pen_wall	stay	-	medium	no refs; single square
+loc	12473	pen_wall_broken	stay	-	medium	no refs; single square
+loc	12471	pen_walll	stay	-	medium	no refs; single square
+loc	12472	pen_wallr	stay	-	medium	no refs; single square
+loc	21094	peng_agility_crashtest_balloon	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21091	peng_agility_crashtest_balloon_multiloc	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21092	peng_agility_crashtest_cannon	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21089	peng_agility_crashtest_cannon_multiloc	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21093	peng_agility_crashtest_jump	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21090	peng_agility_crashtest_jump_multiloc	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21147	peng_agility_crashtest_platform	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21112	peng_agility_crushcourse_piece01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21113	peng_agility_crushcourse_piece02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21114	peng_agility_crushcourse_piece03	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21115	peng_agility_crushcourse_piece04	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21116	peng_agility_crushcourse_piece05	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21117	peng_agility_crushcourse_piece06	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21118	peng_agility_crushcourse_piece07	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21119	peng_agility_crushcourse_piece08	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21088	peng_agility_fencing	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21017	peng_agility_fencing_mirror	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21102	peng_agility_finnish01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21144	peng_agility_finnishpole01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21145	peng_agility_finnishpole02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21146	peng_agility_finnishpoletop01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21139	peng_agility_iceblock01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21140	peng_agility_iceblock02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21141	peng_agility_iceblock03	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21099	peng_agility_iceblockade01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21100	peng_agility_iceblockade02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21101	peng_agility_iceblockade03	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21110	peng_agility_iceplateau01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21111	peng_agility_iceplateau02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21098	peng_agility_icicle01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21096	peng_agility_iciclepillar01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21097	peng_agility_iciclepillar_top	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21142	peng_agility_obstaclejump01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21143	peng_agility_obstaclejump02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21107	peng_agility_sign_direction	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21109	peng_agility_slalompole_green01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21108	peng_agility_slalompole_red01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21137	peng_agility_sledge_tracks01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21138	peng_agility_sledge_tracks02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21104	peng_agility_snow02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21105	peng_agility_snow03	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	20994	peng_agility_snow_crack	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21106	peng_agility_startsign01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	30410	mahogany_tree_4	skill_farming	farming.loc	high	used by hardwood patch locs
+loc	21135	peng_agility_waterchunks01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21136	peng_agility_waterchunks02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21667	peng_ardougne_torch	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21239	peng_ardougne_zoo	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	30393	peng_ardougne_zoo_blockrange	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21240	peng_ardougne_zoo_short	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21241	peng_ardougne_zoo_short_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21242	peng_ardougne_zoo_short_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21199	peng_aval_rock1	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21200	peng_aval_rock2	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21197	peng_aval_wall_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21198	peng_aval_wall_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21016	peng_barrel	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21034	peng_base	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21036	peng_base01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21037	peng_base02	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+obj	2613	adamant_full_helm_gold	skill_combat	melee/trails.obj	high	lostcity skill_combat trails
+loc	21038	peng_base03	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21073	peng_base_arrow	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21040	peng_base_banner_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21041	peng_base_banner_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21072	peng_base_blast_door_cover_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21071	peng_base_blast_door_cover_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21070	peng_base_blast_door_join_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21069	peng_base_blast_door_join_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21057	peng_base_booth_end	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21054	peng_base_booth_join	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21056	peng_base_booth_side	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21086	peng_base_door_button	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21058	peng_base_door_front_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21059	peng_base_door_front_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21166	peng_base_door_inactive	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21063	peng_base_door_join_inner_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21064	peng_base_door_join_inner_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21060	peng_base_door_surround	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21061	peng_base_door_surround_inner	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21062	peng_base_door_top	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21066	peng_base_double_door_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21067	peng_base_double_door_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21039	peng_base_light	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21074	peng_base_line	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21042	peng_base_pillar	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21044	peng_base_pillar2	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21045	peng_base_pillar2_mirror	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21043	peng_base_pillar_mirror	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21046	peng_base_roof	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21051	peng_base_roof2	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21052	peng_base_roof2_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21053	peng_base_roof2_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21047	peng_base_roof_l	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21049	peng_base_roof_l_term	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21048	peng_base_roof_r	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21050	peng_base_roof_r_term	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21087	peng_base_rumble_bgsound	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21077	peng_base_spikes	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21085	peng_base_spinning_light	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21075	peng_base_striped_lines	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21076	peng_base_striped_lines2	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21022	peng_bed	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	33182	peng_boat_3ops	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21177	peng_boat_ice	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	20995	peng_buggy01	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21025	peng_cello	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21032	peng_clarinet	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21186	peng_cliffwall_1	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21191	peng_cliffwall_2	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21188	peng_cliffwall_1_crack	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21190	peng_cliffwall_1_crack_big	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21189	peng_cliffwall_1_ledge	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21193	peng_cliffwall_2_break	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar
+loc	21192	peng_cliffwall_2_crack	quests/quest_coldwar	coldwar.loc	high	stem peng; stem table coldwar

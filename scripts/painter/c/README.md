@@ -1,6 +1,6 @@
 # Painter Fuzzer and Benchmarks
 
-Two standalone C console tools for validating and measuring the painter traversal algorithms in `src/osrs/painters.c`.
+Two standalone C console tools for validating and measuring the painter traversal algorithms in `src/painters/painters.c`.
 
 ---
 
@@ -8,7 +8,7 @@ Two standalone C console tools for validating and measuring the painter traversa
 
 ### `fuzz_real` — differential fuzzer + same-seed benchmark
 
-Compiles the real engine (`src/osrs/painters.c` + `src/graphics/shared_tables.c`) and exercises both `painter_paint_world3d` (reference) and `painter_paint_bucket` against each other.
+Compiles the real engine (`src/painters/painters.c` + `3rd/toridraw/graphics/shared_tables.c`) and exercises both `painter_paint_world3d` (reference) and `painter_paint_bucket` against each other.
 
 **Correctness invariant**: every terrain tile and element drawn by `world3d` must also be drawn by `bucket` (the bucket version may draw more or in a different order).
 
@@ -55,6 +55,8 @@ make bench_real
 **Heavy build (seeded + dat2 cache world):**
 
 ```sh
+# The cache-scene targets (bench_real_cache, fuzz_cache) still list sources
+# under the removed src2/ tree in the Makefile.
 make bench_real_cache
 ./bench_real_cache [start] [count] [iters]           # seeded
 ./bench_real_cache cache [dir] [iters]               # dat2 world (dir auto-detected if omitted)

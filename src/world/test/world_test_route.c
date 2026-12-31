@@ -3,6 +3,7 @@
  * built from, and the coordinate systems that must coincide — scene tile vs
  * absolute tile (mapBuildBase), route tile vs draw fine units (tile*128 +
  * size*64), and the painter footprint of a mover between tiles. */
+#include "mem/torirs_mem.h"
 #include "entity_pathing.h"
 #include "features/features.h"
 #include "painters/painters.h"
@@ -17,11 +18,12 @@
 static int
 painter_tile_scenery_count(struct Painter* painter, int sx, int sz, int level, int* first_element)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, level);
+    struct PaintersTileView tile;
     int count = 0;
+    painter_tile_view(painter, sx, sz, level, &tile);
     if( first_element )
         *first_element = -1;
-    for( int32_t n = tile->scenery_head; n != -1; n = painter->scenery_pool[n].next )
+    for( int32_t n = tile.scenery_head; n != -1; n = painter->scenery_pool[n].next )
     {
         int elem = painter->scenery_pool[n].element_idx;
         if( count == 0 && first_element )
@@ -70,7 +72,7 @@ test_try_route(void)
 {
     printf("TEST: try_route (reference tryMove)\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int route_x[256];
     int route_z[256];
     int nearest = -1;
@@ -146,7 +148,7 @@ test_try_route_nearest_models(void)
 {
     printf("TEST: try_route nearest models (ring3 vs box10_rect)\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int route_x[256];
     int route_z[256];
     int nearest = -1;
@@ -260,7 +262,7 @@ test_try_route_op(void)
 {
     printf("TEST: try_route_op (reference tryMove type 2 approach)\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int route_x[256];
     int route_z[256];
     int len;
@@ -320,7 +322,7 @@ test_try_route_op_forceapproach(void)
 {
     printf("TEST: try_route_op forceapproach (LocType opcode 69)\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int route_x[256];
     int route_z[256];
     int len;
@@ -418,7 +420,7 @@ test_try_route_op_rect(void)
 {
     printf("TEST: try_route_op rect model (OSRS era)\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int route_x[256];
     int route_z[256];
     int used_nearest = -1;
@@ -574,14 +576,14 @@ test_try_route_op_rect(void)
 
 /*
  * Shape-keyed exitStrategy dispatch and the exact-tile / exclusive rules
- * ReachStrategy.reached encodes. See docs/OSRS_PATHING_LOS.md §2.4.
+ * ReachStrategy.reached encodes. See docs/archive/2026-08/OSRS_PATHING_LOS.md §2.4.
  */
 void
 test_try_route_op_exit_strategy(void)
 {
     printf("TEST: exitStrategy dispatch + exact-tile / exclusive\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     struct CollisionApproach approach;
     int route_x[256];
     int route_z[256];
@@ -655,11 +657,100 @@ test_try_route_op_exit_strategy(void)
     TEST_ASSERT(len >= 1 && !(route_x[0] == 40 && route_z[0] == 19),
                 "forceapproach south: does not stop on the vetoed south tile");
 
+    /* Straight wall decoration (shape 5, the Hemenster garlicpipe: angle 1,
+     * wall on the north edge). On a walkable square the reference holds: only
+     * the decoration's own square reaches it, never the square in front. */
+    collision_map_reset(cm);
+    collision_map_add_wall(cm, 20, 46, 0, COLL_ANGLE_NORTH, 0);
+    collision_approach_from_shape(5, COLL_ANGLE_NORTH, 1, 1, 0, 1, &approach);
+    TEST_ASSERT(collision_map_reached(cm, 20, 46, 20, 46, &approach),
+                "straight decor: own square reaches it");
+    TEST_ASSERT(!collision_map_reached(cm, 20, 45, 20, 46, &approach),
+                "straight decor on a walkable square: the front square does not reach");
+    len = collision_map_try_route_op(
+        cm, 20, 40, 20, 46, &approach, NULL, route_x, route_z, 256, NULL);
+    TEST_ASSERT(len >= 1 && route_x[0] == 20 && route_z[0] == 46,
+                "straight decor on a walkable square: the route ends on it");
+
+    /* Its square floor-blocked (OSRS 239 m41_53 'f1'): the front square
+     * (south, the side it faces) reaches it; the sides and the far side of
+     * the wall still do not. Every angle maps to its own front square. */
+    collision_map_add_floor(cm, 20, 46);
+    TEST_ASSERT(collision_map_reached(cm, 20, 45, 20, 46, &approach),
+                "straight decor on a blocked square: the front square reaches it");
+    TEST_ASSERT(!collision_map_reached(cm, 19, 46, 20, 46, &approach) &&
+                    !collision_map_reached(cm, 21, 46, 20, 46, &approach) &&
+                    !collision_map_reached(cm, 20, 47, 20, 46, &approach),
+                "straight decor on a blocked square: sides and behind the wall do not");
+    len = collision_map_try_route_op(
+        cm, 20, 40, 20, 46, &approach, NULL, route_x, route_z, 256, NULL);
+    TEST_ASSERT(len >= 1 && route_x[0] == 20 && route_z[0] == 45,
+                "straight decor on a blocked square: the route ends in front of it");
+    {
+        static int const front_dx[4] = { 1, 0, -1, 0 };  /* W, N, E, S walls */
+        static int const front_dz[4] = { 0, -1, 0, 1 };
+        for( angle = 0; angle < 4; angle++ )
+        {
+            collision_map_reset(cm);
+            collision_map_add_floor(cm, 30, 30);
+            collision_approach_from_shape(4, angle, 1, 1, 0, 1, &approach);
+            TEST_ASSERT(collision_map_reached(
+                            cm, 30 + front_dx[angle], 30 + front_dz[angle], 30, 30, &approach),
+                        "straight decor shape 4: the front square of every angle reaches");
+            TEST_ASSERT(!collision_map_reached(
+                            cm, 30 - front_dx[angle], 30 - front_dz[angle], 30, 30, &approach),
+                        "straight decor shape 4: the square behind never reaches");
+        }
+    }
+
+    /* Floor-decoration island (shape 22, the Lumbridge Swamp Caves stepping
+     * stone): stone at 30,20 in a three-square chasm 29..31, banks 28 / 32.
+     * The bank two squares off reaches it; with a walkable square beside the
+     * stone the reference rect-adjacent rule is all there is. */
+    collision_map_reset(cm);
+    for( int cz = 15; cz <= 25; cz++ )
+        for( int cx = 29; cx <= 31; cx++ )
+            collision_map_add_floor(cm, cx, cz);
+    collision_approach_from_shape(22, 0, 1, 1, 0, 1, &approach);
+    TEST_ASSERT(approach.kind == COLL_APPROACH_RECT_ADJACENT, "shape 22 -> RECT_ADJACENT");
+    TEST_ASSERT(collision_map_reached(cm, 28, 20, 30, 20, &approach) &&
+                    collision_map_reached(cm, 32, 20, 30, 20, &approach),
+                "island stone: both banks across the one-square gap reach it");
+    TEST_ASSERT(!collision_map_reached(cm, 28, 21, 30, 20, &approach) &&
+                    !collision_map_reached(cm, 27, 20, 30, 20, &approach),
+                "island stone: off-line and three-off bank squares do not");
+    len = collision_map_try_route_op(
+        cm, 20, 20, 30, 20, &approach, NULL, route_x, route_z, 256, NULL);
+    TEST_ASSERT(len >= 1 && route_x[0] == 28 && route_z[0] == 20,
+                "island stone: the route ends on the west bank");
+    collision_approach_from_shape(10, 0, 1, 1, 0, 1, &approach);
+    TEST_ASSERT(!collision_map_reached(cm, 28, 20, 30, 20, &approach),
+                "island scenery (shape 10) keeps the reference rect rule");
+    collision_approach_from_shape(22, 0, 1, 1, /*west*/ 8, 1, &approach);
+    TEST_ASSERT(!collision_map_reached(cm, 28, 20, 30, 20, &approach) &&
+                    collision_map_reached(cm, 32, 20, 30, 20, &approach),
+                "island stone: forceapproach west vetoes the west bank only");
+    collision_approach_from_shape(22, 0, 1, 1, 0, 1, &approach);
+    collision_map_add_wall(cm, 28, 20, 0, COLL_ANGLE_EAST, 0);
+    TEST_ASSERT(!collision_map_reached(cm, 28, 20, 30, 20, &approach),
+                "island stone: a wall on the bank edge stops the leap");
+    {
+        /* Open one square beside the stone: no longer an island. */
+        struct CollisionMap* cm2 = collision_map_new(ToriMem_Scene(), 64, 64);
+        for( int cz = 15; cz <= 25; cz++ )
+            for( int cx = 29; cx <= 31; cx++ )
+                if( !(cx == 30 && cz == 21) )
+                    collision_map_add_floor(cm2, cx, cz);
+        TEST_ASSERT(!collision_map_reached(cm2, 28, 20, 30, 20, &approach),
+                    "stone with a walkable neighbour: the bank does not reach it");
+        collision_map_free(cm2);
+    }
+
     collision_map_free(cm);
 }
 
 /*
- * Walking out from under a large npc (docs/OSRS_PATHING_LOS.md §2.5).
+ * Walking out from under a large npc (docs/archive/2026-08/OSRS_PATHING_LOS.md §2.5).
  *
  * There is no exit routine to test — the behaviour is the exclusive rectangle
  * refusing every overlapping tile plus the ordinary flood — so what this pins
@@ -684,7 +775,7 @@ test_under_target_exit(void)
 {
     printf("TEST: exit from under a large npc\n");
 
-    struct CollisionMap* cm = collision_map_new(104, 104);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 104, 104);
     struct CollisionApproach approach;
     int route_x[256];
     int route_z[256];
@@ -790,6 +881,25 @@ test_features_eras(void)
     TEST_ASSERT(ToriRS_Features_ByName("server_routed") == routed, "ByName resolves server_routed");
     TEST_ASSERT(ToriRS_Features_ByName("nope") == NULL, "ByName rejects an unknown era");
 
+    /* The mover model, and which era owns which. Only the 2004 lane keeps the
+     * per-cycle mover; a lineage with no table of its own lands on lostcity and
+     * has to say `mover=frame` in its manifest, so the names have to round
+     * trip. */
+    TEST_ASSERT(lostcity->mover_model == TORIRS_MOVER_CYCLE_INTEGER,
+                "lostcity moves actors on the cycle clock");
+    TEST_ASSERT(osrs->mover_model == TORIRS_MOVER_FRAME_DELTA,
+                "osrs moves actors on the frame clock");
+    TEST_ASSERT(routed->mover_model == TORIRS_MOVER_FRAME_DELTA,
+                "server_routed moves actors on the frame clock");
+    TEST_ASSERT(ToriRS_Features_MoverModelByName("cycle") == TORIRS_MOVER_CYCLE_INTEGER,
+                "MoverModelByName resolves cycle");
+    TEST_ASSERT(ToriRS_Features_MoverModelByName("frame") == TORIRS_MOVER_FRAME_DELTA,
+                "MoverModelByName resolves frame");
+    TEST_ASSERT(ToriRS_Features_MoverModelByName("nope") == -1,
+                "MoverModelByName rejects an unknown model");
+    TEST_ASSERT(strcmp(ToriRS_Features_MoverModelName(TORIRS_MOVER_FRAME_DELTA), "frame") == 0,
+                "MoverModelName names the frame model");
+
     /* LostCity is the zero table: every slot at the 2004 behaviour. */
     TEST_ASSERT(lostcity->pathing_mode == TORIRS_PATHING_CLIENT_BFS, "lostcity paths client-side");
     TEST_ASSERT(lostcity->approach_model == TORIRS_APPROACH_LEGACY_SHAPE, "lostcity uses shapes");
@@ -863,6 +973,14 @@ test_features_eras(void)
     TEST_ASSERT(ToriRS_Features_ForCache(2 /*rs2*/, 2 /*dat2*/, 643) == lostcity,
                 "dat2 rs2 643 stays on the classic client model");
     TEST_ASSERT(ToriRS_Features_ForCache(0, 0, -1) == lostcity, "unidentified cache -> lostcity");
+    /* The launch build is the one revision test: a client that still routes. */
+    TEST_ASSERT(ToriRS_Features_ForCache(1, 2, 1) == ToriRS_Features_OSRS1(),
+                "dat2 oldschool 1 -> osrs1");
+    TEST_ASSERT(ToriRS_Features_ByName("osrs1") == ToriRS_Features_OSRS1(), "ByName resolves osrs1");
+    TEST_ASSERT(ToriRS_Features_OSRS1()->pathing_mode == TORIRS_PATHING_CLIENT_BFS,
+                "osrs1 routes on the client");
+    TEST_ASSERT(ToriRS_Features_OSRS1()->ground_click_nearest_model == TORIRS_NEAREST_BOX10_RECT,
+                "osrs1 ground click falls back to the 21x21 box");
     /* Nothing derivable selects server_routed — that is a server property. */
     TEST_ASSERT(ToriRS_Features_ForCache(1, 2, 233) != routed,
                 "server_routed is never derived from a cache");
@@ -879,7 +997,7 @@ test_bfs_path_source_end_truncation(void)
 {
     printf("TEST: bfs_path truncates at the source end\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int path_x[8];
     int path_z[8];
     int n;
@@ -908,7 +1026,7 @@ test_collision_loc_change_inverse(void)
 {
     printf("TEST: collision loc-change add/del inverse\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
 
     /* Snapshot the pristine (reset) flags. */
     int baseline[64 * 64];
@@ -976,18 +1094,18 @@ test_route_coordinate_coincidence(void)
      * boundary the painter footprint must span BOTH tiles (Client-TS
      * addDynamic (x±60)>>7 — the between-tiles grid-size change verified
      * against v0/Client-TS; v1 had dropped it for movers). */
-    struct World_PainterFootprint fp;
+    struct WorldPaint_Footprint fp;
     int spanned_both = 0;
     for( int i = 0; i < 128 && player->pathing.route_length > 0; i++ )
     {
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
         if( player->pathing.route_length == 0 )
             break;
         TEST_ASSERT(
             player->draw_position.x >= (uint32_t)(20 * 128 + 64) &&
                 player->draw_position.x <= (uint32_t)(21 * 128 + 64),
             "mid-walk draw between tile centers");
-        World_EntityPainterFootprint(
+        WorldPaint_EntityFootprint(
             (int)player->draw_position.x, (int)player->draw_position.z, 60, 0, 0,
             world->_scene_size, &fp);
         if( fp.sx == 20 && fp.sx + fp.size_x - 1 == 21 )
@@ -1002,7 +1120,7 @@ test_route_coordinate_coincidence(void)
     TEST_ASSERT(
         player->draw_position.x == 21 * 128 + 64 && player->draw_position.z == 30 * 128 + 64,
         "draw settled on tile center");
-    World_EntityPainterFootprint(
+    WorldPaint_EntityFootprint(
         (int)player->draw_position.x, (int)player->draw_position.z, 60, 0, 0,
         world->_scene_size, &fp);
     TEST_ASSERT(fp.sx == 21 && fp.size_x == 1 && fp.sz == 30 && fp.size_z == 1,
@@ -1019,21 +1137,25 @@ test_route_coordinate_coincidence(void)
         struct CollisionMap* cm = world->collision_maps[0];
         int start_x = 30 * 128 + 64;
 
+        /* A tracked player, not a fresh add: the corner smoothing is a
+         * displacement on an entity the server has already placed, and a
+         * spawn's first placement snaps (entity_facets.h `unplaced`). */
+        World_PlayerPathJump(world, corner_pi, true, 30, 30);
         collision_map_add_floor(cm, 31, 30);
         World_EntityPathingJumpCollisionAware(
-            &corner->pathing, cm, false, 31, 31, WORLD_PATHSTEP_RUN);
+            &corner->pathing, cm, false, 31, 31, WORLD_PATHSTEP_RUN, world->_scene_size);
         TEST_ASSERT(corner->pathing.route_length == 2,
                     "blocked net diagonal retains its corner waypoint");
         TEST_ASSERT(corner->pathing.route_x[1] == 30 && corner->pathing.route_z[1] == 31,
                     "corner waypoint takes the legal north-first route");
         TEST_ASSERT(corner->pathing.route_x[0] == 31 && corner->pathing.route_z[0] == 31,
                     "corner-aware route retains the authoritative endpoint");
-        TEST_ASSERT(corner->pathing.route_run[1] == 1 && corner->pathing.route_run[0] == 1,
+        TEST_ASSERT(corner->pathing.route_step[1] == 1 && corner->pathing.route_step[0] == 1,
                     "both reconstructed corner legs retain RUN traversal");
 
         for( int cycle = 0; cycle < 64 && corner->pathing.route_length == 2; cycle++ )
         {
-            World_Cycle(world, 1);
+            World_TestCycle(world, 1);
             TEST_ASSERT((int)corner->draw_position.x == start_x,
                         "corner rendering does not move diagonally through the blocker");
         }
@@ -1049,7 +1171,7 @@ test_route_coordinate_coincidence(void)
     int ni = World_NpcSpawn(world, 11, 500, 0, 40, 40, 2, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
     TEST_ASSERT(npc->draw_position.x == 40 * 128 + 2 * 64, "size-2 npc draw = tile*128 + size*64");
-    World_EntityPainterFootprint(
+    WorldPaint_EntityFootprint(
         (int)npc->draw_position.x, (int)npc->draw_position.z, 60 + (2 - 1) * 64, 0, 0,
         world->_scene_size, &fp);
     TEST_ASSERT(fp.sx == 40 && fp.sx + fp.size_x - 1 == 41, "size-2 npc footprint covers 2 tiles x");
@@ -1063,8 +1185,8 @@ test_route_coordinate_coincidence(void)
     {
         int last = world->_scene_size - 1;
         int draw_center = last * 128 + 2 * 64; /* base = last -> footprint x0 rounds to scene_size */
-        struct World_PainterFootprint edge_fp;
-        bool ok = World_EntityPainterFootprint(
+        struct WorldPaint_Footprint edge_fp;
+        bool ok = WorldPaint_EntityFootprint(
             draw_center, draw_center, 60 + (2 - 1) * 64, 0, 0, world->_scene_size, &edge_fp);
         TEST_ASSERT(!ok, "size-2 npc on last in-scene tile is rejected, not clamped");
     }
@@ -1075,14 +1197,14 @@ test_route_coordinate_coincidence(void)
      * registers it over the tile ahead and it does not draw in front of a wall. */
     {
         int cx = 25 * 128 + 64; /* tile (25,25) centre */
-        struct World_PainterFootprint fwd;
+        struct WorldPaint_Footprint fwd;
         /* yaw 1024 faces +z (south): z1 += 128 -> span grows one tile in +z. */
-        bool ok = World_EntityPainterFootprint(cx, cx, 60, 1024, 1, world->_scene_size, &fwd);
+        bool ok = WorldPaint_EntityFootprint(cx, cx, 60, 1024, 1, world->_scene_size, &fwd);
         TEST_ASSERT(ok, "forward-pad footprint valid");
         TEST_ASSERT(fwd.sx == 25 && fwd.size_x == 1, "forward-pad leaves x a single tile");
         TEST_ASSERT(fwd.sz == 25 && fwd.size_z == 2, "forward-pad extends z one tile south");
         /* Same entity/yaw but flag off collapses back to a single tile. */
-        World_EntityPainterFootprint(cx, cx, 60, 1024, 0, world->_scene_size, &fwd);
+        WorldPaint_EntityFootprint(cx, cx, 60, 1024, 0, world->_scene_size, &fwd);
         TEST_ASSERT(fwd.size_x == 1 && fwd.size_z == 1, "no forward-pad stays a single tile");
     }
 
@@ -1108,18 +1230,18 @@ test_tile_stack_dedup(void)
 
         int lp = World_PlayerSpawn(world, 100, 0, 25, 25, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7; /* == local_pid => the self entity */
+        World_PlayerSetServerPid(world, lp, 7); /* == local_pid => the self entity */
 
         int op = World_PlayerSpawn(world, 101, 0, 25, 25, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(world, op, 8);
 
         World_NpcSpawn(world, 102, 500, 0, 25, 25, 1, idle);
 
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
         int first = -1;
-        int count = painter_tile_scenery_count(world->painter, 25, 25, 0, &first);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 25, 25, 0, &first);
         TEST_ASSERT(count == 1, "stacked stationary 1x1 entities collapse to one draw");
         TEST_ASSERT(first == 100, "local player wins the contested tile");
         World_Free(world);
@@ -1132,16 +1254,16 @@ test_tile_stack_dedup(void)
 
         int op = World_PlayerSpawn(world, 110, 0, 30, 30, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(world, op, 8);
 
         int nn = World_NpcSpawn(world, 111, 500, 0, 30, 30, 1, idle);
         struct WorldEntity_NPC* aot = World_EntityPoolGet(&world->entities.npc, nn);
         aot->alwaysontop = true;
 
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
         int first = -1;
-        int count = painter_tile_scenery_count(world->painter, 30, 30, 0, &first);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 30, 30, 0, &first);
         TEST_ASSERT(count == 1, "alwaysontop NPC + player collapse to one draw");
         TEST_ASSERT(first == 111, "alwaysontop NPC wins over a plain player");
         World_Free(world);
@@ -1160,13 +1282,13 @@ test_tile_stack_dedup(void)
 
         int mp = World_PlayerSpawn(world, 121, 0, 34, 35, idle);
         struct WorldEntity_Player* moving = World_EntityPoolGet(&world->entities.player, mp);
-        moving->server_pid = 8;
+        World_PlayerSetServerPid(world, mp, 8);
         World_PlayerPathPushStep(world, mp, WORLD_PATHSTEP_WALK, 4); /* east */
 
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
         TEST_ASSERT((moving->draw_position.x & 0x7f) != 64, "mover is off tile-centre mid-walk");
-        int count = painter_tile_scenery_count(world->painter, 34, 35, 0, NULL);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 34, 35, 0, NULL);
         TEST_ASSERT(count == 2, "mover is exempt from the tile-claim dedup");
         World_Free(world);
     }
@@ -1190,29 +1312,29 @@ test_minusedlevel_entity_draw(void)
 
         int lp = World_PlayerSpawn(world, 200, 0, 40, 40, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7;
+        World_PlayerSetServerPid(world, lp, 7);
 
         /* Stored level 1, but must paint on local plane 0. */
         int op = World_PlayerSpawn(world, 201, 1, 41, 40, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(world, op, 8);
 
         World_NpcSpawn(world, 202, 500, 1, 42, 40, 1, idle);
 
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
         int first = -1;
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 41, 40, 0, &first) == 1 && first == 201,
+            painter_tile_scenery_count(World_TestPainter(world), 41, 40, 0, &first) == 1 && first == 201,
             "mismatched-level player registers on local plane");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 41, 40, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 41, 40, 1, NULL) == 0,
             "mismatched-level player does not register on stored plane");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 42, 40, 0, &first) == 1 && first == 202,
+            painter_tile_scenery_count(World_TestPainter(world), 42, 40, 0, &first) == 1 && first == 202,
             "mismatched-level NPC registers on local plane");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 42, 40, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 42, 40, 1, NULL) == 0,
             "mismatched-level NPC does not register on stored plane");
         World_Free(world);
     }
@@ -1224,14 +1346,14 @@ test_minusedlevel_entity_draw(void)
 
         int lp = World_PlayerSpawn(world, 210, 0, 50, 50, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7;
+        World_PlayerSetServerPid(world, lp, 7);
 
         /* Fine coords for a tile-centred projectile near (45,45). */
         int sx = 45 * 128 + 64;
         int sz = 45 * 128 + 64;
         World_ProjectileSpawn(
-            world, 211, 1, sx, sz, sx + 128, sz, 100, 40, 0, 60, 45, 128,
-            WORLD_PROJECTILE_TARGET_NONE);
+            world, 211, 1, 1, sx, sz, sx + 128, sz, 100, 0, 40, 0, 60, 45, 128,
+            WORLD_PROJECTILE_TARGET_NONE, WORLD_PROJECTILE_TARGET_NONE);
         World_SpotanimSpawn(world, 212, 1, 46 * 128 + 64, 46 * 128 + 64, 0, 0, 0, 100);
         World_ObjStackAdd(world, 213, 47, 47, 1, 995, 1, "Coins", actions);
         World_ObjStackAdd(world, 214, 48, 48, 0, 995, 1, "Coins", actions);
@@ -1240,36 +1362,36 @@ test_minusedlevel_entity_draw(void)
         int same_sx = 49 * 128 + 64;
         int same_sz = 49 * 128 + 64;
         World_ProjectileSpawn(
-            world, 215, 0, same_sx, same_sz, same_sx + 128, same_sz, 100, 40, 0, 60, 45, 0,
-            WORLD_PROJECTILE_TARGET_NONE);
+            world, 215, 0, 0, same_sx, same_sz, same_sx + 128, same_sz, 100, 0, 40, 0, 60, 45,
+            0, WORLD_PROJECTILE_TARGET_NONE, WORLD_PROJECTILE_TARGET_NONE);
 
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 45, 45, 0, NULL) == 0 &&
-                painter_tile_scenery_count(world->painter, 45, 45, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 45, 45, 0, NULL) == 0 &&
+                painter_tile_scenery_count(World_TestPainter(world), 45, 45, 1, NULL) == 0,
             "off-plane projectile is not registered");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 46, 46, 0, NULL) == 0 &&
-                painter_tile_scenery_count(world->painter, 46, 46, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 46, 46, 0, NULL) == 0 &&
+                painter_tile_scenery_count(World_TestPainter(world), 46, 46, 1, NULL) == 0,
             "off-plane spotanim is not registered");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 47, 47, 0, NULL) == 0 &&
-                painter_tile_scenery_count(world->painter, 47, 47, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 47, 47, 0, NULL) == 0 &&
+                painter_tile_scenery_count(World_TestPainter(world), 47, 47, 1, NULL) == 0,
             "off-plane obj-stack is not registered");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 48, 48, 0, NULL) == 1,
+            painter_tile_scenery_count(World_TestPainter(world), 48, 48, 0, NULL) == 1,
             "on-plane obj-stack registers on local plane");
 
         int first = -1;
-        int count = painter_tile_scenery_count(world->painter, 49, 49, 0, &first);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 49, 49, 0, &first);
         TEST_ASSERT(count >= 1 && first == 215, "on-plane projectile registers on local plane");
         World_Free(world);
     }
 }
 
 /* =========================================================================
- * Line of sight / naive path / occupancy — docs/OSRS_PATHING_LOS.md
+ * Line of sight / naive path / occupancy — docs/archive/2026-08/OSRS_PATHING_LOS.md
  * ========================================================================= */
 
 void
@@ -1277,7 +1399,7 @@ test_line_of_sight(void)
 {
     printf("TEST: line of sight / line of walk\n");
 
-    struct CollisionMap* cm = collision_map_new(32, 32);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 32, 32);
     int open;
     int sight;
     int walk;
@@ -1336,7 +1458,7 @@ test_line_of_sight_asymmetry(void)
 {
     printf("TEST: line of sight asymmetry (legacy)\n");
 
-    struct CollisionMap* cm = collision_map_new(32, 32);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 32, 32);
     int ab;
     int ba;
 
@@ -1400,7 +1522,7 @@ test_naive_path_safespot(void)
 {
     printf("TEST: naive path slides / safespots\n");
 
-    struct CollisionMap* cm = collision_map_new(32, 32);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 32, 32);
     unsigned rng = 0x5eed1234u;
     int out_x = -1;
     int out_z = -1;
@@ -1451,7 +1573,7 @@ test_occupancy_stacking(void)
 {
     printf("TEST: occupancy gates step, not route; stacking via unconditional clear\n");
 
-    struct CollisionMap* cm = collision_map_new(32, 32);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 32, 32);
     int can;
     int route_x[16];
     int route_z[16];
@@ -1495,7 +1617,7 @@ test_route_window(void)
 {
     printf("TEST: BFS window is the router's, not the map's\n");
 
-    struct CollisionMap* cm = collision_map_new(300, 300);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 300, 300);
     int path_x[512];
     int path_z[512];
     int n;
@@ -1534,7 +1656,7 @@ test_collision_types(void)
 {
     printf("TEST: moverestrict collision strategies\n");
 
-    struct CollisionMap* cm = collision_map_new(32, 32);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 32, 32);
     const int open = COLL_FLAG_OPEN;
 
     /* NORMAL: the plain mask test. */
@@ -1688,14 +1810,14 @@ test_follow_dance_semantics(void)
 
 /*
  * Walk checks are destination-only; two-way blocking is a data invariant of
- * collision_map_add_wall. docs/COLLISION_MAP.md.
+ * collision_map_add_wall. docs/archive/2026-08/COLLISION_MAP.md.
  */
 void
 test_wall_edge_symmetry(void)
 {
     printf("TEST: wall edge dual-stamp symmetry vs one-sided orphan\n");
 
-    struct CollisionMap* cm = collision_map_new(64, 64);
+    struct CollisionMap* cm = collision_map_new(ToriMem_Scene(), 64, 64);
     int a_x = 20;
     int a_z = 20;
     int b_x = 19; /* west neighbor */
@@ -1713,7 +1835,7 @@ test_wall_edge_symmetry(void)
     TEST_ASSERT(!collision_map_can_step_east(cm, b_x, b_z), "dual-stamp: B→A east blocked");
 
     collision_map_free(cm);
-    cm = collision_map_new(64, 64);
+    cm = collision_map_new(ToriMem_Scene(), 64, 64);
 
     /*
      * Orphan: only the home face. Dest-only step then allows A→B (walk through)
@@ -1737,9 +1859,9 @@ test_wall_edge_symmetry(void)
      * down onto L0.
      */
     collision_map_free(cm);
-    cm = collision_map_new(64, 64);
+    cm = collision_map_new(ToriMem_Scene(), 64, 64);
     {
-        struct CollisionMap* upper = collision_map_new(64, 64);
+        struct CollisionMap* upper = collision_map_new(ToriMem_Scene(), 64, 64);
         collision_map_add_wall(upper, a_x, a_z, 0, COLL_ANGLE_WEST, 0);
         /* Simulate post-hoc LINK_BELOW overwrite of column A only. */
         cm->flags[collision_map_index_at(cm, a_x, a_z)] =

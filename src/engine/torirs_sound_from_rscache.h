@@ -26,6 +26,34 @@ ToriRS_SoundFromRSCache(
     int sound_id,
     struct RSCache_SoundEffect* effect);
 
+struct TaskParcel;
+
+/** The sound that a part of a sound render carries (task/kinds/
+ *  task_sound_render.h). Takes `part`: the samples stay in it. NULL: nothing to
+ *  hear. */
+struct ToriRS_Sound*
+ToriRS_SoundFromRenderPart(
+    int sound_id,
+    struct TaskParcel* part);
+
+/** The sound that a part of a sample decode carries (task/kinds/
+ *  task_sample_decode.h): as ToriRS_SoundFromRSCacheSample's. Takes `part`. NULL for a sample with no samples or rate. */
+struct ToriRS_Sound*
+ToriRS_SoundFromSamplePart(
+    int sound_id,
+    struct TaskParcel* part);
+
+/**
+ * ToriRS_SoundFromRSCache's last half, for a render made in steps: the sound
+ * of an effect rendered to `pcm` (which it takes: `pcm->samples` is the
+ * sound's, or freed), whose trim removed `queue_delay` ticks of lead-in.
+ */
+struct ToriRS_Sound*
+ToriRS_SoundFromRSCachePcm(
+    int sound_id,
+    struct RSCache_SoundPcm* pcm,
+    int queue_delay);
+
 /** Transfer an exactly decoded index-14 recorded sample into a playable sound.
  * Ownership of `sample->samples` moves on success. */
 struct ToriRS_Sound*

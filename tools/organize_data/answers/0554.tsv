@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+mapelement	689	mapelement_689	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	690	mapelement_690	areas/area_clan_hall	clan_hall.mapelement	medium	clan hall icon loc
+mapelement	692	mapelement_692	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	693	mapelement_693	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	694	mapelement_694	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	695	mapelement_695	minigames/minigame_wintertodt	wintertodt.mapelement	low	north Kourend; near Wintertodt ids
+mapelement	696	mapelement_696	areas/area_arceuus	arceuus.mapelement	low	River of Souls; Arceuus region
+mapelement	697	mapelement_697	interface_combat_achievements	interface_combat_achievements.mapelement	medium	combat achievements icon loc
+mapelement	699	mapelement_699	areas/area_morytania_underground	morytania_underground.mapelement	medium	label placed in morytania_underground
+mapelement	700	mapelement_700	areas/area_vampyrium	vampyrium.mapelement	medium	label placed in vampyrium
+mapelement	851	mapelement_851	areas/area_godwars	godwars.mapelement	medium	label placed in godwars
+mapelement	852	mapelement_852	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	855	mapelement_855	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	856	mapelement_856	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	858	mapelement_858	quests/quest_sleepinggiants	sleepinggiants.mapelement	medium	only user is a loc there
+mapelement	859	mapelement_859	quests/quest_sleepinggiants	sleepinggiants.mapelement	medium	only user is a loc there
+mapelement	860	mapelement_860	quests/quest_sleepinggiants	sleepinggiants.mapelement	medium	only user is a loc there
+mapelement	861	mapelement_861	areas/area_desert_underground	desert_underground.mapelement	low	Kovac; desert dungeon square
+mapelement	862	mapelement_862	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	867	mapelement_867	areas/area_mos_leharmless	mos_leharmless.mapelement	medium	Trouble Brewing on Mos Le Harmless
+mapelement	869	mapelement_869	areas/area_trollheim	trollheim.mapelement	medium	label placed in trollheim
+mapelement	870	mapelement_870	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	873	mapelement_873	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	874	mapelement_874	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	875	mapelement_875	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	876	mapelement_876	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	877	mapelement_877	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	878	mapelement_878	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	879	mapelement_879	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	880	mapelement_880	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	881	mapelement_881	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	882	mapelement_882	areas/area_wilderness	wilderness.mapelement	medium	Wilderness squares z63-64
+mapelement	883	mapelement_883	areas/area_wilderness	wilderness.mapelement	medium	Wilderness squares z63-64
+mapelement	884	mapelement_884	areas/area_wilderness	wilderness.mapelement	medium	Wilderness squares z63-64
+mapelement	887	mapelement_887	minigames/game_bountyhunter	bountyhunter.mapelement	low	near ids only
+mapelement	889	mapelement_889	areas/area_stranglewood	stranglewood.mapelement	high	label placed in stranglewood
+mapelement	890	mapelement_890	areas/area_stranglewood	stranglewood.mapelement	high	label placed in stranglewood
+mapelement	891	mapelement_891	areas/area_ghorrock_prison	ghorrock_prison.mapelement	medium	label placed in ghorrock_prison
+mapelement	892	mapelement_892	areas/area_ghorrock_prison	ghorrock_prison.mapelement	medium	label placed in ghorrock_prison
+mapelement	893	mapelement_893	areas/area_ghorrock_prison	ghorrock_prison.mapelement	medium	label placed in ghorrock_prison
+mapelement	894	mapelement_894	areas/area_lassar_undercity	lassar_undercity.mapelement	medium	label placed in lassar_undercity
+mapelement	895	mapelement_895	areas/area_lassar_undercity	lassar_undercity.mapelement	medium	label placed in lassar_undercity
+mapelement	896	mapelement_896	areas/area_lassar_undercity	lassar_undercity.mapelement	medium	label placed in lassar_undercity
+mapelement	901	mapelement_901	skill_thieving	skill_thieving.mapelement	medium	thieving icon loc
+mapelement	924	mapelement_924	areas/area_varlamore	varlamore.mapelement	low	Barracks; varlamore neighbours
+mapelement	926	mapelement_926	areas/area_cam_torum	cam_torum.mapelement	high	label placed in cam_torum
+mapelement	928	mapelement_928	areas/area_neypotzli	neypotzli.mapelement	high	label placed in neypotzli
+mapelement	929	mapelement_929	areas/area_neypotzli	neypotzli.mapelement	high	label placed in neypotzli
+mapelement	930	mapelement_930	areas/area_neypotzli	neypotzli.mapelement	high	label placed in neypotzli
+mapelement	931	mapelement_931	areas/area_neypotzli	neypotzli.mapelement	high	label placed in neypotzli
+mapelement	932	mapelement_932	areas/area_neypotzli	neypotzli.mapelement	high	label placed in neypotzli
+mapelement	933	mapelement_933	areas/area_cam_torum	cam_torum.mapelement	high	label placed in cam_torum
+mapelement	934	mapelement_934	areas/area_cam_torum	cam_torum.mapelement	medium	worldmap cam torum dungeon
+mapelement	935	mapelement_935	areas/area_cam_torum	cam_torum.mapelement	medium	worldmap cam torum dungeon
+mapelement	944	mapelement_944	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	945	mapelement_945	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	946	mapelement_946	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	949	mapelement_949	areas/area_varlamore	varlamore.mapelement	high	top of several placements
+mapelement	950	mapelement_950	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	951	mapelement_951	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	952	mapelement_952	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	953	mapelement_953	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	955	mapelement_955	areas/area_varlamore_underground	varlamore_underground.mapelement	medium	label placed in varlamore_underground
+mapelement	956	mapelement_956	areas/area_cam_torum	cam_torum.mapelement	medium	label placed in cam_torum
+mapelement	1027	mapelement_1027	areas/area_cam_torum	cam_torum.mapelement	medium	label placed in cam_torum
+mapelement	1028	mapelement_1028	areas/area_neypotzli	neypotzli.mapelement	medium	label placed in neypotzli
+mapelement	226	mapelement_226	areas/area_miscellania	miscellania.mapelement	medium	label placed in miscellania
+mapelement	1029	mapelement_1029	areas/area_cam_torum	cam_torum.mapelement	low	Dragon Nest square 20_148
+mapelement	1030	mapelement_1030	areas/area_varlamore	varlamore.mapelement	medium	label placed in varlamore
+mapelement	1036	mapelement_1036	areas/area_varlamore	varlamore.mapelement	medium	label placed in varlamore
+mapelement	1037	mapelement_1037	areas/area_varlamore	varlamore.mapelement	medium	label placed in varlamore
+mapelement	1038	mapelement_1038	areas/area_tlati	tlati.mapelement	high	label placed in tlati
+mapelement	1039	mapelement_1039	areas/area_varlamore	varlamore.mapelement	medium	label placed in varlamore
+mapelement	1040	mapelement_1040	areas/area_varlamore	varlamore.mapelement	medium	label placed in varlamore
+mapelement	1041	mapelement_1041	areas/area_varlamore	varlamore.mapelement	medium	label placed in varlamore
+mapelement	1042	mapelement_1042	areas/area_varlamore	varlamore.mapelement	medium	only user is a loc there
+mapelement	1048	mapelement_1048	skill_fishing	skill_fishing.mapelement	medium	fishing icon loc
+mapelement	1049	mapelement_1049	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1050	mapelement_1050	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1051	mapelement_1051	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1052	mapelement_1052	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1053	mapelement_1053	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1054	mapelement_1054	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1055	mapelement_1055	sailing	sailing.mapelement	medium	sailing icon locs
+mapelement	1056	mapelement_1056	sailing	sailing.mapelement	low	registrar icon; sailing neighbours
+mapelement	1057	mapelement_1057	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1059	mapelement_1059	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1060	mapelement_1060	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1061	mapelement_1061	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1062	mapelement_1062	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1063	mapelement_1063	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1064	mapelement_1064	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1065	mapelement_1065	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1066	mapelement_1066	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1067	mapelement_1067	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1068	mapelement_1068	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1070	mapelement_1070	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1071	mapelement_1071	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1072	mapelement_1072	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1073	mapelement_1073	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	157	mapelement_157	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	1074	mapelement_1074	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1075	mapelement_1075	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1076	mapelement_1076	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1077	mapelement_1077	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1079	mapelement_1079	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1080	mapelement_1080	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1081	mapelement_1081	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1083	mapelement_1083	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1084	mapelement_1084	quests/quest_pandemonium	pandemonium.mapelement	low	The Pandemonium island; shop and quest
+mapelement	1086	mapelement_1086	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1087	mapelement_1087	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1088	mapelement_1088	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1089	mapelement_1089	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1090	mapelement_1090	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1091	mapelement_1091	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1092	mapelement_1092	areas/area_great_conch	great_conch.mapelement	medium	Great Conch region labels; near
+mapelement	1093	mapelement_1093	sailing	sailing.mapelement	low	sailing-era dungeon; no area
+mapelement	1094	mapelement_1094	areas/area_ardent_ocean_underground	ardent_ocean_underground.mapelement	medium	underwater Pandemonium; table
+mapelement	1095	mapelement_1095	areas/area_northern_ocean_underground	northern_ocean_underground.mapelement	medium	Grimstone Dungeon; table
+mapelement	1096	mapelement_1096	areas/area_sunset_ocean_underground	sunset_ocean_underground.mapelement	medium	Kurask Lair; table
+mapelement	1098	mapelement_1098	sailing	sailing.mapelement	low	sailing-era dungeon; no area
+mapelement	12	mapelement_12	seasonal	seasonal.mapelement	medium	seasonal structs use it
+mapelement	1099	mapelement_1099	areas/area_western_ocean_underground	western_ocean_underground.mapelement	low	western ocean dungeon square
+mapelement	1100	mapelement_1100	areas/area_western_ocean_underground	western_ocean_underground.mapelement	low	western ocean dungeon square
+mapelement	1101	mapelement_1101	areas/area_western_ocean_underground	western_ocean_underground.mapelement	low	western ocean dungeon square
+mapelement	1102	mapelement_1102	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1103	mapelement_1103	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1104	mapelement_1104	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1105	mapelement_1105	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1106	mapelement_1106	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1107	mapelement_1107	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1108	mapelement_1108	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1109	mapelement_1109	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1110	mapelement_1110	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1111	mapelement_1111	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1112	mapelement_1112	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1113	mapelement_1113	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1114	mapelement_1114	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1115	mapelement_1115	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1116	mapelement_1116	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1117	mapelement_1117	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1118	mapelement_1118	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1119	mapelement_1119	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1120	mapelement_1120	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1121	mapelement_1121	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1122	mapelement_1122	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1123	mapelement_1123	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1124	mapelement_1124	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1125	mapelement_1125	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1126	mapelement_1126	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1127	mapelement_1127	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1128	mapelement_1128	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1129	mapelement_1129	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1130	mapelement_1130	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1131	mapelement_1131	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1132	mapelement_1132	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1133	mapelement_1133	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1134	mapelement_1134	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1135	mapelement_1135	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1136	mapelement_1136	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	905	mapelement_905	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	1137	mapelement_1137	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1138	mapelement_1138	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1139	mapelement_1139	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1140	mapelement_1140	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1141	mapelement_1141	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1142	mapelement_1142	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1143	mapelement_1143	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1144	mapelement_1144	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1145	mapelement_1145	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1146	mapelement_1146	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1147	mapelement_1147	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1148	mapelement_1148	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1149	mapelement_1149	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1150	mapelement_1150	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1151	mapelement_1151	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1152	mapelement_1152	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1153	mapelement_1153	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1154	mapelement_1154	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1155	mapelement_1155	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1156	mapelement_1156	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1157	mapelement_1157	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1158	mapelement_1158	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	947	mapelement_947	areas/area_varlamore	varlamore.mapelement	high	label placed in varlamore
+mapelement	1159	mapelement_1159	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1160	mapelement_1160	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1161	mapelement_1161	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1162	mapelement_1162	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1163	mapelement_1163	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1164	mapelement_1164	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1165	mapelement_1165	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1166	mapelement_1166	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1167	mapelement_1167	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1168	mapelement_1168	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1169	mapelement_1169	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1170	mapelement_1170	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1171	mapelement_1171	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1172	mapelement_1172	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1173	mapelement_1173	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1174	mapelement_1174	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1175	mapelement_1175	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1176	mapelement_1176	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1177	mapelement_1177	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1178	mapelement_1178	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1179	mapelement_1179	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	980	mapelement_980	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	1180	mapelement_1180	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1181	mapelement_1181	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1182	mapelement_1182	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1183	mapelement_1183	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1184	mapelement_1184	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1185	mapelement_1185	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1186	mapelement_1186	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1187	mapelement_1187	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1188	mapelement_1188	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1189	mapelement_1189	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1190	mapelement_1190	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1191	mapelement_1191	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1192	mapelement_1192	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1193	mapelement_1193	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1194	mapelement_1194	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1195	mapelement_1195	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1196	mapelement_1196	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1197	mapelement_1197	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1198	mapelement_1198	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1199	mapelement_1199	areas/area_vampyrium	vampyrium.mapelement	medium	Vampyrium region label
+mapelement	1200	mapelement_1200	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1201	mapelement_1201	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1202	mapelement_1202	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1203	mapelement_1203	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1204	mapelement_1204	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1205	mapelement_1205	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1206	mapelement_1206	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1207	mapelement_1207	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1208	mapelement_1208	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1209	mapelement_1209	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1210	mapelement_1210	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1211	mapelement_1211	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1212	mapelement_1212	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1213	mapelement_1213	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1215	mapelement_1215	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1216	mapelement_1216	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1217	mapelement_1217	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1218	mapelement_1218	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1219	mapelement_1219	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1220	mapelement_1220	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1222	mapelement_1222	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1223	mapelement_1223	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1224	mapelement_1224	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1226	mapelement_1226	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1227	mapelement_1227	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1228	mapelement_1228	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1229	mapelement_1229	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1230	mapelement_1230	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1231	mapelement_1231	sailing	sailing.mapelement	medium	sailing sea or island label

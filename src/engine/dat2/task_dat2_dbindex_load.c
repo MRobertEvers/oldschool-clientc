@@ -1,10 +1,11 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/torirs_db.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -22,21 +23,22 @@ struct Task_Dat2DbTableIndexLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int table_id;
+    struct StoreRead read;
 };
 
 static void
 dbindex_add_empty(struct Task_Dat2DbTableIndexLoad* task)
 {
-    struct ToriRS_DbTableIndex* idx = calloc(1, sizeof(*idx));
+    struct ToriRS_DbTableIndex* idx = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*idx));
     assert(idx);
     idx->table_id = task->table_id;
     CacheProvider_DbTableIndexAdd(&task->bc->base, task->table_id, idx);
 }
 
-static int
-Task_Dat2DbTableIndexLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2DbTableIndexLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2DbTableIndexLoad* task = (struct Task_Dat2DbTableIndexLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -47,17 +49,16 @@ Task_Dat2DbTableIndexLoad_Run(
 
     /* Table 21 holds db indexes in OldSchool and spotanims in RS2, so a branch without
      * the table has no index to find — the same answer as a table with no index archive. */
-    if( !RSCache_IO_ProfileHasDat2Table(
+    if( !dat2_profile_has_table(
             CacheProvider_Profile(&task->bc->base), RSCACHE_DAT2_TABLE_DBTABLE_INDEX) )
     {
         dbindex_add_empty(task);
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2DbTableIndexLoad(io, 0, task->table_id);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2DbTableIndexDecode(io, 0);
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_DBTABLE_INDEX, task->table_id));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive || !archive->file_ids || archive->file_count <= 0 )
     {
         /* No index for this table — cache an empty bundle. */
@@ -77,13 +78,12 @@ Task_Dat2DbTableIndexLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    idx = calloc(1, sizeof(*idx));
+    idx = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*idx));
     assert(idx);
     idx->table_id = task->table_id;
     idx->file_count = filelist->file_count;
-    idx->files = calloc((size_t)idx->file_count, sizeof(*idx->files));
-    idx->file_ids = malloc((size_t)idx->file_count * sizeof(int));
-    assert(idx->files && idx->file_ids);
+    idx->files = ToriMem_Calloc(ToriMem_Assets(), (size_t)idx->file_count, sizeof(*idx->files));
+    idx->file_ids = ToriMem_Alloc(ToriMem_Assets(), (size_t)idx->file_count * sizeof(int));
 
     for( int i = 0; i < filelist->file_count; i++ )
     {
@@ -103,11 +103,11 @@ Task_Dat2DbTableIndexLoad_Run(
 static void
 Task_Dat2DbTableIndexLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2DbTableIndexLoad_VTable = {
-    .run = Task_Dat2DbTableIndexLoad_Run,
+    .step = Task_Dat2DbTableIndexLoad_Step,
     .free = Task_Dat2DbTableIndexLoad_Free,
 };
 
@@ -125,7 +125,7 @@ CreateTask_Dat2DbTableIndexLoad(
     if( table_id < 0 || CacheProvider_DbTableIndexHas(provider, table_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2DbTableIndexLoad_VTable;
     strcpy(task->task.name, "Dat2DbTableIndexLoad");

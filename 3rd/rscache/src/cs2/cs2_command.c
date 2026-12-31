@@ -1,4 +1,5 @@
 #include "cs2_command.h"
+#include "../rscache_rev.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -142,32 +143,62 @@ RSCache_CS2_CommandName(int opcode)
     return info ? info->name : NULL;
 }
 
+static bool
+cs2_command_name_equals(const char* candidate, const char* name)
+{
+    while( *candidate && *name )
+    {
+        char ca = *candidate;
+        char cb = *name;
+        if( cb >= 'A' && cb <= 'Z' )
+            cb = (char)(cb - 'A' + 'a');
+        if( ca != cb )
+            return false;
+        candidate++;
+        name++;
+    }
+    return !*candidate && !*name;
+}
+
 int
 RSCache_CS2_CommandOfName(const char* name)
 {
-    if( !name )
-        return -1;
+    assert(name);
     for( int i = 0; i < CS2_COMMAND_TABLE_COUNT; i++ )
     {
         const char* candidate = cs2_command_table[i].name;
         if( !candidate )
             continue;
         /* The table stores lowercase; source may be written in any case. */
-        const char* a = candidate;
-        const char* b = name;
-        while( *a && *b )
-        {
-            char ca = *a;
-            char cb = *b;
-            if( cb >= 'A' && cb <= 'Z' )
-                cb = (char)(cb - 'A' + 'a');
-            if( ca != cb )
-                break;
-            a++;
-            b++;
-        }
-        if( !*a && !*b )
+        if( cs2_command_name_equals(candidate, name) )
             return i;
+    }
+
+    /* Source-only spellings (old names, alternate spellings). Generated with the
+     * table, from the same name sources, so they cannot drift from it. */
+    for( size_t i = 0; i < sizeof(cs2_command_aliases) / sizeof(cs2_command_aliases[0]); i++ )
+        if( cs2_command_name_equals(cs2_command_aliases[i].name, name) )
+            return cs2_command_aliases[i].opcode;
+
+    /* Numeric command spellings are the decompiler's compatibility format
+     * for opcodes that were unnamed at the time source was produced.  Once an
+     * opcode gains a semantic name the generated row changes, but that should
+     * not make an older source tree stop compiling.  Accept `_1234` only when
+     * that opcode has a real command row; arbitrary numeric identifiers remain
+     * errors.  The decompiler still prints the row's current canonical name. */
+    if( name[0] == '_' && name[1] >= '0' && name[1] <= '9' )
+    {
+        int opcode = 0;
+        for( const char* p = name + 1; *p; p++ )
+        {
+            if( *p < '0' || *p > '9' )
+                return -1;
+            if( opcode > (CS2_COMMAND_TABLE_COUNT - 1 - (*p - '0')) / 10 )
+                return -1;
+            opcode = opcode * 10 + (*p - '0');
+        }
+        if( RSCache_CS2_CommandGet(opcode) )
+            return opcode;
     }
     return -1;
 }
@@ -201,9 +232,9 @@ RSCache_CS2_CommandCalcInfix(int opcode)
         return "-";
     case RSCACHE_CS2_OP_MULTIPLY:
         return "*";
-    case RSCACHE_CS2_OP_DIV:
+    case RSCACHE_CS2_OP_DIVIDE:
         return "/";
-    case RSCACHE_CS2_OP_MOD:
+    case RSCACHE_CS2_OP_MODULO:
         return "%";
     case RSCACHE_CS2_OP_AND:
         return "&";
@@ -220,16 +251,22 @@ RSCache_CS2_CommandBranchInfix(int opcode)
     switch( opcode )
     {
     case RSCACHE_CS2_OP_BRANCH_EQUALS:
+    case RSCACHE_CS2_OP_LONG_BRANCH_EQUALS:
         return "=";
     case RSCACHE_CS2_OP_BRANCH_GREATER_THAN:
+    case RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN:
         return ">";
     case RSCACHE_CS2_OP_BRANCH_GREATER_THAN_OR_EQUALS:
+    case RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN_OR_EQUALS:
         return ">=";
     case RSCACHE_CS2_OP_BRANCH_LESS_THAN:
+    case RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN:
         return "<";
     case RSCACHE_CS2_OP_BRANCH_LESS_THAN_OR_EQUALS:
+    case RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN_OR_EQUALS:
         return "<=";
     case RSCACHE_CS2_OP_BRANCH_NOT:
+    case RSCACHE_CS2_OP_LONG_BRANCH_NOT:
         return "!";
     case RSCACHE_CS2_OP_SS_OR:
         return "|";
@@ -246,19 +283,25 @@ RSCache_CS2_CommandPrecedence(int opcode)
     switch( opcode )
     {
     case RSCACHE_CS2_OP_MULTIPLY:
-    case RSCACHE_CS2_OP_DIV:
-    case RSCACHE_CS2_OP_MOD:
+    case RSCACHE_CS2_OP_DIVIDE:
+    case RSCACHE_CS2_OP_MODULO:
         return 1;
     case RSCACHE_CS2_OP_ADD:
     case RSCACHE_CS2_OP_SUB:
         return 2;
     case RSCACHE_CS2_OP_BRANCH_GREATER_THAN:
+    case RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN:
     case RSCACHE_CS2_OP_BRANCH_GREATER_THAN_OR_EQUALS:
+    case RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN_OR_EQUALS:
     case RSCACHE_CS2_OP_BRANCH_LESS_THAN:
+    case RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN:
     case RSCACHE_CS2_OP_BRANCH_LESS_THAN_OR_EQUALS:
+    case RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN_OR_EQUALS:
         return 3;
     case RSCACHE_CS2_OP_BRANCH_EQUALS:
+    case RSCACHE_CS2_OP_LONG_BRANCH_EQUALS:
     case RSCACHE_CS2_OP_BRANCH_NOT:
+    case RSCACHE_CS2_OP_LONG_BRANCH_NOT:
         return 4;
     case RSCACHE_CS2_OP_AND:
         return 5;
@@ -271,4 +314,26 @@ RSCache_CS2_CommandPrecedence(int opcode)
     default:
         return 0;
     }
+}
+
+void
+RSCache_CS2_CommandApplyForm(const struct RSCache_CS2CommandsForm* form)
+{
+    assert(form);
+    for( int i = 0; i < form->sig_count; i++ )
+    {
+        const struct RSCache_CS2CommandSig* sig = &form->sigs[i];
+        bool ok = RSCache_CS2_CommandOverride(
+            sig->opcode, NULL, sig->args, sig->arg_count, sig->defs, sig->def_count, sig->dot_capable);
+        assert(ok);
+    }
+}
+
+void
+RSCache_CS2_CommandApplyProfile(const struct RSCache* cache)
+{
+    assert(cache);
+    const struct RSCache_CS2CommandsForm* form = RSCache_ProfileRev(cache)->cs2.commands;
+    assert(form);
+    RSCache_CS2_CommandApplyForm(form);
 }

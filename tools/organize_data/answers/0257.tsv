@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	62156	myq6_entry_hall_pillar_damaged_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62166	myq6_entry_hall_portal_glyph	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62167	myq6_entry_hall_portal_glyph_appearing	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62161	myq6_entry_hall_potion_crate	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62157	myq6_entry_hall_window	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62158	myq6_entry_hall_window_damaged	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62159	myq6_entry_hall_window_damaged_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62085	myq6_fire01_crucible01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61218	myq6_hideout_portal	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61219	myq6_hideout_portal_expanding	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61220	myq6_hideout_portal_hidden	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61174	myq6_hideout_shrine	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61179	myq6_hideout_shrine_hidden	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61177	myq6_hideout_shrine_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61178	myq6_hideout_shrine_vis_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61191	myq6_ivandis_tomb_tunnel	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61193	myq6_ivandis_tomb_tunnel_blocked_investigate	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61194	myq6_ivandis_tomb_tunnel_blocked_mine	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61192	myq6_ivandis_tomb_tunnel_blocked_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61196	myq6_ivandis_tomb_tunnel_out	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61195	myq6_ivandis_tomb_tunnel_unblocked	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62171	myq6_maiden_blood	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61250	myq6_maiden_pool_well_01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61251	myq6_maiden_pool_well_02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61252	myq6_maiden_pool_well_03	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61253	myq6_maiden_pool_well_04	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61254	myq6_old_lab_entry	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61258	myq6_old_lab_entry_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61257	myq6_old_lab_entry_vis_closed_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61256	myq6_old_lab_entry_vis_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61259	myq6_old_lab_exit	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62128	myq6_planks01a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62129	myq6_planks01b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62130	myq6_planks01c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62131	myq6_planks02a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62132	myq6_planks02b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62133	myq6_planks03_a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62134	myq6_planks03_b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62141	myq6_plant_planter01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62142	myq6_plant_planter02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62143	myq6_plant_planter03	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62138	myq6_plant_potted01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	33191	my2arm_cliff_shortcut_5	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; quest shortcut
+loc	62139	myq6_plant_potted02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62140	myq6_plant_potted03	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61295	myq6_plinth_empty	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61298	myq6_plinth_book_derygull	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61299	myq6_plinth_book_erysail	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+obj	6273	broodoo_combatshield_3	skill_combat	combat.obj	medium	name family skill_combat shields
+loc	61301	myq6_plinth_book_essiandar	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61300	myq6_plinth_book_friar	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61296	myq6_plinth_book_iriandul	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61297	myq6_plinth_book_sarl	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61285	myq6_plinth_derygull	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61288	myq6_plinth_erysail	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61294	myq6_plinth_essiandar	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61291	myq6_plinth_friar	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61279	myq6_plinth_iriandul	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61282	myq6_plinth_sarl	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61175	myq6_pub_shrine	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61176	myq6_pub_shrine_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61804	myq6_sangvesti_drawbridge_mechanism	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61805	myq6_sangvesti_drawbridge_mechanism_broken	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61806	myq6_sangvesti_drawbridge_mechanism_fixed	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62086	myq6_shelf01_utensils01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61941	myq6_sotfa_forest_resupply_shelter	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62122	myq6_spiderweb02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62123	myq6_spiderweb02_a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62124	myq6_spiderweb02_b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62125	myq6_spiderweb02_c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62126	myq6_spiderweb02_d	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62121	myq6_stairs_falloff	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62096	myq6_stool01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62092	myq6_straw01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62093	myq6_straw02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62076	myq6_sugadinti_hideout_blisterwood_crate	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62072	myq6_sugadinti_hideout_cupboard	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62074	myq6_sugadinti_hideout_diamond_chest	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62069	myq6_sugadinti_hideout_prep_table	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62070	myq6_sugadinti_hideout_shelves	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62071	myq6_sugadinti_hideout_shelves_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62077	myq6_sugadinti_hideout_sickle_crate	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62068	myq6_sugadinti_hideout_supply_table	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62075	myq6_sugadinti_hideout_tablet_chest	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62135	myq6_sugadinti_hideout_vines	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62137	myq6_sugadinti_hideout_vines_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62136	myq6_sugadinti_hideout_vines_op	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62073	myq6_sugadinti_hideout_workbench	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62079	myq6_sugadinti_rack01_fur01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62080	myq6_sugadinti_rack01_fur02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62095	myq6_table_prep_2x1	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62094	myq6_table_supply_2x1	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62098	myq6_throne01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62117	myq6_torch01_a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62118	myq6_torch01_b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62119	myq6_torch01_c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62120	myq6_torch01_d	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61198	myq6_vampyrification_booth	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61199	myq6_vampyrification_booth_animated	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61200	myq6_vampyrification_booth_animated_broken	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61203	myq6_vampyrification_lab_castle_exit	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61204	myq6_vampyrification_lab_castle_exit_noop	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61205	myq6_vampyrification_lab_castle_exit_op	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61224	myq6_vampyrium_courtyard_portal	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61215	myq6_vampyrium_graveyard_portal	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61217	myq6_vampyrium_graveyard_portal_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61214	myq6_vampyrium_portal	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61222	myq6_vampyrium_portal_silent	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61216	myq6_vampyrium_portal_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61221	myq6_vampyrium_return_portal	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61223	myq6_vampyrium_return_portal_postquest	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61273	myq6_vanescula_table	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61271	myq6_vanescula_table_vanescula	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61272	myq6_vanescula_table_vanescula_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61183	myq6_veliaf_drink_table	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61184	myq6_veliaf_drink_table_empty	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61185	myq6_veliaf_drink_table_glasses	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61276	myq6_veliaf_sick_puddle	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62105	myq6_wall01_cracks01a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62106	myq6_wall01_cracks01b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62107	myq6_wall01_cracks01c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62108	myq6_wall01_cracks01d	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62109	myq6_wall01_cracks02a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62110	myq6_wall01_cracks02b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62111	myq6_wall01_cracks02c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62112	myq6_wall01_cracks02d	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62113	myq6_wall01_cracks03a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62114	myq6_wall01_cracks03b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62115	myq6_wall01_cracks03c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+obj	32667	cargo_crate_seeds_port_roberts	sailing	cargo_crates_bas.obj	medium	port task courier crate
+loc	62116	myq6_wall01_cracks03d	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61366	myq6_wall_cave	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61367	myq6_wall_cave02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61368	myq6_wall_cave_mid	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61369	myq6_wall_cave_support_right	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61370	myq6_wall_cave_support_left	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61371	myq6_wall_cave_support_mid	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61372	myq6_wall_cave_support_mid_post	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61365	myq6_wall_join_l	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61364	myq6_wall_join_r	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62081	myq6_wall_spear01_b	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62082	myq6_wall_spear01_c	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62083	myq6_wall_spear02_a	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	56158	civitas_poh_door_l	doors	doors.loc	medium	door with open variant; no area
+loc	62001	myq6_weapons01_cave_leaning01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62002	myq6_weapons01_cave_leaning02	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	62084	myq6_weapons01_leaning01	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61283	myq6_window_derygull_active	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61284	myq6_window_derygull_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61286	myq6_window_erysail_active	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61287	myq6_window_erysail_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61292	myq6_window_essiandar_active	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61293	myq6_window_essiandar_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61289	myq6_window_friar_active	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61290	myq6_window_friar_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61277	myq6_window_iriandul_active	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61278	myq6_window_iriandul_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61280	myq6_window_sarl_active	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61281	myq6_window_sarl_inactive	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61260	myq6_wyrd_blood_1	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61262	myq6_wyrd_blood_2	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61261	myq6_wyrd_blood_1_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	61263	myq6_wyrd_blood_2_vis	quests/quest_bloodmoonrises	bloodmoonrises.loc	high	stem myq6; ruling
+loc	17990	myreque_bush1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	used by myq_pt3 cutscene loc
+loc	17991	myreque_bush2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	used by myq_pt3 cutscene loc
+loc	17989	myreque_bush_and_leg	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	used by myq_pt3 cutscene loc
+loc	17988	myreque_bush_without_leg	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	used by myq_pt3 cutscene loc
+loc	44256	necropolis_bones1	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44258	necropolis_bones3	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44285	necropolis_camp01_barrier03	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44286	necropolis_camp01_barrier04	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44290	necropolis_camp_cushion01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44291	necropolis_camp_cushion02	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44292	necropolis_camp_cushion03	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44287	necropolis_carpet_rolledout	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44288	necropolis_carpet_rolledup	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44277	necropolis_crate01_default01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44276	necropolis_crate01_stack01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44196	necropolis_dugupsoil_05	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44197	necropolis_dugupsoil_06	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44198	necropolis_dugupsoil_07	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44199	necropolis_dugupsoil_09	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44200	necropolis_dugupsoil_10	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44201	necropolis_dugupsoil_11	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44297	necropolis_obelisk_fog_1x1	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44298	necropolis_obelisk_fog_2x2	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44299	necropolis_obelisk_fog_3x3	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44250	necropolis_rocks_01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44251	necropolis_rocks_02	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44252	necropolis_rocks_03	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44253	necropolis_rocks_04	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44254	necropolis_rocks_05	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44255	necropolis_rocks_06	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44229	necropolis_sand_detail1	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44230	necropolis_sand_detail2	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44231	necropolis_sand_detail3	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44232	necropolis_sand_detail4	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44233	necropolis_sand_detail5	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44263	necropolis_shovel01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44260	necropolis_skeleton_1	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44261	necropolis_skeleton_2	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44262	necropolis_skeleton_3	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44211	necropolis_stone_pile01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44294	necropolis_table01_broken01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44293	necropolis_table01_default01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44295	necropolis_table01_tools01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44280	necropolis_tent_default01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44281	necropolis_tent_default02	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44282	necropolis_tent_default03	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	46846	necropolis_tent_default02_croc	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44279	necropolis_tent_fly01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44300	necropolis_tile_01	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+obj	28761	league_4_iron_trophy	skill_construction	construction.obj	medium	script folder skill_construction
+loc	44301	necropolis_tile_02	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44302	necropolis_tile_03	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44304	necropolis_tile_05	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	44306	necropolis_tile_07	areas/area_desert	desert.loc	high	placed desert high; necropolis stem
+loc	674	net	skill_fishing	fishing.loc	medium	fishing equipment dbrows use it
+loc	4729	new_leaflessbush	general	bush.loc	medium	placed draynor and kebos
+loc	21740	new_mushroom_darker	stay	-	high	unplaced, no evidence
+loc	10078	newbiecbopen	tutorial	tutorial.loc	medium	newbie stem; tutorial island locs
+loc	9737	newbiecbshut	tutorial	tutorial.loc	medium	newbie stem; tutorial island locs
+loc	7698	redberry_bush_berry_1	skill_farming	farming.loc	high	script folder skill_farming
+loc	9735	newbiefire	tutorial	tutorial.loc	medium	newbie stem; tutorial island locs
+loc	9729	newbiefishing	tutorial	tutorial.loc	medium	newbie stem; tutorial island locs
+loc	33169	newspaper_trader_icon	areas/varrock	varrock.loc	high	placed varrock
+loc	42960	nex_altar01	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42961	nex_altar02	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42962	nex_altar03	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42963	nex_altar04	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42964	nex_altar05	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42945	nex_barrier_side	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42941	nex_fight_barrier_inner_busy	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42859	nex_furnace_noop	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42858	nex_gravestone_chest_noop	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42934	nex_inner_prison_door	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42855	nex_inner_prison_door_noop	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42933	nex_outer_prison_door	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	42856	nex_stone_plaque_noop	areas/area_godwars	godwars.loc	high	nex stem; placed godwars
+loc	27021	nexus_abyss_boil_01	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	27022	nexus_abyss_boil_02	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	27023	nexus_abyss_boil_03	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	27024	nexus_abyss_boil_04	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26956	nexus_abyss_floor_corner_inner	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26957	nexus_abyss_floor_corner_outer	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26958	nexus_abyss_floor_edge_outer	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26959	nexus_abyss_floor_edge_wall	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26960	nexus_abyss_floor_edge_wall_flipped	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26961	nexus_abyss_wall_01	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26962	nexus_abyss_wall_02	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26963	nexus_abyss_wall_03	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26964	nexus_abyss_wall_04	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26965	nexus_abyss_wall_05	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss
+loc	26966	nexus_abyss_wall_06	bosses/boss_abyssal_sire	abyssal_sire.loc	high	abyssal nexus; placed abyss

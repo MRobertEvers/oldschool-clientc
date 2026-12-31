@@ -20,8 +20,54 @@ extern int UITree_LayoutRootHeight;
 void
 UITree_LayoutSetRootSize(int width, int height);
 
+/** Canvas rows the OPERATING SYSTEM is covering at the bottom of the window --
+ *  a soft keyboard, and nothing else so far. 0 on every platform that never
+ *  raises one, which is what makes this a no-op everywhere but a phone.
+ *
+ *  As reported, not as the canvas can honour it: read it through
+ *  UITree_LayoutSafeBottomEdge, which is what both consumers actually want. */
+extern int UITree_LayoutSafeBottomInset;
+
+/** Set the bottom inset. Does NOT invalidate any tree -- the caller owns the
+ *  tree and knows whether one exists, exactly as with the root size. */
+void
+UITree_LayoutSetSafeBottomInset(int inset);
+
+/**
+ * Canvas rows the whole interface is lifted by, so the field being typed into
+ * stays above a soft keyboard (App_KeyboardPanUpdate decides it, for every
+ * field and every ComponentPack alike). Applied to the root box of every
+ * UITree_LayoutResolve; 0 everywhere but a phone with its keyboard up. Like
+ * the inset above, setting it invalidates nothing: the caller does.
+ * @return 1 when it changed.
+ */
+extern int UITree_LayoutPanY;
+int
+UITree_LayoutSetPanY(int rows);
+
 #define UITREE_LAYOUT_ROOT_W (UITree_LayoutRootWidth)
 #define UITREE_LAYOUT_ROOT_H (UITree_LayoutRootHeight)
+
+/**
+ * The canvas row where the OS safe area ends -- the canvas height, less
+ * whatever the platform is covering at the bottom.
+ *
+ * At least 1. A band can never cover the WHOLE canvas, and answering 0 would
+ * turn every consumer's arithmetic negative for a state only a bogus platform
+ * report can produce. Clamped on the way out rather than on the way in
+ * because the canvas is free to shrink after the band was reported.
+ *
+ * Both consumers of the band read it here: the layout, for rows whose profile
+ * declared `safe_area=os:bottom`, and the plugin bridge's safe-area answer
+ * (the gameframe event's safe rect), for plugins placing their own chrome.
+ * They cannot disagree about where the keyboard starts.
+ */
+static inline int
+UITree_LayoutSafeBottomEdge(void)
+{
+    int const edge = UITree_LayoutRootHeight - UITree_LayoutSafeBottomInset;
+    return edge < 1 ? 1 : edge;
+}
 #define UITREE_SIDEBAR_PANEL_W 190
 #define UITREE_SIDEBAR_PANEL_H 261
 
@@ -34,12 +80,35 @@ UITree_MulShift14(int a, int b)
 void
 UITree_LayoutInvalidate(struct UITree* tree);
 
+/** Same, but naming the node whose own layout inputs changed.
+ *
+ *  Prefer this wherever the caller knows the node: it lets the next resolve
+ *  walk that node and its descendants instead of every component in the
+ *  tree. UITree_LayoutInvalidateBoxes is the same thing without a node, and
+ *  costs a full sweep. */
+void
+UITree_LayoutInvalidateNode(struct UITree* tree, int32_t idx);
+
+/** What `idx`'s children lay out against changed (a layer's scroll extent).
+ *  `idx` and its direct children read as unresolved; the next resolve
+ *  recomputes them, and the descendants of each child that moves, and nothing
+ *  else in the tree. */
+void
+UITree_LayoutInvalidateChildrenOf(struct UITree* tree, int32_t idx);
+
 /** Mark every node's resolved box as possibly out of date, in O(1). Every write
  *  to a layout input must call this (or UITree_LayoutInvalidate, which also
  *  clears the per-node resolved flags), because UITree_LayoutResolve skips the
  *  walk entirely when nothing has invalidated since the last one. */
 void
 UITree_LayoutInvalidateBoxes(struct UITree* tree);
+
+/** No layout input changed, but the next UITree_LayoutResolve must run instead
+ *  of taking its skip: it advances layout_resolve_seq, the key the emit retain
+ *  gate and the canvas-floor memo read. Unresolves nothing, so that pass
+ *  computes no node on this account. O(1). */
+void
+UITree_LayoutRequestPass(struct UITree* tree);
 
 /** Re-resolve at root dims if any layout was invalidated since the last
  *  resolve (reference WidgetManager.ensureLayout — CS2 getters must not read
@@ -101,9 +170,12 @@ UITree_CollectResizedHookIds(
     int* out_component_ids,
     int max_ids);
 
+/** The node's box: the resolved one once layout has run, else the authored
+ *  x/y/width/height. Any out pointer may be NULL. */
 void
 UITree_LayoutGetBounds(
-    struct UITreeElemPosition const* position,
+    struct UITree const* tree,
+    int node,
     int* out_x,
     int* out_y,
     int* out_w,

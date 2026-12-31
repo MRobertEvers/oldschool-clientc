@@ -9,7 +9,7 @@ Familiar.java:271-274) re-calls a familiar left too far behind, and
 `~summoning_familiar_leash` (summoning_core.rs2) is that clause, on this
 lane's ten-tile familiar distance rather than the source's twelve — the same
 ten `~summoning_familiar_assist_allowed` and the engine's
-`MOCK230_FAMILIAR_LEASH` already use.
+`TORIRSSERVER_FAMILIAR_LEASH` already use.
 
 What is proven live, through the ordinary familiar timer:
 
@@ -33,14 +33,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
-CONTENT = REPO / "OSRS-Content/osrs239-content"
-SCRIPT_LANE = CONTENT / "server/scripts/ported_scape2009_summoning"
+CONTENT = REPO / "OSRS-Content/osrs-content"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks the runtime half here for a reason unrelated to the leash. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree.
-CLIENT = Path(os.environ.get("TORIRS_CLIENT") or REPO / "src/torirs")
+CLIENT = Path(os.environ.get("TORIRS_CLIENT") or world.DEFAULT_CLIENT)
 
 # The leash range, and the gap the familiar is allowed to keep afterwards. One
 # tile is the answer a footprint-aware `npc_range` gives for a familiar standing
@@ -52,11 +53,9 @@ AT_HEEL = 2
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=CLIENT)
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts", type=Path, default=CONTENT / "server/scripts/build_summoning"
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-leash")
     parser.add_argument(
         "--static-only",
@@ -78,22 +77,22 @@ def main() -> int:
     # were already in the tree. A future edit that gives the teleport its own
     # distance would leave a familiar the engine has already stopped fighting
     # with standing wherever it was dropped.
-    constants = (SCRIPT_LANE / "configs/summoning.constant").read_text(encoding="utf-8")
+    constants = world.file(CONTENT, "summoning.constant").read_text(encoding="utf-8")
     expect(
         f"^summoning_leash_range = {LEASH_RANGE}" in constants,
         f"^summoning_leash_range is not {LEASH_RANGE}",
     )
-    combat = (SCRIPT_LANE / "scripts/summoning_combat.rs2").read_text(encoding="utf-8")
+    combat = world.file(CONTENT, "summoning_combat.rs2").read_text(encoding="utf-8")
     expect(
         f"if (distance(coord, $victim_coord) > {LEASH_RANGE}) return(false);" in combat,
         "the assist leash no longer agrees with the teleport leash",
     )
-    engine = (REPO / "src/net/mock/mock230.h").read_text(encoding="utf-8")
+    engine = (REPO / "src/torirsserver/torirs_server.h").read_text(encoding="utf-8")
     expect(
-        f"#define MOCK230_FAMILIAR_LEASH {LEASH_RANGE}" in engine,
+        f"#define TORIRSSERVER_FAMILIAR_LEASH {LEASH_RANGE}" in engine,
         "the engine's familiar leash no longer agrees with the teleport leash",
     )
-    core = (SCRIPT_LANE / "scripts/summoning_core.rs2").read_text(encoding="utf-8")
+    core = world.file(CONTENT, "summoning_core.rs2").read_text(encoding="utf-8")
     tick = core.split("[timer,summoning_tick]")[1].split("\n[")[0]
     leash = core.split("[proc,summoning_familiar_leash]")[-1].split("\n[proc,")[0]
     # A commented-out call still contains the call, so the line has to be a
@@ -122,8 +121,8 @@ def main() -> int:
 
     for label, path in (
         ("embedded client", args.client),
-        ("feature cache", args.cache / "main_file_cache.dat2"),
-        ("feature script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
@@ -132,14 +131,12 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="summoning_leash_saves_") as saves:
-        env = os.environ.copy()
+        env = world.client_env(args.pair, world.content())
         for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_MAX_FRAMES"):
             env.pop(key, None)
         env.update(
             {
-                "MOCK230_SAVES": saves,
-                "MOCK230_SCRIPTS": str(args.scripts.resolve()),
-                "MOCK230_CACHE": str(args.cache.resolve()),
+                "TORIRSSERVER_SAVES": saves,
                 "SDL_VIDEODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "420",
                 "TORIRS_NET_DEBUG": "1",
@@ -151,7 +148,7 @@ def main() -> int:
         result = subprocess.run(
             [
                 str(args.client.resolve()),
-                str(args.cache.resolve()),
+                str(args.pair.resolve() / "client"),
                 "--manifest",
                 str(args.manifest.resolve()),
                 "--soft3d",

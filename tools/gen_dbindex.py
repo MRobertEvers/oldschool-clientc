@@ -5,16 +5,32 @@ The existing .dbi entry order is retained as an encoding-order hint; all row
 membership is re-derived. New values are appended in a deterministic order.
 This keeps a pristine tree byte-identical while making omitted or stale rows a
 loud check failure.
+
+A world (docs/PACK_REVCONFIG.md, "No root: one folder per world") that adds
+rows to a cache table has its own index for that table: the tree's rows (the
+files pack/<rev>/dbrow.packsources names) plus the files its own
+pack/<world>/dbrow.packsources adds, at the ids its own pack/<world>/dbrow.pack pins,
+written to `dbindex/<world>/dbindex_<table>.{dbi,compack}`. --write names
+that file on the world's line itself (nothing regenerates a world's pack
+files): pack/<world>/21_dbtableindex.pack's `dbindex_<table>` line keeps its
+id, name and hash and says file("<world>/dbindex_<table>"), so the world's
+client finds its rows with DB_FIND as the cache's own; when the world adds
+nothing to the table any more its file goes and the line says
+file("<rev>/dbindex_<table>") again (tools/pack_lines.py set_file). --check
+reports a line that does not say so. With no --world the tree and every
+listed world are checked or written.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+
+import config_text
+import pack_lines
 
 
 HEADER = """// A dbtable's inverted indexes — what DB_FIND scans.
@@ -37,56 +53,7 @@ class Schema:
     table_id: int
     columns: dict[int, tuple[str, ...]]
     defaults: dict[int, tuple[int | str, ...]]
-
-
-def parse_blocks(path: Path) -> dict[str, list[tuple[str, str]]]:
-    blocks: dict[str, list[tuple[str, str]]] = {}
-    current: list[tuple[str, str]] | None = None
-    for lineno, raw in enumerate(path.read_text(encoding="latin-1").splitlines(), 1):
-        line = raw.strip()
-        if not line or line.startswith("//") or line.startswith("#"):
-            continue
-        if line.startswith("[") and line.endswith("]"):
-            name = line[1:-1]
-            if name in blocks:
-                raise ValueError(f"{path}:{lineno}: duplicate block [{name}]")
-            current = blocks[name] = []
-            continue
-        if current is None or "=" not in line:
-            raise ValueError(f"{path}:{lineno}: expected key=value inside a block")
-        key, value = line.split("=", 1)
-        current.append((key.strip(), value.strip()))
-    return blocks
-
-
-def parse_id_map(path: Path) -> dict[str, int]:
-    result: dict[str, int] = {}
-    for lineno, raw in enumerate(path.read_text(encoding="latin-1").splitlines(), 1):
-        line = raw.strip()
-        if not line or line.startswith("//") or line.startswith("#"):
-            continue
-        if "=" not in line:
-            raise ValueError(f"{path}:{lineno}: expected id=name")
-        raw_id, name = line.split("=", 1)
-        result[name.strip()] = int(raw_id.strip(), 0)
-    return result
-
-
-def merge_blocks(paths: list[Path]) -> dict[str, list[tuple[str, str]]]:
-    result: dict[str, list[tuple[str, str]]] = {}
-    for path in paths:
-        for name, lines in parse_blocks(path).items():
-            if name in result:
-                raise ValueError(f"{path}: duplicate dbrow block [{name}] across sources")
-            result[name] = lines
-    return result
-
-
-def one_value(lines: list[tuple[str, str]], key: str) -> str | None:
-    values = [value for got, value in lines if got == key]
-    if len(values) > 1:
-        raise ValueError(f"duplicate {key}= in block")
-    return values[0] if values else None
+    table: config_text.DbTable
 
 
 def base_type(type_name: str) -> str:
@@ -98,72 +65,160 @@ def base_type(type_name: str) -> str:
 
 
 def load_schemas(content: Path) -> tuple[dict[int, Schema], dict[str, int]]:
-    table_ids = parse_id_map(content / "configs/all.dbtable.compack")
-    blocks = parse_blocks(content / "configs/all.dbtable")
+    """Every dbtable the revision's dbtable list names (LostCity's grammar: a
+    column's id is its position, an ABSENT column a hole), keyed by its id."""
+    table_ids = table_pins(content, "dbtable")
+    tables = config_text.parse_dbtables(
+        config_text.revision_text(content, tree_rev(content), "dbtable"), unique=True)
+    names = config_text.Names(content)
     schemas: dict[int, Schema] = {}
     for name, table_id in table_ids.items():
-        lines = blocks.get(name)
-        if lines is None:
+        table = tables.get(name)
+        if table is None:
             raise ValueError(f"dbtable id {table_id} names missing block [{name}]")
         columns: dict[int, tuple[str, ...]] = {}
-        for key, value in lines:
-            if key != "columndef":
-                continue
-            raw_column, definition = value.split(":", 1)
-            fields = next(csv.reader([definition], skipinitialspace=False))
-            if len(fields) < 2:
-                raise ValueError(f"[{name}] malformed columndef={value}")
-            columns[int(raw_column)] = tuple(base_type(t) for t in fields[1:])
         defaults: dict[int, tuple[int | str, ...]] = {}
-        for key, value in lines:
-            if key != "defaults":
+        for column in table.columns:
+            if column.absent:
                 continue
-            raw_column, _repeat, raw_fields = value.split(":", 2)
-            column = int(raw_column)
-            kinds = columns.get(column)
-            if kinds is None:
-                raise ValueError(f"[{name}] default for undeclared column {column}")
-            fields = next(csv.reader([raw_fields], skipinitialspace=False))
-            if len(fields) != len(kinds) and len(kinds) == 1 and kinds[0] == "string":
-                fields = [raw_fields]
-            if len(fields) != len(kinds):
-                raise ValueError(
-                    f"[{name}] column {column}: {len(fields)} defaults for {len(kinds)} fields"
-                )
-            defaults[column] = tuple(parse_scalar(v, k) for v, k in zip(fields, kinds))
-        schemas[table_id] = Schema(table_id, columns, defaults)
+            if not column.types:
+                raise ValueError(f"[{name}] column={column.name} declares no type")
+            columns[column.id] = tuple(base_type(t) for t in column.types)
+            # One `default=` line per tuple; the last stands, as the machine
+            # form's `defaults=<col>:<tuple>:` did.
+            for fields in column.defaults:
+                defaults[column.id] = typed_tuple(name, column, fields, names)
+        schemas[table_id] = Schema(table_id, columns, defaults, table)
     return schemas, table_ids
 
 
-def parse_scalar(raw: str, kind: str) -> int | str:
-    if kind == "string":
-        return raw
-    return int(raw, 0)
+def typed_tuple(owner: str, column: config_text.DbColumn, fields, names) -> tuple[int | str, ...]:
+    """One `default=` / `data=` tuple as the cache stores it: a string as text,
+    every other field a number (a name resolved, a coord packed, `null` -1)."""
+    if len(fields) != len(column.types):
+        raise ValueError(
+            f"[{owner}] column {column.name}: {len(fields)} values for {len(column.types)} fields"
+        )
+    try:
+        return config_text.db_tuple_ints(column.types, fields, names)
+    except (KeyError, ValueError) as error:
+        raise ValueError(f"[{owner}] column {column.name}: {error}") from error
+
+
+def tree_rev(content: Path) -> str:
+    """The tree's own revision (meta.ini rev_name): the world whose records
+    and indexes these are."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return name_ids.tree_rev(str(content))
+
+
+def table_pins(content: Path, ns: str) -> dict[str, int]:
+    """{name: id} of the tree revision's id table's pins (pack/<rev>/<ns>.pack:
+    the records its cache holds)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return {name: ident for name, ident, pinned, _t in name_ids.name_ids(str(content), ns) if pinned}
+
+
+def tree_dbindex(content: Path) -> Path:
+    """The tree's own indexes: dbindex/<rev>/, the revision whose cache they were
+    first seen in (docs/PACK_REVCONFIG.md, "First seen"). A world's are
+    dbindex/<world>/."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return Path(name_ids.tree_asset_dir(str(content), "dbindex"))
+
+
+def worlds(content: Path) -> list[str]:
+    """Every listed world (meta.ini's `[worlds] list`) that stands on the
+    tree's revision, but not the revision itself."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    tree = name_ids.tree_rev(str(content))
+    return [w for w in name_ids.listed_worlds(str(content))
+            if w != tree and name_ids.world_rev(str(content), w) == tree]
 
 
 def load_rows(
     content: Path,
     table_ids: dict[str, int],
+    world: str | None = None,
 ) -> dict[int, list[tuple[int, dict[int, list[tuple[int | str, ...]]]]]]:
-    base_path = content / "configs/all.dbrow"
-    extra_paths = sorted(path for path in (content / "configs").rglob("*.dbrow") if path != base_path)
-    blocks = merge_blocks([base_path, *extra_paths])
-    row_ids = parse_id_map(content / "configs/all.dbrow.compack")
-    if extra_paths:
-        alloc_path = content / "pack/dbrow.alloc"
-        if not alloc_path.is_file():
-            raise ValueError("authored client dbrows require pack/dbrow.alloc")
-        allocated = parse_id_map(alloc_path)
-        for path in extra_paths:
-            for name in parse_blocks(path):
-                if name not in allocated:
-                    raise ValueError(f"{path}: dbrow [{name}] has no id in pack/dbrow.alloc")
-                if name in row_ids and row_ids[name] != allocated[name]:
-                    raise ValueError(f"dbrow [{name}] has conflicting cache/allocation ids")
-                row_ids[name] = allocated[name]
+    # The rows are the files the lists name (docs/ORGANIZE.md: every record in
+    # its home): the revision's list for the tree, and for a world the files its
+    # own list adds to the revision's (scripts/<area or feature>/<world>/,
+    # pinned in its table).
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import home_blocks  # noqa: E402
+    rev = tree_rev(content)
+    rev_paths = [content / rel for rel in home_blocks.listed(str(content), rev, "dbrow")]
+    world_paths: list[Path] = []
+    if world is not None and (content / "pack" / world / "dbrow.packsources").is_file():
+        known = set(rev_paths)
+        world_paths = [content / rel for rel in home_blocks.listed(str(content), world, "dbrow")
+                       if content / rel not in known]
     schemas, _ = load_schemas(content)
+    tables = {name: schemas[table_id].table for name, table_id in table_ids.items()}
+    names = config_text.Names(content)
+    blocks: dict[str, config_text.DbRow] = {}
+    extra_names: dict[Path, list[str]] = {}
+    for path in [*rev_paths, *world_paths]:
+        try:
+            parsed = config_text.parse_dbrows(
+                config_text.filter_text(path.read_text(encoding="latin-1")), tables, unique=True)
+        except ValueError as error:
+            raise ValueError(f"{path}: {error}") from error
+        extra_names[path] = list(parsed)
+        for name, row in parsed.items():
+            if name in blocks:
+                raise ValueError(f"{path}: duplicate dbrow block [{name}] across sources")
+            blocks[name] = row
+    row_ids = table_pins(content, "dbrow")
+    extra_paths = [path for path in rev_paths if any(name not in row_ids for name in extra_names[path])]
+    if extra_paths:
+        # An authored client row is pinned (`id=name`) in the tree revision's
+        # table, pack/<rev>/dbrow.pack: the client cache holds it at that id
+        # (tools/name_ids.py). A bare name is server-only and has no place in
+        # a client index.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import name_ids  # noqa: E402
+        names_path = Path(name_ids.table_path(str(content), "dbrow"))
+        if not names_path.is_file():
+            raise ValueError(f"authored client dbrows require {names_path}")
+        pinned = name_ids.pinned(str(content), "dbrow")
+        named = name_ids.id_map(str(content), "dbrow")
+        allocated = {name: ident for name, ident in named.items() if name in pinned}
+        for path in extra_paths:
+            for name in extra_names[path]:
+                if name in row_ids and name not in allocated:
+                    continue   # the cache's own row, at its cache id
+                if name in named and name not in allocated:
+                    continue   # a bare name: server-only, no client index holds it
+                if name not in allocated:
+                    raise ValueError(f"{path}: dbrow [{name}] is not pinned in {names_path}")
+                if name in row_ids and row_ids[name] != allocated[name]:
+                    raise ValueError(f"dbrow [{name}] has conflicting cache/pinned ids")
+                row_ids[name] = allocated[name]
+    if world_paths:
+        # A world's client rows are pinned in its own table, which restates
+        # every name it packs (pack/<world>/dbrow.pack).
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import name_ids  # noqa: E402
+        names_path = Path(name_ids.world_table(str(content), world, "dbrow"))
+        world_pinned = name_ids.pinned(str(content), "dbrow", world)
+        world_ids = name_ids.id_map(str(content), "dbrow", world)
+        for path in world_paths:
+            for name in extra_names[path]:
+                if name in world_ids and name not in world_pinned:
+                    continue   # a bare name: server-only, no client index holds it
+                if name not in world_pinned:
+                    raise ValueError(f"{path}: dbrow [{name}] is not pinned in {names_path}")
+                if name in row_ids and row_ids[name] != world_ids[name]:
+                    raise ValueError(f"dbrow [{name}] has conflicting cache/pinned ids")
+                row_ids[name] = world_ids[name]
     indexed_columns: dict[int, set[int]] = defaultdict(set)
-    for compack in (content / "dbindex").glob("dbindex_*.compack"):
+    for compack in tree_dbindex(content).glob("dbindex_*.compack"):
         table_id = int(compack.stem.split("_", 1)[1])
         for file_id, _name in parse_compack(compack):
             if file_id > 0:
@@ -171,31 +226,22 @@ def load_rows(
     rows: dict[int, list[tuple[int, dict[int, list[tuple[int | str, ...]]]]]] = defaultdict(list)
 
     for name, row_id in row_ids.items():
-        lines = blocks.get(name)
-        if lines is None:
+        row = blocks.get(name)
+        if row is None:
             raise ValueError(f"dbrow id {row_id} names missing block [{name}]")
-        table_name = one_value(lines, "table")
+        table_name = row.table
         if table_name is None or table_name not in table_ids:
             raise ValueError(f"dbrow [{name}] has unknown table={table_name}")
         table_id = table_ids[table_name]
         schema = schemas[table_id]
         values: dict[int, list[tuple[int | str, ...]]] = defaultdict(list)
-        for key, value in lines:
-            if key != "values":
+        for column_name, fields in row.data:
+            column = schema.table.column(column_name)
+            if column is None or column.absent:
+                raise ValueError(f"dbrow [{name}] data for undeclared column {column_name}")
+            if column.id not in indexed_columns[table_id]:
                 continue
-            raw_column, _repeat, raw_fields = value.split(":", 2)
-            column = int(raw_column)
-            if column not in indexed_columns[table_id]:
-                continue
-            kinds = schema.columns.get(column)
-            if kinds is None:
-                raise ValueError(f"dbrow [{name}] values for undeclared column {column}")
-            fields = next(csv.reader([raw_fields], skipinitialspace=False))
-            if len(fields) != len(kinds):
-                raise ValueError(
-                    f"dbrow [{name}] column {column}: {len(fields)} values for {len(kinds)} fields"
-                )
-            values[column].append(tuple(parse_scalar(v, k) for v, k in zip(fields, kinds)))
+            values[column.id].append(typed_tuple(name, column, fields, names))
         for column in indexed_columns[table_id]:
             if column not in values and column in schema.defaults:
                 values[column].append(schema.defaults[column])
@@ -261,6 +307,14 @@ def parse_template_order(path: Path) -> dict[str, dict[int, list[int | str]]]:
     return order
 
 
+def template_blocks(path: Path) -> set[str]:
+    """The blocks a committed index has: the cache's files for its table. A
+    .compack can name more (243's table 0 dropped column 38's file and kept its
+    name); a name with no block is not a file to write."""
+    return {line.strip()[1:-1] for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip().startswith("[") and line.strip().endswith("]")}
+
+
 def quote_value(value: int | str, kind: str) -> str:
     if kind != "string":
         return str(value)
@@ -304,9 +358,12 @@ def render_table(
     schema: Schema,
     table_rows: list[tuple[int, dict[int, list[tuple[int | str, ...]]]]],
     hint: dict[str, dict[int, list[int | str]]],
+    blocks: set[str] | None = None,
 ) -> str:
     output = [HEADER.format(stem=stem)]
     for file_id, block_name in members:
+        if blocks is not None and block_name not in blocks:
+            continue
         kinds, indexes = derive_file(table_rows, schema, file_id)
         output.append(f"[{block_name}]\n")
         for pos, kind in enumerate(kinds):
@@ -323,11 +380,14 @@ def main() -> int:
     repo = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--content", type=Path, default=repo / "OSRS-Content/osrs239-content"
+        "--content", type=Path, default=repo / "OSRS-Content/osrs-content"
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="fail if any committed index is stale")
     mode.add_argument("--write", action="store_true", help="rewrite stale index files")
+    parser.add_argument(
+        "--world", action="append",
+        help="only this world's indexes besides the tree's (default: every listed world)")
     args = parser.parse_args()
 
     content = args.content.resolve()
@@ -335,21 +395,69 @@ def main() -> int:
     rows = load_rows(content, table_ids)
     checked = 0
     stale: list[Path] = []
+    tree_text: dict[Path, str] = {}
 
-    for path in sorted((content / "dbindex").glob("dbindex_*.dbi")):
+    for path in sorted(tree_dbindex(content).glob("dbindex_*.dbi")):
         table_id = int(path.stem.split("_", 1)[1])
         if table_id not in schemas:
             raise ValueError(f"{path}: no dbtable schema for table {table_id}")
         compack = path.with_suffix(".compack")
         members = parse_compack(compack)
         generated = render_table(
-            path.stem, members, schemas[table_id], rows.get(table_id, []), parse_template_order(path)
-        )
+            path.stem, members, schemas[table_id], rows.get(table_id, []), parse_template_order(path),
+            template_blocks(path))
+        tree_text[path] = generated
         checked += 1
         if generated.encode("utf-8") != path.read_bytes():
             stale.append(path)
             if args.write:
                 path.write_text(generated, encoding="utf-8")
+
+    # Each world's own indexes: a table whose rows differ from the tree's.
+    for world in (args.world or worlds(content)):
+        world_rows = load_rows(content, table_ids, world)
+        folder = content / "dbindex" / world
+        wanted: dict[Path, tuple[str, bytes]] = {}
+        for path in sorted(tree_dbindex(content).glob("dbindex_*.dbi")):
+            table_id = int(path.stem.split("_", 1)[1])
+            generated = render_table(
+                path.stem, parse_compack(path.with_suffix(".compack")), schemas[table_id],
+                world_rows.get(table_id, []), parse_template_order(path), template_blocks(path))
+            if generated != tree_text[path]:
+                wanted[folder / path.name] = (generated, path.with_suffix(".compack").read_bytes())
+        have = set(folder.glob("dbindex_*.dbi")) if folder.is_dir() else set()
+        for path, (text, compack) in sorted(wanted.items()):
+            checked += 1
+            if not path.is_file() or path.read_bytes() != text.encode("utf-8") or \
+                    path.with_suffix(".compack").read_bytes() != compack:
+                stale.append(path)
+                if args.write:
+                    folder.mkdir(exist_ok=True)
+                    path.write_text(text, encoding="utf-8")
+                    path.with_suffix(".compack").write_bytes(compack)
+        for path in sorted(have - set(wanted)):
+            # The world adds nothing to this table any more.
+            stale.append(path)
+            if args.write:
+                path.unlink()
+                path.with_suffix(".compack").unlink(missing_ok=True)
+        # The world's lines: its file named while it has one, the revision's
+        # again once it has none.
+        pack_path = content / "pack" / world / "21_dbtableindex.pack"
+        lines = pack_lines.read_files(str(pack_path)) if pack_path.is_file() else {}
+        rev = tree_rev(content)
+        want_lines = {path.stem: f"{world}/{path.stem}" for path in wanted}
+        for name, (_ident, value) in lines.items():
+            if name not in want_lines and value == f"{world}/{name}":
+                want_lines[name] = f"{rev}/{name}"
+        missing = sorted(name for name in want_lines if name not in lines)
+        if missing:
+            raise ValueError(f"{pack_path} has no line for {', '.join(missing)}: "
+                             "the group's line is the world's to write")
+        if any(lines[name][1] != value for name, value in want_lines.items()):
+            stale.append(pack_path)
+            if args.write:
+                pack_lines.set_files(str(pack_path), want_lines)
 
     if checked == 0:
         print("gen_dbindex: ERROR: checked zero indexes", file=sys.stderr)

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	30981	bowl_damiana_tea	quests/quest_onesmallfavour	onesmallfavour.obj	medium	used by onesmallfavour scripts
+obj	30983	bowl_damiana_tea_milky	player	player.obj	medium	used by player tea script
+obj	30979	bowl_damiana_water	quests/quest_scrambled	scrambled.obj	medium	used by scrambled script
+obj	4456	bowl_hot_water	quests/quest_onesmallfavour	onesmallfavour.obj	medium	used by onesmallfavour scripts
+obj	31052	bowstring_spool	minigames/minigame_ent_totems	ent_totems.obj	medium	ent totems shop stock
+obj	11912	box_of_choc_strawberries	seasonal	seasonal.obj	low	valentine chocolate
+obj	11914	box_of_choc_strawberries_open	seasonal	seasonal.obj	low	valentine chocolate
+obj	21183	bracelet_of_slaughter	general	general.obj	medium	general charges scripts
+obj	1009	brass_necklace	quests/quest_itgronigen	itgronigen.obj	medium	used by itgronigen scripts
+obj	24204	brassica_halo	general	general.obj	low	halo collection item
+obj	24155	brassica_halo_broken	general	general.obj	low	halo collection item
+obj	29217	bream_fish_cooked	skill_cooking	cooking.obj	high	cooking product dbrow
+obj	29216	bream_fish_raw	skill_fishing	fishing.obj	high	fishing raw fish dbrow
+obj	22963	broken_dragon_hasta	skill_combat	combat.obj	low	combat ammo/weapon; near skill_combat
+obj	31961	broken_dragon_hook	sailing	sailing.obj	high	used by sailing salvaging
+obj	1469	broken_glass	quests/quest_clientofkourend	clientofkourend.obj	low	two quests use it
+obj	33333	broken_iban_staff_orn	skill_combat	combat.obj	high	near skill_combat orn kits
+obj	6662	broken_rod	skill_fishing	fishing.obj	low	broken fishing rod
+obj	4119	bronze_armoured_boots	general	general.obj	low	common armour; drop tables
+obj	2220	cert_premade_worm_batta	skill_cooking	cooking.obj	high	cert of cooking obj
+obj	5616	bronze_arrow_p+	skill_combat	combat.obj	low	combat ammo/weapon; near skill_combat
+obj	5622	bronze_arrow_p++	skill_combat	combat.obj	low	combat ammo/weapon; near skill_combat
+obj	5642	bronze_javelin_p+	skill_combat	combat.obj	low	combat ammo/weapon; near skill_combat
+obj	5648	bronze_javelin_p++	skill_combat	combat.obj	low	combat ammo/weapon; near skill_combat
+obj	20449	bronze_parryingdagger_broken	minigames/minigame_warriorsguild	warriorsguild.obj	medium	broken defender; warriors guild
+obj	6339	broodoomask_combat	quests/quest_tbwt	tbwt.obj	high	used by tbwt npcs
+obj	6337	broodoomask_disease	quests/quest_tbwt	tbwt.obj	high	used by tbwt npcs
+obj	6335	broodoomask_poison	quests/quest_tbwt	tbwt.obj	high	used by tbwt npcs
+obj	11425	brut_adamant_spear_dummy	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11421	brut_bronze_spear_dummy	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11422	brut_iron_spear_dummy	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11313	brut_longbow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11318	brut_magic_longbow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11316	brut_maple_longbow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11424	brut_mithril_spear_dummy	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11314	brut_oak_longbow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11293	brut_potion_aquamarine	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11304	brut_potion_aquamarine_dark	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11300	brut_potion_blue	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11305	brut_potion_brown	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11299	brut_potion_deep_pink	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11288	brut_potion_empty_lefthand	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	8945	brew_angry_blue_monkey	minigames/minigame_trouble_brewing	trouble_brewing.obj	high	near brew monkeys
+obj	11292	brut_potion_green	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11295	brut_potion_grey	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11290	brut_potion_lblue	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11301	brut_potion_lgreen	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11298	brut_potion_limegreen	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11297	brut_potion_orange	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11303	brut_potion_peach	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11291	brut_potion_pink	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11302	brut_potion_purple	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11294	brut_potion_violet	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11296	brut_potion_white	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11289	brut_potion_yellow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11426	brut_rune_spear_dummy	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11423	brut_steel_spear_dummy	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	25008	cert_trailblazer_relic_hunter_legs_t3	seasonal	seasonal.obj	high	cert of seasonal trailblazer obj
+obj	11315	brut_willow_longbow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	11317	brut_yew_longbow	quests/quest_barbariantraining	barbariantraining.obj	medium	stem brut; near barbariantraining
+obj	9631	bucket_empty_left	skill_woodcutting	woodcutting.obj	low	sap collection seq
+obj	19991	bucket_helm	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	20059	bucket_helm_gold	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	33539	bucket_of_bloodwood_sap	skill_woodcutting	woodcutting.obj	high	woodcutting feature dbrow
+obj	33437	bucket_sulphurous_fertiliser	skill_farming	farming.obj	high	farming feature dbrow
+obj	33115	bull_bones	general	bones.obj	low	common bones
+obj	13182	bunnyfeet	seasonal	seasonal.obj	low	holiday outfit
+obj	29681	burn_data	skill_firemaking	firemaking.obj	low	burn data
+obj	30937	caerula_berries	quests/quest_shadowsofcustodia	shadowsofcustodia.obj	medium	near custodia ids
+obj	30042	calcified_acorn	skill_agility	agility.obj	medium	wyrm agility rewards shop
+obj	29088	calcified_deposit	skill_mining	mining.obj	high	mining feature dbrow
+obj	13178	callisto_pet	minigames/minigame_wildy_bosses	wildy_bosses.obj	high	wildy bosses collection
+obj	5769	calquat_fruit_keg_empty	skill_farming	farming.obj	high	farming keg seq
+obj	1052	cape_of_legends	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	23351	cape_of_skulls	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	12361	cat_mask	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	25672	catfish	skill_cooking	cooking.obj	high	cooking product dbrow
+obj	12325	cavalier_navy	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	12323	cavalier_red	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	12321	cavalier_white	minigames/game_trail	trail.obj	medium	trail reward dbrow
+obj	5003	cave_eel	skill_cooking	cooking.obj	high	cooking product dbrow
+obj	764	cert_arravshield1	quests/quest_blackarmgang	blackarmgang.obj	medium	base obj in blackarmgang
+obj	766	cert_arravshield2	quests/quest_blackarmgang	blackarmgang.obj	medium	base obj in blackarmgang
+obj	6969	cert_baguette	macro_sandwich_lady	macro_sandwich_lady.obj	medium	sandwich lady food
+obj	5081	cert_bank_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	10951	cert_brain_plunder	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	medium	base obj in brainrobbery
+obj	22744	cert_brut_dragon_spear_kp	skill_combat	combat.obj	medium	base obj in skill_combat
+obj	25939	cert_ca_teleport_anim_offhand_easy	interface_combat_achievements	combat_achievements.obj	medium	combat achievement anim
+obj	25948	cert_ca_teleport_anim_offhand_elite	interface_combat_achievements	combat_achievements.obj	medium	combat achievement anim
+obj	25954	cert_ca_teleport_anim_offhand_grandmaster	interface_combat_achievements	combat_achievements.obj	medium	combat achievement anim
+obj	25945	cert_ca_teleport_anim_offhand_hard	interface_combat_achievements	combat_achievements.obj	medium	combat achievement anim
+obj	25951	cert_ca_teleport_anim_offhand_master	interface_combat_achievements	combat_achievements.obj	medium	combat achievement anim
+obj	25942	cert_ca_teleport_anim_offhand_medium	interface_combat_achievements	combat_achievements.obj	medium	combat achievement anim
+obj	2885	cert_chompy_bird_obj	quests/quest_chompybird	chompybird.obj	high	base obj in chompybird
+obj	28221	cert_crystal_axe_2h	skill_combat	combat.obj	medium	base obj in skill_combat
+obj	28224	cert_crystal_axe_2h_inactive	skill_combat	combat.obj	medium	base obj in skill_combat
+obj	713	cert_display_tea	quests/quest_itexam	itexam.obj	medium	base obj in itexam
+obj	6658	cert_drill_bottoms	macro_drill_demon	macro_drill_demon.obj	high	drill demon outfit
+obj	6659	cert_drill_helm	macro_drill_demon	macro_drill_demon.obj	high	drill demon outfit
+obj	6657	cert_drill_top	macro_drill_demon	macro_drill_demon.obj	high	drill demon outfit
+obj	10807	cert_dummy_cavalier_black	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10803	cert_dummy_cavalier_brown	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10805	cert_dummy_cavalier_dark	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10771	cert_dummy_headband_black	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10773	cert_dummy_headband_brown	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10769	cert_dummy_headband_red	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10775	cert_dummy_piratehat	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10797	cert_dummy_robinhoodhat	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10799	cert_dummy_rune_platebody_gold	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10783	cert_dummy_rune_platebody_goldplate	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10781	cert_dummy_rune_platebody_guthix	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10779	cert_dummy_rune_platebody_saradomin	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10801	cert_dummy_rune_platebody_trim	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10777	cert_dummy_rune_platebody_zamorak	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10767	cert_dummy_strawboater_black	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10765	cert_dummy_strawboater_blue	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10763	cert_dummy_strawboater_green	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10761	cert_dummy_strawboater_orange	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10759	cert_dummy_strawboater_red	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10739	cert_dummy_trail_amulet_of_magic	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10737	cert_dummy_trail_amulet_of_strength	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10749	cert_dummy_trail_elegant_shirt_male	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10753	cert_dummy_trail_elegant_shirt_male_b	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10755	cert_dummy_trail_elegant_shirt_male_g	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10757	cert_dummy_trail_elegant_shirt_male_p	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10751	cert_dummy_trail_elegant_shirt_male_r	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10743	cert_dummy_trail_flared_pants	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10795	cert_dummy_trail_guthix_chest	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10789	cert_dummy_trail_guthix_robe_t	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10745	cert_dummy_trail_pantaloons	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10793	cert_dummy_trail_saradomin_chest	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10785	cert_dummy_trail_saradomin_robe_t	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10747	cert_dummy_trail_sleeping_cap	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10741	cert_dummy_trail_wig	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10791	cert_dummy_trail_zamorak_chest	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	10787	cert_dummy_trail_zamorak_robe_t	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	3272	cert_eadgar_fade_to_black_inv	skill_slayer	slayer.obj	medium	used by slayer dbrow
+obj	13662	cert_easter16_egg	seasonal	seasonal.obj	high	seasonal base obj
+obj	5089	cert_fishing_spot_icon_dummy	skill_slayer	slayer.obj	medium	used by slayer dbrow
+obj	5085	cert_furnace_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	2480	cert_ground_charcoal	skill_herblore	herblore.obj	low	ground ingredient
+obj	6678	cert_guam_fishfood_box	quests/quest_currentaffairs	currentaffairs.obj	high	base near currentaffairs
+obj	5349	cert_guide_icon_dummy	skill_slayer	slayer.obj	medium	used by slayer dbrow
+obj	980	cert_highwayman_mask	minigames/game_trail	trail.obj	medium	trail reward dummy
+obj	7519	cert_hundred_pirate_giant_crab_meat	quests/quest_recipefordisaster	recipefordisaster.obj	high	hundred_ stem rfd
+obj	10009	cert_hunting_box_trap	skill_hunter	hunter.obj	high	hunter feature
+obj	28852	cert_hunting_camoflauge_robe_desert_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	28846	cert_hunting_camoflauge_robe_jungle_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	28858	cert_hunting_camoflauge_robe_polar_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	28840	cert_hunting_camoflauge_robe_wood_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	10007	cert_hunting_ojibway_bird_snare	skill_hunter	hunter.obj	high	hunter feature
+obj	10032	cert_hunting_snare	skill_hunter	hunter.obj	high	hunter feature
+obj	28855	cert_hunting_trousers_desert_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	28849	cert_hunting_trousers_jungle_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	28861	cert_hunting_trousers_polar_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	28843	cert_hunting_trousers_wood_worn	skill_hunter	hunter.obj	high	hunter feature
+obj	1992	cert_jug_bad_wine	skill_cooking	cooking.obj	high	base in skill_cooking
+obj	1996	cert_jug_unfermented_wine	skill_cooking	cooking.obj	high	base in skill_cooking
+obj	6021	cert_leaves	general	leaves.obj	medium	base leaves in general
+obj	6031	cert_leaves_magic	general	leaves.obj	medium	base leaves in general
+obj	6029	cert_leaves_maple	general	leaves.obj	medium	base leaves in general
+obj	6023	cert_leaves_oak	general	leaves.obj	medium	base leaves in general
+obj	6025	cert_leaves_willow	general	leaves.obj	medium	base leaves in general
+obj	6027	cert_leaves_yew	general	leaves.obj	medium	base leaves in general
+obj	34	cert_lit_candle	quests/quest_arthur	arthur.obj	high	base in arthur
+obj	13564	cert_lovakengj_equipment_crate	areas/area_shayzien	shayzien.obj	high	base in shayzien
+obj	10026	cert_magic_imp_box	skill_hunter	hunter.obj	high	hunter feature
+obj	5083	cert_mining_site_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	24332	cert_mobile_birthday_cake_slice	seasonal	seasonal.obj	high	seasonal base obj
+obj	2513	cert_newbieshrimp	tutorial	tutorial.obj	high	base in tutorial
+obj	11917	cert_os_birthday_cake_slice	seasonal	seasonal.obj	high	seasonal base obj
+obj	3258	cert_pickpocket_guide_gnome	skill_thieving	thieving.obj	medium	base in thieving
+obj	2422	cert_plainwig	quests/quest_prince	prince.obj	high	base in prince
+obj	7674	cert_poh_boxing_gloves_blue	skill_construction	construction.obj	medium	base in construction
+obj	7672	cert_poh_boxing_gloves_red	skill_construction	construction.obj	medium	base in construction
+obj	8723	cert_poh_shield_fairy_rune	skill_combat	combat.obj	medium	base in skill_combat
+obj	8725	cert_poh_shield_guthix_rune	skill_combat	combat.obj	medium	base in skill_combat
+obj	8727	cert_poh_shield_ham_rune	skill_combat	combat.obj	medium	base in skill_combat
+obj	8729	cert_poh_shield_horse_rune	skill_combat	combat.obj	medium	base in skill_combat
+obj	5091	cert_range_icon_dummy	skill_hunter	hunter.obj	high	hunter feature
+obj	3935	cert_reinitialisation_16	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3937	cert_reinitialisation_17	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3939	cert_reinitialisation_18	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3941	cert_reinitialisation_19	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3943	cert_reinitialisation_20	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3945	cert_reinitialisation_21	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3947	cert_reinitialisation_22	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3949	cert_reinitialisation_23	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3953	cert_reinitialisation_01_inactive	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3969	cert_reinitialisation_09_inactive	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	3971	cert_reinitialisation_10_inactive	quests/quest_mm	mm.obj	medium	base in quest_mm
+obj	6680	cert_seaweed_fishfood_box	quests/quest_currentaffairs	currentaffairs.obj	high	base near currentaffairs
+obj	6967	cert_square_sandwich	macro_sandwich_lady	macro_sandwich_lady.obj	medium	sandwich lady food
+obj	26982	cert_temp_lion_helm01	general	general.obj	low	near ids only
+obj	4178	cert_waa_helper	skill_slayer	slayer.obj	medium	abyssal whip; near slayer
+obj	22320	champion_lamp	quests/quest_championschallenge	championschallenge.obj	medium	champion lamp
+obj	13327	charity_leader_helper	general	general.obj	low	near ids only
+obj	29963	chichilihui_rose	areas/area_varlamore	varlamore.obj	low	Varlamore flower names
+obj	29947	chilhuac_red	areas/area_varlamore	varlamore.obj	low	Varlamore flower names
+obj	11910	chocolate_strawberry	seasonal	seasonal.obj	low	valentine chocolate
+obj	28276	chromium_ingot	skill_smithing	smithing.obj	medium	ingot
+obj	22577	combat_tutor_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	22576	cooking_tutor_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	30860	cooled_infernal_chunk	skill_smithing	smithing.obj	medium	infernal smithing neighbours
+obj	21263	coppers_collar	quests/quest_clientofkourend	clientofkourend.obj	low	near kourend lamp
+obj	30771	cosmic_soul_catalyst	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	script user; near chasm
+obj	12958	cow_gloves	seasonal	seasonal.obj	low	holiday outfit
+obj	12957	cow_legs	seasonal	seasonal.obj	low	holiday outfit
+obj	22996	placeholder_bottomless_compost_bucket	skill_farming	farming.obj	high	placeholder of farming obj
+obj	11919	cow_mask	seasonal	seasonal.obj	low	holiday outfit
+obj	12959	cow_shoes	seasonal	seasonal.obj	low	holiday outfit
+obj	12956	cow_top	seasonal	seasonal.obj	low	holiday outfit
+obj	30080	cert_huey_chaps	skill_crafting	crafting.obj	high	cert of crafting obj
+obj	7670	crafting_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	22575	crafting_tutor_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	30848	crushed_infernal_shale	skill_smithing	smithing.obj	medium	infernal smithing neighbours
+obj	30850	crushed_infernal_shale_2	skill_smithing	smithing.obj	medium	infernal smithing neighbours
+obj	30851	crushed_infernal_shale_3	skill_smithing	smithing.obj	medium	infernal smithing neighbours
+obj	30852	crushed_infernal_shale_4	skill_smithing	smithing.obj	medium	infernal smithing neighbours
+obj	30853	crushed_infernal_shale_5	skill_smithing	smithing.obj	medium	infernal smithing neighbours
+obj	31086	custodian_broken_antler	quests/quest_shadowsofcustodia	shadowsofcustodia.obj	high	stem custodian
+obj	31077	custodian_lorebook	quests/quest_shadowsofcustodia	shadowsofcustodia.obj	high	stem custodian
+obj	22579	danger_tutor_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	24733	dark_acorn	general	acorn.obj	low	collection/test item
+obj	24729	dark_dye	general	dye.obj	low	collection/test item
+obj	10599	peng_report_3	quests/quest_coldwar	coldwar.obj	high	used by coldwar script
+obj	25557	dark_flippers	areas/area_mos_leharmless	mos_leharmless.obj	medium	patchy dbrow
+obj	30626	deadeye_prayer_scroll	skill_prayer	prayer.obj	low	prayer scroll
+obj	22583	death_tutor_icon_dummy	tutorial	tutorial.obj	low	tutor icon dummy family
+obj	33305	demonic_axe_ornament_kit	seasonal	seasonal.obj	medium	league 6 / trailblazer
+obj	33118	demonic_potato	seasonal	seasonal.obj	medium	league 6 / trailblazer
+obj	33302	demonic_skin_ornament_kit	seasonal	seasonal.obj	medium	league 6 / trailblazer
+obj	33308	demonic_staff_ornament_kit	seasonal	seasonal.obj	medium	league 6 / trailblazer
+obj	33311	demonic_trident_ornament_kit	seasonal	seasonal.obj	medium	league 6 / trailblazer
+obj	30371	devils_element	general	general.obj	medium	general reward dbrow
+obj	28684	dinhs_bulwark_ornament_kit	seasonal	seasonal.obj	medium	league 6 / trailblazer
+obj	31047	dirty_arrowtips	skill_fletching	fletching.obj	medium	arrowtips
+obj	981	discofreturning	seasonal	seasonal.obj	medium	april fools
+obj	1465	display_weapon_poison	skill_herblore	herblore.obj	low	weapon poison display
+obj	29730	dni23_arms_bare	general	dni23.obj	low	collection/test item
+obj	29736	dni23_arms_bareshoulders	general	dni23.obj	low	collection/test item
+obj	29732	dni23_arms_frilly	general	dni23.obj	low	collection/test item
+obj	29722	dni23_arms_loosesleeves	general	dni23.obj	low	collection/test item
+obj	29724	dni23_arms_princely	general	dni23.obj	low	collection/test item
+obj	29728	dni23_arms_ripped	general	dni23.obj	low	collection/test item
+obj	29718	dni23_arms_shoulderpads	general	dni23.obj	low	collection/test item
+obj	29726	dni23_arms_tattylong	general	dni23.obj	low	collection/test item
+obj	29734	dni23_arms_tattyshort	general	dni23.obj	low	collection/test item
+obj	29720	dni23_arms_thickstripe	general	dni23.obj	low	collection/test item
+obj	29716	dni23_arms_thin	general	dni23.obj	low	collection/test item
+obj	29740	dni23_legs_beach	general	dni23.obj	low	collection/test item
+obj	29764	dni23_legs_bighem	general	dni23.obj	low	collection/test item
+obj	29760	dni23_legs_layered	general	dni23.obj	low	collection/test item
+obj	29744	dni23_legs_leggings	general	dni23.obj	low	collection/test item
+obj	29756	dni23_legs_longnarrowskirt	general	dni23.obj	low	collection/test item
+obj	29754	dni23_legs_longskirt	general	dni23.obj	low	collection/test item

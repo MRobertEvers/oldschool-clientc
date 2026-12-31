@@ -18,6 +18,33 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * Every heap allocation hmap makes goes through one replaceable allocator.
+ * The default is libc. A host that installs its own does so before the first
+ * call into the library, and installs the same allocator in every library it
+ * links, or none, when blocks cross between them: a block allocated by one allocator
+ * and freed by another is heap corruption.
+ */
+struct HMap_Allocator
+{
+    void* (*malloc_fn)(size_t size, void* user);
+    void* (*calloc_fn)(size_t count, size_t size, void* user);
+    void* (*realloc_fn)(void* ptr, size_t size, void* user);
+    void (*free_fn)(void* ptr, void* user);
+    void* user;
+};
+
+extern struct HMap_Allocator g_hmap_allocator;
+
+/** Every field but `user` is required. */
+void
+hmap_set_allocator(const struct HMap_Allocator* allocator);
+
+#define HMAP_MALLOC(size) g_hmap_allocator.malloc_fn((size), g_hmap_allocator.user)
+#define HMAP_CALLOC(count, size) g_hmap_allocator.calloc_fn((count), (size), g_hmap_allocator.user)
+#define HMAP_REALLOC(ptr, size) g_hmap_allocator.realloc_fn((ptr), (size), g_hmap_allocator.user)
+#define HMAP_FREE(ptr) g_hmap_allocator.free_fn((ptr), g_hmap_allocator.user)
+
 #define HMAP_OK 0
 #define HMAP_NOMEM 1
 #define HMAP_BADARG 2
@@ -88,8 +115,56 @@ struct HMapIter
     struct HMap* m;
 };
 
+/*
+ * THE HASH IS A PLATFORM CHOICE, AND SO IS THE SLOT INDEX.
+ *
+ * The original default was FNV-1a over 64 bits, one byte at a time, and the
+ * slot was `hash % capacity`. On an ARMv7 core that is three 32-bit multiplies
+ * per key BYTE and a software 64-bit divide (__aeabi_uldivmod, ~100 cycles)
+ * per lookup: the Moto X profile put the divide alone at 0.5% of a frame
+ * with the byte loop on top. The default now depends on the target word:
+ *
+ *   HMAP_HASH_FNV64     the original. Kept for 64-bit hosts so their slot
+ *                       placement and iteration order do not move.
+ *   HMAP_HASH_MURMUR32  MurmurHash3 x86_32: a word at a time, 32-bit
+ *                       arithmetic only, finished with fmix32. Selected on
+ *                       32-bit targets.
+ *
+ * The slot index goes with it: FNV64 keeps `%`; MURMUR32 uses Fibonacci
+ * hashing -- multiply the low word by 2^32/phi and take the high product
+ * bits against the capacity (Lemire's fastrange) -- one mul and one umull,
+ * no divide, and the golden-ratio multiply spreads a poorly mixed
+ * caller-supplied hash (an identity on a small int) across the table.
+ *
+ * -DHMAP_HASH_DEFAULT=HMAP_HASH_MURMUR32 (or _FNV64) overrides the choice.
+ * A map's own hash_fn_nullable still wins over the default.
+ */
+#define HMAP_HASH_FNV64 1
+#define HMAP_HASH_MURMUR32 2
+#if !defined(HMAP_HASH_DEFAULT)
+#if defined(__LP64__) || defined(_WIN64) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
+#define HMAP_HASH_DEFAULT HMAP_HASH_FNV64
+#else
+#define HMAP_HASH_DEFAULT HMAP_HASH_MURMUR32
+#endif
+#endif
+
+/* The default hash for this build: see HMAP_HASH_DEFAULT. */
 uint64_t
 hmap_hash_bytes(
+    const void* key,
+    size_t len,
+    void* arg);
+
+/* Both hashes, by name, for a map that wants one regardless of platform. */
+uint64_t
+hmap_hash_fnv64(
+    const void* key,
+    size_t len,
+    void* arg);
+
+uint64_t
+hmap_hash_murmur32(
     const void* key,
     size_t len,
     void* arg);
@@ -152,6 +227,59 @@ hmap_iter_next(struct HMapIter* it);
 #ifdef HMAP_IMPLEMENTATION
 #ifndef HMAP_IMPLEMENTATION_ONCE
 #define HMAP_IMPLEMENTATION_ONCE
+
+static void*
+hmap_libc_malloc(
+    size_t size,
+    void* user)
+{
+    (void)user;
+    return malloc(size);
+}
+
+static void*
+hmap_libc_calloc(
+    size_t count,
+    size_t size,
+    void* user)
+{
+    (void)user;
+    return calloc(count, size);
+}
+
+static void*
+hmap_libc_realloc(
+    void* ptr,
+    size_t size,
+    void* user)
+{
+    (void)user;
+    return realloc(ptr, size);
+}
+
+static void
+hmap_libc_free(
+    void* ptr,
+    void* user)
+{
+    (void)user;
+    free(ptr);
+}
+
+struct HMap_Allocator g_hmap_allocator = {
+    hmap_libc_malloc, hmap_libc_calloc, hmap_libc_realloc, hmap_libc_free, NULL,
+};
+
+void
+hmap_set_allocator(const struct HMap_Allocator* allocator)
+{
+    assert(allocator);
+    assert(allocator->malloc_fn);
+    assert(allocator->calloc_fn);
+    assert(allocator->realloc_fn);
+    assert(allocator->free_fn);
+    g_hmap_allocator = *allocator;
+}
 
 #include <stdint.h>
 #include <string.h>
@@ -227,7 +355,7 @@ hmap_entry_key_ptr(
 }
 
 uint64_t
-hmap_hash_bytes(
+hmap_hash_fnv64(
     const void* key,
     size_t len,
     void* arg)
@@ -243,6 +371,99 @@ hmap_hash_bytes(
     if( h == 0 )
         h = 1;
     return h;
+}
+
+static inline uint32_t
+hmap_rotl32(uint32_t x, int r)
+{
+    return (x << r) | (x >> (32 - r));
+}
+
+uint64_t
+hmap_hash_murmur32(
+    const void* key,
+    size_t len,
+    void* arg)
+{
+    /* MurmurHash3_x86_32 (public domain, Austin Appleby), seed 0. Whole
+     * words through memcpy -- an aligned ldr where the target allows it and
+     * never a misaligned access where it does not. */
+    const unsigned char* p = (const unsigned char*)key;
+    uint32_t const c1 = 0xcc9e2d51u;
+    uint32_t const c2 = 0x1b873593u;
+    uint32_t h = 0;
+    size_t i;
+    (void)arg;
+    for( i = 0; i + 4 <= len; i += 4 )
+    {
+        uint32_t k;
+        memcpy(&k, p + i, 4);
+        k *= c1;
+        k = hmap_rotl32(k, 15);
+        k *= c2;
+        h ^= k;
+        h = hmap_rotl32(h, 13);
+        h = h * 5u + 0xe6546b64u;
+    }
+    {
+        uint32_t k = 0;
+        switch( len & 3 )
+        {
+        case 3:
+            k ^= (uint32_t)p[i + 2] << 16;
+            /* fallthrough */
+        case 2:
+            k ^= (uint32_t)p[i + 1] << 8;
+            /* fallthrough */
+        case 1:
+            k ^= (uint32_t)p[i];
+            k *= c1;
+            k = hmap_rotl32(k, 15);
+            k *= c2;
+            h ^= k;
+            break;
+        default:
+            break;
+        }
+    }
+    h ^= (uint32_t)len;
+    h ^= h >> 16;
+    h *= 0x85ebca6bu;
+    h ^= h >> 13;
+    h *= 0xc2b2ae35u;
+    h ^= h >> 16;
+    if( h == 0 )
+        h = 1;
+    return (uint64_t)h;
+}
+
+uint64_t
+hmap_hash_bytes(
+    const void* key,
+    size_t len,
+    void* arg)
+{
+#if HMAP_HASH_DEFAULT == HMAP_HASH_FNV64
+    return hmap_hash_fnv64(key, len, arg);
+#else
+    return hmap_hash_murmur32(key, len, arg);
+#endif
+}
+
+/* The slot a hash starts probing at; see HMAP_HASH_DEFAULT for why the
+ * reduction is tied to the hash choice. */
+static inline size_t
+hmap_slot_index(
+    uint64_t hash,
+    size_t capacity)
+{
+#if HMAP_HASH_DEFAULT == HMAP_HASH_FNV64
+    return (size_t)(hash % capacity);
+#else
+    uint32_t x = (uint32_t)hash ^ (uint32_t)(hash >> 32);
+    x *= 0x9E3779B1u;
+    return (size_t)(((uint64_t)x * (uint64_t)capacity) >> 32);
+#endif
 }
 
 int
@@ -365,7 +586,7 @@ hmap_new(
 {
     (void)flags;
     int status;
-    struct HMap* m = malloc(sizeof(struct HMap));
+    struct HMap* m = HMAP_MALLOC(sizeof(struct HMap));
     assert(m);
     memset(m, 0, sizeof(struct HMap));
     status = hmap_init(
@@ -381,7 +602,7 @@ hmap_new(
 
     if( status != HMAP_OK )
     {
-        free(m);
+        HMAP_FREE(m);
         return NULL;
     }
     return m;
@@ -391,7 +612,7 @@ void*
 hmap_free(struct HMap* m)
 {
     void* buffer = hmap_buffer_ptr(m);
-    free(m);
+    HMAP_FREE(m);
     return buffer;
 }
 
@@ -405,11 +626,17 @@ hmap_search(
     assert(m->entries);
     assert(key);
 
-    uint64_t hash = m->hash_fn(key, m->key_size, m->arg);
+    /* An int key under the default hash and compare, which is what nearly
+     * every map in the tree is: the same hash value and the same answer, with
+     * the hash and the compare inlined at a constant length instead of called
+     * through two pointers. */
+    int const int_key =
+        m->key_size == 4 && m->hash_fn == hmap_hash_bytes && m->eq_fn == hmap_eq_bytes;
+    uint64_t hash = int_key ? hmap_hash_bytes(key, 4, m->arg) : m->hash_fn(key, m->key_size, m->arg);
     if( hash == 0 )
         hash = 1;
 
-    size_t idx = hash % m->capacity;
+    size_t idx = hmap_slot_index(hash, m->capacity);
     size_t start = idx;
     ptrdiff_t tomb_i = -1;
 
@@ -450,7 +677,7 @@ hmap_search(
             void* entry = hmap_slot_entry_ptr(m, idx);
             void* ekey = hmap_entry_key_ptr(m, entry);
 
-            if( m->eq_fn(ekey, key, m->key_size, m->arg) )
+            if( int_key ? memcmp(ekey, key, 4) == 0 : m->eq_fn(ekey, key, m->key_size, m->arg) )
             {
                 if( action == HMAP_REMOVE )
                 {
@@ -554,7 +781,7 @@ hmap_resize(
 struct HMapIter*
 hmap_iter_new(struct HMap* m)
 {
-    struct HMapIter* it = malloc(sizeof(struct HMapIter));
+    struct HMapIter* it = HMAP_MALLOC(sizeof(struct HMapIter));
     assert(it);
     memset(it, 0, sizeof(struct HMapIter));
     it->idx = 0;
@@ -565,21 +792,25 @@ hmap_iter_new(struct HMap* m)
 void
 hmap_iter_free(struct HMapIter* it)
 {
-    free(it);
+    HMAP_FREE(it);
 }
 
 void*
 hmap_iter_next(struct HMapIter* it)
 {
-    assert(it && it->m && it->m->entries);
-    assert(it->idx < it->m->capacity);
-    it->idx++;
+    /* `idx` is the next slot to look at. This used to step before looking,
+     * so slot 0 was never visited: every walk missed the entry there, and
+     * every cache cleared by a walk leaked it. */
+    assert(it);
+    assert(it->m);
+    assert(it->m->entries);
+    assert(it->idx <= it->m->capacity);
     while( it->idx < it->m->capacity )
     {
-        HMapSlotHeader* h = hmap_slot_header_at(it->m, it->idx);
+        size_t at = it->idx++;
+        HMapSlotHeader* h = hmap_slot_header_at(it->m, at);
         if( h->state == HMAP_SLOT_FULL )
-            return hmap_slot_entry_ptr(it->m, it->idx);
-        it->idx++;
+            return hmap_slot_entry_ptr(it->m, at);
     }
     return NULL;
 }

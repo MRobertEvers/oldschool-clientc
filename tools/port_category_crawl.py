@@ -14,14 +14,14 @@ Two domains, one id space, one map file each.
 `npc` came first and `loc` joined it on 2026-08-02, when `dat2_config_loc.c`
 stopped discarding config opcode 61. They are separate *crawls* — a reference
 `.loc` block's `category=` is a different claim from a `.npc` block's — over one
-shared *namespace*: `pack/category.pack` is `id=name` for all three record types
+shared *namespace*: `pack/<rev>/category.pack` is `id=name` for all three record types
 (obj states one too, at opcode 94, and has no reference crawl because LostCity
 authors no obj categories this port needs). So a name minted by one domain is
 visible to the others, which is why `--check` runs every domain and why the pack
 file itself is the collision test: one id, one name, whoever wrote it.
 
 `obj` is deliberately absent as a *crawl* even though `reference_trigger_refs`
-collects the domain. The obj names in `pack/category.pack` were read off the
+collects the domain. The obj names in `pack/<rev>/category.pack` were read off the
 cache by grouping the obj table, not crawled out of the reference, and a crawl
 that re-derived them would answer a question nobody asked.
 
@@ -39,14 +39,14 @@ What differs here, and it is the whole design of this tool. In the reference the
 crawl **mints** the id — `pack.max++` over its own records. Here
 `content.ini` says `[namespace:category] ids = cache`, and the cache already
 states the number: config opcode 18 on an npc record, decoded into
-`RSCache_Dat2ConfigNpc.category` and exported to `configs/all.npc` on 9,149 of
+`RSCache_Dat2ConfigNpc.category` and stated in osrs243's npc records on 9,149 of
 16,292 records. So the crawl's job is to attach the reference's *name* to the id
 **this tree's own records carry**, member by member, resolved by name:
 
     LostCity `.npc` blocks with `category=bank_teller`
         -> 6 record names
-        -> resolved through configs/all.npc.compack (name -> osrs239 id)
-        -> each of those records' own `category=` in configs/all.npc
+        -> resolved through pack/osrs243/npc.pack (name -> osrs239 id)
+        -> each of those records' own `category=` (pack/osrs243/npc.packsources' files)
         -> all six say 249
         -> `249=bank_teller` is READ, not chosen.
 
@@ -84,11 +84,17 @@ import os
 import re
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+import config_text
+import name_ids
+import world_lists
+
+REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 DEFAULT_REF = os.path.expanduser("~/Documents/git_repos/LostCity_Server")
 
-PACK_NAME = os.path.join("pack", "category.pack")
+# The tree's category names: pack/<rev>/category.pack (tools/name_ids.py
+# tree_pack). PACK_NAME is how a message spells it.
+PACK_NAME = os.path.join("pack", "<rev>", "category.pack")
 
 # One map per domain. `npc` keeps the original filename because it is the
 # authority a dozen documents cite by name; a new domain gets a suffix rather
@@ -100,19 +106,19 @@ DOMAINS = {
         "suffix": ".npc",
         "config": "npc",
         "map": os.path.join("port", "categories.map"),
-        "compack": "configs/all.npc.compack",
+        "compack": "pack/osrs243/npc.pack",
     },
     "loc": {
         "suffix": ".loc",
         "config": "loc",
         "map": os.path.join("port", "categories_loc.map"),
-        "compack": "configs/all.loc.compack",
+        "compack": "pack/osrs243/loc.pack",
     },
 }
 DEFAULT_DOMAIN = "npc"
 
 # The disposition vocabulary. `minted` is the only one that asserts the name is
-# in pack/category.pack; every other one asserts it is not.
+# in pack/<rev>/category.pack; every other one asserts it is not.
 MINTED = "minted"
 DISPOSITIONS = {
     MINTED,       # the members agree on one id and the group is that concept
@@ -138,7 +144,7 @@ OVERRIDABLE = (MINTED, "collision", "orphan")
 # `category` namespace. Restated here rather than read, because this tool links
 # no C and parses no register — and the restatement is safe in one direction
 # only, which is the direction it needs: if the two ever disagree the `allocated`
-# rule below gets *weaker*, never wrong. It would accept an id `mock230_pack`
+# rule below gets *weaker*, never wrong. It would accept an id `ToriRSServer_Pack`
 # then rejects, and that fails loudly.
 CATEGORY_SERVER_BASE = 8192
 
@@ -232,20 +238,19 @@ def reference_trigger_refs(ref):
 
 
 def tree_records(tree, kind):
-    """record name -> {key: value} from `configs/all.<kind>` (layer 0)."""
-    path = os.path.join(tree, "configs", "all." + kind)
+    """record name -> {key: value} of osrs243's `kind` records, each whole in the
+    home its list names (pack/osrs243/<kind>.packsources; tools/world_lists.py)."""
     records = {}
-    current = None
-    if not os.path.isfile(path):
-        return records
-    with open(path, encoding="utf-8", errors="replace") as handle:
-        for line in handle:
-            text = line.strip()
-            if text.startswith("[") and text.endswith("]"):
-                current = records.setdefault(text[1:-1], {})
-            elif current is not None and "=" in text and not text.startswith("//"):
-                key, value = text.split("=", 1)
-                current[key.strip()] = value.strip()
+    for rel in world_lists.listed(tree, "osrs243", kind):
+        current = None
+        with open(os.path.join(tree, rel), encoding="utf-8", errors="replace") as handle:
+            for line in config_text.filter_lines(handle):
+                text = line.strip()
+                if text.startswith("[") and text.endswith("]"):
+                    current = records.setdefault(text[1:-1], {})
+                elif current is not None and "=" in text and not text.startswith("//"):
+                    key, value = text.split("=", 1)
+                    current[key.strip()] = value.strip()
     return records
 
 
@@ -440,7 +445,7 @@ def group_names(tree, by_category, cid, domain=DEFAULT_DOMAIN):
 # ----------------------------------------------------------------------
 
 HEADER = """\
-# %(map)s — %(domain)s categories, crawled (docs/LOSTCITY_PORT_TRIAGE.md §16).
+# %(map)s — %(domain)s categories, crawled (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §16).
 #
 # Generated by tools/port_category_crawl.py.
 #
@@ -472,17 +477,17 @@ HEADER = """\
 #                content/content_register.c) — so an orphan is no longer blocked,
 #                it is undecided: allocating an id also means authoring the
 #                `category=` key on every member, and until something states it
-#                `mock230_pack` reports the name as carried by nothing. The
+#                `ToriRSServer_Pack` reports the name as carried by nothing. The
 #                evidence column carries the near-miss ids a later reader would
 #                otherwise find by display name and mint — marked SUSPECT because
 #                they are a different concept sharing a word.
 #   allocated    no cache record states this concept, so the id came from this
 #                tree's own allocation base (8192) rather than being read. A hand
 #                disposition over a derived `orphan`, and the ONE held-back
-#                disposition that REQUIRES the name to be in pack/category.pack —
+#                disposition that REQUIRES the name to be in pack/<rev>/category.pack —
 #                because for an allocated id that file is where the id comes from.
 #                It also requires an authored config block to *state* the
-#                category, which is `mock230_pack`'s half of the check, not this
+#                category, which is `ToriRSServer_Pack`'s half of the check, not this
 #                tool's.
 #   placeholder  `category_<n>` — a LostCity id wearing a name.
 """
@@ -620,7 +625,7 @@ def check(tree, ref, verbose, domain=DEFAULT_DOMAIN):
               "is the failure" % map_name, file=sys.stderr)
         return 1
 
-    pack = read_pack(os.path.join(tree, PACK_NAME))
+    pack = read_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
     by_name = {}
     for cid, name in pack.items():
         by_name.setdefault(name, cid)
@@ -713,7 +718,7 @@ def check(tree, ref, verbose, domain=DEFAULT_DOMAIN):
             # `allocated` is excluded: its id comes from the pack file, not from
             # the members, so "the id it refuses" is not a thing it states. The
             # rule that keeps it honest is the base test above, plus
-            # `mock230_pack` demanding an authored block that states it.
+            # `ToriRSServer_Pack` demanding an authored block that states it.
             if disposition in HELD_BACK and disposition != row.disposition and \
                     row.disposition in OVERRIDABLE:
                 overrides += 1
@@ -770,7 +775,7 @@ def main():
         return 0
     if args.check:
         # Every domain, always. The three record types share one
-        # `pack/category.pack`, so checking one map against it and not the other
+        # `pack/<rev>/category.pack`, so checking one map against it and not the other
         # would pass a tree where the two disagree — and `--check` is the build
         # bar, which has no `--domain` to forget to pass. `--report`, `--groups`
         # and `--write-map` are one domain at a time because each is something a

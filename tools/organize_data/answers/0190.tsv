@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	50376	di2_boxes1	stay	-	medium	unknown di2 code; squares span areas
+loc	50377	di2_boxes2	stay	-	medium	unknown di2 code; squares span areas
+loc	50378	di2_boxes3	stay	-	medium	unknown di2 code; squares span areas
+loc	50379	di2_boxes4	stay	-	medium	unknown di2 code; squares span areas
+loc	53602	di2_cave_rocks_big1_bluegrey	stay	-	medium	unknown di2 code; squares span areas
+loc	53596	di2_cave_rocks_big1_ice	stay	-	medium	unknown di2 code; squares span areas
+loc	53603	di2_cave_rocks_big2_bluegrey	stay	-	medium	unknown di2 code; squares span areas
+loc	53597	di2_cave_rocks_big2_ice	stay	-	medium	unknown di2 code; squares span areas
+loc	53598	di2_cave_rocks_big3_ice	stay	-	medium	unknown di2 code; squares span areas
+loc	53604	di2_cave_rocks_small1_bluegrey	stay	-	medium	unknown di2 code; squares span areas
+loc	53599	di2_cave_rocks_small1_ice	stay	-	medium	unknown di2 code; squares span areas
+loc	53605	di2_cave_rocks_small2_bluegrey	stay	-	medium	unknown di2 code; squares span areas
+loc	53600	di2_cave_rocks_small2_ice	stay	-	medium	unknown di2 code; squares span areas
+loc	53606	di2_cave_rocks_small3_bluegrey	stay	-	medium	unknown di2 code; squares span areas
+loc	53601	di2_cave_rocks_small3_ice	stay	-	medium	unknown di2 code; squares span areas
+loc	50367	di2_cave_wall1_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50364	di2_cave_wall_support_left_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50365	di2_cave_wall_support_right_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50366	di2_cave_wall_support_torch_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50363	di2_cave_wall_top_black	stay	-	medium	unknown di2 code; squares span areas
+loc	50385	di2_cave_wall_top_crnr2_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50388	di2_cave_wall_top_crnr_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50368	di2_cave_wall_top_full_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	50387	di2_cave_wall_top_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	40684	di2_lava_depth_fix_wilderness_06	stay	-	medium	unknown di2 code; squares span areas
+loc	40671	di2_lava_edge_wilderness_2	stay	-	medium	unknown di2 code; squares span areas
+varp	1655	varp_fossil_temp_transmit3	skill_hunter	herbiboar.varp	medium	used by herbiboar varbits
+loc	40672	di2_lava_edge_wilderness_3	stay	-	medium	unknown di2 code; squares span areas
+loc	40674	di2_lava_edge_wilderness_9	stay	-	medium	unknown di2 code; squares span areas
+loc	40675	di2_lava_edge_wilderness_7	stay	-	medium	unknown di2 code; squares span areas
+loc	40676	di2_lava_edge_wilderness_6	stay	-	medium	unknown di2 code; squares span areas
+loc	40677	di2_lava_edge_wilderness_4	stay	-	medium	unknown di2 code; squares span areas
+loc	40678	di2_lava_edge_wilderness_1	stay	-	medium	unknown di2 code; squares span areas
+loc	40679	di2_lava_edge_wilderness_10	stay	-	medium	unknown di2 code; squares span areas
+loc	40681	di2_lava_edge_wilderness_8	stay	-	medium	unknown di2 code; squares span areas
+loc	40670	di2_lava_floor_ground_decor	stay	-	medium	unknown di2 code; squares span areas
+loc	50381	di2_rocks_dark_brown2	stay	-	medium	unknown di2 code; squares span areas
+loc	50382	di2_rocks_dark_brown3	stay	-	medium	unknown di2 code; squares span areas
+loc	50383	di2_rocks_dark_brown4	stay	-	medium	unknown di2 code; squares span areas
+loc	50384	di2_rocks_dark_brown5	stay	-	medium	unknown di2 code; squares span areas
+loc	53878	di2_rocks_lunar_mine	stay	-	medium	unknown di2 code; squares span areas
+loc	53880	di2_rocks_lunar_mine4	stay	-	medium	unknown di2 code; squares span areas
+loc	53881	di2_rocks_lunar_mine5	stay	-	medium	unknown di2 code; squares span areas
+loc	53876	di2_torch_grey	stay	-	medium	unknown di2 code; squares span areas
+loc	53875	di2_torch_metal	stay	-	medium	unknown di2 code; squares span areas
+loc	19065	diary_troll_climbingrocks_inactive	areas/area_trollheim	trollheim.loc	medium	placed trollheim; troll diary rocks
+loc	57703	diary_waterfall_rope_rock	quests/quest_waterfall	waterfall.loc	medium	lostcity waterfall quest rope
+loc	57704	diary_waterfall_rope_rock_noop	quests/quest_waterfall	waterfall.loc	medium	lostcity waterfall quest rope
+loc	57705	diary_waterfall_rope_rock_op	quests/quest_waterfall	waterfall.loc	medium	lostcity waterfall quest rope
+loc	57706	diary_waterfall_rope_tree	quests/quest_waterfall	waterfall.loc	medium	lostcity waterfall quest rope
+loc	57707	diary_waterfall_rope_tree_noop	quests/quest_waterfall	waterfall.loc	medium	lostcity waterfall quest rope
+loc	57708	diary_waterfall_rope_tree_op	quests/quest_waterfall	waterfall.loc	medium	lostcity waterfall quest rope
+loc	2364	digcrate1	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2365	digcrate2	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2377	digdugupsoil2	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2378	digdugupsoil3	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2384	digsite_decking	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2385	digsite_decking_2	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2386	digsite_decking_broken	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2387	digsite_decking_corner_a	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2388	digsite_decking_corner_b	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2389	digsite_decking_corner_c	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	2390	digsite_decking_corner_d	areas/area_digsite	digsite.loc	medium	stem dig/digsite; digsite scenery
+loc	61145	dilapidated_vampyric_statue	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	51577	display_antelope01_trophy01	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares
+loc	60975	display_case_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60978	display_case_sangvesti01_default01_offset_e	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60976	display_case_sangvesti01_default01_offset_n	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60977	display_case_sangvesti01_default01_offset_s	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60979	display_case_sangvesti01_default01_offset_w	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+varp	6046	varp_hc_stockmarket_rank32	stay	-	medium	no refs; weak name family
+loc	60980	display_sangvesti01_clothesmodel01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60981	display_sangvesti02_clothesmodel01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60982	display_sangvesti03_clothesmodel01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	60983	display_sangvesti04_clothesmodel01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	61014	display_sangvesti_stand01_fur01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	61015	display_sangvesti_stand01_hide01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium squares
+loc	23272	ditch_soil_soft1	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23273	ditch_soil_soft2	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23261	ditch_wilderness1_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23262	ditch_wilderness1a_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23263	ditch_wilderness3_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23264	ditch_wilderness3a_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23265	ditch_wilderness4_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23266	ditch_wilderness4a_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23269	ditch_wilderness_end_north	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23270	ditch_wilderness_end_south	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23267	ditch_wildernesse_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	23268	ditch_wildernessea_ground	areas/area_wilderness	wilderness.loc	medium	wilderness ditch ground decor
+loc	17156	dk_bannister	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17157	dk_bannister_end	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17153	dk_barrel	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17161	dk_cauldron	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17162	dk_cauldron_sabotaged	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+npc	2655	0_53_51_slimey_eel	skill_fishing	fishing.npc	high	fishing spot; lostcity skill_fishing
+loc	17146	dk_chair	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	30169	dk_peek_crack	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island
+loc	17150	dk_shelves1	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17151	dk_shelves2	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17152	dk_shelves3	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17154	dk_spiralstairs_fix	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17158	dk_stool	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17145	dk_table	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	17147	dk_witches_table_corner	areas/monastery	monastery.loc	medium	placed monastery square 47_54
+loc	60311	dock_cleat01	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	5550	dock_leaf_plant	areas/draynor	draynor.loc	medium	placed draynor squares
+loc	60318	dock_loading_bay_barrel_fish	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60319	dock_loading_bay_barrel_liquid	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60314	dock_loading_bay_crate	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60313	dock_loading_bay_crate_bars_mithril	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60315	dock_loading_bay_crate_canonballs	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60317	dock_loading_bay_crate_coal	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60316	dock_loading_bay_crate_seeds	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	60312	dock_loading_bay_ledger_table	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	58134	docking_icon	sailing	docks.loc	medium	port dock fixtures in many areas
+loc	62503	dogq_bowl01_food01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62504	dogq_bowl01_water01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62485	dogq_den_bed	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62483	dogq_den_bed_multi	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62484	dogq_den_bed_noop	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62491	dogq_den_box	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62489	dogq_den_box_multi	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62490	dogq_den_box_noop	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62488	dogq_den_scraps	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62486	dogq_den_scraps_multi	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62487	dogq_den_scraps_noop	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62496	dogq_dog_guard_ball_multi	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62497	dogq_dog_guard_house	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62495	dogq_dog_guard_house_multi	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62501	dogq_doghouse01_balll01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62502	dogq_doghouse01_balll02	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62498	dogq_doghouse01_default01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62500	dogq_doghouse01_kennel01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	11511	draynor_spiralstairs	areas/draynor	draynor.loc	medium	placed draynor squares
+loc	62506	dogq_fence_wooden01_plank01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62508	dogq_fence_wooden01_plank01_broken01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62507	dogq_fence_wooden01_plank01_nonblocking	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62494	dogq_goblin_stuffed_dog	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62493	dogq_goblin_stuffed_dog_multi_outpost	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62492	dogq_goblin_stuffed_dog_multi_quest	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62499	dogq_shelter01_human01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	62505	dogq_wheel01_barrow01	quests/quest_ruffsituation	ruffsituation.loc	high	stem dogq_; ruling quest_ruffsituation
+loc	57283	dom_acidpool	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57284	dom_acidpool_diagonal	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	50938	dom_chest_loot	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57285	dom_descend_hole	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	50940	dom_descend_hole_unique	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57289	dom_entrance	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57290	dom_entrance_exit	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57291	dom_playtester_bones_1	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57292	dom_playtester_bones_2	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57293	dom_playtester_bones_3	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57294	dom_playtester_bones_4	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57295	dom_playtester_bones_5	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57296	dom_playtester_bones_6	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57297	dom_playtester_bones_7	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57298	dom_playtester_bones_8	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57299	dom_playtester_bones_9	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	57286	dom_rock	minigames/minigame_dom	dom.loc	high	stem dom_; declared minigame_dom
+loc	22956	dorgesh_4walls_swamp_join_top	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22957	dorgesh_4walls_swamp_join_top_corner	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22958	dorgesh_4walls_swamp_join_top_corner_mirror	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22959	dorgesh_4walls_swamp_join_top_door	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22960	dorgesh_4walls_swamp_join_top_door_mirror	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22954	dorgesh_4walls_tunnel_top_corner_inverse	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22955	dorgesh_4walls_tunnel_top_curve	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22896	dorgesh_4walls_wall_join	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22897	dorgesh_4walls_wall_join_mirror	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22699	dorgesh_average_chest_open	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22698	dorgesh_average_chest_closed_empty	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22700	dorgesh_average_ladder	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22725	dorgesh_blacksmith_anvil	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22723	dorgesh_blacksmith_furnace_chimney	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22724	dorgesh_blacksmith_furnace_chimney_pipe	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22721	dorgesh_blacksmith_furnace_combine	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+npc	1277	shade_level1	minigames/game_mortton	mortton_shades.npc	high	lostcity mortton shades; mortton scripts
+loc	23043	dorgesh_blacksmith_hammer_axe	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	23042	dorgesh_blacksmith_hammer_tong	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	23044	dorgesh_blacksmith_iron_pile	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	23045	dorgesh_blacksmith_poker_hammer	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22568	dorgesh_cablebalance_middle	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22570	dorgesh_caves_broken_lamppost	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22584	dorgesh_caves_cable_mid_1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22585	dorgesh_caves_cable_mid_2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22586	dorgesh_caves_cable_mid_3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22587	dorgesh_caves_cable_mid_4	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22583	dorgesh_caves_cable_start	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22571	dorgesh_caves_hanging_cable_lamppost	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22580	dorgesh_caves_loose_cable_1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22581	dorgesh_caves_loose_cable_2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22582	dorgesh_caves_loose_cable_3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22565	dorgesh_caves_monkeybars_end_base	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22563	dorgesh_caves_monkeybars_middle	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22566	dorgesh_caves_monkeybars_middle2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22567	dorgesh_caves_monkeybars_middle3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22556	dorgesh_caves_pipe_agility	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22559	dorgesh_caves_pipe_agility_insidecorner	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22560	dorgesh_caves_pipe_agility_insidecorner2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22558	dorgesh_caves_pipe_agility_side_2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22589	dorgesh_caves_pylon	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22591	dorgesh_caves_pylon_2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22590	dorgesh_caves_pylon_cable	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	19119	dorgesh_caves_rocks_big_01	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	19120	dorgesh_caves_rocks_big_02	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	19121	dorgesh_caves_rocks_big_03	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	19116	dorgesh_caves_rocks_small_01	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	19117	dorgesh_caves_rocks_small_02	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	19118	dorgesh_caves_rocks_small_03	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22553	dorgesh_caves_squeeze_opposite	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22573	dorgesh_caves_stalagtite_01	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22574	dorgesh_caves_stalagtite_02	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22575	dorgesh_caves_stalagtite_falloff	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22665	dorgesh_caves_wall_step_rocks	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22562	dorgesh_cavewall_pipe1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22561	dorgesh_cavewall_pipe1r	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22592	dorgesh_cavewall_slope_edge	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22593	dorgesh_cavewall_slope_edge2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22594	dorgesh_cavewall_slope_edge3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22595	dorgesh_cavewall_slope_edge4	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22596	dorgesh_cavewall_slope_mid	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22597	dorgesh_cavewall_slope_mid2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22598	dorgesh_cavewall_slope_side	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22599	dorgesh_cavewall_slope_side2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22554	dorgesh_cavewall_squeeze1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22555	dorgesh_cavewall_squeeze1r	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22708	dorgesh_council_carvings3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22856	dorgesh_doormat1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22974	dorgesh_frog_spit	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	23046	dorgesh_frog_spit_fire	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22975	dorgesh_furnace_smoke	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22624	dorgesh_generator_boiler	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22628	dorgesh_generator_cable1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22629	dorgesh_generator_cable2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22630	dorgesh_generator_cable3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22631	dorgesh_generator_cable_wall	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22660	dorgesh_generator_centre_pipe	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22625	dorgesh_generator_console	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22627	dorgesh_generator_dials	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22604	dorgesh_generator_door	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22605	dorgesh_generator_door_r	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	58878	cotton_2_dead	skill_farming	hops.loc	medium	used by farming patch locs
+loc	22626	dorgesh_generator_levers	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22623	dorgesh_generator_pipe_2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22606	dorgesh_generator_platform	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22622	dorgesh_generator_roof	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22621	dorgesh_generator_support2_lv1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22619	dorgesh_generator_support_lv2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22620	dorgesh_generator_support_lv1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22603	dorgesh_generator_wall	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22668	dorgesh_kalphitr_warning_sign	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22718	dorgesh_kitchen_shelves1	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22719	dorgesh_kitchen_shelves2	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22720	dorgesh_kitchen_shelves3	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares
+loc	22716	dorgesh_kitchen_table	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh_; placed dorgeshkaan squares

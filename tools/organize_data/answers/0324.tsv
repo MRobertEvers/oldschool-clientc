@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	56887	wallkit_tonali01_crumbling01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56889	wallkit_tonali01_crumbling02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56891	wallkit_tonali01_crumbling03	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56888	wallkit_tonali01_crumbling01_mirror	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56890	wallkit_tonali01_crumbling02_mirror	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56892	wallkit_tonali01_crumbling03_mirror	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56861	wallkit_tonali01_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56865	wallkit_tonali01_default02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56866	wallkit_tonali01_default03	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56862	wallkit_tonali01_default01_dark01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56863	wallkit_tonali01_default01_dark02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56864	wallkit_tonali01_default01_dark03	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56875	wallkit_tonali01_pillar01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56877	wallkit_tonali01_pillar02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56876	wallkit_tonali01_pillar01_noskew	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56885	wallkit_tonali02_cave01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56886	wallkit_tonali02_cave02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56878	wallkit_tonali02_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56879	wallkit_tonali02_default02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56880	wallkit_tonali02_default03	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56881	wallkit_tonali02_urns01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56882	wallkit_tonali02_urns02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56883	wallkit_tonali02_urns01_blue01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56884	wallkit_tonali02_urns02_blue01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56902	wallkit_tonali03_cave01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56903	wallkit_tonali03_cave01_light01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56893	wallkit_tonali03_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56894	wallkit_tonali03_default02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56896	wallkit_tonali03_default03	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56895	wallkit_tonali03_default02_m	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56900	wallkit_tonali03_pillar01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56901	wallkit_tonali03_pillar02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56898	wallkit_tonali03_transition01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56899	wallkit_tonali03_transition01_m	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56907	wallkit_tonali04_cave01	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56908	wallkit_tonali04_cave02	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56909	wallkit_tonali04_cave03	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56910	wallkit_tonali04_cave04	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56911	wallkit_tonali04_cave05	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	56912	wallkit_tonali04_cave06	areas/area_varlamore_underground	varlamore_underground.loc	medium	Tonali cavern stem; underground varlamore
+loc	54398	wallkit_twilight01_damaged01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54399	wallkit_twilight01_damaged02	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54400	wallkit_twilight01_damaged03	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54401	wallkit_twilight01_damaged03_m	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54391	wallkit_twilight01_fence01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54402	wallkit_twilight01_inner01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54393	wallkit_twilight01_middle01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54395	wallkit_twilight01_middle02	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54385	wallkit_twilight01_tower01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54394	wallkit_twilight02_end01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54386	wallkit_twilight02_tower01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54387	wallkit_twilight03_tower01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54388	wallkit_twilight03_tower01_inner01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	54389	wallkit_twilight04_tower01	areas/area_varlamore	varlamore.loc	medium	twilight wallkit; placed varlamore
+loc	56553	wallkit_twilight05_arch01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56554	wallkit_twilight05_arch02	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56555	wallkit_twilight05_arch01_m	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56556	wallkit_twilight05_arch02_m	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56552	wallkit_twilight05_corner01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56550	wallkit_twilight05_default01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56551	wallkit_twilight05_default02	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	56557	wallkit_twilight05_walltop01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum models; placed underground varlamore
+loc	57466	wallkit_ulama01_corner02	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57468	wallkit_ulama01_corner03	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57467	wallkit_ulama01_corner02_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57469	wallkit_ulama01_corner03_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57453	wallkit_ulama01_hoop01	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57454	wallkit_ulama01_hoop01_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57456	wallkit_ulama01_middle02	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57458	wallkit_ulama01_middle03	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57460	wallkit_ulama01_middle04	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57462	wallkit_ulama01_middle05	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57457	wallkit_ulama01_middle02_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57459	wallkit_ulama01_middle03_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57461	wallkit_ulama01_middle04_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	57463	wallkit_ulama01_middle05_mirror	areas/area_varlamore	varlamore.loc	medium	ulama wallkit; placed varlamore
+loc	62510	wallkit_wooden01_bazaar01	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	62512	wallkit_wooden01_bazaar02	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	62514	wallkit_wooden01_bazaar03	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	62516	wallkit_wooden01_bazaar04	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	62511	wallkit_wooden01_bazaar01_m	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	62513	wallkit_wooden01_bazaar02_m	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	62515	wallkit_wooden01_bazaar03_m	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	52375	wallkit_wooden01_default01	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	58119	wallkit_wooden01_default03	stay	-	high	no placement or family evidence
+loc	58118	wallkit_wooden01_default01_door_open_noop	stay	-	high	no placement or family evidence
+loc	58115	wallkit_wooden01_default01_upper	stay	-	high	no placement or family evidence
+loc	52387	wallkit_wooden01_fence01	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	52376	wallkit_wooden01_window01	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	58120	wallkit_wooden01_window03	stay	-	high	no placement or family evidence
+loc	10804	wallkit_wooden01_window01_upper	stay	-	high	no placement or family evidence
+loc	51927	wallkit_wooden02_default01	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	51928	wallkit_wooden02_window01	areas/area_varlamore	varlamore.loc	medium	wooden wallkit; mostly placed varlamore
+loc	57213	wallkit_wooden03_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	single placement or stem
+loc	57429	wallkit_zema02_damaged01	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57431	wallkit_zema02_damaged02	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57433	wallkit_zema02_damaged03	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57435	wallkit_zema02_damaged04	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57437	wallkit_zema02_damaged05	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57430	wallkit_zema02_damaged01_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57432	wallkit_zema02_damaged02_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57434	wallkit_zema02_damaged03_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57438	wallkit_zema02_damaged05_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57424	wallkit_zema02_mossy01	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57441	wallkit_zema02_overgrown02	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57443	wallkit_zema02_overgrown03	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57447	wallkit_zema02_overgrown05	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57442	wallkit_zema02_overgrown02_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57444	wallkit_zema02_overgrown03_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57446	wallkit_zema02_overgrown04_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57448	wallkit_zema02_overgrown05_m	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57451	wallkit_zema02_plant01	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	57452	wallkit_zema02_plant02	areas/area_tlati	tlati.loc	medium	zema02 wallkit; placed area_tlati
+loc	48599	wallkit_zema_city01	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48600	wallkit_zema_city02	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48601	wallkit_zema_city03	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	57505	wallkit_zema_city01_lower	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48602	wallkit_zema_city04_end01	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	57508	wallkit_zema_city04_end01_lower	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48603	wallkit_zema_city04_end01_mirror	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	57509	wallkit_zema_city04_end01_mirror_lower	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48604	wallkit_zema_damaged01	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48606	wallkit_zema_damaged02	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48608	wallkit_zema_damaged03	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48610	wallkit_zema_damaged04	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48612	wallkit_zema_damaged05	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48605	wallkit_zema_damaged01_mirror	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48607	wallkit_zema_damaged02_mirror	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48609	wallkit_zema_damaged03_mirror	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48611	wallkit_zema_damaged04_mirror	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48613	wallkit_zema_damaged05_mirror	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48619	wallkit_zema_low01	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48620	wallkit_zema_low02	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48621	wallkit_zema_low03	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48622	wallkit_zema_low04	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48614	wallkit_zema_plant01	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48615	wallkit_zema_plant02	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48616	wallkit_zema_rubble01	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48617	wallkit_zema_rubble02	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	48618	wallkit_zema_rubble03	areas/area_stranglewood	stranglewood.loc	medium	zema city wallkit; placed stranglewood
+loc	1183	wallmossdam	general	wall_decor.loc	medium	wall scenery in many areas
+loc	877	wallpipe	general	wall_decor.loc	medium	wall scenery in many areas
+loc	1871	wallpost	general	wall_decor.loc	medium	wall scenery in two areas
+loc	840	wallshield	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	841	wallshield2	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	842	wallshield3	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	844	wallshield4	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	843	wallshield3_white	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	847	wallshield_darkknight	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	846	wallshield_rangeguild	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	845	wallshield_varrock	general	wallshield.loc	medium	wall shield scenery in many areas
+loc	1872	wallsupport	general	wall_decor.loc	medium	wall scenery in many areas
+loc	15667	war_floor_line	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15669	war_strength_keg2	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15670	war_strength_keg3	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15671	war_strength_keg4	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15672	war_strength_keg5	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15673	war_strength_keg1	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15668	war_strength_keg_active	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15662	war_strength_kegside	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15663	war_strength_kegtwo	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15666	war_strength_net	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15664	war_strength_shot18	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	15665	war_strength_shot22	minigames/minigame_warriorsguild	warriorsguild.loc	high	war_ stem; placed warriors guild
+loc	45578	wardens_door	stay	-	high	no placement or family evidence
+loc	1015	warehouse_shelves	general	shelves.loc	medium	same shelves in many areas
+loc	1016	warehouse_shelves2	general	shelves.loc	medium	same shelves in many areas
+loc	1017	warehouse_shelves3	general	shelves.loc	medium	same shelves in many areas
+loc	1018	warehouse_shelves4	general	shelves.loc	medium	same shelves in many areas
+loc	23955	warguild_animator_cent	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23956	warguild_animator_edge	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23957	warguild_animator_step	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	10044	warguild_basement_door_inactive	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24308	warguild_door_inactive_armour_l	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24311	warguild_door_inactive_armour_r	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24314	warguild_door_inactive_catapult	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24317	warguild_door_inactive_dummy	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24320	warguild_door_inactive_front	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24307	warguild_dooropen_armour_l	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24310	warguild_dooropen_armour_r	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24319	warguild_dooropen_front	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23965	warguild_dummy_acc	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23958	warguild_dummy_acc_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24298	warguild_dummy_agg	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23960	warguild_dummy_agg_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24299	warguild_dummy_control	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23961	warguild_dummy_control_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24300	warguild_dummy_crush	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23962	warguild_dummy_crush_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24302	warguild_dummy_defend	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23964	warguild_dummy_defend_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24297	warguild_dummy_slash	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23959	warguild_dummy_slash_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24301	warguild_dummy_stab	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23963	warguild_dummy_stab_up	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23946	warguild_gnomestatue1	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24909	warguild_info_scroll_catapult	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24908	warguild_info_scroll_dummy	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24304	warguild_plinth_steps	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	24305	warguild_plinth_top	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23947	warguild_statue_gnome_king	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23944	warguild_statue_king	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23945	warguild_statue_queen	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23949	warguild_wall	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	23948	warguild_window	minigames/minigame_warriorsguild	warriorsguild.loc	high	warguild stem; placed warriors guild
+loc	35434	warped_library_books_01	areas/area_prifddinas	prifddinas.loc	medium	placed prifddinas library
+loc	35435	warped_library_books_02	areas/area_prifddinas	prifddinas.loc	medium	placed prifddinas library
+loc	35436	warped_library_books_03	areas/area_prifddinas	prifddinas.loc	medium	placed prifddinas library
+loc	1984	watchtower_cornerwall	general	watchtower.loc	medium	watchtower pieces in many areas
+loc	1773	watchtower_leg1	general	watchtower.loc	medium	watchtower pieces in many areas
+loc	1774	watchtower_leg2	general	watchtower.loc	medium	watchtower pieces in many areas
+loc	17123	watchtower_leg1_taller	general	watchtower.loc	medium	watchtower pieces in many areas
+loc	1775	watchtower_mid2	general	watchtower.loc	medium	watchtower pieces in many areas
+loc	1983	watchtower_wall	general	watchtower.loc	medium	watchtower pieces in many areas
+loc	833	watchtowerspikes	areas/draynor	draynor.loc	medium	single placement or stem
+loc	5598	water_barrel1	general	water_barrel.loc	medium	barrel in Hosidius and Lumbridge
+loc	5599	water_barrel2	general	water_barrel.loc	medium	barrel in Hosidius and Lumbridge
+loc	2771	water_source_icon	general	water_source.loc	medium	marker placed in many areas
+loc	42521	water_source_icon_kitchen	areas/lumbridge	lumbridge.loc	medium	single placement or stem
+loc	722	watercave	areas/area_karamja	karamja.loc	medium	single placement or stem
+loc	51484	waterfall_cave01_default01	areas/area_neypotzli	neypotzli.loc	medium	single placement or stem
+loc	2016	waterfall_foam	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	2017	waterfall_foam_big	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	2018	waterfall_foam_small	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	2007	waterfall_ledge_left	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	2009	waterfall_ledge_right	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	2008	waterfall_ledge_middle	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	750	waterfall_overlay_1	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	751	waterfall_overlay_2	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	752	waterfall_overlay_3	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	753	waterfall_overlay_4	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	754	waterfall_overlay	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	63889	waterfall_overlay_1_deepocean01	general	waterfall.loc	medium	waterfall scenery in many areas
+loc	61038	waterfall_vampyrium01_default01	areas/area_vampyrium	vampyrium.loc	medium	single placement or stem
+loc	61039	waterfall_vampyrium01_default01_2x3	areas/area_vampyrium	vampyrium.loc	medium	single placement or stem
+loc	1797	waterfallsquishedrocks	general	waterfall.loc	medium	waterfall scenery
+loc	1175	waterlily1	general	waterlily.loc	medium	waterlily in many areas
+loc	1176	waterlily2	general	waterlily.loc	medium	waterlily in many areas
+loc	1177	waterlily3	general	waterlily.loc	medium	waterlily in many areas
+loc	5593	waterwheel_pole	stay	-	high	no placement or family evidence
+loc	28864	wcguild_counter	areas/area_woodcutting_guild	woodcutting_guild.loc	medium	stem wcguild; placed woodcutting guild
+loc	29088	wcguild_shrine	areas/area_woodcutting_guild	woodcutting_guild.loc	medium	stem wcguild; placed woodcutting guild
+loc	28862	wcguild_table	areas/area_woodcutting_guild	woodcutting_guild.loc	medium	stem wcguild; placed woodcutting guild
+loc	28863	wcguild_table_small	areas/area_woodcutting_guild	woodcutting_guild.loc	medium	stem wcguild; placed woodcutting guild
+loc	60986	weapons_sangvesti01_leaning01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	60988	weapons_sangvesti01_leaning01_offset_x	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	60987	weapons_sangvesti01_leaning01_offset_z	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	60989	weapons_sangvesti02_leaning01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	60990	weapons_sangvesti03_leaning01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	1810	webwall	stay	-	high	no placement or family evidence

@@ -1,13 +1,13 @@
 /*
- * Serial-FIFO ordering guarantee for the packet-exec pipeline. The whole
+ * Serial-FIFO ordering guarantee for the main queue. The whole
  * async-exec design rests on ToriRS_TaskQueue_Run only ever running the HEAD
  * task: a task that yields for IO must fully complete before the next
  * enqueued task runs, even though the second task needs no IO. This models a
  * PLAYER_INFO packet (cold cache -> yields) enqueued between two VARP writes,
  * and asserts the writes land in wire order.
  */
-#include "asyncio.h"
-#include "task_runner.h"
+#include "task/asyncio.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -33,11 +33,11 @@ struct WriteTask
     int value;
 };
 
-static int
-WriteTask_Run(struct ToriRS_Task* base, struct ToriRS_IO* io)
+static enum ToriRS_TaskStep
+WriteTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct WriteTask* self = (struct WriteTask*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     log_append(self->value);
     PT_END(&self->pt);
@@ -52,11 +52,11 @@ struct YieldTask
     int yielded;
 };
 
-static int
-YieldTask_Run(struct ToriRS_Task* base, struct ToriRS_IO* io)
+static enum ToriRS_TaskStep
+YieldTask_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
 {
     struct YieldTask* self = (struct YieldTask*)base;
-    (void)io;
+    (void)pass;
     PT_BEGIN(&self->pt);
     self->yielded = 1;
     PT_YIELD(&self->pt);
@@ -64,8 +64,17 @@ YieldTask_Run(struct ToriRS_Task* base, struct ToriRS_IO* io)
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_write_vtable = { .run = WriteTask_Run, .free = NULL };
-static struct ToriRS_TaskVTable k_yield_vtable = { .run = YieldTask_Run, .free = NULL };
+
+/* A test fixture's task shell is calloc'd here, so it frees itself with libc:
+ * task_free requires every task to free itself. */
+static void
+test_task_free_libc(struct ToriRS_Task* task)
+{
+    free(task);
+}
+
+static struct ToriRS_TaskVTable k_write_vtable = { .step = WriteTask_Step, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_yield_vtable = { .step = YieldTask_Step, .free = test_task_free_libc };
 
 static struct ToriRS_Task*
 new_write(int value)
@@ -91,7 +100,7 @@ int
 main(void)
 {
     struct ToriRS_TaskQueue* queue = ToriRS_TaskQueue_New();
-    struct ToriRS_IO* io = ToriRS_IO_New();
+    struct ToriRS_Pass* pass = ToriRS_Pass_New();
 
     /* Enqueue in wire order: VARP(1), PLAYER_INFO(yields), VARP(2). */
     ToriRS_TaskQueue_Add(queue, new_write(1));
@@ -99,22 +108,22 @@ main(void)
     ToriRS_TaskQueue_Add(queue, new_write(2));
 
     /* First run: WriteTask 1 completes, YieldTask runs and yields (head-only
-     * execution returns YIELD without touching the trailing write). */
-    int stat = ToriRS_TaskQueue_Run(queue, io);
-    assert(stat == TORIRS_ASYNCIO_STAT_YIELD);
+     * execution returns MORE without touching the trailing write). */
+    enum ToriRS_TaskStep stat = ToriRS_TaskQueue_Run(queue, pass);
+    assert(stat == TORIRS_STEP_MORE);
     assert(g_log_count == 1 && g_log[0] == 1);
     /* The trailing VARP(2) must NOT have run while the yield is pending. */
     printf("ok - head-only: trailing task blocked behind the yield\n");
 
     /* Second run: YieldTask resumes and completes, THEN VARP(2). */
-    stat = ToriRS_TaskQueue_Run(queue, io);
-    assert(stat == TORIRS_ASYNCIO_STAT_DONE);
+    stat = ToriRS_TaskQueue_Run(queue, pass);
+    assert(stat == TORIRS_STEP_DONE);
     assert(g_log_count == 3);
     assert(g_log[0] == 1 && g_log[1] == 99 && g_log[2] == 2);
     printf("ok - serial FIFO order preserved across the IO yield\n");
 
     ToriRS_TaskQueue_Free(queue);
-    ToriRS_IO_Free(io);
+    ToriRS_Pass_Free(pass);
     printf("task-order: all tests passed\n");
     return 0;
 }

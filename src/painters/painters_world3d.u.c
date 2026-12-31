@@ -29,9 +29,10 @@ static int
 w3d_ctx_init(struct Painter* painter)
 {
     int tile_count = painter->tile_capacity;
-    struct PainterW3dCtx* w = (struct PainterW3dCtx*)calloc(1, sizeof(struct PainterW3dCtx));
+    struct PainterW3dCtx* w =
+        (struct PainterW3dCtx*)ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(struct PainterW3dCtx));
     assert(w);
-    w->paints = malloc((size_t)(tile_count + 1) * sizeof(struct W3dPaint));
+    w->paints = ToriMem_Alloc(ToriMem_Scene(), (size_t)(tile_count + 1) * sizeof(struct W3dPaint));
     w->sentinel_idx = tile_count;
     assert(w->paints);
     painter->w3d_ctx = w;
@@ -44,8 +45,8 @@ w3d_ctx_free(struct Painter* painter)
     struct PainterW3dCtx* w = W3(painter);
     if( !w )
         return;
-    free(w->paints);
-    free(w);
+    ToriMem_Free(ToriMem_Scene(), w->paints);
+    ToriMem_Free(ToriMem_Scene(), w);
     painter->w3d_ctx = NULL;
 }
 
@@ -110,7 +111,7 @@ static void
 painter_w3d_emit_ground_pass(
     struct Painter* painter,
     struct PaintersBuffer* buffer,
-    struct PaintersTile* tile,
+    struct PaintersTileView* tile,
     int tile_sx,
     int tile_sz,
     int camera_sx,
@@ -119,14 +120,15 @@ painter_w3d_emit_ground_pass(
     struct TilePaint* tile_paint)
 {
     struct PaintersElement* element = NULL;
-    struct PaintersTile* bridge_underpass_tile = NULL;
+    struct PaintersTileView bridge_underpass_view;
+    struct PaintersTileView* bridge_underpass_tile = NULL;
     struct ElementPaint* element_paint = NULL;
 
     int far_walls = far_wall_flags(camera_sx, camera_sz, tile_sx, tile_sz);
     tile_paint->near_wall_flags |= ~far_walls;
 
     /* Occlusion uses mesh_level = reference originalLevel (survives push-down). */
-    int occlusion_level = painters_tile_get_mesh_level(tile);
+    int occlusion_level = tile->mesh_level;
     struct SceneOccluders* occ = painter->occluders;
     /* Occluders are an optional subsystem; without them nothing is hidden. */
     int ground_hidden =
@@ -134,21 +136,23 @@ painter_w3d_emit_ground_pass(
 
     if( tile->bridge_tile != -1 )
     {
-        bridge_underpass_tile = &painter->tiles[tile->bridge_tile];
+        painter_tile_view_idx(painter, tile->bridge_tile, &bridge_underpass_view);
+        bridge_underpass_tile = &bridge_underpass_view;
 
         /* Reference groundOccluded(0, ...) on the linked underpass square. */
         if( !(occ &&
               scene_occluders_ground_tile_hidden(
                   occ,
-                  painters_tile_get_mesh_level(bridge_underpass_tile),
+                  bridge_underpass_tile->mesh_level,
                   bridge_underpass_tile->sx,
                   bridge_underpass_tile->sz)) )
         {
             push_command_terrain(
+                painter,
                 buffer,
                 bridge_underpass_tile->sx,
                 bridge_underpass_tile->sz,
-                painters_tile_get_mesh_level(bridge_underpass_tile));
+                bridge_underpass_tile->mesh_level);
         }
 
         if( bridge_underpass_tile->wall_a != -1 )
@@ -175,15 +179,15 @@ painter_w3d_emit_ground_pass(
     }
 
     {
-            /* See PaintersTile::terrain_levels. */
+            /* See PaintersTileView::terrain_levels. */
             unsigned set = tile->terrain_levels;
             for( int ml = 0; ml < 4; ml++ )
                 if( set & (1u << ml) )
                 {
                     if( !ground_hidden )
-                        push_command_terrain(buffer, tile_sx, tile_sz, ml);
+                        push_command_terrain(painter, buffer, tile_sx, tile_sz, ml);
                     else if( camera_slevel >= 0 && ml <= camera_slevel )
-                        push_command_terrain_pick_only(buffer, tile_sx, tile_sz, ml);
+                        push_command_terrain_pick_only(painter, buffer, tile_sx, tile_sz, ml);
                 }
         }
 
@@ -277,13 +281,13 @@ static void
 painter_w3d_emit_near_wall_pass(
     struct Painter* painter,
     struct PaintersBuffer* buffer,
-    struct PaintersTile* tile,
+    struct PaintersTileView* tile,
     int camera_sx,
     int camera_sz,
     struct TilePaint* tile_paint)
 {
     struct PaintersElement* element = NULL;
-    int occlusion_level = painters_tile_get_mesh_level(tile);
+    int occlusion_level = tile->mesh_level;
     int tile_sx = tile->sx;
     int tile_sz = tile->sz;
     struct SceneOccluders* occ = painter->occluders;
@@ -374,7 +378,8 @@ painter_paint_world3d(
     if( !W3(painter)->paints )
         return -1;
 
-    struct PaintersTile* tile = NULL;
+    struct PaintersTileView tile_view;
+    struct PaintersTileView* tile = NULL;
     struct PaintersElement* element = NULL;
     struct TilePaint* tile_paint = NULL;
     struct ElementPaint* element_paint = NULL;
@@ -443,12 +448,13 @@ painter_paint_world3d(
             for( int z = min_draw_z; z < max_draw_z; z++ )
             {
                 int idx = painter_coord_idx(painter, x, z, level);
-                tile = &painter->tiles[idx];
+                painter_tile_view_idx(painter, idx, &tile_view);
+                tile = &tile_view;
                 tile_paint = &painter->tile_paints[idx];
                 {
-                    uint16_t tile_flags = painters_tile_get_flags(tile);
+                    uint16_t tile_flags = (uint16_t)tile->flags;
                     if( tile_excluded_by_bridge_or_draw_mask(
-                            tile_flags, painters_tile_get_visible_gte_level(tile), draw_mask) )
+                            tile_flags, tile->visible_gte_level, draw_mask) )
                         continue;
                 }
                 if( !painter_cullmap_tile_visible(painter, tile_paint, x, z, camera_sx, camera_sz) )
@@ -509,11 +515,12 @@ painter_paint_world3d(
         if( !wp->draw_back )
             continue;
 
-        tile = &painter->tiles[tile_idx];
+        painter_tile_view_idx(painter, tile_idx, &tile_view);
+        tile = &tile_view;
         int tile_sx = tile->sx;
         int tile_sz = tile->sz;
-        int paintgrid_level = painters_tile_get_paintgrid_level(tile);
-        int occlusion_level = painters_tile_get_mesh_level(tile);
+        int paintgrid_level = tile->paintgrid_level;
+        int occlusion_level = tile->mesh_level;
         tile_paint = &painter->tile_paints[tile_idx];
 
         if( wp->draw_front )

@@ -1,5 +1,7 @@
 #include "scene_occluders.h"
 
+#include "mem/torirs_mem.h"
+
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +19,7 @@ scene_occluders_new(
     assert(height > 0);
     assert(levels > 0 && levels <= 4);
 
-    occ = calloc(1, sizeof(*occ));
+    occ = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*occ));
     assert(occ);
 
     occ->width = width;
@@ -26,23 +28,14 @@ scene_occluders_new(
 
     for( i = 0; i < levels; i++ )
     {
-        occ->level_occluders[i] =
-            calloc((size_t)OCCLUDER_MAX_PER_LEVEL, sizeof(struct SceneOccluder));
-        if( !occ->level_occluders[i] )
-        {
-            scene_occluders_free(occ);
-            return NULL;
-        }
+        occ->level_occluders[i] = ToriMem_Calloc(
+            ToriMem_Scene(), (size_t)OCCLUDER_MAX_PER_LEVEL, sizeof(struct SceneOccluder));
         occ->level_occluder_count[i] = 0;
     }
 
-    occ->tile_cycle =
-        calloc((size_t)width * (size_t)height * (size_t)levels, sizeof(int32_t));
-    if( !occ->tile_cycle )
-    {
-        scene_occluders_free(occ);
-        return NULL;
-    }
+    occ->tile_cycle = ToriMem_Calloc(
+        ToriMem_Scene(), (size_t)width * (size_t)height * (size_t)levels, sizeof(uint16_t));
+    assert(occ->tile_cycle);
 
     return occ;
 }
@@ -54,10 +47,9 @@ scene_occluders_free(struct SceneOccluders* occ)
     if( !occ )
         return;
     for( i = 0; i < 4; i++ )
-        free(occ->level_occluders[i]);
-    free(occ->ground_heights);
-    free(occ->tile_cycle);
-    free(occ);
+        ToriMem_Free(ToriMem_Scene(), occ->level_occluders[i]);
+    ToriMem_Free(ToriMem_Scene(), occ->tile_cycle);
+    ToriMem_Free(ToriMem_Scene(), occ);
 }
 
 void
@@ -124,16 +116,12 @@ scene_occluders_set_ground_heights(
     int ground_height,
     int levels)
 {
-    size_t n;
     assert(occ);
     assert(heights);
     assert(levels == occ->levels);
+    (void)levels;
 
-    n = (size_t)ground_width * (size_t)ground_height * (size_t)levels;
-    free(occ->ground_heights);
-    occ->ground_heights = malloc(n * sizeof(int16_t));
-    assert(occ->ground_heights);
-    memcpy(occ->ground_heights, heights, n * sizeof(int16_t));
+    occ->ground_heights = heights;
     occ->ground_width = ground_width;
     occ->ground_height = ground_height;
 }
@@ -223,6 +211,101 @@ occluder_partition_active(struct SceneOccluders* occ)
         occ->active[i] = tmp[i];
 }
 
+/**
+ * Build occ->packed from occ->active: sort each run by its (sign-folded)
+ * plane coordinate descending, then copy in the nine fields the point test
+ * reads.
+ *
+ * Insertion sort because a run is at most a few dozen entries and this runs
+ * once a frame against ~600,000 point-test visits -- the constant factor
+ * here is not a term in anything.
+ */
+#if !(defined(TORIDRAW_OCC_REF) && TORIDRAW_OCC_REF)
+static void
+occluder_pack_active(struct SceneOccluders* occ)
+{
+    int h;
+
+    for( h = 1; h <= 5; h++ )
+    {
+        int start = occ->run_start[h];
+        int end = occ->run_end[h];
+        int i;
+
+        for( i = start; i < end; i++ )
+        {
+            struct SceneOccluder* o = occ->active[i];
+            struct SceneOccluderPacked e;
+            int j;
+
+            switch( h )
+            {
+            case OCCLUDER_HIDES_WEST_OF_PLANE:
+                e.key = o->min_x;
+                e.lo_a = o->min_z;
+                e.hi_a = o->max_z;
+                e.spread_lo_a = o->spread_min_z;
+                e.spread_hi_a = o->spread_max_z;
+                e.lo_b = o->min_y;
+                e.hi_b = o->max_y;
+                e.spread_lo_b = o->spread_min_y;
+                e.spread_hi_b = o->spread_max_y;
+                break;
+            case OCCLUDER_HIDES_EAST_OF_PLANE:
+                e.key = -o->min_x;
+                e.lo_a = o->min_z;
+                e.hi_a = o->max_z;
+                e.spread_lo_a = o->spread_min_z;
+                e.spread_hi_a = o->spread_max_z;
+                e.lo_b = o->min_y;
+                e.hi_b = o->max_y;
+                e.spread_lo_b = o->spread_min_y;
+                e.spread_hi_b = o->spread_max_y;
+                break;
+            case OCCLUDER_HIDES_SOUTH_OF_PLANE:
+                e.key = o->min_z;
+                e.lo_a = o->min_x;
+                e.hi_a = o->max_x;
+                e.spread_lo_a = o->spread_min_x;
+                e.spread_hi_a = o->spread_max_x;
+                e.lo_b = o->min_y;
+                e.hi_b = o->max_y;
+                e.spread_lo_b = o->spread_min_y;
+                e.spread_hi_b = o->spread_max_y;
+                break;
+            case OCCLUDER_HIDES_NORTH_OF_PLANE:
+                e.key = -o->min_z;
+                e.lo_a = o->min_x;
+                e.hi_a = o->max_x;
+                e.spread_lo_a = o->spread_min_x;
+                e.spread_hi_a = o->spread_max_x;
+                e.lo_b = o->min_y;
+                e.hi_b = o->max_y;
+                e.spread_lo_b = o->spread_min_y;
+                e.spread_hi_b = o->spread_max_y;
+                break;
+            default:
+                assert(h == OCCLUDER_HIDES_BELOW_PLANE);
+                e.key = -o->min_y;
+                e.lo_a = o->min_x;
+                e.hi_a = o->max_x;
+                e.spread_lo_a = o->spread_min_x;
+                e.spread_hi_a = o->spread_max_x;
+                e.lo_b = o->min_z;
+                e.hi_b = o->max_z;
+                e.spread_lo_b = o->spread_min_z;
+                e.spread_hi_b = o->spread_max_z;
+                break;
+            }
+
+            for( j = i; j > start && occ->packed[j - 1].key < e.key; j-- )
+                occ->packed[j] = occ->packed[j - 1];
+            occ->packed[j] = e;
+        }
+    }
+}
+#endif
+
 void
 scene_occluders_select_for_camera(
     struct SceneOccluders* occ,
@@ -285,10 +368,17 @@ scene_occluders_select_for_camera(
     occ->camera_sx = camera_sx;
     occ->camera_sz = camera_sz;
     occ->frame_no++;
-    if( occ->frame_no == 0 )
-        occ->frame_no = 1;
-    /* Wipe the tile cache? Not needed — the signed-frame trick means a stale
-     * +/-frame_no from a previous frame never equals the current frame_no. */
+    /* The tile stamps carry the frame's low 15 bits. When those wrap, clear
+     * the stamps and skip 0, so a stamp 32,768 frames old never reads as
+     * this frame's (one 87 KB memset every ~9 minutes at 60 fps). */
+    if( (occ->frame_no & 0x7FFF) == 0 )
+    {
+        memset(
+            occ->tile_cycle,
+            0,
+            (size_t)occ->width * (size_t)occ->height * (size_t)occ->levels * sizeof(uint16_t));
+        occ->frame_no++;
+    }
 
     occ->active_count = 0;
     for( i = 0; i < 6; i++ )
@@ -345,10 +435,12 @@ scene_occluders_select_for_camera(
                 o->hides = OCCLUDER_HIDES_EAST_OF_PLANE;
                 depth = -depth;
             }
-            o->spread_min_z = ((o->min_z - eye_z) << 8) / depth;
-            o->spread_max_z = ((o->max_z - eye_z) << 8) / depth;
-            o->spread_min_y = ((o->min_y - eye_y) << 8) / depth;
-            o->spread_max_y = ((o->max_y - eye_y) << 8) / depth;
+            /* The spreads are * 256, not << 8: an occluder edge below or left
+             * of the eye is negative, and shifting a negative int is undefined. */
+            o->spread_min_z = ((o->min_z - eye_z) * 256) / depth;
+            o->spread_max_z = ((o->max_z - eye_z) * 256) / depth;
+            o->spread_min_y = ((o->min_y - eye_y) * 256) / depth;
+            o->spread_max_y = ((o->max_y - eye_y) * 256) / depth;
             occ->active[occ->active_count++] = o;
         }
         else if( o->plane == OCCLUDER_PLANE_CONSTANT_Z )
@@ -391,10 +483,10 @@ scene_occluders_select_for_camera(
                 o->hides = OCCLUDER_HIDES_NORTH_OF_PLANE;
                 depth = -depth;
             }
-            o->spread_min_x = ((o->min_x - eye_x) << 8) / depth;
-            o->spread_max_x = ((o->max_x - eye_x) << 8) / depth;
-            o->spread_min_y = ((o->min_y - eye_y) << 8) / depth;
-            o->spread_max_y = ((o->max_y - eye_y) << 8) / depth;
+            o->spread_min_x = ((o->min_x - eye_x) * 256) / depth;
+            o->spread_max_x = ((o->max_x - eye_x) * 256) / depth;
+            o->spread_min_y = ((o->min_y - eye_y) * 256) / depth;
+            o->spread_max_y = ((o->max_y - eye_y) * 256) / depth;
             occ->active[occ->active_count++] = o;
         }
         else if( o->plane == OCCLUDER_PLANE_CONSTANT_Y )
@@ -438,16 +530,84 @@ scene_occluders_select_for_camera(
                 continue;
 
             o->hides = OCCLUDER_HIDES_BELOW_PLANE;
-            o->spread_min_x = ((o->min_x - eye_x) << 8) / depth;
-            o->spread_max_x = ((o->max_x - eye_x) << 8) / depth;
-            o->spread_min_z = ((o->min_z - eye_z) << 8) / depth;
-            o->spread_max_z = ((o->max_z - eye_z) << 8) / depth;
+            o->spread_min_x = ((o->min_x - eye_x) * 256) / depth;
+            o->spread_max_x = ((o->max_x - eye_x) * 256) / depth;
+            o->spread_min_z = ((o->min_z - eye_z) * 256) / depth;
+            o->spread_max_z = ((o->max_z - eye_z) * 256) / depth;
             occ->active[occ->active_count++] = o;
         }
     }
 
     occluder_partition_active(occ);
+#if !(defined(TORIDRAW_OCC_REF) && TORIDRAW_OCC_REF)
+    /* The A/B baseline must not pay for a table its predicate never reads. */
+    occluder_pack_active(occ);
+#endif
+
+#if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
+    scene_occluders_census_arm();
+    g_scene_occluder_census.frames++;
+    g_scene_occluder_census.active_sum += (unsigned)occ->active_count;
+    if( (unsigned)occ->active_count > g_scene_occluder_census.active_max )
+        g_scene_occluder_census.active_max = (unsigned)occ->active_count;
+#endif
 }
+
+#if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
+#include <stdio.h>
+#include <stdlib.h>
+
+struct SceneOccluderCensus g_scene_occluder_census;
+static int g_scene_occluder_census_armed;
+
+static void
+scene_occluders_census_dump(void)
+{
+    const struct SceneOccluderCensus* s = &g_scene_occluder_census;
+    const char* path = getenv("TORIDRAW_OCC_CENSUS_FILE");
+    FILE* f = path ? fopen(path, "w") : stderr;
+    double frames = (double)(s->frames ? s->frames : 1);
+    double calls = (double)(s->point_calls ? s->point_calls : 1);
+    double tiles = (double)(s->tile_calls ? s->tile_calls : 1);
+
+    assert(f);
+    fprintf(f, "occluder census over %llu frames\n", s->frames);
+    fprintf(f, "  active set:  mean %.1f, max %u\n",
+            (double)s->active_sum / frames, s->active_max);
+    fprintf(f, "  point_hidden: %llu calls (%.0f/frame), %llu hit (%.1f%%)\n",
+            s->point_calls, calls / frames, s->point_hits,
+            100.0 * (double)s->point_hits / calls);
+    fprintf(f, "  active set walked (upper bound): %llu (%.1f/call, %.0f/frame)\n",
+            s->point_active_sum, (double)s->point_active_sum / calls,
+            (double)s->point_active_sum / frames);
+    fprintf(f, "  occluders visited: %llu (%.1f/call, %.0f/frame, %.1f%% of the set)\n",
+            s->point_visits, (double)s->point_visits / calls,
+            (double)s->point_visits / frames,
+            100.0 * (double)s->point_visits
+                / (double)(s->point_active_sum ? s->point_active_sum : 1));
+    fprintf(f, "  past the d>0 gate: %llu (%.1f%% of visits)\n",
+            s->point_dpos, 100.0 * (double)s->point_dpos
+                / (double)(s->point_visits ? s->point_visits : 1));
+    fprintf(f, "  of those, first range axis alone rejected: %llu (%.1f%%)\n",
+            s->point_axis_a_reject, 100.0 * (double)s->point_axis_a_reject
+                / (double)(s->point_dpos ? s->point_dpos : 1));
+    fprintf(f, "  ground_tile_hidden: %llu calls (%.0f/frame), %llu cached (%.1f%%)\n",
+            s->tile_calls, (double)s->tile_calls / frames, s->tile_cached,
+            100.0 * (double)s->tile_cached / tiles);
+    fprintf(f, "  wall_hidden: %llu calls (%.0f/frame)\n",
+            s->wall_calls, (double)s->wall_calls / frames);
+    if( path )
+        fclose(f);
+}
+void
+scene_occluders_census_arm(void)
+{
+    if( g_scene_occluder_census_armed )
+        return;
+    g_scene_occluder_census_armed = 1;
+    atexit(scene_occluders_census_dump);
+}
+#endif
 
 static int
 tile_cycle_idx(
@@ -467,7 +627,8 @@ scene_occluders_ground_tile_hidden(
     int z)
 {
     int idx;
-    int32_t cycle;
+    uint16_t stamp;
+    uint16_t const frame = (uint16_t)((occ->frame_no & 0x7FFF) << 1);
     int sx;
     int sz;
 
@@ -479,12 +640,18 @@ scene_occluders_ground_tile_hidden(
     if( level < 0 || level >= occ->levels )
         return false;
 
+#if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
+    g_scene_occluder_census.tile_calls++;
+#endif
     idx = tile_cycle_idx(occ, level, x, z);
-    cycle = occ->tile_cycle[idx];
-    if( cycle == -occ->frame_no )
-        return false;
-    if( cycle == occ->frame_no )
-        return true;
+    stamp = occ->tile_cycle[idx];
+    if( (stamp & 0xFFFEu) == frame )
+    {
+#if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
+        g_scene_occluder_census.tile_cached++;
+#endif
+        return (stamp & 1u) != 0;
+    }
 
     sx = x << 7;
     sz = z << 7;
@@ -506,10 +673,10 @@ scene_occluders_ground_tile_hidden(
             scene_occluders_ground_height(occ, x, z + 1, level),
             sz + 128 - 1) )
     {
-        occ->tile_cycle[idx] = occ->frame_no;
+        occ->tile_cycle[idx] = (uint16_t)(frame | 1u);
         return true;
     }
-    occ->tile_cycle[idx] = -occ->frame_no;
+    occ->tile_cycle[idx] = frame;
     return false;
 }
 
@@ -531,6 +698,9 @@ scene_occluders_wall_hidden(
     assert(occ);
     if( occ->active_count == 0 )
         return false;
+#if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
+    g_scene_occluder_census.wall_calls++;
+#endif
     if( !scene_occluders_ground_tile_hidden(occ, level, x, z) )
         return false;
 
@@ -655,6 +825,9 @@ scene_occluders_column_hidden(
     assert(occ);
     if( occ->active_count == 0 )
         return false;
+#if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
+    g_scene_occluder_census.wall_calls++;
+#endif
     if( !scene_occluders_ground_tile_hidden(occ, level, x, z) )
         return false;
     sx = x << 7;
@@ -723,7 +896,8 @@ scene_occluders_footprint_hidden(
                 if( x < 0 || z < 0 || x >= occ->width || z >= occ->height )
                     return false;
                 idx = tile_cycle_idx(occ, level, x, z);
-                if( occ->tile_cycle[idx] == -occ->frame_no )
+                /* Computed this frame, and visible. */
+                if( occ->tile_cycle[idx] == (uint16_t)((occ->frame_no & 0x7FFF) << 1) )
                     return false;
             }
 

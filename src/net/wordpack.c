@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "wordpack.h"
 #include <assert.h>
 
@@ -24,6 +25,35 @@ wordpack_char_index(char c)
             return (int)i;
     }
     return -1;
+}
+
+void
+wordpack_message_public_body(
+    struct RSCache_Buffer* buffer,
+    const char* str,
+    int colour_effect)
+{
+    assert(buffer);
+    assert(str);
+    p1(buffer, (colour_effect >> 8) & 0xff); /* colour */
+    p1(buffer, colour_effect & 0xff);        /* effect */
+    wordpack_pack(buffer, str);
+}
+
+int
+wordpack_says(const char* str)
+{
+    size_t len;
+    assert(str);
+    len = strlen(str);
+    if( len < 1 || len > WORDPACK_TEXT_MAX )
+        return 0;
+    for( size_t i = 0; i < len; i++ )
+    {
+        if( wordpack_char_index((char)tolower((unsigned char)str[i])) < 0 )
+            return 0;
+    }
+    return 1;
 }
 
 void
@@ -73,7 +103,7 @@ wordpack_unpack(
     struct RSCache_Buffer* buffer,
     int length)
 {
-    char* out = malloc(101);
+    char* out = ToriMem_Alloc(ToriMem_Net(), 101);
     assert(out);
     memset(out, 0, 101);
 
@@ -132,4 +162,33 @@ wordpack_unpack(
     }
     out[pos] = '\0';
     return out;
+}
+
+char*
+wordpack_unpack_bytes(
+    uint8_t const* data,
+    int length)
+{
+    struct RSCache_Buffer buffer;
+
+    assert(data);
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)length);
+    return wordpack_unpack(&buffer, length);
+}
+
+int
+wordpack_pack_bytes(
+    uint8_t* out,
+    int cap,
+    const char* str)
+{
+    struct RSCache_Buffer buffer;
+
+    assert(out);
+    assert(str);
+    /* Two characters to a byte at worst, plus a trailing nibble. */
+    assert(cap > WORDPACK_TEXT_MAX);
+    RSCache_BufferInit(&buffer, out, (uint32_t)cap);
+    wordpack_pack(&buffer, str);
+    return (int)buffer.position;
 }

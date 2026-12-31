@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	53054	easter24_melted_choc_buried_egg_trail1	seasonal	easter24.loc	medium	easter24 event stem
+loc	53055	easter24_melted_choc_buried_egg_trail2	seasonal	easter24.loc	medium	easter24 event stem
+loc	53184	easter24_mine_stalagtite01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53185	easter24_mine_stalagtite02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53151	easter24_mushroom01_blue01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53147	easter24_mushroom01_crypt02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53148	easter24_mushroom01_crypt03	seasonal	easter24.loc	medium	easter24 event stem
+loc	53140	easter24_mushroom01_green01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53141	easter24_mushroom01_green02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53142	easter24_mushroom01_green03	seasonal	easter24.loc	medium	easter24 event stem
+loc	53144	easter24_mushroom01_pale02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53145	easter24_mushroom01_pale03	seasonal	easter24.loc	medium	easter24 event stem
+loc	53149	easter24_mushroom01_red01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53150	easter24_mushroom01_red02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53127	easter24_pew_left	seasonal	easter24.loc	medium	easter24 event stem
+loc	38986	hs_npt2_steps_f2_2x1_up	stay	-	medium	unknown stem hs_npt2; no placement
+loc	53128	easter24_pew_right	seasonal	easter24.loc	medium	easter24 event stem
+loc	53129	easter24_pew_middle	seasonal	easter24.loc	medium	easter24 event stem
+loc	53125	easter24_pillar01_default01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53126	easter24_pillar01_default02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53058	easter24_plant01_crypt01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53059	easter24_plant01_crypt02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53060	easter24_plant01_crypt03	seasonal	easter24.loc	medium	easter24 event stem
+loc	53155	easter24_plant01_default01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53156	easter24_plant01_default02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53157	easter24_plant01_default03	seasonal	easter24.loc	medium	easter24 event stem
+loc	53158	easter24_plant01_fern01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53159	easter24_plant01_fern02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53068	easter24_priest_deposit_cart_empty	seasonal	easter24.loc	medium	easter24 event stem
+loc	53069	easter24_priest_deposit_cart_full	seasonal	easter24.loc	medium	easter24 event stem
+loc	53214	easter24_priest_deposit_cart_1	seasonal	easter24.loc	medium	easter24 event stem
+loc	53215	easter24_priest_deposit_cart_2	seasonal	easter24.loc	medium	easter24 event stem
+loc	53216	easter24_priest_deposit_cart_3	seasonal	easter24.loc	medium	easter24 event stem
+loc	53217	easter24_priest_deposit_cart_4	seasonal	easter24.loc	medium	easter24 event stem
+loc	53218	easter24_priest_deposit_cart_5	seasonal	easter24.loc	medium	easter24 event stem
+loc	53166	easter24_rocks01_crypt01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53117	easter24_skewsteps01_brick01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53118	easter24_skewsteps01_brick02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53115	easter24_skewsteps01_corner01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53116	easter24_skewsteps01_corner02	seasonal	easter24.loc	medium	easter24 event stem
+varp	882	varp_slug2_frag2_zpos	quests/quest_theslugmenace	theslugmenace.varp	medium	single script folder slug menace
+loc	53114	easter24_skewsteps01_default01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53061	easter24_torch01_crypt01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53172	easter24_track_curve_a	seasonal	easter24.loc	medium	easter24 event stem
+loc	53173	easter24_track_curve_b	seasonal	easter24.loc	medium	easter24 event stem
+loc	53174	easter24_track_curve_c	seasonal	easter24.loc	medium	easter24 event stem
+loc	53175	easter24_track_curve_d	seasonal	easter24.loc	medium	easter24 event stem
+loc	53176	easter24_track_points_a	seasonal	easter24.loc	medium	easter24 event stem
+loc	53180	easter24_track_points_a_mirrored	seasonal	easter24.loc	medium	easter24 event stem
+loc	53177	easter24_track_points_b	seasonal	easter24.loc	medium	easter24 event stem
+loc	53181	easter24_track_points_b_mirrored	seasonal	easter24.loc	medium	easter24 event stem
+loc	53178	easter24_track_points_c	seasonal	easter24.loc	medium	easter24 event stem
+loc	53182	easter24_track_points_c_mirrored	seasonal	easter24.loc	medium	easter24 event stem
+loc	53179	easter24_track_points_d	seasonal	easter24.loc	medium	easter24 event stem
+loc	53183	easter24_track_points_d_mirrored	seasonal	easter24.loc	medium	easter24 event stem
+loc	53171	easter24_trackstraight_gdecor	seasonal	easter24.loc	medium	easter24 event stem
+loc	53134	easter24_tree01	seasonal	easter24.loc	medium	easter24 event stem
+loc	53135	easter24_tree02	seasonal	easter24.loc	medium	easter24 event stem
+loc	53136	easter24_tree03	seasonal	easter24.loc	medium	easter24 event stem
+loc	53133	easter24_varrock_church_candles	seasonal	easter24.loc	medium	easter24 event stem
+loc	53187	easter24_workshop_poordoor	seasonal	easter24.loc	medium	easter24 event stem
+loc	53070	easter24_wsexit_l	seasonal	easter24.loc	medium	easter24 event stem
+loc	53071	easter24_wsexit_r	seasonal	easter24.loc	medium	easter24 event stem
+loc	56310	easter25_carrot_bowlingpin01	seasonal	easter25.loc	medium	easter25 event stem
+loc	56236	easter25_carrot_crate_investigated_1	seasonal	easter25.loc	medium	easter25 event stem
+loc	56237	easter25_carrot_crate_noop_1	seasonal	easter25.loc	medium	easter25 event stem
+loc	56235	easter25_carrot_crate_trail_1	seasonal	easter25.loc	medium	easter25 event stem
+loc	2884	easter25_carrot_scraps_no_trail	seasonal	easter25.loc	medium	easter25 event stem
+loc	56239	easter25_carrot_scraps_trail_2	seasonal	easter25.loc	medium	easter25 event stem
+loc	56243	easter25_carrot_scraps_trail_3	seasonal	easter25.loc	medium	easter25 event stem
+loc	56240	easter25_carrot_scraps_trail_investigated_2	seasonal	easter25.loc	medium	easter25 event stem
+loc	56244	easter25_carrot_scraps_trail_investigated_3	seasonal	easter25.loc	medium	easter25 event stem
+loc	56241	easter25_carrot_scraps_trail_noop_2	seasonal	easter25.loc	medium	easter25 event stem
+loc	56245	easter25_carrot_scraps_trail_noop_3	seasonal	easter25.loc	medium	easter25 event stem
+loc	56277	easter25_crate01	seasonal	easter25.loc	medium	easter25 event stem
+loc	56263	easter25_crate01_carrot01	seasonal	easter25.loc	medium	easter25 event stem
+loc	56295	easter25_grape_sack	seasonal	easter25.loc	medium	easter25 event stem
+loc	56282	easter25_juice_press	seasonal	easter25.loc	medium	easter25 event stem
+loc	56283	easter25_juice_splat_1	seasonal	easter25.loc	medium	easter25 event stem
+loc	56284	easter25_juice_splat_2	seasonal	easter25.loc	medium	easter25 event stem
+loc	56291	easter25_mushroom01_crypt02	seasonal	easter25.loc	medium	easter25 event stem
+loc	56292	easter25_mushroom01_crypt03	seasonal	easter25.loc	medium	easter25 event stem
+loc	56298	easter25_performance_bookcase	seasonal	easter25.loc	medium	easter25 event stem
+loc	56250	easter25_rabbithole_bush	seasonal	easter25.loc	medium	easter25 event stem
+loc	56251	easter25_rabbithole_entrance_bush	seasonal	easter25.loc	medium	easter25 event stem
+loc	56252	easter25_rabbithole_entrance_hole	seasonal	easter25.loc	medium	easter25 event stem
+loc	56296	easter25_raisin_sack	seasonal	easter25.loc	medium	easter25 event stem
+loc	56304	easter25_scaffold_rail	seasonal	easter25.loc	medium	easter25 event stem
+loc	56293	easter25_skewsteps01_brick02	seasonal	easter25.loc	medium	easter25 event stem
+loc	56308	easter25_theatre_curtains_corner_left	seasonal	easter25.loc	medium	easter25 event stem
+loc	56309	easter25_theatre_curtains_corner_right	seasonal	easter25.loc	medium	easter25 event stem
+loc	56307	easter25_theatre_curtains_side	seasonal	easter25.loc	medium	easter25 event stem
+loc	60737	easter26_first_clue_with_clue	seasonal	easter26.loc	medium	easter26 event stem
+loc	60738	easter26_first_clue_without_clue	seasonal	easter26.loc	medium	easter26 event stem
+loc	55813	echo_boss_dagboss_poison	stay	-	medium	echo boss effects; no folder
+loc	55909	echo_gargboss_fire	stay	-	medium	echo boss effects; no folder
+loc	42641	eggs_spider01_default	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42642	eggs_spider02_default	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42643	eggs_spider02_falloff01	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42644	eggs_spider02_falloff02	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42645	eggs_spider02_falloff03	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42646	eggs_spider02_falloff04	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42647	eggs_spider02_falloff05	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	42648	eggs_spider02_falloff06	areas/area_morytania_underground	morytania_underground.loc	medium	spider eggs placed morytania underground
+loc	431	egypt_bed	general	egypt.loc	medium	egypt scenery in several areas
+loc	1110	egypt_chair	general	egypt.loc	medium	egypt scenery in several areas
+loc	1857	egypt_column	general	egypt.loc	medium	egypt scenery in several areas
+loc	1858	egypt_column2	areas/area_alkharid	alkharid.loc	medium	placed only alkharid high
+loc	1859	egypt_column3	general	egypt.loc	medium	egypt scenery in several areas
+loc	1860	egypt_column4	general	egypt.loc	medium	egypt scenery in several areas
+loc	1689	egypt_crumblywall1	general	egypt.loc	medium	egypt scenery in several areas
+loc	1690	egypt_crumblywall2	general	egypt.loc	medium	egypt scenery in several areas
+loc	1691	egypt_crumblywall11	general	egypt.loc	medium	egypt scenery in several areas
+loc	1692	egypt_crumblywall22	general	egypt.loc	medium	egypt scenery in several areas
+loc	1695	egypt_low_wall	general	egypt.loc	medium	egypt scenery in several areas
+loc	1158	egypt_plantpotted	general	egypt.loc	medium	egypt scenery in several areas
+loc	26182	egypt_range1	skill_cooking	cooking_sources.loc	high	range; lostcity cooking_sources
+loc	26183	egypt_range2	skill_cooking	cooking_sources.loc	high	range; lostcity cooking_sources
+loc	26184	egypt_range3	skill_cooking	cooking_sources.loc	high	range; lostcity cooking_sources
+loc	579	egypt_statue1	general	egypt.loc	medium	egypt scenery in several areas
+loc	580	egypt_statue2	areas/area_alkharid	alkharid.loc	medium	placed only alkharid high
+loc	581	egypt_statue3	areas/area_alkharid	alkharid.loc	medium	placed only alkharid high
+loc	582	egypt_statue4	general	egypt.loc	medium	egypt scenery in several areas
+loc	584	egypt_statue6	general	egypt.loc	medium	egypt scenery in several areas
+loc	7396	egypt_table_carpet_exhibit	areas/area_alkharid	alkharid.loc	medium	placed only alkharid high
+loc	1108	egypt_throne	general	egypt.loc	medium	egypt scenery in several areas
+loc	1109	egypt_throne2	general	egypt.loc	medium	egypt scenery in several areas
+loc	37622	egypt_throne3	general	egypt.loc	medium	egypt scenery in several areas
+loc	414	egyptcoffin1	general	egypt.loc	medium	egypt scenery in several areas
+loc	415	egyptcoffin2	general	egypt.loc	medium	egypt scenery in several areas
+loc	1687	egyptian_wall	general	egypt.loc	medium	egypt scenery in several areas
+loc	1688	egyptian_wall_2	general	egypt.loc	medium	egypt scenery in several areas
+obj	32768	cargo_crate_coral_the_pandemonium	sailing	cargo_crates_bas.obj	medium	cargo crate; sailing port task
+loc	914	egyptwalldecor_column	general	egypt.loc	medium	egypt scenery in several areas
+loc	912	egyptwalldecor_cross	general	egypt.loc	medium	egypt scenery in several areas
+loc	910	egyptwalldecor_eye	general	egypt.loc	medium	egypt scenery in several areas
+loc	18527	elem1_qip_floorpipe_corner_float	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18531	elem1_qip_floorpipe_outlet	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18532	elem1_qip_floorpipe_outlet_stripe	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18528	elem1_qip_floorpipe_tpiece	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18529	elem1_qip_floorpipe_xpiece	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18580	elem1_qip_girder_wall	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18581	elem1_qip_girder_wall2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18583	elem1_qip_girder_wall3	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18584	elem1_qip_girder_wall4	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18582	elem1_qip_girder_wall2mirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18536	elem1_qip_lantern_lit	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18537	elem1_qip_lantern_unlit	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18586	elem1_qip_level1_top	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18561	elem1_qip_level1_wall1	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18562	elem1_qip_level1_wall1a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18563	elem1_qip_level1_wall1b	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18564	elem1_qip_level1_wall1c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18533	elem1_qip_pipe_orange	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18535	elem1_qip_pipe_orange_corner	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+obj	10306	trail_heraldic_helm_1_black	minigames/game_trail	trail.obj	medium	trail heraldic helm
+loc	18534	elem1_qip_pipe_orange_float	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18588	elem1_qip_trough_wall1	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18589	elem1_qip_trough_wall2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18538	elem1_qip_wall1	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18539	elem1_qip_wall2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18543	elem1_qip_wall3	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18547	elem1_qip_wall4	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18552	elem1_qip_wall5	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18553	elem1_qip_wall6	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18540	elem1_qip_wall2a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18541	elem1_qip_wall2b	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18542	elem1_qip_wall2c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18567	elem1_qip_wall2to3	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18574	elem1_qip_wall2to2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18569	elem1_qip_wall2to3a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18570	elem1_qip_wall2to3b	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18571	elem1_qip_wall2to3bmirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18572	elem1_qip_wall2to3c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18573	elem1_qip_wall2to3cmirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18568	elem1_qip_wall2to3mirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18544	elem1_qip_wall3a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18545	elem1_qip_wall3b	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18546	elem1_qip_wall3c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18575	elem1_qip_wall3to6	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18576	elem1_qip_wall3to3	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18577	elem1_qip_wall3to4a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	3618	agilityarena_ladderup	minigames/game_agilityarena	agilityarena.loc	high	lostcity and scripts agree
+loc	18578	elem1_qip_wall3to4c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18548	elem1_qip_wall4a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18549	elem1_qip_wall4b	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18550	elem1_qip_wall4c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18551	elem1_qip_wall4mirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18554	elem1_qip_wall6a	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18555	elem1_qip_wall6b	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18556	elem1_qip_wall6c	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18579	elem1_qip_wall6to3	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18558	elem1_qip_wall_sand	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18559	elem1_qip_wall_sandw	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18560	elem1_qip_wall_sandwmirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18565	elem1_qip_wall_spcl	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18585	elem1_qip_wall_top	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18557	elem1_qip_wall_waterway	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elem1 elemental workshop
+loc	18712	elem2_crane_base_ground_decor_1	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18713	elem2_crane_base_ground_decor_2	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18714	elem2_crane_base_ground_decor_4	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18715	elem2_crane_base_ground_decor_5	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18716	elem2_crane_base_ground_decor_6	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18717	elem2_crane_base_ground_decor_7	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18718	elem2_crane_base_ground_decor_8	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18719	elem2_crane_base_new_top	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18720	elem2_crane_base_new_top_pipe	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18626	elem2_crane_lava_down_empty	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18630	elem2_crane_lava_down_cool_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18634	elem2_crane_lava_down_hot_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18625	elem2_crane_lava_up_empty	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18637	elem2_crane_lava_up_broken	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18629	elem2_crane_lava_up_cool_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18633	elem2_crane_lava_up_hot_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18624	elem2_crane_track_down_empty	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18636	elem2_crane_track_down_broken	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18628	elem2_crane_track_down_cool_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18632	elem2_crane_track_down_hot_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18635	elem2_crane_track_up_broken	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18627	elem2_crane_track_up_cool_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18631	elem2_crane_track_up_hot_bar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18746	elem2_danger_cart_sign	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18764	elem2_drain	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18765	elem2_floor_glow_diag	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18708	elem2_lever_pipes_up_tall	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18604	elem2_scaffolding5	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18747	elem2_track_curve_a	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18748	elem2_track_curve_b	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18749	elem2_track_curve_c	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18750	elem2_track_curve_d	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18751	elem2_trackstraight_gdecor	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18704	elem2_vertical_blue_pipe	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18706	elem2_vertical_blue_pipe_tall	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18705	elem2_vertical_grey_pipe	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18707	elem2_vertical_grey_pipe_tall	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18662	elem2_watertank_wall_no_glass	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18675	elem2_wind_cog_high_large	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18684	elem2_wind_cog_high_large_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18674	elem2_wind_cog_high_medium	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18683	elem2_wind_cog_high_medium_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18673	elem2_wind_cog_high_small	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18682	elem2_wind_cog_high_small_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18672	elem2_wind_cog_left_large	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18681	elem2_wind_cog_left_large_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18671	elem2_wind_cog_left_medium	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18680	elem2_wind_cog_left_medium_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18670	elem2_wind_cog_left_small	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18679	elem2_wind_cog_left_small_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18669	elem2_wind_cog_low_large	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18678	elem2_wind_cog_low_large_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+obj	6231	broodoo_poisonshield_2	skill_combat	combat.obj	medium	family broodoo_poisonshield skill_combat
+loc	18668	elem2_wind_cog_low_medium	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18677	elem2_wind_cog_low_medium_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18667	elem2_wind_cog_low_small	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18676	elem2_wind_cog_low_small_no_anim	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	18722	elem2_wind_pin_high_multi	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2 elemental workshop II

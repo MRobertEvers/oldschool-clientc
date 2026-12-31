@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	8227	hespori_healer_ready	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8222	hespori_ready	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	11918	hespori_seed_proj	stay	-	medium	leagues spotanims only
+seq	8221	hespori_spawn	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8226	hespori_vine_impact	stay	-	medium	spotanims only
+seq	4499	hh_bone_ball_burst	stay	-	medium	hellhound spotanims for leagues
+seq	13632	hh_bone_ball_burst_short	stay	-	medium	hellhound spotanims for leagues
+seq	4500	hh_bone_ball_spin	stay	-	medium	hellhound spotanims for leagues
+seq	4497	hh_hellfire_burst	stay	-	medium	hellhound spotanims for leagues
+seq	4498	hh_hellfire_hit	stay	-	medium	hellhound spotanims for leagues
+seq	4496	hh_hellfire_mage_absorb	stay	-	medium	hellhound spotanims for leagues
+seq	666	highlvlalchemy	skill_magic	skill_magic.seq	medium	alchemy casting spotanims
+seq	12205	hippo_idle	areas/area_varlamore	area_varlamore.seq	high	owner varlamore hippos
+seq	163	hobgoblin_attack	npc	npc.seq	medium	used by npc-folder hobgoblins
+seq	164	hobgoblin_attackunarmed	npc	npc.seq	medium	used by npc-folder hobgoblins
+seq	165	hobgoblin_block	npc	npc.seq	medium	used by npc-folder hobgoblins
+seq	167	hobgoblin_death	npc	npc.seq	medium	used by npc-folder hobgoblins
+seq	166	hobgoblin_ready	npc	npc.seq	medium	used by npc-folder hobgoblins
+seq	162	hobgoblin_walk	npc	npc.seq	medium	used by npc-folder hobgoblins
+seq	8319	hodsun_spider_boss_walk	minigames/minigame_sarachnis	minigame_sarachnis.seq	medium	sarachnis pet and boss
+seq	3835	hole_squeeze	quests/quest_soulsbane	quest_soulsbane.seq	high	script soulsbane; loc soul_bane_hole
+seq	8814	home_teleport_spotanim_fire_3	stay	-	high	league spotanims only
+seq	8816	home_teleport_spotanim_fire_4	stay	-	high	league spotanims only
+seq	8818	home_teleport_spotanim_fire_5	stay	-	high	league spotanims only
+seq	1626	homolupus_attack	quests/quest_fenkenstrain	quest_fenkenstrain.seq	high	owner fenk experiment
+seq	1628	homolupus_death	quests/quest_fenkenstrain	quest_fenkenstrain.seq	high	owner fenk experiment
+seq	1627	homolupus_defend	quests/quest_fenkenstrain	quest_fenkenstrain.seq	high	owner fenk experiment
+seq	1625	homolupus_ready	quests/quest_fenkenstrain	quest_fenkenstrain.seq	high	owner fenk experiment
+seq	1624	homolupus_walk	quests/quest_fenkenstrain	quest_fenkenstrain.seq	high	owner fenk experiment
+seq	12589	horn_of_plenty_blow	general	general.seq	medium	script general
+seq	12590	horn_of_plenty_spotanim01	general	general.seq	medium	script general
+seq	1312	horror_crab_attack	stay	-	medium	generic crabs, many owners
+seq	14501	horror_crab_dance	quests/quest_crabquest	quest_crabquest.seq	medium	owner crab quest cutscene npc
+seq	1313	horror_crab_defend	stay	-	medium	generic crabs, many owners
+seq	1314	horror_crab_hide	minigames/minigame_cox	minigame_cox.seq	medium	script cox; rock crab
+seq	1315	horror_crab_hide_ready	stay	-	medium	generic crabs, many owners
+seq	2368	horror_crab_pincer_attack	minigames/minigame_cox	minigame_cox.seq	high	owner cox lasercrabs
+seq	1310	horror_crab_ready	stay	-	medium	generic crabs, many owners
+seq	1311	horror_crab_walk	stay	-	medium	generic crabs, many owners
+seq	1341	horror_dagannoth_attack	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1342	horror_dagannoth_death	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1340	horror_dagannoth_defend	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1344	horror_dagannoth_emerge_a	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1345	horror_dagannoth_emerge_b	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1346	horror_dagannoth_emerge_c	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1343	horror_dagannoth_rangeattack	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1338	horror_dagannoth_ready	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1339	horror_dagannoth_walk	quests/quest_horror	quest_horror.seq	high	stem horror; script quest_horror
+seq	1349	horror_lighthouse_divider	quests/quest_horror	quest_horror.seq	high	stem horror lighthouse locs
+seq	1348	horror_lighthouse_windpower	quests/quest_horror	quest_horror.seq	high	stem horror lighthouse locs
+seq	1347	horror_lighthouse_working	quests/quest_horror	quest_horror.seq	high	stem horror lighthouse locs
+seq	8147	hosdun_spider_boss_attack_melee	minigames/minigame_sarachnis	minigame_sarachnis.seq	medium	sarachnis boss; typo stem hosdun
+seq	4410	hosdun_spider_boss_attack_ranged	minigames/minigame_sarachnis	minigame_sarachnis.seq	medium	sarachnis boss; typo stem hosdun
+seq	8318	hosdun_spider_boss_death	minigames/minigame_sarachnis	minigame_sarachnis.seq	medium	sarachnis boss; typo stem hosdun
+seq	8320	hosdun_spider_boss_idle	minigames/minigame_sarachnis	minigame_sarachnis.seq	medium	sarachnis boss; typo stem hosdun
+seq	7197	hosidius_plough_fix	areas/area_hosidius	area_hosidius.seq	high	ruling area_hosidius
+seq	8950	hosidius_plough_fix_imcando_hammer	areas/area_hosidius	area_hosidius.seq	high	ruling area_hosidius
+seq	8693	hs_fish_swim	minigames/minigame_sepulchre	minigame_sepulchre.seq	medium	hallowed locs
+seq	8694	hs_magic_portal	minigames/minigame_sepulchre	minigame_sepulchre.seq	medium	hallowed locs
+seq	8695	hs_prayer_barrier	minigames/minigame_sepulchre	minigame_sepulchre.seq	medium	hallowed locs
+seq	11671	huey_attack_magic	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11669	huey_attack_melee	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11670	huey_attack_range	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11681	huey_awaken	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11682	huey_awaken_reset	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11687	huey_body_death	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11688	huey_body_death_diag	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11690	huey_body_death_diag_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11689	huey_body_death_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11685	huey_body_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11686	huey_body_idle_diag	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11683	huey_body_spawn	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11684	huey_body_spawn_diag	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11668	huey_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11679	huey_knockout	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11680	huey_knockout_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11706	huey_p2_barrier_damage_01	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11701	huey_p2_barrier_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11705	huey_p2_barrier_idle_01	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11707	huey_p2_barrier_respawn_01	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11700	huey_p2_barrier_transition	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11703	huey_p2_barrier_transition_end	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11704	huey_p2_barrier_transition_end_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11702	huey_p2_barrier_transition_start	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11677	huey_screech	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11678	huey_screech_reset	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11676	huey_shield_activation	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11675	huey_shield_attack_magic	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11673	huey_shield_attack_melee	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11674	huey_shield_attack_range	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11672	huey_shield_idle	bosses/boss_hueycoatl	boss_hueycoatl.seq	high	stem huey; declared folder
+seq	11601	human_aldarin_worker_02_idle	areas/area_varlamore	area_varlamore.seq	medium	follows owner
+seq	11600	human_aldarin_worker_02_walk	areas/area_varlamore	area_varlamore.seq	medium	follows owner
+seq	6295	human_amethystcutting	skill_fletching	skill_fletching.seq	medium	single script folder
+seq	3283	human_apothecary_create_potion	areas/varrock	varrock.seq	medium	single script folder
+seq	11057	human_atlatl_attack_ranged_01	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	5247	human_attack_salamander	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	397	human_axe_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	393	human_axe_chop	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	398	human_axe_def	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	395	human_axe_hack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1429	human_banner_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1428	human_banner_spike	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1421	human_bannerready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1427	human_bannerrunning	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1426	human_bannerturnonspot	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1422	human_bannerwalk_f	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1423	human_bannerwalk_b	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1424	human_bannerwalk_l	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1425	human_bannerwalk_r	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9435	human_barely_conscious	stay	-	low	bcs and wgs npcs
+seq	7531	human_battlestaff_crafting	skill_crafting	skill_crafting.seq	medium	single script folder
+seq	736	human_blown_end_getup	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	735	human_blown_middle	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	734	human_blown_start	general	human.seq	medium	generic human animation, many users
+seq	403	human_blunt_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	404	human_blunt_def	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	401	human_blunt_pound	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	400	human_blunt_spike	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3705	human_bone_sacrifice	general	human.seq	medium	generic human animation, many users
+seq	11440	human_bone_sacrifice_walkmerge	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	single script folder
+seq	426	human_bow	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3679	human_boxing_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3678	human_boxing_jab	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3677	human_boxing_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3680	human_boxing_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	798	human_boxlever	general	human.seq	medium	generic human animation, many users
+seq	908	human_bullroarer	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	11572	human_butler_idle_female_01	stay	-	medium	mystery butler npcs, no home
+seq	11573	human_butler_idle_male_01	stay	-	medium	mystery butler npcs, no home
+seq	11574	human_butler_walk_female_01	stay	-	medium	mystery butler npcs, no home
+seq	11575	human_butler_walk_male_01	stay	-	medium	mystery butler npcs, no home
+seq	10527	human_canoeing_carve_3a_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	7263	human_canoeing_carve_3a_axe	canoes	canoes.seq	medium	single script folder
+seq	10522	human_canoeing_carve_adamant_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3286	human_canoeing_carve_adamant_axe	canoes	canoes.seq	medium	single script folder
+seq	10520	human_canoeing_carve_black_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3288	human_canoeing_carve_black_axe	canoes	canoes.seq	medium	single script folder
+seq	10517	human_canoeing_carve_bronze_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3291	human_canoeing_carve_bronze_axe	canoes	canoes.seq	medium	single script folder
+seq	10525	human_canoeing_carve_crystal_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	10526	human_canoeing_carve_crystal_2h_axe_inactive	canoes	canoes.seq	medium	single script folder
+seq	8323	human_canoeing_carve_crystal_axe	canoes	canoes.seq	medium	single script folder
+seq	10524	human_canoeing_carve_dragon_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3292	human_canoeing_carve_dragon_axe	canoes	canoes.seq	medium	single script folder
+seq	8302	human_canoeing_carve_gilded_axe	canoes	canoes.seq	medium	single script folder
+seq	2116	human_canoeing_carve_infernal_axe	canoes	canoes.seq	medium	single script folder
+seq	10518	human_canoeing_carve_iron_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3290	human_canoeing_carve_iron_axe	canoes	canoes.seq	medium	single script folder
+seq	10521	human_canoeing_carve_mithril_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3287	human_canoeing_carve_mithril_axe	canoes	canoes.seq	medium	single script folder
+seq	10523	human_canoeing_carve_rune_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3285	human_canoeing_carve_rune_axe	canoes	canoes.seq	medium	single script folder
+seq	10519	human_canoeing_carve_steel_2h_axe	canoes	canoes.seq	medium	single script folder
+seq	3289	human_canoeing_carve_steel_axe	canoes	canoes.seq	medium	single script folder
+seq	23	human_canoeing_carve_trailblazer_axe_no_infernal	canoes	canoes.seq	medium	single script folder
+seq	8640	human_carrot_sword_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	931	human_cast_enchantring	skill_magic	skill_magic.seq	medium	spell dbrow owner
+seq	7855	human_cast_surge	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	11431	human_cast_surge_fast	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	single script folder
+seq	722	human_castbonestobananas	skill_magic	skill_magic.seq	medium	spell dbrow owner
+seq	726	human_castchargeorb	skill_magic	skill_magic.seq	medium	spell dbrow owner
+seq	716	human_castconfuse	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1163	human_castconfuse_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	11425	human_castconfuse_staff_walkmerge	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	single script folder
+seq	11424	human_castconfuse_walkmerge	general	human.seq	low	generic walkmerge cast; script npc only
+seq	724	human_castcrumbleundead	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1166	human_castcrumbleundead_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	718	human_castcurse	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1165	human_castcurse_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	10413	human_castcurse_staff_walkmerge	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	single script folder
+seq	11428	human_castcurse_walkmerge	quests/quest_corsaircurse	quest_corsaircurse.seq	medium	single script folder
+seq	728	human_castenfeeble	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1168	human_castenfeeble_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	710	human_castentangle	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1161	human_castentangle_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	709	human_castheal	general	human.seq	medium	generic human animation, many users
+seq	713	human_casthighlvlalchemy	skill_magic	skill_magic.seq	medium	skill stem
+seq	708	human_castibanblast	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	811	human_casting	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1819	human_casting_tele_block	quests/quest_wanted	quest_wanted.seq	medium	single script folder
+seq	712	human_castlowlvlalchemy	skill_magic	skill_magic.seq	medium	skill stem
+seq	711	human_caststrike	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1162	human_caststrike_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	11423	human_caststrike_staff_walkmerge	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	9144	human_caststrike_walkmerge	general	human.seq	medium	generic human animation, many users
+seq	729	human_caststun	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1169	human_caststun_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	725	human_castsuperheatitem	general	human.seq	medium	generic human animation, many users
+seq	723	human_casttelegrab	skill_magic	skill_magic.seq	medium	single script folder
+seq	714	human_castteleport	general	human.seq	medium	generic human animation, many users
+seq	715	human_castteleport_reverse	general	human.seq	medium	generic human animation, many users
+seq	727	human_castwave	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1167	human_castwave_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	11430	human_castwave_staff_walkmerge	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	follows owner
+seq	11429	human_castwave_walkmerge	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	follows owner
+seq	717	human_castweaken	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	1164	human_castweaken_staff	skill_combat	skill_combat.seq	medium	spell dbrow owner
+seq	11427	human_castweaken_staff_walkmerge	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	single script folder
+seq	707	human_castzap	general	human.seq	medium	generic human animation, many users
+seq	2127	human_cave_goblin_bow	general	human.seq	medium	generic human animation, many users
+seq	12082	human_cave_goblin_bow_loop	interface_emote	interface_emote.seq	medium	single script folder
+seq	2128	human_cave_goblin_dance	general	human.seq	medium	generic human animation, many users
+seq	12074	human_cave_goblin_dance_loop	interface_emote	interface_emote.seq	medium	single script folder
+seq	2779	human_chinchompa_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7618	human_chinchompa_attack_pvn	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3176	human_chinchompa_defend	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3175	human_chinchompa_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3178	human_chinchompa_run	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3177	human_chinchompa_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1989	human_chocolate_fletching	skill_herblore	skill_herblore.seq	medium	single script folder
+seq	1026	human_chompybird_ogrebellows	quests/quest_chompybird	quest_chompybird.seq	medium	single script folder
+seq	737	human_climbing	general	human.seq	medium	generic human animation, many users
+seq	2146	human_climbing_bookcase	quests/quest_giantdwarf	quest_giantdwarf.seq	medium	single script folder
+seq	740	human_climbing_down	general	human.seq	medium	generic human animation, many users
+seq	739	human_climbing_fall	general	human.seq	medium	generic human animation, many users
+seq	4435	human_climbing_loop	general	human.seq	medium	generic human animation, many users
+seq	738	human_climbing_ready	general	human.seq	medium	generic human animation, many users
+seq	2343	human_clink_beerglass	general	human.seq	medium	generic human animation, many users
+seq	535	human_closechest	general	human.seq	medium	generic human animation, many users
+seq	541	human_closehighcupboard	quests/quest_viking	quest_viking.seq	medium	single script folder
+seq	13994	human_concerned_idle	quests/quest_bloodmoonrises	quest_bloodmoonrises.seq	medium	myq6 prisoner npcs
+seq	896	human_cooking	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	11735	human_cooking_loop	quests/quest_twilightspromise	quest_twilightspromise.seq	medium	follows owner
+seq	10794	human_crafting	skill_construction	skill_construction.seq	medium	single script folder
+seq	2338	human_crawl_ready_for_forget	quests/quest_forgettabletale	quest_forgettabletale.seq	medium	single script folder
+seq	844	human_crawling	general	human.seq	medium	generic human animation, many users
+seq	845	human_crawling_ready	quests/quest_eaglepeak	quest_eaglepeak.seq	medium	follows owner
+seq	733	human_createfire	general	human.seq	medium	generic human animation, many users
+seq	427	human_crossbow	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	10060	human_cute_ready	areas/varrock	varrock.seq	medium	follows owner
+seq	8833	human_cutting	quests/quest_hauntedmine	quest_hauntedmine.seq	medium	single script folder
+seq	11099	human_cutting_restart	skill_crafting	skill_crafting.seq	medium	single script folder
+seq	818	human_dancing	general	human.seq	medium	generic human animation, many users
+seq	14004	human_dazed_ready	quests/quest_bloodmoonrises	quest_bloodmoonrises.seq	medium	myq6 prisoner npcs
+seq	14003	human_dazed_walk	quests/quest_bloodmoonrises	quest_bloodmoonrises.seq	medium	myq6 prisoner npcs
+seq	378	human_ddagger_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	377	human_ddagger_hack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	376	human_ddagger_lunge	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3280	human_dead	minigames/minigame_cox	minigame_cox.seq	medium	follows owner
+seq	9438	human_dead_loop	stay	-	low	bcs and vmq4 cutscene npcs
+seq	836	human_death	general	human.seq	medium	dozens of quests use it
+seq	837	human_death_backwards	quests/quest_inaidofthemyreque	quest_inaidofthemyreque.seq	medium	follows owner
+seq	9101	human_death_loop	general	human.seq	medium	generic human animation, many users
+seq	7330	human_death_reverse	quests/quest_misthalinmystery	quest_misthalinmystery.seq	medium	single script folder
+seq	13999	human_determined_idle	stay	-	low	one cutscene npc
+seq	2561	human_dh_weapon_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2563	human_dh_weapon_run	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2562	human_dh_weapon_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	410	human_dhsword_block	skill_combat	skill_combat.seq	medium	weapon style animation

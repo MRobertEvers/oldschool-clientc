@@ -46,7 +46,8 @@ struct DistMetricCtx
 static int
 distmetric_ctx_init(struct Painter* painter)
 {
-    struct DistMetricCtx* d = (struct DistMetricCtx*)calloc(1, sizeof(struct DistMetricCtx));
+    struct DistMetricCtx* d =
+        (struct DistMetricCtx*)ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(struct DistMetricCtx));
     assert(d);
     for( int i = 0; i < PAINTER_DIST_QUEUE_BUCKETS; i++ )
         int_queue_init(&d->distance_queues[i], 1024);
@@ -63,7 +64,7 @@ distmetric_ctx_free(struct Painter* painter)
         return;
     for( int i = 0; i < PAINTER_DIST_QUEUE_BUCKETS; i++ )
         int_queue_free(&d->distance_queues[i]);
-    free(d);
+    ToriMem_Free(ToriMem_Scene(), d);
     painter->distmetric_ctx = NULL;
 }
 
@@ -129,9 +130,11 @@ painter_push_queue_dist(
     int tile_idx)
 {
     struct DistMetricCtx* d = DM(painter);
-    struct PaintersTile* tile = &painter->tiles[tile_idx];
-    int tile_sx = tile->sx;
-    int tile_sz = tile->sz;
+    int tile_sx;
+    int tile_sz;
+    int tile_level;
+
+    SceneGrid_TileXZ(&painter->grid, tile_idx, &tile_sx, &tile_sz, &tile_level);
 
     int dx = tile_sx - d->current_camera_sx;
     int dz = tile_sz - d->current_camera_sz;
@@ -178,11 +181,13 @@ painter_paint_distancemetric(
     int camera_slevel,
     unsigned cheb_opts)
 {
-    struct PaintersTile* tile = NULL;
+    struct PaintersTileView tile_view;
+    struct PaintersTileView* tile = NULL;
     struct PaintersElement* element = NULL;
     struct TilePaint* tile_paint = NULL;
     struct TilePaint* other_paint = NULL;
-    struct PaintersTile* bridge_underpass_tile = NULL;
+    struct PaintersTileView bridge_underpass_view;
+    struct PaintersTileView* bridge_underpass_tile = NULL;
     struct ElementPaint* element_paint = NULL;
 
     int scenery_queue[100];
@@ -280,24 +285,20 @@ painter_paint_distancemetric(
     int tile_idx;
     while( (tile_idx = painter_queue_pop_dist(painter)) != -1 )
     {
-        tile = &painter->tiles[tile_idx];
+        painter_tile_view_idx(painter, tile_idx, &tile_view);
+        tile = &tile_view;
 
         int tile_sx = tile->sx;
         int tile_sz = tile->sz;
-        int tile_visible_gte_level = painters_tile_get_visible_gte_level(tile);
-        int paintgrid_level = painters_tile_get_paintgrid_level(tile);
-        int occlusion_level = painters_tile_get_mesh_level(tile);
+        int tile_visible_gte_level = tile->visible_gte_level;
+        int paintgrid_level = tile->paintgrid_level;
+        int occlusion_level = tile->mesh_level;
 
         tile_paint = tile_paint_at_idx(painter, tile_idx);
         assert(tile_paint->queue_count > 0);
         tile_paint->queue_count -= 1;
 
-        if( g_trap_x != -1 && g_trap_z != -1 && tile_sx == g_trap_x && tile_sz == g_trap_z )
-        {
-            printf("tile_idx: %d\n", tile_idx);
-
-            // __builtin_debugtrap();
-        }
+        PAINTER_DBG_TRAP_TILE(tile_sx, tile_sz, tile_idx);
         // https://discord.com/channels/788652898904309761/1069689552052166657/1172452179160870922
         // Dane discovered this also.
         // The issue turned out to be...a nuance of the DoublyLinkedList and Node
@@ -313,7 +314,7 @@ painter_paint_distancemetric(
             continue;
 
         {
-            uint16_t tile_flags = painters_tile_get_flags(tile);
+            uint16_t tile_flags = (uint16_t)tile->flags;
             if( tile_excluded_by_bridge_or_draw_mask(tile_flags, tile_visible_gte_level, draw_mask) )
             {
                 tile_paint->step = PAINT_STEP_DONE;
@@ -460,21 +461,23 @@ painter_paint_distancemetric(
 
             if( tile->bridge_tile != -1 )
             {
-                bridge_underpass_tile = &painter->tiles[tile->bridge_tile];
+                painter_tile_view_idx(painter, tile->bridge_tile, &bridge_underpass_view);
+                bridge_underpass_tile = &bridge_underpass_view;
 
                 /* Reference groundOccluded(0, ...) on the linked underpass square. */
                 if( !(occ &&
                       scene_occluders_ground_tile_hidden(
                           occ,
-                          painters_tile_get_mesh_level(bridge_underpass_tile),
+                          bridge_underpass_tile->mesh_level,
                           bridge_underpass_tile->sx,
                           bridge_underpass_tile->sz)) )
                 {
                     push_command_terrain(
+                        painter,
                         buffer,
                         bridge_underpass_tile->sx,
                         bridge_underpass_tile->sz,
-                        painters_tile_get_mesh_level(bridge_underpass_tile));
+                        bridge_underpass_tile->mesh_level);
                 }
 
                 if( bridge_underpass_tile->wall_a != -1 )
@@ -501,15 +504,15 @@ painter_paint_distancemetric(
             }
 
                 {
-                    /* See PaintersTile::terrain_levels. */
+                    /* See PaintersTileView::terrain_levels. */
                     unsigned set = tile->terrain_levels;
                     for( int ml = 0; ml < 4; ml++ )
                         if( set & (1u << ml) )
                         {
                             if( !ground_hidden )
-                                push_command_terrain(buffer, tile_sx, tile_sz, ml);
+                                push_command_terrain(painter, buffer, tile_sx, tile_sz, ml);
                             else if( camera_slevel >= 0 && ml <= camera_slevel )
-                                push_command_terrain_pick_only(buffer, tile_sx, tile_sz, ml);
+                                push_command_terrain_pick_only(painter, buffer, tile_sx, tile_sz, ml);
                         }
                 }
 
@@ -707,20 +710,13 @@ painter_paint_distancemetric(
 
         if( tile_paint->step == PAINT_STEP_LOCS )
         {
-            if( (cheb_opts & CHEB_OPT_SCENERY_INSERTION_SORT) != 0 )
-                scenery_queue_insertion_sort(
-                    scenery_queue, scenery_queue_length, painter, camera_sx, camera_sz);
-            else
-            {
-                s_scenery_sort_painter = painter;
-                s_scenery_sort_camera_sx = camera_sx;
-                s_scenery_sort_camera_sz = camera_sz;
-                qsort(
-                    scenery_queue,
-                    (size_t)scenery_queue_length,
-                    sizeof(scenery_queue[0]),
-                    scenery_distance_compare);
-            }
+            /* Always the insertion sort. The qsort branch this replaced parked
+             * the painter and camera in file-scope statics for its comparator
+             * (portable qsort has no user-data argument); the orders are
+             * identical, and the statics could not survive a nested paint
+             * running inside an outer one. */
+            scenery_queue_insertion_sort(
+                scenery_queue, scenery_queue_length, painter, camera_sx, camera_sz);
 
             for( int j = 0; j < scenery_queue_length; j++ )
             {

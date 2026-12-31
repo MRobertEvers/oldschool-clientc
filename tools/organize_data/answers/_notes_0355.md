@@ -1,0 +1,11 @@
+Least sure decisions (batches 0355-0358):
+- synth dbrows and the synth dbtable: all to general (configs/synth). Alternative: quest-named rows (synth_tbwt, synth_thefeud) to their quests, boss rows to bosses.
+- fsw_* tables (Fresh Start Worlds) to minigame_deadman (deadman rows use the points tables). Alternative: seasonal.
+- Hair/torso/facial-hair/hand/leg/shoe/sleeve style tables, rows and enum 496 to player (player_design). The scripts hint said general.
+- combination_lock_* to macro_combilock_pirate (name only); amenity to interface_bank (single script); clan_setting_options_list to interface_friends (stem hint pointed at Clan Hall area, rejected).
+- transmutation to areas/draynor (single script folder) on thin evidence; alternative stay.
+- teleport_generic table to general, but magic-spell teleport rows to skill_magic.
+- Pet enums (used only by pet objs) filed to the boss/skill by pet name (kq pet to area_kalphite, vetion to boss_wilderness_singles, dogadile with cox). Alternative: stay.
+- Enums 2109-2132 to interface_collection from neighbour enums 2102-2108 and struct numbering only.
+- All enums named only by other enums/structs stay (225 and 195 in 0357/0358).
+- pendant_of_ates_teleports to area_varlamore, low.

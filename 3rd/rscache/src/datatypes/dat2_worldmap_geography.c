@@ -1,4 +1,5 @@
 #include "dat2_worldmap_geography.h"
+#include "../rscache_alloc.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -22,9 +23,8 @@ worldmap_decor_add(
     {
         int capacity = list->capacity ? list->capacity * 2 : 2;
         struct RSCache_WorldMapDecor* grown =
-            (struct RSCache_WorldMapDecor*)realloc(list->items, (size_t)capacity * sizeof(*grown));
-        if( !grown )
-            return false;
+            (struct RSCache_WorldMapDecor*)RSCACHE_REALLOC(list->items, (size_t)capacity * sizeof(*grown));
+        assert(grown);
         list->items = grown;
         list->capacity = capacity;
     }
@@ -70,8 +70,8 @@ worldmap_read_tile(
     if( (flags & 1) != 0 )
     {
         if( (flags & 2) != 0 )
-            out->overlay[0][index] = (uint16_t)RSCache_BufferG2(buffer);
-        out->underlay[index] = (uint16_t)RSCache_BufferG2(buffer);
+            out->overlay[0][index] = (uint16_t)RSCache_BufferG2_12(buffer);
+        out->underlay[index] = (uint16_t)RSCache_BufferG2_12(buffer);
         return true;
     }
 
@@ -82,14 +82,14 @@ worldmap_read_tile(
     bool has_overlays = (flags & 2) != 0;
     bool has_locs = (flags & 4) != 0;
 
-    out->underlay[index] = (uint16_t)RSCache_BufferG2(buffer);
+    out->underlay[index] = (uint16_t)RSCache_BufferG2_12(buffer);
 
     if( has_overlays )
     {
         int overlay_count = RSCache_BufferG1(buffer);
         for( int plane = 0; plane < overlay_count; plane++ )
         {
-            int overlay_id = RSCache_BufferG2(buffer);
+            int overlay_id = RSCache_BufferG2_12(buffer);
             if( overlay_id == 0 )
                 continue;
             int overlay_info = RSCache_BufferG1(buffer);
@@ -119,7 +119,7 @@ worldmap_read_tile(
                  * looks like garbage or the stream runs out mid-tile, which is
                  * indistinguishable from "the format is unknown" unless you are
                  * looking for a fixed-width field specifically. */
-                int loc_id = (int)(RSCache_BufferG4(buffer) & 0x7fffffff);
+                int loc_id = (int)(RSCache_BufferG4_1234(buffer) & 0x7fffffff);
                 int info = RSCache_BufferG1(buffer);
                 if( plane >= out->planes || plane >= RSCACHE_WORLDMAP_MAX_PLANES )
                     continue;
@@ -233,8 +233,10 @@ RSCache_WorldMapGeographyDecodeInplace(
     struct RSCache_Buffer buffer;
     int marker;
 
-    if( !out || !data || data_size <= 0 )
+    if( data_size <= 0 )
         return false;
+    assert(out);
+    assert(data);
 
     worldmap_apply_planes(out, planes);
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
@@ -243,7 +245,7 @@ RSCache_WorldMapGeographyDecodeInplace(
     {
         /* OSRS >= 238: no marker, no region/chunk coords in the file — table 18
          * is addressed by (dst_region_x << 8) | dst_region_y instead (see
-         * RSCache_WorldMapFlags), so the compositemap record's own kind and
+         * worldmap_icons_v2), so the compositemap record's own kind and
          * destination coords are what place these tiles. Prefer the Reader API
          * when several kind-1 records share one file; this path covers a single
          * record consuming the whole payload (or the first zone of it). */
@@ -347,7 +349,7 @@ RSCache_WorldMapGeographyFreeInplace(struct RSCache_WorldMapGeography* geography
     for( int plane = 0; plane < RSCACHE_WORLDMAP_MAX_PLANES; plane++ )
     {
         for( int i = 0; i < RSCACHE_WORLDMAP_TILE_AREA; i++ )
-            free(geography->decor[plane][i].items);
+            RSCACHE_FREE(geography->decor[plane][i].items);
     }
     memset(geography, 0, sizeof(*geography));
 }

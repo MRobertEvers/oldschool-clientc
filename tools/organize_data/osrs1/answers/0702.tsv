@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	0	loc_0	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near mcannon
+loc	65	loc_65	quests/quest_arthur	arthur.loc	medium	crate wall; near merlin crate locs
+loc	66	loc_66	quests/quest_arthur	arthur.loc	medium	crate wall; near merlin crate locs
+loc	77	loc_77	quests/quest_arena	arena.loc	medium	Khazard doors; near quest_arena
+loc	78	loc_78	quests/quest_arena	arena.loc	medium	Khazard doors; near quest_arena
+loc	79	loc_79	quests/quest_arena	arena.loc	medium	Khazard doors; near quest_arena
+loc	80	loc_80	quests/quest_arena	arena.loc	medium	Khazard doors; near quest_arena
+loc	83	loc_83	general	door.loc	low	door-like, many areas; near doors
+loc	84	loc_84	general	door.loc	low	door-like, many areas; near doors
+loc	85	loc_85	general	door.loc	low	door-like, many areas; near doors
+loc	97	loc_97	ladders_stairs	ladders_stairs.loc	low	unplaced; near ladders and doors
+loc	107	loc_107	areas/area_ardougne_east	ardougne_east.loc	low	one square East Ardougne; near ikov
+loc	108	loc_108	areas/area_ardougne_east	ardougne_east.loc	low	one square East Ardougne; near ikov
+loc	109	loc_109	areas/area_ardougne_east	ardougne_east.loc	low	one square East Ardougne; near ikov
+loc	137	loc_137	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	138	loc_138	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	139	loc_139	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	140	loc_140	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	141	loc_141	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	142	loc_142	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	143	loc_143	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	144	loc_144	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	145	loc_145	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	146	loc_146	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	147	loc_147	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	148	loc_148	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	149	loc_149	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	150	loc_150	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	151	loc_151	quests/quest_haunted	haunted.loc	high	names quest_haunted; near haunted
+loc	154	loc_154	skill_agility	agility.loc	high	gnome obstacle pipe
+loc	168	loc_168	areas/area_wilderness	wilderness.loc	low	near doors and wilderness; unplaced
+loc	169	loc_169	areas/area_wilderness	wilderness.loc	low	near doors and wilderness; unplaced
+loc	174	loc_174	general	scenery.loc	low	many areas; near taverly, glider
+loc	175	loc_175	general	scenery.loc	low	many areas; near taverly, glider
+loc	176	loc_176	general	scenery.loc	low	many areas; near taverly, glider
+loc	177	loc_177	general	scenery.loc	low	many areas; near taverly, glider
+loc	178	loc_178	general	scenery.loc	low	many areas; near taverly, glider
+loc	179	loc_179	general	scenery.loc	low	many areas; near taverly, glider
+loc	180	loc_180	general	scenery.loc	low	many areas; near taverly, glider
+loc	181	loc_181	general	scenery.loc	low	many areas; near taverly, glider
+loc	182	loc_182	general	scenery.loc	low	many areas; near taverly, glider
+loc	184	loc_184	general	scenery.loc	low	many areas; near taverly, glider
+loc	185	loc_185	general	scenery.loc	low	many areas; near taverly, glider
+loc	186	loc_186	general	scenery.loc	low	many areas; near taverly, glider
+loc	196	loc_196	general	scenery.loc	low	many areas; near general and gnome
+loc	197	loc_197	general	scenery.loc	low	many areas; near general and gnome
+loc	198	loc_198	general	scenery.loc	low	many areas; near general and gnome
+loc	199	loc_199	general	scenery.loc	low	many areas; near general and gnome
+loc	205	loc_205	general	scenery.loc	low	many areas; near general and gnome
+loc	206	loc_206	general	scenery.loc	low	many areas; near general and gnome
+loc	207	loc_207	general	scenery.loc	low	many areas; near general and gnome
+loc	230	loc_230	transport_ship	ship.loc	low	port towns of ship routes
+loc	231	loc_231	transport_ship	ship.loc	low	port towns of ship routes
+loc	232	loc_232	transport_ship	ship.loc	low	port towns of ship routes
+loc	233	loc_233	transport_ship	ship.loc	low	port towns of ship routes
+loc	234	loc_234	transport_ship	ship.loc	low	port towns of ship routes
+loc	235	loc_235	transport_ship	ship.loc	low	port towns of ship routes
+loc	236	loc_236	transport_ship	ship.loc	low	port towns of ship routes
+loc	237	loc_237	transport_ship	ship.loc	low	port towns of ship routes
+loc	238	loc_238	transport_ship	ship.loc	low	port towns of ship routes
+loc	239	loc_239	transport_ship	ship.loc	low	port towns of ship routes
+loc	240	loc_240	transport_ship	ship.loc	low	port towns of ship routes
+loc	242	loc_242	transport_ship	ship.loc	low	port towns of ship routes
+loc	243	loc_243	transport_ship	ship.loc	low	port towns of ship routes
+loc	247	loc_247	transport_ship	ship.loc	low	port towns of ship routes
+loc	248	loc_248	transport_ship	ship.loc	low	port towns of ship routes
+loc	249	loc_249	transport_ship	ship.loc	low	port towns of ship routes
+loc	253	loc_253	transport_ship	ship.loc	low	port towns of ship routes
+loc	256	loc_256	transport_ship	ship.loc	low	port towns of ship routes
+loc	257	loc_257	transport_ship	ship.loc	low	port towns of ship routes
+loc	258	loc_258	transport_ship	ship.loc	low	port towns of ship routes
+loc	261	loc_261	transport_ship	ship.loc	low	port towns of ship routes
+loc	262	loc_262	transport_ship	ship.loc	low	port towns of ship routes
+loc	263	loc_263	transport_ship	ship.loc	low	port towns of ship routes
+loc	264	loc_264	transport_ship	ship.loc	low	port towns of ship routes
+loc	269	loc_269	transport_ship	ship.loc	low	Karamja and Entrana ports
+loc	270	loc_270	transport_ship	ship.loc	low	Karamja and Entrana ports
+loc	280	loc_280	transport_ship	ship.loc	low	port squares; near ladders
+loc	281	loc_281	transport_ship	ship.loc	low	port squares; near ladders
+loc	283	loc_283	transport_ship	ship.loc	low	Karamja ports; near ladders
+loc	284	loc_284	transport_ship	ship.loc	low	Karamja ports; near ladders
+loc	285	loc_285	transport_ship	ship.loc	low	Karamja ports; near ladders
+loc	286	loc_286	transport_ship	ship.loc	low	Karamja ports; near ladders
+loc	288	loc_288	skill_combat	combat.loc	low	names skill_combat; unplaced
+loc	289	loc_289	canoes	canoes.loc	medium	names canoes; 5 squares
+loc	290	loc_290	canoes	canoes.loc	medium	names canoes; 5 squares
+loc	291	loc_291	transport_ship	ship.loc	low	Port Khazard docks 4 squares
+loc	292	loc_292	transport_ship	ship.loc	low	Port Khazard docks 4 squares
+loc	295	loc_295	transport_ship	ship.loc	low	Port Sarim square
+loc	314	loc_314	general	scenery.loc	low	many areas; near farming
+loc	315	loc_315	general	scenery.loc	low	many areas; near farming
+loc	316	loc_316	general	scenery.loc	low	many areas; near farming
+loc	317	loc_317	general	scenery.loc	low	many areas; near farming
+loc	318	loc_318	general	scenery.loc	low	many areas; near farming
+loc	319	loc_319	general	scenery.loc	low	many areas; near farming
+loc	320	loc_320	general	scenery.loc	low	many areas; near farming
+loc	321	loc_321	general	scenery.loc	low	many areas; near farming
+loc	322	loc_322	general	scenery.loc	low	many areas; near farming
+loc	323	loc_323	general	scenery.loc	low	many areas; near farming
+loc	324	loc_324	general	scenery.loc	low	many areas; near farming
+loc	325	loc_325	general	scenery.loc	low	many areas; near farming
+loc	326	loc_326	general	scenery.loc	low	many areas; near farming
+loc	329	loc_329	general	scenery.loc	low	several areas; near general
+loc	330	loc_330	general	scenery.loc	low	several areas; near general
+loc	331	loc_331	general	scenery.loc	low	several areas; near general
+loc	332	loc_332	general	scenery.loc	low	several areas; near general
+loc	333	loc_333	general	scenery.loc	low	several areas; near general
+loc	334	loc_334	general	scenery.loc	low	several areas; near general
+loc	335	loc_335	general	scenery.loc	low	several areas; near general
+loc	336	loc_336	general	scenery.loc	low	several areas; near general
+loc	337	loc_337	general	scenery.loc	low	several areas; near general
+loc	338	loc_338	general	scenery.loc	low	several areas; near general
+loc	339	loc_339	general	scenery.loc	low	several areas; near general
+loc	340	loc_340	general	scenery.loc	low	several areas; near general
+loc	341	loc_341	areas/area_desert	desert.loc	low	half in desert
+loc	342	loc_342	areas/area_desert	desert.loc	low	half in desert
+loc	343	loc_343	general	scenery.loc	low	unplaced; near general
+loc	344	loc_344	general	scenery.loc	low	unplaced; near general
+loc	345	loc_345	general	scenery.loc	low	unplaced; near general
+loc	391	loc_391	general_use	general_use.loc	low	many areas; near general_use
+loc	444	loc_444	general	boulder.loc	medium	boulder in many areas
+loc	450	loc_450	skill_mining	mining.loc	high	rocks mine prospect
+loc	452	loc_452	skill_mining	mining.loc	high	rocks mine prospect
+loc	453	loc_453	skill_mining	mining.loc	high	rocks mine prospect
+loc	456	loc_456	areas/area_wilderness	wilderness.loc	low	one Wilderness square each
+loc	457	loc_457	areas/area_wilderness	wilderness.loc	low	one Wilderness square each
+loc	458	loc_458	areas/area_wilderness	wilderness.loc	low	one Wilderness square each
+loc	459	loc_459	areas/area_wilderness	wilderness.loc	low	one Wilderness square each
+loc	460	loc_460	areas/area_wilderness	wilderness.loc	low	one Wilderness square each
+loc	461	loc_461	areas/area_wilderness	wilderness.loc	low	one Wilderness square each
+loc	464	loc_464	general	column.loc	medium	column in many areas
+loc	465	loc_465	general	column.loc	medium	column in many areas
+loc	466	loc_466	general	column.loc	medium	column in many areas
+loc	470	loc_470	general	scenery.loc	low	unplaced; names general
+loc	471	loc_471	general	rockslide.loc	medium	rockslide in many areas
+loc	472	loc_472	general	rockslide.loc	medium	rockslide in many areas
+loc	473	loc_473	general	rockslide.loc	medium	rockslide in many areas
+loc	474	loc_474	general	rockslide.loc	medium	rockslide in many areas
+loc	475	loc_475	general	scenery.loc	low	desert and Yanille; near general
+loc	476	loc_476	general	scenery.loc	low	desert and Yanille; near general
+loc	477	loc_477	areas/area_mortmyre	mortmyre.loc	medium	mossy rock in Mort Myre
+loc	484	loc_484	general	rockslide.loc	medium	rockslide in many areas
+loc	487	loc_487	general	scenery.loc	low	several areas; near general
+loc	488	loc_488	general	scenery.loc	low	several areas; near general
+loc	489	loc_489	general	scenery.loc	low	several areas; near general
+loc	490	loc_490	general	scenery.loc	low	several areas; near general
+loc	491	loc_491	general	scenery.loc	low	several areas; near general
+loc	492	loc_492	ladders_stairs	ladders_stairs.loc	low	rocks climb-down
+loc	494	loc_494	general	scenery.loc	low	unplaced; near general
+loc	495	loc_495	general	scenery.loc	low	unplaced; near general
+loc	498	loc_498	areas/area_karamja	karamja.loc	low	Karamja only, 3 squares
+loc	499	loc_499	areas/area_karamja	karamja.loc	low	Karamja only, 3 squares
+loc	500	loc_500	areas/area_karamja	karamja.loc	low	Karamja only, 3 squares
+loc	501	loc_501	areas/area_karamja	karamja.loc	low	Karamja only, 3 squares
+loc	502	loc_502	areas/area_karamja	karamja.loc	low	Karamja only, 3 squares
+loc	503	loc_503	general	scenery.loc	low	unplaced; near general
+loc	504	loc_504	general	scenery.loc	low	unplaced; near general
+loc	505	loc_505	general	scenery.loc	low	unplaced; near general
+loc	506	loc_506	general	scenery.loc	low	unplaced; near general
+loc	511	loc_511	areas/area_taverly	taverly.loc	low	Taverley squares; near taverly
+loc	512	loc_512	areas/area_taverly	taverly.loc	low	Taverley squares; near taverly
+loc	513	loc_513	areas/area_taverly	taverly.loc	low	Taverley squares; near taverly
+loc	514	loc_514	areas/area_taverly	taverly.loc	low	Taverley squares; near taverly
+loc	515	loc_515	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	names daeyalt_mine
+loc	521	loc_521	general	scenery.loc	low	unplaced; names general
+loc	522	loc_522	general	scenery.loc	low	unplaced; names general
+loc	535	loc_535	general	scenery.loc	low	several areas; near upass
+loc	536	loc_536	general	scenery.loc	low	several areas; near upass
+loc	537	loc_537	quests/quest_upass	upass.loc	low	unplaced; near quest_upass
+loc	538	loc_538	quests/quest_upass	upass.loc	low	unplaced; near quest_upass
+loc	541	loc_541	general	stalagmite.loc	medium	cave rock in many areas
+loc	542	loc_542	general	stalagmite.loc	medium	cave rock in many areas
+loc	543	loc_543	general	stalagmite.loc	medium	cave rock in many areas
+loc	544	loc_544	general	stalagmite.loc	medium	cave rock in many areas
+loc	545	loc_545	quests/quest_upass	upass.loc	low	unplaced; near quest_upass
+loc	552	loc_552	quests/quest_upass	upass.loc	low	near quest_upass ids
+loc	553	loc_553	quests/quest_upass	upass.loc	low	near quest_upass ids
+loc	559	loc_559	general	scenery.loc	low	several areas
+loc	560	loc_560	general	scenery.loc	low	several areas
+loc	561	loc_561	general	scenery.loc	low	several areas
+loc	577	loc_577	general	scenery.loc	low	many areas
+loc	578	loc_578	areas/area_monastery	monastery.loc	low	one Monastery square
+loc	638	loc_638	general	scenery.loc	low	seers and dwarven mines
+loc	639	loc_639	general	scenery.loc	low	seers and dwarven mines
+loc	640	loc_640	general	scenery.loc	low	seers and dwarven mines
+loc	641	loc_641	general	scenery.loc	low	seers and dwarven mines
+loc	642	loc_642	general	scenery.loc	low	seers and dwarven mines
+loc	643	loc_643	general	scenery.loc	low	seers and dwarven mines
+loc	644	loc_644	general	scenery.loc	low	seers and dwarven mines
+loc	645	loc_645	general	scenery.loc	low	seers and dwarven mines
+loc	646	loc_646	general	scenery.loc	low	seers and dwarven mines
+loc	650	loc_650	general	scenery.loc	low	many areas; near itexam
+loc	652	loc_652	general	scenery.loc	low	many areas; near itexam
+loc	653	loc_653	general	scenery.loc	low	many areas; near itexam
+loc	654	loc_654	general	scenery.loc	low	many areas; near itexam
+loc	655	loc_655	general	scenery.loc	low	many areas; near itexam
+loc	656	loc_656	general	scenery.loc	low	many areas; near itexam
+loc	657	loc_657	general	scenery.loc	low	many areas; near itexam
+loc	673	loc_673	general	scenery.loc	low	unplaced; names general
+loc	675	loc_675	general	scenery.loc	low	unplaced; names general
+loc	676	loc_676	general	scenery.loc	low	unplaced; names general
+loc	677	loc_677	general	scenery.loc	low	unplaced; names general
+loc	683	loc_683	general	grandfather_clock.loc	medium	clock in many areas
+loc	686	loc_686	general	scenery.loc	low	many areas; near chompybird
+loc	687	loc_687	general	scenery.loc	low	many areas; near chompybird
+loc	688	loc_688	general	scenery.loc	low	many areas; near chompybird
+loc	704	loc_704	sailing	sailing.loc	low	names sailing; unplaced
+loc	705	loc_705	general	scenery.loc	low	many areas
+loc	706	loc_706	general	scenery.loc	low	many areas
+loc	715	loc_715	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	names chasm_of_fire
+loc	716	loc_716	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	names chasm_of_fire
+loc	719	loc_719	general	scenery.loc	low	sparse; near itexam, shadowstorm
+loc	720	loc_720	general	scenery.loc	low	sparse; near itexam, shadowstorm
+loc	721	loc_721	general	scenery.loc	low	sparse; near itexam, shadowstorm
+loc	722	loc_722	general	scenery.loc	low	sparse; near itexam, shadowstorm
+loc	725	loc_725	general	scenery.loc	low	many areas; names general
+loc	726	loc_726	general	scenery.loc	low	many areas; names general
+loc	728	loc_728	general	scenery.loc	low	many areas; names general
+loc	729	loc_729	general	scenery.loc	low	many areas; names general
+loc	730	loc_730	general	scenery.loc	low	many areas; names general
+loc	731	loc_731	general	scenery.loc	low	many areas; names general
+loc	732	loc_732	quests/quest_deserttreasureii	deserttreasureii.loc	low	names deserttreasureii
+loc	738	loc_738	general	scenery.loc	low	many areas; near general
+loc	740	loc_740	general	scenery.loc	low	many areas; near general
+loc	742	loc_742	general	scenery.loc	low	many areas; near general
+loc	745	loc_745	general	scenery.loc	low	sparse; near tbwt
+loc	746	loc_746	general	scenery.loc	low	sparse; near tbwt
+loc	750	loc_750	general	scenery.loc	low	unplaced; near tbwt, regicide
+loc	751	loc_751	general	scenery.loc	low	unplaced; near tbwt, regicide
+loc	752	loc_752	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	753	loc_753	general	scenery.loc	low	unplaced; near tbwt, regicide
+loc	754	loc_754	general	scenery.loc	low	many areas; near regicide
+loc	755	loc_755	areas/area_wilderness	wilderness.loc	low	one Wilderness square
+loc	756	loc_756	areas/area_gnome	gnome.loc	low	Gnome village only
+loc	757	loc_757	general	scenery.loc	low	unplaced; near tbwt, regicide
+loc	758	loc_758	general	scenery.loc	low	unplaced; near tbwt, regicide
+loc	759	loc_759	general	scenery.loc	low	many areas; near regicide
+loc	760	loc_760	areas/area_mage_arena	mage_arena.loc	medium	one Mage Arena square each
+loc	761	loc_761	areas/area_mage_arena	mage_arena.loc	medium	one Mage Arena square each
+loc	762	loc_762	areas/area_mage_arena	mage_arena.loc	medium	one Mage Arena square each
+loc	763	loc_763	areas/area_mage_arena	mage_arena.loc	medium	one Mage Arena square each
+loc	764	loc_764	areas/area_mage_arena	mage_arena.loc	medium	one Mage Arena square each
+loc	765	loc_765	areas/area_mage_arena	mage_arena.loc	medium	one Mage Arena square each
+loc	766	loc_766	general	scenery.loc	low	many areas; near regicide
+loc	767	loc_767	general	scenery.loc	low	many areas; near regicide
+loc	768	loc_768	general	scenery.loc	low	many areas; near regicide
+loc	770	loc_770	general	scenery.loc	low	many areas; near regicide
+loc	771	loc_771	general	scenery.loc	low	many areas; near regicide
+loc	772	loc_772	general	scenery.loc	low	many areas; near regicide
+loc	773	loc_773	general	scenery.loc	low	many areas; near regicide

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	11079	jewl_castlewars_bracelet3	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11081	jewl_castlewars_bracelet2	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11083	jewl_castlewars_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11092	jewl_diamond_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11094	jewl_diamond_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11115	jewl_dragonstone_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11117	jewl_dragonstone_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11076	jewl_emerald_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11078	jewl_emerald_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11069	jewl_gold_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11068	jewl_gold_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11090	jewl_necklace_of_phoenix	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11105	jewl_necklace_of_skills_4	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11107	jewl_necklace_of_skills_3	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11109	jewl_necklace_of_skills_2	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11111	jewl_necklace_of_skills_1	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11113	jewl_necklace_of_skills	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11968	jewl_necklace_of_skills_6	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11970	jewl_necklace_of_skills_5	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11130	jewl_onyx_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11132	jewl_onyx_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11085	jewl_ruby_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+npc	7431	mistmyst_tayten	seasonal	halloween.npc	medium	stem mistmyst; Halloween 2016 event models
+obj	11087	jewl_ruby_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11095	jewl_runerunning_bracelet_5	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11097	jewl_runerunning_bracelet_4	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11099	jewl_runerunning_bracelet_3	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11101	jewl_runerunning_bracelet_2	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11103	jewl_runerunning_bracelet_1	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+loc	48042	lassar_ladder_middle	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar_; placed area_lassar_undercity
+obj	11072	jewl_sapphire_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11071	jewl_sapphire_bracelet_dummy	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	31750	jubbly_jive_cosmetic_chest	sailing	sailing.obj	medium	Swamp cruiser cosmetics; sailing
+obj	31754	jubbly_jive_cosmetic_feet	sailing	sailing.obj	medium	Swamp cruiser cosmetics; sailing
+obj	31748	jubbly_jive_cosmetic_head	sailing	sailing.obj	medium	Swamp cruiser cosmetics; sailing
+obj	31752	jubbly_jive_cosmetic_legs	sailing	sailing.obj	medium	Swamp cruiser cosmetics; sailing
+varp	279	varp_awarded_points	areas/area_tree_gnome_village	tree_gnome_village.varp	medium	varbits ballista, gnometracker, bolren
+obj	29382	jug_sunfire_wine	skill_prayer	prayers.obj	medium	sunfire wine; prayer dbrow
+obj	29384	jug_sunfire_wine_blessed	skill_prayer	prayers.obj	high	dbrow skill_feature_prayer_sunfire_wine
+obj	20752	jug_unfermented_zamorak_wine	stay	-	medium	no refs; jug family unclear
+obj	29386	jug_wine_blessed	skill_prayer	prayers.obj	medium	blessed wine; prayer sunfire family
+obj	31564	jumbo_squid	skill_cooking	cooking.obj	high	dbrow skill_feature_cooking_jumbo_squid
+obj	20032	jungle_demon_mask	minigames/game_trail	game_trail.obj	medium	dbrow trail_reward_master
+obj	11483	brutal_1dose2energy	skill_herblore	herblore.obj	high	enum potion_brutal skill_herblore
+obj	13570	juniper_charcoal	skill_woodcutting	woodcutting.obj	medium	juniper logs family
+obj	13355	juniper_logs	skill_woodcutting	woodcutting.obj	high	dbrow juniper_tree_table skill_woodcutting
+obj	12656	junk	minigames/minigame_clancup	clancup.obj	medium	desc Clan Cup skilling arena
+obj	12657	junk_stackable	minigames/minigame_clancup	clancup.obj	medium	desc Clan Cup skilling arena
+obj	5931	jute_fibre	skill_farming	farming.obj	high	dbrow farming_hops_jute
+obj	5172	jute_seed_2	skill_farming	farming.obj	high	seed or hops; farming dbrow
+varp	17	varp_arenaquest	quests/quest_arena	quest_arena.varp	high	scripts quest_arena; arena npcs
+obj	5173	jute_seed_3	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5174	jute_seed_4	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5175	jute_seed_5	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5306	jute_seed	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	23023	karuulm_notes_1	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	23025	karuulm_notes_2	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+loc	33756	potato_cactus_2_dead	skill_farming	farming.loc	high	farming cactus patch loc
+obj	23027	karuulm_notes_3	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	23029	karuulm_notes_4	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	23031	karuulm_notes_5	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	23033	karuulm_notes_6	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	23035	karuulm_notes_7	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	26154	karuulm_notes_book	minigames/minigame_karuulm	karuulm.obj	medium	stem karuulm; notes found at Karuulm
+obj	12653	kbdpet	areas/wilderness	king_dragon.obj	medium	King Black Dragon pet; king_dragon.npc
+obj	23007	kebos_shack_note	stay	-	medium	one note; no refs
+obj	5779	keg_asgarnian_ale_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5781	keg_asgarnian_ale_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5783	keg_asgarnian_ale_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5785	keg_asgarnian_ale_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5819	keg_axemans_folly_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5821	keg_axemans_folly_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5823	keg_axemans_folly_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5825	keg_axemans_folly_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5827	keg_chefs_delight_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5829	keg_chefs_delight_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5831	keg_chefs_delight_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5833	keg_chefs_delight_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5843	keg_cider_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5845	keg_cider_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5847	keg_cider_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5849	keg_cider_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5803	keg_dragon_bitter_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5805	keg_dragon_bitter_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5807	keg_dragon_bitter_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5809	keg_dragon_bitter_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5771	keg_dwarven_stout_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5773	keg_dwarven_stout_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5775	keg_dwarven_stout_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5777	keg_dwarven_stout_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5787	keg_greenmans_ale_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5789	keg_greenmans_ale_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5791	keg_greenmans_ale_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5793	keg_greenmans_ale_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5859	keg_mature_asgarnian_ale_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5861	keg_mature_asgarnian_ale_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5863	keg_mature_asgarnian_ale_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5865	keg_mature_asgarnian_ale_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5899	keg_mature_axemans_folly_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5901	keg_mature_axemans_folly_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5903	keg_mature_axemans_folly_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5905	keg_mature_axemans_folly_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5907	keg_mature_chefs_delight_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5909	keg_mature_chefs_delight_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5911	keg_mature_chefs_delight_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5913	keg_mature_chefs_delight_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5923	keg_mature_cider_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5925	keg_mature_cider_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5927	keg_mature_cider_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5929	keg_mature_cider_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5883	keg_mature_dragon_bitter_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5885	keg_mature_dragon_bitter_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5887	keg_mature_dragon_bitter_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5889	keg_mature_dragon_bitter_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5851	keg_mature_dwarven_stout_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5853	keg_mature_dwarven_stout_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5855	keg_mature_dwarven_stout_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5857	keg_mature_dwarven_stout_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5867	keg_mature_greenmans_ale_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5869	keg_mature_greenmans_ale_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5871	keg_mature_greenmans_ale_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5873	keg_mature_greenmans_ale_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5891	keg_mature_moonlight_mead_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5893	keg_mature_moonlight_mead_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5895	keg_mature_moonlight_mead_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5897	keg_mature_moonlight_mead_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5915	keg_mature_slayers_respite_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5917	keg_mature_slayers_respite_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5919	keg_mature_slayers_respite_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5921	keg_mature_slayers_respite_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5875	keg_mature_wizards_mind_bomb_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5877	keg_mature_wizards_mind_bomb_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5879	keg_mature_wizards_mind_bomb_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5881	keg_mature_wizards_mind_bomb_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5811	keg_moonlight_mead_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5813	keg_moonlight_mead_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5815	keg_moonlight_mead_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5817	keg_moonlight_mead_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5835	keg_slayers_respite_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5837	keg_slayers_respite_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5839	keg_slayers_respite_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5841	keg_slayers_respite_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5795	keg_wizards_mind_bomb_1	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5797	keg_wizards_mind_bomb_2	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5799	keg_wizards_mind_bomb_3	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	5801	keg_wizards_mind_bomb_4	skill_farming	farming.obj	medium	keg; farming_fill_keg seqs
+obj	6112	kelda_hop_seed	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	6114	kelda_hop_seed_2	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	6115	kelda_hop_seed_3	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	6116	kelda_hop_seed_4	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	6117	kelda_hop_seed_5	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	6113	kelda_hops	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	6118	kelda_stout	quests/quest_forgettabletale	forgettabletale.obj	high	stem kelda; scripts forgettabletale
+obj	13248	key_masters_key	stay	-	medium	no refs; purpose unknown
+obj	985	keyhalf1	general	crystal_key.obj	high	used by drop tables, taverly, many quests
+obj	987	keyhalf2	general	crystal_key.obj	high	used by drop tables, taverly, many quests
+obj	30395	kingly_echoing_orb	minigames/minigame_leagues	leagues.obj	medium	dbrow leagues_echo_dagannoth_kings
+obj	33251	kings_barrage	minigames/minigame_leagues	leagues.obj	medium	dbrow leagues_echo_kbd
+obj	24968	kittenobject_black_dummy	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	24970	kittenobject_bluegrey_dummy	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	24967	kittenobject_brown_dummy	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	24969	kittenobject_browngrey_dummy	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	24965	kittenobject_dummy	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	7583	kittenobject_hell	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	24966	kittenobject_light_dummy	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	946	knife	general	knife.obj	high	used by many quests and dbrows
+obj	21043	kodai_insignia	minigames/minigame_cox	cox.obj	high	dbrow action_cox_unique; script cox
+obj	23083	konar_key	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key; drop tables, zulrah scripts
+obj	23085	konar_key_countview1	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key count view
+obj	23086	konar_key_countview2	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key count view
+obj	23087	konar_key_countview3	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key count view
+obj	23088	konar_key_countview4	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key count view
+obj	23089	konar_key_countview5	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key count view
+obj	23090	konar_key_countview6	minigames/minigame_brimstone	brimstone.obj	medium	Brimstone key count view
+obj	27014	kovacs_grog	stay	-	medium	enum/struct only; no folder evident
+obj	12654	kqpet_flying	areas/area_kalphite	kalphite.obj	medium	Kalphite Queen pet; dbrow kq unique
+obj	12647	kqpet_walking	areas/area_kalphite	kalphite.obj	medium	Kalphite Queen pet
+obj	11678	kr_clue_armour	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11680	kr_clue_form	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11681	kr_clue_note	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11682	kr_hairclip	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11683	kr_lockpick_blue	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11685	kr_lockpick_green	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11684	kr_lockpick_red	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	11679	kr_reward_lamp	quests/quest_kingsransom	kingsransom.obj	medium	stem kr_; stem table kingsransom
+obj	31258	kraken_colada	sailing	sailing.obj	low	kraken drink; sibling of ink stout
+obj	31814	kraken_ink_stout	sailing	sailing.obj	medium	dbrow sailing cargohold; script sailing
+obj	12004	kraken_tentacle	minigames/minigame_kraken	kraken.obj	medium	kraken boss drop
+obj	12655	krakenpet	minigames/minigame_kraken	kraken.obj	medium	kraken boss pet
+obj	5188	krandorian_hop_seed_2	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5189	krandorian_hop_seed_3	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5190	krandorian_hop_seed_4	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5191	krandorian_hop_seed_5	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5310	krandorian_hop_seed	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	6000	krandorian_hops	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	31252	krill_angler_hat	stay	-	medium	no refs; outfit unclear
+obj	22885	kronos_seed	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	22917	kronos_seed_2	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	22918	kronos_seed_3	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	22919	kronos_seed_4	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	22920	kronos_seed_5	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	5299	kwuarm_seed	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	29152	kyatt_cooked	skill_cooking	cooking.obj	high	dbrow cooking_generic_kyatt
+obj	34435	labrador_black_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets of Ruff situation
+obj	34507	labrador_black_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets of Ruff situation
+obj	34433	labrador_brown_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets of Ruff situation
+obj	34505	labrador_choco_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets of Ruff situation
+obj	34431	labrador_yellow_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets of Ruff situation
+obj	34503	labrador_yellow_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets of Ruff situation
+obj	6182	laderhosen_hat	macro_freaky_forester	macro_freaky_forester.obj	high	script macro_freaky_forester
+obj	6181	laderhosen_legs	macro_freaky_forester	macro_freaky_forester.obj	high	script macro_freaky_forester
+obj	6180	laderhosen_top	macro_freaky_forester	macro_freaky_forester.obj	high	script macro_freaky_forester
+obj	34390	lanscape_2026_currency	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34392	lanscape_2026_currency_2	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34393	lanscape_2026_currency_3	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34394	lanscape_2026_currency_4	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34395	lanscape_2026_currency_5	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34396	lanscape_2026_currency_25	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34397	lanscape_2026_currency_100	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34398	lanscape_2026_currency_250	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34399	lanscape_2026_currency_1000	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	34400	lanscape_2026_currency_10000	seasonal	lanscape_2026.obj	medium	Lanscape 2026 event currency
+obj	5302	lantadyme_seed	skill_farming	farming.obj	high	seed or hops; farming dbrow
+obj	20164	large_spade	minigames/game_trail	game_trail.obj	high	scripts trail; clue item
+obj	29146	larupia_cooked	skill_cooking	cooking.obj	high	dbrow skill_feature_cooking_larupia
+obj	11943	lava_dragon_bones	general	bones.obj	medium	bones; prayer, npc drops, construction
+obj	11992	lava_scale	skill_herblore	herblore.obj	high	script skill_herblore
+obj	11994	lava_shard	skill_herblore	herblore.obj	high	dbrow herblore antifire
+obj	21202	lava_staff_upgrade_kit	stay	-	medium	enums only; no clear home
+obj	4699	lavarune	general	rune.obj	medium	rune used by many features
+obj	6550	lazycatobject	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	6552	lazycatobject_black	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	6554	lazycatobject_bluegrey	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	6551	lazycatobject_brown	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	6553	lazycatobject_browngrey	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	7584	lazycatobject_hell	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	6549	lazycatobject_light	general	cat.obj	medium	pet cat family; varrock, ratcatchers, poh
+obj	32889	lead_bar	skill_smithing	smithing.obj	medium	bar; sailing boat dbrows use it
+obj	31716	lead_ore	skill_mining	mining.obj	high	dbrow lead_rock_table skill_mining
+obj	7922	leaflet_dropper_flyer	areas/area_alkharid	alkharid.obj	medium	script areas/alkharid; Al Kharid flyer
+obj	24386	league1_twisted_stick	minigames/minigame_leagues	leagues.obj	medium	stem league1; league seq
+obj	30410	league5_relic_hunter_boots_t1	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30418	league5_relic_hunter_boots_t2	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30426	league5_relic_hunter_boots_t3	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30428	league5_relic_hunter_cane	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30404	league5_relic_hunter_hat_t1	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30412	league5_relic_hunter_hat_t2	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30420	league5_relic_hunter_hat_t3	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30408	league5_relic_hunter_legs_t1	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30416	league5_relic_hunter_legs_t2	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30424	league5_relic_hunter_legs_t3	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30406	league5_relic_hunter_top_t1	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30414	league5_relic_hunter_top_t2	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	30422	league5_relic_hunter_top_t3	minigames/minigame_leagues	leagues.obj	high	stem league5; Raging Echoes relic outfit
+obj	26424	league_3_banner	minigames/minigame_leagues	leagues.obj	high	stem league_3; Leagues II banner
+obj	26492	league_3_book_armadyl	minigames/minigame_leagues	leagues.obj	high	stem league_3; league seq

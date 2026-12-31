@@ -10,25 +10,25 @@ and the imported cave opening must remain the ordinary in-game exit.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
+import config_text
 
-ROOT = Path(__file__).resolve().parents[1]
-AREA = (
-    ROOT
-    / "OSRS-Content/osrs239-content/server/scripts/areas/area_rs2012_tormented_demons"
-)
-SCRIPT = AREA / "scripts/rs2012_td_encounter.rs2"
-CONSTANTS = AREA / "configs/rs2012_tormented_demons.constant"
-VARPS = AREA / "configs/rs2012_tormented_demons.varp"
-LOGOUT = ROOT / "OSRS-Content/osrs239-content/server/scripts/player/logout.rs2"
-DEATH = ROOT / "OSRS-Content/osrs239-content/server/scripts/player/death.rs2"
-SOURCE_MAP = (
-    ROOT / "OSRS-Content/osrs239-content/ported/rs2012_qbd_td/maps/m39_91.jl2"
-)
-SOURCE_LOCS = (
-    ROOT / "OSRS-Content/osrs239-content/ported/rs2012_qbd_td/configs/rs2012.loc"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
+
+
+CONTENT = world.content()
+# The world's files, found by its lists (torirs_extras_world.file): the
+# official logout and death scripts or the world's own versions of them.
+SCRIPT = world.file(CONTENT, "rs2012_td_encounter.rs2")
+CONSTANTS = world.file(CONTENT, "rs2012_tormented_demons.constant")
+VARPS = world.file(CONTENT, "rs2012_tormented_demons.varp")
+LOGOUT = world.file(CONTENT, "player/logout.rs2")
+DEATH = world.file(CONTENT, "player/death.rs2")
+SOURCE_MAP = world.assets(CONTENT, "maps") / "m39_91.jl2"
+SOURCE_LOCS = world.file(CONTENT, "rs2012.loc")
 
 
 def block(text: str, header: str) -> str:
@@ -65,21 +65,21 @@ def main() -> None:
     script = SCRIPT.read_text(encoding="utf-8")
     constants_text = CONSTANTS.read_text(encoding="utf-8")
     constants = integer_constants(constants_text)
-    varps = VARPS.read_text(encoding="utf-8")
+    varps = config_text.read_text(VARPS, encoding="utf-8")
 
-    for name in ("rs2012_td_active", "rs2012_td_handle"):
+    for name in ("varp_torirs_rs2012_td_active", "varp_torirs_rs2012_td_handle"):
         body = block(varps, name)
         assert "scope=temp" in body and "transmit=no" in body
 
     coord = block(script, "proc,rs2012_td_coord")
-    assert "%rs2012_td_handle" in coord
-    assert "%map_instance_handle" not in coord
+    assert "%varp_torirs_rs2012_td_handle" in coord
+    assert "%varp_torirs_map_instance_handle" not in coord
 
     enter = block(script, "proc,rs2012_td_enter_checked")
     required_enter = (
-        "%map_instance_handle = $handle;",
-        "%rs2012_td_handle = $handle;",
-        "%rs2012_td_active = 1;",
+        "%varp_torirs_map_instance_handle = $handle;",
+        "%varp_torirs_rs2012_td_handle = $handle;",
+        "%varp_torirs_rs2012_td_active = 1;",
         "softtimer(rs2012_td_lifecycle, ^rs2012_td_lifecycle_ticks);",
         "softtimer(rs2012_td_install_exit, ^rs2012_td_lifecycle_ticks);",
     )
@@ -93,8 +93,8 @@ def main() -> None:
         "clearqueue(rs2012_td_damage_player);",
         "~rs2012_td_despawn_handle($handle);",
         "map_instance_free($handle);",
-        "%rs2012_td_active = 0;",
-        "%rs2012_td_handle = ^map_instance_none;",
+        "%varp_torirs_rs2012_td_active = 0;",
+        "%varp_torirs_rs2012_td_handle = ^map_instance_none;",
     )
     cursor = -1
     for fragment in ordered:
@@ -113,7 +113,7 @@ def main() -> None:
     assert install_exit.index("clearsofttimer(rs2012_td_install_exit);") < (
         install_exit.index("loc_add(")
     )
-    assert "%rs2012_td_active = 0" in install_exit
+    assert "%varp_torirs_rs2012_td_active = 0" in install_exit
     assert "map_instance_find(coord) ! $handle" in install_exit
     assert (
         "loc_add(~rs2012_td_coord(^rs2012_td_exit_lx, ^rs2012_td_exit_lz), "
@@ -126,21 +126,21 @@ def main() -> None:
         "~rs2012_td_release_handle($handle);"
     )
     opening = block(script, "oploc1,rs2012_loc_40260")
-    assert "%rs2012_td_active = 1" in opening
+    assert "%varp_torirs_rs2012_td_active = 1" in opening
     assert "~rs2012_td_leave;" in opening
     assert "~rs2012_td_enter;" in opening
 
     logout = block(script, "proc,rs2012_td_on_logout")
-    assert "%rs2012_td_active = 0" in logout
-    assert "%rs2012_td_handle" in logout
+    assert "%varp_torirs_rs2012_td_active = 0" in logout
+    assert "%varp_torirs_rs2012_td_handle" in logout
     assert "~rs2012_td_present" not in logout
     assert "~rs2012_td_release_handle($handle);" in logout
     assert "~rs2012_td_on_logout;" in LOGOUT.read_text(encoding="utf-8")
 
     death = block(script, "proc,rs2012_td_on_death")
     finish = block(script, "proc,rs2012_td_finish_death")
-    assert "%rs2012_td_active = 0" in death
-    assert "%rs2012_td_handle" in death
+    assert "%varp_torirs_rs2012_td_active = 0" in death
+    assert "%varp_torirs_rs2012_td_handle" in death
     assert "clearsofttimer(rs2012_td_install_exit);" in death
     assert "map_instance_free" not in death
     assert "map_instance_free($handle);" in finish
@@ -167,13 +167,21 @@ def main() -> None:
     # Source 48248 really is the p2 (2526,5828), angle-2 cave-mouth morph and
     # its post-puzzle child really is 40260.  The chosen return tile is one
     # square south of that 3x2 footprint, not inside the blocking loc.
-    assert "2 30 4: 63203 10 2" in SOURCE_MAP.read_text(encoding="utf-8")
-    source_locs = SOURCE_LOCS.read_text(encoding="utf-8")
+    # The world's .jl2 names the loc (or writes its pinned id).
+    morph_tokens = ("rs2012_loc_48248", str(world.pinned(CONTENT, "loc")["rs2012_loc_48248"]))
+    placements = set(SOURCE_MAP.read_text(encoding="utf-8").splitlines())
+    assert {f"2 30 4: {token} 10 2" for token in morph_tokens} & placements
+    source_locs = config_text.read_text(SOURCE_LOCS, encoding="utf-8")
     morph = block(source_locs, "rs2012_loc_48248")
     cave = block(source_locs, "rs2012_loc_40260")
     assert "multiloc1=rs2012_loc_40260" in morph
     assert "name=Cave opening" in cave and "op1=Climb-through" in cave
-    assert packed_coord(constants_text, "rs2012_td_outside_safe") == (2, 2527, 5827)
+    # The source temple mouth (2,2527,5827) is solid floor inside a Hallowed
+    # Sepulchre square in this world, so leaving and the gravestone land where
+    # a death respawns (the constant's own comment: the b71 landing seam).
+    respawn = world.file(CONTENT, "player/death.constant").read_text(encoding="utf-8")
+    assert packed_coord(constants_text, "rs2012_td_outside_safe") == packed_coord(
+        respawn, "respawn_coord")
 
     print(
         "rs2012 TD lifecycle: PASS "

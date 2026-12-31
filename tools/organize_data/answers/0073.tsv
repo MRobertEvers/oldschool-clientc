@@ -1,0 +1,227 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	19962	cert_tuxedo_hands	general	general.obj	medium	generic cosmetic or misc item
+obj	19977	cert_tuxedo_hands_white	general	general.obj	medium	generic cosmetic or misc item
+obj	19965	cert_tuxedo_legs	general	general.obj	medium	generic cosmetic or misc item
+obj	19980	cert_tuxedo_legs_white	general	general.obj	medium	generic cosmetic or misc item
+obj	30629	cert_twinflame_piece_1	stay	-	high	no recognizable stem or test record
+obj	30632	cert_twinflame_piece_2	stay	-	high	no recognizable stem or test record
+obj	24459	cert_twisted_banner	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24464	cert_twisted_blueprints	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24450	cert_twisted_cane	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24461	cert_twisted_home_teleport_scroll	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24467	cert_twisted_horns	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24449	cert_twisted_relic_hunter_boots_t3	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24454	cert_twisted_relic_hunter_boots_t2	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24458	cert_twisted_relic_hunter_boots_t1	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24446	cert_twisted_relic_hunter_hat_t3	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24451	cert_twisted_relic_hunter_hat_t2	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24455	cert_twisted_relic_hunter_hat_t1	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24448	cert_twisted_relic_hunter_legs_t3	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24453	cert_twisted_relic_hunter_legs_t2	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24457	cert_twisted_relic_hunter_legs_t1	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24447	cert_twisted_relic_hunter_top_t3	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24452	cert_twisted_relic_hunter_top_t2	seasonal	seasonal.obj	medium	league relic hunter set
+obj	24456	cert_twisted_relic_hunter_top_t1	seasonal	seasonal.obj	medium	league relic hunter set
+obj	7	cert_twpart1	stay	-	high	no recognizable stem or test record
+obj	9	cert_twpart2	stay	-	high	no recognizable stem or test record
+obj	11	cert_twpart3	stay	-	high	no recognizable stem or test record
+obj	13	cert_twpart4	stay	-	high	no recognizable stem or test record
+obj	6569	cert_tzhaar_cape_obsidian	minigames/minigame_fightcave	fightcave.obj	medium	tzhaar gear
+obj	20051	cert_tzhaar_cape_obsidian_r	minigames/minigame_fightcave	fightcave.obj	medium	tzhaar gear
+obj	23233	cert_tzhaar_maul_ornament_kit	minigames/minigame_fightcave	fightcave.obj	medium	tzhaar gear
+obj	1886	cert_ugthanki_kebab	skill_cooking	cooking.obj	medium	food or cooking item
+obj	1884	cert_ugthanki_kebab_bad	skill_cooking	cooking.obj	medium	food or cooking item
+obj	28308	cert_ultor_ring	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	31669	cert_umbralvial	skill_herblore	herblore.obj	medium	herblore item
+obj	23000	cert_uncharged_dragonbreath	skill_combat	combat.obj	medium	combat gear
+obj	7197	cert_uncooked_admiral_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	2318	cert_uncooked_apple_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	19657	cert_uncooked_botanical_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	1890	cert_uncooked_cake	skill_cooking	cooking.obj	medium	food or cooking item
+obj	2010	cert_uncooked_curry	skill_cooking	cooking.obj	medium	food or cooking item
+obj	22790	cert_uncooked_dragonfruit_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7187	cert_uncooked_fish_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7177	cert_uncooked_garden_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	2320	cert_uncooked_meat_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7169	cert_uncooked_mud_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	21685	cert_uncooked_mushroom_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	1864	cert_uncooked_pitta_bread	skill_cooking	cooking.obj	medium	food or cooking item
+obj	2288	cert_uncooked_pizza	skill_cooking	cooking.obj	medium	food or cooking item
+obj	2322	cert_uncooked_redberry_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	2002	cert_uncooked_stew	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7217	cert_uncooked_summer_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7207	cert_uncooked_wild_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	1618	cert_uncut_diamond	skill_crafting	crafting.obj	medium	crafting product
+obj	1632	cert_uncut_dragonstone	skill_crafting	crafting.obj	medium	crafting product
+obj	1622	cert_uncut_emerald	skill_crafting	crafting.obj	medium	crafting product
+obj	1628	cert_uncut_jade	skill_crafting	crafting.obj	medium	crafting product
+obj	6572	cert_uncut_onyx	skill_crafting	crafting.obj	medium	crafting product
+obj	1626	cert_uncut_opal	skill_crafting	crafting.obj	medium	crafting product
+obj	1630	cert_uncut_red_topaz	skill_crafting	crafting.obj	medium	crafting product
+obj	1620	cert_uncut_ruby	skill_crafting	crafting.obj	medium	crafting product
+obj	1624	cert_uncut_sapphire	skill_crafting	crafting.obj	medium	crafting product
+obj	19497	cert_uncut_zenyte	skill_crafting	crafting.obj	medium	crafting product
+obj	7193	cert_unfinished_admiral_pie_1	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7195	cert_unfinished_admiral_pie_2	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7183	cert_unfinished_fish_pie_1	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7185	cert_unfinished_fish_pie_2	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7173	cert_unfinished_garden_pie_1	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7175	cert_unfinished_garden_pie_2	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7165	cert_unfinished_mud_pie_1	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7167	cert_unfinished_mud_pie_2	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7213	cert_unfinished_summer_pie_1	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7215	cert_unfinished_summer_pie_2	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7203	cert_unfinished_wild_pie_1	skill_cooking	cooking.obj	medium	food or cooking item
+obj	7205	cert_unfinished_wild_pie_2	skill_cooking	cooking.obj	medium	food or cooking item
+obj	238	cert_unicorn_horn	skill_herblore	herblore.obj	medium	herblore item
+obj	236	cert_unicorn_horn_dust	skill_herblore	herblore.obj	medium	herblore item
+obj	212	cert_unidentified_avantoe	skill_herblore	herblore.obj	medium	herblore item
+obj	216	cert_unidentified_cadantine	skill_herblore	herblore.obj	medium	herblore item
+obj	218	cert_unidentified_dwarf_weed	skill_herblore	herblore.obj	medium	herblore item
+obj	200	cert_unidentified_guam	skill_herblore	herblore.obj	medium	herblore item
+obj	206	cert_unidentified_harralander	skill_herblore	herblore.obj	medium	herblore item
+obj	30095	cert_unidentified_huasca	skill_herblore	herblore.obj	medium	herblore item
+obj	210	cert_unidentified_irit	skill_herblore	herblore.obj	medium	herblore item
+obj	214	cert_unidentified_kwuarm	skill_herblore	herblore.obj	medium	herblore item
+obj	2486	cert_unidentified_lantadyme	skill_herblore	herblore.obj	medium	herblore item
+obj	202	cert_unidentified_marentill	skill_herblore	herblore.obj	medium	herblore item
+obj	208	cert_unidentified_ranarr	skill_herblore	herblore.obj	medium	herblore item
+obj	3052	cert_unidentified_snapdragon	skill_herblore	herblore.obj	medium	herblore item
+obj	204	cert_unidentified_tarromin	skill_herblore	herblore.obj	medium	herblore item
+obj	3050	cert_unidentified_toadflax	skill_herblore	herblore.obj	medium	herblore item
+obj	220	cert_unidentified_torstol	skill_herblore	herblore.obj	medium	herblore item
+obj	37	cert_unlit_candle	skill_firemaking	firemaking.obj	medium	firemaking tool
+obj	599	cert_unlitarrow	skill_fletching	fletching.obj	medium	fletching product
+obj	1682	cert_unstrung_diamond_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	1684	cert_unstrung_dragonstone_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	1678	cert_unstrung_emerald_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	1674	cert_unstrung_gold_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	21103	cert_unstrung_jade_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	49	cert_unstrung_longbow	skill_fletching	fletching.obj	medium	fletching product
+obj	71	cert_unstrung_magic_longbow	skill_fletching	fletching.obj	medium	fletching product
+obj	73	cert_unstrung_magic_shortbow	skill_fletching	fletching.obj	medium	fletching product
+obj	63	cert_unstrung_maple_longbow	skill_fletching	fletching.obj	medium	fletching product
+obj	65	cert_unstrung_maple_shortbow	skill_fletching	fletching.obj	medium	fletching product
+obj	57	cert_unstrung_oak_longbow	skill_fletching	fletching.obj	medium	fletching product
+obj	55	cert_unstrung_oak_shortbow	skill_fletching	fletching.obj	medium	fletching product
+obj	6580	cert_unstrung_onyx_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	21100	cert_unstrung_opal_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	1680	cert_unstrung_ruby_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	1676	cert_unstrung_sapphire_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	51	cert_unstrung_shortbow	skill_fletching	fletching.obj	medium	fletching product
+obj	21106	cert_unstrung_topaz_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	59	cert_unstrung_willow_longbow	skill_fletching	fletching.obj	medium	fletching product
+obj	61	cert_unstrung_willow_shortbow	skill_fletching	fletching.obj	medium	fletching product
+obj	67	cert_unstrung_yew_longbow	skill_fletching	fletching.obj	medium	fletching product
+obj	69	cert_unstrung_yew_shortbow	skill_fletching	fletching.obj	medium	fletching product
+obj	19502	cert_unstrung_zenyte_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	4826	cert_unstrung_zogre_bow	quests/quest_zogreflesheaters	zogreflesheaters.obj	medium	zogre items
+obj	23256	cert_uris_hat	general	general.obj	medium	generic cosmetic or misc item
+obj	3326	cert_vampire_dust	general	general.obj	medium	generic noted item; no specific home
+obj	21141	cert_vampyre_ring	general	general.obj	medium	generic noted item; no specific home
+obj	29219	cert_varlamore_jaguar_fur	areas/area_varlamore	varlamore.obj	medium	stem varlamore
+obj	29901	cert_varlamorian_kebab	sailing	sailing.obj	medium	only port task loot sacks use it
+obj	2196	cert_veg_ball	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	2282	cert_vegetable_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	30517	cert_venator_bow_ornament_kit	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	28311	cert_venator_ring	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	230	cert_vial_empty	skill_herblore	herblore.obj	medium	herblore item
+obj	22447	cert_vial_blood	skill_herblore	herblore.obj	medium	herblore item
+obj	6124	cert_vial_coconut_milk	skill_herblore	herblore.obj	medium	herblore item
+obj	228	cert_vial_water	skill_herblore	herblore.obj	medium	herblore item
+obj	3790	cert_viking_cloak_black	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3766	cert_viking_cloak_brown	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3762	cert_viking_cloak_darkbrown	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3760	cert_viking_cloak_green	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3780	cert_viking_cloak_grey	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3764	cert_viking_cloak_lightbrown	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3784	cert_viking_cloak_ocean	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3788	cert_viking_cloak_pink	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3786	cert_viking_cloak_purple	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3778	cert_viking_cloak_red	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3782	cert_viking_cloak_tangerine	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3752	cert_viking_helmet_crush	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3756	cert_viking_helmet_magic	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3750	cert_viking_helmet_range	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3754	cert_viking_helmet_slash	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3747	cert_viking_red_splat	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3804	cert_viking_tankard_full	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3806	cert_viking_tankard_empty	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3772	cert_viking_top_beige	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3776	cert_viking_top_blue	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3768	cert_viking_top_darkbrown	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3770	cert_viking_top_green	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3774	cert_viking_top_red	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3792	cert_vikingboots	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3800	cert_vikinggloves	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3798	cert_vikinghat	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3796	cert_vikingrobebottom	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	3794	cert_vikingrobetop	quests/quest_viking	quest_viking.obj	medium	viking outfit stem
+obj	25770	cert_vile_ashes	skill_prayer	prayer.obj	medium	prayer bone or ash
+obj	6312	cert_village_rare_tuber	general	general.obj	medium	generic noted item; no specific home
+obj	6288	cert_village_snake_hide	general	general.obj	medium	generic noted item; no specific home
+obj	6290	cert_village_snake_skin	general	general.obj	medium	generic noted item; no specific home
+obj	6292	cert_village_spider_carcass	general	general.obj	medium	generic noted item; no specific home
+obj	27895	cert_virtus_legs	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	27896	cert_virtus_mask	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	30518	cert_virtus_ornament_kit	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	27894	cert_virtus_top	bosses/boss_dt2	dt2.obj	medium	dt2 armour and rings
+obj	24515	cert_volatile_orb	general	general.obj	medium	generic noted item; no specific home
+obj	9637	cert_vyre_legs	general	general.obj	medium	generic noted item; no specific home
+obj	9639	cert_vyre_shoes	general	general.obj	medium	generic noted item; no specific home
+obj	9635	cert_vyre_torso	general	general.obj	medium	generic noted item; no specific home
+obj	4178	cert_waa_helper	stay	-	high	no recognizable stem or test record
+obj	4180	cert_waa_stick	stay	-	high	no recognizable stem or test record
+obj	12803	cert_ward_upgrade_kit	skill_combat	combat.obj	medium	combat gear
+obj	1416	cert_warhammer	skill_combat	combat.obj	medium	combat gear
+obj	28584	cert_warped_sceptre_uncharged	skill_combat	combat.obj	medium	combat gear
+obj	28302	cert_warrior_icon	general	general.obj	medium	generic noted item; no specific home
+obj	6736	cert_warrior_ring	skill_combat	combat.obj	medium	combat gear
+loc	8443	maple_tree_fullygrown_1	skill_farming	farming.loc	high	tree patch loc; farming script
+obj	572	cert_water_orb	general	general.obj	medium	generic noted item; no specific home
+obj	34411	cert_water_sapphire	general	general.obj	medium	generic noted item; no specific home
+obj	1824	cert_water_skin4	general	general.obj	medium	generic noted item; no specific home
+obj	1826	cert_water_skin3	general	general.obj	medium	generic noted item; no specific home
+obj	1828	cert_water_skin2	general	general.obj	medium	generic noted item; no specific home
+varp	855	varp_eyeglo_operate3_c	quests/quest_theeyesofglouphrie	theeyesofglouphrie.varp	high	single script folder
+obj	1830	cert_water_skin1	general	general.obj	medium	generic noted item; no specific home
+obj	1832	cert_water_skin0	general	general.obj	medium	generic noted item; no specific home
+obj	5332	cert_watering_can_0	skill_farming	farming.obj	medium	farming produce
+obj	5983	cert_watermelon	skill_cooking	cooking.obj	medium	food or cooking item
+obj	5985	cert_watermelon_slice	skill_cooking	cooking.obj	medium	food or cooking item
+loc	24053	fai_falador_poor_door_open_m	areas/area_falador	falador.loc	medium	stem fai_falador door
+obj	27668	cert_wbr_callisto_claws	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops
+obj	27671	cert_wbr_venenatis_fang	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops
+obj	27674	cert_wbr_vetion_skull	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops
+obj	27685	cert_wbr_voidwaker_blade	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops
+obj	27688	cert_wbr_voidwaker_gem	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops
+loc	2807	skavid_cave3	quests/quest_itwatchtower	itwatchtower.loc	high	watchtower script operates it
+obj	27682	cert_wbr_voidwaker_hilt	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops
+obj	188	cert_weapon_poison	skill_herblore	herblore.obj	medium	herblore item
+obj	6056	cert_weeds	skill_farming	farming.obj	medium	farming produce
+obj	4182	cert_werewolf_slide_hold	quests/quest_eadgar	eadgar.obj	high	text Goutweed; lostcity eadgar
+obj	6815	cert_werewolve_fur	general	general.obj	medium	generic noted item; no specific home
+obj	20544	trail_reward_casket_hard	trail	trail.obj	high	trail script; reward casket
+obj	31812	cert_whirlpool_surprise	general	general.obj	medium	generic noted item; no specific home
+obj	1006	cert_white_apron	general	general.obj	medium	generic cosmetic or misc item
+obj	1477	cert_white_bead	general	general.obj	medium	generic noted item; no specific home
+obj	240	cert_white_berries	skill_cooking	cooking.obj	medium	food or cooking item
+obj	6622	cert_white_med_helm	skill_combat	combat.obj	medium	combat gear
+loc	4103	temple_pyre_bones_maple	minigames/game_mortton	mortton.loc	high	lostcity name mortton; pyre family
+obj	1049	cert_white_partyhat	general	general.obj	medium	generic noted item; no specific home
+obj	20270	cert_white_unicorn_mask	general	general.obj	medium	generic cosmetic or misc item
+obj	22933	cert_whitelilly	skill_cooking	cooking.obj	medium	food or cooking item
+obj	27677	cert_wild_cave_accursed_uncharged_recol	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	22558	cert_wild_cave_amulet	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	21808	cert_wild_cave_artifact_500	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	21811	cert_wild_cave_artifact_1000	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	21814	cert_wild_cave_artifact_2000	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	22300	cert_wild_cave_artifact_4000	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	22303	cert_wild_cave_artifact_8000	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	22306	cert_wild_cave_artifact_16000	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	21818	cert_wild_cave_bracelet_uncharged	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	21805	cert_wild_cave_obelisk_crystal	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	27786	cert_wild_cave_sceptre_uncharged_recol	minigames/minigame_revcaves	revcaves.obj	medium	wilderness cave revenant items
+obj	7209	cert_wild_pie	skill_cooking	cooking.obj	medium	food or cooking item
+obj	6003	cert_wildblood_hops	skill_cooking	cooking.obj	medium	food or cooking item
+obj	29456	cert_wilderness_blip_blocking_scroll	minigames/game_wildyevents	wildyevents.obj	low	wilderness boss rework drops

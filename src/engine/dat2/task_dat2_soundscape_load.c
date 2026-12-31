@@ -1,16 +1,18 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "game/rs_soundscape.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Ambient soundscapes (config group 15), whole-group and eager at boot.
@@ -35,6 +37,7 @@ struct Task_Dat2SoundscapeLoad
     /* Must outlive the PT_YIELD in the preload walk below. */
     int preload_index;
     int preload_sub;
+    struct StoreRead read;
 };
 
 /** Copy one decoded record into the game-side mirror, applying the caps. */
@@ -67,10 +70,10 @@ soundscape_copy(
     }
 }
 
-static int
-Task_Dat2SoundscapeLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SoundscapeLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SoundscapeLoad* task = (struct Task_Dat2SoundscapeLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -81,10 +84,12 @@ Task_Dat2SoundscapeLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE);
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
         PT_EXIT(&task->pt); /* pre-231 cache: absent is normal */
 
@@ -108,7 +113,7 @@ Task_Dat2SoundscapeLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    entries = calloc((size_t)count, sizeof(*entries));
+    entries = ToriMem_Calloc(ToriMem_Assets(), (size_t)count, sizeof(*entries));
     assert(entries);
 
     for( int i = 0; i < filelist->file_count; i++ )
@@ -121,9 +126,7 @@ Task_Dat2SoundscapeLoad_Run(
         RSCache_Dat2ConfigSoundscapeDecodeInplace(
             &entry, filelist->files[i], filelist->file_sizes[i]);
         if( entry._consumed != filelist->file_sizes[i] )
-            fprintf(
-                stderr,
-                "soundscape %d: decode consumed %d of %d bytes\n",
+            TORIRS_LOG("soundscape %d: decode consumed %d of %d bytes\n",
                 id,
                 entry._consumed,
                 filelist->file_sizes[i]);
@@ -137,10 +140,10 @@ Task_Dat2SoundscapeLoad_Run(
 
     if( !RS_Soundscapes_SetEntries(task->soundscapes, entries, count) )
     {
-        free(entries);
+        ToriMem_Free(ToriMem_Assets(), entries);
         PT_EXIT(&task->pt);
     }
-    printf("soundscape load: %d ids (%d records)\n", count, decoded);
+    TORIRS_LOG("soundscape load: %d ids (%d records)\n", count, decoded);
 
     /*
      * Bring the clips into residence.
@@ -153,7 +156,7 @@ Task_Dat2SoundscapeLoad_Run(
      */
     /*
      * Every value here is re-read from the task struct, and none of it is
-     * hoisted into a local. `TASK_AWAITEX_IF` yields, and a resumed protothread
+     * hoisted into a local. `TASK_AWAIT_TASK_IF` yields, and a resumed protothread
      * jumps straight back to a `case` label inside this loop -- so a
      * `struct RS_Soundscape const* s = &entries[i]` above the yield is *not*
      * re-initialised on resume, and the second iteration reads a dangling
@@ -175,13 +178,9 @@ Task_Dat2SoundscapeLoad_Run(
         for( task->preload_sub = 0;
              task->preload_sub < task->soundscapes->entries[task->preload_index].loop_count;
              task->preload_sub++ )
-            TASK_AWAITEX_IF(
-                &task->pt,
-                io,
-                CreateTask_SoundLoad(
-                    &task->bc->base,
-                    task->soundscapes->entries[task->preload_index]
-                        .loop_ids[task->preload_sub]));
+            TASK_AWAIT_TASK_IF(
+                task,
+                CreateTask_SoundLoad( &task->bc->base, task->soundscapes->entries[task->preload_index] .loop_ids[task->preload_sub]));
     }
 
     PT_END(&task->pt);
@@ -190,11 +189,11 @@ Task_Dat2SoundscapeLoad_Run(
 static void
 Task_Dat2SoundscapeLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SoundscapeLoad_VTable = {
-    .run = Task_Dat2SoundscapeLoad_Run,
+    .step = Task_Dat2SoundscapeLoad_Step,
     .free = Task_Dat2SoundscapeLoad_Free,
 };
 
@@ -206,7 +205,7 @@ CreateTask_Dat2SoundscapeLoad(
     assert(provider);
     assert(soundscapes);
 
-    struct Task_Dat2SoundscapeLoad* task = calloc(1, sizeof(*task));
+    struct Task_Dat2SoundscapeLoad* task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2SoundscapeLoad_VTable;
     strcpy(task->task.name, "Dat2SoundscapeLoad");

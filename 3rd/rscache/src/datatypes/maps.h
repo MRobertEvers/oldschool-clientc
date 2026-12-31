@@ -86,10 +86,18 @@ enum RSCache_FloorShape
     RSCACHE_FLOOR_SHAPE_TRAPEZIUM = 12,
 };
 
+/** The largest underlay a tile can state: it rides the attribute opcode as
+ *  `id + 81`, at the era's width (RSCACHE_MAP_TERRAIN_DECODE_U8 or U16). */
+#define RSCACHE_MAP_UNDERLAY_MAX_U8 (0xFF - 81)
+#define RSCACHE_MAP_UNDERLAY_MAX_U16 (0xFFFF - 81)
+
 struct RSCache_MapFloor
 {
     uint16_t overlay_id;
-    uint8_t underlay_id;
+    /** The record's id + 1 (0 = none). As wide as the u16 era's opcode: a
+     *  byte here cut `attribute - 81` to its low eight bits, so a map that
+     *  stated underlay 1102 decoded as 78. */
+    uint16_t underlay_id;
     int16_t height;
     uint8_t attr_opcode;
     uint8_t settings;
@@ -171,14 +179,79 @@ struct RSCache_MapTerrain
 int
 RSCache_MapTerrainFlags(const struct RSCache* cache);
 
-struct RSCache_Dat2Disk;
-struct RSCache_Dat2DiskArchive;
-
-struct RSCache_MapTerrain*
-RSCache_MapTerrainNewFromCache(
-    struct RSCache_Dat2Disk* cache,
+/**
+ * Resolve every tile's height in place: Perlin noise where the file authored
+ * none at level 0, the level below where it authored none above that, and the
+ * tile-height basis applied where it did.
+ *
+ * Normally the decode runs this for you. It is public for the two callers that
+ * need the raw values first and the resolved ones after — a decode passed
+ * RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP, and anything that EDITS terrain and has
+ * to re-resolve it. Both need the authored form to stay reachable, which it is
+ * not once this has run: `height` is overwritten for every tile, so `authored_height`
+ * and `height_authored` are the only record of what the file said.
+ *
+ * Idempotent it is NOT — running it twice scales an already-scaled height again.
+ * `is_fixedup` says whether it has run.
+ */
+void
+RSCache_MapTerrainFixup(
+    struct RSCache_MapTerrain* map_terrain,
     int map_x,
     int map_z);
+
+/**
+ * The level-0 height the fixup generates for a tile that authored none, at
+ * WORLD tile (`world_x`, `world_z`), resolved and scaled like `height`.
+ *
+ * Public for the instanced loader: a template zone copied somewhere else takes
+ * its generated terrain from where it LANDS, not from the square it was copied
+ * out of, so it cannot reuse the source tile's already-resolved height.
+ */
+int
+RSCache_MapProceduralHeight(
+    int world_x,
+    int world_z);
+
+struct RSCache_Dat2Disk;
+struct RSCache_Dat2DiskArchive;
+struct RSCache_FileList;
+
+/**
+ * The maps-table archive id holding a square's terrain (`want_locs` false) or
+ * locs (true), or -1 when the cache has neither layout for it.
+ *
+ * Classic (named) layout: separate `mX_Z` / `lX_Z` archives looked up by name
+ * hash. Modern OldSchool caches (seen at revision 239) drop archive identifiers
+ * and store one multi-file archive per region id (`(x<<8)|z`), with terrain in
+ * file 0 and locs in file 1. The named form wins when both are present.
+ *
+ * `*out_file_index` is -1 for "whole archive payload", or the child file index
+ * inside a region group.
+ */
+int
+RSCache_MapDat2ArchiveId(
+    struct RSCache_Dat2Disk* cache,
+    int map_x,
+    int map_z,
+    bool want_locs,
+    int* out_file_index);
+
+/**
+ * Borrow the terrain or locs bytes from a loaded maps archive (named or
+ * region-grouped). On a region group the bytes live in `*out_files`, which the
+ * caller frees with RSCache_FileListFree after decoding (NULL otherwise).
+ * `cache` may be NULL when the archive's metadata is already initialised.
+ * False when a region group does not hold both files.
+ */
+bool
+RSCache_MapDat2Payload(
+    struct RSCache_Dat2Disk* cache,
+    struct RSCache_Dat2DiskArchive* archive,
+    bool want_locs,
+    char** out_data,
+    int* out_size,
+    struct RSCache_FileList** out_files);
 
 /**
  * Does this cache ship the map square at (map_x, map_z)?
@@ -213,8 +286,8 @@ RSCache_MapTerrainNewFromArchive(
 
 /** As above, but takes the tile widths from the cache profile instead of assuming
  *  the modern OSRS ones. Prefer this: a pre-209 dat2 square decodes as void under
- *  the wide layout (see RSCache_MapTerrainFlags). `cache` may be NULL, which keeps
- *  the legacy assumption. */
+ *  the wide layout (see RSCache_MapTerrainFlags). `cache` is required; the
+ *  profile-less RSCache_MapTerrainNewFromArchive is the legacy assumption. */
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromArchiveProfile(
     struct RSCache_Dat2DiskArchive* archive,
@@ -222,6 +295,24 @@ RSCache_MapTerrainNewFromArchiveProfile(
     int map_z,
     const struct RSCache* cache);
 
+/**
+ * As above, with decode flags OR'd on top of the profile's tile widths.
+ *
+ * The flag worth passing is RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP, for a caller
+ * that wants the stream as stored and will resolve heights itself with
+ * RSCache_MapTerrainFixup. Splitting the two is what lets a caller keep both
+ * forms of a square — the authored one it can write back, and the resolved one
+ * it can draw.
+ */
+struct RSCache_MapTerrain*
+RSCache_MapTerrainNewFromArchiveProfileFlags(
+    struct RSCache_Dat2DiskArchive* archive,
+    int map_x,
+    int map_z,
+    const struct RSCache* cache,
+    int extra_flags);
+
+/** NULL for a stream that runs out before its last tile. */
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromDecodeFlags(
     char* data,
@@ -250,7 +341,9 @@ RSCache_MapTerrainNewFromDecodeFlags(
  * this writes overlay, settings, underlay, then the terminator, and the decoder
  * accepts them in any order.
  *
- * Returns bytes written, or 0 on failure.
+ * Returns bytes written, or 0 when `out_capacity` is below the bound or a tile
+ * holds a value the layout cannot carry (an overlay code outside 2..49,
+ * settings outside 0..32, an id past the tile-code width).
  */
 uint32_t
 RSCache_MapTerrainEncode(
@@ -297,12 +390,8 @@ RSCache_MapTerrainFree(struct RSCache_MapTerrain* map_terrain);
 bool
 RSCache_MapLocsEncrypted(const struct RSCache* cache);
 
-struct RSCache_MapLocs*
-RSCache_MapLocsNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int map_x,
-    int map_z);
-
+/** NULL for a stream that runs out before its terminators. Empty input is a
+ *  square with no locs. */
 struct RSCache_MapLocs*
 RSCache_MapLocsNewDecode(
     char* data,

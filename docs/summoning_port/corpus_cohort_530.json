@@ -34,8 +34,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[3]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_spider]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_spider]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100009,
@@ -76,8 +76,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[6]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_mosquito]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_mosquito]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100015,
@@ -118,8 +118,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[8]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_scorpion]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_scorpion]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100019,
@@ -160,8 +160,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[9]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_tz_kih]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_tz_kih]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100021,
@@ -202,8 +202,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[13]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_giant_chinchompa]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_giant_chinchompa]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100029,
@@ -244,8 +244,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[14]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_vampire_bat]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_vampire_bat]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100031,
@@ -286,8 +286,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[15]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_honey_badger]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_honey_badger]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100033,
@@ -328,8 +328,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[18]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_void_spinner]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_void_spinner]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100039,
@@ -370,8 +370,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[19]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_void_torcher]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_void_torcher]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100041,
@@ -412,8 +412,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[20]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_void_shifter]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_void_shifter]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100043,
@@ -454,8 +454,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[21]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_bronze_minotaur]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_bronze_minotaur]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100045,
@@ -496,8 +496,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[22]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_iron_minotaur]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_iron_minotaur]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100045,
@@ -538,8 +538,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[23]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_steel_minotaur]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_steel_minotaur]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100045,
@@ -580,8 +580,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[24]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_mithril_minotaur]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_mithril_minotaur]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100045,
@@ -622,8 +622,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[25]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_adamant_minotaur]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_adamant_minotaur]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100045,
@@ -664,8 +664,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[26]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_rune_minotaur]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_rune_minotaur]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100045,
@@ -706,8 +706,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[37]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_pyrelord]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_pyrelord]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100067,
@@ -748,8 +748,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[39]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_bloated_leech]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_bloated_leech]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100071,
@@ -790,8 +790,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[42]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_jelly]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_jelly]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100077,
@@ -832,8 +832,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[44]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_kyatt]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_kyatt]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100081,
@@ -874,8 +874,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[45]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_larupia]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_larupia]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100083,
@@ -916,8 +916,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[46]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_graahk]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_graahk]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100085,
@@ -958,8 +958,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[47]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_karamthulhu]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_karamthulhu]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100087,
@@ -1000,8 +1000,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[48]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_smoke_devil]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_smoke_devil]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100089,
@@ -1042,8 +1042,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[50]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_cobra]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_cobra]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100093,
@@ -1084,8 +1084,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[52]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_barker_toad]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_barker_toad]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100097,
@@ -1127,8 +1127,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[54]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_bunyip]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_bunyip]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100102,
@@ -1169,8 +1169,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[56]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_ravenous_locust]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_ravenous_locust]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100106,
@@ -1211,8 +1211,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[57]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_arctic_bear]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_arctic_bear]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100108,
@@ -1253,8 +1253,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[59]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_obsidian_golem]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_obsidian_golem]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100112,
@@ -1295,8 +1295,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[61]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_praying_mantis]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_praying_mantis]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100116,
@@ -1337,8 +1337,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[62]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_forge_regent_beast]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_forge_regent_beast]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100118,
@@ -1379,8 +1379,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[63]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_talon_beast]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_talon_beast]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100120,
@@ -1421,8 +1421,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[65]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_hydra]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_hydra]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100124,
@@ -1463,8 +1463,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[66]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_dagannoth]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_spirit_dagannoth]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100126,
@@ -1505,8 +1505,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[67]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_unicorn_stallion]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_unicorn_stallion]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100128,
@@ -1547,8 +1547,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[68]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_wolpertinger]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_wolpertinger]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100130,
@@ -1589,8 +1589,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[70]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_fire_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_fire_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100134,
@@ -1631,8 +1631,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[71]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_moss_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_moss_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100136,
@@ -1673,8 +1673,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[72]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_ice_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_ice_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100138,
@@ -1715,8 +1715,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[73]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_lava_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_lava_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100140,
@@ -1757,8 +1757,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[74]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_swamp_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_swamp_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100142,
@@ -1799,8 +1799,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[75]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_geyser_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_geyser_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100144,
@@ -1841,8 +1841,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[77]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_iron_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_iron_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100148,
@@ -1883,8 +1883,8 @@
       },
       "source_fields": {
         "pouch": "docs/summoning_port/pouches_530.json#entry[78]",
-        "render": "ported/scape2009_summoning/configs/summoning_roster_530.npc:[summoning_roster_530_steel_titan]",
-        "closure": "OSRS-Content/osrs239-content/port/summoning_530.map (checked extraction input)"
+        "render": "port/torirs_extras_unported/summoning/review_only/configs/summoning_roster_530.npc:[summoning_roster_530_steel_titan]",
+        "closure": "OSRS-Content/osrs-content/port/summoning_530.map (checked extraction input)"
       },
       "body_head_source_targets": [
         100150,

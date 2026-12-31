@@ -10,14 +10,14 @@ generations and a range of game revisions.
 
 Every byte layout below was verified against the caches in this repo — `cache`,
 `cache.643`, `cache.jan2026`, `cache.kronos`, `cache.osrs184`, `cache.osrs230`,
-`cache.osrs239`, `cache254` and `cache254.lostcity` — by decoding, re-encoding and
-comparing. Where a field's meaning is inferred rather than confirmed, it says so.
+`cache.osrs239`, `cache254`, `cache254.lostcity` and `cache.osrs1` — by decoding,
+re-encoding and comparing. Where a field's meaning is inferred rather than confirmed, it says so.
 
 > **[EXCEPTIONS.md](EXCEPTIONS.md)** is the companion to this file: every place the
 > implementation departed from its plan, stopped short of complete, or accepted a
 > shortfall — with the reason. Read it before concluding something here is simply
-> missing. It also lists the one open defect awaiting a decision (dat2 npc default
-> values) and the bugs found and fixed along the way.
+> missing. It also lists the bugs found and fixed along the way, and the defects
+> once held open (section C).
 
 ## Contents
 
@@ -36,30 +36,39 @@ comparing. Where a field's meaning is inferred rather than confirmed, it says so
 
 ## Layout of the library
 
-Three layers, each depending only on the ones below it.
+Layers, each depending only on the ones below it.
 
 ```
-revisions/          rev_dat2_osrs230.c, rev_dat1_lc254.c, …
-                    One explicit profile per supported revision, plus a registry.
-                    Declares identity: game, container, epoch, revision, quirks.
+porcelain/          porcelain_model.c, porcelain_map.c, porcelain_anim.c
+                    Optional load-and-decode in one call (src/porcelain/README.md).
+
+revisions/tables/   osrs239.c, rs643.c, lc254.c, …   (+ slots/slots_<area>.h)
+                    One table per supported revision: identity (game, epoch,
+                    revision, quirks) and, per datatype, the canonical form its
+                    bytes are laid out in. Data only.
 
 datatypes/          dat2_config_loc.c, model.c, dat2_component.c, sound_synth.c, …
-                    Per-type codecs. Each owns its own
-                      RSCache_<Type>Flags(cache)         — field-level era gates
-                      RSCache_<Type>CodecVersion(cache)  — whole-codec selection
-                    and the shared decode_<t>_vN / encode_<t>_vN bodies.
+                    The public API per type: record structs, init/free, and
+                    entry points that take the profile and forward to the form
+                    its table names.
 
-primitives          rsbuffer, checksum, whirlpool, compression,
+forms/<area>/       loc_osrs_v3.c, obj_rs2_v2.c, seq_osrs_v3.c, …
+                    Canonical forms: one byte layout each, decode + encode,
+                    straight-line; never see the profile.
+
+primitives          rsbuffer, forms/parts, checksum, whirlpool, compression,
                     archive, filelist, reference_table, dat1disk, dat2disk,
                     xtea_config, rscache_profile
 ```
 
 The organising idea is borrowed from [rsprot](https://github.com/blurite/rsprot):
 a revision is *declared*, not inferred, so "what is **OSRS** revision 230" is
-answered by opening `rev_dat2_osrs230.c`. It differs in one deliberate way — rsprot
-copy-forwards a complete tree per revision, which is affordable on the JVM; here a
-revision module is a thin declaration and the codecs are shared and versioned,
-because duplicating ~19k lines of C per revision is not.
+answered by opening `src/revisions/tables/osrs230.c`. It differs in one
+deliberate way — rsprot copy-forwards a complete tree per revision, which is
+affordable on the JVM; here a revision is a table of pointers and the forms are
+shared between the revisions whose bytes agree, because duplicating ~19k lines
+of C per revision is not. [The revision model](#the-revision-model) has the
+details.
 
 `include/rscache.h` is the only public header; it pulls in everything else.
 `rscache_unity.c` is the single translation unit the build compiles.
@@ -354,6 +363,7 @@ Measured across the caches here:
 | `cache`, `cache.jan2026`, `cache.osrs230`, `cache.osrs239` | 7 | 4, 5 |
 | `cache.643` | 6 | 0, 1 |
 | `cache.kronos`, `cache.osrs184` | 5 and 6 mixed | 0, 1 |
+| `cache.osrs1` | 5 (tables 0, 1, 9, 10, 11, 15) and 6 | 0, 1 |
 
 **No cache in this repo sets the whirlpool flag.** The digest is implemented
 (`RSCache_Whirlpool`) so a cache that does set it round-trips, but nothing here
@@ -513,7 +523,8 @@ The three lineages this library cares about are `(game, epoch)` pairs:
 | OldSchool | `(oldschool, dat2)` | ~184–239 in this corpus | Restarted at 1 in 2013 |
 
 A bare numeric comparison across `game` values is meaningless (OSRS rev N ≠ RS2 rev N).
-That bug was D16 / D20 / D25 in [EXCEPTIONS.md](EXCEPTIONS.md).
+That bug was D16 / D20 / D25 in [EXCEPTIONS.md](EXCEPTIONS.md); with the layouts named
+by revision tables, nothing compares revision numbers any more.
 
 Boot manifests state all four under `[cache:boot]`; the client builds the profile with
 `RSCache_ProfileForIdentity`. `[net:boot] client_version=` is the login-block value only
@@ -522,8 +533,10 @@ and does not select the cache profile.
 ### Archive revision is a different quantity
 
 Separately, each reference-table entry has an **archive revision** — a
-**per-archive counter**, and the only era signal available when nobody told you
-the game revision. It is treacherous for two reasons:
+**per-archive counter**. The library once fell back to it as an era signal when
+nobody stated the game revision; it no longer reads it to pick a layout (the
+identity is stated, and selects a table). It is recorded here because it is
+treacherous for two reasons:
 
 1. **It is per-archive, not per-cache.** The npc, sequence and loc config groups
    all live in table 2 yet carry unrelated counters, which is why the reference
@@ -541,30 +554,103 @@ the game revision. It is treacherous for two reasons:
    timestamp. A threshold written for one convention is meaningless under the
    other.
 
-### How the library resolves it
+### How the library resolves it: tables, slots, forms
 
-Two lineage predicates replace every open-coded field test:
+Nothing derives a layout from the identity at run time. The identity selects a
+**revision table**, and the table names the layout:
 
-```c
-bool RSCache_RevisionAtLeastOsrs(cache, type, game_rev, archive_rev_threshold,
-                                 default_when_unknown);
-bool RSCache_RevisionAtLeastRs2(cache, type, game_rev, archive_rev_threshold,
-                                default_when_unknown);
-```
+- **Revision table** — `const struct RSCache_Rev RSCACHE_REV_<NAME>` in
+  [`src/revisions/tables/<name>.c`](src/revisions/tables/), declared in
+  [`include/rscache_revs.h`](include/rscache_revs.h): the identity, then one
+  slots struct per **area** (`sound`, `gfx`, `anim`, `music`, `model`, `seq`,
+  `obj`, `npc`, `loc`, `misc`, `cs2`). Data only: `make check-forms` rejects
+  `if`/`switch`/`for`/`while`/`?` in it. A table file's header comment is the
+  place for what is known about that revision and how it was settled.
+- **Slot** — one member of an area's slots struct
+  (`src/forms/<area>/<area>_slots.h`), filled for each revision by a macro in
+  [`src/revisions/slots/slots_<area>.h`](src/revisions/slots/), e.g.
+  `RSCACHE_OBJ_SLOTS_RS643 { .obj = &obj_rs2_v2, ... }`. Every table states
+  every slot; a revision that does not carry a record still names a form (or
+  NULL where the type has no encoder or no layout there, which the entry point
+  asserts).
+- **Canonical form** — one byte layout of one type, in
+  `src/forms/<area>/<type>_vN.c`: decode and encode, straight-line, taking
+  bytes and the record and never the profile, a flag word, a version or a
+  quirk. Two layouts are two forms. Opcode-stream types are rows driven by
+  `RSCache_OpStreamDecode` (`src/forms/parts/opstream.h`).
+  [src/forms/README.md](src/forms/README.md) has the rules and naming;
+  [src/forms/parts/README.md](src/forms/parts/README.md) the shared parts, the
+  opcode-stream driver, and how a form is proven against the code it replaced.
+- **Profile** — `struct RSCache` ([rscache_profile.h](src/rscache_profile.h)):
+  the four identity fields above and `const struct RSCache_Rev* rev`. Build one
+  with `RSCache_ProfileByName` (the manifest / `--rev` vocabulary: every table
+  name plus the aliases `kronos`, `530`, `558`, `634`, `void634`, `643`, `727`),
+  `RSCache_ProfileForIdentity` (an exact game/epoch/revision/quirks match,
+  quirks included) or `RSCache_ProfileFromRev(&RSCACHE_REV_<NAME>)`. There is
+  no per-revision constructor code.
+- **Assert the table.** A public entry point takes the profile and forwards:
+  `return RSCache_ProfileRev(cache)->obj.obj->...`. `RSCache_ProfileRev`
+  ([src/rscache_rev.h](src/rscache_rev.h)) asserts that the profile has a table
+  and that its identity and quirks are still the table's. A profile with no
+  table (`RSCache_ProfileZero`, an identity no table lists, a quirk set by hand)
+  cannot decode: there is no fallback that guesses a layout from the numbers,
+  and an identity in real use without a table gets a table.
+- **Porcelain** ([src/porcelain/README.md](src/porcelain/README.md)) — optional
+  load-and-decode conveniences over the plumbing; the plumbing never includes
+  it.
 
-Each prefers the declared game revision when `game` matches; falls back to the
-group's archive revision against the reference client's own threshold; and
-otherwise returns the caller's stated default. An UNSET profile satisfies neither.
-Derived helpers: `RSCache_IsDat1`, `RSCache_IsOsrs`, `RSCache_IsRs2Dat2`.
+`RSCache_IsDat1` / `RSCache_IsOsrs` / `RSCache_IsRs2Dat2` / `RSCache_HasQuirk`
+remain for callers that need the identity itself (record addressing, the
+client's own era switches); check-forms keeps them out of `src/forms` and
+`src/datatypes`, and keeps the deleted ladder (`RSCache_RevisionAtLeast*`,
+per-type codec pins and `CodecVersion` lookups, group revisions) out of `src/`.
+
+**Buffer names.** Forms read and write through `src/rsbuffer.h`, whose names
+say the bytes (`g2_12` big-endian, `g1s` signed, `gsmart1or2s` …; "The names
+say the bytes" in that header). `tools/rename_buffer_names.py` moves code
+written with the old deob names (g2, g1b, gshortsmart …) onto them;
+`--check` must report `total 0`.
+
+### Adding a revision
+
+1. Write `src/revisions/tables/<name>.c` (copy the nearest revision's): the
+   identity, and one `RSCACHE_<AREA>_SLOTS_<NAME>` per area. Its header comment
+   says where the revision's layouts were settled from.
+2. Add the `RSCACHE_<AREA>_SLOTS_<NAME>` macro to every
+   `src/revisions/slots/slots_<area>.h`, naming existing forms where the bytes
+   agree with an earlier revision.
+3. Register it: `extern` in `include/rscache_revs.h`, a row in
+   `rscache_revs[]` (`src/rscache_rev.c`), an `#include` in `rscache_unity.c`,
+   a row in `test/test_revs.c`. An alias spelling goes in `REVISION_ALIASES`
+   (`src/revisions/revisions.c`).
+4. Prove it against the cache: exact consumption and round trip
+   (`test_roundtrip`, `cachepack verify --rev <name>`). A record that stops
+   short at an unknown opcode is the signal a slot names the wrong form.
+
+### Adding a form when a layout changes
+
+When a revision's bytes differ from every existing form's, add a form; never
+widen an existing one with a flag. Write `src/forms/<area>/<type>_v<N+1>.c`
+(sharing parts with its predecessor where the rows agree), include it from
+`<area>_unity.inc`, declare it in the area's forms header, and point the new
+revision's slot at it. Earlier revisions' slots do not change. Prove it with a
+differential test against the previous form on every record they share and
+against the real cache (src/forms/parts/README.md, "The differential oracle").
 
 ### Supported named profiles
 
+Every table in `src/revisions/tables/` by its name:
+
 | Name | game | epoch | revision |
 |---|---|---|---|
-| `lc254`, `lc245_2` | rs2 | dat1 | 254 / 245 |
-| `osrs184`, `kronos` | oldschool | dat2 | 184 (+ Kronos quirk) |
-| `osrs230`, `osrs233`, `xrsps233`, `osrs239` | oldschool | dat2 | 230 / 233 / 239 |
-| `643`, `rs643` | rs2 | dat2 | 643 |
+| `lc225`, `lc245_2`, `lc254`, `lc289` | rs2 | dat1 | 225 / 245 / 254 / 289 |
+| `rs377` | rs2 | dat1 | 377 |
+| `osrs1` | oldschool | dat2 | 1 (the February 2013 launch build) |
+| `osrs184` | oldschool | dat2 | 184 (stock) |
+| `osrs184_kronos`, `kronos` | oldschool | dat2 | 184 + Kronos quirk |
+| `osrs222` … `osrs243` | oldschool | dat2 | 222–243 (222–229 and 240 since 2026-12-18: RSProx recordings of them replay against their own caches) |
+| `rs530`, `rs558`, `rs634`, `rs643`, `rs727` (and `530`, `558`, `634`, `643`, `727`) | rs2 | dat2 | 530 / 558 / 634 / 643 / 727 |
+| `rs634_void` (`void634`), `rs643_void` | rs2 | dat2 | 634 / 643 + Void quirk |
 
 ### Identity is stated, never detected
 
@@ -577,12 +663,15 @@ same four flags (`--game/--epoch/--revision/--quirks`) or `--rev <name>`.
 
 ### Known era gates
 
+Each row is where two forms differ; the revision tables put every revision on
+one side of it. The thresholds are the reference clients' own.
+
 | Datatype | Gate | Effect |
 |---|---|---|
-| loc | OSRS game 220 / archive 2000 | opcode 93 becomes sound fades, 95/96 carry a byte |
-| npc | OSRS game 210 / archive 1493 | opcode 102 becomes a head-icon bitfield |
-| sequence | OSRS game 220 & 226 / archive 1141 & 1268 | three distinct frame-sound records |
-| texture | OSRS game 233 / archive 2000 | simplified 7-byte single-sprite record |
+| loc | OSRS 220 | opcode 93 becomes sound fades, 95/96 carry a byte |
+| npc | OSRS 210 | opcode 102 becomes a head-icon bitfield |
+| sequence | OSRS 220 & 226 | three distinct frame-sound records |
+| texture | OSRS 233 | simplified 7-byte single-sprite record |
 | component | OSRS game 237 | type-6 model ids widen u16 → i32 |
 | component | RS2 dat2 | type-5 carries a colour int; flips reorder |
 | loc, and others | epoch dat1 | strings are newline- not NUL-terminated |
@@ -590,11 +679,18 @@ same four flags (`--game/--epoch/--revision/--quirks`) or `--rev <name>`.
 | map locs | OldSchool game ≥ 237 | archives stored plain; no keys shipped or applied |
 | map locs | RS2 dat2 game ≥ 414 | archives XTEA-encrypted (dat2 itself from ~377; XTEA from 414) |
 | map locs | quirk VOID_RS634_NO_XTEAS | Void 634 pre-stripped keys; treat locs as plain |
-| map tables | OldSchool caches without archive identifiers | one multi-file archive per region id (`(x<<8)|z`); file 0 = terrain, file 1 = locs (named `mX_Z`/`lX_Z` lookup is preferred when identifiers exist) |
+| map tables | OldSchool caches without archive identifiers | one multi-file archive per region id (`(x<<8)|z`); file 0 = terrain, file 1 = locs (named `mX_Z`/`lX_Z` lookup is preferred when identifiers exist; a region-id archive with fewer than two files is some named square's file, not a group — `cache.osrs1` numbers its 1,852 named archives densely from 0, so every square with x < 8 used to resolve to another square's bytes) |
 | loc | quirk KRONOS | opcodes 78/79 omit a byte |
+| loc | OSRS 1 (table `osrs1`) | opcodes 78/79 omit the retain byte, as at stock 184: `loc_osrs_kronos_v1` (no 61/82/92/249 in the stream) |
+| component | OSRS 1 (table `osrs1`) | `component_osrs_launch_v1`: IF3 without the four size/position mode bytes, the type-0 no-click-through byte, the type-6 trailing short and the type-9 line direction; type 5 reads one tiling byte and no alpha |
+| clientscript | OSRS 1 (table `osrs1`) | `clientscript_launch_v1`: the launch container: 12-byte trailer, no switch tables, unsigned byte operands for opcodes >= 100 and 21/38/39 |
+| cs2 commands | OSRS 1 (table `osrs1`) | `cs2_commands_launch_v1`: position/size setters without modes, one-string name getters, `sound_song (song)`, `chat_sendpublic (string)`, the by-line chat-history reads |
 | sound | RS2 dat1 game 377 | tone records gain a trailing filter + its envelope; the mixer clamps instead of wrapping |
 
-Map XTEA cannot be answered from the key file. Pre-237 OldSchool caches ship keys;
+Map XTEA cannot be answered from the key file. Pre-237 OldSchool caches ship keys —
+though not for every square: 145 of `cache.osrs1`'s 926 loc archives are stored plain
+(88 of them hold locs), and `tools/xteas_from_openrs2.py` writes an all-zero key for
+each, which every reader takes as "no key";
 `cache.osrs239` ships none because the archives are plain. RS2 dat2 caches from 414
 (including 643) ship keys; Void's modified 634 cache does not (`void_rs634_no_xteas`).
 Sniffing "is there a key for this square?" fails both
@@ -631,7 +727,7 @@ consumption over the corpus:
   param does not record whether the type arrived via opcode 1 or 8; mapelement
   keeps only the fields the MEC_* scripts read. All still round-trip
   *semantically*. Cache strings are windows-1252 wire bytes end-to-end
-  (`gcstring` / `pjstr` are byte-transparent); use `RSCache_Cp1252ToUtf8` when a
+  (`gjstr` / `pjstr` are byte-transparent); use `RSCache_Cp1252ToUtf8` when a
   Unicode form is needed.
 
 ### A worked example: how spotanim was wrong
@@ -658,8 +754,8 @@ opcode 46 wrote past `recol_s` into `recol_d`.
 Worth its own section because models are the one datatype whose format is **not** a
 revision property. It is stamped on the file, in the last two bytes, and a single
 cache holds a mix — `cache.osrs230` is 89% V2 and 11% V3. So a decode sniffs the magic
-rather than consulting the profile, and `RSCache_ModelCodecVersion` answers only "what
-would this cache write?".
+rather than consulting the profile, and `RSCache_ModelAuthorForm(profile)->format`
+answers only "what would this cache write?".
 
 | Magic | Format | Trailer | Adds |
 |---|---|---|---|
@@ -693,10 +789,12 @@ Three things about the encoding are worth knowing before touching it:
   face. The scheme is in the stream but not recoverable from the decoded model, since
   more than one can express the same triangle. Type 1 spells all three out and is
   always legal, so it is the fallback.
-- **The tail is not decoded.** Every format except OB2 ends with a gate byte
-  introducing a further per-face block, then a flag byte introducing 10 more; OB3/V3
-  also keep their complex and cube texture mapping payloads there. See B11 in
-  `EXCEPTIONS.md`.
+- **The tail is carried, not decoded.** V2/V3 end with the faceZOffsets section (a gate
+  byte, then a byte per face when it is 1 -- decoded into `face_z_offsets`; any other
+  gate value is kept in the provenance and written back) and a trailing-flag block (a
+  flag byte introducing 10 more) carried verbatim. OB3's complex and cube texture
+  mapping is decoded into the model; V3's mapping columns are carried byte for byte in
+  the provenance (`mapping`). See B11 in `EXCEPTIONS.md`.
 - **Do not clear OB3/V3 render types when flattening materials.** OB2/V2 pack a
   texture flag into the face-info byte, but OB3/V3 have a separate face-texture
   column and their face-info values 2/3 denote hidden geometry. After removing
@@ -756,6 +854,24 @@ is the one place the library treats cache strings as text rather than as bytes
 (A2), because a `.cs2` file is text: a `0xA0` in a message is a non-breaking
 space, and emitting it raw makes the listing invalid UTF-8.
 
+**Three containers.** The forms in `src/forms/misc/clientscript_forms.h` name
+them, and the revision table's `misc.clientscript` slot picks one
+(`RSCache_ClientScriptProfileForm`):
+
+| Form | Tables | Trailer | Operands |
+|---|---|---|---|
+| `clientscript_launch_v1` | `osrs1` | last 12 bytes: u32 op count, u16 int/string locals, u16 int/string arguments; no switch tables | string for opcode 3; an unsigned byte for opcodes >= 100 and 21, 38, 39; else an int |
+| `clientscript_v1` | OldSchool before 237, RS2, dat1 | the switch-table block and its u16 length | as later |
+| `clientscript_v2` | OldSchool 237 on | adds long locals/arguments | as later |
+
+The launch container's script name is the same leading string; none of
+`cache.osrs1`'s 209 scripts carry one. Its try validates the whole body (the op
+count fits, every operand lands, the last op ends on the trailer), and v1 and
+v2 both refuse all 209 scripts, which is why a loader that does not know the
+profile can try the three in order (src/cache/rscache_io.h). Opcode numbering is a
+separate question — the decoded form is the same `RSCache_CS2_Script` whatever
+the dialect.
+
 ## Writing a cache
 
 The write path mirrors the read path stage for stage.
@@ -786,7 +902,7 @@ Available primitives:
 | Need | Function |
 |---|---|
 | grow-on-write buffer | `RSCache_BufferInitAlloc` / `Detach` / `Release` |
-| every `p` writer | `p1 p1b p2 p2b p3 p4 p8 pf pusmart pbigsmart pshortsmart pushortsmart puintsmartshortcompat pvarint2 pparams pjstr pbuf` |
+| every `p` writer | `p1 p1s p2_12 p2s_12 p3_123 p4_1234 p8_12345678 p4f_1234 psmart2or4 psmart2or4null psmart1or2s psmart1or2 psmart1or2extended pvarint2 pparams pjstr pstrnl pdata` |
 | reflected CRC-32 | `RSCache_Crc32` — for reference tables |
 | bzip2 CRC-32 | `RSCache_Crc32Bzip2` — *different function*, internal to bzip2 |
 | whirlpool | `RSCache_Whirlpool` |
@@ -850,6 +966,7 @@ Tests:
 | `test_container` | archive, group, jagfile, `.idx`, reference table round trips; and a synthetic cache written to disk and reopened |
 | `test_roundtrip` | per-datatype encode/decode over every cache in the corpus |
 | `test_cs2` | the CS2 decompiler against RuneStar/cs2's own output, script by script |
+| `test_osrs1` | the `osrs1` profile over every record of `cache.osrs1`: all 16 reference tables byte-exact; every config group (exact consumption, stable re-encode, byte-exact where the packer's order is ours); all 24,892 components, 27,612 models, 1,563 framemaps, 89,866 frames, 926 map squares (locs through `xteas.json`), 1,041 sprite packs, 55 textures, 10 font metrics, 209 scripts; spot checks by value (obj 995/4151/1351, npc 0 "Hans", locs 1276/1530, the welcome screen's text). Prints SKIPPED without the cache |
 | `test_bzip_interop.sh` | our bzip2 streams verified by the reference `bzip2 -t` and `-dc` |
 
 `test_roundtrip` takes the corpus location as its argument; `make test` passes the

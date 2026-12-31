@@ -67,8 +67,23 @@ build_ranges_for_node(
     const uint16_t* src,
     uint32_t count)
 {
+    /* A group with no triangle configs (a stream whose every face shares
+     * one, read in other units than its build's triangles): one range. */
+    /* null-sentinel: no triangle configs: one range */
     if( triangles == NULL )
+    {
+        uint32_t min_vertex;
+        uint32_t max_vertex;
+        if( count == 0u )
+            return;
+        min_vertex = (uint32_t)src[0];
+        max_vertex = min_vertex;
+        for( uint32_t k = 0u; k < count; k += 3u )
+            extent_index_u16(&min_vertex, &max_vertex, src[k], src[k + 1u], src[k + 2u]);
+        trspk_drawrangelist_push(
+            draw_ranges, node_gpu_start, node_gpu_start + count, page_base, 0u, group, min_vertex, max_vertex);
         return;
+    }
 
     uint32_t i = 0u;
     while( i < count )
@@ -119,8 +134,23 @@ build_ranges_for_node_u32(
     const uint32_t* src,
     uint32_t count)
 {
+    /* A group with no triangle configs (a stream whose every face shares
+     * one, read in other units than its build's triangles): one range. */
+    /* null-sentinel: no triangle configs: one range */
     if( triangles == NULL )
+    {
+        uint32_t min_vertex;
+        uint32_t max_vertex;
+        if( count == 0u )
+            return;
+        min_vertex = src[0];
+        max_vertex = min_vertex;
+        for( uint32_t k = 0u; k < count; k += 3u )
+            extent_index_u32(&min_vertex, &max_vertex, src[k], src[k + 1u], src[k + 2u]);
+        trspk_drawrangelist_push(
+            draw_ranges, node_gpu_start, node_gpu_start + count, page_base, 0u, group, min_vertex, max_vertex);
         return;
+    }
 
     uint32_t i = 0u;
     while( i < count )
@@ -164,7 +194,7 @@ build_ranges_for_node_u32(
 uint32_t
 trspk_drawrangeex_build16(
     struct TRSPK_DrawRangeList* draw_ranges,
-    const struct TRSPK_Triangles* const triangles_by_group[TRSPK_VBO_GROUP_COUNT],
+    const struct TRSPK_Triangles* const triangles_by_group[TRSPK_DRAW_GROUP_COUNT],
     const struct TRSPK_IBOChain* ibo_chain,
     uint16_t* dst)
 {
@@ -178,7 +208,7 @@ trspk_drawrangeex_build16(
         if( node->ibo.index_count == 0u )
             continue;
 
-        assert(node->group < TRSPK_VBO_GROUP_COUNT);
+        assert(node->group < TRSPK_DRAW_GROUP_COUNT);
 
         const uint32_t node_gpu_start = gpu_cursor;
         const uint32_t page_base = node->ibo.offset;
@@ -206,7 +236,7 @@ trspk_drawrangeex_build16(
 uint32_t
 trspk_drawrangeex_build32(
     struct TRSPK_DrawRangeList* draw_ranges,
-    const struct TRSPK_Triangles* const triangles_by_group[TRSPK_VBO_GROUP_COUNT],
+    const struct TRSPK_Triangles* const triangles_by_group[TRSPK_DRAW_GROUP_COUNT],
     const struct TRSPK_IBOChain* ibo_chain,
     uint32_t* dst)
 {
@@ -220,7 +250,7 @@ trspk_drawrangeex_build32(
         if( node->ibo.index_count == 0u )
             continue;
 
-        assert(node->group < TRSPK_VBO_GROUP_COUNT);
+        assert(node->group < TRSPK_DRAW_GROUP_COUNT);
 
         const uint32_t node_gpu_start = gpu_cursor;
         const uint32_t page_base = node->ibo.offset;

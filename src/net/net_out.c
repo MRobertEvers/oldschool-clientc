@@ -1,41 +1,16 @@
+#include "telemetry/telemetry.h"
 #include "net_out.h"
 #include <assert.h>
 
 #include "jbase37.h"
-#include "wordpack.h"
+#include "mem/torirs_mem.h"
+#include "net/proto/proto_out.h"
 
 #include <rsbuffer.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-/*
- * The ten alternate-byte-order writers this file used to define — out_p1_alt1,
- * out_p1_alt2, out_p1_alt3, out_p2_alt1..3, out_p4_alt1..3 and out_p8 — are
- * rsbuffer's. They lived here because the cache format only ever writes
- * big-endian, so rscache had no reason to carry them; the game protocol does,
- * and this outbound path writes into an RSCache_Buffer. See
- * `docs/BUFFER_ACCESSOR_AUDIT.md`.
- *
- * The names now say the byte order instead of an ordinal: `out_p4_alt3` was the
- * 2,1,4,3 permutation and is `p4_2143`. The width-1 forms are value transforms
- * with no order at all (`p1_neg` wrote -v), and the width-2 forms carry both,
- * which is why `p2_be` and `p2_be_add128` are separate names for the same byte
- * order and different bytes.
- */
-#define out_p1_alt1 p1_add128
-#define out_p1_alt2 p1_neg
-#define out_p1_alt3 p1_sub128
-#define out_p2_alt1 p2_le
-#define out_p2_alt2 p2_be_add128
-#define out_p2_alt3 p2_le_add128
-#define out_p4_alt1 p4_le
-#define out_p4_alt2 p4_3412
-#define out_p4_alt3 p4_2143
-
-/* p8 is two big-endian p4s, which is what RSCache_BufferP8 already is. */
-#define out_p8(buffer, value) RSCache_BufferP8(buffer, value)
-
-
-/* rsbuffer has no p8; write a big-endian i64 as two u32 words. */
 int
 net_out_opcode(
     struct GameProtoRevTable const* rev,
@@ -50,24 +25,29 @@ net_out_opcode(
     return 1;
 }
 
-/* Write the opcode and arm `b` over the payload region. Returns 0 on
- * success, -1 when the rev lacks the packet or cap is too small. */
+/*
+ * Every revision writes through RSProt (net/proto/proto_out.h): each writer
+ * below says what its packet means -- fills a struct ProtoOutArgs -- and
+ * proto_encode lays it out the way the revision does, version, field order
+ * and byte transforms included. Where the families mean different things by
+ * one click (a use-on, a walk), the writer states every meaning and each
+ * revision's layout takes the fields it carries. Chat text is the
+ * revision's own (GameProtoRevTable.chat_pack): OldSchool's Huffman,
+ * LostCity's wordpack.
+ */
+
+/*
+ * An obj field of a client op: the id whole, or -1 ("not an item") for a
+ * negative one. Each revision's layout writes its own "not an item": the
+ * field is `IDN_<prim>` (RSPROT_ID_OR_NONE), which puts -1 on the wire as
+ * all-ones, 0xffff in two bytes; and a narrow layout aborts on an id that
+ * does not fit, where a revision with wide obj ids (osrs243.<set>,
+ * docs/PACK_REVCONFIG.md) carries it in four. So no caller says 0xffff.
+ */
 static int
-out_begin(
-    struct GameProtoRevTable const* rev,
-    struct Isaac* random_out,
-    uint8_t* buf,
-    int cap,
-    int out_name,
-    int min_payload,
-    struct RSCache_Buffer* b)
+out_obj(int obj_id)
 {
-    if( cap < 1 + min_payload )
-        return -1;
-    if( net_out_opcode(rev, random_out, buf, out_name) < 0 )
-        return -1;
-    RSCache_BufferInit(b, buf + 1, (uint32_t)(cap - 1));
-    return 0;
+    return obj_id < 0 ? -1 : obj_id;
 }
 
 /*
@@ -76,7 +56,7 @@ out_begin(
  * From revision ~237 OldSchool stopped giving each verb its own opcode:
  * OPHELD1..5, INV_BUTTON1..5 and IF_BUTTON1..10 are all
  * `p4 combinedId, p2 sub, p2 obj, p1 op`, and the op number is a FIELD. `obj`
- * is the discriminator the server reads back — 0xffff means "not an item", so
+ * is the discriminator the server reads back — "not an item" (out_obj), so
  * a plain widget click and an inventory verb differ by that alone.
  *
  * Returns -1 when this revision has no IF_BUTTONX row, which is what every
@@ -93,21 +73,21 @@ out_if_buttonx(
     int sub,
     int obj_id)
 {
-    struct RSCache_Buffer b;
+    struct ProtoOutArgs a = { 0 };
 
-    if( !rev || rev->packetout_code(PKTOUT_NAME_IF_BUTTONX) < 0 )
+    assert(rev);
+    if( !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_BUTTONX) )
         return -1;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONX, 9, &b) < 0 )
-        return -1;
-    p4(&b, component_id);
-    p2(&b, sub & 0xffff);
-    p2(&b, obj_id & 0xffff);
-    p1(&b, op_num & 0xff);
-    return 1 + (int)b.position;
+    a.combined_id = component_id;
+    a.sub = sub & 0xffff;
+    a.obj = out_obj(obj_id);
+    a.op = op_num & 0xff;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONX, &a);
 }
 
-/** The sentinel IF_BUTTONX's `obj` carries when the click is not on an item. */
-#define OUT_IF_BUTTONX_OBJ_NONE 0xffff
+/** IF_BUTTONX's `obj` when the click is not on an item: -1, which each
+ *  revision's layout writes as its own sentinel (out_obj). */
+#define OUT_IF_BUTTONX_OBJ_NONE (-1)
 
 /* Defined beside the other alt-order writers it needs; used by the use-on
  * builders above them. */
@@ -132,11 +112,9 @@ out_empty(
     int cap,
     int out_name)
 {
-    if( cap < 1 )
-        return -1;
-    if( net_out_opcode(rev, random_out, buf, out_name) < 0 )
-        return -1;
-    return 1;
+    struct ProtoOutArgs a = { 0 };
+
+    return proto_encode(rev, random_out, buf, cap, out_name, &a);
 }
 
 /* -- keepalive / timers ------------------------------------------------- */
@@ -172,66 +150,42 @@ net_out_window_status(
     int width,
     int height)
 {
-    struct RSCache_Buffer b;
-    int wire_mode = mode;
 
-    /* Revision 239 reports only the window class: 1 is fixed and 2 is
+    /* The OSRS revisions report only the window class: 1 is fixed and 2 is
      * resizable.  The Display setting is finer grained (0 fixed, 1 resizable
      * classic, 2 resizable modern), so sending it verbatim turns Classic's 1
      * into Fixed on the server and causes the selected layout to be remounted
-     * briefly before snapping back.  Revision 230's mock-local extension does
-     * carry the three-way layout value and must remain unchanged. */
-    if( rev && rev->revision == GAMEPROTO_REVISION_OSRS239 )
-        wire_mode = mode == 0 ? 1 : 2;
+     * briefly before snapping back. */
+    struct ProtoOutArgs a = { 0 };
 
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_WINDOW_STATUS, 5, &b) < 0 )
-        return -1;
-    p1(&b, wire_mode & 0xff);
-    p2(&b, width & 0xffff);
-    p2(&b, height & 0xffff);
-    return 1 + (int)b.position;
+    a.window_mode = mode == 0 ? 1 : 2;
+    a.frame_width = width & 0xffff;
+    a.frame_height = height & 0xffff;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_WINDOW_STATUS, &a);
 }
 
-/* -- interface ---------------------------------------------------------- */
-
-/*
- * One interface component id, at whatever width the revision uses.
- *
- * Classic revisions send a flat 2-byte component id. rev 230 sends a packed
- * (interface << 16) | child uid, which needs 4 bytes — truncating it to 2 drops
- * the interface half, leaving the server unable to distinguish 231:5 from
- * 217:5. The width is revision state, so it comes from the table rather than
- * from a call site.
- */
-static void
-out_p_com(
-    struct RSCache_Buffer* buf,
-    int width,
-    int component_id)
-{
-    if( width == 4 )
-        p4(buf, component_id);
-    else
-        p2(buf, component_id);
-}
-
-static int
-out_com(
+int
+net_out_send_ping_reply(
     struct GameProtoRevTable const* rev,
     struct Isaac* random_out,
     uint8_t* buf,
     int cap,
-    int out_name,
-    int component_id)
+    int value1,
+    int value2,
+    int fps)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
+    struct ProtoOutArgs a = { 0 };
 
-    if( out_begin(rev, random_out, buf, cap, out_name, width, &b) < 0 )
-        return -1;
-    out_p_com(&b, width, component_id);
-    return 1 + (int)b.position;
+    a.value1 = value1;
+    a.value2 = value2;
+    a.fps = fps;
+    /* The share of time the reference's JVM spent collecting garbage: this
+     * client has no collector. */
+    a.gc_percent_time = 0;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_SEND_PING_REPLY, &a);
 }
+
+/* -- interface ---------------------------------------------------------- */
 
 int
 net_out_if_button(
@@ -241,7 +195,75 @@ net_out_if_button(
     int cap,
     int component_id)
 {
-    return out_com(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTON, component_id);
+    struct ProtoOutArgs a = { 0 };
+
+    a.combined_id = component_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTON, &a);
+}
+
+int
+net_out_if_script_trigger(struct GameProtoRevTable const* rev,
+    struct Isaac* random_out, uint8_t* buf, int cap, int crc, int component_id,
+    int child, int object_id, const char* signature, const int* values,
+    const char* const* strings)
+{
+    assert(rev);
+    assert(random_out);
+    assert(buf);
+    assert(signature);
+    assert(values);
+    assert(strings);
+    /* The arguments after the fixed twelve bytes: a zigzag varint per
+     * `i`, a NUL-terminated string per `s` -- the tail RSProt carries as
+     * `copy` (IfScriptTriggerDecoder). */
+    enum
+    {
+        TAIL_MAX = 65535
+    };
+    /* Made per trigger (a click), not a 64 KB static. */
+    uint8_t* tail;
+    struct RSCache_Buffer t;
+    struct ProtoOutArgs a = { 0 };
+    int count = (int)strlen(signature);
+    int written;
+
+    if( count > 16 )
+        return -1;
+    tail = ToriMem_Alloc(ToriMem_Net(), TAIL_MAX);
+    assert(tail);
+    RSCache_BufferInit(&t, tail, (uint32_t)TAIL_MAX);
+    for( int i = 0; i < count; ++i )
+    {
+        if( signature[i] == 'i' )
+        {
+            uint32_t value = ((uint32_t)values[i] << 1) ^ (uint32_t)-(values[i] < 0);
+            while( value >= 128 )
+            {
+                p1(&t, (value & 127) | 128);
+                value >>= 7;
+            }
+            p1(&t, value);
+        }
+        else
+        {
+            assert(strings[i]);
+            if( strlen(strings[i]) + 1 > TAIL_MAX - t.position )
+            {
+                ToriMem_Free(ToriMem_Net(), tail);
+                return -1;
+            }
+            pjstr(&t, strings[i]);
+        }
+    }
+    a.crc = crc;
+    a.combined_id = component_id;
+    a.sub = child & 0xffff;
+    a.obj = out_obj(object_id);
+    a.copy = tail;
+    a.copy_length = (int32_t)t.position;
+    written = proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SCRIPT_TRIGGER, &a);
+    ToriMem_Free(ToriMem_Net(), tail);
+    return written;
 }
 
 int
@@ -254,10 +276,8 @@ net_out_if_button_op(
     int component_id,
     int sub)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
-
     int collapsed;
+    struct ProtoOutArgs a = { 0 };
 
     if( op_num < 1 || op_num > 10 )
         return -1;
@@ -268,18 +288,10 @@ net_out_if_button_op(
         rev, random_out, buf, cap, op_num, component_id, sub, OUT_IF_BUTTONX_OBJ_NONE);
     if( collapsed >= 0 )
         return collapsed;
-    if( out_begin(
-            rev,
-            random_out,
-            buf,
-            cap,
-            PKTOUT_NAME_IF_BUTTON1 + (op_num - 1),
-            width + 2,
-            &b) < 0 )
-        return -1;
-    out_p_com(&b, width, component_id);
-    p2(&b, sub & 0xffff);
-    return 1 + (int)b.position;
+    a.combined_id = component_id;
+    a.sub = sub & 0xffff;
+    a.obj = OUT_IF_BUTTONX_OBJ_NONE;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTON1 + (op_num - 1), &a);
 }
 
 int
@@ -315,18 +327,14 @@ net_out_click_world_map(
     int abs_x,
     int abs_z)
 {
-    struct RSCache_Buffer b;
-
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_CLICK_WORLD_MAP, 4, &b) < 0 )
-        return -1;
     /* RSProt ClickWorldMap packs the destination into one int, the same
      * level<<28 | x<<14 | z coord the CS2 map ops speak. */
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-        out_p4_alt1(
-            &b, ((level & 0x3) << 28) | ((abs_x & 0x3fff) << 14) | (abs_z & 0x3fff));
-    else
-        p4(&b, ((level & 0x3) << 28) | ((abs_x & 0x3fff) << 14) | (abs_z & 0x3fff));
-    return 1 + (int)b.position;
+    int packed = ((level & 0x3) << 28) | ((abs_x & 0x3fff) << 14) | (abs_z & 0x3fff);
+
+    struct ProtoOutArgs a = { 0 };
+
+    a.packed = packed;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_CLICK_WORLD_MAP, &a);
 }
 
 int
@@ -338,16 +346,11 @@ net_out_resume_pausebutton(
     int component_id,
     int sub_id)
 {
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        struct RSCache_Buffer b;
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_PAUSEBUTTON, 6, &b) < 0 )
-            return -1;
-        out_p4_alt3(&b, component_id);
-        p2(&b, sub_id < 0 ? 0xffff : sub_id);
-        return 1 + (int)b.position;
-    }
-    return out_com(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_PAUSEBUTTON, component_id);
+    struct ProtoOutArgs a = { 0 };
+
+    a.combined_id = component_id;
+    a.sub = sub_id < 0 ? 0xffff : sub_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_PAUSEBUTTON, &a);
 }
 
 int
@@ -358,6 +361,13 @@ net_out_close_modal(
 }
 
 int
+net_out_exit_freecam(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap)
+{
+    return out_empty(rev, random_out, buf, cap, PKTOUT_NAME_EXIT_FREECAM);
+}
+
+int
 net_out_resume_countdialog(
     struct GameProtoRevTable const* rev,
     struct Isaac* random_out,
@@ -365,11 +375,188 @@ net_out_resume_countdialog(
     int cap,
     int amount)
 {
-    struct RSCache_Buffer b;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_P_COUNTDIALOG, 4, &b) < 0 )
-        return -1;
-    p4(&b, amount);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.count = amount;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_P_COUNTDIALOG, &a);
+}
+
+int
+net_out_resume_namedialog(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* name)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.name = name;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_P_NAMEDIALOG, &a);
+}
+
+int
+net_out_resume_stringdialog(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* text)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.string = text;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_P_STRINGDIALOG, &a);
+}
+
+int
+net_out_resume_countdialog_long(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int64_t amount)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.count_long = amount;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_P_COUNTDIALOG_LONG, &a);
+}
+
+int
+net_out_resume_objdialog(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int obj_id)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.obj = obj_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_RESUME_P_OBJDIALOG, &a);
+}
+
+/* RSProt BugReportDecoder, revisions 222-239: jstr description, g1Alt3 type,
+ * jstr instructions, framed by a var-u16 length. */
+int
+net_out_bug_report(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* description, char const* instructions, int template_id)
+{
+    assert(description);
+    assert(instructions);
+    struct ProtoOutArgs a = { 0 };
+
+    a.description = description;
+    a.instructions = instructions;
+    a.type = template_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_BUG_REPORT, &a);
+}
+
+/* RSProt SendSnapshotDecoder: jstr name, g1 rule, g1 mute (== 1). */
+int
+net_out_send_snapshot(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* name, int rule_id, int mute)
+{
+    assert(name);
+    struct ProtoOutArgs a = { 0 };
+
+    a.name = name;
+    a.rule_id = rule_id;
+    a.mute = mute;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_SEND_SNAPSHOT, &a);
+}
+
+/* RSProt FriendChatJoinLeaveDecoder: an empty body is a leave. */
+int
+net_out_friendchat_join_leave(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* name)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.has_name = name != NULL;
+    a.name = name;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_FRIENDCHAT_JOIN_LEAVE, &a);
+}
+
+int
+net_out_friendchat_kick(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* name)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.name = name;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_FRIENDCHAT_KICK, &a);
+}
+
+/* RSProt FriendChatSetRankDecoder at rev 239 (codec v4): g1Alt3 rank, jstr name. */
+int
+net_out_friendchat_setrank(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    char const* name, int rank)
+{
+    assert(name);
+    struct ProtoOutArgs a = { 0 };
+
+    a.name = name;
+    a.rank = rank;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_FRIENDCHAT_SETRANK, &a);
+}
+
+int
+net_out_clanchannel_full_request(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int clan_id)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.clan_id = clan_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_CLANCHANNEL_FULL_REQUEST, &a);
+}
+
+int
+net_out_clansettings_full_request(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int clan_id)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.clan_id = clan_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_CLANSETTINGS_FULL_REQUEST, &a);
+}
+
+/* The two member-moderation requests share one body: g1 clan, g2 member, jstr name. */
+static int
+out_clan_member(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int out_name, int clan_id, int member_index, int muted, char const* name)
+{
+    assert(name);
+    struct ProtoOutArgs a = { 0 };
+
+    a.clan_id = clan_id;
+    a.member_index = member_index;
+    a.muted = muted < 0 ? 0 : muted;
+    a.name = name;
+    return proto_encode(rev, random_out, buf, cap, out_name, &a);
+}
+
+int
+net_out_clanchannel_kickuser(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int clan_id, int member_index, char const* name)
+{
+    return out_clan_member(rev, random_out, buf, cap, PKTOUT_NAME_CLANCHANNEL_KICKUSER, clan_id, member_index, -1, name);
+}
+
+int
+net_out_affinedclansettings_addbanned_fromchannel(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int clan_id, int member_index, char const* name)
+{
+    return out_clan_member(rev, random_out, buf, cap, PKTOUT_NAME_AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL, clan_id, member_index, -1, name);
+}
+
+/* RSProt AffinedClanSettingsSetMutedFromChannelDecoder: g1 clan, g2 member,
+ * g1 muted (== 1), jstr name. */
+int
+net_out_affinedclansettings_setmuted_fromchannel(
+    struct GameProtoRevTable const* rev, struct Isaac* random_out, uint8_t* buf, int cap,
+    int clan_id, int member_index, int muted, char const* name)
+{
+    return out_clan_member(rev, random_out, buf, cap, PKTOUT_NAME_AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL, clan_id, member_index, muted ? 1 : 0, name);
 }
 
 int
@@ -380,90 +567,79 @@ net_out_tut_clickside(
     int cap,
     int tab)
 {
-    struct RSCache_Buffer b;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_TUT_CLICKSIDE, 1, &b) < 0 )
-        return -1;
-    p1(&b, tab);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.tab = tab;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_TUT_CLICKSIDE, &a);
 }
 
 /* -- movement ----------------------------------------------------------- */
 
-/* Encode a MOVE_* body. route uses the tryMove scratch layout
- * (collision_map_try_route): [0] = destination, ascending toward the source.
- *
- * osrs230 MOVE_GAMECLICK is a fixed 5-byte destination body
- * (keyCombination, x, z) with no length byte and no waypoints — that is the
- * post-2013 server-authoritative wire. Every other MOVE_* (lc254 waypoint
- * packets, minimap with trailer) still writes the classic var-u8 length +
- * start + (dx,dz) pairs. A 1-entry route degenerates to start==dest with no
- * deltas on the classic path. */
+/* A MOVE_* click's meaning, both ways a revision may want it. `route` uses the
+ * tryMove scratch layout (collision_map_try_route): [0] = destination,
+ * ascending toward the source. The OSRS revisions send the destination only
+ * (the server paths); the LostCity ones send the start tile and up to 24
+ * steps from it. A 1-entry route is start == destination with no steps. */
 static int
-out_move(
-    struct GameProtoRevTable const* rev,
-    struct Isaac* random_out,
-    uint8_t* buf,
-    int cap,
-    int out_name,
+out_move_args(
+    struct ProtoOutArgs* a,
     int base_x,
     int base_z,
     int const* route_x,
     int const* route_z,
     int route_len,
-    int ctrl_held,
-    int trailer_len)
+    int ctrl_held)
 {
-    struct RSCache_Buffer b;
-    int dest_only;
+    /* At most the start and 24 steps: the classic packet's own limit. */
+    int steps = route_len < 25 ? route_len : 25;
+    int idx = route_len - 1;
 
     if( route_len < 1 )
         return -1;
-
-    /* Modern destination-only movement. 239 retains the outer var-byte length
-     * but transforms both coordinates and the key-combination byte. */
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 && trailer_len == 0 &&
-        out_name == PKTOUT_NAME_MOVE_GAMECLICK )
+    a->key_combination = ctrl_held ? 1 : 0;
+    a->x = base_x + route_x[0];
+    a->z = base_z + route_z[0];
+    a->route_x = base_x + route_x[idx];
+    a->route_z = base_z + route_z[idx];
+    a->route_count = steps - 1;
+    for( int i = 0; i < steps - 1; i++ )
     {
-        if( out_begin(rev, random_out, buf, cap, out_name, 6, &b) < 0 )
-            return -1;
-        p1(&b, 5);
-        out_p2_alt1(&b, base_x + route_x[0]);
-        out_p2_alt1(&b, base_z + route_z[0]);
-        out_p1_alt3(&b, ctrl_held ? 1 : 0);
-        return 1 + (int)b.position;
+        idx--;
+        a->route_dx[i] = route_x[idx] - route_x[route_len - 1];
+        a->route_dz[i] = route_z[idx] - route_z[route_len - 1];
     }
-    dest_only = rev->revision == GAMEPROTO_REVISION_OSRS230 &&
-                out_name == PKTOUT_NAME_MOVE_GAMECLICK && trailer_len == 0;
-    if( dest_only )
+    /* TORIRS_REBUILD_RIG_TRACE (app/app_rebuild_rig.c): what a walk click
+     * puts on the wire, absolute, so a background run's clicks can be
+     * checked against the blocking run's. */
     {
-        if( out_begin(rev, random_out, buf, cap, out_name, 5, &b) < 0 )
-            return -1;
-        p1(&b, ctrl_held ? 1 : 0);
-        p2(&b, base_x + route_x[0]);
-        p2(&b, base_z + route_z[0]);
-        return 1 + (int)b.position;
-    }
+        static int trace = -1;
 
-    {
-        int buffer_size = route_len < 25 ? route_len : 25;
-        int idx = route_len - 1;
-        int start_x = route_x[idx];
-        int start_z = route_z[idx];
-        if( out_begin(
-                rev, random_out, buf, cap, out_name, 1 + buffer_size * 2 + 3 + trailer_len, &b) < 0 )
-            return -1;
-        p1(&b, buffer_size * 2 + 3 + trailer_len); /* var-u8 payload length */
-        p1(&b, ctrl_held ? 1 : 0);
-        p2(&b, base_x + start_x);
-        p2(&b, base_z + start_z);
-        for( int i = 1; i < buffer_size; i++ )
+        if( trace < 0 )
         {
-            idx--;
-            p1(&b, route_x[idx] - start_x);
-            p1(&b, route_z[idx] - start_z);
+            char const* value = ToriTelemetry_DebugEnv("TORIRS_REBUILD_RIG_TRACE");
+            trace = value && value[0] && value[0] != '0';
         }
-        return 1 + (int)b.position;
+        if( trace )
+            fprintf(stderr, "rig_out: move from=%d,%d to=%d,%d steps=%d\n", a->x, a->z, a->route_x, a->route_z, steps);
     }
+    return 0;
+}
+
+int
+net_out_set_heading(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int heading)
+{
+
+    assert(heading >= 0);
+    assert(heading < 16);
+    struct ProtoOutArgs a = { 0 };
+
+    a.heading = heading;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_SET_HEADING, &a);
 }
 
 int
@@ -479,19 +655,11 @@ net_out_move_gameclick(
     int route_len,
     int ctrl_held)
 {
-    return out_move(
-        rev,
-        random_out,
-        buf,
-        cap,
-        PKTOUT_NAME_MOVE_GAMECLICK,
-        base_x,
-        base_z,
-        route_x,
-        route_z,
-        route_len,
-        ctrl_held,
-        0);
+    struct ProtoOutArgs a = { 0 };
+
+    if( out_move_args(&a, base_x, base_z, route_x, route_z, route_len, ctrl_held) < 0 )
+        return -1;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MOVE_GAMECLICK, &a);
 }
 
 int
@@ -507,19 +675,11 @@ net_out_move_opclick(
     int route_len,
     int ctrl_held)
 {
-    return out_move(
-        rev,
-        random_out,
-        buf,
-        cap,
-        PKTOUT_NAME_MOVE_OPCLICK,
-        base_x,
-        base_z,
-        route_x,
-        route_z,
-        route_len,
-        ctrl_held,
-        0);
+    struct ProtoOutArgs a = { 0 };
+
+    if( out_move_args(&a, base_x, base_z, route_x, route_z, route_len, ctrl_held) < 0 )
+        return -1;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MOVE_OPCLICK, &a);
 }
 
 int
@@ -543,58 +703,23 @@ net_out_move_minimapclick(
     int player_fine_z,
     int nearest)
 {
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        struct RSCache_Buffer b239;
-        if( route_len < 1 ||
-            out_begin(rev, random_out, buf, cap, PKTOUT_NAME_MOVE_MINIMAPCLICK, 19, &b239) < 0 )
-            return -1;
-        p1(&b239, 18);
-        out_p2_alt1(&b239, base_x + route_x[0]);
-        out_p2_alt1(&b239, base_z + route_z[0]);
-        out_p1_alt3(&b239, ctrl_held ? 1 : 0);
-        p1(&b239, click_x);
-        p1(&b239, click_y);
-        p2(&b239, camera_yaw);
-        p1(&b239, 57);
-        p1(&b239, minimap_angle);
-        p1(&b239, minimap_zoom);
-        p1(&b239, 89);
-        p2(&b239, player_fine_x);
-        p2(&b239, player_fine_z);
-        p1(&b239, nearest);
-        return 1 + (int)b239.position;
-    }
-    int n = out_move(
-        rev,
-        random_out,
-        buf,
-        cap,
-        PKTOUT_NAME_MOVE_MINIMAPCLICK,
-        base_x,
-        base_z,
-        route_x,
-        route_z,
-        route_len,
-        ctrl_held,
-        14);
-    struct RSCache_Buffer b;
-    if( n < 0 )
+    /* The click, then the anticheat trailer (the two checkpoint constants are
+     * the client's own, 57 and 89). */
+    struct ProtoOutArgs a = { 0 };
+
+    if( out_move_args(&a, base_x, base_z, route_x, route_z, route_len, ctrl_held) < 0 )
         return -1;
-    /* Anticheat trailer (reference Client.ts minimap click). */
-    RSCache_BufferInit(&b, buf + n, (uint32_t)(cap - n));
-    p1(&b, click_x);
-    p1(&b, click_y);
-    p2(&b, camera_yaw);
-    p1(&b, 57);
-    p1(&b, minimap_angle);
-    p1(&b, minimap_zoom);
-    p1(&b, 89);
-    p2(&b, player_fine_x);
-    p2(&b, player_fine_z);
-    p1(&b, nearest);
-    p1(&b, 63);
-    return n + (int)b.position;
+    a.minimap_width = click_x;
+    a.minimap_height = click_y;
+    a.camera_angle_y = camera_yaw;
+    a.checkpoint1 = 57;
+    a.checkpoint2 = minimap_angle;
+    a.checkpoint3 = minimap_zoom;
+    a.checkpoint4 = 89;
+    a.fine_x = player_fine_x;
+    a.fine_z = player_fine_z;
+    a.checkpoint5 = nearest;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MOVE_MINIMAPCLICK, &a);
 }
 
 /* -- held-item / inventory-component ops -------------------------------- */
@@ -610,20 +735,43 @@ out_obj_slot_com(
     int slot,
     int component_id)
 {
-    struct RSCache_Buffer b;
-    /* The component travels at the revision's full width, like every other
-     * packet that names one (out_com). At rev 230 that is the packed
-     * (interface << 16) | child uid — rsprot's If3Button.combinedId — and
-     * truncating it to two bytes drops the interface half, so a backpack slot
-     * (149<<16|0) and a worn slot arrive identical and equal to zero. */
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
+    struct ProtoOutArgs a = { 0 };
 
-    if( out_begin(rev, random_out, buf, cap, out_name, 4 + width, &b) < 0 )
-        return -1;
-    p2(&b, obj_id);
-    p2(&b, slot);
-    out_p_com(&b, width, component_id);
-    return 1 + (int)b.position;
+    a.obj = obj_id;
+    a.sub = slot;
+    a.combined_id = component_id;
+    return proto_encode(rev, random_out, buf, cap, out_name, &a);
+}
+
+/* The five ObjType inventory actions as COMPONENT ops on rev-239's backpack.
+ * File scope because two callers need it now: the packet below, and
+ * app_minimenu.c's cell flash, which re-enters the cell's own on_op with an
+ * op number and was handing it the OPHELD index instead.  See
+ * net_out_opheld_component_op. */
+static const int OPHELD_IF_BUTTONX_OP[5] = { 2, 3, 4, 6, 7 };
+
+/*
+ * THE OP NUMBER A BACKPACK ROW REALLY CARRIES, for anything that has to speak
+ * to the interface in its own op space rather than OPHELD's.
+ *
+ * The one caller that is not this file is the cell flash in app_minimenu.c:
+ * rev-239's backpack installs cc_setonop on every cell, and that handler is
+ * not cosmetic -- op 1 there is the shift-click-drop chain, which answers by
+ * naming the real Drop op through cc_triggerop.  Dispatching it with the
+ * OPHELD index meant every OPHELD1 press ("Dig", "Eat", "Open", ...) ran the
+ * drop chain a tick later and put the item on the floor: measured on the
+ * spade at three separate dig tiles, `<- OPHELD1 obj=952` followed every time
+ * by `<- IF_BUTTONX 149:0 op=7` and `<- OPHELD5`
+ * (build/quest_gate/seam_heldop1_probe2/client.log, 2026-09-20).
+ *
+ * 0 when `op_num` is not one of the five.
+ */
+int
+net_out_opheld_component_op(int op_num)
+{
+    if( op_num < 1 || op_num > 5 )
+        return 0;
+    return OPHELD_IF_BUTTONX_OP[op_num - 1];
 }
 
 int
@@ -637,21 +785,76 @@ net_out_opheld(
     int slot,
     int component_id)
 {
+    /* Newer revisions have no OPHELD opcode at all: the five ObjType inventory
+     * actions leave as IF_BUTTONX ops on the backpack component. The mapping is
+     * NOT consecutive. Rev 239's backpack is scripted (script_7779 over
+     * enum_4303): generic Use owns op 1, op 5 stays a plain component action,
+     * and the five iop rows land on 2, 3, 4, 6, 7. This table is the exact
+     * inverse of the server's own decoder, wire_if_button_backpack_op
+     * (src/torirsserver/wire/core/wire_if_inbound.c), which a captured official
+     * packet pins: the Dreadfowl pouch's iop4 Summon arrives as wire op 6
+     * (src/torirsserver/test/wire_if_inbound_test.c).
+     *
+     * This used to be a flat `op_num + 1`, which got ops 1..3 right by accident
+     * and both of the others wrong: OPHELD4 went out as op 5 and decoded as no
+     * held action at all, and OPHELD5 -- Drop -- went out as op 6 and arrived
+     * as OPHELD4, so a right-click Drop answered "Nothing interesting happens."
+     * Nothing exercised either op end to end until the quest driver's
+     * player.drop verb did. */
     int collapsed;
 
     if( op_num < 1 || op_num > 5 )
         return -1;
-    /* Newer revisions have no OPHELD opcode at all. IF3's generic Use row is
-     * op 1, so its five ObjType inventory actions are IF_BUTTONX ops 2..6.
-     * (The golden client's default Drop fallback is op 7; either 6 or 7 maps
-     * back to classic OPHELD5 at the server.) Tried first because
-     * `packetout_code` is what decides, not the revision number. */
-    collapsed =
-        out_if_buttonx(rev, random_out, buf, cap, op_num + 1, component_id, slot, obj_id);
+    /* Tried first because `packetout_code` is what decides, not the revision
+     * number. */
+    collapsed = out_if_buttonx(
+        rev, random_out, buf, cap, OPHELD_IF_BUTTONX_OP[op_num - 1], component_id, slot, obj_id);
     if( collapsed >= 0 )
         return collapsed;
     return out_obj_slot_com(
         rev, random_out, buf, cap, PKTOUT_NAME_OPHELD1 + (op_num - 1), obj_id, slot, component_id);
+}
+
+/*
+ * IF_SUBOP: an ObjType op's submenu entry (`subaction=<op>,<n>,<name>` in the
+ * obj record, Drakan's medallion's Teleport > Ver Sinhaza). It is IF_BUTTONX
+ * with one more byte, the entry, 0-based on the wire: the deob's send
+ * (Statics method at class246.field3140, `new class246(40, 10)`) writes the
+ * same combinedId/sub/obj/op as IF_BUTTONX, then `var6 - 1`, where var6 == 0
+ * sends IF_BUTTONX instead. RSProx index 4286 [427] pins the base: a ring of
+ * dueling's Rub `subop=1` landed at Castle Wars, its `subaction=4,2`.
+ * `subop` here is that 0-based entry. Returns -1 when the revision has no
+ * IF_SUBOP (every revision before the collapsed IF_BUTTONX family).
+ */
+int
+net_out_opheld_subop(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int op_num,
+    int subop,
+    int obj_id,
+    int slot,
+    int component_id)
+{
+    assert(op_num >= 1);
+    assert(op_num <= 5);
+    assert(subop >= 0);
+    assert(subop <= 0xff);
+    assert(rev);
+    if( !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_SUBOP) )
+        return -1;
+    {
+        struct ProtoOutArgs a = { 0 };
+
+        a.combined_id = component_id;
+        a.sub = slot & 0xffff;
+        a.obj = out_obj(obj_id);
+        a.op = OPHELD_IF_BUTTONX_OP[op_num - 1] & 0xff;
+        a.subop = subop;
+        return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SUBOP, &a);
+    }
 }
 
 int
@@ -665,24 +868,20 @@ net_out_opheldt(
     int component_id,
     int spell_component_id)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
-
     /* The spell is the TARGET component and carries no obj, so its obj field is
      * the not-an-item sentinel — the same discriminator IF_BUTTONX uses. */
+    struct ProtoOutArgs a = { 0 };
     int collapsed = out_if_buttont(
         rev, random_out, buf, cap, spell_component_id, -1, OUT_IF_BUTTONX_OBJ_NONE,
         component_id, slot, obj_id);
 
     if( collapsed >= 0 )
         return collapsed;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPHELDT, 4 + 2 * width, &b) < 0 )
-        return -1;
-    p2(&b, obj_id);
-    p2(&b, slot);
-    out_p_com(&b, width, component_id);
-    out_p_com(&b, width, spell_component_id);
-    return 1 + (int)b.position;
+    a.obj = obj_id;
+    a.sub = slot;
+    a.combined_id = component_id;
+    a.selected_combined_id = spell_component_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_OPHELDT, &a);
 }
 
 int
@@ -698,24 +897,29 @@ net_out_opheldu(
     int use_slot,
     int use_component_id)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
+    struct ProtoOutArgs a = { 0 };
+    int collapsed;
 
-    int collapsed = out_if_buttont(
-        rev, random_out, buf, cap, component_id, slot, obj_id, use_component_id, use_slot,
-        use_obj_id);
+    /* A revision that has its own OPHELDU sends it. OS1 has both rows, and its
+     * IF_BUTTONT is component-to-component with no obj ids: the server could
+     * not tell which items were used, and "Use tinderbox with logs" did
+     * nothing. Every later revision has only IF_BUTTONT and still collapses. */
+    if( proto_out_speaks(rev) && proto_out_has(rev, PKTOUT_NAME_OPHELDU) )
+        collapsed = -1;
+    else
+        collapsed = out_if_buttont(
+            rev, random_out, buf, cap, component_id, slot, obj_id, use_component_id, use_slot,
+            use_obj_id);
 
     if( collapsed >= 0 )
         return collapsed;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPHELDU, 8 + 2 * width, &b) < 0 )
-        return -1;
-    p2(&b, obj_id);
-    p2(&b, slot);
-    out_p_com(&b, width, component_id);
-    p2(&b, use_obj_id);
-    p2(&b, use_slot);
-    out_p_com(&b, width, use_component_id);
-    return 1 + (int)b.position;
+    a.obj = obj_id;
+    a.sub = slot;
+    a.combined_id = component_id;
+    a.selected_obj = use_obj_id;
+    a.selected_sub = use_slot;
+    a.selected_combined_id = use_component_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_OPHELDU, &a);
 }
 
 int
@@ -751,8 +955,8 @@ net_out_inv_button(
 }
 
 /* Jagex alt byte-order writers used by the rev-230 IfButtonD frame.
- * Naming matches rsareabuf / RSProt: alt1 = LE, alt2 = BE+128, alt3 = LE+128.
- * Mask every byte: Java writes `(byte)(n + 128)` and rsareabuf's put truncates;
+ * Naming follows RSProt's Kotlin: alt1 = LE, alt2 = BE+128, alt3 = LE+128.
+ * Mask every byte: Java writes `(byte)(n + 128)` and rsprot_buf's put truncates;
  * RSCache_BufferP1 asserts value < 256 without accepting (v+128) >= 256. */
 /* p4Alt2: [v>>8, v, v>>24, v>>16]. */
 /* p4Alt3: [v>>16, v>>24, v, v>>8]. */
@@ -784,19 +988,18 @@ out_if_buttont(
     int selected_sub,
     int selected_obj)
 {
-    struct RSCache_Buffer b;
+    struct ProtoOutArgs a = { 0 };
 
-    if( !rev || rev->packetout_code(PKTOUT_NAME_IF_BUTTONT) < 0 )
+    assert(rev);
+    if( !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_BUTTONT) )
         return -1;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONT, 16, &b) < 0 )
-        return -1;
-    p4(&b, target_com);
-    out_p2_alt2(&b, selected_sub);
-    out_p2_alt3(&b, target_obj);
-    out_p2_alt1(&b, target_sub);
-    out_p2_alt2(&b, selected_obj);
-    out_p4_alt2(&b, selected_com);
-    return 1 + (int)b.position;
+    a.target_combined_id = target_com;
+    a.target_sub = target_sub & 0xffff;
+    a.target_obj = out_obj(target_obj);
+    a.selected_combined_id = selected_com;
+    a.selected_sub = selected_sub & 0xffff;
+    a.selected_obj = out_obj(selected_obj);
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONT, &a);
 }
 
 int
@@ -813,36 +1016,20 @@ net_out_inv_buttond(
     int dst_slot,
     int mode)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
+    /* IfButtonDDecoder: the drag's two endpoints, each component + sub + obj
+     * (selected = the dragged-from end). LostCity's INV_BUTTOND names one
+     * component, the two slots and the drag mode. */
+    struct ProtoOutArgs a = { 0 };
 
-    /* Rev-230: ClientProt 48 shape — both endpoints with item ids (16 bytes).
-     * Encodings from the deob class108.method3759 / class617 writers. */
-    if( width == 4 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_INV_BUTTOND, 16, &b) < 0 )
-            return -1;
-        out_p4_alt1(&b, src_com);       /* method13150: p4 LE */
-        out_p2_alt1(&b, src_obj);       /* method13170: p2 LE */
-        out_p2_alt3(&b, src_slot);      /* method13196: p2 LE+128 */
-        p4(&b, dst_com);                /* method13396: p4 BE */
-        out_p2_alt2(&b, dst_obj);       /* method13174: p2 BE+128 */
-        out_p2_alt2(&b, dst_slot);      /* method13174 */
-        (void)mode;
-        return 1 + (int)b.position;
-    }
-
-    /* Classic 2004 INV_BUTTOND: single component + mode byte. */
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_INV_BUTTOND, 5 + width, &b) < 0 )
-        return -1;
-    out_p_com(&b, width, src_com);
-    p2(&b, src_slot);
-    p2(&b, dst_slot);
-    p1(&b, mode);
-    (void)src_obj;
-    (void)dst_com;
-    (void)dst_obj;
-    return 1 + (int)b.position;
+    a.selected_combined_id = src_com;
+    a.selected_obj = out_obj(src_obj);
+    a.selected_sub = src_slot & 0xffff;
+    a.target_combined_id = dst_com;
+    a.target_obj = out_obj(dst_obj);
+    a.target_sub = dst_slot & 0xffff;
+    a.combined_id = src_com;
+    a.mode = mode;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_INV_BUTTOND, &a);
 }
 
 /* -- world entity ops --------------------------------------------------- */
@@ -858,61 +1045,36 @@ out_xz_id(
     int abs_z,
     int id)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, out_name, 8, &b) < 0 )
-            return -1;
-        if( out_name >= PKTOUT_NAME_OPLOC1 && out_name <= PKTOUT_NAME_OPLOC5 )
-        {
-            switch( out_name - PKTOUT_NAME_OPLOC1 + 1 )
-            {
-            case 1:
-                out_p2_alt2(&b, abs_z); out_p2_alt1(&b, abs_x);
-                out_p1_alt1(&b, 0); out_p1_alt1(&b, 0); p2(&b, id); break;
-            case 2:
-                out_p2_alt3(&b, abs_z); out_p2_alt3(&b, id); p2(&b, abs_x);
-                out_p1_alt2(&b, 0); p1(&b, 0); break;
-            case 3:
-                out_p2_alt2(&b, id); out_p1_alt3(&b, 0); p1(&b, 0);
-                out_p2_alt3(&b, abs_z); out_p2_alt2(&b, abs_x); break;
-            case 4:
-                out_p1_alt1(&b, 0); out_p2_alt1(&b, abs_x); out_p2_alt3(&b, id);
-                out_p1_alt2(&b, 0); p2(&b, abs_z); break;
-            default:
-                out_p2_alt3(&b, abs_z); out_p2_alt1(&b, abs_x);
-                out_p1_alt1(&b, 0); out_p1_alt2(&b, 0); p2(&b, id); break;
-            }
-        }
-        else
-        {
-            switch( out_name - PKTOUT_NAME_OPOBJ1 + 1 )
-            {
-            case 1:
-                out_p2_alt2(&b, id); out_p1_alt3(&b, 0); out_p2_alt2(&b, abs_z);
-                out_p1_alt3(&b, 0); p2(&b, abs_x); break;
-            case 2:
-                out_p1_alt1(&b, 0); out_p1_alt3(&b, 0); p2(&b, abs_z);
-                out_p2_alt1(&b, id); out_p2_alt3(&b, abs_x); break;
-            case 3:
-                out_p1_alt1(&b, 0); out_p2_alt1(&b, abs_x); out_p2_alt3(&b, id);
-                out_p1_alt1(&b, 0); out_p2_alt2(&b, abs_z); break;
-            case 4:
-                out_p1_alt3(&b, 0); p2(&b, id); p2(&b, abs_x);
-                out_p2_alt1(&b, abs_z); out_p1_alt2(&b, 0); break;
-            default:
-                out_p1_alt2(&b, 0); out_p2_alt2(&b, abs_x); p2(&b, id);
-                out_p2_alt3(&b, abs_z); out_p1_alt1(&b, 0); break;
-            }
-        }
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, out_name, 6, &b) < 0 )
-        return -1;
-    p2(&b, abs_x);
-    p2(&b, abs_z);
-    p2(&b, id);
-    return 1 + (int)b.position;
+    /* No sub-op and no control key, as the client has always sent. */
+    struct ProtoOutArgs a = { 0 };
+
+    a.x = abs_x;
+    a.z = abs_z;
+    a.id = id;
+    return proto_encode(rev, random_out, buf, cap, out_name, &a);
+}
+
+/*
+ * The OSRS targeted ops (OPLOCT, OPOBJT, OPNPCT, OPPLAYERT): what is clicked,
+ * and the selected component -- a spell (no sub, no obj: 0xffff each) or the
+ * carried item of a use-on, which travels as the same T packet.
+ */
+static int
+out_proto_t(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int out_name,
+    struct ProtoOutArgs* a,
+    int selected_com,
+    int selected_sub,
+    int selected_obj)
+{
+    a->selected_combined_id = selected_com;
+    a->selected_sub = selected_sub & 0xffff;
+    a->selected_obj = out_obj(selected_obj);
+    return proto_encode(rev, random_out, buf, cap, out_name, a);
 }
 
 int
@@ -943,33 +1105,13 @@ net_out_oploct(
     int loc_id,
     int spell_component_id)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPLOCT, 15, &b) < 0 )
-            return -1;
-        out_p1_alt2(&b, 0);
-        out_p2_alt2(&b, 0xffff);
-        out_p2_alt1(&b, loc_id);
-        out_p4_alt1(&b, spell_component_id);
-        out_p2_alt3(&b, abs_z);
-        out_p2_alt1(&b, abs_x);
-        out_p2_alt1(&b, 0xffff);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPLOCT, 6 + width, &b) < 0 )
-        return -1;
-    p2(&b, abs_x);
-    p2(&b, abs_z);
-    p2(&b, loc_id);
-    /* The spell IS the identity of a targeted cast — `[apnpct,magic:<spell>]`
-     * is keyed by this component and nothing else — so it goes on the wire at
-     * the revision's full component width. Written as `p2` it truncated to the
-     * child index, and every interface's child 11 arrived looking like Wind
-     * Strike. Same rule and same reason as handle_resume_pausebutton's. */
-    out_p_com(&b, width, spell_component_id);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.x = abs_x;
+    a.z = abs_z;
+    a.id = loc_id;
+    return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPLOCT, &a, spell_component_id,
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -985,29 +1127,16 @@ net_out_oplocu(
     int use_slot,
     int use_component_id)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPLOCT, 15, &b) < 0 )
-            return -1;
-        out_p1_alt2(&b, 0);
-        out_p2_alt2(&b, use_slot);
-        out_p2_alt1(&b, loc_id);
-        out_p4_alt1(&b, use_component_id);
-        out_p2_alt3(&b, abs_z);
-        out_p2_alt1(&b, abs_x);
-        out_p2_alt1(&b, use_obj_id);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPLOCU, 12, &b) < 0 )
-        return -1;
-    p2(&b, abs_x);
-    p2(&b, abs_z);
-    p2(&b, loc_id);
-    p2(&b, use_obj_id);
-    p2(&b, use_slot);
-    p2(&b, use_component_id);
-    return 1 + (int)b.position;
+    /* Use-on is its own packet where the revision has one; the OSRS ones send
+     * it as OPLOCT, the selected triple being the carried item. */
+    struct ProtoOutArgs a = { 0 };
+
+    a.x = abs_x;
+    a.z = abs_z;
+    a.id = loc_id;
+    return out_proto_t(rev, random_out, buf, cap,
+                       proto_out_has(rev, PKTOUT_NAME_OPLOCU) ? PKTOUT_NAME_OPLOCU : PKTOUT_NAME_OPLOCT, &a,
+                       use_component_id, use_slot, use_obj_id);
 }
 
 static int
@@ -1019,31 +1148,10 @@ out_slot2(
     int out_name,
     int slot)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 &&
-        out_name >= PKTOUT_NAME_OPNPC1 && out_name <= PKTOUT_NAME_OPNPC5 )
-    {
-        if( out_begin(rev, random_out, buf, cap, out_name, 4, &b) < 0 )
-            return -1;
-        switch( out_name - PKTOUT_NAME_OPNPC1 + 1 )
-        {
-        case 1:
-            out_p2_alt1(&b, slot); out_p1_alt2(&b, 0); out_p1_alt3(&b, 0); break;
-        case 2:
-            out_p2_alt3(&b, slot); out_p1_alt2(&b, 0); out_p1_alt3(&b, 0); break;
-        case 3:
-            out_p1_alt2(&b, 0); out_p1_alt3(&b, 0); out_p2_alt2(&b, slot); break;
-        case 4:
-            out_p1_alt1(&b, 0); p2(&b, slot); out_p1_alt2(&b, 0); break;
-        default:
-            out_p1_alt1(&b, 0); out_p1_alt2(&b, 0); out_p2_alt2(&b, slot); break;
-        }
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, out_name, 2, &b) < 0 )
-        return -1;
-    p2(&b, slot);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.index = slot;
+    return proto_encode(rev, random_out, buf, cap, out_name, &a);
 }
 
 int
@@ -1060,6 +1168,57 @@ net_out_opnpc(
     return out_slot2(rev, random_out, buf, cap, PKTOUT_NAME_OPNPC1 + (op_num - 1), npc_slot);
 }
 
+/* A world entity's (a boat hull's) op 1..5, by its index (OPWORLDENTITY1..5:
+ * RSProx index 4128, rev 238). */
+int
+net_out_opworldentity(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int op_num,
+    int index)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    assert(op_num >= 1);
+    assert(op_num <= 5);
+    a.index = index;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_OPWORLDENTITY1 + (op_num - 1), &a);
+}
+
+/* Examine an npc (OPNPC6): its TYPE, not its slot. The server answers with
+ * MESSAGE_GAME 28. */
+int
+net_out_opnpc6(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int npc_type)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.id = npc_type;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_OPNPC6, &a);
+}
+
+/* Examine a loc (OPLOC6; OPLOC6_V2's three-byte id at 242). The server
+ * answers with MESSAGE_GAME 29. */
+int
+net_out_oploc6(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int loc_id)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    a.id = loc_id;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_OPLOC6, &a);
+}
+
 int
 net_out_opnpct(
     struct GameProtoRevTable const* rev,
@@ -1069,29 +1228,11 @@ net_out_opnpct(
     int npc_slot,
     int spell_component_id)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPNPCT, 11, &b) < 0 )
-            return -1;
-        out_p1_alt2(&b, 0);
-        p2(&b, 0xffff);
-        out_p2_alt2(&b, npc_slot);
-        p2(&b, 0xffff);
-        p4(&b, spell_component_id);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPNPCT, 2 + width, &b) < 0 )
-        return -1;
-    p2(&b, npc_slot);
-    /* The spell IS the identity of a targeted cast — `[apnpct,magic:<spell>]`
-     * is keyed by this component and nothing else — so it goes on the wire at
-     * the revision's full component width. Written as `p2` it truncated to the
-     * child index, and every interface's child 11 arrived looking like Wind
-     * Strike. Same rule and same reason as handle_resume_pausebutton's. */
-    out_p_com(&b, width, spell_component_id);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.index = npc_slot;
+    return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPNPCT, &a, spell_component_id,
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -1105,25 +1246,14 @@ net_out_opnpcu(
     int use_slot,
     int use_component_id)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPNPCT, 11, &b) < 0 )
-            return -1;
-        out_p1_alt2(&b, 0);
-        p2(&b, use_slot);
-        out_p2_alt2(&b, npc_slot);
-        p2(&b, use_obj_id);
-        p4(&b, use_component_id);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPNPCU, 8, &b) < 0 )
-        return -1;
-    p2(&b, npc_slot);
-    p2(&b, use_obj_id);
-    p2(&b, use_slot);
-    p2(&b, use_component_id);
-    return 1 + (int)b.position;
+    /* Use-on is its own packet where the revision has one; the OSRS ones send
+     * it as OPNPCT, the selected triple being the carried item. */
+    struct ProtoOutArgs a = { 0 };
+
+    a.index = npc_slot;
+    return out_proto_t(rev, random_out, buf, cap,
+                       proto_out_has(rev, PKTOUT_NAME_OPNPCU) ? PKTOUT_NAME_OPNPCU : PKTOUT_NAME_OPNPCT, &a,
+                       use_component_id, use_slot, use_obj_id);
 }
 
 int
@@ -1154,33 +1284,13 @@ net_out_opobjt(
     int obj_id,
     int spell_component_id)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPOBJT, 15, &b) < 0 )
-            return -1;
-        out_p2_alt1(&b, 0xffff);
-        out_p2_alt2(&b, obj_id);
-        p2(&b, abs_x);
-        out_p4_alt2(&b, spell_component_id);
-        p1(&b, 0);
-        out_p2_alt1(&b, 0xffff);
-        p2(&b, abs_z);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPOBJT, 6 + width, &b) < 0 )
-        return -1;
-    p2(&b, abs_x);
-    p2(&b, abs_z);
-    p2(&b, obj_id);
-    /* The spell IS the identity of a targeted cast — `[apnpct,magic:<spell>]`
-     * is keyed by this component and nothing else — so it goes on the wire at
-     * the revision's full component width. Written as `p2` it truncated to the
-     * child index, and every interface's child 11 arrived looking like Wind
-     * Strike. Same rule and same reason as handle_resume_pausebutton's. */
-    out_p_com(&b, width, spell_component_id);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.x = abs_x;
+    a.z = abs_z;
+    a.id = obj_id;
+    return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPOBJT, &a, spell_component_id,
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -1196,29 +1306,16 @@ net_out_opobju(
     int use_slot,
     int use_component_id)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPOBJT, 15, &b) < 0 )
-            return -1;
-        out_p2_alt1(&b, use_obj_id);
-        out_p2_alt2(&b, obj_id);
-        p2(&b, abs_x);
-        out_p4_alt2(&b, use_component_id);
-        p1(&b, 0);
-        out_p2_alt1(&b, use_slot);
-        p2(&b, abs_z);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPOBJU, 12, &b) < 0 )
-        return -1;
-    p2(&b, abs_x);
-    p2(&b, abs_z);
-    p2(&b, obj_id);
-    p2(&b, use_obj_id);
-    p2(&b, use_slot);
-    p2(&b, use_component_id);
-    return 1 + (int)b.position;
+    /* Use-on is its own packet where the revision has one; the OSRS ones send
+     * it as OPOBJT, the selected triple being the carried item. */
+    struct ProtoOutArgs a = { 0 };
+
+    a.x = abs_x;
+    a.z = abs_z;
+    a.id = obj_id;
+    return out_proto_t(rev, random_out, buf, cap,
+                       proto_out_has(rev, PKTOUT_NAME_OPOBJU) ? PKTOUT_NAME_OPOBJU : PKTOUT_NAME_OPOBJT, &a,
+                       use_component_id, use_slot, use_obj_id);
 }
 
 int
@@ -1230,26 +1327,15 @@ net_out_opplayer(
     int op_num,
     int player_slot)
 {
-    struct RSCache_Buffer b;
+    /* Not consecutive: OPPLAYER6..8 were named after OPPLAYERT. */
+    static int const k_names[8] = {
+        PKTOUT_NAME_OPPLAYER1, PKTOUT_NAME_OPPLAYER2, PKTOUT_NAME_OPPLAYER3, PKTOUT_NAME_OPPLAYER4,
+        PKTOUT_NAME_OPPLAYER5, PKTOUT_NAME_OPPLAYER6, PKTOUT_NAME_OPPLAYER7, PKTOUT_NAME_OPPLAYER8,
+    };
 
-    if( op_num < 1 || op_num > 5 )
+    if( op_num < 1 || op_num > 8 )
         return -1;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        int out_name = PKTOUT_NAME_OPPLAYER1 + (op_num - 1);
-        if( out_begin(rev, random_out, buf, cap, out_name, 3, &b) < 0 )
-            return -1;
-        switch( op_num )
-        {
-        case 1: out_p1_alt3(&b, 0); out_p2_alt1(&b, player_slot); break;
-        case 2: out_p2_alt1(&b, player_slot); out_p1_alt2(&b, 0); break;
-        case 3: out_p1_alt2(&b, 0); out_p2_alt3(&b, player_slot); break;
-        case 4: p2(&b, player_slot); p1(&b, 0); break;
-        default: out_p1_alt3(&b, 0); p2(&b, player_slot); break;
-        }
-        return 1 + (int)b.position;
-    }
-    return out_slot2(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYER1 + (op_num - 1), player_slot);
+    return out_slot2(rev, random_out, buf, cap, k_names[op_num - 1], player_slot);
 }
 
 int
@@ -1261,29 +1347,11 @@ net_out_opplayert(
     int player_slot,
     int spell_component_id)
 {
-    struct RSCache_Buffer b;
-    int width = (rev && rev->component_id_bytes > 0) ? rev->component_id_bytes : 2;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYERT, 11, &b) < 0 )
-            return -1;
-        out_p2_alt2(&b, 0xffff);
-        out_p1_alt1(&b, 0);
-        out_p2_alt3(&b, 0xffff);
-        out_p4_alt2(&b, spell_component_id);
-        p2(&b, player_slot);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYERT, 2 + width, &b) < 0 )
-        return -1;
-    p2(&b, player_slot);
-    /* The spell IS the identity of a targeted cast — `[apnpct,magic:<spell>]`
-     * is keyed by this component and nothing else — so it goes on the wire at
-     * the revision's full component width. Written as `p2` it truncated to the
-     * child index, and every interface's child 11 arrived looking like Wind
-     * Strike. Same rule and same reason as handle_resume_pausebutton's. */
-    out_p_com(&b, width, spell_component_id);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.index = player_slot;
+    return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYERT, &a, spell_component_id,
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -1297,25 +1365,14 @@ net_out_opplayeru(
     int use_slot,
     int use_component_id)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYERT, 11, &b) < 0 )
-            return -1;
-        out_p2_alt2(&b, use_slot);
-        out_p1_alt1(&b, 0);
-        out_p2_alt3(&b, use_obj_id);
-        out_p4_alt2(&b, use_component_id);
-        p2(&b, player_slot);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYERU, 8, &b) < 0 )
-        return -1;
-    p2(&b, player_slot);
-    p2(&b, use_obj_id);
-    p2(&b, use_slot);
-    p2(&b, use_component_id);
-    return 1 + (int)b.position;
+    /* Use-on is its own packet where the revision has one; the OSRS ones send
+     * it as OPPLAYERT, the selected triple being the carried item. */
+    struct ProtoOutArgs a = { 0 };
+
+    a.index = player_slot;
+    return out_proto_t(rev, random_out, buf, cap,
+                       proto_out_has(rev, PKTOUT_NAME_OPPLAYERU) ? PKTOUT_NAME_OPPLAYERU : PKTOUT_NAME_OPPLAYERT, &a,
+                       use_component_id, use_slot, use_obj_id);
 }
 
 /* -- chat / social ------------------------------------------------------ */
@@ -1326,23 +1383,39 @@ net_out_message_public(
     struct Isaac* random_out,
     uint8_t* buf,
     int cap,
-    char const* text)
+    char const* text,
+    int colour_effect)
 {
-    /* MESSAGE_PUBLIC: var-u8 length, body = colour(0) effect(0) wordpacked. */
-    struct RSCache_Buffer b;
-    int len_pos;
-    int start;
+    uint8_t packed[256];
+    struct ProtoOutArgs a = { 0 };
+    int packed_len;
+
     assert(text);
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PUBLIC, 7, &b) < 0 )
-        return -1;
-    p1(&b, 0); /* length placeholder */
-    len_pos = (int)b.position - 1;
-    start = (int)b.position;
-    p1(&b, 0); /* colour */
-    p1(&b, 0); /* effect */
-    wordpack_pack(&b, text);
-    buf[1 + len_pos] = (uint8_t)((int)b.position - start);
-    return 1 + (int)b.position;
+    assert(rev->chat_pack);
+    packed_len = rev->chat_pack(packed, (int)sizeof(packed), text);
+    if( rev->revision == GAMEPROTO_REVISION_OSRS )
+    {
+        /* MessagePublic: type 0 (a plain line; the deob's CHAT_SENDPUBLIC
+         * pops it), colour, effect, the text. No pattern (colours 13-20) and
+         * no clan type (type 3) are sent from here. */
+        a.type = 0;
+        a.colour = (colour_effect >> 8) & 0xff;
+        a.effect = colour_effect & 0xff;
+        a.huffman = packed;
+        a.huffman_length = packed_len;
+        return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PUBLIC, &a);
+    }
+    {
+        /* LostCity: colour, effect and the text as the layout's `copy`. */
+        uint8_t body[2 + sizeof(packed)];
+
+        body[0] = (uint8_t)((colour_effect >> 8) & 0xff);
+        body[1] = (uint8_t)(colour_effect & 0xff);
+        memcpy(body + 2, packed, (size_t)packed_len);
+        a.copy = body;
+        a.copy_length = 2 + packed_len;
+        return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PUBLIC, &a);
+    }
 }
 
 int
@@ -1354,36 +1427,28 @@ net_out_message_private(
     int64_t to_name37,
     char const* text)
 {
-    /* 239 uses var-u16 + NUL recipient; classic uses var-u8 + name37. */
-    struct RSCache_Buffer b;
-    int len_pos;
-    int start;
+    uint8_t packed[256];
+    struct ProtoOutArgs a = { 0 };
+    int packed_len;
+
     assert(text);
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PRIVATE, 12, &b) < 0 )
-        return -1;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
+    assert(rev->chat_pack);
+    packed_len = rev->chat_pack(packed, (int)sizeof(packed), text);
+    if( rev->revision == GAMEPROTO_REVISION_OSRS )
     {
+        /* MessagePrivate: the recipient's display name, then the text. */
         char name[16];
-        p2(&b, 0);
-        len_pos = (int)b.position - 2;
-        start = (int)b.position;
+
         base37tostr((uint64_t)to_name37, name, (int)sizeof(name));
-        pjstr(&b, name, RSCACHE_JSTR_TERMINATOR_NULL);
-        wordpack_pack(&b, text);
-        {
-            int payload_len = (int)b.position - start;
-            buf[1 + len_pos] = (uint8_t)(payload_len >> 8);
-            buf[1 + len_pos + 1] = (uint8_t)payload_len;
-        }
-        return 1 + (int)b.position;
+        a.name = name;
+        a.huffman = packed;
+        a.huffman_length = packed_len;
+        return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PRIVATE, &a);
     }
-    p1(&b, 0); /* length placeholder */
-    len_pos = (int)b.position - 1;
-    start = (int)b.position;
-    out_p8(&b, to_name37);
-    wordpack_pack(&b, text);
-    buf[1 + len_pos] = (uint8_t)((int)b.position - start);
-    return 1 + (int)b.position;
+    a.name37 = to_name37;
+    a.copy = packed;
+    a.copy_length = packed_len;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PRIVATE, &a);
 }
 
 int
@@ -1394,23 +1459,15 @@ net_out_client_cheat(
     int cap,
     char const* text)
 {
-    /* var-u8 length, body = jstr (newline-terminated) without "::". */
-    struct RSCache_Buffer b;
-    int len_pos;
-    int start;
+    /* The command without "::": a jstr at the OSRS revisions, newline-ended
+     * bytes at the LostCity ones. */
+    struct ProtoOutArgs a = { 0 };
+
     assert(text);
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_CLIENT_CHEAT, (int)strlen(text) + 3, &b) < 0 )
-        return -1;
-    p1(&b, 0); /* length placeholder */
-    len_pos = (int)b.position - 1;
-    start = (int)b.position;
-    pjstr(
-        &b,
-        text,
-        rev->revision == GAMEPROTO_REVISION_OSRS239 ? RSCACHE_JSTR_TERMINATOR_NULL
-                                                    : RSCACHE_JSTR_TERMINATOR_NEWLINE);
-    buf[1 + len_pos] = (uint8_t)((int)b.position - start);
-    return 1 + (int)b.position;
+    a.command = text;
+    a.copy = (uint8_t const*)text;
+    a.copy_length = (int32_t)strlen(text);
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_CLIENT_CHEAT, &a);
 }
 
 int
@@ -1423,13 +1480,12 @@ net_out_chat_setmode(
     int private_mode,
     int trade_mode)
 {
-    struct RSCache_Buffer b;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_CHAT_SETMODE, 3, &b) < 0 )
-        return -1;
-    p1(&b, public_mode);
-    p1(&b, private_mode);
-    p1(&b, trade_mode);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.public_chat_filter = public_mode;
+    a.private_chat_filter = private_mode;
+    a.trade_chat_filter = trade_mode;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_CHAT_SETMODE, &a);
 }
 
 static int
@@ -1441,24 +1497,15 @@ out_name37(
     int out_name,
     int64_t name37)
 {
-    struct RSCache_Buffer b;
-    if( rev->revision == GAMEPROTO_REVISION_OSRS239 )
-    {
-        char name[16];
-        int body_len;
+    /* Friend/ignore add/del: a name at the OSRS revisions, its name37 at the
+     * LostCity ones. */
+    struct ProtoOutArgs a = { 0 };
+    char name[16];
 
-        base37tostr((uint64_t)name37, name, (int)sizeof(name));
-        body_len = (int)strlen(name) + 1;
-        if( out_begin(rev, random_out, buf, cap, out_name, body_len + 1, &b) < 0 )
-            return -1;
-        p1(&b, body_len);
-        pjstr(&b, name, RSCACHE_JSTR_TERMINATOR_NULL);
-        return 1 + (int)b.position;
-    }
-    if( out_begin(rev, random_out, buf, cap, out_name, 8, &b) < 0 )
-        return -1;
-    out_p8(&b, name37);
-    return 1 + (int)b.position;
+    base37tostr((uint64_t)name37, name, (int)sizeof(name));
+    a.name = name;
+    a.name37 = name37;
+    return proto_encode(rev, random_out, buf, cap, out_name, &a);
 }
 
 int
@@ -1515,16 +1562,46 @@ net_out_report_abuse(
     int reason,
     int moderator_mute)
 {
-    struct RSCache_Buffer b;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_REPORT_ABUSE, 10, &b) < 0 )
-        return -1;
-    out_p8(&b, name37);
-    p1(&b, reason);
-    p1(&b, moderator_mute ? 1 : 0);
-    return 1 + (int)b.position;
+    struct ProtoOutArgs a = { 0 };
+
+    a.name37 = name37;
+    a.reason = reason;
+    a.mute = moderator_mute ? 1 : 0;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_REPORT_ABUSE, &a);
 }
 
 /* -- misc --------------------------------------------------------------- */
+
+int
+net_out_rebuild_getmaps(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int count,
+    int32_t const* kind,
+    int32_t const* map_x,
+    int32_t const* map_z)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    assert(count >= 0);
+    assert(count <= PROTO_OUT_MAP_FILES_MAX);
+    if( count > 0 )
+    {
+        assert(kind);
+        assert(map_x);
+        assert(map_z);
+    }
+    a.count = count;
+    for( int i = 0; i < count; i++ )
+    {
+        a.kind[i] = kind[i];
+        a.map_x[i] = map_x[i];
+        a.map_z[i] = map_z[i];
+    }
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_REBUILD_GETMAPS, &a);
+}
 
 int
 net_out_idk_savedesign(
@@ -1536,15 +1613,14 @@ net_out_idk_savedesign(
     int const idkit[7],
     int const colours[5])
 {
-    struct RSCache_Buffer b;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_IDK_SAVEDESIGN, 13, &b) < 0 )
-        return -1;
-    p1(&b, gender);
+    struct ProtoOutArgs a = { 0 };
+
+    a.gender = gender;
     for( int i = 0; i < 7; i++ )
-        p1(&b, idkit[i] < 0 ? 255 : idkit[i]);
+        a.idkit[i] = idkit[i] < 0 ? 255 : idkit[i];
     for( int i = 0; i < 5; i++ )
-        p1(&b, colours[i]);
-    return 1 + (int)b.position;
+        a.colours[i] = colours[i];
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IDK_SAVEDESIGN, &a);
 }
 
 int
@@ -1556,14 +1632,10 @@ net_out_event_tracking(
     uint8_t const* data,
     int len)
 {
-    /* var-u16 length + raw tracking blob (empty stub is valid). */
-    struct RSCache_Buffer b;
-    if( len < 0 )
-        len = 0;
-    if( out_begin(rev, random_out, buf, cap, PKTOUT_NAME_EVENT_TRACKING, 2 + len, &b) < 0 )
-        return -1;
-    p2(&b, len);
-    for( int i = 0; i < len; i++ )
-        p1(&b, data[i]);
-    return 1 + (int)b.position;
+    /* The raw tracking blob (an empty stub is valid). */
+    struct ProtoOutArgs a = { 0 };
+
+    a.copy = data;
+    a.copy_length = len < 0 ? 0 : len;
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_EVENT_TRACKING, &a);
 }

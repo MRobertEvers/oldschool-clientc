@@ -7,8 +7,8 @@ gen_shop_catalog — turn the cached shop wikitext into two reviewable tables.
 
 ## What it writes
 
-    OSRS-Content/osrs239-content/wiki/shop_catalog.csv   one row per stock table
-    OSRS-Content/osrs239-content/wiki/shop_stock.csv     one row per stocked obj
+    OSRS-Content/osrs-content/wiki/shop_catalog.csv   one row per stock table
+    OSRS-Content/osrs-content/wiki/shop_stock.csv     one row per stocked obj
 
 `shop_catalog.csv` is the *behaviour*: the three price multipliers, the owner,
 the location, whether it is members-only, what currency it trades in. Every
@@ -58,7 +58,7 @@ wikilink to a page this pass has not fetched. Both cases are recorded raw
 `wiki_shop_owners.py`'s job, because it needs a second crawl.
 
 **Shop -> cache inv name** is not attempted at all. The osrs239 cache already
-names 1,026 inventories, ~475 of them shops (`configs/all.inv.compack`), and
+names 1,026 inventories, ~475 of them shops (`pack/osrs243/inv.pack`), and
 which one backs which wiki shop is a naming judgement, not a computation —
 `generalshop1` is Lumbridge only because someone checked. That binding lives in
 a hand-reviewed table; this tool only emits the two sides of it.
@@ -75,12 +75,12 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 SHOPS_DIR = os.path.join(CONTENT, "wiki", "shops")
 MANIFEST = os.path.join(CONTENT, "wiki", "shops_manifest.tsv")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 STOCK = os.path.join(CONTENT, "wiki", "shop_stock.csv")
-OBJ_COMPACK = os.path.join(CONTENT, "configs", "all.obj.compack")
+OBJ_COMPACK = os.path.join(CONTENT, "pack", "osrs243", "obj.pack")
 CACHE = os.path.join(REPO, "cache.osrs239")
 DUMP_STATS = os.path.join(REPO, "tools", "dump_stats", "dump_stats")
 DEFAULT_OBJ_CSV = os.path.join(REPO, "obj_stats.csv")

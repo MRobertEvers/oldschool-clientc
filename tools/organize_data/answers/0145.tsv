@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	9106	tiara_astral	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5549	tiara_blood	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5533	tiara_body	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	26801	tiara_catalytic	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5543	tiara_chaos	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5539	tiara_cosmic	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5547	tiara_death	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5535	tiara_earth	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	26804	tiara_elemental	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5537	tiara_fire	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	26788	tiara_gold	skill_crafting	crafting.obj	medium	crafting script and dbrow
+obj	5545	tiara_law	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5529	tiara_mind	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5523	tiara_mould	skill_crafting	crafting.obj	medium	crafting script and dbrow
+obj	5541	tiara_nature	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	5551	tiara_soul	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	5531	tiara_water	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	22121	tiara_wrath	skill_runecraft	runecraft.obj	high	runecraft script and dbrow
+obj	8837	timberbeam	minigames/game_mortton	mortton.obj	medium	mortton script; razmire shop
+obj	6674	tiny_net	quests/quest_currentaffairs	currentaffairs.obj	medium	single script folder
+obj	13644	tithe_reward_feet_male	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	13645	tithe_reward_feet_female	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	13646	tithe_reward_hat_male	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	1113	rune_chainbody	skill_combat	melee/chainbodies.obj	high	lostcity name skill_combat chainbodies
+obj	13647	tithe_reward_hat_female	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	21254	tithe_reward_hat_female_dummy	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	21253	tithe_reward_hat_male_dummy	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	13640	tithe_reward_legs_male	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	13641	tithe_reward_legs_female	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	13642	tithe_reward_torso_male	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	13643	tithe_reward_torso_female	minigames/minigame_tithe_farm	tithe_farm.obj	medium	tithe shop dbrows
+obj	31119	tlati_dummy_book_1	areas/area_tlati	tlati.obj	medium	stem tlati_
+obj	31120	tlati_dummy_book_2	areas/area_tlati	tlati.obj	medium	stem tlati_
+obj	27223	toa_akkha_ashes	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+npc	2616	canafis_man4	areas/area_canifis	canafis_citizen.npc	high	family canafis_man; placed canifis
+obj	27370	toa_amascut_mask	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27221	toa_baba_banana	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27302	toa_book_akkha	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27304	toa_book_baba	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27312	toa_book_icthlarin	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27306	toa_book_kephri	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27300	toa_book_lobby	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27310	toa_book_wardens	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27308	toa_book_zebak	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27369	toa_camel_key	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27295	toa_crondis_water_container	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27225	toa_grain	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27296	toa_het_mirror	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27351	toa_honey_locust	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27214	toa_kephri_poo	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27216	toa_loot_poo	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27314	toa_midraidloot_bag	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27297	toa_path_apmeken_potion	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27377	toa_pet_morph_akkha	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27378	toa_pet_morph_baba	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27379	toa_pet_morph_kephri	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27381	toa_pet_morph_wardens	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27380	toa_pet_morph_zebak	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27293	toa_rune_cache	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27368	toa_scarab_egg	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27323	toa_supply_heal_overtime_2	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27325	toa_supply_heal_overtime_1	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27335	toa_supply_prayer_overtime_2	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27337	toa_supply_prayer_overtime_1	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27343	toa_supply_stats_2	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27345	toa_supply_stats_1	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	27219	toa_zebak_fang	minigames/minigame_toa	toa.obj	high	stem toa_; toa scripts
+obj	5296	toadflax_seed	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	25730	tob_bandages	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22506	tob_book_bloat	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22504	tob_book_maiden	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22508	tob_book_nylocas	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22510	tob_book_sotetseg	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22514	tob_book_verzik	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22512	tob_book_xarpus	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	25746	tob_hardmode_dust	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	25742	tob_hardmode_kit	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	25744	tob_hardmode_kit_blood	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22517	tob_teleport	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	22475	tob_vampyre_message	minigames/minigame_tob	tob.obj	high	stem tob_; tob scripts
+obj	25966	tobquest_acid	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25965	tobquest_araxyte_eggs	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25968	tobquest_bark	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25962	tobquest_eggs	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25964	tobquest_head	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25963	tobquest_key	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25753	tobquest_lamp	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	25967	tobquest_note	quests/quest_nightatthetheatre	nightatthetheatre.obj	high	stem tobquest_; quest scripts
+obj	4704	tog_bowl	quests/quest_tearsofguthix	tearsofguthix.obj	high	stem tog_; quest script
+obj	4700	tog_sapphire_lantern_empty	quests/quest_tearsofguthix	tearsofguthix.obj	high	stem tog_; quest script
+obj	4701	tog_sapphire_lantern_unlit	quests/quest_tearsofguthix	tearsofguthix.obj	high	stem tog_; quest script
+obj	4702	tog_sapphire_lantern_lit	quests/quest_tearsofguthix	tearsofguthix.obj	high	stem tog_; quest script
+obj	4703	tog_stone	quests/quest_tearsofguthix	tearsofguthix.obj	high	stem tog_; quest script
+obj	10876	tol_bar	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10880	tol_black_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+loc	8084	palm_tree_fullygrown	skill_farming	farming.loc	high	farming patch locs
+obj	25621	tol_black_sack_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10870	tol_glue	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10881	tol_gold_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	25622	tol_gold_sack_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10878	tol_green_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	25619	tol_green_sack_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10873	tol_metal_sheet	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10871	tol_pipe	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10877	tol_plain_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	25618	tol_plain_sack_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10865	tol_player_construction_boots	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10862	tol_player_construction_hardhat	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10863	tol_player_construction_shirt	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10864	tol_player_construction_trousers	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10874	tol_pressure_ball	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10879	tol_red_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	25620	tol_red_sack_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10872	tol_ring	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10867	tol_rivet2	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10868	tol_rivet3	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10869	tol_rivet4	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10866	tol_rivets	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10882	tol_rune_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	25623	tol_rune_sack_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10859	tol_tea	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10861	tol_tea_cup_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	25617	tol_tea_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10860	tol_tea_flask_dummy	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	10875	tol_wheel	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; quest script
+obj	5151	tomato_seed_2	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	5152	tomato_seed_3	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	5153	tomato_seed_4	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	5154	tomato_seed_5	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	5322	tomato_seed	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	30066	tome_of_earth_uncharged	general	tome.obj	medium	tome used by many features
+obj	20716	tome_of_fire_uncharged	general	tome.obj	medium	tome used by many features
+obj	25576	tome_of_water_uncharged	general	tome.obj	medium	tome used by many features
+obj	30966	tonali_portable_teleporter	stay	-	high	nothing points anywhere
+obj	29958	tonameyo_white	stay	-	high	nothing points anywhere
+obj	12432	top_hat	minigames/game_trail	trail.obj	medium	clue reward dbrows
+obj	21123	topaz_bracelet	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	21096	topaz_necklace	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	21087	topaz_ring	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	12434	tophat_monacle	minigames/game_trail	trail.obj	medium	clue reward dbrows
+obj	23348	tormented_kit	minigames/game_trail	trail.obj	medium	clue reward dbrows
+obj	29580	tormented_synapse	bosses/boss_tormented_demons	tormented_demons.obj	medium	tormented demons script
+obj	5304	torstol_seed	skill_farming	farming.obj	medium	farming dbrow; seed
+obj	31253	tortugan_fossil_souvenir	quests/quest_troubledtortugans	troubledtortugans.obj	high	stem tortugan_; quest
+obj	31393	tortugan_scute	quests/quest_troubledtortugans	troubledtortugans.obj	high	stem tortugan_; quest
+obj	31398	tortugan_shield	quests/quest_troubledtortugans	troubledtortugans.obj	high	stem tortugan_; quest
+obj	31254	tortugan_tankard_souvenir	quests/quest_troubledtortugans	troubledtortugans.obj	high	stem tortugan_; quest
+obj	20062	torture_kit	minigames/game_trail	trail.obj	medium	clue reward dbrows
+obj	30303	torva_chest_legacy	stay	-	high	nothing points anywhere
+obj	30302	torva_helm_legacy	stay	-	high	nothing points anywhere
+obj	30304	torva_legs_legacy	stay	-	high	nothing points anywhere
+obj	26903	tote_amulet	quests/quest_templeoftheeye	templeoftheeye.obj	high	stem tote_; quest script
+obj	26904	tote_cup_of_tea_strong	quests/quest_templeoftheeye	templeoftheeye.obj	high	stem tote_; quest script
+obj	26905	tote_incantation	quests/quest_templeoftheeye	templeoftheeye.obj	high	stem tote_; quest script
+obj	21730	tourmaline_core	stay	-	high	nothing points anywhere
+obj	9905	tourtrap_qip_barrel	stay	-	high	nothing points anywhere
+loc	8160	asgarnian_hops_seed_watered	skill_farming	farming.loc	high	farming patch locs
+obj	9904	tourtrap_qip_sailing_book	stay	-	high	nothing points anywhere
+obj	20240	town_crier_coat	minigames/game_trail	trail.obj	medium	clue reward dbrows
+obj	28690	toxic_blowpipe_ornament_kit	stay	-	high	nothing points anywhere
+obj	10354	trail_amulet_of_glory_4	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10356	trail_amulet_of_glory_3	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10358	trail_amulet_of_glory_2	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10360	trail_amulet_of_glory_1	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10362	trail_amulet_of_glory	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	11964	trail_amulet_of_glory_6	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	11966	trail_amulet_of_glory_5	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10366	trail_amulet_of_magic	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10364	trail_amulet_of_strength	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	12508	trail_armadyl_chest	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	12500	trail_bandos_chest	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10322	trail_bob_shirt_black	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10318	trail_bob_shirt_blue	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10320	trail_bob_shirt_green	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10324	trail_bob_shirt_purple	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10316	trail_bob_shirt_red	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	12335	trail_briefcase	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	23182	trail_clue_beginner	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10180	trail_clue_easy_emote001	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10181	trail_clue_easy_emote001_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10183	trail_clue_easy_emote002_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10185	trail_clue_easy_emote003_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10187	trail_clue_easy_emote004_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10189	trail_clue_easy_emote005_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10191	trail_clue_easy_emote006_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10193	trail_clue_easy_emote007_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10195	trail_clue_easy_emote008_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10197	trail_clue_easy_emote009_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10199	trail_clue_easy_emote010_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10201	trail_clue_easy_emote011_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10203	trail_clue_easy_emote012_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10205	trail_clue_easy_emote013_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10207	trail_clue_easy_emote014_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10209	trail_clue_easy_emote015_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10211	trail_clue_easy_emote016_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10213	trail_clue_easy_emote017_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10215	trail_clue_easy_emote018_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10217	trail_clue_easy_emote019_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10219	trail_clue_easy_emote020_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10221	trail_clue_easy_emote021_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10223	trail_clue_easy_emote022_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10225	trail_clue_easy_emote023_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10227	trail_clue_easy_emote024_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10229	trail_clue_easy_emote025_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10231	trail_clue_easy_emote026_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10233	trail_clue_easy_emote027_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7237	trail_clue_easy_map006_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	24773	trail_clue_elite_music001	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7268	trail_clue_hard_anagram001	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7269	trail_clue_hard_anagram001_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7271	trail_clue_hard_anagram002_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7273	trail_clue_hard_anagram003_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19899	trail_clue_hard_cipher001_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19901	trail_clue_hard_cipher002_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19903	trail_clue_hard_cipher003_puzzlebox	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19905	trail_clue_hard_cipher004_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19907	trail_clue_hard_cipher005_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+varp	302	varp_priestperil	quests/quest_priestperil	quest_priestperil.varp	high	priestperil scripts
+obj	19909	trail_clue_hard_cipher006_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19911	trail_clue_hard_cipher007_puzzlebox	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	23171	trail_clue_hard_cipher008_puzzlebox	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	23173	trail_clue_hard_cipher009_puzzlebox	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10235	trail_clue_hard_emote001_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10237	trail_clue_hard_emote002_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10239	trail_clue_hard_emote003_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10241	trail_clue_hard_emote004_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10243	trail_clue_hard_emote005_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10245	trail_clue_hard_emote006_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10247	trail_clue_hard_emote007_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10249	trail_clue_hard_emote008_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+npc	5057	route_vanstrom_vampire_misty	quests/quest_routequest	quest_routequest.npc	high	route stem; lostcity routequest
+obj	10251	trail_clue_hard_emote009_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	10253	trail_clue_hard_emote010_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19863	trail_clue_hard_fairy001_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19865	trail_clue_hard_fairy002_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19867	trail_clue_hard_fairy003_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19869	trail_clue_hard_fairy004_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19871	trail_clue_hard_fairy005_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19873	trail_clue_hard_fairy006_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19875	trail_clue_hard_fairy007_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19877	trail_clue_hard_fairy008_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19879	trail_clue_hard_fairy009_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	19881	trail_clue_hard_fairy010_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7240	trail_clue_hard_map006_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7242	trail_clue_hard_map007_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7244	trail_clue_hard_riddle029_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7246	trail_clue_hard_riddle030_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7257	trail_clue_hard_sextant033_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7259	trail_clue_hard_sextant034_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7261	trail_clue_hard_sextant035_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7263	trail_clue_hard_sextant036_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7265	trail_clue_hard_sextant037_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7267	trail_clue_hard_sextant038_casket	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7275	trail_clue_medium_anagram021_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7277	trail_clue_medium_anagram022_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls
+obj	7279	trail_clue_medium_anagram023_challenge	minigames/game_trail	trail.obj	high	stem trail_; clue scrolls

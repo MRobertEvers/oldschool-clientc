@@ -5,10 +5,23 @@
 #   make -C 3rd/rscache/tools clean
 
 CC      ?= cc
-REPO    := $(abspath ../../..)
-RSCACHE := $(abspath ..)
-THIRD   := $(abspath ../..)
-TOOLS   := $(abspath .)
+# Windows: one spelling of the drive letter. $(abspath) keeps the case the
+# caller's working directory was spelled with (`c:/` from one terminal, `C:/`
+# from the map editor's RUN), every -I below is made of these four, and the
+# objverify signature further down is made of the -I's: the other spelling
+# called every object here stale and rebuilt cachepack. src/makefile does the
+# same to its REPO_ROOT, for the same reason.
+ifeq ($(OS),Windows_NT)
+win_drive_upper = $(or $(strip $(foreach d,a/A b/B c/C d/D e/E f/F g/G h/H i/I j/J k/K l/L m/M \
+	n/N o/O p/P q/Q r/R s/S t/T u/U v/V w/W x/X y/Y z/Z,$(patsubst $(firstword $(subst /, ,$d)):/%,$(lastword \
+	$(subst /, ,$d)):/%,$(filter $(firstword $(subst /, ,$d)):/%,$1)))),$1)
+else
+win_drive_upper = $1
+endif
+REPO    := $(call win_drive_upper,$(abspath ../../..))
+RSCACHE := $(call win_drive_upper,$(abspath ..))
+THIRD   := $(call win_drive_upper,$(abspath ../..))
+TOOLS   := $(call win_drive_upper,$(abspath .))
 
 INCLUDES := -I$(RSCACHE)/include -I$(RSCACHE)/src -I$(RSCACHE) \
 	-I$(THIRD)/bmp -I$(THIRD)/bzip -I$(THIRD)/miniz -I$(THIRD)/xteas -I$(THIRD)/ini \
@@ -24,6 +37,43 @@ INCLUDES := -I$(RSCACHE)/include -I$(RSCACHE)/src -I$(RSCACHE) \
 CFLAGS  ?= -std=c11 -g -O3 -Wall -Wextra -Wno-unused-parameter -Wno-pointer-sign
 CFLAGS  += $(INCLUDES)
 DEP_CFLAGS := -std=c11 -O3 -g -w $(INCLUDES)
+
+# glibc under -std=c11 hides POSIX (strdup, getline, fdopen, ...). An undeclared
+# strdup is implicitly `int`, truncates the pointer, and cachepack segfaults on
+# its first lane name. macOS exposes them regardless; src/platform/platform.mk
+# gives the client the same flag on Linux. Appended, so `make CFLAGS=...` keeps it.
+#
+# Windows sets $(OS) itself, so it is told apart without a shell: every
+# $(shell) here is a sh.exe started at parse time, 0.1-0.2 s each on Windows,
+# and every build that makes cachepack parses this file.
+ifneq ($(OS),Windows_NT)
+ifeq ($(shell uname -s),Linux)
+CFLAGS     += -D_GNU_SOURCE
+DEP_CFLAGS += -D_GNU_SOURCE
+endif
+endif
+
+# A call with no declaration in scope is an error, not a warning. gcc guesses
+# `int f()` and carries on: a pointer result is truncated, and a changed
+# signature is never checked (cp_revconfig.c called RSCache_EntryKindsFree
+# that way). Appended for the same reason as -D_GNU_SOURCE.
+CFLAGS += -Werror=implicit-function-declaration
+# The packer's read tracking on a linker with no --wrap (macOS): src/makefile
+# passes `-include .../cachepack/cp_track_hook.h` for torirspack's library
+# (cp_prevbuild.h). Empty everywhere else.
+CP_HOOK_CFLAGS ?=
+CFLAGS += $(CP_HOOK_CFLAGS)
+
+# The linker writes cachepack.exe on Windows. A rule named for `cachepack`
+# finds no such file, relinks on every make, and under the editor's RUN
+# (src/maped/live-editor.mk, -j2) relinks while the other branch runs it,
+# which Windows refuses ("cannot open output file"). The targets the src
+# makefile runs carry the suffix it names them by (CACHEPACK_BIN, CS2_BIN).
+ifeq ($(OS),Windows_NT)
+EXE := .exe
+else
+EXE :=
+endif
 
 # Header dependency tracking. Without it a stale object keeps the struct layout
 # it was compiled against while the rest of the build moves on, and every field
@@ -44,6 +94,19 @@ COMMON_SRCS := \
 
 COMMON_OBJS := $(patsubst $(TOOLS)/common/%.c,$(BUILD)/common_%.o,$(COMMON_SRCS))
 
+# The containers Jagex's packer writes, byte for byte (src/container_exact.h):
+# reference zlib and libbz2, vendored, because miniz and 3rd/bzip compress
+# validly but differently. Not in the unity, so only the tools link them.
+# zlib is built with Z_PREFIX so its symbols cannot meet miniz's zlib names;
+# libbz2 with BZ_NO_STDIO (no FILE* API, nothing a cache writer calls).
+VENDOR_CFLAGS := -std=gnu11 -O3 -g -w -DZ_PREFIX -DBZ_NO_STDIO
+ZLIB_SRCS  := adler32 crc32 deflate trees zutil
+BZIP2_SRCS := blocksort bzlib compress crctable decompress huffman randtable
+EXACT_OBJS := \
+	$(BUILD)/container_exact.o \
+	$(patsubst %,$(BUILD)/zlib_%.o,$(ZLIB_SRCS)) \
+	$(patsubst %,$(BUILD)/bzip2_%.o,$(BZIP2_SRCS))
+
 LIB_OBJS := \
 	$(BUILD)/rscache_unity.o \
 	$(BUILD)/bzip.o \
@@ -51,15 +114,17 @@ LIB_OBJS := \
 	$(BUILD)/miniz.o \
 	$(BUILD)/bmp.o \
 	$(BUILD)/xteas.o \
-	$(BUILD)/ini.o
+	$(BUILD)/ini.o \
+	$(EXACT_OBJS)
 
-.PHONY: all clean find_anims find_named anim_compare port_npc port_lostcity map_port packfile cs2 cachepack fontbake audioprobe poser-gl
+
+.PHONY: all clean find_anims find_named anim_compare port_npc port_lostcity map_port packfile cs2 cachepack fontbake spritebake audioprobe poser-gl
 .DEFAULT_GOAL := all
 
 # poser-gl is not in `all`: it needs SDL2 and an OpenGL 3.3 context, which the
 # other tools do not, and a machine without SDL2 should still build the rest.
 # `make poser-gl` builds it.
-all: find_anims find_named anim_compare port_npc port_lostcity map_port packfile cs2 cachepack fontbake audioprobe
+all: find_anims find_named anim_compare port_npc port_lostcity map_port packfile cs2 cachepack fontbake spritebake audioprobe
 
 find_anims: $(TOOLS)/find_anims/find_anims
 find_named: $(TOOLS)/find_named/find_named
@@ -69,6 +134,7 @@ port_lostcity: $(TOOLS)/port_lostcity/port_lostcity
 map_port: $(TOOLS)/map_port/map_port
 packfile: $(TOOLS)/packfile/packfile
 fontbake: $(TOOLS)/fontbake/fontbake
+spritebake: $(TOOLS)/spritebake/spritebake
 audioprobe: $(TOOLS)/audioprobe/audioprobe
 
 LC_SRCS := \
@@ -92,21 +158,31 @@ PACKFILE_SRCS := \
 CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/main.c \
 	$(TOOLS)/cachepack/cp_text.c \
+	$(TOOLS)/cachepack/cp_exact.c \
+	$(TOOLS)/cachepack/cp_order.c \
+	$(TOOLS)/cachepack/cp_keys.c \
 	$(TOOLS)/cachepack/cp_types.c \
 	$(TOOLS)/cachepack/cp_names.c \
 	$(TOOLS)/cachepack/cp_register.c \
 	$(TOOLS)/cachepack/cp_fields.c \
-	$(TOOLS)/cachepack/cp_membership.c \
 	$(TOOLS)/cachepack/cp_common.c \
+	$(TOOLS)/cachepack/cp_value.c \
 	$(TOOLS)/cachepack/cp_import.c \
 	$(TOOLS)/cachepack/cp_unpack.c \
+	$(TOOLS)/cachepack/cp_organize.c \
 	$(TOOLS)/cachepack/cp_pack.c \
 	$(TOOLS)/cachepack/cp_codec.c \
 	$(TOOLS)/cachepack/cp_binary.c \
+	$(TOOLS)/cachepack/cp_pack_ident.c \
 	$(TOOLS)/cachepack/cp_assets.c \
 	$(TOOLS)/cachepack/cp_walk.c \
 	$(TOOLS)/cachepack/cp_merge.c \
 	$(TOOLS)/cachepack/cp_decode.c \
+	$(TOOLS)/cachepack/cp_sprite.c \
+	$(TOOLS)/cachepack/cp_incremental.c \
+	$(TOOLS)/cachepack/cp_prevbuild.c \
+	$(TOOLS)/cachepack/cp_records.c \
+	$(TOOLS)/cachepack/cp_revconfig.c \
 	$(TOOLS)/cachepack/config/cp_flo.c \
 	$(TOOLS)/cachepack/config/cp_var.c \
 	$(TOOLS)/cachepack/config/cp_small.c \
@@ -142,6 +218,15 @@ $(BUILD)/xteas.o: $(THIRD)/xteas/xteas.c | $(BUILD)
 $(BUILD)/ini.o: $(THIRD)/ini/ini.c | $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
 
+$(BUILD)/container_exact.o: $(RSCACHE)/src/container_exact.c | $(BUILD)
+	$(CC) $(CFLAGS) -DZ_PREFIX -DBZ_NO_STDIO $(DEPFLAGS) -c $< -o $@
+
+$(BUILD)/zlib_%.o: $(THIRD)/zlib/%.c | $(BUILD)
+	$(CC) $(VENDOR_CFLAGS) -c $< -o $@
+
+$(BUILD)/bzip2_%.o: $(THIRD)/bzip2/%.c | $(BUILD)
+	$(CC) $(VENDOR_CFLAGS) -c $< -o $@
+
 $(BUILD)/common_%.o: $(TOOLS)/common/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
 
@@ -175,6 +260,11 @@ $(TOOLS)/port_npc/port_npc: $(TOOLS)/port_npc/main.c $(COMMON_OBJS) $(LIB_OBJS)
 $(TOOLS)/fontbake/fontbake: $(TOOLS)/fontbake/main.c $(COMMON_OBJS) $(LIB_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm -lpthread
 
+# spritebake — fontbake's sibling: cache sprites to compiled-in ARGB arrays.
+# bmp.o already rides in the common objects, for the --sheet contact sheet.
+$(TOOLS)/spritebake/spritebake: $(TOOLS)/spritebake/main.c $(COMMON_OBJS) $(LIB_OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ -lm -lpthread
+
 # audioprobe — the audio tables, read as bytes. See its header for why it exists.
 $(TOOLS)/audioprobe/audioprobe: $(TOOLS)/audioprobe/main.c $(COMMON_OBJS) $(LIB_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm -lpthread
@@ -193,22 +283,58 @@ $(TOOLS)/map_port/map_port: $(TOOLS)/map_port/main.c $(COMMON_OBJS) $(LIB_OBJS)
 $(TOOLS)/packfile/packfile: $(PACKFILE_SRCS)
 	$(CC) $(CFLAGS) -I$(TOOLS)/port_lostcity -o $@ $^
 
-cachepack: $(TOOLS)/cachepack/cachepack
+cachepack: $(TOOLS)/cachepack/cachepack$(EXE)
 
-$(TOOLS)/cachepack/cachepack: $(CACHEPACK_SRCS) $(COMMON_OBJS) $(LIB_OBJS)
-	$(CC) $(CFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -o $@ $^ -lm -lpthread
+# cachepack keys its incremental state on a hash of its own executable
+# (cp_incremental.c, executable_hash), and a PE link stamps the wall clock
+# into the header: a relink of unchanged code was "a new binary", and every
+# editor lane's next build repacked every type (30 s instead of 2). A zero
+# stamp makes two links of the same objects the same bytes (checked
+# 2026-11-10: two links, cmp equal).
+ifeq ($(OS),Windows_NT)
+CACHEPACK_LDFLAGS := -Wl,--no-insert-timestamp
+else
+CACHEPACK_LDFLAGS :=
+endif
+
+$(TOOLS)/cachepack/cachepack$(EXE): $(CACHEPACK_SRCS) $(COMMON_OBJS) $(LIB_OBJS)
+	$(CC) $(CFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -o $@ $^ -lm -lpthread $(CACHEPACK_LDFLAGS)
+
+# cachepack as a library, for a packer that drives cp_revconfig.c from its
+# own main (src/torirspack): every cachepack source but main.c, with the
+# rscache and tool objects, in one archive under $(BUILD).
+CACHEPACK_LIB_SRCS := $(filter-out $(TOOLS)/cachepack/main.c,$(CACHEPACK_SRCS))
+CACHEPACK_LIB_OBJS := $(patsubst $(TOOLS)/%.c,$(BUILD)/cplib/%.o,$(CACHEPACK_LIB_SRCS))
+
+.PHONY: cachepack-lib
+cachepack-lib: $(BUILD)/libcachepack.a
+
+# Header-tracked like every other object here: these were compiled without
+# DEPFLAGS, and the `-include $(BUILD)/*.d` above does not reach cplib/, so a
+# change to cachepack.h (CP_Ctx's layout) left every library object at the old
+# offsets -- torirspack then refused 838 inventory bands as "made with a
+# register that is not the one the cache stores" (2026-12-11).
+$(BUILD)/cplib/%.o: $(TOOLS)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(DEPFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -c -o $@ $<
+
+-include $(CACHEPACK_LIB_OBJS:.o=.d)
+
+$(BUILD)/libcachepack.a: $(CACHEPACK_LIB_OBJS) $(COMMON_OBJS) $(LIB_OBJS)
+	rm -f $@
+	$(AR) rcs $@ $^
 
 clean:
 	rm -rf $(BUILD) $(TOOLS)/find_anims/find_anims $(TOOLS)/find_named/find_named $(TOOLS)/anim_compare/anim_compare $(TOOLS)/port_npc/port_npc \
 		$(TOOLS)/port_lostcity/port_lostcity $(TOOLS)/map_port/map_port $(TOOLS)/packfile/packfile $(TOOLS)/cs2/cs2 \
-		$(TOOLS)/cachepack/cachepack $(TOOLS)/fontbake/fontbake $(TOOLS)/audioprobe/audioprobe \
+		$(TOOLS)/cachepack/cachepack $(TOOLS)/fontbake/fontbake $(TOOLS)/spritebake/spritebake $(TOOLS)/audioprobe/audioprobe \
 		$(TOOLS)/poser-gl-c/poser-gl
 
 # cs2 — the CS2 decompiler/compiler front end. Links the library only; the
 # language layer lives inside the unity TU.
-cs2: $(TOOLS)/cs2/cs2
+cs2: $(TOOLS)/cs2/cs2$(EXE)
 
-$(TOOLS)/cs2/cs2: $(TOOLS)/cs2/main.c $(COMMON_OBJS) $(LIB_OBJS)
+$(TOOLS)/cs2/cs2$(EXE): $(TOOLS)/cs2/main.c $(COMMON_OBJS) $(LIB_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm -lpthread
 
 # poser-gl — the animation editor. SDL2 + OpenGL 3.3 core.
@@ -216,8 +342,14 @@ $(TOOLS)/cs2/cs2: $(TOOLS)/cs2/main.c $(COMMON_OBJS) $(LIB_OBJS)
 # GL entry points are resolved at runtime through SDL_GL_GetProcAddress, so
 # nothing links against a GL library here; on macOS the framework still has to be
 # named for SDL's own use.
+#
+# Asked only by a make that was asked for poser-gl (nothing else here uses SDL,
+# and `all` does not build it): the two sdl2-config runs at parse time were
+# 0.4 s of every `make cachepack` on Windows, where there is none to find.
+ifneq ($(filter poser-gl %/poser-gl,$(MAKECMDGOALS)),)
 SDL2_CFLAGS := $(shell sdl2-config --cflags 2>/dev/null)
 SDL2_LIBS   := $(shell sdl2-config --libs 2>/dev/null)
+endif
 
 POSER_SRCS := \
 	$(TOOLS)/poser-gl-c/main.c \

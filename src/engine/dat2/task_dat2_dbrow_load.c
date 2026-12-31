@@ -1,15 +1,16 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /* DBROW config group (config kind 38). Same shape as the enum load task: read
  * the whole config group through the split-group LRU, find the file whose id is
@@ -31,10 +32,10 @@ struct Task_Dat2DbRowLoad
     struct Dat2Group const* group;
 };
 
-static int
-Task_Dat2DbRowLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2DbRowLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2DbRowLoad* task = (struct Task_Dat2DbRowLoad*)task_base;
     struct RSCache_Dat2ConfigDbRow* row = NULL;
@@ -42,28 +43,26 @@ Task_Dat2DbRowLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS,
-        RSCACHE_DAT2_CONFIG_KIND_DBROW, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_DBROW, task->group);
 
     if( !task->group )
     {
-        fprintf(stderr, "Failed to decode dat2 dbrow config group for row %d\n", task->row_id);
+        TORIRS_ERR("Failed to decode dat2 dbrow config group for row %d\n", task->row_id);
         PT_EXIT(&task->pt);
     }
 
     pos = Dat2Group_IndexOf(task->group, task->row_id);
     if( pos < 0 )
     {
-        fprintf(stderr, "Failed to find dat2 dbrow %d in config group\n", task->row_id);
+        TORIRS_ERR("Failed to find dat2 dbrow %d in config group\n", task->row_id);
         PT_EXIT(&task->pt);
     }
 
-    row = calloc(1, sizeof(*row));
+    row = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*row));
     assert(row);
     row->id = task->row_id;
     RSCache_Dat2ConfigDbRowDecodeInplace(
-        row, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+        row, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
 
     CacheProvider_DbRowAdd(&task->bc->base, task->row_id, row);
 
@@ -73,11 +72,11 @@ Task_Dat2DbRowLoad_Run(
 static void
 Task_Dat2DbRowLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2DbRowLoad_VTable = {
-    .run = Task_Dat2DbRowLoad_Run,
+    .step = Task_Dat2DbRowLoad_Step,
     .free = Task_Dat2DbRowLoad_Free,
 };
 
@@ -95,7 +94,7 @@ CreateTask_Dat2DbRowLoad(
     if( row_id < 0 || CacheProvider_DbRowHas(provider, row_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2DbRowLoad_VTable;
     strcpy(task->task.name, "Dat2DbRowLoad");

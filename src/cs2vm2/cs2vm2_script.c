@@ -1,4 +1,9 @@
+#include "mem/torirs_mem.h"
 #include "cs2vm2_script.h"
+#include "cs2_opcode.h"
+#include "cs2vm2_jit.h"
+#include "cs2vm2_callee.h"
+#include "cs2vm2_str.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -24,7 +29,7 @@ CS2VM2_ScriptAllocSwitches(
     if( count <= 0 )
         return true;
 
-    script->switch_tables = calloc((size_t)count, sizeof(*script->switch_tables));
+    script->switch_tables = ToriMem_Calloc(ToriMem_Script(), (size_t)count, sizeof(*script->switch_tables));
     assert(script->switch_tables);
     script->switch_table_count = count;
     return true;
@@ -46,7 +51,7 @@ CS2VM2_ScriptAllocSwitchCases(
     if( case_count <= 0 )
         return true;
 
-    table->cases = calloc((size_t)case_count, sizeof(*table->cases));
+    table->cases = ToriMem_Calloc(ToriMem_Script(), (size_t)case_count, sizeof(*table->cases));
     assert(table->cases);
     table->case_count = case_count;
     return true;
@@ -58,21 +63,43 @@ CS2VM2_ScriptFree(struct CS2VM2_Script* script)
     if( !script )
         return;
 
+    /* A gosub that remembers this one would run what is freed here
+     * (CS2VM2_ScriptRetire). */
+    assert(!script->remembered);
+    ToriMem_Free(ToriMem_Script(), script->callees);
+    script->callees = NULL;
+    /* First, while the constant strings its debug canary re-hashes exist. */
+    CS2VM2_JitFree(script);
+    if( script->block )
+    {
+        ToriMem_Free(ToriMem_Script(), script->block);
+        memset(script, 0, sizeof(*script));
+        return;
+    }
     if( script->switch_tables )
     {
         for( int i = 0; i < script->switch_table_count; i++ )
-            free(script->switch_tables[i].cases);
-        free(script->switch_tables);
+            ToriMem_Free(ToriMem_Script(), script->switch_tables[i].cases);
+        ToriMem_Free(ToriMem_Script(), script->switch_tables);
     }
-    free(script->signature);
-    free(script->opcodes);
-    free(script->int_operands);
+    ToriMem_Free(ToriMem_Script(), script->signature);
+    ToriMem_Free(ToriMem_Script(), script->opcodes);
+    ToriMem_Free(ToriMem_Script(), script->undefined_wires);
+    ToriMem_Free(ToriMem_Script(), script->int_operands);
+    ToriMem_Free(ToriMem_Script(), script->long_operands);
     if( script->string_operands )
     {
         for( int i = 0; i < script->op_count; i++ )
-            free(script->string_operands[i]);
-        free(script->string_operands);
+            ToriMem_Free(ToriMem_Script(), script->string_operands[i]);
+        ToriMem_Free(ToriMem_Script(), script->string_operands);
     }
+    if( script->string_constants )
+    {
+        for( int i = 0; i < script->op_count; i++ )
+            ToriMem_Free(ToriMem_Script(), script->string_constants[i]);
+        ToriMem_Free(ToriMem_Script(), script->string_constants);
+    }
+    ToriMem_Free(ToriMem_Script(), script->prepared_ops);
     memset(script, 0, sizeof(*script));
 }
 
@@ -91,7 +118,7 @@ CS2VM2_ScriptCopy(
 
     CS2VM2_ScriptInit(dst);
     dst->script_id = src->script_id;
-    dst->rs2_dialect = src->rs2_dialect;
+    dst->dialect = src->dialect;
     dst->local_int_count = src->local_int_count;
     dst->local_string_count = src->local_string_count;
     dst->local_long_count = src->local_long_count;
@@ -115,27 +142,130 @@ CS2VM2_ScriptCopy(
 
     if( src->signature )
     {
-        dst->signature = strdup(src->signature);
+        dst->signature = ToriMem_Strdup(ToriMem_Script(), src->signature);
         assert(dst->signature);
     }
 
-    dst->opcodes = malloc((size_t)src->op_count * sizeof(*dst->opcodes));
+    dst->opcodes = ToriMem_Alloc(ToriMem_Script(), (size_t)src->op_count * sizeof(*dst->opcodes));
     assert(dst->opcodes);
     memcpy(dst->opcodes, src->opcodes, (size_t)src->op_count * sizeof(*dst->opcodes));
 
-    dst->int_operands = malloc((size_t)src->op_count * sizeof(*dst->int_operands));
+    if( src->undefined_wire_count > 0 )
+    {
+        size_t const bytes = (size_t)src->undefined_wire_count * sizeof(*dst->undefined_wires);
+        dst->undefined_wires = ToriMem_Alloc(ToriMem_Script(), bytes);
+        assert(dst->undefined_wires);
+        memcpy(dst->undefined_wires, src->undefined_wires, bytes);
+        dst->undefined_wire_count = src->undefined_wire_count;
+    }
+
+    dst->int_operands = ToriMem_Alloc(ToriMem_Script(), (size_t)src->op_count * sizeof(*dst->int_operands));
     assert(dst->int_operands);
     memcpy(dst->int_operands, src->int_operands, (size_t)src->op_count * sizeof(*dst->int_operands));
 
-    dst->string_operands = calloc((size_t)src->op_count, sizeof(*dst->string_operands));
-    assert(dst->string_operands);
-    for( i = 0; i < src->op_count; i++ )
+    if( src->long_operands )
     {
-        if( !src->string_operands[i] )
-            continue;
-        dst->string_operands[i] = strdup(src->string_operands[i]);
-        assert(dst->string_operands[i]);
+        dst->long_operands = ToriMem_Alloc(ToriMem_Script(), (size_t)src->op_count * sizeof(*dst->long_operands));
+        assert(dst->long_operands);
+        memcpy(dst->long_operands, src->long_operands, (size_t)src->op_count * sizeof(*dst->long_operands));
     }
 
+    if( src->string_operands )
+    {
+        dst->string_operands =
+            ToriMem_Calloc(ToriMem_Script(), (size_t)src->op_count, sizeof(*dst->string_operands));
+        assert(dst->string_operands);
+        for( i = 0; i < src->op_count; i++ )
+        {
+            if( !src->string_operands[i] )
+                continue;
+            dst->string_operands[i] = ToriMem_Strdup(ToriMem_Script(), src->string_operands[i]);
+            assert(dst->string_operands[i]);
+        }
+    }
+    CS2VM2_ScriptPrepare(dst);
+
+    if( src->jit )
+        CS2VM2_JitCopy(src, dst);
+
     return true;
+}
+
+/* A string constant: one allocation, freed with the script. */
+static struct CS2VM2_Str*
+script_constant_new(char const* text)
+{
+    size_t const len = strlen(text);
+    struct CS2VM2_Str* s;
+
+    assert(len <= UINT32_MAX);
+    s = ToriMem_Alloc(ToriMem_Script(), sizeof(*s) + len + 1u);
+    assert(s);
+    s->len = (uint32_t)len;
+    s->cap = (uint32_t)len;
+    memcpy(s->text, text, len + 1u);
+    return s;
+}
+
+static struct CS2VM2_Str**
+script_constants_from(
+    int op_count,
+    char* const* text)
+{
+    struct CS2VM2_Str** constants =
+        ToriMem_Calloc(ToriMem_Script(), (size_t)op_count, sizeof(*constants));
+
+    assert(constants);
+    for( int i = 0; i < op_count; i++ )
+        if( text[i] )
+            constants[i] = script_constant_new(text[i]);
+    return constants;
+}
+
+void
+CS2VM2_ScriptEnsureConstants(struct CS2VM2_Script* script)
+{
+    assert(script);
+    if( script->string_constants || !script->string_operands )
+        return;
+    assert(script->op_count > 0);
+    script->string_constants = script_constants_from(script->op_count, script->string_operands);
+}
+
+void
+CS2VM2_ScriptPrepare(struct CS2VM2_Script* script)
+{
+    assert(script);
+    assert(script->op_count > 0);
+    assert(script->opcodes);
+    /* Every opcode is a canonical instruction a script can hold: what every
+     * switch over them relies on to have no default (cs2vm2_dialect.h). A
+     * loaded script is translated by its dialect's table, which produces
+     * nothing else; a script built by hand is written in them. */
+    for( int pc = 0; pc < script->op_count; pc++ )
+        assert(script->opcodes[pc] < CS2_OP_PLAIN_COUNT);
+
+    CS2VM2_ScriptEnsureConstants(script);
+    /* A script with no string operand still gets its row of NULLs: the loop
+     * reads constants[pc] for every handler instruction without a test. */
+    if( !script->string_constants )
+    {
+        script->string_constants = ToriMem_Calloc(
+            ToriMem_Script(), (size_t)script->op_count, sizeof(*script->string_constants));
+        assert(script->string_constants);
+    }
+
+    /* Written again on every call, so a script whose opcodes were changed by
+     * hand (a test) is prepared again by calling this again. */
+    if( !script->prepared_ops )
+    {
+        script->prepared_ops =
+            ToriMem_Calloc(ToriMem_Script(), (size_t)script->op_count + 1u, sizeof(*script->prepared_ops));
+        assert(script->prepared_ops);
+    }
+    CS2VM2_ScriptBuildRunOps(script, script->prepared_ops);
+    if( !script->jit )
+        script->run_ops = script->prepared_ops;
+    /* A table for the gosubs' callees, empty: the first call at each asks. */
+    CS2VM2_CalleePrepare(script);
 }

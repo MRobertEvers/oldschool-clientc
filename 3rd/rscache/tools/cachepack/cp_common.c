@@ -1,10 +1,14 @@
 #include "cachepack.h"
+#include "cp_incremental.h"
+
+#include "datatypes/dat2_config_param.h"
 
 #include "dat2disk.h"
 #include "filelist.h"
 #include "reference_table.h"
 #include "rsbuffer.h"
 
+#include <assert.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +48,8 @@ cp_group_open_disk(
     struct CP_Group* group)
 {
     memset(group, 0, sizeof(*group));
-    if( !disk_cache || !disk_cache->disk )
+    assert(disk_cache);
+    if( !disk_cache->disk )
         return 0;
 
     const struct CP_Type* t = cp_type(type);
@@ -188,7 +193,8 @@ cp_group_find_id(
     const struct CP_Group* group,
     int id)
 {
-    if( !group || group->count <= 0 )
+    assert(group);
+    if( group->count <= 0 )
         return -1;
     if( !group->ids )
     {
@@ -270,21 +276,19 @@ cp_record_ids(
 /* ---- shared emit / parse helpers ---------------------------------------- */
 
 void
-cp_emit_ref(
+cp_emit_name(
     struct CP_Ctx* ctx,
     struct CP_Lines* out,
     const char* key,
     enum CP_TypeId type,
-    int id,
-    int absent)
+    int id)
 {
-    if( id == absent )
-        return;
+    assert(ctx);
+    assert(out);
+    assert(key);
     const char* name = cp_name_ensure(ctx, type, id);
-    if( name )
-        cp_lines_addf(out, "%s=%s", key, name);
-    else
-        cp_lines_addf(out, "%s=%d", key, id);
+    assert(name);
+    cp_lines_addf(out, "%s=%s", key, name);
 }
 
 int
@@ -404,13 +408,24 @@ cp_constants_load(struct CP_Ctx* ctx)
     }
 }
 
+static uint32_t
+constant_hash(const char* name)
+{
+    uint32_t hash = 2166136261u;
+
+    for( ; *name; name++ )
+        hash = (hash ^ (uint8_t)*name) * 16777619u;
+    return hash;
+}
+
 int
 cp_resolve_caret(
     struct CP_Ctx* ctx,
     const char* text,
     int* out_value)
 {
-    if( !text || text[0] != '^' )
+    assert(text);
+    if( text[0] != '^' )
         return 0;
     text++;
 
@@ -429,12 +444,49 @@ cp_resolve_caret(
 
     if( !ctx->constants_loaded )
         cp_constants_load(ctx);
-    for( int i = 0; i < ctx->constants_count; i++ )
+    if( g_cp_recording )
+        cp_lookup_note(CP_LOOKUP_CONST_INT, 0, 0, text);
+    /*
+     * The first declaration of the name, as the scan this replaced found it.
+     * Indexed: a param value naming a constant was a walk of ~14,000 of them.
+     */
     {
-        if( strcmp(ctx->constants[i].name, text) == 0 )
+        static int* slots;
+        static uint32_t capacity;
+        static const struct CP_Constant* indexed;
+        static int indexed_count;
+        uint32_t slot;
+
+        if( indexed != ctx->constants || indexed_count != ctx->constants_count )
         {
-            *out_value = ctx->constants[i].value;
-            return 1;
+            capacity = 1024;
+            while( capacity < (uint32_t)ctx->constants_count * 2 + 16 )
+                capacity *= 2;
+            free(slots);
+            slots = (int*)malloc(capacity * sizeof(int));
+            assert(slots);
+            memset(slots, -1, capacity * sizeof(int));
+            for( int i = 0; i < ctx->constants_count; i++ )
+            {
+                slot = constant_hash(ctx->constants[i].name) & (capacity - 1);
+                while( slots[slot] >= 0 &&
+                       strcmp(ctx->constants[slots[slot]].name, ctx->constants[i].name) != 0 )
+                    slot = (slot + 1) & (capacity - 1);
+                if( slots[slot] < 0 )
+                    slots[slot] = i;
+            }
+            indexed = ctx->constants;
+            indexed_count = ctx->constants_count;
+        }
+        slot = constant_hash(text) & (capacity - 1);
+        while( slots[slot] >= 0 )
+        {
+            if( strcmp(ctx->constants[slots[slot]].name, text) == 0 )
+            {
+                *out_value = ctx->constants[slots[slot]].value;
+                return 1;
+            }
+            slot = (slot + 1) & (capacity - 1);
         }
     }
     return 0;
@@ -452,7 +504,7 @@ cp_resolve_ref_or_null(
      *
      * LostCity writes "no value" as the literal `null`, in a param value and as a
      * param default alike, and the server already resolves it that way in one
-     * place for the same reason — see mock230_content_symbol_checked, whose note
+     * place for the same reason — see ToriRSServer_ContentSymbolChecked, whose note
      * this mirrors. Stated here rather than at the two call sites so the
      * convention has one home.
      *
@@ -489,7 +541,7 @@ cp_resolve_category(
         }
     }
     cp_warn(ctx, &ctx->warn_unresolved_name,
-            "unknown category reference '%s' — pack/category.pack does not name it", text);
+            "unknown category reference '%s' — pack/<rev>/category.pack does not name it", text);
     return 0;
 }
 
@@ -506,25 +558,6 @@ cp_emit_recols(
         cp_lines_addf(out, "%s%ds=%d", prefix, i + 1, from[i]);
         cp_lines_addf(out, "%s%dd=%d", prefix, i + 1, to[i]);
     }
-}
-
-/*
- * A param line is `param=<name>,<kind>,<value>`.
- *
- * The kind is spelled out rather than inferred from the value, because the wire
- * carries it per entry and a string param whose value happens to be numeric is
- * common ("1", "0" as flags). Inferring would silently rewrite those as ints,
- * which changes the byte the reader dispatches on and therefore what the client
- * gets back. The value is the line's tail, so it may contain commas.
- */
-static const char*
-param_kind_name(uint8_t kind)
-{
-    if( kind == RSCACHE_PARAM_STRING )
-        return "str";
-    if( kind == RSCACHE_PARAM_LONG )
-        return "long";
-    return "int";
 }
 
 int
@@ -566,25 +599,46 @@ cp_emit_params(
     struct CP_Lines* out,
     const struct RSCache_Params* params)
 {
+    /*
+     * The authored spelling, `param=<name>,<value>`, the one content writes: the
+     * value is spelled by the param's declared type through the one table
+     * (cp_value.c) -- a record's name (`null` for -1), a coord, `yes`/`no` -- and
+     * everything after the first comma is the value, so a string may hold commas.
+     *
+     * An entry whose wire kind disagrees with its param's declared type has no
+     * authored spelling. It is refused loudly rather than written in a second
+     * spelling: one form per field.
+     */
     for( int i = 0; i < params->count; i++ )
     {
         const char* name = cp_name_ensure(ctx, CP_TYPE_PARAM, params->keys[i]);
-        const char* kind = param_kind_name(params->kinds[i]);
+        char code = cp_param_type_of(ctx, params->keys[i]);
+        const struct CP_ValueType* type = cp_value_type_of_char((unsigned char)code);
+        int declared_string = type && type->spell == CP_VALUE_STRING;
         char buf[8192];
-        if( params->kinds[i] == RSCACHE_PARAM_STRING )
+
+        assert(params->values[i]);
+        if( params->kinds[i] == RSCACHE_PARAM_STRING && declared_string )
+            snprintf(buf, sizeof(buf), "%s,%s", name, (const char*)params->values[i]);
+        else if( params->kinds[i] == RSCACHE_PARAM_INT && !declared_string )
         {
-            const char* value = params->values[i] ? (const char*)params->values[i] : "";
-            snprintf(buf, sizeof(buf), "%s,%s,%s", name, kind, value);
-        }
-        else if( params->kinds[i] == RSCACHE_PARAM_LONG )
-        {
-            long long v = params->values[i] ? *(const int64_t*)params->values[i] : 0;
-            snprintf(buf, sizeof(buf), "%s,%s,%lld", name, kind, v);
+            char number[64];
+
+            snprintf(buf, sizeof(buf), "%s,%s", name,
+                     cp_value_int_text(ctx, type, *(const int*)params->values[i],
+                                       CP_BOOL_YES_NO, number, sizeof(number)));
         }
         else
         {
-            int v = params->values[i] ? *(const int*)params->values[i] : 0;
-            snprintf(buf, sizeof(buf), "%s,%s,%d", name, kind, v);
+            cp_warn(ctx, &ctx->warn_unresolved_name,
+                    "param %s: a %s value where the param is declared `%c` — the authored "
+                    "spelling cannot state it",
+                    name,
+                    params->kinds[i] == RSCACHE_PARAM_STRING ? "string"
+                    : params->kinds[i] == RSCACHE_PARAM_LONG ? "long"
+                                                              : "int",
+                    code ? code : '?');
+            continue;
         }
         cp_lines_add_str(out, "param", buf);
     }
@@ -602,19 +656,14 @@ params_push(
     {
         int next = params->capacity ? params->capacity * 2 : 4;
         int* keys = realloc(params->keys, (size_t)next * sizeof(int));
-        if( keys )
-            params->keys = keys;
+        assert(keys);
+        params->keys = keys;
         void** values = realloc(params->values, (size_t)next * sizeof(void*));
-        if( values )
-            params->values = values;
+        assert(values);
+        params->values = values;
         uint8_t* kinds = realloc(params->kinds, (size_t)next * sizeof(uint8_t));
-        if( kinds )
-            params->kinds = kinds;
-        if( !keys || !values || !kinds )
-        {
-            free(value);
-            return 0;
-        }
+        assert(kinds);
+        params->kinds = kinds;
         params->capacity = next;
     }
     params->keys[params->count] = key;
@@ -624,93 +673,54 @@ params_push(
     return 1;
 }
 
-/* ---- the ScriptVarType alphabet ----------------------------------------- */
-
-/*
- * Character, name, and the pack a symbolic value resolves through.
- *
- * Only the types this tree can actually state. A name not listed returns 0 and
- * is reported, rather than defaulting to `int`: a param whose type is silently
- * wrong reads its default back as a number that means something else, and a
- * default of `bones` becoming 0 is obj 0, which exists.
- *
- * `stat`, `category` and `component` are deliberately absent from the ref column
- * even though they have names: they are not cachepack config types, so there is
- * no pack here to resolve them through. A param of those types takes a number.
- */
-static const struct
+/* The wide entry for `param_id`, or NULL. */
+static struct CP_ParamTypeWide*
+param_type_wide(
+    struct CP_Ctx* ctx,
+    int param_id)
 {
-    char code;
-    const char* name;
-    int ref; /* enum CP_TypeId, or -1 */
-} k_param_types[] = {
-    { 'i', "int", -1 },
-    { 's', "string", -1 },
-    { '1', "boolean", -1 },
-    { 'o', "obj", CP_TYPE_OBJ },
-    { 'O', "namedobj", CP_TYPE_OBJ },
-    { 'n', "npc", CP_TYPE_NPC },
-    { 'l', "loc", CP_TYPE_LOC },
-    { 'A', "seq", CP_TYPE_SEQ },
-    { 't', "spotanim", CP_TYPE_SPOTANIM },
-    { 'g', "enum", CP_TYPE_ENUM },
-    { 'J', "struct", CP_TYPE_STRUCT },
-    { 'v', "inv", CP_TYPE_INV },
-    { 'P', "param", CP_TYPE_PARAM },
-    { 'S', "stat", -1 },
-    { 'y', "category", -1 },
-    { 'I', "component", -1 },
-    { 'c', "coord", -1 },
-    { 'm', "model", -1 },
-};
+    int low = 0;
+    int high = ctx->param_types_wide_count;
 
-#define PARAM_TYPE_COUNT ((int)(sizeof(k_param_types) / sizeof(k_param_types[0])))
-
-char
-cp_param_type_char(const char* name)
-{
-    if( !name || !name[0] )
-        return 0;
-    /* The machine export writes the character itself, so a one-character name is
-     * already the answer — and must stay so, or a re-pack of the tree cachepack
-     * just wrote would refuse its own output. */
-    if( !name[1] )
-        return name[0];
-    for( int i = 0; i < PARAM_TYPE_COUNT; i++ )
+    while( low < high )
     {
-        if( strcmp(k_param_types[i].name, name) == 0 )
-            return k_param_types[i].code;
+        int mid = low + (high - low) / 2;
+
+        if( ctx->param_types_wide[mid].id < param_id )
+            low = mid + 1;
+        else
+            high = mid;
     }
-    return 0;
+    return low < ctx->param_types_wide_count && ctx->param_types_wide[low].id == param_id
+               ? &ctx->param_types_wide[low]
+               : NULL;
 }
 
-const char*
-cp_param_type_name(char type_char)
+/* State `code` for `param_id`, past the dense table: insert in id order. */
+static void
+param_type_wide_set(
+    struct CP_Ctx* ctx,
+    int param_id,
+    char code)
 {
-    static char fallback[2];
+    struct CP_ParamTypeWide* at = param_type_wide(ctx, param_id);
+    int pos = 0;
 
-    for( int i = 0; i < PARAM_TYPE_COUNT; i++ )
+    if( at )
     {
-        if( k_param_types[i].code == type_char )
-            return k_param_types[i].name;
+        at->code = code;
+        return;
     }
-    /* A type outside the alphabet above still has to survive the text round trip,
-     * so it goes back as its own character — which `cp_param_type_char` reads
-     * again unchanged. Losing it would be worse than not naming it. */
-    fallback[0] = type_char;
-    fallback[1] = '\0';
-    return fallback;
-}
-
-int
-cp_param_ref_type(char type_char)
-{
-    for( int i = 0; i < PARAM_TYPE_COUNT; i++ )
-    {
-        if( k_param_types[i].code == type_char )
-            return k_param_types[i].ref;
-    }
-    return -1;
+    while( pos < ctx->param_types_wide_count && ctx->param_types_wide[pos].id < param_id )
+        pos++;
+    ctx->param_types_wide = realloc(ctx->param_types_wide, sizeof(*ctx->param_types_wide)
+                                                              * (size_t)(ctx->param_types_wide_count + 1));
+    assert(ctx->param_types_wide);
+    memmove(&ctx->param_types_wide[pos + 1], &ctx->param_types_wide[pos],
+            sizeof(*ctx->param_types_wide) * (size_t)(ctx->param_types_wide_count - pos));
+    ctx->param_types_wide[pos].id = param_id;
+    ctx->param_types_wide[pos].code = code;
+    ctx->param_types_wide_count++;
 }
 
 char
@@ -718,9 +728,17 @@ cp_param_type_of(
     struct CP_Ctx* ctx,
     int param_id)
 {
-    if( !ctx->param_types || param_id < 0 || param_id >= ctx->param_types_count )
+    if( param_id < 0 )
         return 0;
-    return ctx->param_types[param_id];
+    if( param_id >= ctx->param_types_count )
+    {
+        const struct CP_ParamTypeWide* wide = param_type_wide(ctx, param_id);
+
+        return wide ? wide->code : 0;
+    }
+    if( !ctx->param_types )
+        return 0;
+    return ctx->param_types[param_id].code;
 }
 
 int
@@ -732,10 +750,12 @@ cp_param_types_load(struct CP_Ctx* ctx)
     int capacity = 4096;
 
     free(ctx->param_types);
-    ctx->param_types = (char*)calloc((size_t)capacity, 1);
-    ctx->param_types_count = ctx->param_types ? capacity : 0;
-    if( !ctx->param_types )
-        return 0;
+    ctx->param_types = calloc((size_t)capacity, sizeof(*ctx->param_types));
+    assert(ctx->param_types);
+    ctx->param_types_count = capacity;
+    free(ctx->param_types_wide);
+    ctx->param_types_wide = NULL;
+    ctx->param_types_wide_count = 0;
 
     for( int f = 0; f < found_count; f++ )
     {
@@ -750,18 +770,32 @@ cp_param_types_load(struct CP_Ctx* ctx)
             int id = cp_name_find(ctx, CP_TYPE_PARAM, block->debugname);
             char code;
 
-            if( !type_text || id < 0 || id >= ctx->param_types_count )
+            if( !type_text || id < 0 )
                 continue;
-            code = cp_param_type_char(type_text);
+            /* `type=default`: this layer states no type, which clears whatever an
+             * earlier layer stated (cp_text.h markers). */
+            if( cp_value_is_default(type_text) )
+            {
+                if( id >= ctx->param_types_count )
+                    param_type_wide_set(ctx, id, 0);
+                else
+                    ctx->param_types[id].code = 0;
+                continue;
+            }
+            code = (char)cp_value_char_read(type_text);
             if( !code )
             {
                 fprintf(stderr, "cachepack: param [%s]: unknown type `%s`\n", block->debugname,
                         type_text);
                 continue;
             }
-            /* A later layer restating a type overrides an earlier one, matching
-             * the merge's rank rule — `cp_walk` hands them back in rank order. */
-            ctx->param_types[id] = code;
+            /* A later file restating a type overrides an earlier one —
+             * `cp_walk` hands them back in list order.
+             * A server-only param in the band goes to the wide list. */
+            if( id >= ctx->param_types_count )
+                param_type_wide_set(ctx, id, code);
+            else
+                ctx->param_types[id].code = code;
             typed++;
         }
         cp_config_file_free(&file);
@@ -776,129 +810,94 @@ cp_parse_param(
     const char* value)
 {
     char unescaped[8192];
-    char kind_buf[16];
-    char resolved_buf[32];
     int resolved = 0;
+    int param_id;
+    const struct CP_ValueType* type;
+    const char* text;
+    char* comma;
+
     cp_unescape(value, unescaped, sizeof(unescaped));
 
-    char* first = strchr(unescaped, ',');
-    if( !first )
+    /* `param=<name>,<value>`: the value is everything after the first comma, so
+     * a string may hold commas, and its kind is the param's declared type. */
+    comma = strchr(unescaped, ',');
+    if( !comma )
         return 0;
-    *first = '\0';
-    char* second = strchr(first + 1, ',');
-    const char* kind_text;
-    const char* text;
-
-    int param_id;
+    *comma = '\0';
+    text = comma + 1;
     if( !cp_resolve_ref(ctx, CP_TYPE_PARAM, unescaped, &param_id) )
         return 0;
+    type = cp_value_type_of_char((unsigned char)cp_param_type_of(ctx, param_id));
 
-    /* LostCity's lookupParamValue: `null` is -1 for every non-string type —
-     * `param=death_drop,null` is "drops nothing", not a failed name. A string
-     * param's `null` is the empty string, handled by the str branch reading the
-     * text as-is being wrong for exactly one spelling, so map it here too. */
-    if( strcmp(first + 1, "null") == 0 && !second )
-    {
-        char code = cp_param_type_of(ctx, param_id);
-        if( code != 's' )
-        {
-            int* copy = malloc(sizeof(*copy));
-            if( !copy )
-                return 0;
-            *copy = -1;
-            return params_push(params, param_id, RSCACHE_PARAM_INT, copy);
-        }
-    }
-
-    if( second )
-    {
-        *second = '\0';
-        kind_text = first + 1;
-        text = second + 1;
-    }
-    else
-    {
-        /*
-         * The authored spelling, `param=<name>,<value>`.
-         *
-         * The machine export writes the kind because it decoded one; a person
-         * writing `param=attackrate,6` does not, and neither does LostCity's
-         * grammar. The kind is recoverable from the param's own declared type,
-         * which is exactly what that type is for — so the two forms are the same
-         * statement, and the kind column stops being something a content author
-         * has to know.
-         */
-        char code = cp_param_type_of(ctx, param_id);
-        int ref = cp_param_ref_type(code);
-
-        kind_text = code == 's' ? "str" : "int";
-        snprintf(kind_buf, sizeof(kind_buf), "%s", kind_text);
-        kind_text = kind_buf;
-        text = first + 1;
-
-        /*
-         * A `^name` value is a constant, whatever the param's type.
-         *
-         * `param=undead,^true` and `param=damagetype,^crush_style` are both in
-         * this tree. It runs before the reference clause below because a caret is
-         * never a record name — the two cannot be confused — and after the kind
-         * is known so the resolved integer goes to the right slot.
-         */
-        if( text[0] == '^' && cp_resolve_caret(ctx, text, &resolved) )
-        {
-            snprintf(resolved_buf, sizeof(resolved_buf), "%d", resolved);
-            text = resolved_buf;
-        }
-
-        /*
-         * And a *reference* type's value is a name.
-         *
-         * `param=next_loc_stage,poordooropen` is loc 11403 because
-         * `next_loc_stage` is declared `type=loc`, and there is nowhere else that
-         * could be said — the line itself carries no type column. Resolved in
-         * place, so everything downstream sees the ordinary integer form.
-         */
-        if( ref >= 0 && !cp_parse_int(text, &resolved) )
-        {
-            if( !cp_resolve_ref_or_null(ctx, (enum CP_TypeId)ref, text, &resolved) )
-                return 0;
-            snprintf(resolved_buf, sizeof(resolved_buf), "%d", resolved);
-            text = resolved_buf;
-        }
-    }
-
-    if( strcmp(kind_text, "str") == 0 )
+    if( type && type->spell == CP_VALUE_STRING )
     {
         size_t n = strlen(text);
         char* copy = malloc(n + 1);
-        if( !copy )
-            return 0;
+        assert(copy);
         memcpy(copy, text, n + 1);
         return params_push(params, param_id, RSCACHE_PARAM_STRING, copy);
     }
-    if( strcmp(kind_text, "long") == 0 )
+
+    /*
+     * Through the one table: `null` is -1 for every type (`param=death_drop,null`
+     * is "drops nothing"), a `^name` is a constant (`param=undead,^true`), and a
+     * reference type's value is a record name -- `param=next_loc_stage,poordooropen`
+     * is the loc that name binds, because `next_loc_stage` is declared `type=loc`.
+     */
+    if( !cp_value_int_read(ctx, type, text, &resolved) )
+        return 0;
     {
-        int64_t v;
-        if( !cp_parse_i64(text, &v) )
-            return 0;
-        int64_t* copy = malloc(sizeof(*copy));
-        if( !copy )
-            return 0;
-        *copy = v;
-        return params_push(params, param_id, RSCACHE_PARAM_LONG, copy);
-    }
-    if( strcmp(kind_text, "int") == 0 )
-    {
-        int v;
-        if( !cp_parse_int(text, &v) )
-            return 0;
         int* copy = malloc(sizeof(*copy));
-        if( !copy )
-            return 0;
-        *copy = v;
+        assert(copy);
+        *copy = resolved;
         return params_push(params, param_id, RSCACHE_PARAM_INT, copy);
     }
-    return 0;
+}
+
+/* ---- param types from the cache ----------------------------------------- */
+
+int
+cp_param_types_from_cache(struct CP_Ctx* ctx)
+{
+    struct CP_Group group;
+    int typed = 0;
+
+    assert(ctx);
+    if( !cp_group_open(ctx, CP_TYPE_PARAM, &group) )
+        return 0;
+    free(ctx->param_types);
+    ctx->param_types_count = 4096;
+    for( int i = 0; i < group.count; i++ )
+    {
+        int id = group.ids ? group.ids[i] : i;
+        if( id >= ctx->param_types_count )
+            ctx->param_types_count = id + 1;
+    }
+    ctx->param_types = calloc((size_t)ctx->param_types_count, sizeof(*ctx->param_types));
+    assert(ctx->param_types);
+    for( int i = 0; i < group.count; i++ )
+    {
+        int id = group.ids ? group.ids[i] : i;
+        int size = 0;
+        const uint8_t* record = cp_group_record(&group, i, &size);
+        struct RSCache_Dat2ConfigParam param;
+
+        if( !record )
+            continue;
+        memset(&param, 0, sizeof(param));
+        RSCache_Dat2ConfigParamDecodeInplace(&param, (char*)record, size);
+        /* The type the client reads (opcode 8 over opcode 1); an untyped param
+         * reads as int, which is code 0 here exactly as for the tree loader. */
+        if( RSCache_PresenceHas(&param.present, RSCACHE_PARAM_FIELD_TYPE) ||
+            RSCache_PresenceHas(&param.present, RSCACHE_PARAM_FIELD_TYPE_ID) )
+        {
+            ctx->param_types[id].code = param.type;
+            typed++;
+        }
+        RSCache_Dat2ConfigParamFreeInplace(&param);
+    }
+    cp_group_free(&group);
+    return typed;
 }
 
 /* ---- entity ops --------------------------------------------------------- */
@@ -919,8 +918,7 @@ cp_emit_entity_ops(
             cp_lines_add_str(out, key, actions[i]);
         }
     }
-    if( !ops )
-        return;
+    assert(ops);
     for( int i = 0; i < ops->sub_ops_count; i++ )
     {
         const struct RSCache_EntitySubOp* s = &ops->sub_ops[i];
@@ -937,8 +935,8 @@ cp_emit_entity_ops(
             sizeof(buf),
             "%d,%d,%d,%d,%d,%s",
             c->index,
-            c->varp_id,
-            c->varbit_id,
+            cp_cond_var_text(c->varp_id),
+            cp_cond_var_text(c->varbit_id),
             c->min_value,
             c->max_value,
             c->text ? c->text : "");
@@ -954,8 +952,8 @@ cp_emit_entity_ops(
             "%d,%d,%d,%d,%d,%d,%s",
             c->index,
             c->sub_id,
-            c->varp_id,
-            c->varbit_id,
+            cp_cond_var_text(c->varp_id),
+            cp_cond_var_text(c->varbit_id),
             c->min_value,
             c->max_value,
             c->text ? c->text : "");
@@ -1014,6 +1012,7 @@ cp_parse_entity_op(
         actions[slot] = dup_tail(unescaped);
         return 1;
     }
+    /* null-sentinel: NULL ops: this entity type has no subop table */
     if( !ops )
         return 0;
 
@@ -1057,8 +1056,8 @@ cp_parse_entity_op(
             return 0;
         struct RSCache_EntityCondOp* c = &ops->cond_ops[ops->cond_ops_count - 1];
         c->index = values[0];
-        c->varp_id = values[1];
-        c->varbit_id = values[2];
+        c->varp_id = cp_cond_var_parse(values[1]);
+        c->varbit_id = cp_cond_var_parse(values[2]);
         c->min_value = values[3];
         c->max_value = values[4];
         c->text = dup_tail(p);
@@ -1073,8 +1072,8 @@ cp_parse_entity_op(
         struct RSCache_EntityCondSubOp* c = &ops->cond_sub_ops[ops->cond_sub_ops_count - 1];
         c->index = values[0];
         c->sub_id = values[1];
-        c->varp_id = values[2];
-        c->varbit_id = values[3];
+        c->varp_id = cp_cond_var_parse(values[2]);
+        c->varbit_id = cp_cond_var_parse(values[3]);
         c->min_value = values[4];
         c->max_value = values[5];
         c->text = dup_tail(p);
@@ -1098,16 +1097,15 @@ cp_intlist_set(
     int index,
     int value)
 {
-    if( index < 0 )
-        return;
+    assert(list);
+    assert(index >= 0);
     if( index >= list->capacity )
     {
         int next = list->capacity ? list->capacity : 8;
         while( next <= index )
             next *= 2;
         int* grown = realloc(list->items, (size_t)next * sizeof(int));
-        if( !grown )
-            return;
+        assert(grown);
         memset(grown + list->capacity, 0, (size_t)(next - list->capacity) * sizeof(int));
         list->items = grown;
         list->capacity = next;

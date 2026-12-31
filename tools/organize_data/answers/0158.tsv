@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	55054	aldarin_shelf02_books01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55055	aldarin_shelf02_books02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	58110	aldarin_stairs_1x2_single	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55046	aldarin_stairs_cellar_underground_down	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55025	aldarin_steps_corner01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55026	aldarin_steps_corner02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55024	aldarin_steps_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55037	aldarin_stool01_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55033	aldarin_table_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55034	aldarin_table_default01_diagonal	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55035	aldarin_table_food01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55036	aldarin_table_wine01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54773	aldarin_thieving_chest	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54774	aldarin_thieving_chest_open	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55053	aldarin_torch01_cave01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54990	aldarin_tree01_potted01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55059	aldarin_vanity_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55060	aldarin_vanity_default02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55043	aldarin_wardrobe01_open01	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55044	aldarin_wardrobe01_butler01	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55041	aldarin_wardrobe01_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55042	aldarin_wardrobe01_default02	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54778	aldarin_well	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54995	aldarin_wine01_barrel01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54996	aldarin_wine01_barrel02	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54997	aldarin_wine01_bowl01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54993	aldarin_wine01_large01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54994	aldarin_wine01_small01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55065	aldarin_ww_lab_notes	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	44054	alicupboard	areas/draynor	draynor.loc	medium	placed draynor
+loc	16551	alkharid_mine_sc_top_falloff	areas/area_alkharid	alkharid.loc	medium	stem alkharid_
+obj	33800	myq6_ballista	quests/quest_bloodmoonrises	bloodmoonrises.obj	medium	stem myq6_ quest weapon
+loc	61445	altar_drakan01_chapel01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	61447	altar_drakan01_chapel01_3x1	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	61446	altar_drakan01_chapel01_usable	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	61417	altar_drakan01_lab01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	2752	altar_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	46851	altar_noop	skill_prayer	altars.loc	medium	prayer altar (Pray-at)
+loc	57329	altar_talkasti01	skill_prayer	altars.loc	medium	prayer altar (Pray-at)
+loc	54447	altar_twilight_default01	skill_prayer	altars.loc	medium	prayer altar (Pray-at)
+loc	54448	altar_twilight_default02	skill_prayer	altars.loc	medium	prayer altar (Pray-at)
+loc	17138	aluft_bridge_cornerfloor	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17139	aluft_bridge_wall	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17134	aluft_gnome_barrel	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17135	aluft_gnome_barrels	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17125	aluft_gnome_chair	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17131	aluft_gnome_cooker	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17137	aluft_gnome_crate_single	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17136	aluft_gnome_crates	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17132	aluft_gnome_kitchen_unit	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17133	aluft_gnome_office_cabinet	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17130	aluft_gnome_office_table	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17126	aluft_gnome_restaurant_table	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17128	aluft_gnome_restaurant_table_one	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17127	aluft_gnome_restaurant_table_two	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17129	aluft_gnome_table	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	17124	aluft_terror_bird_cage	quests/quest_aluftaloft	aluftaloft.loc	high	stem aluft_; declared quest folder
+loc	58624	amenity_anvil_buccaneers	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58657	amenity_anvil_built	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58623	amenity_anvil_charred_island	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58656	amenity_anvil_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58632	amenity_bankchest_buccaneers	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58627	amenity_bankchest_charred_island	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58629	amenity_bankchest_deepfin_1	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58630	amenity_bankchest_deepfin_2	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58631	amenity_bankchest_onyx_crest	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	62185	amenity_bankchest_sangvesti	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58628	amenity_bankchest_sunbleak	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	62391	amenity_bankchest_unbuilt_indoors	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	62390	amenity_bankchest_wyrmscraig	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58615	amenity_cooking_pot_anglers	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58619	amenity_cooking_pot_chinchompa	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58616	amenity_cooking_pot_crown_jewel	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58618	amenity_cooking_pot_laguna_aurorae	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	53894	luc2_mov_door_open	doors	doors.loc	medium	door family; owner in doors
+loc	58617	amenity_cooking_pot_sunbleak	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58646	amenity_cooking_pot_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58626	amenity_furnace_buccaneers	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58625	amenity_furnace_onyx_crest	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58660	amenity_furnace_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58621	amenity_loom_laguna_aurorae	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58650	amenity_loom_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58622	amenity_pottery_oven_vatrachos	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58633	amenity_pottery_wheel_vatrachos	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58654	amenity_potteryoven_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58652	amenity_potterywheel_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58637	amenity_rowboat_anglers_in	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58636	amenity_rowboat_anglers_out	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58643	amenity_rowboat_buccaneers_in	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58642	amenity_rowboat_buccaneers_out	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58659	amenity_rowboat_built	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58639	amenity_rowboat_soul_tear_in	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58638	amenity_rowboat_soul_tear_out	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58658	amenity_rowboat_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58635	amenity_rowboat_vatrachos_in	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58634	amenity_rowboat_vatrachos_out	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58641	amenity_rowboat_ynysdail_in	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58640	amenity_rowboat_ynysdail_out	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58620	amenity_spinning_wheel_anglers	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58648	amenity_spinning_wheel_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58645	amenity_water_pump_built	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58614	amenity_water_pump_laguna_aurorae	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58611	amenity_water_pump_onyx_crest	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58613	amenity_water_pump_sunbleak	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	58644	amenity_water_pump_unbuilt	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+obj	6746	darklight	quests/quest_shadowstorm	shadowstorm.obj	medium	quest reward weapon; scripts shadowstorm
+loc	58612	amenity_water_pump_vatrachos	sailing	amenities.loc	medium	stem amenity_; sailing port amenities
+loc	54282	amoxliatl_exit	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54279	amoxliatl_ice	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54280	amoxliatl_ice_appear	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54285	amoxliatl_ice_appear_02	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54286	amoxliatl_ice_appear_03	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54287	amoxliatl_ice_appear_04	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54281	amoxliatl_ice_disappear	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54288	amoxliatl_ice_disappear_02	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54289	amoxliatl_ice_disappear_03	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54290	amoxliatl_ice_disappear_04	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	29412	amoxliatl_ice_echo	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54283	amoxliatl_ice_test_60	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54284	amoxliatl_ice_test_90	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	52693	amoxliatl_scoreboard	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54278	amoxliatl_scoreboard_noop	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	54277	amoxliatl_scoreboard_op	bosses/boss_amoxliatl	amoxliatl.loc	medium	stem amoxliatl_ boss; proposed folder
+loc	2740	amulet_store_icon	areas/area_brimhaven	brimhaven.loc	medium	map icon placed brimhaven
+loc	46702	ancient_essence_rock_empty	skill_mining	mining.loc	medium	minable ancient essence rock
+loc	46701	ancient_essence_rock_active	skill_mining	mining.loc	medium	minable ancient essence rock
+loc	33992	anima_attas_1	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33993	anima_attas_2	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33994	anima_attas_3	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33995	anima_attas_fullygrown	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33997	anima_attas_fullygrown_dead	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33996	anima_attas_fullygrown_diseased	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33991	anima_attas_seedling	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33985	anima_iasor_1	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33986	anima_iasor_2	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33987	anima_iasor_3	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33988	anima_iasor_fullygrown	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33990	anima_iasor_fullygrown_dead	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33989	anima_iasor_fullygrown_diseased	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33984	anima_iasor_seedling	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	34000	anima_kronos_1	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	34001	anima_kronos_2	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	34002	anima_kronos_3	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	34003	anima_kronos_fullygrown	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	34005	anima_kronos_fullygrown_dead	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	34004	anima_kronos_fullygrown_diseased	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33999	anima_kronos_seedling	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33980	anima_patch_weeded	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33981	anima_patch_weeds_1	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33982	anima_patch_weeds_2	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	33983	anima_patch_weeds_3	skill_farming	farming.loc	high	anima patch plants; farming skill
+loc	63342	anl_fireplace_cooking_pot_multi	stay	-	medium	unknown stem anl_; one Kebos square
+loc	63344	anl_fireplace_cooking_pot_stew	stay	-	medium	unknown stem anl_; one Kebos square
+loc	63343	anl_fireplace_cooking_pot_water	stay	-	medium	unknown stem anl_; one Kebos square
+loc	63345	anl_hay_bale_escape	stay	-	medium	unknown stem anl_; one Kebos square
+loc	63346	anl_hay_bale_wall	stay	-	medium	unknown stem anl_; one Kebos square
+loc	20097	anma_comf_bed	quests/quest_animalmagnetism	anma.loc	high	stem anma_ Animal Magnetism
+loc	20098	anma_multi_bed	quests/quest_animalmagnetism	anma.loc	high	stem anma_ Animal Magnetism
+loc	20096	anma_uncomf_bed	quests/quest_animalmagnetism	anma.loc	high	stem anma_ Animal Magnetism
+loc	2743	anvil_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	37346	ap_banner	areas/lumbridge	lumbridge.loc	medium	ap_indicator placed lumbridge
+loc	37347	ap_barrel	areas/lumbridge	lumbridge.loc	medium	ap_indicator placed lumbridge
+loc	37348	ap_indicator	areas/lumbridge	lumbridge.loc	medium	ap_indicator placed lumbridge
+loc	7810	ape_atoll_fairy_mushroom_ring	areas/area_ape_atoll	ape_atoll.loc	medium	stem ape_atoll_
+loc	10091	aquarium	areas/area_catherby	catherby.loc	high	placed catherby; scripts area_catherby
+loc	10092	aquarium_floor	areas/area_catherby	catherby.loc	high	placed catherby; scripts area_catherby
+loc	54148	araxxor_acidpool	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54243	araxxor_bones01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54244	araxxor_bones02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54245	araxxor_bones03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54246	araxxor_bones04	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54161	araxxor_boss_tunnel_multi	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54163	araxxor_boss_tunnel_noop	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54162	araxxor_boss_tunnel_op	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54271	araxxor_cave_outer_tunnel_multi	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54272	araxxor_cave_outer_tunnel_multi_2	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54273	araxxor_cave_outer_tunnel_multi_3	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54274	araxxor_cave_outer_tunnel_multi_4	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54154	araxxor_cave_outer_tunnel_noop	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+obj	27553	infernal_defender_ghommal_6_trouver	skill_combat	combat.obj	medium	combat equipment; skill_combat holds obj
+loc	54156	araxxor_cave_outer_tunnel_noop_2	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54158	araxxor_cave_outer_tunnel_noop_3	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54160	araxxor_cave_outer_tunnel_noop_4	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54152	araxxor_cave_outer_tunnel_op	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54155	araxxor_cave_outer_tunnel_op_2	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54157	araxxor_cave_outer_tunnel_op_3	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54159	araxxor_cave_outer_tunnel_op_4	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54268	araxxor_drip_small01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54153	araxxor_easter_egg_cave_outer_tunnel_op	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54228	araxxor_eggs01_default01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54229	araxxor_eggs01_default02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54230	araxxor_eggs01_falloff01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54231	araxxor_eggs01_falloff02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54232	araxxor_eggs01_falloff03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54233	araxxor_eggs01_falloff04	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54234	araxxor_eggs01_falloff05	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54235	araxxor_eggs01_falloff06	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54236	araxxor_eggs02_default02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54237	araxxor_eggs02_falloff01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54238	araxxor_eggs02_falloff02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54239	araxxor_eggs02_falloff03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54240	araxxor_eggs02_falloff04	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54241	araxxor_eggs02_falloff05	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54242	araxxor_eggs02_falloff06	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54267	araxxor_ripple_large01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54266	araxxor_ripple_small01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54150	araxxor_scoreboard_disabled	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54270	araxxor_scoreboard_multi	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54212	araxxor_stalagmite01_webbed01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54213	araxxor_stalagmite01_webbed02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54214	araxxor_stalagmite01_webbed03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54215	araxxor_stalagmite02_webbed01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54216	araxxor_stalagmite02_webbed02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+obj	22622	statius_warhammer	skill_combat	combat.obj	medium	combat equipment; skill_combat holds obj
+loc	54217	araxxor_stalagmite02_webbed03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54218	araxxor_stalagmite03_webbed01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54219	araxxor_stalagmite03_webbed02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54220	araxxor_stalagmite03_webbed03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54255	araxxor_venom_puddle01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54256	araxxor_venom_puddle02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54257	araxxor_venom_puddle03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54226	araxxor_web01_hanging01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54227	araxxor_web01_hanging02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54223	araxxor_websack01_hanging01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54221	araxxor_websack01_stalagmite01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54222	araxxor_websack02_stalagmite01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54224	araxxor_websack_laying01	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	54225	araxxor_websack_laying02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	42596	araxyte_cave_wall_top	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	42597	araxyte_cave_wall_top02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	42598	araxyte_cave_wall_top03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	42599	araxyte_cave_wall_top04	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	42600	araxyte_cave_wall_top05	bosses/boss_araxxor	araxxor.loc	high	stem araxxor_; placed morytania underground
+loc	28802	arceuus_lectern	areas/area_arceuus	arceuus.loc	medium	stem arceuus_; placed arceuus
+loc	8981	arceuus_runestone_base_1	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	10796	arceuus_runestone_base_2	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	8976	arceuus_runestone_base_depleted	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	10797	arceuus_runestone_middle_1	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	10798	arceuus_runestone_middle_2	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	8978	arceuus_runestone_middle_depleted	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	8977	arceuus_runestone_middle_mine	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	10799	arceuus_runestone_top_1	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	10800	arceuus_runestone_top_2	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	8980	arceuus_runestone_top_depleted	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	8979	arceuus_runestone_top_mine	skill_mining	mining.loc	medium	dense runestone mining rock
+loc	57130	arch_auburn02_aqueduct01	areas/area_varlamore	varlamore.loc	medium	stem arch_auburn/civitas; Varlamore
+loc	57138	arch_auburn03_aqueduct01	areas/area_varlamore	varlamore.loc	medium	stem arch_auburn/civitas; Varlamore
+loc	6941	arch_bones	general	bones.loc	medium	bone scenery placed in several areas
+loc	52756	arch_civitas02_aqueduct01	areas/area_varlamore	varlamore.loc	high	stem arch_auburn/civitas; Varlamore
+loc	52758	arch_civitas02_aqueduct01_foliage01	areas/area_varlamore	varlamore.loc	high	stem arch_auburn/civitas; Varlamore
+loc	52759	arch_civitas02_aqueduct01_t_junction01	areas/area_varlamore	varlamore.loc	high	stem arch_auburn/civitas; Varlamore
+loc	52760	arch_civitas02_aqueduct01_t_junction02	areas/area_varlamore	varlamore.loc	high	stem arch_auburn/civitas; Varlamore
+loc	52764	arch_civitas03_aqueduct01	areas/area_varlamore	varlamore.loc	high	stem arch_auburn/civitas; Varlamore
+loc	52765	arch_civitas03_aqueduct01_foliage01	areas/area_varlamore	varlamore.loc	high	stem arch_auburn/civitas; Varlamore
+obj	29577	bone_claws	bosses/boss_tormented_demons	tormented_demons.obj	high	scripts tormented demons; its drop

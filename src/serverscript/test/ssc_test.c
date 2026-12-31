@@ -2,7 +2,7 @@
  * The compiler, end to end: .rs2 source -> bytecode -> reader -> VM.
  *
  * Every case writes real RuneScript to a temporary file, compiles it, loads the
- * result through the same container the mock server uses, and *runs* it. That
+ * result through the same container the server uses, and *runs* it. That
  * closes the loop — a compiler bug that produced structurally valid but
  * semantically wrong bytecode would pass a "does it compile" test and fail
  * here, which is the only failure mode worth worrying about.
@@ -12,14 +12,110 @@
 
 #include "ss_opcode.h"
 #include "ssc.h"
+#include "ssc_lex.h"
+#include "ssc_playerless.h"
 #include "ssvm.h"
+#include "mem/torirs_mem.h"
 
+#include <assert.h>
+#include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int g_fail = 0;
+
+/*
+ * The fixtures' folders, made and removed here rather than by `rm -rf` and
+ * `mkdir -p` through system(): on Windows system() runs cmd.exe, which has
+ * neither, and there is no /tmp.
+ */
+#if defined(_WIN32)
+#define lstat stat /* MinGW has no lstat; Windows fixtures hold no links */
+#endif
+
+/* `<TMPDIR or TEMP or /tmp>/<stem>_<pid>`, spelled with '/'. */
+static void
+scratch_path(char* out, size_t cap, const char* stem)
+{
+    const char* tmp = getenv("TMPDIR");
+
+    if( !tmp || !tmp[0] )
+        tmp = getenv("TEMP");
+    if( !tmp || !tmp[0] )
+        tmp = "/tmp";
+    snprintf(out, cap, "%s/%s_%d", tmp, stem, (int)getpid());
+    for( char* p = out; *p; p++ )
+    {
+        if( *p == '\\' )
+            *p = '/';
+    }
+}
+
+/* `rm -rf path`: 1 when nothing is left there. */
+static int
+remove_tree(const char* path)
+{
+    struct stat st;
+    DIR* dir;
+    struct dirent* entry;
+    int ok = 1;
+
+    if( lstat(path, &st) != 0 )
+        return errno == ENOENT;
+    if( !S_ISDIR(st.st_mode) )
+        return remove(path) == 0;
+    dir = opendir(path);
+    if( !dir )
+        return 0;
+    while( (entry = readdir(dir)) )
+    {
+        char child[1024];
+
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+            continue;
+        snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+        ok &= remove_tree(child);
+    }
+    closedir(dir);
+    return ok && rmdir(path) == 0;
+}
+
+/* One folder, whose parent exists. Says so and counts a failure when it
+ * cannot be made. */
+static int
+make_dir(const char* path)
+{
+    if( mkdir(path, 0755) == 0 )
+        return 1;
+    printf("  FAIL cannot make %s: %s\n", path, strerror(errno));
+    g_fail++;
+    return 0;
+}
+
+/* `rm -rf path && mkdir path`. */
+static int
+fresh_dir(const char* path)
+{
+    if( !remove_tree(path) )
+    {
+        printf("  FAIL cannot empty %s\n", path);
+        g_fail++;
+        return 0;
+    }
+    return make_dir(path);
+}
+
+/* Column ids as the compiler emits them: (table << 12) | (column << 4). The
+ * values matter only in that the recorder and the fixture agree. */
+enum
+{
+    DBCOL_STRING = (7 << 12) | (0 << 4),
+    DBCOL_INT = (7 << 12) | (1 << 4),
+};
 
 #define CHECK(cond, msg)                                                       \
     do                                                                         \
@@ -66,10 +162,13 @@ struct HostRecord
 {
     int mes_count;
     char last_message[256];
+    /** strlen of the last mes, whole: `last_message` keeps only its head. */
+    size_t last_message_length;
+    char last_message_tail[64];
     int last_int_arg;
 
     /* RUNCLIENTSCRIPTVARARG, recorded exactly as the mock server's host case
-     * pops it (mock230_scripts.c, `case SS_OP_RUNCLIENTSCRIPTVARARG`). */
+     * pops it (torirs_server_scripts.c, `case SS_OP_RUNCLIENTSCRIPTVARARG`). */
     int run_count;
     int32_t run_script_id;
     int run_argc;
@@ -100,6 +199,11 @@ record_command(struct SSVM_State* state, int opcode, int dot)
             return 1;
         record->mes_count++;
         snprintf(record->last_message, sizeof(record->last_message), "%s", text);
+        record->last_message_length = strlen(text);
+        snprintf(record->last_message_tail, sizeof(record->last_message_tail), "%s",
+                 record->last_message_length >= sizeof(record->last_message_tail)
+                     ? text + record->last_message_length - (sizeof(record->last_message_tail) - 1)
+                     : text);
         return 1;
     }
 
@@ -110,6 +214,29 @@ record_command(struct SSVM_State* state, int opcode, int dot)
         if( !SSVM_PopInt(state, &value) )
             return 1;
         record->last_int_arg = value;
+        return 1;
+    }
+
+    /*
+     * `db_getfield(row, table:column, index)` — the one command whose return
+     * type is decided by DATA, so the recorder answers the way the real handler
+     * does: the column says which stack the value lands on. Keyed on the column
+     * id the compiler emitted, because that id is the only thing the runtime
+     * has to go on either.
+     */
+    case SS_OP_DB_GETFIELD:
+    {
+        int32_t index;
+        int32_t column;
+        int32_t row;
+
+        if( !SSVM_PopInt(state, &index) || !SSVM_PopInt(state, &column) ||
+            !SSVM_PopInt(state, &row) )
+            return 1;
+        if( column == DBCOL_STRING )
+            SSVM_PushStr(state, "Air");
+        else
+            SSVM_PushInt(state, 55);
         return 1;
     }
 
@@ -195,14 +322,12 @@ fixture_compile(struct Fixture* fixture, const char* source, const char* label)
     FILE* file;
 
     memset(fixture, 0, sizeof(*fixture));
-    snprintf(fixture->dir, sizeof(fixture->dir), "/tmp/ssc_test_%d", (int)getpid());
+    scratch_path(fixture->dir, sizeof(fixture->dir), "ssc_test");
     snprintf(src_dir, sizeof(src_dir), "%s/src", fixture->dir);
 
     {
-        char command[900];
 
-        snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", fixture->dir, src_dir);
-        if( system(command) != 0 )
+        if( !fresh_dir(fixture->dir) || !make_dir(src_dir) )
         {
             printf("  FAIL %s: cannot create %s\n", label, fixture->dir);
             g_fail++;
@@ -226,6 +351,10 @@ fixture_compile(struct Fixture* fixture, const char* source, const char* label)
      * these from .pack files; the compiler cannot tell the difference. */
     SSC_SymbolsAdd(&fixture->symbols, "hans", 3105, SSC_SYM_NPC, NULL);
     SSC_SymbolsAdd(&fixture->symbols, "coins", 995, SSC_SYM_OBJ, NULL);
+    /* Rev 239's exact OBJ/NPC collision behind the drop-command argument
+     * regression: cooked shark is obj 385 and an aquarium shark is npc 1830. */
+    SSC_SymbolsAdd(&fixture->symbols, "shark", 385, SSC_SYM_OBJ, NULL);
+    SSC_SymbolsAdd(&fixture->symbols, "shark", 1830, SSC_SYM_NPC, NULL);
     /* Same name in two namespaces, as the real cache has it (grim_pendant is
      * obj 11197 and loc 24780). OBJ sorts first, so an unqualified subject
      * lookup takes the obj — see test_subject_namespace. */
@@ -242,6 +371,20 @@ fixture_compile(struct Fixture* fixture, const char* source, const char* label)
      * 451, and SEQ sorts before SPOTANIM. See test_spotanim_argument_hint. */
     SSC_SymbolsAdd(&fixture->symbols, "tzhaar_rock_smash", 2660, SSC_SYM_SEQ, NULL);
     SSC_SymbolsAdd(&fixture->symbols, "tzhaar_rock_smash", 451, SSC_SYM_SPOTANIM, NULL);
+    /* Rev 239's Ancient Prison ranger collision: arrow_launch is seq 366 and
+     * synth 2692. SOUND_SYNTH's first argument must choose the latter. */
+    SSC_SymbolsAdd(&fixture->symbols, "arrow_launch", 366, SSC_SYM_SEQ, NULL);
+    SSC_SymbolsAdd(&fixture->symbols, "arrow_launch", 2692, SSC_SYM_SYNTH, NULL);
+    /*
+     * Two `table:column` references, carrying the declared types the `.dbtable`
+     * loader puts in `text`. That text is the compiler's only way to know which
+     * stack a `db_getfield` on the column pushes onto — see
+     * test_dbcolumn_return_type.
+     */
+    SSC_SymbolsAdd(&fixture->symbols, "rc_table:name", DBCOL_STRING, SSC_SYM_DBCOLUMN,
+                   "string");
+    SSC_SymbolsAdd(&fixture->symbols, "rc_table:level", DBCOL_INT, SSC_SYM_DBCOLUMN,
+                   "int,int,LIST");
     SSC_SymbolsAdd(&fixture->symbols, "max_coins", 0, SSC_SYM_CONSTANT, "2147000000");
     SSC_SymbolsAdd(&fixture->symbols, "greeting", 0, SSC_SYM_CONSTANT, "\"Well met!\"");
     /*
@@ -286,15 +429,13 @@ fixture_compile(struct Fixture* fixture, const char* source, const char* label)
 static void
 fixture_close(struct Fixture* fixture)
 {
-    char command[600];
 
     SSVM_EnvFree(&fixture->env);
     SSVM_ProviderFree(&fixture->provider);
     SSC_Free(fixture->compiler);
     SSC_SymbolsFree(&fixture->symbols);
 
-    snprintf(command, sizeof(command), "rm -rf %s", fixture->dir);
-    if( system(command) != 0 )
+    if( !remove_tree(fixture->dir) )
         printf("  note: could not clean up %s\n", fixture->dir);
 }
 
@@ -386,12 +527,26 @@ test_arguments_and_locals(void)
     if( !fixture_compile(&fixture,
                          "[proc,subtract](int $a, int $b)(int)\n"
                          "def_int $result = calc($a - $b);\n"
-                         "return($result);\n",
+                         "return($result);\n"
+                         "[proc,branch_local](int $first_arm)(int)\n"
+                         "if ($first_arm = 1) {\n"
+                         "    def_int $option = 1;\n"
+                         "    if ($option = 1) { return(11); }\n"
+                         "} else {\n"
+                         "    def_int $option = 2;\n"
+                         "    if ($option = 2) { return(22); }\n"
+                         "}\n"
+                         "return(99);\n",
                          "arguments") )
         return;
 
     if( run_script(&fixture, "[proc,subtract]", args, 2, &result, "arguments") )
         CHECK_EQ(result, 7, "arguments bind in source order");
+
+    args[0] = 0;
+    if( run_script(&fixture, "[proc,branch_local]", args, 1, &result,
+                    "branch-local redeclaration") )
+        CHECK_EQ(result, 22, "a local redeclared in the other branch reuses its slot");
 
     fixture_close(&fixture);
 }
@@ -561,6 +716,82 @@ test_strings(void)
     fixture_close(&fixture);
 }
 
+/*
+ * A string literal is compiled whole, however long. The lexer's token held 511
+ * characters and cut the rest without a word: Sins of the Father's Arboretum
+ * note (839 before its `<tostring(..)>`) reached the client ending mid-sentence,
+ * with the gallons it exists to give lost. Past the cap, the compile fails.
+ */
+static void
+test_long_string_literal(void)
+{
+    struct Fixture fixture;
+    int32_t args[1] = { 17 };
+    char* source;
+    size_t n = 2900;
+    size_t i;
+
+    printf("long string literals\n");
+
+    source = malloc(n + 128);
+    assert(source);
+    strcpy(source, "[proc,long_note](int $count)\nmes(\"");
+    {
+        size_t head = strlen(source);
+
+        for( i = 0; i < n; i++ )
+            source[head + i] = (char)('a' + (int)(i % 26));
+        source[head + n] = '\0';
+    }
+    strcat(source, " <$count> gallons.\");\n");
+
+    if( fixture_compile(&fixture, source, "long_string") )
+    {
+        if( run_script(&fixture, "[proc,long_note]", args, 1, NULL, "long_string") )
+        {
+            CHECK_EQ((int)fixture.record.last_message_length, (int)(n + strlen(" 17 gallons.")),
+                     "a 2,900-character literal reaches mes whole");
+            CHECK(strstr(fixture.record.last_message_tail, " 17 gallons.") != NULL,
+                  "with its interpolation and the text after it");
+        }
+        fixture_close(&fixture);
+    }
+    free(source);
+
+    {
+        struct SSC_Symbols symbols;
+        struct SSC_Compiler* compiler;
+        struct SSC_Diag diag;
+        char dir[256];
+        char path[400];
+        FILE* file;
+
+        scratch_path(dir, sizeof(dir), "ssc_longstr");
+        if( !fresh_dir(dir) )
+            return;
+        snprintf(path, sizeof(path), "%s/a.rs2", dir);
+        file = fopen(path, "wb");
+        assert(file);
+        fputs("[proc,too_long]\nmes(\"", file);
+        for( i = 0; i < (size_t)SSC_TOKEN_TEXT_MAX + 10; i++ )
+            fputc('x', file);
+        fputs("\");\n", file);
+        fclose(file);
+
+        SSC_SymbolsInit(&symbols);
+        compiler = SSC_New(&symbols);
+        memset(&diag, 0, sizeof(diag));
+        CHECK(!SSC_CompileDir(compiler, dir, &diag),
+              "a literal past SSC_TOKEN_TEXT_MAX fails the compile");
+        CHECK(strstr(diag.message, "string literal longer than") != NULL,
+              "and says why");
+        SSC_Free(compiler);
+        SSC_SymbolsFree(&symbols);
+        if( !remove_tree(dir) )
+            printf("  note: could not clean up %s\n", dir);
+    }
+}
+
 static void
 test_symbols_and_constants(void)
 {
@@ -583,6 +814,52 @@ test_symbols_and_constants(void)
         CHECK_EQ(fixture.record.last_int_arg, 995, "a symbol resolves to its id");
         CHECK_EQ(strcmp(fixture.record.last_message, "Well met!"), 0,
                  "a constant expands to a string literal");
+    }
+
+    fixture_close(&fixture);
+}
+
+/*
+ * A literal `npc_anim(null, ...)` is a stop; an expression that comes out null
+ * is not. Both are -1 on the stack, so the compiler marks the literal
+ * (SS_NPC_ANIM_STOP_SEQ). Shipping every -1 as a stop erased bosses' attack
+ * animations: ~40 player-attack scripts play `npc_param(defend_anim)`, null on
+ * Xarpus, Sotetseg, Maiden and the Nylocas, on every hit.
+ */
+static void
+test_npc_anim_literal_null_is_a_stop(void)
+{
+    struct Fixture fixture;
+    const struct SSVM_Script* script;
+
+    printf("npc_anim(null) literal vs an expression that is null\n");
+
+    if( !fixture_compile(&fixture,
+                         "[proc,anim_stop]\n"
+                         "npc_anim(null, 0);\n"
+                         "[proc,anim_maybe](seq $s)\n"
+                         "npc_anim($s, 20);\n",
+                         "npcanim") )
+        return;
+
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,anim_stop]");
+    CHECK(script != NULL, "the literal script compiled");
+    if( script )
+    {
+        CHECK_EQ(script->opcodes[0], SS_OP_PUSH_CONSTANT_INT, "the seq is a pushed constant");
+        CHECK_EQ(script->int_operands[0], SS_NPC_ANIM_STOP_SEQ, "a literal null is marked a stop");
+        CHECK_EQ(script->opcodes[2], SS_OP_NPC_ANIM, "and npc_anim takes it");
+    }
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,anim_maybe]");
+    CHECK(script != NULL, "the expression script compiled");
+    if( script )
+    {
+        int marked = 0;
+        for( int i = 0; i < script->op_count; i++ )
+            if( script->opcodes[i] == SS_OP_PUSH_CONSTANT_INT &&
+                script->int_operands[i] == SS_NPC_ANIM_STOP_SEQ )
+                marked = 1;
+        CHECK(!marked, "a seq that is only null at run time is not marked a stop");
     }
 
     fixture_close(&fixture);
@@ -611,6 +888,107 @@ test_varp(void)
     }
 
     fixture_close(&fixture);
+}
+
+/*
+ * `%varbit = <constant>` against the varbit's width.
+ *
+ * The server masks a varbit write to its range, so a constant too big for the
+ * bits was stored as something else and nothing said so. One script per
+ * compile, so a refusal is the script under test and not an earlier one.
+ * Returns 1 when `body` compiled.
+ */
+static int
+varbit_fit_compiles(
+    const char* body,
+    struct SSC_Diag* diag)
+{
+    struct SSC_Symbols symbols;
+    struct SSC_Compiler* compiler;
+    char dir[256];
+    char configs[300];
+    char path[400];
+    FILE* file;
+    int ok;
+
+    scratch_path(dir, sizeof(dir), "ssc_varbit_fit");
+    snprintf(configs, sizeof(configs), "%s/configs", dir);
+    snprintf(path, sizeof(path), "%s/src", dir);
+    if( !fresh_dir(dir) || !make_dir(path) || !make_dir(configs) )
+        exit(1);
+
+    /* Five bits (3..7), one bit, and all thirty-two. */
+    snprintf(path, sizeof(path), "%s/all.varbit", configs);
+    file = fopen(path, "wb");
+    assert(file);
+    fputs("[five_bits]\nstartbit=3\nendbit=7\n\n"
+          "[one_bit]\nstartbit=0\nendbit=0\n\n"
+          "[whole_word]\nstartbit=0\nendbit=31\n",
+          file);
+    fclose(file);
+
+    snprintf(path, sizeof(path), "%s/src/t.rs2", dir);
+    file = fopen(path, "wb");
+    assert(file);
+    fprintf(file, "[proc,write_it]\n%s\n", body);
+    fclose(file);
+
+    SSC_SymbolsInit(&symbols);
+    SSC_SymbolsAdd(&symbols, "five_bits", 70, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsAdd(&symbols, "one_bit", 71, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsAdd(&symbols, "whole_word", 72, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsAdd(&symbols, "no_record", 73, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsAdd(&symbols, "too_big", 0, SSC_SYM_CONSTANT, "32");
+    SSC_SymbolsSeedBuiltins(&symbols);
+    snprintf(path, sizeof(path), "%s/all.varbit", configs);
+    SSC_SymbolsLoadVarbitFile(&symbols, path);
+
+    snprintf(path, sizeof(path), "%s/src", dir);
+    compiler = SSC_New(&symbols);
+    memset(diag, 0, sizeof(*diag));
+    ok = SSC_CompileDir(compiler, path, diag);
+    SSC_Free(compiler);
+    SSC_SymbolsFree(&symbols);
+
+    if( !remove_tree(dir) )
+        printf("  note: could not clean up %s\n", dir);
+    return ok;
+}
+
+static void
+test_varbit_constant_fits(void)
+{
+    struct SSC_Diag diag;
+
+    printf("a constant written to a varbit must fit its bits\n");
+
+    CHECK(varbit_fit_compiles("%five_bits = 31;", &diag), "31 fits five bits");
+    CHECK(varbit_fit_compiles("%five_bits = 0;", &diag), "0 fits five bits");
+    CHECK(varbit_fit_compiles("%one_bit = 1;", &diag), "1 fits one bit");
+
+    CHECK(!varbit_fit_compiles("%five_bits = 32;", &diag), "32 does not fit five bits");
+    CHECK(strstr(diag.message, "five_bits") != NULL && strstr(diag.message, "0..31") != NULL &&
+              strstr(diag.message, "32 does not fit") != NULL,
+          "and the refusal names the varbit, its range and the value");
+    CHECK(diag.line == 2, "on the line of the write");
+    printf("  reported: %s:%d: %s\n", diag.file, diag.line, diag.message);
+
+    CHECK(!varbit_fit_compiles("%one_bit = 2;", &diag), "2 does not fit one bit");
+    CHECK(!varbit_fit_compiles("%five_bits = -1;", &diag), "a negative number never fits");
+    CHECK(!varbit_fit_compiles("%five_bits = null;", &diag), "nor does null, which is -1");
+    CHECK(!varbit_fit_compiles("%five_bits = ^too_big;", &diag),
+          "a named constant is checked as the number it is");
+
+    /* Thirty-two bits hold any int. */
+    CHECK(varbit_fit_compiles("%whole_word = -1;", &diag), "a 32-bit varbit takes -1");
+    CHECK(varbit_fit_compiles("%whole_word = 2147483647;", &diag), "and the largest int");
+
+    /* A value only the run knows is the server's to refuse (SS_OP_POP_VARBIT);
+     * a varbit no record gave a range has no width to check against. */
+    CHECK(varbit_fit_compiles("%five_bits = calc(31 + 1);", &diag),
+          "a computed value is not judged at compile time");
+    CHECK(varbit_fit_compiles("%no_record = 99;", &diag),
+          "a varbit with no stated range is not judged");
 }
 
 static void
@@ -717,7 +1095,7 @@ test_coord_subject(void)
      *    be indexed, and a later reader would reasonably conclude the trigger is
      *    keyed.
      *  - the stored **name** is the header's raw text, character for character.
-     *    `mock230_scripts_run_trigger_at` rebuilds that string with an
+     *    `ToriRSServer_ScriptsRunTriggerAt` rebuilds that string with an
      *    `snprintf` and asks `getByName`; if the lexer ever normalised a coord
      *    token, or the compiler zero-padded a component, every `[zone]` in the
      *    tree would stop running and nothing would report it.
@@ -854,7 +1232,7 @@ test_runclientscript_vararg(void)
  * The compiler's own guards on the vararg list.
  *
  * `SSC_MAX_VARARG_TYPES` is the first of three caps the same value has to pass
- * (the mock host's `MOCK230_RUNCLIENTSCRIPT_ARG_MAX` and the client's
+ * (the mock host's `TORIRSSERVER_RUNCLIENTSCRIPT_ARG_MAX` and the client's
  * `PKT_RUNCLIENTSCRIPT_ARG_MAX` are the other two), and it is the only one that
  * can refuse *before* anything is on the wire. Refusing is the point: the
  * failure mode it replaces is a clientscript run with some of its arguments,
@@ -937,7 +1315,7 @@ test_script_name_argument(void)
  * `inv` TYPE at all, and `(inv $x)` recorded its param type as `int`. Nothing in
  * a compiled script could notice — an inv rides the int stack either way — so
  * the only observable is the one consumer that reads `param_types` back:
- * `mock230_scripts_run_debugproc`, which resolves each argument through the pack
+ * `ToriRSServer_ScriptsRunDebugproc`, which resolves each argument through the pack
  * named by its type. With `inv` recorded as `int` it ran `strtol` over the
  * container's *name* and passed container 0 instead.
  *
@@ -1096,6 +1474,110 @@ test_spotanim_argument_hint(void)
     fixture_close(&fixture);
 }
 
+static void
+test_synth_argument_hint(void)
+{
+    struct Fixture fixture;
+    const struct SSVM_Script* script;
+    int found = 0;
+
+    printf("bare synth names in sound_synth arguments\n");
+    if( !fixture_compile(&fixture,
+                         "[proc,s0]\n"
+                         "sound_synth(arrow_launch, 1, 0);\n",
+                         "synth argument hint") )
+        return;
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,s0]");
+    if( !script )
+    {
+        printf("  FAIL synth argument hint: no script\n");
+        g_fail++;
+        fixture_close(&fixture);
+        return;
+    }
+    for( int op = 0; op < script->op_count; op++ )
+    {
+        if( script->opcodes[op] != SS_OP_SOUND_SYNTH )
+            continue;
+        found = 1;
+        CHECK(op >= 3 && script->opcodes[op - 3] == SS_OP_PUSH_CONSTANT_INT,
+              "the synth argument is a constant push");
+        if( op >= 3 && script->opcodes[op - 3] == SS_OP_PUSH_CONSTANT_INT )
+        {
+            CHECK_EQ(script->int_operands[op - 3], 2692,
+                     "sound_synth resolves arrow_launch as synth 2692");
+            CHECK(script->int_operands[op - 3] != 366,
+                  "and not the sequence that shares the name");
+        }
+    }
+    CHECK(found, "sound_synth compiled to its host opcode");
+    fixture_close(&fixture);
+}
+
+/* Floor-object commands declare argument 1 as an obj. That type must win when
+ * a cache gives an NPC the same bare name, otherwise valid drop source compiles
+ * and executes with the NPC id. */
+static void
+test_obj_command_argument_hint(void)
+{
+    struct Fixture fixture;
+    static const struct
+    {
+        const char* script_name;
+        int opcode;
+        int argc;
+    } k_cases[] = {
+        { "[proc,s0]", SS_OP_OBJ_ADD, 4 },
+        { "[proc,s1]", SS_OP_OBJ_ADDALL, 4 },
+        { "[proc,s2]", SS_OP_OBJ_ADD_PRIVATE, 5 },
+        { "[proc,s3]", SS_OP_OBJ_FIND, 2 },
+    };
+
+    printf("bare obj names in floor-object command arguments\n");
+    if( !fixture_compile(&fixture,
+                         "[proc,s0]\n"
+                         "obj_add(0_50_50, shark, 2, 200);\n"
+                         "\n"
+                         "[proc,s1]\n"
+                         "obj_addall(0_50_50, shark, 2, 200);\n"
+                         "\n"
+                         "[proc,s2]\n"
+                         "obj_add_private(0_50_50, shark, 2, 200, 100);\n"
+                         "\n"
+                         "[proc,s3]()(boolean)\n"
+                         "return(obj_find(0_50_50, shark));\n",
+                         "obj command argument hint") )
+        return;
+
+    for( size_t i = 0; i < sizeof(k_cases) / sizeof(k_cases[0]); i++ )
+    {
+        const struct SSVM_Script* script =
+            SSVM_ProviderGetByName(&fixture.provider, k_cases[i].script_name);
+        int found = 0;
+
+        CHECK(script != NULL, "the obj command test script exists");
+        if( !script )
+            continue;
+        for( int op = 0; op < script->op_count; op++ )
+        {
+            int obj_push = op - k_cases[i].argc + 1;
+
+            if( script->opcodes[op] != k_cases[i].opcode )
+                continue;
+            found = 1;
+            CHECK(obj_push >= 0 &&
+                      script->opcodes[obj_push] == SS_OP_PUSH_CONSTANT_INT,
+                  "the floor-object argument is a constant push");
+            if( obj_push >= 0 &&
+                script->opcodes[obj_push] == SS_OP_PUSH_CONSTANT_INT )
+                CHECK_EQ(script->int_operands[obj_push], 385,
+                         "floor-object command resolves shark as obj, not npc");
+        }
+        CHECK(found, "the expected floor-object opcode was emitted");
+    }
+    fixture_close(&fixture);
+}
+
 /*
  * A `~proc` argument resolves as the parameter it fills.
  *
@@ -1122,6 +1604,10 @@ test_proc_param_kind_hint(void)
     } k_cases[] = {
         { "[proc,s0]", 3, "a `stat` parameter resolves the stat" },
         { "[proc,s1]", 2100, "an `int` parameter resolves unhinted" },
+        { "[proc,s2]", 451,
+          "a `spotanim` parameter resolves the spotanim, not its seq" },
+        { "[proc,s3]", 451,
+          "fixed command arguments preserve a later `spotanim` parameter hint" },
     };
 
     printf("bare names in ~proc arguments\n");
@@ -1133,13 +1619,25 @@ test_proc_param_kind_hint(void)
                          "[proc,take_int](int $n)\n"
                          "~noop;\n"
                          "\n"
+                         "[proc,take_spotanim](spotanim $graphic)\n"
+                         "spotanim_map($graphic, 0_50_50, 0, 0);\n"
+                         "\n"
+                         "[proc,take_projectile](coord $from, coord $to, int $uid, spotanim $graphic)\n"
+                         "spotanim_map($graphic, $to, 0, 0);\n"
+                         "\n"
                          "[proc,noop]()\n"
                          "\n"
                          "[proc,s0]\n"
                          "~max_stat(hitpoints);\n"
                          "\n"
                          "[proc,s1]\n"
-                         "~take_int(hitpoints);\n",
+                         "~take_int(hitpoints);\n"
+                         "\n"
+                         "[proc,s2]\n"
+                         "~take_spotanim(tzhaar_rock_smash);\n"
+                         "\n"
+                         "[proc,s3]\n"
+                         "~take_projectile(npc_coord, coord, uid, tzhaar_rock_smash);\n",
                          "proc param kind hint") )
         return;
 
@@ -1164,6 +1662,102 @@ test_proc_param_kind_hint(void)
             }
         }
         CHECK_EQ(pushed, k_cases[i].want, k_cases[i].msg);
+    }
+
+    fixture_close(&fixture);
+}
+
+/*
+ * A comparison types the bare name on the other side, and a `switch_<type>`
+ * types its case labels.
+ *
+ * `if (last_useitem = eadgar_troll_thistle)` in skill_cooking/osrs243/
+ * cooking.rs2:39 compiled to `= 4767` — the NPC of that name, which no held
+ * obj can ever equal — so Eadgar's Ruse could not dry its troll thistle by any
+ * click sequence and answered "You can't cook that." instead. `last_useitem`
+ * is declared `()(obj)` in engine.rs2, and that declaration is the only thing
+ * in the language that says which namespace the literal beside it is in.
+ *
+ * `shark` stands in for the collision here because it is the one the compiler's
+ * own banner already names: obj 385 and npc 1830, NPC sorting first.
+ *
+ * The last case is the control, and it is the reason this is a hint and not a
+ * rule about names: with nothing to type it, a bare `shark` still resolves the
+ * way the packs order it, and the compiler says so rather than choosing
+ * quietly (report_ambiguous_name).
+ */
+static void
+test_comparison_and_case_operand_kind(void)
+{
+    struct Fixture fixture;
+    const struct SSVM_Script* script;
+
+    printf("a comparison and a switch_obj type their bare names\n");
+
+    if( !fixture_compile(&fixture,
+                         "[proc,s0]()(int)\n"
+                         "if (last_useitem = shark) {\n"
+                         "    return(1);\n"
+                         "}\n"
+                         "return(0);\n"
+                         "\n"
+                         "[proc,s1]()(int)\n"
+                         "switch_obj(last_useitem) {\n"
+                         "    case shark : return(1);\n"
+                         "}\n"
+                         "return(0);\n"
+                         "\n"
+                         "[proc,s2]()(int)\n"
+                         "return(shark);\n",
+                         "comparison operand kind") )
+        return;
+
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,s0]");
+    CHECK(script != NULL, "the comparison script exists");
+    if( script )
+    {
+        int pushed = -1;
+
+        for( int op = 0; op < script->op_count; op++ )
+        {
+            if( script->opcodes[op] == SS_OP_PUSH_CONSTANT_INT )
+            {
+                pushed = script->int_operands[op];
+                break;
+            }
+        }
+        CHECK_EQ(pushed, 385,
+                 "`last_useitem = shark` compares against the obj, not the npc");
+    }
+
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,s1]");
+    CHECK(script != NULL, "the switch_obj script exists");
+    if( script )
+    {
+        int key = -1;
+
+        CHECK_EQ(script->switch_table_count, 1, "the switch compiled one table");
+        if( script->switch_table_count == 1 && script->switch_tables[0].case_count == 1 )
+            key = script->switch_tables[0].cases[0].key;
+        CHECK_EQ(key, 385, "`switch_obj`'s case label is the obj, not the npc");
+    }
+
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,s2]");
+    CHECK(script != NULL, "the untyped-position script exists");
+    if( script )
+    {
+        int pushed = -1;
+
+        for( int op = 0; op < script->op_count; op++ )
+        {
+            if( script->opcodes[op] == SS_OP_PUSH_CONSTANT_INT )
+            {
+                pushed = script->int_operands[op];
+                break;
+            }
+        }
+        CHECK_EQ(pushed, 1830,
+                 "a bare name nothing types still resolves by namespace order");
     }
 
     fixture_close(&fixture);
@@ -1210,15 +1804,13 @@ test_vararg_limits(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[600];
     FILE* file;
     int i;
 
     printf("vararg list limits\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_vararg_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_vararg");
+    if( !fresh_dir(dir) )
         return;
 
     snprintf(path, sizeof(path), "%s/bad.rs2", dir);
@@ -1251,8 +1843,7 @@ test_vararg_limits(void)
     SSC_SymbolsFree(&symbols);
 
     /* Second file on its own, so the first diagnostic does not mask it. */
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    if( !fresh_dir(dir) )
         return;
     snprintf(path, sizeof(path), "%s/nostar.rs2", dir);
     file = fopen(path, "wb");
@@ -1272,8 +1863,7 @@ test_vararg_limits(void)
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
 
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1285,14 +1875,12 @@ test_duplicate_debugproc(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("duplicate global debug commands\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_debugproc_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_debugproc");
+    if( !fresh_dir(dir) )
         return;
 
     /* A duplicate debugproc used to compile without a diagnostic: both bodies
@@ -1321,8 +1909,7 @@ test_duplicate_debugproc(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1334,14 +1921,12 @@ test_duplicate_trigger(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("duplicate trigger across files\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_duptrigger_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_duptrigger");
+    if( !fresh_dir(dir) )
         return;
 
     /*
@@ -1375,8 +1960,7 @@ test_duplicate_trigger(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1390,7 +1974,6 @@ test_subject_namespace(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("trigger subjects resolve in the trigger's own namespace\n");
@@ -1412,12 +1995,29 @@ test_subject_namespace(void)
                  "oploc1 took the LOC id, not the obj that sorts first");
     fixture_close(&fixture);
 
+    /* Every trigger, not only loc/npc/obj: `[advancestat,fishing]` was keyed by
+     * the music track `fishing` and no Fishing level-up ever showed
+     * (2026-12-09). `hitpoints` is param 2100 and stat 3 in the fixture, and
+     * PARAM sorts first. */
+    if( !fixture_compile(&fixture,
+                         "[advancestat,hitpoints]\n"
+                         "mes(\"a level\");\n",
+                         "subjectstat") )
+        return;
+    script = SSVM_ProviderGetByName(&fixture.provider, "[advancestat,hitpoints]");
+    CHECK(script != NULL, "the advancestat script compiled");
+    if( script )
+    {
+        CHECK_EQ(script->lookup_key & 0xff, SS_TRIGGER_ADVANCESTAT, "the advancestat trigger byte");
+        CHECK_EQ(script->lookup_key >> 10, 3, "advancestat took the STAT id, not the param");
+    }
+    fixture_close(&fixture);
+
     /* And when the name is not of the trigger's kind at all, falling back would
      * silently compile it against the wrong namespace — the shape that made 21
      * `[opheldu,<loc>]` triggers inert. */
-    snprintf(dir, sizeof(dir), "/tmp/ssc_subjectns_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_subjectns");
+    if( !fresh_dir(dir) )
         return;
     snprintf(path, sizeof(path), "%s/a.rs2", dir);
     file = fopen(path, "wb");
@@ -1436,8 +2036,7 @@ test_subject_namespace(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1449,14 +2048,12 @@ test_duplicate_login(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("duplicate global login trigger\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_login_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_login");
+    if( !fresh_dir(dir) )
         return;
 
     /* A second [login,_] used to replace the first body by sorted source path.
@@ -1484,8 +2081,7 @@ test_duplicate_login(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1514,6 +2110,53 @@ test_implicit_return(void)
 
     if( run_script(&fixture, "[proc,no_return]", NULL, 0, NULL, "implicit return") )
         CHECK_EQ(fixture.record.mes_count, 1, "and the script completes");
+
+    fixture_close(&fixture);
+}
+
+/* A script that falls off its end still hands back its DECLARED returns, the
+ * reference's defaults (RuneScript CodeGenerator.generateDefaultReturns): `int`
+ * is 0, every other int-stack type -1, `string` "". agility.rs2's
+ * [proc,forcewalk](coord)(int) returns nothing on its last line and
+ * [proc,forcewalk2] discards the int it was promised; with a bare RETURN that
+ * discard underflowed and killed every agility obstacle (seam10). */
+static void
+test_default_returns(void)
+{
+    struct Fixture fixture;
+    int32_t result = 0;
+
+    printf("default returns\n");
+
+    if( !fixture_compile(&fixture,
+                         "[proc,falls_int]()(int)\n"
+                         "def_int $x = 1;\n"
+                         "\n"
+                         "[proc,discards]()(int)\n"
+                         "~falls_int;\n"
+                         "return(7);\n"
+                         "\n"
+                         "[proc,reads_int]()(int)\n"
+                         "return(~falls_int);\n"
+                         "\n"
+                         "[proc,falls_coord]()(coord)\n"
+                         "def_int $y = 2;\n"
+                         "\n"
+                         "[proc,reads_coord]()(int)\n"
+                         "def_coord $c = ~falls_coord;\n"
+                         "if ($c = null) {\n"
+                         "    return(1);\n"
+                         "}\n"
+                         "return(0);\n",
+                         "default returns") )
+        return;
+
+    if( run_script(&fixture, "[proc,discards]", NULL, 0, &result, "discard a fallen-off int") )
+        CHECK_EQ(result, 7, "the caller's discard does not underflow (the forcewalk2 shape)");
+    if( run_script(&fixture, "[proc,reads_int]", NULL, 0, &result, "read a fallen-off int") )
+        CHECK_EQ(result, 0, "a fallen-off (int) answers 0");
+    if( run_script(&fixture, "[proc,reads_coord]", NULL, 0, &result, "read a fallen-off coord") )
+        CHECK_EQ(result, 1, "a fallen-off (coord) answers -1, which is null");
 
     fixture_close(&fixture);
 }
@@ -1599,14 +2242,12 @@ test_errors(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("compile errors\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_err_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_err");
+    if( !fresh_dir(dir) )
         return;
 
     snprintf(path, sizeof(path), "%s/bad.rs2", dir);
@@ -1629,15 +2270,310 @@ test_errors(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
+}
+
+/*
+ * `db_getfield`'s return type comes from the column, not from the opcode table.
+ *
+ * `ss_meta.gen.h` says DB_GETFIELD pushes one INT, because that is the common
+ * case and an opcode table cannot say more — the column decides (ss_meta.h,
+ * `runtime_typed`). Inside a string literal the compiler appends TOSTRING to
+ * anything it believes is an int, so a `string` column was converted a second
+ * time: the value was already on the string stack and TOSTRING popped an empty
+ * int stack. `runecraft.rs2:95` — "You hold the <…name…> Talisman towards the
+ * mysterious ruins." — aborted there, after the animation and the sound, with
+ * nothing said to the player.
+ *
+ * Both directions are asserted, because the fix is "trust the column" and the
+ * int case is the one a wrong column type would break instead.
+ */
+static void
+test_dbcolumn_return_type(void)
+{
+    struct Fixture fixture;
+
+    printf("db_getfield's return type comes from the column\n");
+
+    if( !fixture_compile(&fixture,
+                         "[proc,s0]\n"
+                         "mes(\"the <db_getfield(0, rc_table:name, 0)> talisman\");\n"
+                         "\n"
+                         "[proc,s1]\n"
+                         "mes(\"level <db_getfield(0, rc_table:level, 0)>\");\n",
+                         "dbcolumn return type") )
+        return;
+
+    if( run_script(&fixture, "[proc,s0]", NULL, 0, NULL, "dbcolumn string column") )
+        CHECK_EQ(strcmp(fixture.record.last_message, "the Air talisman"), 0,
+                 "a string column joins the literal with no conversion");
+    if( run_script(&fixture, "[proc,s1]", NULL, 0, NULL, "dbcolumn int column") )
+        CHECK_EQ(strcmp(fixture.record.last_message, "level 55"), 0,
+                 "an int column still gets its TOSTRING");
+
+    fixture_close(&fixture);
+}
+
+/** The script whose name is `name`, or NULL. */
+static const struct SSVM_Script*
+find_script(const struct SSC_Compiler* compiler, const char* name)
+{
+    int i;
+
+    for( i = 0; i < SSC_ScriptCount(compiler); i++ )
+    {
+        const struct SSVM_Script* script = SSC_ScriptAt(compiler, i);
+
+        if( script && script->name && strcmp(script->name, name) == 0 )
+            return script;
+    }
+    return NULL;
+}
+
+static void
+test_recompile_transaction(void)
+{
+    struct Fixture fixture;
+    const char* label = "transactional incremental compile";
+    if( !fixture_compile(&fixture, "[proc,callee]()(int) return(7);\n[proc,caller]()(int) return(~callee);\n", label) ) return;
+    char path[600];
+    snprintf(path, sizeof(path), "%s/src/test.rs2", fixture.dir);
+    const char* cases[] = {
+        "[proc,callee]()(int) return(9);\n[proc,caller]()(int) return(~callee);\n",
+        "[proc,callee]()(int) return(123);\n[proc,caller]()(int) return(~missing);\n",
+        "[proc,callee](int $x)(int) return($x);\n[proc,caller]()(int) return(0);\n",
+        "[proc,callee]()(int) return(0);\n",
+        "[proc,callee]()(int) return(0);\n[proc,caller]()(int) return(0);\n[proc,new] return;\n",
+    };
+    for( int i = 0; i < 5; i++ )
+    {
+        FILE* file = fopen(path, "w");
+        CHECK(file != NULL, "write incremental fixture");
+        if( !file ) break;
+        fputs(cases[i], file); fclose(file);
+        struct SSC_Diag diag = {0};
+        int ok = SSC_RecompileFile(fixture.compiler, path, &diag);
+        CHECK_EQ(ok, i == 0, "body edit accepted; error/signature/add/remove rejected");
+        CHECK(SSC_Write(fixture.compiler, fixture.dir, &diag), "write last good compiler state");
+        SSVM_EnvFree(&fixture.env);
+        SSVM_ProviderFree(&fixture.provider);
+        struct SSVM_Error err;
+        SSVM_ErrorClear(&err);
+        CHECK(SSVM_ProviderLoadDir(&fixture.provider, fixture.dir, &err), "read incremental output");
+        SSVM_EnvInit(&fixture.env, &fixture.provider);
+        SSVM_EnvBindHost(&fixture.env, &fixture.record, record_command);
+        int32_t value = 0;
+        CHECK(run_script(&fixture, "[proc,caller]", NULL, 0, &value, label), "execute preserved caller");
+        CHECK_EQ(value, 9, "last good bytecode survives every failed edit");
+    }
+    fixture_close(&fixture);
+}
+
+/* The pack build records each script's source relative to the content root
+ * (SSC_SetSourceSpelling), so two checkouts compile the same bytes and the
+ * server cache's CRC is the content's; with no spelling the path read stays. */
+static void
+test_source_spelling(void)
+{
+    struct Fixture fixture;
+    const char* label = "source path spelling";
+    const struct SSVM_Script* script;
+    struct SSC_Diag diag;
+    char path[600];
+    char expect[600];
+    FILE* file;
+
+    if( !fixture_compile(&fixture, "[proc,first]()(int) return(1);\n", label) )
+        return;
+    snprintf(expect, sizeof(expect), "%s/src/test.rs2", fixture.dir);
+    script = find_script(fixture.compiler, "[proc,first]");
+    CHECK(script && script->source_path && strcmp(script->source_path, expect) == 0,
+          "no spelling: the path the file was read from");
+
+    snprintf(path, sizeof(path), "%s/src/second.rs2", fixture.dir);
+    file = fopen(path, "wb");
+    CHECK(file != NULL, "write the second file");
+    if( !file )
+    {
+        fixture_close(&fixture);
+        return;
+    }
+    fputs("[proc,second]()(int) return(2);\n", file);
+    fclose(file);
+    SSC_SetSourceSpelling(fixture.compiler, "scripts/second/osrs243/second.rs2");
+    memset(&diag, 0, sizeof(diag));
+    {
+        /* Two passes, as the build makes them: declare, then compile. */
+        int compiled = SSC_Declare(fixture.compiler, path, &diag) &&
+                       SSC_CompileFile(fixture.compiler, path, &diag);
+
+        if( !compiled )
+            printf("  (diag: %s:%d %s)\n", diag.file, diag.line, diag.message);
+        CHECK(compiled, "the spelled file compiles");
+    }
+    SSC_SetSourceSpelling(fixture.compiler, "");
+    script = find_script(fixture.compiler, "[proc,second]");
+    CHECK(script && script->source_path && strcmp(script->source_path, "scripts/second/osrs243/second.rs2") == 0,
+          "a spelling is what the script records");
+    fixture_close(&fixture);
+}
+
+/* A name's second half may begin with a digit (`fairyrings:1_clockwise`) or
+ * be one (`quest_rating:5`), both cache components; a number before a colon
+ * stays a number with its colon, as in a switch case. */
+static void
+test_lex_digit_led_component(void)
+{
+    struct SSC_Lexer lexer;
+    const char* src = "fairyrings:1_clockwise case 3:4 quest_rating:5";
+    const struct SSC_Token* tok;
+
+    printf("lex: digit-led component name\n");
+    SSC_LexInit(&lexer, src, strlen(src), "lex.rs2");
+    tok = SSC_LexNext(&lexer);
+    CHECK(tok->kind == SSC_TOK_IDENT && strcmp(tok->text, "fairyrings:1_clockwise") == 0,
+          "fairyrings:1_clockwise is one name");
+    tok = SSC_LexNext(&lexer);
+    CHECK(tok->kind == SSC_TOK_IDENT && strcmp(tok->text, "case") == 0, "then `case`");
+    tok = SSC_LexNext(&lexer);
+    CHECK(tok->kind == SSC_TOK_INT && tok->value == 3, "then 3");
+    tok = SSC_LexNext(&lexer);
+    CHECK(tok->kind == SSC_TOK_PUNCT && strcmp(tok->text, ":") == 0, "then the colon, alone");
+    tok = SSC_LexNext(&lexer);
+    CHECK(tok->kind == SSC_TOK_INT && tok->value == 4, "then 4");
+    tok = SSC_LexNext(&lexer);
+    CHECK(tok->kind == SSC_TOK_IDENT && strcmp(tok->text, "quest_rating:5") == 0,
+          "quest_rating:5 is one name (a component named by a number)");
+}
+
+/*
+ * Local names reach the debugger: the compiler names every slot, SSC_Write
+ * puts them in script.dbg beside the pack, and SSVM_ProviderLoadDir attaches
+ * them. A sidecar whose counts do not match a script is refused rather than
+ * putting the wrong name on a slot.
+ */
+static void
+test_local_names(void)
+{
+    struct Fixture fixture;
+    const struct SSVM_Script* script;
+    char text[128];
+    size_t length;
+
+    printf("local names\n");
+    if( !fixture_compile(&fixture,
+                         "[proc,named](int $count, string $who)(int)\n"
+                         "def_int $total = calc($count + 1);\n"
+                         "def_string $greeting = \"hi\";\n"
+                         "return($total);\n",
+                         "local names") )
+        return;
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,named]");
+    CHECK(script != NULL, "the script loads");
+    if( script )
+    {
+        CHECK(script->local_names != NULL, "the pack's sidecar named its locals");
+        CHECK(SSVM_ScriptLocalName(script, 0, 0) && strcmp(SSVM_ScriptLocalName(script, 0, 0), "count") == 0,
+              "int argument 0 is $count");
+        CHECK(SSVM_ScriptLocalName(script, 0, 1) && strcmp(SSVM_ScriptLocalName(script, 0, 1), "total") == 0,
+              "int local 1 is $total");
+        CHECK(SSVM_ScriptLocalName(script, 1, 0) && strcmp(SSVM_ScriptLocalName(script, 1, 0), "who") == 0,
+              "string argument 0 is $who");
+        CHECK(SSVM_ScriptLocalName(script, 1, 1) &&
+                  strcmp(SSVM_ScriptLocalName(script, 1, 1), "greeting") == 0,
+              "string local 1 is $greeting");
+        CHECK(SSVM_ScriptLocalName(script, 0, 2) == NULL, "past the end is no name");
+
+        length = SSVM_ScriptLocalNamesFormat(script, text, sizeof(text));
+        CHECK(length == strlen("count,total\twho,greeting") &&
+                  strcmp(text, "count,total\twho,greeting") == 0,
+              "the sidecar text is ints, a tab, strings");
+        {
+            struct SSVM_Script copy = *script;
+
+            copy.local_names = NULL;
+            CHECK(SSVM_ScriptLocalNamesParse(ToriMem_Compiler(), &copy, text, length),
+                  "the text parses back");
+            CHECK(copy.local_names && strcmp(copy.local_names[3], "greeting") == 0,
+                  "to the same names");
+            CHECK(!SSVM_ScriptLocalNamesParse(ToriMem_Compiler(), &copy, "count\twho", 9),
+                  "a sidecar with too few names is refused");
+            CHECK(copy.local_names == NULL, "and leaves no names behind");
+            CHECK(!SSVM_ScriptLocalNamesParse(ToriMem_Compiler(), &copy, "a,b,c,d", 7),
+                  "a sidecar without the tab is refused");
+        }
+    }
+    fixture_close(&fixture);
+}
+
+static void
+playerless_line(void* context, const struct SSC_PlayerlessFinding* finding)
+{
+    *(int*)context = finding->line;
+}
+
+/* ssc_playerless.h: a command that needs a player, in a script the engine runs
+ * with none. */
+static void
+test_playerless(void)
+{
+    static const struct
+    {
+        const char* label;
+        const char* source;
+        int count;
+        int line; /* of the one finding */
+    } k_cases[] = {
+        { "a timer's mes", "[ai_timer,hans]\nnpc_say(\"a\");\nmes(\"b\");\n", 1, 3 },
+        { "a timer's varp", "[ai_timer,hans]\nif (%quest_progress = 1) {\n    npc_say(\"a\");\n}\n", 1, 2 },
+        { "a swing at another npc, through a proc",
+          "[ai_opnpc2,hans]\n~heal;\n\n[proc,heal]\nsound_synth(arrow_launch, 1, 0);\n", 1, 5 },
+        { "a queue entry with no player check", "[ai_queue2,_]\nmes(\"a\");\n", 1, 2 },
+        { "a spawn", "[ai_spawn,hans]\nmes(\"a\");\n", 1, 2 },
+        { "a hunt that found one", "[ai_timer,hans]\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) {\n    mes(\"a\");\n}\n", 0, 0 },
+        { "and past it", "[ai_timer,hans]\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) {\n    mes(\"a\");\n}\nmes(\"b\");\n", 1, 6 },
+        { "an early return", "[ai_queue2,_]\nif (player_active = false) {\n    return;\n}\nmes(\"a\");\n", 0, 0 },
+        { "an error instead of one", "[ai_timer,hans]\nhuntall(npc_coord, 5, 0);\nif (huntnext = false) {\n    error(\"none\");\n}\nmes(\"a\");\n", 0, 0 },
+        { "a proc that answers for it",
+          "[ai_timer,hans]\nif (~find = false) return;\nmes(\"a\");\n\n[proc,find]()(boolean)\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) return(true);\nreturn(false);\n", 0, 0 },
+        { "a proc that answers true either way",
+          "[ai_timer,hans]\nif (~find = false) return;\nmes(\"a\");\n\n[proc,find]()(boolean)\nhuntall(npc_coord, 5, 0);\nif (huntnext = true) return(true);\nreturn(true);\n", 1, 3 },
+        { "a flag set beside it",
+          "[ai_timer,hans]\ndef_boolean $found = false;\nhuntall(npc_coord, 5, 0);\nwhile (huntnext = true) {\n    $found = true;\n}\nif ($found = true) {\n    mes(\"a\");\n}\n", 0, 0 },
+        { "a target that stayed null",
+          "[ai_timer,hans]\ndef_player_uid $target = null;\nhuntall(npc_coord, 5, 0);\nwhile (huntnext = true) {\n    $target = uid;\n}\nif ($target = null) return;\nmes(\"a\");\n", 0, 0 },
+        { "another npc's branch of a shared proc",
+          "[ai_timer,hans]\n~tick;\n\n[proc,tick]\nif (npc_type = shark) {\n    mes(\"a\");\n}\n", 0, 0 },
+        { "this npc's", "[ai_timer,hans]\n~tick;\n\n[proc,tick]\nif (npc_type = hans) {\n    mes(\"a\");\n}\n", 1, 6 },
+        { "a swing at a player has one", "[ai_opplayer2,hans]\nmes(\"a\");\n", 0, 0 },
+        { "a player's own script", "[opnpc1,hans]\nmes(\"a\");\n", 0, 0 },
+    };
+
+    printf("an npc's script with no player\n");
+    for( size_t i = 0; i < sizeof(k_cases) / sizeof(k_cases[0]); i++ )
+    {
+        struct Fixture fixture;
+        int line = 0;
+        int count;
+
+        if( !fixture_compile(&fixture, k_cases[i].source, "playerless") )
+            continue;
+        count = SSC_PlayerlessCheck(&fixture.provider, playerless_line, &line);
+        CHECK_EQ(count, k_cases[i].count, k_cases[i].label);
+        CHECK_EQ(line, k_cases[i].line, "  and its line");
+        fixture_close(&fixture);
+    }
 }
 
 int
 main(void)
 {
+    test_playerless();
+    test_lex_digit_led_component();
+    test_recompile_transaction();
     test_minimal();
+    test_local_names();
     test_arguments_and_locals();
     test_calc_precedence();
     test_if_else();
@@ -1645,12 +2581,16 @@ main(void)
     test_switch();
     test_proc_call();
     test_strings();
+    test_long_string_literal();
     test_symbols_and_constants();
     test_varp();
+    test_varbit_constant_fits();
+    test_npc_anim_literal_null_is_a_stop();
     test_trigger_subject();
     test_stacked_headers();
     test_coord_subject();
     test_implicit_return();
+    test_default_returns();
     test_npc_runtime_primitives();
     test_player_action_lock_primitives();
     test_runclientscript_vararg();
@@ -1661,9 +2601,14 @@ main(void)
     test_subject_namespace();
     test_stat_argument_hint();
     test_spotanim_argument_hint();
+    test_synth_argument_hint();
+    test_obj_command_argument_hint();
     test_proc_param_kind_hint();
+    test_comparison_and_case_operand_kind();
     test_param_type_shadowing();
     test_script_name_argument();
+    test_dbcolumn_return_type();
+    test_source_spelling();
     test_errors();
 
     if( g_fail )

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	5828	enum_5828	stay	-	high	no single home in evidence
+enum	5829	enum_5829	stay	-	high	no single home in evidence
+enum	5837	enum_5837	stay	-	high	no single home in evidence
+enum	5842	enum_5842	stay	-	high	no single home in evidence
+enum	5847	enum_5847	stay	-	high	no single home in evidence
+enum	5858	enum_5858	stay	-	high	no single home in evidence
+enum	5859	enum_5859	stay	-	high	no single home in evidence
+enum	5860	enum_5860	stay	-	high	no single home in evidence
+enum	5861	enum_5861	stay	-	high	no single home in evidence
+enum	5862	enum_5862	stay	-	high	no single home in evidence
+enum	5863	enum_5863	stay	-	high	no single home in evidence
+enum	5901	enum_5901	sailing	sailing.enum	medium	only script folder names it
+enum	5902	enum_5902	sailing	sailing.enum	medium	used by sailing boat shop dbrow
+enum	5912	enum_5912	stay	-	high	no single home in evidence
+enum	5920	enum_5920	stay	-	high	no single home in evidence
+enum	5925	enum_5925	stay	-	high	no single home in evidence
+enum	5927	enum_5927	stay	-	high	no single home in evidence
+enum	5928	enum_5928	stay	-	high	no single home in evidence
+enum	5929	enum_5929	stay	-	high	no single home in evidence
+enum	5930	enum_5930	stay	-	high	no single home in evidence
+enum	5931	enum_5931	stay	-	high	no single home in evidence
+enum	5934	enum_5934	stay	-	high	no single home in evidence
+enum	5940	enum_5940	stay	-	high	no single home in evidence
+enum	5950	enum_5950	stay	-	high	no single home in evidence
+enum	5954	enum_5954	stay	-	high	no single home in evidence
+enum	5955	enum_5955	stay	-	high	no single home in evidence
+enum	5956	enum_5956	stay	-	high	no single home in evidence
+enum	5957	enum_5957	stay	-	high	no single home in evidence
+enum	5958	enum_5958	stay	-	high	no single home in evidence
+enum	5960	enum_5960	stay	-	high	no single home in evidence
+enum	5976	enum_5976	stay	-	high	no single home in evidence
+enum	5977	enum_5977	stay	-	high	no single home in evidence
+enum	5978	enum_5978	stay	-	high	no single home in evidence
+enum	5979	enum_5979	stay	-	high	no single home in evidence
+enum	5981	enum_5981	stay	-	high	no single home in evidence
+enum	5985	enum_5985	skill_runecraft	runecraft.enum	low	used by runecraft talisman obj
+enum	5989	enum_5989	areas/area_vampyrium	vampyrium.enum	medium	used by vampyrium shop dbrows
+enum	5992	enum_5992	stay	-	high	no single home in evidence
+enum	6016	enum_6016	stay	-	high	no single home in evidence
+enum	6017	enum_6017	stay	-	high	no single home in evidence
+enum	6076	enum_6076	stay	-	high	no single home in evidence
+enum	6077	enum_6077	stay	-	high	no single home in evidence
+enum	6095	enum_6095	stay	-	high	no single home in evidence
+enum	6099	enum_6099	stay	-	high	no single home in evidence
+enum	6100	enum_6100	stay	-	high	no single home in evidence
+enum	982	enum982_rune_pouch_rune	skill_magic	magic.enum	medium	only script folder names it
+healthbar	2	healthbar_2	stay	-	high	no single home in evidence
+healthbar	5	healthbar_5	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	used by npcs of that home
+healthbar	6	healthbar_6	forestry	forestry.healthbar	medium	only script folder names it
+healthbar	7	healthbar_7	minigames/minigame_cox	cox.healthbar	medium	used by npcs of that home
+healthbar	8	healthbar_8	minigames/minigame_cox	cox.healthbar	medium	used by npcs of that home
+healthbar	10	healthbar_10	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	used by npcs of that home
+healthbar	11	healthbar_11	minigames/minigame_toa	toa.healthbar	medium	used by npcs of that home
+healthbar	12	healthbar_12	stay	-	high	no single home in evidence
+healthbar	13	healthbar_13	minigames/minigame_toa	toa.healthbar	medium	used by npcs of that home
+healthbar	16	healthbar_16	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	used by npcs of that home
+healthbar	19	healthbar_19	minigames/minigame_toa	toa.healthbar	medium	used by npcs of that home
+healthbar	21	healthbar_21	minigames/minigame_toa	toa.healthbar	medium	used by npcs of that home
+healthbar	23	healthbar_23	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	used by npcs of that home
+healthbar	36	healthbar_36	minigames/minigame_toa	toa.healthbar	medium	used by npcs of that home
+healthbar	38	healthbar_38	minigames/minigame_toa	toa.healthbar	medium	used by npcs of that home
+healthbar	42	healthbar_42	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	used by npcs of that home
+healthbar	66	healthbar_66	stay	-	high	no single home in evidence
+healthbar	75	healthbar_75	stay	-	high	no single home in evidence
+healthbar	77	healthbar_77	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	only script folder names it
+healthbar	79	healthbar_79	minigames/minigame_wintertodt	wintertodt.healthbar	medium	only script folder names it
+healthbar	85	healthbar_85	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	only script folder names it
+healthbar	87	healthbar_87	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	only script folder names it
+healthbar	9	healthbar_shield_80	minigames/minigame_tob	tob.healthbar	medium	used by npcs of that home
+healthbar	0	healthbar_standard_30	stay	-	high	no single home in evidence
+healthbar	17	healthbar_standard_60	stay	-	high	no single home in evidence
+healthbar	18	healthbar_standard_80	stay	-	high	no single home in evidence
+healthbar	20	healthbar_standard_120	stay	-	high	no single home in evidence
+healthbar	22	healthbar_standard_160	stay	-	high	no single home in evidence
+hitsplat	7	hitsplat_7	stay	-	high	no single home in evidence
+hitsplat	11	hitsplat_11	stay	-	high	no single home in evidence
+hitsplat	15	hitsplat_15	minigames/minigame_toa	toa.hitsplat	medium	only script folder names it
+hitsplat	23	hitsplat_23	areas/area_guthixian_archive	guthixian_archive.hitsplat	medium	only script folder names it
+hitsplat	27	hitsplat_27	stay	-	high	no single home in evidence
+hitsplat	29	hitsplat_29	stay	-	high	no single home in evidence
+hitsplat	30	hitsplat_30	stay	-	high	no single home in evidence
+hitsplat	31	hitsplat_31	stay	-	high	no single home in evidence
+hitsplat	32	hitsplat_32	stay	-	high	no single home in evidence
+hitsplat	33	hitsplat_33	stay	-	high	no single home in evidence
+hitsplat	35	hitsplat_35	stay	-	high	no single home in evidence
+hitsplat	36	hitsplat_36	stay	-	high	no single home in evidence
+hitsplat	37	hitsplat_37	stay	-	high	no single home in evidence
+hitsplat	38	hitsplat_38	stay	-	high	no single home in evidence
+hitsplat	39	hitsplat_39	stay	-	high	no single home in evidence
+hitsplat	40	hitsplat_40	stay	-	high	no single home in evidence
+hitsplat	41	hitsplat_41	stay	-	high	no single home in evidence
+hitsplat	42	hitsplat_42	stay	-	high	no single home in evidence
+hitsplat	48	hitsplat_48	stay	-	high	no single home in evidence
+hitsplat	49	hitsplat_49	stay	-	high	no single home in evidence
+hitsplat	50	hitsplat_50	stay	-	high	no single home in evidence
+hitsplat	51	hitsplat_51	stay	-	high	no single home in evidence
+hitsplat	52	hitsplat_52	stay	-	high	no single home in evidence
+hitsplat	53	hitsplat_53	stay	-	high	no single home in evidence
+hitsplat	56	hitsplat_56	stay	-	high	no single home in evidence
+hitsplat	57	hitsplat_57	stay	-	high	no single home in evidence
+hitsplat	58	hitsplat_58	stay	-	high	no single home in evidence
+hitsplat	62	hitsplat_62	stay	-	high	no single home in evidence
+hitsplat	63	hitsplat_63	stay	-	high	no single home in evidence
+hitsplat	64	hitsplat_64	stay	-	high	no single home in evidence
+hitsplat	67	hitsplat_67	areas/area_guthixian_archive	guthixian_archive.hitsplat	medium	only script folder names it
+hitsplat	69	hitsplat_69	stay	-	high	no single home in evidence
+hitsplat	70	hitsplat_70	stay	-	high	no single home in evidence
+hitsplat	73	hitsplat_73	minigames/minigame_colosseum	colosseum.hitsplat	medium	only script folder names it
+hitsplat	74	hitsplat_74	stay	-	high	no single home in evidence
+hitsplat	75	hitsplat_75	minigames/minigame_wintertodt	wintertodt.hitsplat	medium	only script folder names it
+hitsplat	76	hitsplat_76	minigames/minigame_wintertodt	wintertodt.hitsplat	medium	only script folder names it
+hitsplat	26	hitsplat_block	stay	-	high	no single home in evidence
+hitsplat	12	hitsplat_block_me	stay	-	high	no single home in evidence
+hitsplat	13	hitsplat_block_other	stay	-	high	no single home in evidence
+hitsplat	28	hitsplat_damage	stay	-	high	no single home in evidence
+hitsplat	43	hitsplat_damage_max_me	stay	-	high	no single home in evidence
+hitsplat	16	hitsplat_damage_me	stay	-	high	no single home in evidence
+hitsplat	17	hitsplat_damage_other	stay	-	high	no single home in evidence
+hitsplat	6	hitsplat_heal	stay	-	high	no single home in evidence
+hitsplat	68	hitsplat_poison	stay	-	high	no single home in evidence
+hitsplat	65	hitsplat_poison_me	stay	-	high	no single home in evidence
+hitsplat	0	hitsplat_purple_star	minigames/minigame_tob	tob.hitsplat	medium	only script folder names it
+hitsplat	34	hitsplat_shield	stay	-	high	no single home in evidence
+hitsplat	44	hitsplat_shield_max_me	stay	-	high	no single home in evidence
+hitsplat	18	hitsplat_shield_me	stay	-	high	no single home in evidence
+hitsplat	5	hitsplat_teal	stay	-	high	no single home in evidence
+idk	82	idk_82	general	general.idk	medium	only general script names it
+idk	83	idk_83	general	general.idk	medium	only general script names it
+inv	377	100guide_flourinv1	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	378	100guide_flourinv2	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	379	100guide_flourinv3	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	380	100guide_flourinv4	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	381	100guide_flourinv5	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	1011	adventurershop_leagues	stay	-	medium	no single home in evidence
+inv	95	bank	interface_bank	bank.inv	medium	bank scripts; interface_bank
+inv	1012	barbarian_knapsack	stay	-	medium	no single home in evidence
+inv	490	barbassault_egginv	minigames/minigame_barbarianassault	barbarianassault.inv	medium	stem barbassault_
+inv	1035	baw_bea_post_quest_shop	quests/quest_birdsandthewasps	birdsandthewasps.inv	medium	stem baw_
+inv	317	blast_furnace_bars_inv	minigames/minigame_blastfurnace	blastfurnace.inv	medium	stem blast_furnace
+inv	316	blast_furnace_inv	minigames/minigame_blastfurnace	blastfurnace.inv	medium	stem blast_furnace
+inv	851	cam_torum_shop_blacksmith	areas/area_cam_torum	cam_torum.inv	medium	ruling cam_torum; perilousmoons scripts
+inv	853	cam_torum_shop_jewellery	areas/area_cam_torum	cam_torum.inv	medium	ruling cam_torum; perilousmoons scripts
+inv	849	cam_torum_shop_magic	areas/area_cam_torum	cam_torum.inv	medium	ruling cam_torum; perilousmoons scripts
+inv	1007	canoe_axe	canoes	canoes.inv	high	canoes script; name
+inv	247	castlewars_trade_coins	minigames/minigame_castlewars	castlewars.inv	medium	stem castlewars_
+inv	246	castlewars_trade_tickets	minigames/minigame_castlewars	castlewars.inv	medium	stem castlewars_
+inv	916	clan_hall_partychest	areas/area_clan_hall	clan_hall.inv	medium	stem clan_hall_
+inv	620	collection_transmit	interface_collection	collection.inv	medium	collection script folder
+inv	492	contact_bakery	quests/quest_contact	contact.inv	medium	stem contact_
+inv	491	contact_craftingshop	quests/quest_contact	contact.inv	medium	stem contact_
+inv	493	contact_daggershop	quests/quest_contact	contact.inv	medium	stem contact_
+inv	592	deadman_adventureshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	548	deadman_archeryshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	591	deadman_archeryshop2	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	616	deadman_archeryshop2_skillcape	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	617	deadman_archeryshop2_skillcape_trimmed	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	547	deadman_armourshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	542	deadman_axeshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	544	deadman_craftingshop2	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	550	deadman_fishingshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	596	deadman_gemshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	597	deadman_gemshop2	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	598	deadman_gemstall	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	552	deadman_helmetshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	599	deadman_kourendgemstall	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	545	deadman_legsshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	610	deadman_lletyaarcheryshop1	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	558	deadman_loot_inv0	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	559	deadman_loot_inv1	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	560	deadman_loot_inv2	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	561	deadman_loot_inv3	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	562	deadman_loot_inv4	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	608	deadman_lunar_runeshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	609	deadman_lunar_runeshop_compl	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	551	deadman_memberstaffshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	889	deadman_mm_scimitar_shop2	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	606	deadman_pest_archery_store	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	607	deadman_pest_rune_store	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	593	deadman_pub	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	595	deadman_ranging_guild_bowshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	563	deadman_safebox	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	564	deadman_safebox_split	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	605	deadman_salesman_ranging	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	543	deadman_scimitarshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	594	deadman_shantayshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	653	deadman_shayzien_rangeshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	549	deadman_skirtshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	546	deadman_swordshop	minigames/minigame_deadman	deadman.inv	medium	stem deadman_
+inv	555	deadmanprotect	minigames/minigame_deadman	deadman.inv	low	name deadman; giantmole script only
+inv	636	death_permanent	player	player.inv	medium	player scripts; death
+inv	133	deathkeep	player	player.inv	medium	lostcity player.inv; death
+inv	584	deathkeep_items	player	player.inv	medium	lostcity player.inv; death
+inv	974	deepfin_dwarf_durrik_shop	areas/area_deepfin_point	deepfin_point.inv	medium	stem deepfin_
+inv	468	diango_hols_sack	interface_equipment	equipment.inv	medium	only equipment script names it
+inv	923	dom_lootpile	minigames/minigame_dom	dom.inv	medium	stem dom_
+inv	935	dom_lootpile_during	minigames/minigame_dom	dom.inv	medium	stem dom_
+inv	510	dorgesh_food_sold	areas/dorgeshkaan	dorgeshkaan.inv	medium	stem dorgesh_
+inv	514	dream_bank_inventory	quests/quest_dreammentor	dreammentor.inv	high	stem dream_; quest script
+inv	515	dream_crate_inventory	quests/quest_dreammentor	dreammentor.inv	high	stem dream_; quest script
+inv	816	dt2_vault_shop	quests/quest_deserttreasureii	deserttreasureii.inv	medium	stem dt2_
+inv	1023	efaritay_weapon_shop	stay	-	medium	no single home in evidence
+inv	438	eyeglo_inv_in	quests/quest_theeyesofglouphrie	theeyesofglouphrie.inv	high	stem eyeglo_; quest script
+inv	439	eyeglo_inv_out	quests/quest_theeyesofglouphrie	theeyesofglouphrie.inv	high	stem eyeglo_; quest script
+inv	440	eyeglo_inv_side	quests/quest_theeyesofglouphrie	theeyesofglouphrie.inv	high	stem eyeglo_; quest script
+inv	354	farming_tools_fairyversion	interface_farming	farming_tools.inv	medium	farming tools family
+inv	257	fd_bandit_bar	areas/area_prifddinas	prifddinas.inv	low	prifddinas shop script
+inv	795	feud_alispub_gim	quests/quest_thefeud	thefeud.inv	medium	stem feud_
+inv	793	feud_alispub_im	quests/quest_thefeud	thefeud.inv	medium	stem feud_
+inv	794	feud_alispub_uim	quests/quest_thefeud	thefeud.inv	medium	stem feud_
+inv	814	forestry_kit	forestry	forestry.inv	high	forestry script and dbrows
+inv	628	gauntlet_holding	minigames/minigame_gauntlet	gauntlet.inv	medium	stem gauntlet_
+inv	539	ge_collect_6	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	540	ge_collect_7	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	526	ge_offer_0	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	527	ge_offer_1	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	528	ge_offer_2	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	529	ge_offer_3	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	530	ge_offer_4	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	531	ge_offer_5	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	537	ge_offer_6	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	538	ge_offer_7	interface_grandexchange	ge.inv	medium	stem ge_; grandexchange scripts/enums
+inv	799	gotr_reward_shop_all	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	803	gotr_reward_shop_blood	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	802	gotr_reward_shop_death	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	806	gotr_reward_shop_death_blood	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	801	gotr_reward_shop_law	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	805	gotr_reward_shop_law_blood	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	804	gotr_reward_shop_law_death	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	800	gotr_reward_shop_none	minigames/minigame_gotr	gotr.inv	high	stem gotr_; used by gotr enums
+inv	525	gravestone	player	player.inv	medium	player scripts; death
+inv	635	hallowed_rewardshop	minigames/minigame_sepulchre	sepulchre.inv	medium	hallowed sepulchre reward shop
+inv	356	hundred_foodchest1	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	357	hundred_foodchest2	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	358	hundred_foodchest3	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	359	hundred_foodchest4	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	360	hundred_foodchest5	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	361	hundred_foodchest6	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	362	hundred_foodchest7	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	363	hundred_foodchest8	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	364	hundred_foodchest9	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	365	hundred_foodchest10	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	704	hundred_foodchest10_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	703	hundred_foodchest10_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	686	hundred_foodchest1_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	685	hundred_foodchest1_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	688	hundred_foodchest2_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	687	hundred_foodchest2_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	690	hundred_foodchest3_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	689	hundred_foodchest3_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	692	hundred_foodchest4_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster

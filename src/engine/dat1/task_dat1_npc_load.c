@@ -1,15 +1,16 @@
 #include "engine/dat1/dat1_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/torirs_npctype_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 struct Task_Dat1NpcLoad
 {
@@ -19,10 +20,10 @@ struct Task_Dat1NpcLoad
     int npc_id;
 };
 
-static int
-Task_Dat1NpcLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1NpcLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1NpcLoad* task = (struct Task_Dat1NpcLoad*)task_base;
     struct RSCache_Dat1ConfigNpc* rscache_npc = NULL;
@@ -30,34 +31,24 @@ Task_Dat1NpcLoad_Run(
 
     PT_BEGIN(&task->pt);
 
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(task->bc) )
     {
-        struct RSCache_FileListDat* config_jagfile = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&task->pt);
-
-        config_jagfile = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !config_jagfile )
-        {
-            fprintf(stderr, "Failed to decode dat1 config jagfile for npc %d\n", task->npc_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_config_jagfile(task->bc, config_jagfile);
+        TORIRS_ERR("Failed to decode dat1 config jagfile for npc %d\n", task->npc_id);
+        PT_EXIT(&task->pt);
     }
 
     rscache_npc = dat1_buildcache_npc_load_from_config_jagfile(task->bc, task->npc_id);
     if( !rscache_npc )
     {
-        fprintf(stderr, "Failed to load dat1 npc %d\n", task->npc_id);
+        TORIRS_ERR("Failed to load dat1 npc %d\n", task->npc_id);
         PT_EXIT(&task->pt);
     }
 
     torirs_npc = ToriRS_NpctypeFromRSCacheDat1(task->npc_id, rscache_npc);
     if( !torirs_npc )
     {
-        fprintf(stderr, "Failed to convert dat1 npc %d\n", task->npc_id);
+        TORIRS_ERR("Failed to convert dat1 npc %d\n", task->npc_id);
         PT_EXIT(&task->pt);
     }
 
@@ -69,11 +60,11 @@ Task_Dat1NpcLoad_Run(
 static void
 Task_Dat1NpcLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat1NpcLoad_VTable = {
-    .run = Task_Dat1NpcLoad_Run,
+    .step = Task_Dat1NpcLoad_Step,
     .free = Task_Dat1NpcLoad_Free,
 };
 
@@ -91,7 +82,7 @@ CreateTask_Dat1NpcLoad(
     if( CacheProvider_NpctypeHas(provider, npc_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat1NpcLoad_VTable;
     strcpy(task->task.name, "Dat1NpcLoad");

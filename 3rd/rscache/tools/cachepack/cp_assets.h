@@ -5,9 +5,7 @@
  * The asset tree: every non-config table as one named file per asset, laid out
  * the way LostCity_Server's `content/` is.
  *
- * `--binary` already moves these tables, as raw container blobs under
- * `binary/idx7/1234.bin`. That is byte-exact and useless to read. This is the
- * other half of the trade: the archive's *payload*, decompressed, written to a
+ * The archive's *payload*, decompressed, written to a
  * file named after the asset with an extension that says what it is —
  * `models/npc/goblin.model`, `songs/harmony.jmid`, `binary/title.jpg`.
  *
@@ -156,7 +154,7 @@ struct CP_Asset
 {
     /** Directory under the source tree, e.g. "models". */
     const char* dir;
-    /** Pack file basename, e.g. "7_models" -> `pack/7_models.pack`. Carries the
+    /** Pack file basename, e.g. "7_models" -> `pack/<rev>/7_models.pack`. Carries the
      *  cache index, because this file lists that index's archives. */
     const char* pack;
     /**
@@ -165,7 +163,7 @@ struct CP_Asset
      * Deliberately *not* derived from `pack`. Filler is a file name as well as a
      * pack line — an unnamed model is `models/model_412.model` — so tying it to
      * the pack's name means renaming the pack renames 48,000 exported files.
-     * Renaming `pack/model.pack` to `pack/7_models.pack` did exactly that before
+     * Renaming `pack/model.pack` to `pack/<rev>/7_models.pack` did exactly that before
      * this field existed, and left a duplicate of every one of them behind.
      *
      * So the pack file is named for the cache index and the filler keeps the short
@@ -242,6 +240,13 @@ cp_assets_verify(
 int
 cp_asset_by_name(const char* dir);
 
+/** 1 when an `--assets=` list selects `asset`: an empty or absent list
+ *  selects every kind. 0 for a list naming an unknown kind. */
+int
+cp_assets_selects(
+    const char* assets_csv,
+    int asset);
+
 /** Sentinel `size` meaning "this is a whole archive, do not sniff it". */
 #define CP_ASSET_SIZE_ARCHIVE (-1)
 
@@ -275,7 +280,58 @@ cp_assets_export(
 int
 cp_assets_import(
     struct CP_Ctx* ctx,
-    const char* out_cache_dir);
+    const char* out_cache_dir,
+    const char* assets_csv,
+    const char* archive_list_path);
+
+/**
+ * `<content>/<kind dir>/<file>`: the stem of a group's files, where `file` is
+ * its pack line's `file("...")` path, or its name when the line has none
+ * (cp_asset_file). The one way a pack line names where its bytes are.
+ */
+void
+cp_asset_path(
+    const struct CP_Ctx* ctx,
+    const struct CP_Asset* asset,
+    const char* file,
+    char* out,
+    size_t cap);
+
+/** Archive `archive_id`'s `file("...")` path, or its name when its line has
+ *  none; NULL when the pack does not list it. */
+const char*
+cp_asset_file(
+    const struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id);
+
+/** What cp_asset_payload found for one archive. */
+enum CP_AssetPayloadResult
+{
+    /** No file in the tree backs the archive. */
+    CP_ASSET_PAYLOAD_NONE = 0,
+    CP_ASSET_PAYLOAD_OK = 1,
+    /** The codec's form is on disk and did not encode (said on stderr): the
+     *  pack fails rather than keep a base cache's bytes. */
+    CP_ASSET_PAYLOAD_DECLINED = 2
+};
+
+/**
+ * Archive `archive_id` of asset kind `id`, named `name` in its pack: its
+ * payload (malloc'd), and its member ids when the tree states them (malloc'd,
+ * or NULL with *out_file_count 0: the reference table's list stands). The
+ * bytes `pack --assets` writes for that pack line.
+ */
+int
+cp_asset_payload(
+    struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id,
+    const char* name,
+    uint8_t** out_payload,
+    int* out_payload_size,
+    int** out_file_ids,
+    int* out_file_count);
 
 /**
  * Rename models after the configs that reference them, as LostCity's unpacker
@@ -330,5 +386,38 @@ cp_assets_name_worldmap(struct CP_Ctx* ctx);
  *  `cp_assets_name_worldmap`; used as the default member name on export. */
 const char*
 cp_assets_worldmap_member(int file_id);
+
+/** Unpack: write `pack/12_clientscripts.long.vars`, the vars the cache's scripts read as long
+ *  (see cs2_seed_long_vars_file). A no-op when the scripts were not unpacked. */
+int
+cp_scripts_long_vars_export(struct CP_Ctx* ctx);
+
+/**
+ * The client scripts' compile and the config names it asks for (a following
+ * build that keeps a script whose names did not move, cp_revconfig.c): 1 when
+ * cs2 name table `table` is seeded from a config type's names
+ * (cs2_seed_record_names and the var tables); the answer the compile gets now
+ * for (`table`, `name`), id + 1, or 0 when absent, after building the
+ * compile's state as its first compile would (-1: no script table).
+ */
+int
+cp_cs2_config_table(int table);
+
+int64_t
+cp_cs2_lookup_now(
+    struct CP_Ctx* ctx,
+    int table,
+    const char* name);
+
+/**
+ * The clientscript compile's state (its names, the scripts it loaded from the
+ * cache or compiled from the tree, the db columns) and cp_cs2_lookup_now's
+ * names, dropped: they are keyed by the ctx pointer, which a resident service
+ * keeps across a close and reopen, and they point into the ctx's cache.
+ * cp_rev_close calls it, and a resident build at its start (a record name
+ * added, a callee edited since). The next use reads them again.
+ */
+void
+cp_cs2_states_drop(void);
 
 #endif

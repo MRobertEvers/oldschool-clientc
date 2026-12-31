@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	2835	enum_2835	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2836	enum_2836	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2837	enum_2837	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2838	enum_2838	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2857	enum_2857	general	misc.enum	low	mixed supply list, no user; near ids unrelated
+enum	2858	enum_2858	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	2859	enum_2859	skill_herblore	potion_store.enum	high	potion store lists herblore potions
+enum	2902	enum_2902	player	deathkeep.enum	medium	deathkeep clientscripts
+enum	2910	enum_2910	player	deathkeep.enum	medium	deathkeep clientscripts
+enum	2949	enum_2949	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2950	enum_2950	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2951	enum_2951	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2952	enum_2952	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2953	enum_2953	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2954	enum_2954	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2955	enum_2955	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2956	enum_2956	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2957	enum_2957	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2958	enum_2958	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2959	enum_2959	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2960	enum_2960	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2961	enum_2961	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2962	enum_2962	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2963	enum_2963	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2964	enum_2964	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2965	enum_2965	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2966	enum_2966	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2967	enum_2967	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2968	enum_2968	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2969	enum_2969	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2970	enum_2970	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2971	enum_2971	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2972	enum_2972	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2973	enum_2973	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2974	enum_2974	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2975	enum_2975	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2976	enum_2976	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2977	enum_2977	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2978	enum_2978	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2979	enum_2979	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2980	enum_2980	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2981	enum_2981	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2982	enum_2982	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2983	enum_2983	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2984	enum_2984	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2985	enum_2985	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2986	enum_2986	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2987	enum_2987	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2988	enum_2988	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2989	enum_2989	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2990	enum_2990	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2991	enum_2991	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2992	enum_2992	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2993	enum_2993	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2994	enum_2994	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2995	enum_2995	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2996	enum_2996	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2997	enum_2997	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2998	enum_2998	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	2999	enum_2999	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3000	enum_3000	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3001	enum_3001	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3002	enum_3002	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3003	enum_3003	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3004	enum_3004	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3005	enum_3005	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3006	enum_3006	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3007	enum_3007	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3008	enum_3008	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3009	enum_3009	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3010	enum_3010	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3011	enum_3011	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3012	enum_3012	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3013	enum_3013	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3014	enum_3014	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3015	enum_3015	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3016	enum_3016	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3017	enum_3017	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3018	enum_3018	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3019	enum_3019	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3020	enum_3020	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3021	enum_3021	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3022	enum_3022	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3023	enum_3023	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3024	enum_3024	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3025	enum_3025	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3028	enum_3028	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3029	enum_3029	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3030	enum_3030	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3032	enum_3032	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3033	enum_3033	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3034	enum_3034	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3035	enum_3035	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3036	enum_3036	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3037	enum_3037	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3038	enum_3038	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3039	enum_3039	minigames/minigame_adventurepaths	adventurepaths.enum	medium	adventurepath voucher structs/enums
+enum	3047	enum_3047	interface_equipment	setbonus.enum	medium	torirs_setbonus_text
+enum	3048	enum_3048	areas/area_last_man_standing	br_rewards.enum	low	br_reward_shop_itemdraw
+enum	3049	enum_3049	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3050	enum_3050	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3051	enum_3051	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3052	enum_3052	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3053	enum_3053	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3054	enum_3054	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3055	enum_3055	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3056	enum_3056	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3057	enum_3057	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3058	enum_3058	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3059	enum_3059	skill_construction	construction_contracts.enum	high	con_contract_ objs; read by enum 2851
+enum	3253	enum_3253	skill_magic	teletabs.enum	medium	teletab items; names magic
+enum	3255	enum_3255	interface_settings_side	settings_side.enum	low	structs 845/846 settings options
+enum	3256	enum_3256	skill_magic	teletabs.enum	medium	teletab items; names magic
+enum	3269	enum_3269	interface_settings_side	settings_side.enum	low	structs 845/846 settings options
+enum	3300	enum_3300	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3301	enum_3301	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3302	enum_3302	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3305	enum_3305	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3313	enum_3313	interface_settings_side	settings_side.enum	low	structs 845/846 settings options
+enum	3319	enum_3319	shop	shop.enum	low	shop_stock_grid clientscript
+enum	3320	enum_3320	shop	shop.enum	low	shop_stock_grid clientscript
+enum	3338	enum_3338	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3339	enum_3339	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3341	enum_3341	interface_questjournal	questlist.enum	medium	torirs_questlist clientscript
+enum	3342	enum_3342	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3352	enum_3352	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3353	enum_3353	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3354	enum_3354	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3355	enum_3355	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3356	enum_3356	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3357	enum_3357	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3358	enum_3358	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3371	enum_3371	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3372	enum_3372	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3377	enum_3377	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3378	enum_3378	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3379	enum_3379	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3380	enum_3380	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3381	enum_3381	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3382	enum_3382	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3383	enum_3383	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3390	enum_3390	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3414	enum_3414	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3415	enum_3415	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3417	enum_3417	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3418	enum_3418	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3420	enum_3420	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	5931	enum_5931	minigames/minigame_colosseum	colosseum.enum	medium	read by colosseum struct
+enum	3500	enum_3500	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3501	enum_3501	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3505	enum_3505	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3508	enum_3508	skill_agility	agility.enum	medium	helper_agility_highlight
+enum	3525	enum_3525	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3526	enum_3526	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3537	enum_3537	minigames/minigame_soul_wars	soul_wars.enum	high	soul_wars_rewards clientscripts
+enum	3538	enum_3538	minigames/minigame_soul_wars	soul_wars.enum	high	soul_wars_rewards clientscripts
+enum	3540	enum_3540	minigames/minigame_soul_wars	soul_wars.enum	high	soul_wars_rewards clientscripts
+enum	3541	enum_3541	item_imbue	soul_wars_imbue.enum	medium	soulwars imbue lists; names item_imbue
+enum	3542	enum_3542	item_imbue	soul_wars_imbue.enum	medium	soulwars imbue lists; names item_imbue
+enum	3544	enum_3544	item_imbue	soul_wars_imbue.enum	medium	soulwars imbue lists; names item_imbue
+enum	3545	enum_3545	item_imbue	soul_wars_imbue.enum	medium	soulwars imbue lists; names item_imbue
+enum	3553	enum_3553	minigames/minigame_soul_wars	soul_wars.enum	high	soul_wars_rewards clientscripts
+enum	3581	enum_3581	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3582	enum_3582	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3583	enum_3583	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3584	enum_3584	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	5528	enum_5528	interface_collection	collection.enum	medium	read by collection struct
+enum	3585	enum_3585	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3586	enum_3586	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum		potion_forgottenbrew	skill_herblore	potion_store.enum	high	herblore potion objs
+enum	3587	enum_3587	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3588	enum_3588	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3589	enum_3589	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3599	enum_3599	skill_herblore	potion_store.enum	high	potion store lists herblore potions
+enum	3602	enum_3602	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3603	enum_3603	seasonal	league.enum	medium	league/trailblazer structs and strings
+enum	3622	enum_3622	interface_chrome	pvp_icons.enum	low	struct of pvp icon enum 3908
+enum	3623	enum_3623	interface_skillmulti	skillmulti.enum	medium	skillmulti_setup
+enum	3652	enum_3652	minigames/minigame_soul_wars	soul_wars.enum	high	soul_wars_rewards clientscripts
+enum	3661	enum_3661	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3662	enum_3662	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3702	enum_3702	skill_fishing	tackle_box.enum	high	tackle_box_setsideitem
+enum	3721	enum_3721	quests/quest_toweroflife	quest_items.enum	medium	tol_ items in collection log
+enum	3745	enum_3745	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3755	enum_3755	minigames/minigame_cox	cox.enum	medium	raids lizardshaman npcs
+enum	3760	enum_3760	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3787	enum_3787	shop	omnishop.enum	medium	torirs_omnishop_item_detail
+enum	3789	enum_3789	skill_magic	teletabs.enum	medium	teletab items; names magic
+enum	3790	enum_3790	general	trig.enum	high	sin_deg and cos_deg tables
+enum	3791	enum_3791	general	trig.enum	high	sin_deg and cos_deg tables
+enum	3792	enum_3792	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3793	enum_3793	interface_friends	clan.enum	medium	clan_* clientscripts
+enum		zep_flight_screen3	quests/quest_enlightenedjourney	zep_flight.enum	high	ej_flight.rs2
+enum	3795	enum_3795	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3796	enum_3796	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3797	enum_3797	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3798	enum_3798	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3799	enum_3799	areas/area_clan_hall	clan_hall.enum	medium	clan_hall piano/row clientscripts
+enum	3800	enum_3800	areas/area_clan_hall	clan_hall.enum	medium	clan_hall piano/row clientscripts
+enum	3803	enum_3803	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3804	enum_3804	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3805	enum_3805	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3806	enum_3806	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3807	enum_3807	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3809	enum_3809	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3810	enum_3810	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3811	enum_3811	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3812	enum_3812	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3818	enum_3818	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3819	enum_3819	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3820	enum_3820	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3822	enum_3822	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3823	enum_3823	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3824	enum_3824	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3825	enum_3825	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3826	enum_3826	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3827	enum_3827	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3828	enum_3828	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3829	enum_3829	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3830	enum_3830	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3831	enum_3831	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3833	enum_3833	general	misc.enum	low	struct/clientscript readers; no clear home
+enum	3839	enum_3839	interface_friends	clan.enum	medium	clan_* clientscripts
+enum	3840	enum_3840	interface_friends	clan.enum	low	gim/hotkey icon lists
+enum	3841	enum_3841	interface_friends	clan.enum	low	gim/hotkey icon lists
+enum	3842	enum_3842	interface_chat	chat.enum	high	chatbox components and filters
+enum	3843	enum_3843	interface_chat	chat.enum	high	chatbox components and filters
+enum	3844	enum_3844	interface_chat	chat.enum	high	chatbox components and filters
+enum	3864	enum_3864	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3865	enum_3865	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3866	enum_3866	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3867	enum_3867	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3868	enum_3868	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3869	enum_3869	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3870	enum_3870	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3871	enum_3871	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3872	enum_3872	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3873	enum_3873	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3874	enum_3874	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3875	enum_3875	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3876	enum_3876	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3877	enum_3877	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3878	enum_3878	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3879	enum_3879	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3880	enum_3880	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3881	enum_3881	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3299	enum_3299	skill_construction	poh_costumes.enum	high	poh costume room and menu clientscripts
+enum	3882	enum_3882	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3883	enum_3883	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum		potion_toa_supply_panicheal	skill_herblore	potion_store.enum	high	herblore potion objs
+enum	3884	enum_3884	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3885	enum_3885	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3886	enum_3886	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3887	enum_3887	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3888	enum_3888	skill_fishing	fishing_spots.enum	medium	fishing spot product lists
+enum	3889	enum_3889	skill_fishing	fishing_spots.enum	medium	fishing spot product lists

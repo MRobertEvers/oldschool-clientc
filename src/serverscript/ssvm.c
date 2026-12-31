@@ -2,7 +2,9 @@
 #include <assert.h>
 
 #include "ss_opcode.h"
+#include "mem/torirs_mem.h"
 
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -783,8 +785,10 @@ run_core_op(struct SSVM_State* state, int opcode, int32_t operand, const char* s
 
         /* Resolved inside the VM rather than through the host: the provider is
          * engine-agnostic, so routing a pure bytecode operation through the
-         * game would buy nothing. */
-        target = SSVM_ProviderGet(state->env->provider, script_id);
+         * game would buy nothing. In the state's own table, not the env's:
+         * after a hot swap a parked caller still runs old code, and the new
+         * callee of the same id may take other arguments (ssvm.h `provider`). */
+        target = SSVM_ProviderGet(state->provider, script_id);
         if( !target )
         {
             SSVM_Abort(state, "%s: no script with id %d",
@@ -947,6 +951,19 @@ run_number_op(struct SSVM_State* state, int opcode)
              * one, so let the stub say so rather than approximating. */
             return -1;
         }
+    }
+
+    /* atan2_deg(int $x, int $y)(int): LostCity's Trig.atan2(y, x) -- the
+     * angle of (x, y) in 16384ths of a turn, rounded and wrapped to 0..16383.
+     * The Archive Guardian's swoosh yaws its exactmove with it. */
+    case SS_OP_ATAN2_DEG:
+    {
+        int32_t y;
+        int32_t x;
+
+        if( !SSVM_PopInt(state, &y) || !SSVM_PopInt(state, &x) )
+            return 0;
+        return SSVM_PushInt(state, (int32_t)lround(atan2((double)y, (double)x) * 2607.5945876176133) & 0x3fff);
     }
 
     case SS_OP_ABS:
@@ -1268,6 +1285,11 @@ run_op(struct SSVM_State* state, int opcode, int32_t operand, const char* str_op
     {
         uint32_t required = state->dot ? meta->require2 : meta->require;
 
+        /* Protected access is granted at the start of a script whether or not
+         * it has a player (an npc's timer has none), so by itself the bit says
+         * nothing: what needs it needs the player too. */
+        if( required & SSVM_PTR_PROTECTED_PLAYER )
+            required |= SSVM_PTR_ACTIVE_PLAYER;
         if( (state->pointers & required) != required )
         {
             SSVM_Abort(
@@ -1290,7 +1312,7 @@ run_op(struct SSVM_State* state, int opcode, int32_t operand, const char* str_op
 
 /*
  * Instructions retired, read by the embedded server's tick breakdown
- * (mock230_world.c). A tick that runs long is either executing a great many
+ * (torirs_server_world.c). A tick that runs long is either executing a great many
  * instructions or sitting inside one engine op, and nothing short of this
  * counter tells those two apart -- the wall clock alone looks identical.
  */
@@ -1330,6 +1352,15 @@ SSVM_Execute(struct SSVM_State* state)
      * already finished. */
     if( state->execution == SSVM_FINISHED || state->execution == SSVM_ABORTED )
         return state->execution;
+    /* Held by the debugger on an error: resuming delivers that error. A held
+     * state whose subject the host removed ends the same way, with the reason
+     * the host wrote into `err`. */
+    if( state->dbg.error_pending || state->dbg.subject_removed )
+    {
+        state->dbg.error_pending = 0;
+        state->execution = SSVM_ABORTED;
+        return state->execution;
+    }
 
     if( g_ssvm_op_timing < 0 )
     {
@@ -1356,6 +1387,16 @@ SSVM_Execute(struct SSVM_State* state)
          * script that suspends a thousand times still shares one budget, which
          * is what makes this an anti-runaway guarantee rather than a per-call
          * formality — and the intuitive implementation resets it. */
+        /* The debugger's stop comes before anything is charged for the
+         * instruction: a halted state resumes at the same pc with the same
+         * budget, as if it had never stopped. One pointer test when no
+         * debugger is attached. */
+        if( state->env->debug && SSVM_DebugCheck(state, state->pc + 1) )
+        {
+            state->execution = SSVM_DEBUG_HALTED;
+            break;
+        }
+
         if( state->opcount > SSVM_MAX_OPS )
         {
             SSVM_Abort(state, "exceeded %d instructions", SSVM_MAX_OPS);
@@ -1407,6 +1448,8 @@ SSVM_Execute(struct SSVM_State* state)
         }
     }
 
+    if( state->execution == SSVM_ABORTED && state->env->debug )
+        SSVM_DebugOnError(state);
     return state->execution;
 }
 
@@ -1439,10 +1482,9 @@ SSVM_StateAlloc(
     }
     else
     {
-        state = (struct SSVM_State*)malloc(sizeof(*state));
-        assert(state);
-        state->locals_arena = (char*)malloc(SSVM_LOCALS_ARENA_BYTES);
-        assert(state->locals_arena);
+        state = (struct SSVM_State*)ToriMem_Alloc(ToriMem_ServerScripts(), sizeof(*state));
+        state->locals_arena =
+            (char*)ToriMem_Alloc(ToriMem_ServerScripts(), SSVM_LOCALS_ARENA_BYTES);
     }
 
     {
@@ -1453,11 +1495,17 @@ SSVM_StateAlloc(
     }
 
     state->env = env;
+    /* An env with no table yet (a host that binds one later) is a contract
+     * violation here: the state would have nowhere to resolve its calls. */
+    assert(env->provider);
+    state->provider = env->provider;
+    env->live_states++;
     state->execution = SSVM_RUNNING;
     state->pc = -1;
     state->trigger = SSVM_ScriptTrigger(script);
     state->last_int = 0;
     SSVM_StrPoolInit(&state->pool);
+    state->last_string = "";
     SSVM_ErrorClear(&state->err);
 
     /* Push the caller's arguments so setup_new_script binds them exactly the
@@ -1496,17 +1544,24 @@ SSVM_StateRelease(struct SSVM_State* state)
         return;
 
     env = state->env;
+    if( env && env->debug )
+    {
+        SSVM_DebugForget(env->debug, state);
+        if( env->debug->host_released )
+            env->debug->host_released(state, env->debug->host_user);
+    }
     SSVM_StrPoolFree(&state->pool);
 
     if( env )
     {
+        env->live_states--;
         state->pool_next = env->free_list;
         env->free_list = state;
     }
     else
     {
-        free(state->locals_arena);
-        free(state);
+        ToriMem_Free(ToriMem_ServerScripts(), state->locals_arena);
+        ToriMem_Free(ToriMem_ServerScripts(), state);
     }
 }
 
@@ -1523,7 +1578,7 @@ SSVM_EnvInit(
 
     memset(env, 0, sizeof(*env));
     env->provider = provider;
-    env->reported = (uint8_t*)calloc(SS_OPCODE_MAX, 1);
+    env->reported = (uint8_t*)ToriMem_Calloc(ToriMem_ServerScripts(), SS_OPCODE_MAX, 1);
     SSVM_EnvSeed(env, 0);
 }
 
@@ -1558,12 +1613,12 @@ SSVM_EnvFree(struct SSVM_Env* env)
     {
         struct SSVM_State* next = state->pool_next;
 
-        free(state->locals_arena);
-        free(state);
+        ToriMem_Free(ToriMem_ServerScripts(), state->locals_arena);
+        ToriMem_Free(ToriMem_ServerScripts(), state);
         state = next;
     }
     env->free_list = NULL;
-    free(env->reported);
+    ToriMem_Free(ToriMem_ServerScripts(), env->reported);
     env->reported = NULL;
 }
 

@@ -1,6 +1,10 @@
+#include "mem/torirs_mem.h"
+#include "mem/torimem_rscache.h"
+#include "engine/cs2_script_decode.h"
 #include "engine/dat2/dat2_buildcache.h"
 
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/task_model_load.h"
 #include "engine/dat2/task_dat2_sequence_load.h"
 
 #include "datatypes/dat2_proctexture.h"
@@ -8,6 +12,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "log/torirs_log.h"
 
 struct MapEntry_CacheModel
 {
@@ -25,12 +30,6 @@ struct MapEntry_Scenery
 {
     int id;
     struct RSCache_MapLocs* locs;
-};
-
-struct MapEntry_ComponentPack
-{
-    int id;
-    struct RSCache_Dat2ComponentPack* pack;
 };
 
 struct MapEntry_ClientScript
@@ -87,15 +86,61 @@ struct MapEntry_Texture
     struct RSCache_Dat2Texture* texture;
 };
 
-#define DAT2_MODEL_MAP_CAPACITY 8192
-#define DAT2_MAP_REGION_CAPACITY 512
-#define DAT2_INTERFACE_MAP_CAPACITY 512
-#define DAT2_CLIENTSCRIPT_MAP_CAPACITY 4096
-#define DAT2_CONFIG_MAP_CAPACITY 4096
-/* Split-group LRU budget. The loc group is the largest single entry (a few MB
- * on an osrs230 cache), so this holds it plus the other config groups a boot
- * interleaves with it, and evicts rather than accumulating all of them. */
+/*
+ * Initial sizes, not ceilings -- the map doubles itself past 75% load. Each is
+ * the next power of two above twice what a booted osrs239 session holds; the
+ * kinds that read zero here are served from the provider's decoded copy, so
+ * the raw side never fills.
+ */
+#define DAT2_MODEL_MAP_CAPACITY 4096
+#define DAT2_MAP_REGION_CAPACITY 32
+#define DAT2_CLIENTSCRIPT_MAP_CAPACITY 2048
+#define DAT2_OBJECT_MAP_CAPACITY 64
+#define DAT2_NPCTYPE_MAP_CAPACITY 64
+#define DAT2_BAS_MAP_CAPACITY 64
+#define DAT2_IDENTKIT_MAP_CAPACITY 1024
+#define DAT2_LOC_MAP_CAPACITY 64
+#define DAT2_UNDERLAY_MAP_CAPACITY 512
+#define DAT2_OVERLAY_MAP_CAPACITY 2048
+#define DAT2_TEXTURE_MAP_CAPACITY 512
+/*
+ * Split-group LRU budget: enough to hold a SESSION's config working set.
+ *
+ * 4 MB was the knee for a BOOT, swept against tracked peak (24 MB cost 108.20,
+ * 8 MB 108.23, 4 MB 105.63, 2 MB 107.35) with the cache topping out around
+ * 4 MB at a 98.9% hit rate. A session is not a boot. Play touches every big
+ * config group -- locs 3.03 MB split, objs 2.90, seqs 2.01, dbrows 1.95, npcs
+ * 1.89, enums 0.62, structs 0.59, plus params, invtypes, hitsplats, dbtables --
+ * and they do not fit in 4 MB together, so each one evicted the next. Measured
+ * over four osrs239 teleports at the old budget: 59 evictions, 79.73 MB
+ * re-split, a 48.1% hit rate. Every miss unpacks the whole group and re-walks its
+ * chunk table -- a frame-sized stall on the first door, item icon, npc or
+ * interface after each eviction.
+ *
+ * At 24 MB the same run evicts NOTHING, hits 83.8%, and settles at 13.12 MB
+ * live holding all twelve groups. That 13 MB is the real cost of the change
+ * and is a ceiling rather than an allocation: the cache only ever holds groups
+ * something asked for. DAT2_GROUP_CACHE_MB narrows it where that matters.
+ */
 #define DAT2_GROUP_CACHE_BUDGET ((size_t)24 * 1024 * 1024)
+
+/* DAT2_GROUP_CACHE_MB overrides the budget so it can be swept without a
+ * rebuild. An unparseable or out-of-range value falls back to the compiled
+ * default rather than asserting: this reads a user's environment, not a
+ * caller's argument. */
+static size_t
+dat2_group_cache_budget(void)
+{
+    char const* env = getenv("DAT2_GROUP_CACHE_MB");
+    long mb;
+
+    if( !env || env[0] == '\0' )
+        return DAT2_GROUP_CACHE_BUDGET;
+    mb = strtol(env, NULL, 10);
+    if( mb <= 0 || mb > 4096 )
+        return DAT2_GROUP_CACHE_BUDGET;
+    return (size_t)mb * 1024 * 1024;
+}
 
 static size_t
 dat2_hmap_buffer_bytes(
@@ -123,7 +168,7 @@ dat2_buildcache_map_new(
     size_t capacity)
 {
     size_t buffer_size = dat2_hmap_buffer_bytes(entry_size, capacity);
-    void* buffer = malloc(buffer_size);
+    void* buffer = ToriMem_Alloc(ToriMem_Assets(), buffer_size);
     assert(buffer);
 
     struct HashConfig config = {
@@ -151,7 +196,7 @@ dat2_buildcache_map_free(
 
     if( cache )
         cache->map_buffer_bytes -= dat2_hmap_buffer_size(map);
-    free(hmap_free(map));
+    ToriMem_Free(ToriMem_Assets(), hmap_free(map));
 }
 
 static void
@@ -188,14 +233,14 @@ dat2_buildcache_maybe_grow_hmap(
 
     new_capacity = map->capacity * 2;
     buffer_size = dat2_hmap_buffer_bytes(map->entry_size, new_capacity);
-    new_buffer = malloc(buffer_size);
+    new_buffer = ToriMem_Alloc(ToriMem_Assets(), buffer_size);
     assert(new_buffer);
 
     old_buffer_size = dat2_hmap_buffer_size(map);
     old_buffer = NULL;
     if( hmap_resize(map, new_buffer, buffer_size, new_capacity, &old_buffer) != HMAP_OK )
     {
-        free(new_buffer);
+        ToriMem_Free(ToriMem_Assets(), new_buffer);
         return;
     }
 
@@ -204,7 +249,7 @@ dat2_buildcache_maybe_grow_hmap(
         cache->map_buffer_bytes -= old_buffer_size;
         cache->map_buffer_bytes += buffer_size;
     }
-    free(old_buffer);
+    ToriMem_Free(ToriMem_Assets(), old_buffer);
 }
 
 static void
@@ -226,7 +271,7 @@ dat2_buildcache_prepare_hmap_insert(
  * `valid` byte. The sprite-backed system answers true for everything, matching the
  * reference's SpriteTextureLoader. UNPROBED means no texture has loaded yet, so there is
  * nothing to say a texture is invalid — answer true rather than hide it; every caller that
- * matters runs after Task_WorldLoad has loaded terrain textures, which probes the mode.
+ * matters runs after a world's gather has loaded terrain textures, which probes the mode.
  */
 static bool
 dat2_texture_is_sd(
@@ -242,17 +287,57 @@ dat2_texture_is_sd(
     return bc->materials->materials[texture_id].valid;
 }
 
+/* CacheProviderVTable.InvalidateArchive: the split group goes, so the next
+ * record read re-reads the archive through the IO layer. The configs table's
+ * logical id is its physical index in every dat2 branch. */
+static void
+dat2_invalidate_archive(
+    struct CacheProvider* provider,
+    int index,
+    int archive)
+{
+    struct Dat2BuildCache* bc = (struct Dat2BuildCache*)provider;
+
+    assert(bc);
+    if( bc->group_cache )
+        Dat2GroupCache_Evict(bc->group_cache, index, archive);
+    /* A floor group is decoded whole on first touch and kept (the flo and
+     * underlay load tasks): the next load decodes the rebuilt group. Nothing
+     * keeps a pointer into these across a yield (a task converts its record
+     * in the step that reads it). */
+    if( index == RSCACHE_DAT2_TABLE_CONFIGS && archive == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY )
+        dat2_buildcache_underlays_cleanup(bc);
+    if( index == RSCACHE_DAT2_TABLE_CONFIGS && archive == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
+        dat2_buildcache_overlays_cleanup(bc);
+    /* The table names the squares, and a reload may have added one: the next
+     * load reads it again, once it has seen the new one land. A
+     * map load uses the table between yields and keeps no pointer to it. */
+    if( index == RSCACHE_DAT2_TABLE_MAPS && bc->reference_tables[index] )
+    {
+        RSCache_ReferenceTableFree(bc->reference_tables[index]);
+        bc->reference_tables[index] = NULL;
+    }
+    /* A group of a table held resident (the interfaces): its new bytes. */
+    if( index >= 0 && index < RSCACHE_DAT2_TABLE_COUNT && bc->resident[index] )
+        Dat2Resident_Refresh(provider, index, archive);
+}
+
 static struct CacheProviderVTable dat2_vtable = {
-    .Task_ModelLoad = CreateTask_Dat2ModelLoad,
+    .InvalidateArchive = dat2_invalidate_archive,
+    .Task_ModelLoad = CreateTask_SealedModelLoad,
     .Task_ComponentPackLoad = CreateTask_Dat2ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat2ClientScriptLoad,
+    .ClientScriptDecode = Dat2_ClientScriptDecodeResident,
+    .ComponentPackDecode = Dat2_ComponentPackDecodeResident,
+    .FontWidthsDecode = Dat2_FontWidthsDecodeResident,
+    .Task_ClientScriptTableLoad = CreateTask_Dat2ClientScriptTableLoad,
+    .ClientScriptIdByNameHash = dat2_clientscript_id_by_name_hash,
     .Task_ObjLoad = CreateTask_Dat2ObjLoad,
     .Task_ObjLoadAll = CreateTask_Dat2ObjLoadAll,
     .Task_NpcLoad = CreateTask_Dat2NpcLoad,
     .Task_SpotanimLoad = CreateTask_Dat2SpotanimLoad,
-    .Task_SoundLoad = CreateTask_Dat2SoundLoad,
-    .Task_MusicLoad = CreateTask_Dat2MusicLoad,
     .Task_IdkLoad = CreateTask_Dat2IdkLoad,
+    .Task_IdkTableLoad = CreateTask_Dat2IdkTableLoad,
     .Task_MapTerrainLoad = CreateTask_Dat2MapTerrainLoad,
     .Task_MapSceneryLoad = CreateTask_Dat2MapSceneryLoad,
     .Task_LocLoad = CreateTask_Dat2LocLoad,
@@ -260,17 +345,21 @@ static struct CacheProviderVTable dat2_vtable = {
     .Task_UnderlayLoad = CreateTask_Dat2UnderlayLoad,
     .Task_TextureLoad = CreateTask_Dat2TextureLoad,
     .Task_SequenceLoad = CreateTask_Dat2SequenceLoad,
+    .Task_SkeletalLoad = CreateTask_Dat2SkeletalLoad,
     .Task_SpriteLoad = CreateTask_Dat2SpriteLoad,
     .Task_SpriteLoadByName = CreateTask_Dat2SpriteLoadByName,
+    .Task_DefaultsSpriteLoad = CreateTask_Dat2DefaultsSpriteLoad,
     .Task_FontLoad = CreateTask_Dat2FontLoad,
     .Task_EnumLoad = CreateTask_Dat2EnumLoad,
     .Task_StructLoad = CreateTask_Dat2StructLoad,
     .Task_ParamLoad = CreateTask_Dat2ParamLoad,
+    .Task_InvtypeLoad = CreateTask_Dat2InvtypeLoad,
     .Task_DbRowLoad = CreateTask_Dat2DbRowLoad,
     .Task_DbTableLoad = CreateTask_Dat2DbTableLoad,
     .Task_DbTableIndexLoad = CreateTask_Dat2DbTableIndexLoad,
     .Task_ComponentLoad = CreateTask_Dat2ComponentLoad,
     .Task_WorldMapLoad = CreateTask_Dat2WorldMapLoad,
+    .Task_WorldMapAreasLoad = CreateTask_Dat2WorldMapAreasLoad,
     .Task_MapElementLoad = CreateTask_Dat2MapElementLoad,
     .Task_WorldMapGeographyLoad = CreateTask_Dat2WorldMapGeographyLoad,
     .TextureIsSd = dat2_texture_is_sd,
@@ -279,7 +368,8 @@ static struct CacheProviderVTable dat2_vtable = {
 struct Dat2BuildCache*
 dat2_buildcache_new(void)
 {
-    struct Dat2BuildCache* dat2_buildcache = calloc(1, sizeof(*dat2_buildcache));
+    struct Dat2BuildCache* dat2_buildcache =
+        ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*dat2_buildcache));
     assert(dat2_buildcache);
 
     dat2_buildcache->base.vtable = &dat2_vtable;
@@ -287,35 +377,57 @@ dat2_buildcache_new(void)
     /* Enough for the handful of config groups a boot reads back to back (the
      * loc group alone is several MB) without letting every table stay resident
      * for the whole session. */
-    dat2_buildcache->group_cache = Dat2GroupCache_New(DAT2_GROUP_CACHE_BUDGET);
+    dat2_buildcache->group_cache =
+        Dat2GroupCache_New(dat2_group_cache_budget());
     dat2_buildcache->models_hmap = dat2_buildcache_map_new(
         dat2_buildcache, sizeof(struct MapEntry_CacheModel), DAT2_MODEL_MAP_CAPACITY);
-    dat2_buildcache->componentpacks_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ComponentPack), DAT2_INTERFACE_MAP_CAPACITY);
     dat2_buildcache->object_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigObject), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigObject), DAT2_OBJECT_MAP_CAPACITY);
     dat2_buildcache->npctype_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigNpctype), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigNpctype), DAT2_NPCTYPE_MAP_CAPACITY);
     dat2_buildcache->bas_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigBas), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigBas), DAT2_BAS_MAP_CAPACITY);
     dat2_buildcache->identkit_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigIdentkit), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigIdentkit), DAT2_IDENTKIT_MAP_CAPACITY);
     dat2_buildcache->map_terrain_hmap = dat2_buildcache_map_new(
         dat2_buildcache, sizeof(struct MapEntry_Terrain), DAT2_MAP_REGION_CAPACITY);
     dat2_buildcache->map_scenery_hmap = dat2_buildcache_map_new(
         dat2_buildcache, sizeof(struct MapEntry_Scenery), DAT2_MAP_REGION_CAPACITY);
     dat2_buildcache->loc_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigLoc), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigLoc), DAT2_LOC_MAP_CAPACITY);
     dat2_buildcache->underlay_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigUnderlay), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigUnderlay), DAT2_UNDERLAY_MAP_CAPACITY);
     dat2_buildcache->overlay_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_ConfigOverlay), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_ConfigOverlay), DAT2_OVERLAY_MAP_CAPACITY);
     dat2_buildcache->texture_hmap = dat2_buildcache_map_new(
-        dat2_buildcache, sizeof(struct MapEntry_Texture), DAT2_CONFIG_MAP_CAPACITY);
+        dat2_buildcache, sizeof(struct MapEntry_Texture), DAT2_TEXTURE_MAP_CAPACITY);
     dat2_buildcache->clientscripts_hmap = dat2_buildcache_map_new(
         dat2_buildcache, sizeof(struct MapEntry_ClientScript), DAT2_CLIENTSCRIPT_MAP_CAPACITY);
 
     return dat2_buildcache;
+}
+
+/* The procedural-texture store task_dat2_texture_load.c fills: the programs it
+ * decoded and the ARGB sprites the generator sampled. Nothing else releases
+ * them; before this they outlived the provider. */
+static void
+dat2_buildcache_proctex_cleanup(struct Dat2BuildCache* dat2_buildcache)
+{
+    assert(dat2_buildcache);
+    for( int i = 0; i < dat2_buildcache->proctex_program_capacity; i++ )
+    {
+        if( dat2_buildcache->proctex_programs[i] )
+            RSCache_Dat2ProcTextureFree(dat2_buildcache->proctex_programs[i]);
+    }
+    ToriMem_Free(ToriMem_Assets(), dat2_buildcache->proctex_programs);
+    dat2_buildcache->proctex_programs = NULL;
+    dat2_buildcache->proctex_program_capacity = 0;
+    for( int i = 0; i < dat2_buildcache->proctex_sprite_count; i++ )
+        ToriMem_Free(ToriMem_Assets(), dat2_buildcache->proctex_sprites[i].argb);
+    ToriMem_Free(ToriMem_Assets(), dat2_buildcache->proctex_sprites);
+    dat2_buildcache->proctex_sprites = NULL;
+    dat2_buildcache->proctex_sprite_count = 0;
+    dat2_buildcache->proctex_sprite_capacity = 0;
 }
 
 void
@@ -332,16 +444,24 @@ dat2_buildcache_free(struct Dat2BuildCache* dat2_buildcache)
     dat2_buildcache_underlays_cleanup(dat2_buildcache);
     dat2_buildcache_overlays_cleanup(dat2_buildcache);
     dat2_buildcache_textures_cleanup(dat2_buildcache);
-    dat2_buildcache_componentpacks_cleanup(dat2_buildcache);
     dat2_buildcache_objects_cleanup(dat2_buildcache);
     dat2_buildcache_npctypes_cleanup(dat2_buildcache);
     dat2_buildcache_bas_cleanup(dat2_buildcache);
     dat2_buildcache_identkits_cleanup(dat2_buildcache);
     dat2_buildcache_clientscripts_cleanup(dat2_buildcache);
     dat2_buildcache_reference_tables_cleanup(dat2_buildcache);
+    dat2_buildcache_proctex_cleanup(dat2_buildcache);
+    for( table_id = 0; table_id < RSCACHE_DAT2_TABLE_COUNT; table_id++ )
+    {
+        Dat2Resident_Free(dat2_buildcache->resident[table_id]);
+        dat2_buildcache->resident[table_id] = NULL;
+    }
+    CS2ScriptDecoder_Free(dat2_buildcache->script_decoder);
+    dat2_buildcache->script_decoder = NULL;
+    ToriMem_Free(ToriMem_Assets(), dat2_buildcache->resident_refresh_ids);
+    dat2_buildcache->resident_refresh_ids = NULL;
 
     dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->models_hmap);
-    dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->componentpacks_hmap);
     dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->object_hmap);
     dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->npctype_hmap);
     dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->bas_hmap);
@@ -356,13 +476,11 @@ dat2_buildcache_free(struct Dat2BuildCache* dat2_buildcache)
     Dat2GroupCache_Free(dat2_buildcache->group_cache);
     dat2_buildcache->group_cache = NULL;
     CacheProvider_FreeEngineCaches(&dat2_buildcache->base);
-    RSCache_VorbisSetupFree(dat2_buildcache->rs2012_vorbis_setup);
-    dat2_buildcache->rs2012_vorbis_setup = NULL;
 
     for( table_id = 0; table_id < RSCACHE_DAT2_TABLE_COUNT; table_id++ )
         dat2_buildcache->reference_tables[table_id] = NULL;
 
-    free(dat2_buildcache);
+    ToriMem_Free(ToriMem_Assets(), dat2_buildcache);
 }
 
 struct CacheProvider*
@@ -596,74 +714,9 @@ dat2_buildcache_map_scenery_cleanup(struct Dat2BuildCache* dat2_buildcache)
         DAT2_MAP_REGION_CAPACITY);
 }
 
-void
-dat2_buildcache_componentpack_add(
-    struct Dat2BuildCache* dat2_buildcache,
-    int iface_id,
-    struct RSCache_Dat2ComponentPack* pack)
-{
-    struct MapEntry_ComponentPack* entry;
 
-    assert(dat2_buildcache);
-    assert(pack);
 
-    dat2_buildcache_prepare_hmap_insert(dat2_buildcache, &dat2_buildcache->componentpacks_hmap);
-    entry = (struct MapEntry_ComponentPack*)hmap_search(
-        dat2_buildcache->componentpacks_hmap, &iface_id, HMAP_INSERT);
-    assert(entry && "Component pack must be inserted into hmap");
 
-    entry->id = iface_id;
-    entry->pack = pack;
-}
-
-struct RSCache_Dat2ComponentPack*
-dat2_buildcache_componentpack_get(
-    struct Dat2BuildCache* dat2_buildcache,
-    int iface_id)
-{
-    struct MapEntry_ComponentPack* entry;
-
-    assert(dat2_buildcache);
-
-    entry = (struct MapEntry_ComponentPack*)hmap_search(
-        dat2_buildcache->componentpacks_hmap, &iface_id, HMAP_FIND);
-    if( !entry )
-        return NULL;
-    return entry->pack;
-}
-
-bool
-dat2_buildcache_componentpack_has(
-    struct Dat2BuildCache* dat2_buildcache,
-    int iface_id)
-{
-    return dat2_buildcache_componentpack_get(dat2_buildcache, iface_id) != NULL;
-}
-
-void
-dat2_buildcache_componentpacks_cleanup(struct Dat2BuildCache* dat2_buildcache)
-{
-    struct HMapIter* iter;
-    struct MapEntry_ComponentPack* entry;
-
-    assert(dat2_buildcache);
-    if( !dat2_buildcache->componentpacks_hmap )
-        return;
-
-    iter = hmap_iter_new(dat2_buildcache->componentpacks_hmap);
-    while( (entry = (struct MapEntry_ComponentPack*)hmap_iter_next(iter)) )
-    {
-        if( entry->pack )
-            RSCache_Dat2ComponentPackFree(entry->pack);
-    }
-    hmap_iter_free(iter);
-
-    dat2_buildcache_map_reset(
-        dat2_buildcache,
-        &dat2_buildcache->componentpacks_hmap,
-        sizeof(struct MapEntry_ComponentPack),
-        DAT2_INTERFACE_MAP_CAPACITY);
-}
 
 void
 dat2_buildcache_clientscript_add(
@@ -773,6 +826,10 @@ dat2_buildcache_reference_tables_cleanup(struct Dat2BuildCache* dat2_buildcache)
 {
     int table_id;
 
+    ToriMem_Free(ToriMem_Assets(), dat2_buildcache->clientscript_names);
+    dat2_buildcache->clientscript_names = NULL;
+    dat2_buildcache->clientscript_name_count = 0;
+
     assert(dat2_buildcache);
 
     for( table_id = 0; table_id < RSCACHE_DAT2_TABLE_COUNT; table_id++ )
@@ -791,6 +848,7 @@ dat2_id_wanted(
     const int* wanted_ids,
     int wanted_count)
 {
+    /* null-sentinel: NULL wants every id */
     if( !wanted_ids )
         return true;
 
@@ -871,7 +929,7 @@ dat2_buildcache_objects_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->object_hmap,
         sizeof(struct MapEntry_ConfigObject),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_OBJECT_MAP_CAPACITY);
 }
 
 static void
@@ -1001,7 +1059,7 @@ dat2_buildcache_npctypes_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->npctype_hmap,
         sizeof(struct MapEntry_ConfigNpctype),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_NPCTYPE_MAP_CAPACITY);
 }
 
 void
@@ -1121,7 +1179,7 @@ dat2_buildcache_bas_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->bas_hmap,
         sizeof(struct MapEntry_ConfigBas),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_BAS_MAP_CAPACITY);
 }
 
 void
@@ -1147,7 +1205,10 @@ dat2_buildcache_bas_init_from_archive(
         if( dat2_buildcache_bas_get(dat2_buildcache, id) )
             continue;
 
-        bas = RSCache_Dat2ConfigBasNewDecode(filelist->files[i], filelist->file_sizes[i]);
+        bas = RSCache_Dat2ConfigBasNewDecodeProfile(
+            CacheProvider_Profile(&dat2_buildcache->base),
+            filelist->files[i],
+            filelist->file_sizes[i]);
         if( !bas )
             continue;
 
@@ -1211,6 +1272,8 @@ dat2_buildcache_identkits_cleanup(struct Dat2BuildCache* dat2_buildcache)
     struct MapEntry_ConfigIdentkit* entry;
 
     assert(dat2_buildcache);
+    /* Emptied: an absent kit is "not loaded" again, not "not in the cache". */
+    dat2_buildcache->identkits_whole = 0;
     if( !dat2_buildcache->identkit_hmap )
         return;
 
@@ -1226,7 +1289,7 @@ dat2_buildcache_identkits_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->identkit_hmap,
         sizeof(struct MapEntry_ConfigIdentkit),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_IDENTKIT_MAP_CAPACITY);
 }
 
 static void
@@ -1277,6 +1340,8 @@ dat2_buildcache_identkits_init_from_archive(
     dat2_buildcache_identkits_init_from_filelist(
         dat2_buildcache, filelist, archive, wanted_ids, wanted_count);
     RSCache_FileListFree(filelist);
+    if( wanted_count == 0 )
+        dat2_buildcache->identkits_whole = 1;
 }
 
 void
@@ -1348,7 +1413,7 @@ dat2_buildcache_locs_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->loc_hmap,
         sizeof(struct MapEntry_ConfigLoc),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_LOC_MAP_CAPACITY);
 }
 
 void
@@ -1382,46 +1447,47 @@ dat2_buildcache_locs_init_from_archive_based(
         return;
 
     /* TORIRS_LOC_SCAN=1: exact-consumption scan — decode every file under
-     * each era-flag combination and report how many consume the file exactly.
-     * Pins the correct payload flags for this cache empirically (misaligned
-     * decodes stop early or overrun). */
+     * each OldSchool loc layout and report how many consume the file exactly.
+     * Pins the correct layout for this cache empirically (misaligned decodes
+     * stop early or overrun). Each layout is reached through a profile of the
+     * revision that has it (its `loc.loc` form, 3rd/rscache/src/forms/loc/):
+     * a hand-built RSCACHE_CONFIG_LOC_DECODE_* word could name no layout. */
     if( getenv("TORIRS_LOC_SCAN") )
     {
         static const struct
         {
             char const* name;
-            int flags;
+            char const* profile;
         } combos[] = {
-            { "plain", RSCACHE_CONFIG_LOC_DECODE_DAT2 },
-            { "large_ids", RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS },
-            { "osrs220", RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
-            { "large_ids+osrs220",
-              RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS | RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
+            { "plain", "osrs184" },
+            { "osrs220", "osrs230" },
+            { "osrs237", "osrs237" },
+            { "osrs242", "osrs242" },
         };
-        fprintf(
-            stderr,
-            "loc_scan: archive revision=%d files=%d (flags for revision: 0x%x)\n",
+        TORIRS_LOG("loc_scan: archive revision=%d files=%d (loc form for revision: %s)\n",
             archive->revision,
             filelist->file_count,
-            RSCache_Dat2ConfigLocFlags(CacheProvider_Profile(&dat2_buildcache->base)));
+            RSCache_ProfileRev(CacheProvider_Profile(&dat2_buildcache->base))->loc.loc->name);
         for( size_t c = 0; c < sizeof(combos) / sizeof(combos[0]); c++ )
         {
             int exact = 0;
             int first_bad = -1;
+            struct RSCache scan_profile;
+            bool named = RSCache_ProfileByName(combos[c].profile, &scan_profile);
+            assert(named);
+            (void)named;
             for( int i = 0; i < filelist->file_count; i++ )
             {
                 struct RSCache_Dat2ConfigLoc scan_loc;
                 RSCache_Dat2ConfigLocDecodeInplace(
-                    &scan_loc, filelist->files[i], filelist->file_sizes[i], combos[c].flags);
+                    &scan_profile, &scan_loc, filelist->files[i], filelist->file_sizes[i]);
                 if( scan_loc._consumed == filelist->file_sizes[i] )
                     exact++;
                 else if( first_bad < 0 )
                     first_bad = archive->file_ids[i];
                 RSCache_Dat2ConfigLocFreeInplace(&scan_loc);
             }
-            fprintf(
-                stderr,
-                "loc_scan: %-18s exact=%d/%d first_mismatch_id=%d\n",
+            TORIRS_ERR("loc_scan: %-18s exact=%d/%d first_mismatch_id=%d\n",
                 combos[c].name,
                 exact,
                 filelist->file_count,
@@ -1535,7 +1601,7 @@ dat2_buildcache_underlays_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->underlay_hmap,
         sizeof(struct MapEntry_ConfigUnderlay),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_UNDERLAY_MAP_CAPACITY);
 }
 
 void
@@ -1545,8 +1611,7 @@ dat2_buildcache_underlays_init_from_archive(
     const int* wanted_ids,
     int wanted_count)
 {
-    int flo_flags =
-        RSCache_Dat2ConfigFloFlags(CacheProvider_Profile(&dat2_buildcache->base));
+    const struct RSCache* profile = CacheProvider_Profile(&dat2_buildcache->base);
     struct RSCache_FileList* filelist;
 
     assert(dat2_buildcache);
@@ -1568,11 +1633,16 @@ dat2_buildcache_underlays_init_from_archive(
         if( dat2_buildcache_underlay_get(dat2_buildcache, id) )
             continue;
 
-        underlay = malloc(sizeof(struct RSCache_Dat2ConfigUnderlay));
-        RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-            underlay, filelist->files[i], filelist->file_sizes[i], flo_flags);
-        if( !underlay )
+        /* lib:rscache: RSCache_Dat2ConfigUnderlayFree releases it. */
+        underlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigUnderlay));
+        assert(underlay);
+        /* A record that runs out before its terminator is not one. */
+        if( RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+                profile, underlay, filelist->files[i], filelist->file_sizes[i]) <= 0 )
+        {
+            RSCache_Dat2ConfigUnderlayFree(underlay);
             continue;
+        }
 
         underlay->_id = id;
         dat2_buildcache_underlay_add(dat2_buildcache, id, underlay);
@@ -1650,7 +1720,7 @@ dat2_buildcache_overlays_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->overlay_hmap,
         sizeof(struct MapEntry_ConfigOverlay),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_OVERLAY_MAP_CAPACITY);
 }
 
 void
@@ -1660,8 +1730,7 @@ dat2_buildcache_overlays_init_from_archive(
     const int* wanted_ids,
     int wanted_count)
 {
-    int flo_flags =
-        RSCache_Dat2ConfigFloFlags(CacheProvider_Profile(&dat2_buildcache->base));
+    const struct RSCache* profile = CacheProvider_Profile(&dat2_buildcache->base);
     struct RSCache_FileList* filelist;
 
     assert(dat2_buildcache);
@@ -1683,11 +1752,16 @@ dat2_buildcache_overlays_init_from_archive(
         if( dat2_buildcache_overlay_get(dat2_buildcache, id) )
             continue;
 
-        overlay = malloc(sizeof(struct RSCache_Dat2ConfigOverlay));
-        RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-            overlay, filelist->files[i], filelist->file_sizes[i], flo_flags);
-        if( !overlay )
+        /* lib:rscache: RSCache_Dat2ConfigOverlayFree releases it. */
+        overlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigOverlay));
+        assert(overlay);
+        /* A record that runs out before its terminator is not one. */
+        if( RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+                profile, overlay, filelist->files[i], filelist->file_sizes[i]) <= 0 )
+        {
+            RSCache_Dat2ConfigOverlayFree(overlay);
             continue;
+        }
 
         overlay->_id = id;
         dat2_buildcache_overlay_add(dat2_buildcache, id, overlay);
@@ -1765,7 +1839,7 @@ dat2_buildcache_textures_cleanup(struct Dat2BuildCache* dat2_buildcache)
         dat2_buildcache,
         &dat2_buildcache->texture_hmap,
         sizeof(struct MapEntry_Texture),
-        DAT2_CONFIG_MAP_CAPACITY);
+        DAT2_TEXTURE_MAP_CAPACITY);
 }
 
 void
@@ -1822,7 +1896,6 @@ dat2_buildcache_prune(struct Dat2BuildCache* dat2_buildcache)
     dat2_buildcache_underlays_cleanup(dat2_buildcache);
     dat2_buildcache_overlays_cleanup(dat2_buildcache);
     dat2_buildcache_textures_cleanup(dat2_buildcache);
-    dat2_buildcache_componentpacks_cleanup(dat2_buildcache);
     dat2_buildcache_objects_cleanup(dat2_buildcache);
     dat2_buildcache_npctypes_cleanup(dat2_buildcache);
     dat2_buildcache_bas_cleanup(dat2_buildcache);

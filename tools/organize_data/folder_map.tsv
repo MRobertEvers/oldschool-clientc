@@ -1,0 +1,155 @@
+lostcity_folder	our_folder	how	conflict
+areas/area_alkharid	areas/area_alkharid	area: ours exists	shared records live with us in shop/al_kharid (6) (aspect folder: LostCity's home wins)
+areas/area_ardougne_east	areas/area_ardougne_east	area: ours exists	shared records live with us in shop/east_ardougne (6) (aspect folder: LostCity's home wins)
+areas/area_ardougne_west	areas/area_ardougne_west	area: ours exists	shared records live with us in doors (8) (aspect folder: LostCity's home wins)
+areas/area_barbarian_outpost	areas/area_barbarian_outpost	area: ours exists	
+areas/area_barbarian_village	areas/area_barbarian_village	area: ours exists	
+areas/area_brimhaven	areas/area_brimhaven	area: ours exists	
+areas/area_burthorpe	areas/area_burthorpe	area: ours exists	
+areas/area_camelot	areas/area_camelot	area: ours exists	
+areas/area_canifis	areas/area_canifis	area: ours exists	shared records live with us in shop/canifis (3) (aspect folder: LostCity's home wins)
+areas/area_catherby	areas/area_catherby	area: ours exists	shared records live with us in shop/catherby (4) (aspect folder: LostCity's home wins)
+areas/area_combat_training	areas/area_combat_training	area: ours exists	shared records live with us in doors (4) (aspect folder: LostCity's home wins)
+areas/area_desert	areas/area_desert	area: ours exists	
+areas/area_draynor	areas/area_draynor	area: ours exists	
+areas/area_edgeville	areas/area_edgeville	area: ours exists	
+areas/area_entrana	areas/area_entrana	area: ours exists	
+areas/area_falador	areas/area_falador	area: ours exists	shared records live with us in shop/falador (5) (aspect folder: LostCity's home wins)
+areas/area_fishing_platform	areas/area_fishing_platform	area: ours exists	
+areas/area_gnome	areas/area_gnome	area: ours exists	shared records live with us in shop/grand_tree (5) (aspect folder: LostCity's home wins)
+areas/area_kalphite	areas/area_kalphite	area: ours exists	shared records live with us in ladders_stairs (3) (aspect folder: LostCity's home wins)
+areas/area_karamja	areas/area_karamja	area: ours exists	
+areas/area_lostcity	areas/area_lostcity	area: ours exists	shared records live with us in shop/zanaris (3) (aspect folder: LostCity's home wins)
+areas/area_lumbridge	areas/area_lumbridge	area: ours exists	
+areas/area_mage_arena	areas/area_mage_arena	area: ours exists	shared records live with us in skill_combat (7)
+areas/area_miscellania	areas/area_miscellania	area: ours exists	
+areas/area_mortmyre	areas/area_mortmyre	area: ours exists	
+areas/area_paterdomus	areas/area_paterdomus	area: ours exists	
+areas/area_port_sarim	areas/area_port_sarim	area: ours exists	shared records live with us in shop/port_sarim (5) (aspect folder: LostCity's home wins)
+areas/area_rimmington	areas/area_rimmington	area: ours exists	
+areas/area_seers	areas/area_seers	area: ours exists	
+areas/area_shilo	areas/area_shilo	area: ours exists	
+areas/area_taverly	areas/area_taverly	area: ours exists	
+areas/area_taverly/dungeon	areas/area_dungeon	area: ours declared (new)	
+areas/area_trollweiss	areas/area_trollweiss	area: ours exists	
+areas/area_varrock	areas/area_varrock	area: ours exists	shared records live with us in shop/varrock (8) (aspect folder: LostCity's home wins)
+areas/area_vt	areas/area_vt	area: ours exists	shared records live with us in shop/rellekka (6) (aspect folder: LostCity's home wins)
+areas/area_white_wolf_mountain	areas/area_white_wolf_mountain	area: ours exists	
+areas/area_wilderness	areas/area_wilderness	area: ours exists	
+areas/area_wizard_tower	areas/area_wizard_tower	area: ours exists	
+areas/area_yanille	areas/area_yanille	area: ours exists	
+areas/areas_heroes_guild	areas/area_heroes_guild	area: ours exists	
+areas/monastery	areas/area_monastery	area: ours exists	
+doors	doors	same path	
+drop tables	drop_tables	same path, `_` for `+`/space	
+floors	floors	declared (new)	
+general	general	same path	
+general_use	general_use	same path	shared records live with us in skill_combat (18)
+holidayevents/xmas2004	holidayevents/xmas2004	declared (new)	
+interface_bank	interface_bank	same path	
+interface_controls	interface_controls	declared (new)	
+interface_options	interface_options	declared (new)	
+interface_trade	interface_trade	declared (new)	
+ladders+stairs	ladders_stairs	same path, `_` for `+`/space	
+levelup	levelup	same path	
+macro events	macro_events	declared (new)	
+minigames/game_agilityarena	minigames/game_agilityarena	same path	shared records live with us in ladders_stairs (3) (aspect folder: LostCity's home wins)
+minigames/game_castlewars	minigames/minigame_castlewars	same minigames, same name	
+minigames/game_duelarena	minigames/game_duelarena	same path	
+minigames/game_gamesroom/boardgames_draughts	minigames/game_gamesroom/boardgames_draughts	declared (new)	
+minigames/game_gamesroom/boardgames_runelink	minigames/game_gamesroom/boardgames_runelink	declared (new)	
+minigames/game_gamesroom/general	minigames/game_gamesroom/general	declared (new)	shared records live with us in ladders_stairs (14) (aspect folder: LostCity's home wins)
+minigames/game_gnomeball	minigames/game_gnomeball	same path	
+minigames/game_mortton	minigames/game_mortton	same path	shared records live with us in skill_herblore (4)
+minigames/game_partyroom	minigames/game_partyroom	same path	
+minigames/game_ranging	minigames/game_ranging	same path	shared records live with us in shop/ranging_guild (3) (aspect folder: LostCity's home wins)
+minigames/game_trail	minigames/game_trail	declared (new)	
+minigames/game_trawler	minigames/game_trawler	same path	
+music	music	declared (new)	
+npc	npc	same path	
+player	player	same path	
+quests/quest_arena	quests/quest_arena	same path	
+quests/quest_arthur	quests/quest_arthur	same path	shared records live with us in skill_combat (4)
+quests/quest_ball	quests/quest_ball	same path	
+quests/quest_barcrawl	quests/quest_barcrawl	same path	
+quests/quest_biohazard	quests/quest_biohazard	same path	shared records live with us in doors (8) (aspect folder: LostCity's home wins)
+quests/quest_blackarmgang	quests/quest_blackarmgang	same path	
+quests/quest_blackknight	quests/quest_blackknight	same path	
+quests/quest_chompybird	quests/quest_chompybird	same path	
+quests/quest_cog	quests/quest_cog	same path	
+quests/quest_cook	quests/quest_cook	same path	
+quests/quest_crest	quests/quest_crest	same path	
+quests/quest_death	quests/quest_death	same path	shared records live with us in areas/area_burthorpe (5)
+quests/quest_demon	quests/quest_demon	same path	
+quests/quest_desertrescue	quests/quest_desertrescue	same path	
+quests/quest_doric	quests/quest_doric	same path	
+quests/quest_dragon	quests/quest_dragon	same path	shared records live with us in doors (7) (aspect folder: LostCity's home wins)
+quests/quest_druid	quests/quest_druid	same path	
+quests/quest_druidspirit	quests/quest_druidspirit	same path	shared records live with us in ladders_stairs (3) (aspect folder: LostCity's home wins)
+quests/quest_drunkmonk	quests/quest_drunkmonk	same path	
+quests/quest_eadgar	quests/quest_eadgar	same path	
+quests/quest_elemental_workshop	quests/quest_elemental_workshop	same path	
+quests/quest_elena	quests/quest_elena	same path	
+quests/quest_fishingcompo	quests/quest_fishingcompo	same path	
+quests/quest_fluffs	quests/quest_fluffs	same path	
+quests/quest_gobdip	quests/quest_gobdip	same path	
+quests/quest_grail	quests/quest_grail	same path	
+quests/quest_grandtree	quests/quest_grandtree	same path	
+quests/quest_haunted	quests/quest_haunted	same path	
+quests/quest_hazeelcult	quests/quest_hazeelcult	same path	
+quests/quest_hero	quests/quest_hero	same path	
+quests/quest_hetty	quests/quest_hetty	same path	
+quests/quest_horror	quests/quest_horror	same path	shared records live with us in ladders_stairs (6) (aspect folder: LostCity's home wins)
+quests/quest_hunt	quests/quest_hunt	same path	
+quests/quest_ikov	quests/quest_ikov	same path	shared records live with us in doors (8) (aspect folder: LostCity's home wins)
+quests/quest_imp	quests/quest_imp	same path	
+quests/quest_itexam	quests/quest_itexam	same path	
+quests/quest_itgronigen	quests/quest_itgronigen	same path	
+quests/quest_itwatchtower	quests/quest_itwatchtower	same path	shared records live with us in ladders_stairs (12) (aspect folder: LostCity's home wins)
+quests/quest_junglepotion	quests/quest_junglepotion	same path	
+quests/quest_legends	quests/quest_legends	same path	shared records live with us in doors (4) (aspect folder: LostCity's home wins)
+quests/quest_mcannon	quests/quest_mcannon	same path	
+quests/quest_misc	quests/quest_misc	same path	
+quests/quest_mm	quests/quest_mm	same path	shared records live with us in ladders_stairs (17) (aspect folder: LostCity's home wins)
+quests/quest_mortton	quests/quest_mortton	same path	shared records live with us in skill_herblore (12)
+quests/quest_murder	quests/quest_murder	same path	
+quests/quest_priest	quests/quest_priest	same path	
+quests/quest_priestperil	quests/quest_priestperil	same path	
+quests/quest_prince	quests/quest_prince	same path	
+quests/quest_regicide	quests/quest_regicide	same path	shared records live with us in skill_agility (8)
+quests/quest_romeojuliet	quests/quest_romeojuliet	same path	
+quests/quest_routequest	quests/quest_routequest	same path	
+quests/quest_runemysteries	quests/quest_runemysteries	same path	
+quests/quest_scorpcatcher	quests/quest_scorpcatcher	same path	
+quests/quest_seaslug	quests/quest_seaslug	same path	
+quests/quest_sheep	quests/quest_sheep	same path	
+quests/quest_sheepherder	quests/quest_sheepherder	same path	
+quests/quest_squire	quests/quest_squire	same path	
+quests/quest_tbwt	quests/quest_tbwt	same path	
+quests/quest_totem	quests/quest_totem	same path	
+quests/quest_tree	quests/quest_tree	same path	
+quests/quest_troll	quests/quest_troll	same path	shared records live with us in ladders_stairs (11) (aspect folder: LostCity's home wins)
+quests/quest_troll_love	quests/quest_troll_love	same path	
+quests/quest_upass	quests/quest_upass	same path	shared records live with us in ladders_stairs (7) (aspect folder: LostCity's home wins)
+quests/quest_vampire	quests/quest_vampire	same path	
+quests/quest_viking	quests/quest_viking	same path	shared records live with us in doors (11) (aspect folder: LostCity's home wins)
+quests/quest_waterfall	quests/quest_waterfall	same path	
+quests/quest_zanaris	quests/quest_zanaris	same path	
+quests/quest_zombiequeen	quests/quest_zombiequeen	same path	shared records live with us in doors (6) (aspect folder: LostCity's home wins)
+shop	shop	same path	
+skill_agility	skill_agility	same path	shared records live with us in ladders_stairs (3) (aspect folder: LostCity's home wins)
+skill_combat	skill_combat	same path	
+skill_cooking	skill_cooking	same path	
+skill_crafting	skill_crafting	same path	shared records live with us in skill_combat (5)
+skill_firemaking	skill_firemaking	same path	shared records live with us in minigames/game_mortton (6)
+skill_fishing	skill_fishing	same path	
+skill_fletching	skill_fletching	same path	
+skill_herblore	skill_herblore	same path	
+skill_magic	skill_magic	same path	
+skill_mining	skill_mining	same path	shared records live with us in skill_combat (16)
+skill_prayer	skill_prayer	same path	
+skill_runecraft	skill_runecraft	same path	
+skill_smithing	skill_smithing	same path	
+skill_thieving	skill_thieving	same path	
+skill_woodcutting	skill_woodcutting	same path	shared records live with us in skill_combat (19)
+tutorial	tutorial	same path	

@@ -112,6 +112,18 @@ enum GameProtoPktName
     PKT_NAME_P_COUNTDIALOG,
     PKT_NAME_SET_MULTIWAY,
     PKT_NAME_SET_PLAYER_OP,
+    /**
+     * Turn the minimap off, or to the "hidden but still clickable" middle
+     * state (LostCity 274+; one byte, 0/1/2 -- see struct PktMinimapToggle).
+     *
+     * A name in this list is also what gives the packet a LENGTH in a
+     * revision's table: a server packet with no length there consumes zero
+     * bytes and misframes everything after it, so a name has to exist here
+     * before a decoder does. This one carried its length alone for a while,
+     * which is the correct half-measure -- an unhandled packet must still be
+     * a correctly skipped one.
+     */
+    PKT_NAME_MINIMAP_TOGGLE,
     /** Run the current root's CS2 onDialogAbort listeners before teardown. */
     PKT_NAME_TRIGGER_ONDIALOGABORT,
     /** End of a server tick's packet group. The client uses it to know a tick's
@@ -178,6 +190,13 @@ enum GameProtoPktName
      * same effect queue.
      */
     PKT_NAME_SOUND_AREA,
+    /**
+     * MAP_ANIM addressed to ONE player, as a top-level packet: the tile is a
+     * build-area coordinate (zone corner + offset, no zone header) and the
+     * plane is the receiving player's own. Played exactly like MAP_ANIM (deob
+     * client.java, prot 90 -> new class52 on worldview.field1400).
+     */
+    PKT_NAME_MAP_ANIM_SPECIFIC,
 
     /*
      * The origin NPC_INFO's low-resolution deltas are relative to, as a
@@ -191,6 +210,172 @@ enum GameProtoPktName
      * in the client's npc table with the right ids, and none of them is drawn.
      */
     PKT_NAME_SET_NPC_UPDATE_ORIGIN,
+
+    /**
+     * Select the root/dynamic world and plane that the following entity and
+     * zone packets address. Revision 239 does not derive the active root plane
+     * from PLAYER_INFO: omitting this leaves the actor tracker on the new
+     * plane while the rendered WorldView remains on the old one.
+     */
+    PKT_NAME_SET_ACTIVE_WORLD,
+
+    /**
+     * Per-view world-entity (sailing boat) sync: movement ops against the
+     * active view's entity list in list order, then a spawn trailer for new
+     * entities (rev 239+, WORLDENTITY_INFO_V7). SAILING.md §5.4 — RSProt
+     * carries no decoder for the info family, so the layout is transcribed
+     * from the deob's Statics.method977.
+     */
+    PKT_NAME_WORLDENTITY_INFO,
+
+    /**
+     * Rebuild the ACTIVE view's deck map (rev 237+, REBUILD_WORLDENTITY_V4):
+     * u16 baseX, u16 baseZ (absolute root-world tiles of the view's SW
+     * staging corner — deob Statics.method6693 stores them straight into
+     * field1405/field1395), then the same source-square count + bit-packed
+     * zone-descriptor grid REBUILD_REGION carries, except the grid's
+     * dimensions are the active view's spawn-time size and are not on the
+     * wire. V3+ dropped V2's leading view-id field: the target is always the
+     * SET_ACTIVE_WORLD cursor (deob field5861).
+     */
+    PKT_NAME_REBUILD_WORLDENTITY,
+
+    /*
+     * The social packets the clientscript social commands read (3611-3627,
+     * 3800-3890, 3903-3913). Each carries its payload raw (PktRawPayload): the
+     * stores that decode them (game/rs_friends_chat, game/rs_clan) need client
+     * state the stateless parser does not have -- the VarClanType table, the
+     * existing channel a delta applies to.
+     */
+    PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_FULL,
+    PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER,
+    PKT_NAME_VARCLAN,
+    PKT_NAME_VARCLAN_ENABLE,
+    PKT_NAME_VARCLAN_DISABLE,
+    PKT_NAME_CLANCHANNEL_FULL,
+    PKT_NAME_CLANCHANNEL_DELTA,
+    PKT_NAME_CLANSETTINGS_FULL,
+    PKT_NAME_CLANSETTINGS_DELTA,
+    /* g1s clan, gjstr sender, g2 world, g3 counter, g1 chat crown, text. */
+    PKT_NAME_MESSAGE_CLANCHANNEL,
+    /* g1s clan, g2 world, g3 counter, text. */
+    PKT_NAME_MESSAGE_CLANCHANNEL_SYSTEM,
+    /* g1 slot, g1s status, g2 obj, g4 price, g4 count, g4 completed count,
+     * g4 completed gold; status 0 is an empty slot and the rest is padding. */
+    PKT_NAME_UPDATE_STOCKMARKET_SLOT,
+    /* The trading-post offer list (struct PktUpdateTradingPost). */
+    PKT_NAME_UPDATE_TRADINGPOST,
+    /* One boolean each (RSProt HideNpcOps/HideLocOps/HideObjOpsEncoder): while
+     * set, that kind's world menu offers only Examine -- no ops, no "Use ...
+     * with", no spell target. A cutscene sets all three (RSProx recording 96,
+     * the Sleeping Giants foundry reveal). */
+    PKT_NAME_HIDENPCOPS,
+    PKT_NAME_HIDELOCOPS,
+    PKT_NAME_HIDEOBJOPS,
+
+    /* Eased, cycle-timed camera (rev 241 CAM_MOVETO_CYCLES_V3 /
+     * CAM_ROTATETO_COORDINATE_V3). Appended so no earlier name renumbers. */
+    PKT_NAME_CAM_MOVETO_CYCLES,
+    PKT_NAME_CAM_ROTATETO_COORDINATE,
+
+    /* A varp's long value (rev 241 VARP_LONG). Appended likewise. */
+    PKT_NAME_VARP_LONG,
+
+    /* A projectile flown by three curve clientscripts (rev 241 zone
+     * SCRIPTEDPROJ_ADD, struct PktScriptedProjAdd). Appended likewise. */
+    PKT_NAME_SCRIPTEDPROJ_ADD,
+
+    /* The camera's pitch limits widened or put back (CAM_UNLOCK; struct
+     * PktCamUnlock). Appended likewise. */
+    PKT_NAME_CAM_UNLOCK,
+
+    /* NPC_INFO in extended view (rev 241 NPC_INFO_LARGE_V6): the same stream
+     * as PKT_NAME_NPC_INFO, its low-resolution deltas 8 bits wide instead of
+     * 6 (struct PktNpcInfo.large). Appended likewise. */
+    PKT_NAME_NPC_INFO_LARGE,
+
+    /* What the camera follows (struct PktCamTarget). Appended likewise. */
+    PKT_NAME_CAM_TARGET,
+
+    /* The eye eased along an arc (struct PktCamMoveToArc). Appended likewise. */
+    PKT_NAME_CAM_MOVETO_ARC,
+
+    /* Appended likewise: the prots a replay used to frame and drop. */
+    PKT_NAME_SEND_PING,              /* struct PktSendPing: answered by SEND_PING_REPLY */
+    PKT_NAME_UNKNOWN_STRING,         /* struct PktText: kept, as the client keeps it */
+    PKT_NAME_REFLECTION_CHECKER,     /* no payload kept: a JVM probe this client cannot run */
+    PKT_NAME_LOGOUT_WITHREASON,      /* struct PktLogoutWithReason */
+    PKT_NAME_PACKET_GROUP_START,     /* struct PktPacketGroupStart */
+    PKT_NAME_SET_INTERACTION_MODE,   /* struct PktInteractionMode */
+    PKT_NAME_RESET_INTERACTION_MODE, /* struct PktInteractionMode, modes -1 */
+    PKT_NAME_NPC_HEADICON_SPECIFIC,  /* struct PktNpcHeadiconSpecific */
+    PKT_NAME_OBJ_ADD_SPECIFIC,       /* struct PktObjSpecific */
+    PKT_NAME_OBJ_DEL_SPECIFIC,       /* struct PktObjSpecific */
+    PKT_NAME_OBJ_COUNT_SPECIFIC,     /* struct PktObjSpecific */
+    PKT_NAME_SITE_SETTINGS,          /* struct PktText */
+    PKT_NAME_CLEAR_ENTITIES,         /* no payload */
+    PKT_NAME_ZBUF,                   /* struct PktZBuf */
+    PKT_NAME_LOGOUT_TRANSFER,        /* struct PktLogoutTransfer */
+    PKT_NAME_GROUP_FULL,             /* struct PktRawPayload */
+
+    /* The scripted camera glides back to the follow camera (CAM_SMOOTHRESET;
+     * struct PktCamSmoothReset). Appended likewise. */
+    PKT_NAME_CAM_SMOOTHRESET,
+
+    /* The per-player forms of the visuals the zone and info packets carry
+     * (struct PktAnimSpecific, PktNpcAnimSpecific, PktEntitySpotanimSpecific,
+     * PktLocAnimSpecific, PktProjAnimSpecific); the timed camera turns
+     * (struct PktCamRotate, PktCamLookAtCycles); the chat lines
+     * (struct PktMessagePrivateEcho, PktMessageFriendChannel); URL_OPEN
+     * (struct PktText). Appended likewise. */
+    PKT_NAME_ANIM_SPECIFIC,
+    PKT_NAME_NPC_ANIM_SPECIFIC,
+    PKT_NAME_NPC_SPOTANIM_SPECIFIC,
+    PKT_NAME_PLAYER_SPOTANIM_SPECIFIC,
+    PKT_NAME_LOC_ANIM_SPECIFIC,
+    PKT_NAME_PROJANIM_SPECIFIC,
+    PKT_NAME_CAM_ROTATEBY,
+    PKT_NAME_CAM_ROTATETO,
+    PKT_NAME_CAM_LOOKAT_CYCLES,
+    PKT_NAME_MESSAGE_PRIVATE_ECHO,
+    PKT_NAME_MESSAGE_FRIENDCHANNEL,
+    PKT_NAME_URL_OPEN,
+
+    /* Scripted projectile changes, ground item customisation, per-player ops
+     * on a ground item (struct PktScriptedProjChange, PktObjCustomise,
+     * PktObjUncustomise, PktObjSpecific); which objs the player has unlocked
+     * (struct PktObjUnlock); packets the deob reads for no effect or for one
+     * value (struct PktText, PktUid192). Appended likewise. */
+    PKT_NAME_SCRIPTEDPROJ_CHANGE,
+    PKT_NAME_OBJ_CUSTOMISE,
+    PKT_NAME_OBJ_UNCUSTOMISE,
+    PKT_NAME_OBJ_CUSTOMISE_SPECIFIC,
+    PKT_NAME_OBJ_UNCUSTOMISE_SPECIFIC,
+    PKT_NAME_OBJ_ENABLED_OPS_SPECIFIC,
+    PKT_NAME_OBJUNLOCK_RESET,
+    PKT_NAME_OBJUNLOCK_UPDATE,
+    PKT_NAME_ACCOUNT_FLAGS,
+    PKT_NAME_HISCORE_REPLY,
+    PKT_NAME_SET_WEBSITE_TOKEN,
+    PKT_NAME_UPDATE_UID192,
+
+    /* One value each (struct PktIntValue); a group's variables
+     * (struct PktGroupVar). Appended likewise. */
+    PKT_NAME_CAM_MODE,
+    PKT_NAME_OCULUS_SYNC,
+    PKT_NAME_CAM_SKYBOX,
+    PKT_NAME_SET_HEATMAP_ENABLED,
+    PKT_NAME_GROUP_VAR,
+
+    /* LostCity 225's map transfer (struct PktMapData): a chunk of a map
+     * square's terrain or loc file, and the end of one. The 225 server sends
+     * its maps over the game connection, in answer to REBUILD_GETMAPS, and the
+     * network hands them to the cache source (ToriRS_Network_SetMapDataSink)
+     * rather than to the main queue, which is waiting on them. */
+    PKT_NAME_DATA_LAND,
+    PKT_NAME_DATA_LOC,
+    PKT_NAME_DATA_LAND_DONE,
+    PKT_NAME_DATA_LOC_DONE,
 
     PKT_NAME_COUNT
 };
@@ -300,7 +485,7 @@ enum GameProtoPktOutName
      * two opcodes became two, and `obj` (0xffff for "not an item") is what
      * separates an inventory verb from a plain widget click.
      *
-     * The server already reads them (`mock239_inbound.c` fans them back out to
+     * The server already reads them (`osrs239_inbound.c` fans them back out to
      * the canonical names); these exist so the *client* can name them, because
      * `net_out_opcode` refuses a canonical name the revision's table does not
      * carry — and refusing is silent. With no row, every equip, every use-on
@@ -333,6 +518,8 @@ enum GameProtoPktOutName
     PKTOUT_NAME_REPORT_ABUSE,
     PKTOUT_NAME_MOVE_MINIMAPCLICK,
     PKTOUT_NAME_MOVE_GAMECLICK,
+    /** Sailing's 16-point compass bearing; revision 239 carries one raw byte. */
+    PKTOUT_NAME_SET_HEADING,
 
     PKTOUT_NAME_IGNORELIST_DEL,
     PKTOUT_NAME_IGNORELIST_ADD,
@@ -348,6 +535,53 @@ enum GameProtoPktOutName
      *  RSProt WINDOW_STATUS is op 10, but that collides with OPNPC2 here).
      *  mode is OpenRune clientMode 0/1/2, not just fixed/resizable. */
     PKTOUT_NAME_WINDOW_STATUS,
+
+    /* Clientscript-command packets: bug_report (3116), chat_sendabusereport
+     * (5002, SEND_SNAPSHOT at rev 239), opplayer ops 6..8 (3107), and the
+     * friends-chat and clan requests (36xx / 38xx). */
+    PKTOUT_NAME_BUG_REPORT,
+    PKTOUT_NAME_SEND_SNAPSHOT,
+    PKTOUT_NAME_OPPLAYER6,
+    PKTOUT_NAME_OPPLAYER7,
+    PKTOUT_NAME_OPPLAYER8,
+    PKTOUT_NAME_FRIENDCHAT_KICK,
+    PKTOUT_NAME_FRIENDCHAT_SETRANK,
+    PKTOUT_NAME_FRIENDCHAT_JOIN_LEAVE,
+    PKTOUT_NAME_CLANCHANNEL_FULL_REQUEST,
+    PKTOUT_NAME_CLANSETTINGS_FULL_REQUEST,
+    PKTOUT_NAME_CLANCHANNEL_KICKUSER,
+    PKTOUT_NAME_AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL,
+    PKTOUT_NAME_AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL,
+
+    /* The answer to SEND_PING: its two values back, with the frame rate. */
+    PKTOUT_NAME_SEND_PING_REPLY,
+
+    /* Leaving the free camera (deob Statics.method6646). Appended likewise. */
+    PKTOUT_NAME_EXIT_FREECAM,
+
+    /* Examine: an npc's or a loc's text is the SERVER's (RSProx index 4563
+     * [1374]: OPNPC6 -> MESSAGE_GAME type 28 npc_examine; OPLOC6_V2 -> 29
+     * loc_examine). An obj states its own in the cache. Appended so no
+     * existing name moves. */
+    PKTOUT_NAME_OPNPC6,
+    PKTOUT_NAME_OPLOC6,
+    PKTOUT_NAME_OPOBJ6,
+
+    /* A world entity's (a boat hull's) ops 1..5 by its index, and 6 its
+     * examine by type (RSProx index 4128 [~1130], rev 238: `opworldentity2
+     * worldentity=(index=1503 ...)` -> the hull's op; `opworldentity6
+     * worldentity=13` -> MESSAGE_GAME 47 worldentity_examine). Contiguous:
+     * OPWORLDENTITY1 + (op - 1). */
+    PKTOUT_NAME_OPWORLDENTITY1,
+    PKTOUT_NAME_OPWORLDENTITY2,
+    PKTOUT_NAME_OPWORLDENTITY3,
+    PKTOUT_NAME_OPWORLDENTITY4,
+    PKTOUT_NAME_OPWORLDENTITY5,
+    PKTOUT_NAME_OPWORLDENTITY6,
+
+    /* LostCity 225: the map files a REBUILD_NORMAL named that the client
+     * lacks, each a kind (0 terrain, 1 locs) and a square. */
+    PKTOUT_NAME_REBUILD_GETMAPS,
 
     PKTOUT_NAME_COUNT
 };

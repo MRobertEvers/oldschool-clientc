@@ -8,8 +8,7 @@
  * casts) and then emits C that does not compile, because the layout uses one
  * field two ways: `types` is written as a STRING and then SUBSCRIPTED,
  * `types[i]`, as the per-argument discriminator. Character access into a
- * transferred string is the missing feature; see REFUSE_CLASSES in
- * tools/rsprot_gen_codec.py.
+ * transferred string is what a spec's reads cannot say, so this is hand-written.
  *
  * ## Three things about this layout that are easy to get wrong
  *
@@ -68,9 +67,33 @@ typedef struct MsgRunClientScript
 /* v1 -- revs 221-239. */
 void packet_runclientscript_v1_out(RsprotExec *x, MsgRunClientScript *m);
 
-#define packet_runclientscript_rev221_out packet_runclientscript_v1_out
-#define packet_runclientscript_rev230_out packet_runclientscript_v1_out
-#define packet_runclientscript_rev239_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs1_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs221_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs222_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs223_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs224_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs225_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs226_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs227_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs228_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs229_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs230_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs231_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs232_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs233_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs234_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs235_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs236_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs237_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs238_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs239_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs240_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs241_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs242_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs243_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrs243_loc_npc_obj_seq_varp_varbit_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrsm241_out packet_runclientscript_v1_out
+#define packet_runclientscript_osrsm242_out packet_runclientscript_v1_out
 
 extern const RsprotVersionRange rsprot_runclientscript_out[];
 extern const int rsprot_runclientscript_out_count;

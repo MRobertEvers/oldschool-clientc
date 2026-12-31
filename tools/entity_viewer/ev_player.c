@@ -4,6 +4,11 @@
 #include "engine/torirs_model_from_rscache.h"
 #include "engine/torirs_types.h"
 
+/* The idk/obj/spotanim record loaders are shared with the obj and loc model
+ * builds — see ev_config.h for why a second copy of that layout branch would be
+ * silent. */
+#include "ev_config.h"
+
 #include "rscache.h"
 #include "toridraw.h"
 
@@ -11,148 +16,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* ---- one config record's bytes ------------------------------------------ */
-
-/*
- * asset_access.c has a loader per datatype and none for obj, idk or spotanim,
- * and each of those loaders is the same twenty lines around a different
- * decoder. This is that shape once, returning the bytes for the caller's own
- * decoder to read.
- *
- * `RSCache_RecordAddressFor` is what settles whether a type is sharded across
- * archives (an id's high bits pick the archive) or lives as one file inside a
- * single config archive — the two layouts OldSchool actually uses. Reproducing
- * the branch rather than assuming one is why this works on both.
- */
-static int
-ev_config_record(
-    struct Tool_Dat2Cache* c,
-    enum RSCache_Type type,
-    int config_kind,
-    int record_id,
-    char** out_bytes,
-    int* out_size,
-    struct RSCache* out_profile)
-{
-    struct RSCache_RecordAddress addr;
-    struct RSCache_Dat2DiskArchive* archive;
-    struct RSCache_FileList* files;
-    int table;
-    int archive_id;
-    int found = 0;
-
-    assert(c && c->disk && out_bytes && out_size);
-    *out_bytes = NULL;
-    *out_size = 0;
-
-    addr = RSCache_RecordAddressFor(&c->profile, type);
-    if( addr.group_shift == 0 )
-    {
-        table = RSCache_Dat2DiskTableId(c->disk, RSCACHE_DAT2_TABLE_CONFIGS);
-        archive_id = config_kind;
-    }
-    else
-    {
-        table = RSCache_Dat2DiskTableId(c->disk, addr.table);
-        archive_id = record_id >> addr.group_shift;
-    }
-
-    archive = RSCache_Dat2DiskArchiveNewLoad(c->disk, table, archive_id);
-    if( !archive )
-        return 0;
-    if( !RSCache_Dat2DiskArchiveInitMetadata(c->disk, archive) || archive->file_count <= 0 )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return 0;
-    }
-
-    if( out_profile )
-    {
-        *out_profile = c->profile;
-        RSCache_ProfileSetGroupRevision(out_profile, type, archive->revision);
-    }
-
-    files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
-    if( !files )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return 0;
-    }
-
-    for( int i = 0; i < files->file_count; i++ )
-    {
-        int file_id = (archive->file_ids && i < archive->file_count) ? archive->file_ids[i] : i;
-        int global = addr.group_shift == 0
-                         ? file_id
-                         : ((archive_id << addr.group_shift) | (file_id & addr.file_mask));
-        if( global != record_id || files->file_sizes[i] <= 0 )
-            continue;
-        *out_bytes = malloc((size_t)files->file_sizes[i]);
-        assert(*out_bytes);
-        memcpy(*out_bytes, files->files[i], (size_t)files->file_sizes[i]);
-        *out_size = files->file_sizes[i];
-        found = 1;
-        break;
-    }
-
-    RSCache_FileListFree(files);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return found;
-}
-
-static struct RSCache_Dat2ConfigIdk*
-ev_idk_load(struct Tool_Dat2Cache* c, int idk_id)
-{
-    char* bytes = NULL;
-    int size = 0;
-    struct RSCache_Dat2ConfigIdk* idk;
-
-    if( !ev_config_record(
-            c, RSCACHE_TYPE_IDK, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, idk_id, &bytes, &size, NULL) )
-        return NULL;
-    idk = RSCache_Dat2ConfigIdkNewDecode(bytes, size);
-    free(bytes);
-    return idk;
-}
-
-static struct RSCache_Dat2ConfigObj*
-ev_obj_load(struct Tool_Dat2Cache* c, int obj_id)
-{
-    char* bytes = NULL;
-    int size = 0;
-    struct RSCache profile;
-    struct RSCache_Dat2ConfigObj* obj;
-
-    if( !ev_config_record(
-            c, RSCACHE_TYPE_OBJ, RSCACHE_DAT2_CONFIG_KIND_OBJECT, obj_id, &bytes, &size, &profile) )
-        return NULL;
-    obj = RSCache_Dat2ConfigObjNewDecodeProfile(&profile, bytes, size);
-    free(bytes);
-    return obj;
-}
-
-static struct RSCache_Dat2ConfigSpotanim*
-ev_spotanim_load(struct Tool_Dat2Cache* c, int spotanim_id)
-{
-    char* bytes = NULL;
-    int size = 0;
-    struct RSCache profile;
-    struct RSCache_Dat2ConfigSpotanim* spot;
-
-    if( !ev_config_record(
-            c,
-            RSCACHE_TYPE_SPOTANIM,
-            RSCACHE_DAT2_CONFIG_KIND_SPOTANIM,
-            spotanim_id,
-            &bytes,
-            &size,
-            &profile) )
-        return NULL;
-    spot = RSCache_Dat2ConfigSpotanimNewDecodeProfile(&profile, bytes, size);
-    free(bytes);
-    return spot;
-}
 
 /* ---- model helpers ------------------------------------------------------- */
 
@@ -216,7 +79,7 @@ ev_model_load_file(const char* path)
         return NULL;
     }
     fclose(f);
-    rs = RSCache_ModelNewDecode(bytes, (int)len);
+    rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)len, NULL);
     free(bytes);
     if( !rs )
     {
@@ -246,8 +109,18 @@ ev_player_spec_init(struct EV_PlayerSpec* spec)
  * beard and jaw in the cache is an identity kit too, so "all of them" is a few
  * hundred heads drawn on top of each other. One per part is a body.
  */
-static void
-ev_resolve_default_kits(struct Tool_Dat2Cache* c, int kits[EV_PLAYER_PARTS])
+int
+ev_player_kit_slot(int body_part_id)
+{
+    if( body_part_id >= 0 && body_part_id < EV_PLAYER_PARTS )
+        return body_part_id;
+    if( body_part_id >= EV_PLAYER_PARTS && body_part_id < 2 * EV_PLAYER_PARTS )
+        return body_part_id - EV_PLAYER_PARTS;
+    return -1;
+}
+
+void
+ev_resolve_default_kits(struct Tool_Dat2Cache* c, int kits[EV_PLAYER_PARTS], int gender)
 {
     int found = 0;
     for( int i = 0; i < EV_PLAYER_PARTS; i++ )
@@ -259,10 +132,12 @@ ev_resolve_default_kits(struct Tool_Dat2Cache* c, int kits[EV_PLAYER_PARTS])
         struct RSCache_Dat2ConfigIdk* idk = ev_idk_load(c, id);
         if( !idk )
             continue;
-        if( !idk->is_not_selectable && idk->body_part_id >= 0 &&
-            idk->body_part_id < EV_PLAYER_PARTS && kits[idk->body_part_id] < 0 )
+        int first = gender ? EV_PLAYER_PARTS : 0;
+        if( !idk->is_not_selectable && idk->body_part_id >= first &&
+            idk->body_part_id < first + EV_PLAYER_PARTS &&
+            kits[idk->body_part_id - first] < 0 )
         {
-            kits[idk->body_part_id] = id;
+            kits[idk->body_part_id - first] = id;
             found++;
         }
         RSCache_Dat2ConfigIdkFree(idk);
@@ -315,6 +190,47 @@ ev_map_add(
     p->face_count = part->face_count;
 }
 
+/*
+ * The merge welds, so a part's vertices are not its own count at its own offset:
+ * they are the ones its faces brought in, which it numbers in one run after the
+ * parts before it. A vertex it shares with an earlier part stays that part's.
+ */
+static void
+ev_map_resolve_vertices(
+    struct EV_PlayerPartMap* map,
+    const struct ToriDraw_Model* merged)
+{
+    int next = 0;
+
+    assert(map);
+    assert(merged);
+    for( int i = 0; i < map->count; i++ )
+    {
+        struct EV_PlayerPart* p = &map->parts[i];
+        int first = merged->vertex_count;
+        int end = next;
+
+        for( int f = p->face_first; f < p->face_first + p->face_count; f++ )
+        {
+            int const corners[3] = { merged->face_indices_a[f],
+                                     merged->face_indices_b[f],
+                                     merged->face_indices_c[f] };
+            for( int k = 0; k < 3; k++ )
+            {
+                if( corners[k] < next )
+                    continue;
+                if( corners[k] < first )
+                    first = corners[k];
+                if( corners[k] + 1 > end )
+                    end = corners[k] + 1;
+            }
+        }
+        p->vertex_first = end > next ? first : next;
+        p->vertex_count = end - p->vertex_first;
+        next = end;
+    }
+}
+
 struct ToriDraw_Model*
 ev_build_player_model(
     struct Tool_Dat2Cache* c,
@@ -334,7 +250,35 @@ ev_build_player_model(
 
     for( int i = 0; i < EV_PLAYER_PARTS; i++ )
         kits[i] = spec->kits[i];
-    ev_resolve_default_kits(c, kits);
+    if( !spec->exact )
+        ev_resolve_default_kits(c, kits, spec->gender);
+
+    /*
+     * Without an appearance buffer (a default body plus --wear), emulate what
+     * the server would have sent. Equipment takes its body slots away from the
+     * identity kits. The server
+     * sends an equipped slot as the obj and the slots its wearpos2/wearpos3
+     * cover as empty, so the client never draws the kit underneath: a full
+     * helm takes hair and jaw, a platebody takes the arms. Drawing both put
+     * the kit's hair, face and trousers through the armour.
+     *
+     * wearpos -> kit body part: 4 torso, 6 arms, 7 legs, 8 hair, 9 hands,
+     * 10 feet, 11 jaw. Head (0), cape, neck, weapon and shield have no kit.
+     */
+    static const int wearpos_part[12] = { -1, -1, -1, -1, 2, -1, 3, 5, 0, 4, 6, 1 };
+    for( int w = 0; !spec->exact && w < spec->worn_count && w < EV_PLAYER_MAX_WORN; w++ )
+    {
+        if( spec->worn[w] < 0 )
+            continue;
+        struct RSCache_Dat2ConfigObj* obj = ev_obj_load(c, spec->worn[w]);
+        if( !obj )
+            continue;
+        int pos[3] = { obj->wearpos_1, obj->wearpos_2, obj->wearpos_3 };
+        for( int k = 0; k < 3; k++ )
+            if( pos[k] >= 0 && pos[k] < 12 && wearpos_part[pos[k]] >= 0 )
+                kits[wearpos_part[pos[k]]] = -1;
+        RSCache_Dat2ConfigObjFree(obj);
+    }
 
     /* Body first, then equipment — the appearance-slot order the client walks,
      * and the order the part map's vertex ranges are stated in. */
@@ -400,6 +344,9 @@ ev_build_player_model(
         ToriDraw_ModelFree(parts[p]);
     if( !merged )
         return NULL;
+    /* One part is copied, not merged: its own range already holds. */
+    if( out_map && part_count > 1 )
+        ev_map_resolve_vertices(out_map, merged);
 
     /* Design colours are left at palette identity; see the header. */
 
@@ -437,12 +384,40 @@ ev_spotanim_model_id(
     return id;
 }
 
+/*
+ * Turn a model about y by an arbitrary angle, the renderer's own way.
+ *
+ * `ToriDraw_ModelOrient` only does quarter turns, which is all a spotanim
+ * record can carry. A tile graphic reproduced inside a player-attached model
+ * needs the inverse of the player's yaw, and that is any angle at all.
+ *
+ * The formula is `project_orthographic`'s
+ * (3rd/toridraw/impl/projection/projection.scalar_reference.u.c): x' = x*cos + z*sin, z' = z*cos -
+ * x*sin, with toridraw's own 16.16 sin/cos tables rather than libm — so a mesh
+ * turned here and a mesh turned by the renderer land on the same integers.
+ */
+static void
+rotate_model_y(struct ToriDraw_Model* m, int yaw)
+{
+    assert(m);
+    int s = ToriDraw_Sin(yaw & 2047);
+    int c = ToriDraw_Cos(yaw & 2047);
+    for( int v = 0; v < m->vertex_count; v++ )
+    {
+        int x = m->vertices_x[v];
+        int z = m->vertices_z[v];
+        m->vertices_x[v] = (vertexint_t)(((int64_t)x * c + (int64_t)z * s) >> 16);
+        m->vertices_z[v] = (vertexint_t)(((int64_t)z * c - (int64_t)x * s) >> 16);
+    }
+}
+
 struct ToriDraw_Model*
 ev_build_spotanim_model(
     struct Tool_Dat2Cache* c,
     int spotanim_id,
     const char* model_file_override,
     int angle_override,
+    int free_yaw,
     int* out_seq_id)
 {
     struct RSCache_Dat2ConfigSpotanim* spot;
@@ -466,14 +441,12 @@ ev_build_spotanim_model(
         return NULL;
     }
 
-    /* app_world_build_spotanim_model, in its order. The recolour loop's guard
-     * on recol_s[0] is the reference's, not a shortcut. */
-    if( spot->recol_s[0] != 0 )
-        for( int i = 0; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
-            ToriDraw_ModelRecolor(model, spot->recol_s[i], spot->recol_d[i]);
-    for( int i = 0; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
-        if( spot->retex_s[i] != 0 )
-            ToriDraw_ModelRetexture(model, spot->retex_s[i], spot->retex_d[i]);
+    /* app_world_build_spotanim_model, in its order: every stated pair, a
+     * source of 0 included. */
+    for( int i = 0; i < spot->recol_count; i++ )
+        ToriDraw_ModelRecolor(model, spot->recol_s[i], spot->recol_d[i]);
+    for( int i = 0; i < spot->retex_count; i++ )
+        ToriDraw_ModelRetexture(model, spot->retex_s[i], spot->retex_d[i]);
 
     if( spot->resizeh != 128 || spot->resizev != 128 )
         ToriDraw_ModelScale(model, spot->resizeh, spot->resizeh, spot->resizev);
@@ -484,6 +457,8 @@ ev_build_spotanim_model(
         ToriDraw_ModelOrient(model, angle_override & 3);
     else if( spot->angle != 0 )
         ToriDraw_ModelOrient(model, spot->angle / 90);
+    if( (free_yaw & 2047) != 0 )
+        rotate_model_y(model, free_yaw);
 
     if( model->face_textures )
         for( int face = 0; face < model->face_count; face++ )

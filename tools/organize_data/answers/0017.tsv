@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	2715	poh_tbt_clay_000	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2716	poh_tbt_clay_001	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2717	poh_tbt_clay_002	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2718	poh_tbt_clay_003	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2719	poh_tbt_clay_010	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2720	poh_tbt_clay_011	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2721	poh_tbt_clay_012	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2722	poh_tbt_clay_013	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2723	poh_tbt_clay_020	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2724	poh_tbt_clay_021	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2725	poh_tbt_clay_022	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2726	poh_tbt_clay_023	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2727	poh_tbt_clay_030	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2728	poh_tbt_clay_031	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2729	poh_tbt_clay_032	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2730	poh_tbt_clay_033	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2731	poh_tbt_clay_100	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2732	poh_tbt_clay_101	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2733	poh_tbt_clay_102	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2734	poh_tbt_clay_103	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2735	poh_tbt_clay_110	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2736	poh_tbt_clay_111	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2737	poh_tbt_clay_112	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2738	poh_tbt_clay_113	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2739	poh_tbt_clay_120	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2740	poh_tbt_clay_121	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2741	poh_tbt_clay_122	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2742	poh_tbt_clay_123	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2743	poh_tbt_clay_130	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2744	poh_tbt_clay_131	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2745	poh_tbt_clay_132	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2746	poh_tbt_clay_133	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2747	poh_tbt_clay_200	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2748	poh_tbt_clay_201	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2749	poh_tbt_clay_202	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2750	poh_tbt_clay_203	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2751	poh_tbt_clay_210	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2752	poh_tbt_clay_211	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2753	poh_tbt_clay_212	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2754	poh_tbt_clay_213	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2755	poh_tbt_clay_220	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2756	poh_tbt_clay_221	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2757	poh_tbt_clay_222	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2758	poh_tbt_clay_223	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2759	poh_tbt_clay_230	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2760	poh_tbt_clay_231	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2761	poh_tbt_clay_232	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2762	poh_tbt_clay_233	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2763	poh_tbt_clay_300	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2764	poh_tbt_clay_301	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2765	poh_tbt_clay_302	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2766	poh_tbt_clay_303	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2767	poh_tbt_clay_310	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2768	poh_tbt_clay_311	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2769	poh_tbt_clay_312	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2770	poh_tbt_clay_313	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2771	poh_tbt_clay_320	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2772	poh_tbt_clay_321	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2773	poh_tbt_clay_322	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2774	poh_tbt_clay_323	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2775	poh_tbt_clay_330	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2776	poh_tbt_clay_331	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2777	poh_tbt_clay_332	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	2778	poh_tbt_clay_333	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	157	poh_tbt_limestone_000	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	158	poh_tbt_limestone_001	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	159	poh_tbt_limestone_002	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	160	poh_tbt_limestone_003	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	161	poh_tbt_limestone_010	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	162	poh_tbt_limestone_011	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	163	poh_tbt_limestone_012	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	164	poh_tbt_limestone_013	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	165	poh_tbt_limestone_020	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	166	poh_tbt_limestone_021	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	167	poh_tbt_limestone_022	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	168	poh_tbt_limestone_023	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	169	poh_tbt_limestone_030	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	170	poh_tbt_limestone_031	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	171	poh_tbt_limestone_032	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	172	poh_tbt_limestone_033	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	173	poh_tbt_limestone_100	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	174	poh_tbt_limestone_101	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	175	poh_tbt_limestone_102	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	176	poh_tbt_limestone_103	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	177	poh_tbt_limestone_110	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	178	poh_tbt_limestone_111	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	179	poh_tbt_limestone_112	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	180	poh_tbt_limestone_113	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	181	poh_tbt_limestone_120	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	182	poh_tbt_limestone_121	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	183	poh_tbt_limestone_122	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	184	poh_tbt_limestone_123	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	185	poh_tbt_limestone_130	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	186	poh_tbt_limestone_131	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	187	poh_tbt_limestone_132	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	188	poh_tbt_limestone_133	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	189	poh_tbt_limestone_200	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	190	poh_tbt_limestone_201	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	191	poh_tbt_limestone_202	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	192	poh_tbt_limestone_203	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	193	poh_tbt_limestone_210	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	194	poh_tbt_limestone_211	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	195	poh_tbt_limestone_212	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	196	poh_tbt_limestone_213	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	197	poh_tbt_limestone_220	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	198	poh_tbt_limestone_221	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	199	poh_tbt_limestone_222	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	200	poh_tbt_limestone_223	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	201	poh_tbt_limestone_230	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	202	poh_tbt_limestone_231	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	203	poh_tbt_limestone_232	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	204	poh_tbt_limestone_233	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	205	poh_tbt_limestone_300	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	206	poh_tbt_limestone_301	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	207	poh_tbt_limestone_302	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	208	poh_tbt_limestone_303	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	209	poh_tbt_limestone_310	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	210	poh_tbt_limestone_311	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	211	poh_tbt_limestone_312	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	212	poh_tbt_limestone_313	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	213	poh_tbt_limestone_320	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	214	poh_tbt_limestone_321	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	215	poh_tbt_limestone_322	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	216	poh_tbt_limestone_323	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	217	poh_tbt_limestone_330	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	218	poh_tbt_limestone_331	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	219	poh_tbt_limestone_332	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	220	poh_tbt_limestone_333	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5023	poh_tbt_marble_000	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5024	poh_tbt_marble_001	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5025	poh_tbt_marble_002	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5026	poh_tbt_marble_003	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5027	poh_tbt_marble_010	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5028	poh_tbt_marble_011	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5029	poh_tbt_marble_012	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5030	poh_tbt_marble_013	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5031	poh_tbt_marble_020	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5032	poh_tbt_marble_021	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5033	poh_tbt_marble_022	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5093	poh_tbt_marble_023	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5094	poh_tbt_marble_030	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5095	poh_tbt_marble_031	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5096	poh_tbt_marble_032	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5097	poh_tbt_marble_033	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5098	poh_tbt_marble_100	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5099	poh_tbt_marble_101	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5100	poh_tbt_marble_102	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5101	poh_tbt_marble_103	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5102	poh_tbt_marble_110	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5103	poh_tbt_marble_111	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5104	poh_tbt_marble_112	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5105	poh_tbt_marble_113	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5106	poh_tbt_marble_120	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5107	poh_tbt_marble_121	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5108	poh_tbt_marble_122	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5109	poh_tbt_marble_123	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5110	poh_tbt_marble_130	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5111	poh_tbt_marble_131	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5112	poh_tbt_marble_132	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5113	poh_tbt_marble_133	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5114	poh_tbt_marble_200	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5115	poh_tbt_marble_201	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5116	poh_tbt_marble_202	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5117	poh_tbt_marble_203	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5321	poh_tbt_marble_210	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5389	poh_tbt_marble_211	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5390	poh_tbt_marble_212	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5391	poh_tbt_marble_213	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5392	poh_tbt_marble_220	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5393	poh_tbt_marble_221	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5394	poh_tbt_marble_222	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5395	poh_tbt_marble_223	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5396	poh_tbt_marble_230	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5397	poh_tbt_marble_231	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5398	poh_tbt_marble_232	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5399	poh_tbt_marble_233	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5400	poh_tbt_marble_300	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5401	poh_tbt_marble_301	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5402	poh_tbt_marble_302	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5403	poh_tbt_marble_303	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5404	poh_tbt_marble_310	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5405	poh_tbt_marble_311	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5406	poh_tbt_marble_312	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5407	poh_tbt_marble_313	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5408	poh_tbt_marble_320	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5409	poh_tbt_marble_321	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5410	poh_tbt_marble_322	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5412	poh_tbt_marble_323	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5413	poh_tbt_marble_330	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5414	poh_tbt_marble_331	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5415	poh_tbt_marble_332	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	5416	poh_tbt_marble_333	skill_construction	construction.npc	high	combat stone dbrow owner construction
+npc	9511	poh_tekton_enraged_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	8197	poh_tekton_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	129	poh_tentacle_monster	skill_construction	construction.npc	medium	stem poh_ house npc
+npc	2780	poh_toy_doll	skill_construction	construction.npc	medium	stem poh_ toy
+npc	9253	poh_toy_doll_0op	skill_construction	construction.npc	medium	stem poh_toy_doll
+npc	9252	poh_toy_doll_1op	skill_construction	construction.npc	medium	stem poh_toy_doll
+npc	2781	poh_toy_mouse	skill_construction	construction.npc	medium	stem poh_ toy
+npc	9255	poh_toy_mouse_0op	skill_construction	construction.npc	medium	stem poh_toy_mouse
+npc	9254	poh_toy_mouse_1op	skill_construction	construction.npc	medium	stem poh_toy_mouse
+npc	2779	poh_toy_soldier	skill_construction	construction.npc	medium	stem poh_ toy
+npc	9251	poh_toy_soldier_0op	skill_construction	construction.npc	medium	stem poh_toy_soldier
+npc	3649	poh_toy_soldier_1op	skill_construction	construction.npc	medium	stem poh_toy_soldier
+npc	8198	poh_vanguard_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	8199	poh_vasa_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11981	poh_venenatis_pet_legacy	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	10762	poh_verzik_pet_bloat	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	10761	poh_verzik_pet_maiden	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	10763	poh_verzik_pet_nylocas	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	10764	poh_verzik_pet_sotetseg	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	10765	poh_verzik_pet_xarpus	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	9512	poh_vespula_flying_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	8200	poh_vespula_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	5537	poh_vetion_pet_2	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11984	poh_vetion_pet_2_legacy	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11983	poh_vetion_pet_legacy	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11840	poh_warden_pet_akkha	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11841	poh_warden_pet_baba	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11653	poh_warden_pet_elidinis	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11845	poh_warden_pet_elidinis_destroyed	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11842	poh_warden_pet_kephri	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11844	poh_warden_pet_tumeken_destroyed	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	11843	poh_warden_pet_zebak	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+npc	8009	poh_zuk_pet	skill_construction	construction.npc	medium	stem poh_ pet menagerie
+loc	28460	archeuus_door_double_right_turquoise	areas/area_arceuus	arceuus.loc	medium	placed arceuus squares; area beats doors
+npc	7229	lovakengj_minecart_piscarilius	transport_lovakengj_minecart	lovakengj_minecart.npc	high	stem lovakengj_minecart; script folder
+loc	20227	barbassault_recruitment_exit	minigames/minigame_barbarianassault	barbarianassault.loc	medium	stem barbassault; merged folder
+loc	8054	orange_tree_3	skill_farming	farming.loc	high	fruit tree patch loc; skill thing
+npc	10638	bim_willow_outside	quests/quest_belowicemountain	belowicemountain.npc	high	stem bim; dbrow quest_belowicemountain
+obj	28027	bh_dragon_mace_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	stem bh_ bounty hunter
+npc	4227	poison_salesman	areas/area_seers	seers.npc	high	placed seers; lostcity seers
+npc	3025	poison_scorpion	npc	scorpion.npc	medium	generic scorpion many areas
+npc	3023	poisonspider	npc	spider.npc	medium	generic spider many areas
+npc	10441	porcine_sheepdog_multi	quests/quest_porcineofinterest	porcineofinterest.npc	high	stem porcine; quest sheepdog
+npc	287	port_roberts_bar_patron	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14905	port_roberts_bartender	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14886	port_roberts_jail_guard_bribe	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14885	port_roberts_jail_guard_talk	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14881	port_roberts_market_guard	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14882	port_roberts_market_guard_2	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14883	port_roberts_market_guard_3	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	15476	port_task_master_the_summer_shore	sailing	sailing.npc	medium	sailing port task master
+npc	15430	praying_mantis	sailing	sailing.npc	low	mantis near summer shore square
+npc	15431	praying_mantis_brown	sailing	sailing.npc	low	placed 46_35 near summer shore
+npc	15432	praying_mantis_orchid	sailing	sailing.npc	low	mantis family; summer shore neighbour
+npc	11658	pride22_gilbert	seasonal	seasonal.npc	medium	pride22 event stem
+npc	7620	priestperil_guardian_model	quests/quest_priestperil	quest_priestperil.npc	high	stem priestperil; lostcity quest
+npc	16271	priestperilevilmonk1_vis	quests/quest_priestperil	quest_priestperil.npc	high	stem priestperil; owner quest
+npc	16272	priestperilevilmonk2_vis	quests/quest_priestperil	quest_priestperil.npc	high	stem priestperil; owner quest
+npc	16273	priestperilevilmonk3_vis	quests/quest_priestperil	quest_priestperil.npc	high	stem priestperil; owner quest
+npc	9636	priestperiltrappedmonk_vis	quests/quest_priestperil	quest_priestperil.npc	high	stem priestperil; Drezel
+npc	9131	prif_bankerf1	areas/area_prifddinas	prifddinas.npc	high	stem prif; placed prifddinas
+npc	9132	prif_bankerf2	areas/area_prifddinas	prifddinas.npc	high	stem prif; placed prifddinas

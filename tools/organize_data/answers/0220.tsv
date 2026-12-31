@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	46653	ghorrock_gateway01_left_lvl0	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46655	ghorrock_gateway01_left_lvl1	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+inv	32	craftingshop2	areas/area_alkharid	alkharid.inv	high	lostcity alkharid.inv; shop al_kharid script
+loc	46657	ghorrock_gateway01_middle_lvl1	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46654	ghorrock_gateway01_right_lvl0	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46656	ghorrock_gateway01_right_lvl1	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48969	ghorrock_harness01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46662	ghorrock_ice01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46663	ghorrock_ice02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48972	ghorrock_ice_01a	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48973	ghorrock_ice_01b	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46665	ghorrock_ice_blockage	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46668	ghorrock_ice_formation01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46670	ghorrock_ice_formation03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46671	ghorrock_ice_formation04	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46672	ghorrock_ice_formation05	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48959	ghorrock_iron_maiden_01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+obj	27208	2dosestatrenewal	skill_herblore	herblore.obj	medium	Menaphite remedy potion dose
+loc	48960	ghorrock_iron_maiden_02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48961	ghorrock_iron_maiden_03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46687	ghorrock_lever_down	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46686	ghorrock_lever_up	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48965	ghorrock_prison_bed_torture01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46673	ghorrock_prison_door	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48950	ghorrock_prison_flag01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48951	ghorrock_prison_flag02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48952	ghorrock_prison_flag_clue01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48953	ghorrock_prison_flag_clue02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48954	ghorrock_prison_flag_clue03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48955	ghorrock_prison_flag_clue04	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48956	ghorrock_prison_flag_clue05	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48957	ghorrock_prison_flag_clue06	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48958	ghorrock_prison_flag_clue07	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48971	ghorrock_prison_wall01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46681	ghorrock_rubble01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46682	ghorrock_rubble02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46683	ghorrock_rubble03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46684	ghorrock_rubble04	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46685	ghorrock_rubble05	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46644	ghorrock_snow1	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46645	ghorrock_snow2	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46646	ghorrock_snow3	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47520	ghorrock_snow4	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46674	ghorrock_snow01_brokentable01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46675	ghorrock_snow01_brokentable02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46678	ghorrock_snow01_chest_closed	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46680	ghorrock_snow01_chest_closed_noop	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46666	ghorrock_snow01_ice01_trans	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46667	ghorrock_snow01_ice01_trans_mirror	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46677	ghorrock_snow01_smashedchair02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48974	ghorrock_snow_drift_01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48976	ghorrock_snow_drift_03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48977	ghorrock_snow_drift_04	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	49090	ghorrock_statue_demon	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46623	ghorrock_stone01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48993	ghorrock_stone02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46631	ghorrock_stone01_alcove01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46633	ghorrock_stone01_alcove02_blank	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46634	ghorrock_stone01_alcove02_cage	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46635	ghorrock_stone01_alcove02_door	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46636	ghorrock_stone01_alcove02_plaque	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47506	ghorrock_stone01_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46630	ghorrock_stone01_decorative01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46628	ghorrock_stone01_pillar01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46629	ghorrock_stone01_pillar02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47510	ghorrock_stone01_pillar03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47513	ghorrock_stone01_pillar06	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46624	ghorrock_stone01_snow01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47509	ghorrock_stone01_snow01_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46643	ghorrock_stone01_snow01_falloff_inside_corner	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47519	ghorrock_stone01_snow01_falloff_inside_corner_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46642	ghorrock_stone01_snow01_falloff_outside_corner	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47518	ghorrock_stone01_snow01_falloff_outside_corner_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46639	ghorrock_stone01_snow01_falloff_straight	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47515	ghorrock_stone01_snow01_falloff_straight_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46640	ghorrock_stone01_snow01_falloff_straight_end	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46641	ghorrock_stone01_snow01_falloff_straight_end_mirror	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47507	ghorrock_stone01_snow01_hole_1	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	47508	ghorrock_stone01_snow01_hole_2	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46627	ghorrock_stone01_snow01_pillar	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46625	ghorrock_stone01_snow01_transition	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46626	ghorrock_stone01_snow01_transition_mirror	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48936	ghorrock_stone01_tall_arch01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48937	ghorrock_stone01_tall_arch02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48939	ghorrock_stone01_tall_cage	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48940	ghorrock_stone01_tall_cage_empty	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48935	ghorrock_stone01_tall_pillar01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48941	ghorrock_stone01_tall_pillar01_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48994	ghorrock_stone02_cap	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48996	ghorrock_stone02_prisondoor_corner01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48997	ghorrock_stone02_prisondoor_corner02	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48943	ghorrock_stone_corner_pillar	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48944	ghorrock_stone_corner_pillar_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48945	ghorrock_stone_corner_pillar_mirror	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48946	ghorrock_stone_corner_pillar_mirror_darker	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48968	ghorrock_table01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48970	ghorrock_torture_decoration01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46647	ghorrock_wall_candle01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46649	ghorrock_walltop_snow_black	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46648	ghorrock_walltop_snow_filler	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46652	ghorrock_walltop_snow_inside_corner	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46651	ghorrock_walltop_snow_outside_corner	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46650	ghorrock_walltop_snow_straight	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48985	ghorrock_water_drip_tall	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46690	ghorrock_weapon_barrel	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48964	ghorrock_zaros_statue01	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	56381	giantkey_chest_open	minigames/minigame_obor	obor.loc	medium	giant key chest of Obor
+loc	42249	giants_den_catacomb_entrance	minigames/minigame_catacombs	catacombs.loc	medium	catacomb entrance
+loc	42250	giants_den_catacomb_entrance_blocked	minigames/minigame_catacombs	catacombs.loc	medium	catacomb entrance
+loc	44684	giants_foundry_arch01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44630	giants_foundry_chest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44726	giants_foundry_chest_inactive	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44622	giants_foundry_crucible_empty	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44624	giants_foundry_crucible_full	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44623	giants_foundry_crucible_partial	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44730	giants_foundry_dugupsoil_01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44733	giants_foundry_dugupsoil_04	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44734	giants_foundry_dugupsoil_05	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44735	giants_foundry_dugupsoil_06	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44736	giants_foundry_dugupsoil_07	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44740	giants_foundry_dugupsoil02_04	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44741	giants_foundry_dugupsoil02_05	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44742	giants_foundry_dugupsoil02_06	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44743	giants_foundry_dugupsoil02_07	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	2100	slayertower_small_door	doors	doors.loc	medium	follows owner doors
+loc	44681	giants_foundry_exit_noop	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44682	giants_foundry_exit_noop_stone	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43860	giants_foundry_grindstone_broken_quest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43861	giants_foundry_grindstone_quest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44727	giants_foundry_hammer	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44625	giants_foundry_jig_empty	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44626	giants_foundry_jig_mould	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44629	giants_foundry_jig_mould_cooled	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44628	giants_foundry_jig_mould_cooling	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44627	giants_foundry_jig_mould_filled	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44653	giants_foundry_lavapool_platform01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44654	giants_foundry_lavapool_platform02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+varp	3127	varp_ca_task_completed_11	interface_combat_achievements	ca.varp	high	family ca_task_completed; script folder
+loc	44655	giants_foundry_lavapool_platform03	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44656	giants_foundry_lavapool_platform04	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44657	giants_foundry_lavapool_platform05	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44658	giants_foundry_lavapool_platform06	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44659	giants_foundry_lavapool_platform07	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44660	giants_foundry_lavapool_platform08	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44661	giants_foundry_lavapool_platform09	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44662	giants_foundry_lavapool_platform10	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44683	giants_foundry_mold_library	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44715	giants_foundry_platform_arch01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44717	giants_foundry_platform_arch02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44719	giants_foundry_platform_tunnel01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44720	giants_foundry_platform_tunnel02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44713	giants_foundry_platform_wall01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44714	giants_foundry_platform_wall02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43862	giants_foundry_polishing_wheel_broken_quest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	60021	last_light_spiralstairs_middle	quests/quest_redreef	quests/quest_redreef.loc	high	single script redreef
+loc	43863	giants_foundry_polishing_wheel_quest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44633	giants_foundry_preform_storage_empty	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44634	giants_foundry_preform_storage_full	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44744	giants_foundry_stalagtite_01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44745	giants_foundry_stalagtite_02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44663	giants_foundry_stream_waterfall	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44637	giants_foundry_supply_box	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44638	giants_foundry_supply_box_empty	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44729	giants_foundry_tongs	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43855	giants_foundry_tool_grindstone	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43856	giants_foundry_tool_polishing_wheel	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44762	giants_foundry_tool_powerunit	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43854	giants_foundry_tool_trip_hammer	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43857	giants_foundry_trip_hammer_broken_quest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	43858	giants_foundry_trip_hammer_quest	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44639	giants_foundry_wall_lvl0	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44641	giants_foundry_wall_lvl1	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44640	giants_foundry_wall_lvl0_cavetop01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44647	giants_foundry_wall_lvl0_lava	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44648	giants_foundry_wall_lvl0_lava_connect	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44649	giants_foundry_wall_lvl0_lava_connect_mirror	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44650	giants_foundry_wall_lvl0_water	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44651	giants_foundry_wall_lvl0_water_trans	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44652	giants_foundry_wall_lvl0_water_trans_m	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44642	giants_foundry_wall_lvl1_cavetop01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44754	giants_foundry_wall_lvl1_cavetop01_fade01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44755	giants_foundry_wall_lvl1_cavetop01_fade02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44756	giants_foundry_wall_lvl1_cavetop01_fade03	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44643	giants_foundry_wall_lvl1_walltop01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44644	giants_foundry_wall_lvl1_walltop02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44645	giants_foundry_wall_lvl1_walltop03	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44646	giants_foundry_wall_lvl1_walltop04	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44757	giants_foundry_wall_lvl1_walltop02_fade01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44758	giants_foundry_wall_lvl1_walltop02_fade02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44759	giants_foundry_wall_lvl1_walltop02_fade03	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44760	giants_foundry_wall_lvl1_walltop04_fade01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44680	giants_foundry_waterfall_platform_fence	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44679	giants_foundry_waterfall_platform_steps	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44751	giants_foundry_waterfall_wall_fade01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44752	giants_foundry_waterfall_wall_fade02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44753	giants_foundry_waterfall_wall_fade03	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44747	giants_foundry_waterfall_water_01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44748	giants_foundry_waterfall_water_02	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44749	giants_foundry_waterfall_water_03	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44750	giants_foundry_waterfall_water_04	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44761	giants_foundry_waterwheel_01	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	44728	giants_foundry_wheel_barrow	quests/quest_sleepinggiants	sleepinggiants.loc	high	stem giants_foundry; quest scripts
+loc	42311	giantsden_shay_corpse1	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	42312	giantsden_shay_corpse2	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	42313	giantsden_shay_corpse3	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	42314	giantsden_shay_corpse4	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	42315	giantsden_shay_corpse5	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	42825	gim_anvil	skill_smithing	smithing_sources.loc	medium	anvil furnace skill object
+loc	42828	gim_armour_crate_hardcore	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42827	gim_armour_crate_standard	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42826	gim_boat	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42824	gim_furnace	skill_smithing	smithing_sources.loc	medium	anvil furnace skill object
+loc	42830	gim_hanging_tools_01	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42829	gim_map_world	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42819	gim_portal	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42835	gim_portal_lumbridge	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42821	gim_portal_lumbridge_bushes	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42820	gim_portal_lumbridge_portal	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42822	gim_statue	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42823	gim_statue_hardcore	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	42836	gim_statue_multi	minigames/minigame_group_ironman	group_ironman.loc	medium	stem gim; proposed folder
+loc	7090	globe_model	stay	-	high	no area quest or stem evidence
+loc	61438	glyph_drakan01_lab01_floor	stay	-	high	no area quest or stem evidence
+loc	193	gnome_gate	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	200	gnome_lamp	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	201	gnome_lamp2	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	16536	gnome_stronghold_sc_rockfalloff	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	29101	gnome_waterbarrel	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	29100	gnome_well	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	1104	gnomebench	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	571	gnomebust1	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	572	gnomebust2	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	1982	gnomefence	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	771	gnomeglider_icon1	transport_glider	glider.loc	medium	glider map icons
+loc	772	gnomeglider_icon2	transport_glider	glider.loc	medium	glider map icons
+loc	773	gnomeglider_icon3	transport_glider	glider.loc	medium	glider map icons
+loc	774	gnomeglider_icon4	transport_glider	glider.loc	medium	glider map icons
+loc	857	gnomestandard1	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	858	gnomestandard2	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	569	gnomestatue1	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	570	gnomestatue2	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	573	gnomestatue3	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	1103	gnomestool	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	1105	gnomethrone	areas/area_gnome	gnome.loc	high	stem gnome; placed gnome high
+loc	62343	goat_pit	stay	-	high	no area quest or stem evidence
+loc	62344	goat_pit_multi_empty	stay	-	high	no area quest or stem evidence
+loc	62348	goat_pit_multi_full	stay	-	high	no area quest or stem evidence
+loc	62346	goat_pit_multi_one	stay	-	high	no area quest or stem evidence
+obj	7646	burgh_rod_command_final_3	skill_combat	rod_of_ivandis.obj	medium	name family skill_combat 18
+loc	62347	goat_pit_multi_some	stay	-	high	no area quest or stem evidence
+loc	62345	goat_pit_multi_spikes	stay	-	high	no area quest or stem evidence
+loc	62350	goat_pit_prod	stay	-	high	no area quest or stem evidence
+loc	62349	goat_pit_spikes	stay	-	high	no area quest or stem evidence
+loc	16568	goblin_banner_green	areas/area_falador	falador.loc	medium	goblin village; placed falador
+loc	16570	goblin_banner_pole	areas/area_falador	falador.loc	medium	goblin village; placed falador
+loc	16569	goblin_banner_red	areas/area_falador	falador.loc	medium	goblin village; placed falador

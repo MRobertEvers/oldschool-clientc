@@ -1,7 +1,7 @@
 /*
  * Regression test for the perspective texture span uv mapping.
  *
- * Background: docs/qbd_toridraw_streaks_debug.md, hypothesis J. When a face's
+ * Background: docs/archive/2026-08/qbd_toridraw_streaks_debug.md, hypothesis J. When a face's
  * texture plane passes close to the eye - which is what the camera sitting
  * inside the Queen Black Dragon's bounding sphere does - the homogeneous
  * divisor `w` goes small and the uv quotients blow up. The span kernels walk 8
@@ -18,7 +18,7 @@
  * The test drives each perspective span kernel directly and compares the texel
  * every pixel actually sampled against an exact per-pixel divide - the mapping
  * the reference rasterizer uses for every pixel
- * (docs/raster_scanlines_thedaneeffect.txt).
+ * (docs/archive/2025-05/raster_segments_thedaneeffect.txt).
  *
  * The texture encodes its own coordinates and the shade is the identity
  * multiplier (256), so a framebuffer word decodes straight back to the (u, v)
@@ -55,8 +55,8 @@
 
 // clang-format off
 #include "graphics/shared_tables.c"
-#include "graphics/projection.u.c"
-#include "graphics/raster/texture/span/tex.span.u.c"
+#include "impl/projection/projection.scalar_reference.u.c"
+#include "impl/raster/span/span.tex.dispatch.u.c"
 // clang-format on
 
 #define SCREEN_W 512
@@ -198,22 +198,22 @@ run_case(const struct Case* c, int transparent, int v3)
         TEX_W);
 
     if( v3 && transparent )
-        draw_texture_scanline_transparent_blend_branching_lerp8_v3_ordered(
+        draw_texture_scanline_transparent_blend_branching_lerp8_reciprocal_checked_ordered(
             g_got, SCREEN_W, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);
     else if( v3 )
-        draw_texture_scanline_opaque_blend_branching_lerp8_v3_ordered(
+        draw_texture_scanline_opaque_blend_branching_lerp8_reciprocal_checked_ordered(
             g_got, SCREEN_W, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);
     else if( transparent )
-        draw_texture_scanline_transparent_blend_branching_lerp8_ordered(
+        draw_texture_scanline_transparent_blend_branching_lerp8_divide_checked_ordered(
             g_got, SCREEN_W, SCREEN_W, 1, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);
     else
-        draw_texture_scanline_opaque_blend_branching_lerp8_ordered(
+        draw_texture_scanline_opaque_blend_branching_lerp8_divide_checked_ordered(
             g_got, SCREEN_W, SCREEN_W, 1, x0_ish16, x1_ish16, 0,
             c->au, c->bv, c->cw, c->step_au, c->step_bv, c->step_cw,
             SHADE_IDENTITY_ISH8, 0, g_texels, TEX_W);

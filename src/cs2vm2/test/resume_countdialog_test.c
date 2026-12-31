@@ -79,10 +79,13 @@ recording_host_exec(
     host->kind = request->kind;
     host->text[0] = '\0';
     if( request->kind == CS2VM_HOST_REQUEST_RESUME_COUNTDIALOG &&
-        request->u.resume_countdialog.text )
+        request->u.RESUME_COUNTDIALOG.text )
     {
         snprintf(
-            host->text, sizeof(host->text), "%s", request->u.resume_countdialog.text);
+            host->text,
+            sizeof(host->text),
+            "%s",
+            request->u.RESUME_COUNTDIALOG.text->text);
     }
     return CS2VM_EXECNO_OK;
 }
@@ -127,15 +130,16 @@ run_resume(
     script.opcodes[3] = (uint16_t)CS2_OP_RETURN;
 
     thread = CS2VM2_ThreadMain(&vm);
+    CS2VM2_ScriptPrepare(&script); /* what a loader does */
     CS2VM2_PushCallScript(thread, &script);
     CS2VM2_RunScript(thread);
 
     /* Whatever is on top of the string stack, copied out before the pool dies. */
     *out_str_top = NULL;
     {
-        char* top = NULL;
+        struct CS2VM2_Str* top = NULL;
         if( CS2VM2_PopStr(thread, &top) == CS2VM_EXECNO_OK && top )
-            *out_str_top = strdup(top);
+            *out_str_top = strdup(top->text);
     }
 
     /* The int stack must be untouched: a successful pop means something was

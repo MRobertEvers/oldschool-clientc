@@ -187,13 +187,22 @@ read_ident(struct SSC_Lexer* lexer, struct SSC_Token* token)
     }
 
     /* A single colon joins two halves of one name (`multi2:com_1`). A colon
-     * followed by anything else is punctuation — switch cases end with one. */
-    if( lexer->pos + 1 < lexer->length && lexer->source[lexer->pos] == ':' &&
-        is_ident_start(lexer->source[lexer->pos + 1]) )
+     * followed by anything else is punctuation — switch cases end with one.
+     * The second half may start with a digit when it is still a name: the
+     * cache calls the fairy ring's arrows `fairyrings:1_clockwise`, and the
+     * quest rating's five buttons are plainly `quest_rating:1`..`quest_rating:5`.
+     * The first half is a name (this is the identifier path), so a run of
+     * digits after its colon is that name's second half too; a switch case's
+     * `case 3:4` reaches here only through the number path and keeps its
+     * colon. */
+    if( lexer->pos + 1 < lexer->length && lexer->source[lexer->pos] == ':' )
     {
-        lexer->pos++;
-        while( lexer->pos < lexer->length && is_ident_char(lexer->source[lexer->pos]) )
-            lexer->pos++;
+        size_t end = lexer->pos + 1;
+
+        while( end < lexer->length && is_ident_char(lexer->source[end]) )
+            end++;
+        if( end > lexer->pos + 1 )
+            lexer->pos = end;
     }
 
     length = lexer->pos - start;
@@ -321,6 +330,8 @@ read_string(struct SSC_Lexer* lexer, struct SSC_Token* token)
 
         if( out + 1 < sizeof(token->text) )
             token->text[out++] = c;
+        else
+            token->truncated = 1;
         lexer->pos++;
     }
     if( lexer->pos < lexer->length )
@@ -335,7 +346,12 @@ scan(struct SSC_Lexer* lexer, struct SSC_Token* token)
 {
     char c;
 
-    memset(token, 0, sizeof(*token));
+    /* Field by field, not a memset: `text` is SSC_TOKEN_TEXT_MAX bytes and
+     * every branch below terminates what it writes. */
+    token->kind = SSC_TOK_EOF;
+    token->text[0] = '\0';
+    token->value = 0;
+    token->truncated = 0;
     skip_trivia(lexer);
     token->line = lexer->line;
 

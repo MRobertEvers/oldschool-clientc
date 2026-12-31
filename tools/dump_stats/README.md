@@ -14,6 +14,10 @@ Works for any dat2 cache `3rd/rscache` has a profile for (`--rev osrs239`,
 undecoded record bytes as `DIR/{npc,obj}.bin` plus an `(id offset size)` index,
 which is what the opcode work below needed.
 
+A dat1 profile (`--rev lc254`, `--epoch dat1`) is refused with a message
+before the cache is opened: dat1 keeps npc and obj configs in a jagfile, and
+these walks read the dat2 config table.
+
 Records are walked from each type's own reference table rather than a `0..max`
 sweep: config groups are sparse once a revision has removed content, and a sweep
 decodes a lot of absent records and reports their misses as failures.
@@ -53,8 +57,8 @@ python3 tools/dump_stats/check_727_opcodes.py /tmp/raw727 npc
 python3 tools/dump_stats/check_727_opcodes.py /tmp/raw727 obj
 ```
 
-The independent check on the rev-727 opcode table that
-`3rd/rscache/src/revisions/rev_dat2_rs727.c` pins. It holds the same table in
+The independent check on the rev-727 opcode table that the rs727 revision
+table (`3rd/rscache/src/revisions/tables/rs727.c`) names. It holds the same table in
 Python and reports what fraction of records consume exactly — 100% of objs,
 99.81% of npcs. Keep it in step with the C decoder; it is the cheap way to test a
 change to that codec without rebuilding, and the only thing that would catch the

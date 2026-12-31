@@ -210,7 +210,7 @@ RSCache_Dat1DiskWriteArchive(
 //         this.priorities[archive] = new byte[count];
 
 //         for (int file = 0; file < count; file++) {
-//             this.versions[archive][file] = buf.g2();
+//             this.versions[archive][file] = buf.g2_12();
 //         }
 //     }
 
@@ -223,7 +223,7 @@ RSCache_Dat1DiskWriteArchive(
 //         this.crcs[archive] = new int[count];
 
 //         for (int file = 0; file < count; file++) {
-//             this.crcs[archive][file] = buf.g4();
+//             this.crcs[archive][file] = buf.g4_1234();
 //         }
 //     }
 
@@ -250,9 +250,9 @@ RSCache_Dat1DiskWriteArchive(
 //     this.mapMembers = new int[count];
 
 //     for (int i = 0; i < count; i++) {
-//         this.mapIndex[i] = buf.g2();
-//         this.mapLand[i] = buf.g2();
-//         this.mapLoc[i] = buf.g2();
+//         this.mapIndex[i] = buf.g2_12();
+//         this.mapLand[i] = buf.g2_12();
+//         this.mapLoc[i] = buf.g2_12();
 //         this.mapMembers[i] = buf.g1();
 //     }
 
@@ -263,7 +263,7 @@ RSCache_Dat1DiskWriteArchive(
 //     this.animIndex = new int[count];
 
 //     for (int frame = 0; frame < count; frame++) {
-//         this.animIndex[frame] = buf.g2();
+//         this.animIndex[frame] = buf.g2_12();
 //     }
 
 //     data = jag.read("midi_index", null);

@@ -5,7 +5,7 @@ MediaWiki API (action=query&prop=revisions, batched 40 titles at a time,
 2026-08-14), reading each page's infobox `|cacheid=` field.
 
 `cacheid` is the JS5 index-11 (music jingles) archive/group id -- verified,
-not assumed, three independent ways (see docs/AUDIO_ACCURACY.md and
+not assumed, three independent ways (see docs/archive/2026-08/AUDIO_ACCURACY.md and
 tools/gen_jingle_names.py):
   - name-hash proof on the sibling index-6 (music tracks) table, which DOES
     carry name hashes -- 7/7 sampled wiki cacheids resolved to the archive-6

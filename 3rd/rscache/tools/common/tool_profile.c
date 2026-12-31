@@ -28,6 +28,7 @@ tool_resolve_profile(
         return 1;
     }
 
+    /* null-sentinel: NULL: the option was not given on the command line */
     if( !game_name || !epoch_name || !revision_text )
     {
         fprintf(
@@ -64,6 +65,17 @@ tool_resolve_profile(
     if( !RSCache_ProfileIsIdentified(out) )
     {
         fprintf(stderr, "Resolved profile identity is unset\n");
+        return 0;
+    }
+    if( !out->rev )
+    {
+        fprintf(stderr,
+                "No revision table for game=%s epoch=%s revision=%d (quirks %s): this "
+                "library cannot decode that cache\n",
+                game_name,
+                epoch_name,
+                revision,
+                quirks_list ? quirks_list : "none");
         return 0;
     }
     return 1;

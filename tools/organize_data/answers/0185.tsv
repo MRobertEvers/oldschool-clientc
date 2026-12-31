@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	39100	daeyalt_falloff_2l	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39099	daeyalt_falloff_2r	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39106	daeyalt_falloff_7l	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39105	daeyalt_falloff_7r	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39117	daeyalt_mine_cart_noop	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39114	daeyalt_mine_cavetop_edge_inside_corner	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39115	daeyalt_mine_cavetop_edge_outside_corner	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39113	daeyalt_mine_cavetop_edge_straight	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39116	daeyalt_mine_mine_cart_wall_hole	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39125	daeyalt_mine_pier_floor	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39121	daeyalt_mine_pier_rail	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39124	daeyalt_mine_pier_rail_broken	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39123	daeyalt_mine_pier_rail_curve_in	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39122	daeyalt_mine_pier_rail_curve_out	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39120	daeyalt_mine_stalagmite_lamp	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39112	daeyalt_mine_wall_lamp	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39109	daeyalt_mine_wall_support_left	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39110	daeyalt_mine_wall_support_right	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39111	daeyalt_mine_wall_support_mid	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39096	daeyalt_stone_base	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39097	daeyalt_stone_mid	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39118	daeyalt_stone_of_jas_plinth_empty	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39119	daeyalt_stone_pickaxe_and_spade	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39094	daeyalt_stone_top	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39095	daeyalt_stone_top_active	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	8930	dagannoth_caveentrance_ice	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8929	dagannoth_caveentrance_rock	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10186	dagannoth_cavewall_animated_water	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	28935	hidey_bush_hard	trail	trail_stash.loc	high	stash enum; owner trail
+loc	10237	dagannoth_cavewall_animated_water_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10187	dagannoth_cavewall_concave_face1_glow	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8931	dagannoth_cavewall_face1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8933	dagannoth_cavewall_face1_falloff	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10239	dagannoth_cavewall_face1_falloff_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8932	dagannoth_cavewall_face1_glow	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10238	dagannoth_cavewall_face1_glow_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10231	dagannoth_cavewall_face1_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8939	dagannoth_cavewall_face1_shorter	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8940	dagannoth_cavewall_face1_shorter_glow	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10180	dagannoth_cavewall_pitted_face1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10181	dagannoth_cavewall_pitted_face1_glow	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10233	dagannoth_cavewall_pitted_face1_glow_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10232	dagannoth_cavewall_pitted_face1_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8941	dagannoth_cavewall_top_shorter	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10183	dagannoth_cavewall_torch_face1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10184	dagannoth_cavewall_torch_face1_glow	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10236	dagannoth_cavewall_torch_face1_glow_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10235	dagannoth_cavewall_torch_face1_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10185	dagannoth_cavewall_torch_flames	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10182	dagannoth_cavewall_watery_face1_glow	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10234	dagannoth_cavewall_watery_face1_glow_l2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8944	dagannoth_dugupsoil_1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8945	dagannoth_dugupsoil_2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8946	dagannoth_dugupsoil_3	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8954	dagannoth_flag	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8955	dagannoth_flag_light	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8935	dagannoth_mountain_cavewall_top	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8963	dagannoth_pressure_open	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8958	dagannoth_pressure_door	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8959	dagannoth_pressure_door2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8960	dagannoth_pressure_door3	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8957	dagannoth_pressure_door_floor	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8964	dagannoth_pressure_pad_1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8965	dagannoth_pressure_pad_2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10188	dagannoth_puddle1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10190	dagannoth_puddle5	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10192	dagannoth_puddle	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10189	dagannoth_puddle_1b	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	10191	dagannoth_puddle_5b	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8950	dagannoth_seaweedrock_large	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8928	dagannoth_skewsteps	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8948	dagannoth_stalagmite_small	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8947	dagannoth_stalagmite_twin	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8926	dagannoth_viking_boat	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	53253	dagannoth_waterbirth_rock_climb_agility_shortcut_middle	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+obj	2265	fruit_batta_orange	skill_cooking	gnome_cooking/battas.obj	high	lostcity battas.obj; cooking scripts
+loc	8967	dagcave_invisibleblocking	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	3831	dagexp_bossroomladder_down	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	40417	dagexp_bossroomladder_down_normal	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	40418	dagexp_bossroomladder_down_private	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8953	dagganoth_seaweed	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8951	dagganoth_seaweedrock_1	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	8952	dagganoth_seaweedrock_2	areas/area_waterbirth_island	waterbirth_island.loc	medium	dagannoth cave set; placed waterbirth island
+loc	33171	dairy_cow_icon	stay	-	medium	unnamed map icon in many areas
+loc	825	damagedarmour1	general	damaged_armour.loc	medium	scenery in many areas
+loc	826	damagedarmour2	general	damaged_armour.loc	medium	scenery in many areas
+obj	4027	mm_monkey_greegree_for_bearded_gorilla	quests/quest_mm	quest_mm.obj	high	stem mm_; quest_mm script
+loc	827	damagedarmour3	general	damaged_armour.loc	medium	scenery in many areas
+loc	828	damagedarmour4	general	damaged_armour.loc	medium	scenery in many areas
+loc	1076	dancing_donkey_plaque	stay	-	low	plaque placement does not match inn
+loc	41232	dandd_icon	stay	-	medium	unnamed map icon in many areas
+loc	1032	dangersign	general	danger_sign.loc	medium	sign in several areas
+loc	35900	dark_seren_cutscene_defeated	stay	-	medium	unclear owner; no area evidence
+loc	37319	dark_seren_defeated	stay	-	medium	unclear owner; no area evidence
+loc	35901	dark_seren_defeated_vis	stay	-	medium	unclear owner; no area evidence
+loc	14895	darkaltar_fairy_mushroom_ring_corner	areas/area_arceuus	arceuus.loc	low	stem darkaltar; placed near arceuus
+loc	14840	darkaltar_fairy_mushroom_ring_edge	areas/area_arceuus	arceuus.loc	low	stem darkaltar; placed near arceuus
+loc	43107	darkaltar_fairy_mushroom_ring_middle	areas/area_arceuus	arceuus.loc	low	stem darkaltar; placed near arceuus
+loc	24981	darkbow_cavewall_top	stay	-	medium	unplaced to known area; unknown set
+loc	24982	darkbow_cavewall_top5	stay	-	medium	unplaced to known area; unknown set
+loc	25031	darkbow_cavewall_top5_falloff	stay	-	medium	unplaced to known area; unknown set
+loc	25032	darkbow_cavewall_top5_falloff_mirror	stay	-	medium	unplaced to known area; unknown set
+loc	25030	darkbow_cavewall_top_falloff	stay	-	medium	unplaced to known area; unknown set
+loc	24983	darkbow_cavewall_top_short	stay	-	medium	unplaced to known area; unknown set
+loc	24977	darkbow_wall_back	stay	-	medium	unplaced to known area; unknown set
+loc	24978	darkbow_wall_back_corner	stay	-	medium	unplaced to known area; unknown set
+loc	24979	darkbow_wall_back_corner_blend	stay	-	medium	unplaced to known area; unknown set
+loc	24980	darkbow_wall_back_corner_blend_mirror	stay	-	medium	unplaced to known area; unknown set
+loc	2836	darkcaverock2	quests/quest_itwatchtower	quest_itwatchtower.loc	medium	lostcity watchtower rocks
+loc	2837	darkcaverock3	quests/quest_itwatchtower	quest_itwatchtower.loc	medium	lostcity watchtower rocks
+loc	1297	darkfallentree	general	fallen_tree.loc	medium	scenery in many areas
+loc	56987	darkfrost_shortcut_middle	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	421	darkknight_bed	areas/area_taverly	taverly.loc	high	placed taverly high
+loc	39234	darkm_altar	skill_prayer	prayer.loc	medium	altar with Pray-at
+loc	33390	darkm_altar_candles_04	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39235	darkm_altar_candles_01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39236	darkm_altar_candles_02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39237	darkm_altar_candles_03	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39223	darkm_altar_icon	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39242	darkm_anvil	skill_smithing	smithing_sources.loc	medium	anvil with Smith op
+loc	39218	darkm_anvil_icon	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39303	darkm_arboretum_dead_plant_01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39304	darkm_arboretum_dead_plant_02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39249	darkm_arboretum_entrance_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39250	darkm_arboretum_entrance_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39247	darkm_arboretum_entrance_pillar_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39248	darkm_arboretum_entrance_pillar_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39297	darkm_arboretum_floor_tile_01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39298	darkm_arboretum_floor_tile_02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+varp	5344	varp_music_playlist_3_6	interface_music	music.varp	high	music playlist varp
+loc	39299	darkm_arboretum_floor_tile_03	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39300	darkm_arboretum_floor_tile_04	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39255	darkm_arboretum_roof01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39256	darkm_arboretum_roof02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39257	darkm_arboretum_roof03	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39258	darkm_arboretum_roof04	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39259	darkm_arboretum_roof05	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39260	darkm_arboretum_roof06	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39261	darkm_arboretum_roof07	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39262	darkm_arboretum_roof08	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39263	darkm_arboretum_roof09	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39264	darkm_arboretum_roof10	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39265	darkm_arboretum_roof11	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39266	darkm_arboretum_roof12	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39267	darkm_arboretum_roof13	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39268	darkm_arboretum_roof14	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39269	darkm_arboretum_roof15	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39270	darkm_arboretum_roof16	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39271	darkm_arboretum_roof17	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39272	darkm_arboretum_roof18	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39273	darkm_arboretum_roof19	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39274	darkm_arboretum_roof20	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39275	darkm_arboretum_roof21	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39276	darkm_arboretum_roof22	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39277	darkm_arboretum_roof23	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39278	darkm_arboretum_roof24	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39279	darkm_arboretum_roof25	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39280	darkm_arboretum_roof26	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39281	darkm_arboretum_roof27	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39282	darkm_arboretum_roof28	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39283	darkm_arboretum_roof29	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39284	darkm_arboretum_roof30	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39285	darkm_arboretum_roof31	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39286	darkm_arboretum_roof32	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39287	darkm_arboretum_roof33	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39288	darkm_arboretum_roof34	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39289	darkm_arboretum_roof35	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39290	darkm_arboretum_roof36	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39291	darkm_arboretum_roof37	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39292	darkm_arboretum_roof38	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39293	darkm_arboretum_roof39	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39294	darkm_arboretum_rug_corner	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39296	darkm_arboretum_rug_middle	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39295	darkm_arboretum_rug_straight	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39302	darkm_arboretum_shelves_floor	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39301	darkm_arboretum_shelves_standing	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39243	darkm_arboretum_wall_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39244	darkm_arboretum_wall_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39245	darkm_arboretum_wall	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39246	darkm_arboretum_wall_2	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39229	darkm_auction_platform_1	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39230	darkm_auction_platform_2	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39231	darkm_auction_platform_3	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39232	darkm_auction_platform_4	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39233	darkm_auction_platform_5	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	24536	vm_barrier_guard_gate	areas/varrock	varrock.loc	high	varrock script; placed varrock high
+loc	39228	darkm_auction_platform_steps	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39240	darkm_bank_chest	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39224	darkm_bank_store_icon	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39222	darkm_beer_store_icon	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	33385	darkm_blood_barrel	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39309	darkm_bramble_bush_1	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39310	darkm_bramble_bush_2	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39219	darkm_candle_store_icon	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39311	darkm_castle_bench	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39318	darkm_castle_door_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39319	darkm_castle_door_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39313	darkm_castle_door_inside	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	61182	darkm_castle_door_inside_escape	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39315	darkm_castle_door_inside_top	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39316	darkm_castle_door_left_top	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39312	darkm_castle_door_outside	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	61181	darkm_castle_door_outside_escape	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	29614	darkm_castle_door_outside_noop	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	29613	darkm_castle_door_outside_op	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39314	darkm_castle_door_outside_top	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39317	darkm_castle_door_right_top	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39321	darkm_castle_door_roof_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39322	darkm_castle_door_roof_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39320	darkm_castle_door_roof_middle	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39324	darkm_castle_door_wall_corner_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39325	darkm_castle_door_wall_corner_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39323	darkm_castle_door_wall_straight	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39212	darkm_castle_entrance	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39333	darkm_castle_front_door_01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39334	darkm_castle_front_door_02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39335	darkm_castle_front_door_03	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39336	darkm_castle_front_door_04	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39337	darkm_castle_front_door_05	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39338	darkm_castle_front_door_06	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39339	darkm_castle_front_door_07	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39340	darkm_castle_front_door_08	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39341	darkm_castle_front_door_09	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39342	darkm_castle_front_door_10	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39343	darkm_castle_front_door_11	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39344	darkm_castle_front_door_12	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39345	darkm_castle_front_door_13	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39346	darkm_castle_front_door_14	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39347	darkm_castle_front_door_floor	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39327	darkm_castle_wall	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+obj	2402	silverlight	quests/quest_demon	quest_demon.obj	high	lostcity demon.obj; quest_demon scripts
+loc	39330	darkm_castle_wall_diagonal_window_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39331	darkm_castle_wall_diagonal_window_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39332	darkm_castle_wall_diagonal_window	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39348	darkm_castle_wall_entrance_door_01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39349	darkm_castle_wall_entrance_door_02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39351	darkm_castle_wall_entrance_door_03	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39352	darkm_castle_wall_entrance_door_04	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39353	darkm_castle_wall_entrance_door_05	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39354	darkm_castle_wall_entrance_door_06	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39350	darkm_castle_wall_entrance_door_02_mirror	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39355	darkm_castle_wall_entrance_door_side	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39365	darkm_castle_wall_lvl0_door_roof	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39356	darkm_castle_wall_lvl0_no_window_roof	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39358	darkm_castle_wall_lvl0_no_window_roof_corner	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39357	darkm_castle_wall_lvl0_no_window_roof_fountain	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39359	darkm_castle_wall_lvl0_no_window_roof_inside_corner	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39360	darkm_castle_wall_lvl0_no_window_roof_top	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39361	darkm_castle_wall_lvl0_window_roof	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39328	darkm_castle_wall_outside_corner	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39326	darkm_castle_wall_temp	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39329	darkm_castle_wall_window	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39362	darkm_castle_wall_window_roof_diagonal_left	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39363	darkm_castle_wall_window_roof_diagonal_right	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39364	darkm_castle_wall_window_roof_diagonal	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer
+loc	39221	darkm_clothing_store_icon	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm_; placed darkmeyer

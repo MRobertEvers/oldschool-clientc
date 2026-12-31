@@ -40,6 +40,11 @@ PlayerAppearance_ResolveDefaultMale(
  * Async task: scan/load idk configs to discover the default male body kits, then
  * load every model referenced by those kits, so the synchronous compositor can
  * build the avatar without touching IO. WASM-safe (yields through CacheProvider).
+ *
+ * Every kit config and model is read through the provider's assets table
+ * (CacheProvider_SetAssets; CONFIG IDK, MODEL): one load per id in flight
+ * however many scans, player bodies and heads ask at once, and nothing for one
+ * that is resident.
  */
 struct ToriRS_Task*
 CreateTask_PlayerAppearanceLoad(struct CacheProvider* provider);

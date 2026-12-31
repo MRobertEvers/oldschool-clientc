@@ -1,16 +1,17 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
 #include "engine/torirs_spotanimtype_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 struct Task_Dat2SpotanimLoad
 {
@@ -28,10 +29,10 @@ struct Task_Dat2SpotanimLoad
  * CacheProvider_SpotanimtypeHas gates re-loads, so the raw config is transient.
  * The split group is held by the buildcache LRU, so a burst of spotanims (a
  * fight spawning projectiles) splits the group once rather than per id. */
-static int
-Task_Dat2SpotanimLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SpotanimLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SpotanimLoad* task = (struct Task_Dat2SpotanimLoad*)task_base;
     struct RSCache_Dat2ConfigSpotanim* rscache_spotanim = NULL;
@@ -40,13 +41,11 @@ Task_Dat2SpotanimLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS,
-        RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, task->group);
 
     if( !task->group )
     {
-        fprintf(stderr, "Failed to decode dat2 spotanim config group for %d\n", task->spotanim_id);
+        TORIRS_ERR("Failed to decode dat2 spotanim config group for %d\n", task->spotanim_id);
         PT_EXIT(&task->pt);
     }
 
@@ -55,8 +54,8 @@ Task_Dat2SpotanimLoad_Run(
     {
         rscache_spotanim = RSCache_Dat2ConfigSpotanimNewDecode(
             task->group->revision,
-            task->group->filelist->files[pos],
-            task->group->filelist->file_sizes[pos]);
+            Dat2Group_Member(task->group, pos),
+            Dat2Group_MemberSize(task->group, pos));
     }
 
     if( rscache_spotanim )
@@ -68,7 +67,7 @@ Task_Dat2SpotanimLoad_Run(
 
     if( !torirs_spotanim )
     {
-        fprintf(stderr, "Failed to load dat2 spotanim %d\n", task->spotanim_id);
+        TORIRS_ERR("Failed to load dat2 spotanim %d\n", task->spotanim_id);
         PT_EXIT(&task->pt);
     }
 
@@ -80,11 +79,11 @@ Task_Dat2SpotanimLoad_Run(
 static void
 Task_Dat2SpotanimLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SpotanimLoad_VTable = {
-    .run = Task_Dat2SpotanimLoad_Run,
+    .step = Task_Dat2SpotanimLoad_Step,
     .free = Task_Dat2SpotanimLoad_Free,
 };
 
@@ -102,7 +101,7 @@ CreateTask_Dat2SpotanimLoad(
     if( CacheProvider_SpotanimtypeHas(provider, spotanim_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2SpotanimLoad_VTable;
     strcpy(task->task.name, "Dat2SpotanimLoad");

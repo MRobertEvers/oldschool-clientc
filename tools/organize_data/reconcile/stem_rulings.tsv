@@ -1,0 +1,52 @@
+pattern	home_folder	home_file	records_moved	evidence	certainty	policy
+^myq6_	quests/quest_bloodmoonrises	bloodmoonrises.npc	212	dbrow quest_bloodmoonrises names npc myq6_sarius_guile_graveyard; dbrow vampyrium sfx used by it	data	P1
+^vmq3_	quests/quest_heartofdarkness	heartofdarkness.npc	6	vmq1,vmq2 tied by dbrows to Children of the Sun, Twilights Promise; vmq3 is next; 35 of 41 agree	majority	P1
+^vmq4_	quests/quest_finaldawn	finaldawn.loc	1	169 of 170 agree; Metzli sun/moon and Zema Taht dbrows are vmq4_	majority	P1/P4
+^(vmq1_)	quests/quest_childrenofthesun	-	0	dbrow quest_childrenofthesun names vmq1_alina, vmq1_noah	data	P1
+^(vmq2_)	quests/quest_twilightspromise	-	0	dbrow quest_twilightspromise names vmq2_furia_outer_palace	data	P1
+^(dogq_|corgi_|greyhound_|labrador_|dog_stray)	quests/quest_ruffsituation	ruffsituation.npc	31	dbrow quest_ruffsituation names dogq_talia; folder twin merged	data	P1
+^(graveyard_|raeun)	quests/quest_graveyard	graveyard.npc	16	raeun npcs use graveyard_echo_guard models; dbrow music_graveyard_raeun_boss; quest_graveyard dbrow	data	P1/P7
+^(100_|100guide_|hundred_)	quests/quest_recipefordisaster	recipefordisaster.npc	15	subquest_rfd_* dbrows; 114 of 129 already there; 15 stays carry the stem	majority	P1/P7
+^slepe_	areas/area_slepe	slepe.npc	18	town residents placed 57_51/58_51; 37 of 55 agree; P2 residents go with area	majority	P1/P2
+^cam_torum_	areas/area_cam_torum	cam_torum.npc	21	stem names the Cam Torum area folder; 42 of 63 agree	majority	P1
+^my2arm_	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	36	scripts folder quest_makingfriendswithmyarm on my2arm_coffin, snowflake, varbit_my2arm_status	data	P1
+^mm2_	quests/quest_monkeymadnessii	monkeymadnessii.npc	8	stem carries the quest; 38 of 46 agree	majority	P1/P2
+^(mourning_arianwyn|mourning_deathalter_dwarf_vis|mourner_slave_|mourner_hideout_)	quests/quest_mourningsendpartii	mend2.npc	9	dbrow quest_mourningsendpart2 names mourning_arianwyn; slaves share square 31_72 with hideout head mourner	data	P1
+^(skotizo_|cata_boss|cata_wanderer)	minigames/minigame_skotizo	skotizo.npc	1	cata_boss scripts name boss_skotizo and minigame_skotizo; 12 of 13 agree	majority	P1
+^hosidius_	areas/area_hosidius	hosidius.npc	12	stem hosidius; 26 of 38 agree; kitchen squares x 1600 are Hosidius not Piscarilius	majority	P1
+^trr_	quests/quest_redreef	redreef.npc	16	trr_pirate_1 scripts folder quest_redreef (only direct data); trr = The Red Reef	data	P1/P7
+^varlamore_thieving_	skill_thieving	thieving.npc	1	10 of 11 agree; thieving house activity	majority	P1/P5
+^skillpet_runecrafting_gotr$	skill_runecraft	runecraft.npc	1	all other skillpet_runecrafting_* in skill_runecraft	majority	P1/P5
+^tempoross_	minigames/minigame_tempoross	tempoross.npc	1	Tempoross has no LostCity counterpart; 43 of 44 agree	majority	P1
+^(nzone_crystal_halberd_400)$	minigames/minigame_nightmarezone	nightmarezone.obj	1	reward item of the minigame; 133 nzone_ records there	majority	P4
+^(castlewars_shield_3)$	minigames/minigame_castlewars	castlewars.obj	1	minigame item; 16 castlewars_ records there	majority	P4
+^(barrows_torag_weapon_25)$	minigames/minigame_barrows	barrows.obj	1	minigame item; 31 barrows_ records there	majority	P4
+^raids_vial_	minigames/minigame_cox	cox.obj	2	6 of 8 raids_vial_ already in CoX; scripts minigame_cox	majority	P1
+^(swan_opendoor_r)$	quests/quest_swansong	swansong.loc	1	twin swan_door_r only left in doors; 20 swan_ records in quest	majority	P4
+^(vmq4_janus_house_front_door_right)$	quests/quest_finaldawn	-	0	janus house family in quest_finaldawn	majority	P4
+^(fortis_door_double_l_open|fortis_shop_silk)$	areas/area_varlamore	varlamore.inv	2	fortis_ stem: 15 of 18 in area_varlamore	majority	P4/P1
+^(wild_doubledoor_open_l)$	areas/area_wilderness	wilderness.loc	1	wild_ door with no area; stem is the Wilderness	knowledge	P4
+^(keldagrim_warhammer_shop)$	areas/area_keldagrim	keldagrim.inv	1	stem keldagrim; 53 records in area	majority	P4
+^(myths_guild_cape_seller)$	areas/area_myths_guild	myths_guild.npc	1	stem myths_guild: 6 of 8 in the area	majority	P4/P1
+^(sailing_shipyard_worker_|sailing_transport_tyras_guard)	sailing	sailing.npc	2	sailing_ stem; only LostCity display-name match (weak) put 3 elsewhere	majority	P1
+^sailing_transport_tyras_guard$	transport_charter	trader_stan.npc	1	sailing_transport_ stem: 163 in transport_charter	majority	P1
+^(br_(host|reward_shopkeeper|wizard_|dragon_claws|xbows_|morrigans_))	areas/area_last_man_standing	last_man_standing.npc	8	br_host_main/br_host_tutorial are placed in LMS; loadout items	knowledge	P1/P7
+^poh_	skill_construction	poh_pets.npc	112	P3: all poh_ records stay together	data	P3
+LostCity name-match counterpart (hint lostcity_home, match "name:")	LostCity home translated by folder_map.tsv	per record	36	descriptors hint lostcity_home from an internal-name match; 469 more already agreed	data	P0
+folder minigames/game_trail	trail	(modal file of target)	11	`trail` already in taxonomy.md; LostCity game_trail was only declared	majority	P1
+folder quests/quest_dogq	quests/quest_ruffsituation	(modal file of target)	16	dbrow quest_ruffsituation names dogq_talia	data	P1
+folder quests/quest_crab	quests/quest_crabquest	(modal file of target)	13	dbrow quest_crabquest names crab_bottle_multi	data	P1
+folder quests/quest_impetuousimpulses	minigames/minigame_puropuro	(modal file of target)	9	scripts minigames/minigame_puropuro reference ii_*; no quest dbrow exists	data	P1
+folder areas/karamja	areas/area_karamja	(modal file of target)	8	taxonomy: same place, use area_ spelling	data	P1
+folder bosses/boss_skotizo	minigames/minigame_skotizo	(modal file of target)	0	existing twin; holds the 12 cata_ records	majority	P1
+npc in shop/port_sarim, shop/catherby, shop/falador, shop/entrana, shop/dwarven_mine	areas/<town> (area_catherby, area_falador, port_sarim, entrana, area_dwarven_mines)	area modal npc file	10	LostCity shop/<town> folder names the town; area home beats shop folder	data	P4
+gemstone_crab.npc / trader_stan.npc / mourner.npc / quetzal_transport.npc holding unrelated records	same folder	<folder>.npc	20	file named for another family	majority	P6
+^myq3_|^sang_myq3_|^myreque_pt3_	quests/quest_darknessofhallowvale	-	0	84 records all agree; myq3 follows data-tied myq4=tasteofhope, myq5=sinsofthefather (myq4_garth, myq5_veliaf_slepe)	majority	P1 (no change)
+^myq4_	quests/quest_tasteofhope	-	0	dbrow quest_tasteofhope names myq4_garth	data	P1 (no change)
+^myq5_	quests/quest_sinsofthefather	-	0	dbrow quest_sinsofthefather names myq5_veliaf_slepe	data	P1 (no change)
+^kourend_ (sub-stems)	areas/kingstown | area_kourend_underground | area_shayzien	-	0	kept: guard/protester/royal people vs underground monsters vs zombies are different content	majority	P1 (no change)
+^port_roberts_ / ^port_task_master_	areas/area_port_roberts | sailing	-	0	kept: town people vs sailing port task masters	majority	P1 (no change)
+^fossil_ (sub-stems)	area_fossil_island | minigame_volcanic_mine	-	0	kept: lavabeast and mining boulders are the Volcanic Mine	majority	P1 (no change)
+^wild_cave_* / ^wildy_*	minigame_wildyslayer | minigame_revcaves | wilderness | ferox | skill_agility	-	0	kept: monster sets differ (slayer cave vs revenant caves), wildy_hub = Ferox, agility skeletons = agility	majority	P1 (no change)
+^varlamore_ (sub-stems)	area_varlamore | skill_thieving | skill_agility | area_neypotzli	-	0	kept: thieving house and wyrm agility are skill things; wyrm_dark/light placed in Neypotzli	majority	P1 (no change)
+^deadman_nigel_regular, contact_banker_deadman	varrock | minigame_deadman	-	0	kept: followed organised twin deadman_nigel_varrock; deadman bankers used by deadman_banker_*	majority	P1 (no change)

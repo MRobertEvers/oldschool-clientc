@@ -1,0 +1,12 @@
+Least sure decisions (all objs are mostly bare placeholder_ records with only a used_by link to their real obj, whose home I could not see; most such records stay):
+- lunar_* gear and moonclan items: quests/quest_lunardiplomacy (alt: areas/area_lunar_isle or stay).
+- mourning_* items: quest_mourningsendpartii (alt: part I).
+- mm_ monkey items to quests/quest_mm, but mm_alchemist/paste/lab items to minigame_mastering_mixology (same stem, ids split).
+- nzone_* to minigame_nightmarezone; nzone_teletab_* stay (alt: skill_magic).
+- ntk_* (sceptre, scarabs, statuettes) to minigame_pyramidplunder (alt: a quest).
+- peng_* to quest_coldwar; pip* to quest_priestperil; perfect_gold/ruby to quest_crest; ogre potion/relic/tooth to quest_itwatchtower; oathplate to Yama folder; all from my own game knowledge.
+- plank_*, nails*, poh_* to skill_construction (alt: general).
+- pack_*, pirate_*, seeds of generic items, runes, fish: stay.
+- godwars_rock_rope_bottom1: area_godwars by script (alt: LostCity area_kalphite).
+- pvpa_desertgate_closed: game_pvparena (alt: doors).
+- Proposed bosses/boss_nex (11 records).

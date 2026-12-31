@@ -1,9 +1,11 @@
 #include "toridraw_font.h"
+#include "toridraw_alloc.h"
 
 #include "osrs/colors.h"
 
 #include <assert.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 #define TORIDRAW_FONT_ADVANCE_ONLY_GLYPH TORIDRAW_FONT_GLYPH_COUNT
@@ -14,7 +16,7 @@ const uint16_t TORIDRAW_FONT_CHARSET[] = {
     'g',    'h', 'i',  'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's',  't', 'u', 'v',
     'w',    'x', 'y',  'z', '0', '1', '2', '3', '4', '5', '6', '7', '8',  '9', '!', '"',
     0x00A3, '$', '%',  '^', '&', '*', '(', ')', '-', '_', '=', '+', '[',  '{', ']', '}',
-    ';',    ':', '\'', '@', '#', '~', ',', '<', '.', '>', '/', '?', '\\', ' '
+    ';',    ':', '\'', '@', '#', '~', ',', '<', '.', '>', '/', '?', '\\', '|'
 };
 
 _Static_assert(
@@ -44,14 +46,17 @@ font_init_charcodeset(struct ToriDraw_Font* font)
     for( int i = 0; i < 256; i++ )
     {
         int c = font_index_of_char((uint8_t)i);
-        if( c == -1 )
-            c = font_index_of_char(' ');
+        /* A character this font has no record for draws nothing and advances
+         * like a space. It must NOT fall back to the last glyph record --
+         * that slot is '|', and every unknown byte would draw a bar. */
         if( c < 0 || c >= TORIDRAW_FONT_GLYPH_COUNT )
-            c = TORIDRAW_FONT_GLYPH_COUNT - 1;
+            c = TORIDRAW_FONT_ADVANCE_ONLY_GLYPH;
         font->charcodeset[i] = (char)c;
     }
+    /* The space is the one character with no glyph record: it is the
+     * advance-only slot past the end of the 94 records. @see the CHARSET
+     * note in 3rd/rscache dat1_pix_font.c, which this table mirrors. */
     font->charcodeset[(unsigned char)' '] = (char)TORIDRAW_FONT_ADVANCE_ONLY_GLYPH;
-    font->charcodeset[(unsigned char)'|'] = (char)TORIDRAW_FONT_ADVANCE_ONLY_GLYPH;
 }
 
 static void
@@ -59,8 +64,6 @@ font_finish_draw_widths(struct ToriDraw_Font* font)
 {
     int const fallback = font->advance[8] > 0 ? font->advance[8] : 4;
 
-    if( font->advance[93] < 4 )
-        font->advance[93] = fallback;
     if( font->advance[TORIDRAW_FONT_ADVANCE_ONLY_GLYPH] <= 0 )
         font->advance[TORIDRAW_FONT_ADVANCE_ONLY_GLYPH] = fallback;
 
@@ -68,7 +71,6 @@ font_finish_draw_widths(struct ToriDraw_Font* font)
         font->draw_width[i] = font->advance[(unsigned char)font->charcodeset[i]];
 
     font->draw_width[(unsigned char)' '] = font->advance[TORIDRAW_FONT_ADVANCE_ONLY_GLYPH];
-    font->draw_width[(unsigned char)'|'] = font->advance[TORIDRAW_FONT_ADVANCE_ONLY_GLYPH];
 }
 
 void
@@ -127,8 +129,9 @@ font_is_hex_digit(char c)
 static int
 font_parse_hex_rgb(char const* hex, int len)
 {
-    if( !hex || (len != 6 && len != 8) )
+    if( (len != 6 && len != 8) )
         return -1;
+    assert(hex);
 
     int rgb = 0;
     for( int i = 0; i < 6; i++ )
@@ -191,27 +194,365 @@ font_match_icase_literal(
 }
 
 /**
- * The style the markup tags mutate as a string is walked: glyph colour plus the
- * two rule colours, where -1 means the rule is off. One struct because the
- * tokens that set them share a grammar, so every walk that needs one of them
- * has to skip all of them — a walk that knows `<col=…>` but not `<str>` prints
- * the tag it does not know as literal text.
+ * The style the markup tags mutate as a string is walked (struct
+ * ToriDraw_FontStyle): glyph colour plus the two rule colours. One struct
+ * because the tokens that set them share a grammar, so every walk that needs
+ * one of them has to skip all of them — a walk that knows `<col=…>` but not
+ * `<str>` prints the tag it does not know as literal text.
  */
-struct FontMarkupStyle
-{
-    int color;
-    int underline;
-    int strike;
-};
-
-static struct FontMarkupStyle
+static struct ToriDraw_FontStyle
 font_markup_style_init(int default_color)
 {
-    struct FontMarkupStyle style;
+    struct ToriDraw_FontStyle style;
     style.color = default_color;
     style.underline = -1;
     style.strike = -1;
     return style;
+}
+
+/* The deob's own number parser (Statics.method2551): an optional sign, then
+ * at least one digit of `radix`, and nothing else. Overflow is a failure. */
+static bool
+font_parse_radix(
+    char const* s,
+    int n,
+    int radix,
+    int* out)
+{
+    long long v = 0;
+    bool negative = false;
+    bool any = false;
+
+    for( int k = 0; k < n; k++ )
+    {
+        int const c = (unsigned char)s[k];
+        int d;
+
+        if( k == 0 && c == '-' )
+        {
+            negative = true;
+            continue;
+        }
+        if( k == 0 && c == '+' )
+            continue;
+        if( c >= '0' && c <= '9' )
+            d = c - '0';
+        else if( c >= 'A' && c <= 'Z' )
+            d = c - 'A' + 10;
+        else if( c >= 'a' && c <= 'z' )
+            d = c - 'a' + 10;
+        else
+            return false;
+        if( d >= radix )
+            return false;
+        v = v * radix + (negative ? -d : d);
+        if( v > INT32_MAX || v < INT32_MIN )
+            return false;
+        any = true;
+    }
+    if( !any )
+        return false;
+    *out = (int)v;
+    return true;
+}
+
+static bool
+font_tag_is(
+    char const* tag,
+    int n,
+    char const* name)
+{
+    int const k = (int)strlen(name);
+    return n == k && strncmp(tag, name, (size_t)k) == 0;
+}
+
+static bool
+font_tag_value(
+    char const* tag,
+    int n,
+    char const* prefix,
+    int* out)
+{
+    int const k = (int)strlen(prefix);
+    return n > k && strncmp(tag, prefix, (size_t)k) == 0 && font_parse_radix(tag + k, n - k, 16, out);
+}
+
+/*
+ * `<img=N>`: the mod icons, one table for every font (deob Statics.field7115).
+ * A tag naming one draws it in the line -- bottom on the baseline, its width
+ * advancing the pen (class671: `y + ascent - height`, `x += width`) -- and a
+ * tag naming none draws nothing and takes no room. The client fills the table
+ * once its mod_icons sprites are resident (ToriDraw_FontSetIcons).
+ */
+static int
+font_try_consume_markup(
+    char const* text,
+    int len,
+    int i,
+    int default_color,
+    struct ToriDraw_FontStyle* style,
+    unsigned char* emit_char_out);
+
+static struct ToriDraw_FontIcon* s_font_icons;
+static int s_font_icon_count;
+
+void
+ToriDraw_FontSetIcons(
+    struct ToriDraw_FontIcon const* icons,
+    int count)
+{
+    assert(count >= 0);
+    assert(count == 0 || icons);
+    TORIDRAW_FREE(s_font_icons);
+    s_font_icons = NULL;
+    s_font_icon_count = 0;
+    if( count == 0 )
+        return;
+    s_font_icons = TORIDRAW_MALLOC((size_t)count * sizeof(*s_font_icons));
+    assert(s_font_icons);
+    memcpy(s_font_icons, icons, (size_t)count * sizeof(*s_font_icons));
+    s_font_icon_count = count;
+}
+
+struct ToriDraw_FontIcon const*
+ToriDraw_FontIconAt(int index)
+{
+    if( index < 0 || index >= s_font_icon_count )
+        return NULL;
+    return &s_font_icons[index];
+}
+
+/* The icon a `consumed`-byte token at text[i] names, or -1. */
+static int
+font_markup_icon(
+    char const* text,
+    int i,
+    int consumed)
+{
+    int value;
+
+    if( consumed < 3 || text[i] != '<' || text[i + consumed - 1] != '>' )
+        return -1;
+    if( consumed - 2 <= 4 || strncmp(&text[i + 1], "img=", 4) != 0 )
+        return -1;
+    if( !font_parse_radix(&text[i + 5], consumed - 6, 10, &value) )
+        return -1;
+    return ToriDraw_FontIconAt(value) ? value : -1;
+}
+
+static int
+font_markup_icon_advance(
+    char const* text,
+    int i,
+    int consumed)
+{
+    int const icon = font_markup_icon(text, i, consumed);
+    return icon >= 0 ? s_font_icons[icon].width : 0;
+}
+
+int
+ToriDraw_FontMarkupIconAdvance(
+    char const* text,
+    int len,
+    int index)
+{
+    int const consumed = font_try_consume_markup(text, len, index, 0, NULL, NULL);
+    return consumed > 0 ? font_markup_icon_advance(text, index, consumed) : 0;
+}
+
+/*
+ * What a tag does to the style (deob class671 method14556). A value that does
+ * not parse leaves the style as it was; a tag nothing here knows -- `<img=…>`,
+ * `<shad>`, a typo -- changes nothing. Either way the caller has already
+ * swallowed it.
+ */
+static void
+font_apply_tag(
+    char const* tag,
+    int n,
+    int default_color,
+    struct ToriDraw_FontStyle* style)
+{
+    int v;
+
+    if( font_tag_value(tag, n, "col=", &v) )
+        style->color = v & 0xffffff;
+    else if( font_tag_is(tag, n, "/col") )
+        style->color = default_color;
+    else if( font_tag_value(tag, n, "str=", &v) )
+        style->strike = v & 0xffffff;
+    else if( font_tag_is(tag, n, "str") )
+        style->strike = TORIDRAW_FONT_STRIKE_DEFAULT_RGB;
+    else if( font_tag_is(tag, n, "/str") )
+        style->strike = -1;
+    else if( font_tag_value(tag, n, "u=", &v) )
+        style->underline = v & 0xffffff;
+    else if( font_tag_is(tag, n, "u") )
+        style->underline = 0;
+    else if( font_tag_is(tag, n, "/u") )
+        style->underline = -1;
+    else if( font_tag_is(tag, n, "br") )
+        *style = font_markup_style_init(default_color);
+}
+
+/*
+ * `@key@` macros (deob class202.field2713: CS2 translations_set fills it,
+ * translations_clear empties it). The draw loops replace `@key@` -- a key of
+ * letters, digits and '_' -- with the key's value, nothing when it has none
+ * (class11 method224), and the measuring walks skip the token outright
+ * (class11 method187): the values are markup, `q_mes` is `<col=0ab0ff>`, so a
+ * token takes no width and only its tags reach the style. The server sends
+ * the key, not the colour: "you've completed a quest: @q_mes@Imp Catcher".
+ *
+ * With no table -- the 2004 clients, or before the CS2 that fills it has run --
+ * the grammar is theirs: any five bytes `@xyz@`, the colour of that name if it
+ * is one (`@red@`), and every other `@` is text. Once a table exists a key
+ * with no entry still falls back to that colour.
+ */
+struct FontTranslation
+{
+    char* key; /* lower-cased */
+    char* value;
+};
+
+static struct FontTranslation* s_font_translations;
+static int s_font_translation_count;
+static int s_font_translation_cap;
+
+static char*
+font_strdup(char const* s)
+{
+    size_t const n = strlen(s) + 1;
+    char* const copy = TORIDRAW_MALLOC(n);
+    assert(copy);
+    memcpy(copy, s, n);
+    return copy;
+}
+
+/* The entry for the `n`-byte `key`, any case, or NULL. */
+static struct FontTranslation*
+font_translation_find(
+    char const* key,
+    int n)
+{
+    for( int t = 0; t < s_font_translation_count; t++ )
+    {
+        struct FontTranslation* const entry = &s_font_translations[t];
+        if( (int)strlen(entry->key) == n && font_match_icase_literal(key, entry->key, n) )
+            return entry;
+    }
+    return NULL;
+}
+
+void
+ToriDraw_FontSetTranslation(
+    char const* key,
+    char const* value)
+{
+    assert(key);
+    assert(value);
+    int const n = (int)strlen(key);
+    struct FontTranslation* entry = font_translation_find(key, n);
+    if( entry )
+    {
+        char* const copy = font_strdup(value);
+        TORIDRAW_FREE(entry->value);
+        entry->value = copy;
+        return;
+    }
+    if( s_font_translation_count == s_font_translation_cap )
+    {
+        int const cap = s_font_translation_cap ? s_font_translation_cap * 2 : 64;
+        void* const grown =
+            TORIDRAW_REALLOC(s_font_translations, (size_t)cap * sizeof(*s_font_translations));
+        assert(grown);
+        s_font_translations = grown;
+        s_font_translation_cap = cap;
+    }
+    entry = &s_font_translations[s_font_translation_count++];
+    entry->key = font_strdup(key);
+    entry->value = font_strdup(value);
+    for( char* c = entry->key; *c; c++ )
+    {
+        if( *c >= 'A' && *c <= 'Z' )
+            *c = (char)(*c + ('a' - 'A'));
+    }
+}
+
+void
+ToriDraw_FontClearTranslations(void)
+{
+    for( int t = 0; t < s_font_translation_count; t++ )
+    {
+        TORIDRAW_FREE(s_font_translations[t].key);
+        TORIDRAW_FREE(s_font_translations[t].value);
+    }
+    TORIDRAW_FREE(s_font_translations);
+    s_font_translations = NULL;
+    s_font_translation_count = 0;
+    s_font_translation_cap = 0;
+}
+
+/* Statics.method580: a key is one or more of [A-Za-z0-9_]. */
+static bool
+font_is_macro_key_char(char c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+/* Bytes of the `@key@` token at text[i], or 0 when there is none there. */
+static int
+font_macro_length(
+    char const* text,
+    int len,
+    int i)
+{
+    int j = i + 1;
+
+    if( text[i] != '@' )
+        return 0;
+    if( s_font_translation_count == 0 )
+        return i + 4 < len && text[i + 4] == '@' ? 5 : 0;
+    while( j < len && text[j] != '@' )
+    {
+        if( !font_is_macro_key_char(text[j]) )
+            return 0;
+        j++;
+    }
+    if( j >= len || j == i + 1 )
+        return 0;
+    return j - i + 1;
+}
+
+/* What `@key@` does to the style: its value's tags, in order. A key with no
+ * value is the 2004 colour of that name, if it is one. */
+static void
+font_apply_macro(
+    char const* key,
+    int n,
+    int default_color,
+    struct ToriDraw_FontStyle* style)
+{
+    struct FontTranslation const* const entry = font_translation_find(key, n);
+
+    if( entry )
+    {
+        int const value_len = (int)strlen(entry->value);
+        for( int k = 0; k < value_len; )
+        {
+            int const consumed = entry->value[k] == '<'
+                                     ? font_try_consume_markup(entry->value, value_len, k, default_color, style, NULL)
+                                     : 0;
+            k += consumed > 0 ? consumed : 1;
+        }
+        return;
+    }
+    if( n == 3 )
+    {
+        int const tagged = ToriDraw_FontEvaluateColorTag(key);
+        if( tagged >= 0 )
+            style->color = tagged;
+    }
 }
 
 /**
@@ -225,7 +566,7 @@ font_try_consume_markup(
     int len,
     int i,
     int default_color,
-    struct FontMarkupStyle* style,
+    struct ToriDraw_FontStyle* style,
     unsigned char* emit_char_out)
 {
     if( i < 0 || i >= len )
@@ -235,15 +576,22 @@ font_try_consume_markup(
     if( emit_char_out )
         *emit_char_out = 0;
 
-    if( text[i] == '@' && i + 4 < len && text[i + 4] == '@' )
+    int const macro = font_macro_length(text, len, i);
+    if( macro > 0 )
     {
         if( style )
-        {
-            int const tagged = ToriDraw_FontEvaluateColorTag(&text[i + 1]);
-            if( tagged >= 0 )
-                style->color = tagged;
-        }
-        return 5;
+            font_apply_macro(&text[i + 1], macro - 2, default_color, style);
+        return macro;
+    }
+
+    /* `<at>` is the '@' a string escapes so it is not read as a macro
+     * (class11 method235 writes it, the draw loop reads it back). */
+    if( text[i] == '<' && len - i >= 4 &&
+        font_match_icase_literal(&text[i + 1], "at>", 3) )
+    {
+        if( emit_char_out )
+            *emit_char_out = '@';
+        return 4;
     }
 
     if( text[i] == '<' && len - i >= 4 &&
@@ -262,110 +610,28 @@ font_try_consume_markup(
         return 4;
     }
 
-    if( text[i] == '<' && len - i >= 6 && strncmp(&text[i], "</col>", 6) == 0 )
+    /*
+     * Every other `<` opens a tag, whatever it says (deob class671's draw
+     * loop): the text up to the next `>` is the tag, and none of it is drawn.
+     * What the tag MEANS is decided after that, and a tag that means nothing
+     * -- an unknown name, or a value that does not parse, such as the
+     * `<col=0xff0000>` some interfaces build -- is still swallowed whole, never
+     * printed. A second `<` before the `>` restarts the tag there, and a `<`
+     * that is never closed swallows the rest of the line.
+     */
+    if( text[i] == '<' )
     {
-        if( style )
-            style->color = default_color;
-        return 6;
-    }
+        int j = i + 1;
 
-    if( text[i] == '<' && len - i >= 4 && strncmp(&text[i], "</u>", 4) == 0 )
-    {
-        if( style )
-            style->underline = -1;
-        return 4;
-    }
-
-    if( text[i] == '<' && len - i >= 6 && strncmp(&text[i], "</str>", 6) == 0 )
-    {
-        if( style )
-            style->strike = -1;
-        return 6;
-    }
-
-    if( text[i] == '<' && len - i >= 10 && strncmp(&text[i], "<col=", 5) == 0 )
-    {
-        int j = i + 5;
-        int hex_len = 0;
-        while( j < len && hex_len < 8 && font_is_hex_digit(text[j]) )
-        {
+        while( j < len && text[j] != '>' && text[j] != '<' )
             j++;
-            hex_len++;
-        }
-        if( (hex_len == 6 || hex_len == 8) && j < len && text[j] == '>' )
-        {
-            if( style )
-            {
-                int const parsed = font_parse_hex_rgb(&text[i + 5], hex_len);
-                if( parsed >= 0 )
-                    style->color = parsed;
-            }
-            return j - i + 1;
-        }
-    }
-
-    /* Colored underline only — does not recolor glyphs (OSRS AbstractFont). */
-    if( text[i] == '<' && len - i >= 3 && text[i + 1] == 'u' )
-    {
-        if( text[i + 2] == '>' )
-        {
-            if( style )
-                style->underline = 0;
-            return 3;
-        }
-        if( text[i + 2] == '=' && len - i >= 10 )
-        {
-            int j = i + 3;
-            int hex_len = 0;
-            while( j < len && hex_len < 8 && font_is_hex_digit(text[j]) )
-            {
-                j++;
-                hex_len++;
-            }
-            if( (hex_len == 6 || hex_len == 8) && j < len && text[j] == '>' )
-            {
-                if( style )
-                {
-                    int const parsed = font_parse_hex_rgb(&text[i + 3], hex_len);
-                    if( parsed >= 0 )
-                        style->underline = parsed;
-                }
-                return j - i + 1;
-            }
-        }
-    }
-
-    /* Strikethrough, same shape as underline: bare `<str>` takes the reference's
-     * fixed dark red (deob class671 sets 0x800000), `<str=rrggbb>` overrides it,
-     * and neither recolors glyphs. */
-    if( text[i] == '<' && len - i >= 5 && strncmp(&text[i], "<str", 4) == 0 )
-    {
-        if( text[i + 4] == '>' )
-        {
-            if( style )
-                style->strike = TORIDRAW_FONT_STRIKE_DEFAULT_RGB;
-            return 5;
-        }
-        if( text[i + 4] == '=' && len - i >= 12 )
-        {
-            int j = i + 5;
-            int hex_len = 0;
-            while( j < len && hex_len < 8 && font_is_hex_digit(text[j]) )
-            {
-                j++;
-                hex_len++;
-            }
-            if( (hex_len == 6 || hex_len == 8) && j < len && text[j] == '>' )
-            {
-                if( style )
-                {
-                    int const parsed = font_parse_hex_rgb(&text[i + 5], hex_len);
-                    if( parsed >= 0 )
-                        style->strike = parsed;
-                }
-                return j - i + 1;
-            }
-        }
+        if( j >= len )
+            return len - i;
+        if( text[j] == '<' )
+            return j - i;
+        if( style )
+            font_apply_tag(&text[i + 1], j - i - 1, default_color, style);
+        return j - i + 1;
     }
 
     return 0;
@@ -391,7 +657,10 @@ font_space_advance(struct ToriDraw_Font const* font)
 static bool
 font_is_rs_space_char(unsigned char ch)
 {
-    return ch == ' ' || ch == '|';
+    /* The space alone. '|' is a printable glyph in this font family -- it is
+     * the caret both references draw on the login screen ("@yel@|") -- and
+     * calling it a space made that caret invisible. */
+    return ch == ' ';
 }
 
 static int
@@ -416,10 +685,10 @@ ToriDraw_FontFree(struct ToriDraw_Font* font)
         return;
     for( int i = 0; i < TORIDRAW_FONT_GLYPH_COUNT; i++ )
     {
-        free(font->glyph_alpha[i]);
+        TORIDRAW_FREE(font->glyph_alpha[i]);
         font->glyph_alpha[i] = NULL;
     }
-    free(font);
+    TORIDRAW_FREE(font);
 }
 
 bool
@@ -476,7 +745,16 @@ font_glyph_drawable(
     struct ToriDraw_Font const* font,
     int gi)
 {
-    assert(font && gi >= 0 && gi < TORIDRAW_FONT_GLYPH_COUNT);
+    assert(font);
+    assert(gi >= 0);
+    assert(gi <= TORIDRAW_FONT_ADVANCE_ONLY_GLYPH);
+
+    /* The advance-only glyph is a legitimate answer from font_glyph_index --
+     * a space, or any character this font's charcodeset does not map (an
+     * NBSP out of a chat line) -- and it indexes one past every glyph array.
+     * It moves the pen and draws nothing. */
+    if( gi == TORIDRAW_FONT_ADVANCE_ONLY_GLYPH )
+        return false;
 
     int const gw = font->glyph_width[gi];
     int const gh = font->glyph_height[gi];
@@ -553,11 +831,17 @@ font_next_line(
     return p;
 }
 
+/*
+ * `markup` false is plain text (ToriDraw_FontMeasurePlain and the other
+ * *Plain entry points): every byte is its own glyph -- `<`, `>`, `@` and what
+ * follows them included -- so a string measures and draws as it was typed.
+ */
 static int
-font_measure_range(
+font_measure_range_mode(
     struct ToriDraw_Font* font,
     char const* text,
-    int len)
+    int len,
+    bool markup)
 {
     assert(font && text && len > 0);
 
@@ -568,7 +852,7 @@ font_measure_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, 0, NULL, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, 0, NULL, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -576,6 +860,7 @@ font_measure_range(
                 int const gi = font_glyph_index(font, emit_char);
                 width += font_glyph_advance(font, gi);
             }
+            width += font_markup_icon_advance(text, i, consumed);
             i += consumed - 1;
             continue;
         }
@@ -588,6 +873,15 @@ font_measure_range(
         width += font_glyph_advance(font, gi);
     }
     return width;
+}
+
+static int
+font_measure_range(
+    struct ToriDraw_Font* font,
+    char const* text,
+    int len)
+{
+    return font_measure_range_mode(font, text, len, true);
 }
 
 int
@@ -606,7 +900,9 @@ ToriDraw2D_MeasureString(
         int break_advance = 0;
         font_next_line(rest, &line_len, &break_advance);
 
-        int const line_width = font_measure_range(font, rest, line_len);
+        /* An empty line (an empty string, a leading or doubled `<br>`) is
+         * zero wide; the range walker takes only a non-empty range. */
+        int const line_width = line_len > 0 ? font_measure_range(font, rest, line_len) : 0;
         if( line_width > max_width )
             max_width = line_width;
 
@@ -794,6 +1090,143 @@ ToriDraw2D_WrapLineCount(
     return total > 0 ? total : 1;
 }
 
+/*
+ * The output scale: layout -> buffer, per axis, as buf/layout. Identity (the
+ * zero value) writes 1:1. Thread-local because a scale is one caller's
+ * frame state, and a renderer on another thread must not inherit it.
+ * @see ToriDraw2D_FontSetOutputScale.
+ */
+static _Thread_local struct
+{
+    int on;
+    int buf_w, layout_w;
+    int buf_h, layout_h;
+} g_font_scale;
+
+void
+ToriDraw2D_FontSetOutputScale(int buf_w, int layout_w, int buf_h, int layout_h)
+{
+    assert(buf_w > 0);
+    assert(layout_w > 0);
+    assert(buf_h > 0);
+    assert(layout_h > 0);
+    g_font_scale.on = buf_w != layout_w || buf_h != layout_h;
+    g_font_scale.buf_w = buf_w;
+    g_font_scale.layout_w = layout_w;
+    g_font_scale.buf_h = buf_h;
+    g_font_scale.layout_h = layout_h;
+}
+
+/* floor(v * num / den) for a positive den, negative v included. */
+static inline int
+font_scale_floor(int v, int num, int den)
+{
+    long long const n = (long long)v * num;
+    long long q = n / den;
+    if( (n % den != 0) && (n < 0) )
+        q--;
+    return (int)q;
+}
+
+/* The layout pixel a buffer pixel belongs to: the largest v whose mapped
+ * edge floor(v * buf / layout) is at or before p. NOT floor(p * layout / buf)
+ * -- that hands the first buffer pixel of every layout pixel to its left
+ * neighbour, and a layout pixel one buffer pixel wide vanishes (letters lost
+ * a stroke at 133%). p is never negative here: it is inside the clip. */
+static inline int
+font_scale_owner(int p, int buf, int layout)
+{
+    return (int)(((long long)(p + 1) * layout + buf - 1) / buf) - 1;
+}
+
+/* One glyph pixel over `dst`: solid where the byte is 255 -- every byte of a
+ * mask, so a cache face draws exactly as it always did -- and blended by it
+ * where it is coverage (a chrome face rasterised at a fractional scale puts
+ * 64, 128 or 191 on the one-row edges between its whole-pixel stems). */
+static inline toripixel_t
+font_glyph_pixel(toripixel_t dst, uint8_t alpha, int color)
+{
+    toripixel_t const ink = toripixel_pack_argb8888((uint32_t)color);
+    if( alpha == 0xFF )
+        return ink;
+    return alpha_blend((int)alpha, dst, ink);
+}
+
+/* One layout-space glyph written into a scaled buffer: every buffer pixel
+ * inside the glyph's mapped box samples the texel it came from. The clip is
+ * already in buffer pixels. */
+static int
+font_draw_glyph_pixels_scaled(
+    struct ToriDraw_Font const* font,
+    int gi,
+    int gx,
+    int gy,
+    int color,
+    int cl,
+    int ct,
+    int cr,
+    int cb,
+    int stride,
+    toripixel_t* pixel_buffer)
+{
+    int const gw = font->glyph_width[gi];
+    int const gh = font->glyph_height[gi];
+    int const bw = g_font_scale.buf_w;
+    int const lw = g_font_scale.layout_w;
+    int const bh = g_font_scale.buf_h;
+    int const lh = g_font_scale.layout_h;
+    int x0 = font_scale_floor(gx, bw, lw);
+    int x1 = font_scale_floor(gx + gw, bw, lw);
+    int y0 = font_scale_floor(gy, bh, lh);
+    int y1 = font_scale_floor(gy + gh, bh, lh);
+    int pixels_written = 0;
+
+    if( x0 < cl )
+        x0 = cl;
+    if( x1 > cr )
+        x1 = cr;
+    if( y0 < ct )
+        y0 = ct;
+    if( y1 > cb )
+        y1 = cb;
+    if( x0 >= x1 || y0 >= y1 )
+        return 0;
+
+    /* Walked edge to edge: one divide per texel crossed, not two per pixel --
+     * chat is thousands of glyphs a frame. */
+    int row = font_scale_owner(y0, bh, lh) - gy;
+    int row_edge = font_scale_floor(gy + row + 1, bh, lh);
+    int const col_first = font_scale_owner(x0, bw, lw) - gx;
+    int const col_first_edge = font_scale_floor(gx + col_first + 1, bw, lw);
+    for( int y = y0; y < y1; y++ )
+    {
+        while( y >= row_edge )
+        {
+            row++;
+            row_edge = font_scale_floor(gy + row + 1, bh, lh);
+        }
+        int const r = row < 0 ? 0 : (row >= gh ? gh - 1 : row);
+        uint8_t const* arow = font->glyph_alpha[gi] + (size_t)r * gw;
+        toripixel_t* drow = pixel_buffer + (size_t)y * stride;
+        int col = col_first;
+        int col_edge = col_first_edge;
+        for( int x = x0; x < x1; x++ )
+        {
+            while( x >= col_edge )
+            {
+                col++;
+                col_edge = font_scale_floor(gx + col + 1, bw, lw);
+            }
+            int const c = col < 0 ? 0 : (col >= gw ? gw - 1 : col);
+            if( arow[c] == 0 )
+                continue;
+            drow[x] = font_glyph_pixel(drow[x], arow[c], color);
+            pixels_written++;
+        }
+    }
+    return pixels_written;
+}
+
 static int
 font_draw_glyph_pixels(
     struct ToriDraw_Font const* font,
@@ -806,10 +1239,13 @@ font_draw_glyph_pixels(
     int cr,
     int cb,
     int stride,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     if( !font_glyph_drawable(font, gi) )
         return 0;
+    if( g_font_scale.on )
+        return font_draw_glyph_pixels_scaled(
+            font, gi, gx, gy, color, cl, ct, cr, cb, stride, pixel_buffer);
 
     int pixels_written = 0;
     int const gw = font->glyph_width[gi];
@@ -838,13 +1274,13 @@ font_draw_glyph_pixels(
     for( int row = row_begin; row < row_stop; row++ )
     {
         uint8_t const* arow = font->glyph_alpha[gi] + (size_t)row * gw;
-        int* drow = pixel_buffer + (size_t)(gy + row) * stride + gx;
+        toripixel_t* drow = pixel_buffer + (size_t)(gy + row) * stride + gx;
 
         for( int col = col_begin; col < col_stop; col++ )
         {
             if( arow[col] == 0 )
                 continue;
-            drow[col] = color;
+            drow[col] = font_glyph_pixel(drow[col], arow[col], color);
             pixels_written++;
         }
     }
@@ -883,21 +1319,23 @@ font_visit_glyphs_range(
     int x,
     int y,
     int default_color_rgb,
+    struct ToriDraw_FontStyle style,
     ToriDraw_FontGlyphCallback callback,
-    void* ctx)
+    ToriDraw_FontIconCallback icon_callback,
+    void* ctx,
+    bool markup)
 {
     assert(font && text && len > 0 && callback);
 
     /* Glyph callbacks draw glyphs only, so the rule colours this collects are
-     * unused here — the two renderers that want rules stroke them separately. */
-    struct FontMarkupStyle style = font_markup_style_init(default_color_rgb);
+     * unused here — the renderers that want rules stroke them separately. */
     int const space_adv = font_space_advance(font);
 
     for( int i = 0; i < len; i++ )
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, default_color_rgb, &style, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, default_color_rgb, &style, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -910,6 +1348,16 @@ font_visit_glyphs_range(
                     callback(ctx, font, gi, gx, gy, style.color);
                 }
                 x += font_glyph_advance(font, gi);
+            }
+            {
+                int const icon = font_markup_icon(text, i, consumed);
+                if( icon >= 0 )
+                {
+                    int const top = y + font->line_height - s_font_icons[icon].height;
+                    if( icon_callback )
+                        icon_callback(ctx, &s_font_icons[icon], x, top);
+                    x += s_font_icons[icon].width;
+                }
             }
             i += consumed - 1;
             continue;
@@ -942,6 +1390,22 @@ ToriDraw_FontVisitGlyphsStyled(
     ToriDraw_FontGlyphCallback callback,
     void* ctx)
 {
+    ToriDraw_FontVisitGlyphsStyledIcons(
+        font, text, x, y, default_color_rgb, center, callback, NULL, ctx);
+}
+
+void
+ToriDraw_FontVisitGlyphsStyledIcons(
+    struct ToriDraw_Font* font,
+    char const* text,
+    int x,
+    int y,
+    int default_color_rgb,
+    bool center,
+    ToriDraw_FontGlyphCallback callback,
+    ToriDraw_FontIconCallback icon_callback,
+    void* ctx)
+{
     assert(font && text && callback);
 
     int const line_step = font->line_height > 0 ? font->line_height : 1;
@@ -959,7 +1423,17 @@ ToriDraw_FontVisitGlyphsStyled(
 
         if( line_len > 0 )
             font_visit_glyphs_range(
-                font, rest, line_len, line_x, y, default_color_rgb, callback, ctx);
+                font,
+                rest,
+                line_len,
+                line_x,
+                y,
+                default_color_rgb,
+                font_markup_style_init(default_color_rgb),
+                callback,
+                icon_callback,
+                ctx,
+                true);
 
         if( break_advance == 0 )
             break;
@@ -969,6 +1443,36 @@ ToriDraw_FontVisitGlyphsStyled(
     }
 }
 
+void
+ToriDraw_FontVisitBoxLine(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_FontBoxLine const* line,
+    int dx,
+    int dy,
+    int color,
+    ToriDraw_FontGlyphCallback callback,
+    ToriDraw_FontIconCallback icon_callback,
+    void* ctx)
+{
+    assert(font);
+    assert(line);
+    assert(callback);
+    if( line->len <= 0 )
+        return;
+    font_visit_glyphs_range(
+        font,
+        line->text,
+        line->len,
+        line->x + dx,
+        line->y + dy,
+        color,
+        line->style,
+        callback,
+        icon_callback,
+        ctx,
+        true);
+}
+
 static void
 font_draw_mask(
     int w,
@@ -976,7 +1480,7 @@ font_draw_mask(
     uint8_t const* src,
     int src_off,
     int src_step,
-    int* dst,
+    toripixel_t* dst,
     int dst_off,
     int dst_step,
     int rgb)
@@ -1031,26 +1535,46 @@ font_draw_rule_span(
     int cr,
     int cb,
     int stride,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
-    if( !pixel_buffer || width <= 0 || y < ct || y >= cb )
+    if( width <= 0 )
         return;
-    int x0 = x < cl ? cl : x;
+    assert(pixel_buffer);
+    int y0 = y;
+    int y1 = y + 1;
+    int x0 = x;
     int x1 = x + width;
+    if( g_font_scale.on )
+    {
+        /* One layout row: as many buffer rows as it covers. */
+        x0 = font_scale_floor(x, g_font_scale.buf_w, g_font_scale.layout_w);
+        x1 = font_scale_floor(x + width, g_font_scale.buf_w, g_font_scale.layout_w);
+        y0 = font_scale_floor(y, g_font_scale.buf_h, g_font_scale.layout_h);
+        y1 = font_scale_floor(y + 1, g_font_scale.buf_h, g_font_scale.layout_h);
+    }
+    if( y0 < ct )
+        y0 = ct;
+    if( y1 > cb )
+        y1 = cb;
+    if( x0 < cl )
+        x0 = cl;
     if( x1 > cr )
         x1 = cr;
-    if( x0 >= x1 )
+    if( x0 >= x1 || y0 >= y1 )
         return;
     int const argb = (int)(0xFF000000u | (uint32_t)(rgb & 0xFFFFFF));
-    int* row = pixel_buffer + y * stride;
-    for( int px = x0; px < x1; px++ )
-        row[px] = argb;
+    for( int py = y0; py < y1; py++ )
+    {
+        toripixel_t* row = pixel_buffer + py * stride;
+        for( int px = x0; px < x1; px++ )
+            row[px] = toripixel_pack_argb8888((uint32_t)argb);
+    }
 }
 
 /** Both rules for one advance — they are independent and can be on together. */
 static void
 font_draw_style_rules(
-    struct FontMarkupStyle const* style,
+    struct ToriDraw_FontStyle const* style,
     int x,
     int advance,
     int underline_y,
@@ -1060,7 +1584,7 @@ font_draw_style_rules(
     int cr,
     int cb,
     int stride,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer)
 {
     if( style->strike >= 0 )
         font_draw_rule_span(
@@ -1068,6 +1592,42 @@ font_draw_style_rules(
     if( style->underline >= 0 )
         font_draw_rule_span(
             x, underline_y, advance, style->underline, cl, ct, cr, cb, stride, pixel_buffer);
+}
+
+/* An icon's ARGB pixels at (x, y), clipped; alpha 0 is transparent. */
+static int
+font_draw_icon_pixels(
+    struct ToriDraw_FontIcon const* icon,
+    int x,
+    int y,
+    int cl,
+    int ct,
+    int cr,
+    int cb,
+    int stride,
+    toripixel_t* pixel_buffer)
+{
+    int written = 0;
+
+    assert(icon);
+    if( !icon->pixels )
+        return 0;
+    for( int row = 0; row < icon->height; row++ )
+    {
+        int const py = y + row;
+        if( py < ct || py >= cb )
+            continue;
+        for( int col = 0; col < icon->width; col++ )
+        {
+            int const px = x + col;
+            uint32_t const argb = icon->pixels[row * icon->width + col];
+            if( px < cl || px >= cr || (argb >> 24) == 0 )
+                continue;
+            pixel_buffer[py * stride + px] = toripixel_pack_argb8888(0xFF000000u | argb);
+            written++;
+        }
+    }
+    return written;
 }
 
 static int
@@ -1078,17 +1638,18 @@ font_draw_string_range(
     int x,
     int y,
     int color,
+    struct ToriDraw_FontStyle style,
     int cl,
     int ct,
     int cr,
     int cb,
     int stride,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer,
+    bool markup)
 {
     assert(font && text && len > 0 && pixel_buffer);
 
     int pixels_written = 0;
-    struct FontMarkupStyle style = font_markup_style_init(color);
     int const space_adv = font_space_advance(font);
     int const ascent = font->line_height > 0 ? font->line_height : 1;
     int const underline_y = y + ascent + 1;
@@ -1101,7 +1662,7 @@ font_draw_string_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, color, &style, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, color, &style, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -1124,6 +1685,16 @@ font_draw_string_range(
                 font_draw_style_rules(
                     &style, x, adv, underline_y, strike_y, cl, ct, cr, cb, stride, pixel_buffer);
                 x += adv;
+            }
+            {
+                int const icon = font_markup_icon(text, i, consumed);
+                if( icon >= 0 )
+                {
+                    struct ToriDraw_FontIcon const* ic = &s_font_icons[icon];
+                    pixels_written += font_draw_icon_pixels(
+                        ic, x, y + ascent - ic->height, cl, ct, cr, cb, stride, pixel_buffer);
+                    x += ic->width;
+                }
             }
             i += consumed - 1;
             continue;
@@ -1179,7 +1750,8 @@ font_draw_string_shadow_range(
     int cr,
     int cb,
     int stride,
-    int* pixel_buffer)
+    toripixel_t* pixel_buffer,
+    bool markup)
 {
     assert(font && text && len > 0 && pixel_buffer);
 
@@ -1191,7 +1763,7 @@ font_draw_string_shadow_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, 0, NULL, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, 0, NULL, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -1211,6 +1783,9 @@ font_draw_string_shadow_range(
                     pixel_buffer);
                 x += font_glyph_advance(font, gi);
             }
+            /* An icon casts no shadow (class671 draws it once, in the main
+             * pass); the pen still moves past it. */
+            x += font_markup_icon_advance(text, i, consumed);
             i += consumed - 1;
             continue;
         }
@@ -1246,8 +1821,8 @@ ToriDraw2D_DrawString(
     char const* text,
     int color,
     bool center,
-    bool shadowed,
-    int* pixel_buffer)
+    int shadowed,
+    toripixel_t* pixel_buffer)
 {
     assert(font && view_port && text && pixel_buffer);
 
@@ -1282,13 +1857,29 @@ ToriDraw2D_DrawString(
 
         if( line_len > 0 )
         {
-            if( shadowed )
+            for( int pass=0;pass<ToriDraw_FontShadowPassCount(shadowed);++pass )
             {
+                int dx,dy;ToriDraw_FontShadowOffset(shadowed,pass,&dx,&dy);
                 pixels_written += font_draw_string_shadow_range(
-                    font, rest, line_len, line_x, y, cl, ct, cr, cb, stride, pixel_buffer);
+                    font, rest, line_len, line_x+dx-1, y+dy-1, cl, ct, cr, cb, stride, pixel_buffer, true);
             }
+            /* Every line here follows a `<br>` or a newline, which resets the
+             * style (deob class671 method14556 "br"), so each starts afresh. */
             pixels_written += font_draw_string_range(
-                font, rest, line_len, line_x, y, color, cl, ct, cr, cb, stride, pixel_buffer);
+                font,
+                rest,
+                line_len,
+                line_x,
+                y,
+                color,
+                font_markup_style_init(color),
+                cl,
+                ct,
+                cr,
+                cb,
+                stride,
+                pixel_buffer,
+                true);
         }
 
         if( break_advance == 0 )
@@ -1298,6 +1889,97 @@ ToriDraw2D_DrawString(
         rest = break_at + break_advance;
     }
 
+    return pixels_written;
+}
+
+/*
+ * Plain text: one line, every byte its own glyph. For text the client did not
+ * write for the game's own interfaces -- a plugin's label, a chrome caption --
+ * where `<`, `@...@`, `<col=...>` and `<img=N>` are characters a person typed,
+ * not markup (owner, 2026-12-03: "Do not allow markup"). Measuring and drawing
+ * walk the same bytes the same way, so a measured box is the drawn one.
+ */
+int
+ToriDraw_FontMeasurePlain(
+    struct ToriDraw_Font* font,
+    char const* text)
+{
+    int len;
+
+    assert(font);
+    assert(text);
+    len = (int)strlen(text);
+    if( len == 0 )
+        return 0;
+    return font_measure_range_mode(font, text, len, false);
+}
+
+void
+ToriDraw_FontVisitGlyphsPlain(
+    struct ToriDraw_Font* font,
+    char const* text,
+    int x,
+    int y,
+    int color_rgb,
+    bool center,
+    ToriDraw_FontGlyphCallback callback,
+    void* ctx)
+{
+    int len;
+
+    assert(font);
+    assert(text);
+    assert(callback);
+    len = (int)strlen(text);
+    if( len == 0 )
+        return;
+    if( center )
+        x -= font_measure_range_mode(font, text, len, false) / 2;
+    font_visit_glyphs_range(
+        font, text, len, x, y, color_rgb, font_markup_style_init(color_rgb), callback, NULL, ctx, false);
+}
+
+int
+ToriDraw2D_DrawStringPlain(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_ViewPort* view_port,
+    int x,
+    int y,
+    char const* text,
+    int color,
+    bool center,
+    int shadowed,
+    toripixel_t* pixel_buffer)
+{
+    int pixels_written = 0;
+    int len;
+
+    assert(font);
+    assert(view_port);
+    assert(text);
+    assert(pixel_buffer);
+    if( !ToriDraw_FontValidate(font) )
+    {
+        assert(!"ToriDraw2D_DrawStringPlain: invalid font");
+        return 0;
+    }
+    len = (int)strlen(text);
+    if( len == 0 )
+        return 0;
+    y -= font->line_height;
+    if( center )
+        x -= font_measure_range_mode(font, text, len, false) / 2;
+    for( int pass = 0; pass < ToriDraw_FontShadowPassCount(shadowed); ++pass )
+    {
+        int dx, dy;
+        ToriDraw_FontShadowOffset(shadowed, pass, &dx, &dy);
+        pixels_written += font_draw_string_shadow_range(
+            font, text, len, x + dx - 1, y + dy - 1, view_port->clip_left, view_port->clip_top,
+            view_port->clip_right, view_port->clip_bottom, view_port->stride, pixel_buffer, false);
+    }
+    pixels_written += font_draw_string_range(
+        font, text, len, x, y, color, font_markup_style_init(color), view_port->clip_left, view_port->clip_top,
+        view_port->clip_right, view_port->clip_bottom, view_port->stride, pixel_buffer, false);
     return pixels_written;
 }
 
@@ -1316,12 +1998,13 @@ font_line_vertical_extents(
     int max_bottom = 0;
     bool any = false;
 
-    if( !text || len <= 0 )
+    if( len <= 0 )
     {
         *min_oy_out = 0;
         *visual_h_out = fallback_h;
         return;
     }
+    assert(text);
 
     for( int i = 0; i < len; i++ )
     {
@@ -1378,7 +2061,7 @@ font_line_vertical_extents(
 
 enum
 {
-    FONT_DRAW_BOX_MAX_LINES = 64,
+    FONT_DRAW_BOX_MAX_LINES = TORIDRAW_FONT_BOX_MAX_LINES,
 };
 
 /** Glyph line box: max(offset_y + glyph_height) over drawable glyphs.
@@ -1492,7 +2175,7 @@ font_segment_has_visible_content(
             font_try_consume_markup(text, len, i, 0, NULL, &emit_char);
         if( consumed > 0 )
         {
-            if( emit_char )
+            if( emit_char || font_markup_icon(text, i, consumed) >= 0 )
                 return true;
             i += consumed - 1;
             continue;
@@ -1657,9 +2340,8 @@ font_collect_draw_lines(
 }
 
 int
-ToriDraw2D_DrawStringBox(
+ToriDraw2D_LayoutStringBox(
     struct ToriDraw_Font* font,
-    struct ToriDraw_ViewPort* view_port,
     int x,
     int y,
     int w,
@@ -1669,16 +2351,11 @@ ToriDraw2D_DrawStringBox(
     int x_align,
     int y_align,
     int line_height,
-    bool shadowed,
-    int* pixel_buffer)
+    struct ToriDraw_FontBoxLine out[TORIDRAW_FONT_BOX_MAX_LINES])
 {
-    assert(font && view_port && text && pixel_buffer);
-
-    if( !ToriDraw_FontValidate(font) )
-    {
-        assert(!"ToriDraw2D_DrawStringBox: invalid font");
-        return 0;
-    }
+    assert(font);
+    assert(text);
+    assert(out);
 
     char const* lines[FONT_DRAW_BOX_MAX_LINES];
     int line_lens[FONT_DRAW_BOX_MAX_LINES];
@@ -1712,6 +2389,84 @@ ToriDraw2D_DrawStringBox(
     else if( y_align == 2 )
         base_y0 = logical_h - max_descent - resolved_lh * (line_count - 1);
 
+    /*
+     * The style each line starts in (deob class671 method14513): drawLines
+     * resets the style once, before its first line, and draws every line on
+     * from where the one before it left off -- breakLines (method14532) hands
+     * out bare substrings and the per-line draw (method14490) never resets.
+     * Only a `<br>` does (method14556), so a colour set before a wrap is still
+     * on after it. `cursor` walks the text in order, applying every token up
+     * to each line's first byte.
+     */
+    int const text_len = (int)strlen(text);
+    struct ToriDraw_FontStyle style = font_markup_style_init(color);
+    char const* cursor = text;
+
+    int written = 0;
+    for( int i = 0; i < line_count; i++ )
+    {
+        if( line_lens[i] <= 0 )
+            continue;
+
+        while( cursor < lines[i] )
+        {
+            int brk = 0;
+            if( font_line_break_at(cursor, &brk) )
+            {
+                style = font_markup_style_init(color);
+                cursor += brk;
+                continue;
+            }
+            int const consumed =
+                font_try_consume_markup(text, text_len, (int)(cursor - text), color, &style, NULL);
+            cursor += consumed > 0 ? consumed : 1;
+        }
+
+        int line_x = x;
+        int const tw = font_measure_range(font, lines[i], line_lens[i]);
+        if( x_align == 1 )
+            line_x = x + (logical_w - tw) / 2;
+        else if( x_align == 2 )
+            line_x = x + logical_w - tw;
+
+        out[written].text = lines[i];
+        out[written].len = line_lens[i];
+        out[written].x = line_x;
+        out[written].y = y + base_y0 + i * resolved_lh - font_ascent;
+        out[written].style = style;
+        written++;
+    }
+    return written;
+}
+
+int
+ToriDraw2D_DrawStringBox(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_ViewPort* view_port,
+    int x,
+    int y,
+    int w,
+    int h,
+    char const* text,
+    int color,
+    int x_align,
+    int y_align,
+    int line_height,
+    int shadowed,
+    toripixel_t* pixel_buffer)
+{
+    assert(font && view_port && text && pixel_buffer);
+
+    if( !ToriDraw_FontValidate(font) )
+    {
+        assert(!"ToriDraw2D_DrawStringBox: invalid font");
+        return 0;
+    }
+
+    struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
+    int const line_count = ToriDraw2D_LayoutStringBox(
+        font, x, y, w, h, text, color, x_align, y_align, line_height, lines);
+
     int const cl = view_port->clip_left;
     int const ct = view_port->clip_top;
     int const cr = view_port->clip_right;
@@ -1721,38 +2476,28 @@ ToriDraw2D_DrawStringBox(
     int pixels_written = 0;
     for( int i = 0; i < line_count; i++ )
     {
-        int line_x = x;
-        if( line_lens[i] > 0 )
+        struct ToriDraw_FontBoxLine const* line = &lines[i];
+        for( int pass=0;pass<ToriDraw_FontShadowPassCount(shadowed);++pass )
         {
-            int const tw = font_measure_range(font, lines[i], line_lens[i]);
-            if( x_align == 1 )
-                line_x = x + (logical_w - tw) / 2;
-            else if( x_align == 2 )
-                line_x = x + logical_w - tw;
-        }
-
-        int const draw_y = y + base_y0 + i * resolved_lh - font_ascent;
-        if( line_lens[i] <= 0 )
-            continue;
-
-        if( shadowed )
-        {
+            int dx,dy;ToriDraw_FontShadowOffset(shadowed,pass,&dx,&dy);
             pixels_written += font_draw_string_shadow_range(
-                font, lines[i], line_lens[i], line_x, draw_y, cl, ct, cr, cb, stride, pixel_buffer);
+                font, line->text, line->len, line->x+dx-1, line->y+dy-1, cl, ct, cr, cb, stride, pixel_buffer, true);
         }
         pixels_written += font_draw_string_range(
             font,
-            lines[i],
-            line_lens[i],
-            line_x,
-            draw_y,
+            line->text,
+            line->len,
+            line->x,
+            line->y,
             color,
+            line->style,
             cl,
             ct,
             cr,
             cb,
             stride,
-            pixel_buffer);
+            pixel_buffer,
+            true);
     }
 
     return pixels_written;

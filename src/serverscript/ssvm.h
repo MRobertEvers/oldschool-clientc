@@ -24,6 +24,7 @@
  */
 
 #include "ss_meta.h"
+#include "ssvm_debug.h"
 #include "ssvm_provider.h"
 #include "ssvm_strpool.h"
 
@@ -82,6 +83,11 @@ enum SSVM_Exec
     SSVM_NPC_SUSPENDED = 5,
     /** Parked on the world queue. */
     SSVM_WORLD_SUSPENDED = 6,
+    /** Waiting for a player-name dialog reply. */
+    SSVM_NAMEDIALOG = 7,
+    /** Held by the script debugger before the instruction at pc + 1 (see
+     *  ssvm_debug.h). Not a reference status: no content can produce it. */
+    SSVM_DEBUG_HALTED = 8,
 };
 
 /** Active-entity slots. Index with SSVM_PRIMARY / SSVM_SECONDARY. */
@@ -150,6 +156,14 @@ struct SSVM_Env
     /** Opcodes already reported by the loud stub, so a script in a tick loop
      *  says it once rather than every 600 ms. */
     uint8_t* reported;
+
+    /** The attached script debugger, or NULL. Owned by the host; the VM only
+     *  asks it SSVM_DebugCheck before each instruction (ssvm_debug.h). */
+    struct SSVM_Debug* debug;
+
+    /** States allocated and not yet released: what a host counts to prove a
+     *  path that ends a parked script really gave it back. */
+    int32_t live_states;
 };
 
 void
@@ -190,6 +204,13 @@ struct SSVM_State
 {
     struct SSVM_Env* env;
 
+    /** The script table this state started under. Every gosub and jump it
+     *  makes resolves here, never in `env->provider`: a host may swap the
+     *  env's table while this state is parked or held, and a caller compiled
+     *  against the old table must not call a callee whose signature changed.
+     *  The host keeps a retired table alive while any state names it. */
+    const struct SSVM_Provider* provider;
+
     const struct SSVM_Script* script;
     /** Instruction index. Starts at -1; the loop pre-increments. */
     int32_t pc;
@@ -225,8 +246,27 @@ struct SSVM_State
      *  the moment a handler moves pc. */
     int dot;
 
+    /** The db query this script selected (`db_find` / `db_listall`) and its
+     *  cursor (`db_findnext`). On the SCRIPT, where the reference keeps it
+     *  (ScriptState.dbTable/dbRow): an npc's script has no player, and the
+     *  query used to live on the server's active player -- null on scriptrun,
+     *  stale on the live client -- so a Nylocas support's wave read crashed
+     *  (2026-10-09). A parked script keeps its state, so a walk survives a
+     *  suspend. `selected` 0 (the state's zeroing) is "nothing selected". */
+    struct
+    {
+        int selected;
+        int table;
+        int index;
+        int column; /* -1: the whole table (db_listall) */
+        int tuple;  /* -1: any tuple position */
+        int value;
+    } db;
+
     /** last_int / the value a queue or countdialog resumed with. */
     int32_t last_int;
+    /** last_string / the copied value a namedialog resumed with. */
+    const char* last_string;
 
     struct SSVM_StrPool pool;
 
@@ -243,6 +283,9 @@ struct SSVM_State
 
     struct SSVM_Error err;
 
+    /** Script-debugger bookkeeping (ssvm_debug.h). Zeroed with the state. */
+    struct SSVM_DebugState dbg;
+
     /**
      * Host bookkeeping the VM stores and never reads.
      *
@@ -253,6 +296,24 @@ struct SSVM_State
      */
     void* host_data;
     int32_t host_tag;
+
+    /**
+     * Host bookkeeping for the identity of the entities a SUSPENDED state
+     * holds, also stored and never read by the VM.
+     *
+     * A handle is a pool slot (or a scene slot), and a slot is reused while a
+     * script waits; so the host records, when the state suspends, which life
+     * of each entity it held (`host_gen`, by kind and primary/secondary) and
+     * what loc it named (`host_loc`, by primary/secondary: tile, level,
+     * shape, angle, type and footprint), and checks both before the state
+     * runs again. `host_stamped` says the stamps are current; `host_running`
+     * counts the executions of this state now on the C stack, so a path that
+     * frees an entity can tell the script doing it from a parked bystander.
+     */
+    uint32_t host_gen[SSVM_ENT_KIND_COUNT][2];
+    int32_t host_loc[2][9];
+    uint8_t host_stamped;
+    uint8_t host_running;
 
     /** Free-list link, valid only while the state is unused. */
     struct SSVM_State* pool_next;
@@ -375,7 +436,7 @@ SSVM_Random(
 
 /*
  * Profiling counters, read by the embedded server's tick breakdown
- * (mock230_world.c). `g_ssvm_ops` is always live; the per-opcode pair only fills
+ * (torirs_server_world.c). `g_ssvm_ops` is always live; the per-opcode pair only fills
  * in under TORIRS_SSVM_OPS=1. Both are reset by the reader, not by the VM --
  * the VM has no notion of a tick.
  *

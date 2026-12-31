@@ -1,7 +1,10 @@
 #ifndef PAINTERS_H
 #define PAINTERS_H
 
-#include "graphics/projection.h"
+#include "toridraw_wire_sections.h"
+#include "debug/painters_debug.h"
+#include "impl/projection/projection.scalar_reference.h"
+#include "toridraw_element_id.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -30,192 +33,132 @@ enum PaintersTileFlags
 {
     /**
      * Bridge underpass slot after LinkBelow push-down: holds the former level-0 tile at grid
-     * level 3, drawn via bridge_tile before the surface tile. Skipped in normal level passes.
+     * level 3, drawn via its surface tile's underpass link before the surface tile. Skipped in
+     * normal level passes.
      */
     PAINTERS_TILE_FLAG_BRIDGE = 1 << 0,
+    /**
+     * This (surface) tile has an underpass: the tile in the same column at the level
+     * PAINTERS_TILE_FLAG_UNDERPASS_LEVEL names is drawn first (painter_tile_push_down_column).
+     */
+    PAINTERS_TILE_FLAG_HAS_UNDERPASS = 1 << 1,
 };
+/* The underpass level, in the flag bits above PAINTERS_TILE_FLAG_HAS_UNDERPASS. */
+#define PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT 2
+#define PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_MASK (0x7u << PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT)
+
+/**
+ * How a tile's record (scenegrid.h struct GridContent) and a scenery node name
+ * a painter element or a pool node: -1 = none.
+ *
+ * Wide (int32) by default. A 4x4-square editor window around Lumbridge
+ * registers 45,243 elements, 16,519 scenery nodes and 42,504 tile records
+ * before a single spawn preview (an 8x8 window would be about four times
+ * that), and an int16 past 32,767 wrapped negative: the dynamic element could
+ * no longer be found to unlink, its node stayed linked above the high-water,
+ * the next frame's append handed that index out again and the chain was a
+ * cycle -- the editor hung in tile_unlink_scenery_element with "Show spawns in
+ * the world" on (2026-12-13).
+ *
+ * Narrow (int16) where the scene is bounded and memory is the budget: one
+ * Lumbridge square registers 4,534 elements, the phone's 104x104 scene is
+ * about 2.6 squares of ground, and the narrow record is half the size (18
+ * bytes against 36). Either way the
+ * painter refuses an element at its ceiling rather than wrap
+ * (painter_refused_count). -DPAINTER_INDEX_WIDE=0|1 overrides the default.
+ */
+#ifndef PAINTER_INDEX_WIDE
+#if defined(__ANDROID__)
+#define PAINTER_INDEX_WIDE 0
+#else
+#define PAINTER_INDEX_WIDE 1
+#endif
+#endif
+
+#if PAINTER_INDEX_WIDE
+typedef int32_t PainterIndex;
+#define PAINTER_INDEX_MAX INT32_MAX
+#else
+typedef int16_t PainterIndex;
+#define PAINTER_INDEX_MAX INT16_MAX
+#endif
 
 /**
  * Linked-list node in the painter's scenery pool (one node per tile footprint slot).
- * Tile grid position is implicit in the PaintersTile pointer; element_idx indexes
+ * Tile grid position is implicit in the tile that heads the chain; element_idx indexes
  * painter->elements.
  */
 struct SceneryNode
 {
-    int16_t element_idx;
+    PainterIndex element_idx;
     uint8_t span;
     int32_t next; /* pool index, or -1 */
 };
 
-struct PaintersTile
+/**
+ * One tile's painter state, copied out for code outside the painter (tests, the
+ * editor's consistency checks): the painter keeps it in its scenegrid
+ * (painters/scenegrid.h), a 6-byte cell per tile and an 18-byte record only for
+ * tiles that hold something, and nothing outside it reads those arrays.
+ *
+ * The element fields index painter->elements (-1 = none); scenery_head indexes
+ * painter->scenery_pool (-1 = none).
+ *
+ * spans: combined span flags for all scenery on this tile (see enum SpanFlag) --
+ * the directions in which tiles are waiting for us to draw, from locs larger
+ * than 1x1. E.g. a 3x1 table going west-east has, from its west tile:
+ * SPAN_FLAG_EAST, SPAN_FLAG_EAST | SPAN_FLAG_WEST, SPAN_FLAG_WEST. As the
+ * underlays are drawn diagonally inwards from the corner, once each underlay
+ * under a loc is drawn, the loc on top is drawn.
+ *
+ * terrain_levels: which cache levels' terrain meshes this tile's ground pass
+ * emits, as a bitmask over levels 0..3. Normally just its own (1 << mesh_level);
+ * the bridge push-down carries the source's bit so a shifted tile keeps
+ * emitting the mesh it came with. Zero is legal and means "emit nothing" -- the
+ * world builder clears the bits of levels that decoded no terrain mesh.
+ * VIS_BELOW does NOT edit this set: the flag lowers visible_gte_level (the
+ * reference's renderLevel, class112.method4161) and nothing else -- the mesh
+ * stays on its own level and pops in its own traversal slot, after the tile
+ * below fully retires.
+ *
+ * visible_gte_level: the tile is drawn when the UI's current view floor is >=
+ * this value (tile_excluded_by_bridge_or_draw_mask). VisBelow can lower it
+ * below paintgrid_level so a tile physically at paintgrid_level=2 is revealed
+ * when viewing level 1. Set at init to the allocation level; overwritten after
+ * world build by painter_tile_set_draw_level.
+ *
+ * paintgrid_level: the tile's level within the painter's grid; always the
+ * level its index names.
+ *
+ * mesh_level: which original cache level's terrain mesh this tile renders --
+ * provenance of geometry, not grid position: the bridge push-down keeps it,
+ * so a shifted tile still indexes the right world terrain mesh. On non-bridge
+ * columns it equals paintgrid_level.
+ *
+ * bridge_tile: the underpass tile's index (painter_coord_idx) for a surface
+ * tile with one, else -1.
+ */
+struct PaintersTileView
 {
-    uint16_t sx;
-    uint16_t sz;
-
-    int16_t wall_a;
-    int16_t wall_b;
-    int16_t wall_decor_a;
-    int16_t wall_decor_b;
-
-    int16_t ground_decor;
-
-    int16_t ground_object_bottom;
-    int16_t ground_object_middle;
-    int16_t ground_object_top;
-
-    int32_t bridge_tile;
-    int32_t scenery_head; /* pool index, or -1 */
-
-    // Contains directions for which tiles are waiting for us to draw.
-    // This is determined by locs that are larger than 1x1.
-    // E.g. If a table is 3x1, then the spans for each tile will be:
-    // (Assuming the table is going west-east direction)
-    // WEST SIDE
-    //     SPAN_FLAG_EAST,
-    //     SPAN_FLAG_EAST | SPAN_FLAG_WEST,
-    //     SPAN_FLAG_WEST
-    // EAST SIDE
-    //
-    // For a 2x2 table, the spans will be:
-    // WEST SIDE  <->  EAST SIDE
-    //     [SPAN_FLAG_EAST | SPAN_FLAG_SOUTH,    SPAN_FLAG_WEST | SPAN_FLAG_SOUTH]
-    //     [SPAN_FLAG_EAST | SPAN_FLAG_NORTH,    SPAN_FLAG_WEST | SPAN_FLAG_NORTH]
-    //
-    //
-    // As the underlays are drawn diagonally inwards from the corner, once each of the
-    // underlays is drawn, the loc on top is drawn.
-    // The spans are used to determine which tiles are waiting for us to draw.
-
-    /* Combined span flags for all scenery on this tile (see enum SpanFlag). */
-    uint8_t spans;
-
-    /*
-     * Which cache levels' terrain meshes this tile's ground pass emits, as a
-     * bitmask over levels 0..3. Normally just its own (1 << mesh_level);
-     * painter_tile_copyto carries the source's bit through the bridge shuffle
-     * so a shifted tile keeps emitting the mesh it came with.
-     *
-     * Zero is legal and means "emit nothing" — the world builder clears the
-     * bits of levels that decoded no terrain mesh, so a content-less level
-     * costs no command (the reference never queues such tiles at all).
-     *
-     * VIS_BELOW does NOT edit this set. The flag lowers visible_gte_level (the
-     * reference's renderLevel, class112.method4161) and nothing else — the
-     * mesh stays on its own level and pops in its own traversal slot, after
-     * the tile below fully retires. An earlier revision relocated the flagged
-     * mesh into the lower level's set, which drew it before the lower tile's
-     * walls — the reverse of the reference order.
-     */
-    uint8_t terrain_levels;
-
-    /*
-     * packed_meta layout (uint16_t):
-     *   bits 0-2:   visible_gte_level, 0-7
-     *   bits 3-5:   paintgrid_level, 0-7
-     *   bits 6-8:   mesh_level, 0-7
-     *   bits 9-15:  PaintersTileFlags
-     *
-     * visible_gte_level:
-     *   The tile is drawn when the UI's current view floor is >= this value. Literally the bit
-     *   tested in tile_excluded_by_bridge_or_draw_mask: (draw_mask & (1 << visible_gte_level)).
-     *   The "visible at or above" semantics come from the UI building cumulative draw_mask bits
-     *   (levels 0..current_floor). VisBelow (FLOFLAG_VIS_BELOW) can lower this below
-     *   paintgrid_level so a tile physically at paintgrid_level=2 is revealed when viewing level 1.
-     *   Set at init to the allocation level; overwritten after world build by
-     *   painter_tile_set_draw_level / RSCacheDat2A_MapFloorVisBelowDrawLevel. Not changed by
-     *   painter_tile_copyto.
-     *
-     * paintgrid_level:
-     *   The tile's level (0-3) within the painter's tile grid at (sx, sz). Used for array
-     *   indexing (painter_coord_idx, step_idx_up/down) and vertical neighbour stepping during the
-     *   paint wavefront. Reset to the destination level by painter_tile_copyto during bridge
-     *   push-down; on non-bridge columns equals the allocation slot and never changes after build.
-     *
-     * mesh_level:
-     *   Which original cache level's terrain mesh this tile renders — passed to push_command_terrain
-     *   and used by the renderer (world_tile_entity_at(x, z, mesh_level)). Provenance of geometry,
-     *   not current grid position: painter_tile_copyto deliberately does not reset it so shifted
-     *   tiles keep the source cache index. On non-bridge columns mesh_level equals paintgrid_level.
-     */
-    uint16_t packed_meta;
+    int sx;
+    int sz;
+    int wall_a;
+    int wall_b;
+    int wall_decor_a;
+    int wall_decor_b;
+    int ground_decor;
+    int ground_object_bottom;
+    int ground_object_middle;
+    int ground_object_top;
+    int scenery_head;
+    int bridge_tile;
+    unsigned spans;
+    unsigned terrain_levels;
+    int visible_gte_level;
+    int paintgrid_level;
+    int mesh_level;
+    unsigned flags;
 };
-
-#define PAINTERS_TILE_META_VISIBLE_GTE_LEVEL_MASK 0x7u
-#define PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT 3
-#define PAINTERS_TILE_META_PAINTGRID_LEVEL_MASK (0x7u << PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT)
-#define PAINTERS_TILE_META_MESH_LEVEL_SHIFT 6
-#define PAINTERS_TILE_META_MESH_LEVEL_MASK (0x7u << PAINTERS_TILE_META_MESH_LEVEL_SHIFT)
-#define PAINTERS_TILE_META_FLAGS_SHIFT 9
-
-static inline uint8_t
-painters_tile_get_visible_gte_level(const struct PaintersTile* t)
-{
-    return (uint8_t)(t->packed_meta & PAINTERS_TILE_META_VISIBLE_GTE_LEVEL_MASK);
-}
-
-static inline void
-painters_tile_set_visible_gte_level(
-    struct PaintersTile* t,
-    uint8_t v)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ~PAINTERS_TILE_META_VISIBLE_GTE_LEVEL_MASK) |
-                                (v & 7u));
-}
-
-static inline uint8_t
-painters_tile_get_paintgrid_level(const struct PaintersTile* t)
-{
-    return (uint8_t)((t->packed_meta & PAINTERS_TILE_META_PAINTGRID_LEVEL_MASK) >>
-                     PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT);
-}
-
-static inline void
-painters_tile_set_paintgrid_level(
-    struct PaintersTile* t,
-    uint8_t v)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ~PAINTERS_TILE_META_PAINTGRID_LEVEL_MASK) |
-                                ((uint16_t)(v & 7u) << PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT));
-}
-
-static inline uint8_t
-painters_tile_get_mesh_level(const struct PaintersTile* t)
-{
-    return (uint8_t)((t->packed_meta & PAINTERS_TILE_META_MESH_LEVEL_MASK) >>
-                     PAINTERS_TILE_META_MESH_LEVEL_SHIFT);
-}
-
-static inline void
-painters_tile_set_mesh_level(
-    struct PaintersTile* t,
-    uint8_t v)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ~PAINTERS_TILE_META_MESH_LEVEL_MASK) |
-                                ((uint16_t)(v & 7u) << PAINTERS_TILE_META_MESH_LEVEL_SHIFT));
-}
-
-static inline uint16_t
-painters_tile_get_flags(const struct PaintersTile* t)
-{
-    return (uint16_t)(t->packed_meta >> PAINTERS_TILE_META_FLAGS_SHIFT);
-}
-
-static inline void
-painters_tile_set_flags(
-    struct PaintersTile* t,
-    uint16_t f)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ((1u << PAINTERS_TILE_META_FLAGS_SHIFT) - 1u)) |
-                                (f << PAINTERS_TILE_META_FLAGS_SHIFT));
-}
-
-static inline void
-painters_tile_or_flags(
-    struct PaintersTile* t,
-    uint16_t f)
-{
-    painters_tile_set_flags(t, (uint16_t)(painters_tile_get_flags(t) | f));
-}
 
 enum PaintersElementKind
 {
@@ -245,14 +188,22 @@ enum PaintersSceneryFlags
     /**
      * Multi-tile loc that can host stacked scenery on its footprint. Undrawn
      * STACK_BASE elements block contained smaller locs (non-reference rule —
-     * see docs/painter_bucket_vs_world3d.md "Loc stacking").
+     * see docs/archive/2026-06/painter_bucket_vs_world3d.md "Loc stacking").
      */
     PNTR_SCENERY_STACK_BASE = 1 << 1,
+    /**
+     * Pseudo-loc standing in for a nested world view (a boat). `entity` is the
+     * *view id*, not a scene element: the painter never emits a model command
+     * for it. When the drain reaches it, it emits PNTR_CMD_BEGIN_WORLD, descends
+     * into that view's own painter, and emits PNTR_CMD_END_WORLD on the way out.
+     * @see painter_add_world_entity, painter_set_world_entity_view.
+     */
+    PNTR_SCENERY_WORLDENTITY = 1 << 2,
 };
 
 struct NormalScenery
 {
-    uint16_t entity;
+    uint32_t entity;
     /*
      * Tile footprint, 1..PAINTER_SCENERY_MAX_SIZE.
      *
@@ -262,7 +213,7 @@ struct NormalScenery
      * loc stops waiting on the ground of the tiles past the cut and emits
      * early. The ground beyond then paints over it - a strip of terrain lying
      * on top of a floor. The rs2012 QBD arena floor (12x18 and 20x7 pieces) is
-     * exactly that case; see docs/qbd_toridraw_streaks_debug.md.
+     * exactly that case; see docs/archive/2026-08/qbd_toridraw_streaks_debug.md.
      *
      * Full bytes land in what was padding, so the struct is the same size.
      */
@@ -276,7 +227,7 @@ struct NormalScenery
 
 struct GroundObject
 {
-    uint16_t entity;
+    uint32_t entity;
 };
 
 enum WallSide
@@ -293,7 +244,7 @@ enum WallSide
 
 struct Wall
 {
-    uint16_t entity;
+    uint32_t entity;
 
     uint8_t side;
 };
@@ -301,6 +252,12 @@ struct Wall
 struct GroundDecor
 {
     int entity;
+    /** Slot occupant this element displaced, or -1. Only a *dynamic* add
+     *  (painter_add_ground_decor_dynamic) ever displaces anything: a baked
+     *  static decor keeps the tile until painter_reset_to_static hands it
+     *  back, which is what this field is for. Static adds leave it -1 and it
+     *  is never read for them. */
+    int prev_slot;
 };
 
 enum ThroughWallFlags
@@ -313,7 +270,7 @@ enum ThroughWallFlags
 
 struct WallDecor
 {
-    uint16_t entity;
+    uint32_t entity;
 
     // For throughwall, this specifies which side is the "outside".
     // enum WallSide side;
@@ -366,6 +323,10 @@ enum PaintersCommandKind
     PNTR_CMD_TERRAIN,
     /** Occluded terrain: hit-tested for picking but not rasterized. */
     PNTR_CMD_TERRAIN_PICK_ONLY,
+    /** Descend into nested world view `_bf_entity` (0..PAINTER_MAX_WORLD_VIEWS-1). */
+    PNTR_CMD_BEGIN_WORLD,
+    /** Leave the nested world view `_bf_entity`; pairs with PNTR_CMD_BEGIN_WORLD. */
+    PNTR_CMD_END_WORLD,
 };
 
 // Want to pack into 64 bits.
@@ -395,7 +356,14 @@ struct PaintersElementCommand
         struct
         {
             uint32_t _bf_kind : 4;
-            uint32_t _bf_entity : 16;
+            /* The scene index and the element KIND, side by side rather
+             * than as one tagged id: a tagged id is 32 bits wide (the kind
+             * sits at bit 28) and would not fit beside _bf_kind here. 20 bits
+             * of index: TORIDRAW_SCENE_MAX_ELEMENTS is 131,072 (it was 16 for
+             * 65,536). painter_command_element_id() puts the two back
+             * together. */
+            uint32_t _bf_entity : 20;
+            uint32_t _bf_entity_kind : 4;
         } _entity;
 
         struct
@@ -406,6 +374,51 @@ struct PaintersElementCommand
             uint32_t _bf_terrain_y : 4;
         } _terrain;
     };
+    /**
+     * The scene element the command draws, resolved by the painter at emit
+     * time: the tagged id for PNTR_CMD_ELEMENT, the tile's mesh element for
+     * the two terrain kinds (from the painter's terrain_element table), -1
+     * for the markers and for a terrain tile with no mesh. Saves the frame a
+     * 2-3 dependent-load walk through the world's terrain entity pool per
+     * terrain command (TORIRS_FRAME_TERRAIN_ID).
+     */
+    int32_t _element_id;
+};
+
+/** The tagged element id a PNTR_CMD_ELEMENT command names. */
+static inline int
+painter_command_element_id(struct PaintersElementCommand const* cmd)
+{
+    return ElementId_Raw(ElementId_Make(
+        (enum ToriDraw_ElementKind)cmd->_entity._bf_entity_kind,
+        (int)cmd->_entity._bf_entity));
+}
+
+/** Registry bound of nested world views, matching WORLDVIEW_MAX (local
+ *  view slots; the deob's class61 table is a 16-bucket hash, not a bound).
+ *  Also the descent depth cap. At most 64: the bucket painter keeps one bit
+ *  per live view in a uint64_t. */
+#define PAINTER_MAX_WORLD_VIEWS 64
+
+/**
+ * One nested world view as the parent painter sees it: which painter to descend
+ * into, and where the camera sits once transformed into that view's tile space.
+ * Rebuilt every frame alongside the pseudo-locs.
+ *
+ * A view bound with painter_set_world_entity_element has no painter: the
+ * descent emits `element_id` alone between the view's two markers, and the
+ * frame still composes the view's transform around it.
+ */
+struct PainterWorldEntityView
+{
+    struct Painter* painter;
+    int camera_sx;
+    int camera_sz;
+    int camera_slevel;
+    int active;
+    /** Nonzero: draw `element_id` in place of painting `painter`. */
+    int element_only;
+    int element_id;
 };
 
 struct Painter;
@@ -499,9 +512,9 @@ struct PaintersCullSpanParams
     int screen_height;
     /** Mirror of ToriDraw_Camera's projection knobs, and they must be the SAME
      *  values the frame is drawn with — see the note at the focal computation
-     *  in painters_cullspan.u.c. proj_mode selects; see graphics/projection.h. */
-    int proj_mode;
-    int proj_scale;
+     *  in painters_cullspan.u.c. projection_mode selects; see graphics/projection.h. */
+    int projection_mode;
+    int projection_scale;
     int fov_rpi2048;
     int dz_min;
     int dz_max;
@@ -525,7 +538,7 @@ painters_cullspan_build(
  * project and sin_fn are required; both receive the same user pointer.
  *
  * camera_cot16 is the resolved projection multiplier the bake assumes (see
- * toridraw_proj_cot16). It used to be a bare 512 buried in the frustum test,
+ * toridraw_projection_cot16). It used to be a bare 512 buried in the frustum test,
  * which silently baked a scale-512 frustum no matter what the camera projected
  * with; pass what the frame will actually use. The bake is conservative
  * (padding + dilation), so it tolerates being slightly wide but not narrow. */
@@ -653,30 +666,36 @@ painter_free(
 int
 painter_max_levels(struct Painter* painter);
 
-struct PaintersTile*
-painter_tile_at(
-    struct Painter* painter, //
+void
+painter_tile_view(
+    struct Painter* painter,
     int sx,
     int sz,
-    int slevel);
+    int slevel,
+    struct PaintersTileView* out);
 
 struct PaintersElement*
 painter_element_at(
     struct Painter* painter, //
     int element);
 
+/**
+ * The LinkBelow push-down of one column (reference World.pushDown): every
+ * level's tile moves one level down (1 -> 0, 2 -> 1, 3 -> 2, its walls, decor
+ * and scenery chain with it), the old level-0 tile becomes the level-3
+ * underpass slot (PAINTERS_TILE_FLAG_BRIDGE), and the new level-0 tile links
+ * to it so its underpass draws first. paintgrid_level follows each tile to its
+ * new level; mesh_level stays the source's, so a shifted tile still draws the
+ * terrain mesh it came with.
+ */
 void
-painter_tile_set_bridge(
-    struct Painter* painter, //
+painter_tile_push_down_column(
+    struct Painter* painter,
     int sx,
-    int sz,
-    int slevel,
-    int bridge_tile_sx,
-    int bridge_tile_sz,
-    int bridge_tile_slevel);
+    int sz);
 
 /** Replace the set of cache-level terrain meshes this tile's ground pass emits.
- *  See PaintersTile::terrain_levels. `levels` is a bitmask over 0..3; 0 means
+ *  See PaintersTileView::terrain_levels. `levels` is a bitmask over 0..3; 0 means
  *  the tile emits no terrain at all. */
 void
 painter_tile_set_terrain_levels(
@@ -701,24 +720,6 @@ painter_tile_set_draw_level(
     int sz,
     int slevel,
     int draw_level);
-
-void
-painter_tile_set_grid_level(
-    struct Painter* painter, //
-    int sx,
-    int sz,
-    int slevel,
-    int grid_level);
-
-void
-painter_tile_copyto(
-    struct Painter* painter, //
-    int sx,
-    int sz,
-    int slevel,
-    int dest_sx,
-    int dest_sz,
-    int dest_slevel);
 
 int
 painter_add_normal_scenery(
@@ -747,6 +748,62 @@ painter_add_normal_scenery_ex(
 void
 painter_mark_static_count(struct Painter* painter);
 
+/**
+ * The world's terrain planes, read in place -- the painter keeps no copy of
+ * either:
+ *
+ *   terrain_element  the element id each terrain mesh draws with
+ *                    (World.terrain_element, indexed like the painter's tiles
+ *                    over sx, sz, mesh level; -1 where no mesh), stamped on
+ *                    terrain commands by the paint walk.
+ *   ground_heights   the heightmap's corner heights (heights_width x
+ *                    heights_height x levels), handed to the scene's
+ *                    occluders for their ground tests.
+ *
+ * Bound once per painter, before its first paint; the planes must outlive
+ * the painter (both are the scene's, and a scene swap moves them together).
+ */
+void
+painter_bind_terrain(
+    struct Painter* painter,
+    int32_t const* terrain_element,
+    int16_t const* ground_heights,
+    int heights_width,
+    int heights_height);
+
+int
+painter_terrain_element_at(
+    struct Painter* painter,
+    int sx,
+    int sz,
+    int slevel);
+
+/**
+ * The per-cycle dynamic pass, bracketed. Between the two, painter_add_normal_scenery(_ex),
+ * painter_add_world_entity, painter_add_wall and painter_add_ground_decor_dynamic are
+ * RECORDED rather than applied (they return -1). Commit compares the record
+ * with the previous cycle's: identical, and the static set untouched since,
+ * means the tiles already hold exactly what a rebuild would produce, so the
+ * tear-down (painter_reset_to_static) and the re-add are both skipped --
+ * all-or-nothing, so insertion-order ties are preserved. Otherwise it resets
+ * and replays the record in order. Returns 1 when it rebuilt, 0 when it
+ * skipped.
+ *
+ * TORIRS_PAINTER_DYN_SKIP=0 turns the journal off: begin is then
+ * painter_reset_to_static and the adds apply immediately, as they always did.
+ */
+void
+painter_dynamics_begin(struct Painter* painter);
+
+int
+painter_dynamics_commit(struct Painter* painter);
+
+/** Test hook: 1/0 forces the journal on/off for this painter, -1 follows the env knob. */
+void
+painter_set_dynamics_skip(
+    struct Painter* painter,
+    int enabled);
+
 /** Toggle suppression of the single-slot wall / wall_decor / ground_decor
  *  registrations. Set around a runtime loc spawn (WorldBuilder_ApplyLocChange)
  *  so reusing the build path doesn't assert on / clobber the baked static tile
@@ -763,6 +820,42 @@ painter_ground_decor_enabled(void);
 
 void
 painter_reset_to_static(struct Painter* painter);
+
+/** Which store refused an element (painter_refused_count). */
+enum PainterPool
+{
+    PAINTER_POOL_NONE = 0,
+    PAINTER_POOL_ELEMENTS,
+    PAINTER_POOL_SCENERY,
+    PAINTER_POOL_RECORDS,
+};
+
+/** The registrations the painter refused because a store was at its ceiling
+ *  (the static build's plus the last dynamic cycle's): those elements are not
+ *  drawn. 0 normally. `out_pool`, `out_used`, `out_limit` (each optional)
+ *  name the store that refused first, how full it is and its ceiling. An add
+ *  at a ceiling skips its element, counts it and links nothing; the client
+ *  log gets one "painter: ... full" line when the count changes. */
+int
+painter_refused_count(
+    struct Painter const* painter,
+    enum PainterPool* out_pool,
+    int* out_used,
+    int* out_limit);
+
+/** The store's name for a message: "element list", "scenery pool", "tile records". */
+const char*
+painter_pool_name(enum PainterPool pool);
+
+/** Lower the ceilings below the index type's (a test reaches the refusal
+ *  path with a few elements; 0 keeps a ceiling as it is). Never raises one
+ *  past what the index type can name. */
+void
+painter_set_limits(
+    struct Painter* painter,
+    int max_elements,
+    int max_scenery_nodes,
+    int max_records);
 
 #define WALL_A 0
 #define WALL_B 1
@@ -802,6 +895,20 @@ painter_release_scenery(
     int slevel,
     int entity);
 
+/** The decoration counterpart: clear `(sx, sz, slevel)`'s baked wall decor
+ *  and ground decor slots that render `entity`. Same reason as
+ *  painter_release_scenery -- a slot left naming a freed scene element draws
+ *  whichever loc that id is handed to next, wherever it stands, on the level
+ *  of THIS tile (the editor's level row then shows another level's loc). The
+ *  baked ground decor is unlinked even from under this frame's dynamic ones. */
+void
+painter_release_decor(
+    struct Painter* painter,
+    int sx,
+    int sz,
+    int slevel,
+    int entity);
+
 int
 painter_add_wall(
     struct Painter* painter, //
@@ -832,6 +939,30 @@ painter_add_ground_decor(
     int slevel,
     int entity);
 
+/** Ground decor for a loc spawned at RUNTIME (a zone LOC_ADD_CHANGE), which
+ *  world_cycle re-registers every frame after painter_reset_to_static has
+ *  truncated the previous frame's copy.
+ *
+ *  Two differences from painter_add_ground_decor, both from that lifetime: it
+ *  claims an occupied tile slot instead of asserting on one (a spawn can land
+ *  on a tile that baked its own floor decor), and it records what it displaced
+ *  so the reset can put it back.
+ *
+ *  Registering these as ordinary scenery -- which is what the per-frame pass
+ *  did before this existed -- is not just a category error. Ground decor is
+ *  emitted in a tile's BASE step, which is ahead of every scenery element whose
+ *  footprint covers that tile; scenery is emitted after the base step and is
+ *  ordered against the other scenery on the tile. So a puddle spawned under a
+ *  big NPC drew *over* the NPC whenever its own tile sorted nearer than the
+ *  NPC's anchor (Xarpus' acid). As decor it is underneath by construction. */
+int
+painter_add_ground_decor_dynamic(
+    struct Painter* painter, //
+    int sx,
+    int sz,
+    int slevel,
+    int entity);
+
 #define GROUND_OBJECT_BOTTOM 0
 #define GROUND_OBJECT_MIDDLE 1
 #define GROUND_OBJECT_TOP 2
@@ -841,7 +972,7 @@ painter_add_ground_decor(
  *
  * Production obj stacks go through painter_add_normal_scenery_ex with
  * PNTR_SCENERY_RAISED when lifted onto a raiseobject loc — see
- * docs/painter_bucket_vs_world3d.md "Loc stacking". This API remains for the
+ * docs/archive/2026-06/painter_bucket_vs_world3d.md "Loc stacking". This API remains for the
  * painter fuzzer and for flat (height==0) piles; middle/top are unused.
  */
 int
@@ -862,6 +993,10 @@ struct PaintersBuffer
 
 struct PaintersBuffer*
 painter_buffer_new();
+
+/** Frees a buffer from painter_buffer_new and its commands. NULL ok. */
+void
+painter_buffer_free(struct PaintersBuffer* buffer);
 
 int
 painter_paint(
@@ -899,6 +1034,78 @@ painter_paint4_1(
     int camera_sz,
     int camera_slevel);
 
+/**
+ * Bind view `view_id`'s painter and its view-space camera onto `painter`, so
+ * the bucket drain can descend into it when it reaches that view's pseudo-loc.
+ * Cleared wholesale by painter_clear_world_entity_views; both are per-frame.
+ */
+void
+painter_set_world_entity_view(
+    struct Painter* painter,
+    int view_id,
+    struct Painter* view_painter,
+    int camera_sx,
+    int camera_sz,
+    int camera_slevel);
+
+/**
+ * Bind view `view_id` as ONE scene element rather than a painter: when the
+ * drain reaches the view's pseudo-loc it emits BEGIN_WORLD, `element_id`,
+ * END_WORLD, and walks none of the view's tiles. A flattened sailing hull
+ * drawn as a prebuilt outline (render/wev_flat_outline.c) is bound this way.
+ * Cleared with the other bindings by painter_clear_world_entity_views.
+ */
+void
+painter_set_world_entity_element(
+    struct Painter* painter,
+    int view_id,
+    int element_id);
+
+void
+painter_clear_world_entity_views(struct Painter* painter);
+
+/**
+ * Register the per-frame pseudo-loc that carries nested view `view_id` in this
+ * painter's draw order. Transient exactly like every other dynamic: the next
+ * painter_reset_to_static drops it.
+ *
+ * `sx`/`sz` are the MIN corner of the footprint and `size_x`/`size_z` its tile
+ * extent — not the entity's centre. The footprint is the axis-aligned bound of
+ * the hull ROTATED by its current heading, so it changes shape as the boat
+ * turns and the caller must recompute it every frame (@see Wev_FootprintTiles).
+ * A fixed 1x1 under-covers: the drain wakes only the tiles inside this
+ * rectangle and sorts neighbouring locs against its extent, so a long hull
+ * pinned to one tile lets scenery beside it sort in front.
+ */
+int
+painter_add_world_entity(
+    struct Painter* painter,
+    int level,
+    int sx,
+    int sz,
+    int view_id,
+    int model_height,
+    int size_x,
+    int size_z);
+
+/*
+ * The paint walk's census, always on: walks this frame, walks whose inputs
+ * (camera tile and level, cull span, draw distance, level mask) were the
+ * previous walk's -- what a cached walk would hit -- tiles popped, commands
+ * emitted and how many of those were entities rather than static scenery.
+ * A renderer that prints frame statistics reads and clears it; every other
+ * renderer lets it run for the life of the process, hence 64-bit.
+ */
+struct TorirsPaintCensus
+{
+    uint64_t walks;
+    uint64_t same_inputs;
+    uint64_t pops;
+    uint64_t commands;
+    uint64_t entity_commands;
+};
+extern struct TorirsPaintCensus g_torirs_paint_census;
+
 int
 painter_paint_bucket(
     struct Painter* painter, //
@@ -926,18 +1133,88 @@ painter_paint_world3d(
     int camera_sz,
     int camera_slevel);
 
-/**
- * Draw-order telemetry (TORIRS_WEDGELOG=<path>). Records the eye and viewport the
- * caller is about to paint with so the log header can be compared against the
- * instrumented official client's `#path` line. No-op unless the env var is set;
- * never reads or writes painter/render state.
+/* ---- a few zones built again ---------------------------------------------- */
+
+/* Scene elements, by index: 1, it is one of them. */
+struct PainterPatchSet
+{
+    uint8_t const* has;
+    int count;
+};
+
+/*
+ * A window round an edit was built again (`from`, its painter, whose elements are of
+ * the same scene), and stands at (`dx`, `dz`) tiles in `to`'s. The static elements
+ * `gone` leave `to`, the static elements `come` of `from` take their places, and the
+ * tiles of the zones marked in `zones` (8 x 8 tiles; x + z * `from`'s zones a side)
+ * get their levels. No footprint of either reaches out of `from`. What a cycle had
+ * registered in `to` is dropped, as at the next cycle's begin.
  */
 void
-painter_wedgelog_set_eye(
-    int eye_x,
-    int eye_y,
-    int eye_z,
-    int viewport_w,
-    int viewport_h);
+painter_patch(
+    struct Painter* to,
+    struct Painter const* from,
+    int dx,
+    int dz,
+    uint8_t const* zones,
+    struct PainterPatchSet gone,
+    struct PainterPatchSet come);
+
+/* ---- a built scene's painter as bytes (world/world_wire.h) -------------- */
+
+struct ToriDraw_WireOut;
+struct ToriDraw_WireIn;
+
+/* The static set a finished build left, occluders included. */
+void
+painter_wire_put(
+    struct ToriDraw_WireOut* out,
+    struct Painter const* painter);
+
+/*
+ * The reader, some units at a time: Begin looks over the stream and copies
+ * nothing, and its bytes stay to the end. Into `painter`, a fresh one for the
+ * same window; every scene element id it names is the map's.
+ */
+enum PainterWireSection
+{
+    PAINTER_WIRE_HEAD = 0,
+    PAINTER_WIRE_CELLS,
+    PAINTER_WIRE_CONTENTS,
+    PAINTER_WIRE_NODES,
+    PAINTER_WIRE_ELEMENTS,
+    PAINTER_WIRE_PAINTS,
+    PAINTER_WIRE_OCCLUDERS,
+    PAINTER_WIRE_SECTIONS
+};
+
+struct PainterWireReader
+{
+    struct ToriDraw_WireSection sections[PAINTER_WIRE_SECTIONS];
+    struct ToriDraw_WireCursor cursor;
+    int head[16];
+    size_t occluder_bytes;
+};
+
+void
+PainterWireReader_Begin(
+    struct PainterWireReader* self,
+    struct ToriDraw_WireIn* in);
+
+uint32_t
+PainterWireReader_Units(struct PainterWireReader const* self);
+
+void
+PainterWireReader_Read(
+    struct PainterWireReader* self,
+    struct Painter* painter,
+    struct ToriDraw_WireMap const* map,
+    uint32_t units);
+
+/* All of it is read. */
+void
+PainterWireReader_End(
+    struct PainterWireReader const* self,
+    struct Painter* painter);
 
 #endif

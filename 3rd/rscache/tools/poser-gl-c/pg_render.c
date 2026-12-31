@@ -1,4 +1,5 @@
 #include "pg_render.h"
+#include <assert.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -511,6 +512,7 @@ pg_upload_entity_model(
 
     if( !reuse )
         pg_gl_model_free(out);
+    /* null-sentinel: NULL: nothing loaded */
     if( !def || def->face_count <= 0 )
     {
         pg_gl_model_free(out);
@@ -859,7 +861,8 @@ pg_render_entity(
     float scale,
     int shading_type)
 {
-    if( !model || !model->vao || model->vertex_count <= 0 )
+    assert(model);
+    if( !model->vao || model->vertex_count <= 0 )
         return;
     /* Culling is scoped to the entity: the grid, the joint quads and the gizmos
      * are drawn from both sides and would vanish under it. */

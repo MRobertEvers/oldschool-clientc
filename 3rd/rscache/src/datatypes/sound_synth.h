@@ -33,7 +33,7 @@
  * The tone record grew a trailing SynthFilter (+ its envelope) when the sound
  * engine was rewritten. Measured over the corpus by exact consumption of whole
  * archives — the gate is not guesswork, but the two flavours are
- * indistinguishable byte-by-byte, so it has to come from the stated profile:
+ * indistinguishable byte-by-byte, so it has to come from the revision:
  *
  *   no filter — rs2/dat1 254 (cache254, cache254.lostcity, rs254_zuk,
  *               rs254_steeltitan): 150520/150520 and 185747/185747 bytes
@@ -43,9 +43,15 @@
  *               dat2 cache: osrs 184/230/239, rs2 634/643. Parsing without a
  *               filter desyncs immediately.
  *
- * No cache in the corpus sits between 254 and 377, so the exact RS2 revision
- * that introduced the filter is unmeasured; RSCache_SoundCodecVersion states
- * the boundary at 377 and test_sound.c fails loudly if a cache disagrees.
+ * The filter and the mixer rewrite are NOT the same boundary. rs2/dat1 289
+ * (the LostCity 289 server's sounds.dat, 277355 bytes; all 975 of its .synth
+ * records) already carries the filter, yet its client still mixes the WAVE
+ * way (webclient JagFX.ts). So the record form (synth_v2) starts at 289 and
+ * the mixer (synth_mix_v2) at 377: independent slots in each revision table,
+ * src/forms/sound/sound_slots.h. Parsing 289
+ * without the filter stopped at a spurious 65535 after 98124 bytes, and every
+ * effect it kept was misframed. Nothing between 254 and 289, or between 289
+ * and 377, is measured.
  *
  * ## What is not decoded here
  *
@@ -56,21 +62,17 @@
  * them instead of decoding noise.
  */
 
-/** Tone records carry a trailing filter + filter envelope. */
-#define RSCACHE_SOUND_HAS_FILTER 0x1
+struct RSCache_SoundSlots;
 
-/** dat1 up to 254: no filter. Reference Tone (Client-TS sound/Tone.ts). */
-#define RSCACHE_CODEC_SOUND_WAVE 1
-/** dat1 377 and every dat2: filter present. Reference SynthInstrument (rt4). */
-#define RSCACHE_CODEC_SOUND_SYNTH 2
-
-/** Which sound codec this cache uses. */
-int
-RSCache_SoundCodecVersion(const struct RSCache* cache);
-
-/** Decode flags for this cache, derived from the codec version. */
-int
-RSCache_SoundFlags(const struct RSCache* cache);
+/**
+ * The sound forms that apply to `cache` (src/forms/sound/sound_slots.h): its
+ * revision table's `.sound` slots. A profile without a revision table (or
+ * whose identity no longer matches it) is a contract violation and asserts in
+ * RSCache_ProfileRev; build it with RSCache_ProfileForIdentity /
+ * RSCache_ProfileByName. Never NULL.
+ */
+const struct RSCache_SoundSlots*
+RSCache_SoundSlotsFor(const struct RSCache* cache);
 
 /** Tones per effect (reference SoundTone[10] / SynthInstrument[10]). */
 #define RSCACHE_SOUND_TONES 10
@@ -274,7 +276,7 @@ RSCache_SoundEffectEncode(
 uint32_t
 RSCache_SoundEffectEncodeBound(const struct RSCache_SoundEffect* effect);
 
-/** Encode a whole bank back to `sounds.dat` bytes (ids ascending, 65535 tail). */
+/** Encode a whole bank back to `sounds.dat` bytes (ids in `order`, 65535 tail). */
 uint32_t
 RSCache_SoundBankEncode(
     const struct RSCache* cache,

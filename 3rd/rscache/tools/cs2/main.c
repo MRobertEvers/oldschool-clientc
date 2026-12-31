@@ -31,6 +31,7 @@
 
 #include <errno.h>
 #include <stdbool.h>
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,7 +60,7 @@ struct script_store
     int clientscript_table;
     bool have_cache;
 
-    int trailer_flags;
+    const struct RSCache_ClientScriptForm* trailer_form;
 
     struct script_entry* entries;
     int count;
@@ -137,8 +138,8 @@ store_load(void* user, int script_id)
         entry->bytes = read_file(path, &entry->byte_count);
         if( !entry->bytes )
             return NULL;
-        entry->script = RSCache_ClientScriptNewFromDecodeFlags(
-            script_id, entry->bytes, entry->byte_count, store->trailer_flags);
+        entry->script = RSCache_ClientScriptNewFromDecodeForm(
+            script_id, entry->bytes, entry->byte_count, store->trailer_form, false);
     }
     else if( store->have_cache )
     {
@@ -147,7 +148,7 @@ store_load(void* user, int script_id)
         if( !archive )
             return NULL;
         entry->script =
-            RSCache_ClientScriptNewFromArchive(archive, script_id, store->trailer_flags);
+            RSCache_ClientScriptNewFromArchive(archive, script_id, store->trailer_form, false);
         /* Keep the payload, as raw mode does. `roundtrip` compares the compiled
          * bytes against these, and in cache mode there were none to compare
          * against — so it reported "0 same-length, 0 exact" for every cache and
@@ -312,6 +313,31 @@ list_cache_ids(struct script_store* store, int* out_count)
     return ids;
 }
 
+/**
+ * Seed the long-var name tables from every script in the store: a varc read
+ * with 51/52 or a varp with 64/65 is a long one (RSCache_CS2_NamesSeedLongVars).
+ */
+static void
+seed_long_vars(struct script_store* store, struct RSCache_CS2_Names* names)
+{
+    /* `compile --src` alone has no scripts to read the uses from. */
+    if( !store->have_cache && !store->raw_directory )
+        return;
+    int count = 0;
+    int* ids = store->have_cache ? list_cache_ids(store, &count)
+                                 : list_raw_ids(store->raw_directory, &count);
+    if( !ids )
+        return;
+    const struct RSCache_CS2_Script** scripts =
+        (const struct RSCache_CS2_Script**)calloc((size_t)(count > 0 ? count : 1), sizeof(*scripts));
+    assert(scripts);
+    for( int i = 0; i < count; i++ )
+        scripts[i] = store_load(store, ids[i]);
+    RSCache_CS2_NamesSeedLongVars(names, scripts, count);
+    free(scripts);
+    free(ids);
+}
+
 /* -------------------------------------------------------------------------
  * Commands
  * ---------------------------------------------------------------------- */
@@ -322,6 +348,8 @@ struct options
     const char* cache_directory;
     const char* raw_directory;
     const char* names_directory;
+    /** `--settings`: a decompile settings file (`[trigger]` pins). */
+    const char* settings_path;
     const char* source_path;
     const char* out_directory;
     const char* revision_name;
@@ -330,6 +358,10 @@ struct options
      * is a bytecode difference, and the only way to read one is to disassemble
      * both sides — which `--raw` mode already does, given the bytes. */
     const char* dump_directory;
+    /* `decompile --emit ast-json` writes the structured syntax tree instead of
+     * source text. Same pipeline, same failures; a different back end reads it.
+     * The default stays `cs2` because that is what a content tree holds. */
+    bool emit_json;
     bool quiet;
     int* ids;
     int id_count;
@@ -341,11 +373,13 @@ usage(void)
     fprintf(
         stderr,
         "usage:\n"
-        "  cs2 decompile (--cache DIR | --raw DIR) [--names DIR] [--out DIR] [id ...]\n"
+        "  cs2 decompile (--cache DIR | --raw DIR) [--names DIR] [--settings FILE] [--out DIR]\n"
+        "                [--emit (cs2|ast-json)] [id ...]\n"
         "  cs2 compile   --src (DIR|FILE) [--raw DIR] [--names DIR] [--out DIR] [id ...]\n"
         "  cs2 roundtrip (--cache DIR | --raw DIR) [--names DIR] [--dump DIR] [id ...]\n"
         "  cs2 codec     (--cache DIR | --raw DIR) [--dump DIR] [id ...]\n"
         "  cs2 disassemble (--cache DIR | --raw DIR) id ...\n"
+        "  cs2 callgraph   (--cache DIR | --raw DIR) [id ...]\n"
         "  cs2 infer-arity (--cache DIR | --raw DIR) [--names DIR] [id ...]\n");
 }
 
@@ -383,8 +417,10 @@ dump_side(const char* directory, const char* side, int id, const uint8_t* bytes,
 {
     char path[2048];
 
-    if( !directory || !bytes || length <= 0 )
+    if( length <= 0 )
         return;
+    assert(directory);
+    assert(bytes);
 
     tool_mkdir(directory);
     snprintf(path, sizeof(path), "%s/%s", directory, side);
@@ -436,8 +472,8 @@ run_codec(struct options* options, struct script_store* store, int* ids, int id_
         uint32_t bound = RSCache_ClientScriptEncodeBound(entry->script);
         uint8_t* bytes = (uint8_t*)malloc(bound);
         uint32_t written =
-            bytes ? RSCache_ClientScriptEncodeFlags(entry->script, store->trailer_flags, bytes,
-                                                    bound)
+            bytes ? RSCache_ClientScriptEncodeForm(entry->script, store->trailer_form, bytes,
+                                                   bound)
                   : 0;
         if( !written )
         {
@@ -479,6 +515,48 @@ run_codec(struct options* options, struct script_store* store, int* ids, int id_
     return 0;
 }
 
+/*
+ * Pin every script's header trigger before decompiling any of them: the settings
+ * file first (it wins), then a scan of how the whole store calls each script —
+ * the whole store, not just the ids asked for, because a script's callers can be
+ * anywhere. Returns false when the settings file is malformed.
+ */
+static bool
+pin_script_triggers(
+    struct options* options,
+    struct script_store* store,
+    const struct RSCache_CS2_DecompileOptions* decompile_options,
+    struct RSCache_CS2_Names* names)
+{
+    if( options->settings_path )
+    {
+        char error[512] = "";
+        int loaded = RSCache_CS2_NamesLoadDecompileSettings(
+            names, options->settings_path, error, (int)sizeof(error));
+        if( loaded < 0 )
+        {
+            fprintf(stderr, "%s\n", error);
+            return false;
+        }
+        fprintf(stderr, "settings: %d trigger pin(s) from %s\n", loaded, options->settings_path);
+    }
+
+    int all_count = 0;
+    int* all_ids = store->raw_directory ? list_raw_ids(store->raw_directory, &all_count)
+                   : store->have_cache  ? list_cache_ids(store, &all_count)
+                                        : NULL;
+    if( all_ids )
+    {
+        int both = 0;
+        int pinned =
+            RSCache_CS2_ScanCallTriggers(all_ids, all_count, decompile_options, names, &both);
+        fprintf(stderr, "call scan: %d script trigger(s) pinned from %d scripts (%d called and bound)\n",
+                pinned, all_count, both);
+        free(all_ids);
+    }
+    return true;
+}
+
 static int
 run_decompile(struct options* options, struct script_store* store, int* ids, int id_count)
 {
@@ -488,6 +566,7 @@ run_decompile(struct options* options, struct script_store* store, int* ids, int
         RSCache_CS2_NamesLoadDirectory(&names, options->names_directory);
     if( store->have_cache )
         load_param_types_from_cache(store, &names);
+    seed_long_vars(store, &names);
     struct ToolDbColumns* db_columns = store->have_cache ? tool_db_columns_load(store->disk) : NULL;
 
     struct param_source param_source = { &names };
@@ -504,6 +583,12 @@ run_decompile(struct options* options, struct script_store* store, int* ids, int
     /* CLI listings are intended to compile back byte-for-byte. */
     decompile_options.lossless = true;
 
+    if( !pin_script_triggers(options, store, &decompile_options, &names) )
+    {
+        RSCache_CS2_NamesFree(&names);
+        return 2;
+    }
+
     if( options->out_directory )
         tool_mkdir(options->out_directory);
 
@@ -519,8 +604,12 @@ run_decompile(struct options* options, struct script_store* store, int* ids, int
             fprintf(stderr, "script %d\n", ids[i]);
         char error[512] = { 0 };
         char* name = NULL;
-        char* source = RSCache_CS2_Decompile(ids[i], &decompile_options, &name, error,
-                                             (int)sizeof(error));
+        char* source =
+            options->emit_json
+                ? RSCache_CS2_DecompileJson(ids[i], &decompile_options, &name, error,
+                                            (int)sizeof(error))
+                : RSCache_CS2_Decompile(ids[i], &decompile_options, &name, error,
+                                        (int)sizeof(error));
         if( !source )
         {
             failed++;
@@ -535,7 +624,8 @@ run_decompile(struct options* options, struct script_store* store, int* ids, int
             char file_name[600];
             char path[2048];
             name_to_file(name ? name : "script", file_name, (int)sizeof(file_name));
-            snprintf(path, sizeof(path), "%s/%s.cs2", options->out_directory, file_name);
+            snprintf(path, sizeof(path), "%s/%s%s", options->out_directory, file_name,
+                     options->emit_json ? ".json" : ".cs2");
             if( !write_file(path, source, strlen(source)) )
                 fprintf(stderr, "could not write %s\n", path);
         }
@@ -559,6 +649,26 @@ run_decompile(struct options* options, struct script_store* store, int* ids, int
  * Output file names are the script id, matching the layout `--raw` reads, so a
  * compile can be fed straight back to a decompile.
  */
+/* Declared parameter types per script id, read off the source headers the
+ * batch is compiling — what `~call` arguments are typed against. */
+#define HEADER_PARAMS_MAX_ID 65536
+struct header_params
+{
+    int count;
+    enum RSCache_CS2_Type types[64];
+};
+
+static int
+header_params_load(void* user, int script_id, enum RSCache_CS2_Type* out, int capacity)
+{
+    struct header_params** table = user;
+    if( script_id < 0 || script_id >= HEADER_PARAMS_MAX_ID || !table[script_id] )
+        return -1;
+    int count = table[script_id]->count < capacity ? table[script_id]->count : capacity;
+    memcpy(out, table[script_id]->types, (size_t)count * sizeof(out[0]));
+    return count;
+}
+
 static int
 run_compile(struct options* options, struct script_store* store, int* ids, int id_count)
 {
@@ -571,6 +681,7 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
         RSCache_CS2_NamesLoadDirectory(&names, options->names_directory);
     if( store->have_cache )
         load_param_types_from_cache(store, &names);
+    seed_long_vars(store, &names);
 
     struct ToolDbColumns* db_columns = store->have_cache ? tool_db_columns_load(store->disk) : NULL;
 
@@ -584,6 +695,15 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
     compile_options.db_columns.user = db_columns;
     compile_options.db_columns.load = tool_db_columns_lookup;
     compile_options.names = &names;
+    struct header_params** header_params = calloc(HEADER_PARAMS_MAX_ID, sizeof(*header_params));
+    assert(header_params);
+    /* CS2_UNTYPED_CALLS=1 compiles `~call` arguments untyped, as before the
+     * header types were read — for measuring what the typing changes. */
+    if( !getenv("CS2_UNTYPED_CALLS") )
+    {
+        compile_options.script_params.user = header_params;
+        compile_options.script_params.load = header_params_load;
+    }
 
     if( !options->source_path )
     {
@@ -595,7 +715,7 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
     if( options->out_directory )
         tool_mkdir(options->out_directory);
 
-    /* cachepack already seeds this table from pack/12_clientscripts.pack plus
+    /* cachepack already seeds this table from pack/<rev>/12_clientscripts.pack plus
      * each source header. The standalone compiler used by the zero-failure
      * gate did not, so a newly authored clientscript could compile its body
      * but could not name itself (or another new script) in a transmit hook.
@@ -642,6 +762,19 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
             header = newline + 1;
         }
         const char* close = *header == '[' ? strchr(header, ']') : NULL;
+        if( script_id >= 0 && script_id < HEADER_PARAMS_MAX_ID && close )
+        {
+            struct header_params* params = calloc(1, sizeof(*params));
+            assert(params);
+            params->count = RSCache_CS2_HeaderParamTypes((const char*)seed_text, params->types, 64);
+            if( params->count < 0 )
+                free(params);
+            else
+            {
+                free(header_params[script_id]);
+                header_params[script_id] = params;
+            }
+        }
         if( script_id >= 0 && close )
         {
             size_t header_length = (size_t)(close - header + 1);
@@ -689,8 +822,8 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
         uint32_t bound = RSCache_ClientScriptEncodeBound(&script);
         uint8_t* encoded = (uint8_t*)malloc(bound);
         uint32_t written =
-            encoded ? RSCache_ClientScriptEncodeFlags(&script, store->trailer_flags, encoded,
-                                                      bound)
+            encoded ? RSCache_ClientScriptEncodeForm(&script, store->trailer_form, encoded,
+                                                     bound)
                     : 0;
         if( written && options->out_directory )
         {
@@ -712,6 +845,9 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
     fprintf(stderr, "compiled %d, failed %d\n", ok, failed);
     tool_db_columns_free(db_columns);
     RSCache_CS2_NamesFree(&names);
+    for( int id = 0; id < HEADER_PARAMS_MAX_ID; id++ )
+        free(header_params[id]);
+    free(header_params);
     return failed == 0 ? 0 : 1;
 }
 
@@ -850,6 +986,7 @@ run_infer(struct options* options, struct script_store* store, int* ids, int id_
         RSCache_CS2_NamesLoadDirectory(&names, options->names_directory);
     if( store->have_cache )
         load_param_types_from_cache(store, &names);
+    seed_long_vars(store, &names);
     struct ToolDbColumns* db_columns = store->have_cache ? tool_db_columns_load(store->disk) : NULL;
 
     struct param_source param_source = { &names };
@@ -1216,6 +1353,30 @@ run_infer(struct options* options, struct script_store* store, int* ids, int id_
  * the only way to do it before this mode existed.
  */
 static int
+run_callgraph(struct script_store* store, int* ids, int id_count)
+{
+    int missing = 0;
+    for( int i = 0; i < id_count; i++ )
+    {
+        struct RSCache_CS2_Script const* script = store_load(store, ids[i]);
+        if( !script )
+        {
+            fprintf(stderr, "callgraph: missing script %d\n", ids[i]);
+            missing++;
+            continue;
+        }
+        printf("script\t%d\t%d\t%d\t%d\n", script->script_id,
+               script->int_argument_count, script->string_argument_count, script->long_argument_count);
+        for( int pc = 0; pc < script->op_count; pc++ )
+            if( script->opcodes[pc] == 40 ) /* GOSUB_WITH_PARAMS */
+                printf("call\t%d\t%d\t%d\n", script->script_id, pc, script->int_operands[pc]);
+            else if( script->opcodes[pc] == 0 ) /* includes statically bound hook IDs */
+                printf("constant\t%d\t%d\t%d\n", script->script_id, pc, script->int_operands[pc]);
+    }
+    return missing ? 1 : 0;
+}
+
+static int
 run_disassemble(struct options* options, struct script_store* store, int* ids, int id_count)
 {
     (void)options;
@@ -1399,6 +1560,7 @@ run_roundtrip(struct options* options, struct script_store* store, int* ids, int
         RSCache_CS2_NamesLoadDirectory(&names, options->names_directory);
     if( store->have_cache )
         load_param_types_from_cache(store, &names);
+    seed_long_vars(store, &names);
     struct ToolDbColumns* db_columns = store->have_cache ? tool_db_columns_load(store->disk) : NULL;
 
     struct param_source param_source = { &names };
@@ -1456,8 +1618,8 @@ run_roundtrip(struct options* options, struct script_store* store, int* ids, int
         uint32_t bound = RSCache_ClientScriptEncodeBound(&rebuilt);
         uint8_t* encoded = (uint8_t*)malloc(bound);
         uint32_t written =
-            encoded ? RSCache_ClientScriptEncodeFlags(&rebuilt, store->trailer_flags, encoded,
-                                                      bound)
+            encoded ? RSCache_ClientScriptEncodeForm(&rebuilt, store->trailer_form, encoded,
+                                                     bound)
                     : 0;
 
         struct script_entry* entry = store_find(store, ids[i]);
@@ -1531,12 +1693,27 @@ main(int argc, char** argv)
             options.raw_directory = argv[++i];
         else if( strcmp(argv[i], "--names") == 0 && i + 1 < argc )
             options.names_directory = argv[++i];
+        else if( strcmp(argv[i], "--settings") == 0 && i + 1 < argc )
+            options.settings_path = argv[++i];
         else if( strcmp(argv[i], "--src") == 0 && i + 1 < argc )
             options.source_path = argv[++i];
         else if( strcmp(argv[i], "--out") == 0 && i + 1 < argc )
             options.out_directory = argv[++i];
         else if( strcmp(argv[i], "--dump") == 0 && i + 1 < argc )
             options.dump_directory = argv[++i];
+        else if( strcmp(argv[i], "--emit") == 0 && i + 1 < argc )
+        {
+            const char* emit = argv[++i];
+            if( strcmp(emit, "ast-json") == 0 )
+            {
+                options.emit_json = true;
+            }
+            else if( strcmp(emit, "cs2") != 0 )
+            {
+                fprintf(stderr, "unknown --emit '%s' (want cs2 or ast-json)\n", emit);
+                return 2;
+            }
+        }
         else if( strcmp(argv[i], "--rev") == 0 && i + 1 < argc )
             options.revision_name = argv[++i];
         else if( strcmp(argv[i], "--override") == 0 && i + 1 < argc )
@@ -1623,7 +1800,7 @@ main(int argc, char** argv)
             return 1;
         }
         store.have_cache = true;
-        store.trailer_flags = RSCache_ClientScriptFlags(&store.profile);
+        store.trailer_form = RSCache_ClientScriptProfileForm(&store.profile);
     }
     else if( options.revision_name )
     {
@@ -1638,14 +1815,14 @@ main(int argc, char** argv)
             free(explicit_ids);
             return 1;
         }
-        store.trailer_flags = RSCache_ClientScriptFlags(&store.profile);
+        store.trailer_form = RSCache_ClientScriptProfileForm(&store.profile);
     }
     else
     {
         /* A bare script dump carries no revision, so the trailer width cannot
-         * be resolved from a profile. Legacy is what the library defaults to
-         * for an unidentified cache, and the decoder validates the footer, so a
-         * wrong guess fails cleanly rather than misparsing.
+         * be resolved from a profile. Legacy (clientscript_v1) is the older
+         * trailer, and the decoder validates the footer, so a wrong guess
+         * fails cleanly rather than misparsing.
          *
          * `--rev` alongside `--raw` says which cache the dump came out of, and
          * that is not a guess. Without it, disassembling a dump taken from an
@@ -1655,10 +1832,14 @@ main(int argc, char** argv)
          * the era the tool targets. */
         if( options.revision_name &&
             tool_resolve_profile(options.revision_name, NULL, NULL, NULL, NULL, &store.profile) )
-            store.trailer_flags = RSCache_ClientScriptFlags(&store.profile);
+            store.trailer_form = RSCache_ClientScriptProfileForm(&store.profile);
         else
-            store.trailer_flags = RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY;
+            store.trailer_form = &clientscript_v1;
     }
+    /* The command table is the tree's era; an older cache gets its own shapes.
+     * Only once a revision is named — a bare dump's zeroed profile is not one. */
+    if( options.revision_name )
+        RSCache_CS2_CommandApplyProfile(&store.profile);
 
     int* ids = options.ids;
     int id_count = options.id_count;
@@ -1694,6 +1875,8 @@ main(int argc, char** argv)
         status = run_codec(&options, &store, ids, id_count);
     else if( strcmp(options.mode, "disassemble") == 0 )
         status = run_disassemble(&options, &store, ids, id_count);
+    else if( strcmp(options.mode, "callgraph") == 0 )
+        status = run_callgraph(&store, ids, id_count);
     else
     {
         usage();

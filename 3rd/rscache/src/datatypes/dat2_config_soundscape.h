@@ -14,7 +14,7 @@
  * than treating it as a sound-effect id:
  *
  *     boolean fade = g1() == 1;
- *     int id       = g2();
+ *     int id       = g2_12();
  *     class410 s   = load(configArchive, group 15, file id);   // this record
  *     player.set(s, fade, <ambient volume setting>);
  *

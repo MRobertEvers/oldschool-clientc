@@ -1,5 +1,6 @@
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "telemetry/telemetry.h"
+#include "task/asyncio.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
@@ -10,7 +11,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
+/*
+ * A dat1 ComponentPack: the requested subtree decoded from the encoded
+ * interfaces store and converted, and its sprite refs resolved against the
+ * media jagfile.
+ *
+ * Both sources are the boot's (task_dat1_preload.c, the profile's
+ * [preload:interface] and [preload:media] steps): the preload decompresses
+ * the two jagfiles and indexes the interfaces "data" file (ui/ifstore.h) on
+ * the main queue under the loading bar, before the boot bakes anything. So
+ * this task, on the provider's asset queue (the load queue; app_work.h, THE
+ * FRAME CONTRACT), only decodes and converts the subtree and resolves its
+ * sprite refs, in the pump it is first stepped in. It reads nothing and hands
+ * nothing to another queue.
+ *
+ * Every host that reaches it preloads: the client (and so the map editor and
+ * the web and phone builds) through its boot, and test-uitree-builder-dat1 by
+ * running the same preload task before its build. A store that is not resident
+ * is a boot that skipped its preload or a profile without the two steps, and
+ * is asserted.
+ */
 struct Task_Dat1ComponentPackLoad
 {
     struct ToriRS_Task task;
@@ -36,131 +58,74 @@ dat1_pack_resolve_sprite_refs(
         {
             component->graphic =
                 dat1_buildcache_sprite_ref_acquire(dat1_buildcache, component->sprite_ref);
-            if( component->graphic < 0 && getenv("TORIRS_IF_DEBUG") )
-                fprintf(
-                    stderr,
-                    "dat1 pack: sprite ref '%s' unresolved (com %d)\n",
+            if( component->graphic < 0 && ToriTelemetry_DebugEnv("TORIRS_IF_DEBUG") )
+                TORIRS_LOG("dat1 pack: sprite ref '%s' unresolved (com %d)\n",
                     component->sprite_ref,
                     component->id);
         }
         if( component->sprite_active_ref[0] != '\0' )
             component->graphic_active =
                 dat1_buildcache_sprite_ref_acquire(dat1_buildcache, component->sprite_active_ref);
-        for( int slot = 0; slot < TORIRS_INV_SLOT_MAX; slot++ )
+        /* A component that is not an inventory has no slot columns at all. */
+        for( int slot = 0; component->inv_slots && slot < TORIRS_INV_SLOT_MAX; slot++ )
         {
-            if( component->inv_slot_sprite_ref[slot][0] == '\0' )
+            if( component->inv_slots->sprite_ref[slot][0] == '\0' )
                 continue;
-            component->inv_slot_graphic_id[slot] = dat1_buildcache_sprite_ref_acquire(
-                dat1_buildcache, component->inv_slot_sprite_ref[slot]);
+            component->inv_slots->graphic_id[slot] = dat1_buildcache_sprite_ref_acquire(
+                dat1_buildcache, component->inv_slots->sprite_ref[slot]);
         }
     }
 }
 
-static int
-Task_Dat1ComponentPackLoad_Run(
+/*
+ * The provider's ComponentPackDecode for dat1: the same conversion as the task
+ * below, on the calling thread. The interfaces store and the media jagfile are
+ * resident from the boot's preload (the header above), so this reads nothing.
+ * NULL when the store has no such subtree, or the preload has not run.
+ */
+struct ToriRS_ComponentPack*
+Dat1_ComponentPackDecodeResident(
+    struct CacheProvider* provider,
+    int iface_id)
+{
+    struct Dat1BuildCache* bc = (struct Dat1BuildCache*)provider;
+    struct ToriRS_ComponentPack* pack;
+
+    assert(provider);
+    if( !dat1_buildcache_get_interfaces_store(bc) || !dat1_buildcache_get_media_2d_graphics_jagfile(bc) )
+        return NULL;
+    pack = ToriRS_ComponentPackFromRSCacheDat1(dat1_buildcache_get_interfaces_store(bc), iface_id);
+    if( !pack )
+        return NULL;
+    dat1_pack_resolve_sprite_refs(bc, pack);
+    return pack;
+}
+
+static enum ToriRS_TaskStep
+Task_Dat1ComponentPackLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1ComponentPackLoad* task = (struct Task_Dat1ComponentPackLoad*)task_base;
     struct ToriRS_ComponentPack* torirs_pack = NULL;
 
+    (void)pass;
+
     PT_BEGIN(&task->pt);
 
-    /* Media jagfile first: component GRAPHIC/INV sprite refs decode from it. */
-    if( !dat1_buildcache_get_media_2d_graphics_jagfile(task->bc) )
-    {
-        struct RSCache_FileListDat* media_jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_MEDIA_2D);
-        PT_YIELD(&task->pt);
-
-        media_jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_MEDIA_2D);
-        if( !media_jagfile )
-        {
-            fprintf(
-                stderr,
-                "Failed to decode dat1 media jagfile for component pack %d\n",
-                task->iface_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_media_2d_graphics_jagfile(task->bc, media_jagfile);
-    }
-
-    if( !dat1_buildcache_get_interfaces_list(task->bc) )
-    {
-        struct RSCache_FileListDat* interfaces_jagfile = NULL;
-        struct RSCache_Dat1ConfigComponentList* interfaces_list = NULL;
-        int data_file_idx;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_INTERFACES);
-        PT_YIELD(&task->pt);
-
-        interfaces_jagfile = RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_INTERFACES);
-        if( !interfaces_jagfile )
-        {
-            fprintf(stderr, "Failed to decode dat1 interfaces jagfile\n");
-            PT_EXIT(&task->pt);
-        }
-
-        data_file_idx = RSCache_FileListDatFindFileByName(interfaces_jagfile, "data");
-        if( data_file_idx == -1 )
-        {
-            fprintf(stderr, "dat1 interfaces jagfile has no \"data\" file\n");
-            RSCache_FileListDatFree(interfaces_jagfile);
-            PT_EXIT(&task->pt);
-        }
-
-        interfaces_list = RSCache_Dat1ConfigComponentListNewDecode(
-            interfaces_jagfile->files[data_file_idx],
-            interfaces_jagfile->file_sizes[data_file_idx]);
-        RSCache_FileListDatFree(interfaces_jagfile);
-        if( !interfaces_list )
-        {
-            fprintf(stderr, "Failed to decode dat1 interfaces list\n");
-            PT_EXIT(&task->pt);
-        }
-
-        dat1_buildcache_set_interfaces_list(task->bc, interfaces_list);
-
-        if( getenv("TORIRS_IF_DEBUG") )
-        {
-            int nulls = 0, first_null = -1, last_null = -1;
-            for( int i = 0; i < interfaces_list->components_count; i++ )
-            {
-                if( !interfaces_list->components[i] )
-                {
-                    nulls++;
-                    if( first_null < 0 )
-                        first_null = i;
-                    last_null = i;
-                }
-            }
-            fprintf(
-                stderr,
-                "dat1 interfaces: count=%d nulls=%d first_null=%d last_null=%d\n",
-                interfaces_list->components_count,
-                nulls,
-                first_null,
-                last_null);
-        }
-    }
+    /* The boot's preload left both (see the header). Component GRAPHIC/INV
+     * sprite refs decode from the media jagfile; the subtree decodes from
+     * the interfaces store. */
+    assert(dat1_buildcache_get_media_2d_graphics_jagfile(task->bc));
+    assert(dat1_buildcache_get_interfaces_store(task->bc));
 
     torirs_pack = ToriRS_ComponentPackFromRSCacheDat1(
-        dat1_buildcache_get_interfaces_list(task->bc), task->iface_id);
+        dat1_buildcache_get_interfaces_store(task->bc), task->iface_id);
     if( !torirs_pack )
     {
-        struct RSCache_Dat1ConfigComponentList* dbg_list =
-            dat1_buildcache_get_interfaces_list(task->bc);
-        fprintf(
-            stderr,
-            "Failed to convert dat1 component pack %d (list count=%d entry=%s)\n",
+        TORIRS_ERR("Failed to convert dat1 component pack %d (store count=%d: no such record)\n",
             task->iface_id,
-            dbg_list ? dbg_list->components_count : -1,
-            dbg_list && task->iface_id >= 0 && task->iface_id < dbg_list->components_count &&
-                    dbg_list->components[task->iface_id]
-                ? "present"
-                : "null");
+            IfStore_Count(dat1_buildcache_get_interfaces_store(task->bc)));
         PT_EXIT(&task->pt);
     }
 
@@ -174,11 +139,11 @@ Task_Dat1ComponentPackLoad_Run(
 static void
 Task_Dat1ComponentPackLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat1ComponentPackLoad_VTable = {
-    .run = Task_Dat1ComponentPackLoad_Run,
+    .step = Task_Dat1ComponentPackLoad_Step,
     .free = Task_Dat1ComponentPackLoad_Free,
 };
 
@@ -196,7 +161,7 @@ CreateTask_Dat1ComponentPackLoad(
     if( CacheProvider_ComponentPackHas(provider, iface_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat1ComponentPackLoad_VTable;
     strcpy(task->task.name, "Dat1ComponentPackLoad");

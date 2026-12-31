@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	8870	barrel_kelda_stout	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11685	barrel_moonlight_mead	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11686	barrel_moonlight_mead_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	6213	barrel_ranging	general	barrel.loc	medium	barrel placed in many areas
+loc	61112	barrel_sangvesti01_open01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	61113	barrel_sangvesti01_open02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	61111	barrel_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	61114	barrel_sangvesti01_filled01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	61115	barrel_sangvesti01_filled02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	11691	barrel_slayers_respite	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11692	barrel_slayers_respite_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	2877	barrel_staffs	general	barrel.loc	medium	barrel placed in many areas
+loc	718	barrel_swords	general	barrel.loc	medium	barrel placed in many areas
+loc	47502	barrel_tap	general	barrel.loc	medium	barrel placed in many areas
+loc	3860	barrel_tropicalfish	general	barrel.loc	medium	barrel placed in many areas
+loc	11673	barrel_unfinished_ale	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11681	barrel_wizards_mind_bomb	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	11682	barrel_wizards_mind_bomb_mature	skill_cooking	brewing.loc	medium	brewing barrel variants
+loc	55050	barrel_wooden01_aldarin01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	52430	barrel_wooden01_avium01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	52425	barrel_wooden01_civitas01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	57204	barrel_wooden01_civitas02	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	52428	barrel_wooden01_civitas01_helmets01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	52426	barrel_wooden01_civitas01_weapons01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	52427	barrel_wooden01_civitas01_weapons02	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	51564	barrel_wooden01_coal01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	48174	barrel_wooden01_default01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	51563	barrel_wooden01_default01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	47930	barrel_wooden01_default01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	55051	barrel_wooden01_large01_aldarin01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	52429	barrel_wooden01_large01_civitas01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	51565	barrel_wooden01_large01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	57181	barrel_wooden01_staffs01_auburn01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	364	barrelwithtap	general	barrel.loc	medium	barrel placed in many areas
+loc	20717	barrow_low_walls+pillar	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20718	barrow_low_walls+pillarl	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20719	barrow_low_walls+pillartop	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20740	barrows_bed	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20733	barrows_bricks_pile_1	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20734	barrows_bricks_pile_2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20765	barrows_bricks_pile_1_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20766	barrows_bricks_pile_2_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20728	barrows_crypt	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20729	barrows_crypt_inner	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20732	barrows_crypt_inner_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	40421	kalphite_chamber_entrance_withrope_normal	areas/area_kalphite	kalphite.loc	medium	kalphite stem; tunnel entrance
+loc	20730	barrows_crypt_missing_brick	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20764	barrows_crypt_missing_brick_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20731	barrows_crypt_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20700	barrows_door_a_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20681	barrows_door_a_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20701	barrows_door_b_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20682	barrows_door_b_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20702	barrows_door_c_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20683	barrows_door_c_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	47571	ice_mountain_shortcut_bottom	skill_agility	agility.loc	medium	shortcut; lostcity agility
+loc	20703	barrows_door_d_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20684	barrows_door_d_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20704	barrows_door_e_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20685	barrows_door_e_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20705	barrows_door_f_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20686	barrows_door_f_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20706	barrows_door_g_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20687	barrows_door_g_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20707	barrows_door_h_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20688	barrows_door_h_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20708	barrows_door_i_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20689	barrows_door_i_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20697	barrows_door_inactive_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20678	barrows_door_inactive_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20709	barrows_door_j_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20690	barrows_door_j_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20710	barrows_door_k_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20691	barrows_door_k_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20711	barrows_door_l_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20692	barrows_door_l_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20699	barrows_door_locked_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20680	barrows_door_locked_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20712	barrows_door_m_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20693	barrows_door_m_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20713	barrows_door_n_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20694	barrows_door_n_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20714	barrows_door_o_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20695	barrows_door_o_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20715	barrows_door_p_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20696	barrows_door_p_r	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20741	barrows_drystonewall+grass	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	53256	barrows_drystonewall_shortcut	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20750	barrows_dugupsoil_1	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20751	barrows_dugupsoil_2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20752	barrows_dugupsoil_3	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20761	barrows_dugupsoil_1_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20762	barrows_dugupsoil_2_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20763	barrows_dugupsoil_3_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20774	barrows_farmhouse_wall_occluding	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20775	barrows_farmhouse_wall_window_occluding	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20746	barrows_grass_3_wall_edge	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20748	barrows_grass_4_wall_corner	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20747	barrows_grass_4_wall_edge	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20749	barrows_grass_wall_edge_2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20773	barrows_locked_door	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20737	barrows_mountain_cavewall_top	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20738	barrows_mountain_cavewall_top5	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20739	barrows_mountaincavewall_top_higher	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20753	barrows_mountainrocks_1	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20754	barrows_mountainrocks_1_large	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20756	barrows_rockslide2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20757	barrows_rockslide3	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20758	barrows_rockslide4	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20759	barrows_rockslide5	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20760	barrows_rockslide6	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20962	barrows_rockslide_f	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20969	barrows_rockslide_m	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20957	barrows_rockslide_a	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20958	barrows_rockslide_b	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20959	barrows_rockslide_c	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20960	barrows_rockslide_d	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20961	barrows_rockslide_e	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20963	barrows_rockslide_g	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20964	barrows_rockslide_h	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20965	barrows_rockslide_i	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20966	barrows_rockslide_j	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20967	barrows_rockslide_k	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20968	barrows_rockslide_l	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20970	barrows_rockslide_n	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20971	barrows_rockslide_o	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20972	barrows_rockslide_p	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20742	barrows_short_grass_1	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20743	barrows_short_grass_2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20744	barrows_short_grass_3	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20745	barrows_short_grass_4	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20666	barrows_sign	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20725	barrows_skeleton_1	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20726	barrows_skeleton_2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20727	barrows_skeleton_3	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20735	barrows_skewsteps	minigames/minigame_barrows	barrows.loc	high	stem barrows
+obj	6591	white_dagger	skill_combat	combat.obj	medium	weapon; combat level requirements
+loc	20736	barrows_skewsteps_corner	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20769	barrows_skewsteps_corner_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20768	barrows_skewsteps_purple	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20973	barrows_stone_chest	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20767	barrows_torch_fire	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20777	barrows_town_dugupsoil_1	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20778	barrows_town_dugupsoil_2	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	20779	barrows_town_dugupsoil_3	minigames/minigame_barrows	barrows.loc	high	stem barrows
+loc	1010	barshelf_empty	general	barshelf.loc	medium	shelves in many areas
+loc	1011	barshelf_full1	general	barshelf.loc	medium	shelves in many areas
+loc	1012	barshelf_full2	general	barshelf.loc	medium	shelves in many areas
+loc	58167	bas_lab_entry	stay	-	medium	lab puzzle; no quest named
+loc	58168	bas_lab_entry_closed	stay	-	medium	lab puzzle; no quest named
+obj	30062	graceful_boots_wyrm_worn	player	player.obj	medium	follows player weight enums
+loc	58169	bas_lab_entry_open	stay	-	medium	lab puzzle; no quest named
+loc	58170	bas_lab_exit	stay	-	medium	lab puzzle; no quest named
+loc	58171	bas_lab_exit_escape	stay	-	medium	lab puzzle; no quest named
+loc	58191	bas_lab_rift	stay	-	medium	lab puzzle; no quest named
+loc	58183	bas_plinth_blood	stay	-	medium	lab puzzle; no quest named
+loc	58185	bas_plinth_blood_active	stay	-	medium	lab puzzle; no quest named
+loc	58186	bas_plinth_blood_empowered	stay	-	medium	lab puzzle; no quest named
+loc	58184	bas_plinth_blood_inactive	stay	-	medium	lab puzzle; no quest named
+loc	58187	bas_plinth_ice	stay	-	medium	lab puzzle; no quest named
+loc	58189	bas_plinth_ice_active	stay	-	medium	lab puzzle; no quest named
+loc	58190	bas_plinth_ice_empowered	stay	-	medium	lab puzzle; no quest named
+loc	58188	bas_plinth_ice_inactive	stay	-	medium	lab puzzle; no quest named
+loc	58179	bas_plinth_shadow	stay	-	medium	lab puzzle; no quest named
+loc	58181	bas_plinth_shadow_active	stay	-	medium	lab puzzle; no quest named
+loc	58182	bas_plinth_shadow_empowered	stay	-	medium	lab puzzle; no quest named
+loc	58180	bas_plinth_shadow_inactive	stay	-	medium	lab puzzle; no quest named
+loc	58175	bas_plinth_smoke	stay	-	medium	lab puzzle; no quest named
+loc	58177	bas_plinth_smoke_active	stay	-	medium	lab puzzle; no quest named
+loc	58178	bas_plinth_smoke_empowered	stay	-	medium	lab puzzle; no quest named
+loc	58176	bas_plinth_smoke_inactive	stay	-	medium	lab puzzle; no quest named
+loc	58172	bas_puzzle_plinth	stay	-	medium	lab puzzle; no quest named
+loc	58174	bas_puzzle_plinth_noop	stay	-	medium	lab puzzle; no quest named
+loc	58173	bas_puzzle_plinth_op	stay	-	medium	lab puzzle; no quest named
+loc	11176	basalt_floor_detail_1	areas/area_wilderness	wilderness.loc	low	placed wilderness once each
+loc	11177	basalt_floor_detail_2	areas/area_wilderness	wilderness.loc	low	placed wilderness once each
+loc	58597	basalt_floor_detail_1_darkgrey	stay	-	medium	generic basalt; unlabeled placement
+loc	58598	basalt_floor_detail_2_darkgrey	stay	-	medium	generic basalt; unlabeled placement
+loc	52997	basalt_single_01	stay	-	medium	generic basalt; unlabeled placement
+loc	61180	basalt_single_02	stay	-	medium	generic basalt; unlabeled placement
+loc	62201	basalt_single_03	stay	-	medium	generic basalt; unlabeled placement
+loc	62202	basalt_single_04	stay	-	medium	generic basalt; unlabeled placement
+loc	62203	basalt_single_05	stay	-	medium	generic basalt; unlabeled placement
+loc	62204	basalt_single_06	stay	-	medium	generic basalt; unlabeled placement
+loc	62205	basalt_single_07	stay	-	medium	generic basalt; unlabeled placement
+loc	62206	basalt_single_08	stay	-	medium	generic basalt; unlabeled placement
+loc	62207	basalt_single_09	stay	-	medium	generic basalt; unlabeled placement
+loc	11178	basalt_step_1	areas/area_wilderness	wilderness.loc	low	placed wilderness once each
+loc	11179	basalt_step_2	areas/area_wilderness	wilderness.loc	low	placed wilderness once each
+loc	11180	basalt_step_3	areas/area_wilderness	wilderness.loc	low	placed wilderness once each
+loc	11181	basalt_step_4	areas/area_wilderness	wilderness.loc	low	placed wilderness once each
+loc	58599	basalt_step_1_darkgrey	stay	-	medium	generic basalt; unlabeled placement
+loc	58600	basalt_step_2_darkgrey	stay	-	medium	generic basalt; unlabeled placement
+loc	58601	basalt_step_3_darkgrey	stay	-	medium	generic basalt; unlabeled placement
+loc	58602	basalt_step_4_darkgrey	stay	-	medium	generic basalt; unlabeled placement
+loc	46858	basic_wall_hidden_door_old_no_padlock	areas/area_ardougne_underground	ardougne_underground.loc	medium	placed ardougne underground
+loc	57307	basket_produce01_cocoa01	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	57308	basket_produce01_corn01	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	57304	basket_produce01_default01	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	57305	basket_produce01_default02	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	57306	basket_produce01_group01	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	14014	bat_skeleton	stay	-	medium	generic scenery; no area evidence
+loc	55084	bath_aldarin01_tin01	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	60526	bath_aldarin01_tin01_small1	areas/area_varlamore	varlamore.loc	high	varlamore stem; placed varlamore
+loc	9569	battlements_thin	stay	-	medium	generic scenery; no area evidence
+loc	9570	battlements_thin_cut	stay	-	medium	generic scenery; no area evidence
+loc	9571	battlements_thin_cut_mirror	stay	-	medium	generic scenery; no area evidence
+loc	33153	baw_beehive_1	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	33154	baw_beehive_2	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	26249	baw_equipment_crate	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	33151	baw_equipment_crate_pre_quest	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	33152	baw_equipment_crate_quest	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	33155	baw_fencegate_l	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	33156	baw_fencegate_r	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	33157	baw_fencing_invisible_wall	quests/quest_birdsandthewasps	birdsandthewasps.loc	high	baw stem; declared quest
+loc	2014	baxtorian_chalice_waterfall_quest	quests/quest_waterfall	waterfall.loc	high	waterfall quest scripts
+loc	2015	baxtorian_chalice_waterfall_quest_ash	quests/quest_waterfall	waterfall.loc	high	waterfall quest scripts
+loc	43976	bcs_apmeken_plaque	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+npc	9172	0_34_53_memberfish	skill_fishing	fishing.npc	high	fishing spot; real data
+loc	43948	bcs_arrow_trap	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43950	bcs_arrow_trap_corner01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43951	bcs_arrow_trap_corner02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43949	bcs_arrow_trap_corner_double	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43890	bcs_camping_equipment_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43977	bcs_crondis_plaque	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43974	bcs_emblem_plaque_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43973	bcs_emblem_plaque_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43895	bcs_furnace_lit	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43896	bcs_furnace_left	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43897	bcs_furnace_right	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	2053	guidorgateropen	quests/quest_biohazard	quest_biohazard.loc	medium	lostcity name biohazard
+loc	43892	bcs_furnace_unlit_inspect	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43894	bcs_furnace_unlit_light	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43891	bcs_furnace_unlit_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43893	bcs_furnace_unlit_refuel	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43975	bcs_het_plaque	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43981	bcs_key_urn_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44593	bcs_lily	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43985	bcs_lily_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43984	bcs_lily_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44022	bcs_magic_fire	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44028	bcs_magic_fire_champion	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44026	bcs_magic_fire_escape	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44025	bcs_magic_fire_escape_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44027	bcs_magic_fire_leave	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44023	bcs_magic_fire_small_1	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44024	bcs_magic_fire_small_2	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44011	bcs_maisa_camp_barrier_long	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44012	bcs_maisa_camp_barrier_short	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44020	bcs_maisa_camp_cushion	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44021	bcs_maisa_camp_fire	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44019	bcs_maisa_camp_table	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	2882	bcs_maisa_camp_tent	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43888	bcs_maisa_camp_tent_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43887	bcs_maisa_camp_tent_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands

@@ -1,4 +1,5 @@
 #include "audio/torirs_midi_synth.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include <rscache.h>
@@ -458,7 +459,7 @@ channel_note_on(
             channel->note_on[note] = held;
             target =
                 ((held->portamento_delta * held->portamento_remaining) >> 12) + held->base_pitch;
-            held->base_pitch += (note - held->note) << 8;
+            held->base_pitch += (note - held->note) * 256;
             held->portamento_delta = target - held->base_pitch;
             held->portamento_remaining = 4096;
             held->note = note;
@@ -740,7 +741,7 @@ ToriRS_MidiSynth_Free(struct ToriRS_MidiSynth* synth)
 {
     if( !synth )
         return;
-    free(synth->accumulator);
+    ToriMem_Free(ToriMem_Audio(), synth->accumulator);
     synth->accumulator = NULL;
     synth->accumulator_frames = 0;
     channel_all_sound_off(synth, -1);
@@ -848,6 +849,23 @@ ToriRS_MidiSynth_PlayFrom(
      * would replay the whole span it just skipped. */
     synth->position = synth->next_event_time;
     return true;
+}
+
+static bool
+ensure_accumulator(struct ToriRS_MidiSynth* synth, int frames);
+
+void
+ToriRS_MidiSynth_Reserve(
+    struct ToriRS_MidiSynth* synth,
+    int frames)
+{
+    assert(synth);
+    if( frames <= 0 )
+        return;
+    /* Same reason as ToriRS_Mixer_Reserve: Render is reached from a device
+     * thread on two backends, and its accumulator would otherwise be grown
+     * there on the first block of the first song. */
+    ensure_accumulator(synth, frames);
 }
 
 bool
@@ -970,7 +988,7 @@ node_step_envelopes(
     if( envelope )
         node->vibrato_phase += envelope->vibrato_speed;
 
-    pitch_factor = (double)(((node->note - 60) << 8) +
+    pitch_factor = (double)(((node->note - 60) * 256) + /* a note below 60 is negative */
                             ((node->portamento_delta * node->portamento_remaining) >> 12)) /
                    MIDI_ENVELOPE_PER_OCTAVE;
 
@@ -1080,7 +1098,7 @@ ensure_accumulator(
 
     if( synth->accumulator_frames >= frames )
         return true;
-    grown = realloc(synth->accumulator, (size_t)frames * 2 * sizeof(int32_t));
+    grown = ToriMem_Realloc(ToriMem_Audio(), synth->accumulator, (size_t)frames * 2 * sizeof(int32_t));
     assert(grown);
     synth->accumulator = grown;
     synth->accumulator_frames = frames;

@@ -11,7 +11,7 @@ int main(int argc,char**argv){
     int t = RSCache_Dat2DiskTableId(c.disk, RSCACHE_DAT2_TABLE_MATERIALS);
     struct RSCache_Dat2DiskArchive* a = RSCache_Dat2DiskArchiveNewLoad(c.disk,t,0);
     struct RSCache_Dat2MaterialTable* mt =
-        RSCache_Dat2MaterialTableNewDecode(a->data,a->data_size,RSCache_Dat2ProcTextureFlags(&c.profile));
+        RSCache_Dat2MaterialTableNewDecodeProfile(&c.profile,a->data,a->data_size);
     printf("materials=%d extended=%d\n", mt->count, mt->has_extended);
     for(int i=3;i<argc;i++){
         int id=atoi(argv[i]);

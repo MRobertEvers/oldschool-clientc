@@ -18,13 +18,13 @@ The executor-facing bridge lives in
 [`platform_x_io_js5_cache.c`](../platform/platform_x_io_js5_cache.c) and
 [`platform_x_io.c`](../platform/platform_x_io.c). Broader usage and deployment
 details are in
-[`docs/JS5_INCREMENTAL_CACHE.md`](../../docs/JS5_INCREMENTAL_CACHE.md) and
-[`docs/JS5_SERVER.md`](../../docs/JS5_SERVER.md).
+[`docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md`](../../docs/archive/2026-08/JS5_INCREMENTAL_CACHE.md) and
+[`docs/archive/2026-08/JS5_SERVER.md`](../../docs/archive/2026-08/JS5_SERVER.md).
 
 The browser build uses this same client against a cache that is not a dat2 file
 — IndexedDB records behind a dat2 facade — with the metadata barrier driven by
 the page rather than by a spin loop, and the background fill off by default. See
-[`docs/WEB_CACHE_INDEXEDDB.md`](../../docs/WEB_CACHE_INDEXEDDB.md). Nothing in
+[`docs/archive/2026-08/WEB_CACHE_INDEXEDDB.md`](../../docs/archive/2026-08/WEB_CACHE_INDEXEDDB.md). Nothing in
 `js5.[ch]` is web-specific; the storage adapter and the executor around it are
 what differ.
 
@@ -104,7 +104,8 @@ The client starts with a sparse, non-truncating DAT2 store and builds it in this
 order:
 
 1. Send the revision-239 21-byte handshake: opcode 15, revision, and four
-   32-bit seed words.
+   32-bit seed words. Revision 1 (OldSchool's 2013 launch build, `Js5Net` in
+   its client) sends opcode 15 and the revision only -- five bytes.
 2. Request `255/255`, validate the master index, and read its `(CRC, version)`
    entry for every archive.
 3. Load a valid local `255/N` reference or request and persist it. No game task
@@ -185,7 +186,7 @@ The stable readiness line is `READY 127.0.0.1 43594 239`. To opt the C client
 into that endpoint:
 
 ```powershell
-src\torirs C:\temp\cache.osrs239.sparse --manifest manifest_osrs239.ini `
+src\torirs C:\temp\cache.osrs239.sparse --manifest manifests/manifest_osrs239.ini `
   --offline --js5 --js5-host 127.0.0.1 --js5-port 43594 `
   --js5-fallback-port 0
 ```

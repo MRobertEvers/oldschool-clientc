@@ -78,8 +78,7 @@ bool
 RSCache_Dat1ConfigSpotanimDecodeOp(
     struct RSCache_Dat1ConfigSpotanim* spotanim,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /** Returns the number of bytes this entry consumed. */
 int

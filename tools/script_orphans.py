@@ -10,7 +10,7 @@ This is the one silent-loss class `sscompile` cannot catch on its own, because a
 caller may live in any file and "declared but uncalled" is legal for a library
 proc. The other three are closed in the compiler:
 
-  duplicate script name       -> hard error (see docs/SCRIPT_NAME_COLLISIONS.md)
+  duplicate script name       -> hard error (see docs/archive/2026-08/SCRIPT_NAME_COLLISIONS.md)
   subject of the wrong kind   -> hard error, same file
   stacked headers over a body -> aliased, `alias_script` in ssc_compile.c
 
@@ -18,8 +18,8 @@ What it found when it was written: A Tail of Two Cats had no route to its own
 completion step, and nothing in the tree wrote Observatory Quest's
 `^itgronigen_complete`.
 
-    tools/script_orphans.py --tree OSRS-Content/osrs239-content
-    tools/script_orphans.py --tree OSRS-Content/osrs239-content --all
+    tools/script_orphans.py --tree OSRS-Content/osrs-content
+    tools/script_orphans.py --tree OSRS-Content/osrs-content --all
 
 Two things this has to get right, both of which produced badly wrong numbers
 first time round:
@@ -43,6 +43,9 @@ import glob
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 # Name-addressed: no trigger finds these, only a call site.
 NAMED = ("proc", "label", "queue", "weakqueue", "timer", "softtimer", "walktrigger")
@@ -82,14 +85,14 @@ def c_invoked_names(repo_root):
     return names
 
 
-def scan(root, include_debugproc=False, include_selftest=False):
+def scan(tree, include_debugproc=False, include_selftest=False):
+    """Every script any world's lists name (tools/world_lists.py)."""
     kinds = NAMED + (("debugproc",) if include_debugproc else ())
     decls, refs = {}, collections.Counter()
-    for path in glob.glob(os.path.join(root, "**", "*.rs2"), recursive=True):
-        if os.sep + "build" in path:
-            continue
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        path = os.path.join(tree, rel)
         # `selftest*.rs2` procs are invoked from C by name
-        # (`SSVM_ProviderGetByName` in mock230_world.c), so no .rs2 call site
+        # (`SSVM_ProviderGetByName` in torirs_server_world.c), so no .rs2 call site
         # exists and every one of them reads as an orphan — 33 false positives.
         # Their *references* still count: a selftest file calling a real proc is
         # a real caller.
@@ -100,7 +103,6 @@ def scan(root, include_debugproc=False, include_selftest=False):
                     refs[name] += 1
             continue
         text = open(path, encoding="utf8", errors="replace").read()
-        rel = os.path.relpath(path, root)
         for i, line in enumerate(text.split("\n"), 1):
             m = HEADER.match(line.strip())
             if m and m.group(1) in kinds:
@@ -112,7 +114,7 @@ def scan(root, include_debugproc=False, include_selftest=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tree", required=True, help="osrs239-content tree")
+    ap.add_argument("--tree", required=True, help="osrs-content tree")
     ap.add_argument("--all", action="store_true",
                     help="include debugproc, which is reached by typing ::name")
     ap.add_argument("--include-selftest", action="store_true",
@@ -123,8 +125,7 @@ def main():
                     help="exit 1 if any orphan is found (for a CI gate)")
     args = ap.parse_args()
 
-    root = os.path.join(args.tree, "server", "scripts")
-    decls, refs = scan(root, args.all, args.include_selftest)
+    decls, refs = scan(args.tree, args.all, args.include_selftest)
     from_c = c_invoked_names(args.repo_root)
     orphans = [(k, n, p, l) for n, (k, p, l) in decls.items()
                if refs[n] == 0 and n not in from_c]
@@ -137,8 +138,8 @@ def main():
     for kind, name, path, line in sorted(orphans):
         print(f"  [{kind},{name}]\n      {path}:{line}")
     print()
-    print("A `proc` under general/scripts/misc/ is usually a LostCity parity helper "
-          "kept deliberately uncalled, the same convention doors/scripts/door_procs.rs2 "
+    print("A `proc` of general's misc/ is usually a LostCity parity helper "
+          "kept deliberately uncalled, the same convention doors' door_procs.rs2 "
           "documents for its mirrored pair. A `label` almost never is.")
     return 1 if (args.fail_on_find and orphans) else 0
 

@@ -1,0 +1,221 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	5033	varbit_mm2_tracking_kruk	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; used by monkey madness ii locs
+varbit	5035	varbit_mm2_troll_defeated	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; used by monkey madness ii locs
+varbit	5032	varbit_mm2_zep_gnome_pilot	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; used by monkey madness ii locs
+varbit	122	varbit_mm_caranock	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	123	varbit_mm_daero	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	126	varbit_mm_garkor	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	11330	varbit_mm_herb_ready_1	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11331	varbit_mm_herb_ready_2	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11332	varbit_mm_herb_ready_3	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11333	varbit_mm_herb_ready_4	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	128	varbit_mm_karam	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	11340	varbit_mm_lab_agitator_potion	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11342	varbit_mm_lab_alembic_potion	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11324	varbit_mm_lab_mixer_slot_0	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11325	varbit_mm_lab_mixer_slot_1	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11326	varbit_mm_lab_mixer_slot_2	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11341	varbit_mm_lab_retort_potion	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	11339	varbit_mm_lab_vessel_ready	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	125	varbit_mm_lumdo	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	129	varbit_mm_lumo	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	11336	varbit_mm_met_supervisor	minigames/minigame_mastering_mixology	mastering_mixology.varbit	high	stem mm_lab; mixology locs and npc
+varbit	121	varbit_mm_narnode	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	124	varbit_mm_waydar	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	127	varbit_mm_zooknock	quests/quest_mm	mm.varbit	medium	gnome names of Monkey Madness
+varbit	16716	varbit_moki_agil_shortcut_side	skill_agility	skill_agility.varbit	medium	agility shortcut locs
+varbit	7942	varbit_molch_barrier_1	stay	-	medium	molch temple barriers; no folder
+varbit	7943	varbit_molch_barrier_2	stay	-	medium	molch temple barriers; no folder
+varbit	7944	varbit_molch_barrier_3	stay	-	medium	molch temple barriers; no folder
+varbit	7945	varbit_molch_barrier_4	stay	-	medium	molch temple barriers; no folder
+varbit	7946	varbit_molch_barrier_5	stay	-	medium	molch temple barriers; no folder
+varbit	4907	varbit_monastery_enter	areas/monastery	monastery.varbit	medium	monastery stem
+varbit	15608	varbit_morgan_extra_dialogue	quests/quest_vampire	vampire.varbit	medium	Morgan of Vampyre Slayer
+varbit	15611	varbit_morgan_postquest_dialogue	quests/quest_vampire	vampire.varbit	medium	Morgan of Vampyre Slayer
+varbit	4487	varbit_morytania_diary_easy_complete	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	4490	varbit_morytania_diary_elite_complete	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	4489	varbit_morytania_diary_hard_complete	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	4488	varbit_morytania_diary_medium_complete	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	6315	varbit_morytania_easy_count	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	6318	varbit_morytania_elite_count	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	6317	varbit_morytania_hard_count	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	6316	varbit_morytania_med_count	interface_diaries	interface_diaries.varbit	high	diary stem; morytania diary
+varbit	5556	varbit_motherlode_biggersack	minigames/minigame_motherlode	motherlode.varbit	high	stem; motherlode sack and ladders
+varbit	2086	varbit_motherlode_in_restricted_area	minigames/minigame_motherlode	motherlode.varbit	high	stem; motherlode sack and ladders
+varbit	5558	varbit_motherlode_sack_transmit	minigames/minigame_motherlode	motherlode.varbit	high	stem; motherlode sack and ladders
+varbit	1104	varbit_mourning_arianwyn_told	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	797	varbit_mourning_can_see_eluned	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1153	varbit_mourning_door_1_13_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1152	varbit_mourning_door_1_13_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1154	varbit_mourning_door_1_16_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1155	varbit_mourning_door_1_16_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1150	varbit_mourning_door_1_1_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1149	varbit_mourning_door_1_1_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1156	varbit_mourning_door_1_a	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1157	varbit_mourning_door_1_b	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1158	varbit_mourning_door_1_c	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1161	varbit_mourning_door_2_16_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1162	varbit_mourning_door_2_16_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1160	varbit_mourning_door_2_4_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1159	varbit_mourning_door_2_4_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1312	varbit_mourning_dwarf_apron	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1315	varbit_mourning_dwarf_boots	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1318	varbit_mourning_dwarf_cheese	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1322	varbit_mourning_dwarf_egg	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1308	varbit_mourning_dwarf_fishingrod	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1320	varbit_mourning_dwarf_flax	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1323	varbit_mourning_dwarf_gloves	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1311	varbit_mourning_dwarf_helm	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1314	varbit_mourning_dwarf_kebab	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1307	varbit_mourning_dwarf_lobsterpot	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1310	varbit_mourning_dwarf_lockpick	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1325	varbit_mourning_dwarf_necklace	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1316	varbit_mourning_dwarf_paste	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1317	varbit_mourning_dwarf_redberries	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1321	varbit_mourning_dwarf_ring	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1306	varbit_mourning_dwarf_rune	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1327	varbit_mourning_dwarf_startedtask	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1324	varbit_mourning_dwarf_tin	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1309	varbit_mourning_dwarf_tinderbox	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1326	varbit_mourning_dwarf_tomato	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1319	varbit_mourning_dwarf_vial	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	8467	varbit_mourning_dwarf_vis	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1313	varbit_mourning_dwarf_wine	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	9155	varbit_mourning_dye_chat	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	805	varbit_mourning_elena	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	809	varbit_mourning_elena_plot_update	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	806	varbit_mourning_food_poison1	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	807	varbit_mourning_food_poison2	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	808	varbit_mourning_food_poison3	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	9152	varbit_mourning_fur	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	799	varbit_mourning_gnome	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	804	varbit_mourning_gun_ammo	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	1330	varbit_mourning_light_door_1_c_first_time	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1167	varbit_mourning_light_temple_1_3_6	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1169	varbit_mourning_light_temple_1_6_7	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1170	varbit_mourning_light_temple_1_6_11	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1171	varbit_mourning_light_temple_1_10_11	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1172	varbit_mourning_light_temple_1_10_14	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1173	varbit_mourning_light_temple_1_11_12	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1195	varbit_mourning_light_temple_2_2_3	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1196	varbit_mourning_light_temple_2_2_5	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1199	varbit_mourning_light_temple_2_5_6	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1201	varbit_mourning_light_temple_2_6_7	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1202	varbit_mourning_light_temple_2_6_11	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1203	varbit_mourning_light_temple_2_7_9	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1205	varbit_mourning_light_temple_2_10_11	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1207	varbit_mourning_light_temple_2_11_15	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1228	varbit_mourning_light_temple_3_1_2	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1229	varbit_mourning_light_temple_3_1_8	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1230	varbit_mourning_light_temple_3_2_3	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1231	varbit_mourning_light_temple_3_2_5	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1234	varbit_mourning_light_temple_3_5_6	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1238	varbit_mourning_light_temple_3_6_11	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1240	varbit_mourning_light_temple_3_8_13	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1241	varbit_mourning_light_temple_3_10_11	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1244	varbit_mourning_light_temple_3_11_12	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1245	varbit_mourning_light_temple_3_11_15	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1246	varbit_mourning_light_temple_3_13_15	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1247	varbit_mourning_light_temple_3_15_16	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1187	varbit_mourning_light_temple_1_10_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1174	varbit_mourning_light_temple_1_11_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1188	varbit_mourning_light_temple_1_11_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1189	varbit_mourning_light_temple_1_12_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1176	varbit_mourning_light_temple_1_13_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1175	varbit_mourning_light_temple_1_13_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1190	varbit_mourning_light_temple_1_13_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1177	varbit_mourning_light_temple_1_14_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1191	varbit_mourning_light_temple_1_14_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1178	varbit_mourning_light_temple_1_14_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1179	varbit_mourning_light_temple_1_16_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1193	varbit_mourning_light_temple_1_16_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1180	varbit_mourning_light_temple_1_16_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1163	varbit_mourning_light_temple_1_1_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1164	varbit_mourning_light_temple_1_1_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1181	varbit_mourning_light_temple_1_1_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1166	varbit_mourning_light_temple_1_3_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1183	varbit_mourning_light_temple_1_3_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1165	varbit_mourning_light_temple_1_3_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1185	varbit_mourning_light_temple_1_6_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1168	varbit_mourning_light_temple_1_6_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1186	varbit_mourning_light_temple_1_7_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1249	varbit_mourning_light_temple_1_b_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1250	varbit_mourning_light_temple_1_b_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1251	varbit_mourning_light_temple_1_d_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1221	varbit_mourning_light_temple_2_10_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1206	varbit_mourning_light_temple_2_11_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1222	varbit_mourning_light_temple_2_11_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1209	varbit_mourning_light_temple_2_15_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1226	varbit_mourning_light_temple_2_15_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1210	varbit_mourning_light_temple_2_15_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1211	varbit_mourning_light_temple_2_16_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1227	varbit_mourning_light_temple_2_16_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1212	varbit_mourning_light_temple_2_16_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1214	varbit_mourning_light_temple_2_2_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1194	varbit_mourning_light_temple_2_2_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1197	varbit_mourning_light_temple_2_3_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1198	varbit_mourning_light_temple_2_3_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1215	varbit_mourning_light_temple_2_3_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1216	varbit_mourning_light_temple_2_5_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1200	varbit_mourning_light_temple_2_6_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1217	varbit_mourning_light_temple_2_6_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1218	varbit_mourning_light_temple_2_7_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1219	varbit_mourning_light_temple_2_8_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1204	varbit_mourning_light_temple_2_9_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1220	varbit_mourning_light_temple_2_9_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1242	varbit_mourning_light_temple_3_10_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1260	varbit_mourning_light_temple_3_10_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1243	varbit_mourning_light_temple_3_10_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1261	varbit_mourning_light_temple_3_11_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1262	varbit_mourning_light_temple_3_12_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1263	varbit_mourning_light_temple_3_13_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1265	varbit_mourning_light_temple_3_15_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1248	varbit_mourning_light_temple_3_16_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1266	varbit_mourning_light_temple_3_16_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1252	varbit_mourning_light_temple_3_1_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1253	varbit_mourning_light_temple_3_2_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1232	varbit_mourning_light_temple_3_3_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1233	varbit_mourning_light_temple_3_3_south	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1254	varbit_mourning_light_temple_3_3_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1255	varbit_mourning_light_temple_3_5_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1235	varbit_mourning_light_temple_3_5_west	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1237	varbit_mourning_light_temple_3_6_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1236	varbit_mourning_light_temple_3_6_north	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1256	varbit_mourning_light_temple_3_6_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1239	varbit_mourning_light_temple_3_8_east	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1258	varbit_mourning_light_temple_3_8_up	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1331	varbit_mourning_light_temple_safe_guards	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	798	varbit_mourning_mourner_disguise	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	9154	varbit_mourning_mourner_vis	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	1267	varbit_mourning_pillar_light_cross_1_2	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1268	varbit_mourning_pillar_light_cross_1_5	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1269	varbit_mourning_pillar_light_cross_1_15	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1270	varbit_mourning_pillar_light_cross_2_1	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1271	varbit_mourning_pillar_light_cross_2_12	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1272	varbit_mourning_pillar_light_cross_2_13	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1273	varbit_mourning_pillar_light_cross_2_14	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1274	varbit_mourning_pillar_light_cross_3_4	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1275	varbit_mourning_pillar_light_cross_3_7	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1276	varbit_mourning_pillar_light_cross_3_14	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1103	varbit_mourning_quest_main	quests/quest_mourningsendpartii	mourningsendpartii.varbit	low	temple of light, dwarf, arianwyn
+varbit	800	varbit_mourning_sheep_blue	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	803	varbit_mourning_sheep_green	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	801	varbit_mourning_sheep_red	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	802	varbit_mourning_sheep_yellow	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	9150	varbit_mourning_silk_1	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	9151	varbit_mourning_silk_2	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	9149	varbit_mourning_tegid_chat	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	1110	varbit_mourning_temple_fractured_crystal_1_reset_tray	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1329	varbit_mourning_temple_mirror	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1106	varbit_mourning_temple_mirrors_reset_tray	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1109	varbit_mourning_temple_orange_crystal_reset_tray	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1112	varbit_mourning_temple_parts_1	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1113	varbit_mourning_temple_parts_2	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1114	varbit_mourning_temple_parts_3	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1115	varbit_mourning_temple_parts_4	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1116	varbit_mourning_temple_parts_5	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1117	varbit_mourning_temple_parts_6	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	1328	varbit_mourning_temple_rope	quests/quest_mourningsendpartii	mourningsendpartii.varbit	medium	temple of light, dwarf, arianwyn
+varbit	9153	varbit_mourning_trousers_chat	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	2957	varbit_mourning_trousers_fixed	quests/quest_mourningsendparti	mourningsendparti.varbit	medium	mourners, elena, gnome, sheep
+varbit	4605	varbit_multiway_indicator	stay	-	high	no owner or refs

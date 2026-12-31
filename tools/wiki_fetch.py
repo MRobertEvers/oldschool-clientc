@@ -6,7 +6,7 @@ wiki_fetch — pull OSRS Wiki monster pages for the npc_roster.csv roster.
     tools/wiki_fetch.py --fetch                 # pull, cache to disk
     tools/wiki_fetch.py                          # report what's cached, no network
 
-See docs/NPC_WIKI_STATS_PLAN.md §3. This does not crawl `Category:Monsters` —
+See docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §3. This does not crawl `Category:Monsters` —
 that was the plan's original shape, but the roster (`npc_roster.csv`) already
 names exactly which npcs matter, at 553 distinct display names for 1,700 ids,
 so a targeted fetch by title is smaller and faster than a category walk plus
@@ -17,9 +17,9 @@ come back as one batch of pages with the redirect table alongside them.
 
 ## What gets written
 
-    OSRS-Content/osrs239-content/wiki/monsters/<title>.wikitext   raw wikitext
-    OSRS-Content/osrs239-content/wiki/manifest.tsv                title, revid, redirected_from, fetch_date
-    OSRS-Content/osrs239-content/wiki/disambig.tsv                roster name -> candidate titles fetched
+    OSRS-Content/osrs-content/wiki/monsters/<title>.wikitext   raw wikitext
+    OSRS-Content/osrs-content/wiki/manifest.tsv                title, revid, redirected_from, fetch_date
+    OSRS-Content/osrs-content/wiki/disambig.tsv                roster name -> candidate titles fetched
                                                                     for a name whose own page disambiguates
 
 One file per resolved wiki page (title, not per-npc — several ids share a
@@ -50,14 +50,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_infobox  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 ROSTER = os.path.join(CONTENT, "wiki", "npc_roster.csv")
 OUT_DIR = os.path.join(CONTENT, "wiki", "monsters")
 MANIFEST = os.path.join(CONTENT, "wiki", "manifest.tsv")
 DISAMBIG_TSV = os.path.join(CONTENT, "wiki", "disambig.tsv")
 
 API = "https://oldschool.runescape.wiki/api.php"
-UA = "3draster-npc-stats/1.0 (mrobertevers@gmail.com; docs/NPC_WIKI_STATS_PLAN.md)"
+UA = "3draster-npc-stats/1.0 (mrobertevers@gmail.com; docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md)"
 BATCH = 50
 
 # The roster's `display_name` is the cache's own npc name, and that is not
@@ -66,6 +66,19 @@ BATCH = 50
 # as "not found" on its first run; extend this table rather than guessing at
 # a fuzzy match, because a wrong title silently binds the wrong monster.
 TITLE_OVERRIDE = {}
+
+# Pages that hold variants of a roster name its own page does not list. The
+# wiki gives some area copies of a common monster a page of their own, linked
+# only from the base page's prose: `Zombie` lists the Varrock zombies, while
+# the Stronghold of Security's (2501..2509) live on "Zombie (Stronghold of
+# Security)", aggressive where the base ones are not. A roster name maps to
+# every such page; `--fetch` pulls them, and the id join (wiki_npc_join.py)
+# reads every fetched page, so the one that lists the id answers. Extend by hand, checked on the
+# wiki: a guessed title binds nothing, a wrong one binds the wrong monster.
+VARIANT_PAGES = {
+    "Zombie": ["Zombie (Stronghold of Security)"],
+    "Skeleton": ["Skeleton (Stronghold of Security)"],
+}
 
 
 def safe_filename(title: str) -> str:
@@ -169,7 +182,7 @@ def resolve_disambiguations(manifest: dict[str, dict]) -> None:
     disambiguation page (`Cave goblin`, `Warrior`, ...) — the wiki's own
     answer to "which npc" is a list of more specific titles. Fetch every
     candidate those pages link to, and record roster-name -> candidate-title
-    in `disambig.tsv` so `gen_npc_stats.py` can pick the one candidate whose
+    in `disambig.tsv` so the id join (wiki_npc_join.py) finds the one candidate whose
     own `id`/`idN` list actually contains the npc id being resolved. That
     check happens there, not here, because it needs the npc id and this pass
     only has names.
@@ -232,6 +245,13 @@ def fetch(refetch: bool) -> None:
         print(f"no wiki page found for {len(not_found)} names:", file=sys.stderr)
         for n in not_found:
             print(f"  {n}", file=sys.stderr)
+
+    variants = sorted({t for ts in VARIANT_PAGES.values() for t in ts if refetch or t not in manifest})
+    if variants:
+        fetched, not_found = fetch_titles(variants, manifest)
+        print(f"fetched {fetched} variant pages", file=sys.stderr)
+        if not_found:
+            print(f"  variant titles that did not resolve: {not_found}", file=sys.stderr)
 
     resolve_disambiguations(manifest)
     write_manifest(manifest)

@@ -47,13 +47,14 @@ void
 RSCache_CS2_ScriptInit(struct RSCache_CS2_Script* script);
 
 /**
- * Allocate `count` switch tables. Returns false on failure, leaving the script
- * with none.
+ * Allocate `count` switch tables (none for count <= 0). Returns true; an
+ * allocation failure asserts.
  */
 int
 RSCache_CS2_ScriptAllocSwitches(struct RSCache_CS2_Script* script, int count);
 
-/** Allocate one table's cases. Returns false on failure. */
+/** Allocate one table's cases. `table_index` must name an allocated table
+ *  (asserted). Returns true; an allocation failure asserts. */
 int
 RSCache_CS2_ScriptAllocSwitchCases(
     struct RSCache_CS2_Script* script,

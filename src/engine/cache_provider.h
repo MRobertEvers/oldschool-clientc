@@ -1,15 +1,21 @@
 #ifndef CACHE_PROVIDER_H
 #define CACHE_PROVIDER_H
 
+#include "task/asyncio.h"
+#include "task/task_trigger.h"
 #include "torirs_types.h"
+#include "engine/cache_provider_obj_index.h"
+#include "engine/torirs_lru.h"
 
 #include <assert.h>
 #include <hmap.h>
 #include <rscache.h>
 #include <stdbool.h>
 
+struct Assets;
 struct CS2VM2_Script;
 struct CacheProviderVTable;
+struct ToriMem_Group;
 struct ToriRS_MusicPlayer;
 struct ToriDraw_Scene;
 struct ToriRS_Sprite;
@@ -21,7 +27,114 @@ struct ToriRS_DbTableIndex;
 struct RSCache_Dat2ConfigDbRow;
 struct RSCache_Dat2ConfigDbTable;
 struct RSCache_WorldMapGeography;
+struct CS2JitCache;
 struct ToriRS_WorldMapRegionSource;
+struct TaskWorkers;
+
+/* What a readiness check found missing (CacheProvider_SetMissSink). */
+enum CacheProviderMissKind
+{
+    CACHE_PROVIDER_MISS_MODEL,
+    CACHE_PROVIDER_MISS_IDK,
+    CACHE_PROVIDER_MISS_OBJ,
+    CACHE_PROVIDER_MISS_NPC,
+};
+
+struct CfgStore;
+struct ModelFacts;
+struct CacheProvider;
+
+/*
+ * THE AUDIO LOADS, supplied by the provider's OWNER (CacheProvider_SetAudioLoads),
+ * not named by the provider's vtable: they await sealed tasks (`task_workers`), and a
+ * provider that named them could not be built where there is no runtime to
+ * start one -- in a worker program, whose provider is a second instance of
+ * this one.
+ * The game thread's owner (cache_mounts.c) installs its cache family's
+ * (Dat2_AudioLoadsThreaded, Dat1_AudioLoadsThreaded). A provider given none
+ * loads no audio: CreateTask_SoundLoad and CreateTask_MusicLoad answer NULL,
+ * as they did for a vtable without the entry.
+ */
+struct CacheProviderAudioLoads
+{
+    /**
+     * Make sound effect `sound_id` resident as rendered PCM.
+     *
+     * dat1 ignores the id and decodes the whole `sounds.dat` bank in one pass —
+     * it is a single blob, so there is nothing cheaper to do, and the reference
+     * unpacks it at load time for the same reason. dat2 loads just that id's
+     * archive. Either way the caller awaits the task and then asks
+     * CacheProvider_SoundGet.
+     */
+    struct ToriRS_Task* (*Task_SoundLoad)(
+        struct CacheProvider* provider,
+        int sound_id);
+
+    /**
+     * Load a music track (or jingle) and everything it needs to play.
+     *
+     * dat2 only: the music tables (6, 11, 14, 15) do not exist in a dat1 cache,
+     * whose era had no streamed soundbank. NULL there rather than an empty task,
+     * so the caller can tell "this cache has no music" from "the load failed".
+     */
+    struct ToriRS_Task* (*Task_MusicLoad)(
+        struct CacheProvider* provider,
+        struct ToriRS_MusicPlayer* player,
+        int song_id,
+        int source);
+};
+
+/*
+ * THE INSTANCE'S CACHE BUDGETS (CacheProvider_SetBudgets): parameters of one
+ * provider, set by its owner. The game thread's are CacheProvider_BudgetsDefault
+ * (what a trim keeps, and no ceiling on insert). A worker's provider sets
+ * ceilings that fit its heap.
+ *
+ *   *_keep        what CacheProvider_TrimDerivedCaches keeps (least recently
+ *                 used first out), at the seam between builds.
+ *   *_insert_max  0: no ceiling between trims. Otherwise an insert that takes
+ *                 the cache past it evicts, least recently used first, down to
+ *                 three quarters of it -- but never an entry touched since the
+ *                 last CacheProvider_BudgetMark: a build in progress marks at
+ *                 its start, and everything it has read or added since is
+ *                 what it still needs. When only such entries are left the
+ *                 cache stays over its ceiling (CacheProvider::budget_overruns
+ *                 counts it) rather than lose a record under a build.
+ *
+ *   location_keep the location configs CacheProvider_TrimDerivedCaches keeps,
+ *                 least recently used first out; CACHE_PROVIDER_LOCATION_KEEP_ALL
+ *                 (the default): never trimmed. A long session of rebuilds
+ *                 otherwise keeps every loc it ever placed (OSRS: ~7,400
+ *                 types, 6 MB, over one teleport sweep). Every reader looks a
+ *                 loc up by id when it needs it and loads it on a miss, so a
+ *                 dropped one costs a config decode, not a wrong answer. The
+ *                 other config caches a build reads (underlays, flotypes) are
+ *                 bounded by their tables (a few hundred records).
+ *
+ *   location_hold_last  1: a trim never drops a loc touched since the
+ *                 previous trim, whatever location_keep says -- the game
+ *                 thread's, whose drawn scene (its menus, its varp remorphs,
+ *                 an open world map) reads its locs between builds; keep then
+ *                 adds the most recent of what older scenes left. 0: a worker's, whose
+ *                 trim follows its own build and keeps location_keep alone.
+ *
+ * Entry counts, not bytes: the provider does not know what a decoded record
+ * occupies.
+ */
+struct CacheProviderBudgets
+{
+    size_t model_keep;
+    size_t sprite_keep;
+    size_t map_square_keep;
+    size_t model_insert_max;
+    size_t sprite_insert_max;
+    size_t map_square_insert_max;
+    size_t location_keep;
+    int location_hold_last;
+};
+
+/** CacheProviderBudgets::location_keep: never trim the location configs. */
+#define CACHE_PROVIDER_LOCATION_KEEP_ALL SIZE_MAX
 
 struct CacheProvider
 {
@@ -33,14 +146,114 @@ struct CacheProvider
      *  as long as a session runs. */
     uint64_t derived_clock;
 
+    /** CacheProvider_TrimHold count. While nonzero CacheProvider_TrimDerivedCaches
+     *  evicts nothing; `trims_held` counts the trims that were skipped. */
+    int trim_hold;
+    int trims_held;
+    /** CacheProvider_DropBuildOnlyModels asked while a trim was held: run at
+     *  the last release. */
+    bool build_models_drop_pending;
+    /** Models dropped by CacheProvider_DropBuildOnlyModels, for the census. */
+    int build_models_dropped;
+    /** CacheProvider_CleanupSceneModels asked while a trim was held: its
+     *  keep mask + 1, run at the last release; 0 = none pending. */
+    int scene_models_cleanup_pending;
+    /** Models dropped by CacheProvider_CleanupSceneModels, for the census. */
+    int scene_models_dropped;
+    /** The drop under way (CacheProvider_DropModelsBegin). */
+    struct CacheProviderDropping
+    {
+        int* ids;
+        int count;
+        int next;
+        int keep_use_mask;
+    } dropping;
+
+    /** Monotonic version of provider assets which can change a UITree host
+     *  answer before the asset has been published through UITreeSceneBridge.
+     *  This deliberately covers only models, sprites, fonts and objtypes: a
+     *  broader cache-wide counter would make unrelated config/network traffic
+     *  defeat retained UI emission. */
+    uint64_t ui_asset_revision;
+    /** Bumped when a resident objtype, model or texture LEAVES the provider
+     *  or is replaced by another: retired, evicted, trimmed, cleaned up. An
+     *  arrival does not move it. What a caller remembers about "everything
+     *  this item draws is resident" (the bridge's ObjIconMemo) stays true
+     *  until it moves; CacheProvider_AssetDropRevision reads it. */
+    uint64_t asset_drop_revision;
+    /** objtype_cache by id, without hashing (engine/cache_provider_obj_index.h);
+     *  written everywhere the map's objtype pointers are. */
+    struct CacheProvider_ObjIndex objtype_index;
+
+    /** The VMs that run these scripts (borrowed from their host, which sets it
+     *  and clears it): asked what is on a call stack before a script is
+     *  evicted, told when one is freed. NULL when nothing runs them. */
+    struct CS2VM2_Runtime* clientscript_vms;
+    /** The stamp of the last trim that asked. */
+    uint32_t clientscript_stamp;
+    /** Recent answers of CacheProvider_ClientScriptGet, in front of the LRU:
+     *  a script calls other scripts by id thousands of times in one
+     *  interface build (10,000 on a bank open) and they are the same hundred
+     *  scripts. Direct-mapped on the id's low bits; id + 1 is stored, so a
+     *  zeroed slot holds none. An entry names a slot of the LRU below and is
+     *  cleared when that slot is evicted, and every entry when the whole
+     *  script cache is dropped. */
+    struct CacheProvider_ScriptFront
+    {
+        int id_plus1;
+        struct CacheProvider_ScriptSlot* slot;
+    } clientscript_front[256];
+
+    /*
+     * THE PREPARED CLIENT SCRIPTS, an LRU (owner 2026-12-01: "Use an LRU cache
+     * for loaded scripts").
+     *
+     * A script is decoded and prepared (CS2VM2_ScriptPrepare and the load-time
+     * jit) on the calling thread the first time it is asked for, from the
+     * clientscript archive the boot made resident (engine/dat2/dat2_resident.h;
+     * the provider's ClientScriptDecode), and kept here; nobody waits for one.
+     * The reference does the same with a 128-entry cache (deob class64.field477
+     * = class284(128), filled by Statics.method6974).
+     *
+     * `clientscript_bound` is how many are kept (CacheProvider_SetClientScriptBound;
+     * 0 keeps every one). Past it the least recently asked-for one goes, freed
+     * whole (CS2VM2_ScriptFree: its arrays, its jit overlay, its callee table) --
+     * unless a VM has it on a call stack (CS2VM2_ScriptsInUseMark), which is
+     * never evicted: the cache then runs over its bound until the next insert.
+     */
+    struct TorirsLru clientscript_lru;
+    uint32_t clientscript_bound;
+    struct CacheProvider_ScriptStats
+    {
+        /* Counted only in a TORIRS_CS2_SCRIPT_STATS build (cache_provider.c). */
+        uint64_t asks;
+        uint64_t hits;
+        uint64_t decoded;
+        uint64_t absent;
+        uint64_t evicted;
+        uint64_t pinned_skips;
+        uint64_t decode_ns_total;
+        uint64_t decode_ns_max;
+        uint64_t bytes_held;
+        uint64_t bytes_peak;
+        uint32_t held_peak;
+    } clientscript_stats;
+
     struct HMap* model_cache;
     struct HMap* sprite_cache;
+    /** Sprite ids the sprites table does not list (CacheProvider_SpriteMarkAbsent).
+     *  Separate from sprite_cache so an answer never counts against its LRU. */
+    struct HMap* sprite_absent;
+    /** Obj ids the objtype group does not list (CacheProvider_ObjtypeMarkAbsent). */
+    struct HMap* obj_absent;
     struct HMap* font_cache;
     struct HMap* enum_cache;
     struct HMap* struct_cache;
     struct HMap* param_cache;
+    /** Inventory type capacity by inv id. Entries are scalar values rather
+     *  than pointers so a cached zero can represent an absent config record. */
+    struct HMap* invtype_cache;
     struct HMap* componentpack_cache;
-    struct HMap* clientscript_cache;
     struct HMap* objtype_cache;
     struct HMap* npctype_cache;
     struct HMap* spotanimtype_cache;
@@ -65,9 +278,44 @@ struct CacheProvider
      *  OC_FIND scan needs all names resident; this lets it load them exactly
      *  once instead of on every search. */
     bool objtypes_all_loaded;
-    /** Every world map area, loaded as one object (cache table 19). NULL until
-     *  the load task runs, and on caches that have no world map at all. */
+    /** Set once every kit of the idk table -- 0 up to the first id the cache
+     *  does not hold -- is in idk_cache (Task_IdkTableLoad): what a scan of
+     *  the table waits for (ASSET_CONFIG_IDK_TABLE). */
+    bool idk_table_loaded;
+    /** Every VarClanType's base type (config group 47), loaded at boot; count 0
+     *  until then and on a cache without the group. */
+    struct ToriRS_VarClanTypes varclan_types;
+    /** Every group config (config group 75), loaded at boot; empty until
+     *  then and on a cache without the group. */
+    struct ToriRS_GroupTypes group_types;
+    /** The obj config group's id space, last file id + 1, known once the
+     *  load-all above has run; 0 until then. OC_BYID bounds an id with it, as
+     *  the client bounds it with the group's file count. */
+    int objtype_count;
+    /*
+     * THE CS2 CONFIG STORE (cfgstore/cfgstore.h): every value a client script
+     * reads out of a config -- an enum value, an obj's name, a struct or db
+     * field -- resident and answered synchronously, as the reference answers
+     * them from its resident config archive (logs/taskq/cs2_store/DESIGN.md).
+     * Built once by the boot under the loading bar (app/app_boot.c), before
+     * any script can run; freed with the provider. NULL before then, and on a
+     * cache with no client scripts (dat1).
+     */
+    struct CfgStore* cfgstore;
+    /* What a world build knows of models it need not hold
+     * (modelfacts/modelfacts.h). NULL: nothing yet. One block, ours. */
+    struct ModelFacts* model_facts;
+    /* Their record's name ("" until the cache has said which models it has)
+     * and how many of them it holds (task_dat2_model_facts.c). */
+    char model_facts_name[64];
+    int model_facts_kept;
+    /** Every world map area, loaded as one object (cache table 19) in two
+     *  halves (struct ToriRS_WorldMapAreas). NULL until the areas load, and on
+     *  caches that have no world map at all. */
     struct ToriRS_WorldMapAreas* worldmap_areas;
+    /** How far the composite half's load has got, 0..100: the reference's
+     *  loader percent (class655), drawn as the map's loading bar. */
+    int worldmap_composite_percent;
     /** DBROW config (kind 38) keyed by row id; the decoded rscache struct is
      *  owned directly. Backs DB_GETROW / DB_GETFIELD / DB_GETROWTABLE. */
     struct HMap* dbrow_cache;
@@ -98,7 +346,214 @@ struct CacheProvider
      * decoding as the wrong branch.
      */
     struct RSCache profile;
+
+    /**
+     * Where the ASSETS TABLE's loads go: every loader's `start` queues its
+     * load task here (CacheProvider_StartLoad): the client's load queue,
+     * whoever asked.
+     *
+     * Nothing else reads it to queue work: a loader's own siblings (an
+     * interface's sprites, a texture's layers, a song's patches) go where the
+     * loader is, by Task_Spawn. A test harness that names no queue here gets
+     * none of the fan-outs that ask whether one is set (the preload opens its
+     * indices inline then, task_dat2_preload.c).
+     */
+    struct ToriRS_TaskQueue* asset_queue;
+
+    /**
+     * The assets table every load goes through (engine/asset_requests.h):
+     * one entry per asset that is wanted and not here, one load in flight
+     * for it. A task that needs a record, a composite loader that needs its
+     * parts, awaits the record's key here (Assets_Await) rather than running
+     * the cache's load itself. Borrowed; set with CacheProvider_SetAssets.
+     */
+    struct Assets* assets;
+
+    /** Where the loaders start sealed tasks, their decodes and their reads, and
+     *  await them (task/workers/task_workers.h). Borrowed; NULL until named. */
+    struct TaskWorkers* task_workers;
+
+    /**
+     * Told of every archive a CACHE_INVALIDATE evicts (CacheProvider_SetArchiveInvalidateHook):
+     * the IO layer's half -- the JS5 client's
+     * reference table (Js5ClientInvalidateArchive) -- which the provider cannot
+     * reach. NULL: nothing below the provider is told.
+     */
+    void (*archive_invalidate_hook)(void* user, int index, int archive);
+    void* archive_invalidate_user;
+    /** Whether that invalidation's new reference table is still on its way
+     *  (CacheProvider_SetArchiveReprimeHook). NULL: never. */
+    int (*archive_reprime_hook)(void* user, int index);
+    void* archive_reprime_user;
+    /**
+     * The maps index's re-prime after a CACHE_INVALIDATE of a square: primed
+     * by `reprime_link` -- the IO's link, an outside owner -- from the
+     * invalidation while its new reference table is on its way
+     * (CacheProvider_ArchiveReprimePending), fired when the IO says it has
+     * landed (CacheProvider_ArchiveReprimeTick). The world gather waits on it
+     * before it reads which squares exist.
+     */
+    struct ToriRS_Trigger maps_reprime;
+    struct ToriRS_TriggerOwner reprime_link;
+
+    /**
+     * Records a CACHE_INVALIDATE evicted, kept alive until the provider is
+     * freed: an entity, a scene element or a parked task may still hold the
+     * pointer it was handed (task_entity_assets.c, the CS2 host), and an
+     * evicted record must stay readable for it. Bounded by the records that
+     * were resident at each live reload; a dev lane's cost, never a player's.
+     */
+    struct ToriRS_Location** retired_locations;
+    int retired_location_count;
+    int retired_location_capacity;
+    struct ToriRS_Npctype** retired_npctypes;
+    int retired_npctype_count;
+    int retired_npctype_capacity;
+    struct ToriRS_Objtype** retired_objtypes;
+    int retired_objtype_count;
+    int retired_objtype_capacity;
+    /** Floors (underlays and overlays share struct ToriRS_Flotype) and map
+     *  elements, the same way: a scene build or an icon drawn this frame may
+     *  hold the pointer it was handed. */
+    struct ToriRS_Flotype** retired_flotypes;
+    int retired_flotype_count;
+    int retired_flotype_capacity;
+    struct ToriRS_MapElement** retired_mapelements;
+    int retired_mapelement_count;
+    int retired_mapelement_capacity;
+
+    /** Who defines a loc / npc / obj this cache does not hold
+     *  (CacheProvider_SetAbsentRecordSource). NULL: nobody, and the load
+     *  fails as it always did. */
+    int (*absent_record_source)(void* user, int kind, int id);
+    void* absent_record_user;
+
+    /** Who loads what a readiness check found missing
+     *  (CacheProvider_SetMissSink). NULL: nobody, and the *Ready checks are
+     *  plain lookups. */
+    void (*miss_sink)(void* user, enum CacheProviderMissKind kind, int id);
+    void* miss_sink_user;
+
+    /**
+     * The CS2 load-time jit (docs/archive/2026-11/CS2_JIT.md 4.10), read by the load-site
+     * dispatch CacheProvider_ClientScriptJit (engine/cs2_jit_cache.h) as each
+     * clientscript is decoded. `cs2jit_enabled` 0 builds no overlay at all
+     * (TORIRS_CS2_JIT=0); 1 (CacheProvider_InitEngineCaches' default) builds
+     * one, from `cs2jit`'s pack when there is one, in memory otherwise.
+     * `cs2jit` is borrowed: the App owns the platform cache and frees it
+     * after the provider. Set with CacheProvider_SetCS2Jit.
+     */
+    int cs2jit_enabled;
+    struct CS2JitCache* cs2jit;
+
+    /** The audio loads its owner supplied (see struct CacheProviderAudioLoads);
+     *  NULL: this provider loads no audio. Borrowed, static storage. */
+    struct CacheProviderAudioLoads const* audio_loads;
+
+    /** Where the boot's loads report their marks (CacheProvider_SetBootMark):
+     *  the game thread's boot telemetry. NULL: nobody is told. The provider
+     *  holds no clock and no report of its own. */
+    void (*boot_mark)(void* user, char const* name);
+    void* boot_mark_user;
+
+    /** The instance's cache budgets (struct CacheProviderBudgets). */
+    struct CacheProviderBudgets budgets;
+    /** The largest texture a load bakes, in texels a side: 128, or 64 for the
+     *  reference's low-memory mode (Pix3D.lowMemory: every texture at 64x64,
+     *  a quarter of the bytes; a 128 texture is sampled down, and the renderer
+     *  takes its u/v shift per texture). 64 only under RevConfig [memory]
+     *  lowmem=1; 0 = 128. */
+    int texture_size_max;
+    /** RevConfig [memory] lowmem: the reference's low-memory mode. Under it
+     *  the dat1 preload bakes the whole textures archive and releases it
+     *  (Dat1_TexturesBakeAllAndRelease). */
+    int lowmem;
+    /** [lowmem] sound=0 (ToriRS_LowMem::no_sound): the dat1 preload discards
+     *  the sound-effect archive (Client.load skips JagFX.init) -- nothing
+     *  will play an effect (RS_Audio::lowmem_no_sound). */
+    int no_sound;
+    /** [lowmem] texture_anim=0 (ToriRS_LowMem::texture_anim_off): a dat1
+     *  texture is baked with no scroll (Client.textureRunAnims returns). */
+    int texture_anim_off;
+    /** derived_clock at the last CacheProvider_BudgetMark: an entry whose
+     *  last_used is above it is held against an insert's eviction. */
+    uint64_t budget_mark;
+    /** derived_clock at the last location trim: with
+     *  CacheProviderBudgets::location_hold_last, a loc whose last_used is above
+     *  it is held against the next one. */
+    uint64_t location_mark;
+    /** Inserts that left a cache over its ceiling because every entry left
+     *  was held (struct CacheProviderBudgets). */
+    uint64_t budget_overruns;
 };
+
+/** Install the audio loads (struct CacheProviderAudioLoads). Once. */
+void
+CacheProvider_SetAudioLoads(
+    struct CacheProvider* provider,
+    struct CacheProviderAudioLoads const* loads);
+
+/** Tell `fn(user, name)` of each boot mark the provider's loads make. Once. */
+void
+CacheProvider_SetBootMark(
+    struct CacheProvider* provider,
+    void (*fn)(void* user, char const* name),
+    void* user);
+
+/** A boot load reached `name` (the hook copies what it keeps): told to the
+ *  owner's hook, if any. */
+void
+CacheProvider_BootMark(
+    struct CacheProvider* provider,
+    char const* name);
+
+/** The game thread's budgets: what a trim keeps today, no insert ceiling. */
+struct CacheProviderBudgets
+CacheProvider_BudgetsDefault(void);
+
+/** Set this instance's budgets (struct CacheProviderBudgets). A ceiling, when
+ *  set, is at least its keep. */
+void
+CacheProvider_SetBudgets(
+    struct CacheProvider* provider,
+    struct CacheProviderBudgets const* budgets);
+
+/** From here, every entry read or added is held against an insert's eviction
+ *  until the next mark: a build calls it at its start. */
+void
+CacheProvider_BudgetMark(struct CacheProvider* provider);
+
+/** The assets table loads go through. See `assets`. */
+void
+CacheProvider_SetAssets(
+    struct CacheProvider* provider,
+    struct Assets* assets);
+
+/** Name the queue the assets table's loads go on. See `asset_queue`. */
+void
+CacheProvider_SetAssetQueue(
+    struct CacheProvider* provider,
+    struct ToriRS_TaskQueue* queue);
+
+/** THE ONE PLACE a load is started: every loader's `start`
+ *  (asset_cache_loaders.c, app_assets.c, the reference table's, the entity
+ *  composites') gives its task here, and it goes on the queue that was named
+ *  (CacheProvider_SetAssetQueue; asserts that one was). */
+static inline void
+CacheProvider_StartLoad(
+    struct CacheProvider* provider,
+    struct ToriRS_Task* task)
+{
+    assert(provider);
+    assert(provider->asset_queue);
+    ToriRS_TaskQueue_Add(provider->asset_queue, task);
+}
+
+/** Name where loaders start sealed tasks. See `task_workers`. */
+void
+CacheProvider_SetTaskWorkers(
+    struct CacheProvider* provider,
+    struct TaskWorkers* task_workers);
 
 /** Record which cache this provider reads. Call once, before any load task runs. */
 void
@@ -114,6 +569,52 @@ CacheProvider_Profile(const struct CacheProvider* provider)
     assert(RSCache_ProfileIsIdentified(&provider->profile));
     return &provider->profile;
 }
+
+/** The CS2 config store. Asserts it was built: a script op that reads a
+ *  value runs only after the boot has built it. */
+static inline const struct CfgStore*
+CacheProvider_CfgStore(const struct CacheProvider* provider)
+{
+    assert(provider);
+    assert(provider->cfgstore);
+    return provider->cfgstore;
+}
+
+/** Font `font_id`'s text widths from the resident metrics, decoded now (the
+ *  provider's FontWidthsDecode). False when the font is not in the cache or
+ *  the provider keeps no resident metrics (dat1, a test provider). */
+bool
+CacheProvider_FontWidthsResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256]);
+
+/** Whether the boot has built the store yet. */
+static inline bool
+CacheProvider_HasCfgStore(const struct CacheProvider* provider)
+{
+    assert(provider);
+    return provider->cfgstore != NULL;
+}
+
+/** Where the models' facts are kept: a build reads them and adds to them. */
+static inline struct ModelFacts**
+CacheProvider_ModelFacts(struct CacheProvider* provider)
+{
+    assert(provider);
+    return &provider->model_facts;
+}
+
+/** Whether facts were learned that no record holds, and there is one to hold
+ *  them. */
+bool
+CacheProvider_ModelFactsUnkept(struct CacheProvider const* provider);
+
+/** Hand the provider the store the boot built; the provider frees it. Once. */
+void
+CacheProvider_SetCfgStore(
+    struct CacheProvider* provider,
+    struct CfgStore* store);
 
 /** World-builder map key: encodes a map square (map_x, map_z) into a single int. */
 static inline int
@@ -136,6 +637,10 @@ struct CacheProviderSpriteSource
     char const* format;         /* "pix8" | "pix32" */
     char const* data_filename;  /* "sideicons.dat" */
     char const* index_filename; /* "index.dat" */
+    /** revconfig `archive=`: "title" reads the title-and-fonts jagfile, which
+     *  is where the login screen's art lives. NULL/anything else means the
+     *  media jagfile, where every other dat1 sprite is. */
+    char const* archive;
     int atlas_index;
     int atlas_count; /* <= 0: single frame at atlas_index */
     int crop_x;
@@ -151,12 +656,75 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_ModelLoad)(
         struct CacheProvider* provider,
         int model_id);
+    /**
+     * Each model's use flags, by model id (the dat1 version list's
+     * "model_index": 0x01 tutorial island, 0x02 dynamic, 0x04 npc and mapped
+     * scenery, 0x08/0x10 worn items, 0x20/0x40 inventory items, 0x80 player
+     * chatheads), and their count in *out_count. NULL on a provider that
+     * records none (dat2, test providers). What
+     * CacheProvider_CleanupSceneModels reads.
+     */
+    uint8_t const* (*ModelUseFlags)(
+        struct CacheProvider* provider,
+        int* out_count);
     struct ToriRS_Task* (*Task_ComponentPackLoad)(
         struct CacheProvider* provider,
         int iface_id);
     struct ToriRS_Task* (*Task_ClientScriptLoad)(
         struct CacheProvider* provider,
         int script_id);
+    /**
+     * Client script `script_id` decoded and prepared NOW, from the archive the
+     * boot made resident: no IO and no wait. NULL when the cache has no such
+     * script (or the provider holds no resident archive: dat1, and a test
+     * provider, whose scripts are put in by hand). The caller owns the script
+     * (CacheProvider_ClientScriptGet files it in the LRU).
+     */
+    struct CS2VM2_Script* (*ClientScriptDecode)(
+        struct CacheProvider* provider,
+        int script_id);
+    /**
+     * Interface group `iface_id`'s ComponentPack decoded NOW from resident
+     * interface data (dat2: the archive the boot made resident; dat1: the
+     * interfaces list its preload decoded). NULL when the cache has no such
+     * group. The caller owns it (CacheProvider_ComponentPackRequire files it).
+     */
+    struct ToriRS_ComponentPack* (*ComponentPackDecode)(
+        struct CacheProvider* provider,
+        int iface_id);
+    /**
+     * Font `font_id`'s text widths (ToriRS_Font::draw_width) decoded NOW from
+     * the font metrics the boot made resident (dat2: the fonts table): what
+     * parawidth / paraheight measure with when the full font, glyph sprites
+     * and all, is not loaded yet. False when the cache has no such font. NULL
+     * on a provider with no resident metrics (dat1, test providers).
+     */
+    bool (*FontWidthsDecode)(
+        struct CacheProvider* provider,
+        int font_id,
+        int out_draw_width[256]);
+    /**
+     * Load the clientscript index's reference table, so the trigger lookup
+     * below can answer. NULL on providers with no such table (dat1 has no
+     * named clientscript groups and so no client triggers at all).
+     */
+    struct ToriRS_Task* (*Task_ClientScriptTableLoad)(
+        struct CacheProvider* provider);
+    /**
+     * The clientscript whose GROUP NAME hashes to `name_hash`, or -1.
+     *
+     * The cache addresses trigger scripts by name, not by id: a script bound to
+     * "npc 3317 spawned" lives in the group NAMED "849187" -- the decimal
+     * string of `3317 * 256 + 35`. See game/rs_client_trigger.h for the three
+     * hash forms and what they mean.
+     *
+     * -1 also covers "the table is not loaded yet", which is why the caller
+     * must not treat it as "this cache has no such script": a trigger that
+     * fired during boot is one the App re-fires once the table arrives.
+     */
+    int (*ClientScriptIdByNameHash)(
+        struct CacheProvider* provider,
+        int name_hash);
     struct ToriRS_Task* (*Task_ObjLoad)(
         struct CacheProvider* provider,
         int obj_id);
@@ -171,34 +739,15 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_SpotanimLoad)(
         struct CacheProvider* provider,
         int spotanim_id);
-    /**
-     * Make sound effect `sound_id` resident as rendered PCM.
-     *
-     * dat1 ignores the id and decodes the whole `sounds.dat` bank in one pass —
-     * it is a single blob, so there is nothing cheaper to do, and the reference
-     * unpacks it at load time for the same reason. dat2 loads just that id's
-     * archive. Either way the caller awaits the task and then asks
-     * CacheProvider_SoundGet.
-     */
-    struct ToriRS_Task* (*Task_SoundLoad)(
-        struct CacheProvider* provider,
-        int sound_id);
-
-    /**
-     * Load a music track (or jingle) and everything it needs to play.
-     *
-     * dat2 only: the music tables (6, 11, 14, 15) do not exist in a dat1 cache,
-     * whose era had no streamed soundbank. NULL there rather than an empty task,
-     * so the caller can tell "this cache has no music" from "the load failed".
-     */
-    struct ToriRS_Task* (*Task_MusicLoad)(
-        struct CacheProvider* provider,
-        struct ToriRS_MusicPlayer* player,
-        int song_id,
-        int source);
     struct ToriRS_Task* (*Task_IdkLoad)(
         struct CacheProvider* provider,
         int idk_id);
+    /** Every kit of the idk table, from 0 up to the first id the cache does
+     * not hold, in one task (the table is one config group, decoded whole);
+     * sets idk_table_loaded. NULL when it is already loaded, or on a provider
+     * that cannot enumerate its kits. */
+    struct ToriRS_Task* (*Task_IdkTableLoad)(
+        struct CacheProvider* provider);
     struct ToriRS_Task* (*Task_MapTerrainLoad)(
         struct CacheProvider* provider,
         int map_x,
@@ -225,6 +774,12 @@ struct CacheProviderVTable
         struct CacheProvider* provider,
         struct ToriDraw_Scene* scene,
         int seq_id);
+    /** The matrices of a registered skeletal sequence. NULL on providers that have
+     * no such sequences. */
+    struct ToriRS_Task* (*Task_SkeletalLoad)(
+        struct CacheProvider* provider,
+        struct ToriDraw_Scene* scene,
+        int seq_id);
     struct ToriRS_Task* (*Task_SpriteLoad)(
         struct CacheProvider* provider,
         int sprite_id);
@@ -232,6 +787,16 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_SpriteLoadByName)(
         struct CacheProvider* provider,
         char const* archive_name);
+    /**
+     * Resolve + load a graphic-defaults sprite by SLOT, out of the defaults
+     * table, the way the client does. NULL for a cache format that has no such
+     * table -- dat1 among them -- in which case the slot stays unbound, exactly
+     * as an era-absent archive does on the name path.
+     */
+    struct ToriRS_Task* (*Task_DefaultsSpriteLoad)(
+        struct CacheProvider* provider,
+        int slot,
+        char const* name);
     /** Dat1: load a named media-jagfile sprite; id assigned + name-mapped. NULL for dat2. */
     struct ToriRS_Task* (*Task_SpriteLoadFromSource)(
         struct CacheProvider* provider,
@@ -253,6 +818,11 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_ParamLoad)(
         struct CacheProvider* provider,
         int param_id);
+    /** Load one inventory type's capacity. Missing records are cached as zero
+     *  so a script does not yield and re-read config group 5 forever. */
+    struct ToriRS_Task* (*Task_InvtypeLoad)(
+        struct CacheProvider* provider,
+        int inv_id);
     /** Decode DBROW config (kind 38) for a row id into dbrow_cache. */
     struct ToriRS_Task* (*Task_DbRowLoad)(
         struct CacheProvider* provider,
@@ -268,8 +838,12 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_ComponentLoad)(
         struct CacheProvider* provider,
         int packed_component_id);
-    /** Loads every world map area in one go; NULL on caches without one. */
+    /** The whole world map: the areas (when the boot has not loaded them) and
+     *  then the composite half, filled into them. NULL on caches without one. */
     struct ToriRS_Task* (*Task_WorldMapLoad)(struct CacheProvider* provider);
+    /** The world map's areas only ("details"), decoded inline: the boot's
+     *  load (struct ToriRS_WorldMapAreas). NULL on caches without one. */
+    struct ToriRS_Task* (*Task_WorldMapAreasLoad)(struct CacheProvider* provider);
     struct ToriRS_Task* (*Task_MapElementLoad)(
         struct CacheProvider* provider,
         int element_id);
@@ -300,6 +874,16 @@ struct CacheProviderVTable
     bool (*TextureIsSd)(
         struct CacheProvider* provider,
         int texture_id);
+    /**
+     * A live reload rewrote archive `archive` of index `index`: drop what the
+     * provider's own loaders keep derived from it (dat2: the split group in
+     * its group LRU), so the next record read re-reads the archive. NULL on a
+     * provider that keeps nothing (dat1).
+     */
+    void (*InvalidateArchive)(
+        struct CacheProvider* provider,
+        int index,
+        int archive);
 };
 
 void
@@ -307,6 +891,19 @@ CacheProvider_InitEngineCaches(struct CacheProvider* provider);
 
 void
 CacheProvider_FreeEngineCaches(struct CacheProvider* provider);
+
+/** Version of provider-resident assets observable by UITree host requests. */
+uint64_t
+CacheProvider_UIAssetRevision(struct CacheProvider const* provider);
+
+/** Moves when a resident objtype, model or texture leaves or is replaced
+ *  (CacheProvider::asset_drop_revision). Never 0 once anything has left. */
+static inline uint64_t
+CacheProvider_AssetDropRevision(struct CacheProvider const* provider)
+{
+    assert(provider);
+    return provider->asset_drop_revision;
+}
 
 void
 CacheProvider_ModelAdd(
@@ -324,22 +921,102 @@ CacheProvider_ModelHas(
     struct CacheProvider* provider,
     int model_id);
 
+/*
+ * A world build's read of a model: CacheProvider_ModelGet without marking the
+ * entry as used by anything but builds. ModelGet marks it (an entity, an
+ * interface, the editor); ModelHas does not.
+ */
+struct ToriRS_Model*
+CacheProvider_ModelGetForBuild(
+    struct CacheProvider* provider,
+    int model_id);
+
+/*
+ * Drop every model a world build read and nothing else has (a model loaded and
+ * not read yet -- a loc change's, waiting for the rebuild -- is not a build's
+ * and stays). The scene keeps no pointer into a source model (each placement
+ * converted its own), so these are build input. A model an entity or an
+ * interface read stays. Mechanism only: the game asks for it when a build has
+ * landed (App_WorldBuildCachesStep, the reference's `LocType.mc1.clear()`).
+ * While a trim is held (a staged build still reading) it runs at the last
+ * CacheProvider_TrimRelease. A later build, a loc change or an edit loads what
+ * it needs again through the assets table, which asks this cache.
+ */
+void
+CacheProvider_DropBuildOnlyModels(struct CacheProvider* provider);
+
+/*
+ * Drop every resident model whose use flags (CacheProviderVTable::ModelUseFlags)
+ * share no bit with `keep_use_mask` (0..255); a model past the table counts as
+ * used by nothing. The reference's low-memory unload after a map build
+ * (Client.mapBuild: `(onDemand.getModelUse(i) & 0x79) == 0` -> Model.unload).
+ * Mechanism only, asked by the game (App_WorldBuildCachesStep). The
+ * provider must record model use (asserted). While a trim is held it runs at
+ * the last CacheProvider_TrimRelease. Whatever is dropped loads again on its
+ * next ask, as the reference's Model.get refetches.
+ */
+void
+CacheProvider_CleanupSceneModels(
+    struct CacheProvider* provider,
+    int keep_use_mask);
+
+/*
+ * Either of the two, some models at a time: Begin lists what goes, by
+ * `keep_use_mask` or as CacheProvider_DropBuildOnlyModels does; Some drops the next
+ * `most` of them that are to go still, and says how many are left. One under way is
+ * given up by the next Begin.
+ */
+#define CACHE_PROVIDER_DROP_BUILD_ONLY (-1)
+
+void
+CacheProvider_DropModelsBegin(
+    struct CacheProvider* provider,
+    int keep_use_mask);
+
+int
+CacheProvider_DropModelsSome(
+    struct CacheProvider* provider,
+    int most);
+
 void
 CacheProvider_ModelsCleanup(struct CacheProvider* provider);
 
 /*
- * Drop the least recently used models and sprites, keeping a working set.
+ * Drop the least recently used models, sprites and map squares (terrain and
+ * scenery), keeping a working set of each.
  *
- * Both caches are derived and nothing retains what it gets out of them — every
- * reader converts into its own object — so an eviction costs a reload and
- * nothing else. What is *not* safe is evicting at an arbitrary moment: a world
+ * All of these caches are derived and nothing retains what it gets out of them
+ * — every reader converts into its own object, and a square is only read while
+ * the builder meshes it — so an eviction costs a reload and nothing else. What is *not* safe is evicting at an arbitrary moment: a world
  * build preloads its models and then consumes them synchronously, so this must
- * be called between builds rather than from the insert path. Task_WorldLoad
- * calls it before it starts preloading, which is where Client-TS clears its
+ * be called between builds rather than from the insert path. A gather
+ * (world_gather.h) calls it before it starts preloading, which is where Client-TS clears its
  * model/sprite LruCaches too (Client.mapBuild -> clearCaches).
  */
 void
 CacheProvider_TrimDerivedCaches(struct CacheProvider* provider);
+
+/** The models and map squares over what is kept go: for a client that has no memory for
+ *  them, once a window's region is made, which is all that reads its squares, and after
+ *  each of its zones. */
+void
+CacheProvider_TrimBuildInputs(struct CacheProvider* provider);
+
+/*
+ * Keep every derived record resident until the matching CacheProvider_TrimRelease.
+ *
+ * TrimDerivedCaches is safe "between builds", and a build stepped across frames
+ * is between nothing: each unit
+ * re-reads its maps, loc configs and models here, and another gather's trim in
+ * the meantime would evict a record the
+ * next unit reads as absent, silently. A held trim is skipped, not deferred:
+ * the next build's own trim catches up. Counted, so holds nest.
+ */
+void
+CacheProvider_TrimHold(struct CacheProvider* provider);
+
+void
+CacheProvider_TrimRelease(struct CacheProvider* provider);
 
 void
 CacheProvider_SpriteAdd(
@@ -358,6 +1035,41 @@ CacheProvider_SpriteHas(
     int sprite_id);
 
 /**
+ * Record that the sprites table has no archive `sprite_id` -- an answer, not a
+ * failed read. A loader marks it when its read came back empty for an id the
+ * table does not list; a read of a LISTED id that came back empty is a failure
+ * and is never marked, because the next attempt may well succeed. What reads
+ * it: the bridge's pending sprites (UITreeSceneBridge_BindSprite), which stop
+ * asking for an id that can never arrive.
+ */
+void
+CacheProvider_SpriteMarkAbsent(
+    struct CacheProvider* provider,
+    int sprite_id);
+
+bool
+CacheProvider_SpriteAbsent(
+    struct CacheProvider* provider,
+    int sprite_id);
+
+/**
+ * Record that the objtype config group has no record `obj_id` -- a recording
+ * of a newer revision names objs this cache never had. An answer, like
+ * CacheProvider_SpriteMarkAbsent: the group was read and does not list it. A
+ * group read that failed marks nothing. What reads it: ObjModelLoad_NeedsWork,
+ * so the icon loaders stop asking for an obj that can never arrive.
+ */
+void
+CacheProvider_ObjtypeMarkAbsent(
+    struct CacheProvider* provider,
+    int obj_id);
+
+bool
+CacheProvider_ObjtypeAbsent(
+    struct CacheProvider* provider,
+    int obj_id);
+
+/**
  * Record / look up a sprites-table archive id by cache-native name
  * (e.g. "scrollbar"). Returns -1 if unknown.
  *
@@ -371,6 +1083,18 @@ CacheProvider_SpriteHas(
  */
 #define CACHE_PROVIDER_SPRITE_ABSENT (-2)
 
+/*
+ * Ids for sprites the CLIENT builds rather than decodes.
+ *
+ * A dat2 sprite is keyed by its own archive id, so anything synthesised has to
+ * live outside that range or it silently takes some real archive's slot -- the
+ * title panel is assembled from a BINARY-table image, whose id 0 is a
+ * perfectly ordinary sprite archive id as well.
+ */
+#define CACHE_PROVIDER_SPRITE_SYNTHETIC_BASE 0x40010000
+/** The composited title backdrop. @see engine/title_panel.h. */
+#define CACHE_PROVIDER_SPRITE_TITLE_PANEL (CACHE_PROVIDER_SPRITE_SYNTHETIC_BASE + 0)
+
 void
 CacheProvider_SpriteNameMapPut(
     struct CacheProvider* provider,
@@ -379,6 +1103,31 @@ CacheProvider_SpriteNameMapPut(
 
 int
 CacheProvider_SpriteIdByName(
+    struct CacheProvider* provider,
+    char const* archive_name);
+
+/**
+ * Release one resident sprite: freed, and no longer resident, so the next
+ * load of it decodes it again. Not resident is not a mistake -- the LRU may
+ * already have taken it -- and is a no-op.
+ *
+ * For an owner that knows a sprite has no further use: the title's own art
+ * when the client leaves the title scene (app/app_scene.c). The bridge's
+ * scene copy is the bridge's to release (UITreeSceneBridge_ReleaseSprite).
+ */
+void
+CacheProvider_SpriteRemove(
+    struct CacheProvider* provider,
+    int sprite_id);
+
+/**
+ * Forget what `archive_name` resolved to, so a by-name load resolves and
+ * loads it afresh. The partner of CacheProvider_SpriteRemove for a sprite
+ * whose loader keys its "already loaded" on the name (the title panel's).
+ * An unknown name is a no-op.
+ */
+void
+CacheProvider_SpriteNameMapRemove(
     struct CacheProvider* provider,
     char const* archive_name);
 
@@ -461,6 +1210,30 @@ CacheProvider_ParamHas(
 void
 CacheProvider_ParamsCleanup(struct CacheProvider* provider);
 
+/** Cache one inventory type capacity. A size of zero is a cached answer. */
+void
+CacheProvider_InvtypeAdd(
+    struct CacheProvider* provider,
+    int inv_id,
+    int size);
+
+/**
+ * Look up an inventory type capacity.
+ *
+ * Returns true when the id has been cached and writes its capacity to
+ * `out_size`. The presence return is deliberately separate from the value:
+ * zero is the cached default for an absent inventory type, while false means
+ * the provider has not attempted to load this id yet.
+ */
+bool
+CacheProvider_InvtypeGet(
+    struct CacheProvider* provider,
+    int inv_id,
+    int* out_size);
+
+void
+CacheProvider_InvtypesCleanup(struct CacheProvider* provider);
+
 void
 CacheProvider_DbRowAdd(
     struct CacheProvider* provider,
@@ -520,7 +1293,7 @@ CacheProvider_DbTableIndexesCleanup(struct CacheProvider* provider);
 
 /**
  * World map areas are one object for the whole cache, so there is no id: the
- * provider owns whatever the load task decoded, and NULL means "not loaded yet
+ * provider owns whatever the load tasks decoded, and NULL means "not loaded yet
  * or this cache has no world map".
  */
 void
@@ -528,8 +1301,22 @@ CacheProvider_WorldMapSet(
     struct CacheProvider* provider,
     struct ToriRS_WorldMapAreas* areas);
 
+/** The whole map: the areas with their composite half filled in, or NULL. */
 struct ToriRS_WorldMapAreas*
 CacheProvider_WorldMapGet(struct CacheProvider* provider);
+
+/** The areas, whether or not their composite half is in yet, or NULL. */
+struct ToriRS_WorldMapAreas*
+CacheProvider_WorldMapAreasGet(struct CacheProvider* provider);
+
+/** The composite half's load progress, 0..100 (the loading bar). */
+int
+CacheProvider_WorldMapCompositePercent(struct CacheProvider* provider);
+
+void
+CacheProvider_WorldMapSetCompositePercent(
+    struct CacheProvider* provider,
+    int percent);
 
 /** Cache key for one map surface region of one area. */
 static inline int
@@ -602,6 +1389,96 @@ CacheProvider_ComponentPackHas(
 void
 CacheProvider_ComponentPacksCleanup(struct CacheProvider* provider);
 
+/* What CacheProvider_InvalidateArchive did with one archive. */
+enum CacheProviderInvalidate
+{
+    /** Nothing decoded from it was resident: the next read fetches it. */
+    CACHE_PROVIDER_INVALIDATE_NONE = 0,
+    /** Its decoded records were dropped. */
+    CACHE_PROVIDER_INVALIDATE_EVICTED = 1,
+    /** Records of this index are held by live state (a running CS2 frame, an
+     *  entity's type) and are not dropped under it: the change shows at the
+     *  next login. */
+    CACHE_PROVIDER_INVALIDATE_DEFERRED = 2,
+};
+
+/**
+ * CACHE_INVALIDATE (the live reload): drop what was decoded from archive
+ * `archive` of cache index `index`, so the next use reads the rebuilt one.
+ *
+ *   index 3 (interfaces): the interface's pack -- replacing a mounted
+ *     interface's pack is the same operation the interface editor's live mount
+ *     already performs.
+ *   index 2, archive 6 / 9 / 10 (the loc, npc and obj config groups): every
+ *     resident loctype / npctype / objtype (the group holds every record of
+ *     the kind). Evicted records are RETIRED, not freed (see
+ *     `retired_locations`), so a holder of an old pointer reads stale data,
+ *     never freed memory; the next CacheProvider_*Get misses and the loader
+ *     decodes the rebuilt group.
+ *   index 2, archive 1 / 4 (underlays, overlays): every resident floor, and
+ *     the dat2 provider's decoded copy of the group; the scene build that
+ *     follows (the server owes a REBUILD) bakes the rebuilt colours into the
+ *     terrain and the minimap. Retired the same way.
+ *   index 2, archive 35 (map elements): every resident element; the minimap
+ *     and the world map resolve an icon's element when they draw it, so the
+ *     next frame asks for the rebuilt one. Retired the same way.
+ *
+ * For the evicted archives the provider's own derived copy (vtable
+ * InvalidateArchive: dat2's split-group LRU) and the IO layer
+ * (`archive_invalidate_hook`) are told too. Every other archive answers
+ * DEFERRED: its records are held by live state (config tables the VMs and
+ * varp layout read, client scripts under a running CS2 frame) and show at the
+ * next login.
+ */
+enum CacheProviderInvalidate
+CacheProvider_InvalidateArchive(
+    struct CacheProvider* provider,
+    int index,
+    int archive);
+
+/**
+ * Who owns the IO below the provider registers here to hear every archive
+ * CacheProvider_InvalidateArchive evicts (index, archive), and must drop its
+ * own copies of it: the JS5 client's reference
+ * table for the index (Js5ClientInvalidateArchive), so the next read fetches
+ * the rebuilt archive instead of re-serving the stored one. NULL unregisters.
+ */
+void
+CacheProvider_SetArchiveInvalidateHook(
+    struct CacheProvider* provider,
+    void (*hook)(void* user, int index, int archive),
+    void* user);
+
+/**
+ * Who owns the JS5 client answers whether an invalidated index's new reference
+ * table is still on its way: until it lands, an archive the reload just ADDED
+ * reads as absent. NULL unregisters.
+ */
+void
+CacheProvider_SetArchiveReprimeHook(
+    struct CacheProvider* provider,
+    int (*hook)(void* user, int index),
+    void* user);
+
+int
+CacheProvider_ArchiveReprimePending(
+    struct CacheProvider* provider,
+    int index);
+
+/** The maps index's re-prime trigger (`maps_reprime`). */
+struct ToriRS_Trigger*
+CacheProvider_MapsReprime(struct CacheProvider* provider);
+
+/**
+ * The IO's link moved (a JS5 tick): if the maps index's re-prime is primed
+ * and its table is no longer on its way -- landed, or the link died -- fire
+ * it. `user` is the provider. The IO calls it after every tick of its link
+ * (PlatformX_IO_SetReprimeTickHook); it is the link telling the client its
+ * answer came, as a read's answer clears its item.
+ */
+void
+CacheProvider_ArchiveReprimeTick(void* user);
+
 /** packed_id = (iface_id << 16) | (child & 0xFFFF). Resolves into pack cache. */
 struct ToriRS_Component*
 CacheProvider_ComponentGet(
@@ -619,24 +1496,76 @@ CacheProvider_ComponentPackHasForComponent(
     struct CacheProvider* provider,
     int packed_id);
 
+/** The load-time jit's switch and platform cache (see `cs2jit_enabled`).
+ *  `cache` may be NULL: overlays are then built in memory every time. */
+void
+CacheProvider_SetCS2Jit(
+    struct CacheProvider* provider,
+    int enabled,
+    struct CS2JitCache* cache);
+
 void
 CacheProvider_ClientScriptAdd(
     struct CacheProvider* provider,
     int script_id,
     struct CS2VM2_Script* script);
 
+/**
+ * Client script `script_id`, prepared: from the LRU, else decoded and prepared
+ * now from the resident archive (the provider's ClientScriptDecode) and filed.
+ * Never waits. NULL only when the cache has no such script. The pointer is good
+ * while the script is on a call stack, or until the next call that can decode
+ * (an eviction may free any script no VM is running).
+ */
 struct CS2VM2_Script*
 CacheProvider_ClientScriptGet(
     struct CacheProvider* provider,
     int script_id);
 
+/** Whether the cache has script `script_id`: CacheProvider_ClientScriptGet's
+ *  answer, so it decodes on a miss. */
 bool
 CacheProvider_ClientScriptHas(
     struct CacheProvider* provider,
     int script_id);
 
+/** The script if it is prepared and kept now, else NULL: no decode, no
+ *  change to the LRU's order (a debug dump, the jit pack's planner). */
+struct CS2VM2_Script*
+CacheProvider_ClientScriptPeek(
+    struct CacheProvider const* provider,
+    int script_id);
+
+/** How many prepared scripts the LRU keeps (0: every one). Evicts down to it. */
+void
+CacheProvider_SetClientScriptBound(
+    struct CacheProvider* provider,
+    uint32_t bound);
+
+/** Prepared scripts kept now. */
+uint32_t
+CacheProvider_ClientScriptCount(struct CacheProvider const* provider);
+
 void
 CacheProvider_ClientScriptsCleanup(struct CacheProvider* provider);
+
+/** One `cs2-scripts:` line of the LRU's counters (a TORIRS_CS2_SCRIPT_STATS
+ *  build; nothing in any other). */
+void
+CacheProvider_ClientScriptStatsReport(
+    struct CacheProvider const* provider,
+    char const* when);
+
+/**
+ * Interface group `iface_id`'s ComponentPack: resident, else decoded now from
+ * resident interface data (the provider's ComponentPackDecode) and filed.
+ * Never waits. NULL when the cache has no such group, or the provider has no
+ * resident interface data and the pack is not loaded.
+ */
+struct ToriRS_ComponentPack*
+CacheProvider_ComponentPackRequire(
+    struct CacheProvider* provider,
+    int iface_id);
 
 void
 CacheProvider_ObjtypeAdd(
@@ -666,14 +1595,31 @@ CacheProvider_ObjtypeIdByName(
 
 /** OC_FIND item-name search: scans every resident objtype and collects the ids
  *  whose name is present, is not "null", and (lowercased) contains
- *  `lower_query` (which the caller must already have lowercased). On a match it
- *  mallocs an ascending-sorted id array into *out_ids (caller frees) and
- *  returns the count; returns 0 (and *out_ids = NULL) when nothing matches. */
+ *  `lower_query` (which the caller must already have lowercased), and -- when
+ *  `ge_tradeable_only` -- which are Grand Exchange tradeable. On a match it
+ *  allocates an ascending-sorted id array in `out_group` into *out_ids (the
+ *  caller frees it from that group) and returns the count; returns 0 (and
+ *  *out_ids = NULL) when nothing matches. */
 int
 CacheProvider_ObjtypeSearchByName(
     struct CacheProvider* provider,
     char const* lower_query,
+    bool ge_tradeable_only,
+    struct ToriMem_Group* out_group,
     int** out_ids);
+
+/** The id of the first RESIDENT objtype `match` accepts, or -1 when none does.
+ *
+ *  Residency is the whole point: this asks what the cache HAS ALREADY LOADED,
+ *  never starting IO of its own, so a caller wanting to know whether this
+ *  cache's records carry some field asks it of the records in hand. Iteration
+ *  order is the hash map's, so with several matches the id is any one of
+ *  them -- callers use it as a predicate, not a lookup. */
+int
+CacheProvider_ObjtypeFindResident(
+    struct CacheProvider* provider,
+    bool (*match)(struct ToriRS_Objtype const* objtype, void* user),
+    void* user);
 
 void
 CacheProvider_NpctypeAdd(
@@ -731,6 +1677,20 @@ CacheProvider_SoundHas(
 
 void
 CacheProvider_SoundsCleanup(struct CacheProvider* provider);
+
+/*
+ * The sound `sound_id` is needed NOW: the audio tick, at the last tick an
+ * effect may still be played. If its render is under way it is run to its end
+ * here -- brought back from the worker if that is where it was -- and its load
+ * installs it. One whose record is still being read is not: it is dropped, as
+ * the reference drops a clip it cannot have. True when the sound is resident
+ * afterwards. In cache_provider_audio.c, so that the provider itself names no
+ * runtime.
+ */
+bool
+CacheProvider_SoundRenderFinish(
+    struct CacheProvider* provider,
+    int sound_id);
 
 void
 CacheProvider_IdkAdd(
@@ -807,6 +1767,152 @@ CacheProvider_LocationHas(
 
 void
 CacheProvider_LocationsCleanup(struct CacheProvider* provider);
+
+/* ---- catalog enumeration -------------------------------------------------
+ *
+ * What is ALREADY DECODED, not what the cache contains.
+ *
+ * There is deliberately no "list every loc in the cache" here. Config records
+ * load one at a time through the task system, and a sweep that pulled all of
+ * them to build a list would decode tens of thousands of records in a frame --
+ * the same trap the entity viewer hit walking npcs by id. What a map editor
+ * actually wants is the set in front of it: after a world load the location
+ * cache holds every loc in the loaded squares, which is exactly the palette
+ * you place more of.
+ *
+ * A record reaches these by being loaded for some other reason. To put a
+ * specific absent id in the list, load it first (the *Load task) and it
+ * appears.
+ */
+
+enum CacheProvider_CatalogKind
+{
+    CACHEPROVIDER_CATALOG_LOC = 0,
+    CACHEPROVIDER_CATALOG_NPC,
+    CACHEPROVIDER_CATALOG_OBJ
+};
+
+/** Called once per loaded record. `name` is never NULL, but may be empty. */
+typedef void (*CacheProvider_CatalogVisitFn)(void* user, int id, char const* name);
+
+/**
+ * Visit every loaded record of `kind`, in unspecified order.
+ *
+ * @return how many were visited. The entry layout stays private to the
+ *         provider -- callers get ids and names, not the records, because a
+ *         catalog needs nothing else and handing out the pointers would make
+ *         cache trimming a use-after-free.
+ */
+int
+CacheProvider_VisitLoaded(
+    struct CacheProvider* provider,
+    enum CacheProvider_CatalogKind kind,
+    CacheProvider_CatalogVisitFn visit,
+    void* user);
+
+/**
+ * A source for records the cache does NOT hold: the map editor's session, whose
+ * "Copy to new" makes a loc / npc / obj that exists as text in the content
+ * tree long before any cache is built with it (editor/editor_sessionrecs.h).
+ *
+ * The record loaders call CacheProvider_AbsentRecord when the cache's group
+ * was read and does not list the id. The source answers 1 after ADDING the
+ * record itself (CacheProvider_LocationReplace and its siblings), 0 when it
+ * has none either -- and must remember its own misses: a ghost asks for its
+ * record every frame. `kind` is an enum CacheProvider_CatalogKind. One
+ * source; NULL unregisters. A game client registers none.
+ */
+void
+CacheProvider_SetAbsentRecordSource(
+    struct CacheProvider* provider,
+    int (*source)(void* user, int kind, int id),
+    void* user);
+
+/*
+ * Readiness checks that ask for what they find missing.
+ *
+ * The reference's "is this part ready?" is the request: IdkType's and
+ * ObjType's checks call the models archive's tryLoadFile, which reads the
+ * disk or queues the js5 fetch on a miss (rev 239 class372.java:122-140,
+ * Statics.java:32573-32625, class532.java:703), and the player, npc and loc
+ * model builds ask them on every draw. So a part that left memory -- a trim,
+ * a reload, a fetch that never came -- is asked for again by whatever needs
+ * it next, and nothing has to know what is "in use".
+ *
+ * These are that check: the plain lookup (CacheProvider_ModelHas,
+ * CacheProvider_IdkGet, ...) and, on a miss, the record handed to the miss
+ * sink, which loads it (the App: Assets_Want, one load however many ask, a
+ * failure remembered). For the gates that decide "can this be built now" --
+ * a body, a head, an npc, a widget model -- and never for a loader deciding
+ * what to fetch. Each answers like its lookup.
+ */
+bool
+CacheProvider_ModelReady(
+    struct CacheProvider* provider,
+    int model_id);
+
+struct ToriRS_Idk*
+CacheProvider_IdkReady(
+    struct CacheProvider* provider,
+    int idk_id);
+
+struct ToriRS_Objtype*
+CacheProvider_ObjtypeReady(
+    struct CacheProvider* provider,
+    int obj_id);
+
+struct ToriRS_Npctype*
+CacheProvider_NpctypeReady(
+    struct CacheProvider* provider,
+    int npc_id);
+
+/** Who loads a *Ready miss: `id` of `kind`. One sink; NULL unregisters. */
+void
+CacheProvider_SetMissSink(
+    struct CacheProvider* provider,
+    void (*sink)(void* user, enum CacheProviderMissKind kind, int id),
+    void* user);
+
+/** 1 when the registered source defined record (`kind`, `id`). */
+int
+CacheProvider_AbsentRecord(
+    struct CacheProvider* provider,
+    enum CacheProvider_CatalogKind kind,
+    int id);
+
+/**
+ * Add `record` as `id`, RETIRING the record it replaces instead of freeing
+ * it (see `retired_locations`): a definition edited while the world shows it
+ * may still be held by a scene element, a ghost or a panel for the rest of
+ * the frame. Otherwise what CacheProvider_*Add does. ObjtypeReplace also
+ * forgets that the id was once answered "not in this cache".
+ */
+void
+CacheProvider_LocationReplace(
+    struct CacheProvider* provider,
+    int loc_id,
+    struct ToriRS_Location* location);
+
+void
+CacheProvider_NpctypeReplace(
+    struct CacheProvider* provider,
+    int npc_id,
+    struct ToriRS_Npctype* npctype);
+
+void
+CacheProvider_ObjtypeReplace(
+    struct CacheProvider* provider,
+    int obj_id,
+    struct ToriRS_Objtype* objtype);
+
+/** Take record (`kind`, `id`) out, retired like a replaced one: the record
+ *  no longer exists (the copy that made it was undone). 1 when one was
+ *  resident. */
+int
+CacheProvider_RecordRetire(
+    struct CacheProvider* provider,
+    enum CacheProvider_CatalogKind kind,
+    int id);
 
 void
 CacheProvider_FlotypeAdd(
@@ -909,6 +2015,25 @@ CreateTask_ClientScriptLoad(
 }
 
 static inline struct ToriRS_Task*
+CreateTask_ClientScriptTableLoad(struct CacheProvider* provider)
+{
+    if( !provider->vtable->Task_ClientScriptTableLoad )
+        return NULL;
+    return provider->vtable->Task_ClientScriptTableLoad(provider);
+}
+
+/** See the vtable slot. -1 for "no such script" AND for "not loaded yet". */
+static inline int
+CacheProvider_ClientScriptIdByNameHash(
+    struct CacheProvider* provider,
+    int name_hash)
+{
+    if( !provider->vtable->ClientScriptIdByNameHash )
+        return -1;
+    return provider->vtable->ClientScriptIdByNameHash(provider, name_hash);
+}
+
+static inline struct ToriRS_Task*
 CreateTask_ObjLoad(
     struct CacheProvider* provider,
     int obj_id)
@@ -951,9 +2076,10 @@ CreateTask_SoundLoad(
     struct CacheProvider* provider,
     int sound_id)
 {
-    if( !provider->vtable->Task_SoundLoad )
+    assert(provider);
+    if( !provider->audio_loads || !provider->audio_loads->Task_SoundLoad )
         return NULL;
-    return provider->vtable->Task_SoundLoad(provider, sound_id);
+    return provider->audio_loads->Task_SoundLoad(provider, sound_id);
 }
 
 /** Music track/jingle load. NULL when the cache has no music tables. */
@@ -965,9 +2091,9 @@ CreateTask_MusicLoad(
     int source)
 {
     assert(provider);
-    if( !provider->vtable->Task_MusicLoad )
+    if( !provider->audio_loads || !provider->audio_loads->Task_MusicLoad )
         return NULL;
-    return provider->vtable->Task_MusicLoad(provider, player, song_id, source);
+    return provider->audio_loads->Task_MusicLoad(provider, player, song_id, source);
 }
 
 static inline struct ToriRS_Task*
@@ -978,6 +2104,15 @@ CreateTask_IdkLoad(
     if( !provider->vtable->Task_IdkLoad )
         return NULL;
     return provider->vtable->Task_IdkLoad(provider, idk_id);
+}
+
+static inline struct ToriRS_Task*
+CreateTask_IdkTableLoad(struct CacheProvider* provider)
+{
+    assert(provider);
+    if( !provider->vtable->Task_IdkTableLoad )
+        return NULL;
+    return provider->vtable->Task_IdkTableLoad(provider);
 }
 
 static inline struct ToriRS_Task*
@@ -1056,6 +2191,17 @@ CreateTask_SequenceLoad(
     return provider->vtable->Task_SequenceLoad(provider, scene, seq_id);
 }
 
+/** The matrices of the registered skeletal sequence `seq_id`; NULL: they are here. */
+static inline struct ToriRS_Task*
+CreateTask_SkeletalLoad(
+    struct CacheProvider* provider,
+    struct ToriDraw_Scene* scene,
+    int seq_id)
+{
+    assert(provider->vtable->Task_SkeletalLoad && "a skeletal sequence from a cache that has none");
+    return provider->vtable->Task_SkeletalLoad(provider, scene, seq_id);
+}
+
 static inline struct ToriRS_Task*
 CreateTask_SpriteLoad(
     struct CacheProvider* provider,
@@ -1075,6 +2221,19 @@ CreateTask_SpriteLoadByName(
     if( !provider->vtable || !provider->vtable->Task_SpriteLoadByName )
         return NULL;
     return provider->vtable->Task_SpriteLoadByName(provider, archive_name);
+}
+
+static inline struct ToriRS_Task*
+CreateTask_DefaultsSpriteLoad(
+    struct CacheProvider* provider,
+    int slot,
+    char const* name)
+{
+    assert(provider);
+    assert(name);
+    if( !provider->vtable || !provider->vtable->Task_DefaultsSpriteLoad )
+        return NULL;
+    return provider->vtable->Task_DefaultsSpriteLoad(provider, slot, name);
 }
 
 static inline struct ToriRS_Task*
@@ -1141,6 +2300,16 @@ CreateTask_ParamLoad(
 }
 
 static inline struct ToriRS_Task*
+CreateTask_InvtypeLoad(
+    struct CacheProvider* provider,
+    int inv_id)
+{
+    if( !provider->vtable->Task_InvtypeLoad )
+        return NULL;
+    return provider->vtable->Task_InvtypeLoad(provider, inv_id);
+}
+
+static inline struct ToriRS_Task*
 CreateTask_DbRowLoad(
     struct CacheProvider* provider,
     int row_id)
@@ -1186,6 +2355,14 @@ CreateTask_WorldMapLoad(struct CacheProvider* provider)
     if( !provider->vtable->Task_WorldMapLoad )
         return NULL;
     return provider->vtable->Task_WorldMapLoad(provider);
+}
+
+static inline struct ToriRS_Task*
+CreateTask_WorldMapAreasLoad(struct CacheProvider* provider)
+{
+    if( !provider->vtable->Task_WorldMapAreasLoad )
+        return NULL;
+    return provider->vtable->Task_WorldMapAreasLoad(provider);
 }
 
 static inline struct ToriRS_Task*

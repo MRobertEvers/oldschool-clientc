@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	27340	shayzien_small_table_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27344	shayzien_small_table_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27348	shayzien_small_table_03	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27341	shayzien_small_table_01_w_parchment	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27342	shayzien_small_table_01_w_parchment_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27343	shayzien_small_table_01_w_parchment_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27345	shayzien_small_table_02_w_parchment	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27346	shayzien_small_table_02_w_parchment_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27347	shayzien_small_table_02_w_parchment_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27349	shayzien_small_table_03_w_parchment	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27350	shayzien_small_table_03_w_parchment_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27351	shayzien_small_table_03_w_parchment_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27370	shayzien_spike_block	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27371	shayzien_spike_crate	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	13436	shayzien_spike_def_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	13437	shayzien_spike_def_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	13438	shayzien_spike_def_03	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	34316	shayzien_spike_def_04	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42092	shayzien_stool	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42086	shayzien_store_shelf3	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42087	shayzien_store_shelf4	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42083	shayzien_table_1x1	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+npc	1251	eyeglo_fluffie_5	quests/quest_theeyesofglouphrie	theeyesofglouphrie.npc	high	single script folder; stem eyeglo
+loc	42081	shayzien_table_2x2	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42082	shayzien_table_2x1	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42080	shayzien_table_4x2	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	49461	shayzien_table_4x2_alt	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	13439	shayzien_table_sack_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	13440	shayzien_table_sack_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42098	shayzien_temple_flatskew_corn_lvl0	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42100	shayzien_temple_flatskew_corn_lvl1	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42102	shayzien_temple_flatskew_corn_lvl2	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42097	shayzien_temple_flatskew_lvl0	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42099	shayzien_temple_flatskew_lvl1	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42101	shayzien_temple_flatskew_lvl2	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42075	shayzien_timber_scafold	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42076	shayzien_timber_scafoldedge	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42079	shayzien_timber_scafoldlow	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42078	shayzien_timber_scafoldtall	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42077	shayzien_timber_scafoldtop	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27215	shayzien_training_dummy_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42197	shayzien_trellis_walldecor	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42089	shayzien_wall_barricade_right	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42090	shayzien_wall_barricade_left	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42091	shayzien_wall_barricade	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27131	shayzien_wall_lower_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27132	shayzien_wall_lower_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27129	shayzien_wall_lower_end_left_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27130	shayzien_wall_lower_end_right_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27133	shayzien_wall_upper_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27134	shayzien_wall_upper_02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27135	shayzien_wall_upper_03	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27136	shayzien_wall_upper_04	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27137	shayzien_wall_upper_05	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27138	shayzien_wall_upper_06	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27139	shayzien_wall_upper_07	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27140	shayzien_wall_upper_08	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27141	shayzien_wall_upper_09	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27142	shayzien_wall_upper_10	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27143	shayzien_wall_upper_11	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27144	shayzien_wall_upper_12	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27145	shayzien_wall_upper_13	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+npc	8345	tob_nylocas_big_incoming_melee	minigames/minigame_tob	tob.npc	high	stem tob; single script folder
+loc	27146	shayzien_wall_upper_14	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42022	shayzien_wall_wooden	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42023	shayzien_wall_wooden_low	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27352	shayzien_war_table	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27355	shayzien_war_table_m	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27356	shayzien_war_table_m_with_parchment	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27357	shayzien_war_table_m_with_parchment_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27353	shayzien_war_table_with_parchment	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27354	shayzien_war_table_with_parchment_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27358	shayzien_wardrobe	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27359	shayzien_wardrobe_with_scrolls	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	27360	shayzien_wardrobe_with_scrolls_01	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42088	shayzien_weapon_barrel	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	43869	shayzien_weapon_scimitar	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	43870	shayzien_weapon_shield	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42151	shayzien_weaponcase_bows	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42153	shayzien_weaponcase_large	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+npc	13479	wgs_skeleton_4	quests/quest_whileguthixsleeps	whileguthixsleeps.npc	high	stem wgs; single script folder
+loc	42036	shayzien_wooden_decking	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42037	shayzien_wooden_decking02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42038	shayzien_wooden_decking_half	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42039	shayzien_wooden_decking_half02	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42041	shayzien_wooden_planks	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	42040	shayzien_wooden_skewsteps	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32515	shayzienquest_brazier	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32516	shayzienquest_brazier_broken	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31974	shayzienquest_brazier_fixed	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31969	shayzienquest_crystal	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31970	shayzienquest_crystal_large	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31968	shayzienquest_lab_exit_rope	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32510	shayzienquest_lounge_bed	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32511	shayzienquest_lounge_bed_broken	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31971	shayzienquest_lounge_bed_fixed	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32517	shayzienquest_plant	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32518	shayzienquest_plant_broken	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31975	shayzienquest_plant_fixed	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32532	shayzienquest_prison_ball	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32501	shayzienquest_prison_light	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31964	shayzienquest_prison_papers	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32509	shayzienquest_sacrificial_table	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32512	shayzienquest_table	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32514	shayzienquest_table_2	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	32513	shayzienquest_table_broken	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31972	shayzienquest_table_fixed	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	31973	shayzienquest_table_fixed_2	areas/area_shayzien	shayzien.loc	medium	stem shayzien
+loc	61484	shelf_drakan01_food01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	61485	shelf_drakan01_food02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	47946	shelf_general01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar
+loc	47947	shelf_general01_lassar02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar
+loc	51520	shelf_hairdresser01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51521	shelf_hairdresser02_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	58796	rosewood_tree_1_dead	skill_farming	farming.loc	high	used by hardwood tree patch
+loc	51525	shelf_hangingmeat01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51526	shelf_hangingmeat02_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	57309	shelf_herblore01_equipment01	stay	-	medium	unplaced shop shelf, no evidence
+loc	57310	shelf_herblore01_equipment02	stay	-	medium	unplaced shop shelf, no evidence
+loc	51543	shelf_imcando01_empty01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51544	shelf_imcando01_general01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51545	shelf_imcando01_general02	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	51546	shelf_imcando01_general03	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	60965	shelf_sangvesti01_empty01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; sangvesti stem
+loc	61032	shelf_sangvesti01_broken01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; sangvesti stem
+loc	60966	shelf_sangvesti02_utensils01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; sangvesti stem
+loc	1266	shell1	general	shell.loc	medium	beach shells in many areas
+loc	1267	shell2	general	shell.loc	medium	beach shells in many areas
+loc	1269	shell1big	general	shell.loc	medium	beach shells in many areas
+loc	1270	shell2big	general	shell.loc	medium	beach shells in many areas
+loc	60884	shelter_drakan01_ruined01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	60885	shelter_drakan01_ruined02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	60886	shelter_drakan01_ruined03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	60887	shelter_drakan01_ruined04	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	60898	shelter_drakan01_ruined05	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	60899	shelter_drakan01_ruined06	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed vampyrium
+loc	1024	shelves1	areas/area_desert	desert.loc	low	placed desert only
+loc	2751	shield_store_icon	general	icons.loc	medium	map icons in many areas
+loc	28930	shilo_brokencart_original	quests/quest_zombiequeen	zombiequeen.loc	medium	shilo village quest cart
+loc	28931	shilo_brokencart_postquest	quests/quest_zombiequeen	zombiequeen.loc	medium	shilo village quest cart
+loc	237	ship_fullwall	general	ship.loc	medium	ship scenery in many areas
+loc	291	ship_hold_corner	general	ship.loc	medium	ship scenery in many areas
+loc	292	ship_hold_straight	general	ship.loc	medium	ship scenery in many areas
+loc	295	ship_ladder_noclimb	general	ship.loc	medium	ship scenery in many areas
+loc	31976	ship_laddertop_inactive	general	ship.loc	medium	ship scenery in many areas
+loc	247	ship_net1	general	ship.loc	medium	ship scenery in many areas
+loc	248	ship_net2	general	ship.loc	medium	ship scenery in many areas
+loc	231	shiphigherwall_back	general	ship.loc	medium	ship scenery in many areas
+loc	232	shiphigherwall_backedgel	general	ship.loc	medium	ship scenery in many areas
+loc	233	shiphigherwall_backedger	general	ship.loc	medium	ship scenery in many areas
+loc	230	shiphigherwall_low	general	ship.loc	medium	ship scenery in many areas
+loc	234	shiphull	general	ship.loc	medium	ship scenery in many areas
+loc	242	shiphull+cannonopen	general	ship.loc	medium	ship scenery in many areas
+loc	243	shiphull+porthole	general	ship.loc	medium	ship scenery in many areas
+loc	281	shiphull_broken	general	ship.loc	medium	ship scenery in many areas
+loc	283	shiphull_damaged_l	general	ship.loc	medium	ship scenery in many areas
+loc	285	shiphull_damaged_mid	general	ship.loc	medium	ship scenery in many areas
+loc	14512	shiphull_damaged_middle_floor	general	ship.loc	medium	ship scenery in many areas
+loc	286	shiphull_damaged_porthole	general	ship.loc	medium	ship scenery in many areas
+loc	284	shiphull_damaged_r	general	ship.loc	medium	ship scenery in many areas
+loc	238	shiphull_diag	general	ship.loc	medium	ship scenery in many areas
+loc	239	shiphull_doublefiller	general	ship.loc	medium	ship scenery in many areas
+loc	235	shiphull_filledl	general	ship.loc	medium	ship scenery in many areas
+loc	236	shiphull_filledr	general	ship.loc	medium	ship scenery in many areas
+loc	240	shiphull_filler	general	ship.loc	medium	ship scenery in many areas
+loc	58591	shipladder_angled_inactive	sailing	sailing.loc	medium	sailing shipwright family
+loc	58592	shipladder_top_angled_inactive	sailing	sailing.loc	medium	sailing shipwright family
+npc	14039	0_21_44_rarefish	skill_fishing	fishing.npc	medium	fishing spot
+loc	249	shiprail	general	ship.loc	medium	ship scenery in many areas
+loc	47335	shiprail_broken	general	ship.loc	medium	ship scenery in many areas
+loc	9512	shiprail_for_cannons	general	ship.loc	medium	ship scenery in many areas
+loc	5836	shiprail_lowered	general	ship.loc	medium	ship scenery in many areas
+loc	41404	shiprail_port	general	ship.loc	medium	ship scenery in many areas
+loc	41406	shiprail_port_floor	general	ship.loc	medium	ship scenery in many areas
+loc	41405	shiprail_starboard	general	ship.loc	medium	ship scenery in many areas
+loc	41407	shiprail_starboard_floor	general	ship.loc	medium	ship scenery in many areas
+loc	269	shiprope	general	ship.loc	medium	ship scenery in many areas
+loc	55099	shipwreck_cove_strange_campfire	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55311	shipwreck_longboat_back01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55307	shipwreck_longboat_front01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55308	shipwreck_longboat_mid01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55309	shipwreck_longboat_mid02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55310	shipwreck_longboat_side01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	58140	shipwright_icon	sailing	sailing.loc	medium	sailing shipwright family
+loc	58584	shipwright_icon_pier	sailing	sailing.loc	medium	sailing shipwright family
+loc	58018	shipwright_icon_piscarilius	sailing	sailing.loc	medium	sailing shipwright family
+loc	58604	shipwright_icon_serim_pier	sailing	sailing.loc	medium	sailing shipwright family
+loc	59723	shipwright_workbench	sailing	sailing.loc	medium	sailing shipwright family
+loc	59724	shipwright_workbench_small	sailing	sailing.loc	medium	sailing shipwright family
+loc	60568	shipyard_bookcase	sailing	sailing.loc	medium	sailing shipwright family
+loc	60569	shipyard_hend_was_here	sailing	sailing.loc	medium	sailing shipwright family
+loc	60566	shipyard_pillow_cat	sailing	sailing.loc	medium	sailing shipwright family
+loc	60567	shipyard_workbench	sailing	sailing.loc	medium	sailing shipwright family
+loc	1039	shopsign	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	1853	shopwindowwall	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	1854	shopwindowwall2	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	4735	short_grass_1	general	short_grass.loc	medium	terrain grass in many areas
+loc	4736	short_grass_2	general	short_grass.loc	medium	terrain grass in many areas
+loc	4737	short_grass_3	general	short_grass.loc	medium	terrain grass in many areas
+loc	4738	short_grass_4	general	short_grass.loc	medium	terrain grass in many areas
+loc	9484	short_grass_2_wall_corner	general	short_grass.loc	medium	terrain grass in many areas
+loc	4739	short_grass_3_castle_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	5533	short_grass_3_wall_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	4742	short_grass_4_castle_corner	general	short_grass.loc	medium	terrain grass in many areas
+loc	4740	short_grass_4_castle_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	4741	short_grass_4_castle_edge2	general	short_grass.loc	medium	terrain grass in many areas
+loc	5535	short_grass_4_wall_corner	general	short_grass.loc	medium	terrain grass in many areas
+loc	5534	short_grass_4_wall_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	6817	short_grass_dark_1	general	short_grass.loc	medium	terrain grass in many areas
+loc	6818	short_grass_dark_2	general	short_grass.loc	medium	terrain grass in many areas
+loc	6819	short_grass_dark_3	general	short_grass.loc	medium	terrain grass in many areas
+loc	6835	short_grass_dark_4	general	short_grass.loc	medium	terrain grass in many areas
+loc	7056	short_grass_dark_2_wall_corner	general	short_grass.loc	medium	terrain grass in many areas
+loc	6836	short_grass_dark_3_castle_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	7049	short_grass_dark_3_wall_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	6839	short_grass_dark_4_castle_corner	general	short_grass.loc	medium	terrain grass in many areas
+loc	6837	short_grass_dark_4_castle_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	6838	short_grass_dark_4_castle_edge2	general	short_grass.loc	medium	terrain grass in many areas
+loc	7051	short_grass_dark_4_wall_corner	general	short_grass.loc	medium	terrain grass in many areas
+loc	7050	short_grass_dark_4_wall_edge	general	short_grass.loc	medium	terrain grass in many areas
+loc	7052	short_grass_dark_wall_edge_2	general	short_grass.loc	medium	terrain grass in many areas
+loc	5536	short_grass_wall_edge_2	general	short_grass.loc	medium	terrain grass in many areas
+loc	24685	grim_witch_house_door_open	doors	doors.loc	medium	door follows owner doors
+loc	53239	shortcut_shilo_rocks_middle	skill_agility	agility.loc	medium	agility shortcut
+loc	1057	shrimp+parrotsign	areas/area_brimhaven	brimhaven.loc	high	placed brimhaven; stem shrimp parrot
+loc	1071	shrimp_and_parrot_plaque	areas/area_brimhaven	brimhaven.loc	high	placed brimhaven; stem shrimp parrot
+loc	52408	shrine_losanium01_figures01	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	52409	shrine_losanium01_figures02	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	51871	shrine_varlamore_eagle01	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	51870	shrine_varlamore_jaguar01	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	51400	shrine_varlamore_prison01	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	51401	shrine_varlamore_prison01_dark01	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	51869	shrine_varlamore_serpent01	areas/area_varlamore	varlamore.loc	medium	stem varlamore; placed varlamore
+loc	1838	shutterwindow	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	1839	shutterwindow2	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	1840	shutterwindow3	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	57688	shutterwindow3_offset	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	57687	shutterwindow_offset	general	windows_signs.loc	medium	shop and window scenery in many areas
+loc	57567	sign_post01_tlati01	areas/area_tlati	tlati.loc	medium	stem tlati
+loc	57568	sign_post01_tlati02	areas/area_tlati	tlati.loc	medium	stem tlati
+loc	57569	sign_post01_tlati03	areas/area_tlati	tlati.loc	medium	stem tlati
+loc	51571	sign_tavern01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed cam_torum
+loc	1033	signpost	general	signs.loc	medium	signposts used by many quests and areas
+loc	1034	signpost2	general	signs.loc	medium	signposts used by many quests and areas
+loc	1035	signpost4	general	signs.loc	medium	signposts used by many quests and areas
+loc	5616	signpost_good_fourway	general	signs.loc	medium	signposts used by many quests and areas
+loc	2762	silk_store_icon	general	icons.loc	medium	map icons in many areas
+loc	629	silkmarket	skill_thieving	thieving.loc	medium	thieving stall
+loc	41755	silkthiefstall_noop	skill_thieving	thieving.loc	medium	thieving stall
+loc	2778	silver_store_icon	general	icons.loc	medium	map icons in many areas
+loc	628	silvermarket	skill_thieving	thieving.loc	medium	thieving stall
+loc	41757	silverthiefstall_noop	skill_thieving	thieving.loc	medium	thieving stall
+loc	34946	singing_bowl_icon	general	icons.loc	medium	map icons in many areas
+loc	44	sinisterfishspot	skill_fishing	fishing.loc	medium	fishing spot
+loc	37882	sisterhood_totem	bosses/boss_nightmare	nightmare.loc	medium	sisterhood sanctuary nightmare totem
+loc	53293	skeletal_corpse_1	areas/area_yamas_lair	yamas_lair.loc	medium	placed yamas lair

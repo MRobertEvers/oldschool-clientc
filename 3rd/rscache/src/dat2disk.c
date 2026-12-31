@@ -1,6 +1,8 @@
 #include "dat2disk.h"
+#include "rscache_alloc.h"
 
 #include "archive.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 #include "rscache_profile.h"
 #include "xtea_config.h"
@@ -10,7 +12,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
+#include "rscache_log.h"
 #define SECTOR_SIZE 520
 #define INDEX_ENTRY_SIZE 6
 
@@ -19,8 +23,7 @@ dat2disk_seek_read(
     FILE* file,
     uint64_t offset)
 {
-    if( !file )
-        return -1;
+    assert(file);
 #ifdef _WIN32
     if( offset > INT64_MAX )
         return -1;
@@ -134,11 +137,41 @@ write_sector_header(
     }
 }
 
+/** The FILE reader of RSCache_Dat2DiskDat2FileReadArchive: a seek and a read
+ *  per sector. */
+static int
+dat2disk_file_sector_read(
+    void* user,
+    uint64_t offset,
+    uint8_t* out,
+    int size)
+{
+    FILE* file = user;
+    if( dat2disk_seek_read(file, offset) != 0 )
+        return -1;
+    return (int)fread(out, 1, (size_t)size, file);
+}
+
 int
 RSCache_Dat2DiskDat2FileReadArchive(
     FILE* dat2_file,
     // This is a sanity check. I.e. if you run off the end of the index's dat2 file,
     // this will catch an error.
+    int idx_file_id,
+    int archive_id,
+    int sector,
+    int length,
+    struct RSCache_Dat2DiskArchive* archive)
+{
+    assert(dat2_file);
+    return RSCache_Dat2DiskDat2ReadArchiveVia(
+        dat2disk_file_sector_read, dat2_file, idx_file_id, archive_id, sector, length, archive);
+}
+
+int
+RSCache_Dat2DiskDat2ReadArchiveVia(
+    RSCache_Dat2DiskSectorRead read,
+    void* user,
     int idx_file_id,
     int archive_id,
     int sector,
@@ -159,12 +192,12 @@ RSCache_Dat2DiskDat2FileReadArchive(
 
     if( sector <= 0L )
     {
-        printf("bad read, dat length %d, requested sector %d", length, sector);
+        RSCACHE_LOG("bad read, dat length %d, requested sector %d", length, sector);
         goto error;
     }
 
     int out_len = 0;
-    out = malloc((size_t)length);
+    out = RSCACHE_MALLOC((size_t)length);
     if( !out )
         goto error;
     memset(out, 0, length);
@@ -174,13 +207,9 @@ RSCache_Dat2DiskDat2FileReadArchive(
     {
         if( sector == 0 )
         {
-            printf("Unexpected end of file\n");
+            RSCACHE_LOG("Unexpected end of file\n");
             goto error;
         }
-
-        if( dat2disk_seek_read(
-                dat2_file, (uint64_t)(uint32_t)sector * (uint64_t)SECTOR_SIZE) != 0 )
-            goto error;
 
         data_block_size = length - read_bytes_count;
 
@@ -236,10 +265,11 @@ RSCache_Dat2DiskDat2FileReadArchive(
         if( data_block_size > SECTOR_SIZE - header_size )
             data_block_size = SECTOR_SIZE - header_size;
 
-        int bytes_read = fread(read_buffer, 1, header_size + data_block_size, dat2_file);
+        int bytes_read = read(user, (uint64_t)(uint32_t)sector * (uint64_t)SECTOR_SIZE, read_buffer,
+            header_size + data_block_size);
         if( bytes_read < header_size + data_block_size )
         {
-            printf("short read when reading file data for %d/%d\n", archive_id, header.index_id);
+            RSCACHE_LOG("short read when reading file data for %d/%d\n", archive_id, header.index_id);
             goto error;
         }
 
@@ -249,7 +279,7 @@ RSCache_Dat2DiskDat2FileReadArchive(
         if( archive_id != header.archive_id || header.part_no != part ||
             idx_file_id != header.index_id )
         {
-            printf(
+            RSCACHE_LOG(
                 "data mismatch %d != %d, %d != %d, %d != %d\n",
                 archive_id,
                 header.archive_id,
@@ -262,7 +292,7 @@ RSCache_Dat2DiskDat2FileReadArchive(
 
         if( header.next_sector_no < 0 )
         {
-            printf("invalid next sector");
+            RSCACHE_LOG("invalid next sector");
             goto error;
         }
 
@@ -281,7 +311,7 @@ RSCache_Dat2DiskDat2FileReadArchive(
 
 error:
     if( out )
-        free(out);
+        RSCACHE_FREE(out);
     return -1;
 }
 
@@ -322,7 +352,7 @@ RSCache_Dat2DiskDat2FileAppendArchive(
         uint8_t zeros[SECTOR_SIZE] = { 0 };
         if( fwrite(zeros, 1, (size_t)padding, file) != (size_t)padding )
         {
-            printf("failed to write padding\n");
+            RSCACHE_LOG("failed to write padding\n");
             assert(false);
             return -1;
         }
@@ -361,7 +391,7 @@ RSCache_Dat2DiskDat2FileAppendArchive(
         int written_bytes = fwrite(sector_data, 1, SECTOR_SIZE, file);
         if( written_bytes != SECTOR_SIZE )
         {
-            printf("failed to write sector\n");
+            RSCACHE_LOG("failed to write sector\n");
             assert(false);
             return -1;
         }
@@ -392,10 +422,25 @@ RSCache_Dat2DiskDat2FileAppendArchive(
  * RSCache_Dat2DiskWriteFlush first, or the handle will point at a file that is
  * no longer the one on disk (and on Windows the delete will simply fail).
  */
+/*
+ * Each handle's stream position as this code left it (-1: unknown). Every
+ * write ends in fflush, so the file's length is fstat's; a write that lands
+ * where the stream already is needs no seek (a seek on a stream open for
+ * update is a syscall and drops its buffer: fseek(SEEK_END), ftell and a seek
+ * back were several syscalls per archive, ~a third of a pack's wall time
+ * re-writing a 254 MB client).
+ * And each handle's file length as this code left it (-1: unknown, asked of
+ * fstat): only this code writes through the handle, so the length after a
+ * write is known. An fstat per archive was two of every archive's five
+ * syscalls on Windows (fstat there is three), 0.4 s of a following server
+ * build's 57,000 groups (2026-12-13).
+ */
 static struct
 {
     char directory[1024];
     FILE* file;
+    long long pos;
+    long long size;
 } g_dat2_write;
 
 static struct
@@ -403,7 +448,53 @@ static struct
     char directory[1024];
     int table_id;
     FILE* file;
+    long long pos;
+    long long size;
 } g_idx_write;
+
+/* The length of a stream's file, everything written flushed; -1 when fstat
+ * fails. */
+static long long
+dat2disk_stream_size(FILE* file)
+{
+#ifdef _WIN32
+    struct _stat64 info;
+
+    if( _fstat64(_fileno(file), &info) != 0 )
+        return -1;
+#else
+    struct stat info;
+
+    if( fstat(fileno(file), &info) != 0 )
+        return -1;
+#endif
+    return (long long)info.st_size;
+}
+
+/* The stream at `offset`, seeking only when it is not there already. */
+static int
+dat2disk_write_at(
+    FILE* file,
+    long long* pos,
+    long long offset)
+{
+    if( *pos == offset )
+        return 0;
+    *pos = -1;
+    if( dat2disk_seek_read(file, (uint64_t)offset) != 0 )
+        return -1;
+    *pos = offset;
+    return 0;
+}
+
+/* RSCache_Dat2DiskWriteBatch: no fflush per archive while set. */
+static int g_write_batch;
+
+void
+RSCache_Dat2DiskWriteBatch(int on)
+{
+    g_write_batch = on;
+}
 
 void
 RSCache_Dat2DiskWriteFlush(void)
@@ -432,6 +523,10 @@ dat2disk_open_rw(const char* path)
 
     if( !f )
         f = fopen(path, "w+b");
+    /* A batch (RSCache_Dat2DiskWriteBatch) writes through the stream's
+     * buffer: msvcrt's 4 KB one is a WriteFile every few sectors. */
+    if( f )
+        setvbuf(f, NULL, _IOFBF, 1 << 20);
     return f;
 }
 
@@ -451,6 +546,8 @@ dat2disk_dat2_handle(const char* directory)
 
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
     g_dat2_write.file = dat2disk_open_rw(path);
+    g_dat2_write.pos = -1;
+    g_dat2_write.size = -1;
     if( !g_dat2_write.file )
         return NULL;
     snprintf(g_dat2_write.directory, sizeof(g_dat2_write.directory), "%s", directory);
@@ -474,6 +571,8 @@ dat2disk_idx_handle(const char* directory, int table_id)
 
     snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", directory, table_id);
     g_idx_write.file = dat2disk_open_rw(path);
+    g_idx_write.pos = -1;
+    g_idx_write.size = -1;
     if( !g_idx_write.file )
         return NULL;
     snprintf(g_idx_write.directory, sizeof(g_idx_write.directory), "%s", directory);
@@ -489,49 +588,131 @@ RSCache_Dat2DiskWriteArchive(
     const uint8_t* data,
     int data_size)
 {
-    if( !directory || !data || data_size <= 0 || archive_id < 0 )
+    if( data_size <= 0 || archive_id < 0 )
         return -1;
+    assert(directory);
+    assert(data);
 
     FILE* dat2_file = dat2disk_dat2_handle(directory);
     if( !dat2_file )
         return -1;
 
-    /* Reserve sector 0 on a fresh file. The index reader treats sector 0 as
-     * "absent", so an archive placed there would be invisible. */
-    fseek(dat2_file, 0, SEEK_END);
-    if( ftell(dat2_file) == 0 )
+    /* The archive goes at the end, sector-aligned; sector 0 is reserved on a
+     * fresh file (the index reader treats it as "absent", so an archive placed
+     * there would be invisible). */
+    long long end = g_dat2_write.size >= 0 ? g_dat2_write.size : dat2disk_stream_size(dat2_file);
+    g_dat2_write.size = -1;
+    if( end < 0 || dat2disk_write_at(dat2_file, &g_dat2_write.pos, end) != 0 )
     {
-        uint8_t reserved[SECTOR_SIZE] = { 0 };
-        if( fwrite(reserved, 1, sizeof(reserved), dat2_file) != sizeof(reserved) )
+        RSCache_Dat2DiskWriteFlush();
+        return -1;
+    }
+    {
+        uint8_t zeros[SECTOR_SIZE] = { 0 };
+        size_t padding = end == 0 ? SECTOR_SIZE
+                                  : (size_t)((SECTOR_SIZE - end % SECTOR_SIZE) % SECTOR_SIZE);
+
+        if( padding && fwrite(zeros, 1, padding, dat2_file) != padding )
         {
             RSCache_Dat2DiskWriteFlush();
             return -1;
         }
+        end += (long long)padding;
     }
+    int sector = (int)(end / SECTOR_SIZE);
+    {
+        uint8_t sector_data[SECTOR_SIZE];
+        int header_size = header_size_for_archive(archive_id);
+        int payload_size = SECTOR_SIZE - header_size;
+        int bytes_written = 0;
+        struct RSCache_Dat2DiskSectorHeader header = { 0 };
 
-    int sector = RSCache_Dat2DiskDat2FileAppendArchive(
-        dat2_file, table_id, archive_id, (uint8_t*)data, data_size);
+        header.archive_id = archive_id;
+        header.index_id = table_id;
+        header.part_no = 0;
+        header.next_sector_no = sector + 1;
+        while( bytes_written < data_size )
+        {
+            int bytes_to_write = data_size - bytes_written;
+
+            if( bytes_to_write > payload_size )
+                bytes_to_write = payload_size;
+            memset(sector_data, 0, SECTOR_SIZE);
+            write_sector_header(&header, sector_data, header_size);
+            memcpy(sector_data + header_size, data + bytes_written, (size_t)bytes_to_write);
+            if( fwrite(sector_data, 1, SECTOR_SIZE, dat2_file) != SECTOR_SIZE )
+            {
+                RSCache_Dat2DiskWriteFlush();
+                return -1;
+            }
+            end += SECTOR_SIZE;
+            bytes_written += bytes_to_write;
+            header.part_no++;
+            header.next_sector_no++;
+        }
+    }
     /* Flush rather than close: the bytes have to be visible to a reader opening
-     * this path separately, but the handle is worth keeping. */
-    fflush(dat2_file);
-
-    if( sector <= 0 )
+     * this path separately, but the handle is worth keeping. A batch's are
+     * read only after it ends (RSCache_Dat2DiskWriteBatch). */
+    if( !g_write_batch && fflush(dat2_file) != 0 )
+    {
+        RSCache_Dat2DiskWriteFlush();
         return -1;
+    }
+    g_dat2_write.pos = end;
+    g_dat2_write.size = end;
 
     FILE* index_file = dat2disk_idx_handle(directory, table_id);
     if( !index_file )
         return -1;
 
-    struct RSCache_Dat2DiskIndexRecord record = {
-        .idx_file_id = table_id,
-        .archive_idx = archive_id,
-        .sector = sector,
-        .length = data_size,
-    };
+    /* The record at archive_id * 6, the gap before it zeros. */
+    {
+        uint8_t entry[INDEX_ENTRY_SIZE] = { 0 };
+        long long offset = (long long)archive_id * INDEX_ENTRY_SIZE;
+        long long size = g_idx_write.size >= 0 ? g_idx_write.size : dat2disk_stream_size(index_file);
 
-    int result = RSCache_Dat2DiskIndexFileWriteRecord(index_file, archive_id, &record);
-    fflush(index_file);
-    return result == 0 ? 0 : -1;
+        g_idx_write.size = -1;
+        if( size < 0 )
+            return -1;
+        if( size < offset )
+        {
+            uint8_t zeros[4096] = { 0 };
+
+            if( dat2disk_write_at(index_file, &g_idx_write.pos, size) != 0 )
+                return -1;
+            while( size < offset )
+            {
+                size_t n = offset - size > (long long)sizeof(zeros) ? sizeof(zeros)
+                                                                   : (size_t)(offset - size);
+
+                if( fwrite(zeros, 1, n, index_file) != n )
+                {
+                    g_idx_write.pos = -1;
+                    return -1;
+                }
+                size += (long long)n;
+            }
+            g_idx_write.pos = size;
+        }
+        entry[0] = (uint8_t)(data_size >> 16);
+        entry[1] = (uint8_t)(data_size >> 8);
+        entry[2] = (uint8_t)data_size;
+        entry[3] = (uint8_t)(sector >> 16);
+        entry[4] = (uint8_t)(sector >> 8);
+        entry[5] = (uint8_t)sector;
+        if( dat2disk_write_at(index_file, &g_idx_write.pos, offset) != 0 )
+            return -1;
+        if( fwrite(entry, 1, INDEX_ENTRY_SIZE, index_file) != INDEX_ENTRY_SIZE ||
+            (!g_write_batch && fflush(index_file) != 0) )
+        {
+            g_idx_write.pos = -1;
+            return -1;
+        }
+        g_idx_write.pos = offset + INDEX_ENTRY_SIZE;
+        g_idx_write.size = size > offset + INDEX_ENTRY_SIZE ? size : offset + INDEX_ENTRY_SIZE;
+    }
+    return 0;
 }
 
 int
@@ -542,7 +723,8 @@ RSCache_Dat2DiskWriteArchiveTo(
     const uint8_t* data,
     int data_size)
 {
-    if( !disk || disk->read_only || !disk->store.put )
+    assert(disk);
+    if( disk->read_only || !disk->store.put )
         return -1;
     return disk->store.put(disk->store.user, table_id, archive_id, data, data_size);
 }
@@ -563,12 +745,12 @@ RSCache_Dat2DiskIndexFileReadRecord(
     if( ret != 0 )
     {
         ret = ferror(file);
-        printf("failed to seek index record err: %d\n", ret);
+        RSCACHE_LOG("failed to seek index record err: %d\n", ret);
         return -1;
     }
 
     // ret = ftell(file);
-    // printf("current file pos: %d\n", ret);
+    // RSCACHE_LOG("current file pos: %d\n", ret);
 
     ret = fread(data, INDEX_ENTRY_SIZE, 1, file);
     if( ret != 1 )
@@ -645,7 +827,7 @@ RSCache_Dat2DiskIndexFileWriteRecord(
     int written_bytes = fwrite(data, INDEX_ENTRY_SIZE, 1, file);
     if( written_bytes != 1 )
     {
-        printf("failed to write index record\n");
+        RSCACHE_LOG("failed to write index record\n");
         assert(false);
         return -1;
     }
@@ -662,25 +844,90 @@ dat2disk_fopen_index(
     return fopen(path, "rb");
 }
 
+/* Slot in `disk->index_files` for a table id, or -1 for an id that has no index
+ * file at all.
+ *
+ * The reference table is the reason this is not just the table id. Reads of
+ * idx255 go through exactly the same path as reads of idx0..idx36, but 255 is
+ * outside the range RSCache_Dat2DiskIsValidTableId admits — that predicate
+ * bounds the *reference-table array*, which is indexed by the table a reference
+ * table describes, and 255 is the file they are all stored in rather than one of
+ * the things described. So it gets the slot past the end. */
+static int
+dat2disk_index_slot(int table_id)
+{
+    if( table_id == RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID )
+        return RSCACHE_DAT2_DISK_TABLE_CAPACITY;
+    if( RSCache_Dat2DiskIsValidTableId(table_id) )
+        return table_id;
+    return -1;
+}
+
+/* The disk's read handle on idxN, opened on first use. NULL means "no such
+ * table", which is an ordinary answer here and not cached: a table can be
+ * created later by commit_table, and a disk that answered "absent" once must
+ * not keep saying so. */
+static FILE*
+dat2disk_disk_index_handle(struct RSCache_Dat2Disk* disk, int table_id)
+{
+    assert(disk);
+    assert(disk->directory);
+
+    int slot = dat2disk_index_slot(table_id);
+    if( slot < 0 )
+        return NULL;
+    if( !disk->index_files[slot] )
+        disk->index_files[slot] = dat2disk_fopen_index(disk->directory, table_id);
+    return disk->index_files[slot];
+}
+
+/* Drop one cached read handle. Called where this disk changes a table under
+ * itself, so the next read reopens rather than serving what stdio buffered
+ * before the write. `table_id < 0` drops every slot. */
+static void
+dat2disk_disk_index_forget(struct RSCache_Dat2Disk* disk, int table_id)
+{
+    assert(disk);
+
+    if( table_id >= 0 )
+    {
+        int slot = dat2disk_index_slot(table_id);
+        if( slot >= 0 && disk->index_files[slot] )
+        {
+            fclose(disk->index_files[slot]);
+            disk->index_files[slot] = NULL;
+        }
+        return;
+    }
+
+    for( int i = 0; i <= RSCACHE_DAT2_DISK_TABLE_CAPACITY; ++i )
+    {
+        if( disk->index_files[i] )
+        {
+            fclose(disk->index_files[i]);
+            disk->index_files[i] = NULL;
+        }
+    }
+}
+
 static int
 dat2disk_read_index(
     struct RSCache_Dat2DiskIndexRecord* record,
-    char const* cache_directory,
+    struct RSCache_Dat2Disk* disk,
     int table_id,
     int entry_idx)
 {
-    FILE* index_file = dat2disk_fopen_index(cache_directory, table_id);
+    assert(record);
+    assert(disk);
+
+    FILE* index_file = dat2disk_disk_index_handle(disk, table_id);
     if( !index_file )
         return -1;
 
     if( RSCache_Dat2DiskIndexFileReadRecord(index_file, entry_idx, record) != 0 )
-    {
-        fclose(index_file);
         return -1;
-    }
 
     record->idx_file_id = table_id;
-    fclose(index_file);
     return 0;
 }
 
@@ -708,7 +955,7 @@ dat2_file_store_get(
         return -1;
     /* An idx entry that is not there is the ordinary "no such archive", which
      * is 0 and not an error: an incremental cache is mostly holes. */
-    if( dat2disk_read_index(&index_record, disk->directory, table_id, archive_id) != 0 )
+    if( dat2disk_read_index(&index_record, disk, table_id, archive_id) != 0 )
         return 0;
 
     memset(&archive, 0, sizeof(archive));
@@ -720,14 +967,14 @@ dat2_file_store_get(
             index_record.length,
             &archive) != 0 )
     {
-        free(archive.data);
+        RSCACHE_FREE(archive.data);
         return -1;
     }
     /* A record the index points at but whose chain yielded nothing is a
      * corrupt cache, not an absent archive. */
     if( !archive.data || archive.data_size <= 0 )
     {
-        free(archive.data);
+        RSCACHE_FREE(archive.data);
         return -1;
     }
 
@@ -745,10 +992,17 @@ dat2_file_store_put(
     int size)
 {
     struct RSCache_Dat2Disk* disk = (struct RSCache_Dat2Disk*)user;
+    int rc;
 
     if( !disk || disk->read_only || !disk->directory )
         return -1;
-    return RSCache_Dat2DiskWriteArchive(disk->directory, table_id, archive_id, data, size);
+    rc = RSCache_Dat2DiskWriteArchive(disk->directory, table_id, archive_id, data, size);
+    /* The write went through its own stream (dat2disk_idx_handle's rw cache), so
+     * this disk's read handle on the same idxN may be holding bytes from before
+     * it. Drop it whether or not the write succeeded — a partial write leaves the
+     * same staleness. */
+    dat2disk_disk_index_forget(disk, table_id);
+    return rc;
 }
 
 static int
@@ -757,15 +1011,13 @@ dat2_file_store_has_table(
     int table_id)
 {
     struct RSCache_Dat2Disk* disk = (struct RSCache_Dat2Disk*)user;
-    FILE* index_file;
 
     if( !disk || !disk->directory )
         return 0;
-    index_file = dat2disk_fopen_index(disk->directory, table_id);
-    if( !index_file )
-        return 0;
-    fclose(index_file);
-    return 1;
+    /* Through the cache: presence is the same question the read path asks, and a
+     * table that exists is about to be read from anyway. A missing table is not
+     * cached, so a later commit_table still becomes visible here. */
+    return dat2disk_disk_index_handle(disk, table_id) != NULL;
 }
 
 /*
@@ -776,6 +1028,11 @@ dat2_file_store_has_table(
  * invisible to the next open. The dat2 reopen is because the write went through
  * its own FILE stream, so this disk's reader may be holding an input buffer or
  * end-of-file state from before the append.
+ *
+ * The cached idxN read handle is dropped for the same reason as the dat2 reopen,
+ * and additionally because this may be the call that creates idxN: a handle
+ * opened before it existed would be NULL, and a handle opened on the file this
+ * touches would predate the reference-table write.
  */
 static int
 dat2_file_store_commit_table(
@@ -790,6 +1047,8 @@ dat2_file_store_commit_table(
 
     if( !disk || !disk->directory )
         return -1;
+
+    dat2disk_disk_index_forget(disk, table_id);
 
     path_size =
         snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", disk->directory, table_id);
@@ -893,7 +1152,8 @@ static const int DAT2_TABLE_IDS_OSRS[RSCACHE_DAT2_TABLE_COUNT] = {
     [RSCACHE_DAT2_TABLE_VARBIT] = RSCACHE_DAT2_DISK_TABLE_ABSENT,
     [RSCACHE_DAT2_TABLE_MATERIALS] = RSCACHE_DAT2_DISK_TABLE_ABSENT,
     [RSCACHE_DAT2_TABLE_PARTICLES] = RSCACHE_DAT2_DISK_TABLE_ABSENT,
-    [RSCACHE_DAT2_TABLE_DEFAULTS] = RSCACHE_DAT2_DISK_TABLE_ABSENT,
+    /* Not one of them: OldSchool ships the defaults table too, at idx17. */
+    [RSCACHE_DAT2_TABLE_DEFAULTS] = RSCACHE_DAT2_OSRS_TABLE_DEFAULTS,
 };
 
 static const int DAT2_TABLE_IDS_RS2[RSCACHE_DAT2_TABLE_COUNT] = {
@@ -969,7 +1229,8 @@ RSCache_Dat2DiskSetProfile(
 const struct RSCache*
 RSCache_Dat2DiskProfile(const struct RSCache_Dat2Disk* disk)
 {
-    if( !disk || !disk->profile_set )
+    assert(disk);
+    if( !disk->profile_set )
         return NULL;
     return &disk->profile;
 }
@@ -1001,7 +1262,8 @@ dat2disk_table_present(
     struct RSCache_Dat2Disk* disk,
     int table_id)
 {
-    if( !disk || !disk->store.has_table )
+    assert(disk);
+    if( !disk->store.has_table )
         return false;
     return disk->store.has_table(disk->store.user, table_id) != 0;
 }
@@ -1016,11 +1278,18 @@ init_reference_tables(struct RSCache_Dat2Disk* disk)
         if( !dat2disk_table_present(disk, i) )
             continue;
 
+        /* Asked once here whether the open is eager or lazy: the store answers
+         * it by looking for an idxN file, and a lazy disk that re-asked per
+         * lookup would stat its way through every miss. */
+        disk->tables_present |= (uint64_t)1 << i;
+        if( disk->lazy_tables )
+            continue;
+
         struct RSCache_Dat2DiskArchive* table_archive =
             RSCache_Dat2DiskArchiveNewReferenceTableLoad(disk, i);
         if( !table_archive )
         {
-            printf("Failed to load referencetable %d\n", i);
+            RSCACHE_LOG("Failed to load referencetable %d\n", i);
             continue;
         }
 
@@ -1038,12 +1307,30 @@ dat2disk_ensure_reference_table_loaded(
     if( disk->tables[table_id] )
         return disk->tables[table_id];
 
-    printf("Lazy-loading reference table %d\n", table_id);
+    /*
+     * A lazy disk recorded at open which tables the cache ships. Without that
+     * test every lookup of a table this branch does not carry — and an
+     * OldSchool dump does not carry RS2's 23..34 — would reach the loader,
+     * fail, and say so again on the next lookup. An eager disk has a zero
+     * bitmap and skips the test, since a NULL entry there already means the
+     * open tried and could not.
+     */
+    if( disk->lazy_tables &&
+        (disk->tables_present & ((uint64_t)1 << table_id)) == 0 )
+        return NULL;
+    /* An eager disk's NULL entry is either a table the cache does not ship or
+     * one created since the open (commit_table). The cache answers which, as
+     * at the open: no idxN is an ordinary absence and is not reported (the
+     * revision a cache was packed for does not list RS2's 23..34). Not
+     * remembered, so a table committed later still loads. */
+    if( !disk->lazy_tables && !dat2disk_table_present(disk, table_id) )
+        return NULL;
+
     struct RSCache_Dat2DiskArchive* table_archive =
         RSCache_Dat2DiskArchiveNewReferenceTableLoad(disk, table_id);
     if( !table_archive )
     {
-        printf("Failed to load reference table %d\n", table_id);
+        RSCACHE_LOG("Failed to load reference table %d\n", table_id);
         return NULL;
     }
 
@@ -1053,41 +1340,79 @@ dat2disk_ensure_reference_table_loaded(
     return disk->tables[table_id];
 }
 
+struct RSCache_ReferenceTable*
+RSCache_Dat2DiskReferenceTable(
+    struct RSCache_Dat2Disk* disk,
+    int table_id)
+{
+    assert(disk);
+
+    /* Callers hold this straight out of RSCache_Dat2DiskTableId, where it
+     * means the branch has no such table. That is an answer, not a bad
+     * argument. */
+    if( table_id == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+        return NULL;
+
+    assert(table_id >= 0);
+    assert(table_id < RSCACHE_DAT2_DISK_TABLE_CAPACITY);
+    return dat2disk_ensure_reference_table_loaded(disk, table_id);
+}
+
 static struct RSCache_Dat2Disk*
 dat2disk_new_from_directory(
     const char* directory,
     const char* dat2_mode,
-    int read_only)
+    int read_only,
+    int lazy_tables,
+    int allow_overlay)
 {
-    if( !directory || !dat2_mode )
-        return NULL;
+    assert(directory);
+    assert(dat2_mode);
 
     struct RSCache_Dat2Disk* disk =
-        (struct RSCache_Dat2Disk*)malloc(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+        (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
+    assert(disk);
 
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
-    disk->directory = strdup(directory);
-    if( !disk->directory )
-    {
-        free(disk);
-        return NULL;
-    }
+    disk->directory = RSCache_Strdup(directory);
+    assert(disk->directory);
 
     char path[1024];
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
+    /* No cache there is an answer, not a bad argument: callers try a second
+     * directory or run without one. */
     disk->dat2_file = fopen(path, dat2_mode);
+    if( !disk->dat2_file && allow_overlay && RSCache_Dat2OverlayPresent(directory) )
+    {
+        /* A generation of the development store (dat2overlay.h): read through
+         * its overlay, whatever mode was asked for -- a generation is never
+         * written once published, so it has no put. */
+        char why[512] = "";
+        struct RSCache_Dat2Overlay* overlay = RSCache_Dat2OverlayLoad(directory, why, sizeof(why));
+
+        if( overlay && RSCache_Dat2OverlayStore(overlay, &disk->store, why, sizeof(why)) )
+        {
+            disk->read_only = 1;
+            disk->lazy_tables = lazy_tables;
+            init_reference_tables(disk);
+            return disk;
+        }
+        /* A generation that does not open is a broken store, not an absent
+         * cache: said whatever the log level. */
+        fprintf(stderr, "rscache: %s: %s\n", directory, why);
+        memset(&disk->store, 0, sizeof(disk->store));
+    }
     if( !disk->dat2_file )
     {
-        free(disk->directory);
-        free(disk);
+        RSCACHE_FREE(disk->directory);
+        RSCACHE_FREE(disk);
         return NULL;
     }
 
     disk->read_only = read_only;
+    disk->lazy_tables = lazy_tables;
     /* After read_only, which decides whether the vtable offers a put at all. */
     disk->store = RSCache_Dat2DiskFileStore(disk);
     init_reference_tables(disk);
@@ -1097,20 +1422,37 @@ dat2disk_new_from_directory(
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewFromDirectory(char const* directory)
 {
-    return dat2disk_new_from_directory(directory, "rb+", 0);
+    return dat2disk_new_from_directory(directory, "rb+", 0, 0, 1);
+}
+
+struct RSCache_Dat2Disk*
+RSCache_Dat2DiskNewFromDirectoryLazyTables(char const* directory)
+{
+    return dat2disk_new_from_directory(directory, "rb+", 0, 1, 1);
 }
 
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewReadOnlyFromDirectory(const char* directory)
 {
-    return dat2disk_new_from_directory(directory, "rb", 1);
+    return dat2disk_new_from_directory(directory, "rb", 1, 0, 1);
+}
+
+struct RSCache_Dat2Disk*
+RSCache_Dat2DiskOpenPlainReadOnly(const char* dir)
+{
+    return dat2disk_new_from_directory(dir, "rb", 1, 1, 0);
+}
+
+struct RSCache_Dat2Disk*
+RSCache_Dat2DiskOpenReadOnlyLazy(const char* dir)
+{
+    return dat2disk_new_from_directory(dir, "rb", 1, 1, 1);
 }
 
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewSparseFromDirectory(const char* directory)
 {
-    if( !directory )
-        return NULL;
+    assert(directory);
 
     char path[1024];
     int path_size = snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
@@ -1134,24 +1476,19 @@ RSCache_Dat2DiskNewFromStore(
     const char* label,
     const struct RSCache_Dat2Store* store)
 {
-    if( !store || !store->get )
-        return NULL;
+    assert(store);
+    assert(store->get);
 
     struct RSCache_Dat2Disk* disk =
-        (struct RSCache_Dat2Disk*)malloc(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+        (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
+    assert(disk);
 
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
     disk->store = *store;
-    disk->directory = strdup(label ? label : "store");
-    if( !disk->directory )
-    {
-        free(disk);
-        return NULL;
-    }
+    disk->directory = RSCache_Strdup(label ? label : "store");
+    assert(disk->directory);
 
     /* dat2_file stays NULL. It belongs to the file store, and a disk holding
      * both would have two sources of truth for the same archive. */
@@ -1163,9 +1500,8 @@ struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewUninitialized(void)
 {
     struct RSCache_Dat2Disk* disk =
-        (struct RSCache_Dat2Disk*)malloc(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+        (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
+    assert(disk);
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
@@ -1184,6 +1520,7 @@ RSCache_Dat2DiskFree(struct RSCache_Dat2Disk* disk)
      * final flush through it still could. */
     if( disk->dat2_file )
         fclose(disk->dat2_file);
+    dat2disk_disk_index_forget(disk, -1);
 
     for( int i = 0; i < RSCACHE_DAT2_DISK_TABLE_CAPACITY; ++i )
     {
@@ -1191,8 +1528,8 @@ RSCache_Dat2DiskFree(struct RSCache_Dat2Disk* disk)
             RSCache_ReferenceTableFree(disk->tables[i]);
     }
 
-    free(disk->directory);
-    free(disk);
+    RSCACHE_FREE(disk->directory);
+    RSCACHE_FREE(disk);
 }
 
 struct RSCache_Dat2DiskArchive*
@@ -1204,23 +1541,21 @@ RSCache_Dat2DiskArchiveNewLoadRaw(
     uint8_t* data = NULL;
     int size = 0;
 
-    if( !disk || !disk->store.get || table_id < 0 || table_id > 255 || archive_id < 0 )
+    assert(disk);
+    assert(disk->store.get);
+    if( table_id < 0 || table_id > 255 || archive_id < 0 )
         return NULL;
     if( disk->store.get(disk->store.user, table_id, archive_id, &data, &size) != 1 )
         return NULL;
     if( !data || size <= 0 )
     {
-        free(data);
+        RSCACHE_FREE(data);
         return NULL;
     }
 
     struct RSCache_Dat2DiskArchive* archive =
-        (struct RSCache_Dat2DiskArchive*)malloc(sizeof(struct RSCache_Dat2DiskArchive));
-    if( !archive )
-    {
-        free(data);
-        return NULL;
-    }
+        (struct RSCache_Dat2DiskArchive*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2DiskArchive));
+    assert(archive);
     memset(archive, 0, sizeof(struct RSCache_Dat2DiskArchive));
     archive->data = (char*)data;
     archive->data_size = size;
@@ -1273,20 +1608,19 @@ RSCache_Dat2DiskArchiveInitMetadataFromTable(
      * the reference table doesn't list — past its max id or in an id gap
      * (index == -1). Report failure instead of indexing out of bounds. */
     if( archive->archive_id < 0 || archive->archive_id >= table->archive_count ||
-        table->archives[archive->archive_id].index < 0 )
+        !RSCache_ReferenceTableHasArchive(table, archive->archive_id) )
         return false;
-    struct RSCache_ReferenceTableArchive* archive_reference = &table->archives[archive->archive_id];
-    archive->revision = archive_reference->version;
-    archive->file_count = archive_reference->children.count;
+    archive->revision = RSCache_ReferenceTableVersion(table, archive->archive_id);
+    archive->file_count = RSCache_ReferenceTableChildCount(table, archive->archive_id);
 
-    free(archive->file_ids);
+    RSCACHE_FREE(archive->file_ids);
     archive->file_ids = NULL;
     if( archive->file_count > 0 )
     {
-        archive->file_ids = malloc((size_t)archive->file_count * sizeof(int));
+        archive->file_ids = RSCACHE_MALLOC((size_t)archive->file_count * sizeof(int));
         assert(archive->file_ids);
         for( int i = 0; i < archive->file_count; i++ )
-            archive->file_ids[i] = archive_reference->children.files[i].id;
+            archive->file_ids[i] = RSCache_ReferenceTableChildId(table, archive->archive_id, i);
     }
     return true;
 }
@@ -1300,7 +1634,7 @@ RSCache_Dat2DiskArchiveInitMetadata(
         dat2disk_ensure_reference_table_loaded(disk, archive->table_id);
     if( !table )
     {
-        printf("Failed to load reference table for table %d\n", archive->table_id);
+        RSCACHE_LOG("Failed to load reference table for table %d\n", archive->table_id);
         return false;
     }
 
@@ -1321,7 +1655,7 @@ RSCache_Dat2DiskArchiveNewLoadDecrypted(
 
     if( !RSCache_ArchiveDecryptDecompress(archive, xtea_key_nullable) )
     {
-        printf("Failed to decompress dat2 archive for table %d\n", table_id);
+        RSCACHE_LOG("Failed to decompress dat2 archive for table %d\n", table_id);
         goto error;
     }
 
@@ -1342,8 +1676,12 @@ RSCache_Dat2DiskInstallReferenceTableRaw(
     const uint8_t* data,
     int data_size)
 {
-    if( !disk || disk->read_only || !disk->store.put ||
-        !RSCache_Dat2DiskIsValidTableId(table_id) || !data || data_size <= 0 )
+    assert(disk);
+    assert(data);
+    if( disk->read_only ||
+        !disk->store.put ||
+        !RSCache_Dat2DiskIsValidTableId(table_id) ||
+        data_size <= 0 )
         return false;
 
     size_t container_size;
@@ -1354,10 +1692,10 @@ RSCache_Dat2DiskInstallReferenceTableRaw(
         return false;
 
     struct RSCache_Dat2DiskArchive* archive =
-        (struct RSCache_Dat2DiskArchive*)calloc(1, sizeof(*archive));
+        (struct RSCache_Dat2DiskArchive*)RSCACHE_CALLOC(1, sizeof(*archive));
     if( !archive )
         return false;
-    archive->data = malloc((size_t)data_size);
+    archive->data = RSCACHE_MALLOC((size_t)data_size);
     if( !archive->data )
     {
         RSCache_Dat2DiskArchiveFree(archive);
@@ -1419,9 +1757,23 @@ RSCache_Dat2DiskArchiveFree(struct RSCache_Dat2DiskArchive* archive)
     if( !archive )
         return;
 
-    if( archive->data )
-        free(archive->data);
+    /* A shared archive: this is one holder letting go, not the end. */
+    if( archive->holders > 0 )
+    {
+        archive->holders--;
+        return;
+    }
 
-    free(archive->file_ids);
-    free(archive);
+    if( archive->data )
+        RSCACHE_FREE(archive->data);
+
+    RSCACHE_FREE(archive->file_ids);
+    RSCACHE_FREE(archive);
+}
+
+void
+RSCache_Dat2DiskArchiveRetain(struct RSCache_Dat2DiskArchive* archive)
+{
+    assert(archive);
+    archive->holders++;
 }

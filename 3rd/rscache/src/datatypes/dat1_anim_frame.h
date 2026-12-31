@@ -37,6 +37,12 @@ struct RSCache_Dat1AnimFrame
     uint8_t* bone_flags;
     /** Per output entry: was it inserted by the decoder rather than read? */
     bool* synthesized;
+    /** The one block a decoded frame's six arrays live in (groups, x, y, z,
+     *  synthesized, bone_flags), or NULL when each was allocated on its own
+     *  (a frame a tool builds by hand). One block instead of six: a client
+     *  keeps thousands of frames resident, and each allocation costs its own
+     *  header. RSCache_Dat1AnimFrameFreeInplace frees whichever it is. */
+    void* block;
 };
 
 struct RSCache_Dat1AnimBaseFrames

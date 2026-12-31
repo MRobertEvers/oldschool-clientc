@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 /*
@@ -11,31 +12,17 @@
  *
  * ## Why this exists
  *
- * Field layouts change between game revisions. Before this struct, era
- * information reached decoders only as an `int revision` lifted from the JS5
- * reference-table version of whichever archive the record came from. That is a
- * genuinely ambiguous quantity:
- *
- *  - It is a **per-archive counter**, not a per-cache one. The npc, seq and loc
- *    config groups all live in table 2 but carry independent revisions, which is
- *    why the thresholds RuneLite gates on are unrelated numbers (npc 1493,
- *    seq 1141/1268).
- *  - Its *units* changed. Old caches number archives from a small integer;
- *    modern OSRS caches store a unix timestamp. Decoders in this library
- *    disagreed about which: loc and texture treated `>= 2000` as "modern", while
- *    sequence treated `<= 1141` as "old" — two incompatible readings of one
- *    field. A modern cache took sequence's newest branch only because a
- *    timestamp happens to exceed every small-integer threshold.
- *
- * So an archive revision alone cannot answer "what layout is this". The game
- * revision can, and callers usually know it: it is in the boot manifest. This
- * struct carries it, and keeps the per-group archive revisions alongside for
- * caches that arrive without one.
+ * Field layouts change between game revisions. Era information used to reach
+ * decoders as an `int revision` lifted from the JS5 reference-table version of
+ * whichever archive a record came from: a per-archive counter whose units
+ * changed (small integers in old caches, unix timestamps in modern OSRS), so it
+ * cannot answer "what layout is this". The game revision can, and callers know
+ * it: it is in the boot manifest. This struct carries it.
  *
  * ## The four identity fields
  *
  * Every field is load-bearing. They are stated by whoever opens the cache
- * (manifest, CLI, or a named revision module) and never detected from disk:
+ * (manifest, CLI, or a named revision profile) and never detected from disk:
  *
  *   game      — which revision lineage `revision` is numbered in
  *               (oldschool | rs2)
@@ -47,26 +34,21 @@
  *
  *   (rs2, dat1)       — 2004-era jagfile (~200–254)
  *   (rs2, dat2)       — RS2/main continuous line (377 onward; 643 here)
- *   (oldschool, dat2) — restarted at 1 in 2013 (184–239 in this corpus)
+ *   (oldschool, dat2) — restarted at 1 in 2013 (184–243 in this corpus)
  *
- * `revision=643` is only meaningful next to `game=rs2`. Comparing it against an
- * OldSchool threshold is the D16/D20 trap; the lineage predicates below prevent
- * that.
+ * `revision=643` is only meaningful next to `game=rs2`; comparing revisions
+ * across lineages was the D16/D20 trap (EXCEPTIONS.md).
  *
- * ## How a datatype consults it
+ * ## How a datatype learns its layout
  *
- * Each datatype owns two functions, declared in its own header:
- *
- *   int RSCache_<Type>Flags(const struct RSCache* cache);
- *   int RSCache_<Type>CodecVersion(const struct RSCache* cache);
- *
- * `Flags` is for field-level differences — a byte that appears in one era, a
- * width that widens — which one flag-driven codec can absorb. `CodecVersion`
- * is for differences too large for that, where the era gets its own
- * `decode_<type>_vN` / `encode_<type>_vN` pair.
- *
- * Route OldSchool era questions through RSCache_RevisionAtLeastOsrs and RS2
- * questions through RSCache_RevisionAtLeastRs2 — never bare `revision >= N`.
+ * Not from these fields. Every layout a revision uses is named by its revision
+ * table (`rev`, src/rscache_rev.h): a public entry point asks
+ * `RSCache_ProfileRev(cache)->obj.decode` (or its area's slot) and calls that
+ * canonical form (src/forms/). Nothing in the library compares `revision`
+ * against a threshold, and no decoder or encoder tests `game`, `epoch` or a
+ * quirk (tools/check_forms.py enforces both). A revision whose layout differs
+ * gets a different form in its table; see README.md "Revisions, tables and
+ * forms".
  */
 
 enum RSCache_Game
@@ -93,7 +75,8 @@ enum RSCache_Epoch
     RSCACHE_EPOCH_DAT2 = 2,
 };
 
-/** Per-datatype slot for `codec[]` and `group_revision[]`. */
+/** A record type, for addressing it (RSCache_RecordAddressFor) and for
+ *  callers that dispatch by type (opcode_codec.h, tools/cachepack). */
 enum RSCache_Type
 {
     RSCACHE_TYPE_OBJ = 0,
@@ -118,23 +101,6 @@ enum RSCache_Type
     RSCACHE_TYPE_HITSPLAT,
     RSCACHE_TYPE_HEALTHBAR,
     RSCACHE_TYPE_COMPONENT,
-    RSCACHE_TYPE_MODEL,
-    RSCACHE_TYPE_FRAME,
-    RSCACHE_TYPE_FRAMEMAP,
-    RSCACHE_TYPE_ANIMAYA,
-    RSCACHE_TYPE_SPRITE,
-    RSCACHE_TYPE_FONT,
-    RSCACHE_TYPE_TEXTURE,
-    RSCACHE_TYPE_MAP_TERRAIN,
-    RSCACHE_TYPE_MAP_LOCS,
-    RSCACHE_TYPE_MAPSQUARES,
-    RSCACHE_TYPE_CLIENTSCRIPT,
-    RSCACHE_TYPE_WORLDMAP,
-    RSCACHE_TYPE_SOUND,
-    /** RS2 render-animation/base-animation-set config (group 32). Kept after
-     *  the long-standing slots so adding the codec does not renumber them. */
-    RSCACHE_TYPE_BAS,
-    RSCACHE_TYPE_COUNT,
 };
 
 /** Quirks that are client-build specific rather than revision ordered, so no
@@ -146,16 +112,12 @@ enum RSCache_Type
 /** Void RS 634: map locs were pre-decrypted (RemoveXteas); no xteas.json. */
 #define RSCACHE_QUIRK_VOID_RS634_NO_XTEAS 0x2u
 
-/** No game revision known. Datatype flag functions then fall back to their
- *  per-group archive-revision thresholds. No shipped manifest reaches this:
- *  identity is stated in full. */
+/** No game revision known. Such a profile names no revision table and cannot
+ *  decode. No shipped manifest reaches this: identity is stated in full. */
 #define RSCACHE_REVISION_UNKNOWN 0
 
-/** No archive revision recorded for a group. */
-#define RSCACHE_GROUP_REVISION_UNKNOWN (-1)
-
-/** Codec version "derive it from the profile" — the default for every slot. */
-#define RSCACHE_CODEC_AUTO 0
+/* src/rscache_rev.h — a revision's canonical-form table. */
+struct RSCache_Rev;
 
 struct RSCache
 {
@@ -169,99 +131,146 @@ struct RSCache
     int revision;
     /** RSCACHE_QUIRK_* bitmask. */
     uint32_t quirks;
-    /** JS5 archive revision per datatype group, or
-     *  RSCACHE_GROUP_REVISION_UNKNOWN. Only consulted when `revision` is
-     *  unknown. Filled in by the caller as archives are loaded. */
-    int32_t group_revision[RSCACHE_TYPE_COUNT];
-    /** Explicit per-datatype codec version, or RSCACHE_CODEC_AUTO. A revision
-     *  module sets only the slots where the derivation rule would be wrong. */
-    int16_t codec[RSCACHE_TYPE_COUNT];
+    /** The revision table (include/rscache_revs.h) this profile was made for:
+     *  set by every revision profile function, RSCache_ProfileByName and, on an
+     *  exact (game, epoch, revision, quirks) match, RSCache_ProfileForIdentity.
+     *  NULL from RSCache_ProfileZero and for identities no table lists: such
+     *  a profile cannot decode yet, and the migrated entry points (obj, npc,
+     *  loc, model, ...) assert it through RSCache_ProfileRev, which also
+     *  asserts that the identity fields and quirks still match the table.
+     *  Forms never see it. */
+    const struct RSCache_Rev* rev;
 };
 
-/** A profile with nothing known: every identity field UNSET, no quirks, every
- *  group revision unknown and every codec on AUTO. Every revision module starts
- *  from this so a new field defaults sensibly everywhere at once. Unlike the
- *  previous "OSRS dat2 by default", an unset profile is honestly unidentified. */
+/** A profile with nothing known: every identity field UNSET, no quirks, no
+ *  revision table. An unset profile is honestly unidentified and cannot
+ *  decode; RSCache_ProfileFromRev builds a real one from its table. */
 struct RSCache
 RSCache_ProfileZero(void);
+
+/* ---- wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client") -------- */
+
+/*
+ * A wide type's ids are four bytes wherever a record of the type references
+ * another of the same type, in place of the revision's narrower field. Off --
+ * the default on every Jagex revision -- a revision's formats are Jagex's
+ * byte for byte. The set is a pack revconfig's `[ids] wide`, recorded in the
+ * caches' stamp. A set is a revision: osrs243's derived revision
+ * osrs243_<set> (loc 1, npc 2, obj 4, seq 8, varp 16, varbit 32), a table naming the wide forms
+ * (src/revisions/tables/osrs243_wide.c), picked by name like any other
+ * (RSCache_ProfileByName) or from its base (RSCache_RevDerived). The forms
+ * themselves never see the set.
+ *
+ *   loc  loc_osrs_wide_v3: the multiloc's loc ids (97/98)
+ *   npc  npc_osrs_wide_v3: the multinpc's npc ids (106/118)
+ *   varp, varbit  *_osrs_wide_v3: the multiloc's and multinpc's varp and
+ *          varbit, the conditional ops' (loc 101/102, npc 252/253, obj
+ *          201/202); varbit_osrs_wide_v1: a varbit's basevar
+ *   obj  obj_osrs_wide_v3: cert, bought and placeholder links, count variants
+ *   param  *_osrs_param_v1 / *_osrs_wide_param_v1: opcode 249's key, 4 bytes
+ *          (rsbuffer.h, enum RSCache_ParamKey); the width is the form's
+ *
+ * Map loc files need no wide form: their loc ids are extended-smart deltas,
+ * unbounded on every revision.
+ */
+#define RSCACHE_WIDE_LOC 1u
+#define RSCACHE_WIDE_NPC 2u
+#define RSCACHE_WIDE_OBJ 4u
+/** Seq (animation) ids: loc 24/106, npc 13-17/114-117, obj 161, spotanim 2
+ *  (*_osrs_wide_v3, spotanim_osrs_wide_v1); on the wire LOC_ANIM, IF_SETANIM,
+ *  the info streams' sequence blocks and the appearance block's anims. */
+#define RSCACHE_WIDE_SEQ 8u
+/** Varp and varbit ids, each its own type: in the records above (the
+ *  multiloc and multinpc, the conditional ops, a varbit's basevar) and on
+ *  the wire VARP_SMALL, VARP_LARGE and VARP_LONG. They join together: the
+ *  record fields that carry one carry the other beside it. */
+#define RSCACHE_WIDE_VARP 16u
+#define RSCACHE_WIDE_VARBIT 32u
+/** 4-byte param keys (opcode 249) in every type that carries params
+ *  (obj/npc/loc_osrs_param_v1, *_wide_param_v1). Not in `all`: what the
+ *  server's bodies take for every record, and a client only by naming it.
+ *  Tables exist for `param` and `loc npc obj param` (RSCache_RevDerived). */
+#define RSCACHE_WIDE_PARAM 128u
+/** Every id type with a wide form; what `all` means. */
+#define RSCACHE_WIDE_ALL                                                                           \
+    (RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC | RSCACHE_WIDE_OBJ | RSCACHE_WIDE_SEQ | RSCACHE_WIDE_VARP | \
+     RSCACHE_WIDE_VARBIT)
+
+/** The bit of a type name ("loc", "npc", "obj"), or 0 for a type with no
+ *  wide form (yet). `length` bytes of `name`. */
+uint32_t
+RSCache_WideTypeBit(
+    const char* name,
+    size_t length);
+
+/**
+ * Parse a whitespace-separated wide set (`loc npc`, `all`, `none` -- alone --
+ * or empty for none) into `*out_mask`. One spelling per set: the types in RSCACHE_WIDE_*
+ * bit order, none twice (`npc loc` and `loc loc` are refused, the out-of-order
+ * or repeated word in `bad`). Returns true, or false with the first unknown word
+ * in `bad` (NUL-terminated, at most `bad_size` bytes) and *out_mask
+ * untouched.
+ */
+bool
+RSCache_WideParse(
+    const char* text,
+    uint32_t* out_mask,
+    char* bad,
+    size_t bad_size);
+
+/** The set as text, types in bit order, space-separated ("" for none).
+ *  Returns snprintf's length. */
+int
+RSCache_WideName(
+    uint32_t mask,
+    char* out,
+    size_t out_size);
+
+struct RSCache_Rev;
+
+/**
+ * The revision derived from `rev` for the wide set `mask`: `rev`'s base for 0,
+ * osrs243_<mask> for osrs243; NULL when the revision has no wide form for a
+ * type in the mask (today only osrs243 has them) or the mask names an unknown
+ * bit. A derived revision's own base is osrs243.
+ */
+const struct RSCache_Rev*
+RSCache_RevDerived(
+    const struct RSCache_Rev* rev,
+    uint32_t mask);
+
+/**
+ * RSCache_RevDerived for a set a CLIENT can take: one RSProt has a table for
+ * (3rd/rsprot/spec/tables/osrs243_<set>.ini), so a client codec and a server
+ * wire exist. NULL for a set only the server's bodies use (`param`) or no
+ * table names. What a pack revconfig's `[ids] wide` is held to.
+ */
+const struct RSCache_Rev*
+RSCache_RevDerivedClient(
+    const struct RSCache_Rev* rev,
+    uint32_t mask);
+
+/**
+ * Point `cache` at the revision derived from its own for `mask`
+ * (RSCache_RevDerived; 0: the base table). Returns false, leaving `cache` as it was, when the revision
+ * has no wide form for a type in the mask (today only osrs243 has them) or
+ * the mask names an unknown bit. The table is static: the profile stays a
+ * plain value, safe on any thread.
+ */
+bool
+RSCache_ProfileWiden(
+    struct RSCache* cache,
+    uint32_t mask);
+
+/** The wide set `cache` decodes with (0 for every Jagex table). */
+uint32_t
+RSCache_ProfileWide(const struct RSCache* cache);
 
 /** True when game and epoch are both stated (revision may still be unknown). */
 static inline bool
 RSCache_ProfileIsIdentified(const struct RSCache* cache)
 {
     return cache && cache->game != RSCACHE_GAME_UNSET && cache->epoch != RSCACHE_EPOCH_UNSET;
-}
-
-/** Record the JS5 archive revision for one datatype group. */
-void
-RSCache_ProfileSetGroupRevision(
-    struct RSCache* cache,
-    enum RSCache_Type type,
-    int32_t archive_revision);
-
-/** The archive revision recorded for `type`, or RSCACHE_GROUP_REVISION_UNKNOWN. */
-int32_t
-RSCache_GroupRevision(
-    const struct RSCache* cache,
-    enum RSCache_Type type);
-
-/**
- * Does this cache's `type` records use the layout introduced at **OldSchool** game
- * revision `game_rev` or later?
- *
- * This is the single place the "what does a revision number mean" ambiguity is
- * resolved for the OldSchool lineage:
- *
- *  1. If the cache is OldSchool and carries a game revision, compare against it.
- *  2. Otherwise compare the group's JS5 archive revision against
- *     `archive_rev_threshold`. Pass RSCACHE_GROUP_REVISION_UNKNOWN when no such
- *     constant is known for the group.
- *  3. With neither available, answer `default_when_unknown`.
- *
- * ## Why the name says Osrs
- *
- * Revision numbers are **not one sequence**. `(rs2, dat1)`, `(rs2, dat2)` and
- * `(oldschool, dat2)` are independent lineages — OSRS rev N ≠ RS2 rev N — so a
- * bare `revision >= 220` is only meaningful once you know which lineage
- * `revision` is from. Every threshold routed through this function is an
- * OldSchool revision; an RS2 profile must not satisfy any of them. The name
- * carries the invariant so a future non-OSRS gate reaches for
- * RSCache_RevisionAtLeastRs2 instead of widening this.
- */
-bool
-RSCache_RevisionAtLeastOsrs(
-    const struct RSCache* cache,
-    enum RSCache_Type type,
-    int game_rev,
-    int32_t archive_rev_threshold,
-    bool default_when_unknown);
-
-/**
- * Does this cache's `type` records use the layout introduced at **RS2** game
- * revision `game_rev` or later?
- *
- * Same three-step ladder as RSCache_RevisionAtLeastOsrs, but step 1 requires
- * `game == RSCACHE_GAME_RS2`. Use for thresholds like 474/537/555/582/629 that
- * are RuneScape numbers and mean nothing on the OldSchool line.
- */
-bool
-RSCache_RevisionAtLeastRs2(
-    const struct RSCache* cache,
-    enum RSCache_Type type,
-    int game_rev,
-    int32_t archive_rev_threshold,
-    bool default_when_unknown);
-
-/** Explicit codec version for `type`, or `derived` when the slot is on AUTO. */
-static inline int
-RSCache_CodecVersionOr(
-    const struct RSCache* cache,
-    enum RSCache_Type type,
-    int derived)
-{
-    assert(cache);
-    int16_t explicit_version = cache->codec[type];
-    return explicit_version == RSCACHE_CODEC_AUTO ? derived : (int)explicit_version;
 }
 
 /**

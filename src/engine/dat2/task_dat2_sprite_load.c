@@ -1,15 +1,45 @@
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sprite_decode.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
-#include "engine/torirs_sprite_from_rscache.h"
+#include "engine/store_read.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
+
+/*
+ * A sprite that did not come, judged: absent, or failed.
+ *
+ * The two look the same from here -- no sprite -- and mean opposite things.
+ * An id the sprites table does not list will never arrive, and is recorded so
+ * nothing asks again; an id it DOES list came back empty because the read
+ * failed (a dropped JS5 socket, a browser storage error), and recording that
+ * as absent is what used to leave an interface without its art for the rest of
+ * the session. With no table resident yet nothing is decided: a later attempt
+ * will have one.
+ */
+static void
+dat2_sprite_judge_absent(
+    struct Dat2BuildCache* bc,
+    int sprite_id)
+{
+    struct RSCache_ReferenceTable* table;
+
+    assert(bc);
+    if( !dat2_buildcache_reference_table_has(bc, RSCACHE_DAT2_TABLE_SPRITES) )
+        return;
+    table = dat2_buildcache_reference_table_get(bc, RSCACHE_DAT2_TABLE_SPRITES);
+    assert(table);
+    if( !RSCache_ReferenceTableHasArchive(table, sprite_id) )
+        CacheProvider_SpriteMarkAbsent(&bc->base, sprite_id);
+}
 
 struct Task_Dat2SpriteLoad
 {
@@ -17,50 +47,50 @@ struct Task_Dat2SpriteLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sprite_id;
+    struct SealedAnswer answer;
 };
 
-static int
-Task_Dat2SpriteLoad_Run(
+/* The sprite, decoded by a sealed task (task/kinds/task_sprite_decode.h). */
+static enum ToriRS_TaskStep
+Task_Dat2SpriteLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SpriteLoad* task = (struct Task_Dat2SpriteLoad*)task_base;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_Sprite* sprite = NULL;
+    struct CacheProvider* const provider = &task->bc->base;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
-
-    RSCache_IO_Dat2SpriteLoad(io, 0, task->sprite_id);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-    if( !archive )
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(provider->task_workers, TASK_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
+            TaskSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id), &task->answer));
+    part = task->answer.part;
+    if( part )
     {
-        fprintf(stderr, "Failed to decode dat2 sprite archive %d\n", task->sprite_id);
+        /* Two loads of one sprite share the decode; the first added it. */
+        if( !CacheProvider_SpriteHas(provider, task->sprite_id) )
+            CacheProvider_SpriteAdd(provider, task->sprite_id, TaskSpriteDecode_Open(part));
+        TaskParcel_Free(part);
         PT_EXIT(&task->pt);
     }
-
-    sprite = ToriRS_SpriteFromDat2Archive(
-        archive, task->sprite_id, CacheProvider_Profile(&task->bc->base));
-    if( !sprite )
+    if( task->answer.status == TASK_NOT_RESIDENT )
     {
-        fprintf(stderr, "Failed to convert dat2 sprite %d\n", task->sprite_id);
+        ToriRS_TaskNotResident(&task->task);
         PT_EXIT(&task->pt);
     }
-
-    CacheProvider_SpriteAdd(&task->bc->base, task->sprite_id, sprite);
-
+    TORIRS_ERR("Failed to decode dat2 sprite archive %d\n", task->sprite_id);
+    dat2_sprite_judge_absent(task->bc, task->sprite_id);
     PT_END(&task->pt);
 }
 
 static void
 Task_Dat2SpriteLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SpriteLoad_VTable = {
-    .run = Task_Dat2SpriteLoad_Run,
+    .step = Task_Dat2SpriteLoad_Step,
     .free = Task_Dat2SpriteLoad_Free,
 };
 
@@ -75,10 +105,11 @@ CreateTask_Dat2SpriteLoad(
     assert(provider);
 
     dat2_buildcache = (struct Dat2BuildCache*)provider;
-    if( CacheProvider_SpriteHas(provider, sprite_id) )
+    if( CacheProvider_SpriteHas(provider, sprite_id) ||
+        CacheProvider_SpriteAbsent(provider, sprite_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2SpriteLoad_VTable;
     strcpy(task->task.name, "Dat2SpriteLoad");
@@ -95,6 +126,7 @@ struct Task_Dat2SpriteLoadByName
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    struct StoreRead read;
     char archive_name[DAT2_SPRITE_NAME_MAX + 1];
     int sprite_id;
 };
@@ -112,21 +144,19 @@ dat2_resolve_sprite_archive_by_name(
     name_hash = RSCache_ArchiveNameHashDat2(name);
     for( i = 0; i < table->archive_count; i++ )
     {
-        if( table->archives[i].identifier == name_hash )
-            return table->archives[i].index;
+        if( RSCache_ReferenceTableIdentifier(table, i) == name_hash )
+            return i;
     }
     return -1;
 }
 
-static int
-Task_Dat2SpriteLoadByName_Run(
+static enum ToriRS_TaskStep
+Task_Dat2SpriteLoadByName_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2SpriteLoadByName* task = (struct Task_Dat2SpriteLoadByName*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_Sprite* sprite = NULL;
 
     PT_BEGIN(&task->pt);
 
@@ -141,13 +171,12 @@ Task_Dat2SpriteLoadByName_Run(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_SPRITES) )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, RSCACHE_DAT2_TABLE_SPRITES);
-        PT_YIELD(&task->pt);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
 
-        table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        table = StoreRead_TakeListing(&task->read);
         if( !table )
         {
-            fprintf(stderr, "Failed to load sprites reference table\n");
+            TORIRS_ERR("Failed to load sprites reference table\n");
             PT_EXIT(&task->pt);
         }
         dat2_buildcache_reference_table_add(task->bc, RSCACHE_DAT2_TABLE_SPRITES, table);
@@ -159,9 +188,7 @@ Task_Dat2SpriteLoadByName_Run(
     task->sprite_id = dat2_resolve_sprite_archive_by_name(table, task->archive_name);
     if( task->sprite_id < 0 )
     {
-        fprintf(
-            stderr,
-            "Dat2SpriteLoadByName: archive '%s' not found in sprites table\n",
+        TORIRS_ERR("Dat2SpriteLoadByName: archive '%s' not found in sprites table\n",
             task->archive_name);
         CacheProvider_SpriteNameMapPut(
             &task->bc->base, task->archive_name, CACHE_PROVIDER_SPRITE_ABSENT);
@@ -170,28 +197,7 @@ Task_Dat2SpriteLoadByName_Run(
 
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->archive_name, task->sprite_id);
 
-    if( !CacheProvider_SpriteHas(&task->bc->base, task->sprite_id) )
-    {
-        RSCache_IO_Dat2SpriteLoad(io, 0, task->sprite_id);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-        if( !archive )
-        {
-            fprintf(stderr, "Failed to decode dat2 sprite archive %d\n", task->sprite_id);
-            PT_EXIT(&task->pt);
-        }
-
-        sprite = ToriRS_SpriteFromDat2Archive(
-        archive, task->sprite_id, CacheProvider_Profile(&task->bc->base));
-        if( !sprite )
-        {
-            fprintf(stderr, "Failed to convert dat2 sprite %d\n", task->sprite_id);
-            PT_EXIT(&task->pt);
-        }
-
-        CacheProvider_SpriteAdd(&task->bc->base, task->sprite_id, sprite);
-    }
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }
@@ -199,11 +205,11 @@ Task_Dat2SpriteLoadByName_Run(
 static void
 Task_Dat2SpriteLoadByName_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2SpriteLoadByName_VTable = {
-    .run = Task_Dat2SpriteLoadByName_Run,
+    .step = Task_Dat2SpriteLoadByName_Step,
     .free = Task_Dat2SpriteLoadByName_Free,
 };
 
@@ -225,7 +231,7 @@ CreateTask_Dat2SpriteLoadByName(
     if( existing_id >= 0 && CacheProvider_SpriteHas(provider, existing_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2SpriteLoadByName_VTable;
     strcpy(task->task.name, "Dat2SpriteLoadByName");

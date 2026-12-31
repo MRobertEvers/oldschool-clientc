@@ -13,12 +13,12 @@ Method (never hand-copy a Kronos integer past this):
   2. RuneLite runelite-api/.../gameval/{AnimationID,SpotanimID}.java — the
      independent second opinion on the same id. No public SoundEffectID
      gameval file exists in this RuneLite checkout, so sound ids are
-     rsmod-only (still safe: pack/4_soundeffects.pack is N=synth_N for every
+     rsmod-only (still safe: pack/<rev>/4_soundeffects.pack is N=synth_N for every
      id, so the *number* is the name and this only reports the rsmod label
      for a human-readable cross-check, per WEAPON_FX_PORT_QUEUE.md §0.3).
-  3. Existence in this tree: configs/all.seq / all.spotanim / the synth
+  3. Existence in this tree: osrs243's seq / spotanim records / the synth
      range, so a name that resolves upstream but was never baked into this
-     cache is caught here rather than at `mock230_pack --check-only` time.
+     cache is caught here rather than at `ToriRSServer_Pack --check-only` time.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ RUNELITE_GAMEVAL = os.path.expanduser(
     "~/Documents/git_repos/runelite/runelite-api/src/main/java/net/runelite/api/gameval"
 )
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 
 SYM_FILES = {
     "seq": os.path.join(RSMOD, "seq.sym"),
@@ -46,10 +46,9 @@ RUNELITE_FILES = {
     "spotanim": os.path.join(RUNELITE_GAMEVAL, "SpotanimID.java"),
 }
 
-CACHE_FILES = {
-    "seq": os.path.join(CONTENT, "configs", "all.seq"),
-    "spotanim": os.path.join(CONTENT, "configs", "all.spotanim"),
-}
+# The kinds whose records this tree holds: osrs243's lists name them (their
+# homes, docs/ORGANIZE.md).
+CACHE_FILES = ("seq", "spotanim")
 
 
 def load_sym(kind: str) -> dict[int, str]:
@@ -85,11 +84,12 @@ def load_runelite(kind: str) -> dict[int, list[str]]:
 
 
 def load_cache_names(kind: str) -> set[str]:
-    path = CACHE_FILES.get(kind)
     out = set()
-    if not path or not os.path.exists(path):
+    if kind not in CACHE_FILES:
         return out
-    with open(path, encoding="utf-8", errors="replace") as f:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    with home_blocks.revision_stream(CONTENT, "osrs243", kind) as f:
         for line in f:
             line = line.strip()
             if line.startswith("[") and line.endswith("]"):
@@ -136,13 +136,15 @@ def resolve(kind: str, id_: int) -> dict:
 
 
 def load_local_synth_names() -> dict[int, str]:
-    """`pack/4_soundeffects.pack` is THIS tree's own authority and takes
+    """`pack/<rev>/4_soundeffects.pack` is THIS tree's own authority and takes
     priority over rsmod's synth.sym — most ids there are unnamed
     (`N=synth_N`), but a real minority carry actual names (e.g. `2537=
     puncture`), and missing that cost a wrong `synth_2537` substitution for
     six already-correctly-named sounds on 2026-08-13. Always check here
     first."""
-    path = os.path.join(CONTENT, "pack", "4_soundeffects.pack")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    path = os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack")
     out: dict[int, str] = {}
     if not os.path.exists(path):
         return out
@@ -153,7 +155,7 @@ def load_local_synth_names() -> dict[int, str]:
                 continue
             id_s, name = line.split("=", 1)
             try:
-                out[int(id_s)] = name
+                out[int(id_s)] = name.split()[0] if name.split() else name  # not its file()
             except ValueError:
                 continue
     return out
@@ -170,7 +172,7 @@ def resolve_synth(id_: int) -> dict:
     if "synth" not in _SYM_CACHE:
         _SYM_CACHE["synth"] = load_sym("synth")
     sym_name = _SYM_CACHE["synth"].get(id_)
-    # THIS tree's own pack/4_soundeffects.pack wins when it names the id
+    # THIS tree's own pack/<rev>/4_soundeffects.pack wins when it names the id
     # (whether that name is a real word or its own `synth_N` fallback);
     # rsmod's synth.sym is only a secondary cross-check, not the source.
     tree_name = local_name if local_name is not None else f"synth_{id_}"

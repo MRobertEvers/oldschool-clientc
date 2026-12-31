@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	16825	placeholder_melzarkey	quests/quest_dragon	dragon.obj	medium	Melzar maze key
+obj	17208	placeholder_metal_key	stay	-	medium	no evidence names a home
+obj	29957	placeholder_metztonalli_white	stay	-	medium	no evidence names a home
+obj	21344	placeholder_mguild_gloves	skill_mining	mining.obj	medium	Mining Guild items
+obj	21393	placeholder_mguild_gloves_expert	skill_mining	mining.obj	medium	Mining Guild items
+obj	21346	placeholder_mguild_gloves_superior	skill_mining	mining.obj	medium	Mining Guild items
+obj	21342	placeholder_mguild_minerals	skill_mining	mining.obj	medium	Mining Guild items
+obj	19700	placeholder_midsum_helm16	stay	-	medium	no evidence names a home
+obj	21355	placeholder_midsummer_fan	stay	-	medium	no evidence names a home
+obj	14729	placeholder_milking_stool	stay	-	medium	no evidence names a home
+obj	13703	placeholder_mindrune	stay	-	medium	no evidence names a home
+obj	23443	placeholder_mining_clue_geode_beginner	skill_mining	mining.obj	medium	mining geode
+obj	20359	placeholder_mining_clue_geode_easy	skill_mining	mining.obj	medium	mining geode
+obj	20365	placeholder_mining_clue_geode_elite	skill_mining	mining.obj	medium	mining geode
+obj	20363	placeholder_mining_clue_geode_hard	skill_mining	mining.obj	medium	mining geode
+obj	20361	placeholder_mining_clue_geode_medium	skill_mining	mining.obj	medium	mining geode
+obj	21357	placeholder_minnow	skill_fishing	fishing.obj	medium	fishing catch
+obj	16994	placeholder_mirror	stay	-	medium	no evidence names a home
+obj	16665	placeholder_misc_ghrimbook	quests/quest_royaltrouble	royaltrouble.obj	medium	Royal Trouble items
+obj	16662	placeholder_misc_giant_nib	quests/quest_royaltrouble	royaltrouble.obj	medium	Royal Trouble items
+obj	16663	placeholder_misc_giant_pen	quests/quest_royaltrouble	royaltrouble.obj	medium	Royal Trouble items
+obj	17592	placeholder_misc_key	stay	-	medium	no evidence names a home
+obj	16661	placeholder_misc_treaty	quests/quest_royaltrouble	royaltrouble.obj	medium	Royal Trouble items
+obj	19262	placeholder_mistrune	stay	-	medium	no evidence names a home
+obj	14596	placeholder_mithril_arrow_p	stay	-	medium	no evidence names a home
+obj	18225	placeholder_mithril_arrowheads	stay	-	medium	no evidence names a home
+obj	13891	placeholder_mithril_bar	skill_smithing	smithing.obj	medium	smithed bar
+obj	31911	placeholder_mithril_cannonball	cannon	cannon.obj	medium	cannon ammo
+obj	31925	placeholder_mithril_chainshot_cannonball	cannon	cannon.obj	medium	cannon ammo
+obj	14538	placeholder_mithril_dart_tip	stay	-	medium	no evidence names a home
+obj	15882	placeholder_mithril_full_helm_gold	stay	-	medium	no evidence names a home
+obj	15887	placeholder_mithril_full_helm_trim	stay	-	medium	no evidence names a home
+obj	31939	placeholder_mithril_incendiary_cannonball	cannon	cannon.obj	medium	cannon ammo
+obj	19577	placeholder_mithril_javelin_head	stay	-	medium	no evidence names a home
+obj	14586	placeholder_mithril_litarrow	stay	-	medium	no evidence names a home
+obj	16239	placeholder_mithril_ore	skill_mining	mining.obj	medium	mined ore
+obj	20458	placeholder_mithril_parryingdagger_broken	stay	-	medium	no evidence names a home
+obj	14764	placeholder_mithril_pickaxe	skill_mining	mining.obj	medium	mining tool
+obj	15879	placeholder_mithril_platebody_gold	stay	-	medium	no evidence names a home
+obj	15884	placeholder_mithril_platebody_trim	stay	-	medium	no evidence names a home
+obj	15880	placeholder_mithril_platelegs_gold	stay	-	medium	no evidence names a home
+obj	15885	placeholder_mithril_platelegs_trim	stay	-	medium	no evidence names a home
+obj	15883	placeholder_mithril_plateskirt_gold	stay	-	medium	no evidence names a home
+obj	15888	placeholder_mithril_plateskirt_trim	stay	-	medium	no evidence names a home
+obj	16979	placeholder_mithril_seed	stay	-	medium	no evidence names a home
+obj	14585	placeholder_mithril_unlitarrow	stay	-	medium	no evidence names a home
+obj	19522	placeholder_mm2_anitas_handkerchief	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19518	placeholder_mm2_brush	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+npc	1229	dwarf_rock_avatar_warrior_yellow	quests/quest_betweenarock	betweenarock.npc	high	script quest_betweenarock
+obj	19520	placeholder_mm2_brush_grapejuice	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19561	placeholder_mm2_charged_onyx	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19563	placeholder_mm2_deconstructed_onyx	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19512	placeholder_mm2_gloughs_note	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19526	placeholder_mm2_kruk_greegree	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19524	placeholder_mm2_kruk_remains	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19557	placeholder_mm2_monkey	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19506	placeholder_mm2_mysterious_note	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19510	placeholder_mm2_mysterious_note_heated	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19508	placeholder_mm2_mysterious_note_lemon	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19565	placeholder_mm2_royal_seed_pod	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19516	placeholder_mm2_spy_book	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	19514	placeholder_mm2_translated_note	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2 quest
+obj	30008	placeholder_mm_aga_paste	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29979	placeholder_mm_alchemist_body	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29981	placeholder_mm_alchemist_body_alt	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29987	placeholder_mm_alchemist_gloves	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29975	placeholder_mm_alchemist_hat	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29977	placeholder_mm_alchemist_hat_alt	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29983	placeholder_mm_alchemist_legs	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	29985	placeholder_mm_alchemist_legs_alt	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	17926	placeholder_mm_amulet_of_monkey_speak	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17927	placeholder_mm_amulet_of_monkey_speak_without_string	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17937	placeholder_mm_ancient_monkey_skull	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17923	placeholder_mm_banana_stew	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17918	placeholder_mm_enchanted_gold_bar	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17919	placeholder_mm_eye_of_gnome	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17915	placeholder_mm_gnome_royal_seal	quests/quest_mm	mm.obj	high	stem mm monkey madness
+loc	38574	sepulchre_ow_entrance	areas/area_darkmeyer	darkmeyer.loc	medium	placed 57_52 Darkmeyer
+obj	30033	placeholder_mm_lab_notes	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	30010	placeholder_mm_lye_paste	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	17925	placeholder_mm_monkey_amulet_mould	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17922	placeholder_mm_monkey_bar	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17917	placeholder_mm_monkey_dentures	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17933	placeholder_mm_monkey_greegree_for_ancient_monkey_skull	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17920	placeholder_mm_monkey_magic	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17921	placeholder_mm_monkey_nuts	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17928	placeholder_mm_monkey_talisman	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17924	placeholder_mm_monkey_wrench	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	30006	placeholder_mm_mox_paste	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	17916	placeholder_mm_narnode_orders	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	30001	placeholder_mm_prepot_device	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	30004	placeholder_mm_prepot_device_disassembled	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	17914	placeholder_mm_reinitialisation_hint	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	29997	placeholder_mm_secondary_pouch	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	stem mm mixology items
+obj	17938	placeholder_mm_sigil	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	17946	placeholder_mm_skeleton_bones	quests/quest_mm	mm.obj	high	stem mm monkey madness
+obj	31110	placeholder_mokhaiotl_cloth	minigames/minigame_dom	dom.obj	medium	stem mokhaiotl
+obj	14020	placeholder_molanisk_bell	stay	-	medium	no evidence names a home
+obj	22992	placeholder_molch_ancient_tablet	stay	-	medium	no evidence names a home
+obj	15746	placeholder_mole_claw	bosses/boss_giantmole	giantmole.obj	medium	giant mole drop or pet
+obj	15747	placeholder_mole_skin	bosses/boss_giantmole	giantmole.obj	medium	giant mole drop or pet
+obj	23287	placeholder_mole_slippers	bosses/boss_giantmole	giantmole.obj	medium	giant mole drop or pet
+obj	15295	placeholder_molepet	bosses/boss_giantmole	giantmole.obj	medium	giant mole drop or pet
+obj	25614	placeholder_molepet_naked	bosses/boss_giantmole	giantmole.obj	medium	giant mole drop or pet
+obj	16295	placeholder_molten_glass	skill_crafting	crafting.obj	medium	crafting material
+obj	15917	placeholder_monacle	stay	-	medium	no evidence names a home
+inv	233	generalshop_phasmatys	shop/port_phasmatys	port_phasmatys.inv	high	script shop/port_phasmatys
+obj	20204	placeholder_monk_robebottom_gold	stay	-	medium	no evidence names a home
+obj	23308	placeholder_monk_robebottom_t	stay	-	medium	no evidence names a home
+obj	20201	placeholder_monk_robetop_gold	stay	-	medium	no evidence names a home
+obj	23305	placeholder_monk_robetop_t	stay	-	medium	no evidence names a home
+obj	17065	placeholder_monkfish	stay	-	medium	no evidence names a home
+obj	19277	placeholder_monkrobebottom	stay	-	medium	no evidence names a home
+obj	19278	placeholder_monkrobetop	stay	-	medium	no evidence names a home
+obj	30112	placeholder_moon_helmet	stay	-	medium	no evidence names a home
+obj	28879	placeholder_moonlight_antelope_bolt	skill_hunter	hunter.obj	medium	moonlight antelope
+obj	28889	placeholder_moonlight_antler	skill_hunter	hunter.obj	medium	moonlight antelope
+obj	19160	placeholder_moonlight_mead	stay	-	medium	no evidence names a home
+obj	29420	placeholder_moonlite	stay	-	medium	no evidence names a home
+obj	27919	placeholder_morrigans_javelin_bh_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bounty hunter weapons
+obj	27915	placeholder_morrigans_thrownaxe_bh_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bounty hunter weapons
+obj	17602	placeholder_mort_serum4	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	19455	placeholder_mort_serum3	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	19456	placeholder_mort_serum2	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	19457	placeholder_mort_serum1	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	17603	placeholder_mort_serum_perm4	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	19458	placeholder_mort_serum_perm3	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	19459	placeholder_mort_serum_perm2	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	19460	placeholder_mort_serum_perm1	minigames/game_mortton	mortton.obj	medium	mort serum
+obj	18880	placeholder_mort_slimey_eel	areas/area_mortmyre	mortmyre.obj	medium	Mort Myre items
+obj	18881	placeholder_mort_slimey_eel_cooked	areas/area_mortmyre	mortmyre.obj	medium	Mort Myre items
+obj	16999	placeholder_mortmyrebuddingstem	areas/area_mortmyre	mortmyre.obj	medium	Mort Myre items
+obj	16998	placeholder_mortmyremushroom	areas/area_mortmyre	mortmyre.obj	medium	Mort Myre items
+obj	17000	placeholder_mortmyrepear	areas/area_mortmyre	mortmyre.obj	medium	Mort Myre items
+obj	18650	placeholder_morytania_legs_easy	interface_diaries	diaries.obj	medium	diary reward legs
+obj	1381	staff_of_air	skill_combat	combat.obj	medium	lostcity combat staves
+obj	18653	placeholder_morytania_legs_elite	interface_diaries	diaries.obj	medium	diary reward legs
+obj	18652	placeholder_morytania_legs_hard	interface_diaries	diaries.obj	medium	diary reward legs
+obj	18651	placeholder_morytania_legs_medium	interface_diaries	diaries.obj	medium	diary reward legs
+obj	18034	placeholder_mosol_wampum_belt	stay	-	medium	no evidence names a home
+obj	18724	placeholder_mosquito_proboscis	stay	-	medium	no evidence names a home
+obj	22375	placeholder_mossy_key	stay	-	medium	no evidence names a home
+obj	32397	placeholder_motd_journal	stay	-	medium	no evidence names a home
+obj	16244	placeholder_motherlode_nugget	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	16248	placeholder_motherlode_reward_boots	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	25556	placeholder_motherlode_reward_boots_gold	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	16245	placeholder_motherlode_reward_hat	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	25550	placeholder_motherlode_reward_hat_gold	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	16247	placeholder_motherlode_reward_legs	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	25554	placeholder_motherlode_reward_legs_gold	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	16246	placeholder_motherlode_reward_top	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	25552	placeholder_motherlode_reward_top_gold	minigames/minigame_motherlode	motherlode.obj	high	stem motherlode
+obj	17279	placeholder_mournerkeytw	stay	-	medium	no evidence names a home
+obj	17988	placeholder_mourning_bloated_toad_blue	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17991	placeholder_mourning_bloated_toad_green	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17989	placeholder_mourning_bloated_toad_red	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17990	placeholder_mourning_bloated_toad_yellow	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17980	placeholder_mourning_book1	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17981	placeholder_mourning_book2	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17982	placeholder_mourning_book3	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17983	placeholder_mourning_book4	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16907	placeholder_mourning_colour_wheel	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16910	placeholder_mourning_crystal_blue	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16909	placeholder_mourning_crystal_green	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+npc	2241	godwars_ancient_hobgoblin	areas/area_godwars	godwars.npc	high	placed godwars; script
+obj	16911	placeholder_mourning_crystal_magenta	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16916	placeholder_mourning_crystal_new_powered	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16915	placeholder_mourning_crystal_new_sample	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16914	placeholder_mourning_crystal_sample	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16917	placeholder_mourning_crystal_trinket	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16912	placeholder_mourning_deathalter_list	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16913	placeholder_mourning_ederns_journal	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	16908	placeholder_mourning_excavation_key	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17986	placeholder_mourning_gnome_key	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17987	placeholder_mourning_head_mourner_key	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17978	placeholder_mourning_mourner_boots	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17979	placeholder_mourning_mourner_cloak	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17977	placeholder_mourning_mourner_gloves	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17976	placeholder_mourning_mourner_legs	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17975	placeholder_mourning_mourner_top	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	23774	placeholder_mourning_notes	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17985	placeholder_mourning_paint_gun	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17984	placeholder_mourning_paint_gun_broken	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	17992	placeholder_mourning_teleport_crystal_5	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	21466	placeholder_mourning_teleport_crystal_1	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem mourning
+obj	14618	placeholder_muddy_key	stay	-	medium	no evidence names a home
+obj	19265	placeholder_mudrune	stay	-	medium	no evidence names a home
+obj	18811	placeholder_mudskipper_flippers	stay	-	medium	no evidence names a home
+obj	18810	placeholder_mudskipper_hat	stay	-	medium	no evidence names a home
+obj	20085	placeholder_mummy_body	stay	-	medium	no evidence names a home
+obj	20094	placeholder_mummy_feet	stay	-	medium	no evidence names a home
+obj	20088	placeholder_mummy_hands	stay	-	medium	no evidence names a home
+obj	20082	placeholder_mummy_head	stay	-	medium	no evidence names a home
+npc	16722	alliance_guardian_of_armadyl_5	areas/area_guthixian_archive	guthixian_archive.npc	high	script and family
+obj	20091	placeholder_mummy_legs	stay	-	medium	no evidence names a home
+obj	17016	placeholder_murderbook	quests/quest_murder	murder.obj	high	stem murder
+obj	17017	placeholder_murderbookdust	quests/quest_murder	murder.obj	high	stem murder
+obj	17014	placeholder_murderbottle	quests/quest_murder	murder.obj	high	stem murder
+obj	17015	placeholder_murderbottledust	quests/quest_murder	murder.obj	high	stem murder
+obj	17012	placeholder_murdercup	quests/quest_murder	murder.obj	high	stem murder
+obj	17013	placeholder_murdercupdust	quests/quest_murder	murder.obj	high	stem murder
+obj	17029	placeholder_murderfingerprint	quests/quest_murder	murder.obj	high	stem murder
+obj	17036	placeholder_murderfingerprint1	quests/quest_murder	murder.obj	high	stem murder
+obj	17030	placeholder_murderfingerprinta	quests/quest_murder	murder.obj	high	stem murder
+obj	17031	placeholder_murderfingerprintb	quests/quest_murder	murder.obj	high	stem murder
+obj	17032	placeholder_murderfingerprintc	quests/quest_murder	murder.obj	high	stem murder
+obj	17033	placeholder_murderfingerprintd	quests/quest_murder	murder.obj	high	stem murder
+obj	17034	placeholder_murderfingerprinte	quests/quest_murder	murder.obj	high	stem murder
+obj	17035	placeholder_murderfingerprintf	quests/quest_murder	murder.obj	high	stem murder
+obj	17010	placeholder_murdernecklace	quests/quest_murder	murder.obj	high	stem murder
+obj	17011	placeholder_murdernecklacedust	quests/quest_murder	murder.obj	high	stem murder
+obj	17018	placeholder_murderneedle	quests/quest_murder	murder.obj	high	stem murder
+obj	17019	placeholder_murderneedledust	quests/quest_murder	murder.obj	high	stem murder
+obj	17025	placeholder_murderpaper	quests/quest_murder	murder.obj	high	stem murder
+obj	17020	placeholder_murderpot	quests/quest_murder	murder.obj	high	stem murder
+obj	17026	placeholder_murderpot2	quests/quest_murder	murder.obj	high	stem murder
+obj	17021	placeholder_murderpotdust	quests/quest_murder	murder.obj	high	stem murder
+obj	17024	placeholder_murderthreadb	quests/quest_murder	murder.obj	high	stem murder
+obj	17023	placeholder_murderthreadg	quests/quest_murder	murder.obj	high	stem murder
+obj	17022	placeholder_murderthreadr	quests/quest_murder	murder.obj	high	stem murder
+obj	17027	placeholder_murderweapon	quests/quest_murder	murder.obj	high	stem murder
+obj	17028	placeholder_murderweapondust	quests/quest_murder	murder.obj	high	stem murder
+obj	21692	placeholder_mushroom_pie	stay	-	medium	no evidence names a home
+obj	13781	placeholder_mushroom_seed	skill_farming	farming.obj	medium	farming seed or plant pot
+obj	14204	placeholder_music_cape	stay	-	medium	no evidence names a home
+obj	14206	placeholder_music_cape_hood	stay	-	medium	no evidence names a home
+obj	14205	placeholder_music_cape_trimmed	stay	-	medium	no evidence names a home
+obj	15916	placeholder_musketeer_hat	stay	-	medium	no evidence names a home
+obj	15970	placeholder_musketeer_legs	stay	-	medium	no evidence names a home
+obj	15969	placeholder_musketeer_top	stay	-	medium	no evidence names a home
+obj	27591	placeholder_muspahpet	bosses/boss_muspah	muspah.obj	medium	boss pet
+obj	22592	placeholder_my2arm_book	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	medium	stem my2arm
+obj	16660	placeholder_myarm_book	quests/quest_myarmsbigadventure	myarmsbigadventure.obj	medium	stem myarm
+obj	16659	placeholder_myarm_hardytubers	quests/quest_myarmsbigadventure	myarmsbigadventure.obj	medium	stem myarm
+obj	16658	placeholder_myarm_lump	quests/quest_myarmsbigadventure	myarmsbigadventure.obj	medium	stem myarm
+obj	16682	placeholder_myq3_agil_key_1	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16678	placeholder_myq3_blood_pouch	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16674	placeholder_myq3_castle_sketch_1	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16675	placeholder_myq3_castle_sketch_2	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16676	placeholder_myq3_castle_sketch_3	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16680	placeholder_myq3_haemalchemy_vol_1	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16679	placeholder_myq3_lab_ornate_key	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16681	placeholder_myq3_safalaan_message	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16683	placeholder_myq3_sanguine_ladder_top	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16677	placeholder_myq3_sarius_message	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	16684	placeholder_myq3_shortcut_rewardkey	quests/quest_inaidofthemyreque	inaidofthemyreque.obj	medium	stem myq3
+obj	22412	placeholder_myq4_serafina_book	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	medium	stem myq4
+obj	24683	placeholder_myq5_arboretum_note	quests/quest_sinsofthefather	sinsofthefather.obj	medium	stem myq5
+obj	16673	placeholder_myreque_citizen_feet	stay	-	medium	no evidence names a home
+obj	16672	placeholder_myreque_citizen_legs	stay	-	medium	no evidence names a home
+obj	16671	placeholder_myreque_citizen_torso	stay	-	medium	no evidence names a home
+obj	29935	placeholder_mysterymask01_reward	stay	-	medium	no evidence names a home
+obj	29937	placeholder_mysterymask02_reward	stay	-	medium	no evidence names a home
+obj	29939	placeholder_mysterymask03_reward	stay	-	medium	no evidence names a home
+obj	29941	placeholder_mysterymask04_reward	stay	-	medium	no evidence names a home
+obj	29943	placeholder_mysterymask05_reward	stay	-	medium	no evidence names a home

@@ -1,4 +1,9 @@
 #include "dat2_config_var.h"
+#include "../forms/misc/varbit_forms.h"
+#include "../forms/parts/opstream.h"
+#include "../rscache_profile.h"
+#include "../rscache_rev.h"
+#include "../rscache_alloc.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -25,7 +30,7 @@ RSCache_Dat2ConfigVarbitDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarbitDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarbitDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -40,28 +45,29 @@ RSCache_Dat2ConfigVarbitInit(struct RSCache_Dat2ConfigVarbit* entry)
     entry->basevar = -1;
     entry->startbit = 0;
     entry->endbit = 0;
+    RSCache_PresenceReset(&entry->present);
 }
 
 bool
 RSCache_Dat2ConfigVarbitDecodeOp(
     struct RSCache_Dat2ConfigVarbit* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 1 )
     {
-        entry->basevar = g2(buffer);
+        entry->basevar = g2_12(buffer);
         entry->startbit = g1(buffer);
         entry->endbit = g1(buffer);
+        RSCache_PresenceSet(&entry->present, RSCACHE_VARBIT_FIELD_BITS);
         return true;
     }
     if( opcode == 10 )
     {
-        char* name = gcstring(buffer);
-        free(entry->debugname);
+        char* name = gjstr(buffer);
+        RSCACHE_FREE(entry->debugname);
         entry->debugname = name;
+        RSCache_PresenceSet(&entry->present, RSCACHE_VARBIT_FIELD_DEBUGNAME);
         return true;
     }
     /* Stop rather than guess a width — see the header. */
@@ -75,11 +81,14 @@ RSCache_Dat2ConfigVarbitDecodeInplace(
     int data_size)
 {
     assert(entry != NULL);
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
     {
-        entry->basevar = -1;
+        /* No bytes is an empty record, not a bad argument: the defaults, nothing
+         * stated. */
+        RSCache_Dat2ConfigVarbitInit(entry);
         return;
     }
+    assert(data);
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
@@ -90,8 +99,7 @@ RSCache_Dat2ConfigVarbitDecodeInplace(
 uint32_t
 RSCache_Dat2ConfigVarbitEncodeBound(const struct RSCache_Dat2ConfigVarbit* entry)
 {
-    if( !entry )
-        return 0;
+    assert(entry);
     /* opcode 1 + u16 + u8 + u8, then opcode 10 + string, then the terminator. */
     uint32_t bound = 5u + 1u;
     if( entry->debugname )
@@ -105,32 +113,34 @@ RSCache_Dat2ConfigVarbitEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !entry || !out )
-        return 0;
-    if( out_capacity < RSCache_Dat2ConfigVarbitEncodeBound(entry) )
-        return 0;
-    if( entry->startbit < 0 || entry->startbit > 255 )
-        return 0;
-    if( entry->endbit < 0 || entry->endbit > 255 )
-        return 0;
+    assert(entry);
+    assert(out);
+    assert(out_capacity >= RSCache_Dat2ConfigVarbitEncodeBound(entry));
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
 
-    /* basevar is the only field opcode 1 can be inferred from: -1 is the "absent"
-     * marker the decoder writes when the opcode was missing. */
-    if( entry->basevar >= 0 )
+    /* Stated, not inferred: this used to write opcode 1 only when basevar >= 0,
+     * reading the decoder's -1 default as "absent". */
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_VARBIT_FIELD_BITS) )
     {
+        assert(entry->basevar >= 0);
+        assert(entry->basevar <= 0xFFFF);
+        assert(entry->startbit >= 0);
+        assert(entry->startbit <= 255);
+        assert(entry->endbit >= 0);
+        assert(entry->endbit <= 255);
         p1(&buffer, 1);
-        p2(&buffer, entry->basevar);
+        p2_12(&buffer, entry->basevar);
         p1(&buffer, entry->startbit);
         p1(&buffer, entry->endbit);
     }
 
-    if( entry->debugname )
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_VARBIT_FIELD_DEBUGNAME) )
     {
+        assert(entry->debugname);
         p1(&buffer, 10);
-        pjstr(&buffer, entry->debugname, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, entry->debugname);
     }
 
     p1(&buffer, 0);
@@ -142,7 +152,7 @@ RSCache_Dat2ConfigVarbitFreeInplace(struct RSCache_Dat2ConfigVarbit* entry)
 {
     if( !entry )
         return;
-    free(entry->debugname);
+    RSCACHE_FREE(entry->debugname);
     entry->debugname = NULL;
 }
 
@@ -152,7 +162,7 @@ RSCache_Dat2ConfigVarbitFree(struct RSCache_Dat2ConfigVarbit* entry)
     if( !entry )
         return;
     RSCache_Dat2ConfigVarbitFreeInplace(entry);
-    free(entry);
+    RSCACHE_FREE(entry);
 }
 
 /* ------------------------------------------------------------ varplayer --- */
@@ -165,6 +175,8 @@ RSCache_Dat2ConfigVarplayerDecode(
     assert(entry != NULL);
     assert(buffer != NULL);
 
+    RSCache_PresenceReset(&entry->present);
+
     for( ;; )
     {
         if( buffer->position >= buffer->size )
@@ -174,7 +186,7 @@ RSCache_Dat2ConfigVarplayerDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarplayerDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarplayerDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -183,13 +195,12 @@ bool
 RSCache_Dat2ConfigVarplayerDecodeOp(
     struct RSCache_Dat2ConfigVarplayer* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 5 )
     {
-        entry->clientcode = g2(buffer);
+        entry->clientcode = g2_12(buffer);
+        RSCache_PresenceSet(&entry->present, RSCACHE_VARP_FIELD_CLIENTCODE);
         return true;
     }
     return false;
@@ -231,16 +242,12 @@ RSCache_Dat2ConfigVarplayerEncode(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
 
-    /*
-     * Emitted when non-zero. Exact for the corpus: observed clientcodes run 1..22 and
-     * no record carries an explicit zero, so "0" and "absent" do not collide in
-     * practice. A record that did carry an explicit 0 would re-encode one opcode
-     * shorter with the same meaning.
-     */
-    if( entry->clientcode != 0 )
+    /* Stated, not inferred: this used to write the opcode when the value was
+     * non-zero, so a record carrying an explicit 0 re-encoded one opcode short. */
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_VARP_FIELD_CLIENTCODE) )
     {
         p1(&buffer, 5);
-        p2(&buffer, entry->clientcode);
+        p2_12(&buffer, entry->clientcode);
     }
 
     p1(&buffer, 0);
@@ -257,6 +264,8 @@ RSCache_Dat2ConfigVarclientDecode(
     assert(entry != NULL);
     assert(buffer != NULL);
 
+    RSCache_PresenceReset(&entry->present);
+
     for( ;; )
     {
         if( buffer->position >= buffer->size )
@@ -266,7 +275,7 @@ RSCache_Dat2ConfigVarclientDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarclientDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarclientDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -275,19 +284,18 @@ bool
 RSCache_Dat2ConfigVarclientDecodeOp(
     struct RSCache_Dat2ConfigVarclient* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 2 )
     {
         entry->persist = 1;
+        RSCache_PresenceSet(&entry->present, RSCACHE_VARC_FIELD_PERSIST);
         return true;
     }
     if( opcode == 3 )
     {
-        entry->opcode_3 = g2(buffer);
-        entry->has_opcode_3 = true;
+        entry->opcode_3 = g2_12(buffer);
+        RSCache_PresenceSet(&entry->present, RSCACHE_VARC_FIELD_OPCODE_3);
         return true;
     }
     return false;
@@ -329,17 +337,98 @@ RSCache_Dat2ConfigVarclientEncode(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
 
-    if( entry->persist )
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_VARC_FIELD_PERSIST) )
         p1(&buffer, 2);
 
     /* Keyed on presence, not value: 40 records in the corpus carry opcode 3 with an
      * explicit 0, so a value test would drop the opcode and change the byte count. */
-    if( entry->has_opcode_3 )
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_VARC_FIELD_OPCODE_3) )
     {
         p1(&buffer, 3);
-        p2(&buffer, entry->opcode_3);
+        p2_12(&buffer, entry->opcode_3);
     }
 
     p1(&buffer, 0);
     return buffer.position;
+}
+
+/* ------------------------------------------------------ varbit profile --- */
+
+static const struct RSCache_OpForm*
+varbit_profile_form(const struct RSCache* cache)
+{
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.varbit;
+
+    /* Every table states one (src/revisions/slots/slots_misc.h). */
+    assert(form);
+    return form;
+}
+
+void
+RSCache_Dat2ConfigVarbitDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigVarbit* entry,
+    const void* data,
+    int data_size)
+{
+    const struct RSCache_OpForm* form = varbit_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    if( data_size <= 0 )
+    {
+        form->record_init(entry);
+        entry->_consumed = 0;
+        return;
+    }
+    assert(data);
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
+    RSCache_OpStreamDecode(form, entry, &buffer);
+}
+
+bool
+RSCache_Dat2ConfigVarbitDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigVarbit* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer)
+{
+    const struct RSCache_OpForm* form = varbit_profile_form(cache);
+    struct RSCache_OpState state;
+
+    assert(entry);
+    assert(buffer);
+    RSCache_OpStateInit(&state, form);
+    return RSCache_OpStreamDecodeOp(form, entry, opcode, buffer, &state);
+}
+
+uint32_t
+RSCache_Dat2ConfigVarbitEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigVarbit* entry,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    const struct RSCache_OpForm* form = varbit_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    assert(out);
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(form, entry, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigVarbitEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigVarbit* entry)
+{
+    assert(entry);
+    /* opcode 1 + basevar at the form's width + two bytes, then opcode 10 +
+     * string, then the terminator. */
+    uint32_t bound =
+        1u + (uint32_t)RSCache_VarbitFormVarWidth(varbit_profile_form(cache)) + 2u + 1u;
+    if( entry->debugname )
+        bound += 1u + (uint32_t)strlen(entry->debugname) + 1u;
+    return bound;
 }

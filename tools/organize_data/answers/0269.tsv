@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	1537	poordoor_cross	areas/area_ardougne_west	doors.loc	medium	poordoor_cross placed ardougne west
+loc	34926	poordoor_cross_vis	areas/area_ardougne_west	doors.loc	medium	poordoor_cross placed ardougne west
+loc	34928	poordoor_crossopen_vis	areas/area_ardougne_west	doors.loc	medium	poordoor_cross placed ardougne west
+loc	34929	poordoor_open_vis	areas/area_ardougne_west	doors.loc	medium	poordoor_cross placed ardougne west
+loc	34927	poordoor_vis	areas/area_ardougne_west	doors.loc	medium	poordoor_cross placed ardougne west
+loc	1743	poordooropen_perm	doors	doors.loc	medium	poor door in catherby, port khazard
+loc	916	poorrug1	general	rug.loc	medium	rug scenery in many areas
+loc	919	poorrug2	general	rug.loc	medium	rug scenery in many areas
+loc	922	poorrug3	general	rug.loc	medium	rug scenery in many areas
+loc	5243	poorrug1centre2	general	rug.loc	medium	rug scenery in many areas
+loc	917	poorrug1corner	general	rug.loc	medium	rug scenery in many areas
+loc	918	poorrug1side	general	rug.loc	medium	rug scenery in many areas
+loc	920	poorrug2corner	general	rug.loc	medium	rug scenery in many areas
+loc	921	poorrug2side	general	rug.loc	medium	rug scenery in many areas
+obj	6245	broodoo_diseaseshield_6	skill_combat	combat.obj	medium	shield; family skill_combat
+loc	923	poorrug3corner	general	rug.loc	medium	rug scenery in many areas
+loc	924	poorrug3side	general	rug.loc	medium	rug scenery in many areas
+loc	40347	porcine_cart_fallentree	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40315	porcine_cart_fallentree_visible	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40326	porcine_cave_bones1	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40327	porcine_cave_bones2	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40328	porcine_cave_bones3	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40329	porcine_cave_bones4	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40337	porcine_cave_carrots_01	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40338	porcine_cave_carrots_02	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40339	porcine_cave_carrots_03	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40340	porcine_cave_carrots_04	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40332	porcine_cave_cavetop	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40334	porcine_cave_cavetop_falloff_inside_corner	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40335	porcine_cave_cavetop_falloff_outside_corner	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40333	porcine_cave_cavetop_falloff_straight	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40336	porcine_cave_wall_hole	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40351	porcine_skeleton_note	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40323	porcine_skeleton_note_visible	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40321	porcine_skeleton_visible_noop	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	40325	porcine_spria_door	quests/quest_porcineofinterest	porcineofinterest.loc	high	stem porcine_; cave misthalin underground
+loc	58095	port_roberts_cell_door	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58096	port_roberts_cell_door_in	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58098	port_roberts_cell_door_inactive	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58097	port_roberts_cell_door_out	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58108	port_roberts_market_stall_cball	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58103	port_roberts_market_stall_fish	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58102	port_roberts_market_stall_fur	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58106	port_roberts_market_stall_gems	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58107	port_roberts_market_stall_ore	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58101	port_roberts_market_stall_silk	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+npc	8376	verzik_web_npc	minigames/minigame_tob	tob.npc	high	real; script folder tob; verzik
+loc	58104	port_roberts_market_stall_silver	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58105	port_roberts_market_stall_spice	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	58100	port_roberts_market_stall_veg	areas/area_port_roberts	port_roberts.loc	high	stem port_roberts_; square 29_51
+loc	60301	port_task_board_aldarin	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60297	port_task_board_ardougne	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60298	port_task_board_brimhaven	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60294	port_task_board_civitas_illa_fortis	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60299	port_task_board_corsair_cove	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60307	port_task_board_deepfin_point	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60305	port_task_board_etceteria	sailing	port_task_board.loc	medium	sailing port task boards
+loc	58137	port_task_board_icon	sailing	port_task_board.loc	medium	sailing port task boards
+loc	58608	port_task_board_icon_pest_serim_pier	sailing	port_task_board.loc	medium	sailing port task boards
+loc	58581	port_task_board_icon_pier	sailing	port_task_board.loc	medium	sailing port task boards
+loc	58016	port_task_board_icon_piscarilius	sailing	port_task_board.loc	medium	sailing port task boards
+loc	58605	port_task_board_icon_serim_pier	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60295	port_task_board_lands_end	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60309	port_task_board_lunar_isle	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60296	port_task_board_musa_point	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60290	port_task_board_port_khazard	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60293	port_task_board_port_piscarilius	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60303	port_task_board_port_roberts	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60306	port_task_board_port_tyras	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60308	port_task_board_prifddinas	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60304	port_task_board_red_rock	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60292	port_task_board_rellekka	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60291	port_task_board_ruins_of_unkah	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60300	port_task_board_the_summer_shore	sailing	port_task_board.loc	medium	sailing port task boards
+loc	60302	port_task_board_void_knights_outpost	sailing	port_task_board.loc	medium	sailing port task boards
+loc	1554	portcullis_1l	general	portcullis.loc	medium	portcullis in several areas
+loc	1555	portcullis_1r	general	portcullis.loc	medium	portcullis in several areas
+loc	1556	portcullis_2l	general	portcullis.loc	medium	portcullis in several areas
+loc	1557	portcullis_2r	general	portcullis.loc	medium	portcullis in several areas
+loc	52649	portkit_pillar01_bottom01	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52650	portkit_pillar01_bottom01_diagonal01	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52651	portkit_pillar01_top01	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52653	portkit_pillar01_top01_inside_corner	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52652	portkit_pillar01_top01_outside_corner	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52654	portkit_pillar01_top_diagonal01	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52655	portkit_pillar01_top_diagonal02	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52656	portkit_pillar01_top_diagonal03	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52657	portkit_pillar01_top_diagonal_connector_inside	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52658	portkit_pillar01_top_diagonal_connector_inside_mirror	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52662	portkit_pillar01_top_filler01	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	52682	portkit_skewsteps_default01	areas/area_varlamore	varlamore.loc	medium	placed varlamore port squares
+loc	1090	posh_chair	general	chair.loc	medium	posh chair in several areas
+loc	15462	posh_chair_mahogany	general	chair.loc	medium	posh chair in several areas
+loc	1091	posh_chair_orange	general	chair.loc	medium	posh chair in several areas
+loc	1092	posh_chair_white	general	chair.loc	medium	posh chair in several areas
+loc	1828	poshbigwindow	general	posh_window.loc	medium	window in several areas
+loc	46862	poshdoor_noop	stay	-	medium	no placement, no refs
+loc	982	poshwallfencing	general	posh_fencing.loc	medium	fencing in monastery, ardougne east
+loc	987	poshwallfencing_brown	areas/area_alkharid	alkharid.loc	high	placed al kharid 51_49
+loc	983	poshwallfencing_with_plant	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east 40_51
+loc	984	poshwallfencingleftgate	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east 40_51
+loc	988	poshwallfencingleftgate_brown	areas/area_alkharid	alkharid.loc	high	placed al kharid 51_49
+loc	985	poshwallfencingrightgate	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east 40_51
+loc	989	poshwallfencingrightgate_brown	areas/area_alkharid	alkharid.loc	high	placed al kharid 51_49
+loc	986	poshwallgatetop	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east 40_51
+loc	990	poshwallgatetop_brown	areas/area_alkharid	alkharid.loc	high	placed al kharid 51_49
+loc	1823	poshwindow	general	posh_window.loc	medium	window in several areas
+loc	57684	poshwindow2	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain
+loc	41976	poster_protest01_kourend01	quests/quest_kingdomdivided	kingdomdivided.loc	medium	refs akd_poster locs; kourend
+loc	41977	poster_protest01_kourend02	quests/quest_kingdomdivided	kingdomdivided.loc	medium	refs akd_poster locs; kourend
+loc	41978	poster_protest01_kourend03	quests/quest_kingdomdivided	kingdomdivided.loc	medium	refs akd_poster locs; kourend
+loc	41979	poster_protest01_kourend04	quests/quest_kingdomdivided	kingdomdivided.loc	medium	refs akd_poster locs; kourend
+loc	41980	poster_protest01_kourend05	quests/quest_kingdomdivided	kingdomdivided.loc	medium	refs akd_poster locs; kourend
+loc	51572	poster_tavern01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	placed cam torum
+loc	14882	potential_fishing_point_icon	skill_fishing	fishing.loc	medium	fishing point map icon
+loc	2761	potions_store_icon	stay	-	medium	map icon, no clear home
+loc	5609	potsandpans1	general	cooking_pots.loc	medium	cooking pots in several areas
+loc	5610	potsandpans2	general	cooking_pots.loc	medium	cooking pots in several areas
+loc	1152	pottedfern	general	potted_plant.loc	medium	potted plants in several areas
+obj	32981	cargo_crate_seeds_port_sarim_1	sailing	cargo_crates_bas.obj	high	cargo crate; port task dbrow
+loc	1153	pottedfern1	general	potted_plant.loc	medium	potted plants in several areas
+loc	1154	pottedfern2	general	potted_plant.loc	medium	potted plants in several areas
+loc	1160	pottedplant_bamboo	general	potted_plant.loc	medium	potted plants in several areas
+loc	1155	pottedsmallfern	general	potted_plant.loc	medium	potted plants in several areas
+loc	2774	pottery_icon	skill_crafting	crafting.loc	low	pottery map icon
+loc	44814	pride22_flower_green_t1	seasonal	pride.loc	medium	pride event decorations
+loc	44815	pride22_flower_green_t2	seasonal	pride.loc	medium	pride event decorations
+loc	44816	pride22_flower_green_t3	seasonal	pride.loc	medium	pride event decorations
+loc	44817	pride22_flower_indigo_t1	seasonal	pride.loc	medium	pride event decorations
+loc	44818	pride22_flower_indigo_t2	seasonal	pride.loc	medium	pride event decorations
+loc	44819	pride22_flower_indigo_t3	seasonal	pride.loc	medium	pride event decorations
+loc	44808	pride22_flower_orange_t1	seasonal	pride.loc	medium	pride event decorations
+loc	44809	pride22_flower_orange_t2	seasonal	pride.loc	medium	pride event decorations
+loc	44810	pride22_flower_orange_t3	seasonal	pride.loc	medium	pride event decorations
+loc	44805	pride22_flower_red_t1	seasonal	pride.loc	medium	pride event decorations
+loc	44806	pride22_flower_red_t2	seasonal	pride.loc	medium	pride event decorations
+loc	44807	pride22_flower_red_t3	seasonal	pride.loc	medium	pride event decorations
+loc	44820	pride22_flower_violet_t1	seasonal	pride.loc	medium	pride event decorations
+loc	44821	pride22_flower_violet_t2	seasonal	pride.loc	medium	pride event decorations
+loc	44822	pride22_flower_violet_t3	seasonal	pride.loc	medium	pride event decorations
+loc	44811	pride22_flower_yellow_t1	seasonal	pride.loc	medium	pride event decorations
+loc	44812	pride22_flower_yellow_t2	seasonal	pride.loc	medium	pride event decorations
+loc	44813	pride22_flower_yellow_t3	seasonal	pride.loc	medium	pride event decorations
+loc	47470	pride23_flowers_full01	seasonal	pride.loc	medium	pride event decorations
+loc	47472	pride23_flowers_corner01	seasonal	pride.loc	medium	pride event decorations
+loc	47471	pride23_flowers_edge01	seasonal	pride.loc	medium	pride event decorations
+loc	47476	pride23_flowers_petals02	seasonal	pride.loc	medium	pride event decorations
+loc	47477	pride23_flowers_petals03	seasonal	pride.loc	medium	pride event decorations
+loc	47473	pride23_flowers_scatter01	seasonal	pride.loc	medium	pride event decorations
+loc	47474	pride23_flowers_scatter02	seasonal	pride.loc	medium	pride event decorations
+loc	47479	pride23_table_messy01	seasonal	pride.loc	medium	pride event decorations
+loc	47480	pride23_table_messy02	seasonal	pride.loc	medium	pride event decorations
+loc	61187	priestperiltempledoorl_escape	quests/quest_priestperil	priestperil.loc	high	stem priestperil
+loc	61188	priestperiltempledoorr_escape	quests/quest_priestperil	priestperil.loc	high	stem priestperil
+loc	36239	prif_agility_balancing_rope	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36230	prif_agility_dark_hole_inactive	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36222	prif_agility_house_roof_stone_slope_low_window	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36226	prif_agility_house_roof_tightrope_connector	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36241	prif_agility_shortcut_portal_1	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	8548	cabbage_2_dead	skill_farming	farming.loc	high	used by farming patches
+loc	36242	prif_agility_shortcut_portal_2	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36243	prif_agility_shortcut_portal_3	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36244	prif_agility_shortcut_portal_4	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36245	prif_agility_shortcut_portal_5	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36246	prif_agility_shortcut_portal_6	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36224	prif_agility_tightrope_treetop_inactive	skill_agility	agility.loc	medium	prifddinas agility course/shortcuts
+loc	36498	prif_amlodd_counter	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36506	prif_amlodd_hanging_rune_pouch	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36516	prif_amlodd_house_steps	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36517	prif_amlodd_house_steps_m	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36511	prif_amlodd_house_support_ne	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36512	prif_amlodd_house_support_nw	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36514	prif_amlodd_house_support_se	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36513	prif_amlodd_house_support_sw	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36501	prif_amlodd_rune_shop_sign	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36502	prif_amlodd_shelves1	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36503	prif_amlodd_shelves2	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36504	prif_amlodd_shelves3	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36505	prif_amlodd_shelves4	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36495	prif_amlodd_staff_barrel	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36497	prif_amlodd_staff_case	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36499	prif_amlodd_wall_scroll	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36500	prif_amlodd_wall_scroll_runecrafting	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36496	prif_amlodd_wand_rack	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36507	prif_amlodd_wooden_decking	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36508	prif_amlodd_wooden_decking_mid	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	58109	prif_amlodd_wooden_decking_port_task_board_icon	areas/area_prifddinas	prifddinas.loc	medium	stem prif_amlodd; placed prifddinas
+loc	36509	prif_amlodd_wooden_railing	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36561	prif_armourstand	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36494	prif_bench	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36608	prif_bookcase	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36666	prif_busts_amlodd	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36667	prif_busts_baxtorian	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36668	prif_busts_hefin	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	34017	dragonfruit_tree_fruit_3	skill_farming	farming.loc	high	used by farming patches
+loc	36669	prif_busts_iorwerth	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36670	prif_busts_meilyr	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36671	prif_busts_trahaearn	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36609	prif_cadarn_flag	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36610	prif_chair_grand	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36557	prif_chest_closed	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36558	prif_chest_open	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36573	prif_clan_banner_amlodd	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36574	prif_clan_banner_cadarn	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36575	prif_clan_banner_crwys	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36576	prif_clan_banner_hefin	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36577	prif_clan_banner_iorwerth	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36578	prif_clan_banner_ithell	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36579	prif_clan_banner_meilyr	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36580	prif_clan_banner_trahaearn	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36429	prif_clan_tower_floor_a	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36430	prif_clan_tower_floor_b	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36431	prif_clan_tower_floor_c	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36432	prif_clan_tower_floor_d	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36438	prif_clan_tower_lvl0_f	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36445	prif_clan_tower_lvl0_m	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36433	prif_clan_tower_lvl0_a	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36434	prif_clan_tower_lvl0_b	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36435	prif_clan_tower_lvl0_c	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36436	prif_clan_tower_lvl0_d	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36437	prif_clan_tower_lvl0_e	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36439	prif_clan_tower_lvl0_g	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36440	prif_clan_tower_lvl0_h	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36441	prif_clan_tower_lvl0_i	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36442	prif_clan_tower_lvl0_j	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36443	prif_clan_tower_lvl0_k	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36444	prif_clan_tower_lvl0_l	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36451	prif_clan_tower_lvl1_f	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36458	prif_clan_tower_lvl1_m	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36446	prif_clan_tower_lvl1_a	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	7874	marigold_2_watered	skill_farming	farming.loc	high	used by farming patches
+loc	36447	prif_clan_tower_lvl1_b	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36448	prif_clan_tower_lvl1_c	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36449	prif_clan_tower_lvl1_d	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36450	prif_clan_tower_lvl1_e	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36452	prif_clan_tower_lvl1_g	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36453	prif_clan_tower_lvl1_h	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36454	prif_clan_tower_lvl1_i	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36455	prif_clan_tower_lvl1_j	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36456	prif_clan_tower_lvl1_k	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36457	prif_clan_tower_lvl1_l	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36459	prif_clan_tower_lvl1_top_right	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36460	prif_clan_tower_lvl1_top_left	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36466	prif_clan_tower_lvl2_f	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36473	prif_clan_tower_lvl2_m	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36461	prif_clan_tower_lvl2_a	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36462	prif_clan_tower_lvl2_b	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36463	prif_clan_tower_lvl2_c	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36464	prif_clan_tower_lvl2_d	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36465	prif_clan_tower_lvl2_e	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36467	prif_clan_tower_lvl2_g	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36468	prif_clan_tower_lvl2_h	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36469	prif_clan_tower_lvl2_i	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36470	prif_clan_tower_lvl2_j	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36471	prif_clan_tower_lvl2_k	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36472	prif_clan_tower_lvl2_l	areas/area_prifddinas	prifddinas.loc	high	stem prif_; placed prifddinas

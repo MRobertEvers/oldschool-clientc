@@ -4,14 +4,15 @@
  * dir and profile the live client reads) — no rendering, no camera, no pose
  * math that could hide or fake a decode bug. One line per (frame, bone).
  *
- * Usage: rs2012_wake_dump --cache DIR --seq NAME
- *   NAME is a [rs2012_seq_NNNNN] section in
- *   OSRS-Content/osrs239-content/ported/rs2012_qbd_td/configs/rs2012.seq
+ * Usage: rs2012_wake_dump --cache DIR --seqcfg FILE --seq NAME
+ *   NAME is a [rs2012_seq_NNNNN] section of FILE, the rs2012 seq file
+ *   torirs_extras's seq list (pack/torirs_extras/seq.packsources) names.
  */
 #include "datatypes/dat2_frame.h"
 #include "datatypes/dat2_framemap.h"
 #include "dat2disk.h"
 #include "filelist.h"
+#include "porcelain/porcelain_anim.h"
 #include "revisions/revisions.h"
 
 #include <stdio.h>
@@ -31,8 +32,7 @@ int
 main(int argc, char** argv)
 {
     const char* cache_dir = NULL;
-    const char* seq_cfg =
-        "OSRS-Content/osrs239-content/ported/rs2012_qbd_td/configs/rs2012.seq";
+    const char* seq_cfg = NULL;
     const char* seq_name = NULL;
 
     for( int i = 1; i < argc; i++ )
@@ -44,13 +44,13 @@ main(int argc, char** argv)
         else if( strcmp(argv[i], "--seqcfg") == 0 && i + 1 < argc )
             seq_cfg = argv[++i];
     }
-    if( !cache_dir || !seq_name )
+    if( !cache_dir || !seq_cfg || !seq_name )
     {
-        fprintf(stderr, "usage: %s --cache DIR --seq rs2012_seq_16714\n", argv[0]);
+        fprintf(stderr, "usage: %s --cache DIR --seqcfg FILE --seq rs2012_seq_16714\n", argv[0]);
         return 2;
     }
 
-    /* Parse the frame id list for this seq straight out of the ported text
+    /* Parse the frame id list for this seq straight out of the world's text
      * config — same source tools/rs2012_qbd_wake_frames.sh uses. */
     FILE* f = fopen(seq_cfg, "rb");
     if( !f )
@@ -132,7 +132,7 @@ main(int argc, char** argv)
         {
             int fm_id = RSCache_Dat2FramemapIdFromFrameArchive(files->files[pos], files->file_sizes[pos]);
             if( fm_id >= 0 )
-                framemap = RSCache_Dat2FramemapNewFromCache(disk, fm_id);
+                framemap = RSCache_PorcelainDat2FramemapNewFromCache(disk, fm_id);
             if( framemap )
             {
                 fprintf(stderr, "framemap id=%d bones=%d\n", framemap->id, framemap->length);

@@ -4,7 +4,7 @@
 /*
  * UPDATE_FRIENDLIST -- server -> client. Friend list entries.
  *
- * HAND-WRITTEN, and this is the case docs/RSPROT_CODEC_GENERATOR_PLAN.md §4
+ * HAND-WRITTEN, and this is the case docs/archive/2026-08/RSPROT_CODEC_GENERATOR_PLAN.md §4
  * argued should never be generated.
  *
  * ## The discriminator Kotlin has and the wire does not
@@ -61,14 +61,43 @@ typedef struct MsgUpdateFriendList
     MsgUpdateFriendListEntry *entries;
 } MsgUpdateFriendList;
 
-#define MSG_UPDATE_FRIENDLIST_MAX_ENTRIES 256
+/** Caller-supplied `entries` capacity: every entry a VARU16 payload (65535
+ *  bytes) can frame, the shortest being 8 (three empty strings, the world,
+ *  rank and properties, the leading byte). The reference reads to the end of
+ *  the payload and keeps 400 (deob Statics.method10091: a new name past 400 is
+ *  read and skipped), so the bound that may refuse a packet is the frame's,
+ *  never the list's; what is kept is the client store's to decide. */
+#define MSG_UPDATE_FRIENDLIST_MAX_ENTRIES (65535 / 8)
 
 /* v1 -- revs 221-239. */
 void packet_update_friendlist_v1_out(RsprotExec *x, MsgUpdateFriendList *m);
 
-#define packet_update_friendlist_rev221_out packet_update_friendlist_v1_out
-#define packet_update_friendlist_rev230_out packet_update_friendlist_v1_out
-#define packet_update_friendlist_rev239_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs221_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs222_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs223_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs224_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs225_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs226_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs227_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs228_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs229_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs230_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs231_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs232_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs233_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs234_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs235_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs236_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs237_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs238_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs239_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs240_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs241_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs242_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs243_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrs243_loc_npc_obj_seq_varp_varbit_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrsm241_out packet_update_friendlist_v1_out
+#define packet_update_friendlist_osrsm242_out packet_update_friendlist_v1_out
 
 extern const RsprotVersionRange rsprot_update_friendlist_out[];
 extern const int rsprot_update_friendlist_out_count;

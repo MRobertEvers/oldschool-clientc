@@ -727,7 +727,7 @@ mismatch(const char* name, int index, long long ours, long long theirs)
 static int
 verify_roundtrip(uint8_t* bytes, uint32_t size)
 {
-    struct RSCache_Model* back = RSCache_ModelNewDecode(bytes, (int)size);
+    struct RSCache_Model* back = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL);
     if (!back)
     {
         printf("  VERIFY FAIL: output does not decode\n");
@@ -911,7 +911,7 @@ main(int argc, char** argv)
     int in_size = 0;
     uint8_t* in_bytes = read_file(in_path, &in_size);
     struct RSCache_ModelProvenance* prov = NULL;
-    M = RSCache_ModelNewDecodeProvenance(in_bytes, in_size, &prov);
+    M = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, in_bytes, in_size, &prov);
     if (!M || !prov)
         die("%s does not decode as a model", in_path);
     if (M->animaya_group_counts && M->animaya_vertex_count != M->vertex_count)

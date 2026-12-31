@@ -1,63 +1,195 @@
 #ifndef SRC_APP_H
 #define SRC_APP_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
+#include "engine/cache_mounts.h"
 #include "engine/cache_provider.h"
+#include "engine/entity_spotanim.h"
 #include "engine/uitree_anim.h"
 #include "engine/uitree_builder/task_interface_open.h"
 #include "engine/uitree_builder/uitree_builder.h"
 #include "engine/uitree_scene_bridge.h"
+#include "engine/torirs_lowmem.h"
 #include "engine/torirs_model_inst_cache.h"
+#include "engine/world_seq_source_toridraw.h"
 #include "features/features.h"
+#include "features/feature_facts.h"
 #include "game/rs_audio.h"
+#include "render/world_camera_orbit.h"
 #include "game/rs_chat.h"
+#include "game/rs_clientscript_queue.h"
+#include "game/rs_server_tick.h"
+#include "game/rs_rebuild_region.h"
+#include "game/rs_scene_frame.h"
+#include "game/rs_npc_update_origin.h"
+#include "game/rs_hint_arrow.h"
+#include "game/rs_player_ops.h"
+#include "game/rs_interaction_mode.h"
+#include "game/rs_session_info.h"
+#include "game/rs_boot_state.h"
+#include "game/rs_client_phase.h"
+#include "game/rs_sailing_hud.h"
+#include "game/rs_tile_highlight_watch.h"
+#include "game/rs_mouseover_report.h"
+#include "game/rs_client_trigger.h"
+#include "perf/boot_pump_stats.h"
+#include "perf/frame_clock.h"
+#include "clock/game_clock.h"
+#include "net/net_keepalive.h"
+#include "net/net_link_watch.h"
+#include "net/net_once.h"
+#include "net/session_end.h"
+#include "ui/chat_line.h"
+#include "ui/inv_drag.h"
+#include "ui/minimap_view.h"
+#include "ui/tree_refresh.h"
+#include "ui/target_select.h"
+#include "app/app_device_lock.h"
+#include "app/app_script_debug.h"
+#include "app/app_scene.h"
+#include "game/rs_ground_items_dirty.h"
+#include "engine/title_flames.h"
+#include "game/rs_login_replies.h"
+#include "game/rs_title_session.h"
+#include "render/cam_script.h"
+#include "render/overlay_stage.h"
+#include "render/panel_overlay_stage.h"
+#include "render/painter_cull_bake.h"
+#include "render/redraw_request.h"
+#include "render/render_mode.h"
+#include "plugin/plugin_frame_binding.h"
+#include "plugin/plugin_highlights.h"
+#include "plugin/plugin_boot_config.h"
+#include "plugin/plugin_geometry.h"
+#include "plugin/plugin_panel.h"
+#include "ui/chrome_compositor.h"
+#include "plugin/plugin_screenshots.h"
+#include "render/render_skip.h"
+#include "render/viewport_blank.h"
+#include "render/skybox_slot.h"
+#include "render/tile_mark_stage.h"
+#include "render/world_picture_camera.h"
+#include "render/world_views.h"
+#include "replay/replay_chase.h"
+#include "replay/replay_config.h"
+#include "net/net_client_config.h"
+#include "editor/map_editor_config.h"
+#include "game/offline_viewer_config.h"
+#include "game/rs_worldmap_view.h"
+#include "game/rs_preload.h"
+#include "game/rs_title.h"
+#include "game/rs_accounts.h"
+#include "game/rs_title_accounts.h"
+#include "game/rs_title_music.h"
+#include "platform/platform_credential_form.h"
+#include "game/task_accounts_io.h"
 #include "net/rev/revpacket.h"
-#include "game/rs_chat_widgets.h"
 #include "game/rs_cs1_host.h"
 #include "game/rs_cs2_host.h"
+#include "game/entity_info_scratch.h"
 #include "game/rs_entity_sync.h"
 #include "game/rs_idk_design.h"
 #include "game/rs_if1_buttons.h"
 #include "game/rs_minimenu_build.h"
 #include "game/rs_player_stats.h"
 #include "game/rs_prefs.h"
+#include "game/rs_save_debounce.h"
+#include "platform/client_scale.h"
+#include "ui/canvas_scale.h"
+#include "platform/device_caps.h"
+#include "platform/text_input_gate.h"
 #include "game/rs_social.h"
 #include "game/rs_ui_slots.h"
+#include "game/rs_worldmap_drag.h"
+#include "game/rs_worldmap_surface.h"
 #include "input/torirs_input.h"
+#include "input/torirs_frame_modifiers.h"
+#include "input/torirs_input_claims.h"
+#include "input/torirs_world_tap.h"
 #include "inv/inv_manager.h"
-#include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "platform/platform_io.h"
+#include "render/torirs_damage_region.h"
+#include "render/torirs_frame.h"
+#include "plugin/torirs_plugin_host.h"
+#include "plugin/torirs_plugin_drive.h"
+#include "plugin/torirs_plugin_mesh.h"
+#include "ui/uitree_frame.h"
+#include "ui/uitree_if_events.h"
+#include "ui/uitree_if_store.h"
+#include "ui/uitree_if_models.h"
+#include "ui/uitree_role.h"
+#include "ui/uitree_scroll.h"
+#include "ledger/work_steps.h"
+#include "revconfig/revconfig_profile.h"
+#include "revconfig/revconfig_load.h"
+#include "revconfig/revconfig_refs.h"
+#include "task/task_runner.h"
+#include "engine/world_builder/rebuild_frame_stats.h"
+#include "task/workers/task_workers.h"
+#include "engine/world_builder/world_ask.h"
+#include "worldstream/worldstream.h"
+#include "engine/world_builder/world_load_state.h"
 #include "toridraw_scene.h"
+#include "toridraw_sprite.h"
 #include "ui/uitree.h"
 #include "ui/uitree_cross.h"
+#include "ui/uitree_ink.h"
+#include "ui/torirs_chrome_exec.h"
+#include "ui/torirs_chrome_shell.h"
 #include "ui/uitree_debug_overlay.h"
 #include "ui/uitree_emit.h"
+#include "ui/uitree_kept_mounts.h"
 #include "ui/uitree_host.h"
 #include "ui/uitree_hovertext.h"
 #include "ui/uitree_interact.h"
 #include "varc/varc_manager.h"
 #include "game/rs_loot_store.h"
+#include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
 #include "game/rs_soundscape.h"
 #include "varp/varp_manager.h"
+#include "world/wev.h"
+#include "world/world_set.h"
 #include "world/world_pickset.h"
+#include "world/wev_aboard_trace.h"
+#include "world/entity_objstack.h"
+#include "world/entity_projectile.h"
+#include "sideapp/side_app_binding.h"
+#include "app/work/app_work.h"
+#include "world/worldview.h"
+#include "render/wev_flat.h"
 
+struct ToriPlatform_Renderer_Soft3D;
 struct ToriRS_Frame;
 struct ToriRS_PickHits;
 struct PktRunClientScript;
 
+#include <assert.h>
+#include <limits.h>
 #include <stdint.h>
 
 struct World;
+struct Assets;
+struct RS_Pending;
 struct WorldBuilder;
 struct PaintersBuffer;
 struct RSCache_Dat1Disk;
 struct Dat1BuildCache;
 struct Dat2BuildCache;
 struct ToriRS_CmdBus;
+struct ToriRS_CmdHeader;
+struct ToriRS_CmdSafeArea;
 struct ToriRS_Network;
-struct PktNpcInfoOp;
-struct PktPlayerInfoOp;
+struct RsprotInfoOp;
+struct DevOverlay;
+struct Editor;
+struct MapEditorApp;
+/** The ground family's tick state (the widget icons' release); owned by
+ *  app/app_tasks_ground.c. */
+struct AppTasksGround;
+/** A local world load's job on the later queue; owned by
+ *  app/app_world_load.c. */
+struct AppWorldLocalLoad;
 
 /*
  * Application shell: owns every subsystem and the update loop body, with no
@@ -65,18 +197,6 @@ struct PktPlayerInfoOp;
  * WASM shell. The platform layer polls input, calls App_RunOnce once per
  * frame, and blits App_Render's pixels.
  */
-
-/*
- * Component ids for the app-pushed overlay nodes (click cross, minimenu).
- * High interface group 0x7FFE keeps them outside any cache interface id.
- */
-enum
-{
-    APP_COM_ID_CROSS = (0x7FFE << 16) | 0,
-    APP_COM_ID_MINIMENU = (0x7FFE << 16) | 1,
-    APP_COM_ID_HOVERTEXT = (0x7FFE << 16) | 2,
-    APP_COM_ID_ENTITY_OVERLAY = (0x7FFE << 16) | 3,
-};
 
 /* Which on-disk cache format cache_dir holds. dat2 is the js5-era cache
  * (main_file_cache.dat2 + reference tables); dat1 is the 317/254-era one
@@ -99,53 +219,25 @@ enum AppUiLogic
     APP_UI_LOGIC_CS2 = 2,
 };
 
-/* Hardcoded targets named by manifest `[action:<name>]` declarations. The
- * manifest's `[debug:hotkeys]` section binds keys to those named actions;
- * nothing is bound in a zero-initialized config. Arrow-key orbit controls are
- * game input rather than developer shortcuts and are intentionally absent. */
-enum AppDebugHotkey
-{
-    APP_DEBUG_HOTKEY_CAMERA_FORWARD,
-    APP_DEBUG_HOTKEY_CAMERA_BACK,
-    APP_DEBUG_HOTKEY_CAMERA_LEFT,
-    APP_DEBUG_HOTKEY_CAMERA_RIGHT,
-    APP_DEBUG_HOTKEY_CAMERA_UP,
-    APP_DEBUG_HOTKEY_CAMERA_DOWN,
-    APP_DEBUG_HOTKEY_CAMERA_UNLOCK,
-    APP_DEBUG_HOTKEY_WORLD_RELOAD,
-    APP_DEBUG_HOTKEY_PAINT_TOGGLE,
-    APP_DEBUG_HOTKEY_PAINT_MORE,
-    APP_DEBUG_HOTKEY_PAINT_LESS,
-    APP_DEBUG_HOTKEY_PAINT_MORE_100,
-    APP_DEBUG_HOTKEY_PAINT_LESS_100,
-    APP_DEBUG_HOTKEY_SPAWN_PLAYER,
-    APP_DEBUG_HOTKEY_SPAWN_NPC,
-    APP_DEBUG_HOTKEY_SPAWN_OBJ,
-    APP_DEBUG_HOTKEY_SPAWN_PROJECTILE,
-    APP_DEBUG_HOTKEY_SPAWN_SPOTANIM,
-    APP_DEBUG_HOTKEY_ENTITY_SPOTANIM,
-    APP_DEBUG_HOTKEY_DAMAGE_TEST,
-    APP_DEBUG_HOTKEY_DEBUG_OVERLAY,
-    APP_DEBUG_HOTKEY_LOC_EDITOR,
-    APP_DEBUG_HOTKEY_COUNT
-};
-
-#define APP_DEBUG_HOTKEY_MAX 64
-#define APP_DEBUG_HOTKEY_ARGS_CAP 512
-
-struct AppDebugHotkeyBinding
-{
-    enum LibToriRS_KeyCode key;
-    enum AppDebugHotkey target;
-    char args[APP_DEBUG_HOTKEY_ARGS_CAP];
-};
+/** AppConfig.plugins: the plugin layer fully off -- no plugin registered,
+ *  the nxt-* builtins included, no plugin chrome asked of the platform.
+ *  Below -1 (declined) so `plugins >= 0` still reads "load the user plugins". */
+#define APP_PLUGINS_NONE (-2)
 
 struct AppConfig
 {
+    /* The host's game clock (clock/game_clock.h, docs/archive/2026-12/GAME_CLOCK.md): every
+     * App reads game time from it. Required. */
+    struct GameClock* game_clock;
     char const* cache_dir;
     char const* config_dir;
     char const* script_dir;
-    int interface_id;
+    /* [io:boot] -- the server asked for any stored file this disk lacks: the
+     * plugin manifest, the plugin scripts, and each shipped plugin asset as a
+     * plugin asks for it. Empty host leaves TORIRS_IO_SERVER (or nothing) in
+     * charge. */
+    char io_host[256];
+    int io_port;
     enum AppCacheKind cache_kind;
     /** Cache identity from [cache:boot]. All four stated; used by
      *  RSCache_ProfileForIdentity. cache_identity_set is 0 until ApplyToConfig. */
@@ -154,6 +246,33 @@ struct AppConfig
     int cache_revision;
     uint32_t cache_quirks;
     int cache_identity_set;
+    /**
+     * `[cache:boot] source=ondemand` — dat1 archives come off the LostCity
+     * server named by `[net:boot]` instead of out of cache_dir, over the
+     * 2004-era on-demand protocol (src/platform/platform_x_io_ondemand.h).
+     *
+     * There is then no local cache at all: cache_dir is a label, and nothing
+     * opens it. That is the point — a server repacks its cache whenever its
+     * content changes, and a copy on this machine is stale from the moment it
+     * is made, which surfaces as a login refused for "client out of date"
+     * rather than as anything about the cache.
+     */
+    int cache_on_demand;
+    /**
+     * With cache_on_demand: the server is a build from before on-demand
+     * (LostCity 225, `[cache:boot] source=jag`), read through the jag-era
+     * source (platform/platform_x_io_jag.h) instead of the file pipe.
+     */
+    int cache_jag;
+    /**
+     * The same server's HTTP port, which is where the nine jag archives and
+     * the login checksums live (`[net:boot] ws_port`; 0 = 80).
+     *
+     * It is spelled ws_port in the manifest because that is where a browser
+     * reaches the world, and for LostCity the two are one port. Only the
+     * on-demand cache source reads it natively.
+     */
+    int web_port;
     /** Map square to spawn on when nothing else selects one. Both -1 = use the client
      *  default (50,50). Set from the manifest `[cache:boot] spawn`; TORIRS_WORLD_MAP still
      *  overrides it, and a server REBUILD_NORMAL overrides both.
@@ -163,10 +282,11 @@ struct AppConfig
      *  cache yields terrain (which is not encrypted) with **zero locs**. */
     int spawn_x;
     int spawn_z;
-    /** Resolved `[debug:hotkeys]` key -> `[action:<name>]` bindings. Empty by
-     *  default. `args` retains the action's optional `a=` payload. */
-    struct AppDebugHotkeyBinding debug_hotkeys[APP_DEBUG_HOTKEY_MAX];
-    int debug_hotkey_count;
+    /** Resolved `[debug:hotkeys]` key -> `[action:<name>]` bindings, by action
+     *  name, and every declared action. Empty by default. Each binding's `args`
+     *  retains the action's optional `a=` payload. The side-app registry copies
+     *  it (sideapp/side_app.h). */
+    struct SideAppBindingTable side_app_bindings;
     /** RevConfig layout INI — the tree's shape. Every root tree comes from the
      * RevConfig builder; a cache gameframe is one *element* of that layout
      * (`type=rs_iface`), not a competing root. NULL/"" = none, in which case the
@@ -177,56 +297,6 @@ struct AppConfig
     /** File carrying inline `[revconfig:…]` sections — in practice the boot
      * manifest itself. Loaded after the two above, so it extends them. */
     char const* revconfig_inline_ini;
-    /** `[ui:gameframe]` — sub-interfaces to mount into the root's component
-     *  slots once the tree is built, in order.
-     *
-     *  A gameframe root is a set of empty holders: the panels that fill it arrive
-     *  as an IF_OPENSUB burst at login, so an offline client shows chrome with
-     *  nothing in it. This is that burst, stated in the manifest. Points into the
-     *  BootManifest, which must outlive the App. NULL/0 = none. */
-    struct BootManifestGameframeMount const* gameframe_mounts;
-    int gameframe_mount_count;
-    /** `[ui:varc]` — client vars to seed before the root's scripts run.
-     *
-     *  The IF_OPENSUB burst arrives alongside var writes; the gameframe's own
-     *  scripts branch on them (which sidebar tab is selected, which chat filters
-     *  are lit), so mounting without them shows every panel hidden. Points into
-     *  the BootManifest. NULL/0 = none. */
-    struct BootManifestVarcSeed const* varc_seeds;
-    int varc_seed_count;
-    /** `[ui:chatbox]` — where this revision's chat lines live, when the chatbox
-     *  is widgets rather than a surface. See rs_chat_widgets.h. Zeroed (and so
-     *  disabled) for every revconfig-chrome revision. */
-    struct RS_ChatWidgetLayout chatbox;
-    /** --connect target "host[:port]". NULL/"" = offline (no networking). */
-    char const* connect_target;
-    char const* connect_user;
-    char const* connect_pass;
-    /** `[net:boot] scripts` — compiled script pack for the embedded mock
-     * server. MOCK230_SCRIPTS still overrides it. NULL/"" = server default. */
-    char const* net_server_scripts;
-    /** `[net:boot] cheat` — "::" commands (';'-separated, no leading "::") to
-     * send once right after login, e.g. "zuk" to enter the Inferno instance.
-     * The manifest spelling of the TORIRS_NET_CHEAT harness hook; the env var
-     * still overrides. NULL/"" = none. */
-    char const* net_cheat;
-    /** Protocol revision name ("lc254", "lc245_2"). NULL = lc254, the
-     * authoritative LostCity_Server build. Mock/loopback tests pass
-     * lc245_2 explicitly. */
-    char const* rev_name;
-    /** Game-socket port. 0 = 43594 (legacy default). Set from the manifest
-     * `[net:boot] port` or --port; --connect "host:port" also fills it. */
-    int connect_port;
-    /** Login-block RSA key pair (hex). NULL = built-in lc245_2/254 default.
-     * Env TORIRS_RSA_EXP/MOD > these > built-in. */
-    char const* rsa_exp;
-    char const* rsa_mod;
-    /** Login-block jag-archive CRCs. Only consulted when jag_crc_set and the
-     * env TORIRS_JAG_CRC is absent (env wins). */
-    int32_t jag_crc[9];
-    int jag_crc_set;
-    /** Protocol client version sent in the login block. 0 = rev-table default. */
-    int client_version;
     /** enum AppUiLogic. 0 (DEFAULT) = derive from cache_kind. */
     int ui_logic;
     /** Client-behaviour era name from `[features:boot] era` — "lostcity",
@@ -246,6 +316,11 @@ struct AppConfig
      * way to turn one on. -1 = not stated. */
     int features_ground_click_unbounded;
     int features_ground_click_offmap;
+    /** `[features:boot] mover` — enum ToriRS_MoverModel, only read when the
+     * _set flag is 1 (0 is a real model, CYCLE_INTEGER). Overrides the era
+     * table; TORIRS_MOVER_MODEL overrides both. */
+    int features_mover_model;
+    int features_mover_model_set;
     /** `[features:boot] painter_draw_distance`, in the official OSRS 25..90
      * tile interval. Absent keeps Client-TS's fixed 25-tile radius;
      * TORIRS_DRAW_DISTANCE overrides it at runtime. */
@@ -278,273 +353,737 @@ struct AppConfig
      * window it is given; resizable lays the gameframe out at the window size.
      * --windowmode overrides. */
     int window_mode;
+    /** Manifest-pinned chrome zoom in quarter units (bootmanifest.h), -1
+     *  `dynamic`; 0 follows the display density. The env
+     *  TORIRS_CHROME_SCALE outranks both. */
+    int chrome_scale;
+    /** `[ui:boot] chrome_checkbox` -- enum ToriRSChromeCheckStyle: which of the
+     *  interfaces' two booleans the chrome's checkboxes wear. 0 (the default)
+     *  is the settings page's tick/cross. TORIRS_CHROME_CHECKBOX outranks it. */
+    int chrome_checkbox;
+    /** `[ui:boot] hidpi` — 1 renders into a device-pixel drawable, -1 declines
+     *  it, 0 is unset and leaves the platform default standing (on, except on
+     *  the web lane). TORIRS_HIDPI outranks all three. */
+    int hidpi;
+    /** `[ui:boot] plugins` -- -1 declines the plugin layer, 1 asks for it, 0 is
+     *  unset and loads it; APP_PLUGINS_NONE (-2) is the layer fully
+     *  off, builtins and the platform's plugin chrome included.
+     *  TORIRS_PLUGINS (0, 1 or none) outranks all of them. */
+    int plugins;
+    /** `[ui:boot] clienttype` / `on_mobile` -- what the CLIENTTYPE and
+     *  ON_MOBILE clientscript opcodes answer. 0 = unset for clienttype; on_mobile
+     *  is tri-state (1 yes, -1 no, 0 unset). Unset falls through to the
+     *  revconfig profile's `[features]`, then to the platform default (mobile
+     *  on Android, the desktop client elsewhere). TORIRS_CLIENTTYPE /
+     *  TORIRS_ON_MOBILE outrank all of them. */
+    int clienttype;
+    int on_mobile;
     /** `[ui:boot] window` — initial canvas AND window size, 0 = unset (the
      * 765x503 fixed frame). Only meaningful in resizable mode, where it is the
      * size the gameframe is laid out at before the user touches anything.
      * --window overrides, and TORIRS_ROOT_SIZE overrides both. */
     int window_w;
     int window_h;
+    /* ---- One member per app: the launch options only that app reads. Each
+     * type is plain data in its app's folder and names no App. ---- */
+    /** The game client's network options (`[net:boot]`, --connect ...). */
+    struct NetClientConfig net;
+    /** The map editor's options (`[editor:boot]`, --maped ...). */
+    struct MapEditorConfig map_editor;
+    /** The offline interface viewer's options (the boot interface, the
+     *  `[ui:gameframe]` / `[ui:varc]` stand-ins, the headless preview). */
+    struct OfflineViewerConfig viewer;
+    /** The replay viewer's options (`[cache:boot] dir_for_revision`). */
+    struct ReplayConfig replay;
 };
 
-/** App boot lifecycle: BOOTING until the root-interface build task (and its
- * dependent loads) complete through the per-frame task pump; the render path
- * draws a loading bar until READY. */
-enum AppState
+/* enum AppState and enum AppScreen: @see game/rs_client_phase.h. */
+
+/* The south-west tile (scene tiles) and plane the latest UPDATE_ZONE_* header
+ * named (App.zone_base). */
+struct App_ZoneBase
 {
-    APP_STATE_BOOTING = 0,
-    APP_STATE_READY,
+    int base_x;
+    int base_z;
+    int level;
 };
 
-/* One deferred element<->sequence binding (animation still loading). */
-struct AppSeqBindPending
+/*
+ * What the client's parked tasks wait on that is neither a task's end nor a
+ * join (task_trigger.h; app/app_continuation.h has the calls). Each is fired
+ * in one place.
+ */
+struct AppTriggers
 {
-    int element_id;
+    /* The logic cycle (App_ContinuationCycle), advanced at the top of every logic
+     * tick (app_turn_tick). */
+    struct ToriRS_Clock cycle;
+    /* "The boot has built the tree": primed by the boot task (app_open_tree)
+     * for as long as the client phase is BOOTING, fired when it settles. An
+     * interface mount queued behind a boot waits on it. */
+    struct ToriRS_Trigger boot_built;
+    /* "View N's scene is built": primed by a rebuild of the view from its
+     * start (App_ViewRebuildBegin), fired at its commit (App_ViewRebuildEnd);
+     * and, for a spawned view whose first scene the server has yet to send,
+     * primed by `view_awaits[N]` -- the view itself, an outside owner -- from
+     * its spawn to that rebuild or its release. */
+    struct ToriRS_Trigger view_built[WORLDVIEW_MAX];
+    struct ToriRS_TriggerOwner view_awaits[WORLDVIEW_MAX];
+};
+
+/* The rebuild of the root scene a REBUILD asked for (app/app_world_job.c). How far it has
+ * come is the world stream's to say, not this record's. */
+struct AppWorldJob
+{
+    /* From the REBUILD to the commit, or to its cancel. */
+    bool pending;
+    /* What reads the records it needs before its window is wanted; NULL: it is. */
+    struct ToriRS_Task* records;
+    /* What will be wanted, until it is. */
+    struct WorldAsk ask;
+    int zone_x;
+    int zone_z;
+    /* The viewport was blanked for it: what a cancel puts right. */
+    bool stalled;
+    /* It was committed, or cancelled: for the summary of its frames after the present. */
+    enum
+    {
+        APP_WORLD_JOB_NOT_ENDED = 0,
+        APP_WORLD_JOB_COMMITTED,
+        APP_WORLD_JOB_CANCELLED,
+    } ended;
+    /* What it cost: the slices the later queue was given meanwhile. */
+    uint64_t t_begin_us;
+    int slices;
+    uint64_t slice_us_sum;
+    uint64_t slice_us_max;
+};
+
+/*
+ * What a rebuild's window keeps for its swap (app_world_job.c),
+ * bounded: the zone packets it holds (APP_REBUILD_WINDOW_HOLDS_MAX) and the
+ * LOC_ANIMs it showed on the old scene, to start on the new scene's locs at
+ * the phase they reached (APP_REBUILD_WINDOW_LOC_ANIMS_MAX). At either bound
+ * the window is FULL: the job is finished at the next poll, as one past its
+ * deadline is, and the pump pops nothing more until it has committed.
+ */
+#define APP_REBUILD_WINDOW_HOLDS_MAX 2048
+#define APP_REBUILD_WINDOW_LOC_ANIMS_MAX 256
+
+struct AppRebuildWindowLocAnim
+{
+    int abs_x;
+    int abs_z;
+    int level;
+    int shape;
     int seq_id;
-    /** World/client cycle on which LOC_ANIM requested the sequence. Async
-     * loading must not reset a DynamicObject's clock when the bind lands. */
     int start_cycle;
 };
 
-/** One visible map surface region, with its distance from the view centre. */
-struct App_WorldMapVisit
+struct AppRebuildWindow
 {
-    int region_x;
-    int region_y;
-    int distance;
+    /* The root World's cycle at the REBUILD whose job is pending (every
+     * App_WorldJobStart), and while that job's commit finishes the load, how
+     * many cycles later than the REBUILD it is: the loc sequences the commit
+     * binds late are advanced by that much, so they run on the REBUILD's
+     * clock. */
+    int job_start_cycle;
+    int commit_seq_lag;
+    /** The packets held for the window that is coming, held[held_next ..
+     *  held_end) (app_world_held.c). */
+    struct AppWorldHeldPacket* held;
+    int held_next;
+    int held_end;
+    int held_capacity;
+    int loc_anim_count;
+    /* Packets the pump executed while the job was out, and the times it
+     * stopped for a full window (App_WorldWindowFull): the commit's report. */
+    int packets;
+    int pump_waits;
+    struct AppRebuildWindowLocAnim loc_anims[APP_REBUILD_WINDOW_LOC_ANIMS_MAX];
 };
 
-enum ToriRS_WorldRenderMode
+struct RSCache_Rev;
+
+/** The cache revision's table and the protocol revision's name: App::revisions. */
+struct AppRevisions
 {
-    TORIRS_WORLD_PAINTER = 0,
-    TORIRS_WORLD_DEPTH = 1,
+    const struct RSCache_Rev* cache;
+    const char* net_name;
 };
 
-/** Frames the developer overlay's frame-time readout averages over. */
-#define APP_DEBUG_FRAME_SAMPLES 10
+/** Curve scripts whose failure is told; a cache has about ten curves. */
+#define APP_CURVES_REPORTED_MAX 16
 
-/**
- * RUNCLIENTSCRIPT payloads one server tick may push before the fence.
- *
- * Measured rather than guessed: the busiest tick in this tree is a panel open
- * (`~pricechecker_open` pushes two, a bank open pushes six), and login's burst
- * is the outlier at just under twenty. 64 leaves that room; past it the script
- * runs immediately, so the cap costs ordering and never a script.
- */
-#define APP_PENDING_CLIENTSCRIPT_MAX 64
+/** Scripted projectiles' curves. */
+struct AppCurves
+{
+    /** Runs scripted projectiles' curve clientscripts (app_effects_curves_give);
+     *  acquired on the first one, NULL until then. */
+    struct CS2VM2* vm;
+    /** The scripts whose failure has been told. */
+    int reported[APP_CURVES_REPORTED_MAX];
+    int reported_count;
+};
 
-/**
- * Logic cycles a held clientscript may wait for a fence that never comes.
- *
- * A server tick is 600ms against a 20ms logic cycle, so 30 cycles is one whole
- * tick — long enough that a healthy connection never reaches it, short enough
- * that a tick truncated by a disconnect costs one tick of delay rather than the
- * script.
- */
-#define APP_CLIENTSCRIPT_FENCE_MAX_CYCLES 30
+/** The world entities' configs and how their hulls are drawn over. */
+struct AppHulls
+{
+    /** WorldEntityConfig table (config archive 72), loaded once at boot by
+     * CreateTask_Dat2WevConfigLoad. Empty on a pre-sailing cache. */
+    struct WevConfigTable configs;
+    /** How a flattened hull is drawn: the live deob path or a prebuilt
+     *  outline, chosen at init by TORIRS_WEV_FLAT (render/wev_flat.h). */
+    struct WevFlat flat;
+    /** The actors a group-1 hull may not be flattened over, gathered on the
+     *  frames one is tested (app_wev_actor_footprints); grows, never shrinks. */
+    struct WevActorFootprint* footprints;
+    int footprint_cap;
+    /** `TORIRS_WEV_DEBUG=1` latch: the last aboard view (Wevs_AboardView) a
+     *  trace line named. See world/wev_aboard_trace.h. */
+    struct WevAboardTrace aboard_trace;
+};
 
-/**
- * Logic cycles a settings change waits before it is written to disk.
- *
- * A slider drag reports a new volume every 20ms cycle, so writing on each one
- * would be fifty file rewrites a second for one gesture. Half a second of quiet
- * collapses a drag into a single write and is still far shorter than the time
- * between changing a setting and quitting; App_Shutdown flushes the tail
- * either way.
- */
-#define APP_PREFS_SAVE_SETTLE_TICKS 25
+/** The overhead types: hitsplats and healthbars. */
+struct AppOverheads
+{
+    /* Hitsplat types: type -> sprite id, from config group 32. See
+     * src/game/rs_hitsplat.h for why a named sprite archive is not enough. */
+    struct RS_Hitsplats hitsplats;
+    /* Healthbar types (config group 33): the overhead bar's sprites, its fill
+     * denominator and its fade. See src/game/rs_healthbar.h for why the fill
+     * value the server sends is not the bar's pixel width. */
+    struct RS_Healthbars healthbars;
+};
+
+/** The audio layer's surroundings: the host's device on one side, what is
+ *  played on the other. */
+struct AppSound
+{
+    /** What the host reported about its audio device before this frame. The
+     *  music player reads it to decide how much to synthesise; zeroed means
+     *  "no device", and nothing is rendered. */
+    struct ToriRS_AudioFeedback feedback;
+    /** Outbound audio requests for the host to hand a backend (App_DrainAudio). */
+    struct ToriRS_AudioQueue out;
+    /** Ambient soundscapes (config group 15). Empty before OldSchool 231, and
+     *  the audio layer reads empty as "AMBIENTSOUND_START ids are effect ids". */
+    struct RS_Soundscapes soundscapes;
+    /** The title screen's own track and whether this client started it.
+     *  @see game/rs_title_music.h. */
+    struct RS_TitleMusic title_music;
+};
+
+/** What the interface and the minimenu read of the chat. */
+struct AppChatUi
+{
+    /** `chat` flattened for this frame's draw. */
+    struct UIChatView view;
+    /** Minimenu chat-line seam (points at app_chat_line_at). */
+    struct RS_MinimenuChatSource source;
+};
+
+/** What the revision profile states about the time before the game. */
+struct AppTitleProfile
+{
+    /** What each login rejection means, in this revision's words. Loaded from
+     *  the profile beside RevConfigRefs and alive for the whole session. */
+    struct RS_LoginReplyTable login_replies;
+    /* What this revision loads before the title screen: the profile's own
+     * [preload:] list, in order. @see RS_PreloadTable. */
+    struct RS_PreloadTable preload;
+};
+
+/** What the tick does for the connection by itself. */
+struct AppNetUpkeep
+{
+    /** When we last put bytes on the wire (net/net_keepalive.h). Drives the
+     * NO_TIMEOUT keepalive, which the reference sends only after a full second
+     * of outbound silence -- any real packet resets the wait. */
+    struct NetKeepalive keepalive;
+    /** The boot report's first packet and the TORIRS_NET_CHEAT boot cheat:
+     *  each acted on once per run (net/net_once.h). */
+    struct NetOnce once;
+};
+
+/** The emit list with the "Loading - please wait." box in it: App::loading_box. */
+struct AppLoadingBox
+{
+    struct UITreeEmitBuffer emit;
+    /** `emit`'s commands (ToriMem_Ui), `cap` of them. */
+    struct UITreeEmitDesc* cmds;
+    int cap;
+    /** What the box says (app_canvas_message). */
+    char text[80];
+};
+
+/** Subjects the tick compares with the last it told a script (or a log) of. */
+struct AppScriptWatch
+{
+    /**
+     * What the three tile-highlight triggers were last fired for.
+     *
+     * Clientscripts 5197 / 5203 / 5209 each clear their highlight group and
+     * re-add one tile, so they are fired on the EDGE of their subject changing
+     * rather than every frame -- three dispatches and six highlight ops a
+     * frame to restate what has not moved is not free, and both the pointer
+     * and the player sit still for most of them.
+     *
+     * The current-tile one watches the local player's ROUTE and not `coord`,
+     * because the tile 5203 marks is the route's newest entry while walking:
+     * the server-side tile, which is ahead of the rendered one. See
+     * app_cs2_local_route_signature for what is folded into it.
+     *
+     * Seeded to a value none of the three can take, so the first frame after
+     * login fires all three: a group that starts empty has to be filled once,
+     * and the "switched off" branch has to run once too.
+     * (game/rs_tile_highlight_watch.h)
+     */
+    struct RS_TileHighlightWatch tile_highlight;
+    /** The mouseover subject the debug report line was last printed for,
+     *  folded to one int (game/rs_mouseover_report.h). */
+    struct RS_MouseoverReport mouseover;
+    /** Raised when a scripted overlay's layer has gone missing from the tree,
+     *  taken by the next overlay pass, which re-fires every ADD trigger
+     *  (game/rs_client_trigger.h). */
+    struct RS_ClientTriggerRefire trigger_refire;
+};
+
+/** The ground-items overlay's upkeep. */
+struct AppGroundItems
+{
+    /**
+     * Tiles whose ground-item pile changed since the last logic tick, as
+     * packed absolute coords.
+     *
+     * The ground-items overlay is rebuilt per TILE, by a cache script nothing
+     * in the cache calls (`[script:ground_items_overlay]`) -- the same
+     * arrangement as the three tile refreshers above, because a pile changing
+     * is something only the client knows. The list is drained once per tick
+     * rather than fired from inside the zone executor: one OBJ_ADD burst can
+     * touch the same tile several times, and a script per packet would rebuild
+     * the same overlay three times over.
+     *
+     * `dirty.refresh_all` is the overflow and the whole-scene case
+     * together -- a rebuild shift, a settings change, more tiles in one tick
+     * than the list holds. It walks every stack in the pool, which is bounded
+     * by the scene and is why the list can stay small.
+     */
+    struct RS_GroundItemsDirty dirty;
+    /** The two carrier varps behind the ground-items settings, resolved from
+     *  the revconfig varbits once the varbit table is loaded, the values last
+     *  seen in them, and the aux lists' revisions last seen
+     *  (game/rs_ground_items_dirty.h). */
+    struct RS_GroundItemsSettings settings;
+};
 
 struct App
 {
     struct AppConfig cfg;
+    /* The revisions this client speaks, picked at boot by app_wide_ids_settle:
+     * the cache revision's table (the manifest identity's, or the revision
+     * derived from it for the wide ids the cache's pack.stamp records,
+     * osrs243_<set>; NULL when the identity has no table) and the protocol
+     * revision's name (the manifest's rev_name, or the derived one of the same
+     * name; NULL for a manifest with no server). */
+    struct AppRevisions revisions;
+    /* cfg.game_clock: the host owns it. The app reads it, and writes only the
+     * cycles its frames ran (GameClock_NoteCyclesRun) and a party host's lock
+     * (App_FrameLockEngage). */
+    struct GameClock* game_clock;
+
+    /*
+     * Every cache id this client knows by name rather than by literal: the
+     * settings panel's apply scripts, the XP counter's interface, the human
+     * ready animation, the fonts the overlays draw in. Parsed from the same
+     * RevConfig sources the UI tree is built from, but kept for the whole
+     * session because these are read long after Task_UITreeBuild has been
+     * freed. RevConfigRefs_Get returns -1 for anything this revision does not
+     * declare, and -1 means the feature is off here — never "use a default".
+     */
+    struct RevConfigRefs revconfig_refs;
+
+    /*
+     * The other half of the same profile: what this revision's client DOES,
+     * rather than which id it does it to. `[features]` states the era table
+     * (pathing, mover, painter radius); `[camera]` states what the world camera
+     * lets the player do — the 2004 frame has no zoom and no middle-button
+     * rotate, and saying so is what stops this client adding gestures the
+     * revision never had.
+     *
+     * Held for the session for the same reason the refs are: the camera policy
+     * is read on every wheel notch, long after Task_UITreeBuild is gone.
+     */
+    struct RevConfigProfile revconfig_profile;
+
+    /** The reference's low-memory mode as this revision states it: [memory]
+     *  lowmem and the [lowmem] row, resolved once in App_Init (all zero but
+     *  texture_size_max=128 when the mode is off). Each subsystem is handed
+     *  its copy; the game layer reads the rest here. */
+    struct ToriRS_LowMem lowmem;
+
+    /*
+     * The third half: which NODE a semantic name means.
+     *
+     * `[iface:…]` answers "which id is the XP panel" and stops there, because
+     * an id is all the client needed for the things it names. A plugin needs
+     * more -- it wants the report button's rectangle, and whether the logout
+     * screen is up -- and those are components, not interfaces, and on a CS2
+     * lane one of them may be a node a script built with no cache record at
+     * all. So a role is a name bound to a matcher chain, resolved against the
+     * live tree on ask. @see ui/uitree_role.h.
+     *
+     * Session-lifetime, and deliberately not on the tree: the table is a fact
+     * about the REVISION, and it has to survive the gameframe rebuild that
+     * throws the tree's nodes away.
+     */
+    struct UITreeRoleTable ui_roles;
 
     /* Phase 1: task runtime + disk (created first, freed last). Exactly one of
-     * the two disks is live, per cfg.cache_kind. */
-    struct TaskRunner runner; /* owns queue + io + px */
-    /** Serial game-action pipeline: per-packet exec tasks and interface slot
-     * mounts. Own queue + io slots, SHARED px with `runner`. Head-only
-     * execution makes it a strict FIFO — packet application order is
-     * preserved across IO yields, and a mount enqueued by a packet runs
-     * before the next packet is even popped (the pump only pops a new packet
-     * when this queue is idle). */
-    struct TaskRunner exec_runner;
-    struct RSCache_Dat2Disk* dat2_disk;
-    struct RSCache_Dat1Disk* dat1_disk;
+     * the two disks is live, per cfg.cache_kind.
+     *
+     * The three task queues below, what each promises a caller, and what the
+     * picture waits for: app/work/app_work.h, THE FRAME CONTRACT. */
+    /** The trigger state of this client's runner (task_trigger.h): the
+     *  four queues share it, because a task on one
+     *  waits on counts the others drop (ToriRS_TaskQueue_SetTriggers, App_Init),
+     *  and the assets table's awaiters park in it (Assets_New). Never a
+     *  global: a worker's library has its own. */
+    struct ToriRS_TriggerState trigger_state;
+    /**
+     * The load queue: overlapping, pumped to a standstill
+     * every App_RunOnce with no time limit (App_PumpAsync), and stepped by
+     * the main queue's drain while the main queue's head is parked on it. A
+     * frame is never withheld for a task on it. The children main- and
+     * load-queue tasks await (Task_Spawn) and the assets table's loads
+     * (CacheProvider_StartLoad), whoever asked for them -- no later
+     * task (App_WorkLater puts those on later_queue) and no client
+     * script. Owns queue + io + px. Nothing
+     * settles a transaction on it, so its had_work latch is never set.
+     */
+    struct TaskRunner load_queue;
+    /** The main queue: per-packet exec tasks, interface
+     * slot mounts and the boot. The client scripts have their turn between
+     * them (App_MainQueueStep; host.main_queue points here). Own queue + io slots,
+     * SHARED px with `load_queue`. Head-only execution makes it a strict
+     * FIFO — packet application order and script order are preserved across
+     * IO yields, and a mount or script posted by a packet runs before the
+     * next packet is even popped (the pump only pops a new packet when this
+     * queue is idle). It is run by one function, App_MainQueueDrain: from the
+     * boot (App_PumpAsync), the packet pump, and the script settle.
+     *
+     * Its had_work latch (TaskRunner_HadWork), set and cleared by that
+     * drain: the queue was left with work -- its head yielded on real
+     * external IO, or on load-queue work that could not move, or the pump held
+     * it behind the boot. Its partially-applied tree is not eligible for
+     * frame publication: the frame is withheld, and the logic tick's hooks
+     * are held back (app_turn_tick), until the drain empties it. It never
+     * pauses the logic ticks themselves, whatever kind of task the head is
+     * -- a packet, a mount, the boot or a client script -- and whatever is
+     * queued behind it: the cycle clock, the movers and the packet pump keep
+     * their 50 Hz under a parked head. */
+    struct TaskRunner main_queue;
+    /**
+     * The later queue (ToriRS_TaskQueue::later):
+     * work nothing in the frame waits on -- every later task
+     * (App_WorkLater: sign-in, file saves, plugin reads) with
+     * what it awaits by Task_Spawn or inline, the world job, and the
+     * decode halves loaders hand it. Overlapping, own queue + io, SHARED px.
+     * Given time rather than drained -- by the frame's ledger, in
+     * App_RunOnce and after the picture (App_RunSliced) -- so neither the
+     * main queue's drain nor anything
+     * that calls it ever steps it. A job on it that must be done by a deadline is
+     * finished by its owner (the world job, app_world_job.c). Nothing settles
+     * a transaction on it, so its had_work latch is never set.
+     */
+    struct TaskRunner later_queue;
+    /** The landing queue: changes that waited for something of their own
+     *  (App_WorkWhenHere), each a task that `pending` finds. Overlapping, own queue, no
+     *  executor: it has the assets table read. Run between two turns alone
+     *  (App_ContinuationsLand), by the frame's ledger. */
+    struct TaskRunner landing_queue;
+    /** The frame's ledger (ledger/ledger.h): what of the work nobody waits
+     *  for may still run in this frame -- the landings of continuations,
+     *  later_queue's units, the
+     *  cache reads the executor holds, the renderer's bake and uploads, a
+     *  swapped-out scene's frees. Opened by App_FrameOpen. */
+    struct Ledger ledger;
+    struct
+    {
+        /* App_FrameOpen was called for the App_RunOnce to come: the host
+         * gives the sliced work the rest of the frame itself. */
+        int frame_open;
+        /* The frame before made a picture (App_NoteFrameDrawn). */
+        int frame_drawn;
+        /* A frame-locked run that slices (app/work/app_priced_run.c): its clock, and the
+         * frames it has opened. */
+        int priced;
+        uint32_t priced_frames;
+        struct LedgerPrices prices;
+        /* How long a frame with sliced work in it may be on this machine, and
+         * whether an area change shows the loading box until all of it is there. */
+        struct WorkSteps steps;
+    } slice;
+    /* The platform's worker thread (platform/platform_worker_thread.h): the sealed
+     * tasks'. */
+    struct ToriPlatform_WorkerThread* worker_thread;
+    /** Where the loaders start sealed tasks (task/workers/task_workers.h),
+     *  pumped every App_PumpAsync: the TASKS channel of that thread, or time on
+     *  the later queue. */
+    struct TaskWorkers* task_workers;
+    /** The records its tasks on this thread read, and the worker's library asks
+     *  for (library/cache_library.h). */
+    struct CacheLibrary* library;
+    /** The want table: every task of the landing queue, found by what it is for and
+     *  cancelled by key or scope (game/rs_pending.h; app/app_continuation.h). */
+    struct RS_Pending* pending;
+    /** The cycle clock and the boot's and the views' built triggers
+     *  (app/app_continuation.h). */
+    struct AppTriggers triggers;
 
-    /* Phase 2: asset pipeline. The build cache matching the live disk backs
-     * `provider`; everything downstream sees only the provider. */
-    struct Dat2BuildCache* dat2_bc;
-    struct Dat1BuildCache* dat1_bc;
+    /* Phase 2: asset pipeline. The disk (or the on-demand stream) and the
+     * build cache that backs `provider`; everything downstream sees only the
+     * provider. @see engine/cache_mounts.h. */
+    struct CacheMounts cache_mounts;
     struct CacheProvider* provider;
+    /** The CS2 jit's platform cache (engine/cs2_jit_cache.h): the pack of
+     *  jitted scripts read at boot and written behind the frame. NULL when
+     *  TORIRS_CS2_JIT=0, or on an rs2 cache (no script there is jitted).
+     *  Owned here; the provider borrows it (CacheProvider_SetCS2Jit). */
+    struct CS2JitCache* cs2jit;
     /** Lit model-instance LRU (spot/npc/loc/obj/player). Cleared at map build. */
     struct TorirsModelInstCache model_inst_cache;
     /**
-     * Entity-info decode scratch: one 2048-entry op array per decoder, reused
-     * across packets rather than allocated and freed for each. PLAYER_INFO and
-     * NPC_INFO both arrive every server tick and each was calloc'ing ~80KB.
-     * Borrowed by the running exec task and handed back on its free; NULL until
-     * first use. Owned here so teardown reclaims them -- see
-     * task_exec_entity_info.c for the borrow/release pair.
+     * Entity-info decode scratch (game/entity_info_scratch.h): one op list and
+     * its byte arena per decoder, reused across packets rather than allocated
+     * and freed for each. PLAYER_INFO and NPC_INFO both arrive every server
+     * tick. Borrowed by the running exec task and handed back on its free;
+     * owned here so teardown reclaims them (Task_EntityInfoScratchFree).
      */
-    struct PktNpcInfoOp* npc_info_ops_scratch;
-    struct PktPlayerInfoOp* player_info_ops_scratch;
-    int npc_info_ops_scratch_busy;
-    int player_info_ops_scratch_busy;
+    struct EntityInfoScratch entity_info_scratch;
 
     /* Phase 3: scene + bridge. */
+    struct AppCurves curves;
     struct ToriDraw_Scene* scene;
     struct UITreeSceneBridge bridge;
+
+    /*
+     * The software renderers, made once and re-pointed at a buffer per frame.
+     * They carry the outline/shadow cache and the blit scratch across frames,
+     * which is the whole reason they are not made at each render.
+     *
+     * Two of them because the targets are independent: `soft` paints the game
+     * canvas from App_Render, while the chrome compositor's one rasterises retained
+     * CUSTOM widget bitmaps for WEB/BROWSER without disturbing the game
+     * renderer (@see ui/chrome_compositor.h).
+     */
+    struct ToriPlatform_Renderer_Soft3D* soft;
 
     /* Phase 4b: world sim + builder (needs provider + scene + varps; the
      * World references assets and scene elements by integer id only). */
     struct World* world;
+    /** World_SeqSource binding: which scene's animation registry answers
+     *  "how long is this seq's frame", and which provider resolves a spotanim
+     *  to its seq. Rebound whenever a world is handed the source. */
+    struct WorldSeqSourceToriDraw seq_source;
     struct WorldBuilder* world_builder;
+    /**
+     * Multi-world view registry (OSRS world entities / sailing — worldview.h).
+     * Slot 0 is the root view and BORROWS `world`/`world_builder` above, so
+     * the hundreds of existing app->world call sites stay valid; views spawned
+     * by WORLDENTITY_INFO (later phase) own their pairs and free them on
+     * despawn.
+     */
+    struct WorldviewRegistry worldviews;
+    /**
+     * Live world entities (sailing boats) + each view's server-ordered entity
+     * list, fed by WORLDENTITY_INFO and advanced by Wevs_Frame every frame
+     * (wev.h). An entity's id doubles as its view id in `worldviews`.
+     */
+    struct Wevs wevs;
+    /** The root world, the views and the hulls, as World reads them across
+     *  views (world/world_set.h); app->world is in it. */
+    struct WorldSet world_set;
+    /** The helm's revision ids and the native bearing-marker arrows
+     * (game/rs_sailing_hud.h). Scene-owned elements are claimed across root
+     * rebuilds; a chosen heading remains highlighted for 30 cycles. */
+    struct RS_SailingHud sailing_hud;
+    /** What the world entities (`wevs`) are drawn from. */
+    struct AppHulls hulls;
     struct PaintersBuffer* painter_buffer;
-    /** Selected only after the platform renderer has initialized successfully. */
-    enum ToriRS_WorldRenderMode world_render_mode;
-    /** Viewport size remembered for TORIRS_PAINTER_CULL=baked debounce (0 = none). */
-    int painter_cullmap_bake_w;
-    int painter_cullmap_bake_h;
-    struct ToriDraw_Camera world_camera;
-    struct ToriDraw_Position world_camera_pos;
-    /* Reference orbit camera (Client-TS followCamera): velocity-driven
-     * yaw/pitch, a 1/16-eased anchor that trails the player, and a terrain
-     * pitch clamp (cameraPitchClamp, 24.8 fixed) that keeps the eye above
-     * nearby ground. cam_key_* latch arrow-held state for the follow step,
-     * which runs before key sampling in the frame.
+    /** The renderer's facts and the server's ZBUF choice (render/render_mode.h).
+     *  @see App_SetWorldRenderMode, App_SetRendererAnimatesTextures,
+     *  App_SetSoftwareRsZBuffer */
+    struct RenderMode render_mode;
+    /** The viewport the TORIRS_PAINTER_CULL=baked cull map was last baked for
+     *  (render/painter_cull_bake.h). */
+    struct PainterCullBake painter_cull_bake;
+    /**
+     * The world views, the frame cursor, the runner/watcher split and the
+     * WORLD node's emit desc (render/world_views.h). `world_views.frame` is
+     * the view the frame being built reads and writes, chosen where a stage
+     * begins: the presented draw and the emit walk set the presented view,
+     * the offscreen runner frame and the camera follow step set theirs, and
+     * each puts views[0] back -- every other moment (logic, the plugin pump,
+     * the driver's verbs) sees views[0].
+     */
+    struct WorldViews world_views;
+    /** What the device is, stated at boot: a finger camera, the touch
+     *  policy (resolved in App_Init) and an on-screen keyboard.
+     *  @see platform/device_caps.h. */
+    struct DeviceCaps device_caps;
+    /** Whether there is a world, whether a load was tried, whether one runs
+     *  with the viewport blanked, and whether the server asked for it.
+     *  @see engine/world_builder/world_load_state.h. */
+    struct WorldLoadState world_load;
+
+    /**
+     * The map editor, or NULL -- which is every boot that did not ask for one,
+     * i.e. every normal client run, and an editor boot whose ToriRSMapEd
+     * could not be reached.
      *
-     * orbit_x/orbit_z are FLOAT because the reference's are (rev-239
-     * client.field917/field879, eased in client.method1605). An integer
-     * `anchor += (target - anchor) / 16` never converges: once the gap drops
-     * to 15 the truncated step is 0, so the anchor parks a permanent ~15
-     * units short on each axis and the camera orbits a point beside the
-     * player instead of the player. */
-    int orbit_yaw;
-    int orbit_pitch;
-    int orbit_yaw_vel;
-    int orbit_pitch_vel;
-    float orbit_x;
-    float orbit_z;
-    int camera_pitch_clamp;
-    int cam_key_left;
-    int cam_key_right;
-    int cam_key_up;
-    int cam_key_down;
-    /* Middle-button rotate (revconfig mmb_rotate= on the WORLD element): the
-     * press latches inside the viewport rect and keeps the pointer until
-     * release, so a drag that wanders over the sidebar keeps rotating.
-     * cam_mmb_x/y is the pointer position the last delta was measured from. */
-    int cam_mmb_active;
-    int cam_mmb_x;
-    int cam_mmb_y;
-    /* Keys a revconfig hotkey binding acted on this frame, indexed by OSRS key
-     * code. Debug world hotkeys share the digit row with the rev-254 tab
-     * bindings, so they check this and stand down rather than firing both. */
-    uint8_t hotkey_consumed[TORIRS_OSRSKEY_COUNT];
-    /* Wheel zoom (revconfig wheel_zoom=), as a percentage of the follow cam's
-     * natural orbit distance. 100 = the reference distance; smaller is closer.
-     * The free camera dollies instead and ignores this. */
-    int world_zoom_pct;
-    int world_active; /* 1 once Task_WorldLoad completed */
-    /** U toggles: 1 = the follow camera stands down and W/A/S/D + R/F fly
-     *  world_camera_pos freely; relocking eases back onto the player (the
-     *  follow's own >500-unit teleport snap handles the return). */
-    int camera_unlocked;
-    /* Latches the lazy load so a map that fails is not re-queued every frame. */
-    int world_load_attempted;
+     * Owned. Made in App_Init's editor block beside the session it holds
+     * (struct Editor: present only when `[editor:boot] content_dir=` named a
+     * content tree or server=tcp dialled a daemon), freed in App_Shutdown.
+     * While it exists the squares the world builder meshes come from that
+     * tree's `.jm2`/`.jl2` text rather than from the baked cache, and edits
+     * are saved back as text. It never speaks to a game server: an editor boot
+     * states no `[net:boot]`, so the whole net stack is simply not
+     * constructed. It holds the command panel (built in `dev_overlay`'s
+     * chrome) and the Place tool's hover ghost. Shared code asks the map
+     * editor queries (app/app_mapeditor_app.c), never this pointer.
+     * @see editor/map_editor_app.h.
+     */
+    struct MapEditorApp* map_editor;
 
-    /* Baked world map the minimap widget blits (rebaked on every world load).
-     * scene_id is -1 until the first bake; w/h are the sprite's pixel size,
-     * which minimap_compute_camera_src_anchor needs to place the camera. */
-    int world_map_scene_id;
-    int world_map_w;
-    int world_map_h;
-    /** Terrain level the baked minimap sprite currently shows (reference
-     * minimapLevel); a mismatch with the local player's level rebakes it. */
-    int world_map_level;
+    /**
+     * Damage rectangle: the union of every region whose pixels can change
+     * while the emit list stays byte-identical, in canvas coordinates.
+     * `damage.valid` is 0 when the whole canvas must be treated as damaged.
+     *
+     * The retain gate proves the *command list* is unchanged. It does not
+     * prove the *pixels* are, and the difference is exactly three things:
+     *
+     *  - the WORLD viewport, where models animate and the camera drifts under
+     *    a list that never mentions either;
+     *  - the MINIMAP, rebuilt from a rotating source every frame;
+     *  - every desc holding a host-owned pointer (minimap dots, entity
+     *    overlays, worldmap tiles, debug prims), whose desc bytes are stable
+     *    while the buffer behind them is refilled -- the same descs
+     *    `UITreeEmitBuffer::volatile_refs` counts, for the same reason.
+     *
+     * Everything else in a retained frame is already on screen, so it does not
+     * need presenting. (It is still cleared and redrawn: only the present is
+     * clipped to this box.) Membership is decided by testing the pointers
+     * rather than by listing the kinds that set them, so a kind added later
+     * cannot quietly opt itself out. @see app_compute_damage.
+     *
+     * The region carries the same damage twice, as a bounding box and as up
+     * to four rectangles, because the two answers cost differently: the two
+     * live regions are the world viewport and the minimap, which sit at
+     * opposite ends of the same rows, so their bounding box swallows the
+     * sidebar strip between them and is 240,195 px against the 193,901 px the
+     * two rects actually cover. For reference the Java client, which keeps a
+     * separate PixMap per region, clears 170,048 px and presents 196,880 px
+     * per frame (Client.gameDraw / Client.java:5122).
+     */
+    struct ToriRS_DamageRegion damage;
 
-    /* World picking: the full pickset refreshes as part of every rendered
-     * frame (App_Render hittests visible models at world_mouse_x/y); click
-     * handlers consume the last rendered set. world_emit_desc caches the
-     * WORLD node's emit desc — the gate rect and the exact viewport the
-     * render pass draws with. */
-    struct World_PickSet world_pickset;
-    struct UITreeEmitDesc world_emit_desc;
-    int world_view_valid;
-    /* Minimap widget: cached emit desc (on-screen box + the rotation/anchor
-     * the blit drew with) for click-to-walk, and the destination flag tile
-     * (scene coords, -1 = none; reference minimapFlagX/Z). */
-    struct UITreeEmitDesc minimap_emit_desc;
-    int minimap_view_valid;
-    int minimap_flag_x;
-    int minimap_flag_z;
+    /** The plugin bridge's memos of the gameframe: slot nodes, interned
+     *  frame-role and facet ids, tab stones and the binder's last pass, each
+     *  with the counters it is reused under (plugin/plugin_frame_binding.h). */
+    struct PluginFrameBinding plugin_frame_binding;
+    /*
+     * The cache loads the plugin bridge queued for a record a plugin asked
+     * for and the cache did not hold: cache.enum_def / npc_def / loc_def, and
+     * whatever a scripts.run had to abandon its opcode for.
+     *
+     * A plugin's call cannot wait, so it answers PENDING and queues the load;
+     * `join` is the count the load queue decrements when that load ENDS,
+     * however it ends (a counted add, as Task_Spawn makes). That is what
+     * tells "still loading" from "the load ran and there is no such record" --
+     * the second is MISSING (or, for a script, the lookup's own miss), never a
+     * PENDING the caller would ask about for the rest of the session. Keyed
+     * on what was loaded, oldest reused first; a slot whose load is still
+     * out is never reused, because the queue holds a pointer to its count.
+     */
+    struct AppPluginLoads
+    {
+        struct AppPluginLoadMemo
+        {
+            int kind;
+            int id;
+            int id2;
+            int join;
+            uint32_t stamp;
+        } row[32];
+        /** The last one given out: the oldest row is the lowest. */
+        uint32_t stamp;
+    } plugin_loads;
+    /* Minimap widget: where the last emit walk drew the map, the angle it
+     * blitted with, the destination flag tile (reference minimapFlagX/Z), the
+     * baked map sprite it blits and the MINIMAP_TOGGLE state (see enum
+     * AppMinimapState, game/rs_minimap_state.h). ui/minimap_view.h. */
+    struct MinimapView minimap;
     /* Per-frame minimap overlay dots, filled by the GET_MINIMAP_DOTS host
      * request during the emit walk and consumed by the same frame's draw. */
-    struct UITreeMinimapDot minimap_dots[256];
-    int minimap_dot_count;
-    /* Per-frame entity overlay primitives (health bars + hitsplats), filled
-     * by the GET_ENTITY_OVERLAYS host request and consumed by the same
-     * frame's draw. Reference drawEntities budget: each entity contributes at
-     * most 2 bar rects + 4 hitsplats x 3 primitives. */
-    struct UITreeEntityOverlay entity_overlays[512];
-    int entity_overlay_count;
-    /* Per-frame world map blits, filled by the GET_WORLDMAP_TILES host request
-     * and consumed by the same frame's draw: the visible regions first, then
-     * every map element icon over them. A full-screen surface spans ~30 regions
-     * and a few hundred icons at the densest zoom. */
-    struct UITreeWorldMapTile worldmap_tiles[512];
-    int worldmap_tile_count;
-    /** Overview pane blit (clientCode 1401): one scaled compositetexture. */
-    struct UITreeWorldMapTile worldmap_overview_tile;
-    /** Scene id of the uploaded overview texture; 0 until first needed, -1 if
-     *  the last upload failed. Replaced when the current area changes. */
-    int worldmap_overview_scene_id;
-    /** Area id whose compositetexture is currently in the overview scene slot;
-     *  -1 when none. */
-    int worldmap_overview_area_id;
-    /** Baked map-surface regions (src/game/rs_worldmap_render.h). */
-    struct RS_WorldMapRender* worldmap_render;
-    /* Scene id of the synthesised flash marker drawn behind a flashing icon;
-     * 0 until first needed, -1 if it could not be built. See
-     * app_worldmap_flash_marker_scene on why it is synthesised and not a
-     * cache sprite. */
-    int worldmap_flash_scene_id;
-    /* Visible regions for this frame, ordered nearest-the-view-centre first —
-     * the order decides who gets the frame's bake and load allowance. The
-     * lowest zoom over the whole map surface stays well inside this. */
-    struct App_WorldMapVisit worldmap_visits[512];
-    int worldmap_visit_count;
-    /* World map surface box, recorded by the emit walk (the widget is sized by
-     * the world map's scripts), and the drag-to-pan grab point. */
-    int worldmap_box_x;
-    int worldmap_box_y;
-    int worldmap_box_w;
-    int worldmap_box_h;
-    int worldmap_debug_frame;
-    int worldmap_drag_active;
-    int worldmap_drag_x;
-    int worldmap_drag_y;
-    /* View position when the drag started: the pan is anchored to it, not
-     * accumulated per frame. */
-    int worldmap_drag_display_x;
-    int worldmap_drag_display_y;
-    /* A press that releases without panning is a click on the map, not a drag,
-     * so the release has to know whether the view ever moved. */
-    int worldmap_drag_moved;
-    /** Scene id of the hitmarks sprite pack, resolved once at boot. */
-    int hitmarks_scene_id;
+    struct MinimapDots minimap_dots;
+    /*
+     * Per-frame overlay primitives for the two GAME surfaces: the world list
+     * the health bars, hitsplats and editor marks land in, and the canvas list
+     * a plugin's own drawing goes to above the interfaces.
+     *
+     * Two lists rather than one with a flag, because the two are cut to
+     * different boxes and the clip travels on the DESC rather than on the item
+     * -- one desc carries one clip, so two clips need two descs. Which list a
+     * push lands in, and why a panel's drawing lands in neither, is
+     * render/overlay_stage.h.
+     *
+     * By value and present under plugins=none too: both lists are the game's
+     * own (health bars, hitsplats, overhead chat, the editor marks; the op
+     * tap's popup text and the watcher's aids on the canvas list).
+     */
+    struct OverlayStage overlays;
+    /**
+     * Retained custom-page drawing, isolated from all three game lists.
+     *
+     * Redrawing one dirty custom well replaces only that serial's run;
+     * unchanged wells survive without invoking their plugin again. The stage is
+     * committed only after the generation/serial still name the selected page.
+     * @see render/panel_overlay_stage.h.
+     *
+     * Plugin-only: made by App_Init in ToriMem_Plugins() unless plugins=none
+     * (`plugin_boot.none`), NULL for the whole session then, freed by App_Shutdown.
+     * Only a plugin opens the PANEL surface that fills it.
+     */
+    struct PanelOverlayStage* panel_wells;
+    /**
+     * Tile markers that belong INSIDE the 3D pass, and the tiles they mark.
+     * app_overlay_push routes primitives here while the stage is open; the
+     * placement against the painter buffer runs once a frame
+     * (app_world_tile_marks_place).
+     *
+     * Plugin-only (only a plugin's draw_tile opens it): made by App_Init in
+     * ToriMem_Plugins() unless plugins=none, NULL for the whole session then,
+     * and the frame's reset / place / hand-over test it.
+     */
+    struct TileMarkStage* tile_marks;
+    /** The OUTBOUND command bus: requests the App makes of the platform
+     *  (TORIRS_CMD_PLATFORM_*). NULL in a harness with no platform, which then
+     *  asks for nothing. @see App_SetPlatformBus. */
+    struct ToriRS_CmdBus* platform_bus;
+    /* The world map surface: which regions are on screen and in what order
+     * (game/rs_worldmap_view.h owns that rule), this frame's blits, the baked
+     * regions behind them, the overview pane, and the drag-to-pan box the emit
+     * walk records because the widget is sized by the map's own scripts.
+     * game/rs_worldmap_surface.h. */
+    struct RS_WorldMapSurface worldmap;
 
     /* Persistent IF_SETTEXT store (reference keeps text on the shared
      * IfType.list config): the server sends journal/bonus texts BEFORE the
      * owning interface mounts, so they must survive and re-apply whenever
      * tree topology changes (tree->generation). */
-    struct AppIfText
-    {
-        int com_id;
-        char* text;
-    }* if_texts;
-    int if_text_count;
-    int if_text_cap;
-    uint32_t if_text_applied_gen;
+    struct UIIfTextStore if_texts;
 
     /* Persistent IF_SETHIDE store, same reasoning as if_texts (the reference
      * keeps `hide` on the shared IfType.list, so a hide sent before the owning
@@ -552,121 +1091,84 @@ struct App
      * dialogs ship two sword-decoration layers — a narrow centred pair and a
      * wide corner pair — and the server picks one with IF_SETHIDE right after
      * IF_OPENCHAT; dropping it left the cache default (narrow) on screen. */
-    struct AppIfHide
-    {
-        int com_id;
-        int hide;
-    }* if_hides;
-    int if_hide_count;
-    int if_hide_cap;
-    uint32_t if_hide_applied_gen;
+    struct UIIfIntStore if_hides;
+
+    /* Persistent IF_SETCOLOUR store, for the reason the two above exist: a
+     * colour written before its interface has mounted has no node to land on,
+     * and IF_SETCOLOUR used to be the one setter in this family that applied
+     * straight to the tree and was lost when it missed. The Theatre's title
+     * card is what found it — server mounts the overlay and writes the red in
+     * the same tick, and the red never arrived, so the card came up in the
+     * cache's authored black. */
+    struct UIIfIntStore if_colours;
 
     /* Persistent IF_SETEVENTS store. At rev 230 nothing is clickable by
      * default — the server declares which slots of which component accept
      * input, and it does so before the interface finishes mounting, so the
      * masks have to survive until there is a tree to apply them to. Without
      * this a dialogue renders correctly and swallows every click. */
-    struct AppIfEvents
-    {
-        int com_id;
-        int from;
-        int to;
-        int events;
-    }* if_events;
-    int if_event_count;
-    int if_event_cap;
+    struct UIIfEventTable if_events;
 
-    /* Persistent interface-model store (reference keeps
+    /* Persistent interface-model stores (reference keeps
      * model1Type/model1Id on IfType.list and re-resolves getModel every draw):
      * the head packet arrives before the chat interface mounts, so the request
      * must survive and re-apply on tree-topology changes. The async load task
      * makes the composited head scene model available; the per-frame poll binds
-     * it onto the MODEL node once mounted (and after each remount). */
-    struct AppIfHead
-    {
-        int com_id;
-        int kind;             /* AppIfHeadKind: npc, player, obj, or raw model */
-        int npc_id;           /* source id: npc, obj, or cache model */
-        int zoom;             /* IF_SETOBJECT wire zoom (modelZoom = zoom2d*100/zoom) */
-        int anim_id;          /* IF_SETANIM seq for this head, or -1 (reference modelAnim) */
-        uint32_t applied_gen; /* tree generation this was last applied at; 0 = pending */
-    }* if_heads;
-    int if_head_count;
-    int if_head_cap;
+     * it onto the MODEL node once mounted (and after each remount). Also the
+     * IF_SETPLAYERMODEL_* compositions, and the appearance the local player's
+     * clientCode-328 figure was last built from (app_player_model_poll).
+     * @see ui/uitree_if_models.h */
+    struct UIIfModels if_models;
 
-    /* Revision-239 server-driven player-composition widgets. Each component
-     * owns a clone of the local PlayerComposition: slots is the effective
-     * kit/equipment layer, identkit is the body underneath worn objects, and
-     * colours/gender are independently mutable through the four
-     * IF_SETPLAYERMODEL_* packets. A unique scene id prevents one widget's
-     * incremental setters from changing any sibling widget. */
-    struct AppIfPlayerModel
-    {
-        int com_id;
-        int scene_id;
-        int slots[12];
-        int identkit[12];
-        int colors[5];
-        int gender;
-        int anim_id;            /* IF_SETANIM modelAnim, or -1 */
-        uint32_t version;       /* composition revision requested by packets */
-        uint32_t built_version; /* revision currently uploaded to scene_id */
-        uint32_t applied_gen;   /* tree generation scene_id was bound into */
-    }* if_player_models;
-    int if_player_model_count;
-    int if_player_model_cap;
-
-    /* Live local-player model widgets (clientCode 328 — the equipment-stats
-     * figure). The composite is rebuilt from the local player's PLAYER_INFO
-     * appearance whenever any of it moves, which is the whole point: equip a
-     * helmet and the figure is wearing it. The last-built appearance is kept
-     * here so an unchanged one is not re-merged every frame; the angles and the
-     * animation frame are re-derived unconditionally (app_player_model_poll). */
-    struct
-    {
-        int slots[12];
-        int colors[5];
-        int gender;
-        int built; /* 0 until the first successful composite */
-    } player_model;
-    int world_mouse_in_viewport;
-    int world_mouse_x; /* last input mouse, canvas coords */
-    int world_mouse_y;
-    int world_hover_tile_x; /* scene tile, -1 = none */
-    int world_hover_tile_z;
-    int world_hover_tile_level;
+    /* The widget icons a CLIENTSCRIPT asked for wait, as continuations,
+     * for a logic tick to release them a bounded number at a time. A script
+     * runs inside the settle, and the settle drains the load queue, so
+     * an icon load made from one would be stepped by the very frame it was
+     * meant to leave -- app/app_tasks_ground.c has the measurement and the
+     * bound. This is the tick counter and the release count they read. NULL
+     * until the first request. */
+    struct AppTasksGround* tasks_ground;
 
     /* Projectile hotkey latch: first press = src tile, second = dst + fire. */
-    int proj_src_tile_x; /* -1 = unarmed */
-    int proj_src_tile_z;
-    int proj_src_tile_level;
+    /*
+     * Moves whenever the set of pending loc changes does: one is added, or
+     * one ends (applied, replaced, dropped). A loc change is a continuation
+     * of app/app_tasks_locs.c, keyed per view, tile, level and layer; what
+     * the quest driver reads as "a change the scene has not caught up with"
+     * is that row (App_DriveLocChangesPending), and its caches key on this.
+     */
+    uint32_t loc_task_serial;
+    /** The side-apps: the debug tools, their key bindings and their state
+     *  (sideapp/side_app.h). Registered by App_Init through app/app_tools.c,
+     *  the one place that lists them; freed with the dev overlay. */
+    struct SideApps* side_apps;
 
     /* RevConfig tree builder: alive for the process, not just the build task —
      * it owns the sprite/font name registries bake resolved through. Unused
-     * (builder_active == 0) when the tree came from a cache interface open. */
+     * (UITreeBuilder_Active false) when the tree came from a cache interface
+     * open. */
     struct UITreeBuilder builder;
-    int builder_active;
 
     /* Phase 4: game state. */
     struct UITree* tree;
     struct InvManager invs;
-    /* One inv obj-icon reconcile task in flight at a time (per-tick scan
-     * re-enqueues while any item slot still lacks a rasterized icon). */
-    int inv_icon_reconcile_inflight;
     struct VarPManager varps;
-    /* Hitsplat types: type -> sprite id, from config group 32. See
-     * src/game/rs_hitsplat.h for why a named sprite archive is not enough. */
-    struct RS_Hitsplats hitsplats;
-    /** Ambient soundscapes (config group 15). Empty before OldSchool 231, and
-     *  the audio layer reads empty as "AMBIENTSOUND_START ids are effect ids". */
-    struct RS_Soundscapes soundscapes;
+    /** What the overlay draws over an actor, by type. */
+    struct AppOverheads overheads;
     struct VarCManager varcs;
     struct LootStore loot;
     struct RS_PlayerStats stats;
     struct RS_CS2Host host;
+    /** Fixed mode at 765x503 for a device too slow for more, as the server
+     *  decides it (app/app_device_lock.h). */
+    struct AppDeviceLock device_lock;
+    /** What the server's script debugger says is halted around us, and so
+     *  whether the "Debug-" menu rows show (app/app_script_debug.h). */
+    struct AppScriptDebug script_debug;
     struct RS_CS1Host cs1_host;
     /** Runtime interface slots (tabs, modals, chat) — reference Client-TS
-     *  mainModalId/sideOverlayId/sideTab fields. */
+     *  mainModalId/sideOverlayId/sideTab fields — and the component the last
+     *  modal mounted on, with the optimistic modal close's re-entrancy guard. */
     struct RS_UISlots slots;
     /** Friends/ignores store feeding the clientCode row pass. */
     struct RS_Social social;
@@ -674,27 +1176,45 @@ struct App
      *  codes (parts/colours/gender + the preview's rebuild flag). */
     struct RS_IdkDesign idk_design;
     /** Chat message ring + input state, and its per-frame flattened draw
-     *  model (the host hands chat_view to the emit walk). */
+     *  model (the host hands chat_ui.view to the emit walk). */
     struct RS_Chat chat;
-    struct UIChatView chat_view;
-    /** Frames the left button has been held over the chat scrollbar (reference
-     *  scrollCycle); drives arrow-scroll acceleration and gates grip drag. */
-    int chat_scroll_cycle;
-    /** Chat input focus. When set, typed keys feed the chat input line and the
-     *  manifest-configured debug shortcuts are suppressed so they cannot fire
-     *  while composing a message. Clicking the chat region focuses; clicking
-     *  elsewhere or pressing Escape unfocuses. */
-    int chat_input_active;
-    /** Minimenu chat-line seam (points at app_chat_line_at). */
-    struct RS_MinimenuChatSource chat_source;
+    struct AppChatUi chat_ui;
+    /** Pre-game screen state: which title screen is up, what is typed into
+     *  its fields, and the reply lines the login response filled in.
+     *  @see AppScreen for how it relates to the session as a whole. */
+    struct RS_Title title;
+    /** Getting from that screen to the world, once: the credentials, the
+     *  one automatic submit, the frame between a submit and its dial, and
+     *  the per-field scratch the host requests hand out. @see
+     *  game/rs_title_session.h for why each of those is a rule. */
+    struct RS_TitleSession title_session;
+    /** The account flow, on a world whose manifest says `[net:boot]
+     *  auth=oauth`: the device's accounts and the site session, each read
+     *  once, the one sign-in in flight, and the title's Play Now cards. @see
+     *  game/rs_title_accounts.h. */
+    struct RS_TitleAccounts accounts;
+    /** The revision profile's own words and loads for this screen. */
+    struct AppTitleProfile title_profile;
+
+    /**
+     * The title screen's two braziers, or NULL when none is burning.
+     *
+     * A pointer because the simulation carries four 128 KB buffers and the
+     * session only wants them while the title screen is up; it is freed the
+     * moment the gameframe roots.
+     */
+    struct TitleFlames* flames;
+    /** The typed chat line: whether the client-painted one has the keyboard,
+     *  and whether the web's cache one is open and what its prompt covers.
+     *  @see app_chat_focus_tick, app_chat_lock_keys. */
+    struct UIChatLine chat_line;
     /** Server-notify callbacks for IF1 button clicks (NULL until net). */
     struct RS_IF1ButtonSink button_sink;
-    /** Client ticks since boot (reference loopCycle; drives design preview). */
-    uint64_t logic_cycle;
-    /** Networking subsystem; NULL until --connect enables it. Owned heap
-     *  pointer so app.h need not include the net headers. */
+    /** Networking subsystem; NULL until --connect enables it, and whether
+     *  this run talks to a server is the handle's (ToriRS_Network_Enabled,
+     *  App_NetEnabled). Owned heap pointer so app.h need not include the net
+     *  headers. */
     struct ToriRS_Network* net;
-    int net_enabled;
 
     /*
      * Connection loss and re-establishment (reference `lostCon`, Client-TS
@@ -712,291 +1232,334 @@ struct App
      * screen, and hand the session back with GAMERECONNECT rather than
      * fast-forwarding through a stale stream.
      */
-    /** Wall clock at the last completed App_RunOnce; 0 before the first. */
-    uint64_t last_frame_ms;
-    /** Wall clock when a server packet last arrived. */
-    uint64_t net_last_recv_ms;
-    /** Wall clock when we last put bytes on the wire. Drives the NO_TIMEOUT
-     * keepalive, which the reference sends only after a full second of
-     * outbound silence -- any real packet resets the wait. */
-    uint64_t net_last_send_ms;
-    /** Wall clock when the first packet of the current session arrived; the
-     * origin the TORIRS_NET_DROP_MS test hook measures from. */
-    uint64_t net_first_recv_ms;
-    /** Non-zero while the connection is gone and being re-established. */
-    int net_lost;
-    /** Re-establish attempts made since the connection was lost. */
-    int net_reconnect_attempts;
-    /** Wall clock at which the next attempt may be made. */
-    uint64_t net_reconnect_at_ms;
-    /** Set once the attempts are exhausted: lost, and not coming back. */
-    int net_reconnect_failed;
-    /** One-shot: the next REBUILD must run even if it names the zone the
-     * client is already standing in. Raised when a session is re-established,
-     * because that rebuild is the server's whole world state arriving again
-     * and its acknowledgement is what releases the rest of the burst. */
-    int net_force_rebuild;
-    /** Client-behaviour era table (src/features/features.h). Never NULL after
-     *  App_Init — unlike `net`, it is resolved on every boot because an
-     *  offline click still has to pick an approach model. Points at
-     *  `features_storage`, not at the era singleton. */
-    struct ToriRS_FeatureTable const* features;
-    /** The app's own copy of the era table, so a `[features:boot]` per-item
-     *  override lands somewhere writable. App_Init copies the resolved era in,
-     *  applies the overrides and points `features` here. Read through
-     *  `features`; this member exists to own the storage. */
-    struct ToriRS_FeatureTable features_storage;
-    /** Effective lighting behaviour after era + `[render:light]` merge.
-     *  Call sites read these rather than features->npc_light_* directly so a
-     *  manifest override wins without mutating the const era table. */
-    int npc_light_uses_type_ambient_contrast;
-    int player_head_light_ambient;
+    /**
+     * When the session is dead, when to dial again, and when to stop.
+     *
+     * The three ways a session can end are not interchangeable and none of
+     * them is observable after the fact -- a session that ends and comes back
+     * looks exactly like one that was never lost. See net/net_link_watch.h.
+     */
+    struct NetLinkWatch net_link;
+    struct AppNetUpkeep net_upkeep;
+    /** A replay seek's chase (TORIRS_CONTROL_REPLAY_COORD, replay/replay_chase.h):
+     *  the world packets are withheld, so the local player's tile is the
+     *  recording's, stated per tick by rs_gameproto_exec.c, and `coord` reads
+     *  it (app_tick.c) until the seek's world keyframe clears it
+     *  (replay/replay_world_apply.c); and the cycles each chase tick charges
+     *  the client clock. */
+    struct ReplayChase replay_chase;
+    /**
+     * The logout the player asked for and the world hop the server ordered
+     * (net/session_end.h). The request is raised by the CS1 logout clientCode
+     * and by the CS2 host's LOGOUT opcode and drained by the logic tick
+     * (app_logout_tick); the armed wait is what app_net_tear_down_session
+     * reads to tell the server's answer apart from a connection that was
+     * lost. A LOGOUT_TRANSFER's hop is taken by app_net_link_watch at the head
+     * of the next frame (app_net.c). @see App_Logout.
+     */
+    struct SessionEnd session_end;
+    /** A test driver called the drive API this frame (PluginDrive_App): input
+     *  for the idle logout, which a driver's pointer-less actions would
+     *  otherwise never reset. Read and cleared by app_frame.c. */
+    int drive_activity;
+    /** Client-behaviour era table (src/features/features.h): the app's own
+     *  copy, so a `[features:boot]` per-item override lands somewhere
+     *  writable and the era singleton stays pristine. App_Init copies the
+     *  resolved era in and applies the overrides; it is resolved on every
+     *  boot, unlike `net`, because an offline click still has to pick an
+     *  approach model. Zeroed, and so not ToriRS_Features_Resolved, until
+     *  then. */
+    struct ToriRS_FeatureTable features;
+    /** Effective lighting behaviour after era + `[render:light]` merge, and
+     *  who draws the mouseover line (features/feature_facts.h). Call sites
+     *  read the lighting here rather than features->npc_light_* directly so a
+     *  manifest override wins without mutating the era table. */
+    struct ToriRS_FeatureFacts feature_facts;
 
     /* Phase 5: frame state. */
     struct UITreeHost ui_host;
     struct UITreeEmitBuffer emit;
+    /** The emit list with the viewport's "Loading - please wait." box in it,
+     *  for a GPU renderer while the world is blanked
+     *  (app_emit_with_loading_box): a copy of `emit` whose commands are
+     *  its own, freed by
+     *  app_loading_box_free at shutdown. */
+    struct AppLoadingBox loading_box;
+    /** A viewport with no world to draw, and the picture that stands in for it
+     *  (render/viewport_blank.h; app_viewport.c); and the font its message is
+     *  written in, -1 for none (app_viewport_prepare_draw). */
+    struct
+    {
+        struct ViewportBlank state;
+        int message_font;
+    } viewport_blank;
+    /** Previous publication identity for the retained-emit gate, and whether
+     * this frame retained the list (UITree_EmitRetainGateRetained). Per-App (not
+     * function statics) so a second client or a reinitialized App cannot inherit
+     * another tree's quiet verdict. */
+    struct UITreeEmitRetainGate emit_gate;
     struct UIInteraction interact;
-    struct SeqLoadTracker seq_loads;
     struct InterfaceOpenStats open_stats;
     struct UICross cross;
+    /* The touch marker: armed with the cross (app_cross_show), drawn instead
+     * of it on a lane whose profile says `cross@mobile` -> inkwell. @see
+     * ui/uitree_ink.h. */
+    struct UIInk ink;
     /** Mouseover text under the pointer, rebuilt every frame (reference: CS2
      * script 4726 rebuilds it every client cycle). */
     struct UIHoverText hover_text;
-    /* Developer overlay (src/ui/README_DEBUG_OVERLAY.md): one minimenu-styled
-     * panel carrying the frame time, averaged over the last
-     * APP_DEBUG_FRAME_SAMPLES frames. It is hidden until the toggle key, and a
-     * hidden panel builds no primitives at all — the emit pass then costs one
-     * host call and paints nothing, which is why it can stay declared in a
-     * manifest permanently. The ring below keeps filling while it is hidden,
-     * so the average is already settled the frame it is shown. */
-    struct ToriDbgUI dbg_ui;
-    /** Panel / frame-time row handles, -1 until App_Init built them. */
-    int dbg_panel;
-    int dbg_frame_row;
-    int dbg_visible;
-    /** Frame durations in microseconds, newest written at dbg_frame_head. */
-    uint32_t dbg_frame_us[APP_DEBUG_FRAME_SAMPLES];
-    int dbg_frame_head;
-    /** Samples written so far, capped at APP_DEBUG_FRAME_SAMPLES. */
-    int dbg_frame_count;
-    /** Loc editor: a TORIDBG_PANEL_MENU in the same dbg_ui instance (so it
-     * shares Build/Prims/emit plumbing with the frame-time panel for free).
-     * Opened at the loc under the cursor; "Move"/"Rotate" rows re-place it
-     * client-side only via App_WorldLocChange, so the readout gives exact
-     * scene coords to hand-copy into a script without a server round trip. */
-    int locedit_panel;
-    int locedit_visible;
-    int locedit_row_target; /* "loc <id> shape <n>" or "no loc selected" */
-    int locedit_row_pos;    /* "x=.. z=.. level=.." */
-    int locedit_row_size;   /* "size AxB angle=N" */
-    int locedit_row_extra;  /* loc name, or "interactive=0/1" when unnamed */
-    int locedit_item_xplus;
-    int locedit_item_xminus;
-    int locedit_item_zplus;
-    int locedit_item_zminus;
-    int locedit_item_rotate;
-    int locedit_item_reselect;
-    int locedit_item_deselect;
-    int locedit_item_close;
-    /** Selected loc, or loc_id -1 for "nothing selected". Set only by an
-     * explicit Reselect/Deselect click -- opening or closing the panel never
-     * changes it, so a target stays active across a toggle, a camera move, or
-     * a string of nudges until the user picks a different one. scene_x/z/level
-     * are the loc's CURRENT placement, kept in sync with every move/rotate so
-     * the next one starts from the right tile. */
-    int locedit_loc_id;
-    int locedit_shape;
-    int locedit_angle;
-    int locedit_size_x;
-    int locedit_size_z;
-    int locedit_interactive;
-    char locedit_name[64];
-    int locedit_scene_x;
-    int locedit_scene_z;
-    int locedit_level;
-    /** The last world tile the cursor hovered while NOT over the panel itself
-     * -- Reselect targets this, not the live world_hover_tile_x/z, because by
-     * the time a menu click on "Reselect" lands the cursor has necessarily
-     * moved onto the panel, which invalidates the live hover. -1 = none yet. */
-    int locedit_hover_x;
-    int locedit_hover_z;
-    uint64_t last_logic_ms;
-    /** Ctrl held as of the last input pump (reference keyHeld[5]). Latched per
-     *  frame because the minimenu action path has no LibToriRS_Input in hand,
-     *  and the reference reads it inside tryMove — i.e. for ground, minimap AND
-     *  interaction clicks alike, all of which run from there. */
-    int ctrl_held;
-    int hover_com_id;
-    int clicked_com_id;
-    int need_redraw;
+    /* Developer overlay (src/ui/README_DEBUG_OVERLAY.md): the developer
+     * chrome instance and the All Settings pickers. The frame-time panel's,
+     * the loc editor's and the map editor's panels are built in its chrome
+     * too. Owned: made in App_Init, freed in App_Shutdown. See
+     * ui/dev_overlay.h. */
+    struct DevOverlay* dev_overlay;
+    /**
+     * Scripting/plugin host (src/plugin/). Always built in App_New: the nxt-*
+     * builtins live in it whatever the plugin switch says. Seam calls still
+     * test it for NULL, which a test App without a host relies on.
+     */
+    struct ToriRS_PluginHost* plugins;
+    /**
+     * What this boot handed the plugin host: the USER plugins switch, where
+     * plugin settings are written, and this boot's feature values before any
+     * plugin set one -- snapshotted lazily on the first plugin call, which is
+     * always after App_Init (plugin/plugin_boot_config.h,
+     * app_plugin_feature_capture).
+     */
+    struct PluginBootConfig plugin_boot;
+    /**
+     * quest-driver event ring (src/plugin/torirs_plugin_drive.h).
+     *
+     * Present in every build, stamped from the sites marked `DRIVE_STAMP:`
+     * across the tree (through APP_DRIVE_EVENT), and read by cursor by the
+     * test-only driver and by the plugin API (the LOC_ANIM rows). Its readers
+     * are all plugins, so it is made with the plugin layer: by App_Init in
+     * ToriMem_Plugins() unless plugins=none, NULL for the whole session then,
+     * freed by App_Shutdown. Not on whether a test is running: with any plugin
+     * layer up every stamp lands, so a stamp cannot rot unnoticed; under
+     * plugins=none nothing exists that could read one.
+     */
+    struct App_DriveRing* drive_events;
+    /**
+     * The plugin window: its chrome instance, presentation, page rows, choice
+     * pool and build stamps. Allocated by App_Init, freed by App_Shutdown;
+     * NULL for the whole session under plugins=none (`plugin_boot.none`), and every
+     * caller that reaches it tests that. @see plugin/plugin_panel.h.
+     */
+    struct PluginPanel* plugin_win;
+    /**
+     * The merged chrome display list, the plugin page's surface picture and
+     * the renderer that draws plugin chrome. Allocated by App_Init, freed by
+     * App_Shutdown; NULL for the whole session under plugins=none, like
+     * plugin_win -- it only ever merges or draws the plugin window's prims.
+     * @see ui/chrome_compositor.h.
+     */
+    struct ChromeCompositor* chrome_compositor;
+    /**
+     * The cache's highlight groups, resolved against this frame's world.
+     *
+     * Rebuilt at the start of each api->highlight_next walk rather than every
+     * frame: the groups are almost always empty (nothing has been switched on)
+     * and the resolution is a walk of the npc, loc and ground-item pools, so
+     * it is not work to do for nobody. One walk per frame is the shape the
+     * api documents.
+     */
+
+    /** What the cache's own overlay scripts are fired on the edge of. */
+    struct AppScriptWatch script_watch;
+    struct AppGroundItems ground_items;
+
+    /** The highlight groups resolved to things on screen: the list a plugin
+     *  walks and the loc highlights kept across frames
+     *  (plugin/plugin_highlights.h). Plugin-only: made by App_Init in
+     *  ToriMem_Plugins() unless plugins=none, NULL for the session then. */
+    struct PluginHighlights* resolved_highlights;
+    /** Plugin-owned world objects, authored meshes and shipped models, each
+     *  indexed by the handle the plugin holds, and whether any geometry moved
+     *  since the last settle (plugin/plugin_geometry.h). Plugin-only: made by
+     *  App_Init in ToriMem_Plugins() unless plugins=none, NULL for the session
+     *  then; the frame's settle and the rebuild's re-place test it. */
+    struct PluginGeometry* plugin_geometry;
+    /**
+     * Deferred frame captures (api->screenshot), taken at the top of the NEXT
+     * App_RunOnce (plugin/plugin_screenshots.h).
+     */
+    struct PluginScreenshots plugin_screenshots;
+    /* The fixed-step accumulator that turns wall time into logic cycles and
+     * the cycles a frame-locked frame owes the next; the client's serials
+     * (logic cycles run, App_RunOnce calls, the time of the last frame); the
+     * fps window (frames drawn in the last whole second, which
+     * SEND_PING_REPLY reports) and frames drawn since boot on every renderer
+     * (App_NoteFrameDrawn) -- drawn, not iterated: the loop runs at the
+     * pacer's rate whether or not a frame is drawn, so counting iterations
+     * measures the pacer, not the screen; the idle timer; and the last few
+     * 1,024 frames' work and starts (App_NoteFrameTime), which the
+     * frame-time panel averages, App_LastFrameUs reads and the Client
+     * Settings Status chart draws. See perf/frame_clock.h. */
+    struct FrameClock frame_clock;
+    /**
+     * Render skip: the frame loop still runs input, net, the logic tick and
+     * the plugins, but App_Render and the present are skipped unless a frame
+     * has to be drawn. See App_RenderSkipFrame for what forces one and why.
+     * Switched by TORIRS_RENDER_SKIP=1 (App_Init), `::renderskip` typed in
+     * the chatbox, and api.drive.render_skip (t.render.skip).
+     * See render/render_skip.h.
+     */
+    struct RenderSkip render_skip;
+    /** The modifier keys as of the last input pump (Ctrl, reference
+     *  keyHeld[5]), latched in app_frame.c for the move paths that run
+     *  without the input, and this frame's input parked for the plugin api's
+     *  key_held and the menu's Shift.
+     *
+     *  The input frame is a parameter to App_RunOnce rather than App state
+     *  everywhere else, but a plugin handler fires from inside the overlay
+     *  build and the menu build -- call sites several frames of stack below
+     *  the one holding it -- and threading it through every one of them to
+     *  answer "is shift down" would be a wider change than parking the
+     *  pointer for the duration of the frame that owns it.
+     *  @see input/torirs_frame_modifiers.h. */
+    struct ToriRS_FrameModifiers frame_modifiers;
+    /**
+     * A finger's tap on the world that arrived before any frame had picked
+     * at its pixel, held until one has (app_frame.c).
+     *
+     * A world click runs the default row of the menu built from the pickset
+     * the LAST rendered frame hittested. A mouse hovers for frames before it
+     * clicks, so that set is the pointer's. A finger has no hover: the set is
+     * reset when it lifts, and a tap whose down and up land in one frame
+     * arrives with an empty set -- "Walk here" to nowhere, no packet, no
+     * cross. The iPad lost the first tap after every login that way
+     * (2026-11-16, black box `world_click` pick n=0 stamp=none): frames are
+     * slow while a swapped-in world bakes, so a quick tap fit in one.
+     *
+     * While one is held the pointer is kept present at its point so the next
+     * frame picks there; the click runs once the set is stamped at that
+     * point, or after TORIRS_WORLD_TAP_WAIT_FRAMES on whatever the set holds
+     * then. See input/torirs_world_tap.h.
+     */
+    struct ToriRS_WorldTap world_tap;
+    /** The next frame has to draw. @see render/redraw_request.h. */
+    struct RedrawRequest redraw_request;
 
     /* Async lifecycle state (no blocking IO outside the platform pump). */
-    int app_state;     /* enum AppState */
-    int boot_progress; /* 0..100, drives the loading bar while BOOTING */
-    /* Boot pump accounting (TORIRS_BOOT_STATS): how many frames the boot took,
-     * how many scheduler steps ran in total, and how many of those frames hit
-     * the per-frame step budget — the last one is what says whether the boot is
-     * bound by work or by the frame loop handing it too few slices. */
-    int boot_frames;
-    long boot_steps;
-    int boot_frames_budget_capped;
-    uint64_t boot_start_ms;
-    /* Post-boot frames that used their whole step budget with work still
-     * pending — the async pipeline being drip-fed a slice at a time. */
-    int busy_frames;
-    long busy_steps;
-    int boot_interface_id;
-    /** Set when async work mutated the tree; App_RunOnce consumes it with a
+    /**
+     * Whether the tree being baked has finished, which screen it is, and
+     * whether a logout's bake keeps the last frame on screen instead of
+     * painting: App_RunOnce returns no commit while that is held, and the host
+     * presents its retained frame (the software surface re-uploads its
+     * pixels; the GPU lanes leave their front buffer alone) until the title
+     * tree can draw the login screen in one step. Raised by App_Logout,
+     * cleared by the next bake that starts and by the bake that settles.
+     * @see game/rs_client_phase.h, App_BootHoldsLastFrame.
+     */
+    struct RS_ClientPhase phase;
+    /** Which tree is rooted -- boot, title or game -- for what each one owns:
+     *  coarser than `phase`'s screen (the title scene is its TITLE and
+     *  CONNECTING both). Changed only by App_SceneEnter. @see app/app_scene.h. */
+    enum AppScene current_scene;
+    /*
+     * Boot pump accounting (TORIRS_BOOT_STATS) and whether the load queue
+     * still had work when the last App_RunOnce returned.
+     *
+     * The flag is read by the frame loop, which skips its pacing sleep while
+     * it is set. The frame cap exists to pace the SCREEN; sleeping through
+     * outstanding IO paces the download instead, and on a cold boot this
+     * client streams its whole world through that pipeline -- 516 containers
+     * for the rev-289 world -- so the cap was deciding how fast the game could
+     * load. @see perf/boot_pump_stats.h.
+     */
+    struct BootPumpStats pump_stats;
+    /** The boot bar, the root interface the bake mounts, the boot task's
+     *  once-per-session preamble latch and the headless preview's outcome.
+     *  @see game/rs_boot_state.h. */
+    struct RS_BootState boot;
+    /**
+     * The outgoing root's mounts, kept across a re-root (App_OpenRootInterface).
+     *
+     * The deob keeps its InterfaceParent table when IF_OPENTOP changes the top:
+     * the subs stay open, keyed by their old slots, and the IF_MOVESUBs that
+     * follow relink each one into the new top (class415.method9481). The tree
+     * here is rebuilt instead, so these records are what App_MoveSubInterface
+     * finds a moved sub by. A record a re-root does not move is kept, as the
+     * deob keeps it: it is in a slot only the old top has, and it reopens when
+     * that top is the root again (app_detach_tree_mounts). The table's rules
+     * are ui/uitree_kept_mounts.h.
+     */
+    struct UITreeKeptMounts kept_mounts;
+    /** Raised when async work mutated the tree; App_RunOnce takes it with a
      * relayout + CS1 re-eval request + redraw. */
-    int pending_tree_refresh;
-    int cs1_eval_inflight;
-    /** Tree-affecting async work (CS2 hooks, transmits) is in flight; when the
-     * runner queue next goes idle the tree gets a refresh pass. */
-    int runner_had_work;
-    /** The serial packet/interface transaction yielded on real external IO.
-     * Its partially-applied tree is not eligible for frame publication. */
-    int exec_runner_had_work;
-    int world_load_inflight;
-    /** Send MAP_BUILD_COMPLETE when the in-flight world load finishes (set by
-     * the REBUILD_NORMAL packet task, not by hotkey/lazy loads). */
-    int world_load_server_driven;
-    /** Texture ids requested but not yet published into the scene. */
-    int tex_pending[512];
-    int tex_pending_count;
-    /** Element/seq bindings deferred until the sequence load lands. */
-    struct AppSeqBindPending seq_bind_pending[64];
-    int seq_bind_pending_count;
+    struct UITreeRefresh tree_refresh;
+    /** Every asset wanted and not here, with at most one load in flight for
+     *  it (engine/asset_requests.h); the loaders are app/app_assets.c. */
+    struct Assets* assets;
     /** Entity-sync bookkeeping (server slots -> world entities). */
     struct RS_EntitySync esync;
-    /** Dedupe for entity movement-seq load requests. */
-    struct SeqLoadTracker entity_seq_loads;
     /** Entity attached-graphic (SPOTANIM mask) combine state, keyed by the
-     * entity's body scene element. While the graphic is active the element's
-     * model is the reference getTempModel Model.combine([body, spot]) — `body`
-     * holds the owned pristine snapshot restored on detach, `spot` the owned
-     * spot base model, `combined` the identity of the merged model currently on
-     * the element (owned by the element; compared, never dereferenced). */
-    struct AppEntitySpotanim
-    {
-        int body_element_id; /* -1 = free slot */
-        /*
-         * WORLD_ENTITY_ID of the entity this snapshot was taken from.
-         *
-         * The element id ALONE is not an identity: scene element ids are
-         * recycled, so an entry keyed only by `body_element_id` outlives its
-         * owner and then aliases whoever is handed that id next. Detaching such
-         * an entry pushes `body` -- the previous owner's model -- onto the new
-         * occupant's element and hands over ownership, which is how calling a
-         * familiar in the QBD arena made the Queen's model follow the player.
-         * The liveness sweep cannot see it either: a recycled id IS live.
-         */
-        int owner_entity_id;
-        int spotanim_id;
-        int load_enqueued; /* asset-load task fired for spotanim_id */
-        int applied_frame; /* spot seq frame baked into `combined`; -1 none */
-        struct ToriDraw_Model* body;
-        struct ToriDraw_Model* spot;
-        struct ToriDraw_Model* combined;
-    } entity_spotanims[64];
+     * entity's body scene element and its owner (engine/entity_spotanim.h);
+     * app_entity_sync.c builds and swaps the models. */
+    struct EntitySpotanims entity_spotanims;
 
     /* ---- server-driven state (Part 5 packet coverage) ---- */
     /** Audio packet sink (no playback backend). */
     struct RS_Audio audio;
-    /** What the host reported about its audio device before this frame. The
-     *  music player reads it to decide how much to synthesise; zeroed means
-     *  "no device", and nothing is rendered. */
-    struct ToriRS_AudioFeedback audio_feedback;
-    /** Outbound audio requests for the host to hand a backend (App_DrainAudio). */
-    struct ToriRS_AudioQueue audio_out;
+    /** What `audio` plays from and through. */
+    struct AppSound sound;
     /**
      * Device settings that outlive the process: the audio panel's volumes and
      * the rest of the CS2 option store (game/rs_prefs.h). Loaded during boot,
      * mirrored back from the host as the player changes things.
      */
     struct RS_Prefs prefs;
-    /** Where prefs are written; NULL turns persistence off (TORIRS_PREFS=""). */
-    char const* prefs_path;
-    /** logic_cycle at which prefs last moved, or 0 when they are on disk. A
-     *  slider drag changes them every tick, so the write waits for the drag to
-     *  settle rather than rewriting the file 50 times a second. */
-    uint64_t prefs_dirty_cycle;
     /**
-     * Camera scripting (CAM_* packets).
-     *
-     * The camera keeps easing toward its target every frame for as long as the
-     * script is up, so the packets set a destination rather than a position;
-     * only a rate2 of 100 or more snaps straight there. Heights are measured
-     * up from the ground under the tile, not in world space.
-     *
-     * Shake is per axis and all five can run at once — the encounter scripts
-     * fire one call per axis and expect them to compound, so a single slot
-     * would keep only whichever arrived last.
+     * Camera scripting (CAM_* packets, CAM_UNLOCK included): the targets,
+     * eases, shakes, free camera and the read side's event ring
+     * (render/cam_script.h). The packet handlers in rs_gameproto_exec.c set
+     * it, app_camera.c steps the views from it, and the quest driver reads
+     * its events (torirs_plugin_drive_pointer.c).
      */
-    struct
-    {
-        int scripted; /* 1 while a CAM_MOVETO/LOOKAT script overrides free-fly */
-        int move_lx, move_lz, move_height, move_rate, move_rate2;
-        int look_lx, look_lz, look_height, look_rate, look_rate2;
-        int shake[5];
-        int shake_jitter[5];    /* random spread either side of the sine */
-        int shake_amplitude[5]; /* sine amplitude */
-        int shake_speed[5];     /* sine rate, hundredths */
-        int shake_cycle[5];
-    } cam_script;
-    /** HINT_ARROW state (drawing is a flagged follow-on). type 0 = none. */
-    struct
-    {
-        int type;
-        int target; /* npc/player slot, or tile x */
-        int tile_z;
-        int height;
-    } hint_arrow;
-    /** SET_PLAYER_OP rows for the player context menu (slot 1..5 -> [0..4]). */
-    char player_ops[5][40];
-    int player_ops_primary[5];
+    struct CamScript cam_script;
     /**
-     * Controls-settings "Attack" options (enum RS_AttackOption; reference
-     * client.playerAttackOption / npcAttackOption). Derived state, not varp
-     * storage: varp clientcode 18 / 22 assigns them and nothing else does, so
-     * a VARP_RESET leaves them alone exactly as the reference does — it resets
-     * them only on the full game-state reset, never from its zeroed table.
-     * Both start at RS_ATTACK_OPTION_DEFAULT (Hidden).
+     * HINT_ARROW state -- the server pointing at something. type 0 = none.
+     *
+     * Drawn by `app_overlay_build_hint_arrow`, which is also the whole of what
+     * this client can do for All Settings rows 272 (worldmap marker) and 273
+     * (world arrows): neither has a reader in the cache or in the NXT engine,
+     * and the only marker family the reference carries is the hint arrow's own
+     * (`GraphicsDefaults::GetSpriteHintMapMarkersID` and its two siblings). So
+     * the server decides whether to point, and this decides how to draw it.
      */
-    int player_attack_option;
-    int npc_attack_option;
-    int multiway; /* SET_MULTIWAY */
-    /** LAST_LOGIN_INFO for the welcome screen clientcode rows. */
-    struct
-    {
-        int last_ip;
-        int days_since_login;
-        int days_since_recovery;
-        int unread_messages;
-    } welcome;
-    int reboot_ticks; /* UPDATE_REBOOT_TIMER countdown; 0 = none */
-    /** MESSAGE_PRIVATE dedupe (reference messageIds ring). */
-    int pm_message_ids[100];
-    int pm_message_head;
-    int tracking_enabled; /* ENABLE/FINISH_TRACKING */
-    int net_cheat_sent;   /* TORIRS_NET_CHEAT one-shot latch */
-    /** Zone base for follows-mode zone packets (scene-local tiles). */
-    int zone_base_x;
-    int zone_base_z;
-    /** Plane named by the latest UPDATE_ZONE_* header. Revision-239 zone
-     * updates address this plane even when the local player is elsewhere. */
-    int zone_level;
+    struct RS_HintArrow hint_arrow;
+    /**
+     * SET_PLAYER_OP rows and the two Controls-settings "Attack" options
+     * (game/rs_player_ops.h). The options are derived state, not varp storage:
+     * varp clientcode 18 / 22 assigns them and nothing else does, so a
+     * VARP_RESET leaves them alone exactly as the reference does -- it resets
+     * them only on the full game-state reset (app_attack_options_reset),
+     * never from its zeroed table.
+     */
+    struct RS_PlayerOps player_ops;
+    /* SET_INTERACTION_MODE / RESET_INTERACTION_MODE (deob class61): what a
+     * click may do in each world view (game/rs_interaction_mode.h). A logout
+     * puts them back to 1/1 (class61.method1386): App_InteractionModesReset. */
+    struct RS_InteractionMode interaction_mode;
+    /* What the server says once or rarely in a session: LAST_LOGIN_INFO, the
+     * reboot countdown, the site strings, tracking, SET_MULTIWAY.
+     * game/rs_session_info.h. */
+    struct RS_SessionInfo session_info;
+    /** CAM_SKYBOX: wanted, asked for and built (render/skybox_slot.h). */
+    struct SkyboxSlot skybox;
     /* Revision 239 SET_NPC_UPDATE_ORIGIN. NPC low-resolution deltas are
-     * relative to this scene-local tile, not implicitly to the local player. */
-    int npc_update_origin_x;
-    int npc_update_origin_z;
-    int npc_update_origin_valid;
+     * relative to this scene-local tile, not implicitly to the local player.
+     * See game/rs_npc_update_origin.h. */
+    struct RS_NpcUpdateOrigin npc_update_origin;
     /**
      * RUNCLIENTSCRIPT payloads held until the server tick that pushed them has
      * been applied in full.
      *
      * A pushed script repaints from client state that LATER packets of the same
      * tick are about to change, and this pipeline applies one packet at a time
-     * with a frame rendered between them (see `app_logic_tick`). Running the
+     * with a frame rendered between them (see `app_turn_tick`). Running the
      * script where it arrives therefore paints a half-applied tick and shows it:
      * the price checker's `ge_pricechecker_prices` lands before the
      * UPDATE_INV_PARTIAL that removes the item, so the removed item stays drawn
@@ -1006,122 +1569,151 @@ struct App
      * The reference has the same arrival order and no such artifact, because it
      * decodes a whole tick's packets in one cycle and only then draws.
      * SERVER_TICK_END is that fence on the wire, so the scripts are drained
-     * there; `app_flush_pending_clientscripts` is also called when the pipeline
+     * there; `App_FlushPendingClientScripts` is also called when the pipeline
      * runs dry, which is what carries revisions that send no fence (lc254).
      *
      * The payload is a flat POD, so entries are held by value. Overflow runs
      * the script immediately rather than dropping it — degrading to the old
      * ordering is a cosmetic bug, losing a script is not.
-     */
-    struct PktRunClientScript pending_clientscripts[APP_PENDING_CLIENTSCRIPT_MAX];
-    int pending_clientscript_count;
-    /**
-     * Has this connection ever sent SERVER_TICK_END?
      *
-     * The pipeline pops a packet only when it runs dry, and a tick's packets do
-     * not all arrive in one read — so "nothing left to apply" happens *inside* a
-     * tick as often as at its end, and treating it as the fence flushes early
-     * and reproduces exactly the artifact the fence exists to remove. Where a
-     * real fence exists it is therefore the only one used; the dry-pipeline
-     * fallback is for revisions that send none (lc254).
-     */
-    int server_tick_fence_seen;
-    /** A fenced server tick has started applying but SERVER_TICK_END has not
-     * yet executed.  The live tree may contain only part of that tick, so the
-     * renderer retains the preceding committed frame while this is set. */
-    int server_tick_open;
-    int server_tick_open_cycle;
-    /** Logic cycle the oldest held script has been waiting since, so a fence
-     *  that never arrives (a tick cut short by a disconnect) cannot strand it. */
-    int pending_clientscript_cycle;
-    /** Set by App_RunOnce once the stable-tree gate has been crossed and the
-     *  current host input frame has reached interaction. */
-    int input_frame_consumed;
-    /**
-     * Zone sub-packets that arrived while the world was still async-loading.
+     * The hold must never reorder a script against an interface MOUNT change.
+     * The reference runs a RUNCLIENTSCRIPT inline, in wire order (rev-184
+     * deob: the packet handler builds the ScriptEvent and calls runScript
+     * before it reads the next packet), so a script the server sent before an
+     * IF_CLOSESUB runs while its interface is still up. Held past the close
+     * here, its first `cc_find` on the closed group auto-loaded that group
+     * back (rs_cs2_yield_if_group_missing) and the interface the server closed
+     * stayed in the tree -- `t.ui.await_close` timed out on Scrambled!'s last
+     * jigsaw piece (b72). So `app_pump_net_packets` releases the held scripts
+     * onto the packet pipeline AHEAD of any packet whose row in the packet
+     * kinds flushes (`gameproto_packet_flushes_held_scripts`, net/rev/
+     * revpacket.c): a mount change runs after them, against every packet of
+     * the tick before them. A component property write (IF_SETTEXT,
+     * IF_SETHIDE, ...) releases them too, so a script and a packet
+     * writing the same component keep wire order (Jagex's journal reset before
+     * its rows, RSProx index 4400 [2130]). Inventory and varp writes do not
+     * release them -- that is the price checker case above, which the hold
+     * exists for.
      *
-     * The reference cannot receive one mid-build — its scene build runs
-     * synchronously inside the packet loop, so every zone update processes
-     * after the build it follows. Our REBUILD is an async task, and dropping
-     * what arrives in that window diverges: the Inferno's flank walls and
-     * rubble land two ticks after REBUILD_REGION and vanished whenever the
-     * load was still in flight (docs/ORANGE_WEDGE.md §17). Each entry keeps
-     * the zone base and header plane AS OF ARRIVAL. Revision 239's header can
-     * target a plane other than the player, so resolving it at replay time
-     * would overwrite locs in the wrong plane. Replayed in arrival order once
-     * load_complete flips.
+     * The queue itself is game/rs_clientscript_queue.h, including the backstop
+     * cycle a fence that never arrives is measured against.
      */
-    struct AppPendingZonePkt
-    {
-        struct PktZoneSubPacket pkt;
-        int base_x; /* app->zone_base_* as of arrival */
-        int base_z;
-        int level; /* zone header plane as of arrival */
-    } pending_zone[256];
-    int pending_zone_count;
+    struct RS_ClientScriptQueue pending_clientscripts;
+    /**
+     * The server tick fence: has this connection sent SERVER_TICK_END, is a
+     * tick half applied (the renderer keeps the preceding committed frame
+     * while it is), was it opened on varps alone, and
+     * how many ticks have executed, in wire order -- at SERVER_TICK_END, or at
+     * PLAYER_INFO on a revision that sends no fence. A loc change stamped with
+     * an earlier tick than the packet reading it is one the rev-239 client has
+     * already built (it builds a pending spawn in the client cycle that read
+     * it, right after the packet loop), however long this client's lane has
+     * held it. See game/rs_server_tick.h.
+     */
+    struct RS_ServerTick server_tick;
+    /**
+     * Who has taken a part of this frame's input (input/torirs_input_claims.h):
+     *
+     *   keys     a revconfig hotkey binding, or a map editor chord, acted on
+     *            the OSRS key. Debug world hotkeys share the digit row with
+     *            the rev-254 tab bindings, so they check this and stand down
+     *            rather than firing both.
+     *   frame    taken by App_RunOnce once the stable-tree gate has been
+     *            crossed and the current host input frame has reached
+     *            interaction, and by every chrome or camera gesture that acts
+     *            on it; App_InputFrameConsumed reads it.
+     *   pointer  this frame's pointer is over chrome drawn in this canvas (a
+     *            developer panel, or the plugin window under the buffer
+     *            executor), so the game sees none of it. Latched once per
+     *            frame after the chrome ticks; see app_chrome_wants_pointer,
+     *            which is also what computes it.
+     */
+    struct ToriRS_InputClaims input_claims;
+    /**
+     * The zone base for follows-mode zone packets: the south-west tile (scene
+     * tiles) and plane the latest UPDATE_ZONE_* header named, which the
+     * sub-packets after it address. A revision-239 header can name a plane
+     * other than the local player's.
+     *
+     * A zone sub-packet for a view that is not built yet (a boat whose
+     * REBUILD_WORLDENTITY has not landed, a replay's scene still loading) is
+     * not held here: it is a continuation that wants THAT view, carrying the
+     * base, plane and view as of its arrival (App_ZoneHeldContinuation,
+     * app/app_tasks_locs.c), applied in arrival order once the view is built.
+     */
+    struct App_ZoneBase zone_base;
     /** Last REBUILD_NORMAL centre zone (deob field1192/field474 /
-     * Client-TS mapBuildCenterZoneX/Z). -1 until the first rebuild. Same-zone
-     * packets early-out when the world is already active. */
-    int rebuild_zone_x;
-    int rebuild_zone_z;
+     * Client-TS mapBuildCenterZoneX/Z), -1 until the first rebuild; same-zone
+     * packets early-out when the world is already active. And the root
+     * scene's dynamic-rebuild template grid, KEPT: the world load consumes it
+     * and the packet's copy is freed, but it is the only thing a client is
+     * told about an instance's layout (the CoX helper's room list is read from
+     * it). See game/rs_rebuild_region.h. */
+    struct RS_RebuildRegion rebuild_region;
+
+    /**
+     * The rebuild of the root scene in progress, if any. It has no deadline in any run
+     * (app_world_job.c NO DEADLINE). While it is pending the old scene stays drawn and
+     * the packet pump goes on popping: what lands on the old scene is placed through
+     * the translating scene frame, and what cannot waits for the commit
+     * (`rebuild_window`). @see App_WorldJobPending.
+     */
+    struct AppWorldJob world_job;
+    struct AppRebuildWindow rebuild_window;
+    /** The world stream of each view that wants a world or has one, by view id
+     *  (app/app_world_stream.h); NULL: it has none, and wants none. */
+    struct AppWorldStreams
+    {
+        struct AppWorldStream* view[WORLDVIEW_MAX];
+        /* Windows ever put on the sealed tasks' shelf: a key is given once. */
+        uint64_t windows;
+    } world_streams;
+    /**
+     * A LOCAL world load (offline, the map editor's opens and edits, the
+     * reload hotkey): its gather a job on later_queue -- CPU-heavy
+     * work, by the frame contract -- and its build and finish the frame's,
+     * at the load-queue pump's place near the top of App_RunOnce
+     * (app_world_load.c). NULL until the first local load.
+     */
+    struct AppWorldLocalLoad* world_local;
+    /**
+     * TORIRS_REBUILD_TIMING: the main-thread work of every frame from the one
+     * a REBUILD started in to the one it finished in, either mode -- the
+     * number the background mode exists to move (App_NoteFrameTime).
+     * engine/world_builder/rebuild_frame_stats.h.
+     */
+    struct RebuildFrameStats rebuild_frames;
 
     /* ---- interaction state (Part 6) ---- */
-    /** "Use <item> with ..." selection (reference objSelected). */
-    struct
-    {
-        int active;
-        int obj_id;
-        int slot;
-        int component_id;
-        char name[40];
-    } objsel;
-    /** "Cast <spell> on ..." selection (reference targetMode/targetComId/
-     * targetMask/targetOp): armed by clicking a BUTTON_TARGET spell, consumed
-     * by the next click on a valid target kind. */
-    struct
-    {
-        int active;
-        int component_id;
-        int mask;
-        char op[64];
-    } targetsel;
-    /** Frames since the last input command (IDLE_TIMER). */
-    long idle_frames;
-    int idle_timer_sent;
+    /** "Use <item> with ..." and "Cast <spell> on ..." selections: armed by
+     * a Use row or a BUTTON_TARGET spell, consumed by the next click on a
+     * valid target kind. */
+    struct UITargetSelect target_select;
 
     /** Inventory slot press/drag (reference objDrag* state machine): a left
      * press on a filled slot ARMS this — the generic node drag is suppressed
      * while armed, the armed slot renders trans-128 at the mouse delta, and
-     * release routes to swap + INV_BUTTOND (real drag: moved >5px AND held
-     * >= 5 cycles) or to the default menu row (short click).
-     * drag_com_id -1 = not armed. CS1 release: optimistic swap + classic
-     * INV_BUTTOND. CS2 release: onDragComplete + dual-endpoint IfButtonD,
-     * no local item mutation (rev-230 deob). */
-    int inv_drag_com_id;
-    int inv_drag_can_drag; /* armed cell's IF_SETEVENTS drag-depth != 0 */
-    int inv_drag_from_slot;
-    int inv_drag_source_id; /* inv container source id */
-    int inv_drag_cycles;
-    int inv_drag_grab_x; /* mouse at arm time (reference objGrabX/Y) */
-    int inv_drag_grab_y;
-    int inv_drag_threshold; /* moved past dead zone since arm (objGrabThreshold) */
-    int inv_drag_dead_zone; /* px; from widget, else 5 */
-    int inv_drag_dead_time; /* cycles; from widget, else 5 */
-    int inv_drag_dx;        /* emit offset for the armed slot (deadzoned) */
-    int inv_drag_dy;
+     * release routes to swap + INV_BUTTOND (real drag: past the dead zone AND
+     * held past the dead time) or to the default menu row (short click).
+     * CS1 release: optimistic swap + classic INV_BUTTOND. CS2 release:
+     * onDragComplete + dual-endpoint IfButtonD, no local item mutation
+     * (rev-230 deob). The gates themselves are ui/inv_drag.h; what stays here
+     * is the tree/container reach the module deliberately does not have. */
+    struct UIInvDrag inv_drag;
 
-    /** Re-entrancy guard for optimistic modal close (rev-230 field267): while
-     *  locally unmounting type-0/3 subs, nested if_close must not re-enter. */
-    int closing_modals;
+    /** Client scaling state and whether the lane's window mode has been
+     *  restated (App_SyncNativeWindowMode). @see ui/canvas_scale.h. */
+    struct UICanvasScale client_scale;
+
+    /** Whether the on-screen keyboard should be up and whether the platform
+     *  must be told: the scripts' and plugins' requests, what was last pushed,
+     *  and the keyboard inset (what the layout subtracts for every row whose
+     *  profile declared `safe_area=os:bottom` -- the login box, on the
+     *  profiles that say so). Drained by the shell, which is the only thing
+     *  here with a platform to raise one on. @see App_TakeTextInputChange and
+     *  platform/text_input_gate.h. */
+    struct TextInputGate text_input_gate;
 };
-
-/** Smallest client canvas. The reference's resizable mode will not go below the
- *  fixed frame either, and the reason is structural rather than cosmetic: every
- *  rev-230 gameframe child is authored as an inset off 765x503 (toplevel_resize
- *  computes `max(0, width - inset)` throughout), so a smaller canvas produces
- *  zero-sized viewports, not a smaller frame. */
-#define APP_CANVAS_MIN_W 765
-#define APP_CANVAS_MIN_H 503
 
 /**
  * Set the client canvas size — THE setter, and the only place the three copies
@@ -1143,11 +1735,124 @@ struct App
  * that merely moves with a recentered mount does not receive onResize. Returns
  * 1 if the canvas changed, 0 if it was already current.
  */
+/**
+ * Raise the cache's NPC_ADD client trigger for a freshly synced npc.
+ *
+ * Called from the entity-sync path rather than from the spawn helper, because
+ * the npc's `server_slot` -- the uid every context op and every scripted
+ * overlay keys on -- is written after the helper returns. See
+ * game/rs_client_trigger.h.
+ */
+void
+App_ClientTriggerNpcAdd(struct App* app, int npc_pool_index);
+
 int
 App_SetCanvasSize(
     struct App* app,
     int width,
     int height);
+
+/**
+ * Set the chrome scale in quarters of a device pixel per ToriRSChrome pixel,
+ * 4..12 (6 is 1.5x), fractions included.
+ *
+ * One call, because the things it touches must never disagree: the
+ * overlay's LAYOUT (both chrome models, ToriRSChrome_SetScaleQ, which measure
+ * against the quarter metrics), the scene FONTS and SKIN the renderer draws
+ * those rows with (UITreeSceneBridge_SetChromeScaleQ registers the bake's
+ * atlases and images at q), the tree components that name the fonts, and the
+ * step the parchment tiles by. Set some and not the others and the chrome
+ * lays out at one size and paints at another -- which reads as a broken font
+ * rather than as a missed call.
+ *
+ * The caller is whoever knows the display: main/main_canvas.c's MainCanvas_ChromeScaleQ,
+ * from the display's density, a pin or the editor's View row.
+ * @return 1 if the scale changed.
+ */
+int
+App_SetChromeScaleQ(struct App* app, int q);
+
+/**
+ * The percent the chrome's display scale must be divided by because the
+ * chrome is drawn INTO the canvas: the canvas's layout percent (drawable
+ * pixels per canvas pixel; 200 for a game lane on a 2x display) while the
+ * plugin window draws in the canvas (the BUFFER presentation with no surface),
+ * else 100 -- a page on a surface (the SDL strip, a pop-out) or in a DOM is in
+ * device pixels, and the map editor's canvas states its own chrome scale.
+ */
+int
+App_ChromeCanvasPercent(struct App const* app);
+
+/** App_SetChromeScaleQ(app, 4 * scale), for an integer scale 1..3. */
+int
+App_SetChromeScale(struct App* app, int scale);
+
+/**
+ * Text rendering, App_SetChromeScaleQ's sibling: 0 = bitmap at whole scales
+ * (the baked tiers at 1x, 2x, 3x; the vector face between), 1 = smooth always
+ * (the vector face at every scale). Sets both chrome models' mode
+ * (ToriRSChromeBake_SetTextSmooth) and the bridge's
+ * (UITreeSceneBridge_SetChromeTextSmooth), then re-resolves the overlay's
+ * font ids, so the native renderer draws the atlas the mode names. Nothing
+ * moves when the mode did not. @return 1 if it changed.
+ */
+int
+App_SetChromeTextSmooth(struct App* app, int smooth);
+
+/**
+ * Choose which of the interfaces' two booleans the chrome's checkboxes wear:
+ * enum ToriRSChromeCheckStyle.
+ *
+ * One call for the same reason SetChromeScale is one: the developer overlay
+ * and the plugin window are two instances of one model, and a client whose two
+ * panels disagree about what a checkbox looks like is a client with a bug
+ * nobody can point at. Whatever executor the plugin window is bound to hears
+ * about it through the seam (TORIRS_CHROME_CMD_CHECK_STYLE) on the next sync,
+ * so a native window changes with the in-canvas one.
+ *
+ * @return 1 if the style changed.
+ */
+int
+App_SetChromeCheckStyle(struct App* app, int style);
+
+/** enum ToriRSChromeCheckStyle, as App_SetChromeCheckStyle left it. */
+int
+App_ChromeCheckStyle(struct App const* app);
+
+/**
+ * Give the plugin window a presentation to use.
+ *
+ * The shell chooses, because choosing needs the platform handle and the App is
+ * deliberately platform-free -- App_Render is handed a pixel buffer rather than
+ * a window for the same reason. What arrives here is a vtable, NOT a started
+ * executor: it is brought up the first time the plugin window is opened, so a
+ * session that never opens it never opens a second OS window either.
+ *
+ * Optional. Without it the plugin window uses the internal in-canvas
+ * presenter, the fallback on lanes without a web executor.
+ */
+/**
+ * Hand the App the bus it sends platform requests on. main.c owns the bus and
+ * drains it every frame into PlatformWindow_* calls; the App only pushes.
+ */
+void
+App_SetPlatformBus(struct App* app, struct ToriRS_CmdBus* bus);
+
+/**
+ * Where a system that is not a plugin puts a button, a toggle or a view on the
+ * plugin chrome (ui/torirs_chrome_items.h). NULL where no rail can show one:
+ * plugins off, or a presentation older than the chrome protocol.
+ */
+struct ToriRSChromeItems*
+App_ChromeItems(struct App* app);
+
+void
+App_SetPluginChromeExec(
+    struct App* app, struct ToriRSChromeExec const* exec, int kind, int explicit_choice);
+
+/** Device pixels per chrome pixel. */
+int
+App_ChromeScale(struct App const* app);
 
 /**
  * Width of the right-docked chrome strip (popout launcher / open panel) after
@@ -1159,6 +1864,14 @@ App_SetCanvasSize(
  * Script 5355 carves this strip out of the canvas. In fixed mode the classic
  * frame is authored for APP_CANVAS_MIN_W, so the shell must grow the canvas by
  * this amount (see App_SyncFixedChromeInset) or the strip covers the stone edge.
+ *
+ * Measured from a SETTLED frame only (App_FrameSettled); while one is not, the
+ * answer is the last published frame's. A tree mid-script has the authored
+ * geometry its scripts have not yet rewritten: toplevel_display:popout is
+ * authored 300 wide and script 5355 narrows it to 42, and with that script
+ * parked on a config read the strip measured 300 -- the window grew to the
+ * display, the layout was lowered to 92%, and neither came back when the
+ * script ran.
  */
 int
 App_MeasureRightChromeStripWidth(struct App const* app);
@@ -1166,10 +1879,46 @@ App_MeasureRightChromeStripWidth(struct App const* app);
 /**
  * Fixed-mode canvas width that keeps the classic frame at APP_CANVAS_MIN_W and
  * parks the chrome strip outside it: MIN_W + measured strip. Resizable callers
- * should not use this — they carve from whatever window size they already have.
+ * want App_CanvasFloorWidth instead — they carve from whatever window size
+ * they already have, down to that floor and no further.
  */
+/** The revision's fixed frame, in canvas pixels ([frame] canvas_w /
+ *  canvas_h; 765x503 unless a profile states otherwise -- 225's is 789x532). */
+int
+App_FrameCanvasWidth(struct App const* app);
+int
+App_FrameCanvasHeight(struct App const* app);
+
 int
 App_FixedCanvasWidth(struct App const* app);
+
+/**
+ * The window size fixed mode snaps to: the fixed canvas scaled by "Interface
+ * scaling" (device option 27), rounded down to a whole multiple in integer
+ * stretch mode. The canvas cannot move -- App_SetCanvasSize floors it at the
+ * classic frame -- so the window grows and the present stretches the same
+ * pixels into it.
+ */
+int
+App_FixedWindowWidth(struct App const* app);
+
+int
+App_FixedWindowHeight(struct App const* app);
+
+/**
+ * The narrowest canvas the frame now on screen can be laid out in: the FRAME's
+ * floor (a plugin layout's when one holds the frame, the revconfig gameframe's
+ * APP_CANVAS_MIN_W otherwise) PLUS the right-docked chrome strip.
+ *
+ * The strip is not part of any frame's area — both resizable toplevels lay
+ * their own children out beside interface 728's 42-column rail, and a layout
+ * plugin is handed the canvas less that same rail as its build area — so a
+ * canvas of exactly the frame's floor leaves the frame 42 columns short of it,
+ * which is what puts a 519-wide chatbox under a 249-wide sidebar at the
+ * 765x503 preset.
+ */
+int
+App_CanvasFloorWidth(struct App const* app);
 
 /**
  * When window_mode is fixed, grow/shrink the canvas to App_FixedCanvasWidth so
@@ -1181,6 +1930,153 @@ int
 App_SyncFixedChromeInset(struct App* app);
 
 /**
+ * The smallest game area, in drawable pixels, a resizable window should have:
+ * the frame and the strip at the chosen interface scale. Returns 0 when not
+ * resizable. The shell grows a window below it and makes it the window's
+ * minimum, both capped at the display (App has no platform).
+ *
+ * Where the display cannot hold it, App_ApplyWindowLayout lowers the scale
+ * rather than hand the frame a buffer smaller than itself.
+ */
+int
+App_ResizableWindowFloor(
+    struct App const* app,
+    int* out_w,
+    int* out_h);
+
+/**
+ * Apply a pending client-scaling change -- interface scale (27), stretch mode
+ * (30), pixel limit (31) or its policy (32) -- to a resizable canvas. Returns 1
+ * if the canvas changed.
+ *
+ * The interface scale is realised as a *smaller canvas*, not as a second
+ * coordinate space: the UI tree lays out at window/scale and the present blows
+ * that up to the window. 200% therefore means "half as many layout pixels
+ * across, each twice the size", which makes every interface element twice as
+ * big without a single widget knowing about it. A CPU renderer also rasterises
+ * at that size; a GPU one rasterises at the render size ClientScale_Present
+ * chose, up to the pixel limit.
+ *
+ * Resizable only. Fixed mode's canvas is pinned to the classic frame, so the
+ * shell applies the scale to the window it snaps to instead
+ * (App_FixedWindowWidth/Height) and consumes the flag there.
+ */
+int
+App_SyncClientScale(struct App* app);
+
+/**
+ * The resizable canvas for a game area of `window_w` x `window_h` output
+ * pixels under the current settings, applied through App_SetCanvasSize (and so
+ * its floor). Records the window and the layout. Returns 1 if the canvas
+ * changed.
+ */
+int
+App_ApplyWindowLayout(
+    struct App* app,
+    int window_w,
+    int window_h);
+
+/**
+ * The device's safe area changed (TORIRS_CMD_SAFE_AREA): record it for the
+ * SAFEAREA_GET* opcodes and give every onResize listener the layout pass a
+ * resize would, since the mobile toplevel's dodger (script 4731) and the
+ * gameframe's own resize script are what read it. Returns 1 if it changed.
+ */
+int
+App_SetSafeArea(
+    struct App* app,
+    struct ToriRS_CmdSafeArea const* area);
+
+/**
+ * The session this client is playing, as the next run of it would ask for it
+ * back: the name it was dialled with and its resume token
+ * (app_session_resume_token), which a boot passes as `--user` / `--resume` to
+ * reconnect with GAMERECONNECT instead of logging in. 1 only while in the game
+ * on a revision with seed reconnect; 0 otherwise (and both outputs "").
+ * For a host that starts the client over in place (Android's renderer
+ * restart), as a reloaded page does (src/web/torirs_host.js).
+ */
+int
+App_SessionResume(
+    struct App const* app,
+    char* out_user,
+    int user_size,
+    char* out_token,
+    int token_size);
+
+/** The smallest canvas height the frame now on screen can be laid out in: the
+ *  classic frame's, or a plugin layout's own. @see App_CanvasFloorWidth. */
+int
+App_CanvasFloorHeight(struct App const* app);
+
+/** The HighDPI mode in force: the store's choice, with "automatic" resolved
+ *  to the lane's own (App_SetHighDpiAuto). */
+enum ClientScaleHighDpi
+App_HighDpiMode(struct App const* app);
+
+/** The display density the platform last reported, as a percent; 100 before
+ *  any report. */
+int
+App_DisplayDensityPercent(struct App const* app);
+
+/**
+ * The shell's report of the display the window is on: drawable pixels per
+ * window point, as a percent (200 on a Retina display). Re-lays out a
+ * resizable canvas when it changes, which is how a window dragged between a
+ * 1x and a 2x monitor keeps its HighDPI mode's size.
+ */
+void
+App_SetDisplayDensity(
+    struct App* app,
+    int density_percent);
+
+/**
+ * What HighDPI "automatic" (device option 34 = 0) resolves to on this lane.
+ * The shell states it at boot from the manifest's `[ui:boot] hidpi=`: a lane
+ * authored at window points (hidpi=0) keeps rendering at points, every other
+ * lane at device pixels. A stored choice other than automatic overrides it.
+ */
+void
+App_SetHighDpiAuto(
+    struct App* app,
+    enum ClientScaleHighDpi mode);
+
+/** The client-scaling settings the store holds now, with the output filter's
+ *  "same as the interface filter" and HighDPI's "automatic" already resolved. */
+void
+App_ClientScaleSettings(
+    struct App const* app,
+    struct ClientScaleSettings* out);
+
+/** Record what the shell presented with, for the settings page's readout. */
+void
+App_SetClientScalePresent(
+    struct App* app,
+    struct ClientScalePresent const* present);
+
+struct UICanvasScale const*
+App_ClientScale(struct App const* app);
+
+/**
+ * Restate the lane's own window mode: FIXED on a CS1 lane, whose baked frame
+ * has no resizable layout, and the lane default elsewhere.
+ *
+ * Raised through the SAME pending-window-mode flag a clientscript's
+ * setwindowmode raises, deliberately: fixed versus resizable is a statement
+ * about the WINDOW, and there is already one drain in the shell that makes it.
+ */
+void
+App_SyncNativeWindowMode(struct App* app);
+
+/**
+ * Once per frame: bind the cache gameframe's roles and publish widget changes
+ * to the plugins, and restate the lane's window mode once the host has
+ * started. A no-op when there is no plugin host.
+ */
+void
+App_PluginLayoutTick(struct App* app);
+
+/**
  * Take a pending SETWINDOWMODE, if a clientscript issued one since the last
  * call. Writes the new mode (enum CS2VM_WindowMode) to *out_mode and returns 1;
  * returns 0 when nothing changed.
@@ -1188,9 +2084,67 @@ App_SyncFixedChromeInset(struct App* app);
  * The App deliberately does not act on it: fixed vs resizable is a statement
  * about the *window*, and the App has no platform. The shell drains this and
  * decides — which for this client is "stop tracking the window and go back to
- * the fixed canvas", or "start tracking it". Same split as
- * RS_CS2Host.close_modal_requested.
+ * the fixed canvas", or "start tracking it".
  */
+/**
+ * Drain a plugin's request to show or hide the on-screen keyboard.
+ *
+ * The same split as App_TakeWindowModeChange, and for the same reason: raising
+ * a keyboard is a statement about the PLATFORM, the App has none to make it
+ * with, and there is already one drain in the shell that turns statements like
+ * this into SDL calls. @return 1 when a request was pending.
+ */
+int
+App_TakeTextInputChange(struct App* app, int* out_on);
+
+/**
+ * Keep the field being typed into above the soft keyboard: while the platform
+ * reports a keyboard inset and the client wants text, the whole interface is
+ * lifted (UITree_LayoutPanY) by exactly as much as the field -- the login
+ * form's focused field, or the text a script last drew a caret into -- needs
+ * to clear it, and dropped back when the keyboard goes. A rule of the client,
+ * not of any ComponentPack: no profile has to opt in. Called once a frame;
+ * @return 1 when the pan changed.
+ */
+int
+App_KeyboardPanUpdate(struct App* app);
+
+/**
+ * The login form as a password manager needs it (platform_credential_form.h):
+ * 1 and `out` filled when it changed since the last take. Polled per frame,
+ * like App_TakeTextInputChange, because many paths move the form.
+ */
+int
+App_TakeCredentialForm(
+    struct App* app,
+    struct PlatformCredentialForm* out);
+
+/** The page's input for `field` (0 username, 1 password) now says `text`:
+ *  typed there, or filled by the browser. Ignored off the credential form. */
+void
+App_CredentialInput(
+    struct App* app,
+    int field,
+    char const* text);
+
+/** The page's input for `field` took the focus: the caret follows it. */
+void
+App_CredentialFocus(
+    struct App* app,
+    int field);
+
+/** The page's form was submitted (Enter in either input): the Login button. */
+void
+App_CredentialSubmit(struct App* app);
+
+/**
+ * A url a clientscript asked the client to open (openurl, 3113), copied into
+ * `out` and cleared. The same split as App_TakeTextInputChange: opening a
+ * browser is the platform's to do. @return 1 when a url was pending.
+ */
+int
+App_TakeOpenUrl(struct App* app, char* out, int cap);
+
 int
 App_TakeWindowModeChange(
     struct App* app,
@@ -1240,9 +2194,146 @@ App_Init(
     struct App* app,
     struct AppConfig const* cfg);
 
+/**
+ * Does a side-app answer every action the launch configuration names?
+ *
+ * Prints `bootmanifest: [action:<source>] has unknown target '<name>'` for
+ * each declared action no side-app registered (and a line for a binding no
+ * declaration names), and answers 0; the host then refuses to boot, as the
+ * manifest load refused it before the names moved to the side-apps. After
+ * App_Init, which registers them.
+ */
+int
+App_ToolsBindingsResolved(struct App const* app);
+
+/**
+ * Make the one world view App_Init starts with (WorldViews_Init), its menu
+ * pointer at the menu `interact` keeps. Touches nothing else, so App_Init
+ * calls it right after the memset and a test that builds a struct App by hand
+ * calls it the same way before reaching anything that reads a view.
+ */
+static inline void
+App_WorldViewsInit(struct App* app)
+{
+    assert(app);
+    WorldViews_Init(&app->world_views, &app->interact.minimenu);
+}
+
+/** The view a script's verbs act through (views[0], always). */
+static inline struct App_WorldView*
+App_RunnerView(struct App* app)
+{
+    assert(app);
+    return WorldViews_Runner(&app->world_views);
+}
+
+/** The view the presented frame draws: the PlayerClient view while a script
+ *  is attached, otherwise the only one. */
+static inline struct App_WorldView*
+App_PresentedView(struct App* app)
+{
+    assert(app);
+    return WorldViews_Presented(&app->world_views);
+}
+
+/** The runner camera split (struct App_ViewSplit), app_render.c.
+ *
+ *  Attach makes views[1] a copy of views[0] (no jump), gives it its own menu,
+ *  and hands the driver its own input bus. It answers 1 when two views are
+ *  live afterwards, 0 when the client presents nothing or its lane cannot
+ *  carry the second view; `out_reason` (when non-NULL) then says which. A
+ *  second attach is a no-op answering 1. */
+int
+App_ViewAttachPlayerClient(
+    struct App* app,
+    char const** out_reason);
+
+/** Detach: views[0] takes the watcher's camera, pointer and menu (what is on
+ *  screen stays on screen; nothing the runner did is copied), views[1] and the
+ *  runner's buffers are freed. A detach with nothing attached is a no-op. */
+void
+App_ViewDetachPlayerClient(struct App* app);
+
+/** FRAME LOCK (GameClock_FrameLocked): every frame pays exactly k logic
+ *  cycles (TORIRS_LOGIC_CYCLES_PER_FRAME, default 1) instead of what the wall
+ *  clock owes, and the game clock's source is CYCLES (clock/game_clock.h). A
+ *  bounded run (TORIRS_MAX_FRAMES) and the unlocked clock are locked from
+ *  boot; a client that hosts a party (api.drive.party_host) engages it there
+ *  (App_FrameLockEngage), because a party plays in lock step. Never released
+ *  but by a replay's unlock. */
+int
+App_FrameLocked(struct App const* app);
+
+/** A party host's frame lock (GAME_CLOCK_LOCK_PARTY): never released. */
+void
+App_FrameLockEngage(struct App* app);
+
+/** Swap which view the input stage acts through: 1 = the PlayerClient view
+ *  (its menu is moved into interact.minimenu, the storage the UI step
+ *  drives), 0 = back to the runner's. Only while attached. */
+void
+App_ViewSplitBindPlayerClient(
+    struct App* app,
+    int bind);
+
+/** The Interact switch. */
+void
+App_ViewSetInteract(
+    struct App* app,
+    int interact);
+
+/** Read the watcher actions after `after_serial` into `out` (oldest first);
+ *  answers how many were written. */
+int
+App_ViewWatcherActions(
+    struct App const* app,
+    uint32_t after_serial,
+    struct App_ViewSplitWatcherAction* out,
+    int capacity);
+
+/** The host: route one physical input command while attached (main.c's drain
+ *  hands every input command of its bus here when the split is attached).
+ *  Answers 1 when the command was an input command (consumed or forwarded),
+ *  0 for any other command (the caller dispatches it). */
+int
+App_ViewSplitPhysicalCommand(
+    struct App* app,
+    struct ToriRS_CmdHeader const* header,
+    uint8_t const* payload,
+    struct LibToriRS_Input* game_input);
+
+/** The host: drain the runner's bus into the game input (after the physical
+ *  bus), noting the runner's pointer and gesture. */
+void
+App_ViewSplitDrainRunner(
+    struct App* app,
+    struct LibToriRS_Input* game_input);
+
+/** The host, once per loop iteration while attached, before the presented
+ *  draw: `committed` is App_RunOnce's answer. Picks the owed offscreen
+ *  runner frame (BEFORE the presented one) and ages the runner's pickset. */
+void
+App_ViewSplitBeforePresent(
+    struct App* app,
+    int committed);
+
+/** Draw the offscreen runner frame now into `pixels` (layout sized), without
+ *  a pick. The CONTRACT: no frame end, no load-event drain, no
+ *  animation accumulation beyond the pose cache, its own painter buffer, no
+ *  rand(), not counted as a drawn frame. */
+void
+App_ViewSplitDrawRunner(
+    struct App* app,
+    int* pixels);
+
 /** Tear down in strict reverse of App_Init. */
 void
 App_Shutdown(struct App* app);
+
+/** Whether this run talks to a server at all: a network handle exists and was
+ *  enabled by App_Init (ToriRS_Network_Enabled). */
+int
+App_NetEnabled(struct App const* app);
 
 /** Forget everything that belonged to the session that just ended: tracked
  * entities and the per-account UI state the reference resets alongside them.
@@ -1251,12 +2342,86 @@ App_Shutdown(struct App* app);
 void
 App_NetSessionReset(struct App* app);
 
+/** SET/RESET_INTERACTION_MODE state back to the reference's boot value (1/1,
+ *  no view set): App_Init and every session end. */
+void
+App_InteractionModesReset(struct App* app);
+
+/** SEND_PING_REPLY with the ping's two values and this client's frame rate. */
+void
+App_SendPingReply(
+    struct App* app,
+    int value1,
+    int value2);
+
+/**
+ * End the session on purpose and go back to the login screen.
+ *
+ * The reference's `logout` (Client-TS Client.ts:2699): close the socket, forget
+ * the world, and put the title screen back up with the credential fields
+ * cleared. Distinct from the connection-lost path in every way that matters --
+ * nothing is being re-established, so the reconnect watch is disarmed rather
+ * than armed.
+ *
+ * This is the ENDING, not the request. The logout button does not reach it:
+ * the button sends its IF_BUTTON and arms the wait in App::session_end, and what
+ * calls this is the server's answer -- the LOGOUT packet, or the socket it
+ * closes instead. The two ways in are that answer and a click with no session
+ * to answer it (an offline profile, or a connection already gone). A wait
+ * with no answer is not one: it lasts until the server ends the session.
+ *
+ * A profile that declares no [layout:title] has no login screen to return to;
+ * the session still ends, and the client stays on the gameframe it booted into.
+ */
+void
+App_Logout(struct App* app);
+
 /** Select world submission after renderer initialization. A software fallback
  * must always restore TORIRS_WORLD_PAINTER. */
 void
 App_SetWorldRenderMode(
     struct App* app,
     enum ToriRS_WorldRenderMode mode);
+
+/**
+ * Tell the app the renderer animates water/lava textures in its own shader
+ * (GLES2, GL3, D3D9), so ToriDraw_TextureMapAnimate need not scroll the
+ * texels on the CPU each cycle. Default false: the software lane needs it.
+ */
+void
+App_SetRendererAnimatesTextures(
+    struct App* app,
+    bool animates);
+
+/** The active renderer draws END_3D's world overlay depth-tested (see
+ *  ToriRS_RenderCommand_End3D). Called after App_SetWorldRenderMode, which
+ *  clears it. */
+void
+App_SetRendererWorldOverlay(
+    struct App* app,
+    bool draws);
+
+/**
+ * Whether the starting renderer draws the world through a depth buffer, and
+ * whether it is Soft3D (RenderMode_WorldTestsDepth). Every renderer start sets
+ * it.
+ */
+void
+App_SetRendererDepth(
+    struct App* app,
+    bool tests_depth,
+    bool is_software);
+
+/**
+ * The "Software (OSRS z-buffer)" renderer: Soft3D draws the world through the
+ * rev-241 client's own depth buffer (ToriPlatform_Renderer_Soft3D_SetRsZBuffer).
+ * The world stays TORIRS_WORLD_PAINTER. Default false; every renderer start
+ * sets it.
+ */
+void
+App_SetSoftwareRsZBuffer(
+    struct App* app,
+    bool rszbuffer);
 
 /** Resolved interface-logic VM (enum AppUiLogic, never DEFAULT): the manifest's
  * explicit choice, or derived from cache_kind (dat1 -> CS1, dat2 -> CS2). The
@@ -1266,17 +2431,60 @@ App_UiLogic(struct App const* app);
 
 /** Begin opening an interface as the tree root (TS WidgetManager
  * .setRootInterface). Fully async: enqueues the boot task and returns —
- * App_RunOnce pumps it and flips app_state to APP_STATE_READY when the tree
+ * App_RunOnce pumps it and flips the phase to APP_STATE_READY when the tree
  * (and initial assets) are built. App_Render draws a loading bar meanwhile. */
 void
 App_OpenRootInterface(
     struct App* app,
     int interface_id);
 
+/**
+ * Does this profile declare a title screen?
+ *
+ * Undeclared means absent, the standing revconfig contract: a profile with no
+ * [layout:title] boots straight into the game, which is what every offline,
+ * bench and map-editor manifest here wants.
+ */
+int
+App_HasTitleScreen(struct App const* app);
+
+/**
+ * Bake the title screen as the tree root and put the session on APP_SCREEN_TITLE.
+ *
+ * Same machinery as App_OpenRootInterface -- clear, rebuild, re-stamp roles --
+ * with the title [layout:] group selected and no root interface to mount,
+ * because no revision ships its login screen as interface data.
+ */
+void
+App_OpenTitleScreen(struct App* app);
+
+/**
+ * The networked boot with a title screen: LOADING FIRST, login after.
+ *
+ * Bakes the gameframe first thing, under the startup loading bar -- that bake
+ * is where the interface packs, media and fonts are actually fetched and
+ * decoded, so it IS the loading the bar narrates -- and swaps to the title
+ * screen the moment it settles (App_RunOnce / App_BootWait), before a single
+ * gameframe frame can render. The post-login rebake then finds every cache
+ * this bake warmed and crosses in a moment, showing only "entering world"
+ * instead of replaying the loading captions after the login screen.
+ */
+void
+App_BootGameframeThenTitle(struct App* app);
+
+/**
+ * Is the current loading phase the post-login kind -- black screen, the
+ * sentence "Loading - please wait.", and NO bar? True during any quiet bake
+ * (post-login rebake, in-game remount) while it is still baking. The boot's
+ * own loading screen, which ran before the title, keeps the bar.
+ */
+int
+App_BootTextOnly(struct App const* app);
+
 /** IF_OPENSUB (rev-230 openSubInterface): mount a cache interface group under a
  *  component slot of the open root. target_uid = packed (parent<<16|child) of
  *  the mount slot; type 0=modal, 1=overlay, 3=tab/sidemodal. Async — enqueued on
- *  the serial exec pipeline so it settles before the next packet is applied. */
+ *  the serial main queue so it settles before the next packet is applied. */
 void
 App_OpenSubInterface(
     struct App* app,
@@ -1290,6 +2498,15 @@ App_CloseSubInterface(
     struct App* app,
     int target_uid);
 
+/** One of the modals a script's if_close closes (deob Statics.method9167):
+ *  unmounted before the next script runs, unlike IF_CLOSESUB, which takes its
+ *  turn among the packets. Behind a mount already queued for the slot it takes
+ *  that turn too. */
+void
+App_CloseModalSub(
+    struct App* app,
+    int target_uid);
+
 /** IF_MOVESUB: move the mounted sub at source_uid onto dest_uid. */
 void
 App_MoveSubInterface(
@@ -1297,17 +2514,57 @@ App_MoveSubInterface(
     int source_uid,
     int dest_uid);
 
-/** RUNCLIENTSCRIPT: run a server-named clientscript with its arguments. Enqueued
- *  on the same serial pipeline as everything else, so a script that seeds state
- *  for an interface (the world map's `worldmap_transmitdata`) settles before the
- *  IF_OPENSUB behind it. */
+/** The two halves of a re-root's mount handling, apart from the tree rebuild
+ *  between them (App_OpenRootInterface runs both). Detach: the tree's mounts
+ *  join the kept records, and a kept record the last re-root did not move
+ *  stays. Return: what is kept in `interface_id`'s own slots is reopened, with
+ *  whatever was open inside it. */
+void
+App_RootMountsDetach(struct App* app);
+
+void
+App_RootMountsReturn(
+    struct App* app,
+    int interface_id);
+
+/** The mounts kept for a top that is not the live root (see
+ *  App.kept_mounts). IF_RESYNC states the whole table, so its handler
+ *  clears these and adds back the mounts whose slot the live top cannot reach. */
+void
+App_KeptMountsClear(struct App* app);
+
+void
+App_KeptMountAdd(
+    struct App* app,
+    int target_uid,
+    int interface_id,
+    int type);
+
+/** Is the newest mount change queued for slot `target_uid` an open (or a
+ *  move) of `interface_id` as `type`? 0 when none is queued for it. */
+int
+App_SlotMountQueued(
+    struct App const* app,
+    int target_uid,
+    int interface_id,
+    int type);
+
+/** RUNCLIENTSCRIPT: run a server-named clientscript with its arguments. Held
+ *  until the tick fence (`pending_clientscripts`), but never past an interface
+ *  open or close behind it: the packet pump releases the held scripts onto the
+ *  serial packet pipeline ahead of any packet that mounts or unmounts an
+ *  interface, so a script that seeds state for an interface (the world map's
+ *  `worldmap_transmitdata`) settles before the IF_OPENSUB behind it, and one
+ *  sent before an IF_CLOSESUB runs while its interface is still mounted. */
 void
 App_RunClientScript(
     struct App* app,
     struct PktRunClientScript const* request);
 
-/** Dispatch every RUNCLIENTSCRIPT held since the last fence, in arrival order.
- *  Called at SERVER_TICK_END and whenever the packet pipeline runs dry — see
+/** Dispatch every RUNCLIENTSCRIPT held since the last fence, in arrival order,
+ *  as scripts posted on the main queue (`app->main_queue`, like every
+ *  script). Called at SERVER_TICK_END, whenever the packet pipeline runs dry,
+ *  and by the packet pump ahead of an interface mount change -- see
  *  `pending_clientscripts` for why they are held at all. */
 void
 App_FlushPendingClientScripts(struct App* app);
@@ -1323,12 +2580,54 @@ App_SendIdkDesign(
     int const kits[RS_IDK_DESIGN_PARTS],
     int const colours[RS_IDK_DESIGN_COLOURS]);
 
+/** The presentation halves of IF_SETTEXT / IF_SETCOLOUR / IF_SETHIDE /
+ *  IF_SETEVENTS, whose store write the packet model has already made
+ *  (game/rs_server_state.c): put the value on the node if it is mounted, log
+ *  it under TORIRS_NET_DEBUG, and redraw. `colour` is RGB888. */
+void
+App_IfTextShow(
+    struct App* app,
+    int com_id,
+    char const* text);
+void
+App_IfColourShow(
+    struct App* app,
+    int com_id,
+    int colour);
+void
+App_IfHideShow(
+    struct App* app,
+    int com_id,
+    int hide);
+void
+App_IfEventsShow(
+    struct App* app,
+    int com_id,
+    int from,
+    int to,
+    int events);
+
+/** Bind the packet model's records (game/rs_server_state.h) to this App's
+ *  modules, for one packet: RS_GameProtoCtx.state. */
+struct RS_ServerState;
+void
+App_ServerStateBind(
+    struct App* app,
+    struct RS_ServerState* out);
+
 /** IF_SETTEXT: persist (reference IfType.list semantics) + apply if mounted. */
 void
 App_IfTextSet(
     struct App* app,
     int com_id,
     char const* text);
+
+/** IF_SETCOLOUR: persist (same reasoning as text/hide) + apply if mounted. */
+void
+App_IfColourSet(
+    struct App* app,
+    int com_id,
+    int colour);
 
 /** IF_SETHIDE: persist (reference IfType.list semantics) + apply if mounted. */
 void
@@ -1337,17 +2636,19 @@ App_IfHideSet(
     int com_id,
     int hide);
 
-/** Drop every IF_SETEVENTS arming. Called on IF_OPENTOP, because that is when
- *  the real client drops it — see the call site in rs_gameproto_exec.c. */
+/** Drop every IF_SETEVENTS arming. Called on IF_RESYNC, which replaces the
+ *  whole table; IF_OPENTOP keeps it (see that case in rs_gameproto_exec.c). */
 void
 App_IfEventsClear(struct App* app);
 
 /**
  * IF_SETEVENTS: mark slots `from`..`to` of a component as accepting input.
  *
- * Persisting WITHIN a root, like App_IfHideSet, because the server enables
- * events before the interface holding the component has mounted. Not across
- * one: `App_IfEventsClear` drops the table on IF_OPENTOP.
+ * Persisting across mounts, like App_IfHideSet, because the server enables
+ * events before the interface holding the component has mounted, and across
+ * an IF_OPENTOP, which the reference never clears them on. Not across an
+ * IF_RESYNC (`App_IfEventsClear`), nor a close of the component's own group
+ * (app_close_slot, RS_ServerState_SlotGroupLeaves).
  */
 void
 App_IfEventsSet(
@@ -1458,9 +2759,10 @@ App_SetInterfaceModelAnim(
 void
 App_BootWait(struct App* app);
 
-/* Entity-sync spawn/apply helpers (assets must already be cached — the
- * PLAYER_INFO / NPC_INFO exec tasks await the loads first). Coordinates are
- * scene-local tiles. Return the World pool index, or -1. */
+/* Entity-sync spawn/apply helpers. The npc's config must be resident (the
+ * NPC_INFO task awaits it: it is required); bodies are not awaited -- the
+ * entity exists at once and draws nothing until its body is resident.
+ * Coordinates are scene-local tiles. Return the World pool index, or -1. */
 int
 App_WorldSpawnSyncedPlayer(
     struct App* app,
@@ -1468,13 +2770,57 @@ App_WorldSpawnSyncedPlayer(
     int scene_z,
     int level);
 
+/** Spawn a synced npc. `npc_id` is the type whose MODEL is drawn -- already
+ * resolved through the multiNpc table -- and `base_npc_id` is the id the wire
+ * sent. They differ only for a multinpc, and the split matters: the reference
+ * builds the entity's size, turn speed, ready animation and walk animations
+ * out of the WIRE's type and transforms only for the body (Client.ts NPC add).
+ * Pass -1 for `base_npc_id` when there is no separate shell. */
 int
 App_WorldSpawnSyncedNpc(
     struct App* app,
     int npc_id,
+    int base_npc_id,
     int scene_x,
     int scene_z,
     int level);
+
+/** Follow NpcType.multiNpc (opcode 106) to the variant that's actually live
+ * under the local player's current varp/varbit state, same rule as a loc
+ * transform table (VarPManager_ResolveTransform). A `multinpc` shell record
+ * carries no model of its own. Returns -1 when the selected entry hides the
+ * NPC, `npc_id` unchanged when it does not name a shell or on a lookup miss.
+ * This synchronous helper only follows already-resident configs; packet and
+ * live-remorph paths use CreateTask_NpcMultiLoad so a cold cache cannot strand
+ * the entity on its wrapper. Interface chatheads retain the shell id but use
+ * this same per-client resolution before binding the selected child's head.
+ * Depth-capped at TORIRS_NPC_MULTI_MAX_DEPTH, matching the catalog walk. */
+int
+App_NpctypeResolveMultiId(
+    struct App* app,
+    int npc_id);
+
+/** Load a multiNpc wrapper and the locally selected child chain, then all body
+ * models and movement sequences needed to spawn/retype it. `*out_npc_id` is
+ * the selected leaf or -1 for a hidden entry. The caller must keep the output
+ * storage alive until the returned task completes. */
+/**
+ * The config half of CreateTask_NpcMultiLoad alone: load the wrapper's config
+ * and walk its transform rungs to the child this client's varps select,
+ * without fetching that child's body. What the packet handlers await now
+ * that the body lands on its own (game/task_entity_assets.h).
+ */
+struct ToriRS_Task*
+CreateTask_NpcMultiResolve(
+    struct App* app,
+    int base_npc_id,
+    int* out_npc_id);
+
+struct ToriRS_Task*
+CreateTask_NpcMultiLoad(
+    struct App* app,
+    int base_npc_id,
+    int* out_npc_id);
 
 struct UITreeMinimapDot;
 
@@ -1488,23 +2834,71 @@ App_MinimapBuildDots(
 
 struct PktPlayerAppearance;
 
-/** Rebuild + swap the player's composited model and apply the decoded
- * appearance (idle anims, name, combat level) to the World entity. */
+/** The App's half of an appearance the shared apply wrote to the World entity
+ * (RS_EntityApply_PlayerAppearance, game/rs_entity_apply.h): the local
+ * player's name to the chatbox and the CS2 host. The body is derived from the
+ * entity per frame once every part is resident (app_world_reconcile_player_body). */
 void
 App_WorldApplyPlayerAppearance(
     struct App* app,
     int world_idx,
-    int element_id,
     struct PktPlayerAppearance const* appearance);
 
 /** NPC transmog (CHANGE_TYPE): rebuild the model + apply the new config's
- * size/anims/menu data (assets already cached). */
+ * size/anims/menu data (assets already cached). `npc_type` is the resolved
+ * drawn type and `base_npc_type` the wire's id, split for the reason
+ * App_WorldSpawnSyncedNpc gives; -1 when there is no separate shell. */
 void
 App_WorldApplyNpcType(
     struct App* app,
     int world_idx,
     int element_id,
-    int npc_type);
+    int npc_type,
+    int base_npc_type);
+
+struct RS_EntityNpcType;
+
+/** The facts `npc_type` (drawn under the wire's `base_npc_type`) gives an npc
+ * on a spawn or a retype (game/rs_entity_apply.h). 0 when the type's config
+ * is not resident. The strings are the cache's. */
+int
+App_WorldNpcTypeRecord(
+    struct App* app,
+    int npc_type,
+    int base_npc_type,
+    struct RS_EntityNpcType* out);
+
+/** The npc at `world_idx` (registered, so it has a server slot) draws its
+ *  type's body once that is resident: nothing to do when it is, else a
+ *  continuation waits for it, replacing any earlier one for the npc
+ *  (app/app_tasks_entities.c). */
+void
+App_NpcBodyContinuation(
+    struct App* app,
+    int world_idx);
+
+/** The npc in `server_slot` left: cancel every continuation for it. */
+void
+App_EntityNpcGone(
+    struct App* app,
+    int server_slot);
+
+/** A synced npc is finished (registered, slot and shell set): stamp its
+ *  npc_spawn and tell the plugins. */
+void
+App_WorldNpcSpawnAnnounce(
+    struct App* app,
+    int idx);
+
+/* The body NpcBodyLand waited for is resident: mount it and the type's ready
+ * pose, and nothing else (the type's fields were applied with the op). */
+void
+App_WorldNpcBodyLanded(
+    struct App* app,
+    int world_idx,
+    int element_id,
+    int npc_type,
+    int base_npc_type);
 
 /* Ground item stacks (zone OBJ_* packets; objtype/model already cached). */
 int
@@ -1516,6 +2910,27 @@ App_WorldObjStackAdd(
     int obj_id,
     int count);
 
+/**
+ * OBJ_ADD's ownership half, applied to the stack the add just returned.
+ *
+ * `public_ticks` and `despawn_ticks` are the packet's own remaining-tick
+ * counts; this converts them to the client-clock deadlines the world stores,
+ * so the caller never has to know how the two clocks relate. Zero or negative
+ * means "no such deadline", which is what a revision without the fields sends.
+ *
+ * Separate from the add for the same reason World_ObjStackSetOwnership is:
+ * only the zone packet has these, and a hotkey spawn must not have to invent
+ * them.
+ */
+void
+App_WorldObjStackSetOwnership(
+    struct App* app,
+    int idx,
+    int public_ticks,
+    int despawn_ticks,
+    int owner,
+    int never_becomes_public);
+
 void
 App_WorldObjStackDel(
     struct App* app,
@@ -1523,6 +2938,27 @@ App_WorldObjStackDel(
     int scene_z,
     int level,
     int obj_id);
+
+/** OBJ_COUNT: retarget a stack's count in place. Goes through App rather than
+ *  straight to World so the plugins hear about it -- every edge of a ground
+ *  item's life is announced, and one that slipped past would leave a plugin
+ *  drawing against a count that no longer exists. */
+void
+App_WorldObjStackSetCount(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level,
+    int obj_id,
+    int count);
+
+/** Zone clear: remove every stack on one tile, announcing each. */
+void
+App_WorldObjStackClearTile(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level);
 
 /**
  * REBUILD_NORMAL relocation, run right after the server-driven world load
@@ -1540,6 +2976,95 @@ App_WorldRebuildShift(
     int base_dz);
 
 /**
+ * The view the active-world packet cursor addresses (worldview.h). This is the
+ * one seam between the packet-apply layer and the multi-world registry: zone
+ * applicators and the rebuild path take their (world, builder) from here, so a
+ * SET_ACTIVE_WORLD naming a boat view routes them without touching the call
+ * sites again. Asserts the cursor names a live view — id 0 always is once the
+ * root registers at world creation.
+ */
+struct Worldview*
+App_ActiveWorldview(struct App* app);
+
+/**
+ * Spawn one world entity from the WORLDENTITY_INFO new-entity trailer
+ * (SAILING_PLAN C1): builds the entity's own (World, WorldBuilder) pair over
+ * the App's shared scene, registers it in a free view slot under the server's
+ * id `wire_id` (WorldviewRegistry_SlotForWire finds it again) beneath the
+ * active-world cursor's view, and creates the Wev at the trailer's absolute
+ * transform (fine units / 0..2047). `config_id` must name a loaded WevConfig — a spawn
+ * for a config the cache does not carry is a protocol violation and asserts.
+ * Requires a fully-booted App (scene + provider live); a harness App without
+ * them asserts rather than half-spawning.
+ */
+struct Wev*
+App_WevSpawn(
+    struct App* app,
+    int wire_id,
+    int config_id,
+    int size_x_tiles,
+    int size_z_tiles,
+    int priority_group,
+    int x,
+    int z,
+    int angle,
+    unsigned op_mask);
+
+/**
+ * Despawn world entity `id`: removes the Wev from its parent's list and
+ * releases its Worldview (freeing the owned world/builder pair). Any nested
+ * entities must have been despawned first — the server sends leaves first.
+ */
+void
+App_WevDespawn(
+    struct App* app,
+    int id);
+
+/** The plane a world entity's deck is authored at inside its own world
+ *  (WevConfig.plane): where a deck's npcs and riders stand. */
+int
+App_WevDeckLevel(
+    struct App* app,
+    int view_id);
+
+/**
+ * The live view whose STAGING rectangle contains the absolute tile, or 0.
+ *
+ * This is the deob's geometric membership rule from the wire's side
+ * (docs/archive/2026-08/SAILING.md §5.1): a rider aboard a hull carries deck-instance
+ * coordinates — tiles inside the view's base rectangle, hundreds of squares
+ * off the real map — and the entity-info executor calls this to rebase them
+ * view-locally instead of producing a root-scene-local tile no uint8_t route
+ * queue can carry. On a match, `out_local_x`/`out_local_z` are the tile
+ * relative to the view's base. Views whose base is still unknown (no
+ * REBUILD_WORLDENTITY yet) never match; the per-tick routing pass re-tests, so
+ * an absolute op that raced the deck rebuild heals a tick later.
+ */
+int
+App_WevHomeViewForAbsTile(
+    struct App* app,
+    int abs_tile_x,
+    int abs_tile_z,
+    int* out_local_x,
+    int* out_local_z);
+
+/**
+ * The scene frame of world view `view` (game/rs_scene_frame.h): for the root,
+ * the accepted REBUILD's base (RS_RebuildRegion_SceneBase*) as the logical
+ * base and the root World's own as the drawn one (0,0 while there is no
+ * World); for a deck, its World's base as both. The root's frame has
+ * `translate` 1 while a rebuild is pending (its window): a
+ * packet's coordinate is placed on the old scene that is drawn. Every packet
+ * that addresses the scene converts its wire coordinates through it
+ * (app/app_scene_frame.c).
+ */
+void
+App_SceneFrame(
+    struct App const* app,
+    int view,
+    struct RS_SceneFrame* out);
+
+/**
  * REBUILD_NORMAL (Client-TS / deob method3310): early-out when the centre
  * zone is unchanged and a world is active; otherwise queue a classic 104x104
  * zone-centred load. The packet task awaits the load, then shifts entities
@@ -1552,6 +3077,8 @@ App_WorldRebuildShift(
  * same 104x104 tiles; it is wrong for an instanced one, where the zones can be
  * repointed underneath an unmoved player — which is exactly what happens when a
  * room is added to a house the player is standing in.
+ *
+ * The old scene stays on the screen: the viewport is not blanked.
  */
 int
 App_WorldRebuildBegin(
@@ -1560,30 +3087,264 @@ App_WorldRebuildBegin(
     int zone_z,
     int force);
 
+/**
+ * Start the rebuild of the root scene: its window is the world stream's from here on
+ * (app_world_stream.c), or once the records it needs first are read. Called by the
+ * REBUILD packet task after its bookkeeping (App_WorldRebuildBegin, the square list, the
+ * xtea keys). Takes `ask`, which says which world (WorldAsk_Centre); by which rules and
+ * varps is added here. Not while one is pending: that is superseded first.
+ */
+void
+App_WorldJobStart(
+    struct App* app,
+    struct WorldAsk* ask);
+
+/** Is a rebuild in progress: its region is not the world yet. */
+int
+App_WorldJobPending(struct App const* app);
+
+/** The world of the last rebuild is still coming in: the game is in it, and
+ *  some zones of it are drawn as they were before or not at all. */
+int
+App_WorldStreaming(struct App const* app);
+
+struct WorldBuilder;
+
+/** The rules a world of the root scene is built by now: the low-memory ones, the
+ *  features', and the player's level. */
+void
+App_WorldAskRules(
+    struct App* app,
+    struct WorldAsk* ask);
+
+/**
+ * After a scene build has landed, a part at a time: what the reference client drops
+ * from its caches at the end of Client.mapBuild. Every mode: the source
+ * models only the build read (`LocType.mc1.clear()`;
+ * CacheProvider_DropBuildOnlyModels). Under [lowmem] unload_models: every
+ * model whose model_index use shares no bit with unload_models_keep_use
+ * (`(getModelUse & 0x79) == 0` -> Model.unload;
+ * CacheProvider_CleanupSceneModels). At most `most` models of it go, from `*at` on
+ * (0: its beginning); false: that was the last.
+ */
+bool
+App_WorldBuildCachesStep(
+    struct App* app,
+    int* at,
+    int most);
+
+/**
+ * The low-memory mode's level change (Client.checkMinimap 5838; 225 client
+ * 10857): with [lowmem] build_level=current, when the player's level is no
+ * longer the one the scene was built for, say "Loading - please wait." and
+ * build the same region again at the new level. Returns 1 when it started
+ * that rebuild. Asked once a frame.
+ */
+int
+App_WorldLowmemLevelPoll(struct App* app);
+
+struct RS_Continuation;
+
+/**
+ * A rebuild of view `view` begins: list `rebuild` (a header the rebuild owns,
+ * that nothing steps) in app->pending as RS_PENDING_KIND_REBUILD for the view,
+ * and prime the view's built trigger with `owner`: a continuation waits on that
+ * (APP_AWAIT_VIEW_REBUILT). A REBUILD of the root, one of a deck and a
+ * local load each begin one at their start.
+ */
+void
+App_ViewRebuildBegin(
+    struct App* app,
+    struct RS_Continuation* rebuild,
+    int view,
+    struct ToriRS_TriggerOwner* owner);
+
+/** The rebuild ended: unlist it, and when it `built` the scene, fire the
+ *  view's built trigger. A rebuild that ends without building (cancelled,
+ *  or its owner freed) leaves the trigger to its owner's end, which abandons
+ *  it. A header that was never listed, or already unlisted, is left alone. */
+void
+App_ViewRebuildEnd(
+    struct App* app,
+    struct RS_Continuation* rebuild,
+    int built);
+
+/**
+ * The packet pump's question, asked before every pop while a job is pending. A
+ * commit comes between two frames (app_world_stream.c); a frame-locked run whose
+ * window is full has it here.
+ * 1: the job is committed; 0: still pending. Neither answer holds the pump:
+ * it pops on unless the window is full (App_WorldWindowFull).
+ */
+int
+App_WorldJobPoll(struct App* app);
+
+/**
+ * A REBUILD arrived while a job is pending: cancel it to start the new one
+ * (task_gameproto_exec.c). As App_WorldJobCancel, except that the window the
+ * cancelled job opened stays open -- what it placed, parked, held and
+ * spawned carries into the job that replaces it.
+ */
+void
+App_WorldJobSupersede(struct App* app);
+
+/** The pending job's new scene once its region is read (its collision maps in the
+ *  tiles the server addresses), else NULL. */
+struct World const*
+App_WorldJobBuiltScene(struct App const* app);
+
+/** Must the open rebuild window end now: at its bound (struct
+ *  AppRebuildWindow), or the local player has walked off the old scene?
+ *  Then the pump pops nothing until the job has committed; a frame-locked
+ *  run's job is finished at the next poll (app_world_job.c). */
+int
+App_WorldWindowFull(struct App const* app);
+
+/* Is a first world (a login, a reconnect onto nothing) being made? The packets
+ * behind its REBUILD, the gameframe's among them, wait for its region. */
+int
+App_WorldFirstWaits(struct App const* app);
+
+/** The zone packets held for the window that is coming (app_world_held.c), by the
+ *  absolute south-west tile of their zone. */
+struct PktZoneSubPacket;
+
+void
+App_WorldHeldAdd(
+    struct App* app,
+    struct PktZoneSubPacket const* packet,
+    int base_x,
+    int base_z,
+    int level);
+
+int
+App_WorldHeldCount(struct App const* app);
+
+/** One is held for that zone: a later one goes behind it. */
+bool
+App_WorldHeldAt(
+    struct App const* app,
+    int base_x,
+    int base_z,
+    int level);
+
+/** The first `count` run, on the world in use. */
+void
+App_WorldHeldRun(
+    struct App* app,
+    int count);
+
+/** All are thrown away. */
+void
+App_WorldHeldDrop(struct App* app);
+
+/** A LOC_ANIM shown on the old scene inside the window, at absolute tile
+ *  `abs_x`,`abs_z` (loc level `level`, shape `shape`), started on world
+ *  cycle `start_cycle`: the swap starts it on the new scene's loc there.
+ *  Not to be called when App_WorldWindowFull. */
+void
+App_WorldWindowNoteLocAnim(
+    struct App* app,
+    int abs_x,
+    int abs_z,
+    int level,
+    int shape,
+    int seq_id,
+    int start_cycle);
+
+/**
+ * End a pending job without building anything: session teardown, logout,
+ * shutdown, or an offline/editor load taking the scene over. The hold lifts,
+ * nothing is acknowledged, and the loads already queued run out harmlessly.
+ * No-op when nothing is pending.
+ */
+void
+App_WorldJobCancel(
+    struct App* app,
+    char const* why);
+
+/** What the scene has of a view's world goes, now, and of one that was coming: when the
+ *  view goes, and at the end. */
+void
+App_WorldStreamLeave(
+    struct App* app,
+    int view);
+
+/** Every view's, and what is kept for the next region: at the end. */
+void
+App_WorldStreamsClose(struct App* app);
+
+/**
+ * REBUILD_WORLDENTITY (app/app_world_deck.c): the deck of view `view_id` is at
+ * `base_x`,`base_z` (absolute tiles, a zone's corner), made of the zones `zones` names
+ * (PKT_MAP_REBUILD_ZONES) out of the map squares listed. It is the view's world once its
+ * region is made; the packets behind this one need not wait.
+ */
+void
+App_WorldDeckStart(
+    struct App* app,
+    int view_id,
+    int base_x,
+    int base_z,
+    int const* squares_xz,
+    int square_count,
+    int32_t const* zones);
+
+/**
+ * "The world is settled": no load in flight in either mode. What a test or a
+ * driver waiting for the scene must ask -- WorldLoadState_Inflight alone only
+ * says whether the viewport is blanked, and stays clear through a background
+ * rebuild.
+ */
+int
+App_WorldSettled(struct App const* app);
+
 /** Drain WorldEventKind_EntityRemoved into ToriDraw_SceneElementRemove.
  *  Required before a scene rebuild begins (ResetSceneAlloc asserts the queue
- *  is empty) and after bulk despawns. */
+ *  is empty) and after bulk despawns. The root wrapper no-ops before the
+ *  first world exists; the For variant takes any view's World — a boat view
+ *  drains its own queue through it before its deck rebuild (C2 drain rule). */
 void
 App_WorldDrainEntityRemoved(struct App* app);
 
+/** Copy into the root World's seq table what the scene registered since the
+ *  last sync, and answer the spotanims it waits on (world_seq_table.h). Run
+ *  before every entity update and every cycle; a no-op before the first
+ *  world load attaches the table. */
+void
+App_WorldSeqSync(struct App* app);
+
+void
+App_WorldDrainEntityRemovedFor(
+    struct App* app,
+    struct World* world);
+
 /** Post-load wiring (height fn, texture sync, minimap bake, and the
- * server ack for a REBUILD_NORMAL-driven load). Runs at the tail of the world
- * load: the fire-and-forget path wires it as Task_WorldLoad's on_done; the
- * server-driven path, which awaits the load, calls it directly after the await.
+ * server ack for a REBUILD_NORMAL-driven load). Runs when a new root world is
+ * the game's (app_world_job_commit).
  * Camera is only placed for non-server-driven loads — a rebuild shifts the
  * existing camera instead (deob field3239 -= dx<<7).
  */
 void
 App_WorldLoadFinish(struct App* app);
 
+/** TORIRS_SCENE_EXPORT: the scene's geometry and palette for the web device
+ *  bench (app/app_scene_export.c). Returns the element count written. */
+int
+App_SceneExport(
+    struct App* app,
+    char const* path);
+
 /** MAP_BUILD_COMPLETE ack. Sent after a REBUILD_NORMAL-driven load finishes
  * (Client.ts mapBuild / Client.ts:2289). Same-zone skips do not ack. */
 void
 App_SendMapBuildComplete(struct App* app);
 
-/** LOC_ANIM: attach a sequence to the scenery element on a tile. `loc_shape`
- * (zone packet info >> 2) selects the loc's layer so a door animates the wall,
- * not a centrepiece/floor-decor sharing the tile. */
+/** LOC_ANIM: attach a sequence to the loc standing on a tile's layer now, and
+ * hand it to a change still pending there when the rev-239 client would (deob
+ * Statics.method1508 / class69.field666). `loc_shape` (zone packet info >> 2)
+ * selects the layer so a door animates the wall, not a centrepiece/floor-decor
+ * sharing the tile. */
 void
 App_WorldSceneryAnim(
     struct App* app,
@@ -1593,11 +3354,52 @@ App_WorldSceneryAnim(
     int loc_shape,
     int seq_id);
 
-/* Spawn a free-standing spotanim (graphical effect) at a tile — reference
- * MapSpotAnim, driven by the MAP_ANIM zone packet. Enqueues an async load of
- * the spotanim config + its model/seq before building the world entity. */
+/** As App_WorldSceneryAnim, on view `view`'s scene and as if the sequence
+ *  had started on world cycle `start_cycle` (a rebuild's swap
+ *  carries a LOC_ANIM shown in its window onto the new scene's loc with its
+ *  phase kept). A change still pending on the tile takes the sequence from
+ *  its own landing. */
 void
+App_WorldSceneryAnimAt(
+    struct App* app,
+    int view,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_shape,
+    int seq_id,
+    int start_cycle);
+
+/** SPOTANIM mask: start loading an entity-attached graphic the moment the
+ * packet names it, rather than when its start delay has run out. A delayed
+ * impact (a barrage's ice block, a bolt's splash) is timed to land with its
+ * projectile; loading it only then meant a cold graphic drew late or, once the
+ * world had played its frames out, not at all. No-op when already resident. */
+void
+App_EntitySpotanimPrefetch(
+    struct App* app,
+    int spotanim_id);
+
+/* Spawn a free-standing spotanim (graphical effect) at a tile of the active
+ * view — reference MapSpotAnim, driven by the MAP_ANIM zone packet. The world
+ * entity exists at once (its delay and lifetime count from now); its body
+ * (config, model, seq) lands later through a continuation
+ * (app/app_tasks_effects.c). Returns its pool index. */
+int
 App_WorldSpotanimSpawn(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level,
+    int spotanim_id,
+    int height,
+    int delay);
+
+/* The same MAP_ANIM, told to the plugins (on_map_anim, RuneLite's
+ * GraphicsObjectCreated): root-scene tile; queued only while a running
+ * plugin listens. */
+void
+App_PluginMapAnim(
     struct App* app,
     int scene_x,
     int scene_z,
@@ -1615,21 +3417,91 @@ App_CinemaCameraSnapPosition(struct App* app);
 void
 App_CinemaCameraSnapAngle(struct App* app);
 
+/** CAM_MOVETO_CYCLES / CAM_ROTATETO_COORDINATE, at arrival (rs_gameproto_exec.c).
+ *  `local_x`/`local_z` are scene-local tiles. */
+void
+App_CinemaCameraMoveCycles(
+    struct App* app,
+    int local_x,
+    int local_z,
+    int height,
+    int cycles,
+    int ignore_terrain,
+    int easing,
+    int height_relative);
+
+/** CAM_MOVETO_ARC, at arrival: CAM_MOVETO_CYCLES along the arc through the
+ *  scene-local `via` tile. */
+void
+App_CinemaCameraMoveArc(
+    struct App* app,
+    int local_x,
+    int local_z,
+    int via_local_x,
+    int via_local_z,
+    int height,
+    int cycles,
+    int ignore_terrain,
+    int easing,
+    int height_relative);
+
+void
+App_CinemaCameraRotateCycles(
+    struct App* app,
+    int local_x,
+    int local_z,
+    int height,
+    int cycles,
+    int easing,
+    int height_relative);
+
+/** Tell the server the free camera was left. */
+void
+App_SendExitFreecam(struct App* app);
+
+/** CAM_SKYBOX: -1 clears. */
+void
+App_SetSkybox(
+    struct App* app,
+    int model_id);
+
+void
+App_CinemaCameraRotateBy(
+    struct App* app,
+    int yaw_delta,
+    int pitch_delta,
+    int cycles,
+    int easing);
+
+void
+App_CinemaCameraRotateTo(
+    struct App* app,
+    int yaw,
+    int pitch,
+    int cycles,
+    int easing);
+
 /* Spawn a projectile (reference ClientProj) from a spotanim config, driven by
- * the MAP_PROJANIM zone packet. Enqueues an async load of the spotanim config +
- * its model/seq before building the world entity. Coordinates are scene tiles;
+ * the MAP_PROJANIM zone packet, in the root world. The projectile
+ * exists and flies at once; its body (config, model, seq) lands later through
+ * a continuation (app/app_tasks_effects.c). Returns its pool index.
+ * Coordinates are ABSOLUTE tiles, of the root's scene or of a deck's staging
+ * square;
  * `src_height`/`dst_height` are the raw wire bytes (×4 applied internally);
  * `start_delay`/`end_delay`/`peak`/`arc` are the wire trajectory params
  * (Client-TS t1/t2/angle/startpos). `target` is the wire target-entity id
- * (>0 npc, <0 player) — stored but live retargeting is a follow-on. */
-void
+ * (>0 npc, <0 player) the arc homes on; `source` the actor it launches from,
+ * same encoding, 0 = none (only rev-239's MapProjAnimV2 names one). The two
+ * levels are the source's (painted on) and the destination's (landed on). */
+int
 App_WorldProjectileSpawn(
     struct App* app,
     int src_x,
     int src_z,
+    int src_level,
     int dst_x,
     int dst_z,
-    int level,
+    int dst_level,
     int spotanim_id,
     int src_height,
     int dst_height,
@@ -1637,6 +3509,63 @@ App_WorldProjectileSpawn(
     int end_delay,
     int peak,
     int arc,
+    int target,
+    int source);
+
+/** OBJ_CUSTOMISE: the first stack on the tile with this id and count wears
+ *  it; its model is rebuilt. */
+void
+App_WorldObjStackCustomise(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level,
+    int obj_id,
+    int count,
+    struct WorldEntity_ObjCustomise const* custom);
+
+void
+App_WorldObjStackUncustomise(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level,
+    int obj_id,
+    int count);
+
+/** OBJ_ENABLED_OPS: the five ground ops of the first stack of this id. */
+void
+App_WorldObjStackSetEnabledOps(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level,
+    int obj_id,
+    int enabled_ops);
+
+/* Spawn a scripted projectile (deob class56). Like App_WorldProjectileSpawn it
+ * exists at once and its body lands later; the body also loads the three
+ * curve clientscripts and every script they call, because the world runs them
+ * synchronously each cycle (it flies once they are here). The slot must be
+ * free (World_ProjectileFindScriptedSlot): a second ADD for a slot in use is
+ * the caller's to drop. Returns its pool index. */
+int
+App_WorldScriptedProjSpawn(
+    struct App* app,
+    struct WorldEntity_ScriptedProjSpec const* sp);
+
+/** SCRIPTEDPROJ_CHANGE's new target, an absolute tile, for the root world's
+ *  projectile `idx` (World_ProjectileScriptedRetarget). */
+void
+App_WorldScriptedProjRetarget(
+    struct App* app,
+    int idx,
+    int dst_x,
+    int dst_z,
+    int dst_level,
+    int offset_x,
+    int offset_z,
+    int height,
     int target);
 
 /* Apply a zone LOC_ADD_CHANGE / LOC_DEL (reference locChangeCreate +
@@ -1655,6 +3584,32 @@ App_WorldLocChange(
     int angle);
 
 /**
+ * `App_WorldLocChange` carrying the PLACEMENT's own right-click menu — the
+ * op mask and replacement labels LOC_ADD_CHANGE_V2 added at rev 228.
+ *
+ * `op_flags` is a 5-bit shown mask (bit 0 = op1); `ops[i]`, when non-empty,
+ * replaces the loctype's label for slot i — including on a slot the loctype
+ * leaves empty, which is what lets one loc record offer "Open" where the map
+ * placed it and "Close" where a door script swung it to.
+ *
+ * A separate entry point rather than two more parameters on the one above,
+ * because every other caller — a varp remorphing a multiloc, the loc editor —
+ * is placing a loc that means what its type means. `App_WorldLocChange` is
+ * that case spelled once, and it passes an all-shown mask and no labels.
+ */
+void
+App_WorldLocChangeOps(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_id,
+    int shape,
+    int angle,
+    int op_flags,
+    const char ops[5][32]);
+
+/**
  * Zone LOC_MERGE / P_LOCMERGE: schedule a timed hide of the loc on this tile
  * (countdown LocChange) and mark the player so the loc model rides with them
  * for [start_cycle, end_cycle) client ticks from now.
@@ -1671,6 +3626,88 @@ App_WorldLocMerge(
     int start_cycle,
     int end_cycle,
     int player_pid);
+
+struct PktZoneSubPacket;
+
+/**
+ * Hold zone sub-packet `pkt` for view `view` (the base, plane and view as of
+ * its arrival) until that view is built and every packet held for it before
+ * this one has applied. A continuation (app/app_tasks_locs.c); cancelled at
+ * logout. The packet is copied.
+ */
+void
+App_ZoneHeldContinuation(
+    struct App* app,
+    struct PktZoneSubPacket const* pkt,
+    int base_x,
+    int base_z,
+    int level,
+    int view);
+
+/** Is a zone sub-packet held for the zone at `base_x`,`base_z` on `level` of
+ *  `view` (absolute for the root, as App_ZoneHeldContinuation keys it), so a
+ *  later one for that zone must be held behind it? */
+bool
+App_ZonePacketsHeldAt(
+    struct App* app,
+    int view,
+    int base_x,
+    int base_z,
+    int level);
+
+/** Is any zone sub-packet held for `view`? */
+bool
+App_ZonePacketsHeld(
+    struct App* app,
+    int view);
+
+/** Drop every held zone sub-packet unapplied (a replay's scene reset). */
+void
+App_ZonePacketsDiscard(struct App* app);
+
+/**
+ * UPDATE_ZONE_FULL_FOLLOWS's half for the loc changes still pending: cancel
+ * the loc changes and merges pending in view `view`'s 8x8 zone at
+ * (`base_x`, `base_z`) on the walked plane `zone_level` (each tile's cache
+ * level, as a loc packet means it). Returns how many it cancelled.
+ */
+int
+App_LocChangesCancelZone(
+    struct App* app,
+    int view,
+    int base_x,
+    int base_z,
+    int zone_level);
+
+/** Cancel every pending loc change and merge (a replay's scene reset). */
+void
+App_LocChangesCancelAll(struct App* app);
+
+/**
+ * UPDATE_ZONE_FULL_FOLLOWS's loc half for view `view`'s 8x8 zone at
+ * (`base_x`, `base_z`) on walked plane `zone_level`: the loc core's rule
+ * (RS_LocTasks_ZoneReset). Returns how many map locs it puts back.
+ */
+int
+App_LocChangesZoneReset(
+    struct App* app,
+    int view,
+    int base_x,
+    int base_z,
+    int zone_level);
+
+/**
+ * The finish every rebuilt view runs once its scene is built (the root's from
+ * App_WorldLoadFinish, a deck's from REBUILD_WORLDENTITY): LOC_ADD triggers
+ * for its locs, its ground stacks' models, and -- server-driven only -- the
+ * loc changes the map does not hold put back, those that had landed and those
+ * still pending, and its textures.
+ */
+void
+App_WorldViewLoadFinish(
+    struct App* app,
+    int view,
+    int server_driven);
 
 /**
  * Drain the command bus, routing each command to its subsystem: the single
@@ -1729,6 +3766,16 @@ void
 App_SetAudioFeedback(
     struct App* app,
     const struct ToriRS_AudioFeedback* feedback);
+
+/**
+ * Tell the game whether the host opened an output device at all.
+ *
+ * Separate from the per-frame feedback above, which reports on a device that
+ * exists. A host that never calls this is assumed to have one, so the silent
+ * path is opt-in and nothing changes for a host that does not know about it.
+ */
+void
+App_SetAudioDevicePresent(struct App* app, bool present);
 
 /** Play a music track (MIDI_SONG / MIDI_SONG_V2). */
 void
@@ -1811,15 +3858,186 @@ App_DrainAudio(
  * residual of its 20 ms budget, and timing across that sleep reports the cap
  * back rather than the cost of the frame.
  */
+/** Queue every settings change that waits for its settle delay (the player's
+ *  and the plugins') as a save now, and start the writes: for a moment after
+ *  which there may be no other -- a browser tab being hidden or closed.
+ *  Between frames only (App_LaterQueueRun's rule). */
+void
+App_SavePending(struct App* app);
+
+/**
+ * Close one frame: `frame_us` is its work, with the pacing sleep excluded,
+ * and `start_us` the PlatformWindow_TicksUs it started at. Both go into the
+ * frame history (perf/frame_history.h), the one per-frame store the frame
+ * readouts and the Client Settings Status chart share.
+ */
 void
 App_NoteFrameTime(
     struct App* app,
-    uint64_t frame_us);
+    uint64_t frame_us,
+    uint64_t start_us);
+
+/**
+ * Count one frame drawn -- what plugins read as `drawn_frames`, and what a
+ * frame-rate readout differences. App_Render counts its own; a GPU lane, which
+ * draws through App_BuildFrame and its own renderer instead, calls this once
+ * per frame it presents, boot bar included, so the count means the same thing
+ * whichever renderer is drawing.
+ */
+void
+App_NoteFrameDrawn(struct App* app);
+
+/**
+ * Render skip (App::render_skip): switch it on or off. Turning it on starts
+ * from a fresh pickset: the frame before was drawn.
+ */
+void
+App_RenderSkipSet(
+    struct App* app,
+    int enabled);
+
+int
+App_RenderSkipEnabled(struct App const* app);
+
+/**
+ * Hold the screen (1) or release it (0): while held, App_RenderSkipFrame draws
+ * only a frame that is forced (a retained GPU renderer's, which learns the
+ * scene from the draw) or a capture, whatever `enabled` says. A replay seek
+ * holds it so the frames it fast-forwards through are never shown; the
+ * release owes one drawn frame.
+ */
+void
+App_RenderSkipHold(
+    struct App* app,
+    int hold);
+
+/**
+ * Owe `frames` drawn frames, starting with the current one. Counted in frames
+ * DRAWN: a frame the host does not commit (App_RenderSkipFrame) leaves the
+ * debt in place. A no-op in effect while skip is off: every committed frame
+ * draws then.
+ */
+void
+App_RenderSkipRequestDraw(
+    struct App* app,
+    int frames);
+
+/**
+ * Owe the current frame a pick -- asked by input that the NEXT frame resolves
+ * against this frame's pickset (a pushed click or move). No picture is drawn
+ * for it. A no-op in effect while skip is off, as above.
+ */
+void
+App_RenderSkipRequestPick(struct App* app);
+
+/**
+ * Make the render-time state (app->world_views.frame->world_pickset and the hover tile, the
+ * posed model bounds) what it would be with skip off, before something reads
+ * it: when the most recent frame was committed but skipped, walk its world and
+ * pick NOW, late -- same emit list, scene, camera and pointer, so the same pick
+ * and the same poses, and no picture. Call it before a read, from the plugin pump
+ * (the top of App_RunOnce, where the app still holds that frame's state).
+ * Returns 1 when the state is fresh (skip off, the frame was drawn, or it was
+ * just caught up), 0 when it cannot be: an uncommitted frame came after the
+ * skipped one and its emit list may point into freed components -- the reader
+ * then treats the state as absent.
+ */
+int
+App_RenderSkipCatchUp(struct App* app);
+
+/**
+ * The host's one call per loop iteration, AFTER every other say on whether
+ * this frame draws (`redraw`: App_RunOnce's answer and anything that forced
+ * it). Returns the final answer. With skip off it is `redraw`, unchanged.
+ * With skip on it is `redraw` AND one of the reasons below -- skip takes
+ * draws away and never adds one (an uncommitted frame's emit list may point
+ * into freed tree components). The reasons:
+ *   - `forced`: the host's own must-draw (content_test.c's mailbox requests,
+ *     a renderer that cannot skip),
+ *   - a screenshot is waiting (app->plugin_screenshots,
+ *     plugin/plugin_screenshots.h),
+ *   - App_RenderSkipRequestDraw owes this frame a draw.
+ */
+int
+App_RenderSkipFrame(
+    struct App* app,
+    int redraw,
+    int forced);
+
+/**
+ * A frame is about to be drawn and shown: what the renderer does with the world's
+ * picture in it (render/viewport_blank.h). Once a presented frame; a frame drawn
+ * for anything else (a runner's, a capture) leaves the answer as it is.
+ */
+void
+App_ViewportBlankStep(struct App* app);
+
+/** The world drawn will go before the next one is there, and its picture is not
+ *  taken yet: the next frame is not one to leave out. */
+int
+App_ViewportPictureOwed(struct App* app);
+
+/**
+ * Empties the scene's event queue, once the renderer has taken it
+ * (MainRenderer_TakeSceneEvents) or when there is none that could: the audio
+ * reads what is its own off the queue first.
+ */
+void
+App_EmptySceneEvents(struct App* app);
+
+/**
+ * The renderer has taken the scene's events. Of a world somebody waits for
+ * (App_WorldStreamFinish) its zones go to the GPU now and are shown, so that the
+ * picture of this frame has them; and what there was no room for before they went is
+ * made. True: something was done, and the scene may have events again.
+ */
+bool
+App_WorldStreamRendered(struct App* app);
+
+/**
+ * The camera the frame's view is drawn with: the view's own, moved by the
+ * frame's roll of the camera shake (render/world_picture_camera.h). Every
+ * projection onto the picture takes this one; the compass, the minimap and the
+ * camera's own easing read the view's, which stands still.
+ */
+void
+App_WorldPictureCamera(
+    struct App const* app,
+    struct WorldPictureCamera* out);
+
+/**
+ * The most recent frame time reported to App_NoteFrameTime, in microseconds.
+ *
+ * The newest sample, not the frame-time panel's mean (both from
+ * App::frame_clock's frame times): a caller that wants a window
+ * keeps its own, and one that wants the last frame cannot recover it from a
+ * mean. 0 before the host has reported anything.
+ *
+ * This is the frame's WORK, with the pacing sleep excluded -- see
+ * App_NoteFrameTime. It is the only frame duration in the client that is not
+ * just the frame cap read back, which is what makes it the one worth asking
+ * for: divided into a second it says what the client could sustain uncapped,
+ * where a wall-clock period says only what it was allowed to deliver.
+ */
+uint64_t
+App_LastFrameUs(struct App const* app);
+
+/**
+ * Open plugin `name`'s page as a click on its rail stone does, or (open 0)
+ * collapse the plugin window as its close does. The agent API's
+ * `plugin_page` verb (docs/AGENT_API.md), for a client whose window a person
+ * cannot click. 0 when no running plugin of that name has a page.
+ */
+int
+App_PluginPageOpen(
+    struct App* app,
+    char const* name,
+    int open);
 
 /**
  * Send a `::` command as if it had been typed into the chatbox.
  *
- * The debug procs a content lane defines — `[debugproc,rs2012qbd]` and friends
+ * The debug procs content defines — `[debugproc,rs2012qbd]` and friends
  * — are the only way into an encounter that no walk or click can reach, and a
  * headless harness has no chatbox. `text` is the command WITHOUT the leading
  * `::`, matching the wire format.
@@ -1851,11 +4069,234 @@ App_RunOnce(
 int
 App_FrameSettled(struct App const* app);
 
+/**
+ * The screen's frame cap, in frames per second; 0 is none.
+ *
+ * ONE answer for the loop, wherever the number comes from: revconfig's
+ * `[frame] cap_fps` on every revision, or -- where that profile says
+ * `cap_source=cs2` -- the cache's own Limit Framerate device option, with the
+ * profile's number as the value while the option is unset. The loop hands it
+ * to the pacer (ToriRS_Pacer_SetCapFps), which is the same draw budget its
+ * adaptive step-down uses; nothing else may gate a draw.
+ */
+int
+App_FrameCapFps(struct App const* app);
+
 /** Whether the most recent App_RunOnce reached interaction. A shell retains
  * one-shot input while false so an async CS2/tick wait cannot eat a mouse-up or
  * key edge. */
 int
 App_InputFrameConsumed(struct App const* app);
+
+/**
+ * Does chrome DRAWN IN THIS CANVAS own this canvas point?
+ *
+ * The same question the game's own hover, wheel and click-to-walk gates ask
+ * (app_chrome_wants_pointer), exported because the TOUCH layer has to ask it
+ * too: a finger landing on the plugin window is landing on a window, not on the
+ * world it happens to be drawn over, and only this can tell the two apart.
+ * Const and side-effect free -- it may be asked at any point in a frame.
+ */
+int
+App_ChromePointerOwned(struct App const* app, int x, int y);
+
+/**
+ * Does anything drawn over the 3D world own the pointer at (x, y) -- the
+ * client's chrome, or one of the game's own interfaces?
+ *
+ * The touch layer's overlay test (@see ToriRS_TouchSetOverlayTest): a finger
+ * that comes down here is pressing that thing, not turning the camera.
+ */
+int
+App_PointerOwnedByUi(struct App* app, int x, int y);
+
+/**
+ * Is the map editor's panel open, so a finger's one-finger drag is the armed
+ * tool's (the marquee, a brush stroke) and never the camera's? The host then
+ * gives the touch layer no world viewport (ToriRS_TouchSetViewport w = 0):
+ * the drag is a LEFT-button drag, the camera's middle-button synthesis is
+ * bypassed, and the World pans under two fingers (workbench 6.1). The game
+ * keeps the synthesis whenever the editor is closed.
+ */
+int
+App_EditorOwnsTouch(struct App const* app);
+
+/**
+ * Should two fingers be gesture frames (ToriRS_TouchSetGestureFrames) rather
+ * than the game's wheel notches and arrow keys? While the editor owns the
+ * touch AND the World's camera is the free one (offline, a cutscene, or
+ * unlocked online), which the frames move (EditorWorldGesture_Apply). Online
+ * with the follow camera locked the frames would have no camera to move, so
+ * the legacy synthesis stays on and turns and zooms it as in the game.
+ */
+int
+App_EditorOwnsGestureFrames(struct App const* app);
+
+/**
+ * Should the pointer be the pan cursor? While the editor's grab pan runs or
+ * is armed: Space held over the World, Alt+Ctrl (Option+Cmd) held there under
+ * the Unity scheme, or a pan drag (that grab, or the Unity middle-drag) in
+ * progress. main.c hands the answer to PlatformWindow_SetCursor every frame.
+ */
+int
+App_WantsPanCursor(struct App const* app);
+
+/*
+ * The map editor, asked (app/app_mapeditor_app.c). Each tests for the editor
+ * once and answers no / zero / "no override" in a boot without one, so a
+ * caller outside the editor never reads App.map_editor.
+ */
+
+/** The map editor's record, NULL in a boot without one: the one accessor the
+ *  editor's own units outside the App layer (the agent's editor verbs, the
+ *  command panel) take it through. Shared code asks the queries below. */
+struct MapEditorApp*
+App_MapEditor(struct App const* app);
+
+/** Is there a map editor session (an editor boot whose ToriRSMapEd
+ *  answered)? */
+int
+App_MapEditorOpen(struct App const* app);
+
+/** The open documents with unsaved edits; 0 without an editor. */
+int
+App_MapEditorUnsavedCount(struct App const* app);
+
+/* The shared view state and the collision layers, for the agent API
+ * (app/app_mapeditor_overlay.c; editor/editor_view_state.h,
+ * editor/editor_collision_view.h). */
+struct EditorViewStateLink;
+struct EditorCollInspect;
+
+/** What the last frame's collision overlay drew. */
+struct AppCollOverlayStats
+{
+    int items;
+    int fills;
+    int strokes;
+    int rasters;
+    int truncated;
+    /** Items not pushed because they fall outside the World view's rect. */
+    int culled;
+    /** Pillar dots pushed. */
+    int dots;
+    /** World-overlay vertices built for a depth renderer (0 when the layers
+     *  went to the 2D overlay). */
+    int world_vertices;
+    /** Tiles from the camera past which the stage ran out and nothing more
+     *  was drawn (a ring, nearest kept), -1 when everything fit. */
+    int simplified_beyond;
+    int frame_us;
+    uint32_t builds;
+    /** The tile the inspector readout described, -1 none. */
+    int inspect_x;
+    int inspect_z;
+    int inspect_level;
+};
+
+/** This window's view-state link, NULL without an editor. */
+struct EditorViewStateLink*
+App_MapEditorViewLink(struct App const* app);
+
+/** The client's roof rule from the view's focus tile (0..3), and the level
+ *  mask the view state draws now. */
+int
+App_MapEditorViewRoofTop(struct App* app);
+unsigned
+App_MapEditorViewMask(struct App* app);
+
+/** "Why is this tile blocked" for absolute (x, z) on `level`; 0 not loaded. */
+int
+App_MapEditorCollisionInspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+
+/** An inspector action (APP_COLLISION_ACTION_*: 0 toggle Block, 1 select
+ *  loc `index`, 2 open its record); 1 when done, `message` says what. */
+int
+App_MapEditorCollisionAction(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
+const struct AppCollOverlayStats*
+App_MapEditorCollisionStats(void);
+
+/* The Minimap view's bake (app/app_editor_minimap.c), for the agent API. */
+struct AppMinimapStats
+{
+    int valid;
+    int level;
+    int base_x;
+    int base_z;
+    int size;
+    int blocks;
+    /** Whole-window bakes, tiles redrawn alone, block pictures composed. */
+    uint32_t full_bakes;
+    uint32_t tile_redraws;
+    uint32_t composes;
+    /** The last full bake's time, and the last minimap_blocks call's. */
+    int bake_us;
+    int frame_us;
+    /** FNV-1a of the kept bake (before collision), filled when asked. */
+    uint32_t bake_hash;
+};
+
+const struct AppMinimapStats*
+App_MapEditorMinimapStats(struct App* app);
+
+/** FNV-1a of a fresh bake of `level` as the game's minimap makes it: what
+ *  the view's kept, partly redrawn map must equal. 0 without a world. */
+uint32_t
+App_MapEditorMinimapClientHash(
+    struct App* app,
+    int level);
+
+/** A fresh client bake of `level` (the game's minimap, 4 px a tile, north
+ *  up, the whole loaded window) written 1:1 to the PNG `path`: the reference
+ *  the Minimap view's picture is compared against. 1 written; 0 without a
+ *  world or when the file cannot be written. */
+int
+App_MapEditorMinimapReferencePng(
+    struct App* app,
+    int level,
+    const char* path,
+    int* out_w,
+    int* out_h);
+
+/** The chrome's quarter scale under the editor's View > Chrome scale: `q`
+ *  itself on Auto, without an editor, or before its panel is live. */
+int
+App_MapEditorChromeScaleFor(
+    struct App const* app,
+    int q,
+    int touch);
+
+/** View > Text rendering's "smooth always"; 0 without an editor or before its
+ *  panel is live. */
+int
+App_MapEditorTextSmooth(struct App const* app);
+
+/** Does the editor's layout remember the window's box this frame (its panel
+ *  is live)? Then App_MapEditorSetWindowBox tells it. */
+int
+App_MapEditorKeepsWindowBox(struct App const* app);
+
+void
+App_MapEditorSetWindowBox(
+    struct App* app,
+    int x,
+    int y,
+    int w,
+    int h);
 
 /**
  * Relayout + CS1 re-evaluate + mark for redraw after an out-of-band tree
@@ -1864,13 +4305,128 @@ App_InputFrameConsumed(struct App const* app);
 void
 App_RefreshAfterTreeMutation(struct App* app);
 
-/** Rasterize the current emit buffer into pixels (width x height ARGB). */
+/* ------------------------------------------------------------------------ */
+/* Notable moments                                                           */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * What the client noticed, on its way to the plugin layer.
+ *
+ * Called from the packet exec, which is why they are App entry points rather
+ * than something the exec reaches into the plugin host with: the exec has an
+ * App and knows nothing about plugins, and the recogniser these run
+ * (game/rs_game_events.h) is a client concept rather than a plugin one.
+ * Each is a no-op when no host is running.
+ */
+
+/** A line reached the chatbox. `sender` may be NULL for a system message. */
+void
+App_NotifyChatMessage(
+    struct App* app,
+    int type,
+    char const* sender,
+    char const* text);
+
+/** Text was written onto an interface. Only the quest-completion scroll's
+ *  title is recognised off this; nothing else is forwarded anywhere. */
+void
+App_NotifyInterfaceText(
+    struct App* app,
+    char const* text);
+
+/** The server stated a skill's BASE level. Announces a level-up when it rose
+ *  above the last level the client was told, and records it either way. */
+void
+App_NotifyStatLevel(
+    struct App* app,
+    int skill,
+    int base_level);
+
+/* ------------------------------------------------------------------------ */
+/* Frame capture                                                             */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Hand back the frame that was just presented, as width*height top-down ARGB.
+ *
+ * One per renderer lane, because only the lane knows where its pixels are: the
+ * software rasteriser already has a client-side buffer, and a GPU lane has to
+ * read one back off the device. Returns 1 when `pixels` was filled.
+ */
+typedef int (*App_FrameSupplier)(void* user, int* pixels, int width, int height);
+
+/**
+ * "The frame is on screen." Called by whichever lane presented it, AFTER the
+ * present, and it is what turns a plugin's api->screenshot into a file.
+ *
+ * `supplier` is pulled rather than pushed, and never called unless a capture
+ * is actually waiting -- this is RuneLite's DrawManager.processDrawComplete
+ * arrangement and it is the reason a GPU readback is affordable at all. A
+ * readback is a pipeline stall; done every frame on the chance someone wants a
+ * picture it would cost the frame rate of the whole client, and done only when
+ * asked it costs nothing until a skill goes up.
+ *
+ * A lane with no readback passes NULL, and a supplier that fails returns 0.
+ * Either way the capture is still taken, from a software re-render of the same
+ * frame -- see the fallback's own comment for why that is a substitute and not
+ * an equivalent.
+ */
+/** Ask for a picture of the next frame, taken from the renderer that is
+ *  actually drawing -- see App_RequestScreenshot in app.c for why
+ *  TORIRS_EXIT_BMP is not that. Writes PNG. */
+int
+App_RequestScreenshot(
+    struct App* app,
+    char const* dir,
+    char const* name,
+    char* out_path,
+    int out_path_size);
+
+void
+App_DrawComplete(
+    struct App* app,
+    App_FrameSupplier supplier,
+    void* supplier_user);
+
+/**
+ * Rasterize the current emit buffer into pixels (width x height ARGB).
+ *
+ * `width`/`height` is the BUFFER. The interface is always laid out at
+ * UITREE_LAYOUT_ROOT_W/H; a larger buffer draws the world at its own pixels
+ * and scales every 2D command into it, which is how interface scaling sizes
+ * the interface without sizing the world. A layout-sized buffer is 1:1.
+ */
 void
 App_Render(
     struct App* app,
     int* pixels,
     int width,
     int height);
+
+/**
+ * Region the last App_Render actually wrote, for a presenter that can copy
+ * less than the whole buffer. Returns 0 when the whole canvas must be
+ * presented, which is every frame unless damage drawing is on and the frame
+ * was retained. @see App::damage.
+ */
+int
+App_PresentDamage(
+    struct App const* app,
+    int* out_x,
+    int* out_y,
+    int* out_w,
+    int* out_h);
+
+/**
+ * The same damage as separate rectangles, for a caller that can act on each
+ * one independently (the clear, the present). Returns the count and points
+ * `out_rects` at them, or 0 when there is no usable list and the single box
+ * from App_PresentDamage should be used instead.
+ */
+int
+App_DamageRects(
+    struct App const* app,
+    struct ToriRS_DamageRect const** out_rects);
 
 /**
  * Build a ToriRS_Frame for the current emit/world state (no rasterization).
@@ -1889,11 +4445,49 @@ App_PickFinish(
     struct App* app,
     struct ToriRS_PickHits const* hits);
 
-/** True while APP_STATE_BOOTING; optionally returns boot_progress 0..100. */
+/** True while APP_STATE_BOOTING; optionally returns the boot bar 0..100. */
 bool
 App_IsBooting(
     struct App* app,
     int* out_progress);
+
+/**
+ * Is this bake one that must show nothing at all?
+ *
+ * True only for the title bake a logout starts. A host that gets no commit
+ * from App_RunOnce already retains its last frame; this is why it got none.
+ * @see RS_ClientPhase_HoldsLastFrame.
+ */
+int
+App_BootHoldsLastFrame(struct App const* app);
+
+/**
+ * The boot bar's caption, and the scene font id to draw it with.
+ *
+ * For the lanes that draw the boot bar themselves -- the GPU backends run
+ * their own ToriRS_*_DrawBootBar while App_BuildFrame is still refusing a
+ * frame -- so that the words, the face and the moment they change are decided
+ * once here rather than three times, one per renderer.
+ *
+ * The call REGISTERS the face in the scene (ToriDraw_SceneFontAdd, which emits
+ * TORIDRAW_EVENT_FONT_LOAD); the backends resolve a font id by looking it up
+ * there, so a lane that draws the caption must take it from this and not
+ * invent an id of its own.
+ *
+ * Returns NULL when there is nothing to draw -- no sentence for this phase, or
+ * no face to draw it with -- and writes *out_font_scene_id only when it
+ * returns a caption.
+ */
+char const*
+App_BootBarCaption(
+    struct App* app,
+    int* out_font_scene_id);
+
+/** The boot bar's position, 0..100, as the loading screen draws it: the
+ *  boot's own progress, or the percent the main queue's boot task last
+ *  asked for with its frame (TORIRS_RENDER_BOOT_BAR). */
+int
+App_BootBarPercent(struct App const* app);
 
 /** Write the current emit buffer to a BMP. Returns 0 on success. */
 int
@@ -1953,5 +4547,166 @@ App_SimulateNpcOp(
     struct App* app,
     int op_num,
     int npc_id);
+
+/**
+ * The quest driver's two RAW dispatcher seams, past the gated api_* wrappers.
+ *
+ * A quest test is a coroutine resumed on a bare frame tick, which is not a
+ * kind the plugin host's dispatch_event allow-list names, so the gated path
+ * refuses it. The driver still must press buttons and flip tabs through the
+ * ONE dispatcher every real click uses, not a divergent copy -- so these two
+ * expose it directly. Test-only by convention and by caller: the driver
+ * module they serve is itself registered only when TORIRS_CONTENT_TEST is set.
+ *
+ * Implemented in plugin/torirs_plugin_bridge.u.c beside the statics they
+ * forward to. Both return non-zero when the press was dispatched.
+ */
+int
+App_PluginDriveIfClick(
+    struct App* app,
+    int component_id,
+    int op);
+
+/* The same press on one tree node: a cc_create child, which shares its
+ * parent's component id and so cannot be named by it. */
+int
+App_PluginDriveIfClickNode(
+    struct App* app,
+    int32_t node,
+    int op);
+
+int
+App_PluginDriveTabSelect(
+    struct App* app,
+    int tabno);
+
+/**
+ * Where the first live npc of the given cache type is drawn, in canvas pixels,
+ * for a headless click on it. Returns the npc's server slot, or -1 when no
+ * synced npc of that type is in the scene or its body projects off screen.
+ * Wandering npcs make a fixed click coordinate a coin toss; a run that wants
+ * the npc's right-click menu asks here on the frame it clicks.
+ */
+int
+App_NpcScreenPosition(
+    struct App* app,
+    int npc_id,
+    int* out_x,
+    int* out_y,
+    int* out_type);
+
+/**
+ * Where ONE npc copy -- the scene element `element_id` -- is drawn, in canvas
+ * pixels (App_NpcScreenPosition's mid-body point and margin). Returns its
+ * server slot; -2 when no synced npc owns the element, -1 when it projects off
+ * screen. App_NpcScreenPosition answers for a TYPE and picks the copy nearest
+ * the viewport's centre, which is another copy whenever several share the
+ * type (Maiden's crabs): a press meant for one named copy asks here.
+ */
+int
+App_NpcElementScreenPosition(
+    struct App* app,
+    int element_id,
+    int* out_x,
+    int* out_y);
+
+/**
+ * Where a copy of loc type `loc_id` standing on a DECK is drawn, in canvas
+ * pixels -- or, with `loc_id` -1, of the deck loc whose type is NAMED `name`
+ * (contains `name`, the name its menu rows carry: a deck's helm changes type with its tier and
+ * its state, never its name) and, when `op` is not NULL, that offers the op
+ * `op` (a mast's "Work": its name is empty); `name` NULL takes any name: the scenery of every live root-parented world entity's own world,
+ * pushed out through its hull the way an aboard actor is
+ * (app_world_project_actor). Of the copies on screen, the one nearest the
+ * viewport's centre. 0 with the copy's scene element in `out_element_id`; -2
+ * when no deck holds the type, -1 when every copy projects off screen.
+ */
+int
+App_DeckLocScreenPosition(
+    struct App* app,
+    int loc_id,
+    char const* name,
+    char const* op,
+    int* out_x,
+    int* out_y,
+    int* out_element_id,
+    int* out_view_id);
+
+/**
+ * A point in world entity `view_id`'s deck -- deck-local fine x/z, `height`
+ * fine units above the deck -- pushed out through its hull and projected to
+ * canvas pixels, the transform an aboard actor's draw goes through. False when
+ * the view is not live or the point projects behind the eye.
+ */
+bool
+App_DeckPointScreen(
+    struct App* app,
+    int view_id,
+    int fine_x,
+    int fine_z,
+    int height,
+    int* out_x,
+    int* out_y);
+
+/**
+ * The local player's TRUE tile (the server's whole tile, route[0]), level, and
+ * where the current walk ends (the map flag; the true tile when no flag is
+ * set). Absolute tiles. False before the local player has spawned.
+ */
+bool
+App_LocalPlayerTiles(
+    struct App* app,
+    int* true_x,
+    int* true_z,
+    int* level,
+    int* dest_x,
+    int* dest_z,
+    int* flag_x,
+    int* flag_z,
+    int* draw_x,
+    int* draw_z);
+
+/** Movement idleness: route_length == 0 AND no minimap flag set. False
+ *  before the local player has spawned. */
+bool
+App_LocalPlayerIdle(struct App* app, bool* out_idle);
+
+/** Set the orbit camera's yaw/pitch/zoom, the way content_test.c's "camera"
+ *  cheat and the quest driver's drive.camera both need to. False (no state
+ *  change) when pitch is outside [128,383] or zoom is outside [-1000,10000]. */
+bool
+App_SetCameraPose(struct App* app, int yaw, int pitch, int zoom);
+
+/**
+ * The centre of the open right-click menu's first row whose text starts with
+ * `prefix` (colour tags included, e.g. "Tag @yel@"), in canvas pixels, for a
+ * headless pick of a plugin's retained row. False when no menu is open or no
+ * row matches. `out_text` receives the row's text when non-NULL.
+ */
+bool
+App_MinimenuRowCenter(
+    struct App* app,
+    char const* prefix,
+    int* out_x,
+    int* out_y,
+    char* out_text,
+    size_t out_text_capacity);
+
+/**
+ * Exit-dump lines for the live world entities: one `NATIVE_NPC` per synced npc
+ * (slot, type, absolute tile) and one `NATIVE_GROUND_STACK` per ground item
+ * stack (tile, obj, count, name), so a headless run can say what stood and
+ * lay in the scene when it ended.
+ */
+void
+App_TraceWorldEntities(struct App* app);
+
+/** How many plugin world objects exist, are active, and have a live scene element. */
+void
+App_PluginObjectCounts(
+    struct App* app,
+    int* in_use,
+    int* active,
+    int* built);
 
 #endif

@@ -20,9 +20,8 @@
  *         buffer.pjstr(friend.notes)
  *     }
  *
- * The `is OnlineFriend` test becomes `world_id > 0`, which is what
- * src/net/rev/osrs239/osrs239_parse.c has always used to decide whether to read
- * the three extra fields. Same rule, now stated where the layout is.
+ * The `is OnlineFriend` test becomes `world_id > 0`: that decides whether to
+ * read the three extra fields. The rule is stated here, where the layout is.
  */
 
 void
@@ -36,7 +35,7 @@ packet_update_friendlist_v1_out(RsprotExec *x, MsgUpdateFriendList *m)
         RSPROT_BOOL(x, e->added);
         RSPROT_JSTR(x, e->name);
         RSPROT_JSTR(x, e->previous_name);
-        RSPROT_U2(x, e->world_id);
+        RSPROT_U2_12(x, e->world_id);
         RSPROT_U1(x, e->rank);
         RSPROT_U1(x, e->properties);
         /* Online-only tail. `world_id` moved three fields ago, so this is an
@@ -44,14 +43,17 @@ packet_update_friendlist_v1_out(RsprotExec *x, MsgUpdateFriendList *m)
         if (RSPROT_BRANCH(x, e->world_id) > 0) {
             RSPROT_JSTR(x, e->world_name);
             RSPROT_U1(x, e->platform);
-            RSPROT_U4(x, e->world_flags);
+            RSPROT_U4_1234(x, e->world_flags);
         }
         RSPROT_JSTR(x, e->notes);
     }
 }
 
 const RsprotVersionRange rsprot_update_friendlist_out[] = {
-    { 221, 239, (RsprotCodecFn)packet_update_friendlist_v1_out },
+    { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(239), (RsprotCodecFn)packet_update_friendlist_v1_out },
+    /* 240-241 (RSProx osrs-240 and osrs-241, UpdateFriendListDecoder): decode body unchanged from 239. */
+    { RSPROT_OSRS_ID(240), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_update_friendlist_v1_out },
+    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_update_friendlist_v1_out },
 };
 
 const int rsprot_update_friendlist_out_count =

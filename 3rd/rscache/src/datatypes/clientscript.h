@@ -4,45 +4,44 @@
 #include "../dat2disk.h"
 #include "../rscache_profile.h"
 #include "cs2_script.h"
+#include "../forms/misc/clientscript_forms.h"
 
+#include <stdbool.h>
 #include <stdint.h>
 
-#define RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN 0
-#define RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY 1
-
-/**
- * OR into the decode flags to suppress the "decode failed" diagnostic.
- *
- * For a caller that tries one trailer family and falls back to the other: the
- * first attempt refusing is the normal path, not an error, and reporting it
- * names a script that goes on to load fine. The second attempt should stay loud.
- *
- * Decode-only. `RSCache_ClientScriptEncodeFlags` never sees this bit.
+/*
+ * A clientscript's container is one of three layouts, its forms
+ * (src/forms/misc/clientscript_forms.h): `clientscript_v1` without the long
+ * stack counts, `clientscript_v2` with them (OldSchool 237 on), and
+ * `clientscript_launch_v1`, the OldSchool launch build's (revision 1: a fixed
+ * 12-byte trailer, no switch tables, its own operand widths). A caller that
+ * knows the cache asks RSCache_ClientScriptProfileForm; one that does not
+ * tries them in turn, all but the last quietly -- each decoder validates the
+ * whole container, so a wrong guess is refused rather than misparsed.
  */
-#define RSCACHE_CLIENTSCRIPT_DECODE_QUIET 2
 
-/**
- * Trailer flag for this cache.
- *
- * OSRS >= 237 uses the modern 16-byte trailer (long locals/args). Everything
- * else — including unidentified profiles — stays on the legacy 12-byte trailer.
- * The decoder is a *try* that validates the footer, so a wrong guess still fails
- * cleanly rather than silently misparsing the body.
- */
-int
-RSCache_ClientScriptFlags(const struct RSCache* cache);
+/** The trailer form this cache's revision table names. Asserts a profile
+ *  with no table (RSCache_ProfileRev). */
+const struct RSCache_ClientScriptForm*
+RSCache_ClientScriptProfileForm(const struct RSCache* cache);
 
 struct RSCache_ClientScript
 {
     struct RSCache_CS2_Script script;
 };
 
+/**
+ * Decode one script with `form`'s trailer. NULL if the data does not fit that
+ * layout. `quiet` suppresses the "decode failed" line: for the first of a
+ * try-both pair, whose refusal is the normal path; the second stays loud.
+ */
 struct RSCache_ClientScript*
-RSCache_ClientScriptNewFromDecodeFlags(
+RSCache_ClientScriptNewFromDecodeForm(
     int script_id,
     const uint8_t* data,
     int data_size,
-    int flags);
+    const struct RSCache_ClientScriptForm* form,
+    bool quiet);
 
 /**
  * Encode a clientscript.
@@ -67,7 +66,12 @@ RSCache_ClientScriptNewFromDecodeFlags(
  *
  * `PUSH_CONSTANT_LONG` (LCONST) is stored in `long_operands` as a full int64.
  *
- * Returns bytes written, or 0 on failure.
+ * The launch container (clientscript_launch_v1) is the signature, the body by
+ * its own operand rule and then the four u16 counts after the u32 op count,
+ * nothing more; it refuses switch tables and the long stack.
+ *
+ * Returns bytes written, or 0 on failure (including a script the form
+ * cannot carry).
  */
 uint32_t
 RSCache_ClientScriptEncode(
@@ -76,11 +80,11 @@ RSCache_ClientScriptEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_ClientScriptEncode, for callers holding a raw trailer flag. */
+/** As RSCache_ClientScriptEncode, with the trailer form named. */
 uint32_t
-RSCache_ClientScriptEncodeFlags(
+RSCache_ClientScriptEncodeForm(
     const struct RSCache_ClientScript* script,
-    int flags,
+    const struct RSCache_ClientScriptForm* form,
     uint8_t* out,
     uint32_t out_capacity);
 
@@ -92,7 +96,8 @@ struct RSCache_ClientScript*
 RSCache_ClientScriptNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
     int script_id,
-    int flags);
+    const struct RSCache_ClientScriptForm* form,
+    bool quiet);
 
 void
 RSCache_ClientScriptFree(struct RSCache_ClientScript* script);

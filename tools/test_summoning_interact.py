@@ -9,7 +9,7 @@ and the familiar page. Only 2 of the 78 familiars were bound at all.
 2009scape's `FamiliarNPCOptionPlugin` routes "interact" to the familiar's own
 dialogue after an ownership check, and three familiars (spirit kyatt, spirit
 graahk, lava titan) register one. See summoning_interact.rs2's header and
-docs/summoning_port/FAMILIAR_INTERACT.md for the full citation set.
+docs/archive/2026-08/summoning_port/FAMILIAR_INTERACT.md for the full citation set.
 
 What is proven live, through the real OPNPC1 packet and the server's ordinary
 trigger dispatch:
@@ -28,27 +28,29 @@ children), so the branches behind it are checked against the source instead.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
+import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
+import config_text
+
 REPO = Path(__file__).resolve().parents[1]
-CONTENT = REPO / "OSRS-Content/osrs239-content"
-LANE = CONTENT / "ported/scape2009_summoning"
-SCRIPT_LANE = CONTENT / "server/scripts/ported_scape2009_summoning"
+CONTENT = REPO / "OSRS-Content/osrs-content"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks every runtime check here for a reason unrelated to the test. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree:
 #   mkdir -p src/build_embed && make -C src torirs_embed EMBED_SERVER=1 \
 #       TORIDRAW_OPT=1 PLATFORM_OBJ_BASE=build_embed PLATFORM_TARGET=torirs_embed
-CLIENT = Path(os.environ.get("TORIRS_CLIENT") or REPO / "src/torirs")
-CACHE = REPO / "cache.osrs239.summoning"
-SCRIPTS = CONTENT / "server/scripts/build_summoning"
-MANIFEST = REPO / "manifest_osrs239.ini"
+CLIENT = Path(os.environ.get("TORIRS_CLIENT") or world.DEFAULT_CLIENT)
+# The torirs_extras pair the runtime checks boot (--pair).
+PAIR = world.DEFAULT_PAIR
+MANIFEST = world.MANIFEST
 
 # Familiar type ids, from ~summoning_familiar_npc.
 TYPE_GRAAHK = 40
@@ -63,17 +65,18 @@ SOURCE_TELEPORTS = {
 
 def familiar_npc_names() -> list[str]:
     """The 78 npc records `~summoning_familiar_npc` can return."""
-    source = (SCRIPT_LANE / "scripts/summoning_registry.rs2").read_text(encoding="utf-8")
+    source = world.file(CONTENT, "summoning_registry.rs2").read_text(encoding="utf-8")
     body = source.split("[proc,summoning_familiar_npc](int $type)(npc)")[1].split("[proc,")[0]
     return re.findall(r"return\((summoning_[a-z0-9_]+)\);", body)
 
 
 def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
-    """op1..op5 for each named npc record in the client lane."""
+    """op1..op5 for each named npc record in the world's client records."""
     found: dict[str, dict[str, str]] = {}
-    for path in sorted((LANE / "configs").glob("*.npc")):
+    for path in world.own(CONTENT, "npc"):
         current = None
-        for raw in path.read_text(encoding="utf-8").splitlines():
+        # `op2=default` is no op2 at all, not an option labelled "default".
+        for raw in config_text.read_lines(path, encoding="utf-8"):
             line = raw.strip()
             if line.startswith("[") and line.endswith("]"):
                 current = line[1:-1]
@@ -86,13 +89,9 @@ def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
 
 
 def npc_alloc() -> dict[str, int]:
-    rows: dict[str, int] = {}
-    for raw in (LANE / "pack/npc.alloc").read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if "=" in line and not line.startswith("//"):
-            npc_id, name = line.split("=", 1)
-            rows[name] = int(npc_id)
-    return rows
+    """name -> id of every npc the world's pack/torirs_extras/npc.pack
+    lists, with the ids the build gives them (tools/name_ids.py)."""
+    return world.ids(CONTENT, "npc")
 
 
 def coord_to_absolute(literal: str) -> tuple[int, int]:
@@ -102,14 +101,12 @@ def coord_to_absolute(literal: str) -> tuple[int, int]:
 
 
 def run_client(saves: Path, env_extra: dict[str, str], frames: int) -> str:
-    env = os.environ.copy()
+    env = world.client_env(PAIR, CONTENT)
     for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_SIM_OPNPC", "TORIRS_MAX_FRAMES"):
         env.pop(key, None)
     env.update(
         {
-            "MOCK230_SAVES": str(saves),
-            "MOCK230_SCRIPTS": str(SCRIPTS),
-            "MOCK230_CACHE": str(CACHE),
+            "TORIRSSERVER_SAVES": str(saves),
             "SDL_VIDEODRIVER": "dummy",
             "TORIRS_MAX_FRAMES": str(frames),
             "TORIRS_NET_DEBUG": "1",
@@ -117,7 +114,7 @@ def run_client(saves: Path, env_extra: dict[str, str], frames: int) -> str:
     )
     env.update(env_extra)
     result = subprocess.run(
-        [str(CLIENT), str(CACHE), "--manifest", str(MANIFEST), "--soft3d"],
+        [str(CLIENT), str(PAIR.resolve() / "client"), "--manifest", str(MANIFEST), "--soft3d"],
         cwd=REPO,
         env=env,
         text=True,
@@ -152,10 +149,16 @@ def after_op(log: str) -> str:
 
 
 def main() -> int:
+    global CLIENT, PAIR, MANIFEST
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-interact")
     parser.add_argument("--static-only", action="store_true")
+    parser.add_argument("--client", type=Path, default=CLIENT)
+    parser.add_argument("--pair", type=Path, default=PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
     args = parser.parse_args()
+    CLIENT, PAIR, MANIFEST = args.client, args.pair, args.manifest
 
     errors: list[str] = []
     checks = 0
@@ -166,12 +169,12 @@ def main() -> int:
         if not ok:
             errors.append(message)
 
-    bindings = (SCRIPT_LANE / "scripts/summoning_bindings.rs2").read_text(encoding="utf-8")
-    interact = (SCRIPT_LANE / "scripts/summoning_interact.rs2").read_text(encoding="utf-8")
-    core = (SCRIPT_LANE / "scripts/summoning_core.rs2").read_text(encoding="utf-8")
-    dialogue = (SCRIPT_LANE / "scripts/summoning_dialogue.rs2").read_text(encoding="utf-8")
-    tab = (SCRIPT_LANE / "scripts/summoning_tab.rs2").read_text(encoding="utf-8")
-    constants = (SCRIPT_LANE / "configs/summoning.constant").read_text(encoding="utf-8")
+    bindings = world.file(CONTENT, "summoning_bindings.rs2").read_text(encoding="utf-8")
+    interact = world.file(CONTENT, "summoning_interact.rs2").read_text(encoding="utf-8")
+    core = world.file(CONTENT, "summoning_core.rs2").read_text(encoding="utf-8")
+    dialogue = world.file(CONTENT, "summoning_dialogue.rs2").read_text(encoding="utf-8")
+    tab = world.file(CONTENT, "summoning_tab.rs2").read_text(encoding="utf-8")
+    constants = world.file(CONTENT, "summoning.constant").read_text(encoding="utf-8")
 
     names = familiar_npc_names()
     expect(len(names) == 78, f"the roster should resolve 78 familiar npcs, got {len(names)}")
@@ -201,7 +204,9 @@ def main() -> int:
     #    debug hook and the silent recall the teleport issues.
     expect(
         "[if_button1,wornitems:call_follower]" in tab
-        and "[if_button,orbs:summoning_orb_button]" in tab
+        # The orb's Call familiar is its op2 row (op1 is the special, op3 the
+        # beast-of-burden storage).
+        and "[if_button2,orbs:summoning_orb_button]\nif (~summoning_account_enabled = false) return;\n~summoning_call_familiar;" in tab
         and "[if_button,summoning_familiar:call]" in tab,
         "Call Follower lost one of its three interface bindings",
     )
@@ -254,39 +259,25 @@ def main() -> int:
         "the chat gate is not the STATIC Summoning level at the familiar's level + 10",
     )
 
-    # 6. The conversations. They are wiki transcripts compiled from a checked-in
-    #    corpus, so the checks are that the corpus covers the roster, that the
-    #    generated script is not stale against it, and that no conversation was
-    #    hand-edited into the generated file.
+    # 6. The conversations: wiki transcripts, first compiled from the checked-in
+    #    corpus (docs/summoning_port/familiar_dialogue.json) by a retired
+    #    generator and kept by hand in summoning_dialogue.rs2 since. Every one of
+    #    the registry's 78 familiars has a conversation in the dispatcher.
     corpus = json.loads((REPO / "docs/summoning_port/familiar_dialogue.json").read_text())
     familiars = corpus["familiars"]
     expect(len(familiars) == 78, f"corpus covers {len(familiars)} familiars, not 78")
-    expect(
-        all(str(t) in familiars for t in range(1, 79)),
-        "the corpus is not keyed by the registry's 1..78 type ids",
-    )
-    empty = [f["name"] for f in familiars.values() if not f["conversations"]]
-    expect(not empty, f"familiars with no conversation at all: {empty[:5]}")
-    for type_id, entry in familiars.items():
+    for type_id in range(1, 79):
         expect(
             f"if ($type = {type_id}) return(~summoning_familiar_chat_{type_id}($familiar));"
             in dialogue,
-            f"type {type_id} ({entry['name']}) is not in the chat dispatcher",
+            f"type {type_id} is not in the chat dispatcher",
         )
-    expect(
-        "GENERATED FILE" in dialogue.split("\n", 1)[0],
-        "summoning_dialogue.rs2 lost its generated-file banner",
-    )
-    stale = subprocess.run(
-        [sys.executable, str(REPO / "tools/generate_familiar_dialogue_script.py"), "--check"],
-        cwd=REPO, text=True, capture_output=True, check=False,
-    )
-    expect(
-        stale.returncode == 0,
-        "summoning_dialogue.rs2 is stale against the corpus: " + stale.stderr.strip(),
-    )
+        expect(
+            f"[proc,summoning_familiar_chat_{type_id}]" in dialogue,
+            f"type {type_id} has no conversation proc",
+        )
     # Every spoken string must survive this era's chat interface: `<` opens a
-    # colour tag, and mock230_send_if_settext builds its packet in 512 bytes.
+    # colour tag, and ToriRSServer_SendIfSettext builds its packet in 512 bytes.
     spoken = re.findall(r'"([^"]*)"', dialogue)
     expect(spoken, "the generated dialogue has no strings")
     bad = [s for s in spoken if "<" in s or ">" in s]
@@ -294,7 +285,7 @@ def main() -> int:
     overlong = [s for s in spoken if len(s) > 220]
     expect(not overlong, f"dialogue strings exceed one chat page: {[len(s) for s in overlong][:3]}")
 
-    # 6b. Curated guards — the 15 wiki conditions this lane can actually check
+    # 6b. Curated guards — the 15 wiki conditions this port can actually check
     #     against real objs/categories in this cache, verified live (bones,
     #     firemaking_logs, weapon_pickaxe, raw_shark all traced through a real
     #     dialogue box during this change).
@@ -308,7 +299,7 @@ def main() -> int:
     # terrorbird's own beast-of-burden partition, wired before this change).
     expect(len(guarded) == 18, f"expected 18 total guarded conversations, found {len(guarded)}")
     expect(
-        "[debugproc,summoning_dialogue_guard_kit]" in (SCRIPT_LANE / "scripts/summoning_debug.rs2").read_text(),
+        "[debugproc,summoning_dialogue_guard_kit]" in world.file(CONTENT, "summoning_debug.rs2").read_text(),
         "the guard-kit provisioning debugproc for acceptance runs is missing",
     )
     # Regression guard for the collision this change found live: `bones` is
@@ -322,7 +313,7 @@ def main() -> int:
         "inv_totalcat(inv, bones)" not in dialogue and "inv_totalcat(worn, bones)" not in dialogue,
         "the bones guard reintroduced the inv_totalcat/bones name collision "
         "(inv_totalcat(inv, bones) silently measures 0 — see the comment above "
-        "BONES in build_familiar_dialogue_corpus.py)",
+        "the bones guard in summoning_dialogue.rs2)",
     )
     bones_guard = next(c for t, c in guarded if t == 1)
     expect(

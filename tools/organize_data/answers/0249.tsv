@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	10719	magictraining_telescope_mahogany	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10767	magictraining_wall	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10769	magictraining_wall_support	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10770	magictraining_wall_window	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	50530	mah3_base_chest_closed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+varp	3432	varp_giants_foundry_preform_1	quests/quest_sleepinggiants	sleepinggiants.varp	medium	name family; Giants Foundry from Sleeping Giants
+loc	50531	mah3_base_chest_open	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50547	mah3_base_door_top	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50548	mah3_base_door_top_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	55777	mah3_base_pedestal_heart_noop	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50540	mah3_base_pedestal_no_heart	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50542	mah3_base_pipe_junction	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50543	mah3_base_pipe_junction2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50566	mah3_base_pipe_straight	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50563	mah3_base_range	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50562	mah3_base_shelves	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50544	mah3_base_steps_up	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50564	mah3_base_stool	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50565	mah3_base_table	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50532	mah3_base_table_charts1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50533	mah3_base_table_charts2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50534	mah3_base_table_charts3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50535	mah3_base_table_charts4	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50559	mah3_base_wall_bars	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+obj	874	black_knife_p	skill_combat	ranged/knives.obj	high	lostcity skill_combat knives; combat scripts
+loc	50560	mah3_base_wall_bars_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50551	mah3_base_wall_blend1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50552	mah3_base_wall_blend2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50545	mah3_base_wall_door	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50546	mah3_base_wall_door2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50550	mah3_base_wall_fire	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50549	mah3_base_wall_pipe2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50553	mah3_base_wall_steps1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50555	mah3_base_wall_steps2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50557	mah3_base_wall_steps3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50554	mah3_base_wall_steps1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50556	mah3_base_wall_steps2_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50558	mah3_base_wall_steps3_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50561	mah3_base_wall_top	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50498	mah3_blackstone	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50495	mah3_cell_bed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50407	mah3_cellar_barrel	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50405	mah3_cellar_chair	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50408	mah3_cellar_crate1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50409	mah3_cellar_crate2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50398	mah3_cellar_floor	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50401	mah3_cellar_floor_broken1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50402	mah3_cellar_floor_broken2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50403	mah3_cellar_floor_broken3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50404	mah3_cellar_floor_broken4	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50399	mah3_cellar_floor_fix	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50400	mah3_cellar_floor_half_fix	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50406	mah3_cellar_table	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50410	mah3_cellar_torch	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50397	mah3_cellar_wall	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50522	mah3_fire_laser	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50425	mah3_fort_armour_statue	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50416	mah3_fort_barrel1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50417	mah3_fort_barrel2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50411	mah3_fort_bed2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50412	mah3_fort_bed3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50413	mah3_fort_bed4	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50414	mah3_fort_chair	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50418	mah3_fort_crate1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50419	mah3_fort_crate2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50427	mah3_fort_rug_corner	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50428	mah3_fort_rug_edge	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50429	mah3_fort_rug_middle1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50420	mah3_fort_sack	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50426	mah3_fort_statue_skulls	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50415	mah3_fort_table	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50423	mah3_fort_tapestry2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50424	mah3_fort_tapestry3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50421	mah3_fort_torch	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50422	mah3_fort_torch_int	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50499	mah3_fort_weaponrack1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50500	mah3_fort_weaponrack2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50501	mah3_fort_weaponrack3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50502	mah3_fort_weaponrack4	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50538	mah3_heart_multiloc	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50521	mah3_human_detection_spell	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50496	mah3_prison_tile	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50497	mah3_prison_tile_broken	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50541	mah3_sewer_killerwatt_cage	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50567	mah3_sewer_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50568	mah3_sewer_wall2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50569	mah3_sewer_wall3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50570	mah3_sewer_wall_axes	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50577	mah3_sewer_wall_blend	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50578	mah3_sewer_wall_blend2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50523	mah3_sewer_wall_entrance	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50526	mah3_sewer_wall_entrance2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50524	mah3_sewer_wall_exit1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50525	mah3_sewer_wall_exit2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50574	mah3_sewer_wall_grate_edge	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+varp	4123	varp_hunt_pitfall_states_basevar3	skill_hunter	hunter.varp	medium	hunter pitfall trap states
+loc	50575	mah3_sewer_wall_grate_edge_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50576	mah3_sewer_wall_grate_middle	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50573	mah3_sewer_wall_pipe	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50571	mah3_sewer_wall_swords	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50572	mah3_sewer_wall_torch	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50579	mah3_sewer_water_drops	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50646	mah3_tunnel_barrel1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50647	mah3_tunnel_barrel2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50642	mah3_tunnel_bed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50644	mah3_tunnel_chair	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50640	mah3_tunnel_collapsed_beam1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50641	mah3_tunnel_collapsed_beam2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50648	mah3_tunnel_crate1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50649	mah3_tunnel_crate2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50650	mah3_tunnel_crate3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50583	mah3_tunnel_entrance	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50633	mah3_tunnel_rocks_1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50634	mah3_tunnel_rocks_2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50635	mah3_tunnel_rocks_3	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50636	mah3_tunnel_rocks_4	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50637	mah3_tunnel_rocks_5	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50638	mah3_tunnel_rocks_6	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+varp	5239	varp_music_playlist_1_1	interface_music	music.varp	high	name family varp_music_playlist
+loc	50639	mah3_tunnel_rocks_7	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50582	mah3_tunnel_rubble_ground	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50580	mah3_tunnel_rubble_ground_multi	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50645	mah3_tunnel_sack	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50643	mah3_tunnel_table	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50606	mah3_tunnel_wall	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50624	mah3_tunnel_wall_blend	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50625	mah3_tunnel_wall_blend_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50619	mah3_tunnel_wall_collapsed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50620	mah3_tunnel_wall_collapsed_edge	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50623	mah3_tunnel_wall_collapsed_edge2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50621	mah3_tunnel_wall_collapsed_edge_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50622	mah3_tunnel_wall_collapsed_edge_mirror2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50626	mah3_tunnel_wall_invisible	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50617	mah3_tunnel_wall_lamp	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50618	mah3_tunnel_wall_lamp_collapsed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50607	mah3_tunnel_wall_support_left	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50608	mah3_tunnel_wall_support_right	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50613	mah3_tunnel_wall_support_beam	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50615	mah3_tunnel_wall_support_beam_broken	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50616	mah3_tunnel_wall_support_beam_broken_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50614	mah3_tunnel_wall_support_beam_collapsed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50609	mah3_tunnel_wall_support_mid_collapsed1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50610	mah3_tunnel_wall_support_mid_collapsed2	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50611	mah3_tunnel_wall_support_pillar	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50612	mah3_tunnel_wall_support_pillar_collapsed	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50632	mah3_tunnel_wall_top_black	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50489	mah3_zemouregal_fort_corner_lower_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50477	mah3_zemouregal_fort_corner_lower_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50490	mah3_zemouregal_fort_corner_mid_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50478	mah3_zemouregal_fort_corner_mid_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50494	mah3_zemouregal_fort_corner_roof_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50482	mah3_zemouregal_fort_corner_roof_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50447	mah3_zemouregal_fort_entrance_lower_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50432	mah3_zemouregal_fort_entrance_lower_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50448	mah3_zemouregal_fort_entrance_mid_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50445	mah3_zemouregal_fort_entrance_mid_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50449	mah3_zemouregal_fort_entrance_top_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50446	mah3_zemouregal_fort_entrance_top_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50493	mah3_zemouregal_fort_front_roof_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50481	mah3_zemouregal_fort_front_roof_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50492	mah3_zemouregal_fort_front_top_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50480	mah3_zemouregal_fort_front_top_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50431	mah3_zemouregal_fort_roof_wall	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50484	mah3_zemouregal_fort_side_lower_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50483	mah3_zemouregal_fort_side_lower_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50486	mah3_zemouregal_fort_side_lower_window_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50485	mah3_zemouregal_fort_side_lower_window_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50487	mah3_zemouregal_fort_side_mid_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50475	mah3_zemouregal_fort_side_mid_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50488	mah3_zemouregal_fort_side_top_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50476	mah3_zemouregal_fort_side_top_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50434	mah3_zemouregal_fort_window_lower_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50433	mah3_zemouregal_fort_window_lower_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50435	mah3_zemouregal_fort_window_mid_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50436	mah3_zemouregal_fort_window_mid_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50441	mah3_zemouregal_fort_window_pillar_lower_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50442	mah3_zemouregal_fort_window_pillar_lower_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50444	mah3_zemouregal_fort_window_pillar_mid_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50443	mah3_zemouregal_fort_window_pillar_mid_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50440	mah3_zemouregal_fort_window_pillar_top_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50439	mah3_zemouregal_fort_window_pillar_top_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50437	mah3_zemouregal_fort_window_top_l	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50438	mah3_zemouregal_fort_window_top_r	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50466	mah3_zemouregal_inner_doorway_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50467	mah3_zemouregal_inner_doorway_wall1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50459	mah3_zemouregal_inner_join_lower_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50462	mah3_zemouregal_inner_join_lower_wall1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	8185	hammer_hops_3_watered	skill_farming	farming.loc	high	used by farming hops patches
+loc	50460	mah3_zemouregal_inner_join_mid_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50461	mah3_zemouregal_inner_join_mid_wall1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50463	mah3_zemouregal_inner_join_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50464	mah3_zemouregal_inner_join_wall1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50465	mah3_zemouregal_inner_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50455	mah3_zemouregal_lower_custom_ent_join_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50456	mah3_zemouregal_lower_custom_ent_join_wall1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50453	mah3_zemouregal_lower_custom_ent_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50468	mah3_zemouregal_lower_railing1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50469	mah3_zemouregal_lower_railing_end	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50470	mah3_zemouregal_lower_railing_end_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50450	mah3_zemouregal_lower_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50452	mah3_zemouregal_lower_window_prison_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50451	mah3_zemouregal_lower_window_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50457	mah3_zemouregal_mid_custom_ent_join_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50458	mah3_zemouregal_mid_custom_ent_join_wall1_mirror	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50454	mah3_zemouregal_mid_custom_ent_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50473	mah3_zemouregal_mid_railing1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50471	mah3_zemouregal_mid_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50472	mah3_zemouregal_mid_window_wall1	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	50474	mah3_zemouregal_roof_corner_torch	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	Zemouregal fort, base, sewer, tunnel set
+loc	30465	mahogany_tree_4_diseased_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30460	mahogany_tree_4_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30466	mahogany_tree_5_diseased_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30461	mahogany_tree_5_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30467	mahogany_tree_6_diseased_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	21302	iznot_clay_range	skill_cooking	cooking.loc	medium	clay oven range placed in many areas
+loc	30462	mahogany_tree_6_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30468	mahogany_tree_7_diseased_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30463	mahogany_tree_7_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30435	mahogany_tree_8_dead	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30426	mahogany_tree_8_diseased	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30436	mahogany_tree_9_dead	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30427	mahogany_tree_9_diseased	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	30464	mahogany_tree_fullygrown_top	skill_farming	farming.loc	high	used by farming hardwood tree patches
+loc	5120	makeovermage_icon	stay	-	medium	no name, area unknown
+loc	10272	makinghistory_bookcase_multiloc	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10277	makinghistory_catapult_multiloc	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10259	makinghistory_chair	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10281	makinghistory_crate	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10280	makinghistory_crates	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10282	makinghistory_double_crates	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10279	makinghistory_large_crates	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10268	makinghistory_large_display1_multiloc	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10270	makinghistory_large_display2_multiloc	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10255	makinghistory_poorbed	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10276	makinghistory_rug_corner	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10275	makinghistory_rug_side	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10274	makinghistory_sacks	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10257	makinghistory_shelf	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10256	makinghistory_shelf_books	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10266	makinghistory_shield_display_multiloc	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	10258	makinghistory_table	quests/quest_makinghistory	quest_makinghistory.loc	high	stem makinghistory; quest folder exists
+loc	650	manicals	general	manicals.loc	medium	placed in five areas; shared scenery
+loc	26710	maplink_icon	ladders_stairs	maplinks.loc	medium	maplink icon beside maplink locs
+loc	48873	marble_floor_pattern_f	stay	-	medium	no name, area unknown
+loc	48868	marble_floor_pattern_a	stay	-	medium	no name, area unknown
+loc	48877	marble_floor_pattern_a_darker	stay	-	medium	no name, area unknown
+loc	48869	marble_floor_pattern_b	stay	-	medium	no name, area unknown
+loc	48878	marble_floor_pattern_b_darker	stay	-	medium	no name, area unknown
+loc	48870	marble_floor_pattern_c	stay	-	medium	no name, area unknown
+loc	48879	marble_floor_pattern_c_darker	stay	-	medium	no name, area unknown
+loc	48871	marble_floor_pattern_d	stay	-	medium	no name, area unknown
+loc	48880	marble_floor_pattern_d_darker	stay	-	medium	no name, area unknown
+loc	48872	marble_floor_pattern_e	stay	-	medium	no name, area unknown
+loc	48882	marble_floor_pattern_f_darker	stay	-	medium	no name, area unknown
+loc	48874	marble_floor_pattern_g	stay	-	medium	no name, area unknown
+loc	48883	marble_floor_pattern_g_darker	stay	-	medium	no name, area unknown

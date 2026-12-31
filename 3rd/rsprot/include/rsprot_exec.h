@@ -4,8 +4,8 @@
 /*
  * rsprot_exec — the vocabulary a packet codec speaks.
  *
- * **This header declares; it does not implement.** The implementation lives on
- * the server project side (`src/net/exec/pkt_exec.c`). That split is the point:
+ * **This header declares; it does not implement.** The implementation is
+ * `src/rsprot_exec.c`. The split that matters is between codec and caller:
  * `3rd/rsprot` states *what the bytes are* — one file per packet, every layout
  * version colocated — and the project that links it decides *what to do about
  * them*. A library that also owned the doing would have to know about game
@@ -19,21 +19,23 @@
  *     void
  *     packet_if_opensub_v13_out(RsprotExec* x, MsgIfOpenSub* m)
  *     {
- *         RSPROT_U2_ALT3(x, m->interface_id);
- *         RSPROT_COM_ALT3(x, m->dest_uid);
+ *         RSPROT_U2_21_ADD128(x, m->interface_id);
+ *         RSPROT_COM_2143(x, m->dest_uid);
  *         RSPROT_U1(x, m->type);
  *     }
  *
  * The same function encodes, decodes, describes itself and fills itself. So the
  * server's writer and the client's reader are literally one function and cannot
  * drift — which is the failure this exists to remove:
- * `docs/RSPROT_OSRS239_PORT.md` §5a records three of the first six
+ * `docs/archive/2026-08/RSPROT_OSRS239_PORT.md` §5a records three of the first six
  * hand-transcribed writers being wrong, caught only by someone checking bytes.
  *
- * The names deliberately mirror JagByteBuf's, minus the direction: Kotlin's
- * `buffer.p2Alt3(message.interfaceId)` reads as `RSPROT_U2_ALT3(x, m->…)`. A
- * codec transcribed from RSProt should read line-for-line against its original,
- * which is the same argument `rsprot_buf.h` makes for keeping `g`/`p`/`Alt`.
+ * The names say the bytes. Digits are the value's bytes in wire order, 1 = most
+ * significant: `RSPROT_U2_21` is little-endian, `RSPROT_U4_3412` swaps the
+ * halves. Width 1 has no order, so its name is the transform (`U1_ADD128`,
+ * `U1_NEG`, `U1_SUB128`), and width 2 can carry both (`U2_12_ADD128`: high byte,
+ * then the low byte + 128). `rsprot_buf.h` has the table, with the Kotlin `Alt`
+ * each name replaces.
  *
  * ## The one rule
  *
@@ -70,6 +72,7 @@
  */
 
 #include "../src/rsprot_buf.h"
+#include "rsprot_rev.h"
 
 #include <stdint.h>
 
@@ -98,32 +101,32 @@
  */
 #define RSPROT_PRIM_LIST(X)                                                                        \
     X(U1, u1, 8, 0)                                                                                \
-    X(U1_ALT1, u1_alt1, 8, 0)                                                                      \
-    X(U1_ALT2, u1_alt2, 8, 0)                                                                      \
-    X(U1_ALT3, u1_alt3, 8, 0)                                                                      \
+    X(U1_ADD128, u1_add128, 8, 0)                                                                      \
+    X(U1_NEG, u1_neg, 8, 0)                                                                      \
+    X(U1_SUB128, u1_sub128, 8, 0)                                                                      \
     X(I1, i1, 8, 1)                                                                                \
-    X(U2, u2, 16, 0)                                                                               \
-    X(U2_ALT1, u2_alt1, 16, 0)                                                                     \
-    X(U2_ALT2, u2_alt2, 16, 0)                                                                     \
-    X(U2_ALT3, u2_alt3, 16, 0)                                                                     \
-    X(I2, i2, 16, 1)                                                                               \
-    X(U3, u3, 24, 0)                                                                               \
-    X(U3_ALT1, u3_alt1, 24, 0)                                                                     \
-    X(U3_ALT2, u3_alt2, 24, 0)                                                                     \
-    X(U3_ALT3, u3_alt3, 24, 0)                                                                     \
-    X(U4, u4, 32, 1)                                                                               \
-    X(U4_ALT1, u4_alt1, 32, 1)                                                                     \
-    X(U4_ALT2, u4_alt2, 32, 1)                                                                     \
-    X(U4_ALT3, u4_alt3, 32, 1)                                                                     \
+    X(U2_12, u2_12, 16, 0)                                                                               \
+    X(U2_21, u2_21, 16, 0)                                                                     \
+    X(U2_12_ADD128, u2_12_add128, 16, 0)                                                                     \
+    X(U2_21_ADD128, u2_21_add128, 16, 0)                                                                     \
+    X(I2_12, i2_12, 16, 1)                                                                               \
+    X(U3_123, u3_123, 24, 0)                                                                               \
+    X(U3_321, u3_321, 24, 0)                                                                     \
+    X(U3_132, u3_132, 24, 0)                                                                     \
+    X(U3_213, u3_213, 24, 0)                                                                     \
+    X(U4_1234, u4_1234, 32, 1)                                                                               \
+    X(U4_4321, u4_4321, 32, 1)                                                                     \
+    X(U4_3412, u4_3412, 32, 1)                                                                     \
+    X(U4_2143, u4_2143, 32, 1)                                                                     \
     /* A packed (interface << 16) | child uid. Byte-identical to U4 by                             \
      * construction — RSProt's pCombinedId IS p4 — but a distinct row so a                         \
      * DESCRIBE dump says which of the two a field is. Not cosmetic: rev 230                       \
      * addresses a component with a bare 2-byte id and 239 with this, and the                      \
      * inbound translation this design replaces truncates one to the other. */                     \
-    X(COM, com, 32, 1)                                                                             \
-    X(COM_ALT1, com_alt1, 32, 1)                                                                   \
-    X(COM_ALT2, com_alt2, 32, 1)                                                                   \
-    X(COM_ALT3, com_alt3, 32, 1)                                                                   \
+    X(COM_1234, com_1234, 32, 1)                                                                             \
+    X(COM_4321, com_4321, 32, 1)                                                                   \
+    X(COM_3412, com_3412, 32, 1)                                                                   \
+    X(COM_2143, com_2143, 32, 1)                                                                   \
     /* Variable width. SMART is 1 byte over [0,127] and 2 over [0,32767];                          \
      * SMARTNULL adds a -1 encoding; SMART2OR4NULL is the wide form. FILL                          \
      * respects those ranges — the buffer latches a range error rather than                        \
@@ -144,7 +147,7 @@ typedef enum RsprotPrim
         RSPROT_PRIM_COUNT
 } RsprotPrim;
 
-/** "u2_alt2" etc., for traces and schema dumps. NULL on a bad index. */
+/** "u2_12_add128" etc., for traces and schema dumps. NULL on a bad index. */
 const char *rsprot_prim_name(RsprotPrim prim);
 
 /** Bytes this primitive always occupies, or 0 when the width depends on the
@@ -168,8 +171,8 @@ typedef enum RsprotStrKind
 typedef enum RsprotDataOrder
 {
     RSPROT_DATA_PLAIN = 0,
-    RSPROT_DATA_ALT1,
-    RSPROT_DATA_ALT2
+    RSPROT_DATA_REV,
+    RSPROT_DATA_ADD128
 } RsprotDataOrder;
 
 /* ------------------------------------------------------------------ */
@@ -253,7 +256,66 @@ typedef struct RsprotExec
     /** DESCRIBE: fields transferred so far, so the branch rule can tell whether
      *  a codec had any business consulting one. */
     int transferred;
+
+    /** DECODE, optional (rsprot_exec_trace): every value read, as read. */
+    struct RsprotTrace *trace;
 } RsprotExec;
+
+/*
+ * A decode's trace: each value the codec read, in wire order, AS READ -- the raw
+ * value before an offset (RSPROT_XFORM) or a clamp, which is what a reader
+ * calling JagByteBuf's own g* would have got -- under the codec's name for its
+ * field (`m->interface_id`, `elem->value`, `m->members[k].rank`). Every entry
+ * starts u8 tag, u8 name length, the name; then:
+ *
+ *   RSPROT_TRACE_PRIM  u8 RsprotPrim, i32 value (BE)
+ *   RSPROT_TRACE_LONG  i64 value (BE)
+ *   RSPROT_TRACE_STR   u8 RsprotStrKind, i32 length (-1: null), bytes
+ *   RSPROT_TRACE_DATA  i32 length, bytes (as on the wire)
+ *   RSPROT_TRACE_BITS  u8 width, i32 value
+ *
+ * What it is for: a host in another language (rsprox-c's Kotlin) decodes with
+ * the C codecs and builds its own models from the values by field name, so the
+ * wire -- every revision's layout -- is read in exactly one place.
+ */
+enum
+{
+    RSPROT_TRACE_PRIM = 1,
+    RSPROT_TRACE_LONG,
+    RSPROT_TRACE_STR,
+    RSPROT_TRACE_DATA,
+    RSPROT_TRACE_BITS,
+};
+
+typedef struct RsprotTrace
+{
+    uint8_t *out;
+    int32_t cap;
+    int32_t len;
+    /** An entry did not fit; the decode carried on, the trace is incomplete. */
+    int overflow;
+    /** rsprot_exec_trace_final: each field's decoded value, not as read. */
+    int final;
+    /* final: the CLAMP source an escape read completes, and where its value is. */
+    const int32_t *clamp_src;
+    int32_t clamp_at;
+} RsprotTrace;
+
+/** Record `x`'s reads into `trace` (after rsprot_exec_decode). */
+void rsprot_exec_trace(RsprotExec *x, RsprotTrace *trace);
+
+/*
+ * The same trace, of each field's DECODED value -- what the message struct holds
+ * once the codec returns -- so a host builds its model from the fields without
+ * knowing how the wire carried them:
+ *
+ *   - RSPROT_XFORM's entry is the field (the wire value less the offset);
+ *   - RSPROT_CLAMP's entry is its source, under the source's name, with the full
+ *     value: the escape field that follows at the cap completes that entry
+ *     instead of adding one;
+ *   - RSPROT_CONST has no entry: it is the layout's, not the message's.
+ */
+void rsprot_exec_trace_final(RsprotExec *x, RsprotTrace *trace);
 
 /** The shape every generated codec has. `msg` is that packet's message struct. */
 typedef void (*RsprotCodecFn)(RsprotExec *x, void *msg);
@@ -330,6 +392,25 @@ void rsprot_xform_add(
     RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t delta, const char *name);
 
 /**
+ * A content id (loc, npc, obj) in a narrow primitive: RSPROT_XFORM's transfer,
+ * and on encode an assert that `*value + delta` fits the primitive. A wide id
+ * belongs to a revision whose layout carries it wider (osrs243.<set>,
+ * docs/PACK_REVCONFIG.md, "Wide ids on the client"); written here it would
+ * come out as another id, so it aborts, in every build. -1 with no delta is
+ * the "none" sentinel and fits.
+ */
+void rsprot_xid(
+    RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t delta, const char *name);
+
+/**
+ * rsprot_xid for an id whose all-ones value is "none" in this primitive
+ * (0xffff in two bytes): -1 is written as all-ones, and all-ones reads as -1.
+ * The none of every revision is then the one -1, whatever width carries it
+ * (a four-byte field's all-ones IS -1). A spec states it `IDN_<prim> = field`.
+ */
+void rsprot_xid_none(RsprotExec *x, RsprotPrim prim, int32_t *value, const char *name);
+
+/**
  * A field whose ENCODE value is derived from another field, and whose DECODE
  * value is kept as read.
  *
@@ -347,7 +428,7 @@ void rsprot_xform_add(
  */
 void rsprot_xclamp(
     RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t *source, int32_t cap,
-    const char *name);
+    const char *name, const char *source_name);
 
 /**
  * Loop condition for an array the wire carries with NO count.
@@ -377,6 +458,21 @@ void rsprot_xclamp(
  * exceeding it fails the exec rather than writing past the end.
  */
 int rsprot_more(RsprotExec *x, int32_t *count, int32_t i, int32_t cap);
+/** rsprot_more for an array followed by `keep` bytes of fixed fields: on
+ *  decode it ends where those begin. */
+int rsprot_more_but(RsprotExec *x, int32_t *count, int32_t i, int32_t cap, int32_t keep);
+
+/**
+ * Loop guard for an array the wire DOES count.
+ *
+ * `for (i = 0; i < m->n && RSPROT_WITHIN(x, i, cap); i++)`. A count read off
+ * the wire bounds the loop, but nothing bounds the count: IF_RESYNC's is two
+ * bytes, and a payload that says 60000 would walk 60000 elements into storage
+ * the caller sized for its real use. This fails the exec at `cap` instead --
+ * in every direction, because an encoder handed more elements than a decoder
+ * could hold is writing a packet nothing can read.
+ */
+int rsprot_within(RsprotExec *x, int32_t i, int32_t cap);
 
 /** Bytes left unread in this payload. DECODE only; 0 in every other direction,
  *  where "what is left" is not a question the buffer can answer. */
@@ -392,6 +488,38 @@ int32_t rsprot_remaining(RsprotExec *x);
  */
 int32_t rsprot_xcount(
     RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t max, const char *name);
+
+/**
+ * A blob that runs to the end of the payload.
+ *
+ * GROUP_FULL and GROUP_VAR (RSProx osrs-239+) end an entry with
+ * `ByteArray(buffer.readableBytes())`: no length on the wire, the frame is the
+ * length. The two directions split the way they do for rsprot_more, because
+ * encoding knows the length and decoding discovers it:
+ *
+ *   ENCODE    writes `*length` bytes from `*value`
+ *   DECODE    borrows every remaining byte, and stores how many in `*length`
+ *   DESCRIBE  records the field
+ *   FILL      sets `*length` to 0 and leaves `*value` alone, as rsprot_xdata
+ *             does: the caller owns the storage
+ */
+void rsprot_xrest(RsprotExec *x, const uint8_t **value, int32_t *length, const char *name);
+
+/**
+ * A newline-terminated string, the 2004 protocol's text: `*length` bytes
+ * borrowed from the payload (no NUL after them -- the caller copies), the
+ * terminator consumed on decode and written on encode. A '\n' inside the
+ * value is the caller's bug on encode.
+ */
+void rsprot_xstrnl(RsprotExec *x, const uint8_t **value, int32_t *length, const char *name);
+
+/**
+ * rsprot_xrest, leaving the last `keep` bytes for the fields after it:
+ * MESSAGE_PUBLIC's huffman text runs to one byte before the end when a clan
+ * type follows it. DECODE fails when fewer than `keep` bytes remain.
+ */
+void rsprot_xrest_but(
+    RsprotExec *x, const uint8_t **value, int32_t *length, int32_t keep, const char *name);
 
 /* Bit mode, for packed property bytes. Whole bit *streams* are not codecs —
  * see 3rd/rsprot/streams/ — but a packed byte inside a flat packet is. */
@@ -431,27 +559,27 @@ RSPROT_PRIM_LIST(RSPROT_PRIM_DECL)
 #undef RSPROT_PRIM_DECL
 
 #define RSPROT_U1(x, f) rsprot_x_u1((x), &(f), #f)
-#define RSPROT_U1_ALT1(x, f) rsprot_x_u1_alt1((x), &(f), #f)
-#define RSPROT_U1_ALT2(x, f) rsprot_x_u1_alt2((x), &(f), #f)
-#define RSPROT_U1_ALT3(x, f) rsprot_x_u1_alt3((x), &(f), #f)
+#define RSPROT_U1_ADD128(x, f) rsprot_x_u1_add128((x), &(f), #f)
+#define RSPROT_U1_NEG(x, f) rsprot_x_u1_neg((x), &(f), #f)
+#define RSPROT_U1_SUB128(x, f) rsprot_x_u1_sub128((x), &(f), #f)
 #define RSPROT_I1(x, f) rsprot_x_i1((x), &(f), #f)
-#define RSPROT_U2(x, f) rsprot_x_u2((x), &(f), #f)
-#define RSPROT_U2_ALT1(x, f) rsprot_x_u2_alt1((x), &(f), #f)
-#define RSPROT_U2_ALT2(x, f) rsprot_x_u2_alt2((x), &(f), #f)
-#define RSPROT_U2_ALT3(x, f) rsprot_x_u2_alt3((x), &(f), #f)
-#define RSPROT_I2(x, f) rsprot_x_i2((x), &(f), #f)
-#define RSPROT_U3(x, f) rsprot_x_u3((x), &(f), #f)
-#define RSPROT_U3_ALT1(x, f) rsprot_x_u3_alt1((x), &(f), #f)
-#define RSPROT_U3_ALT2(x, f) rsprot_x_u3_alt2((x), &(f), #f)
-#define RSPROT_U3_ALT3(x, f) rsprot_x_u3_alt3((x), &(f), #f)
-#define RSPROT_U4(x, f) rsprot_x_u4((x), &(f), #f)
-#define RSPROT_U4_ALT1(x, f) rsprot_x_u4_alt1((x), &(f), #f)
-#define RSPROT_U4_ALT2(x, f) rsprot_x_u4_alt2((x), &(f), #f)
-#define RSPROT_U4_ALT3(x, f) rsprot_x_u4_alt3((x), &(f), #f)
-#define RSPROT_COM(x, f) rsprot_x_com((x), &(f), #f)
-#define RSPROT_COM_ALT1(x, f) rsprot_x_com_alt1((x), &(f), #f)
-#define RSPROT_COM_ALT2(x, f) rsprot_x_com_alt2((x), &(f), #f)
-#define RSPROT_COM_ALT3(x, f) rsprot_x_com_alt3((x), &(f), #f)
+#define RSPROT_U2_12(x, f) rsprot_x_u2_12((x), &(f), #f)
+#define RSPROT_U2_21(x, f) rsprot_x_u2_21((x), &(f), #f)
+#define RSPROT_U2_12_ADD128(x, f) rsprot_x_u2_12_add128((x), &(f), #f)
+#define RSPROT_U2_21_ADD128(x, f) rsprot_x_u2_21_add128((x), &(f), #f)
+#define RSPROT_I2_12(x, f) rsprot_x_i2_12((x), &(f), #f)
+#define RSPROT_U3_123(x, f) rsprot_x_u3_123((x), &(f), #f)
+#define RSPROT_U3_321(x, f) rsprot_x_u3_321((x), &(f), #f)
+#define RSPROT_U3_132(x, f) rsprot_x_u3_132((x), &(f), #f)
+#define RSPROT_U3_213(x, f) rsprot_x_u3_213((x), &(f), #f)
+#define RSPROT_U4_1234(x, f) rsprot_x_u4_1234((x), &(f), #f)
+#define RSPROT_U4_4321(x, f) rsprot_x_u4_4321((x), &(f), #f)
+#define RSPROT_U4_3412(x, f) rsprot_x_u4_3412((x), &(f), #f)
+#define RSPROT_U4_2143(x, f) rsprot_x_u4_2143((x), &(f), #f)
+#define RSPROT_COM_1234(x, f) rsprot_x_com_1234((x), &(f), #f)
+#define RSPROT_COM_4321(x, f) rsprot_x_com_4321((x), &(f), #f)
+#define RSPROT_COM_3412(x, f) rsprot_x_com_3412((x), &(f), #f)
+#define RSPROT_COM_2143(x, f) rsprot_x_com_2143((x), &(f), #f)
 #define RSPROT_SMART(x, f) rsprot_x_smart((x), &(f), #f)
 #define RSPROT_SMARTNULL(x, f) rsprot_x_smartnull((x), &(f), #f)
 #define RSPROT_SMART2OR4NULL(x, f) rsprot_x_smart2or4null((x), &(f), #f)
@@ -459,26 +587,44 @@ RSPROT_PRIM_LIST(RSPROT_PRIM_DECL)
 #define RSPROT_VARINT2S(x, f) rsprot_x_varint2s((x), &(f), #f)
 #define RSPROT_BOOL(x, f) rsprot_x_boolean((x), &(f), #f)
 
-#define RSPROT_U8(x, f) rsprot_x8((x), &(f), #f)
+#define RSPROT_U8_12345678(x, f) rsprot_x8((x), &(f), #f)
 #define RSPROT_JSTR(x, f) rsprot_xstr((x), &(f), RSPROT_STR_PLAIN, #f)
 #define RSPROT_JSTRNULL(x, f) rsprot_xstr((x), &(f), RSPROT_STR_NULLABLE, #f)
 #define RSPROT_JSTR2(x, f) rsprot_xstr((x), &(f), RSPROT_STR_PREFIXED, #f)
 #define RSPROT_DATA(x, f, len) rsprot_xdata((x), &(f), (len), RSPROT_DATA_PLAIN, #f)
-#define RSPROT_DATA_ALT1(x, f, len) rsprot_xdata((x), &(f), (len), RSPROT_DATA_ALT1, #f)
-#define RSPROT_DATA_ALT2(x, f, len) rsprot_xdata((x), &(f), (len), RSPROT_DATA_ALT2, #f)
+#define RSPROT_DATA_REV(x, f, len) rsprot_xdata((x), &(f), (len), RSPROT_DATA_REV, #f)
+#define RSPROT_DATA_ADD128(x, f, len) rsprot_xdata((x), &(f), (len), RSPROT_DATA_ADD128, #f)
 /* A fixed value the layout pins. The name is the literal itself, since there is
  * no field to take one from: RSPROT_CONST(x, U1, 1) describes as "=1". */
 #define RSPROT_CONST(x, prim, v) rsprot_xconst((x), RSPROT_PRIM_##prim, (v), "=" #v)
-/* Wire carries `f + delta`. RSPROT_XFORM(x, U2_ALT1, m->obj_id, 1). */
+/* A content id in a narrow primitive; encode aborts unless it fits (rsprot_xid).
+ * A spec states it as `ID_<prim> = field`. */
+#define RSPROT_ID(x, prim, f) rsprot_xid((x), RSPROT_PRIM_##prim, &(f), 0, #f)
+/* The same, where all-ones is "none" and reads as -1 (rsprot_xid_none). */
+#define RSPROT_ID_OR_NONE(x, prim, f) rsprot_xid_none((x), RSPROT_PRIM_##prim, &(f), #f)
+/* The same for a wire carrying `id + delta`. */
+#define RSPROT_XFORM_ID(x, prim, f, delta) rsprot_xid((x), RSPROT_PRIM_##prim, &(f), (delta), #f)
+/* Wire carries `f + delta`. RSPROT_XFORM(x, U2_21, m->obj_id, 1). */
 #define RSPROT_XFORM(x, prim, f, delta)                                                            \
     rsprot_xform_add((x), RSPROT_PRIM_##prim, &(f), (delta), #f)
 /* Wire carries `min(src, cap)`; the full value lives in `src`. */
 #define RSPROT_CLAMP(x, prim, f, src, cap)                                                         \
-    rsprot_xclamp((x), RSPROT_PRIM_##prim, &(f), &(src), (cap), #f)
+    rsprot_xclamp((x), RSPROT_PRIM_##prim, &(f), &(src), (cap), #f, #src)
+/* Loop guard for a counted array. See rsprot_within(). */
+#define RSPROT_WITHIN(x, i, cap) rsprot_within((x), (i), (cap))
 /* Loop condition for a count-less trailing array. See rsprot_more(). */
 #define RSPROT_MORE(x, f, i, cap) rsprot_more((x), &(f), (i), (cap))
+#define RSPROT_MORE_BUT(x, f, i, cap, keep) rsprot_more_but((x), &(f), (i), (cap), (keep))
 #define RSPROT_COUNT(x, f, max) rsprot_xcount((x), RSPROT_PRIM_U1, &(f), (max), #f)
-#define RSPROT_COUNT2(x, f, max) rsprot_xcount((x), RSPROT_PRIM_U2, &(f), (max), #f)
+#define RSPROT_COUNT2(x, f, max) rsprot_xcount((x), RSPROT_PRIM_U2_12, &(f), (max), #f)
+/* A count the wire carries in a transformed byte or short:
+ * RSPROT_COUNT_AS(x, U1_SUB128, m->retexture_count, 255). */
+#define RSPROT_COUNT_AS(x, prim, f, max) rsprot_xcount((x), RSPROT_PRIM_##prim, &(f), (max), #f)
+/* The rest of the payload, borrowed. See rsprot_xrest(). */
+#define RSPROT_REST(x, f, len) rsprot_xrest((x), &(f), &(len), #f)
+/* A newline-terminated string. See rsprot_xstrnl(). */
+#define RSPROT_STRNL(x, f, len) rsprot_xstrnl((x), &(f), &(len), #f)
+#define RSPROT_REST_BUT(x, f, len, keep) rsprot_xrest_but((x), &(f), &(len), (keep), #f)
 #define RSPROT_BITS(x, width, f) rsprot_xbits((x), (width), &(f), #f)
 #define RSPROT_BRANCH(x, f) rsprot_branch((x), &(f))
 
@@ -489,23 +635,25 @@ RSPROT_PRIM_LIST(RSPROT_PRIM_DECL)
 /**
  * Which layout version a revision speaks.
  *
- * A *version* is the identity of a layout, not its ordinal: version numbers are
- * assigned by content hash and recorded append-only in gen/packet_versions.txt,
- * because 31 packet classes have a layout that disappears and later reappears,
- * and a number that silently renumbers is a number that silently mismatches.
+ * A *version* is the identity of a layout, not its ordinal: 31 packet classes
+ * have a layout that disappears and later reappears, and it keeps its number
+ * (spec/packets/<file>.ini), because a number that silently renumbers is a
+ * number that silently mismatches.
  *
  * Ranges rather than a row per revision because 207 of 238 packet classes have
  * contiguous version runs — most of these tables are two or three rows.
  */
 typedef struct RsprotVersionRange
 {
-    int rev_lo;
-    int rev_hi;
+    /* RsprotRev ids (RSPROT_OSRS_ID / RSPROT_RS_ID): a range never spans two
+     * families, since the family is the id's high byte. */
+    uint32_t rev_lo;
+    uint32_t rev_hi;
     RsprotCodecFn fn;
 } RsprotVersionRange;
 
-/** The codec for `revision`, or NULL when this revision has no such packet —
- *  a real answer, not an error. */
-RsprotCodecFn rsprot_version_pick(const RsprotVersionRange *ranges, int count, int revision);
+/** The codec for `rev`, or NULL when this revision has no such packet — a real
+ *  answer, not an error. */
+RsprotCodecFn rsprot_version_pick(const RsprotVersionRange *ranges, int count, RsprotRev rev);
 
 #endif

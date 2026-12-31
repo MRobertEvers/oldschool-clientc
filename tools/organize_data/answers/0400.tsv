@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	13253	npc_stingray01_idle01	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13254	npc_stingray01_walk01	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13656	npc_strykewyrm_lava01_burrow_attack01	skill_slayer	slayer.seq	medium	slayer_lava_strykewyrm owner
+seq	13652	npc_strykewyrm_lava01_death01	skill_slayer	slayer.seq	medium	slayer_lava_strykewyrm owner
+seq	13646	npc_strykewyrm_lava01_idle01	skill_slayer	slayer.seq	medium	slayer_lava_strykewyrm owner
+seq	13647	npc_strykewyrm_lava01_walk01	skill_slayer	slayer.seq	medium	slayer_lava_strykewyrm owner
+seq	13648	npc_strykewyrm_lava01_walk01_reverse	skill_slayer	slayer.seq	medium	slayer_lava_strykewyrm owner
+seq	9608	npc_swarm01_scarab01_death01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9606	npc_swarm01_scarab01_idle01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9607	npc_swarm01_scarab01_integrate01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9605	npc_swarm01_scarab01_spawn01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	13237	npc_tern_flying_attack_01	minigames/minigame_ent_totems	ent_totems.seq	medium	owners ent_totems_animal_c
+seq	13238	npc_tern_flying_death_01	minigames/minigame_ent_totems	ent_totems.seq	medium	owners ent_totems_animal_c
+seq	13239	npc_tern_flying_death_01_loop	sailing	sailing.seq	medium	owners sailing_tern
+seq	13236	npc_tern_flying_idle_01	sailing	sailing.seq	medium	owners sailing_tern
+seq	10346	npc_vardorvis_01_death_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10348	npc_vardorvis_01_head_01_scream_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10337	npc_vardorvis_01_idle_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10338	npc_vardorvis_01_walk_forward_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10339	npc_vardorvis_01_walk_forward_01_no_sound	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10365	npc_vardorvis_axe_01_attack_start	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10363	npc_vardorvis_axe_01_idle_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10336	npc_vardorvis_axe_02_attack_end	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10334	npc_vardorvis_axe_02_spawn_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	14045	npc_venator_death01	areas/area_castle_drakan	castle_drakan.seq	high	castle_drakan_venator owners
+seq	14041	npc_venator_idle01	areas/area_castle_drakan	castle_drakan.seq	high	castle_drakan_venator owners
+seq	14044	npc_venator_run01	areas/area_castle_drakan	castle_drakan.seq	high	castle_drakan_venator owners
+seq	14043	npc_venator_size_2_walk01	areas/area_castle_drakan	castle_drakan.seq	high	castle_drakan_venator owners
+seq	14049	npc_venator_spit_attack01	areas/area_castle_drakan	castle_drakan.seq	high	castle_drakan_venator owners
+seq	14042	npc_venator_walk01	areas/area_castle_drakan	castle_drakan.seq	high	castle_drakan_venator owners
+seq	9992	npc_venenatis_death_01	npc	venenatis.seq	medium	owner npc venenatis in npc folder
+seq	9986	npc_venenatis_idle_01	npc	venenatis.seq	medium	owner npc venenatis in npc folder
+seq	9989	npc_venenatis_ranged_01	npc	venenatis.seq	medium	owner npc venenatis in npc folder
+seq	9988	npc_venenatis_run_01	npc	venenatis.seq	medium	owner npc venenatis in npc folder
+seq	9987	npc_venenatis_walk_01	npc	venenatis.seq	medium	owner npc venenatis in npc folder
+seq	9969	npc_vetion_attack_magic_01	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	9980	npc_vetion_death_01	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	9973	npc_vetion_defend_parry_01	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	9965	npc_vetion_idle_01	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	9966	npc_vetion_idle_02	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	9967	npc_vetion_walk_01	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	9968	npc_vetion_walk_02	npc	vetion.seq	medium	owner npc vetion in npc folder
+seq	12134	npc_voidflare_death	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12133	npc_voidflare_idle	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12135	npc_voidflare_spawn	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	9678	npc_wardens_attackcenter01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9679	npc_wardens_attackcenter02	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9674	npc_wardens_attackleft01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9675	npc_wardens_attackleft02	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9676	npc_wardens_attackright01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9677	npc_wardens_attackright02	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9682	npc_wardens_charge01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9683	npc_wardens_charging01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9662	npc_wardens_death01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9665	npc_wardens_dormant01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9685	npc_wardens_enraged01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9684	npc_wardens_enraging01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9669	npc_wardens_explosion01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9420	npc_wardens_idle06	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9653	npc_wardens_idle01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9654	npc_wardens_idle02	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9655	npc_wardens_idle03	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9656	npc_wardens_idle04	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9657	npc_wardens_idle05	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9667	npc_wardens_impact01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9670	npc_wardens_kneel01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9671	npc_wardens_kneeling01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9661	npc_wardens_magic01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9659	npc_wardens_melee01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9660	npc_wardens_ranged01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9681	npc_wardens_release01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9680	npc_wardens_stagger01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9672	npc_wardens_standup01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9663	npc_wardens_wake01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9664	npc_wardens_wake02	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9649	npc_wardens_walk01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9651	npc_wardens_walk03	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9652	npc_wardens_walk04	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	10260	npc_whisperer_01_death_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10230	npc_whisperer_01_idle_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10231	npc_whisperer_01_idle_03	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10259	npc_whisperer_01_teleport_summon_souls_01_attack	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10232	npc_whisperer_01_walk_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10233	npc_whisperer_01_walk_01_nosound	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10273	npc_whisperer_egg_01_hatch_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10270	npc_whisperer_egg_01_idle_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10271	npc_whisperer_egg_01_idle_02	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10269	npc_whisperer_egg_01_spawn_02	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10272	npc_whisperer_egg_01_squash_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10274	npc_whisperer_egg_01_vanish_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10266	npc_whisperer_tentacle_01_attack_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10267	npc_whisperer_tentacle_01_death_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10264	npc_whisperer_tentacle_01_idle_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10265	npc_whisperer_tentacle_01_idle_02	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	13557	npc_wilson_castaway_idle01	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13553	npc_woman_castaway_keg01_idle01	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13554	npc_woman_castaway_trunk01_idle01	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	14036	npc_wyrd01_booth_ready01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14014	npc_wyrd01_ready01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14016	npc_wyrd01_walk01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14015	npc_wyrd02_ready01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14017	npc_wyrd02_walk01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14296	npc_wyrd_cutscene_injured_floor_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14299	npc_wyrd_cutscene_standing_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14290	npc_wyrd_portal_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	9063	npc_xamphur_combat_idle	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_ owners
+seq	9059	npc_xamphur_default_idle	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_ owners
+seq	9061	npc_xamphur_transition_a_loop	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_ owners
+seq	12161	npc_yama01_despawn01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12140	npc_yama01_idle01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12144	npc_yama01_magic01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12145	npc_yama01_magic02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12146	npc_yama01_melee01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12147	npc_yama01_portal01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12148	npc_yama01_stomp01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12141	npc_yama01_walk01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12143	npc_yama01_walk03	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12153	npc_yama_noncombat_idle01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12165	npc_yama_noncombat_spawn02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12154	npc_yama_noncombat_summon01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	12156	npc_yama_summon01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama scripts and owners
+seq	9620	npc_zebak01_attack_melee	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9622	npc_zebak01_attack_melee_enraged	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9624	npc_zebak01_attack_ranged	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9626	npc_zebak01_attack_ranged_enraged	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9628	npc_zebak01_attack_roar	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9630	npc_zebak01_attack_tail	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9636	npc_zebak01_dead	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9634	npc_zebak01_death	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9618	npc_zebak01_idle	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9621	npc_zebak02_attack_melee	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9623	npc_zebak02_attack_melee_enraged	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9625	npc_zebak02_attack_ranged	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9627	npc_zebak02_attack_ranged_enraged	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9629	npc_zebak02_attack_roar	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9631	npc_zebak02_attack_tail	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9637	npc_zebak02_dead	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9635	npc_zebak02_death	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9619	npc_zebak02_idle	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	4339	ntk_pyramid_door	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	4336	ntk_sarcophagi_anim	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	4334	ntk_tele_spotanim	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	4345	ntk_tomb_open	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	4338	ntk_tomb_door	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	9006	ntk_tomb_door_opened	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_ owners
+seq	4344	ntk_tomb_push_loop	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	4343	ntk_tomb_search	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	4335	ntk_urn_anim	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	pyramid plunder scripts, tomb locs
+seq	8074	nylocas_pillar_collapse	minigames/minigame_tob	tob.seq	high	tob scripts and owners
+seq	8073	nylocas_pillar_precollapse	minigames/minigame_tob	tob.seq	high	tob scripts and owners
+seq	14381	nylocas_queen_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14386	nylocas_queen_magic	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14383	nylocas_queen_melee	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14385	nylocas_queen_ranged	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14384	nylocas_queen_summon	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14382	nylocas_queen_walk	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	6941	nzone_barrel_use1	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	6943	nzone_barrel_use2_nzone4dose2magicpotion	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	6942	nzone_barrel_use2_nzone4dose2rangerspotion	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	6945	nzone_barrel_use2_nzone4doseabsorptionpotion	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	6944	nzone_barrel_use2_nzone4doseoverloadpotion	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	6940	nzone_nazasterool_ghost_arise	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	6939	nzone_nazasterool_skeleton_arise	minigames/minigame_nightmarezone	nightmarezone.seq	medium	nzone stem
+seq	1943	oblix_open	quests/quest_deserttreasure	deserttreasure.seq	medium	desert_treasure_oblix locs
+seq	1824	oddskull_ready	minigames/minigame_tob	tob.seq	high	tob scripts and owners
+seq	8490	oge_banner_flutter	stay	-	high	no evidence of a home
+seq	359	ogre_attack	quests/quest_arena	arena.seq	medium	100_rantz owner, arena home
+seq	1024	ogre_bellows_use	quests/quest_chompybird	chompybird.seq	high	script quest_chompybird
+seq	360	ogre_block	stay	-	high	no evidence of a home
+seq	2099	ogre_dance	quests/quest_zogreflesheaters	zogreflesheaters.seq	high	zogre_ owners
+seq	361	ogre_death	quests/quest_arena	arena.seq	medium	100_rantz owner, arena home
+seq	2100	ogre_drum	quests/quest_zogreflesheaters	zogreflesheaters.seq	high	zogre_ owners
+seq	2088	ogre_injured1	quests/quest_zogreflesheaters	zogreflesheaters.seq	high	zogre_ owners
+seq	2089	ogre_injured2	quests/quest_zogreflesheaters	zogreflesheaters.seq	high	zogre_ owners
+seq	1025	ogre_longbow	quests/quest_chompybird	chompybird.seq	high	script quest_chompybird
+seq	357	ogre_ready	quests/quest_arena	arena.seq	medium	100_rantz owner, arena home
+seq	7829	ogre_ready_new	stay	-	high	no evidence of a home
+seq	3437	ogre_swim	stay	-	high	no evidence of a home
+seq	3436	ogre_swim_ready	stay	-	high	no evidence of a home
+seq	358	ogre_walk	quests/quest_arena	arena.seq	medium	100_rantz owner, arena home
+seq	7830	ogre_walk_new	stay	-	high	no evidence of a home
+seq	6117	olaf2_brine_rat_attack	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6115	olaf2_brine_rat_death	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6116	olaf2_brine_rat_defend	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6127	olaf2_brine_rat_ready	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6114	olaf2_brine_rat_walk	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6118	olaf2_brine_sabre_special	skill_combat	combat.seq	medium	script skill_combat
+seq	6119	olaf2_brine_sabre_special_spot	skill_combat	combat.seq	medium	script skill_combat
+seq	6120	olaf2_cave_boulder_roll	minigames/minigame_cox	cox.seq	medium	cox boulder script and raids owner
+seq	6131	olaf2_human_boulder_push	minigames/minigame_cox	cox.seq	medium	cox boulder script and raids owner
+seq	6123	olaf2_trap_barrel_spin	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6126	olaf2_ulfric_rise	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6113	olaf2_undead_ready	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	6112	olaf2_undead_walk	quests/quest_olafsquest	olafsquest.seq	high	olaf2 stem, ulfric owners
+seq	2714	old_rune_temple	skill_runecraft	runecraft.seq	medium	owners ruined altars
+seq	474	oldbridge	stay	-	high	no evidence of a home
+seq	7505	olm_burnwithme_travel	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7472	olm_crystal_explode	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7504	olm_generic_range_proj	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7359	olm_hand_left_cast_earthquake	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7358	olm_hand_left_cast_earthshock	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7357	olm_hand_left_cast_heal	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7356	olm_hand_left_cast_stun	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7370	olm_hand_left_death	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7369	olm_hand_left_gripping_attack_earthquake	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7368	olm_hand_left_gripping_attack_earthshock	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7366	olm_hand_left_gripping_attack_stun	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7365	olm_hand_left_gripping_idle	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7363	olm_hand_left_gripping_spawn1	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7364	olm_hand_left_gripping_spawn2	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7355	olm_hand_left_idle	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7353	olm_hand_left_initial	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7354	olm_hand_left_spawn	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7360	olm_hand_left_stunned	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7361	olm_hand_left_stunned_idle	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7362	olm_hand_left_unstunned	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7352	olm_hand_right_death	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7351	olm_hand_right_idle	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7349	olm_hand_right_initial	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7350	olm_hand_right_spawn	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7346	olm_head_attack_acid_right	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7347	olm_head_attack_acid_left	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7345	olm_head_attack_acid_front	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7371	olm_head_attack_front_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7372	olm_head_attack_left_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7373	olm_head_attack_right_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7348	olm_head_death_front	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7337	olm_head_idle_right	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7338	olm_head_idle_left	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7336	olm_head_idle_front	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7374	olm_head_idle_front_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7375	olm_head_idle_left_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7376	olm_head_idle_right_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7334	olm_head_initial	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7377	olm_head_rotate_left_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7378	olm_head_rotate_left_reversed_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7379	olm_head_rotate_left_right_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7381	olm_head_rotate_right_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7380	olm_head_rotate_right_left_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7382	olm_head_rotate_right_reversed_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7335	olm_head_spawn	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7383	olm_head_spawn_enraged	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7339	olm_head_turn_right	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7341	olm_head_turn_left	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7343	olm_head_turn_left_right	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7342	olm_head_turn_left_reverse	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7344	olm_head_turn_right_left	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7340	olm_head_turn_right_reverse	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7398	olm_pet_attack	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7397	olm_pet_defend	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners

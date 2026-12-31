@@ -29,9 +29,9 @@ test_loc_530_opcode_95_has_no_payload(void)
     RSCACHE_CHECK(loc != NULL);
     RSCACHE_CHECK_EQ(loc->_consumed, sizeof(record));
     RSCACHE_CHECK_EQ(loc->contour_ground_type, 5);
-    RSCACHE_CHECK_EQ(loc->shapes_and_model_count, 1);
-    RSCACHE_CHECK_EQ(loc->lengths[0], 1);
-    RSCACHE_CHECK_EQ(loc->models[0][0], 35219);
+    RSCACHE_CHECK_EQ(loc->model_table.count, 1);
+    RSCACHE_CHECK_EQ(loc->model_table.lengths[0], 1);
+    RSCACHE_CHECK_EQ(loc->model_table.models[0][0], 35219);
 
     RSCache_Dat2ConfigLocFree(loc);
 }
@@ -61,11 +61,11 @@ test_loc_530_obelisk_model_list(void)
     RSCACHE_CHECK_EQ(loc->size_x, 2);
     RSCACHE_CHECK_EQ(loc->size_z, 2);
     RSCACHE_CHECK_EQ(loc->seq_id, 8510);
-    RSCACHE_CHECK_EQ(loc->shapes_and_model_count, 1);
-    RSCACHE_CHECK(loc->shapes == NULL);
-    RSCACHE_CHECK(loc->lengths != NULL);
-    RSCACHE_CHECK_EQ(loc->lengths[0], 1);
-    RSCACHE_CHECK_EQ(loc->models[0][0], 31686);
+    RSCACHE_CHECK_EQ(loc->model_table.count, 1);
+    RSCACHE_CHECK(loc->model_table.shapes == NULL);
+    RSCACHE_CHECK(loc->model_table.lengths != NULL);
+    RSCACHE_CHECK_EQ(loc->model_table.lengths[0], 1);
+    RSCACHE_CHECK_EQ(loc->model_table.models[0][0], 31686);
     RSCACHE_CHECK(loc->actions[0] && strcmp(loc->actions[0], "Infuse-pouch") == 0);
     RSCACHE_CHECK(loc->actions[1] && strcmp(loc->actions[1], "Renew-points") == 0);
 
@@ -164,6 +164,14 @@ test_obj_530_changed_opcodes(void)
     RSCACHE_CHECK_EQ(obj->item_type, -2);
     RSCACHE_CHECK_EQ(obj->lend_id, 0x5678);
     RSCACHE_CHECK_EQ(obj->lend_template_id, 0x6789);
+    /* Stated by the stream, so recorded as stated; the offset-free 23 is still
+     * the MANWEAR field. Opcode 42 is consumed without a field. */
+    RSCACHE_CHECK(RSCache_PresenceHas(&obj->present, RSCACHE_OBJ_FIELD_MANWEAR));
+    RSCACHE_CHECK(RSCache_PresenceHas(&obj->present, RSCACHE_OBJ_FIELD_WOMANWEAR2));
+    RSCACHE_CHECK(RSCache_PresenceHas(&obj->present, RSCACHE_OBJ_FIELD_RS2_ITEM_TYPE));
+    RSCACHE_CHECK(RSCache_PresenceHas(&obj->present, RSCACHE_OBJ_FIELD_RS2_LEND_TEMPLATE));
+    RSCACHE_CHECK(!RSCache_PresenceHas(&obj->present, RSCACHE_OBJ_FIELD_SHIFT_CLICK_DROP));
+    RSCACHE_CHECK(!RSCache_PresenceHas(&obj->present, RSCACHE_OBJ_FIELD_MODEL));
 
     RSCache_Dat2ConfigObjFree(obj);
 }

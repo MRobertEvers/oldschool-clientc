@@ -1,4 +1,5 @@
 #include "pg_cache.h"
+#include <assert.h>
 
 #include "asset_access.h"
 #include "cache_edit.h"
@@ -38,6 +39,7 @@ dup_string(const char* s)
 {
     size_t n;
     char* out;
+    /* null-sentinel: NULL copies as NULL */
     if( !s )
         return NULL;
     n = strlen(s) + 1;
@@ -51,6 +53,7 @@ static int*
 dup_ints(const int* src, int count)
 {
     int* out;
+    /* null-sentinel: NULL copies as NULL */
     if( count <= 0 || !src )
         return NULL;
     out = malloc((size_t)count * sizeof(int));
@@ -63,6 +66,7 @@ static uint16_t*
 dup_shorts_as_u16(const short* src, int count)
 {
     uint16_t* out;
+    /* null-sentinel: NULL copies as NULL */
     if( count <= 0 || !src )
         return NULL;
     out = malloc((size_t)count * sizeof(uint16_t));
@@ -77,6 +81,7 @@ static uint16_t*
 dup_ints_as_u16(const int* src, int count)
 {
     uint16_t* out;
+    /* null-sentinel: NULL copies as NULL */
     if( count <= 0 || !src )
         return NULL;
     out = malloc((size_t)count * sizeof(uint16_t));
@@ -156,11 +161,7 @@ pg_walk_config(
             continue;
         }
 
-        /* The archive carries its own group revision, and several config decoders
-         * branch on it. Taking the profile's instead misreads records in a cache
-         * whose groups were built at different times. */
         local = c->profile;
-        RSCache_ProfileSetGroupRevision(&local, type, archive->revision);
 
         files = RSCache_FileListNewFromDecode(
             archive->data, archive->data_size, archive->file_count);
@@ -597,6 +598,7 @@ framemap_free(struct PG_FrameMapDef* fm)
 void
 pg_cache_close(struct PG_Cache* c)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !c )
         return;
     for( int i = 0; i < c->npc_count; i++ )
@@ -670,7 +672,8 @@ pg_cache_npc_count(const struct PG_Cache* c)
 const struct PG_NpcDef*
 pg_cache_npc_at(const struct PG_Cache* c, int index)
 {
-    if( !c || index < 0 || index >= c->npc_count )
+    assert(c);
+    if( index < 0 || index >= c->npc_count )
         return NULL;
     return &c->npcs[index];
 }
@@ -699,7 +702,8 @@ pg_cache_item_count(const struct PG_Cache* c)
 const struct PG_ItemDef*
 pg_cache_item_at(const struct PG_Cache* c, int index)
 {
-    if( !c || index < 0 || index >= c->item_count )
+    assert(c);
+    if( index < 0 || index >= c->item_count )
         return NULL;
     return &c->items[index];
 }
@@ -728,7 +732,8 @@ pg_cache_seq_count(const struct PG_Cache* c)
 const struct PG_SeqDef*
 pg_cache_seq_at(const struct PG_Cache* c, int index)
 {
-    if( !c || index < 0 || index >= c->seq_count )
+    assert(c);
+    if( index < 0 || index >= c->seq_count )
         return NULL;
     return &c->seqs[index];
 }
@@ -752,7 +757,8 @@ pg_cache_seq(const struct PG_Cache* c, int id)
 int
 pg_cache_max_seq_id(const struct PG_Cache* c)
 {
-    if( !c || c->seq_count == 0 )
+    assert(c);
+    if( c->seq_count == 0 )
         return -1;
     return c->seqs[c->seq_count - 1].id;
 }
@@ -770,8 +776,7 @@ pg_cache_load_model(
     struct RSCache_Model* raw;
     struct PG_ModelDef* def;
 
-    if( !c )
-        return NULL;
+    assert(c);
     raw = tool_dat2_model_load(&c->dat2, model_id);
     def = pg_model_from_rscache(raw, model_id);
     if( raw )
@@ -791,6 +796,7 @@ static struct PG_FrameMapDef*
 framemap_adapt(const struct RSCache_Dat2Framemap* src)
 {
     struct PG_FrameMapDef* fm = calloc(1, sizeof(*fm));
+    /* null-sentinel: NULL: nothing loaded */
     if( !fm || !src )
     {
         free(fm);
@@ -821,8 +827,7 @@ pg_cache_frame_archive(struct PG_Cache* c, int archive_id)
     int anim_table;
     int framemap_id;
 
-    if( !c )
-        return NULL;
+    assert(c);
     for( int i = 0; i < c->archive_count; i++ )
         if( c->archives[i].archive_id == archive_id )
             return c->archives[i].frame_count > 0 ? &c->archives[i] : NULL;
@@ -971,12 +976,16 @@ pg_cache_pack_animation(
     int seq_archive;
     int seq_file;
     int archive_id;
-    int frame_codec;
+    const struct RSCache_FrameForm* frame_form;
     int rc = 0;
     uint8_t* buffer = NULL;
 
-    if( !c || !framemap || !frames || !sequence || frame_count <= 0 )
+    if( frame_count <= 0 )
         return 1;
+    assert(c);
+    assert(framemap);
+    assert(frames);
+    assert(sequence);
 
     archive_id = pg_cache_next_anim_archive_id(c);
     if( archive_id < 0 )
@@ -992,7 +1001,7 @@ pg_cache_pack_animation(
         return 1;
 
     anim_table = RSCache_Dat2DiskTableId(c->dat2.disk, RSCACHE_DAT2_TABLE_ANIMATIONS);
-    frame_codec = RSCache_Dat2FrameCodecVersion(&c->profile);
+    frame_form = RSCache_ProfileRev(&c->profile)->anim.frame;
 
     /* The encoder needs the framemap only to un-shift V2 transforms, but it needs
      * the real bone types to do it, so hand it the same map the frames were
@@ -1041,7 +1050,7 @@ pg_cache_pack_animation(
         wire.bone_flags = flags;
         wire.synthesized = synth;
 
-        bound = RSCache_Dat2FrameEncodeBoundCodec(&wire, frame_codec);
+        bound = RSCache_Dat2FrameEncodeBoundForm(frame_form, &wire);
         buffer = malloc(bound ? bound : 1);
         if( !buffer )
         {
@@ -1050,7 +1059,7 @@ pg_cache_pack_animation(
             rc = 1;
             break;
         }
-        written = RSCache_Dat2FrameEncodeCodec(&wire, frame_codec, &wire_fm, buffer, bound);
+        written = RSCache_Dat2FrameEncodeForm(frame_form, &wire, &wire_fm, buffer, bound);
         if( written == 0 )
         {
             fprintf(stderr, "poser-gl: frame %d failed to encode\n", f);
@@ -1072,20 +1081,33 @@ pg_cache_pack_animation(
         uint32_t written;
         uint32_t capacity = (uint32_t)(64 + sequence->frame_count * 8);
 
+        /* The encoder writes the fields `present` names and nothing else, so
+         * this states what the authored sequence carries: its frames, and the
+         * loop count and held items only where the author set one (-1 is the
+         * poser's "unset"). It used to rely on value tests instead, which wrote
+         * opcode 11 as 255 and a maya id of -1 into every packed sequence. */
         memset(&seq, 0, sizeof(seq));
+        RSCache_Dat2ConfigSequenceSetDefaults(&seq);
         seq.id = sequence->id;
         seq.frame_count = sequence->frame_count;
         seq.frame_ids = sequence->frame_ids;
         seq.frame_lengths = sequence->frame_lengths;
-        seq.max_loops = sequence->loop_offset;
-        seq.left_hand_item = sequence->left_hand_item;
-        seq.right_hand_item = sequence->right_hand_item;
-        seq.forced_priority = 5;
-        seq.priority = -1;
-        seq.reply_mode = -1;
-        seq.precedence_animating = -1;
-        seq.anim_maya_id = -1;
-        seq.frame_step = -1;
+        RSCache_PresenceSet(&seq.present, RSCACHE_SEQ_FIELD_FRAMES);
+        if( sequence->loop_offset >= 0 )
+        {
+            seq.max_loops = sequence->loop_offset;
+            RSCache_PresenceSet(&seq.present, RSCACHE_SEQ_FIELD_MAX_LOOPS);
+        }
+        if( sequence->left_hand_item >= 0 )
+        {
+            seq.left_hand_item = sequence->left_hand_item;
+            RSCache_PresenceSet(&seq.present, RSCACHE_SEQ_FIELD_LEFT_HAND);
+        }
+        if( sequence->right_hand_item >= 0 )
+        {
+            seq.right_hand_item = sequence->right_hand_item;
+            RSCache_PresenceSet(&seq.present, RSCACHE_SEQ_FIELD_RIGHT_HAND);
+        }
 
         buffer = malloc(capacity);
         written = buffer ? RSCache_Dat2ConfigSequenceEncode(&c->profile, &seq, buffer, capacity)

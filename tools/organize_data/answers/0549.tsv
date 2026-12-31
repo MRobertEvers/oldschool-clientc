@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	38712	sepulchre_falloff_edge	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38711	sepulchre_falloff_med_block	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38710	sepulchre_falloff_tall_block	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38629	sepulchre_floor	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38630	sepulchre_floor_small	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38613	sepulchre_pillar_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38700	sepulchre_pillar_cave_tall_2x2	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38701	sepulchre_skewsteps	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38704	sepulchre_skewsteps_right	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38705	sepulchre_skewsteps_left	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38702	sepulchre_skewsteps_corner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38703	sepulchre_skewsteps_corner2	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38620	sepulchre_star_center	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38624	sepulchre_star_corner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	9263	garden_white_tree_dead	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	garden stem; script user
+loc	38628	sepulchre_star_corner_inner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38623	sepulchre_star_edge	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38626	sepulchre_star_edge_half	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38627	sepulchre_star_edge_half_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38625	sepulchre_star_inner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38729	sepulchre_statue_cove	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38723	sepulchre_statue_icyene_3x2	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38717	sepulchre_tile_teleport	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38685	sepulchre_wall_f3	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38734	sepulchre_wall_brick_05	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38675	sepulchre_wall_f1_niche_med_edge_empty	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38676	sepulchre_wall_f1_niche_med_edge_empty_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38674	sepulchre_wall_f1_niche_small_empty	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38673	sepulchre_wall_f1_test_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	9540	serim_pier_broken	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	18149	shadelair_blackdoor_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	shade lair doors; near hallowvale
+loc	18147	shadelair_bronzedoor_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	shade lair doors; near hallowvale
+loc	4110	shadelair_doorinac	minigames/game_mortton	mortton.loc	low	shade lair door; near mortton
+loc	41211	shadelair_golddoor_inactive	minigames/game_mortton	mortton.loc	low	shade lair door; near mortton
+loc	18150	shadelair_silverdoor_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	shade lair doors; near hallowvale
+loc	18148	shadelair_steeldoor_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	shade lair doors; near hallowvale
+loc	23911	shaggy_grass1	areas/varrock	varrock.loc	medium	near varrock; placed varrock
+loc	23912	shaggy_grass2	areas/varrock	varrock.loc	medium	near varrock; placed varrock
+loc	23913	shaggy_grass3	areas/varrock	varrock.loc	medium	near varrock; placed varrock
+loc	57309	shelf_herblore01_equipment01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57310	shelf_herblore01_equipment02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	3387	shipfloor	general	ship.loc	low	ship parts; near general
+loc	228	shiphigherwall	general	ship.loc	low	ship parts; near general
+loc	229	shiphigherwall_top	general	ship.loc	low	ship parts; near general
+loc	241	shiphull+cannonclosed	general	ship.loc	low	ship parts; near general
+loc	58590	shiphull+porthole_size1	sailing	sailing.loc	medium	near sailing
+loc	244	shiphull+window	general	ship.loc	low	ship parts; near general
+loc	250	shiprailstern	general	ship.loc	low	ship parts; near general
+loc	251	shiprailstern2	general	ship.loc	low	ship parts; near general
+loc	3388	shiprope_withfloor	general	ship.loc	low	ship parts; near general
+loc	53294	skeletal_corpse_2	areas/area_yamas_lair	yamas_lair.loc	medium	family yamas_lair
+loc	51908	skeleton_wyrm01_entrance01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51909	skeleton_wyrm01_entrance02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51910	skeleton_wyrm01_entrance_jaw01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51911	skeleton_wyrm01_entrance_jaw02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57609	rock_gemstone01_medium02	skill_mining	mining.loc	medium	gemstone rock; mining resource
+loc	51912	skeleton_wyrm01_entrance_top01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51913	skeleton_wyrm01_entrance_top02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	45820	skewramp_tomb01_corner01	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45821	skewramp_tomb01_corner02	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45824	skewramp_tomb01_diagonal01	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45819	skewramp_tomb01_straight01	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45822	skewramp_tomb01_straight02	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45823	skewramp_tomb01_straight03	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	6821	slayer_cavewall_concave_face1	general	cavewall.loc	low	cavewall kit; near general
+loc	6829	slayer_cavewall_top_higher_shorter	general	cavewall.loc	low	cavewall kit; near general
+loc	11359	slayer_killerwatt_portal_hidden	skill_slayer	slayer.loc	low	killerwatt portal; slayer monster
+loc	31650	slayer_roof_top_02	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	31636	slayer_roof_wall_straight_02	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	4993	slayer_short_grass_3_wall_edge	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	4992	slayer_short_grass_4_castle_corner	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	4991	slayer_short_grass_4_castle_edge2	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	4995	slayer_short_grass_4_wall_corner	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	4994	slayer_short_grass_4_wall_edge	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	4996	slayer_short_grass_wall_edge_2	areas/area_slayer_tower	slayer_tower.loc	medium	family slayer_tower
+loc	1244	small_grass_stones	general	grass.loc	low	scenery in many areas
+loc	559	snow1	general	snow.loc	low	snow scenery in many areas
+loc	560	snow2	general	snow.loc	low	snow scenery in many areas
+loc	40450	soul_wars_central_obelisk_blue	minigames/minigame_soul_wars	soul_wars.loc	high	stem soul_wars
+loc	561	snow3	general	snow.loc	low	snow scenery in many areas
+loc	13411	snow_dugupsoil_1	general	snow.loc	low	snow scenery in many areas
+loc	13412	snow_dugupsoil_2	general	snow.loc	low	snow scenery in many areas
+loc	13413	snow_dugupsoil_3	general	snow.loc	low	snow scenery in many areas
+loc	44041	sophanem_gate_small_inactive	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	23101	soul_boat	quests/quest_whatliesbelow	whatliesbelow.loc	low	soul family; near whatliesbelow
+loc	22495	soul_fern	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21774	soul_pillar	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; same squares
+loc	21773	soul_skull_eater	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; same squares
+loc	22537	soul_vine_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; same squares
+loc	22538	soul_vine_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; same squares
+loc	23099	soul_vine_03	quests/quest_whatliesbelow	whatliesbelow.loc	low	soul family; near whatliesbelow
+loc	23100	soul_wave	quests/quest_whatliesbelow	whatliesbelow.loc	low	soul family; near whatliesbelow
+loc	52970	spear01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	633	spicemarket	general	stall.loc	low	stall; near mixed areas
+loc	1048	staffshopsign	general	sign.loc	low	sign scenery; near mixed
+loc	12574	stagatite_drippingfloor	general	cave.loc	low	cave scenery; near general
+loc	42262	stalagmite_rock01_falloff02	general	cave.loc	low	cave scenery; near general
+loc	54568	stalagmite_snow01_falloff	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	41950	stall_wood_damaged01	quests/quest_kingdomdivided	kingdomdivided.loc	medium	near kingdomdivided; same square
+loc	41951	stall_wood_damaged02	quests/quest_kingdomdivided	kingdomdivided.loc	medium	near kingdomdivided; same square
+loc	897	starchart2	quests/quest_itgronigen	itgronigen.loc	medium	family itgronigen
+loc	588	statue_base	general	statue.loc	low	statue scenery; near general
+loc	9242	statue_plinth_garden	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	garden stem; script user
+loc	15929	steam_pump_anim1	minigames/minigame_trouble_brewing	trouble_brewing.loc	low	near trouble_brewing
+loc	52526	steps_civitas02_corner02	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	48460	steps_strangler01_corner01_m	areas/area_stranglewood	stranglewood.loc	medium	family stranglewood; near
+loc	48463	steps_strangler01_flatskew01_corn01	areas/area_stranglewood	stranglewood.loc	medium	family stranglewood; near
+loc	57355	steps_talkasti01_broken01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	56856	steps_tonali_broken01	bosses/boss_hueycoatl	hueycoatl.loc	medium	near hueycoatl
+loc	56857	steps_tonali_broken02	bosses/boss_hueycoatl	hueycoatl.loc	medium	near hueycoatl
+loc	56855	steps_tonali_default01	bosses/boss_hueycoatl	hueycoatl.loc	medium	near hueycoatl
+loc	253	stern	general	ship.loc	low	ship parts; near general
+loc	2838	stone_stand_crystal_cyan	quests/quest_itwatchtower	itwatchtower.loc	medium	near itwatchtower
+loc	2840	stone_stand_crystal_magenta	quests/quest_itwatchtower	itwatchtower.loc	medium	near itwatchtower
+loc	2841	stone_stand_crystal_white	quests/quest_itwatchtower	itwatchtower.loc	medium	near itwatchtower
+loc	2839	stone_stand_crystal_yellow	quests/quest_itwatchtower	itwatchtower.loc	medium	near itwatchtower
+loc	1861	stoneporchroof	general	roof.loc	low	generic roof kit; near general
+loc	717	straightledge2	general	ledge.loc	low	family general
+loc	60571	suspicious_circle	sailing	sailing.loc	medium	sailing family; near
+loc	40748	sw_isle_rocks_1	areas/area_isle_of_souls	isle_of_souls.loc	medium	near isle_of_souls
+loc	40749	sw_isle_rocks_2	areas/area_isle_of_souls	isle_of_souls.loc	medium	near isle_of_souls
+loc	43285	swamp_bubbles	quests/quest_landofthegoblins	landofthegoblins.loc	high	anim names landofthegoblins
+loc	1046	swordshopsign	general	sign.loc	low	sign scenery; near mixed
+loc	52801	table_shrine01_teomat01	skill_prayer	prayer.loc	medium	Sacrifice shrine; near prayer
+loc	12040	tangle_wall_fill_plain	areas/area_lostcity	lostcity.loc	medium	near lostcity
+loc	12036	tangle_wall_lv2_green	areas/area_lostcity	lostcity.loc	medium	near lostcity
+loc	12037	tangle_wall_lv2_red	areas/area_lostcity	lostcity.loc	medium	near lostcity
+loc	54561	tapoyauik_dungeonkit_temple01_frozen03	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54558	tapoyauik_dungeonkit_temple01_frozen02_dark01	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	51950	tent_base01_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51974	tent_base01_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51951	tent_base02_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51975	tent_base02_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51952	tent_base03_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51976	tent_base03_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51941	tent_bazaar01_corner01_offset	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51945	tent_bazaar01_wall01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51949	tent_bazaar01_wall04	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51956	tent_bottom01_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51980	tent_bottom01_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51957	tent_bottom02_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51981	tent_bottom02_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51958	tent_bottom03_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51982	tent_bottom03_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51968	tent_bottom03_civitas01_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51992	tent_bottom03_civitas01_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51963	tent_diag01_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51987	tent_diag01_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51972	tent_diag01_civitas01_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51996	tent_diag01_civitas01_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51964	tent_diag02_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51988	tent_diag02_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51965	tent_diag03_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51989	tent_diag03_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51966	tent_diag04_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51990	tent_diag04_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51973	tent_diag04_civitas01_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51997	tent_diag04_civitas01_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51967	tent_diag05_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	14680	wild5_bones_small_05	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	51991	tent_diag05_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51959	tent_edge01_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51983	tent_edge01_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51969	tent_edge01_civitas01_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51993	tent_edge01_civitas01_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51960	tent_edge02_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51984	tent_edge02_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51961	tent_edge03_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51985	tent_edge03_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51970	tent_edge03_civitas01_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51994	tent_edge03_civitas01_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51962	tent_middle01_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51986	tent_middle01_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51971	tent_middle01_civitas01_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51995	tent_middle01_civitas01_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51953	tent_post01_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51977	tent_post01_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51954	tent_post02_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51978	tent_post02_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51955	tent_post03_civitas01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51979	tent_post03_civitas01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	1669	tentroof1	general	tent.loc	low	tent kit; near general
+loc	1671	tentroof3	general	tent.loc	low	tent kit; near general
+loc	1682	tentroofcentre1	general	tent.loc	low	tent kit; near general
+loc	1685	tentroofcentreold	general	tent.loc	low	tent kit; near general
+loc	1672	tentwall1	general	tent.loc	low	tent kit; near general
+loc	1679	tentwallold_door	general	tent.loc	low	tent kit; near general
+loc	52968	testudo01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	46410	tgod_garden_temple_stalagtite_falloff	areas/area_kebos_underground	kebos_underground.loc	medium	near kebos_underground
+loc	46406	tgod_rock_skew_steps	areas/area_kebos_underground	kebos_underground.loc	medium	near kebos_underground
+loc	1207	thick_root_vineplant	areas/area_shilo	shilo.loc	medium	vine; near shilo
+loc	47868	tilekit_lassar_brick01_default01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar
+loc	47870	tilekit_lassar_brick01_diagonal02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar
+loc	57690	timberwall_offset	general	timberwall.loc	low	timber wall kit; near general
+loc	1615	timberwall_with_window	general	timberwall.loc	low	timber wall kit; near general
+loc	33032	tob_dungeon_treasure_room_floor_filler	minigames/minigame_tob	tob.loc	high	stem tob
+loc	33030	tob_dungeon_treasure_room_floor_inside_corner	minigames/minigame_tob	tob.loc	high	stem tob
+loc	33031	tob_dungeon_treasure_room_floor_outside_corner	minigames/minigame_tob	tob.loc	high	stem tob
+loc	46097	toa_wall_lobby01_cap_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	33029	tob_dungeon_treasure_room_floor_straight	minigames/minigame_tob	tob.loc	high	stem tob
+loc	32747	tob_dungeon_xarpus_arena_wall_floor_filler	minigames/minigame_tob	tob.loc	high	stem tob
+loc	57194	tools_sawmill01_log01_auburn01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	42306	tools_weapons_cleaver01	areas/area_kourend_underground	kourend_underground.loc	low	placed kourend underground
+loc	61507	torch_daeyalt_lab01_n	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; near
+loc	61512	torch_daeyalt_lab01_se	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; near
+loc	61510	torch_daeyalt_lab01_w	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; near
+loc	61497	torch_drakan01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; near
+loc	61566	torch_drakan01_n_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem darkmeyer; near
+loc	61502	torch_drakan01_ne	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; near
+loc	61505	torch_drakan01_nw	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; near
+loc	61503	torch_drakan01_se	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; near
+loc	870	totem_pole	general	totem.loc	low	near general
+loc	30394	tournament_clanwars_tempportal	minigames/game_clanwars	clanwars.loc	high	stem clanwars; refs
+loc	18935	tourtrap_qip_sand_detail3	quests/quest_touristtrap	touristtrap.loc	medium	family tourist trap
+loc	1575	towered_gateway_l	areas/edgeville	edgeville.loc	medium	near edgeville
+loc	1576	towered_gateway_r	areas/edgeville	edgeville.loc	medium	near edgeville
+loc	1577	towered_gateway_roof	areas/edgeville	edgeville.loc	medium	near edgeville
+loc	4925	trackcross	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine
+loc	61006	trap_sangvesti_wall01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61007	trap_sangvesti_wall02_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	10634	treasure_trail_destination_diag2	minigames/game_trail	trail.loc	high	stem treasure_trail
+loc	10635	treasure_trail_destination_diag3	minigames/game_trail	trail.loc	high	stem treasure_trail
+loc	10637	treasure_trail_destination_diag5	minigames/game_trail	trail.loc	high	stem treasure_trail
+loc	24149	treasure_trail_destination_grass	minigames/game_trail	trail.loc	high	stem treasure_trail
+loc	58544	tree_mangrove01_default01	skill_woodcutting	woodcutting.loc	medium	tree; near woodcutting
+loc	5574	sack_full	general	sack.loc	medium	sack in many areas
+loc	58545	tree_mangrove01_default02	skill_woodcutting	woodcutting.loc	medium	tree; near woodcutting
+loc	58546	tree_mangrove02_default01	skill_woodcutting	woodcutting.loc	medium	tree; near woodcutting
+loc	58547	tree_mangrove02_default02	skill_woodcutting	woodcutting.loc	medium	tree; near woodcutting
+loc	44202	tree_palm01_alive01	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	9715	tree_with_vines	skill_woodcutting	woodcutting.loc	medium	tree; near woodcutting
+loc	567	tribalstatue	general	statue.loc	low	statue scenery; near general
+loc	3809	troll_climbingrocks_inactive	quests/quest_death	death.loc	low	troll stem; near death
+loc	33211	troll_mountain_goat	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	low	near mfwma; names RFD
+loc	6457	trollrescue_opencave	quests/quest_death	death.loc	low	troll stem; near death
+loc	2695	ttcellclimbrock2	quests/quest_desertrescue	desertrescue.loc	medium	family desertrescue
+loc	2696	ttcellclimbrock3	quests/quest_desertrescue	desertrescue.loc	medium	family desertrescue
+loc	2697	ttcellclimbrock4	quests/quest_desertrescue	desertrescue.loc	medium	family desertrescue
+loc	37477	twisted_poh_roots_incorner	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	37471	twisted_poh_wall_dungeon	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	31823	ungael_crater_exit_instance	minigames/minigame_vorkath	vorkath.loc	medium	names vorkath; near
+loc	47325	ungael_crater_exit_instance_leave	minigames/minigame_vorkath	vorkath.loc	medium	names vorkath; near
+loc	51493	varlamore_mining_special_rock	skill_mining	mining.loc	medium	mining wall; near mining
+loc	51494	varlamore_mining_wall	skill_mining	mining.loc	medium	mining wall; near mining
+loc	1079	varock1_signpost	general	sign.loc	low	sign scenery; near mixed
+loc	27473	vine_glass_house_roof	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27474	vine_glass_house_roof_02	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27475	vine_glass_house_roof_03	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27476	vine_glass_house_roof_04	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27481	vine_glass_house_roof_05_start	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27482	vine_glass_house_roof_05_start_m	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27483	vine_glass_house_roof_06_start	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27477	vine_glass_house_roof_dome_house	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27478	vine_glass_house_roof_f_piece_01	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27479	vine_glass_house_roof_g_piece_01	areas/area_hosidius	hosidius.loc	high	family hosidius; near

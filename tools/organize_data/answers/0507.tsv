@@ -1,0 +1,153 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	3149	music_toa_path_scabaras	minigames/minigame_toa	toa.dbrow	high	unlockhint tombs of amascut
+dbrow	3150	music_toa_victory	minigames/minigame_toa	toa.dbrow	high	unlockhint tombs of amascut
+dbrow	3151	music_tomb_raider	minigames/minigame_pyramidplunder	pyramidplunder.dbrow	high	unlockhint pyramid plunder minigame
+dbrow	3152	music_tomorrow	areas/port_sarim	port_sarim.dbrow	high	unlockhint south of port sarim
+dbrow	3153	music_too_many_cooks	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	unlockhint recipe for disaster quest
+dbrow	3154	music_traehern_toil	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint prifddinas
+dbrow	3155	music_trawler	minigames/game_trawler	trawler.dbrow	high	unlockhint fishing trawler minigame
+dbrow	3156	music_trawler_minor	minigames/game_trawler	trawler.dbrow	high	unlockhint fishing trawler minigame
+dbrow	3157	music_tree_spirits	areas/area_ardougne_west	ardougne_west.dbrow	medium	unlockhint north west of ardougne
+dbrow	3158	music_tremble	areas/area_trollheim	trollheim.dbrow	medium	unlockhint southern troll country
+dbrow	3159	music_tribal	areas/area_karamja	karamja.dbrow	medium	unlockhint karamja
+dbrow	3161	music_tribal2	areas/area_karamja	karamja.dbrow	medium	unlockhint karamja
+dbrow	3160	music_tribal_background	areas/area_karamja	karamja.dbrow	medium	unlockhint tai bwo wannai
+dbrow	3162	music_trinity	quests/quest_legends	legends.dbrow	medium	unlockhint legends' guild
+dbrow	3163	music_trollshuffle	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.dbrow	high	unlockhint making friends with my arm quest
+dbrow	3164	music_trouble_brewing	areas/area_mos_leharmless	mos_leharmless.dbrow	medium	unlockhint trouble brewing minigame
+dbrow	5627	poh_elemental_balance_1	skill_construction	construction.dbrow	high	player-owned house furniture
+dbrow	3165	music_troubled	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3166	music_troubled_waters	minigames/minigame_kraken	kraken.dbrow	high	unlockhint kraken cove
+dbrow	3167	music_twilight	quests/quest_elemental_workshop	elemental_workshop.dbrow	high	unlockhint elemental workshop i quest
+dbrow	3734	music_twilight_temple	quests/quest_twilightspromise	twilightspromise.dbrow	medium	unlockhint twilight temple
+dbrow	3168	music_tzhaar	minigames/minigame_fightcave	fightcave.dbrow	medium	unlockhint tzhaar fight cave
+dbrow	3169	music_ullek	areas/area_desert	desert.dbrow	medium	unlockhint ruins of ullek
+dbrow	3463	music_undead_army	quests/quest_defenderofvarrock	defenderofvarrock.dbrow	high	unlockhint defender of varrock quest
+dbrow	3170	music_undead_dungeon	areas/area_tarn_razorlor	tarn_razorlor.dbrow	high	unlockhint tarn's lair
+dbrow	3171	music_undercurrent	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3172	music_underground	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3173	music_understanding	skill_runecraft	runecraft.dbrow	high	unlockhint nature altar
+dbrow	3174	music_unknown_land	areas/draynor	draynor.dbrow	high	unlockhint draynor village
+dbrow	7075	music_unquiet_ocean	sailing	sailing.dbrow	medium	unlockhint unquiet ocean
+dbrow	7076	music_unquiet_ocean_2	sailing	sailing.dbrow	medium	unlockhint unquiet ocean
+dbrow	3175	music_untouchable	quests/quest_dreammentor	dreammentor.dbrow	high	unlockhint dream mentor quest
+dbrow	3176	music_upass	quests/quest_upass	upass.dbrow	high	unlockhint underground pass quest
+dbrow	3177	music_upcoming	areas/area_ardougne_west	ardougne_west.dbrow	medium	unlockhint south of ardougne
+dbrow	3178	music_upir_likhyi	quests/quest_sinsofthefather	sinsofthefather.dbrow	high	unlockhint sins of the father quest
+dbrow	3179	music_upperdepths	minigames/minigame_cox	cox.dbrow	high	unlockhint chambers of xeric
+dbrow	3180	music_vanescula	quests/quest_tasteofhope	tasteofhope.dbrow	high	unlockhint a taste of hope quest
+dbrow	3181	music_vanstrom	quests/quest_inaidofthemyreque	inaidofthemyreque.dbrow	high	unlockhint in aid of the myreque quest
+dbrow	3182	music_venomous	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3183	music_venture	areas/area_digsite	digsite.dbrow	high	unlockhint digsite
+dbrow	3184	music_venture2	areas/area_digsite	digsite.dbrow	medium	unlockhint digsite quest
+dbrow	3188	music_victory_is_mine	quests/quest_championschallenge	championschallenge.dbrow	high	unlockhint champions' challenge minigame
+dbrow	3189	music_village	areas/area_canifis	canifis.dbrow	medium	unlockhint canifis
+dbrow	3191	music_volcanic_vikings	areas/area_fremennik_isles	fremennik_isles.dbrow	medium	unlockhint neitiznot
+dbrow	3192	music_voodoo_cult	quests/quest_legends	legends.dbrow	high	unlockhint legends' quest
+dbrow	3193	music_voyage	areas/area_ardougne_east	ardougne_east.dbrow	medium	unlockhint north of ardougne
+dbrow	3194	music_waiting_game	minigames/minigame_soul_wars	soul_wars.dbrow	high	unlockhint soul wars lobby
+dbrow	3195	music_waking_dream	quests/quest_lunardiplomacy	lunardiplomacy.dbrow	high	unlockhint lunar diplomacy quest
+dbrow	3196	music_wally_cutscene	quests/quest_demon	demon.dbrow	high	unlockhint demon slayer quest
+dbrow	3197	music_wander	areas/draynor	draynor.dbrow	high	unlockhint draynor village
+dbrow	3198	music_warpath	minigames/game_clanwars	clanwars.dbrow	high	unlockhint clan wars minigame
+dbrow	3199	music_warped_library	quests/quest_songoftheelves	songoftheelves.dbrow	high	unlockhint song of the elves quest
+dbrow	3200	music_warrens	areas/area_varlamore	varlamore.dbrow	low	unlockhint warrens
+dbrow	3201	music_warrior	quests/quest_viking	viking.dbrow	high	unlockhint fremennik trials quest
+dbrow	3202	music_warriors_guild	minigames/minigame_warriorsguild	warriorsguild.dbrow	high	unlockhint warriors' guild
+dbrow	3424	music_waste_defaced	quests/quest_pathofglouphrie	pathofglouphrie.dbrow	high	unlockhint path of glouphrie quest
+dbrow	3204	music_waterfall	areas/area_ardougne_east	ardougne_east.dbrow	medium	unlockhint north of ardougne
+dbrow	3205	music_waterlogged	areas/area_mortmyre	mortmyre.dbrow	high	unlockhint mort myre swamp
+dbrow	3206	music_way_of_the_enchanter	areas/area_lunar_isle	lunar_isle.dbrow	high	unlockhint lunar isle mine
+dbrow	3207	music_way_of_the_wyrm	minigames/minigame_karuulm	karuulm.dbrow	high	unlockhint karuulm slayer dungeon
+dbrow	3208	music_wayward	quests/quest_zogreflesheaters	zogreflesheaters.dbrow	medium	unlockhint jiggig dungeon
+dbrow	3209	music_we_are_the_fairies	quests/quest_fairytale2	fairytale2.dbrow	high	unlockhint fairytale ii - cure a queen
+dbrow	3210	music_weiss_town	areas/area_trollweiss	trollweiss.dbrow	medium	unlockhint weiss
+dbrow		maplink_0_39_48_42_23_up	areas/area_yanille	yanille_maplinks.dbrow	high	loc stairs_yanille; Yanille maplinks
+dbrow	3211	music_well_of_voyage	quests/quest_regicide	regicide.dbrow	high	unlockhint regicide quest
+dbrow	3212	music_werewolves	quests/quest_darknessofhallowvale	darknessofhallowvale.dbrow	high	unlockhint darkness of hallowvale quest
+dbrow	7081	music_western_ocean	sailing	sailing.dbrow	medium	unlockhint western ocean
+dbrow	7082	music_western_ocean_2	sailing	sailing.dbrow	medium	unlockhint western ocean
+dbrow	3213	music_where_eagles_lair	quests/quest_eaglepeak	eaglepeak.dbrow	high	unlockhint eagles' peak quest
+dbrow	3214	music_wild_isle	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3215	music_wild_side	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3216	music_wilderness	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3218	music_wilderness2	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3219	music_wilderness3	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3217	music_wilderness_cave	minigames/minigame_revcaves	revcaves.dbrow	high	unlockhint revenant caves
+dbrow	3220	music_wildwood	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3221	music_winter_funfare	seasonal	seasonal.dbrow	high	unlockhint christmas event
+dbrow	3222	music_wintertodt	minigames/minigame_wintertodt	wintertodt.dbrow	high	unlockhint fighting the wintertodt
+dbrow	3223	music_witching	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3224	music_woe_of_the_wyvern	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.dbrow	high	unlockhint asgarnian ice dungeon
+dbrow	3225	music_wonder	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	3226	music_wonderous	areas/area_seers	seers.dbrow	high	unlockhint south of seers' village
+dbrow	3227	music_woodland	areas/area_tirannwn	tirannwn.dbrow	medium	unlockhint isafdar
+dbrow	3228	music_woodland_walk	areas/area_kebos	kebos.dbrow	medium	unlockhint kourend woodland
+dbrow	3229	music_work_work_work	quests/quest_toweroflife	toweroflife.dbrow	high	unlockhint tower of life quest
+dbrow	3230	music_workshop	areas/area_falador	falador.dbrow	medium	unlockhint falador
+dbrow	3231	music_wrath_and_ruin	areas/area_tolnas_rift	tolnas_rift.dbrow	high	unlockhint tolna's rift
+dbrow	16394	music_wyrd_boss	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	high	unlockhint blood moon rises quest
+dbrow	3232	music_xamphur	quests/quest_kingdomdivided	kingdomdivided.dbrow	high	unlockhint a kingdom divided quest
+dbrow	3235	music_xenophobe	areas/area_waterbirth_island	waterbirth_island.dbrow	high	unlockhint waterbirth island dungeon
+dbrow	3236	music_xmas_2021	seasonal	seasonal.dbrow	high	unlockhint christmas event
+dbrow	3237	music_yesteryear	areas/lumbridge	lumbridge.dbrow	medium	unlockhint lumbridge
+dbrow	7092	music_yo_ho_ho	quests/quest_pandemonium	pandemonium.dbrow	high	unlockhint pandemonium quest
+dbrow	3238	music_zalcano_combat	bosses/boss_zalcano	zalcano.dbrow	high	unlockhint fighting zalcano
+dbrow	3239	music_zamorak_zoo	areas/area_godwars	godwars.dbrow	high	unlockhint god wars dungeon
+dbrow	3240	music_zaniks_theme	quests/quest_landofthegoblins	landofthegoblins.dbrow	high	unlockhint land of the goblins quest
+dbrow	3241	music_zaros_zeitgeist	areas/area_godwars	godwars.dbrow	high	unlockhint god wars dungeon
+dbrow	3242	music_zealot	skill_runecraft	runecraft.dbrow	high	unlockhint water altar
+dbrow	3243	music_zogre_dance	minigames/minigame_castlewars	castlewars.dbrow	low	unlockhint south of castle wars
+dbrow	3465	music_zombie_invasion	quests/quest_defenderofvarrock	defenderofvarrock.dbrow	high	unlockhint defender of varrock quest
+dbrow	3244	music_zombiedragon	quests/quest_dragonslayer2	dragonslayer2.dbrow	high	unlockhint dragon slayer ii quest
+dbrow	3245	music_zombiism	areas/area_harmony_island	harmony_island.dbrow	high	unlockhint harmony island
+dbrow	6700	nieve_aberrantspectres	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6717	nieve_abyssaldemons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6699	nieve_ankou	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow		ranged_ammo_iron_arrow_p	skill_combat	combat.dbrow	high	ranged ammo row; skill_combat
+dbrow	9411	nieve_aquanites	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6679	nieve_araxytes	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6712	nieve_aviansies	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6682	nieve_basilisks	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6715	nieve_blackdemons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6689	nieve_blackdragons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6709	nieve_bloodveld	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6701	nieve_bluedragons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6718	nieve_boss	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6688	nieve_brinerats	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6692	nieve_cavehorrors	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6708	nieve_cavekraken	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	4098	nieve_custodians	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6714	nieve_dagannoth	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6702	nieve_darkbeasts	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6683	nieve_drakes	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6704	nieve_dustdevils	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6705	nieve_elves	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6697	nieve_firegiants	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow		farming_hops_wildblood	skill_farming	farming.dbrow	high	hops seed row; skill_farming
+dbrow	14327	league_task_obtain_a_pufferfish_from_drift_net_fishing	seasonal	seasonal.dbrow	medium	league task; near ids seasonal
+dbrow	6691	nieve_fossilwyverns	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	9412	nieve_frost_dragons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6710	nieve_gargoyles	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6703	nieve_greaterdemons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	9410	nieve_gryphons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6711	nieve_hellhounds	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6706	nieve_kalphite	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6694	nieve_kurask	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6686	nieve_lizardmen	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6720	nieve_metaldragons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6687	nieve_mutatedzygomites	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6716	nieve_nechryael	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6685	nieve_reddragons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6695	nieve_scabarites	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	14651	league_task_use_an_elven_teleport_crystal	seasonal	seasonal.dbrow	medium	league task; near ids seasonal
+dbrow	6690	nieve_skeletalwyverns	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6707	nieve_smokedevil	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6713	nieve_spiritualgwd	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6696	nieve_suqahs	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6698	nieve_trolls	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6693	nieve_turoth	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6719	nieve_tzhaar	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6681	nieve_vampyres	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6680	nieve_warpedcreatures	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	6684	nieve_wyrms	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer

@@ -14,22 +14,31 @@ import re
 import sys
 from pathlib import Path
 
+import config_text
 
-CONTENT = Path("OSRS-Content/osrs239-content")
-SCRIPTS = CONTENT / "server/scripts"
-QBD = SCRIPTS / "minigames/minigame_rs2012_qbd"
-QBD_CONSTANTS = QBD / "configs/rs2012_qbd.constant"
-QBD_NPCS = QBD / "configs/rs2012_qbd.npc"
-QBD_COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
-QBD_ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"
-QBD_SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
-QBD_SELFTEST = QBD / "scripts/rs2012_qbd_selftest.rs2"
-TD_PLAYER_HIT = SCRIPTS / "areas/area_rs2012_tormented_demons/scripts/rs2012_td_player_hit.rs2"
-DRAGON_CLAWS = SCRIPTS / "areas/area_rs2012_tormented_demons/scripts/rs2012_dragon_claws.rs2"
-ANTIFIRE_CONSTANTS = SCRIPTS / "player/configs/consumption/antifire.constant"
-ANTIFIRE_SCRIPT = SCRIPTS / "player/scripts/consumption/antifire_potion.rs2"
-LOGIN = SCRIPTS / "player/login.rs2"
-DEATH = SCRIPTS / "player/death.rs2"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
+import world_lists  # noqa: E402
+
+
+CONTENT = Path("OSRS-Content/osrs-content")
+# The files the torirs_extras world compiles (docs/PACK_REVCONFIG.md, "The
+# extras world"), each named by its file name after some of its folders and
+# found by the world's lists (torirs_extras_world.file): the official login,
+# death and antifire scripts, or the world's own versions where its lists name
+# those instead.
+QBD_CONSTANTS = "rs2012_qbd.constant"
+QBD_NPCS = "rs2012.npc"
+QBD_COMBAT = "rs2012_qbd_combat.rs2"
+QBD_ADDS = "rs2012_qbd_adds.rs2"
+QBD_SESSION = "rs2012_qbd_session.rs2"
+QBD_SELFTEST = "rs2012_qbd_selftest.rs2"
+TD_PLAYER_HIT = "rs2012_td_player_hit.rs2"
+DRAGON_CLAWS = "rs2012_dragon_claws.rs2"
+ANTIFIRE_CONSTANTS = "player/consumption/antifire.constant"
+ANTIFIRE_SCRIPT = "player/consumption/antifire_potion.rs2"
+LOGIN = "player/login.rs2"
+DEATH = "player/death.rs2"
 
 
 def integer_constants(text: str) -> dict[str, int]:
@@ -53,13 +62,13 @@ def config_blocks(text: str) -> dict[str, dict[str, int]]:
 
 
 def npc_roll(level: int, bonus: int) -> int:
-    """Mirror mock230's content-owned ``(level + 9) * (bonus + 64)``."""
+    """Mirror ToriRSServer's content-owned ``(level + 9) * (bonus + 64)``."""
 
     return (level + 9) * (bonus + 64)
 
 
 def hit_chance_basis_points(attack: int, defence: int) -> int:
-    """Exact two-uniform-dice chance from mock230, rounded to 0.01%."""
+    """Exact two-uniform-dice chance from ToriRSServer, rounded to 0.01%."""
 
     if attack > defence:
         numerator = 2 * attack - defence
@@ -72,20 +81,23 @@ def hit_chance_basis_points(attack: int, defence: int) -> int:
 
 def check(root: Path) -> list[str]:
     errors: list[str] = []
+    content = root / CONTENT
 
     def require(condition: bool, message: str) -> None:
         if not condition:
             errors.append(message)
 
-    antifire_constants = integer_constants((root / ANTIFIRE_CONSTANTS).read_text(encoding="utf-8"))
+    antifire_constants = integer_constants(world.file(content, ANTIFIRE_CONSTANTS).read_text(encoding="utf-8"))
     expected_antifire = {
         "antifire_decay_interval": 30,
         "antifire_duration_units": 20,
         "super_antifire_decay_interval": 20,
         "super_antifire_duration_units": 30,
     }
+    # The extended potions (extended_*_duration_units) are the official
+    # script's own; the 2012 pair is these four.
     require(
-        antifire_constants == expected_antifire,
+        {name: antifire_constants.get(name) for name in expected_antifire} == expected_antifire,
         f"{ANTIFIRE_CONSTANTS}: expected {expected_antifire}, got {antifire_constants}",
     )
     require(
@@ -101,20 +113,20 @@ def check(root: Path) -> list[str]:
         f"{ANTIFIRE_CONSTANTS}: 2012 super antifire must last exactly 600 ticks",
     )
 
-    antifire = (root / ANTIFIRE_SCRIPT).read_text(encoding="utf-8")
+    antifire = world.file(content, ANTIFIRE_SCRIPT).read_text(encoding="utf-8")
     regular = [f"{dose}dose1antidragon" for dose in range(4, 0, -1)]
     super_ = [f"{dose}dose3antidragon" for dose in range(4, 0, -1)]
     all_doses = regular + super_
     all_script_text = {
-        path.relative_to(root): path.read_text(encoding="utf-8", errors="replace")
-        for path in (root / SCRIPTS).rglob("*.rs2")
+        rel: (content / rel).read_text(encoding="utf-8", errors="replace")
+        for rel in world_lists.files(str(content), None, (".rs2",))
     }
     for dose in all_doses:
         header = re.compile(rf"^\[opheld1,{re.escape(dose)}\](?:\s|$)", re.MULTILINE)
         owners = [path for path, text in all_script_text.items() if header.search(text)]
         count = sum(len(header.findall(text)) for text in all_script_text.values())
         require(
-            count == 1 and owners == [ANTIFIRE_SCRIPT],
+            count == 1 and owners == [world_lists.find(str(content), world.WORLD, ANTIFIRE_SCRIPT)],
             f"{dose}: expected one opheld1 owned by {ANTIFIRE_SCRIPT}; count={count}, owners={owners}",
         )
 
@@ -131,24 +143,26 @@ def check(root: Path) -> list[str]:
         )
 
     for fragment in (
-        "%super_antifire_potion = 0;\ncleartimer(super_antifire_decay);",
-        "%antifire_potion = 0;\ncleartimer(antifire_decay);",
-        "%antifire_potion = ^antifire_duration_units;",
-        "%super_antifire_potion = ^super_antifire_duration_units;",
+        "%varbit_super_antifire_potion = 0;\ncleartimer(super_antifire_decay);",
+        "%varbit_antifire_potion = 0;\ncleartimer(antifire_decay);",
+        "~antifire_apply(^antifire_duration_units);",
+        "%varbit_antifire_potion = $units;\nsettimer(antifire_decay, ^antifire_decay_interval);",
+        "~super_antifire_apply(^super_antifire_duration_units);",
+        "%varbit_super_antifire_potion = $units;\nsettimer(super_antifire_decay, ^super_antifire_decay_interval);",
         "[proc,antifire_login]",
         "[proc,antifire_on_death]",
     ):
         require(fragment in antifire, f"{ANTIFIRE_SCRIPT}: missing effect contract: {fragment!r}")
     require(
-        "~antifire_login;" in (root / LOGIN).read_text(encoding="utf-8"),
+        "~antifire_login;" in world.file(content, LOGIN).read_text(encoding="utf-8"),
         f"{LOGIN}: saved antifire countdowns are not re-armed",
     )
     require(
-        "~antifire_on_death;" in (root / DEATH).read_text(encoding="utf-8"),
+        "~antifire_on_death;" in world.file(content, DEATH).read_text(encoding="utf-8"),
         f"{DEATH}: antifire effects are not cleared on death",
     )
 
-    qbd_constants = integer_constants((root / QBD_CONSTANTS).read_text(encoding="utf-8"))
+    qbd_constants = integer_constants(world.file(content, QBD_CONSTANTS).read_text(encoding="utf-8"))
     expected_damage = {
         "rs2012_qbd_melee_max": 48,
         "rs2012_qbd_ranged_max": 53,
@@ -173,7 +187,27 @@ def check(root: Path) -> list[str]:
             f"{QBD_CONSTANTS}: {name} expected {expected}, got {qbd_constants.get(name)}",
         )
 
-    npcs = config_blocks((root / QBD_NPCS).read_text(encoding="utf-8"))
+    # Pool sizes: ToriRSServer's own HP scale throughout, not a separate 2012-LP
+    # domain. `rs2012_qbd_lp_scale` must not exist at all.
+    expected_pools = {
+        "rs2012_qbd_phase_lp": 1875,
+        "rs2012_qbd_hit_cap_lp": 100,
+        "rs2012_qbd_soul_hp": 50,
+        "rs2012_qbd_worm_hp": 65,
+        "rs2012_qbd_siphon_drain": 2,
+        "rs2012_qbd_siphon_heal": 4,
+    }
+    for name, expected in expected_pools.items():
+        require(
+            qbd_constants.get(name) == expected,
+            f"{QBD_CONSTANTS}: {name} expected {expected}, got {qbd_constants.get(name)}",
+        )
+    require(
+        "rs2012_qbd_lp_scale" not in qbd_constants,
+        f"{QBD_CONSTANTS}: rs2012_qbd_lp_scale must stay retired",
+    )
+
+    npcs = config_blocks(config_text.read_text(world.file(content, QBD_NPCS), encoding="utf-8"))
     attack_bonus_names = ("stabattack", "slashattack", "crushattack", "magicattack", "rangeattack")
     defence_bonus_names = ("stabdefence", "slashdefence", "crushdefence", "magicdefence", "rangedefence")
     qbd_defences = {
@@ -273,13 +307,19 @@ def check(root: Path) -> list[str]:
         "QBD weak/default/resistant hit-chance calibration changed",
     )
 
-    combat = (root / QBD_COMBAT).read_text(encoding="utf-8")
-    adds = (root / QBD_ADDS).read_text(encoding="utf-8")
-    session = (root / QBD_SESSION).read_text(encoding="utf-8")
-    shared_hit = (root / TD_PLAYER_HIT).read_text(encoding="utf-8")
-    claws = (root / DRAGON_CLAWS).read_text(encoding="utf-8")
-    selftest = (root / QBD_SELFTEST).read_text(encoding="utf-8")
+    combat = world.file(content, QBD_COMBAT).read_text(encoding="utf-8")
+    adds = world.file(content, QBD_ADDS).read_text(encoding="utf-8")
+    session = world.file(content, QBD_SESSION).read_text(encoding="utf-8")
+    shared_hit = world.file(content, TD_PLAYER_HIT).read_text(encoding="utf-8")
+    claws = world.file(content, DRAGON_CLAWS).read_text(encoding="utf-8")
+    selftest = world.file(content, QBD_SELFTEST).read_text(encoding="utf-8")
 
+    # QBD, souls and worms are all authored directly on ToriRSServer's own HP
+    # scale, the same as every other NPC in the tree — there is no separate
+    # 2012-LP domain or ^rs2012_qbd_lp_scale conversion factor for any of
+    # them. `rs2012_qbd_is_add_type` survives only because
+    # rs2012_dragon_claws.rs2 still calls it directly; the shared funnel and
+    # QBD's own combat script must NOT reference it or the retired scale.
     add_predicate = re.search(
         r"^\[proc,rs2012_qbd_is_add_type\]\(\)\(boolean\)\s*$\n(.*?)(?=^\[|\Z)",
         shared_hit,
@@ -289,32 +329,22 @@ def check(root: Path) -> list[str]:
     for add_name in ("rs2012_qbd_tortured_soul", "rs2012_qbd_giant_worm"):
         require(
             add_predicate is not None and f"npc_type = {add_name}" in add_predicate.group(1),
-            f"{TD_PLAYER_HIT}: {add_name} bypasses the revision-727 LP predicate",
+            f"{TD_PLAYER_HIT}: {add_name} bypasses the QBD-add predicate",
         )
-    for fragment in (
-        "def_boolean $qbd_add = ~rs2012_qbd_is_add_type;",
-        "$prepared = ~rs2012_qbd_prepare_add_player_hit($rolled_damage, $hit_success);",
-        "else if ($qbd = true | $qbd_add = true)",
-    ):
-        require(fragment in shared_hit, f"{TD_PLAYER_HIT}: missing QBD-add funnel contract: {fragment!r}")
-
-    add_prepare = re.search(
-        r"^\[proc,rs2012_qbd_prepare_add_player_hit\].*?$\n(.*?)(?=^\[|\Z)",
-        combat,
-        re.MULTILINE | re.DOTALL,
-    )
-    require(add_prepare is not None, f"{QBD_COMBAT}: missing mortal QBD-add LP adapter")
-    if add_prepare is not None:
-        body = add_prepare.group(1)
+    for forbidden in ("$qbd_add", "rs2012_qbd_prepare_add_player_hit", "rs2012_qbd_lp_scale"):
         require(
-            "return(multiply($rolled_damage, ^rs2012_qbd_lp_scale));" in body,
-            f"{QBD_COMBAT}: QBD adds must convert old HP to revision-727 LP",
+            forbidden not in shared_hit,
+            f"{TD_PLAYER_HIT}: QBD adds must not re-grow a separate LP-domain funnel: {forbidden!r}",
         )
-        for forbidden in ("rs2012_qbd_hit_cap_lp", "rs2012_qbd_intermission", "sub(npc_stat(hitpoints), 1)"):
-            require(
-                forbidden not in body,
-                f"{QBD_COMBAT}: mortal QBD adds inherited Queen-only rule {forbidden!r}",
-            )
+    require(
+        "rs2012_qbd_prepare_add_player_hit" not in combat and "rs2012_qbd_lp_scale" not in combat,
+        f"{QBD_COMBAT}: mortal QBD adds must not re-grow the old LP-scale adapter",
+    )
+    for name in ("rs2012_qbd_tortured_soul", "rs2012_qbd_giant_worm"):
+        require(
+            re.search(rf"^\[ai_queue2,{name}\]\s*$", combat, re.MULTILINE) is None,
+            f"{QBD_COMBAT}: {name} must fall through to the ordinary [ai_queue2,_] default, not override it",
+        )
 
     claws_queue = re.search(
         r"^\[proc,rs2012_claws_queue_hit\].*?$\n(.*?)(?=^\[|\Z)",
@@ -329,8 +359,8 @@ def check(root: Path) -> list[str]:
             f"{DRAGON_CLAWS}: each claw splat must enter the shared hook exactly once",
         )
         require(
-            "~rs2012_qbd_is_add_type = true" in body,
-            f"{DRAGON_CLAWS}: remaining-HP clamp loses the QBD-add XP domain",
+            "rs2012_qbd_lp_scale" not in body and "rs2012_qbd_is_add_type" not in body,
+            f"{DRAGON_CLAWS}: remaining-HP clamp must not re-grow a QBD-add LP domain",
         )
 
     host_probe = re.search(
@@ -345,7 +375,7 @@ def check(root: Path) -> list[str]:
             "if (~rs2012_qbd_is_add_type = false)",
             "if (npc_type = rs2012_qbd_giant_worm) $rolled_damage = 65;",
             "$prepared, $xp_damage = ~player_hit_npc_prepare($rolled_damage, true);",
-            "%mock_quest_progress = add(multiply($prepared, 1000), $xp_damage);",
+            "%varp_torirs_mock_quest_progress = add(multiply($prepared, 1000), $xp_damage);",
             "npc_queue(2, $prepared, 0);",
         ):
             require(fragment in body, f"{QBD_SELFTEST}: incomplete live add probe: {fragment!r}")
@@ -368,8 +398,8 @@ def check(root: Path) -> list[str]:
     for fragment in (
         "$damage = ~gear_reduce_damage($damage, $style);",
         "[queue,rs2012_qbd_damage_player](npc_uid $source, int $damage, int $style)",
-        "if (%rs2012_qbd_active = 0 | %rs2012_qbd_reward_ready = 1) return;",
-        "%rs2012_qbd_time_damage = add(%rs2012_qbd_time_damage, $damage);",
+        "if (%varp_torirs_rs2012_qbd_active = 0 | %varp_torirs_rs2012_qbd_reward_ready = 1) return;",
+        "%varp_torirs_rs2012_qbd_time_damage = add(%varp_torirs_rs2012_qbd_time_damage, $damage);",
         "queue*(rs2012_qbd_damage_player, 0)($source, $damage, $style);",
     ):
         require(fragment in combat, f"{QBD_COMBAT}: missing typed player-damage contract: {fragment!r}")
@@ -382,8 +412,8 @@ def check(root: Path) -> list[str]:
         "QBD/add damage still passes through the magic-only combat_damage_player queue",
     )
     require(
-        "if (%rs2012_qbd_active = 0 | %rs2012_qbd_reward_ready = 1 |\n"
-        "    %rs2012_qbd_phase ! 4 | %rs2012_qbd_intermission = 1) return;" in combat,
+        "if (%varp_torirs_rs2012_qbd_active = 0 | %varp_torirs_rs2012_qbd_reward_ready = 1 |\n"
+        "    %varp_torirs_rs2012_qbd_phase ! 4 | %varp_torirs_rs2012_qbd_intermission = 1) return;" in combat,
         f"{QBD_COMBAT}: an extreme-fire pulse can escape into the reward transition",
     )
     for fragment in (
@@ -423,7 +453,7 @@ def check(root: Path) -> list[str]:
         )
 
     # Souls and worms are created with npc_add inside a private encounter.  A
-    # normal dead NPC is assigned its definition's respawn clock by mock230,
+    # normal dead NPC is assigned its definition's respawn clock by ToriRSServer,
     # so both death triggers must explicitly retire these one-life additions.
     for add_name in ("rs2012_qbd_tortured_soul", "rs2012_qbd_giant_worm"):
         match = re.search(
@@ -443,12 +473,12 @@ def check(root: Path) -> list[str]:
             f"{QBD_ADDS}: {add_name} deletes before post-drop kill credit",
         )
     require(
-        npcs.get("rs2012_qbd_tortured_soul", {}).get("hitpoints") == 500,
-        f"{QBD_NPCS}: tortured soul must retain its 500-LP interrupt pool",
+        npcs.get("rs2012_qbd_tortured_soul", {}).get("hitpoints") == 50,
+        f"{QBD_NPCS}: tortured soul must retain its 50-LP interrupt pool",
     )
     require(
-        npcs.get("rs2012_qbd_giant_worm", {}).get("hitpoints") == 650,
-        f"{QBD_NPCS}: giant worm must retain the 21-Jun-2012 650-LP pool",
+        npcs.get("rs2012_qbd_giant_worm", {}).get("hitpoints") == 65,
+        f"{QBD_NPCS}: giant worm must retain its 65-LP pool (the 21-Jun-2012 650-LP figure at 1/10 scale)",
     )
     worm_death = re.search(
         r"^\[ai_queue3,rs2012_qbd_giant_worm\]\s*$\n(.*?)(?=^\[|\Z)",
@@ -462,7 +492,7 @@ def check(root: Path) -> list[str]:
 
     protection_header = "[proc,rs2012_qbd_dragonfire_protection]()(int)"
     protection = combat.split(protection_header, 1)[-1].split("[proc,rs2012_qbd_melee]", 1)[0]
-    potion_check = "if (%antifire_potion > 0 | %super_antifire_potion > 0)"
+    potion_check = "if (%varbit_antifire_potion > 0 | %varbit_super_antifire_potion > 0)"
     require(potion_check in protection, f"{QBD_COMBAT}: either antifire type must protect while nonzero")
     shield_pos = protection.find("inv_total(worn, antidragonbreathshield)")
     potion_pos = protection.find(potion_check)

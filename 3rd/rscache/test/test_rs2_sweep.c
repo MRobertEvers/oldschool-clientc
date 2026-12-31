@@ -28,6 +28,8 @@
 #include "datatypes/maps.h"
 #include "datatypes/model.h"
 #include "filelist.h"
+#include "porcelain/porcelain_map.h"
+#include "porcelain/porcelain_model.h"
 #include "xtea_config.h"
 #include "reference_table.h"
 #include "revisions/revisions.h"
@@ -187,8 +189,7 @@ visit_loc(
 {
     struct RSCache_Dat2ConfigLoc loc;
     memset(&loc, 0, sizeof(loc));
-    RSCache_Dat2ConfigLocDecodeInplace(
-        &loc, (char*)data, size, RSCache_Dat2ConfigLocFlags(profile));
+    RSCache_Dat2ConfigLocDecodeInplace(profile, &loc, (char*)data, size);
     s->records++;
     if( loc._consumed == size )
         s->consumed_exact++;
@@ -379,16 +380,18 @@ dump_loc(const char* cache_dir, const struct RSCache* selected_profile, int loc_
 
         struct RSCache_Dat2ConfigLoc loc;
         memset(&loc, 0, sizeof(loc));
-        RSCache_Dat2ConfigLocDecodeInplace(
-            &loc, (char*)data, size, RSCache_Dat2ConfigLocFlags(&profile));
+        RSCache_Dat2ConfigLocDecodeInplace(&profile, &loc, (char*)data, size);
         printf("  consumed %d/%d\n", loc._consumed, size);
         printf("  name=%s size=%dx%d\n", loc.name ? loc.name : "(null)", loc.size_x, loc.size_z);
-        printf("  entries=%d (shapes %s)\n", loc.shapes_and_model_count, loc.shapes ? "yes" : "no");
-        for( int e = 0; e < loc.shapes_and_model_count; e++ )
+        printf(
+            "  entries=%d (shapes %s)\n",
+            loc.model_table.count,
+            loc.model_table.shapes ? "yes" : "no");
+        for( int e = 0; e < loc.model_table.count; e++ )
         {
-            printf("    shape %3d:", loc.shapes ? loc.shapes[e] : -1);
-            for( int m = 0; m < loc.lengths[e]; m++ )
-                printf(" %d", loc.models[e][m]);
+            printf("    shape %3d:", loc.model_table.shapes ? loc.model_table.shapes[e] : -1);
+            for( int m = 0; m < loc.model_table.lengths[e]; m++ )
+                printf(" %d", loc.model_table.models[e][m]);
             printf("\n");
         }
         RSCache_Dat2ConfigLocFreeInplace(&loc);
@@ -422,7 +425,7 @@ dump_model(const char* root, int model_id)
         return 1;
     }
 
-    struct RSCache_Model* model = RSCache_ModelNewFromCache(disk, model_id);
+    struct RSCache_Model* model = RSCache_PorcelainModelNewFromCache(disk, model_id);
     if( !model )
     {
         printf("model %d: decode failed\n", model_id);
@@ -486,7 +489,7 @@ dump_spawns(const char* root, int map_x, int map_z)
         RSCache_XteaConfigLoadKeys(path);
     }
 
-    struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(disk, map_x, map_z);
+    struct RSCache_MapLocs* locs = RSCache_PorcelainMapLocsNewFromCache(disk, map_x, map_z);
     if( !locs )
     {
         RSCache_Dat2DiskFree(disk);
@@ -580,8 +583,8 @@ dump_materials(const char* root, int want_id)
         RSCache_Dat2DiskFree(disk);
         return 1;
     }
-    struct RSCache_Dat2MaterialTable* table = RSCache_Dat2MaterialTableNewDecode(
-        archive->data, archive->data_size, RSCache_Dat2ProcTextureFlags(&profile));
+    struct RSCache_Dat2MaterialTable* table = RSCache_Dat2MaterialTableNewDecodeProfile(
+        &profile, archive->data, archive->data_size);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !table )
     {
@@ -700,7 +703,7 @@ dump_model_versions(const char* root, const char* cache_dir)
 
     for( int i = 0; i < table->id_count; i++ )
     {
-        struct RSCache_Model* model = RSCache_ModelNewFromCache(disk, table->ids[i]);
+        struct RSCache_Model* model = RSCache_PorcelainModelNewFromCache(disk, table->ids[i]);
         if( !model )
             continue;
         total++;
@@ -809,6 +812,11 @@ main(int argc, char** argv)
             return 1;
         }
         default_profile = RSCache_ProfileForIdentity(game, epoch, atoi(revision_text), quirks);
+        if( !default_profile.rev )
+        {
+            fprintf(stderr, "test_rs2_sweep: no revision table for that identity\n");
+            return 1;
+        }
     }
     else if( !RSCache_ProfileByName("643", &default_profile) )
     {

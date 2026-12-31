@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	11638	machinery_alchemy01_alembic01_interact01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11626	machinery_alchemy01_conveyor01_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11620	machinery_alchemy01_lever01_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11621	machinery_alchemy01_lever02_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11622	machinery_alchemy01_lever03_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11603	machinery_alchemy01_mill01_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11606	machinery_alchemy01_mixer_clear_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11607	machinery_alchemy01_mixer_clear_to_blue01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11609	machinery_alchemy01_mixer_clear_to_green01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11608	machinery_alchemy01_mixer_clear_to_red01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11641	machinery_alchemy01_retort01_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11643	machinery_alchemy01_retort01_interact01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11627	machinery_alchemy01_vessel01_empty_idle01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	11628	machinery_alchemy01_vessel01_filling01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mm_lab locs use it
+seq	2140	macro_lever_switch_down	general	shared.seq	low	three quests share it
+seq	2139	macro_lever_switch_up	general	shared.seq	low	three quests share it
+seq	3043	macro_sandwich_lady_ready	macro_sandwich_lady	macro_sandwich_lady.seq	high	stem macro_sandwich_lady
+seq	3042	macro_sandwich_lady_walk	macro_sandwich_lady	macro_sandwich_lady.seq	high	stem macro_sandwich_lady
+seq	1135	macro_spotlight_off	macro_mime	macro_mime.seq	high	single script folder macro_mime
+seq	1136	macro_spotlight_on	macro_mime	macro_mime.seq	high	single script folder macro_mime
+seq	11587	mag_minotaur_death	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	11581	mag_minotaur_idle	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	11585	mag_minotaur_magic	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	11584	mag_minotaur_melee	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	11586	mag_minotaur_ramp	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	11583	mag_minotaur_run	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	11582	mag_minotaur_walk	quests/quest_meatandgreet	meatandgreet.seq	high	owner npc in quest
+seq	3033	mage_training_area_ready	minigames/minigame_mta	mta.seq	medium	magictraining guard npcs
+seq	3034	mage_training_area_walk	minigames/minigame_mta	mta.seq	medium	magictraining guard npcs
+seq	3035	mage_training_area_walk_large	minigames/minigame_mta	mta.seq	medium	magictraining guard npcs
+seq	13944	maggot_king_blood_ground_despawn	stay	-	medium	no area or quest evidence
+seq	13934	maggot_king_mageattack	stay	-	medium	no area or quest evidence
+seq	3616	magic_cage_greater	skill_construction	construction.seq	high	poh locs use it
+seq	3615	magic_cage_lesser	skill_construction	construction.seq	high	poh locs use it
+seq	3586	magic_circle_zap	skill_construction	construction.seq	high	poh locs use it
+seq	185	magicaxe_attack	stay	-	medium	shared by quest, area and generic npcs
+seq	186	magicaxe_block	stay	-	medium	shared by quest, area and generic npcs
+seq	188	magicaxe_death	stay	-	medium	shared by quest, area and generic npcs
+seq	187	magicaxe_ready	stay	-	medium	shared by quest, area and generic npcs
+seq	181	magicaxe_walk	stay	-	medium	shared by quest, area and generic npcs
+seq	3030	magictraining_door_rotate	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3023	magictraining_flying_book_ready	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3244	magictraining_ghost_broom_ready	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3245	magictraining_ghost_broom_walk	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3026	magictraining_ghost_ready	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3027	magictraining_ghost_walk	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3024	magictraining_light_door_open	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3028	magictraining_lighting	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3022	magictraining_painting_float	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3021	magictraining_spotanim_bones	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	3029	magictraining_statue_rotate	minigames/minigame_mta	mta.seq	high	stem magictraining; owner mta
+seq	446	magicwall	stay	-	medium	single loc, no placement
+seq	2630	magmaquris_death	minigames/minigame_fightcave	fightcave.seq	medium	fightcave swarm npcs and scripts
+seq	2629	magmaquris_defend	minigames/minigame_fightcave	fightcave.seq	medium	fightcave swarm npcs and scripts
+seq	2628	magmaquris_punch	minigames/minigame_fightcave	fightcave.seq	medium	fightcave swarm npcs and scripts
+seq	2631	magmaquris_ready	minigames/minigame_fightcave	fightcave.seq	medium	fightcave swarm npcs and scripts
+seq	2633	magmaquris_spine_attack	minigames/minigame_fightcave	fightcave.seq	medium	fightcave swarm npcs and scripts
+seq	2632	magmaquris_walk	minigames/minigame_fightcave	fightcave.seq	medium	fightcave swarm npcs and scripts
+seq	11408	mahjarrat_attack_lightning05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	11409	mahjarrat_attack_lightning05_silent	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	9897	mahjarrat_attack_melee_slash01	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	10143	mahjarrat_attack_stab02	stay	-	medium	shared across many quests
+seq	10125	mahjarrat_attack_summon05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	11410	mahjarrat_attack_summon_undead05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	11412	mahjarrat_defend_05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	9865	mahjarrat_idle01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9874	mahjarrat_idle02	stay	-	medium	shared across many quests
+seq	9883	mahjarrat_idle03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9892	mahjarrat_idle04	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	10120	mahjarrat_idle_05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	10140	mahjarrat_idle06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	11411	mahjarrat_power_surge05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	9880	mahjarrat_teleport_appear02	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	10126	mahjarrat_teleport_appear05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	9881	mahjarrat_teleport_disappear02	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	9900	mahjarrat_teleport_disappear04	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	10127	mahjarrat_teleport_disappear05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	10150	mahjarrat_teleport_item_idle	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9867	mahjarrat_walk_backwards01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9876	mahjarrat_walk_backwards02	stay	-	medium	shared across many quests
+seq	9885	mahjarrat_walk_backwards03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9894	mahjarrat_walk_backwards04	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	10122	mahjarrat_walk_backwards_05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	10142	mahjarrat_walk_backwards06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9866	mahjarrat_walk_forward01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9875	mahjarrat_walk_forward02	stay	-	medium	shared across many quests
+seq	9884	mahjarrat_walk_forward03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	9893	mahjarrat_walk_forward04	quests/quest_arena	arena.seq	medium	khazard anims; quest_arena scripts
+seq	10121	mahjarrat_walk_forward_05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	05 variant scripts in quest
+seq	10141	mahjarrat_walk_forward06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	azzanadra jhallan sliske npcs
+seq	8091	maiden_attack_blood	minigames/minigame_tob	tob.seq	high	maiden of sugadinti; tob scripts
+seq	8092	maiden_attack_special	minigames/minigame_tob	tob.seq	high	maiden of sugadinti; tob scripts
+seq	8093	maiden_death_a	minigames/minigame_tob	tob.seq	high	maiden of sugadinti; tob scripts
+seq	8094	maiden_death_b	minigames/minigame_tob	tob.seq	high	maiden of sugadinti; tob scripts
+seq	8090	maiden_idle	minigames/minigame_tob	tob.seq	high	maiden of sugadinti; tob scripts
+seq	14520	maiden_pet_idle	minigames/minigame_tob	tob.seq	high	maiden of sugadinti; tob scripts
+seq	2893	makinghistory_ghost_fade	quests/quest_makinghistory	makinghistory.seq	high	stem makinghistory
+seq	304	mammoth_attack	areas/area_wilderness	wilderness.seq	medium	wilderness_mammoth npc
+seq	305	mammoth_block	areas/area_wilderness	wilderness.seq	medium	wilderness_mammoth npc
+seq	307	mammoth_death	areas/area_wilderness	wilderness.seq	medium	wilderness_mammoth npc
+seq	306	mammoth_ready	areas/area_wilderness	wilderness.seq	medium	wilderness_mammoth npc
+seq	303	mammoth_walk	areas/area_wilderness	wilderness.seq	medium	wilderness_mammoth npc
+seq	3018	marionette_bow	seasonal	seasonal.seq	low	win05 event spotanims
+seq	3019	marionette_dance	seasonal	seasonal.seq	low	win05 event spotanims
+seq	3016	marionette_jump	seasonal	seasonal.seq	low	win05 event spotanims
+seq	3017	marionette_walk	seasonal	seasonal.seq	low	win05 event spotanims
+seq	8985	mark_of_darkness	skill_magic	magic.seq	medium	arceuus spell
+seq	8986	mark_of_darkness_hit	skill_magic	magic.seq	medium	arceuus spell
+seq	13743	mastery_ranged_max_hit_cap_venator_vfx	stay	-	medium	leagues effect only
+seq	13742	mastery_ranged_max_hit_cap_vfx	stay	-	medium	leagues effect only
+seq	7120	max_cape_spotanim	stay	-	medium	no area; spotanim only
+seq	14182	maxilla_beast_death	quests/quest_sinsofthefather	sinsofthefather.seq	high	owner npc follows quest
+seq	14179	maxilla_beast_run	quests/quest_sinsofthefather	sinsofthefather.seq	high	owner npc follows quest
+seq	14178	maxilla_beast_walk	quests/quest_sinsofthefather	sinsofthefather.seq	high	owner npc follows quest
+seq	508	mcannon_e_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	516	mcannon_e_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	4190	mcannon_hammer_anim	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	3200	mcannon_interface_gun_safety_off	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	3205	mcannon_interface_gun_work_with_spring	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	4155	mcannon_interface_safety_off_attaching_spring	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	506	mcannon_n_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	514	mcannon_n_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	507	mcannon_ne_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	515	mcannon_ne_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	513	mcannon_nw_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	521	mcannon_nw_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	510	mcannon_s_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	518	mcannon_s_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	509	mcannon_se_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	517	mcannon_se_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	511	mcannon_sw_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	519	mcannon_sw_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	512	mcannon_w_fire	cannon	cannon.seq	medium	cannon scripts fire anims
+seq	520	mcannon_w_turn	quests/quest_mcannon	mcannon.seq	high	lostcity quest_mcannon
+seq	1772	mdaughter_absail_combi	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1771	mdaughter_absail_combi_old	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1770	mdaughter_absail_jump	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1769	mdaughter_absail_lean	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1768	mdaughter_bury	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1767	mdaughter_place_stone	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1766	mdaughter_pole_vault	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1762	mdaughter_tree_climb	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1763	mdaughter_tree_climb2	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1764	mdaughter_tree_climb3	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	1765	mdaughter_tree_climb_combi	quests/quest_mountaindaughter	mountaindaughter.seq	medium	stem mdaughter
+seq	13617	mercenary_shipwreck_depleted_idle	sailing	sailing.seq	medium	sailing locs and npcs
+seq	13616	mercenary_shipwreck_full_idle	sailing	sailing.seq	medium	sailing locs and npcs
+seq	13621	merchant_shipwreck_depleted_idle	sailing	sailing.seq	medium	sailing locs and npcs
+seq	13620	merchant_shipwreck_full_idle	sailing	sailing.seq	medium	sailing locs and npcs
+seq	13190	mermaid_idle	sailing	sailing.seq	medium	sailing locs and npcs
+seq	13804	milk_impact	stay	-	medium	spotanim vfx only
+seq	13807	milk_orb_drop	stay	-	medium	spotanim vfx only
+seq	13806	milk_orb_spawn	stay	-	medium	spotanim vfx only
+seq	13805	milk_orb_static	stay	-	medium	spotanim vfx only
+seq	2305	milkit	general_use	general_use.seq	medium	single script folder
+seq	1731	mill_rotate	stay	-	medium	generic mill scenery
+seq	472	millsail	stay	-	medium	generic mill scenery
+seq	8310	mimic_death	minigames/game_trail	trail.seq	high	trail mimic npcs
+seq	8307	mimic_ready	minigames/game_trail	trail.seq	high	trail mimic npcs
+seq	8306	mimic_walk	minigames/game_trail	trail.seq	high	trail mimic npcs
+seq	1452	mining_crane_attack	quests/quest_hauntedmine	hauntedmine.seq	high	single script folder
+seq	7635	minnow_fishing_flyingfish	skill_fishing	fishing.seq	medium	fishing spot anims
+seq	7634	minnow_fishing_spot_location	skill_fishing	fishing.seq	medium	fishing spot anims
+seq	10793	minnow_fishing_spot_location_loop	skill_fishing	fishing.seq	medium	fishing spot anims
+seq	4266	mino_attack	stay	-	medium	npcs in many places
+seq	4265	mino_death	stay	-	medium	npcs in many places
+seq	4267	mino_parry	stay	-	medium	npcs in many places
+seq	4264	mino_ready	stay	-	medium	npcs in many places
+seq	4263	mino_walk	stay	-	medium	npcs in many places
+seq	1368	misc_blow_kiss	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1363	misc_fish_onspot	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1369	misc_herb_weeding_iron_sickle	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1871	misc_herb_weeding_npc_loop	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1370	misc_herb_weeding_silver_sickle	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1371	misc_herb_weeding_silver_sickle_blessed	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1365	misc_human_woodcutting_steel_axe	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1366	misc_npc_herb_weeding_iron_sickle	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1372	misc_shipjourney_to_misc	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1373	misc_shipjourney_to_rellekka	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1367	misc_sitting_fishing	areas/area_miscellania	miscellania.seq	medium	stem misc; table agrees
+seq	1260	mist	stay	-	medium	used by many quests
+seq	1262	mist_disappear	stay	-	medium	used by many quests
+seq	1261	misty	sailing	sailing.seq	medium	sailing dbrows use it
+seq	7213	mm2_cave_boss_boulder_breaking	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7216	mm2_cave_floor_tile_breaking	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7253	mm2_deadfall_drop	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7252	mm2_deadfall_drop_staticstart	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7255	mm2_deadfall_lift	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7258	mm2_deadfall_lift_check	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7257	mm2_deadfall_lift_reverse	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7256	mm2_deadfall_lift_reverse_staticstart	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7254	mm2_deadfall_lift_staticstart	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7207	mm2_glough_death	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7247	mm2_hunter_maniacal_monkey_eat	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7249	mm2_hunter_maniacal_monkey_eat_and_panic	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	786	mm2_hunter_maniacal_monkey_idle	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7251	mm2_hunter_maniacal_monkey_invisible	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7248	mm2_hunter_maniacal_monkey_panic	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7250	mm2_hunter_maniacal_monkey_projanim	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	7246	mm2_hunter_maniacal_monkey_walk	quests/quest_monkeymadnessii	monkeymadnessii.seq	high	owner ruling
+seq	1420	mm_floorspikes_activate	quests/quest_mm	mm.seq	high	single script folder
+seq	14787	moia_chant01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14786	moia_dagger_attack01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14784	moia_death01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14783	moia_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14791	moia_minion_attack	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14792	moia_minion_death	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14789	moia_minion_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14790	moia_minion_walk	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14785	moia_projectile_attack01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	14788	moia_teleport01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa moia npcs and scripts
+seq	6019	molanisk_creature_on_wall_jump_east	stay	-	medium	slayer monster anims, no home
+seq	6021	molanisk_creature_on_wall_jump_north	stay	-	medium	slayer monster anims, no home
+seq	6022	molanisk_creature_on_wall_jump_south	stay	-	medium	slayer monster anims, no home
+seq	6020	molanisk_creature_on_wall_jump_west	stay	-	medium	slayer monster anims, no home
+seq	6015	molanisk_creature_on_wall_look_east	stay	-	medium	slayer monster anims, no home
+seq	3312	mole_attack	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3314	mole_burrow_down	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3315	mole_burrow_up	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3310	mole_death	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3311	mole_defend	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3317	mole_mud_cloud	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3318	mole_mud_hole	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3319	mole_mud_hole_up	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3316	mole_mud_splat	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3309	mole_ready	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	3313	mole_walk	bosses/boss_giantmole	giantmole.seq	medium	giant mole family
+seq	11780	mom2_scarab_ready	quests/quest_curseofarrav	curseofarrav.seq	high	owner npc follows quest
+seq	11784	mom2_scarab_walk	quests/quest_curseofarrav	curseofarrav.seq	high	owner npc follows quest
+seq	6079	monalisk_cave_bug_attack	stay	-	medium	slayer monster anims, no home
+seq	6080	monalisk_cave_bug_defend	stay	-	medium	slayer monster anims, no home
+seq	6078	monalisk_cave_bug_ready	stay	-	medium	slayer monster anims, no home
+seq	6077	monalisk_cave_bug_walk	stay	-	medium	slayer monster anims, no home
+seq	6012	monalisk_creature_attack	stay	-	medium	slayer monster anims, no home
+seq	6014	monalisk_creature_death	stay	-	medium	slayer monster anims, no home
+seq	6013	monalisk_creature_defend	stay	-	medium	slayer monster anims, no home
+seq	6010	monalisk_creature_ready	stay	-	medium	slayer monster anims, no home
+seq	6011	monalisk_creature_walk	stay	-	medium	slayer monster anims, no home
+seq	6009	monalisk_giant_cave_bug_explode	stay	-	medium	slayer monster anims, no home
+seq	6082	monalisk_mini_cave_bug_death	stay	-	medium	slayer monster anims, no home
+seq	220	monkey_attack	stay	-	medium	shared by many npcs
+seq	221	monkey_block	stay	-	medium	shared by many npcs
+seq	180	monkey_cow_idle	stay	-	medium	shared by many npcs
+seq	229	monkey_cow_walk	stay	-	medium	shared by many npcs
+seq	223	monkey_death	stay	-	medium	shared by many npcs
+seq	222	monkey_ready	stay	-	medium	shared by many npcs
+seq	232	monkey_sheep_idle	stay	-	medium	shared by many npcs
+seq	233	monkey_sheep_walk	stay	-	medium	shared by many npcs
+seq	4636	monkey_unicorn_idle	stay	-	medium	shared by many npcs
+seq	4637	monkey_unicorn_walk	stay	-	medium	shared by many npcs

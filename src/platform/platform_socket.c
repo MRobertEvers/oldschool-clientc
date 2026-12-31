@@ -1,4 +1,5 @@
 #include "platform_socket.h"
+#include "mem/torirs_mem.h"
 
 #include "cmd/cmdbus.h"
 #include "net/net.h"
@@ -36,8 +37,7 @@ out_pending_append(
         int cap = sock->out_pending_cap ? sock->out_pending_cap : 1024;
         while( cap < sock->out_pending_len + len )
             cap *= 2;
-        sock->out_pending = realloc(sock->out_pending, cap);
-        assert(sock->out_pending);
+        sock->out_pending = ToriMem_Realloc(ToriMem_Net(), sock->out_pending, cap);
         sock->out_pending_cap = cap;
     }
     memcpy(sock->out_pending + sock->out_pending_len, data, len);
@@ -62,8 +62,19 @@ out_pending_flush(struct PlatformSocket* sock)
 struct PlatformSocket*
 PlatformSocket_New(int default_port)
 {
-    struct PlatformSocket* sock = calloc(1, sizeof(*sock));
-    assert(sock);
+    struct PlatformSocket* sock;
+    int wsa_rc;
+
+    /* Winsock needs a process-wide WSAStartup before socket(). The JS5 users
+     * (ondemand, js5_cache) each init on their own path; nothing does it for a
+     * client whose only wire is the game transport, so socket() died with
+     * WSANOTINITIALISED on any non-embed non-JS5 boot. Init is refcounted, so
+     * doubling up with a JS5 path is harmless. */
+    wsa_rc = sockstream_init();
+    assert(wsa_rc == 0);
+    (void)wsa_rc; /* OPT=1 defines NDEBUG, so the assert alone would drop it */
+
+    sock = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*sock));
     sock->default_port = default_port > 0 ? default_port : 43594;
     sock->last_status = TORIRS_NET_STATUS_DISCONNECTED;
     return sock;
@@ -74,10 +85,17 @@ PlatformSocket_Free(struct PlatformSocket* sock)
 {
     if( !sock )
         return;
-    if( sock->stream )
-        sockstream_close(sock->stream);
-    free(sock->out_pending);
-    free(sock);
+    /* sockstream_free closes it too; a bare close leaked the stream. */
+    sockstream_free(sock->stream);
+    ToriMem_Free(ToriMem_Net(), sock->out_pending);
+    ToriMem_Free(ToriMem_Net(), sock);
+}
+
+int
+PlatformSocket_RecvWaits(struct PlatformSocket* sock)
+{
+    assert(sock);
+    return sock->stream && !sock->connecting && sockstream_recv_waits(sock->stream);
 }
 
 /* "host:port" -> host + port (default_port when no colon). */
@@ -149,8 +167,7 @@ PlatformSocket_Poll(
             char host[128];
             int port;
             parse_host(sock, (char const*)payload, header.length, host, sizeof(host), &port);
-            if( sock->stream )
-                sockstream_close(sock->stream);
+            sockstream_free(sock->stream); /* closes it; a bare close leaked it */
             sock->out_pending_len = 0;
             sock->stream = sockstream_new();
             if( sock->stream )
@@ -178,7 +195,7 @@ PlatformSocket_Poll(
             sock->out_pending_len = 0;
             if( sock->stream )
             {
-                sockstream_close(sock->stream);
+                sockstream_free(sock->stream); /* closes it; a bare close leaked it */
                 sock->stream = NULL;
             }
             sock->connecting = 0;
@@ -202,7 +219,7 @@ PlatformSocket_Poll(
         else if( rc == SOCKSTREAM_CONNECT_FAILED )
         {
             sock->connecting = 0;
-            sockstream_close(sock->stream);
+            sockstream_free(sock->stream); /* closes it; a bare close leaked it */
             sock->stream = NULL;
             emit_status(sock, bus, TORIRS_NET_STATUS_FAILED);
             return;
@@ -241,11 +258,28 @@ PlatformSocket_Poll(
         if( n > 0 )
         {
             CmdBus_Push(bus, TORIRS_CMD_NET_RECV, payload, (uint16_t)n);
-            if( n < TORIRS_CMD_MAX_PAYLOAD )
-                break;
+            /* A short read is NOT "the socket is drained" — keep reading
+             * until would-block says so. Emscripten's socket shim returns at
+             * most one WebSocket message per recv(), so every read of the
+             * server's small game packets is short; breaking here fed the
+             * client ONE message per frame while a server tick's burst is a
+             * dozen, and SERVER_TICK_END — the fence the UI-transaction
+             * latch waits for — arrived last. Measured: the whole burst in
+             * the browser inside 1ms, the client popping it over ~90ms of
+             * withheld frames, a world freeze every server cycle (worst in
+             * combat, where the burst is longest). On native the extra
+             * recv() costs one EWOULDBLOCK syscall per poll. */
         }
-        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED )
+        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED || n == SOCKSTREAM_ERROR_INVALID_STREAM )
         {
+            /*
+             * INVALID_STREAM too: it is what every read returns once a SEND
+             * has failed (sockstream_send marks the stream ERROR). An iPhone
+             * that locked its screen has its WebSocket killed; the first
+             * packet after unlocking fails "Socket not connected", and read as
+             * would-block that left the client in the game on a dead socket,
+             * sending a logout nobody could answer (2026-12-09).
+             */
             /*
              * Peer closed the connection.
              *
@@ -256,7 +290,7 @@ PlatformSocket_Poll(
              * what made a killed server invisible to this client until a
              * fifteen-second silence timer noticed the absence of packets.
              */
-            sockstream_close(sock->stream);
+            sockstream_free(sock->stream); /* closes it; a bare close leaked it */
             sock->stream = NULL;
             emit_status(sock, bus, TORIRS_NET_STATUS_DISCONNECTED);
             break;

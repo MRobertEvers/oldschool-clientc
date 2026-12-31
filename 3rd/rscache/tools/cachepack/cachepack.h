@@ -108,6 +108,7 @@ enum CP_AssetId
     CP_ASSET_WORLDMAP_GROUND,
     CP_ASSET_DBINDEX,
     CP_ASSET_ANIMAYA,
+    CP_ASSET_DEFAULTS,
     CP_ASSET_COUNT
 };
 
@@ -119,10 +120,46 @@ enum CP_AssetId
 
 struct CP_Ctx;
 
+/** The key may repeat (one line per entry) and may be `key=empty`. */
+#define CP_KEY_LIST 0x1
+/** The key is a numbered family (`recol1s`, `recol2d`, ...): its lines are the
+ *  stem followed by a digit, its markers are written on the bare stem. */
+#define CP_KEY_INDEXED 0x2
+/** No opcode carries the key in any revision: it is text the tree's tools read
+ *  (a varc's `type`, for the script compiler). The cache cannot state it, so
+ *  it is never a key the client reads (cp_merge.c revision_client_key). */
+#define CP_KEY_TEXT_ONLY 0x4
+
+/**
+ * One text key of a config type.
+ *
+ * Every block of the type states every key that applies, `key=default` when the
+ * record does not state the field (see CP_VALUE_DEFAULT in cp_text.h). The
+ * unpacker is checked against this list as it writes, and the packer refuses a
+ * client record missing one, so a field can no longer fall out of the text
+ * without failing the run. `applies` narrows a key to the profiles whose codec
+ * can carry it (a sequence's `verticaloffset` exists only from rev 226); NULL
+ * means every profile. A table ends with a NULL `key`.
+ */
+struct CP_KeySpec
+{
+    const char* key;
+    unsigned flags;
+    int (*applies)(const struct CP_Ctx* ctx);
+    /**
+     * Another key of the same opcode, or NULL. A dbtable's `column` and `default`
+     * lines are one opcode: when `column` is stated and `default` is not, the
+     * opcode is present with no defaults, `default=empty` — not absent. A record
+     * completed with the missing key gets `empty` when its sibling is stated and
+     * `default` otherwise (cp_keys_missing, `cachepack missing`, `keys`).
+     */
+    const char* sibling;
+};
+
 struct CP_Type
 {
     /** Source file extension and pack basename, e.g. "npc" -> `all.npc`,
-     *  `configs/all.npc.compack`. */
+     *  `pack/osrs243/npc.pack`. */
     const char* name;
     /** Which rscache datatype, for RSCache_RecordAddressFor. */
     enum RSCache_Type rs_type;
@@ -150,7 +187,195 @@ struct CP_Type
         const struct CP_Config* config,
         uint8_t* out,
         uint32_t out_capacity);
+
+    /** Every key a block of this type states. See CP_KeySpec. */
+    const struct CP_KeySpec* keys;
 };
+
+/* Each type's key table, defined beside its unpacker. */
+extern const struct CP_KeySpec cp_underlay_keys[];
+extern const struct CP_KeySpec cp_overlay_keys[];
+extern const struct CP_KeySpec cp_idk_keys[];
+extern const struct CP_KeySpec cp_inv_keys[];
+extern const struct CP_KeySpec cp_loc_keys[];
+extern const struct CP_KeySpec cp_enum_keys[];
+extern const struct CP_KeySpec cp_npc_keys[];
+extern const struct CP_KeySpec cp_obj_keys[];
+extern const struct CP_KeySpec cp_param_keys[];
+extern const struct CP_KeySpec cp_seq_keys[];
+extern const struct CP_KeySpec cp_spotanim_keys[];
+extern const struct CP_KeySpec cp_varbit_keys[];
+extern const struct CP_KeySpec cp_varp_keys[];
+extern const struct CP_KeySpec cp_varc_keys[];
+extern const struct CP_KeySpec cp_hitsplat_keys[];
+extern const struct CP_KeySpec cp_healthbar_keys[];
+extern const struct CP_KeySpec cp_struct_keys[];
+extern const struct CP_KeySpec cp_mapelement_keys[];
+extern const struct CP_KeySpec cp_dbrow_keys[];
+extern const struct CP_KeySpec cp_dbtable_keys[];
+
+/** The spec `key` belongs to in `table` (an INDEXED stem matches its numbered
+ *  lines), ignoring `applies`; NULL when none. For callers with no profile. */
+struct RSCache_Register;
+struct RSCache_RegisterField;
+/** RSCache_RegisterFind / RSCache_RegisterFindLine, memoised (cp_keys.c). */
+const struct RSCache_RegisterField*
+cp_register_find(
+    const struct RSCache_Register* reg,
+    const char* name);
+const struct RSCache_RegisterField*
+cp_register_find_line(
+    const struct RSCache_Register* reg,
+    const char* key);
+
+const struct CP_KeySpec*
+cp_key_spec_in(
+    const struct CP_KeySpec* table,
+    const char* key);
+
+/** The spec for `key` in the type's table, or NULL when the type has no such key
+ *  (or it does not apply to this profile). */
+const struct CP_KeySpec*
+cp_key_spec(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const char* key);
+
+/**
+ * Check a record's unpacked lines against the type's key table: every applying
+ * key stated, a marker (`default` / `empty`) the only line for its key, `empty`
+ * only on a list key, and no key stated twice unless it is a list. Prints each
+ * violation naming the record and returns 0 if there was one.
+ */
+int
+cp_keys_check_lines(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const char* record_name,
+    const struct CP_Lines* lines);
+
+struct RSCache_Register;
+struct RSCache_RegisterField;
+
+/**
+ * The whole-record checks: the client table AND every server key of the type —
+ * a `fields/<type>.ini` field spelled `text = key` that is not a client key
+ * (`hitpoints`, `respawnrate`, a varp's `scope`). Client and server keys are
+ * one key set of one record, spelled and stated the same way; the client-only
+ * forms above are for the client view, after the server keys are routed away.
+ */
+int
+cp_keys_check_lines_full(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const struct RSCache_Register* fields,
+    const char* record_name,
+    const struct CP_Lines* lines);
+
+int
+cp_keys_check_config_full(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const struct RSCache_Register* fields,
+    const struct CP_Config* config,
+    const char* where);
+
+/** Append `key=default` for every server key of the type: what a record that
+ *  comes from the client cache states for fields only the server carries. */
+void
+cp_keys_add_server_defaults(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const struct RSCache_Register* fields,
+    struct CP_Lines* lines);
+
+/** The type's field register (`fields/<type>.ini` under `--src`), loaded once. */
+const struct RSCache_Register*
+cp_ctx_fields(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type);
+
+/** The reference table `table_id` of the open cache, made (format 7, sizes)
+ *  when it has none. */
+struct RSCache_ReferenceTable*
+cp_reference_ensure(
+    struct CP_Ctx* ctx,
+    int table_id);
+
+/** The path of one of this revision's statement files. A command given a
+ *  pack revconfig (cp_rev_open, cp_tree_open; `[statements]` is required):
+ *  the line named `file`, an empty `out` when there is none (no file,
+ *  wherever it would sit). An unpack: `<statedir>/<file>`, the folder it
+ *  writes (statedir must be set: no folder is derived). */
+void
+cp_state_path(
+    const struct CP_Ctx* ctx,
+    const char* file,
+    char* out,
+    size_t cap);
+
+/** An unpack's last step: every statement file it wrote (each name it asked
+ *  cp_state_path for whose file exists in statedir), stated in the world's
+ *  pack revconfig (`<world_dir>/pack_revconfig_<world>.ini`), `<name> =
+ *  <name>`, so a command given that revconfig reads it. A revconfig that
+ *  does not exist yet is written with `[sources] content` and `rev` and the
+ *  `[statements]`; an existing one gains the lines its `[statements]` lacks
+ *  (none is removed). 1, or 0 when the file cannot be written. */
+int
+cp_unpack_statements_state(const struct CP_Ctx* ctx);
+
+/** An unpack wrote statement `name` outside statedir, at `relative` (a path
+ *  from the world folder, `../../configs/<world>/config_2.memberpack`):
+ *  cp_unpack_statements_state states it as `<name> = <relative>` once the
+ *  file exists, so a command given the revconfig reads it there. */
+void
+cp_unpack_state_at(
+    const struct CP_Ctx* ctx,
+    const char* name,
+    const char* relative);
+
+/** An export's lists: every `<world_dir>/<type>.packsources` (and
+ *  script.packsources) the tree does not hold yet, naming the one file the
+ *  export wrote for the type, its dump scripts/_unpack/<rev>/all.<type>
+ *  (cp_layout_dump_file), or nothing (a
+ *  comment) where the cache held no such records; the constants list names
+ *  nothing. A list that exists is never rewritten. So the world the unpack
+ *  wrote is packed as it is, through its revconfig. 1, or 0 when a list
+ *  cannot be written. */
+int
+cp_unpack_lists_state(const struct CP_Ctx* ctx);
+
+/** Release what cp_ctx_fields loaded. Accepts a context that loaded none. */
+void
+cp_ctx_fields_free(struct CP_Ctx* ctx);
+
+/** Call `missing` for every key (client and server) `config` does not state,
+ *  with the marker completing it takes (`default`, or `empty` for a key whose
+ *  sibling is stated). Returns how many. The enumeration `cachepack missing`
+ *  reports. */
+int
+cp_keys_missing(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const struct RSCache_Register* fields,
+    const struct CP_Config* config,
+    void (*missing)(void* user, const char* key, const char* marker),
+    void* user);
+
+/** True if `field` is one of the type's server keys (see the checks above). */
+int
+cp_keys_is_server_key(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const struct RSCache_RegisterField* field);
+
+/** The same check over a parsed (or merged) block. `where` names its origin. */
+int
+cp_keys_check_config(
+    const struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    const struct CP_Config* config,
+    const char* where);
 
 const struct CP_Type*
 cp_type(enum CP_TypeId id);
@@ -164,11 +389,11 @@ cp_type_by_name(const char* name);
 /*
  * One pack file per namespace.
  *
- * There used to be two arrays per kind — `pack/<ns>.pack` for what the cache's
+ * There used to be two arrays per kind — `pack/<rev>/<ns>.pack` for what the cache's
  * gameval table said and `names/<ns>.pack` for what a human wrote — and the reason
  * was entirely the save path: `cp_names_save` wrote the first straight back out,
  * so an authored name merged into it would be spliced into a file the next unpack
- * regenerates. That hazard is gone (docs/CONTENT_PACK_PLAN.md §1): a pack save now
+ * regenerates. That hazard is gone (docs/archive/2026-07/CONTENT_PACK_PLAN.md §1): a pack save now
  * preserves comments and *merges*, so re-seeding a namespace from the cache cannot
  * take an authored line with it. Hence one array.
  *
@@ -176,7 +401,7 @@ cp_type_by_name(const char* name);
  * be rather than here:
  *
  *   - `cp_register_may_write_pack` refuses to write a namespace the tree declares
- *     authored, so `configs/all.param.compack` is never rewritten at all.
+ *     authored, so `pack/osrs243/param.pack` is never rewritten at all.
  *   - `seed_pack_from_gameval` never renames an id the pack already lists, so an
  *     authored name that replaces a cache name survives a re-seed.
  */
@@ -184,26 +409,26 @@ struct CP_Names
 {
     struct LC_Pack packs[CP_TYPE_COUNT];
     /**
-     * The server's allocation ledger: `pack/<ns>.alloc`, ids `ss_allocate.py`
-     * handed out for records the cache does not hold.
+     * The world's server-only records: the bare lines of `pack/<world>/<ns>.pack`,
+     * numbered from 0x01000000 in line order (rscache_nameids.h). `packs` holds
+     * the same file's pinned lines (`cp_names_load`).
      *
      * A second array and not more lines in `packs` — the separation is the
      * point, on both sides of the tool:
      *
-     *   - `cp_names_save` writes `packs` back to `configs/all.<ns>.compack`, so a
-     *     server name merged into it would be spliced into the machine-owned
-     *     member index — the exact mixing this layer exists to end.
+     *   - `cp_names_save` writes `packs` back to `pack/<world>/<ns>.pack` as
+     *     `id=name` lines, so a server-only name merged into it would come back
+     *     as a pinned client id.
      *   - `--gamevals` emits `packs` into the cache's own symbol table, and a
      *     server id in there is a name the client cache carries for a record it
      *     does not hold.
      *
      * Both lookups (`cp_name_find`, `cp_name_get`) search `packs` first and this
-     * second; nothing writes it — `ss_allocate.py` is the one writer.
+     * second.
      *
-     * Being listed here is also a *routing* statement: an id the server
-     * allocated names a record the cache cannot hold, so the packer routes it
-     * server-side without a membership line (`routing_client_member`). The
-     * allocation is the membership.
+     * Being listed here is also a *routing* statement: a bare line names a
+     * record the cache does not hold, so the packer routes it server-side
+     * (`routing_client_member`). The bare line is the membership.
      */
     struct LC_Pack alloc[CP_TYPE_COUNT];
     /** Whether each pack was seeded from the cache's own gameval table. Recorded
@@ -240,8 +465,9 @@ struct CP_Names
      * is the table, key n >= 2 is column n-2 (see `keyed_gameval_name`). They are
      * held here rather than written to a file of their own because a column is not
      * separately addressable: it is a position in a table, so its name belongs
-     * beside the types it names, in `configs/all.dbtable`'s `column=` lines and in
-     * every `all.dbrow` that fills it.
+     * beside the types it names, in its table's `column=` lines (a `.dbtable` file
+     * the world's dbtable.packsources names, or the dump's `all.dbtable`) and in
+     * every dbrow record that fills it.
      *
      * Not an `LC_Pack` keyed on `(table << 12) | (column << 4)`, which is how the
      * client addresses one and how `components` handles the analogous case: that
@@ -253,7 +479,7 @@ struct CP_Names
     int* dbtable_column_count; /* [dbtable_count] */
     int dbtable_count;
     /**
-     * `pack/category.pack` — the one namespace a *config field* refers to that is
+     * `pack/<rev>/category.pack` — the one namespace a *config field* refers to that is
      * not a config type.
      *
      * A category is not a record: the cache has no category group and no gameval
@@ -291,26 +517,19 @@ cp_db_column_name(
  * lost nine, which costs a `^name` that resolves to nothing at a use site far
  * away. Raised to 1024 with that margin in mind; the array is
  * `sizeof(char*) * this` on one stack frame, so the cost is 8KB, not a table.
+ * Organized records (cachepack organize) put a revision's locs in over a
+ * thousand small home files, and 1024 silently lost the last 19 of them (908
+ * locs missing from the client): 8192 now (64KB a frame), and cp_walk_find
+ * asserts rather than drop a file past it.
  */
-#define CP_PACK_MAX_SOURCES 1024
+#define CP_PACK_MAX_SOURCES 8192
 
-/** Load `<srcdir>/pack/<type>.pack` for every type; missing files are empty. */
+/** Load every config type's id table, `<tables>/<type>.pack` (cp_tables_dir:
+ *  the world's own folder, pack/<world>/; rscache_nameids.h numbers it): pinned
+ *  lines into `packs`, bare (server-only) lines into `alloc`. A type with no
+ *  table has no names. */
 int
 cp_names_load(
-    struct CP_Names* names,
-    const char* srcdir);
-
-/**
- * Layer `<srcdir>/ported/<lane>/pack/<type>.alloc` over the ordinary namespace
- * view. Pack and membership call this because server overlays may name imported
- * records. Import deliberately does not: saving one lane must not absorb every
- * other lane's allocations.
- *
- * Conflicting ids or names are fatal; an identical repeated binding is merely
- * redundant, matching the runtime symbol loader.
- */
-int
-cp_names_load_ported_allocs(
     struct CP_Names* names,
     const char* srcdir);
 
@@ -318,6 +537,17 @@ int
 cp_names_save(
     const struct CP_Names* names,
     const char* srcdir);
+
+/** Append to world `world`'s id table at `path` every id `pack` names that the
+ *  table does not, `id=name` in id order (a new file gets the header); no line
+ *  is rewritten, so no bare line's id moves. 0, saying why, when a name or id
+ *  is bound otherwise in the file. `*out_added` (may be NULL): lines added. */
+int
+cp_id_table_save(
+    const struct LC_Pack* pack,
+    const char* path,
+    const char* world,
+    int* out_added);
 
 void
 cp_names_free(struct CP_Names* names);
@@ -356,7 +586,7 @@ cp_names_report_coverage(
  * Makes the cache self-describing: anything pointed at it alone recovers your
  * names without the content tree. Not a faithful round trip — names go out
  * normalised — and archive 14 is refused because it is nested. See the block
- * comment in cp_names.c, and docs/CONTENT_PACK_PLAN.md §5.5.
+ * comment in cp_names.c, and docs/archive/2026-07/CONTENT_PACK_PLAN.md §5.5.
  *
  * Off by default. Nothing outside cachepack reads this table, so emitting it can
  * neither help nor break a boot; it is for the tools and for anyone who is handed
@@ -366,6 +596,38 @@ int
 cp_names_emit_gamevals(
     struct CP_Ctx* ctx,
     const char* out_cache_dir);
+
+/**
+ * The payload of one flat gameval archive: a FileList of `pack`'s names, one
+ * file per named id, ascending. An id whose name is the filler `<filler>_<id>`
+ * is unnamed and has no file; a name the pack line also keeps in the cache's
+ * own spelling (`hashname`, made pack-safe) is written in that spelling.
+ * Returns 1 with `*out_payload` (malloc'd), its size and the member ids
+ * (malloc'd); 0 when the pack names nothing.
+ */
+int
+cp_gameval_payload(
+    const struct LC_Pack* pack,
+    const char* filler,
+    uint8_t** out_payload,
+    uint32_t* out_size,
+    int** out_ids,
+    int* out_count);
+
+/**
+ * The gameval archives the flat emit cannot regenerate, as raw container bytes.
+ *
+ * Archive 14 is nested (interface + component names), 10 is keyed (dbtable +
+ * column names), and 11 names songs and jingles in one id space no pack file
+ * mirrors. Regenerating any of them flat destroys names nothing else carries,
+ * so they ride as bytes — `gamevals/<world>/<name>.bin`, indexed by the
+ * world's own `24_gamevals.pack` (`file("<world>/<name>")` lines), each member
+ * list stated in the world's revconfig — and `cp_names_emit_gamevals` imports them
+ * after the flat archives, which is what makes idx24 complete on a pack with
+ * no --base.
+ */
+int
+cp_names_export_raw_gamevals(struct CP_Ctx* ctx);
 
 /** Name for `id`, or NULL when the pack does not list it. */
 const char*
@@ -452,6 +714,21 @@ struct CP_Constant
 
 struct CP_Ctx
 {
+    /** `--server-out <dir>`: where the server pack goes; "" = <src>/build/serverpack (RSCache_TreeServerPack). */
+    char server_out[1024];
+    /** This cachepack's identity (its executable's size and mtime), stamped into
+     *  the server pack so a rebuilt cachepack rewrites a pack its tree has not
+     *  changed. */
+    uint64_t writer;
+    /** `--force`: write the server pack even when its stamp says it is fresh. */
+    int force_server;
+    /**
+     * Set by every pack revconfig (cp_rev_open): a client record is encoded
+     * as written, with no field-register projection, for each record the
+     * world's id table pins (client_member); a server field reaches the
+     * server's half only.
+     */
+    int client_pure;
     struct RSCache profile;
     struct Tool_Dat2Cache cache; /* open only for unpack/verify */
     bool cache_open;
@@ -472,13 +749,17 @@ struct CP_Ctx
 
     /** Source files found by extension, built once per pack run (cp_walk.h). */
     struct CP_Walk walk;
+    /** The directory-or-not answers of every walk this run (cp_walk_content,
+     *  the server pack's input list): one stat per symlinked entry. */
+    struct RSCache_EntryKinds* entry_kinds;
 
     /**
      * Previous revision's cache, opened for LC-style unpack diffs.
      *
-     * When set, unpack still rewrites `configs/all.<type>` from the *new* cache
-     * (so the tree matches what the client ships) and additionally writes a
-     * review queue under `configs/_unpack/<rev_name>/`: new ids and `.merge`
+     * When set, the flag form's whole-tree export (`unpack --cache`, into a scratch
+     * --src) still rewrites its `all.<type>` from the *new* cache (so the scratch
+     * tree matches what the client ships) and additionally writes a
+     * review queue beside it in `scripts/_unpack/<rev_name>/`: `.new` ids and `.merge`
      * files for records whose text changed. See cp_unpack.c.
      */
     struct Tool_Dat2Cache compare;
@@ -492,27 +773,118 @@ struct CP_Ctx
      * `--cache`, so `unpack` can record *which* cache the tree was derived from.
      *
      * The tree is the source of truth and the cache it came from is archived
-     * unchanged (docs/CONTENT_PACK_PLAN.md §0), which only works if "derived
+     * unchanged (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0), which only works if "derived
      * from which one" is answerable later without guessing. Empty for `pack`.
      */
     char cache_dir[1024];
 
     struct CP_Names names;
     char srcdir[1024];
+    /** Each type's `fields/<type>.ini`, loaded on first use from `srcdir`
+     *  (cp_ctx_fields), or from `fields_root` when it is set. A type with no
+     *  register file loads as an empty table. */
+    struct RSCache_Register* register_fields[CP_TYPE_COUNT];
+    /** The tree whose `fields/<type>.ini` are the registers, when it is not
+     *  `srcdir`: a pack revconfig's `[sources] registers` (an asset tree
+     *  unpacked from a cache holds no register of its own). Empty: `srcdir`. */
+    char fields_root[1024];
+    /** Where this revision's statements live: what Jagex's cache said that no
+     *  shared asset file can (each table's `.groups`, the map keys, the long
+     *  script vars, the sprite encodings). They are facts about one revision,
+     *  so they sit beside that revision's pack files, never beside an asset.
+     *  The folder an unpack WRITES them into (the world folder it writes;
+     *  cp_unpack_statements_state then states each in the world's
+     *  `[statements]`), or a verify's scratch round trip. Every other command
+     *  reads a revconfig's `[statements]` and nothing else. Read it through
+     *  cp_state_path. */
+    char statedir[1024];
+    /** A pack revconfig's `[statements]` (cp_rev_open): every statement file
+     *  the build reads, one line each, `<name> = <path>`, the name what the
+     *  build asks cp_state_path for (`2_configs.groups`, `8_sprites.encoding`,
+     *  `config_18.memberpack`). While `statements_stated`, a name the section
+     *  does not hold is no file, wherever statedir is. */
+    int statements_stated;
+    int statement_count;
+    char (*statement_names)[128];
+    char (*statement_paths)[1024];
+    /** The open world's folder (the pack revconfig's, pack/<world>/): its
+     *  lists. A labelled revision is the world whose folder is named for its
+     *  revision (pack/osrs243 builds osrs243). */
+    char world_dir[1100];
+    /** The revision's map key file when it is stated somewhere else (unused
+     *  since `[sources] keys` is refused: a revconfig states the keys in
+     *  `[statements]`). Empty: the `5_maps.xteas.json` statement. */
+    char keys_file[1024];
+    /** `pack --revconfig --exact`: no base cache is opened; an empty cache
+     *  created at this path stands in for it (its tables start empty and the
+     *  revision's statements restate every one). Empty: the base is read. */
+    char rev_empty_base[1024];
+    /**
+     * The exact finish's memo (cp_exact.h): re-stating a group is a pure
+     * function of its payload, its compression, its version trailer and its
+     * key, so a group whose four match the previous build's takes that build's
+     * container instead of being compressed again. `exact_previous`: the
+     * previous build's client cache; `exact_memo_in`: the memo that build
+     * wrote; `exact_memo_out`: the memo this build writes. Empty: none.
+     */
+    char exact_previous[1024];
+    char exact_memo_in[1024];
+    char exact_memo_out[1024];
+    /** What this build reads, against the previous build's record of it
+     *  (cp_prevbuild.h): asset groups whose reads are the same are taken from
+     *  `exact_previous` whole. NULL: none kept, nothing reused. */
+    struct CP_PrevBuild* prevbuild;
+    /** The development store's build (src/devstore/devstore.h): an index the
+     *  trusted changed list does not touch is not written at all (it is the
+     *  previous generation's), and the exact finish re-states only the
+     *  indexes written. The output folder then holds part of a cache. */
+    int gen_partial;
+    /** The indexes left out this way, one bit each (0..63). */
+    uint64_t gen_skipped;
+    /** The generation the build makes (its memo is named by it). */
+    uint32_t gen_number;
+    /** The build service's build: this context (and its stand-in cache)
+     *  stays open between builds, so an index a build processes starts from
+     *  an empty table again, as in a fresh stand-in. */
+    int resident;
+    /** That stand-in holds the configs index as the last build that
+     *  processed it left it (every type's records): a following build puts
+     *  only the types it packs again, and leaves the taken ones where they
+     *  are (the configs table is not dropped). */
+    int stand_in_configs;
+    /** The revision's dump states no server key: it was unpacked with no
+     *  register (a pack revconfig's `[sources] server_keys = optional`). A
+     *  record's server fields are then what the record states, the register's
+     *  default otherwise, and a missing server key is not an error. */
+    int server_keys_optional;
 
     /**
      * Param id -> declared `type=` character, or 0. Built by
      * `cp_param_types_load` before the type loop; see it for why not lazily.
      */
-    char* param_types;
+    struct CP_ParamType
+    {
+        char code;
+    } *param_types;
     int param_types_count;
+    /**
+     * The same for a param id past the dense table: a server-only param in
+     * the band (0x01000000 + n), which a dense table would have to reach.
+     * Sorted by id; cp_param_type_of searches it.
+     */
+    struct CP_ParamTypeWide
+    {
+        int id;
+        char code;
+    } *param_types_wide;
+    int param_types_wide_count;
 
     /**
      * The tree's `^constants`, as a param value can name one.
      *
      * `param=undead,^true` and `param=damagetype,^crush_style` are in this tree's
      * `.npc` overlays, and a `^name` is declared in a `.constant` file under
-     * `server/scripts` (4,878 of them across 265 files). Loaded lazily — most packs never
+     * a world's script.packsources names (4,878 of them across 265 files). Loaded lazily — most packs never
      * meet a caret, and the walk is only worth doing for one that does.
      *
      * Integer-valued constants only. A constant whose value is a name is not a
@@ -536,6 +908,22 @@ struct CP_Ctx
     int warn_reference_added;
     /** Quiet down the per-record chatter after this many of each kind. */
     int warn_limit;
+    /**
+     * Defaults: a value no record stated, supplied on its behalf.
+     *
+     * Three things supply one, and the server pack is where all three are visible:
+     * a type's `[default]` block, the engine's built-in for a band field a record
+     * leaves out, and a tree-declared param whose `default=` names a value. Each is
+     * a statement nobody made about the record that reads it -- a Maiden blood
+     * spawn dropped bones because `[default]` said so for every npc. Counted per
+     * record (and per param) over the run; `--defaults=error` (`defaults_error`)
+     * refuses a pack whose count is not zero, and the default is a warning.
+     */
+    int defaults_used;
+    int defaults_error;
+    /** `--defaults-report FILE`: every record's every band field, stated or not,
+     *  as `type\trecord\tfield\tstated\tvalue` -- what a generator states from. */
+    FILE* defaults_report;
 };
 
 /** Warn at most `warn_limit` times per counter. Returns 1 when it printed. */
@@ -642,7 +1030,7 @@ cp_pack_run(
     const char* out_cache_dir);
 
 /**
- * `pack --server-only`: rebuild `<src>/server/pack` and nothing else.
+ * `pack --server-only`: rebuild `<src>/build/serverpack` and nothing else.
  *
  * No cache is opened and no `--out` is needed, which is what makes it cheap
  * enough to run as a build step before every server boot. The bands it writes
@@ -655,37 +1043,16 @@ cp_pack_server_run(
     const struct CP_Selection* sel);
 
 /**
- * `membership`: seed `pack/<ns>.client` and `pack/<ns>.server` from the routing
- * the packer already performs, and write nothing else.
- *
- * A separate command rather than a flag on `pack`, because it is not part of
- * packing: it opens no cache, writes no archive, and creates only files that do
- * not already exist, so running it twice is a no-op. See the section comment in
- * `cp_pack.c` and docs/PACK_ENTITY_SPLIT_PLAN.md §4 step 1.
+ * `cachepack missing --src DIR`: merge every type exactly as `pack` does and
+ * print, for every record that must state every key and does not, one line per
+ * missing key: `<type>\t<record>\t<file>\t<key>`, `<file>` being the first file
+ * that declares the record (where a completion belongs). Writes nothing.
  */
 int
-cp_membership_emit(
+cp_missing_run(
     struct CP_Ctx* ctx,
     const struct CP_Selection* sel);
 
-/**
- * `membership --check-only`: hold the seeded files against provenance and write
- * nothing.
- *
- * The first of the two agreement checks docs/PACK_ENTITY_SPLIT_PLAN.md §3.3
- * names. The second is against the id range and is *not* here: `server_base`
- * belongs to `src/content/content_register.c` and cachepack links nothing from
- * `src/`, so `mock230_pack` runs that half against the register it already holds.
- *
- * Returns 0 when a disagreement no gate can explain was found. The large,
- * legitimate populations §8.5 records are counted and printed rather than failed
- * — the routing being checked is the one the files were seeded from, so what a
- * failure here means is that the tree changed under them.
- */
-int
-cp_membership_check(
-    struct CP_Ctx* ctx,
-    const struct CP_Selection* sel);
 
 int
 cp_verify_run(
@@ -711,26 +1078,58 @@ typedef uint32_t (*cp_codec_fn)(
 cp_codec_fn
 cp_codec_roundtrip(enum CP_TypeId type);
 
-/* ---- binary tables ------------------------------------------------------ */
-
 /**
- * Export whole tables as raw container payloads, and import them back.
- *
- * Configs are text because a config is a record with named fields. Models,
- * sprites, maps, scripts and the rest are not, and inventing a text form for them
- * would mean a decoder, an encoder and a fidelity claim per table. These go out as
- * the bytes the container holds, which is byte-exact by construction and is what
- * makes a full unpack/pack cycle reproduce a working cache.
+ * True when `base_dir`'s main_file_cache.dat2 is the one `<srcdir>/meta.ini`
+ * records under [source] (size and crc32) — the build this tree was unpacked
+ * from. Two builds of one revision differ in records the tree may not restate,
+ * and `pack --base` keeps the base's bytes for those. A tree with no [source]
+ * passes; a mismatch prints both identities and fails.
  */
 int
-cp_binary_export(
-    struct CP_Ctx* ctx,
-    const char* tables_csv);
+cp_check_base_identity(const char* srcdir, const char* base_dir);
+
+/**
+ * Interpret every script in the packed cache against that cache's own callees
+ * and fail on any that does not hold together (wrong gosub stack types, an
+ * underflow, a mistyped return). Returns 1 when all link.
+ */
+int
+cp_scripts_link_check(struct CP_Ctx* ctx);
+
+/* ---- raw passthrough ---------------------------------------------------- */
+
+/**
+ * The config groups no CP_Type decodes, as raw container bytes.
+ *
+ * osrs239's idx2 holds 41 groups and the type table claims 20; the other 21 are
+ * a few hundred bytes of near-empty records the client can still ask for. A
+ * pack with no --base used to drop them, which is the one way a tree-only
+ * cache differed from the original at the index level. They ride as bytes —
+ * `configs/<folder>/<name>.bin`, named by the line's `file("<folder>/<name>")`
+ * in the world's `2_configs.pack` like every other archive of index 2, each
+ * member list the `<name>.memberpack` the world's revconfig states — because a
+ * group with no decoder has no text form to take, and raw is byte-exact by
+ * construction. An unpack writes all three; a pack reads only them.
+ *
+ * `cp_raw_groups_import` with a NULL `out_cache_dir` checks that every indexed
+ * raw group has a file, writing nothing (the `--check-only` contract).
+ */
+int
+cp_raw_groups_export(struct CP_Ctx* ctx);
 
 int
-cp_binary_import(
+cp_raw_groups_import(
     struct CP_Ctx* ctx,
     const char* out_cache_dir);
+
+/** One archive's raw container bytes, straight off the sector chain —
+ *  compression byte, lengths and payload as stored, never decompressed. */
+uint8_t*
+cp_binary_read_raw(
+    struct CP_Ctx* ctx,
+    int table_id,
+    int archive_id,
+    int* out_size);
 
 /** Record an archive's name (djb2) so the client can resolve it by name.
  *  No-op for a NULL/empty name or an id nothing was written for. */
@@ -741,6 +1140,25 @@ cp_reference_set_name(
     int archive_id,
     const char* name,
     int* out_dirty);
+
+/** Write a raw identifier, when the pack line carried `hashcode(N)`. */
+int
+cp_reference_set_identifier(
+    struct CP_Ctx* ctx,
+    int table_id,
+    int archive_id,
+    int identifier,
+    int* out_dirty);
+
+/**
+ * Identifier a pack line wants written: `hashcode`, else djb2(`hashname`),
+ * else djb2(`fallback_name`). `fallback_name` is the pack filename.
+ */
+int
+cp_pack_archive_identifier(
+    const struct LC_Pack* pack,
+    int id,
+    const char* fallback_name);
 
 
 /**
@@ -816,15 +1234,55 @@ cp_intlist_push(
 void
 cp_intlist_free(struct CP_IntList* list);
 
-/** Emit `key=<name of id in type>` unless `id` is `absent`. */
+/** The run's RSCache_EntryKinds (ctx->entry_kinds), made on first use. */
+struct RSCache_EntryKinds*
+cp_entry_kinds(struct CP_Ctx* ctx);
+
+/** The files every command merges: what the tree revision's lists name
+ *  (pack/<rev>/<type>.packsources, the constants of script.packsources), in
+ *  list order; 0 (said) when a list does not read. Nothing is walked. */
+int
+cp_walk_content(struct CP_Ctx* ctx);
+
+/** `server_param=<name>,<value>`: a param for the SERVER pack only (docs/ORGANIZE.md,
+ *  "The server's own params"); the client pack never carries it. */
+#define CP_KEY_SERVER_PARAM "server_param"
+
+/**
+ * Print the run's defaults count (`CP_Ctx.defaults_used`) and decide on it:
+ * 0 when `--defaults=error` and any remain, else 1.
+ */
+int
+cp_defaults_verdict(struct CP_Ctx* ctx);
+
+/** Stamp the server pack at `server_dir` as written from this tree, now. */
+int
+cp_server_stamp_write(
+    struct CP_Ctx* ctx,
+    const char* server_dir);
+
+/** The server pack directory: `--server-out`, else <src>/build/serverpack. */
 void
-cp_emit_ref(
+cp_server_dir(
+    const struct CP_Ctx* ctx,
+    char* out,
+    size_t out_size);
+
+/** Type every param from the open cache's own param records (unpack, verify),
+ *  instead of from the tree's text, which an unpack is about to rewrite. */
+int
+cp_param_types_from_cache(struct CP_Ctx* ctx);
+
+/** Write `key=<name of id>`, naming it if the pack has no name yet. The caller
+ *  has already decided the field is present (see CP_KeySpec); there is no
+ *  "absent" value here to compare against. */
+void
+cp_emit_name(
     struct CP_Ctx* ctx,
     struct CP_Lines* out,
     const char* key,
     enum CP_TypeId type,
-    int id,
-    int absent);
+    int id);
 
 /** Resolve a name (or a bare number, for ids the packs do not list) to an id.
  *  Returns 0 and warns when the name is unknown. */
@@ -848,6 +1306,166 @@ cp_resolve_caret(
     const char* text,
     int* out_value);
 
+/* ---- typed values: the one ScriptVarType table (cp_value.c) ------------- */
+
+/*
+ * A value's type is a ScriptVarType, stated as its numeric id by a dbtable
+ * column, as its character by a param record or an enum, and as its word in the
+ * text. One table answers all three, and one reader and one writer spell an int
+ * value by its type -- dbrow, param records, `param=` lines, enums and the
+ * server band writer all go through these. See cp_value.c for the table and the
+ * spellings.
+ */
+
+/** How a value of a type is spelled. */
+enum CP_ValueSpell
+{
+    CP_VALUE_INT = 0,   /* decimal (also every numeric type: graphic, model, ...) */
+    CP_VALUE_STRING,    /* text; never an int */
+    CP_VALUE_BOOLEAN,   /* yes/no or true/false (CP_BoolStyle) */
+    CP_VALUE_COORD,     /* level_mx_mz_lx_lz */
+    CP_VALUE_REF,       /* a config record's name; `ref` is its CP_TypeId */
+    CP_VALUE_ASSET,     /* an asset's name; `ref` is its CP_AssetId */
+    CP_VALUE_STAT,      /* pack/<rev>/stat.pack */
+    CP_VALUE_CATEGORY,  /* pack/<rev>/category.pack */
+    CP_VALUE_COMPONENT, /* interface:component */
+};
+
+struct CP_ValueType
+{
+    /** The ScriptVarType id a dbtable column stores, or -1 when none is published. */
+    int id;
+    /** The type character (a windows-1252 byte) a param or an enum stores, or 0. */
+    int ch;
+    /** The word the text spells it with. */
+    const char* name;
+    enum CP_ValueSpell spell;
+    /** CP_TypeId for CP_VALUE_REF, CP_AssetId for CP_VALUE_ASSET, else -1. */
+    int ref;
+};
+
+/** A boolean's words: a dbrow says `true`/`false`, a param and an enum `yes`/`no`. */
+enum CP_BoolStyle
+{
+    CP_BOOL_TRUE_FALSE = 0,
+    CP_BOOL_YES_NO,
+};
+
+int
+cp_value_type_count(void);
+
+const struct CP_ValueType*
+cp_value_type_at(int index);
+
+/** The type a word names, or NULL. */
+const struct CP_ValueType*
+cp_value_type_named(const char* word);
+
+/** The type with ScriptVarType id `id`, or NULL. */
+const struct CP_ValueType*
+cp_value_type_of_id(int id);
+
+/** The type with character `ch` (a byte), or NULL. */
+const struct CP_ValueType*
+cp_value_type_of_char(int ch);
+
+/** The text of a type character: its word, or its byte in decimal when the
+ *  table does not list it (so it still round-trips). `buf` is scratch. */
+const char*
+cp_value_char_text(
+    int ch,
+    char* buf,
+    size_t buf_size);
+
+/** Inverse of cp_value_char_text: the character, or 0 for text that is neither
+ *  a listed word nor a decimal byte. */
+int
+cp_value_char_read(const char* text);
+
+/** The text of a type id: its word, or the id in decimal. */
+const char*
+cp_value_id_text(
+    int id,
+    char* buf,
+    size_t buf_size);
+
+/** Inverse of cp_value_id_text: the id, or -1. A listed word with no id is -1. */
+int
+cp_value_id_read(const char* text);
+
+/**
+ * One int value of `type` as text (`type` NULL: a plain int). The result is a
+ * name the context owns, a literal, or `buf`. A string type asserts.
+ */
+const char*
+cp_value_int_text(
+    struct CP_Ctx* ctx,
+    const struct CP_ValueType* type,
+    int value,
+    enum CP_BoolStyle bool_style,
+    char* buf,
+    size_t buf_size);
+
+/**
+ * Read one int value of `type` (NULL: a plain int): `null` (-1), a `^constant`
+ * (its text, read as the type reads it), either boolean pair, a coord, a name in
+ * the type's namespace, or a number. Returns 1 and sets `*out`, or 0 when the
+ * text is not a value of that type. `text` is already unescaped.
+ */
+int
+cp_value_int_read(
+    struct CP_Ctx* ctx,
+    const struct CP_ValueType* type,
+    const char* text,
+    int* out);
+
+/** A `^name`'s `.constant` text, or NULL. */
+const char*
+cp_value_constant_text(
+    struct CP_Ctx* ctx,
+    const char* name);
+
+/**
+ * Escape a string value for the text: `\`, `\n`, `\r`, a leading `^` (which
+ * would read as a constant) and, when `whole` (the string is the line's whole
+ * value), a leading `[` and a marker word. `//` and trailing blanks are the line
+ * writer's (cp_line_write).
+ */
+void
+cp_value_string_escape(
+    const char* text,
+    int whole,
+    char* buf,
+    size_t buf_size);
+
+/** Read a string value from its raw (escaped) text: an unescaped leading `^` is
+ *  a constant's text, anything else is unescaped. Returns 0 for an unknown
+ *  constant. */
+int
+cp_value_string_read(
+    struct CP_Ctx* ctx,
+    const char* raw,
+    char* buf,
+    size_t buf_size);
+
+/** Cut a value at its first unescaped `//` and trim unescaped blanks, in place:
+ *  the server's line cleaner, so a trailing comment is not part of the value. */
+void
+cp_value_clean(char* text);
+
+/**
+ * Split `text` (a value with db escapes: `\,` is a comma inside a field) into
+ * exactly `n` fields, in place: the first n-1 end at an unescaped comma and the
+ * last takes the rest. Each field is unescaped, except that an unescaped
+ * leading `^` is kept so cp_value_int_read sees the constant. Returns the
+ * number of fields found, which is short of `n` when the text is.
+ */
+int
+cp_value_split(
+    char* text,
+    int n,
+    char** fields);
+
 /** `cp_resolve_ref`, plus the literal `null` as -1 — the reference's spelling of
  *  "no value". Use this wherever the value is allowed to name nothing. */
 int
@@ -862,7 +1480,7 @@ cp_resolve_ref_or_null(
  *
  * The `cp_resolve_ref` of the one namespace that is not a config type — see
  * `CP_Names.category`. Same contract: a bare number always wins, a name is looked
- * up in `pack/category.pack`, and an unknown name warns once and returns 0 so the
+ * up in `pack/<rev>/category.pack`, and an unknown name warns once and returns 0 so the
  * record is written without the field rather than with a wrong one.
  */
 int
@@ -873,7 +1491,8 @@ cp_resolve_category(
 
 /*
  * There is deliberately no `cp_emit_category`. The unpack writes the id, exactly
- * as `cp_npc.c` has always written `category=249`: `configs/all.<type>` is the
+ * as `cp_npc.c` has always written `category=249`: an unpack's `all.<type>` (the
+ * dump, scripts/_unpack/<rev>/, or the flag form's whole-tree export) is the
  * machine export of the cache, and naming its values would make 8,407 lines of it
  * depend on a file the cache does not contain. Names are for what a human writes.
  */
@@ -917,38 +1536,14 @@ cp_parse_param(
     struct RSCache_Params* params,
     const char* value);
 
-/* ---- the ScriptVarType alphabet ----------------------------------------- */
+/* ---- param types -------------------------------------------------------- */
 
 /*
- * A param record's `type` is one character, and content spells it as a word.
- *
- * The cache stores `i`, `o`, `A`; LostCity's configs — and this tree's, which
- * copy them verbatim so that content written against one means the same thing in
- * the other — write `int`, `namedobj`, `seq`. Both spellings have to parse, and
- * the machine export keeps writing the character because that is what the record
- * holds.
- *
- * The mapping matters beyond cosmetics: a *reference* type says which pack file a
- * symbolic default resolves through. `default=bones` is obj 526 only because
- * `death_drop` is a `namedobj`, and nothing else in the record says so.
+ * A param record's `type=` is its ScriptVarType word (cp_value.c); the record
+ * stores the character. The type matters beyond cosmetics: it is what a value
+ * is read through -- `default=bones` is obj 526 only because `death_drop` is a
+ * `namedobj`, and nothing else in the record says so.
  */
-
-/** The `type=` character for a ScriptVarType name, or 0 when unknown. A
- *  single-character `name` is passed through, which is how the machine export's
- *  own spelling parses. */
-char
-cp_param_type_char(const char* name);
-
-/** The ScriptVarType name for a character, for emitting the text form. Falls
- *  back to the character itself when the alphabet does not list it, so an
- *  unmodelled type still round-trips rather than being dropped. */
-const char*
-cp_param_type_name(char type_char);
-
-/** The config type a value of `type_char` names, or -1 when it is not a
- *  reference — `int` and `string` resolve through no pack. */
-int
-cp_param_ref_type(char type_char);
 
 /**
  * Build `ctx->param_types` from every `.param` source in the tree.
@@ -988,6 +1583,26 @@ cp_emit_entity_ops(
     char* const* actions,
     int slots,
     const struct RSCache_EntityOps* ops);
+
+/*
+ * A conditional op's varp or varbit as the text spells it. A record holds -1
+ * for none (dat2_entity_ops.h); the text keeps the narrow layouts' 65535, the
+ * spelling every tree's condop lines already use, so an unpack writes the
+ * lines it always wrote and a pack of them writes the same bytes. Read back,
+ * 65535 is none at every width: a varp numbered 65535 is not nameable in a
+ * condop line.
+ */
+static inline int
+cp_cond_var_text(int id)
+{
+    return id == -1 ? 65535 : id;
+}
+
+static inline int
+cp_cond_var_parse(int value)
+{
+    return value == 65535 ? -1 : value;
+}
 
 /** Returns 1 when `key` was an op line and was consumed. */
 int
@@ -1036,7 +1651,56 @@ CP_DECLARE_TYPE(dbtable)
 #undef CP_DECLARE_TYPE
 
 
-/** Path of a config type's member index, `configs/all.<type>.compack`. */
+/**
+ * Where a tree keeps its names. "pack": the world's folder (cp_tables_dir:
+ * the command's pack revconfig's folder, or the folder an unpack writes), and
+ * the command exits when none was set: no command reads pack/<rev>/ by a
+ * revision's name. "configs" and "gamevals": `<srcdir>/<sub>/<rev>`, `rev`
+ * cp_tree_names_revision's when set (`[sources] names = revision`), else the
+ * tree's revision (cp_tree_rev: the revconfig's `[sources] rev`, or the
+ * unpacked revision); any other `sub` is `<srcdir>/<sub>`.
+ */
+void
+cp_tree_rev(const char* srcdir, const char* rev);
+/** The revision cp_tree_rev decided ("" when none). */
+const char*
+cp_tree_rev_name(void);
+void
+cp_tree_names_revision(const char* rev);
+/** The revision cp_tree_names_revision set, or NULL for a tree's own names. */
+const char*
+cp_tree_names_rev(void);
+void
+cp_tree_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir,
+    const char* sub);
+/** `<srcdir>/meta.ini`, or `<srcdir>/pack/<rev>/meta.ini` (cp_tree_dir). */
+void
+cp_tree_meta(
+    char* out,
+    size_t out_size,
+    const char* srcdir);
+
+/** The world's folder (docs/PACK_REVCONFIG.md, "One id table per world and
+ *  type"): its id tables, lists and pack files. The folder of the pack
+ *  revconfig a command was given (cp_rev_open, cp_tree_open), or the folder
+ *  an unpack writes. Required: nothing derives it. */
+void
+cp_tables_dir(const char* dir);
+
+/** The folder a build reads the world's names from: its id tables, its
+ *  asset index pack files and its server-only name tables (stat, category).
+ *  The world's own folder (cp_tables_dir). A world's pack files are its own,
+ *  never another world's. */
+void
+cp_world_names_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir);
+
+/** Path of a config type's id table, `<tables>/<type>.pack` (cp_tables_dir). */
 void
 cp_config_member_index(
     char* out,

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	57699	fai_falador_roof_edge_short1	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	57700	fai_falador_roof_edge_short1_mirror	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24211	fai_falador_roof_edge_three_l	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24210	fai_falador_roof_edge_three_r	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24203	fai_falador_roof_edge_two_l	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24207	fai_falador_roof_edge_two_mid_l	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24206	fai_falador_roof_edge_two_mid_r	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24200	fai_falador_roof_edge_two_r	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24129	fai_falador_roofkit_cornercut	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24125	fai_falador_roofkit_slate	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24126	fai_falador_roofkit_slate_corner_left	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24127	fai_falador_roofkit_slate_corner_right	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24128	fai_falador_roofkit_slate_edgecut	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24133	fai_falador_roofkit_slate_offset_down	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24134	fai_falador_roofkit_slate_offset_up	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24135	fai_falador_roofkit_slate_offset_up_2	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	26581	fai_falador_roofkit_slate_raised	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	26584	fai_falador_roofkit_slate_raised2	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	57694	fai_falador_roofkit_slate_short1	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	57696	fai_falador_roofkit_slate_short2	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	57697	fai_falador_roofkit_slate_short3	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	57695	fai_falador_roofkit_slate_short1_mirror	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24132	fai_falador_roofkit_slate_three	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24131	fai_falador_roofkit_slate_two	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24092	fai_falador_round_table	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24093	fai_falador_rug_corner	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24095	fai_falador_rug_rugmiddle	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24094	fai_falador_rug_rugside	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24019	fai_falador_shield_shop_sign	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24232	fai_falador_shop_window	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24234	fai_falador_shop_window_crossed	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24069	fai_falador_stair_gap_bridge	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24039	fai_falador_statue_knight_axe	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24038	fai_falador_statue_knight_halberd	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24040	fai_falador_statue_knight_mace	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24036	fai_falador_statue_knight_sword	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24037	fai_falador_statue_knight_sword_castle_walls	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24089	fai_falador_stool	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24096	fai_falador_suitofamour	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24174	fai_falador_torch	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24233	fai_falador_wall_shield	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	23995	fai_falador_wall_window	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24120	fai_falador_wall_window_taller	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	23994	fai_falador_walls	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24119	fai_falador_walls_taller	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24111	fai_falador_warehouse_shelves	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24112	fai_falador_warehouse_shelves2	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24113	fai_falador_warehouse_shelves3	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24114	fai_falador_warehouse_shelves4	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24150	fai_falador_well	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24025	fai_falador_wooden_table_small	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24170	fai_falador_workbench	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24242	fai_interior_falador_castle_walls	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24244	fai_interior_falador_castle_walls_terminator_lft	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24243	fai_interior_falador_castle_walls_terminator_rt	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24245	fai_inv_falador_battlements	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24235	fai_inv_falador_castle_walls	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24239	fai_inv_falador_castle_walls_5_terminator_lft	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24238	fai_inv_falador_castle_walls_5_terminator_rht	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24237	fai_inv_falador_castle_walls_lft	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	24236	fai_inv_falador_castle_walls_rht	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11911	fai_leafless_bush_large_01	stay	-	medium	fai stem; placed squares unknown to table
+loc	11913	fai_leafless_bush_large_02	stay	-	medium	fai stem; placed squares unknown to table
+loc	11912	fai_leafless_bush_small_01	stay	-	medium	fai stem; placed squares unknown to table
+loc	11914	fai_leafless_bush_small_02	stay	-	medium	fai stem; placed squares unknown to table
+loc	60041	fai_lighthouse_planks1	stay	-	medium	fai stem; placed squares unknown to table
+loc	60042	fai_lighthouse_planks2	stay	-	medium	fai stem; placed squares unknown to table
+loc	24139	fai_rock_big_01	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24140	fai_rock_big_02	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24141	fai_rock_big_03	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24142	fai_rock_big_04	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24143	fai_rock_small_01	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24144	fai_rock_small_02	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24145	fai_rock_small_03	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24146	fai_rock_vsmall_01	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24147	fai_rock_vsmall_02	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	24148	fai_rock_vsmall_03	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	23974	fai_skewsteps_01	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	23975	fai_skewsteps_01_mirror	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	23970	fai_stone_sign_bottom	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	23971	fai_stone_sign_top	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11856	fai_tarpaulan_pegs	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	11857	fai_tarpaulan_pegs_mirror	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	11858	fai_tarpaulan_roof_peak	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	11859	fai_tarpaulan_slope1	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	11860	fai_tarpaulan_slope2	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	11854	fai_tarpaulan_support	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village; fai stem
+loc	11895	fai_thornskit_01	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11896	fai_thornskit_02	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11897	fai_thornskit_03	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11898	fai_thornskit_04	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	63303	fai_thornskit_02_noblockrange	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11900	fai_thornskit_falloff_corner	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	11909	fai_thornskit_torch	areas/area_falador	falador.loc	high	stem fai_; placed falador
+loc	2454	fai_varrock_2_npc_table	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	5096	fai_varrock_air_vent	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	5100	fai_varrock_animal_head_boar	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	5101	fai_varrock_animal_head_coyote	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3481	fai_varrock_arrow_display	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3036	fai_varrock_arrow_target	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	8505	yew_tree_3	skill_farming	farming.loc	high	farming patch locs use it
+loc	3038	fai_varrock_arrow_target_hit	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	1765	fai_varrock_bank_barrier	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	1766	fai_varrock_bank_barrier_end	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23867	fai_varrock_bank_bars	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23870	fai_varrock_bank_bars_door	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23871	fai_varrock_bank_bars_door_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23868	fai_varrock_bank_bars_end	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23869	fai_varrock_bank_bars_end_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2093	fai_varrock_bank_booth_private	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2129	fai_varrock_bank_booth_private_end	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2130	fai_varrock_bank_booth_private_end_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2127	fai_varrock_bank_chandelier	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2128	fai_varrock_bank_chandelier2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	16685	laddertop_directional	general	ladders.loc	medium	ladder placed in several areas
+loc	1768	fai_varrock_bank_chest_open	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2090	fai_varrock_bank_chest	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	11786	fai_varrock_bank_door_inactive_l	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	11787	fai_varrock_bank_door_inactive_r	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2125	fai_varrock_bank_door_vault_l	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2126	fai_varrock_bank_door_vault_r	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2095	fai_varrock_bank_gold_bars	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	1767	fai_varrock_bank_leaflets	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	11788	fai_varrock_bank_locked_door	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2297	fai_varrock_bank_sign	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2131	fai_varrock_bank_skirting_board	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2132	fai_varrock_bank_skirting_board_corner	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	10585	fai_varrock_bankbooth_closed	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2094	fai_varrock_banktable	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23847	fai_varrock_bannister	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	5122	fai_varrock_barrel	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	5123	fai_varrock_barrel_stacked	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+obj	5659	adamant_knife_p+	stay	-	medium	no refs or scripts or users
+loc	5124	fai_varrock_barrel_tap	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2137	fai_varrock_barrel_unfinished_staffs	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	26462	fai_varrock_battlestaff_barrel_full	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	30358	fai_varrock_battlestaff_barrel_empty	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	57647	fai_varrock_battlestaff_barrel_full_alt01	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	30357	fai_varrock_battlestaff_barrel_multi	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3632	fai_varrock_bench	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23750	fai_varrock_blacksmith_arch_l	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23751	fai_varrock_blacksmith_arch_r	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23752	fai_varrock_blacksmith_arch_top	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2292	fai_varrock_blacksmith_shop_sign	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23748	fai_varrock_blacksmith_wall	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2275	fai_varrock_blacksmiths_clipping_centre	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2277	fai_varrock_blacksmiths_clipping_corner	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2276	fai_varrock_blacksmiths_clipping_edge	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2278	fai_varrock_blacksmiths_clipping_sparse	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23753	fai_varrock_blacksmiths_small_wall	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23754	fai_varrock_blacksmiths_small_wall_fixes	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2321	fai_varrock_blue_inn_bar_left	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2322	fai_varrock_blue_inn_bar_right	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2330	fai_varrock_blue_inn_bar_left_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2318	fai_varrock_blue_inn_bar_middle	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2319	fai_varrock_blue_inn_bar_middle2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2320	fai_varrock_blue_inn_bar_middle3	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2328	fai_varrock_blue_inn_bar_middle2_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2329	fai_varrock_blue_inn_bar_middle3_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2327	fai_varrock_blue_inn_bar_middle_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2331	fai_varrock_blue_inn_bar_right_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2311	fai_varrock_blue_inn_barstool	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2312	fai_varrock_blue_inn_barstool_tall	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2313	fai_varrock_blue_inn_barstool_tall_orange	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2309	fai_varrock_blue_inn_coal_pokers	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2308	fai_varrock_blue_inn_coal_scuttle	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2316	fai_varrock_blue_inn_drinks_bar_left	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2317	fai_varrock_blue_inn_drinks_bar_right	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2325	fai_varrock_blue_inn_drinks_bar_left_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2314	fai_varrock_blue_inn_drinks_bar_middle	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2315	fai_varrock_blue_inn_drinks_bar_middle2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2324	fai_varrock_blue_inn_drinks_bar_middle2_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2323	fai_varrock_blue_inn_drinks_bar_middle_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2326	fai_varrock_blue_inn_drinks_bar_right_bright	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2452	fai_varrock_blue_inn_outdoor_stool	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2334	fai_varrock_blue_inn_outdoor_table1	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2335	fai_varrock_blue_inn_outdoor_table2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	58533	fai_varrock_blue_inn_outdoor_table3	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	58534	fai_varrock_blue_inn_outdoor_table4	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	58535	fai_varrock_blue_inn_outdoor_table5	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2332	fai_varrock_blue_inn_tavern_table	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2333	fai_varrock_blue_inn_tavern_table_low	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2294	fai_varrock_bluemoon_pub_sign	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	2285	fai_varrock_blueprint_poster	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	58536	fai_varrock_bookcase_noop	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	6809	fai_varrock_bottles1	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	6810	fai_varrock_bottles2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	6811	fai_varrock_bottles3	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3045	fai_varrock_bow_crates	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3205	fai_varrock_bow_crates_vert	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3624	fai_varrock_bow_shop_manequin	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3212	fai_varrock_bow_shop_poster	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3431	fai_varrock_bow_shop_poster02	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3041	fai_varrock_bowbench	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3211	fai_varrock_bowcase	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	3039	fai_varrock_bowcase_crossbow	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23810	fai_varrock_butress	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23811	fai_varrock_butress_dark	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23812	fai_varrock_butress_dark_no_grass	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	41675	fai_varrock_butress_dark_no_grass_centered	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	41956	fai_varrock_cart_damaged	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	41957	fai_varrock_cart_damaged_big	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23910	fai_varrock_castle_arch_joint	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23907	fai_varrock_castle_arch_l	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23908	fai_varrock_castle_arch_r	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23909	fai_varrock_castle_arch_top	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23775	fai_varrock_castle_battlement	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23776	fai_varrock_castle_battlement_capped	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23777	fai_varrock_castle_battlement_hillskew	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23778	fai_varrock_castle_battlement_hillskew+sharelight	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23882	fai_varrock_castle_battlement_join	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23883	fai_varrock_castle_battlement_join_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23874	fai_varrock_castle_battlement_shape_8_right	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23875	fai_varrock_castle_battlement_shape_8_left	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23876	fai_varrock_castle_battlement_shape_8_right_2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23877	fai_varrock_castle_battlement_shape_8_left_2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23879	fai_varrock_castle_battlement_shape_8_left_wall	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23878	fai_varrock_castle_battlement_shape_8_right_wall	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	60827	fai_varrock_castle_battlement_with_egg	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	60826	fai_varrock_castle_battlement_without_egg	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23781	fai_varrock_castle_capped	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	37439	fai_varrock_castle_door_inactive	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	50654	fai_varrock_castle_door_noop	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	52616	civitas_ladder_tall	areas/area_varlamore	varlamore.loc	medium	placed varlamore; civitas stem
+loc	50653	fai_varrock_castle_door_open_noop	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23816	fai_varrock_castle_garden_fill	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23817	fai_varrock_castle_garden_fill_2	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23904	fai_varrock_castle_int_fence_join	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23905	fai_varrock_castle_int_fence_join_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23805	fai_varrock_castle_interior_custom	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23824	fai_varrock_castle_interior_double	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23825	fai_varrock_castle_interior_double_term	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23801	fai_varrock_castle_interior_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23830	fai_varrock_castle_interior_mirror1	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23803	fai_varrock_castle_interior_mirror_term_lip	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+varp	6061	varp_hc_stockmarket_rank47	player	player.varp	medium	name family player 99 siblings
+loc	23804	fai_varrock_castle_interior_mirror_term_lip_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23821	fai_varrock_castle_interior_offset	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23831	fai_varrock_castle_interior_pub_window	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23832	fai_varrock_castle_interior_pub_window_join_right	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23833	fai_varrock_castle_interior_pub_window_join_left	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23819	fai_varrock_castle_interior_resize	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23822	fai_varrock_castle_interior_sharelight	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23826	fai_varrock_castle_interior_term	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23827	fai_varrock_castle_interior_term_right	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23828	fai_varrock_castle_interior_term_left	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23820	fai_varrock_castle_interior_term_resize	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23806	fai_varrock_castle_interior_window	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23807	fai_varrock_castle_interior_window_church	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23829	fai_varrock_castle_interior_window_large	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23823	fai_varrock_castle_interior_window_large_offset	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	8378	spirit_tree_dead_9	skill_farming	farming.loc	high	farming patch locs use it
+loc	23779	fai_varrock_castle_wall_no_back	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23794	fai_varrock_castle_wall_no_back_butress	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23795	fai_varrock_castle_wall_no_back_hillskew	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high
+loc	23890	fai_varrock_castle_wall_short_wall_blend	areas/varrock	varrock.loc	high	stem fai_varrock; placed varrock high

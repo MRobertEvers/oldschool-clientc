@@ -1,9 +1,40 @@
+#include "mem/torirs_mem.h"
 #include "engine/torirs_component_hook.h"
 
 #include "engine/torirs_types.h"
 
 #include <assert.h>
 #include <stdlib.h>
+
+int
+ToriRS_ComponentPackLoadInt(
+    struct ToriRS_ComponentPack const* pack, int script_id, int argument,
+    int* component_id, int* value)
+{
+    struct ToriRS_Component const* found = NULL;
+    struct ToriRS_ScriptHook const* load = NULL;
+    if( argument < 0 || argument >= TORIRS_COMPONENT_HOOK_ARG_MAX )
+        return 0;
+    assert(pack);
+    assert(component_id);
+    assert(value);
+    for( int i = 0; i < pack->component_count; i++ )
+    {
+        struct ToriRS_ScriptHook const* hook =
+            ToriRS_ComponentHookPeek(&pack->components[i], TORIRS_COMPONENT_HOOK_LOAD);
+        if( !hook || hook->argc <= 0 || (hook->str_mask & 1) || hook->argv[0] != script_id )
+            continue;
+        if( found || hook->argc <= argument || (hook->str_mask & (UINT64_C(1) << argument)) )
+            return 0;
+        found = &pack->components[i];
+        load = hook;
+    }
+    if( !found )
+        return 0;
+    *component_id = found->id;
+    *value = load->argv[argument];
+    return 1;
+}
 
 static char const* const k_hook_names[] = {
     "on_load",         "on_click",        "on_op",
@@ -56,7 +87,7 @@ ToriRS_ComponentHookInit(
     assert(kind >= 0 && kind < TORIRS_COMPONENT_HOOK_COUNT);
     if( !component->hooks[kind] )
         component->hooks[kind] =
-            (struct ToriRS_ScriptHook*)calloc(1, sizeof(struct ToriRS_ScriptHook));
+            (struct ToriRS_ScriptHook*)ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_ScriptHook));
     return component->hooks[kind];
 }
 
@@ -67,7 +98,7 @@ ToriRS_ComponentHooksFree(struct ToriRS_Component* component)
         return;
     for( int i = 0; i < TORIRS_COMPONENT_HOOK_COUNT; i++ )
     {
-        free(component->hooks[i]);
+        ToriMem_Free(ToriMem_Assets(), component->hooks[i]);
         component->hooks[i] = NULL;
     }
 }

@@ -22,9 +22,12 @@ import os
 import re
 import sys
 
+import config_text
+import home_blocks
+
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TREE = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 MAP = os.path.join(TREE, "port", "cs2_varps.map")
 
 GENERATED = [
@@ -91,6 +94,10 @@ def blocks(path):
     section, values, line = None, {}, 0
     with open(path, encoding="utf-8", errors="replace") as handle:
         for number, raw in enumerate(handle, 1):
+            # Per line, not filter_lines(): `number` must stay the file's own.
+            raw = config_text.filter_line(raw)
+            if raw is None:
+                continue
             text = raw.split("//", 1)[0].strip()
             if not text:
                 continue
@@ -107,13 +114,13 @@ def blocks(path):
 
 
 def pack_ids():
+    """name -> id: the cache's varps and ours (pack/<rev>/varp.pack, the tree
+    revision's table, with the build's ids: tools/name_ids.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     name_to_id = {}
-    for path in (
-        os.path.join(TREE, "configs", "all.varp.compack"),
-        os.path.join(TREE, "pack", "varp.alloc"),
-    ):
-        if not os.path.exists(path):
-            continue
+    path = os.path.join(TREE, "pack", "osrs243", "varp.pack")
+    if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
                 text = raw.split("//", 1)[0].strip()
@@ -124,16 +131,18 @@ def pack_ids():
                     name_to_id[name.strip()] = int(number.strip())
                 except ValueError:
                     pass
+    name_to_id.update(name_ids.id_map(TREE, "varp"))
     return name_to_id
 
 
 def carrier_counts():
     counts = collections.Counter()
-    path = os.path.join(TREE, "configs", "all.varbit")
-    for _, values, _ in blocks(path):
-        base = values.get("basevar")
-        if base:
-            counts[base] += 1
+    # every varbit record osrs243's list names (its homes, docs/ORGANIZE.md)
+    for rel in home_blocks.listed(TREE, "osrs243", "varbit"):
+        for _, values, _ in blocks(os.path.join(TREE, rel)):
+            base = values.get("basevar")
+            if base:
+                counts[base] += 1
     return counts
 
 

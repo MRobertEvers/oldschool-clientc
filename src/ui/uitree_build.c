@@ -1,4 +1,5 @@
 #include "uitree_build.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -47,15 +48,22 @@ UITree_PushBuildComponent(
 
     /* Cache-decoded verb strings ride onto the node; op_actions stay 0 so the
      * menu builder derives default action ids from the slot index. */
-    memcpy(spec.menu_options.option, comp->option, sizeof(spec.menu_options.option));
-    memcpy(spec.menu_options.ops, comp->ops, sizeof(spec.menu_options.ops));
-    memcpy(
-        spec.menu_options.target_verb, comp->target_verb, sizeof(spec.menu_options.target_verb));
-    memcpy(
-        spec.menu_options.target_base, comp->target_base, sizeof(spec.menu_options.target_base));
+    UITree_StringSetC(&spec.menu_options.option, comp->option);
+    for( int op = 0; op < UITREE_MENU_OPTION_SLOTS; op++ )
+        UITree_StringSetC(&spec.menu_options.ops[op], comp->ops[op]);
+    UITree_StringSetC(&spec.menu_options.target_verb, comp->target_verb);
+    UITree_StringSetC(&spec.menu_options.target_base, comp->target_base);
 
     int scene_id = -1;
     int scene_id_active = -1;
+
+    /* The two slot-background tables the INV case fills. Declared HERE and not
+     * inside that case, because `spec` only borrows them: UITree_Push copies
+     * out of the pointers below, and it runs after the switch has closed. A
+     * `case`-local array is out of scope by then, and reading it is undefined
+     * however intact the stack happens to look. */
+    int slot_bg_scene[UI_INV_SLOT_OFFSET_MAX];
+    int slot_bg_atlas[UI_INV_SLOT_OFFSET_MAX];
 
     switch( comp->type )
     {
@@ -98,12 +106,14 @@ UITree_PushBuildComponent(
 
     case UIBUILD_GRAPHIC:
         spec.type = UIELEM_RS_GRAPHIC;
-        if( resolve_sprite && comp->graphic > 0 )
+        if( comp->graphic_scene_id > 0 )
+            scene_id = comp->graphic_scene_id;
+        else if( resolve_sprite && comp->graphic >= 0 )
             scene_id = resolve_sprite(resolve_ud, comp->graphic);
-        if( resolve_sprite && comp->graphic_active > 0 )
+        if( resolve_sprite && comp->graphic_active >= 0 )
             scene_id_active = resolve_sprite(resolve_ud, comp->graphic_active);
         spec.u.rs_graphic.scene_id = scene_id;
-        spec.u.rs_graphic.atlas_index = 0;
+        spec.u.rs_graphic.atlas_index = comp->graphic_atlas_index;
         spec.u.rs_graphic.scene_id_active = scene_id_active;
         spec.u.rs_graphic.atlas_index_active = 0;
         spec.u.rs_graphic.graphic_hitbox_only = comp->graphic_hitbox_only;
@@ -128,6 +138,7 @@ UITree_PushBuildComponent(
         spec.u.rs_model.orthog = comp->model_orthog;
         spec.u.rs_model.fixed_zoom = comp->model_fixed_zoom;
         spec.u.rs_model.anim_seq_id = comp->model_seq_id;
+        spec.u.rs_model.active_anim_seq_id = comp->model_active_seq_id;
         spec.u.rs_model.anim_frame = 0;
         break;
 
@@ -145,8 +156,6 @@ UITree_PushBuildComponent(
         spec.u.rs_inv.inv_slot_offset_x = comp->inv_slot_offset_x;
         spec.u.rs_inv.inv_slot_offset_y = comp->inv_slot_offset_y;
 
-        int slot_bg_scene[UI_INV_SLOT_OFFSET_MAX];
-        int slot_bg_atlas[UI_INV_SLOT_OFFSET_MAX];
         for( int i = 0; i < UI_INV_SLOT_OFFSET_MAX; i++ )
         {
             if( resolve_sprite && comp->inv_slot_graphic_id[i] > 0 )
@@ -205,11 +214,6 @@ UITree_PushBuildComponent(
         spec.type = UIELEM_BUILTIN_WORLD;
         memset(&spec.u, 0, sizeof(spec.u));
         spec.u.world.level_mask = 0xF;
-        /* Cache-built viewports have no revconfig section to read mmb_rotate=
-         * / wheel_zoom= from, so they take the same default the RevConfig
-         * component path does (both on). */
-        spec.u.world.mmb_rotate = 1;
-        spec.u.world.wheel_zoom = 1;
         break;
     case UITREE_CLIENT_CODE_CONTENT_MINIMAP:
         spec.type = UIELEM_BUILTIN_MINIMAP;
@@ -241,7 +245,6 @@ UITree_PushBuildComponent(
     if( idx < 0 )
         return -1;
 
-    struct UITreeComponent* node = &tree->components[idx];
 
     /* Routed through UITree_SetBehavior rather than poking fields directly so
      * the CS1 script arrays get its deep copy — the node owns them. */
@@ -265,12 +268,12 @@ UITree_PushBuildComponent(
     behavior.script_kind = comp->script_kind;
     UITree_SetBehavior(tree, idx, &behavior);
 
-    node->trans = comp->transparency;
-    node->if3 = comp->if3 ? 1 : 0;
-    node->drag_dead_zone = comp->drag_dead_zone;
-    node->drag_dead_time = comp->drag_dead_time;
+    UITree_SetTransparencyAt(tree, idx, comp->transparency);
+    UITree_SetNativeIntAt(tree, idx, UITREE_NATIVE_IF3, comp->if3);
+    UITree_SetNativeIntAt(tree, idx, UITREE_NATIVE_DRAG_DEAD_ZONE, comp->drag_dead_zone);
+    UITree_SetNativeIntAt(tree, idx, UITREE_NATIVE_DRAG_DEAD_TIME, comp->drag_dead_time);
     if( comp->drag_dead_zone || comp->drag_dead_time )
-        node->draggable = 1;
+        UITree_SetDragAreaAt(tree, idx, 1, UITree_CompDragRenderAreaUid(tree, idx), UITree_CompDragRenderAreaChildIndex(tree, idx));
 
     return idx;
 }
@@ -286,11 +289,21 @@ UITree_BuildFromSource(
     if( src->count <= 0 )
         return 0;
 
-    int32_t* index_map = (int32_t*)calloc((size_t)src->count, sizeof(int32_t));
+    int32_t* index_map = (int32_t*)ToriMem_Calloc(ToriMem_Ui(), (size_t)src->count, sizeof(int32_t));
     assert(index_map);
 
+    /* Each source component's id, as pass 1 read it; -1 where the source had
+     * none. Pass 2 finds a parent by scanning this. It used to ask the source
+     * for every candidate again, and a source builds a whole 1.4 KB record
+     * per ask: 8,000 records to link the bank's 130 components. */
+    int* source_ids = (int*)ToriMem_Calloc(ToriMem_Ui(), (size_t)src->count, sizeof(int));
+    assert(source_ids);
+
     for( int i = 0; i < src->count; i++ )
+    {
         index_map[i] = -1;
+        source_ids[i] = -1;
+    }
 
     /* Pass 1: allocate every component unlinked so forward parents exist in
      * index_map without O(n^2) root-list walks (large packs like 161). */
@@ -299,6 +312,7 @@ UITree_BuildFromSource(
         struct UIBuildComponent const* comp = src->get_component(src->ud, i);
         if( !comp )
             continue;
+        source_ids[i] = comp->id;
 
         int32_t idx = UITree_PushBuildComponent(
             tree,
@@ -321,10 +335,11 @@ UITree_BuildFromSource(
             continue;
 
         int32_t parent_tree_idx = -1;
+        /* parent_id is >= 0 here, so a source slot with no component (-1)
+         * never matches, as a NULL candidate never did. */
         for( int j = 0; j < src->count; j++ )
         {
-            struct UIBuildComponent const* candidate = src->get_component(src->ud, j);
-            if( candidate && candidate->id == parent_id )
+            if( source_ids[j] == parent_id )
             {
                 parent_tree_idx = index_map[j];
                 break;
@@ -344,13 +359,14 @@ UITree_BuildFromSource(
         int32_t idx = index_map[i];
         if( idx < 0 )
             continue;
-        if( tree->components[idx].parent >= 0 )
+        if( UITree_CompParent(tree, idx) >= 0 )
             continue;
         /* Not yet on the root list (unlinked alloc). */
-        tree->components[idx].next_sibling = -1;
+        UITree_CompSetNextSibling(tree, idx, -1);
         UITree_LinkUnderParent(tree, -1, idx);
     }
 
-    free(index_map);
+    ToriMem_Free(ToriMem_Ui(), source_ids);
+    ToriMem_Free(ToriMem_Ui(), index_map);
     return src->count;
 }

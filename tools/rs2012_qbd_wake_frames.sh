@@ -2,26 +2,27 @@
 #
 # Render the QBD encounter start — seq rs2012_seq_16714, the wake the session
 # script queues at rs2012_qbd_wake — one folder per animation frame, each with
-# the lane model as it ships and the priority-authored model side by side.
+# the world's model as it ships and the priority-authored model side by side.
 #
 #   tools/rs2012_qbd_wake_frames.sh            # all 108 frames
 #   STRIDE=4 tools/rs2012_qbd_wake_frames.sh   # every 4th
 #
-# Output: docs/rs2012_qbd_wake/frame_000/{before,after}.png + frame.txt
+# Output: build/rs2012_qbd_wake/frame_000/{before,after}.png + frame.txt
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
-LANE="${LANE:-OSRS-Content/osrs239-content/models/ported/rs2012_qbd_td}"
+MODELS="${MODELS:-OSRS-Content/osrs-content/models/torirs_extras}"
 AUTHORED="${AUTHORED:-docs/rs2012_qbd_priorities/run}"
-CACHE="${CACHE:-cache.osrs239.rs2012}"
-OUT="${OUT:-docs/rs2012_qbd_wake}"
+# The torirs_extras world's client cache: make -C src torirsserver-servcache-torirs_extras
+CACHE="${CACHE:-build/servcache/torirs_extras/client}"
+OUT="${OUT:-build/rs2012_qbd_wake}"
 SEQ="${SEQ:-rs2012_seq_16714}"
 STRIDE="${STRIDE:-1}"
 VIEW_ARGS="${VIEW_ARGS:---angles 3 --pitch 300 --tile 300 --yaw0 1300}"
 
-toolchain="$repo/toolchain/mingw64/bin"
+toolchain="$repo/toolchains/mingw64/bin"
 [ -d "$toolchain" ] && PATH="$toolchain:$PATH" && MAKE="${MAKE:-mingw32-make}" || MAKE="${MAKE:-make}"
 export PATH
 "$MAKE" -C src rs2012-model-view >/dev/null
@@ -34,9 +35,11 @@ view="src/build_win64/rs2012_model_view.exe"
 # reaches the arithmetic below as a parse error rather than as a bad number.
 mkdir -p build
 python3 - "$SEQ" <<'PY'
-import re, sys, pathlib
-cfg = pathlib.Path(
-    "OSRS-Content/osrs239-content/ported/rs2012_qbd_td/configs/rs2012.seq").read_text()
+import re, sys
+sys.path.insert(0, "tools")
+import config_text, world_lists
+cfg = config_text.read_text(world_lists.path(
+    "OSRS-Content/osrs-content", "torirs_extras", "rs2012.seq"))
 block = re.search(rf"\[{sys.argv[1]}\]\n(.*?)(?=\n\[|\Z)", cfg, re.S).group(1)
 ids = [m.group(1) for m in re.finditer(r"frame=(\d+),(\d+)", block)]
 with open("build/wake.frames", "w", newline="\n") as f:
@@ -56,7 +59,7 @@ for packed in "${FRAMES[@]}"; do
         "$SEQ" "$i" "${#FRAMES[@]}" "$packed" "$((packed >> 16))" "$((packed & 0xFFFF))" \
         > "$dir/frame.txt"
 
-    "$view" --model "$LANE/rs2012_model_70260.ob3" --model "$LANE/rs2012_model_69766.ob3" \
+    "$view" --model "$MODELS/rs2012_model_70260.ob3" --model "$MODELS/rs2012_model_69766.ob3" \
         --out "$dir/before.bmp" --cache "$CACHE" --frames "$packed" $VIEW_ARGS \
         >/dev/null 2>>"$dir/frame.txt" || true
     "$view" --model "$AUTHORED/rs2012_model_70260.ob3" --model "$AUTHORED/rs2012_model_69766.ob3" \

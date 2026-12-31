@@ -1,4 +1,5 @@
 #include "cs2_interp.h"
+#include "../rscache_alloc.h"
 
 #include <assert.h>
 #include <stdarg.h>
@@ -29,7 +30,8 @@ RSCache_CS2_ScriptReturnTypes(
     {
         int opcode = script->opcodes[i];
         if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_INT ||
-            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING )
+            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING ||
+            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
         {
             count++;
             first = i;
@@ -48,11 +50,14 @@ RSCache_CS2_ScriptReturnTypes(
     {
         int opcode = script->opcodes[i];
         if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_INT ||
-            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING )
+            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING ||
+            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
         {
             out[written++] = opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING
                                  ? RSCACHE_CS2_STACK_STRING
-                                 : RSCACHE_CS2_STACK_INT;
+                                 : (opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG
+                                        ? RSCACHE_CS2_STACK_LONG
+                                        : RSCACHE_CS2_STACK_INT);
             continue;
         }
         const struct RSCache_CS2_CommandInfo* info = RSCache_CS2_CommandGet(opcode);
@@ -98,10 +103,12 @@ struct cs2_interp
      * and it is not always `int`: 27 of osrs239's scripts store `join_string`
      * results into an array of strings.
      *
-     * The definition is often not in this script at all — arrays outlive a
-     * `gosub`, so a proc stores into one its caller defined and the decompiler,
-     * which works one script at a time, never sees the `define_array`. So the
-     * store falls back to the type of the value actually on the stack. That
+     * The definition is often not in this script at all — an array lives in a
+     * string local as a handle, so a proc receives one as a string argument
+     * (or takes one back from a call, or loads one from a `%varcstring`) and
+     * stores into an array its caller defined. The decompiler, which works one
+     * script at a time, never sees that `define_array`. So the store falls
+     * back to the type of the value actually on the stack. That
      * cannot desynchronise anything: `pop_array_int` takes one value whichever
      * stack it is on, and popping it as an int was the only thing making it a
      * refusal.
@@ -170,6 +177,10 @@ cs2_is_simple_push(int opcode)
     case RSCACHE_CS2_OP_PUSH_VARC_STRING:
     case RSCACHE_CS2_OP_PUSH_VARCLANSETTING:
     case RSCACHE_CS2_OP_PUSH_VARCLAN:
+    case RSCACHE_CS2_OP_PUSH_CONSTANT_LONG:
+    case RSCACHE_CS2_OP_PUSH_VARC_LONG:
+    case RSCACHE_CS2_OP_PUSH_VAR_LONG:
+    case RSCACHE_CS2_OP_PUSH_LONG_LOCAL:
         return true;
     default:
         return false;
@@ -199,7 +210,9 @@ cs2_push(
 {
     enum RSCache_CS2_VarKind kind = stack_type == RSCACHE_CS2_STACK_INT
                                         ? RSCACHE_CS2_VAR_STACKINT
-                                        : RSCACHE_CS2_VAR_STACKSTRING;
+                                        : (stack_type == RSCACHE_CS2_STACK_LONG
+                                               ? RSCACHE_CS2_VAR_STACKLONG
+                                               : RSCACHE_CS2_VAR_STACKSTRING);
     struct RSCache_CS2_Variable* variable =
         RSCache_CS2_VarIntern(interp->fs, kind, interp->script_id, interp->stack_counter++);
     struct RSCache_CS2_Expr* access = RSCache_CS2_ExprAccess(cs2_arena(interp), variable, value);
@@ -240,7 +253,7 @@ cs2_pop(struct cs2_interp* interp, enum RSCache_CS2_StackType stack_type)
             interp->script_id,
             interp->pc,
             cs2_opcode(interp),
-            stack_type == RSCACHE_CS2_STACK_INT ? "int" : "string");
+            RSCache_CS2_StackTypeLiteral(stack_type));
     return top;
 }
 
@@ -374,8 +387,8 @@ cs2_assign_element_to_proto(
             interp->script_id,
             interp->pc,
             cs2_opcode(interp),
-            from->stack_type == RSCACHE_CS2_STACK_INT ? "int" : "string",
-            to->stack_type == RSCACHE_CS2_STACK_INT ? "int" : "string");
+            RSCache_CS2_StackTypeLiteral(from->stack_type),
+            RSCache_CS2_StackTypeLiteral(to->stack_type));
 }
 
 /* -------------------------------------------------------------------------
@@ -394,15 +407,24 @@ cs2_translate_assign(struct cs2_interp* interp, int opcode)
     {
     case RSCACHE_CS2_OP_PUSH_CONSTANT_INT:
     {
-        struct RSCache_CS2_Value value = { RSCACHE_CS2_STACK_INT, operand, NULL };
+        struct RSCache_CS2_Value value = { RSCACHE_CS2_STACK_INT, operand, 0, NULL };
         definitions = cs2_push(interp, RSCACHE_CS2_STACK_INT, &value);
         expression = RSCache_CS2_ExprConstantInt(arena, operand);
+        break;
+    }
+    case RSCACHE_CS2_OP_PUSH_CONSTANT_LONG:
+    {
+        int64_t long_value =
+            interp->script->long_operands ? interp->script->long_operands[interp->pc] : 0;
+        struct RSCache_CS2_Value value = { RSCACHE_CS2_STACK_LONG, 0, long_value, NULL };
+        definitions = cs2_push(interp, RSCACHE_CS2_STACK_LONG, &value);
+        expression = RSCache_CS2_ExprConstantLong(arena, long_value);
         break;
     }
     case RSCACHE_CS2_OP_PUSH_CONSTANT_STRING:
     {
         const char* text = cs2_operand_string(interp);
-        struct RSCache_CS2_Value value = { RSCACHE_CS2_STACK_STRING, 0, text };
+        struct RSCache_CS2_Value value = { RSCACHE_CS2_STACK_STRING, 0, 0, text };
         definitions = cs2_push(interp, RSCACHE_CS2_STACK_STRING, &value);
         expression = RSCache_CS2_ExprConstantString(arena, text);
         break;
@@ -439,6 +461,14 @@ cs2_translate_assign(struct cs2_interp* interp, int opcode)
             RSCACHE_CS2_STACK_INT)
         CS2_PUSH_VAR_CASE(
             RSCACHE_CS2_OP_PUSH_VARCLAN, RSCACHE_CS2_VAR_VARCLAN, RSCACHE_CS2_STACK_INT)
+        CS2_PUSH_VAR_CASE(
+            RSCACHE_CS2_OP_PUSH_VARC_LONG, RSCACHE_CS2_VAR_VARCLONG, RSCACHE_CS2_STACK_LONG)
+        CS2_POP_VAR_CASE(
+            RSCACHE_CS2_OP_POP_VARC_LONG, RSCACHE_CS2_VAR_VARCLONG, RSCACHE_CS2_STACK_LONG)
+        CS2_PUSH_VAR_CASE(
+            RSCACHE_CS2_OP_PUSH_VAR_LONG, RSCACHE_CS2_VAR_VARPLONG, RSCACHE_CS2_STACK_LONG)
+        CS2_POP_VAR_CASE(
+            RSCACHE_CS2_OP_POP_VAR_LONG, RSCACHE_CS2_VAR_VARPLONG, RSCACHE_CS2_STACK_LONG)
 #undef CS2_PUSH_VAR_CASE
 #undef CS2_POP_VAR_CASE
 
@@ -473,6 +503,22 @@ cs2_translate_assign(struct cs2_interp* interp, int opcode)
                 interp->fs, RSCACHE_CS2_VAR_STRING, interp->script_id, operand),
             NULL);
         expression = cs2_pop(interp, RSCACHE_CS2_STACK_STRING);
+        break;
+    case RSCACHE_CS2_OP_PUSH_LONG_LOCAL:
+        definitions = cs2_push(interp, RSCACHE_CS2_STACK_LONG, NULL);
+        expression = RSCache_CS2_ExprAccess(
+            arena,
+            RSCache_CS2_VarIntern(
+                interp->fs, RSCACHE_CS2_VAR_LONG, interp->script_id, operand),
+            NULL);
+        break;
+    case RSCACHE_CS2_OP_POP_LONG_LOCAL:
+        definitions = RSCache_CS2_ExprAccess(
+            arena,
+            RSCache_CS2_VarIntern(
+                interp->fs, RSCACHE_CS2_VAR_LONG, interp->script_id, operand),
+            NULL);
+        expression = cs2_pop(interp, RSCACHE_CS2_STACK_LONG);
         break;
     default:
         cs2_fail(interp, "script %d pc %d: opcode %d is not an assignment",
@@ -585,11 +631,87 @@ cs2_translate_basic(
 }
 
 /**
+ * The stack the next instruction takes its first value from.
+ *
+ * For a command whose result stack is a property of its operand rather than of
+ * the opcode — `array_delete` pushes onto the array's element stack — and whose
+ * array is often a handle this script never defined. Every such call site in
+ * cache.osrs241 is consumed at once, by a discard or a store or a command, so
+ * the consumer says which stack the value is on. Int when nothing says otherwise.
+ */
+static enum RSCache_CS2_StackType
+cs2_consumer_stack(struct cs2_interp* interp)
+{
+    int next = interp->pc + 1;
+    if( next >= interp->script->op_count )
+        return RSCACHE_CS2_STACK_INT;
+    int opcode = interp->script->opcodes[next];
+    switch( opcode )
+    {
+    case RSCACHE_CS2_OP_POP_STRING_LOCAL:
+    case RSCACHE_CS2_OP_POP_VARC_STRING:
+        return RSCACHE_CS2_STACK_STRING;
+    case RSCACHE_CS2_OP_POP_LONG_LOCAL:
+    case RSCACHE_CS2_OP_POP_VARC_LONG:
+    case RSCACHE_CS2_OP_POP_VAR_LONG:
+        return RSCACHE_CS2_STACK_LONG;
+    default:
+        break;
+    }
+    const struct RSCache_CS2_CommandInfo* info = RSCache_CS2_CommandGet(opcode);
+    if( !info )
+        return RSCACHE_CS2_STACK_INT;
+    if( info->kind == RSCACHE_CS2_CMD_DISCARD )
+        return (enum RSCache_CS2_StackType)info->extra;
+    if( info->kind == RSCACHE_CS2_CMD_JOIN_STRING )
+        return RSCACHE_CS2_STACK_STRING;
+    if( info->kind == RSCACHE_CS2_CMD_BASIC && info->arg_count > 0 )
+    {
+        enum RSCache_CS2_ProtoId top = RSCache_CS2_CommandArg(info, info->arg_count - 1);
+        if( top != RSCACHE_CS2_PROTO_NONE )
+            return RSCache_CS2_TypeStackType(RSCache_CS2_ProtoGet(top)->type);
+    }
+    return RSCACHE_CS2_STACK_INT;
+}
+
+/** array_delete / array_max: fixed arguments, one result on the element stack. */
+static struct RSCache_CS2_Insn*
+cs2_translate_array_element(
+    struct cs2_interp* interp,
+    int opcode,
+    const struct RSCache_CS2_CommandInfo* info)
+{
+    struct RSCache_CS2_Arena* arena = cs2_arena(interp);
+    struct RSCache_CS2_Expr* popped[8];
+    if( info->arg_count > (int)(sizeof(popped) / sizeof(popped[0])) || info->def_count != 1 )
+    {
+        cs2_fail(interp, "script %d pc %d: opcode %d has an invalid array-element signature",
+                 interp->script_id, interp->pc, opcode);
+        return NULL;
+    }
+    cs2_pop_many(interp, info->arg_count, popped);
+    struct RSCache_CS2_Expr* arguments =
+        RSCache_CS2_ExprFromList(arena, popped, info->arg_count);
+    enum RSCache_CS2_ProtoId arg_protos[8];
+    for( int i = 0; i < info->arg_count; i++ )
+        arg_protos[i] = RSCache_CS2_CommandArg(info, i);
+    cs2_assign_expr_to_protos(interp, arguments, arg_protos, info->arg_count);
+
+    enum RSCache_CS2_StackType stack_type = cs2_consumer_stack(interp);
+    struct RSCache_CS2_Expr* operation =
+        RSCache_CS2_ExprOperation(arena, &stack_type, 1, opcode, arguments, false);
+    struct RSCache_CS2_Expr* definition = cs2_push(interp, stack_type, NULL);
+    RSCache_CS2_TypingAssign(
+        RSCache_CS2_TypingsOfExpr(cs2_typings(interp), operation)->items[0],
+        RSCache_CS2_TypingsOfElement(cs2_typings(interp), definition));
+    return RSCache_CS2_InsnAssignment(arena, definition, operation);
+}
+
+/**
  * Commands which call Statics.method6560 in the rev-239 client have one value
  * whose physical stack is selected by the final base-type argument: 0 is int,
- * 1 is long and 2 is string. The source language currently models the client's
- * int and string banks, so a long selector is reported rather than silently
- * consuming an int. LOCAL_BASIC marks the selected slot with PROTO_NONE.
+ * 1 is long and 2 is string (class634's serial ids). LOCAL_BASIC marks the
+ * selected slot with PROTO_NONE.
  */
 static struct RSCache_CS2_Insn*
 cs2_translate_typed_pop(
@@ -653,6 +775,8 @@ cs2_translate_typed_pop(
     {
         if( selector->int_value == 2 )
             dynamic_type = RSCACHE_CS2_TYPE_STRING;
+        else if( selector->int_value == 1 )
+            dynamic_type = RSCACHE_CS2_TYPE_LONG;
         else if( selector->int_value != 0 )
         {
             cs2_fail(
@@ -668,9 +792,11 @@ cs2_translate_typed_pop(
     else if( !selector )
     {
         int depth = info->arg_count - 1 - dynamic_index;
-        dynamic_type = cs2_peek_stack_type_at(interp, depth) == RSCACHE_CS2_STACK_STRING
+        enum RSCache_CS2_StackType slot = cs2_peek_stack_type_at(interp, depth);
+        dynamic_type = slot == RSCACHE_CS2_STACK_STRING
                            ? RSCACHE_CS2_TYPE_STRING
-                           : RSCACHE_CS2_TYPE_INT;
+                           : (slot == RSCACHE_CS2_STACK_LONG ? RSCACHE_CS2_TYPE_LONG
+                                                             : RSCACHE_CS2_TYPE_INT);
     }
     else
     {
@@ -949,8 +1075,10 @@ cs2_translate_clientscript(struct cs2_interp* interp, int opcode)
     struct RSCache_CS2_Expr* args[64];
     for( int i = desc.count - 1; i >= 0; i-- )
     {
+        /* Only a constant can be a magic event value. */
+        const struct RSCache_CS2_Value* top = cs2_peek_value(interp);
         enum RSCache_CS2_EventProperty property =
-            RSCache_CS2_EventPropertyOf(cs2_peek_value(interp));
+            top ? RSCache_CS2_EventPropertyOf(top) : RSCACHE_CS2_EVENT_NONE;
         struct RSCache_CS2_Expr* popped =
             cs2_pop(interp, RSCache_CS2_TypeStackType(desc.types[i]));
         args[i] = property == RSCACHE_CS2_EVENT_NONE
@@ -1112,8 +1240,15 @@ cs2_translate_descriptor_args(struct cs2_interp* interp, int opcode)
         arena, RSCache_CS2_ExprFromList(arena, NULL, 0), operation);
 }
 
+/*
+ * Rev-239 method4548/210 is not a fixed seven-int command. From the top of the
+ * stack it pops two base-type selectors; each selector other than -1 makes
+ * method6560 pop one additional typed value. It then pops the corresponding
+ * two param ids and the component root, and method2627 pushes the int result.
+ * That gives the cache legitimate five-, six-, and seven-value forms.
+ */
 static struct RSCache_CS2_Insn*
-cs2_translate_variadic_int_result(
+cs2_translate_find_param(
     struct cs2_interp* interp, int opcode, const struct RSCache_CS2_CommandInfo* info)
 {
     struct RSCache_CS2_Arena* arena = cs2_arena(interp);
@@ -1134,11 +1269,84 @@ cs2_translate_variadic_int_result(
         }
         dot = operand == 1;
     }
-    int count = interp->stack.count;
-    struct RSCache_CS2_Expr** args = (struct RSCache_CS2_Expr**)RSCache_CS2_ArenaAlloc(
-        arena, (size_t)(count > 0 ? count : 1) * sizeof(*args));
-    for( int i = count - 1; i >= 0; i-- )
-        args[i] = cs2_pop(interp, RSCACHE_CS2_STACK_INT);
+
+    const struct RSCache_CS2_Value* top = cs2_peek_value_at(interp, 0);
+    const struct RSCache_CS2_Value* next = cs2_peek_value_at(interp, 1);
+    if( !top || !next || top->stack_type != RSCACHE_CS2_STACK_INT ||
+        next->stack_type != RSCACHE_CS2_STACK_INT )
+    {
+        cs2_fail(
+            interp,
+            "script %d pc %d: opcode %d base-type selectors are not constant ints",
+            interp->script_id,
+            interp->pc,
+            opcode);
+        return NULL;
+    }
+
+    int selectors[2] = { top->int_value, next->int_value };
+    enum RSCache_CS2_StackType value_stacks[2];
+    int selected[2] = { 0, 0 };
+    for( int i = 0; i < 2; i++ )
+    {
+        if( selectors[i] == -1 )
+            continue;
+        if( selectors[i] == 0 )
+            value_stacks[i] = RSCACHE_CS2_STACK_INT;
+        else if( selectors[i] == 2 )
+            value_stacks[i] = RSCACHE_CS2_STACK_STRING;
+        else if( selectors[i] == 1 )
+            value_stacks[i] = RSCACHE_CS2_STACK_LONG;
+        else
+        {
+            cs2_fail(
+                interp,
+                "script %d pc %d: opcode %d uses unsupported base-type selector %d",
+                interp->script_id,
+                interp->pc,
+                opcode,
+                selectors[i]);
+            return NULL;
+        }
+        selected[i] = 1;
+    }
+
+    int count = 5 + selected[0] + selected[1];
+    struct RSCache_CS2_Expr* args[7];
+    cs2_pop_many(interp, count, args);
+    if( interp->failed )
+        return NULL;
+
+    int at = 0;
+    cs2_assign_element_to_proto(interp, args[at++], RSCACHE_CS2_PROTO_COMPONENT);
+    cs2_assign_element_to_proto(interp, args[at++], RSCACHE_CS2_PROTO_PARAM);
+    if( selected[1] )
+    {
+        if( !RSCache_CS2_TypingFreezeType(
+                RSCache_CS2_TypingsOfElement(cs2_typings(interp), args[at]),
+                value_stacks[1] == RSCACHE_CS2_STACK_STRING
+                    ? RSCACHE_CS2_TYPE_STRING
+                    : (value_stacks[1] == RSCACHE_CS2_STACK_LONG ? RSCACHE_CS2_TYPE_LONG
+                                                                : RSCACHE_CS2_TYPE_INT)) )
+            cs2_fail(interp, "script %d pc %d: opcode %d selected the wrong value stack",
+                     interp->script_id, interp->pc, opcode);
+        at++;
+    }
+    cs2_assign_element_to_proto(interp, args[at++], RSCACHE_CS2_PROTO_PARAM);
+    if( selected[0] )
+    {
+        if( !RSCache_CS2_TypingFreezeType(
+                RSCache_CS2_TypingsOfElement(cs2_typings(interp), args[at]),
+                value_stacks[0] == RSCACHE_CS2_STACK_STRING
+                    ? RSCACHE_CS2_TYPE_STRING
+                    : (value_stacks[0] == RSCACHE_CS2_STACK_LONG ? RSCACHE_CS2_TYPE_LONG
+                                                                : RSCACHE_CS2_TYPE_INT)) )
+            cs2_fail(interp, "script %d pc %d: opcode %d selected the wrong value stack",
+                     interp->script_id, interp->pc, opcode);
+        at++;
+    }
+    cs2_assign_element_to_proto(interp, args[at++], RSCACHE_CS2_PROTO_INT);
+    cs2_assign_element_to_proto(interp, args[at++], RSCACHE_CS2_PROTO_INT);
     if( interp->failed )
         return NULL;
 
@@ -1296,8 +1504,8 @@ cs2_translate_db_find(struct cs2_interp* interp, int opcode)
 {
     struct RSCache_CS2_Arena* arena = cs2_arena(interp);
 
-    bool with_count = opcode == RSCACHE_CS2_OP_DB_FIND_WITH_COUNT ||
-                      opcode == RSCACHE_CS2_OP_DB_FIND_FILTER_WITH_COUNT;
+    bool with_count = opcode == RSCACHE_CS2_OP_DB_FIND ||
+                      opcode == RSCACHE_CS2_OP_DB_FIND_REFINE;
 
     /* Top to bottom: the base-type selector, the search value, the dbcolumn. */
     const struct RSCache_CS2_Value* selector = cs2_peek_value_at(interp, 0);
@@ -1539,7 +1747,8 @@ cs2_translate_proc(struct cs2_interp* interp)
         return NULL;
     }
 
-    int arg_count = callee->int_argument_count + callee->string_argument_count;
+    int arg_count = callee->int_argument_count + callee->string_argument_count +
+                    callee->long_argument_count;
     struct RSCache_CS2_Expr* popped[128];
     if( arg_count < 0 || arg_count > (int)(sizeof(popped) / sizeof(popped[0])) )
     {
@@ -1582,11 +1791,14 @@ cs2_translate_proc(struct cs2_interp* interp)
     }
     int next_int = 0;
     int next_string = 0;
+    int next_long = 0;
     bool assigned = true;
     for( int i = 0; i < from->count; i++ )
     {
         enum RSCache_CS2_StackType bank = from->items[i]->stack_type;
-        int ordinal = bank == RSCACHE_CS2_STACK_STRING ? next_string++ : next_int++;
+        int ordinal = bank == RSCACHE_CS2_STACK_STRING
+                          ? next_string++
+                          : (bank == RSCACHE_CS2_STACK_LONG ? next_long++ : next_int++);
         int target = -1;
         for( int j = 0, seen = 0; j < args_typing->count; j++ )
         {
@@ -1603,7 +1815,8 @@ cs2_translate_proc(struct cs2_interp* interp)
             assigned = false;
     }
     if( !assigned || next_int != callee->int_argument_count ||
-        next_string != callee->string_argument_count )
+        next_string != callee->string_argument_count ||
+        next_long != callee->long_argument_count )
     {
         cs2_fail(
             interp,
@@ -1665,11 +1878,14 @@ cs2_translate(struct cs2_interp* interp)
     case RSCACHE_CS2_CMD_TYPED_POP:
         return cs2_translate_typed_pop(interp, opcode, info);
 
+    case RSCACHE_CS2_CMD_ARRAY_ELEMENT:
+        return cs2_translate_array_element(interp, opcode, info);
+
     case RSCACHE_CS2_CMD_DESCRIPTOR_ARGS:
         return cs2_translate_descriptor_args(interp, opcode);
 
-    case RSCACHE_CS2_CMD_VARIADIC_INT_RESULT:
-        return cs2_translate_variadic_int_result(interp, opcode, info);
+    case RSCACHE_CS2_CMD_FIND_PARAM:
+        return cs2_translate_find_param(interp, opcode, info);
 
     case RSCACHE_CS2_CMD_CLIENTSCRIPT:
         return cs2_translate_clientscript(interp, opcode);
@@ -1737,8 +1953,8 @@ cs2_translate(struct cs2_interp* interp)
                 interp->script_id,
                 interp->pc,
                 i,
-                stack_types[i] == RSCACHE_CS2_STACK_INT ? "int" : "string",
-                interp->return_types[i] == RSCACHE_CS2_STACK_INT ? "int" : "string");
+                RSCache_CS2_StackTypeLiteral(stack_types[i]),
+                RSCache_CS2_StackTypeLiteral(interp->return_types[i]));
             return NULL;
         }
 
@@ -1756,8 +1972,10 @@ cs2_translate(struct cs2_interp* interp)
 
     case RSCACHE_CS2_CMD_BRANCH_COMPARE:
     {
-        struct RSCache_CS2_Expr* right = cs2_pop(interp, RSCACHE_CS2_STACK_INT);
-        struct RSCache_CS2_Expr* left = cs2_pop(interp, RSCACHE_CS2_STACK_INT);
+        /* `extra` names the stack compared: int for 7..10/31/32, long for 68..73. */
+        enum RSCache_CS2_StackType compared = (enum RSCache_CS2_StackType)info->extra;
+        struct RSCache_CS2_Expr* right = cs2_pop(interp, compared);
+        struct RSCache_CS2_Expr* left = cs2_pop(interp, compared);
         RSCache_CS2_TypingCompare(
             RSCache_CS2_TypingsOfElement(cs2_typings(interp), left),
             RSCache_CS2_TypingsOfElement(cs2_typings(interp), right));
@@ -1779,13 +1997,13 @@ cs2_translate(struct cs2_interp* interp)
             return NULL;
         }
         const struct RSCache_CS2_ScriptSwitch* sw = &interp->script->switch_tables[table];
-        int* keys = (int*)malloc((size_t)(sw->case_count > 0 ? sw->case_count : 1) * sizeof(int));
+        int* keys = (int*)RSCACHE_MALLOC((size_t)(sw->case_count > 0 ? sw->case_count : 1) * sizeof(int));
         int* targets =
-            (int*)malloc((size_t)(sw->case_count > 0 ? sw->case_count : 1) * sizeof(int));
+            (int*)RSCACHE_MALLOC((size_t)(sw->case_count > 0 ? sw->case_count : 1) * sizeof(int));
         if( !keys || !targets )
         {
-            free(keys);
-            free(targets);
+            RSCACHE_FREE(keys);
+            RSCACHE_FREE(targets);
             cs2_fail(interp, "script %d pc %d: out of memory reading a switch table",
                      interp->script_id, interp->pc);
             return NULL;
@@ -1798,8 +2016,8 @@ cs2_translate(struct cs2_interp* interp)
         }
         struct RSCache_CS2_Insn* insn =
             RSCache_CS2_InsnSwitch(arena, expression, keys, targets, sw->case_count);
-        free(keys);
-        free(targets);
+        RSCACHE_FREE(keys);
+        RSCACHE_FREE(targets);
         return insn;
     }
 
@@ -1905,8 +2123,8 @@ cs2_translate(struct cs2_interp* interp)
         enum RSCache_CS2_StackType stack_type = declared < 0
                                                     ? RSCACHE_CS2_STACK_INT
                                                     : (enum RSCache_CS2_StackType)declared;
-        /* A proc can read an array its caller defined, leaving no local
-         * DEFINE_ARRAY from which to recover the element bank. When that read
+        /* A proc can read an array whose handle it was passed or handed back,
+         * leaving no local DEFINE_ARRAY from which to recover the element bank. When that read
          * is immediately consumed by method6560, the following literal selector
          * is an equally authoritative declaration of the bank. This is the
          * shape in script 8430: push_array; push 2; cc_setcomponentparam. */
@@ -2003,7 +2221,9 @@ cs2_translate(struct cs2_interp* interp)
                             : NULL;
                     if( callee )
                     {
-                        int total = callee->int_argument_count + callee->string_argument_count;
+                        int total = callee->int_argument_count +
+                                    callee->string_argument_count +
+                                    callee->long_argument_count;
                         if( total <= after )
                         {
                             /* This call consumes only values pushed after the
@@ -2196,7 +2416,7 @@ cs2_add_labels(
 {
     struct RSCache_CS2_Arena* arena = cs2_arena(interp);
 
-    bool* is_target = (bool*)calloc((size_t)count + 1, sizeof(bool));
+    bool* is_target = (bool*)RSCACHE_CALLOC((size_t)count + 1, sizeof(bool));
     if( !is_target )
         return false;
 
@@ -2214,7 +2434,7 @@ cs2_add_labels(
                     "script %d: branch target %d is outside the script",
                     interp->script_id,
                     insn->target_id);
-                free(is_target);
+                RSCACHE_FREE(is_target);
                 return false;
             }
             is_target[insn->target_id] = true;
@@ -2230,7 +2450,7 @@ cs2_add_labels(
                         "script %d: switch target %d is outside the script",
                         interp->script_id,
                         target);
-                    free(is_target);
+                    RSCACHE_FREE(is_target);
                     return false;
                 }
                 is_target[target] = true;
@@ -2241,11 +2461,11 @@ cs2_add_labels(
         }
     }
 
-    struct RSCache_CS2_Insn** labels = (struct RSCache_CS2_Insn**)calloc(
+    struct RSCache_CS2_Insn** labels = (struct RSCache_CS2_Insn**)RSCACHE_CALLOC(
         (size_t)count + 1, sizeof(struct RSCache_CS2_Insn*));
     if( !labels )
     {
-        free(is_target);
+        RSCACHE_FREE(is_target);
         return false;
     }
 
@@ -2281,8 +2501,8 @@ cs2_add_labels(
         }
     }
 
-    free(is_target);
-    free(labels);
+    RSCACHE_FREE(is_target);
+    RSCACHE_FREE(labels);
     return true;
 }
 
@@ -2313,10 +2533,29 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
      * wrong stack in a script that never defined slot 0. */
     for( int i = 0; i < CS2_INTERP_MAX_ARRAYS; i++ )
         interp->array_stack[i] = -1;
+    /* `array_create(type, length, capacity)` stored straight into a string
+     * local declares that slot's element type as `define_array` does: osrs242
+     * builds a string array this way (script 10287) and reads it into a
+     * proc's string argument. */
+    for( int pc = 3; pc + 1 < script->op_count; pc++ )
+    {
+        const struct RSCache_CS2_CommandInfo* info = RSCache_CS2_CommandGet(script->opcodes[pc]);
+        if( !info || strcmp(info->name, "array_create") != 0 ||
+            script->opcodes[pc + 1] != RSCACHE_CS2_OP_POP_STRING_LOCAL ||
+            script->opcodes[pc - 3] != RSCACHE_CS2_OP_PUSH_CONSTANT_INT ||
+            !cs2_is_simple_push(script->opcodes[pc - 2]) ||
+            !cs2_is_simple_push(script->opcodes[pc - 1]) )
+            continue;
+        int slot = script->int_operands[pc + 1];
+        enum RSCache_CS2_Type element_type =
+            RSCache_CS2_TypeOfDesc((uint8_t)script->int_operands[pc - 3]);
+        if( slot >= 0 && slot < CS2_INTERP_MAX_ARRAYS && element_type != RSCACHE_CS2_TYPE_NONE )
+            interp->array_stack[slot] = RSCache_CS2_TypeStackType(element_type);
+    }
     interp->return_type_count = RSCache_CS2_ScriptReturnTypes(
         script, interp->return_types, CS2_INTERP_MAX_STACK_TYPES);
 
-    struct RSCache_CS2_Insn** instructions = (struct RSCache_CS2_Insn**)calloc(
+    struct RSCache_CS2_Insn** instructions = (struct RSCache_CS2_Insn**)RSCACHE_CALLOC(
         (size_t)(script->op_count > 0 ? script->op_count : 1),
         sizeof(struct RSCache_CS2_Insn*));
     if( !instructions )
@@ -2328,7 +2567,7 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
         struct RSCache_CS2_Insn* insn = cs2_translate(interp);
         if( !insn || interp->failed )
         {
-            free(instructions);
+            RSCACHE_FREE(instructions);
             return false;
         }
         instructions[interp->pc] = insn;
@@ -2344,7 +2583,7 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
                 interp->pc,
                 opcode,
                 interp->stack.count);
-            free(instructions);
+            RSCACHE_FREE(instructions);
             return false;
         }
     }
@@ -2369,12 +2608,15 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
     function->original_local_string_count = script->local_string_count;
     function->original_int_argument_count = script->int_argument_count;
     function->original_string_argument_count = script->string_argument_count;
+    function->original_local_long_count = script->local_long_count;
+    function->original_long_argument_count = script->long_argument_count;
 
     /* Trailing unused frame slots and VM array slots have no ordinary source
      * declaration. Mark scripts whose exact trailer therefore needs the
      * lossless metadata comment emitted by cs2_gen. */
     int used_int_locals = script->int_argument_count;
     int used_string_locals = script->string_argument_count;
+    int used_long_locals = script->long_argument_count;
     bool has_array_opcode = false;
     for( int i = 0; i < script->op_count; i++ )
     {
@@ -2388,13 +2630,24 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
                   opcode == RSCACHE_CS2_OP_POP_STRING_LOCAL) &&
                  slot + 1 > used_string_locals )
             used_string_locals = slot + 1;
+        else if( (opcode == RSCACHE_CS2_OP_PUSH_LONG_LOCAL ||
+                  opcode == RSCACHE_CS2_OP_POP_LONG_LOCAL) &&
+                 slot + 1 > used_long_locals )
+            used_long_locals = slot + 1;
         if( opcode == RSCACHE_CS2_OP_DEFINE_ARRAY || opcode == RSCACHE_CS2_OP_PUSH_ARRAY_INT ||
             opcode == RSCACHE_CS2_OP_POP_ARRAY_INT )
+        {
             has_array_opcode = true;
+            /* The array's string local: DEFINE_ARRAY packs it in the high
+             * half, PUSH/POP_ARRAY_INT name it whole. */
+            RSCache_CS2_FunctionMarkArraySlot(
+                function, opcode == RSCACHE_CS2_OP_DEFINE_ARRAY ? slot >> 16 : slot);
+        }
     }
     function->preserve_frame_counts =
         has_array_opcode || used_int_locals != script->local_int_count ||
-        used_string_locals != script->local_string_count;
+        used_string_locals != script->local_string_count ||
+        used_long_locals != script->local_long_count;
 
     function->return_default_values = (int*)RSCache_CS2_ArenaAlloc(
         cs2_arena(interp),
@@ -2406,6 +2659,17 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
         function->return_default_is_int_constant,
         0,
         (size_t)(interp->return_type_count > 0 ? interp->return_type_count : 1) * sizeof(bool));
+    function->return_default_long_values = (int64_t*)RSCache_CS2_ArenaAlloc(
+        cs2_arena(interp),
+        (size_t)(interp->return_type_count > 0 ? interp->return_type_count : 1) *
+            sizeof(int64_t));
+    function->return_default_is_long_constant = (bool*)RSCache_CS2_ArenaAlloc(
+        cs2_arena(interp),
+        (size_t)(interp->return_type_count > 0 ? interp->return_type_count : 1) * sizeof(bool));
+    memset(
+        function->return_default_is_long_constant,
+        0,
+        (size_t)(interp->return_type_count > 0 ? interp->return_type_count : 1) * sizeof(bool));
 
     /* Align the serialized epilogue producers with return slots. This mirrors
      * ScriptReturnTypes' backwards boundary scan, then records literal int
@@ -2415,7 +2679,8 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
     {
         int opcode = script->opcodes[i];
         if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_INT ||
-            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING )
+            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING ||
+            opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
         {
             epilogue_first = i;
             continue;
@@ -2437,6 +2702,12 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
             function->return_default_is_int_constant[return_slot] = true;
             function->return_default_values[return_slot++] = script->int_operands[i];
         }
+        else if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
+        {
+            function->return_default_is_long_constant[return_slot] = true;
+            function->return_default_long_values[return_slot++] =
+                script->long_operands ? script->long_operands[i] : 0;
+        }
         else if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING )
         {
             return_slot++;
@@ -2456,9 +2727,13 @@ cs2_interpret_one(struct cs2_interp* interp, int script_id)
         RSCache_CS2_VecPush(
             &function->arguments,
             RSCache_CS2_VarIntern(interp->fs, RSCACHE_CS2_VAR_STRING, script_id, i));
+    for( int i = 0; i < script->long_argument_count; i++ )
+        RSCache_CS2_VecPush(
+            &function->arguments,
+            RSCache_CS2_VarIntern(interp->fs, RSCACHE_CS2_VAR_LONG, script_id, i));
 
     bool ok = cs2_add_labels(interp, instructions, script->op_count, &function->instructions);
-    free(instructions);
+    RSCACHE_FREE(instructions);
     if( !ok )
         return false;
 

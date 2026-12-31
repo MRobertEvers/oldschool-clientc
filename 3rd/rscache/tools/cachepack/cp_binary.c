@@ -1,4 +1,5 @@
 #include "cachepack.h"
+#include "cp_assets.h"
 #include "tool_posix_compat.h"
 
 #include "archive.h"
@@ -6,6 +7,7 @@
 #include "dat2disk.h"
 #include "reference_table.h"
 
+#include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,23 +21,8 @@
 #endif
 
 /*
- * Binary tables: everything that is not a config.
- *
- * Configs are text because a config is a record with named fields. A model, a
- * sprite, a map square, a compiled script and a sound bank are not, and inventing a
- * text form for each would mean a decoder, an encoder and a fidelity claim per
- * table — a much larger job than this one, and one the library already partly
- * refuses (see EXCEPTIONS.md B10/B11 on the model tail).
- *
- * So these move as **raw container bytes**: the compression byte, the lengths and
- * the payload exactly as the cache stores them, never decompressed. Three things
- * follow, and all three are the reason this is the right shape:
- *
- *  - the round trip is byte-exact by construction, with no encoder to be wrong;
- *  - XTEA-encrypted archives (the map table) pass through untouched, where
- *    decompressing and re-framing would have silently dropped the encryption;
- *  - the bzip2 encoder's known non-identity to Jagex's (EXCEPTIONS.md A1) never
- *    enters the picture.
+ * Raw container bytes: the reference tables a pack rewrites, and the config
+ * groups no CP_Type decodes, carried as the bytes the cache stores.
  *
  * On import the reference table entry is rewritten from the bytes actually stored,
  * so an edited archive is not left behind a stale CRC that the client rejects.
@@ -66,8 +53,8 @@ ensure_dir(const char* path)
  * `RSCache_Dat2DiskArchiveNewLoad` decompresses on the way out, which is what
  * every other caller wants and exactly what this one must not have.
  */
-static uint8_t*
-read_raw_container(
+uint8_t*
+cp_binary_read_raw(
     struct CP_Ctx* ctx,
     int table_id,
     int archive_id,
@@ -101,116 +88,6 @@ read_raw_container(
 
     *out_size = archive.data_size;
     return (uint8_t*)archive.data;
-}
-
-static int
-parse_table_list(
-    const char* csv,
-    int* tables,
-    int max)
-{
-    if( !csv || !*csv )
-        return 0;
-    int count = 0;
-    const char* p = csv;
-    while( *p && count < max )
-    {
-        char* end = NULL;
-        long value = strtol(p, &end, 10);
-        if( end == p )
-            break;
-        tables[count++] = (int)value;
-        if( *end != ',' )
-            break;
-        p = end + 1;
-    }
-    return count;
-}
-
-int
-cp_binary_export(
-    struct CP_Ctx* ctx,
-    const char* tables_csv)
-{
-    char root[1200];
-    snprintf(root, sizeof(root), "%s/binary", ctx->srcdir);
-    if( ensure_dir(ctx->srcdir) != 0 || ensure_dir(root) != 0 )
-    {
-        fprintf(stderr, "cachepack: cannot create %s\n", root);
-        return 0;
-    }
-
-    int tables[64];
-    int table_count = parse_table_list(tables_csv, tables, 64);
-    if( table_count == 0 )
-    {
-        /* Everything the cache actually has, so a plain `--binary` is a full
-         * extraction rather than a list the caller has to know in advance. */
-        for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY && table_count < 64; t++ )
-        {
-            if( ctx->cache.disk->tables[t] )
-                tables[table_count++] = t;
-        }
-    }
-
-    long long total_bytes = 0;
-    int total_archives = 0;
-
-    for( int i = 0; i < table_count; i++ )
-    {
-        int table_id = tables[i];
-        struct RSCache_ReferenceTable* rt =
-            table_id >= 0 && table_id < RSCACHE_DAT2_DISK_TABLE_CAPACITY
-                ? ctx->cache.disk->tables[table_id]
-                : NULL;
-        if( !rt )
-        {
-            fprintf(stderr, "cachepack: table %d is not in this cache\n", table_id);
-            continue;
-        }
-
-        char dir[1300];
-        snprintf(dir, sizeof(dir), "%s/idx%d", root, table_id);
-        if( ensure_dir(dir) != 0 )
-        {
-            fprintf(stderr, "cachepack: cannot create %s\n", dir);
-            return 0;
-        }
-
-        int written = 0;
-        long long bytes = 0;
-        for( int a = 0; a < rt->id_count; a++ )
-        {
-            int archive_id = rt->ids[a];
-            int size = 0;
-            uint8_t* raw = read_raw_container(ctx, table_id, archive_id, &size);
-            if( !raw || size <= 0 )
-            {
-                free(raw);
-                continue;
-            }
-            char path[1500];
-            snprintf(path, sizeof(path), "%s/%d.bin", dir, archive_id);
-            FILE* out = fopen(path, "wb");
-            if( !out )
-            {
-                fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
-                free(raw);
-                return 0;
-            }
-            fwrite(raw, 1, (size_t)size, out);
-            fclose(out);
-            free(raw);
-            written++;
-            bytes += size;
-        }
-        printf("  idx%-3d %6d archives, %lld bytes\n", table_id, written, bytes);
-        total_archives += written;
-        total_bytes += bytes;
-    }
-
-    printf("Exported %d archives, %lld bytes into %s\n", total_archives, total_bytes, root);
-    return 1;
 }
 
 static uint32_t
@@ -298,7 +175,7 @@ container_split(
  * sizes present. Keeping the two identical is what makes a from-scratch cache
  * one cache rather than two halves written by different rules.
  */
-static struct RSCache_ReferenceTable*
+struct RSCache_ReferenceTable*
 cp_reference_ensure(struct CP_Ctx* ctx, int table_id)
 {
     struct RSCache_ReferenceTable* rt;
@@ -308,11 +185,14 @@ cp_reference_ensure(struct CP_Ctx* ctx, int table_id)
 
     rt = ctx->cache.disk->tables[table_id];
     if( rt )
+    {
+        /* Every caller grows or rewrites it: the expanded form. */
+        RSCache_ReferenceTableEdit(rt);
         return rt;
+    }
 
     rt = calloc(1, sizeof(*rt));
-    if( !rt )
-        return NULL;
+    assert(rt);
     rt->format = 7;
     rt->version = 1;
     rt->flags = RSCACHE_REFTABLE_FLAG_SIZES;
@@ -327,7 +207,7 @@ cp_reference_ensure(struct CP_Ctx* ctx, int table_id)
  * sprite with
  *
  *     name_hash = RSCache_ArchiveNameHashDat2(name);
- *     for( i ... ) if( table->archives[i].identifier == name_hash ) ...
+ *     for( i ... ) if( RSCache_ReferenceTableIdentifier(table, i) == name_hash ) ...
  *
  * so an archive whose `identifier` is 0 is unreachable by name however
  * correctly its bytes were written. Packing onto a base cache hides this
@@ -351,19 +231,40 @@ cp_reference_set_name(
     struct RSCache_ReferenceTable* rt;
     int identifier;
 
-    if( !name || !*name )
+    assert(name);
+    if( !*name )
         return 1;
 
     rt = cp_reference_ensure(ctx, table_id);
     if( !rt )
         return 0;
-    if( archive_id < 0 || archive_id >= rt->archive_count || rt->archives[archive_id].index < 0 )
+    if( archive_id < 0 || archive_id >= rt->archive_count || !RSCache_ReferenceTableHasArchive(rt, archive_id) )
         return 1; /* nothing was written for this id; nothing to name */
 
     identifier = RSCache_ArchiveNameHashDat2((char*)name);
-    if( rt->archives[archive_id].identifier != identifier )
+    return cp_reference_set_identifier(ctx, table_id, archive_id, identifier, out_dirty);
+}
+
+int
+cp_reference_set_identifier(
+    struct CP_Ctx* ctx,
+    int table_id,
+    int archive_id,
+    int identifier,
+    int* out_dirty)
+{
+    struct RSCache_ReferenceTable* rt;
+
+    rt = cp_reference_ensure(ctx, table_id);
+    if( !rt )
+        return 0;
+    if( archive_id < 0 || archive_id >= rt->archive_count ||
+        !RSCache_ReferenceTableHasArchive(rt, archive_id) )
+        return 1; /* nothing was written for this id; nothing to name */
+
+    if( RSCache_ReferenceTableIdentifier(rt, archive_id) != identifier )
     {
-        rt->archives[archive_id].identifier = identifier;
+        RSCache_ReferenceTableSetIdentifier(rt, archive_id, identifier);
         if( out_dirty )
             *out_dirty = 1;
     }
@@ -394,7 +295,7 @@ cp_reference_sync(
      * belonging to some other archive.
      */
     struct RSCache_ReferenceTableArchive* archive = NULL;
-    if( archive_id >= 0 && archive_id < rt->archive_count && rt->archives[archive_id].index >= 0 )
+    if( archive_id >= 0 && archive_id < rt->archive_count && RSCache_ReferenceTableHasArchive(rt, archive_id) )
         archive = &rt->archives[archive_id];
     if( !archive )
     {
@@ -440,9 +341,13 @@ cp_reference_sync(
 
             memset(rt->archives + rt->archive_count, 0,
                    (size_t)(next - rt->archive_count) * sizeof(*rt->archives));
-            for( int i = rt->archive_count; i < next; i++ )
-                rt->archives[i].index = -1;
+            /* Count first: SetHasArchive sizes the present bitmap against
+             * archive_count and asserts the id is under it, so clearing the
+             * gap bits with the old count aborts on the first grown id. */
+            int first_gap = rt->archive_count;
             rt->archive_count = next;
+            for( int i = first_gap; i < next; i++ )
+                RSCache_ReferenceTableSetHasArchive(rt, i, false);
         }
 
         if( rt->id_count + 1 > rt->id_capacity )
@@ -474,9 +379,41 @@ cp_reference_sync(
 
         archive = &rt->archives[archive_id];
         memset(archive, 0, sizeof(*archive));
-        archive->index = archive_id;
+        RSCache_ReferenceTableSetHasArchive(rt, archive_id, true);
+
+        /*
+         * A minted entry defaults to the single member, file 0.
+         *
+         * Every archive in every measured cache lists at least one child, and
+         * `FileListNewFromDecode` takes its count from this list — the client
+         * passes it straight through, so a childless entry makes the payload
+         * unparseable however correctly its bytes were written. The from-scratch
+         * boot symptom was "Failed to convert dat2 font 494": metrics and glyphs
+         * both byte-exact, child count zero. Single-file-per-archive tables
+         * (models, scripts, fonts, songs — 12 of osrs239's 23) are exactly
+         * `{0}`, and a caller that knows better states `file_ids` and the
+         * children_differ block below replaces this.
+         *
+         * Minted entries only: an entry inherited from --base keeps its real
+         * list, which a default must never overwrite. Unconditional at the
+         * mint, because the children_differ block below replaces it whenever
+         * the caller states real ids — and a caller that states a *count* with
+         * no ids (font_read returns file_count 1 and leaves the ids NULL)
+         * must land on {0}, not on nothing.
+         */
+        {
+            archive->children.files = malloc(sizeof(*archive->children.files));
+            assert(archive->children.files);
+            archive->children.files[0].id = 0;
+            archive->children.name_hashes = NULL;
+            archive->children.count = 1;
+        }
+
         *out_dirty = 1;
-        cp_warn(ctx, &ctx->warn_reference_added,
+        /* Building on an empty stand-in (`pack --revconfig --exact`) every
+         * entry is new: that is the point, not news. */
+        if( !ctx->rev_empty_base[0] )
+            cp_warn(ctx, &ctx->warn_reference_added,
                 "idx%d archive %d added to the reference table", table_id, archive_id);
     }
 
@@ -500,40 +437,88 @@ cp_reference_sync(
     {
         children_differ = archive->children.count != file_count;
         for( int i = 0; !children_differ && i < file_count; i++ )
-            children_differ = archive->children.files[i].id != file_ids[i];
+            children_differ = RSCache_ReferenceTableChildId(rt, archive_id, i) != file_ids[i];
     }
     if( archive->crc == crc && !children_differ )
         return 1;
 
     if( children_differ )
     {
-        struct RSCache_ReferenceTableArchiveFile* grown = realloc(
-            archive->children.files, (size_t)file_count * sizeof(*grown));
-        if( !grown )
-            return 0;
-        /* The name hash is the client's `getArchive(name)` key. A file the tree
-         * did not previously hold has no name to hash, so it gets -1 — which is
-         * what the decoder reads for "unnamed" and what every id-addressed table
-         * already carries. */
-        for( int i = 0; i < file_count; i++ )
+        struct RSCache_ReferenceTableArchiveFile* grown;
+        int* grown_hashes = NULL;
+        int old_count = archive->children.count;
+        bool pooled = RSCache_ReferenceTableChildrenPooled(rt, archive->children.files);
+
+        /* The name hash is the client's `getArchive(name)` key, so the hashes of
+         * files the tree kept have to survive the regrow. They sit in an array
+         * parallel to the ids now, present only on a table with identifiers. A
+         * file the tree did not previously hold has no name to hash, so it gets
+         * -1 — what the decoder reads for "unnamed" and what every id-addressed
+         * table already carries. */
+        if( (rt->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) != 0 )
         {
-            grown[i].id = file_ids[i];
-            grown[i].name_hash = i < archive->children.count ? archive->children.files[i].name_hash
-                                                             : -1;
+            const int* old_hashes = archive->children.name_hashes;
+
+            grown_hashes = malloc((size_t)file_count * sizeof(int));
+            if( !grown_hashes )
+                return 0;
+            for( int i = 0; i < file_count; i++ )
+                grown_hashes[i] = (old_hashes && i < old_count) ? old_hashes[i] : -1;
         }
+
+        if( pooled )
+        {
+            /* A decoded archive's children are a slice of the table's pool and
+             * cannot be realloc'd; replace with an owned array and abandon the
+             * slice. */
+            grown = malloc((size_t)file_count * sizeof(*grown));
+            if( !grown )
+            {
+                free(grown_hashes);
+                return 0;
+            }
+        }
+        else
+        {
+            grown = realloc(archive->children.files, (size_t)file_count * sizeof(*grown));
+            if( !grown )
+            {
+                free(grown_hashes);
+                return 0;
+            }
+            /* Read above into grown_hashes, so it is safe to drop now -- unless
+             * it is a slice of the table's pool, which an identity run's is
+             * even though its ids never were. */
+            if( !RSCache_ReferenceTableChildNameHashesPooled(
+                    rt, archive->children.name_hashes) )
+                free(archive->children.name_hashes);
+        }
+        for( int i = 0; i < file_count; i++ )
+            grown[i].id = file_ids[i];
         archive->children.files = grown;
+        archive->children.name_hashes = grown_hashes;
         archive->children.count = file_count;
     }
 
     archive->crc = crc;
     if( rt->flags & RSCACHE_REFTABLE_FLAG_SIZES )
     {
-        archive->compressed = body;
-        if( uncompressed > 0 )
-            archive->uncompressed = uncompressed;
+        /* A zero uncompressed length means the container did not carry one;
+         * keep whatever the table already had rather than clearing it. */
+        RSCache_ReferenceTableSetSizes(
+            rt,
+            archive_id,
+            body,
+            uncompressed > 0 ? uncompressed
+                             : RSCache_ReferenceTableUncompressed(rt, archive_id));
     }
     if( rt->flags & RSCACHE_REFTABLE_FLAG_WHIRLPOOL )
-        RSCache_Whirlpool(container, (uint32_t)body, archive->whirlpool);
+    {
+        RSCache_Whirlpool(
+            container,
+            (uint32_t)body,
+            RSCache_ReferenceTableWhirlpoolSlot(rt, archive_id));
+    }
 
     /*
      * Take the version from the archive's own trailer rather than incrementing.
@@ -599,85 +584,364 @@ cp_reference_write(
     return rc == 0;
 }
 
+/* ---- raw config groups --------------------------------------------------- */
+
+/*
+ * The config groups no CP_Type decodes.
+ *
+ * A group with a decoder is text (its type's record files, the ones the world's
+ * `<type>.packsources` names; the cache's own is the dump's `all.<type>`); a group without one has
+ * no text form to take, and the tree used to hold nothing for it at all — so a
+ * pack with no --base simply did not write it, and the packed cache's idx2 was
+ * 20 groups where the original's was 41. The missing 21 are each a few hundred
+ * bytes of near-empty records, but "small" is not "absent": the client can ask
+ * for any group its revision ships.
+ *
+ * They ride as raw container bytes under the same two rules as everything else
+ * in the tree: the payload is a file in the table's own folder
+ * (`configs/<name>.bin`), and the id lives in the index — `pack/<rev>/2_configs.pack`,
+ * the same file that names the decoded groups. A group that gains a decoder
+ * later simply stops being unclaimed: the type's text form takes over and the
+ * `.bin` becomes an orphan to delete, with no migration step.
+ */
+
+/** Is idx2 archive `archive_id` claimed by a config type's decoder? */
+static int
+raw_group_claimed(
+    struct CP_Ctx* ctx,
+    int config_table,
+    int archive_id)
+{
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        struct RSCache_RecordAddress addr =
+            RSCache_RecordAddressFor(&ctx->profile, cp_type(t)->rs_type);
+        if( addr.group_shift != 0 )
+            continue;
+        if( RSCache_Dat2DiskTableId(ctx->cache.disk, addr.table) != config_table )
+            continue;
+        if( addr.group == archive_id )
+            return 1;
+    }
+    return 0;
+}
+
 int
-cp_binary_import(
+cp_raw_groups_export(struct CP_Ctx* ctx)
+{
+    assert(ctx);
+    assert(ctx->cache_open);
+
+    int config_table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CONFIGS);
+    if( config_table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+        return 1;
+    struct RSCache_ReferenceTable* rt = ctx->cache.disk->tables[config_table];
+    if( !rt )
+        return 1;
+
+    char pack_path[1300];
+    {
+        char pack_dir[1200];
+        cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+        snprintf(pack_path, sizeof(pack_path), "%s/2_configs.pack", pack_dir);
+    }
+    struct LC_Pack index;
+    if( !lc_pack_load(&index, pack_path, "configs", 1) )
+    {
+        fprintf(stderr, "cachepack: failed to read %s\n", pack_path);
+        return 0;
+    }
+
+    /* The folder this unpack writes its world's raw groups into,
+     * configs/<world>/; each line names its file there (`file("<world>/
+     * config_2")`) and each member list is stated in the world's revconfig,
+     * so a pack reads both from the lists and finds no folder by a name. */
+    char dir[1300];
+    const char* folder;
+    char top[1300];
+    snprintf(top, sizeof(top), "%s/configs", ctx->srcdir);
+    cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "configs");
+    folder = strrchr(dir, '/');
+    assert(folder);
+    folder++;
+    if( ensure_dir(ctx->srcdir) != 0 || ensure_dir(top) != 0 || ensure_dir(dir) != 0 )
+    {
+        fprintf(stderr, "cachepack: cannot create %s\n", dir);
+        lc_pack_free(&index);
+        return 0;
+    }
+
+    int written = 0;
+    for( int a = 0; a < rt->id_count; a++ )
+    {
+        int archive_id = rt->ids[a];
+        if( raw_group_claimed(ctx, config_table, archive_id) )
+            continue;
+
+        /* A name someone gave the group survives; only an unnamed one gets
+         * filler. `config_`, not `configs_`: the sparse save elides
+         * `<type>_<id>` filler and these lines are the file's whole point. */
+        const char* name =
+            lc_pack_name(&index, archive_id);
+        char filler[32];
+        if( !name )
+        {
+            snprintf(filler, sizeof(filler), "config_%d", archive_id);
+            if( !lc_pack_set(&index, archive_id, filler) )
+            {
+                lc_pack_free(&index);
+                return 0;
+            }
+            name = lc_pack_name(&index, archive_id);
+        }
+        {
+            char file[200];
+
+            snprintf(file, sizeof(file), "%s/%s", folder, name);
+            if( !lc_pack_set_file(&index, archive_id, file) )
+            {
+                lc_pack_free(&index);
+                return 0;
+            }
+        }
+
+        int size = 0;
+        uint8_t* raw = cp_binary_read_raw(ctx, config_table, archive_id, &size);
+        if( !raw || size <= 0 )
+        {
+            free(raw);
+            fprintf(stderr, "cachepack: idx%d group %d is indexed but unreadable\n",
+                    config_table, archive_id);
+            lc_pack_free(&index);
+            return 0;
+        }
+        char path[1600];
+        snprintf(path, sizeof(path), "%s/%s.bin", dir, name);
+        FILE* out = fopen(path, "wb");
+        if( !out || fwrite(raw, 1, (size_t)size, out) != (size_t)size )
+        {
+            if( out )
+                fclose(out);
+            free(raw);
+            fprintf(stderr, "cachepack: cannot write %s\n", path);
+            lc_pack_free(&index);
+            return 0;
+        }
+        fclose(out);
+        free(raw);
+
+        /*
+         * The member ids, beside the bytes. A multi-file payload cannot be
+         * parsed without its child count, and the ids live only in the
+         * reference table — a raw import onto a from-scratch cache has no
+         * entry to inherit them from, which is the exact gap
+         * `<base>.memberpack` exists to state (see cp_assets_import).
+         */
+        if( RSCache_ReferenceTableHasArchive(rt, archive_id) &&
+            RSCache_ReferenceTableChildCount(rt, archive_id) > 0 )
+        {
+            struct LC_Pack members;
+            char stem[1600];
+
+            snprintf(stem, sizeof(stem), "%s/%s", dir, name);
+            memset(&members, 0, sizeof(members));
+            snprintf(members.type, sizeof(members.type), "record");
+            for( int c = 0; c < RSCache_ReferenceTableChildCount(rt, archive_id); c++ )
+            {
+                int file_id = RSCache_ReferenceTableChildId(rt, archive_id, c);
+                char filler[32];
+                snprintf(filler, sizeof(filler), "record_%d", file_id);
+                if( !lc_pack_set(&members, file_id, filler) )
+                {
+                    lc_pack_free(&members);
+                    lc_pack_free(&index);
+                    return 0;
+                }
+            }
+            int saved = cp_member_pack_save(&members, stem, "memberpack");
+            lc_pack_free(&members);
+            if( !saved )
+            {
+                lc_pack_free(&index);
+                return 0;
+            }
+            {
+                char key[200];
+                char at[400];
+
+                snprintf(key, sizeof(key), "%s.memberpack", name);
+                snprintf(at, sizeof(at), "../../configs/%s/%s.memberpack", folder, name);
+                cp_unpack_state_at(ctx, key, at);
+            }
+        }
+        written++;
+    }
+
+    int ok = lc_pack_save(&index, pack_path);
+    lc_pack_free(&index);
+    if( !ok )
+    {
+        fprintf(stderr, "cachepack: failed to write %s\n", pack_path);
+        return 0;
+    }
+    if( written )
+        printf("  configs        %6d undecoded group(s) as raw bytes\n", written);
+    return 1;
+}
+
+int
+cp_raw_groups_import(
     struct CP_Ctx* ctx,
     const char* out_cache_dir)
 {
-    char root[1200];
-    snprintf(root, sizeof(root), "%s/binary", ctx->srcdir);
-    struct stat st;
-    if( stat(root, &st) != 0 || !S_ISDIR(st.st_mode) )
-    {
-        printf("No binary/ directory in the source tree; nothing to import.\n");
+    assert(ctx);
+    assert(ctx->cache_open);
+
+    int config_table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CONFIGS);
+    if( config_table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
         return 1;
+
+    char pack_path[1300];
+    {
+        char pack_dir[1200];
+        cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+        snprintf(pack_path, sizeof(pack_path), "%s/2_configs.pack", pack_dir);
+    }
+    struct LC_Pack index;
+    if( !lc_pack_load(&index, pack_path, "configs", 1) )
+    {
+        fprintf(stderr, "cachepack: failed to read %s\n", pack_path);
+        return 0;
     }
 
-    int total = 0;
-    for( int table_id = 0; table_id < RSCACHE_DAT2_DISK_TABLE_CAPACITY; table_id++ )
+    int written = 0;
+    int missing = 0;
+    int dirty = 0;
+    assert(ctx->statements_stated);
+    LC_PACK_FOR_EACH(&index, archive_id)
     {
-        char dir[1300];
-        snprintf(dir, sizeof(dir), "%s/idx%d", root, table_id);
-        if( stat(dir, &st) != 0 || !S_ISDIR(st.st_mode) )
+        const char* name = lc_pack_name(&index, archive_id);
+        if( !name )
             continue;
+        if( raw_group_claimed(ctx, config_table, archive_id) )
+            continue; /* the type's own encoder owns this group */
 
-        int written = 0;
-        int dirty = 0;
-        struct RSCache_ReferenceTable* rt = ctx->cache.disk->tables[table_id];
-        int limit = rt ? rt->id_count : 0;
-
-        /*
-         * Walk the reference table's own id list rather than the directory, so an
-         * archive id the table does not know about is reported instead of being
-         * written where nothing will look for it.
-         */
-        for( int a = 0; a < limit; a++ )
+        /* The line names its file under configs/ (`file("osrs243/config_18")`)
+         * and the revconfig states its member list: no folder is searched. */
+        const char* file = lc_pack_file(&index, archive_id);
+        if( !file )
         {
-            int archive_id = rt->ids[a];
-            char path[1500];
-            snprintf(path, sizeof(path), "%s/%d.bin", dir, archive_id);
-            FILE* in = fopen(path, "rb");
-            if( !in )
-                continue;
-            fseek(in, 0, SEEK_END);
-            long size = ftell(in);
-            fseek(in, 0, SEEK_SET);
-            if( size <= 0 )
-            {
-                fclose(in);
-                continue;
-            }
-            uint8_t* data = malloc((size_t)size);
-            if( !data || fread(data, 1, (size_t)size, in) != (size_t)size )
-            {
-                free(data);
-                fclose(in);
-                fprintf(stderr, "cachepack: failed to read %s\n", path);
-                return 0;
-            }
+            fprintf(stderr,
+                    "cachepack: %s: raw config group %d (%s) names no file: write it "
+                    "`%d = %s file(\"<folder>/%s\")` (configs/<folder>/%s.bin)\n",
+                    pack_path, archive_id, name, archive_id, name, name, name);
+            missing++;
+            continue;
+        }
+        char path[1600];
+        char stem[1600];
+        snprintf(stem, sizeof(stem), "%s/configs/%s", ctx->srcdir, file);
+        snprintf(path, sizeof(path), "%s.bin", stem);
+        FILE* in = fopen(path, "rb");
+        if( !in )
+        {
+            /* The same sentence the asset import speaks, so the check-only bar
+             * greps one pattern for both. */
+            fprintf(stderr,
+                    "cachepack: configs/%s is indexed and in the cache, but no file is on "
+                    "disk\n",
+                    file);
+            missing++;
+            continue;
+        }
+        fseek(in, 0, SEEK_END);
+        long size = ftell(in);
+        fseek(in, 0, SEEK_SET);
+        uint8_t* data = size > 0 ? malloc((size_t)size) : NULL;
+        if( !data || fread(data, 1, (size_t)size, in) != (size_t)size )
+        {
+            free(data);
             fclose(in);
+            fprintf(stderr, "cachepack: failed to read %s\n", path);
+            lc_pack_free(&index);
+            return 0;
+        }
+        fclose(in);
 
-            if( RSCache_Dat2DiskWriteArchive(out_cache_dir, table_id, archive_id, data,
+        if( out_cache_dir )
+        {
+            if( RSCache_Dat2DiskWriteArchive(out_cache_dir, config_table, archive_id, data,
                                              (int)size) != 0 )
             {
                 free(data);
-                fprintf(stderr, "cachepack: failed to write idx%d archive %d\n", table_id,
+                fprintf(stderr, "cachepack: failed to write idx%d group %d\n", config_table,
                         archive_id);
+                lc_pack_free(&index);
                 return 0;
             }
-            cp_reference_sync(ctx, table_id, archive_id, data, (int)size, NULL, 0, &dirty);
-            free(data);
-            written++;
+
+            /* The member ids ride in the `<file>.memberpack` the revconfig
+             * states; without them a from-scratch reference table holds a
+             * childless entry and the multi-file payload can never be parsed
+             * again. */
+            int* file_ids = NULL;
+            int file_count = 0;
+            {
+                struct LC_Pack members;
+                const char* base = strrchr(file, '/');
+                char key[200];
+                char members_path[1100];
+
+                snprintf(key, sizeof(key), "%s.memberpack", base ? base + 1 : file);
+                cp_state_path(ctx, key, members_path, sizeof(members_path));
+                memset(&members, 0, sizeof(members));
+                if( members_path[0] )
+                {
+                    size_t length = strlen(members_path);
+                    size_t suffix = strlen(".memberpack");
+
+                    if( length <= suffix ||
+                        strcmp(members_path + length - suffix, ".memberpack") != 0 )
+                    {
+                        fprintf(stderr, "cachepack: [statements] %s names %s, not a .memberpack "
+                                        "file\n",
+                                key, members_path);
+                        free(data);
+                        lc_pack_free(&index);
+                        return 0;
+                    }
+                    members_path[length - suffix] = '\0';
+                    cp_member_pack_load(&members, members_path, "memberpack", "record");
+                }
+                if( members.max > 0 )
+                {
+                    file_ids = malloc((size_t)members.count * sizeof(int));
+                    if( !file_ids )
+                    {
+                        lc_pack_free(&members);
+                        free(data);
+                        lc_pack_free(&index);
+                        return 0;
+                    }
+                    LC_PACK_FOR_EACH(&members, member)
+                        if( lc_pack_name(&members, member) )
+                            file_ids[file_count++] = member;
+                }
+                lc_pack_free(&members);
+            }
+            cp_reference_sync(ctx, config_table, archive_id, data, (int)size, file_ids,
+                              file_count, &dirty);
+            free(file_ids);
         }
-
-        if( dirty && !cp_reference_write(ctx, out_cache_dir, table_id) )
-            return 0;
-        if( written )
-            printf("  idx%-3d %6d archives%s\n", table_id, written,
-                   dirty ? " (reference table updated)" : "");
-        total += written;
+        free(data);
+        written++;
     }
+    lc_pack_free(&index);
 
-    printf("Imported %d binary archives.\n", total);
-    return 1;
+    if( dirty && !cp_reference_write(ctx, out_cache_dir, config_table) )
+        return 0;
+    if( written || missing )
+        printf("%s %d raw config group(s), %d indexed but missing.\n",
+               out_cache_dir ? "Imported" : "Checked", written, missing);
+    return missing == 0;
 }

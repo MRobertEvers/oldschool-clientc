@@ -1,0 +1,4 @@
+folder	why
+quests/quest_graveyard	The graveyard_* family (Fremennik echoes, feast, warband, skeleton guards) is one self-contained quest cast of about 33 records.
+bosses/boss_hueycoatl	The Hueycoatl boss: huey_* lobby npcs, workers and rubble (12 records).
+quests/quest_ruffsituation	A Ruff Situation quest: greyhound, husky and labrador dog and puppy npcs (22 records) share the dogq dog system.

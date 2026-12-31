@@ -1,24 +1,30 @@
+#include "telemetry/telemetry.h"
 #include "audio/torirs_mixer.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 bool
 ToriRS_AudioTraceEnabled(void)
 {
     static int enabled = -1;
     if( enabled < 0 )
-        enabled = (getenv("TORIRS_AUDIO_TRACE") || getenv("TORIRS_AUDIO_DEBUG")) ? 1 : 0;
+        enabled = (ToriTelemetry_DebugEnv("TORIRS_AUDIO_TRACE") || ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG")) ? 1 : 0;
     return enabled != 0;
 }
 
+/* TORIRS_REPORT, not TORIRS_LOG: the trace is asked for at run time
+ * (TORIRS_AUDIO_TRACE), and an effect's path from the queue to the mixer is
+ * wanted most in the optimized web build, where narration is compiled out. */
 #define MIXER_TRACE(...)                                                                           \
     do                                                                                             \
     {                                                                                              \
         if( ToriRS_AudioTraceEnabled() )                                                           \
-            fprintf(stderr, __VA_ARGS__);                                                          \
+            TORIRS_REPORT(__VA_ARGS__);                                                       \
     } while( 0 )
 
 void
@@ -47,7 +53,7 @@ free_asset_slot(struct ToriRS_MixerAsset* asset)
      * the memset so a release that reloads the slot is not undone. */
     struct ToriRS_AudioSource source = asset->source;
 
-    free(asset->samples);
+    ToriMem_Free(ToriMem_Audio(), asset->samples);
     memset(asset, 0, sizeof(*asset));
     asset->asset_id = -1;
     if( source.release )
@@ -57,7 +63,7 @@ free_asset_slot(struct ToriRS_MixerAsset* asset)
 static void
 free_stream_slot(struct ToriRS_MixerStream* stream)
 {
-    free(stream->ring);
+    ToriMem_Free(ToriMem_Audio(), stream->ring);
     memset(stream, 0, sizeof(*stream));
     stream->stream_id = -1;
 }
@@ -71,10 +77,10 @@ ToriRS_Mixer_Free(struct ToriRS_Mixer* mixer)
         free_asset_slot(&mixer->assets[i]);
     for( int i = 0; i < TORIRS_MIXER_MAX_STREAMS; i++ )
         free_stream_slot(&mixer->streams[i]);
-    free(mixer->accumulator);
+    ToriMem_Free(ToriMem_Audio(), mixer->accumulator);
     mixer->accumulator = NULL;
     mixer->accumulator_frames = 0;
-    free(mixer->source_scratch);
+    ToriMem_Free(ToriMem_Audio(), mixer->source_scratch);
     mixer->source_scratch = NULL;
     mixer->source_scratch_frames = 0;
     for( int i = 0; i < TORIRS_MIXER_MAX_VOICES; i++ )
@@ -143,26 +149,43 @@ stop_voices_on_asset(
     }
 }
 
+/**
+ * `staged`, when non-NULL, is a copy the caller already made -- and owns until
+ * this takes it. That is how a backend with a device thread keeps the memcpy
+ * out of its locked region; see ToriRS_Mixer_Stage.
+ */
 static void
 asset_load(
     struct ToriRS_Mixer* mixer,
-    const struct ToriRS_AudioCommand* command)
+    const struct ToriRS_AudioCommand* command,
+    int16_t* staged)
 {
     struct ToriRS_MixerAsset* slot;
-    int16_t* copy = NULL;
+    int16_t* copy = staged;
     bool generator = command->source.render != NULL;
 
     if( command->asset_id < 0 )
+    {
+        ToriMem_Free(ToriMem_Audio(), staged);
         return;
+    }
     if( !generator && (!command->pcm || command->sample_count <= 0) )
+    {
+        ToriMem_Free(ToriMem_Audio(), staged);
         return;
+    }
 
     /* A generator carries no samples: the mixer pulls them a block at a time,
      * which is the only way a multi-megabyte track can be an asset. */
-    if( !generator )
+    if( generator )
     {
-        copy = malloc((size_t)command->sample_count * sizeof(int16_t));
-        assert(copy);
+        /* A staged copy for a generator is a caller bug, not a leak to hide. */
+        assert(!staged);
+        copy = NULL;
+    }
+    else if( !copy )
+    {
+        copy = ToriMem_Alloc(ToriMem_Audio(), (size_t)command->sample_count * sizeof(int16_t));
         memcpy(copy, command->pcm, (size_t)command->sample_count * sizeof(int16_t));
     }
 
@@ -174,7 +197,7 @@ asset_load(
         stop_voices_on_asset(mixer, command->asset_id);
         if( slot->source.release )
             slot->source.release(slot->source.ctx);
-        free(slot->samples);
+        ToriMem_Free(ToriMem_Audio(), slot->samples);
     }
     else
     {
@@ -188,7 +211,7 @@ asset_load(
         }
         if( !slot )
         {
-            free(copy);
+            ToriMem_Free(ToriMem_Audio(), copy);
             MIXER_TRACE("audio: asset table full, dropping asset %d\n", command->asset_id);
             return;
         }
@@ -397,9 +420,10 @@ fade_frames(
 }
 
 void
-ToriRS_Mixer_Apply(
+ToriRS_Mixer_ApplyStaged(
     struct ToriRS_Mixer* mixer,
-    const struct ToriRS_AudioCommand* command)
+    const struct ToriRS_AudioCommand* command,
+    int16_t* staged)
 {
     assert(mixer);
     assert(command);
@@ -407,7 +431,8 @@ ToriRS_Mixer_Apply(
     switch( command->kind )
     {
     case TORIRS_AUDIO_CMD_ASSET_LOAD:
-        asset_load(mixer, command);
+        asset_load(mixer, command, staged);
+        staged = NULL;
         break;
     case TORIRS_AUDIO_CMD_ASSET_UNLOAD:
         asset_unload(mixer, command->asset_id);
@@ -467,15 +492,10 @@ ToriRS_Mixer_Apply(
         }
         if( !stream )
             break;
-        free(stream->ring);
+        ToriMem_Free(ToriMem_Audio(), stream->ring);
         memset(stream, 0, sizeof(*stream));
-        stream->ring =
-            calloc((size_t)TORIRS_MIXER_STREAM_FRAMES * (size_t)channels, sizeof(int16_t));
-        if( !stream->ring )
-        {
-            stream->stream_id = -1;
-            break;
-        }
+        stream->ring = ToriMem_Calloc(
+            ToriMem_Audio(), (size_t)TORIRS_MIXER_STREAM_FRAMES * (size_t)channels, sizeof(int16_t));
         stream->stream_id = command->stream_id;
         stream->channels = channels;
         stream->sample_rate =
@@ -580,10 +600,51 @@ ToriRS_Mixer_Apply(
         MIXER_TRACE("audio: stop all\n");
         break;
 
+    case TORIRS_AUDIO_CMD_OUTPUT_CHANNELS:
+        assert(command->channels == 1 || command->channels == 2);
+        mixer->mono = command->channels == 1;
+        MIXER_TRACE("audio: output %s\n", mixer->mono ? "mono" : "stereo");
+        break;
+
     case TORIRS_AUDIO_CMD_NONE:
     default:
         break;
     }
+}
+
+void
+ToriRS_Mixer_Apply(
+    struct ToriRS_Mixer* mixer,
+    const struct ToriRS_AudioCommand* command)
+{
+    ToriRS_Mixer_ApplyStaged(mixer, command, NULL);
+}
+
+void
+ToriRS_Mixer_Stage(
+    const struct ToriRS_AudioCommand* command,
+    struct ToriRS_MixerStaged* staged)
+{
+    assert(command);
+    assert(staged);
+    staged->pcm = NULL;
+    /* Only ASSET_LOAD borrows a buffer, and only when it is not a generator --
+     * a generator is pulled, so there is nothing to copy. */
+    if( command->kind != TORIRS_AUDIO_CMD_ASSET_LOAD || command->source.render )
+        return;
+    if( !command->pcm || command->sample_count <= 0 )
+        return;
+    staged->pcm = ToriMem_Alloc(ToriMem_Audio(), (size_t)command->sample_count * sizeof(int16_t));
+    memcpy(staged->pcm, command->pcm, (size_t)command->sample_count * sizeof(int16_t));
+}
+
+void
+ToriRS_Mixer_StageFree(struct ToriRS_MixerStaged* staged)
+{
+    if( !staged )
+        return;
+    ToriMem_Free(ToriMem_Audio(), staged->pcm);
+    staged->pcm = NULL;
 }
 
 void
@@ -599,6 +660,30 @@ ToriRS_Mixer_ApplyAll(
 }
 
 static bool
+ensure_accumulator(struct ToriRS_Mixer* mixer, int frames);
+static bool
+ensure_source_scratch(struct ToriRS_Mixer* mixer, int frames);
+
+void
+ToriRS_Mixer_Reserve(
+    struct ToriRS_Mixer* mixer,
+    int frames)
+{
+    assert(mixer);
+    if( frames <= 0 )
+        return;
+    /*
+     * Grow both scratch buffers now, on whatever thread Init runs on, so that
+     * Render never reaches a realloc on a device thread. The accumulator is
+     * needed by every render; the source scratch only by a generator, which is
+     * why warming with a render alone never sized it and the first song used
+     * to malloc inside the audio callback.
+     */
+    ensure_accumulator(mixer, frames);
+    ensure_source_scratch(mixer, frames);
+}
+
+static bool
 ensure_accumulator(
     struct ToriRS_Mixer* mixer,
     int frames)
@@ -607,8 +692,7 @@ ensure_accumulator(
 
     if( mixer->accumulator_frames >= frames )
         return true;
-    grown = realloc(mixer->accumulator, (size_t)frames * 2 * sizeof(int32_t));
-    assert(grown);
+    grown = ToriMem_Realloc(ToriMem_Audio(), mixer->accumulator, (size_t)frames * 2 * sizeof(int32_t));
     mixer->accumulator = grown;
     mixer->accumulator_frames = frames;
     return true;
@@ -623,8 +707,7 @@ ensure_source_scratch(
 
     if( mixer->source_scratch_frames >= frames )
         return true;
-    grown = realloc(mixer->source_scratch, (size_t)frames * 2 * sizeof(int16_t));
-    assert(grown);
+    grown = ToriMem_Realloc(ToriMem_Audio(), mixer->source_scratch, (size_t)frames * 2 * sizeof(int16_t));
     mixer->source_scratch = grown;
     mixer->source_scratch_frames = frames;
     return true;
@@ -688,6 +771,16 @@ ToriRS_Mixer_Render(
     int16_t* out,
     int frames)
 {
+    ToriRS_Mixer_RenderBuses(mixer, out, frames, TORIRS_AUDIO_BUS_ALL);
+}
+
+void
+ToriRS_Mixer_RenderBuses(
+    struct ToriRS_Mixer* mixer,
+    int16_t* out,
+    int frames,
+    unsigned bus_mask)
+{
     int32_t* accumulator;
 
     if( frames <= 0 )
@@ -708,6 +801,8 @@ ToriRS_Mixer_Render(
         int bus_gain;
 
         if( !slot->voice.active )
+            continue;
+        if( !(bus_mask & TORIRS_AUDIO_BUS_BIT(slot->bus)) )
             continue;
         bus_gain = mixer->bus_volume[slot->bus];
         slot->voice.bus_gain = bus_gain * TORIRS_PCM_BUS_ONE / TORIRS_AUDIO_VOLUME_MAX;
@@ -764,10 +859,22 @@ ToriRS_Mixer_Render(
 
     for( int i = 0; i < TORIRS_MIXER_MAX_STREAMS; i++ )
     {
-        if( mixer->streams[i].stream_id >= 0 && mixer->streams[i].ring )
+        if( mixer->streams[i].stream_id >= 0 && mixer->streams[i].ring &&
+            (bus_mask & TORIRS_AUDIO_BUS_BIT(mixer->streams[i].bus)) )
             render_stream(mixer, &mixer->streams[i], accumulator, frames);
     }
 
+    /* Mono output: both sides the mean of the two (the PCM player opened
+     * with one channel). */
+    if( mixer->mono )
+    {
+        for( int i = 0; i < frames; i++ )
+        {
+            int32_t mean = (accumulator[i * 2] + accumulator[i * 2 + 1]) / 2;
+            accumulator[i * 2] = mean;
+            accumulator[i * 2 + 1] = mean;
+        }
+    }
     for( int i = 0; i < frames * 2; i++ )
     {
         int32_t value = accumulator[i];
@@ -787,8 +894,7 @@ ToriRS_Mixer_Feedback(
 {
     assert(feedback);
     memset(feedback, 0, sizeof(*feedback));
-    if( !mixer )
-        return;
+    assert(mixer);
     feedback->device_open = true;
 }
 
@@ -820,16 +926,54 @@ ToriRS_Mixer_LiveVoiceCount(const struct ToriRS_Mixer* mixer)
     return count;
 }
 
+int
+ToriRS_Mixer_LiveOnBuses(
+    const struct ToriRS_Mixer* mixer,
+    unsigned bus_mask,
+    int except_voice_id)
+{
+    int count = 0;
+
+    assert(mixer);
+    for( int i = 0; i < TORIRS_MIXER_MAX_VOICES; i++ )
+    {
+        const struct ToriRS_MixerVoice* slot = &mixer->voices[i];
+
+        if( !slot->voice.active || !(bus_mask & TORIRS_AUDIO_BUS_BIT(slot->bus)) )
+            continue;
+        if( except_voice_id >= 0 && slot->voice_id == except_voice_id )
+            continue;
+        count++;
+    }
+    for( int i = 0; i < TORIRS_MIXER_MAX_STREAMS; i++ )
+    {
+        const struct ToriRS_MixerStream* stream = &mixer->streams[i];
+
+        if( stream->stream_id >= 0 && stream->buffered_frames > 0 &&
+            (bus_mask & TORIRS_AUDIO_BUS_BIT(stream->bus)) )
+            count++;
+    }
+    return count;
+}
+
+int
+ToriRS_Mixer_VoiceBus(
+    struct ToriRS_Mixer* mixer,
+    int voice_id)
+{
+    struct ToriRS_MixerVoice* slot;
+
+    assert(mixer);
+    slot = find_voice(mixer, voice_id);
+    return slot ? (int)slot->bus : -1;
+}
+
 struct ToriRS_MixerStats
 ToriRS_Mixer_Stats(const struct ToriRS_Mixer* mixer)
 {
     struct ToriRS_MixerStats empty;
 
-    if( !mixer )
-    {
-        memset(&empty, 0, sizeof(empty));
-        return empty;
-    }
+    assert(mixer);
     empty = mixer->stats;
     empty.assets_live = ToriRS_Mixer_LiveAssetCount(mixer);
     empty.voices_live = ToriRS_Mixer_LiveVoiceCount(mixer);

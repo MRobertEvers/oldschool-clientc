@@ -1,4 +1,6 @@
+#include "telemetry/telemetry.h"
 #include "platform_x_io_js5_cache.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include "js5/js5_rscache.h"
@@ -7,6 +9,7 @@
 #include <dat2disk.h>
 
 #include <stdlib.h>
+#include "log/torirs_log.h"
 #include <string.h>
 
 struct PlatformXIOJs5Cache
@@ -17,6 +20,9 @@ struct PlatformXIOJs5Cache
     size_t failed_group_count;
     size_t failed_group_capacity;
     int adapter_failed;
+    /* TORIRS_CACHE_INVALIDATE_DEBUG: archives re-primed since the last
+     * metadata-ready tick, so the fetches that answer them are logged. */
+    int watch_reprime;
 };
 
 static void
@@ -33,8 +39,8 @@ js5_cache_record_group_failure(
     if( cache->failed_group_count == cache->failed_group_capacity )
     {
         size_t capacity = cache->failed_group_capacity ? cache->failed_group_capacity * 2u : 16u;
-        uint32_t* groups = realloc(cache->failed_groups, capacity * sizeof(*groups));
-        assert(groups);
+        uint32_t* groups =
+            ToriMem_Realloc(ToriMem_Net(), cache->failed_groups, capacity * sizeof(*groups));
         cache->failed_groups = groups;
         cache->failed_group_capacity = capacity;
     }
@@ -55,11 +61,10 @@ PlatformXIOJs5Cache_New(
     if( sockstream_init() != 0 )
         return NULL;
 
-    cache = calloc(1u, sizeof(*cache));
-    assert(cache);
+    cache = ToriMem_Calloc(ToriMem_Net(), 1u, sizeof(*cache));
     if( !Js5RscacheStorageInit(&cache->storage, disk, disk->directory) )
     {
-        free(cache);
+        ToriMem_Free(ToriMem_Net(), cache);
         return NULL;
     }
     storage = Js5RscacheStorageOperations();
@@ -82,7 +87,7 @@ PlatformXIOJs5Cache_New(
     if( !cache->client )
     {
         Js5RscacheStorageClear(&cache->storage);
-        free(cache);
+        ToriMem_Free(ToriMem_Net(), cache);
         return NULL;
     }
     return cache;
@@ -96,8 +101,8 @@ PlatformXIOJs5Cache_Free(struct PlatformXIOJs5Cache* cache)
     Js5ClientFree(cache->client);
     Js5RscacheStorageClear(&cache->storage);
     /* Do not call sockstream_cleanup(): the game socket shares this process. */
-    free(cache->failed_groups);
-    free(cache);
+    ToriMem_Free(ToriMem_Net(), cache->failed_groups);
+    ToriMem_Free(ToriMem_Net(), cache);
 }
 
 int
@@ -117,6 +122,18 @@ PlatformXIOJs5Cache_Tick(
     {
         if( completion.kind == JS5_COMPLETION_ERROR && completion.archive < 255u )
             js5_cache_record_group_failure(cache, completion.archive, completion.group);
+        /* After a live invalidation: what the re-prime fetched, by address. */
+        if( cache->watch_reprime && completion.from_network &&
+            (completion.kind == JS5_COMPLETION_MASTER_READY ||
+             completion.kind == JS5_COMPLETION_REFERENCE_READY ||
+             completion.kind == JS5_COMPLETION_GROUP_READY) )
+            TORIRS_REPORT("cache invalidate: js5 fetched %u/%u (%u bytes)\n",
+                       completion.kind == JS5_COMPLETION_REFERENCE_READY ? 255u
+                                                                         : completion.archive,
+                       completion.kind == JS5_COMPLETION_REFERENCE_READY
+                           ? completion.archive
+                           : completion.group,
+                       completion.bytes);
     }
     return cache->adapter_failed ? -1 : result;
 }
@@ -159,6 +176,35 @@ PlatformXIOJs5Cache_GroupFailed(
 }
 
 bool
+PlatformXIOJs5Cache_Invalidate(
+    struct PlatformXIOJs5Cache* cache,
+    int archive)
+{
+    size_t kept = 0;
+
+    assert(cache);
+    assert(archive >= 0);
+    assert(archive < 255);
+    /* A group that failed against the old table may well exist in the new
+     * one: forget the failures of this archive with its table. */
+    for( size_t i = 0; i < cache->failed_group_count; i++ )
+        if( (int)(cache->failed_groups[i] >> 16u) != archive )
+            cache->failed_groups[kept++] = cache->failed_groups[i];
+    cache->failed_group_count = kept;
+    cache->watch_reprime = ToriTelemetry_DebugEnv("TORIRS_CACHE_INVALIDATE_DEBUG") != NULL;
+    return Js5ClientInvalidateArchive(cache->client, archive);
+}
+
+bool
+PlatformXIOJs5Cache_ReprimePending(
+    const struct PlatformXIOJs5Cache* cache,
+    int archive)
+{
+    assert(cache);
+    return Js5ClientReprimePending(cache->client, archive);
+}
+
+bool
 PlatformXIOJs5Cache_MetadataReady(const struct PlatformXIOJs5Cache* cache)
 {
     return cache && Js5ClientMetadataReady(cache->client);
@@ -177,12 +223,7 @@ PlatformXIOJs5Cache_GetProgress(
     struct Js5Progress* progress)
 {
     assert(progress);
-    if( !cache )
-    {
-        memset(progress, 0, sizeof(*progress));
-        progress->last_error = JS5_ERROR_ARGUMENT;
-        return;
-    }
+    assert(cache);
     Js5ClientGetProgress(cache->client, progress);
     if( cache->adapter_failed )
     {

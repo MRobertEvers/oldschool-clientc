@@ -1,8 +1,8 @@
 #ifndef WORLD_COLLISION_U_C
 #define WORLD_COLLISION_U_C
 
-#include "collision_map.h"
-#include "engine/cache_provider.h"
+#include "telemetry/telemetry.h"
+#include "world/map/collision_map.h"
 #include "flag_map.h"
 #include <rscache.h>
 #include "world_builder.h"
@@ -32,17 +32,21 @@ collision_column_link_below(
 /* Shared core for add/del of a loc's collision. `add` selects the add_* vs del_*
  * collision primitives (exact inverses), so a runtime LOC change can undo the
  * collision the original loc contributed. Mirrors Client-TS ClientBuild.addLoc /
- * locChangeUnchecked's del path (Client.ts:7763-7789). */
+ * locChangeUnchecked's del path (Client.ts:7763-7789).
+ *
+ * `maps` is the per-level set written: the world's own (world_collision_apply_loc)
+ * or a caller's copies of them (WorldBuilder_LocChangeCollisionInto, which
+ * previews a pending change without touching the world's). */
 static void
-world_collision_apply_loc(
+world_collision_apply_loc_into(
     struct WorldBuilder* builder,
+    struct CollisionMap* const* maps,
     struct ToriRS_MapLoc* map_loc,
     struct ToriRS_Location* config_loc,
     int scene_x,
     int scene_z,
     int add)
 {
-    struct World* world = builder->world;
     int level = map_loc->chunk_pos_level;
     struct CollisionMap* cm;
     enum CollisionLocAngle angle;
@@ -58,7 +62,7 @@ world_collision_apply_loc(
     if( level < 0 )
         return;
 
-    cm = world->collision_maps[level];
+    cm = maps[level];
     if( !cm )
         return;
 
@@ -76,9 +80,12 @@ world_collision_apply_loc(
     switch( shape )
     {
     case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
-        /* Reference gates ground decor on blockwalk && active (ClientBuild.ts
-         * addLoc / locChangeUnchecked del path): inactive decor never blocks. */
-        if( config_loc->blocks_walk == 1 && config_loc->is_interactive )
+        /* Interact type 1 (opcode 27). The 2004 client also asks for active
+         * (ClientBuild.ts addLoc / locChangeUnchecked del path); the Old
+         * School one does not (deob class85.method6698): the era's
+         * ground_decor_blocks_inactive says which (features.h). */
+        if( config_loc->blocks_walk == 1 &&
+            (config_loc->is_interactive || builder->ground_decor_blocks_inactive) )
         {
             if( add )
                 collision_map_add_floor(cm, scene_x, scene_z);
@@ -115,6 +122,19 @@ world_collision_apply_loc(
 }
 
 static void
+world_collision_apply_loc(
+    struct WorldBuilder* builder,
+    struct ToriRS_MapLoc* map_loc,
+    struct ToriRS_Location* config_loc,
+    int scene_x,
+    int scene_z,
+    int add)
+{
+    world_collision_apply_loc_into(
+        builder, builder->world->collision_maps, map_loc, config_loc, scene_x, scene_z, add);
+}
+
+static void
 world_collision_add_loc(
     struct WorldBuilder* builder,
     struct ToriRS_MapLoc* map_loc,
@@ -142,7 +162,7 @@ world_collision_del_loc(
  * Place-time LinkBelow shift matches ClientBuild.finishBuild (trueLevel--):
  * stamp FLOOR onto the playable collision level so wall dual-stamps that also
  * target that map stay mirrored. A post-hoc whole-word column overwrite would
- * split wall edges (docs/COLLISION_MAP.md).
+ * split wall edges (docs/archive/2026-08/COLLISION_MAP.md).
  */
 static void
 world_collision_apply_terrain(struct WorldBuilder* builder)
@@ -180,18 +200,18 @@ world_collision_apply_terrain(struct WorldBuilder* builder)
                 blocked++;
             }
         }
-        if( getenv("TORIRS_TERRAIN_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_TERRAIN_DEBUG") )
             fprintf(stderr, "terrain: cache level %d blocked %d of %d tiles\n", level, blocked,
                     scene_size * scene_size);
     }
 }
 
 /*
- * Formerly a whole-flag-word column overwrite (0←1, 1←2, 2←3). That matched
- * geometry pushDown's column shape but split dual-tile wall stamps whenever
- * only one side of an edge was LinkBelow — one-way walk-through. Loc and
- * terrain collision now use Client-TS / LostCity place-time level shift, so
- * this pass is intentionally a no-op. Kept so RebuildCenterzoneEnd's call
+ * A no-op: do not overwrite whole flag words by column (0←1, 1←2, 2←3) here.
+ * That matches geometry pushDown's column shape but splits dual-tile wall
+ * stamps whenever only one side of an edge was LinkBelow — one-way
+ * walk-through. Loc and terrain collision use the Client-TS / LostCity
+ * place-time level shift instead. Kept so world_builder_end_collision's call
  * site stays stable.
  */
 static void

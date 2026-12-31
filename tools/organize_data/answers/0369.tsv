@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+mapelement	863	mapelement_863	quests/quest_sleepinggiants	sleepinggiants.mapelement	high	dbrow quest map link
+mapelement	864	mapelement_864	minigames/game_duelarena	duelarena.mapelement	low	label Emir's Arena
+mapelement	865	mapelement_865	areas/area_kalphite	kalphite.mapelement	medium	label Kalphite cave/lair
+mapelement	866	mapelement_866	areas/area_kalphite	kalphite.mapelement	medium	label Kalphite cave/lair
+mapelement	867	mapelement_867	stay	-	high	no placement; label only
+mapelement	868	mapelement_868	areas/area_piscatoris	piscatoris.mapelement	medium	label Piscatoris
+mapelement	869	mapelement_869	stay	-	high	no placement; label only
+mapelement	870	mapelement_870	stay	-	high	no placement; label only
+mapelement	871	mapelement_871	quests/quest_secretsofthenorth	secretsofthenorth.mapelement	high	dbrow quest map link
+mapelement	872	mapelement_872	stay	-	high	no placement; label only
+mapelement	873	mapelement_873	stay	-	high	no placement; label only
+mapelement	874	mapelement_874	stay	-	high	no placement; label only
+mapelement	875	mapelement_875	stay	-	high	no placement; label only
+mapelement	876	mapelement_876	stay	-	high	no placement; label only
+mapelement	877	mapelement_877	stay	-	high	no placement; label only
+mapelement	878	mapelement_878	stay	-	high	no placement; label only
+mapelement	879	mapelement_879	stay	-	high	no placement; label only
+mapelement	880	mapelement_880	stay	-	high	no placement; label only
+mapelement	881	mapelement_881	stay	-	high	no placement; label only
+mapelement	882	mapelement_882	stay	-	high	no placement; label only
+mapelement	883	mapelement_883	stay	-	high	no placement; label only
+mapelement	884	mapelement_884	stay	-	high	no placement; label only
+mapelement	885	mapelement_885	minigames/game_bountyhunter	bountyhunter.mapelement	medium	label Bounty Hunter
+mapelement	886	mapelement_886	minigames/game_bountyhunter	bountyhunter.mapelement	medium	label Bounty Hunter
+mapelement	888	mapelement_888	areas/area_stranglewood	stranglewood.mapelement	medium	label Stranglewood
+mapelement	889	mapelement_889	stay	-	high	no placement; label only
+mapelement	890	mapelement_890	stay	-	high	no placement; label only
+mapelement	891	mapelement_891	stay	-	high	no placement; label only
+mapelement	892	mapelement_892	stay	-	high	no placement; label only
+mapelement	893	mapelement_893	stay	-	high	no placement; label only
+mapelement	894	mapelement_894	stay	-	high	no placement; label only
+mapelement	895	mapelement_895	stay	-	high	no placement; label only
+mapelement	896	mapelement_896	stay	-	high	no placement; label only
+mapelement	897	mapelement_897	quests/quest_pathofglouphrie	pathofglouphrie.mapelement	high	dbrow quest map link
+mapelement	898	mapelement_898	quests/quest_childrenofthesun	childrenofthesun.mapelement	high	dbrow quest map link
+mapelement	899	mapelement_899	quests/quest_defenderofvarrock	defenderofvarrock.mapelement	high	dbrow quest map link
+mapelement	900	mapelement_900	minigames/game_partyroom	partyroom.mapelement	medium	label Party Room
+mapelement	902	mapelement_902	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	903	mapelement_903	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	904	mapelement_904	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	905	mapelement_905	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	906	mapelement_906	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	907	mapelement_907	minigames/minigame_colosseum	colosseum.mapelement	medium	label Fortis Colosseum
+mapelement	908	mapelement_908	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	909	mapelement_909	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	910	mapelement_910	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	911	mapelement_911	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	912	mapelement_912	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	913	mapelement_913	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	914	mapelement_914	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	915	mapelement_915	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	916	mapelement_916	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	917	mapelement_917	areas/area_cam_torum	cam_torum.mapelement	medium	label Cam Torum
+mapelement	918	mapelement_918	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	919	mapelement_919	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	920	mapelement_920	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	921	mapelement_921	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	922	mapelement_922	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	923	mapelement_923	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	924	mapelement_924	stay	-	high	no placement; label only
+mapelement	925	mapelement_925	areas/area_cam_torum	cam_torum.mapelement	medium	label Cam Torum
+mapelement	926	mapelement_926	stay	-	high	no placement; label only
+mapelement	927	mapelement_927	areas/area_neypotzli	neypotzli.mapelement	medium	label Neypotzli Entrance
+mapelement	928	mapelement_928	stay	-	high	no placement; label only
+mapelement	929	mapelement_929	stay	-	high	no placement; label only
+mapelement	930	mapelement_930	stay	-	high	no placement; label only
+mapelement	931	mapelement_931	stay	-	high	no placement; label only
+mapelement	932	mapelement_932	stay	-	high	no placement; label only
+mapelement	933	mapelement_933	stay	-	high	no placement; label only
+mapelement	934	mapelement_934	stay	-	high	no placement; label only
+mapelement	935	mapelement_935	stay	-	high	no placement; label only
+mapelement	936	mapelement_936	quests/quest_twilightspromise	twilightspromise.mapelement	high	dbrow quest map link
+mapelement	937	mapelement_937	quests/quest_atfirstlight	atfirstlight.mapelement	high	dbrow quest map link
+mapelement	938	mapelement_938	quests/quest_perilousmoons	perilousmoons.mapelement	high	dbrow quest map link
+mapelement	939	mapelement_939	quests/quest_ribbitingtale	ribbitingtale.mapelement	high	dbrow quest map link
+mapelement	940	mapelement_940	quests/quest_whileguthixsleeps	whileguthixsleeps.mapelement	high	dbrow quest map link
+mapelement	941	mapelement_941	bosses/boss_araxxor	araxxor.mapelement	medium	label Araxxor
+mapelement	942	mapelement_942	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	943	mapelement_943	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	944	mapelement_944	stay	-	high	no placement; label only
+mapelement	945	mapelement_945	stay	-	high	no placement; label only
+mapelement	946	mapelement_946	stay	-	high	no placement; label only
+mapelement	947	mapelement_947	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	948	mapelement_948	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	949	mapelement_949	stay	-	high	no placement; label only
+mapelement	950	mapelement_950	stay	-	high	no placement; label only
+mapelement	951	mapelement_951	stay	-	high	no placement; label only
+mapelement	952	mapelement_952	stay	-	high	no placement; label only
+mapelement	953	mapelement_953	stay	-	high	no placement; label only
+mapelement	954	mapelement_954	areas/area_varlamore	varlamore.mapelement	medium	Varlamore place label
+mapelement	955	mapelement_955	stay	-	high	no placement; label only
+mapelement	956	mapelement_956	stay	-	high	no placement; label only
+mapelement	957	mapelement_957	quests/quest_heartofdarkness	heartofdarkness.mapelement	high	dbrow quest map link
+mapelement	958	mapelement_958	quests/quest_deathontheisle	deathontheisle.mapelement	high	dbrow quest map link
+mapelement	959	mapelement_959	quests/quest_meatandgreet	meatandgreet.mapelement	high	dbrow quest map link
+mapelement	960	mapelement_960	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.mapelement	high	dbrow quest map link
+mapelement	961	mapelement_961	quests/quest_curseofarrav	curseofarrav.mapelement	high	dbrow quest map link
+mapelement	962	mapelement_962	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	963	mapelement_963	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	964	mapelement_964	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	965	mapelement_965	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	966	mapelement_966	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	967	mapelement_967	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	968	mapelement_968	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	969	mapelement_969	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	970	mapelement_970	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	971	mapelement_971	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	972	mapelement_972	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	973	mapelement_973	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	974	mapelement_974	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	975	mapelement_975	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	976	mapelement_976	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	977	mapelement_977	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	978	mapelement_978	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	979	mapelement_979	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	980	mapelement_980	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	981	mapelement_981	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	982	mapelement_982	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	983	mapelement_983	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	984	mapelement_984	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	985	mapelement_985	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	986	mapelement_986	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	987	mapelement_987	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	988	mapelement_988	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	989	mapelement_989	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	990	mapelement_990	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	991	mapelement_991	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	992	mapelement_992	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	993	mapelement_993	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	994	mapelement_994	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	995	mapelement_995	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	996	mapelement_996	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	997	mapelement_997	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	998	mapelement_998	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	999	mapelement_999	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1000	mapelement_1000	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1001	mapelement_1001	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1002	mapelement_1002	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1003	mapelement_1003	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1004	mapelement_1004	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1005	mapelement_1005	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1006	mapelement_1006	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1007	mapelement_1007	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1008	mapelement_1008	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1009	mapelement_1009	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1010	mapelement_1010	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1011	mapelement_1011	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1012	mapelement_1012	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1013	mapelement_1013	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1014	mapelement_1014	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1015	mapelement_1015	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1016	mapelement_1016	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1017	mapelement_1017	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1018	mapelement_1018	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1019	mapelement_1019	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1020	mapelement_1020	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1021	mapelement_1021	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1022	mapelement_1022	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1023	mapelement_1023	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1024	mapelement_1024	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1025	mapelement_1025	transport_fairyrings	fairyrings.mapelement	medium	fairyrings dbrow map link
+mapelement	1026	mapelement_1026	areas/area_yamas_lair	yamas_lair.mapelement	low	label Yama
+mapelement	1027	mapelement_1027	stay	-	high	no placement; label only
+mapelement	1028	mapelement_1028	stay	-	high	no placement; label only
+mapelement	1029	mapelement_1029	stay	-	high	no placement; label only
+mapelement	1030	mapelement_1030	stay	-	high	no placement; label only
+mapelement	1031	mapelement_1031	areas/area_tlati	tlati.mapelement	medium	Tlati rainforest place label
+mapelement	1032	mapelement_1032	areas/area_tlati	tlati.mapelement	medium	Tlati rainforest place label
+mapelement	1033	mapelement_1033	areas/area_tlati	tlati.mapelement	medium	Tlati rainforest place label
+mapelement	1034	mapelement_1034	areas/area_tlati	tlati.mapelement	medium	Tlati rainforest place label
+mapelement	1035	mapelement_1035	areas/area_tlati	tlati.mapelement	medium	Tlati rainforest place label
+mapelement	1036	mapelement_1036	stay	-	high	no placement; label only
+mapelement	1037	mapelement_1037	stay	-	high	no placement; label only
+mapelement	1038	mapelement_1038	stay	-	high	no placement; label only
+mapelement	1039	mapelement_1039	stay	-	high	no placement; label only
+mapelement	1040	mapelement_1040	stay	-	high	no placement; label only
+mapelement	1041	mapelement_1041	stay	-	high	no placement; label only
+mapelement	1043	mapelement_1043	quests/quest_finaldawn	finaldawn.mapelement	high	dbrow quest map link
+mapelement	1044	mapelement_1044	quests/quest_shadowsofcustodia	shadowsofcustodia.mapelement	high	dbrow quest map link
+mapelement	1045	mapelement_1045	stay	-	medium	quest folder missing: ['quest_existentialcrisis']
+mapelement	1046	mapelement_1046	quests/quest_scrambled	scrambled.mapelement	high	dbrow quest map link
+mapelement	1047	mapelement_1047	stay	-	medium	quest folder missing: ['quest_impendingchaos']
+mapelement	1057	mapelement_1057	stay	-	high	no placement; label only
+mapelement	1058	mapelement_1058	areas/area_shilo	shilo.mapelement	medium	label River Shilo
+mapelement	1059	mapelement_1059	stay	-	high	no placement; label only
+mapelement	1060	mapelement_1060	stay	-	high	no placement; label only
+mapelement	1061	mapelement_1061	stay	-	high	no placement; label only
+mapelement	1062	mapelement_1062	stay	-	high	no placement; label only
+mapelement	1063	mapelement_1063	stay	-	high	no placement; label only
+mapelement	1064	mapelement_1064	stay	-	high	no placement; label only
+mapelement	1065	mapelement_1065	stay	-	high	no placement; label only
+mapelement	1066	mapelement_1066	stay	-	high	no placement; label only
+mapelement	1067	mapelement_1067	stay	-	high	no placement; label only
+mapelement	1068	mapelement_1068	stay	-	high	no placement; label only
+mapelement	1069	mapelement_1069	areas/area_seers	seers.mapelement	low	label Seers' Eye
+mapelement	1070	mapelement_1070	stay	-	high	no placement; label only
+mapelement	1071	mapelement_1071	stay	-	high	no placement; label only
+mapelement	1072	mapelement_1072	stay	-	high	no placement; label only
+mapelement	1073	mapelement_1073	stay	-	high	no placement; label only
+mapelement	1074	mapelement_1074	stay	-	high	no placement; label only
+mapelement	1075	mapelement_1075	stay	-	high	no placement; label only
+mapelement	1076	mapelement_1076	stay	-	high	no placement; label only
+mapelement	1077	mapelement_1077	stay	-	high	no placement; label only
+mapelement	1078	mapelement_1078	areas/area_karamja	karamja.mapelement	medium	label Karamja Volcano
+mapelement	1079	mapelement_1079	stay	-	high	no placement; label only
+mapelement	1080	mapelement_1080	stay	-	high	no placement; label only
+mapelement	1081	mapelement_1081	stay	-	high	no placement; label only
+mapelement	1082	mapelement_1082	minigames/minigame_kraken	kraken.mapelement	medium	label Kraken Cove
+mapelement	1083	mapelement_1083	stay	-	high	no placement; label only
+mapelement	1084	mapelement_1084	stay	-	high	no placement; label only
+mapelement	1085	mapelement_1085	areas/area_great_conch	great_conch.mapelement	medium	label The Great Conch
+mapelement	1086	mapelement_1086	stay	-	high	no placement; label only
+mapelement	1087	mapelement_1087	stay	-	high	no placement; label only
+mapelement	1088	mapelement_1088	stay	-	high	no placement; label only
+mapelement	1089	mapelement_1089	stay	-	high	no placement; label only
+mapelement	1090	mapelement_1090	stay	-	high	no placement; label only
+mapelement	1091	mapelement_1091	stay	-	high	no placement; label only
+mapelement	1092	mapelement_1092	stay	-	high	no placement; label only
+mapelement	1093	mapelement_1093	stay	-	high	no placement; label only
+mapelement	1094	mapelement_1094	stay	-	high	no placement; label only
+mapelement	1095	mapelement_1095	stay	-	high	no placement; label only
+mapelement	1096	mapelement_1096	stay	-	high	no placement; label only
+mapelement	1097	mapelement_1097	areas/area_deepfin_point	deepfin_point.mapelement	medium	label Deepfin
+mapelement	1098	mapelement_1098	stay	-	high	no placement; label only
+mapelement	1099	mapelement_1099	stay	-	high	no placement; label only
+mapelement	1100	mapelement_1100	stay	-	high	no placement; label only
+mapelement	1101	mapelement_1101	stay	-	high	no placement; label only
+mapelement	1102	mapelement_1102	stay	-	high	no placement; label only
+mapelement	1103	mapelement_1103	stay	-	high	no placement; label only
+mapelement	1104	mapelement_1104	stay	-	high	no placement; label only
+mapelement	1105	mapelement_1105	stay	-	high	no placement; label only
+mapelement	1106	mapelement_1106	stay	-	high	no placement; label only
+mapelement	1107	mapelement_1107	stay	-	high	no placement; label only
+mapelement	1108	mapelement_1108	stay	-	high	no placement; label only
+mapelement	1109	mapelement_1109	stay	-	high	no placement; label only
+mapelement	1110	mapelement_1110	stay	-	high	no placement; label only
+mapelement	1111	mapelement_1111	stay	-	high	no placement; label only
+mapelement	1112	mapelement_1112	stay	-	high	no placement; label only
+mapelement	1113	mapelement_1113	stay	-	high	no placement; label only
+mapelement	1114	mapelement_1114	stay	-	high	no placement; label only
+mapelement	1115	mapelement_1115	stay	-	high	no placement; label only
+mapelement	1116	mapelement_1116	stay	-	high	no placement; label only
+mapelement	1117	mapelement_1117	stay	-	high	no placement; label only
+mapelement	1118	mapelement_1118	stay	-	high	no placement; label only
+mapelement	1119	mapelement_1119	stay	-	high	no placement; label only
+mapelement	1120	mapelement_1120	stay	-	high	no placement; label only
+mapelement	1121	mapelement_1121	stay	-	high	no placement; label only
+mapelement	1122	mapelement_1122	stay	-	high	no placement; label only
+mapelement	1123	mapelement_1123	stay	-	high	no placement; label only
+mapelement	1124	mapelement_1124	stay	-	high	no placement; label only

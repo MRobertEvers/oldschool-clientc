@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	56832	tonali_boss01_dugupsoil01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56833	tonali_boss01_dugupsoil02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56834	tonali_boss01_dugupsoil03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56814	tonali_boss01_rockslide01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56815	tonali_boss01_rockslide02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56816	tonali_boss01_rockslide03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56817	tonali_boss01_rockslide04	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56835	tonali_boss02_dugupsoil01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56836	tonali_boss02_dugupsoil02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56837	tonali_boss02_dugupsoil03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56818	tonali_boss02_rockslide01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56819	tonali_boss02_rockslide02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56820	tonali_boss02_rockslide03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56821	tonali_boss02_rockslide04	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56849	tonali_boss03_bones01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56850	tonali_boss03_bones02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56851	tonali_boss03_bones03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56852	tonali_boss03_bones04	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56838	tonali_boss03_dugupsoil01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56839	tonali_boss03_dugupsoil02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56840	tonali_boss03_dugupsoil03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56822	tonali_boss03_rockslide01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56823	tonali_boss03_rockslide02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56824	tonali_boss03_rockslide03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56825	tonali_boss03_rockslide04	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56858	tonali_chest_portable_teleporter	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56859	tonali_chest_portable_teleporter_open	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56794	tonali_corpse_cavebug01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56795	tonali_corpse_cavebug02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56796	tonali_corpse_cavebug03_1x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56797	tonali_corpse_cavebug03_2x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56792	tonali_corpse_centipede01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56793	tonali_corpse_centipede01_2x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56791	tonali_corpse_isopods01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56798	tonali_corpse_remains01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56800	tonali_corpse_remains02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56802	tonali_corpse_remains03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56799	tonali_corpse_remains01_2x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56801	tonali_corpse_remains02_2x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56803	tonali_corpse_remains03_2x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56808	tonali_debris_bricks01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56809	tonali_debris_bricks02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56810	tonali_debris_bricks03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56811	tonali_debris_dugupsoil01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56812	tonali_debris_dugupsoil02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56813	tonali_debris_dugupsoil03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56826	tonali_fire01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56827	tonali_fire02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56828	tonali_fire03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56829	tonali_fire04	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56830	tonali_fire01_offset01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56831	tonali_fire01_offset02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56783	tonali_plank01_layed01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56786	tonali_plank01_layed02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56778	tonali_root_mossy01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56779	tonali_root_mossy02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56777	tonali_root_mossy01_2x2	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56776	tonali_root_mossy01_3x3	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56784	tonali_rubble01_brick01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56787	tonali_rubble01_brick02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56853	tonali_temple_waterfall01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56854	tonali_temple_waterfall01_quieter	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56789	tonali_tool01_hammer01	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	56790	tonali_tool01_hammer02	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair
+loc	57194	tools_sawmill01_log01_auburn01	stay	-	medium	no family, scattered or unplaced
+loc	42306	tools_weapons_cleaver01	stay	-	medium	no family, scattered or unplaced
+loc	196	torch	general	torch.loc	high	torch family placed in many areas
+loc	61506	torch_daeyalt_lab01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; placed 49_116
+loc	61508	torch_daeyalt_lab01_e	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; placed 49_116
+loc	61511	torch_daeyalt_lab01_ne	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; placed 49_116
+loc	61514	torch_daeyalt_lab01_nw	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; placed 49_116
+loc	61509	torch_daeyalt_lab01_s	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; placed 49_116
+loc	61513	torch_daeyalt_lab01_sw	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	stem daeyalt; placed 49_116
+loc	56315	torch_demonic01_default01	general	torch.loc	medium	torch family placed in many areas
+loc	60550	torch_diag	general	torch.loc	medium	torch family placed in many areas
+loc	61565	torch_drakan01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan torch; suffix darkmeyer
+loc	61499	torch_drakan01_e	areas/area_castle_drakan	castle_drakan.loc	medium	stem torch_drakan; placed 36-44_115
+loc	61567	torch_drakan01_e_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan torch; suffix darkmeyer
+loc	61498	torch_drakan01_n	areas/area_castle_drakan	castle_drakan.loc	medium	stem torch_drakan; placed 36-44_115
+loc	61500	torch_drakan01_s	areas/area_castle_drakan	castle_drakan.loc	medium	stem torch_drakan; placed 36-44_115
+loc	61568	torch_drakan01_s_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan torch; suffix darkmeyer
+loc	61504	torch_drakan01_sw	areas/area_castle_drakan	castle_drakan.loc	medium	stem torch_drakan; placed 36-44_115
+loc	61501	torch_drakan01_w	areas/area_castle_drakan	castle_drakan.loc	medium	stem torch_drakan; placed 36-44_115
+loc	61569	torch_drakan01_w_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan torch; suffix darkmeyer
+loc	197	torch_grubby	general	torch.loc	high	torch family placed in many areas
+loc	57953	torgan_workbench	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57959	tortugan_chest01_bank01_closed01	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57956	tortugan_chest01_wood01_open01	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57957	tortugan_chest01_wood01_closed01	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57954	tortugan_menaphite_urn	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57947	tortugan_stall_crafting	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57943	tortugan_stall_fish	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57941	tortugan_stall_fruit	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57948	tortugan_stall_herbalist	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57946	tortugan_stall_hunting	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57945	tortugan_stall_ore	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57942	tortugan_stall_seed	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57944	tortugan_stall_silver	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57940	tortugan_stall_veg	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	57949	tortugan_stall_weapons	quests/quest_troubledtortugans	troubledtortugans.loc	medium	stem tortugan_; placed 49_37
+loc	43843	tote_abyssal_energy_cosmic	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43775	tote_abyssal_energy_cosmic_empowered	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43844	tote_abyssal_energy_death	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43776	tote_abyssal_energy_death_empowered	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43842	tote_abyssal_energy_earth	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43774	tote_abyssal_energy_earth_empowered	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43847	tote_abyssal_energy_fire	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43779	tote_abyssal_energy_fire_empowered	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43846	tote_abyssal_energy_law	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43778	tote_abyssal_energy_law_empowered	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43845	tote_abyssal_energy_nature	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43777	tote_abyssal_energy_nature_empowered	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43802	tote_agility_shortcut_top	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43781	tote_battery_tile	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43796	tote_essence_tier_1	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43800	tote_essence_tier_2	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43801	tote_essence_tier_3	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43798	tote_essence_tier_1_large	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43799	tote_essence_tier_1_large_b	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43797	tote_essence_tier_1b	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43804	tote_guardian_spawn_east	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43805	tote_guardian_spawn_west	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43783	tote_lane_catalytic	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43782	tote_lane_elemental	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43784	tote_portal_air	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43791	tote_portal_blood	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43792	tote_portal_body	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43789	tote_portal_chaos	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43793	tote_portal_cosmic	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43790	tote_portal_death	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43786	tote_portal_earth	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43787	tote_portal_fire	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43795	tote_portal_law	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43788	tote_portal_mind	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43822	tote_portal_mind_active	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43794	tote_portal_nature	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43766	tote_portal_to_gotr_child_hidden	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43767	tote_portal_to_gotr_noop	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43785	tote_portal_water	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43821	tote_portal_water_active	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43809	tote_tutorial_portal_air	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43816	tote_tutorial_portal_blood	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43817	tote_tutorial_portal_body	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43814	tote_tutorial_portal_chaos	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43818	tote_tutorial_portal_cosmic	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43815	tote_tutorial_portal_death	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43811	tote_tutorial_portal_earth	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43812	tote_tutorial_portal_fire	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43820	tote_tutorial_portal_law	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43813	tote_tutorial_portal_mind	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43819	tote_tutorial_portal_nature	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43810	tote_tutorial_portal_water	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43731	tote_tutorial_uncharged_cells	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43807	tote_uncharged_cells	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43808	tote_weak_cells	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	43806	tote_workbench	quests/quest_templeoftheeye	templeoftheeye.loc	high	stem tote_; stem table
+loc	870	totem_pole	stay	-	medium	no family, scattered or unplaced
+loc	29667	tournament_castlewars_to_clanwars	minigames/game_clanwars	clanwars.loc	medium	clan wars portal family
+loc	1729	tournament_clanwars_tempportal_2	minigames/game_clanwars	clanwars.loc	medium	clan wars portal family
+loc	37957	tournament_clanwars_tempportal_hub	minigames/game_clanwars	clanwars.loc	medium	clan wars portal family
+loc	34826	tournament_clanwars_tempportal_jadfest	minigames/game_clanwars	clanwars.loc	medium	clan wars portal family
+loc	18887	tourtrap_qip_barrel	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	58520	tourtrap_qip_cactus_scarf_noop	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18959	tourtrap_qip_cart_ana	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18958	tourtrap_qip_cart_normal	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18869	tourtrap_qip_cell_bar_wall_bars	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18870	tourtrap_qip_cell_bar_wall_bars_bent	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18931	tourtrap_qip_cliff_floor	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18932	tourtrap_qip_cliff_floor_low	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18936	tourtrap_qip_cliff_surround1	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18937	tourtrap_qip_cliff_surround2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18925	tourtrap_qip_clifftop_1	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18926	tourtrap_qip_clifftop_2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18927	tourtrap_qip_clifftop_3	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18928	tourtrap_qip_clifftop_1_low	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18929	tourtrap_qip_clifftop_2_low	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18930	tourtrap_qip_clifftop_3_low	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18955	tourtrap_qip_corpse_1	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18956	tourtrap_qip_corpse_2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18957	tourtrap_qip_corpse_3	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18890	tourtrap_qip_crate_stacked	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18874	tourtrap_qip_danger_poster	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18938	tourtrap_qip_danger_sign	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18906	tourtrap_qip_desertroofwall	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18905	tourtrap_qip_desertwall	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18901	tourtrap_qip_desertwall_window	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18921	tourtrap_qip_mine_barrel_empty	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18920	tourtrap_qip_mine_barrel_basic	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18918	tourtrap_qip_mine_crate	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18919	tourtrap_qip_mine_crate_stacked	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18464	tourtrap_qip_mine_dugupsoil_01	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18465	tourtrap_qip_mine_dugupsoil_02	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18466	tourtrap_qip_mine_dugupsoil_03	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18467	tourtrap_qip_mine_dugupsoil_04	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18468	tourtrap_qip_mine_dugupsoil_05	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18469	tourtrap_qip_mine_dugupsoil_06	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18470	tourtrap_qip_mine_dugupsoil_07	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18476	tourtrap_qip_mine_rocks_big_01	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18477	tourtrap_qip_mine_rocks_big_02	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18478	tourtrap_qip_mine_rocks_big_03	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18473	tourtrap_qip_mine_rocks_small_01	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18474	tourtrap_qip_mine_rocks_small_02	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18475	tourtrap_qip_mine_rocks_small_03	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18479	tourtrap_qip_mine_stalagtite_01	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18480	tourtrap_qip_mine_stalagtite_02	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18481	tourtrap_qip_mine_stalagtite_falloff	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18908	tourtrap_qip_mine_wall	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18909	tourtrap_qip_mine_wall_gate_support_l	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18910	tourtrap_qip_mine_wall_gate_support_r	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	21801	tourtrap_qip_mine_wall_jutting	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18917	tourtrap_qip_mine_wall_lamp	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18891	tourtrap_qip_mine_wall_lamp_single	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18913	tourtrap_qip_mine_wall_rocky	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18914	tourtrap_qip_mine_wall_support_left	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18915	tourtrap_qip_mine_wall_support_right	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18916	tourtrap_qip_mine_wall_support_mid	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18471	tourtrap_qip_mine_wall_top	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18911	tourtrap_qip_mine_wall_wood_gate_support_l	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18912	tourtrap_qip_mine_wall_wood_gate_support_r	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18948	tourtrap_qip_platform_wall	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18952	tourtrap_qip_rocks1	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18953	tourtrap_qip_rocks2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18954	tourtrap_qip_rocks3	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18896	tourtrap_qip_rockslide5	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18897	tourtrap_qip_rockslide6	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18933	tourtrap_qip_sand_detail1	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18934	tourtrap_qip_sand_detail2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18876	tourtrap_qip_signpost	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18942	tourtrap_qip_trackcurve_a	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18943	tourtrap_qip_trackcurve_b	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18944	tourtrap_qip_trackcurve_c	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18945	tourtrap_qip_trackcurve_d	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18939	tourtrap_qip_trackstraight	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18940	tourtrap_qip_trackstraight_broken	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18941	tourtrap_qip_trackstraight_broken2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18947	tourtrap_qip_wood	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18949	tourtrap_qip_wood_floor_1	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	18950	tourtrap_qip_wood_floor_2	quests/quest_touristtrap	touristtrap.loc	high	stem tourtrap_qip_
+loc	29924	tox_arch1	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29926	tox_arch2	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29925	tox_arch1_mirror	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29927	tox_arch2_mirror	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29930	tox_archtop1	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29931	tox_archtop2	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29936	tox_archtop1_diag	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29947	tox_dead_crystal	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29948	tox_dead_crystal_2x2	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29942	tox_gates_of_xeric_left	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29943	tox_gates_of_xeric_right	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high
+loc	29944	tox_olmic_statue	areas/area_quidamortem	quidamortem.loc	medium	stem tox_; placed 19_55 high

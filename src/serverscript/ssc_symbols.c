@@ -13,9 +13,14 @@
  */
 
 #include "ssc.h"
+#include "rscache_nameids.h"
+#include "ss_dbcolumn.h"
+#include "ssc_hash.h"
 #include <assert.h>
 
 #include "content/content_register.h"
+#include "content/content_value.h"
+#include "mem/torirs_mem.h"
 
 #include <sys/stat.h>
 
@@ -23,6 +28,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+static FILE*
+symbols_fopen(
+    const struct SSC_Symbols* symbols,
+    const char* path);
 
 /* ------------------------------------------------------------------ */
 
@@ -42,15 +52,123 @@ SSC_SymbolsFree(struct SSC_Symbols* symbols)
 
     for( i = 0; i < symbols->count; i++ )
     {
-        free(symbols->entries[i].text);
-        free(symbols->entries[i].origin);
+        ToriMem_Free(ToriMem_Compiler(), symbols->entries[i].text);
+        ToriMem_Free(ToriMem_Compiler(), symbols->entries[i].origin);
+        ToriMem_Free(ToriMem_Compiler(), symbols->entries[i].file);
     }
-    free(symbols->entries);
-    free(symbols->order);
-    free(symbols->carriers);
-    free(symbols->exempt);
-    free(symbols->read_exempt);
+    ToriMem_Free(ToriMem_Compiler(), symbols->entries);
+    ToriMem_Free(ToriMem_Compiler(), symbols->order);
+    ToriMem_Free(ToriMem_Compiler(), symbols->name_slots);
+    ToriMem_Free(ToriMem_Compiler(), symbols->name_next);
+    ToriMem_Free(ToriMem_Compiler(), symbols->carriers);
+    ToriMem_Free(ToriMem_Compiler(), symbols->varbit_widths);
+    ToriMem_Free(ToriMem_Compiler(), symbols->varbit_widths_server);
+    ToriMem_Free(ToriMem_Compiler(), symbols->exempt);
+    ToriMem_Free(ToriMem_Compiler(), symbols->read_exempt);
     memset(symbols, 0, sizeof(*symbols));
+}
+
+/*
+ * The name index: every distinct name maps to the chain of entries that carry
+ * it, in insertion order.
+ *
+ * The lookups used to binary-search a name-sorted permutation of `entries`,
+ * and every load that interleaves adds with lookups (a dbtable file resolving
+ * its table before adding its columns, the builtins checking for a pack name
+ * before seeding one, a constant checking for its own duplicate) re-sorted all
+ * ~250,000 names for the next lookup. That was two thirds of a full compile:
+ * 11 of 17 seconds on the 2026-10-09 tree, before a single script was read.
+ * A hash insert keeps the index current for free, so nothing is ever re-sorted
+ * on the lookup path.
+ */
+static uint32_t
+name_hash(const char* name)
+{
+    uint32_t hash = 2166136261u;
+
+    for( ; *name; name++ )
+        hash = (hash ^ (uint8_t)*name) * 16777619u;
+    return hash;
+}
+
+/** The slot holding `name`'s chain, or the empty slot where it would go. */
+static int
+index_slot(const struct SSC_Symbols* symbols, const char* name)
+{
+    uint32_t mask = (uint32_t)symbols->name_slot_capacity - 1;
+    uint32_t slot = name_hash(name) & mask;
+
+    for( ;; )
+    {
+        int32_t head = symbols->name_slots[slot].head;
+
+        if( head < 0 || strcmp(symbols->entries[head].name, name) == 0 )
+            return (int)slot;
+        slot = (slot + 1) & mask;
+    }
+}
+
+static void index_insert(struct SSC_Symbols* symbols, int entry);
+
+static void
+index_rebuild(struct SSC_Symbols* symbols, int capacity)
+{
+    int count = symbols->count;
+
+    ToriMem_Free(ToriMem_Compiler(), symbols->name_slots);
+    symbols->name_slot_capacity = capacity;
+    symbols->name_slots = (struct SSC_SymbolSlot*)ToriMem_Alloc(
+        ToriMem_Compiler(), (size_t)capacity * sizeof(*symbols->name_slots));
+    for( int i = 0; i < capacity; i++ )
+    {
+        symbols->name_slots[i].head = -1;
+        symbols->name_slots[i].tail = -1;
+    }
+    symbols->name_slot_used = 0;
+    /* Re-inserting in entry order is what keeps each chain in insertion order. */
+    for( int i = 0; i < count; i++ )
+        index_insert(symbols, i);
+}
+
+static void
+index_insert(struct SSC_Symbols* symbols, int entry)
+{
+    int slot;
+
+    if( symbols->name_next_capacity < symbols->capacity )
+    {
+        symbols->name_next = (int32_t*)ToriMem_Realloc(
+            ToriMem_Compiler(), symbols->name_next, (size_t)symbols->capacity * sizeof(int32_t));
+        symbols->name_next_capacity = symbols->capacity;
+    }
+    /* Half full at most, so a probe run stays short. */
+    if( (symbols->name_slot_used + 1) * 2 > symbols->name_slot_capacity )
+    {
+        index_rebuild(symbols, symbols->name_slot_capacity ? symbols->name_slot_capacity * 2
+                                                            : 4096);
+        return;
+    }
+    symbols->name_next[entry] = -1;
+    slot = index_slot(symbols, symbols->entries[entry].name);
+    if( symbols->name_slots[slot].head < 0 )
+    {
+        symbols->name_slots[slot].head = entry;
+        symbols->name_slot_used++;
+    }
+    else
+    {
+        symbols->name_next[symbols->name_slots[slot].tail] = entry;
+    }
+    symbols->name_slots[slot].tail = entry;
+}
+
+/** The first entry (in insertion order) named `name`, or -1. */
+static int
+index_first(const struct SSC_Symbols* symbols, const char* name)
+{
+    if( !symbols->name_slots )
+        return -1;
+    return symbols->name_slots[index_slot(symbols, name)].head;
 }
 
 int
@@ -70,11 +188,9 @@ SSC_SymbolsAdd(
     if( symbols->count == symbols->capacity )
     {
         int capacity = symbols->capacity ? symbols->capacity * 2 : 1024;
-        struct SSC_Symbol* grown =
-            (struct SSC_Symbol*)realloc(symbols->entries, (size_t)capacity * sizeof(*grown));
+        struct SSC_Symbol* grown = (struct SSC_Symbol*)ToriMem_Realloc(
+            ToriMem_Compiler(), symbols->entries, (size_t)capacity * sizeof(*grown));
 
-        if( !grown )
-            return 0;
         symbols->entries = grown;
         symbols->capacity = capacity;
     }
@@ -84,9 +200,10 @@ SSC_SymbolsAdd(
     snprintf(entry->name, sizeof(entry->name), "%s", name);
     entry->value = value;
     entry->kind = kind;
-    entry->text = text ? strdup(text) : NULL;
+    entry->text = text ? ToriMem_Strdup(ToriMem_Compiler(), text) : NULL;
 
     symbols->sorted = 0;
+    index_insert(symbols, symbols->count - 1);
     return 1;
 }
 
@@ -110,7 +227,11 @@ cmp_order(
     /* Same name in two namespaces is normal (an interface and a loc can share
      * one); order by kind so a kind-qualified lookup can binary-search to the
      * right one. */
-    return (int)x->kind - (int)y->kind;
+    if( x->kind != y->kind )
+        return (int)x->kind - (int)y->kind;
+    /* Insertion order last, so the sort is total and the report it feeds reads
+     * the same on every machine. */
+    return x < y ? -1 : (x > y);
 }
 
 static void
@@ -121,8 +242,8 @@ ensure_sorted(struct SSC_Symbols* symbols)
     if( symbols->sorted || symbols->count == 0 )
         return;
 
-    symbols->order = (int32_t*)realloc(symbols->order, (size_t)symbols->count * sizeof(int32_t));
-    assert(symbols->order);
+    symbols->order = (int32_t*)ToriMem_Realloc(
+        ToriMem_Compiler(), symbols->order, (size_t)symbols->count * sizeof(int32_t));
     for( i = 0; i < symbols->count; i++ )
         symbols->order[i] = i;
 
@@ -140,7 +261,7 @@ ensure_sorted(struct SSC_Symbols* symbols)
  * CONTENT_ARCHITECTURE.md gives about the allocator: a second copy of a
  * membership list is a list that silently stops agreeing. Defaults only — the
  * compiler is handed `--pack DIR` paths, not a tree root, so it has no
- * `content.ini` to overlay, exactly as `kind_for_pack` already assumes.
+ * `content.ini` to overlay, exactly as SSC_SymbolsLoadPackDir already assumes.
  */
 static int
 shared_var_kinds(unsigned char* out)
@@ -173,6 +294,12 @@ shared_var_kinds(unsigned char* out)
 static const char*
 kind_label(enum SSC_SymbolKind kind)
 {
+    return SSC_SymbolKindLabel(kind);
+}
+
+const char*
+SSC_SymbolKindLabel(enum SSC_SymbolKind kind)
+{
     static struct ContentRegister registry;
     static int loaded;
 
@@ -186,6 +313,19 @@ kind_label(enum SSC_SymbolKind kind)
         if( SSC_SymbolKindForNamespace(registry.entries[i].name) == kind )
             return registry.entries[i].name;
     }
+    /* The kinds the compiler seeds itself, which no content namespace names:
+     * an ambiguity warning that said `? 118` for the `inv` TYPE seed sent a
+     * reader looking for a content file that does not exist. */
+    if( kind == SSC_SYM_TYPE )
+        return "type";
+    if( kind == SSC_SYM_CONSTANT )
+        return "constant";
+    if( kind == SSC_SYM_LOCSHAPE )
+        return "locshape";
+    if( kind == SSC_SYM_NPC_MODE )
+        return "npc_mode";
+    if( kind == SSC_SYM_UNKNOWN )
+        return "unknown";
     return "?";
 }
 
@@ -289,7 +429,12 @@ SSC_SymbolsValidate(struct SSC_Symbols* symbols)
 
 /*
  * The shared lookup. `allow_constant` is what separates the two entry points
- * below; everything else is one binary search over the name-sorted order.
+ * below.
+ *
+ * Among the entries carrying the name, the answer is the lowest kind that
+ * matches the request (any kind, when none was requested), and within one kind
+ * the first loaded — the (name, kind) order the sorted table used to give,
+ * with the tie inside one kind now broken by load order instead of by qsort.
  */
 static const struct SSC_Symbol*
 find_symbol(
@@ -298,54 +443,73 @@ find_symbol(
     enum SSC_SymbolKind kind,
     int allow_constant)
 {
-    int lo;
-    int hi;
+    const struct SSC_Symbol* best = NULL;
 
     assert(symbols);
     assert(name);
-    ensure_sorted(symbols);
-    if( !symbols->order )
-        return NULL;
-
-    lo = 0;
-    hi = symbols->count - 1;
-    while( lo <= hi )
+    if( symbols->observe )
+        symbols->observe(symbols->observe_context,
+                         allow_constant ? SSC_QUERY_FIND : SSC_QUERY_VALUE, name, (int32_t)kind);
+    for( int i = index_first(symbols, name); i >= 0; i = symbols->name_next[i] )
     {
-        int mid = lo + ((hi - lo) / 2);
-        const struct SSC_Symbol* entry = &symbols->entries[symbols->order[mid]];
-        int order = strcmp(entry->name, name);
+        const struct SSC_Symbol* candidate = &symbols->entries[i];
 
-        if( order < 0 )
-        {
-            lo = mid + 1;
-        }
-        else if( order > 0 )
-        {
-            hi = mid - 1;
-        }
-        else
-        {
-            int i = mid;
-
-            /* Walk to the first entry with this name, then take the first that
-             * matches the requested kind (or any, when none was requested). */
-            while( i > 0 && strcmp(symbols->entries[symbols->order[i - 1]].name, name) == 0 )
-                i--;
-            for( ; i < symbols->count; i++ )
-            {
-                const struct SSC_Symbol* candidate = &symbols->entries[symbols->order[i]];
-
-                if( strcmp(candidate->name, name) != 0 )
-                    break;
-                if( !allow_constant && candidate->kind == SSC_SYM_CONSTANT )
-                    continue;
-                if( kind == SSC_SYM_UNKNOWN || candidate->kind == kind )
-                    return candidate;
-            }
-            return NULL;
-        }
+        if( !allow_constant && candidate->kind == SSC_SYM_CONSTANT )
+            continue;
+        if( kind != SSC_SYM_UNKNOWN && candidate->kind != kind )
+            continue;
+        if( !best || candidate->kind < best->kind )
+            best = candidate;
     }
-    return NULL;
+    return best;
+}
+
+int
+SSC_SymbolsValueKinds(
+    struct SSC_Symbols* symbols,
+    const char* name,
+    const struct SSC_Symbol** out,
+    int max)
+{
+    const struct SSC_Symbol* first_of_kind[SSC_SYM_KIND_COUNT];
+    int found = 0;
+
+    assert(symbols);
+    assert(name);
+    assert(out);
+    assert(max > 0);
+
+    if( symbols->observe )
+        symbols->observe(symbols->observe_context, SSC_QUERY_KINDS, name, 0);
+    memset(first_of_kind, 0, sizeof(first_of_kind));
+    for( int i = index_first(symbols, name); i >= 0; i = symbols->name_next[i] )
+    {
+        const struct SSC_Symbol* candidate = &symbols->entries[i];
+
+        if( candidate->kind == SSC_SYM_CONSTANT )
+            continue;
+        /* A type name is not a value either: the `inv` TYPE seed (118) beside
+         * the inv 93 made every bare `inv` "ambiguous" while the lookup could
+         * only ever take the inv. Where a type is wanted the operand says so
+         * (arg_kind_hint SSC_SYM_TYPE, a header's param list). */
+        if( candidate->kind == SSC_SYM_TYPE )
+            continue;
+        assert(candidate->kind < SSC_SYM_KIND_COUNT);
+        /* An alias pack listing the same name twice in one namespace is one
+         * kind, not two. */
+        if( !first_of_kind[candidate->kind] )
+            first_of_kind[candidate->kind] = candidate;
+    }
+    /* In the order a bare lookup takes them: lowest kind first. */
+    for( int k = 0; k < SSC_SYM_KIND_COUNT; k++ )
+    {
+        if( !first_of_kind[k] )
+            continue;
+        if( found < max )
+            out[found] = first_of_kind[k];
+        found++;
+    }
+    return found;
 }
 
 const struct SSC_Symbol*
@@ -383,7 +547,7 @@ SSC_SymbolsLoadPack(
     const char* path,
     enum SSC_SymbolKind kind)
 {
-    FILE* file = fopen(path, "rb");
+    FILE* file = symbols_fopen(symbols, path);
     char line[512];
     int loaded = 0;
 
@@ -416,10 +580,48 @@ SSC_SymbolsLoadPack(
         if( trailing )
             *trailing = '\0';
         strip_eol(equals + 1);
-        if( !equals[1] )
-            continue;
-        if( SSC_SymbolsAdd(symbols, equals + 1, (int32_t)atoi(cursor), kind, NULL) )
-            loaded++;
+        /* A trailing provenance suffix. An archive-level pack whose cache index
+         * stores only a hash carries what it was hashed from beside the name --
+         * `496=font_496 hashcode(1057075019)`,
+         * `2584=tutorial_overlay_hint hashname("[clientscript,...]")`. That is
+         * a note about the id, not part of the name, and a symbol name never
+         * contains whitespace, so the name ends at the first space. Without
+         * this cut, 13_fonts, 12_clientscripts, 8_sprites and 6_musictracks
+         * loaded every entry under a name no script can spell -- which is how
+         * `split_init(..., font_496)` came to fail against a pack that lists
+         * font_496 on line 3. */
+        {
+            char* name = equals + 1;
+            char* file_attr;
+            char* rest;
+
+            while( *name == ' ' || *name == '\t' )
+                name++;
+            rest = name + strcspn(name, " \t");
+            /* A revision's pack line may end in `file("<path>")`: where the
+             * group's files are when that is not its name. Kept on the entry
+             * (an interface's member index is read from there). */
+            file_attr = *rest ? strstr(rest + 1, "file(\"") : NULL;
+            *rest = '\0';
+            if( !*name )
+                continue;
+            if( SSC_SymbolsAdd(symbols, name, (int32_t)atoi(cursor), kind, NULL) )
+            {
+                loaded++;
+                if( file_attr )
+                {
+                    char* start = file_attr + strlen("file(\"");
+                    char* end = strchr(start, '"');
+
+                    if( end && end > start )
+                    {
+                        *end = '\0';
+                        symbols->entries[symbols->count - 1].file =
+                            ToriMem_Strdup(ToriMem_Compiler(), start);
+                    }
+                }
+            }
+        }
     }
     fclose(file);
     return loaded;
@@ -430,7 +632,7 @@ SSC_SymbolsLoadConstants(
     struct SSC_Symbols* symbols,
     const char* path)
 {
-    FILE* file = fopen(path, "rb");
+    FILE* file = symbols_fopen(symbols, path);
     char line[1024];
     int loaded = 0;
     int line_number = 0;
@@ -474,7 +676,8 @@ SSC_SymbolsLoadConstants(
              * kind comes out of a generated index where "which line" answers
              * nothing. */
             snprintf(origin, sizeof(origin), "%s:%d", path, line_number);
-            symbols->entries[symbols->count - 1].origin = strdup(origin);
+            symbols->entries[symbols->count - 1].origin =
+                ToriMem_Strdup(ToriMem_Compiler(), origin);
             loaded++;
         }
     }
@@ -492,8 +695,8 @@ SSC_SymbolsLoadConstants(
  *
  * The filename table this replaced had `varp_mock.pack` hardcoded — the one place
  * in the compiler that knew a *specific tree's* filename. That is exactly the
- * coupling the register removes: a namespace is one file, `pack/<ns>.pack`
- * (docs/CONTENT_PACK_PLAN.md §3), so there is nothing tree-specific left to list.
+ * coupling the register removes: a namespace is one file, `pack/<rev>/<ns>.pack`
+ * (docs/archive/2026-07/CONTENT_PACK_PLAN.md §3), so there is nothing tree-specific left to list.
  */
 enum SSC_SymbolKind
 SSC_SymbolKindForNamespace(const char* ns)
@@ -554,143 +757,191 @@ SSC_SymbolKindForNamespace(const char* ns)
     return SSC_SYM_UNKNOWN;
 }
 
-/**
- * 1 when this index names the *archives* of a cache index rather than records
- * inside one — `pack/7_models.pack`, `pack/2_configs.pack`. The register states it
- * as `cache_index`, so this reads the fact rather than pattern-matching the name.
+int
+SSC_DirEntryIsDir(
+    const struct dirent* entry,
+    const char* path)
+{
+    struct stat info;
+
+    assert(entry);
+    assert(path);
+    /*
+     * d_type first: it costs nothing, and a stat() per entry was what made every
+     * walk of the content tree pay for the ~50,000 selftest screenshots in it.
+     * MinGW's dirent has no d_type, and a filesystem may answer DT_UNKNOWN (or a
+     * symlink, which stat follows), so stat() is the fallback, not the rule.
+     */
+#ifdef DT_DIR
+    if( entry->d_type == DT_DIR )
+        return 1;
+    if( entry->d_type == DT_REG )
+        return 0;
+#endif
+    if( stat(path, &info) != 0 )
+        return -1;
+    return (info.st_mode & S_IFDIR) != 0;
+}
+
+/*
+ * Every file the loaders read goes through this, so an
+ * incremental build (ssc_build.c) learns the complete set of symbol inputs
+ * without a second list of them that could drift. A probe that finds nothing
+ * reports the directory it looked in: a file appearing there changes that
+ * directory's mtime, which is how "a compack now exists" is noticed.
+ */
+static FILE*
+symbols_fopen(
+    const struct SSC_Symbols* symbols,
+    const char* path)
+{
+    FILE* file = fopen(path, "rb");
+
+    if( symbols->observe_input )
+    {
+        if( file )
+        {
+            symbols->observe_input(symbols->observe_context, path, 0);
+        }
+        else
+        {
+            char dir[1024];
+            char* slash;
+
+            snprintf(dir, sizeof(dir), "%s", path);
+            slash = strrchr(dir, '/');
+            if( slash )
+            {
+                *slash = '\0';
+                symbols->observe_input(symbols->observe_context, dir, 1);
+            }
+        }
+    }
+    return file;
+}
+
+/*
+ * One world's id table, `<dir>/<ns>.pack` (pack/<world>/npc.pack; rscache_nameids.h):
+ * every name the world packs, pinned or numbered by the band, with the ids
+ * every reader gives them, added as `kind`.
  */
 static int
-pack_is_archive_level(const char* filename)
+load_id_table(
+    struct SSC_Symbols* symbols,
+    const char* dir,
+    const char* file,
+    enum SSC_SymbolKind kind)
 {
-    static struct ContentRegister registry;
-    static int loaded;
-    const struct ContentNamespace* ns;
+    char ns[128];
+    char path[1600];
+    struct RSCache_NameIds ids;
+    char err[1600];
+    int loaded = 0;
 
-    if( !loaded )
+    snprintf(ns, sizeof(ns), "%.*s", (int)(strlen(file) - strlen(".pack")), file);
+    snprintf(path, sizeof(path), "%s/%s", dir, file);
+    if( !RSCache_NameIdsLoadTable(path, ns, &ids, err, (int)sizeof(err)) )
     {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
+        fprintf(stderr, "sscompile: %s\n", err);
+        return -1;
     }
-    ns = ContentRegister_ForPackFile(&registry, filename);
-    return ns && ns->cache_index >= 0;
-}
-
-static enum SSC_SymbolKind
-kind_for_pack(const char* filename)
-{
-    static struct ContentRegister registry;
-    static int loaded;
-    const struct ContentNamespace* ns;
-
-    /* Defaults only: the compiler is handed `--pack DIR` paths rather than a
-     * tree root, so it has no `content.ini` to read. The defaults are the union
-     * of what every consumer knows, which is what makes them safe here — a
-     * namespace a tree adds without telling the compiler simply resolves
-     * unqualified, exactly as an unlisted pack always did. */
-    if( !loaded )
+    if( symbols->observe_input )
+        symbols->observe_input(symbols->observe_context, path, 0);
+    for( int r = 0; r < ids.count; r++ )
     {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
+        if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
+            loaded++;
     }
-
-    ns = ContentRegister_ForPackFile(&registry, filename);
-    if( !ns )
-        return SSC_SYM_UNKNOWN;
-    return SSC_SymbolKindForNamespace(ns->name);
+    RSCache_NameIdsFree(&ids);
+    return loaded;
 }
 
-static int
-has_suffix(
-    const char* name,
-    const char* suffix)
-{
-    size_t name_length = strlen(name);
-    size_t suffix_length = strlen(suffix);
-
-    return name_length >= suffix_length && strcmp(name + name_length - suffix_length, suffix) == 0;
-}
-
-/* dirent's d_type is a BSD/Linux extension MinGW's dirent lacks, so classify by
- * path with stat() instead -- portable across the unix and win32 builds. Same
- * shape as mock230_path_is_dir() in src/net/mock/mock230_content.c. */
-static int
-ssc_path_is_dir(const char* path)
-{
-    struct stat st;
-    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
-}
-
+/*
+ * A world's tables, read by name: `<dir>/<ns>.pack` for each namespace the
+ * register names, and nothing else (docs/PACK_REVCONFIG.md, "Nothing
+ * inherits"). Two kinds: `pack/<world>/7_models.pack` names the archives of a
+ * cache index (the register's `cache_index`), and `pack/<world>/npc.pack` is
+ * the world's id table of a namespace (rscache_nameids.h: its bare lines are
+ * numbered by the build, so it is read through the one loader every reader
+ * shares). An archive's members (`interfaces/<name>.compack`) are composed by
+ * SSC_SymbolsLoadComponentDir, not read here.
+ *
+ * The folder is never listed. What else it holds is no namespace's table: a
+ * pack revconfig's own files (`2_configs.client.pack`, `32_server.pack`,
+ * `24_gamevals.pack`) restate the groups or index the layout's own indexes,
+ * and reading them once resolved `inv` to a config group.
+ *
+ * Defaults only: the compiler is handed `--pack DIR` paths rather than a tree
+ * root, so it has no `content.ini` to read; the defaults are the union of what
+ * every consumer knows.
+ */
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,
     const char* dir)
 {
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
+    static struct ContentRegister registry;
+    static int registry_loaded;
+    struct stat info;
     int loaded = 0;
 
-    if( !handle )
+    assert(symbols);
+    assert(dir);
+    if( stat(dir, &info) != 0 || !(info.st_mode & S_IFDIR) )
         return -1;
-
-    while( (entry = readdir(handle)) != NULL )
+    if( !registry_loaded )
     {
-        char path[1024];
+        ContentRegister_Defaults(&registry);
+        registry_loaded = 1;
+    }
+    for( int i = 0; i < registry.count; i++ )
+    {
+        const struct ContentNamespace* ns = &registry.entries[i];
+        enum SSC_SymbolKind kind = SSC_SymbolKindForNamespace(ns->name);
+        char file[sizeof(ns->name) + 8];
+        char path[1600];
         int count;
-        enum SSC_SymbolKind kind;
 
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        /*
-         * Recurse. `SSC_SymbolsLoadConstantDir` below already does, and this one
-         * not doing so is why nothing under a subdirectory was ever reachable.
-         */
-        if( ssc_path_is_dir(path) )
-        {
-            if( entry->d_name[0] != '.' )
-            {
-                int nested = SSC_SymbolsLoadPackDir(symbols, path);
-
-                if( nested > 0 )
-                    loaded += nested;
-            }
-            continue;
-        }
-        /*
-         * Three extensions, because there are two levels of index plus a ledger:
-         * `pack/7_models.pack` names the archives of a cache index,
-         * `configs/all.npc.compack` names the records inside one archive, and
-         * `pack/<ns>.alloc` is the server's allocation ledger — the ids
-         * `ss_allocate.py` handed out past the cache's high-water mark. All are
-         * `id=name` and all are ours to read. Filtering on `.pack` alone
-         * silently dropped every config type; dropping `.alloc` would load a
-         * server dbtable's columns typed and lose the table's own name.
-         */
-        if( !has_suffix(entry->d_name, ".pack") && !has_suffix(entry->d_name, ".compack") &&
-            !has_suffix(entry->d_name, ".alloc") )
-            continue;
-        kind = kind_for_pack(entry->d_name);
         /*
          * An *archive-level* index whose names the language cannot refer to is not
          * a symbol source.
          *
-         * `pack/` holds one index per cache index. Some of those do name symbols —
+         * A world has one index per cache index. Some of those do name symbols —
          * `3_interfaces.pack` is archive-level and interfaces are addressable — but
          * most name things RuneScript has no way to mention: 61,615 models, 8,534
          * sprites, and `2_configs.pack`, whose twenty entries are config *group*
          * names. Loading those files every name under SSC_SYM_UNKNOWN, where an
          * unqualified lookup can pick one up: `2_configs.pack` says `5=inv` while
-         * `configs/all.inv.compack` says `93=inv`, and the wrong one won — silently,
+         * `pack/osrs243/inv.pack` says `93=inv`, and the wrong one won — silently,
          * in ten places across the compiled scripts.
          *
          * The test is both halves. A member-level index with no kind (`hitsplat`)
          * still loads, because its names *are* referenced and resolve unqualified.
          */
-        if( kind == SSC_SYM_UNKNOWN && pack_is_archive_level(entry->d_name) )
+        if( kind == SSC_SYM_UNKNOWN && ns->cache_index >= 0 )
             continue;
+        snprintf(file, sizeof(file), "%s.pack", ns->name);
+        snprintf(path, sizeof(path), "%s/%s", dir, file);
+        if( stat(path, &info) != 0 )
+        {
+            /* The folder is the input: a table that appears in it later changes
+             * its listing, which is what makes the next incremental build read it. */
+            if( symbols->observe_input )
+                symbols->observe_input(symbols->observe_context, dir, 1);
+            continue;
+        }
+        if( ns->cache_index < 0 )
+        {
+            count = load_id_table(symbols, dir, file, kind);
+            if( count < 0 )
+                return -1;
+            loaded += count;
+            continue;
+        }
         count = SSC_SymbolsLoadPack(symbols, path, kind);
         if( count > 0 )
             loaded += count;
     }
-    closedir(handle);
     return loaded;
 }
 
@@ -702,11 +953,11 @@ SSC_SymbolsLoadPackDir(
  * over exactly those children. A compack binds a *local* child id, so loading one
  * directly would bind `items` to 12 rather than to bankmain's twelfth child. The id
  * is `(interface << 16) | child`, and composing it needs both files:
- * `pack/3_interfaces.pack` says `bankmain` is 12, the compack says `items` is child
+ * `pack/<rev>/3_interfaces.pack` says `bankmain` is 12, the compack says `items` is child
  * 12, and the symbol is 786444.
  *
  * Call after the pack directories, since it reads the interface symbols they load.
- * Mirrors `load_component_symbols` in `src/net/mock/mock230_content.c` — the server
+ * Mirrors `load_component_symbols` in `src/torirsserver/torirs_server_content.c` — the server
  * was taught this and the compiler was not, which is why every component reference
  * in RuneScript stopped resolving.
  */
@@ -731,17 +982,19 @@ SSC_SymbolsLoadComponentDir(
     struct
     {
         char name[SSC_MAX_NAME];
+        char file[SSC_MAX_NAME];
         int id;
-    }* ifaces = calloc((size_t)scanned, sizeof(*ifaces));
+    }* ifaces = ToriMem_Calloc(ToriMem_Compiler(), (size_t)scanned, sizeof(*ifaces));
     int count = 0;
 
-    assert(ifaces);
     for( int i = 0; i < symbols->count && count < scanned; i++ )
     {
         if( symbols->entries[i].kind != SSC_SYM_INTERFACE )
             continue;
         snprintf(ifaces[count].name, sizeof(ifaces[count].name), "%s",
                  symbols->entries[i].name);
+        snprintf(ifaces[count].file, sizeof(ifaces[count].file), "%s",
+                 symbols->entries[i].file ? symbols->entries[i].file : symbols->entries[i].name);
         ifaces[count].id = symbols->entries[i].value;
         count++;
     }
@@ -754,8 +1007,10 @@ SSC_SymbolsLoadComponentDir(
         if( ifaces[i].id < 0 )
             continue;
         snprintf(path, sizeof(path), "%s/interfaces/%s.compack", content_dir,
-                 ifaces[i].name);
+                 ifaces[i].file);
         SSC_SymbolsInit(&children);
+        children.observe_input = symbols->observe_input;
+        children.observe_context = symbols->observe_context;
         if( SSC_SymbolsLoadPack(&children, path, SSC_SYM_COMPONENT) > 0 )
         {
             for( int c = 0; c < children.count; c++ )
@@ -774,49 +1029,7 @@ SSC_SymbolsLoadComponentDir(
         }
         SSC_SymbolsFree(&children);
     }
-    free(ifaces);
-    return loaded;
-}
-
-int
-SSC_SymbolsLoadConstantDir(
-    struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-    int loaded = 0;
-
-    if( !handle )
-        return -1;
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        struct stat info;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-
-        if( S_ISDIR(info.st_mode) )
-        {
-            int count = SSC_SymbolsLoadConstantDir(symbols, path);
-
-            if( count > 0 )
-                loaded += count;
-        }
-        else if( has_suffix(entry->d_name, ".constant") )
-        {
-            int count = SSC_SymbolsLoadConstants(symbols, path);
-
-            if( count > 0 )
-                loaded += count;
-        }
-    }
-    closedir(handle);
+    ToriMem_Free(ToriMem_Compiler(), ifaces);
     return loaded;
 }
 
@@ -831,21 +1044,57 @@ SSC_SymbolsLoadConstantDir(
  *   column=spell,int,INDEXED,REQUIRED
  *   column=spellcom,component
  *
+ * A column's id is its POSITION among the block's `column=` lines. The cache
+ * export (the unpack's `all.dbtable`, written by cachepack in the same grammar) has
+ * holes in its numbering, and says so with a line per hole that occupies its
+ * position and names nothing:
+ *
+ *   [poh_room]
+ *   column=name,string
+ *   column=col1,ABSENT
+ *   ...
+ *   column=source_offset,int,int
+ *
  * A `table:column` reference compiles to (table << 12) | (column << 4), matching
  * how DbOps.ts unpacks it; the low nibble is a tuple index the corpus does not
- * use. The table id comes from dbtable.pack, so that has to be loaded first.
+ * use. The table id comes from the dbtable symbol packs, so those have to be
+ * loaded first. One grammar for both means scripts query imported cache tables
+ * without a second, hand-transcribed schema.
+ *
+ * The retired machine spelling (`columns=` / `columndef=<id>:<name>,...`) is
+ * refused by name: read positionally it would compose nothing, and a tree that
+ * still carries it is one cachepack has not re-unpacked.
  */
+static int
+column_is_absent(const char* types)
+{
+    const char* scan = types;
+    size_t length = strlen("ABSENT");
+
+    while( scan && *scan )
+    {
+        const char* end = strchr(scan, ',');
+        size_t token = end ? (size_t)(end - scan) : strlen(scan);
+
+        if( token == length && strncmp(scan, "ABSENT", length) == 0 )
+            return 1;
+        scan = end ? end + 1 : NULL;
+    }
+    return 0;
+}
+
 static int
 load_dbtable_file(
     struct SSC_Symbols* symbols,
     const char* path)
 {
-    FILE* file = fopen(path, "rb");
-    char line[512];
+    FILE* file = symbols_fopen(symbols, path);
+    char line[8192];
     char table_name[SSC_MAX_NAME] = "";
     int32_t table_id = -1;
     int column_index = 0;
     int loaded = 0;
+    int retired_reported = 0;
 
     if( !file )
         return 0;
@@ -873,70 +1122,86 @@ load_dbtable_file(
             continue;
         }
 
+        if( strncmp(cursor, "columndef=", 10) == 0 || strncmp(cursor, "columns=", 8) == 0 )
+        {
+            if( !retired_reported )
+                fprintf(stderr,
+                        "sscompile: %s: `columndef=` / `columns=` is the retired machine "
+                        "grammar; column ids are positional `column=` lines now — re-run "
+                        "`cachepack unpack --types dbtable,dbrow`\n",
+                        path);
+            retired_reported = 1;
+            continue;
+        }
         if( strncmp(cursor, "column=", 7) != 0 )
+            continue;
+        /*
+         * `column=default` / `column=empty` (content/content_value.h): a table
+         * stating no columns. Read as values they were a column named "default"
+         * (or "empty"), composed into a `table:default` symbol a script could
+         * reference and get column 0.
+         */
+        if( ContentValue_IsMarker(ContentValue_LineMarker(cursor, 7)) )
             continue;
 
         {
             char* name = cursor + 7;
             char* comma = strchr(name, ',');
             char qualified[SSC_MAX_NAME];
+            int field_index = column_index++;
+            /*
+             * Everything after the column name — its declared types and flags,
+             * `string` or `coord,int,int,int,LIST` — kept because `db_getfield`
+             * pushes onto the stack the FIRST of those types names, and nothing
+             * else in the compiler can know that. Dropping it made a string
+             * column read inside a string literal compile a TOSTRING over an
+             * empty int stack; see `last_dbcolumn_types` in ssc_compile.c.
+             */
+            const char* types = NULL;
 
             if( comma )
+            {
                 *comma = '\0';
+                types = comma + 1;
+            }
+            /* A hole: its position is counted above, and it names nothing. */
+            if( types && column_is_absent(types) )
+                continue;
+            if( field_index > 255 )
+                continue;
             if( table_id >= 0 && *name )
             {
+                int32_t ref;
+
+                /* A client-range table keeps Jagex's packing, bit for bit; a
+                 * server-only one gets the server's column handle
+                 * (ss_dbcolumn.h), which only a server script carries. */
+                if( table_id < SS_DBCOLUMN_SERVER_BASE )
+                    ref = (table_id << 12) | (field_index << 4);
+                else if( SS_DbColumnTableFits(table_id) && field_index < SS_DBCOLUMN_COLUMNS )
+                    ref = SS_DbColumnRef(table_id, field_index);
+                else
+                {
+                    fprintf(stderr,
+                            "sscompile: %s: `%s:%s` (table %d, column %d) is past what a "
+                            "server column handle holds (%d server-only tables, %d "
+                            "columns); not declared\n",
+                            path, table_name, name, (int)table_id, field_index,
+                            SS_DBCOLUMN_SERVER_TABLES, SS_DBCOLUMN_COLUMNS);
+                    continue;
+                }
                 snprintf(qualified, sizeof(qualified), "%s:%s", table_name, name);
                 if( SSC_SymbolsAdd(
                         symbols,
                         qualified,
-                        (table_id << 12) | (column_index << 4),
+                        ref,
                         SSC_SYM_DBCOLUMN,
-                        NULL) )
+                        types) )
                     loaded++;
             }
-            column_index++;
         }
     }
     fclose(file);
-    return loaded;
-}
-
-int
-SSC_SymbolsLoadDbTableDir(
-    struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-    int loaded = 0;
-
-    if( !handle )
-        return -1;
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        struct stat info;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-
-        if( S_ISDIR(info.st_mode) )
-        {
-            int count = SSC_SymbolsLoadDbTableDir(symbols, path);
-
-            if( count > 0 )
-                loaded += count;
-        }
-        else if( has_suffix(entry->d_name, ".dbtable") )
-        {
-            loaded += load_dbtable_file(symbols, path);
-        }
-    }
-    closedir(handle);
     return loaded;
 }
 
@@ -948,34 +1213,12 @@ SSC_SymbolsLoadDbTableDir(
  * Which varps have varbits packed into them.
  *
  * The relation is one key — `basevar=` on a varbit record — and it exists in
- * exactly one place, `configs/all.<varbit>`, written by `cachepack unpack` out of
- * config group 14. Nothing here re-derives it, guesses it, or keeps a list; the
- * compiler reads the same file `mock230_varbit.c`'s header calls the authority.
- *
- * The filename is composed from the register rather than typed, so a tree that
- * spells the namespace differently is still read: `ContentRegister` says which
- * namespace becomes SSC_SYM_VARBIT and the record file is `all.<that>`, the same
- * convention `all.<ns>.compack` already follows one level down.
+ * exactly one place, the varbit records `cachepack unpack` writes out of
+ * config group 14 (and a world's own `.varbit` files), each named by the
+ * world's varbit.packsources. Nothing here re-derives it, guesses it, or keeps
+ * a list; the compiler reads the same files `torirs_server_varbit.c`'s header
+ * calls the authority.
  */
-static const char*
-varbit_namespace(void)
-{
-    static struct ContentRegister registry;
-    static int loaded;
-
-    if( !loaded )
-    {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
-    }
-    for( int i = 0; i < registry.count; i++ )
-    {
-        if( SSC_SymbolKindForNamespace(registry.entries[i].name) == SSC_SYM_VARBIT )
-            return registry.entries[i].name;
-    }
-    return NULL;
-}
-
 static struct SSC_VarpCarrier*
 carrier_slot(
     struct SSC_Symbols* symbols,
@@ -989,11 +1232,9 @@ carrier_slot(
     if( symbols->carrier_count == symbols->carrier_capacity )
     {
         int next = symbols->carrier_capacity ? symbols->carrier_capacity * 2 : 256;
-        struct SSC_VarpCarrier* grown =
-            (struct SSC_VarpCarrier*)realloc(symbols->carriers, (size_t)next * sizeof(*grown));
+        struct SSC_VarpCarrier* grown = (struct SSC_VarpCarrier*)ToriMem_Realloc(
+            ToriMem_Compiler(), symbols->carriers, (size_t)next * sizeof(*grown));
 
-        if( !grown )
-            return NULL;
         symbols->carriers = grown;
         symbols->carrier_capacity = next;
     }
@@ -1012,6 +1253,8 @@ SSC_SymbolsCarrier(
     int32_t varp)
 {
     assert(symbols);
+    if( symbols->observe )
+        symbols->observe(symbols->observe_context, SSC_QUERY_CARRIER, "", varp);
     for( int i = 0; i < symbols->carrier_count; i++ )
     {
         if( symbols->carriers[i].varp == varp )
@@ -1021,12 +1264,85 @@ SSC_SymbolsCarrier(
 }
 
 int
-SSC_SymbolsLoadVarbitBases(
-    struct SSC_Symbols* symbols,
-    const char* dir)
+SSC_SymbolsVarbitWidth(
+    const struct SSC_Symbols* symbols,
+    int32_t varbit)
 {
-    const char* ns = varbit_namespace();
-    char path[1024];
+    assert(symbols);
+    if( symbols->observe )
+        symbols->observe(symbols->observe_context, SSC_QUERY_VARBIT_WIDTH, "", varbit);
+    if( varbit < 0 )
+        return 0;
+    if( varbit >= SSC_ID_SERVER_BASE )
+    {
+        varbit -= SSC_ID_SERVER_BASE;
+        return varbit < symbols->varbit_width_server_capacity
+                   ? symbols->varbit_widths_server[varbit]
+                   : 0;
+    }
+    if( varbit >= symbols->varbit_width_capacity )
+        return 0;
+    return symbols->varbit_widths[varbit];
+}
+
+/* Grow one range of the width table to hold index `at`. */
+static void
+varbit_width_grow(
+    uint8_t** widths,
+    int* capacity,
+    int at,
+    int first)
+{
+    int next = *capacity ? *capacity : first;
+    uint8_t* grown;
+
+    if( at < *capacity )
+        return;
+    while( next <= at )
+        next *= 2;
+    grown = (uint8_t*)ToriMem_Realloc(ToriMem_Compiler(), *widths, (size_t)next);
+    assert(grown);
+    memset(grown + *capacity, 0, (size_t)(next - *capacity));
+    *widths = grown;
+    *capacity = next;
+}
+
+/* A record's range, kept by the varbit's id. A name no pack carries has no id
+ * to keep it under, and nothing can write that varbit by name either. */
+static void
+varbit_width_record(
+    struct SSC_Symbols* symbols,
+    const char* varbit_name,
+    int start_bit,
+    int end_bit)
+{
+    const struct SSC_Symbol* varbit;
+    int width = end_bit - start_bit + 1;
+
+    if( start_bit < 0 || width < 1 || width > 32 )
+        return;
+    varbit = SSC_SymbolsFind(symbols, varbit_name, SSC_SYM_VARBIT);
+    if( !varbit || varbit->value < 0 )
+        return;
+    if( varbit->value >= SSC_ID_SERVER_BASE )
+    {
+        int at = varbit->value - SSC_ID_SERVER_BASE;
+
+        varbit_width_grow(&symbols->varbit_widths_server, &symbols->varbit_width_server_capacity,
+                          at, 64);
+        symbols->varbit_widths_server[at] = (uint8_t)width;
+        return;
+    }
+    varbit_width_grow(&symbols->varbit_widths, &symbols->varbit_width_capacity, varbit->value,
+                      32768);
+    symbols->varbit_widths[varbit->value] = (uint8_t)width;
+}
+
+int
+SSC_SymbolsLoadVarbitFile(
+    struct SSC_Symbols* symbols,
+    const char* path)
+{
     FILE* file;
     char line[512];
     char varbit_name[SSC_MAX_NAME] = "";
@@ -1034,12 +1350,9 @@ SSC_SymbolsLoadVarbitBases(
     int end_bit = -1;
     int32_t base = -1;
 
-    if( !ns )
-        return -1;
     assert(symbols);
-    assert(dir);
-    snprintf(path, sizeof(path), "%s/all.%s", dir, ns);
-    file = fopen(path, "rb");
+    assert(path);
+    file = symbols_fopen(symbols, path);
     if( !file )
         return -1;
 
@@ -1052,6 +1365,8 @@ SSC_SymbolsLoadVarbitBases(
 #define COMMIT_VARBIT()                                                                            \
     do                                                                                             \
     {                                                                                              \
+        if( *varbit_name )                                                                         \
+            varbit_width_record(symbols, varbit_name, start_bit, end_bit);                         \
         if( base >= 0 && *varbit_name )                                                            \
         {                                                                                          \
             struct SSC_VarpCarrier* slot = carrier_slot(symbols, base);                            \
@@ -1092,6 +1407,16 @@ SSC_SymbolsLoadVarbitBases(
             *close = '\0';
             snprintf(varbit_name, sizeof(varbit_name), "%s", cursor + 1);
             continue;
+        }
+        /* `basevar=default`, `startbit=default` (content/content_value.h): the
+         * record does not state it, so it stays -1 -- "no carrier", "no bit".
+         * `atoi` read the bits as 0, a real bit. */
+        {
+            char* equals = strchr(cursor, '=');
+            size_t prefix = equals ? (size_t)(equals - cursor) + 1 : 0;
+
+            if( equals && ContentValue_IsMarker(ContentValue_LineMarker(cursor, prefix)) )
+                continue;
         }
         if( strncmp(cursor, "basevar=", 8) == 0 )
         {
@@ -1139,9 +1464,9 @@ exempt_varp(
     if( *count == *capacity )
     {
         int next = *capacity ? *capacity * 2 : 16;
-        int32_t* grown = (int32_t*)realloc(*list, (size_t)next * sizeof(*grown));
+        int32_t* grown =
+            (int32_t*)ToriMem_Realloc(ToriMem_Compiler(), *list, (size_t)next * sizeof(*grown));
 
-        assert(grown);
         *list = grown;
         *capacity = next;
     }
@@ -1166,7 +1491,7 @@ load_varp_decl_file(
     struct SSC_Symbols* symbols,
     const char* path)
 {
-    FILE* file = fopen(path, "rb");
+    FILE* file = symbols_fopen(symbols, path);
     char line[512];
     int32_t varp = -1;
     int loaded = 0;
@@ -1198,6 +1523,17 @@ load_varp_decl_file(
             varp = symbol ? symbol->value : -1;
             continue;
         }
+        /* `wholewrite=default` (content/content_value.h) is an unstated
+         * licence -- none. The `allow` test below would refuse it anyway; the
+         * marker test is here so this reader classifies the line the same way
+         * the server's `load_varp_config` does. */
+        {
+            char* equals = strchr(cursor, '=');
+            size_t prefix = equals ? (size_t)(equals - cursor) + 1 : 0;
+
+            if( equals && ContentValue_IsMarker(ContentValue_LineMarker(cursor, prefix)) )
+                continue;
+        }
         if( varp >= 0 && strncmp(cursor, "wholewrite=", 11) == 0 &&
             strcmp(cursor + 11, "allow") == 0 )
             loaded += exempt_varp(symbols, varp, 0);
@@ -1210,33 +1546,23 @@ load_varp_decl_file(
 }
 
 int
-SSC_SymbolsLoadVarpDecls(
+SSC_SymbolsLoadDbTableFile(
     struct SSC_Symbols* symbols,
-    const char* dir)
+    const char* path)
 {
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-    int loaded = 0;
+    assert(symbols);
+    assert(path);
+    return load_dbtable_file(symbols, path);
+}
 
-    if( !handle )
-        return 0;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        struct stat info;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-        if( S_ISDIR(info.st_mode) )
-            loaded += SSC_SymbolsLoadVarpDecls(symbols, path);
-        else if( has_suffix(entry->d_name, ".varp") )
-            loaded += load_varp_decl_file(symbols, path);
-    }
-    closedir(handle);
-    return loaded;
+int
+SSC_SymbolsLoadVarpDeclFile(
+    struct SSC_Symbols* symbols,
+    const char* path)
+{
+    assert(symbols);
+    assert(path);
+    return load_varp_decl_file(symbols, path);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1404,7 +1730,7 @@ SSC_SymbolsSeedBuiltins(struct SSC_Symbols* symbols)
      * its param type as `int` (parse_header_lists' "a type the symbol table does
      * not know is int" fallback). Nothing in a compiled script noticed, because
      * an inv rides the int stack either way; what it broke is the one consumer
-     * that reads `param_types` back, `mock230_scripts_run_debugproc`, which then
+     * that reads `param_types` back, `ToriRSServer_ScriptsRunDebugproc`, which then
      * ran `strtol("collection_transmit")` and passed container 0.
      *
      * Lookups are kind-specific (SSC_SymbolsFind walks every entry with the
@@ -1416,4 +1742,79 @@ SSC_SymbolsSeedBuiltins(struct SSC_Symbols* symbols)
         if( !SSC_SymbolsFind(symbols, k_types[i].name, SSC_SYM_TYPE) )
             SSC_SymbolsAdd(symbols, k_types[i].name, k_types[i].value, SSC_SYM_TYPE, NULL);
     }
+}
+
+static uint64_t
+symbol_digest(uint64_t h, const struct SSC_Symbol* symbol)
+{
+    /* null-sentinel: NULL hashes as its own value */
+    if( !symbol )
+        return ssc_hash_u64(h, 0x6e6f6e65ull);
+    h = ssc_hash_u64(h, (uint64_t)(uint32_t)symbol->value);
+    h = ssc_hash_u64(h, (uint64_t)symbol->kind);
+    return ssc_hash_str(h, symbol->text);
+}
+
+uint64_t
+SSC_SymbolsQueryDigest(
+    struct SSC_Symbols* symbols,
+    int query,
+    const char* name,
+    int32_t arg)
+{
+    SSC_QueryObserver observe;
+    uint64_t h = ssc_hash_u64(SSC_HASH_SEED, (uint64_t)query);
+
+    assert(symbols);
+    assert(name);
+    /* Asked again on the build's behalf, not the compile's: not a dependency. */
+    observe = symbols->observe;
+    symbols->observe = NULL;
+    switch( query )
+    {
+    case SSC_QUERY_FIND:
+        h = symbol_digest(h, find_symbol(symbols, name, (enum SSC_SymbolKind)arg, 1));
+        break;
+    case SSC_QUERY_VALUE:
+        h = symbol_digest(h, find_symbol(symbols, name, SSC_SYM_UNKNOWN, 0));
+        break;
+    case SSC_QUERY_KINDS:
+    {
+        const struct SSC_Symbol* kinds[SSC_SYM_KIND_COUNT];
+        int count = SSC_SymbolsValueKinds(symbols, name, kinds, SSC_SYM_KIND_COUNT);
+
+        h = ssc_hash_u64(h, (uint64_t)count);
+        for( int i = 0; i < count && i < SSC_SYM_KIND_COUNT; i++ )
+            h = symbol_digest(h, kinds[i]);
+        break;
+    }
+    case SSC_QUERY_CARRIER:
+    {
+        const struct SSC_VarpCarrier* carrier = SSC_SymbolsCarrier(symbols, arg);
+
+        if( !carrier )
+        {
+            h = ssc_hash_u64(h, 0x6e6f6e65ull);
+            break;
+        }
+        h = ssc_hash_u64(h, (uint64_t)carrier->bits);
+        h = ssc_hash_u64(h, (uint64_t)carrier->exempt);
+        h = ssc_hash_u64(h, (uint64_t)carrier->read_exempt);
+        h = ssc_hash_u64(h, (uint64_t)carrier->sample_count);
+        for( int i = 0; i < carrier->sample_count; i++ )
+        {
+            h = ssc_hash_str(h, carrier->sample[i]);
+            h = ssc_hash_u64(h, (uint64_t)carrier->sample_start[i]);
+            h = ssc_hash_u64(h, (uint64_t)carrier->sample_end[i]);
+        }
+        break;
+    }
+    case SSC_QUERY_VARBIT_WIDTH:
+        h = ssc_hash_u64(h, (uint64_t)SSC_SymbolsVarbitWidth(symbols, arg));
+        break;
+    default:
+        assert(!"SSC_SymbolsQueryDigest: not a symbol-table query");
+    }
+    symbols->observe = observe;
+    return h;
 }

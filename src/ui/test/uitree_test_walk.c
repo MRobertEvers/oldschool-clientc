@@ -16,12 +16,12 @@ test_walk_topology(void)
     int32_t b0 = UITree_TestPushXy(tree, b, UIELEM_RS_RECT, 5, 0, 0, 10, 10);
 
     TEST_ASSERT(tree->root_index == a, "first root is A");
-    TEST_ASSERT(tree->components[a].next_sibling == b, "A next sibling B");
-    TEST_ASSERT(tree->components[a].first_child == a0, "A first child a0");
-    TEST_ASSERT(tree->components[a0].next_sibling == a1, "a0 next sibling a1");
-    TEST_ASSERT(tree->components[a1].next_sibling < 0, "a1 last sibling");
-    TEST_ASSERT(tree->components[a0].parent == a && tree->components[a1].parent == a, "children parent A");
-    TEST_ASSERT(tree->components[b].first_child == b0, "B first child b0");
+    TEST_ASSERT(UITree_CompNextSibling(tree, a) == b, "A next sibling B");
+    TEST_ASSERT(UITree_CompFirstChild(tree, a) == a0, "A first child a0");
+    TEST_ASSERT(UITree_CompNextSibling(tree, a0) == a1, "a0 next sibling a1");
+    TEST_ASSERT(UITree_CompNextSibling(tree, a1) < 0, "a1 last sibling");
+    TEST_ASSERT(UITree_CompParent(tree, a0) == a && UITree_CompParent(tree, a1) == a, "children parent A");
+    TEST_ASSERT(UITree_CompFirstChild(tree, b) == b0, "B first child b0");
 
     /* Full preorder with visible=true */
     {
@@ -97,10 +97,10 @@ test_walk_topology(void)
             if( cur == child )
                 visited_child = 1;
             bool descend = true;
-            if( st->components[cur].type == UIELEM_BUILTIN_SIDEBAR )
+            if( UITree_CompType(st, cur) == UIELEM_BUILTIN_SIDEBAR )
             {
                 struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
-                if( UITree_Host(&host, &req) != st->components[cur].u.sidebar.tabno )
+                if( UITree_Host(&host, &req) != UITree_CompSidebar(st, cur)->tabno )
                     descend = false;
             }
             UITree_WalkAdvance(st, &cur, stack, &stack_top, UITREE_WALK_STACK_MAX, descend);
@@ -114,8 +114,8 @@ test_walk_topology(void)
         int32_t parent = a;
         int32_t dyn = UITree_CcCreate(tree, parent, 1, 3, 7);
         TEST_ASSERT(dyn >= 0, "cc_create");
-        TEST_ASSERT(tree->components[dyn].dynamic == 1, "dynamic flag");
-        int32_t found = UITree_FindByComponentId(tree, tree->components[dyn].component_id);
+        TEST_ASSERT(UITree_CompDynamic(tree, dyn) == 1, "dynamic flag");
+        int32_t found = UITree_FindByComponentId(tree, UITree_CompComponentId(tree, dyn));
         TEST_ASSERT(found == dyn, "find prefers dynamic uid");
     }
 

@@ -1,16 +1,18 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "varp/varp_manager.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Load every varbit type into the VarPManager, once, at boot.
@@ -32,6 +34,7 @@
 struct Task_Dat2VarbitLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct Dat2BuildCache* bc;
     struct VarPManager* varps;
@@ -43,6 +46,7 @@ struct Task_Dat2VarbitLoad
     struct VarBitType* types;
     int type_count;
     int decoded;
+    struct StoreRead read;
 };
 
 /* Grow the id-indexed table so `id` fits, filling new slots with basevar -1
@@ -55,8 +59,8 @@ varbit_types_reserve(
     if( id < task->type_count )
         return true;
     int want = id + 1;
-    struct VarBitType* grown = realloc(task->types, (size_t)want * sizeof(*grown));
-    assert(grown);
+    struct VarBitType* grown =
+        ToriMem_Realloc(ToriRS_TaskMem(&task->task), task->types, (size_t)want * sizeof(*grown));
     for( int i = task->type_count; i < want; i++ )
     {
         memset(&grown[i], 0, sizeof(grown[i]));
@@ -84,13 +88,13 @@ varbit_decode_group(
 
         struct RSCache_Dat2ConfigVarbit entry;
         memset(&entry, 0, sizeof(entry));
-        RSCache_Dat2ConfigVarbitDecodeInplace(
-            &entry, filelist->files[i], filelist->file_sizes[i]);
+        /* The cache's form: a wide set's varbits carry a four-byte basevar. */
+        RSCache_Dat2ConfigVarbitDecodeProfile(
+            CacheProvider_Profile(&task->bc->base), &entry, filelist->files[i],
+            filelist->file_sizes[i]);
 
         if( entry._consumed != filelist->file_sizes[i] )
-            fprintf(
-                stderr,
-                "varbit %d: decode consumed %d of %d bytes\n",
+            TORIRS_LOG("varbit %d: decode consumed %d of %d bytes\n",
                 id,
                 entry._consumed,
                 filelist->file_sizes[i]);
@@ -104,10 +108,10 @@ varbit_decode_group(
     }
 }
 
-static int
-Task_Dat2VarbitLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2VarbitLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2VarbitLoad* task = (struct Task_Dat2VarbitLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -126,21 +130,45 @@ Task_Dat2VarbitLoad_Run(
 
     if( task->addr.group_shift != 0 )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->addr.table);
-        PT_YIELD(&task->pt);
-        task->ref = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->addr.table);
+        task->ref = StoreRead_TakeListing(&task->read);
         if( !task->ref )
         {
-            fprintf(stderr, "varbit: table %d absent; varbits will read 0\n", task->addr.table);
+            TORIRS_LOG("varbit: table %d absent; varbits will read 0\n", task->addr.table);
             PT_EXIT(&task->pt);
+        }
+
+        /* Every group the table names, fetched together.
+         *
+         * The walk below reads them one at a time, and each read used to be a
+         * round trip waited out before the next was asked for -- the whole
+         * sharded varbit space, in a line, on the one load that every varbit
+         * lookup in the client waits behind. The ids are all known the instant
+         * the reference table lands, so they go out as one wave and the reads
+         * below are answered out of the resident store. The table owns the id
+         * array and outlives the yield, so it is lent rather than copied. */
+        if( task->ref->id_count > 1 )
+        {
+            ToriRS_IO_QueueCachePrefetch(
+                pass->door,
+                &task->ask,
+                0,
+                task->addr.table,
+                TORIRS_IO_CACHE_DAT2,
+                task->ref->ids,
+                task->ref->id_count);
+            TASK_AWAIT_READ(task, &task->ask);
+            ToriRS_IO_ClearItem(&task->ask.item);
         }
 
         for( task->group_index = 0; task->group_index < task->ref->id_count; task->group_index++ )
         {
-            RSCache_IO_Dat2RecordGroupLoad(
-                io, 0, task->addr.table, task->ref->ids[task->group_index]);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2RecordGroupDecode(io, 0, task->addr.table);
+            TASK_AWAIT_STORE(
+                task,
+                &task->bc->base,
+                &task->read,
+                TaskArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
+            archive = StoreRead_KeepDat2(&task->read);
             if( !archive )
                 continue;
             filelist = RSCache_FileListNewFromDecode(
@@ -159,24 +187,26 @@ Task_Dat2VarbitLoad_Run(
         task->ref = NULL;
 
         if( !VarPManager_SetVarbitTypes(task->varps, task->types, task->type_count) )
-            fprintf(stderr, "varbit: failed to install %d types\n", task->type_count);
+            TORIRS_ERR("varbit: failed to install %d types\n", task->type_count);
         else
-            printf("varbit load: %d types (%d records, ids 0..%d)\n", task->type_count,
+            TORIRS_LOG("varbit load: %d types (%d records, ids 0..%d)\n", task->type_count,
                    task->decoded, task->type_count - 1);
-        free(task->types);
+        ToriMem_Free(ToriRS_TaskMem(&task->task), task->types);
         task->types = NULL;
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_VARBIT);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_VARBIT);
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARBIT));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
         /* Not every cache carries the group. Leave the table empty rather than fail
          * the boot: that is the pre-existing behaviour, just now on purpose. */
-        fprintf(stderr, "varbit: config group absent; varbits will read 0\n");
+        TORIRS_LOG("varbit: config group absent; varbits will read 0\n");
         PT_EXIT(&task->pt);
     }
 
@@ -184,7 +214,7 @@ Task_Dat2VarbitLoad_Run(
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !filelist || !archive->file_ids )
     {
-        fprintf(stderr, "varbit: failed to split the config group\n");
+        TORIRS_ERR("varbit: failed to split the config group\n");
         RSCache_FileListFree(filelist);
         RSCache_Dat2DiskArchiveFree(archive);
         PT_EXIT(&task->pt);
@@ -205,8 +235,7 @@ Task_Dat2VarbitLoad_Run(
 
     if( type_count > 0 )
     {
-        types = calloc((size_t)type_count, sizeof(*types));
-        assert(types);
+        types = ToriMem_Calloc(ToriRS_TaskMem(&task->task), (size_t)type_count, sizeof(*types));
         for( int i = 0; i < type_count; i++ )
             types[i].basevar = -1;
     }
@@ -219,13 +248,13 @@ Task_Dat2VarbitLoad_Run(
 
         struct RSCache_Dat2ConfigVarbit entry;
         memset(&entry, 0, sizeof(entry));
-        RSCache_Dat2ConfigVarbitDecodeInplace(
-            &entry, filelist->files[i], filelist->file_sizes[i]);
+        /* The cache's form: a wide set's varbits carry a four-byte basevar. */
+        RSCache_Dat2ConfigVarbitDecodeProfile(
+            CacheProvider_Profile(&task->bc->base), &entry, filelist->files[i],
+            filelist->file_sizes[i]);
 
         if( entry._consumed != filelist->file_sizes[i] )
-            fprintf(
-                stderr,
-                "varbit %d: decode consumed %d of %d bytes\n",
+            TORIRS_LOG("varbit %d: decode consumed %d of %d bytes\n",
                 id,
                 entry._consumed,
                 filelist->file_sizes[i]);
@@ -242,12 +271,12 @@ Task_Dat2VarbitLoad_Run(
     RSCache_Dat2DiskArchiveFree(archive);
 
     if( !VarPManager_SetVarbitTypes(task->varps, types, type_count) )
-        fprintf(stderr, "varbit: failed to install %d types\n", type_count);
+        TORIRS_ERR("varbit: failed to install %d types\n", type_count);
     else
-        printf("varbit load: %d types (%d records, ids 0..%d)\n", type_count, decoded,
+        TORIRS_LOG("varbit load: %d types (%d records, ids 0..%d)\n", type_count, decoded,
                type_count - 1);
 
-    free(types);
+    ToriMem_Free(ToriRS_TaskMem(&task->task), types);
 
     PT_END(&task->pt);
 }
@@ -255,11 +284,16 @@ Task_Dat2VarbitLoad_Run(
 static void
 Task_Dat2VarbitLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    struct Task_Dat2VarbitLoad* task = (struct Task_Dat2VarbitLoad*)task_base;
+    /* A walk torn down before its install still holds the table. */
+    if( task->types )
+        ToriMem_Free(ToriRS_TaskMem(task_base), task->types);
+    ToriRS_IO_Drop(&((struct Task_Dat2VarbitLoad*)task_base)->ask, task_base->completed);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2VarbitLoad_VTable = {
-    .run = Task_Dat2VarbitLoad_Run,
+    .step = Task_Dat2VarbitLoad_Step,
     .free = Task_Dat2VarbitLoad_Free,
 };
 
@@ -271,7 +305,7 @@ CreateTask_Dat2VarbitLoad(
     assert(provider);
     assert(varps);
 
-    struct Task_Dat2VarbitLoad* task = calloc(1, sizeof(*task));
+    struct Task_Dat2VarbitLoad* task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2VarbitLoad_VTable;
     strcpy(task->task.name, "Dat2VarbitLoad");

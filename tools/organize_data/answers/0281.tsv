@@ -1,0 +1,178 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	59479	sailing_boat_npc_pirate_large01c1	sailing	sailing.loc	medium	sailing stem
+loc	59480	sailing_boat_npc_pirate_large01c2	sailing	sailing.loc	medium	sailing stem
+loc	59481	sailing_boat_npc_pirate_large01d	sailing	sailing.loc	medium	sailing stem
+npc	12594	inferno_creature_melee_small	minigames/minigame_inferno	inferno.npc	high	inferno script and stem
+loc	59482	sailing_boat_npc_pirate_large01e	sailing	sailing.loc	medium	sailing stem
+loc	59483	sailing_boat_npc_pirate_large01f	sailing	sailing.loc	medium	sailing stem
+loc	59484	sailing_boat_npc_pirate_large01g	sailing	sailing.loc	medium	sailing stem
+loc	29477	sailing_boat_sail_interface_raft_camphor	sailing	sailing.loc	medium	sailing stem
+loc	29478	sailing_boat_sail_interface_raft_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	29476	sailing_boat_sail_interface_raft_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	29474	sailing_boat_sail_interface_raft_oak	sailing	sailing.loc	medium	sailing stem
+loc	29479	sailing_boat_sail_interface_raft_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	29475	sailing_boat_sail_interface_raft_teak	sailing	sailing.loc	medium	sailing stem
+loc	29473	sailing_boat_sail_interface_raft_wood	sailing	sailing.loc	medium	sailing stem
+loc	29484	sailing_boat_sail_interface_skiff_camphor	sailing	sailing.loc	medium	sailing stem
+loc	29485	sailing_boat_sail_interface_skiff_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	29483	sailing_boat_sail_interface_skiff_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	29481	sailing_boat_sail_interface_skiff_oak	sailing	sailing.loc	medium	sailing stem
+loc	29496	sailing_boat_sail_interface_skiff_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	29482	sailing_boat_sail_interface_skiff_teak	sailing	sailing.loc	medium	sailing stem
+loc	29480	sailing_boat_sail_interface_skiff_wood	sailing	sailing.loc	medium	sailing stem
+loc	29502	sailing_boat_sail_interface_sloop_camphor	sailing	sailing.loc	medium	sailing stem
+loc	29503	sailing_boat_sail_interface_sloop_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	29501	sailing_boat_sail_interface_sloop_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	29499	sailing_boat_sail_interface_sloop_oak	sailing	sailing.loc	medium	sailing stem
+loc	29504	sailing_boat_sail_interface_sloop_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	29500	sailing_boat_sail_interface_sloop_teak	sailing	sailing.loc	medium	sailing stem
+loc	29498	sailing_boat_sail_interface_sloop_wood	sailing	sailing.loc	medium	sailing stem
+loc	59534	sailing_boat_sail_kandarin_1x3_camphor	sailing	sailing.loc	medium	sailing stem
+loc	63915	sailing_boat_sail_kandarin_1x3_fremennik	sailing	sailing.loc	medium	sailing stem
+loc	63916	sailing_boat_sail_kandarin_1x3_ghost	sailing	sailing.loc	medium	sailing stem
+loc	59535	sailing_boat_sail_kandarin_1x3_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	59533	sailing_boat_sail_kandarin_1x3_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	59531	sailing_boat_sail_kandarin_1x3_oak	sailing	sailing.loc	medium	sailing stem
+loc	59536	sailing_boat_sail_kandarin_1x3_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	59532	sailing_boat_sail_kandarin_1x3_teak	sailing	sailing.loc	medium	sailing stem
+loc	59541	sailing_boat_sail_kandarin_2x5_camphor	sailing	sailing.loc	medium	sailing stem
+loc	63917	sailing_boat_sail_kandarin_2x5_fremennik	sailing	sailing.loc	medium	sailing stem
+loc	63918	sailing_boat_sail_kandarin_2x5_ghost	sailing	sailing.loc	medium	sailing stem
+loc	59542	sailing_boat_sail_kandarin_2x5_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	59540	sailing_boat_sail_kandarin_2x5_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	59538	sailing_boat_sail_kandarin_2x5_oak	sailing	sailing.loc	medium	sailing stem
+loc	59543	sailing_boat_sail_kandarin_2x5_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	59539	sailing_boat_sail_kandarin_2x5_teak	sailing	sailing.loc	medium	sailing stem
+loc	59548	sailing_boat_sail_kandarin_3x8_camphor	sailing	sailing.loc	medium	sailing stem
+loc	63919	sailing_boat_sail_kandarin_3x8_fremennik	sailing	sailing.loc	medium	sailing stem
+loc	63920	sailing_boat_sail_kandarin_3x8_ghost	sailing	sailing.loc	medium	sailing stem
+loc	59549	sailing_boat_sail_kandarin_3x8_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	59547	sailing_boat_sail_kandarin_3x8_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	59545	sailing_boat_sail_kandarin_3x8_oak	sailing	sailing.loc	medium	sailing stem
+loc	29497	sailing_boat_sail_kandarin_3x8_pirate	sailing	sailing.loc	medium	sailing stem
+loc	59550	sailing_boat_sail_kandarin_3x8_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	59546	sailing_boat_sail_kandarin_3x8_teak	sailing	sailing.loc	medium	sailing stem
+loc	63913	sailing_boat_sails_graveyard	sailing	sailing.loc	medium	sailing stem
+varp	6090	varp_hc_stockmarket_rank76	player	hc_stockmarket.varp	medium	name family player
+loc	59708	sailing_boat_skiff_eternal_brazier	sailing	sailing.loc	medium	sailing stem
+loc	59490	sailing_boat_skiff_flag_gwenith_glide	sailing	sailing.loc	medium	sailing stem
+loc	59489	sailing_boat_skiff_flag_jubbly_jive	sailing	sailing.loc	medium	sailing stem
+loc	59488	sailing_boat_skiff_flag_tempor_tantrum	sailing	sailing.loc	medium	sailing stem
+loc	59634	sailing_boat_skiff_trim_anglers	sailing	sailing.loc	medium	sailing stem
+loc	59636	sailing_boat_skiff_trim_armadylean	sailing	sailing.loc	medium	sailing stem
+loc	59631	sailing_boat_skiff_trim_barracuda	sailing	sailing.loc	medium	sailing stem
+loc	59628	sailing_boat_skiff_trim_camphor	sailing	sailing.loc	medium	sailing stem
+loc	59638	sailing_boat_skiff_trim_guthixian	sailing	sailing.loc	medium	sailing stem
+loc	59633	sailing_boat_skiff_trim_inky	sailing	sailing.loc	medium	sailing stem
+loc	59629	sailing_boat_skiff_trim_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	59627	sailing_boat_skiff_trim_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	59640	sailing_boat_skiff_trim_merchants	sailing	sailing.loc	medium	sailing stem
+loc	59625	sailing_boat_skiff_trim_oak	sailing	sailing.loc	medium	sailing stem
+loc	59630	sailing_boat_skiff_trim_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	59635	sailing_boat_skiff_trim_salvors	sailing	sailing.loc	medium	sailing stem
+loc	59641	sailing_boat_skiff_trim_sandy	sailing	sailing.loc	medium	sailing stem
+loc	59639	sailing_boat_skiff_trim_saradominist	sailing	sailing.loc	medium	sailing stem
+loc	59632	sailing_boat_skiff_trim_shark	sailing	sailing.loc	medium	sailing stem
+loc	59626	sailing_boat_skiff_trim_teak	sailing	sailing.loc	medium	sailing stem
+loc	59637	sailing_boat_skiff_trim_zamorakian	sailing	sailing.loc	medium	sailing stem
+loc	59709	sailing_boat_sloop_eternal_brazier	sailing	sailing.loc	medium	sailing stem
+loc	59493	sailing_boat_sloop_flag_gwenith_glide	sailing	sailing.loc	medium	sailing stem
+loc	59492	sailing_boat_sloop_flag_jubbly_jive	sailing	sailing.loc	medium	sailing stem
+loc	59491	sailing_boat_sloop_flag_tempor_tantrum	sailing	sailing.loc	medium	sailing stem
+loc	59652	sailing_boat_sloop_trim_anglers	sailing	sailing.loc	medium	sailing stem
+loc	59654	sailing_boat_sloop_trim_armadylean	sailing	sailing.loc	medium	sailing stem
+loc	59649	sailing_boat_sloop_trim_barracuda	sailing	sailing.loc	medium	sailing stem
+loc	59646	sailing_boat_sloop_trim_camphor	sailing	sailing.loc	medium	sailing stem
+loc	59656	sailing_boat_sloop_trim_guthixian	sailing	sailing.loc	medium	sailing stem
+loc	59651	sailing_boat_sloop_trim_inky	sailing	sailing.loc	medium	sailing stem
+loc	59647	sailing_boat_sloop_trim_ironwood	sailing	sailing.loc	medium	sailing stem
+obj	21900	skillcape_max_hood_assembler	general	skillcape.obj	low	max hood shared by many scripts
+loc	59645	sailing_boat_sloop_trim_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	59658	sailing_boat_sloop_trim_merchants	sailing	sailing.loc	medium	sailing stem
+loc	59643	sailing_boat_sloop_trim_oak	sailing	sailing.loc	medium	sailing stem
+loc	29537	sailing_boat_sloop_trim_pirate	sailing	sailing.loc	medium	sailing stem
+loc	59648	sailing_boat_sloop_trim_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	59653	sailing_boat_sloop_trim_salvors	sailing	sailing.loc	medium	sailing stem
+loc	59659	sailing_boat_sloop_trim_sandy	sailing	sailing.loc	medium	sailing stem
+loc	59657	sailing_boat_sloop_trim_saradominist	sailing	sailing.loc	medium	sailing stem
+loc	59650	sailing_boat_sloop_trim_shark	sailing	sailing.loc	medium	sailing stem
+loc	59644	sailing_boat_sloop_trim_teak	sailing	sailing.loc	medium	sailing stem
+loc	59642	sailing_boat_sloop_trim_wooden	sailing	sailing.loc	medium	sailing stem
+loc	59655	sailing_boat_sloop_trim_zamorakian	sailing	sailing.loc	medium	sailing stem
+loc	59566	sailing_boat_steering_kandarin_1x3_camphor	sailing	sailing.loc	medium	sailing stem
+loc	60555	sailing_boat_steering_kandarin_1x3_camphor_ui	sailing	sailing.loc	medium	sailing stem
+loc	59575	sailing_boat_steering_kandarin_1x3_crystallised	sailing	sailing.loc	medium	sailing stem
+loc	59569	sailing_boat_steering_kandarin_1x3_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	60556	sailing_boat_steering_kandarin_1x3_ironwood_ui	sailing	sailing.loc	medium	sailing stem
+loc	59563	sailing_boat_steering_kandarin_1x3_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	60554	sailing_boat_steering_kandarin_1x3_mahogany_ui	sailing	sailing.loc	medium	sailing stem
+loc	59557	sailing_boat_steering_kandarin_1x3_oak	sailing	sailing.loc	medium	sailing stem
+loc	60552	sailing_boat_steering_kandarin_1x3_oak_ui	sailing	sailing.loc	medium	sailing stem
+loc	38609	hs_steps_f2_2x1_up	ladders_stairs	ladders.loc	low	stairs, no area, unknown stem
+loc	59572	sailing_boat_steering_kandarin_1x3_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	60557	sailing_boat_steering_kandarin_1x3_rosewood_ui	sailing	sailing.loc	medium	sailing stem
+loc	59560	sailing_boat_steering_kandarin_1x3_teak	sailing	sailing.loc	medium	sailing stem
+loc	60553	sailing_boat_steering_kandarin_1x3_teak_ui	sailing	sailing.loc	medium	sailing stem
+loc	59556	sailing_boat_steering_kandarin_1x3_wood_idle	sailing	sailing.loc	medium	sailing stem
+loc	59555	sailing_boat_steering_kandarin_1x3_wood_in_use	sailing	sailing.loc	medium	sailing stem
+loc	60551	sailing_boat_steering_kandarin_1x3_wood_ui	sailing	sailing.loc	medium	sailing stem
+loc	59588	sailing_boat_steering_kandarin_2x5_camphor	sailing	sailing.loc	medium	sailing stem
+loc	60562	sailing_boat_steering_kandarin_2x5_camphor_ui	sailing	sailing.loc	medium	sailing stem
+loc	59597	sailing_boat_steering_kandarin_2x5_crystallised	sailing	sailing.loc	medium	sailing stem
+loc	59591	sailing_boat_steering_kandarin_2x5_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	60563	sailing_boat_steering_kandarin_2x5_ironwood_ui	sailing	sailing.loc	medium	sailing stem
+loc	59585	sailing_boat_steering_kandarin_2x5_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	60561	sailing_boat_steering_kandarin_2x5_mahogany_ui	sailing	sailing.loc	medium	sailing stem
+loc	59579	sailing_boat_steering_kandarin_2x5_oak	sailing	sailing.loc	medium	sailing stem
+loc	60559	sailing_boat_steering_kandarin_2x5_oak_ui	sailing	sailing.loc	medium	sailing stem
+loc	59594	sailing_boat_steering_kandarin_2x5_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	60564	sailing_boat_steering_kandarin_2x5_rosewood_ui	sailing	sailing.loc	medium	sailing stem
+loc	59582	sailing_boat_steering_kandarin_2x5_teak	sailing	sailing.loc	medium	sailing stem
+loc	60560	sailing_boat_steering_kandarin_2x5_teak_ui	sailing	sailing.loc	medium	sailing stem
+loc	60558	sailing_boat_steering_kandarin_2x5_wood_ui	sailing	sailing.loc	medium	sailing stem
+loc	59610	sailing_boat_steering_kandarin_3x8_camphor	sailing	sailing.loc	medium	sailing stem
+loc	31030	fossil_volcano_staircase_bottom	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed fossil island
+loc	59619	sailing_boat_steering_kandarin_3x8_crystallised	sailing	sailing.loc	medium	sailing stem
+loc	59613	sailing_boat_steering_kandarin_3x8_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	59607	sailing_boat_steering_kandarin_3x8_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	59601	sailing_boat_steering_kandarin_3x8_oak	sailing	sailing.loc	medium	sailing stem
+loc	29536	sailing_boat_steering_kandarin_3x8_pirate	sailing	sailing.loc	medium	sailing stem
+loc	59616	sailing_boat_steering_kandarin_3x8_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	59604	sailing_boat_steering_kandarin_3x8_teak	sailing	sailing.loc	medium	sailing stem
+loc	29542	sailing_bosuns_workbench_camphor	sailing	sailing.loc	medium	sailing stem
+loc	29543	sailing_bosuns_workbench_ironwood	sailing	sailing.loc	medium	sailing stem
+loc	29541	sailing_bosuns_workbench_mahogany	sailing	sailing.loc	medium	sailing stem
+loc	29538	sailing_bosuns_workbench_normal	sailing	sailing.loc	medium	sailing stem
+loc	29539	sailing_bosuns_workbench_oak	sailing	sailing.loc	medium	sailing stem
+loc	29544	sailing_bosuns_workbench_rosewood	sailing	sailing.loc	medium	sailing stem
+loc	29540	sailing_bosuns_workbench_teak	sailing	sailing.loc	medium	sailing stem
+loc	17401	sailing_brimhaven_shipplank_off	sailing	sailing.loc	medium	sailing stem
+loc	17400	sailing_brimhaven_shipplank_on	sailing	sailing.loc	medium	sailing stem
+loc	59446	sailing_bronze_cannon	sailing	sailing.loc	medium	sailing stem
+loc	59236	sailing_bt_boundary_buoy	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58941	sailing_bt_crystal_amlodd_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58940	sailing_bt_crystal_amlodd_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58939	sailing_bt_crystal_amlodd_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58945	sailing_bt_crystal_cadarn_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58944	sailing_bt_crystal_cadarn_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58943	sailing_bt_crystal_cadarn_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58951	sailing_bt_crystal_crwys_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58950	sailing_bt_crystal_crwys_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58949	sailing_bt_crystal_crwys_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58956	sailing_bt_crystal_hefin_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58955	sailing_bt_crystal_hefin_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58954	sailing_bt_crystal_hefin_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58961	sailing_bt_crystal_iorwerth_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58960	sailing_bt_crystal_iorwerth_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58959	sailing_bt_crystal_iorwerth_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58936	sailing_bt_crystal_ithell_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58935	sailing_bt_crystal_ithell_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	18703	elem2_door_body_l	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	stem elem2 elemental workshop II
+loc	58934	sailing_bt_crystal_ithell_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58968	sailing_bt_crystal_meilyr_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58967	sailing_bt_crystal_meilyr_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58966	sailing_bt_crystal_meilyr_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58975	sailing_bt_crystal_trahaearn_activated	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58974	sailing_bt_crystal_trahaearn_inactive	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58973	sailing_bt_crystal_trahaearn_parent	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing
+loc	58929	sailing_bt_external_boosts_fx	sailing	sailing_bt.loc	medium	stem sailing_bt; stem table sailing

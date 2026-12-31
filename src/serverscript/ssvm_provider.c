@@ -2,8 +2,9 @@
 #include <assert.h>
 
 #include "ss_meta.h"
+#include "mem/torirs_mem.h"
 
-#include <rsareabuf.h>
+#include "rsprot_buf.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,22 +55,6 @@ cmp_key_entry(const void* a, const void* b)
     return (x->id > y->id) - (x->id < y->id);
 }
 
-/* rsab_wrap takes a mutable pointer because one struct serves both reads and
- * writes. Nothing in this file writes through the buffer, so the cast is safe;
- * keeping it in one place keeps that claim checkable. */
-static void
-wrap_readonly(struct RSAreaBuf* buf, const uint8_t* data, size_t length)
-{
-    union
-    {
-        const uint8_t* readable;
-        void* writable;
-    } alias;
-
-    alias.readable = data;
-    rsab_wrap(buf, alias.writable, length);
-}
-
 static uint8_t*
 read_whole_file(const char* path, size_t* out_length)
 {
@@ -96,11 +81,10 @@ read_whole_file(const char* path, size_t* out_length)
     }
     rewind(f);
 
-    data = (uint8_t*)malloc((size_t)size + 1);
-    assert(data);
+    data = (uint8_t*)ToriMem_Alloc(ToriMem_ServerScripts(), (size_t)size + 1);
     if( size > 0 && fread(data, 1, (size_t)size, f) != (size_t)size )
     {
-        free(data);
+        ToriMem_Free(ToriMem_ServerScripts(), data);
         fclose(f);
         return NULL;
     }
@@ -114,20 +98,18 @@ read_whole_file(const char* path, size_t* out_length)
 /* Load                                                                */
 /* ------------------------------------------------------------------ */
 
-static int
-build_indices(struct SSVM_Provider* provider, struct SSVM_Error* err)
+static void
+build_indices(struct SSVM_Provider* provider)
 {
     int32_t i;
 
     if( provider->loaded == 0 )
-        return 1;
+        return;
 
-    provider->by_name =
-        (struct SSVM_NameEntry*)calloc((size_t)provider->loaded, sizeof(*provider->by_name));
-    provider->by_key =
-        (struct SSVM_KeyEntry*)calloc((size_t)provider->loaded, sizeof(*provider->by_key));
-    if( !provider->by_name || !provider->by_key )
-        return SSVM_ErrorSet(err, -1, -1, "out of memory building script indices");
+    provider->by_name = (struct SSVM_NameEntry*)ToriMem_Calloc(
+        ToriMem_ServerScripts(), (size_t)provider->loaded, sizeof(*provider->by_name));
+    provider->by_key = (struct SSVM_KeyEntry*)ToriMem_Calloc(
+        ToriMem_ServerScripts(), (size_t)provider->loaded, sizeof(*provider->by_key));
 
     for( i = 0; i < provider->count; i++ )
     {
@@ -177,6 +159,63 @@ build_indices(struct SSVM_Provider* provider, struct SSVM_Error* err)
         if( provider->by_key[i].key == provider->by_key[i - 1].key )
             provider->duplicate_keys++;
     }
+}
+
+/* The container's header: the entry count and the compiler version, checked
+ * and the script array laid out. 1, or 0 through `err`. */
+static int
+provider_begin(
+    struct SSVM_Provider* provider,
+    int32_t entries,
+    int32_t compiler_version,
+    struct SSVM_Error* err)
+{
+    int32_t i;
+
+    provider->compiler_version = compiler_version;
+    if( provider->compiler_version != SSVM_COMPILER_VERSION_WIDE_IDS &&
+        provider->compiler_version != SSVM_COMPILER_VERSION_LOSTCITY )
+        return SSVM_ErrorSet(
+            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d and %d",
+            provider->compiler_version, SSVM_COMPILER_VERSION_WIDE_IDS,
+            SSVM_COMPILER_VERSION_LOSTCITY);
+    if( entries < 0 )
+        return SSVM_ErrorSet(err, -1, 0, "negative entry count %d", entries);
+    provider->count = entries;
+    if( entries > 0 )
+    {
+        provider->scripts = (struct SSVM_Script*)ToriMem_Calloc(
+            ToriMem_ServerScripts(), (size_t)entries, sizeof(struct SSVM_Script));
+    }
+    for( i = 0; i < entries; i++ )
+    {
+        provider->scripts[i].id = i;
+        provider->scripts[i].lookup_key = -1;
+        provider->scripts[i].var_secondary_bit =
+            SSVM_VarSecondaryBitFor(provider->compiler_version);
+    }
+    return 1;
+}
+
+/* One script's body into slot `id`. 1, or 0 through `err` (the provider is
+ * freed). */
+static int
+provider_add(
+    struct SSVM_Provider* provider,
+    int32_t id,
+    const uint8_t* body,
+    size_t size,
+    struct SSVM_Error* err)
+{
+    if( !SSVM_ScriptDecode(id, body, size, &provider->scripts[id], err) )
+    {
+        SSVM_ProviderFree(provider);
+        return 0;
+    }
+    /* The decode zeroes the script first; the pack's operand layout goes
+     * back on after it. */
+    provider->scripts[id].var_secondary_bit = SSVM_VarSecondaryBitFor(provider->compiler_version);
+    provider->loaded++;
     return 1;
 }
 
@@ -189,10 +228,11 @@ SSVM_ProviderLoadMem(
     size_t idx_length,
     struct SSVM_Error* err)
 {
-    struct RSAreaBuf dat_buf;
-    struct RSAreaBuf idx_buf;
+    struct RsprotBuf dat_buf;
+    struct RsprotBuf idx_buf;
     int32_t dat_entries;
     int32_t idx_entries;
+    int32_t compiler_version;
     int32_t i;
     size_t offset;
 
@@ -200,55 +240,61 @@ SSVM_ProviderLoadMem(
 
     memset(provider, 0, sizeof(*provider));
 
-    if( !dat || !idx || dat_length < 8 || idx_length < 4 )
+    if( dat_length < 8 || idx_length < 4 )
         return SSVM_ErrorSet(
             err, -1, -1, "script container is truncated (dat %zu, idx %zu bytes)",
             dat_length, idx_length);
+    assert(dat);
+    assert(idx);
 
-    wrap_readonly(&dat_buf, dat, dat_length);
-    wrap_readonly(&idx_buf, idx, idx_length);
+    rsprot_buf_wrap_read(&dat_buf, dat, (int32_t)dat_length);
+    rsprot_buf_wrap_read(&idx_buf, idx, (int32_t)idx_length);
 
-    dat_entries = rsab_g4(&dat_buf);
-    provider->compiler_version = rsab_g4(&dat_buf);
-    idx_entries = rsab_g4(&idx_buf);
+    dat_entries = rsprot_g4_1234(&dat_buf);
+    compiler_version = rsprot_g4_1234(&dat_buf);
+    idx_entries = rsprot_g4_1234(&idx_buf);
 
-    if( provider->compiler_version != SSVM_COMPILER_VERSION )
+    if( compiler_version != SSVM_COMPILER_VERSION_WIDE_IDS &&
+        compiler_version != SSVM_COMPILER_VERSION_LOSTCITY )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(
-            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d",
-            provider->compiler_version, SSVM_COMPILER_VERSION);
+            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d and %d",
+            compiler_version, SSVM_COMPILER_VERSION_WIDE_IDS, SSVM_COMPILER_VERSION_LOSTCITY);
+    }
 
     if( dat_entries != idx_entries )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(
             err, -1, -1, "dat declares %d entries, idx declares %d", dat_entries,
             idx_entries);
+    }
 
     if( dat_entries < 0 )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(err, -1, 0, "negative entry count %d", dat_entries);
+    }
 
     /* The .idx is a fixed-stride table, so its length pins the entry count
      * exactly. Checking it here means a mismatched pair fails immediately
      * rather than as a confusing decode error hundreds of scripts in. */
     if( idx_length != 4 + ((size_t)dat_entries * 4) )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(
             err, -1, -1, "idx is %zu bytes, %d entries need %zu", idx_length,
             dat_entries, 4 + ((size_t)dat_entries * 4));
-
-    provider->count = dat_entries;
-    if( dat_entries > 0 )
-    {
-        provider->scripts =
-            (struct SSVM_Script*)calloc((size_t)dat_entries, sizeof(struct SSVM_Script));
-        if( !provider->scripts )
-            return SSVM_ErrorSet(err, -1, -1, "out of memory for %d scripts", dat_entries);
     }
 
-    offset = dat_buf.pos;
+    if( !provider_begin(provider, dat_entries, compiler_version, err) )
+        return 0;
+
+    offset = (size_t)dat_buf.rpos;
     for( i = 0; i < dat_entries; i++ )
     {
-        int32_t size = rsab_g4(&idx_buf);
-
-        provider->scripts[i].id = i;
-        provider->scripts[i].lookup_key = -1;
+        int32_t size = rsprot_g4_1234(&idx_buf);
 
         if( size == 0 )
             continue; /* no script compiled at this id */
@@ -261,14 +307,10 @@ SSVM_ProviderLoadMem(
                 size, offset, dat_length);
         }
 
-        if( !SSVM_ScriptDecode(i, dat + offset, (size_t)size, &provider->scripts[i], err) )
-        {
-            SSVM_ProviderFree(provider);
+        if( !provider_add(provider, i, dat + offset, (size_t)size, err) )
             return 0;
-        }
 
         offset += (size_t)size;
-        provider->loaded++;
     }
 
     /* The bodies are concatenated with no offsets of their own, so one wrong
@@ -284,11 +326,49 @@ SSVM_ProviderLoadMem(
             offset, dat_length);
     }
 
-    if( !build_indices(provider, err) )
-    {
-        SSVM_ProviderFree(provider);
+    build_indices(provider);
+    return 1;
+}
+
+int
+SSVM_ProviderLoadBlobs(
+    struct SSVM_Provider* provider,
+    int32_t entry_count,
+    int32_t compiler_version,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err)
+{
+    int32_t i;
+
+    assert(provider);
+    assert(blob);
+    memset(provider, 0, sizeof(*provider));
+    if( !provider_begin(provider, entry_count, compiler_version, err) )
         return 0;
+    for( i = 0; i < entry_count; i++ )
+    {
+        const uint8_t* body = NULL;
+        size_t size = 0;
+        int got = blob(context, i, &body, &size);
+
+        if( got < 0 )
+        {
+            SSVM_ProviderFree(provider);
+            return SSVM_ErrorSet(err, i, -1, "script %d: its blob does not read", i);
+        }
+        if( got == 0 )
+            continue; /* no script compiled at this id */
+        if( size == 0 )
+        {
+            SSVM_ProviderFree(provider);
+            return SSVM_ErrorSet(err, i, -1, "script %d: an empty blob", i);
+        }
+        assert(body);
+        if( !provider_add(provider, i, body, size, err) )
+            return 0;
     }
+    build_indices(provider);
     return 1;
 }
 
@@ -309,8 +389,7 @@ SSVM_ProviderLoadDir(
     assert(provider);
     memset(provider, 0, sizeof(*provider));
 
-    if( !dir )
-        return SSVM_ErrorSet(err, -1, -1, "no script directory");
+    assert(dir);
 
     snprintf(dat_path, sizeof(dat_path), "%s/script.dat", dir);
     snprintf(idx_path, sizeof(idx_path), "%s/script.idx", dir);
@@ -322,15 +401,253 @@ SSVM_ProviderLoadDir(
     idx = read_whole_file(idx_path, &idx_length);
     if( !idx )
     {
-        free(dat);
+        ToriMem_Free(ToriMem_ServerScripts(), dat);
         return SSVM_ErrorSet(err, -1, -1, "cannot read %s", idx_path);
     }
 
     ok = SSVM_ProviderLoadMem(provider, dat, dat_length, idx, idx_length, err);
 
-    free(dat);
-    free(idx);
+    ToriMem_Free(ToriMem_ServerScripts(), dat);
+    ToriMem_Free(ToriMem_ServerScripts(), idx);
+    if( ok )
+    {
+        char dbg_path[1024];
+        uint8_t* dbg;
+        size_t dbg_length = 0;
+
+        /* Optional: only the debugger reads it, and a pack without one
+         * (LostCity's, an older sscompile's) loads exactly as before. */
+        snprintf(dbg_path, sizeof(dbg_path), "%s/script.dbg", dir);
+        dbg = read_whole_file(dbg_path, &dbg_length);
+        if( dbg )
+        {
+            SSVM_ProviderLoadLocalNames(provider, (const char*)dbg, dbg_length);
+            ToriMem_Free(ToriMem_ServerScripts(), dbg);
+        }
+        /* Optional too: which build this is, and the hash of each source file
+         * it compiled, so a breakpoint binds only where the file still is
+         * what ran. */
+        snprintf(dbg_path, sizeof(dbg_path), "%s/pack.manifest", dir);
+        dbg = read_whole_file(dbg_path, &dbg_length);
+        if( dbg )
+        {
+            SSVM_ProviderLoadManifest(provider, (const char*)dbg, dbg_length);
+            ToriMem_Free(ToriMem_ServerScripts(), dbg);
+        }
+    }
     return ok;
+}
+
+int
+SSVM_ProviderLoadManifest(
+    struct SSVM_Provider* provider,
+    const char* text,
+    size_t length)
+{
+    size_t pos = 0;
+    int32_t cap = provider->unit_count;
+
+    assert(provider);
+    assert(text);
+    while( pos < length )
+    {
+        char line[2048];
+        size_t end = pos;
+        size_t n;
+        char* fields[7];
+        int field_count = 0;
+
+        while( end < length && text[end] != '\n' )
+            end++;
+        n = end - pos;
+        if( n >= sizeof(line) )
+            n = sizeof(line) - 1;
+        memcpy(line, text + pos, n);
+        line[n] = '\0';
+        pos = end + 1;
+        if( n && line[n - 1] == '\r' )
+            line[n - 1] = '\0';
+
+        /* Space-separated. A line of another shape (a path with a space in
+         * it) is skipped: that file's breakpoints bind as if unhashed. */
+        for( char* c = line; *c && field_count < 7; )
+        {
+            fields[field_count++] = c;
+            while( *c && *c != ' ' )
+                c++;
+            while( *c == ' ' )
+                *c++ = '\0';
+        }
+        if( field_count == 2 && strcmp(fields[0], "generation") == 0 )
+        {
+            provider->generation = (uint32_t)strtoul(fields[1], NULL, 10);
+            continue;
+        }
+        if( (field_count != 4 && field_count != 6) || strcmp(fields[0], "unit") != 0 )
+            continue;
+        if( provider->unit_count == cap )
+        {
+            cap = cap ? cap * 2 : 256;
+            provider->units = (struct SSVM_UnitHash*)ToriMem_Realloc(
+                ToriMem_ServerScripts(), provider->units, (size_t)cap * sizeof(*provider->units));
+            assert(provider->units);
+        }
+        {
+            /* sscompile's: unit <size> <mtime> <hash> <rev> <path>; the
+             * cache's stored copy: unit <size> <hash> <path>. */
+            const char* hash = field_count == 6 ? fields[3] : fields[2];
+            const char* path = field_count == 6 ? fields[5] : fields[3];
+            struct SSVM_UnitHash* unit = &provider->units[provider->unit_count++];
+            size_t path_length = strlen(path);
+
+            unit->hash = (uint64_t)strtoull(hash, NULL, 16);
+            unit->path = (char*)ToriMem_Alloc(ToriMem_ServerScripts(), path_length + 1);
+            assert(unit->path);
+            memcpy(unit->path, path, path_length + 1);
+        }
+    }
+    return provider->unit_count;
+}
+
+int
+SSVM_ProviderUnitHash(
+    const struct SSVM_Provider* provider,
+    const char* source_path,
+    uint64_t* out_hash)
+{
+    assert(provider);
+    assert(source_path);
+    assert(out_hash);
+    for( int32_t i = 0; i < provider->unit_count; i++ )
+        if( strcmp(provider->units[i].path, source_path) == 0 )
+        {
+            *out_hash = provider->units[i].hash;
+            return 1;
+        }
+    return 0;
+}
+
+int
+SSVM_ProviderLoadLocalNames(
+    struct SSVM_Provider* provider,
+    const char* text,
+    size_t length)
+{
+    size_t pos = 0;
+    int attached = 0;
+    static const char header[] = "torirs-script-dbg 1\n";
+
+    assert(provider);
+    assert(text);
+    if( length < sizeof(header) - 1 || memcmp(text, header, sizeof(header) - 1) != 0 )
+        return 0;
+    pos = sizeof(header) - 1;
+    while( pos < length )
+    {
+        const char* line = text + pos;
+        const char* nl = memchr(line, '\n', length - pos);
+        size_t line_length = nl ? (size_t)(nl - line) : length - pos;
+        char* end = NULL;
+        long id;
+
+        pos += line_length + 1;
+        id = strtol(line, &end, 10);
+        if( end == line || *end != '\t' || id < 0 || id >= provider->count )
+            continue;
+        if( provider->scripts[id].op_count == 0 )
+            continue;
+        /* A body another provider holds keeps the names it came with. */
+        if( provider->shares && provider->shares[id] )
+            continue;
+        end++;
+        attached += SSVM_ScriptLocalNamesParse(ToriMem_ServerScripts(), &provider->scripts[id], end,
+                                               line_length - (size_t)(end - line));
+    }
+    return attached;
+}
+
+int
+SSVM_ProviderDerive(
+    struct SSVM_Provider* out,
+    struct SSVM_Provider* from,
+    int32_t entry_count,
+    int32_t compiler_version,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err)
+{
+    int at = 0;
+
+    assert(out);
+    assert(from);
+    assert(out != from);
+    assert(ids || count == 0);
+    assert(removed || count == 0);
+    assert(blob);
+    memset(out, 0, sizeof(*out));
+    if( compiler_version != from->compiler_version )
+        return SSVM_ErrorSet(err, -1, 4, "scripts compiled by version %d cannot be derived from a table of %d",
+                             compiler_version, from->compiler_version);
+    if( !provider_begin(out, entry_count, compiler_version, err) )
+        return 0;
+    if( entry_count > 0 )
+    {
+        out->shares = (int32_t**)ToriMem_Calloc(ToriMem_ServerScripts(), (size_t)entry_count, sizeof(*out->shares));
+        assert(out->shares);
+    }
+    if( from->count > 0 && !from->shares )
+    {
+        from->shares = (int32_t**)ToriMem_Calloc(ToriMem_ServerScripts(), (size_t)from->count, sizeof(*from->shares));
+        assert(from->shares);
+    }
+    for( int32_t i = 0; i < entry_count; i++ )
+    {
+        while( at < count && ids[at] < i )
+            at++;
+        if( at < count && ids[at] == i )
+        {
+            const uint8_t* body = NULL;
+            size_t size = 0;
+            int got;
+
+            if( removed[at] )
+                continue;
+            got = blob(context, i, &body, &size);
+            if( got < 0 )
+            {
+                SSVM_ProviderFree(out);
+                return SSVM_ErrorSet(err, i, -1, "script %d: its blob does not read", i);
+            }
+            if( got == 0 )
+                continue;
+            if( size == 0 )
+            {
+                SSVM_ProviderFree(out);
+                return SSVM_ErrorSet(err, i, -1, "script %d: an empty blob", i);
+            }
+            if( !provider_add(out, i, body, size, err) )
+                return 0;
+            continue;
+        }
+        if( i >= from->count || from->scripts[i].op_count == 0 )
+            continue;
+        /* Shared: the same body, one more holder. */
+        if( !from->shares[i] )
+        {
+            from->shares[i] = (int32_t*)ToriMem_Calloc(ToriMem_ServerScripts(), 1, sizeof(int32_t));
+            assert(from->shares[i]);
+            *from->shares[i] = 1;
+        }
+        __atomic_add_fetch(from->shares[i], 1, __ATOMIC_ACQ_REL);
+        out->shares[i] = from->shares[i];
+        out->scripts[i] = from->scripts[i];
+        out->loaded++;
+    }
+    build_indices(out);
+    return 1;
 }
 
 void
@@ -344,11 +661,24 @@ SSVM_ProviderFree(struct SSVM_Provider* provider)
     if( provider->scripts )
     {
         for( i = 0; i < provider->count; i++ )
+        {
+            /* A shared body: freed by its last holder. */
+            if( provider->shares && provider->shares[i] )
+            {
+                if( __atomic_sub_fetch(provider->shares[i], 1, __ATOMIC_ACQ_REL) > 0 )
+                    continue;
+                ToriMem_Free(ToriMem_ServerScripts(), provider->shares[i]);
+            }
             SSVM_ScriptFree(&provider->scripts[i]);
+        }
     }
-    free(provider->scripts);
-    free(provider->by_name);
-    free(provider->by_key);
+    ToriMem_Free(ToriMem_ServerScripts(), provider->shares);
+    ToriMem_Free(ToriMem_ServerScripts(), provider->scripts);
+    ToriMem_Free(ToriMem_ServerScripts(), provider->by_name);
+    ToriMem_Free(ToriMem_ServerScripts(), provider->by_key);
+    for( i = 0; i < provider->unit_count; i++ )
+        ToriMem_Free(ToriMem_ServerScripts(), provider->units[i].path);
+    ToriMem_Free(ToriMem_ServerScripts(), provider->units);
     memset(provider, 0, sizeof(*provider));
 }
 

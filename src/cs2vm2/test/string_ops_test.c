@@ -61,14 +61,15 @@ run_str_op(
     script.opcodes[2] = (uint16_t)CS2_OP_RETURN;
 
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(&vm);
+    CS2VM2_ScriptPrepare(&script); /* what a loader does */
     CS2VM2_PushCallScript(thread, &script);
     CS2VM2_RunScript(thread);
 
-    char* result = NULL;
+    struct CS2VM2_Str* result = NULL;
     CS2VM2_PopStr(thread, &result);
     /* The result lives in the thread's string pool, which CS2VM2_Free releases —
      * so hand back a copy the caller owns. */
-    char* owned = result ? strdup(result) : NULL;
+    char* owned = result ? strdup(result->text) : NULL;
 
     CS2VM2_Free(&vm);
     free(script.string_operands[0]);
@@ -127,6 +128,7 @@ run_char_op(
     script.opcodes[2] = (uint16_t)CS2_OP_RETURN;
 
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(&vm);
+    CS2VM2_ScriptPrepare(&script); /* what a loader does */
     CS2VM2_PushCallScript(thread, &script);
     CS2VM2_RunScript(thread);
 

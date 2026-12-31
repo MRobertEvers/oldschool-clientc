@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	4804	loc_4804	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4805	loc_4805	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4806	loc_4806	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4808	loc_4808	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4809	loc_4809	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4810	loc_4810	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4811	loc_4811	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4816	loc_4816	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4818	loc_4818	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4820	loc_4820	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4836	loc_4836	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4837	loc_4837	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4838	loc_4838	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4839	loc_4839	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4840	loc_4840	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4841	loc_4841	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4842	loc_4842	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4843	loc_4843	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4844	loc_4844	quests/quest_mm	mm.loc	medium	ape atoll squares; near mm
+loc	4892	loc_4892	quests/quest_mm	mm.loc	low	near mm ids
+loc	4898	loc_4898	quests/quest_mm	mm.loc	low	near mm ids
+loc	4899	loc_4899	quests/quest_mm	mm.loc	low	near mm ids
+loc	4906	loc_4906	minigames/minigame_castlewars	castlewars.loc	high	castlewars_banner anim
+loc	4907	loc_4907	minigames/minigame_castlewars	castlewars.loc	high	castlewars_banner anim
+loc	4908	loc_4908	minigames/minigame_castlewars	castlewars.loc	medium	near castlewars; 37_48
+loc	4909	loc_4909	minigames/minigame_castlewars	castlewars.loc	low	near castlewars ids
+loc	4939	loc_4939	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine ids
+loc	4941	loc_4941	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine ids
+loc	4943	loc_4943	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine ids
+loc	4946	loc_4946	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine ids
+loc	4947	loc_4947	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine ids
+loc	4948	loc_4948	quests/quest_hauntedmine	hauntedmine.loc	medium	near hauntedmine ids
+loc	4998	loc_4998	quests/quest_hauntedmine	hauntedmine.loc	low	near ids only
+loc	5004	loc_5004	areas/area_mortmyre	mortmyre.loc	medium	placed mortmyre high
+loc	5015	loc_5015	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5016	loc_5016	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5017	loc_5017	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5018	loc_5018	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5020	loc_5020	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5021	loc_5021	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5022	loc_5022	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5026	loc_5026	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5027	loc_5027	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5028	loc_5028	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5029	loc_5029	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5030	loc_5030	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5031	loc_5031	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5032	loc_5032	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5033	loc_5033	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5034	loc_5034	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5035	loc_5035	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5036	loc_5036	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5040	loc_5040	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5041	loc_5041	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5042	loc_5042	quests/quest_troll	troll.loc	medium	troll rescue slide squares; near troll
+loc	5064	loc_5064	minigames/game_agilityarena	agilityarena.loc	medium	placed 43_149 agility arena
+loc	5065	loc_5065	minigames/game_agilityarena	agilityarena.loc	medium	placed 43_149 agility arena
+loc	5066	loc_5066	quests/quest_routequest	routequest.loc	low	near routequest ids
+loc	5069	loc_5069	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5070	loc_5070	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5073	loc_5073	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5074	loc_5074	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5075	loc_5075	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5076	loc_5076	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5077	loc_5077	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5078	loc_5078	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5079	loc_5079	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5080	loc_5080	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5081	loc_5081	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5084	loc_5084	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5085	loc_5085	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5086	loc_5086	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5087	loc_5087	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5088	loc_5088	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5089	loc_5089	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5090	loc_5090	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5091	loc_5091	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5092	loc_5092	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5093	loc_5093	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5094	loc_5094	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5096	loc_5096	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5097	loc_5097	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5098	loc_5098	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5099	loc_5099	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5100	loc_5100	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5101	loc_5101	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5102	loc_5102	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5103	loc_5103	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5104	loc_5104	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5105	loc_5105	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5106	loc_5106	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5107	loc_5107	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5108	loc_5108	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5109	loc_5109	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5110	loc_5110	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5111	loc_5111	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5113	loc_5113	areas/area_karamja	karamja.loc	high	fungus lostcity karam_dungeon; karamja
+loc	5114	loc_5114	areas/draynor	draynor.loc	low	fungus placed draynor; lostcity ambiguous
+loc	5115	loc_5115	areas/draynor	draynor.loc	medium	fungus placed draynor
+loc	5118	loc_5118	general	scenery.loc	low	spread shilo burthorpe canifis
+loc	5119	loc_5119	areas/area_falador	falador.loc	low	placed falador only
+loc	5120	loc_5120	areas/area_slayer_tower	slayer_tower.loc	low	near ids only
+loc	5121	loc_5121	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	5122	loc_5122	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5123	loc_5123	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5124	loc_5124	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5125	loc_5125	areas/area_karamja	karamja.loc	medium	placed karamja dungeon; lostcity karam_dungeon
+loc	5126	loc_5126	areas/area_slayer_tower	slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	5129	loc_5129	areas/area_slayer_tower	slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	5130	loc_5130	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	5131	loc_5131	areas/area_mortmyre	mortmyre.loc	medium	trapdoor placed mortmyre
+loc	5134	loc_5134	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5135	loc_5135	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5136	loc_5136	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5137	loc_5137	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5139	loc_5139	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5140	loc_5140	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5141	loc_5141	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5142	loc_5142	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5143	loc_5143	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5144	loc_5144	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5149	loc_5149	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5150	loc_5150	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5151	loc_5151	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5153	loc_5153	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5154	loc_5154	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5155	loc_5155	skill_agility	agility.loc	high	werewolf course hurdles zip line
+loc	5180	loc_5180	quests/quest_fenkenstrain	fenkenstrain.loc	medium	names fenkenstrain; near fenkenstrain
+loc	5181	loc_5181	quests/quest_fenkenstrain	fenkenstrain.loc	medium	names fenkenstrain; near fenkenstrain
+loc	5182	loc_5182	quests/quest_fenkenstrain	fenkenstrain.loc	medium	names fenkenstrain; near fenkenstrain
+loc	5184	loc_5184	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5185	loc_5185	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5189	loc_5189	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5190	loc_5190	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5191	loc_5191	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5192	loc_5192	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5194	loc_5194	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5195	loc_5195	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5196	loc_5196	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5197	loc_5197	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5198	loc_5198	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5199	loc_5199	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5200	loc_5200	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5201	loc_5201	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5203	loc_5203	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5204	loc_5204	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5205	loc_5205	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5208	loc_5208	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5209	loc_5209	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5210	loc_5210	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5211	loc_5211	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5212	loc_5212	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5213	loc_5213	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5214	loc_5214	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5215	loc_5215	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5216	loc_5216	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5217	loc_5217	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5218	loc_5218	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5219	loc_5219	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5222	loc_5222	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5223	loc_5223	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5224	loc_5224	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5225	loc_5225	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5226	loc_5226	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5227	loc_5227	quests/quest_fenkenstrain	fenkenstrain.loc	medium	55_55 castle; near fenkenstrain
+loc	5233	loc_5233	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5234	loc_5234	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5235	loc_5235	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5236	loc_5236	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5237	loc_5237	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5238	loc_5238	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5239	loc_5239	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5240	loc_5240	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5241	loc_5241	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5242	loc_5242	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5243	loc_5243	quests/quest_fenkenstrain	fenkenstrain.loc	low	spread squares; near fenkenstrain
+loc	5247	loc_5247	general	scenery.loc	low	torch anim; spread squares
+loc	5264	loc_5264	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	5269	loc_5269	quests/quest_ghostsahoy	ghostsahoy.loc	medium	56_55 ship squares; near ghostsahoy
+loc	5270	loc_5270	quests/quest_ghostsahoy	ghostsahoy.loc	medium	56_55 ship squares; near ghostsahoy
+loc	5272	loc_5272	quests/quest_ghostsahoy	ghostsahoy.loc	medium	56_55 ship squares; near ghostsahoy
+loc	5274	loc_5274	quests/quest_ghostsahoy	ghostsahoy.loc	medium	56_55 ship squares; near ghostsahoy
+loc	5282	loc_5282	skill_prayer	prayer.loc	high	ectofuntus; names skill_prayer
+loc	5283	loc_5283	skill_prayer	prayer.loc	high	ectofuntus; names skill_prayer
+loc	5285	loc_5285	quests/quest_ghostsahoy	ghostsahoy.loc	medium	56_55 ship squares; near ghostsahoy
+loc	5286	loc_5286	quests/quest_ghostsahoy	ghostsahoy.loc	medium	56_55 ship squares; near ghostsahoy
+loc	5288	loc_5288	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5290	loc_5290	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5292	loc_5292	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5293	loc_5293	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5294	loc_5294	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5295	loc_5295	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5296	loc_5296	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5297	loc_5297	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5298	loc_5298	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5301	loc_5301	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5302	loc_5302	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5303	loc_5303	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5304	loc_5304	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5305	loc_5305	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5307	loc_5307	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5308	loc_5308	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5309	loc_5309	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5310	loc_5310	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5311	loc_5311	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5312	loc_5312	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5313	loc_5313	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5314	loc_5314	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5315	loc_5315	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5316	loc_5316	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5317	loc_5317	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5318	loc_5318	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5319	loc_5319	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5320	loc_5320	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5321	loc_5321	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5322	loc_5322	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5323	loc_5323	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5324	loc_5324	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5325	loc_5325	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5326	loc_5326	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5327	loc_5327	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5328	loc_5328	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5329	loc_5329	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5335	loc_5335	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5336	loc_5336	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5337	loc_5337	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5338	loc_5338	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5339	loc_5339	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5340	loc_5340	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5341	loc_5341	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5342	loc_5342	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5343	loc_5343	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5344	loc_5344	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5361	loc_5361	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5362	loc_5362	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5363	loc_5363	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5364	loc_5364	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5365	loc_5365	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5366	loc_5366	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5367	loc_5367	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5368	loc_5368	quests/quest_ghostsahoy	ghostsahoy.loc	low	near ghostsahoy ids; spread squares
+loc	5377	loc_5377	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5378	loc_5378	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5379	loc_5379	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5380	loc_5380	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5381	loc_5381	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5382	loc_5382	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5383	loc_5383	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5384	loc_5384	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy
+loc	5385	loc_5385	quests/quest_ghostsahoy	ghostsahoy.loc	medium	port phasmatys squares; near ghostsahoy

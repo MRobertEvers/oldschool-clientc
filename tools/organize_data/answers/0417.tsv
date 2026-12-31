@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	153	enchant_amulet2_lvl4	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	154	enchant_amulet2_lvl5	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	452	enchant_amulet2_lvl6	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	114	enchant_amulet_lvl1	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	115	enchant_amulet_lvl2	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	116	enchant_amulet_lvl3	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	238	enchant_ring	skill_magic	magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	170	enfeeble_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	172	enfeeble_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	171	enfeeble_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	177	entangle_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	179	entangle_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	178	entangle_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2601	executioners_taxe_launch	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2600	executioners_taxe_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	954	explode	stay	-	high	used by many quests and bosses
+spotanim	176	explodingvial	stay	-	high	used by itwatchtower and mm
+spotanim	2907	explosive_travel	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	medium	script quest_whileguthixsleeps only
+spotanim	776	eyeglo_fluffy_reveal_magic_spotanim	quests/quest_theeyesofglouphrie	theeyesofglouphrie.spotanim	high	eyeglo stem table
+spotanim	774	eyeglo_hazelmere_mind_meld_spot_anim	quests/quest_theeyesofglouphrie	theeyesofglouphrie.spotanim	high	eyeglo stem table
+spotanim	775	eyeglo_lightening_spotanim	quests/quest_theeyesofglouphrie	theeyesofglouphrie.spotanim	high	eyeglo stem table
+spotanim	4173	ezekiel_heal_glow_vfx01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	script area_guthixian_archive
+spotanim	4174	ezekiel_heal_spotanim_vfx01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	script area_guthixian_archive
+spotanim	4168	ezekiel_magic_attack_impact_vfx01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	script area_guthixian_archive
+spotanim	4167	ezekiel_magic_attack_vfx01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	script area_guthixian_archive
+spotanim	4169	ezekiel_special_crack_vfx01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	script area_guthixian_archive
+spotanim	85	failedspell_impact	skill_combat	combat.spotanim	medium	generic failed spell; skill_combat scripts
+spotanim	568	fairy_flower_enchant	stay	-	medium	fairytale1 and fairytale2 both use
+spotanim	569	fairy_flower_ring	stay	-	medium	zanaris, daddyshome, general use
+spotanim	918	falcon_launch_anim	skill_hunter	hunter.spotanim	high	script skill_hunter
+spotanim	414	farming_applebarrel_forcrush_spotanim	skill_farming	farming.spotanim	medium	farming stem table
+spotanim	415	farming_applebarrel_rotten_forcrush_spotanim	skill_farming	farming.spotanim	medium	farming stem table
+spotanim	411	farming_ingredients_sprinkle_spot	skill_farming	farming.spotanim	medium	farming stem table
+spotanim	410	farming_wateringcan_water_spotanim	skill_farming	farming.spotanim	medium	farming stem table
+spotanim	545	fever_barrel_fuse_light	quests/quest_cabinfever	cabinfever.spotanim	high	fever stem table
+spotanim	543	fever_cannon_ball_travel	quests/quest_cabinfever	cabinfever.spotanim	high	fever stem table
+spotanim	542	fever_cannon_blast	quests/quest_cabinfever	cabinfever.spotanim	high	fever stem table
+spotanim	544	fever_cannon_shrapnel_travel	quests/quest_cabinfever	cabinfever.spotanim	high	fever stem table
+spotanim	547	fever_explosion	quests/quest_cabinfever	cabinfever.spotanim	high	fever stem table
+spotanim	546	fever_fuse_light	quests/quest_cabinfever	cabinfever.spotanim	high	fever stem table
+spotanim	1246	fire_liquid	stay	-	high	used only by league spotanims
+spotanim	129	fireblast_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	131	fireblast_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	130	fireblast_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	126	firebolt_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	128	firebolt_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	127	firebolt_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	952	firebreath	stay	-	medium	generic dragon breath
+spotanim	1	firebreath_attack	stay	-	high	used by many features
+spotanim	54	firebreath_travel	stay	-	high	used by many features
+spotanim	99	firestrike_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	101	firestrike_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	100	firestrike_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1464	firesurge_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2906	firesurge_casting_fast	skill_combat	combat.spotanim	medium	firesurge spell family
+spotanim	1466	firesurge_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1465	firesurge_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	155	firewave_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	157	firewave_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	156	firewave_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	597	flambeed	stay	-	medium	enum ref only; no home
+spotanim	2582	forestry_campfire_burning_spotanim	skill_firemaking	firemaking.spotanim	medium	script skill_firemaking
+spotanim	2574	forestry_campfire_smoke_01	skill_firemaking	firemaking.spotanim	medium	script skill_firemaking
+spotanim	2575	forestry_campfire_smoke_02	skill_firemaking	firemaking.spotanim	medium	script skill_firemaking
+spotanim	2576	forestry_campfire_smoke_03	skill_firemaking	firemaking.spotanim	medium	script skill_firemaking
+spotanim	2577	forestry_campfire_smoke_04	skill_firemaking	firemaking.spotanim	medium	script skill_firemaking
+spotanim	2571	forestry_poacher_sapling_spawn	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2369	forestry_sapling_spawn	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	1020	fris_juggling	quests/quest_thefremennikisles	thefremennikisles.spotanim	high	fris stem table
+spotanim	1021	fris_pie	quests/quest_thefremennikisles	thefremennikisles.spotanim	high	fris stem table
+spotanim	1022	fris_trollking_ice_rock_launch	quests/quest_thefremennikisles	thefremennikisles.spotanim	high	fris stem table
+spotanim	1023	fris_trollking_ice_rock_travel	quests/quest_thefremennikisles	thefremennikisles.spotanim	high	fris stem table
+spotanim	2064	fx_beam_attack01	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2114	fx_beam_attack03	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2116	fx_beam_attack05	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2117	fx_beam_attack06	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2118	fx_beam_attack07	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2119	fx_beam_attack08	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2120	fx_beam_impact01	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2122	fx_obelisk01_glow01	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2123	fx_obelisk01_glow02	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2834	fx_voidwaker02_special	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2363	fx_voidwaker_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2224	fx_wardens_bomb01	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2225	fx_wardens_bomb02	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2226	fx_wardens_bomb03	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	2227	fx_wardens_charging01	minigames/minigame_toa	toa.spotanim	high	script minigame_toa
+spotanim	317	ga_beast_rock_fall	stay	-	high	used by dt2 and toa spotanims
+spotanim	2263	ga_beast_rock_fall_faster	minigames/minigame_toa	toa.spotanim	medium	used by toa baba spotanim
+spotanim	2264	ga_beast_rock_fall_fastest	minigames/minigame_toa	toa.spotanim	medium	used by toa baba spotanim
+spotanim	1490	galvek_magic_travel	quests/quest_dragonslayer2	dragonslayer2.spotanim	medium	galvek is the DS2 boss
+spotanim	1489	galvek_ranged_travel	quests/quest_dragonslayer2	dragonslayer2.spotanim	medium	galvek is the DS2 boss
+spotanim	1446	gargboss_debris_shadow_90	stay	-	medium	debris shadow shared by many bosses
+spotanim	1447	gargboss_debris_shadow_120	stay	-	medium	debris shadow shared by many bosses
+spotanim	1448	gargboss_debris_shadow_150	stay	-	medium	debris shadow shared by many bosses
+spotanim	2111	gargboss_debris_shadow_60	minigames/minigame_toa	toa.spotanim	medium	script minigame_toa
+spotanim	1436	gargboss_exploding_projectile	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss stem
+spotanim	2583	gathering_event_enchanted_ritual_a_1_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2584	gathering_event_enchanted_ritual_a_2_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2585	gathering_event_enchanted_ritual_a_3_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2586	gathering_event_enchanted_ritual_a_4_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2587	gathering_event_enchanted_ritual_b_1_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2588	gathering_event_enchanted_ritual_b_2_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2589	gathering_event_enchanted_ritual_b_3_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2590	gathering_event_enchanted_ritual_b_4_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2591	gathering_event_enchanted_ritual_c_1_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2592	gathering_event_enchanted_ritual_c_2_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2593	gathering_event_enchanted_ritual_c_3_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2594	gathering_event_enchanted_ritual_c_4_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2595	gathering_event_enchanted_ritual_d_1_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2596	gathering_event_enchanted_ritual_d_2_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2597	gathering_event_enchanted_ritual_d_3_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2598	gathering_event_enchanted_ritual_d_4_spotanim	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	2580	gathering_event_woodcutting_leprechaun_rainbow_power	forestry	forestry.spotanim	medium	forestry stem; script forestry
+spotanim	1432	gg_dawn_lightning_death	minigames/minigame_grotesque	grotesque.spotanim	medium	gg grotesque guardians stem
+spotanim	1433	gg_dusk_lightning_dawn_death	minigames/minigame_grotesque	grotesque.spotanim	medium	gg grotesque guardians stem
+spotanim	1435	gg_falling_projectile	minigames/minigame_grotesque	grotesque.spotanim	medium	gg grotesque guardians stem
+spotanim	265	ghast_spotdeath	quests/quest_druidspirit	druidspirit.spotanim	medium	script quest_druidspirit
+spotanim	1856	ghostly_grasp_cast_spotanim	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1857	ghostly_grasp_hit_spotanim	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	79	gnome_globes	areas/area_gnome	gnome.spotanim	medium	script area_gnome
+spotanim	1200	godwars_armadyl_avatar_magic_attack_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1193	godwars_armadyl_axe_travel_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1201	godwars_armadyl_bolt_attack_projanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1194	godwars_armadyl_bolt_attack_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1195	godwars_armadyl_bolt_hit_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1192	godwars_armadyl_spear_travel_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1202	godwars_bandos_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1227	godwars_black_demon_fireball_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1226	godwars_black_demon_fireball_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1185	godwars_centaur_arrow_launch	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1190	godwars_centaur_arrow_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1217	godwars_goblin2_sonic_attk_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1216	godwars_goblin2_sonic_attk_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1218	godwars_goblin2_sonic_impact	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1220	godwars_goblin3_handaxe_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1184	godwars_lion_magic_impact	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1183	godwars_lion_magic_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1182	godwars_lion_magic_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1221	godwars_saradomin_light_attk_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1196	godwars_saradomin_magic_attack_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1219	godwars_sergeant_goblin3_ranged	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1198	godwars_spiritual_armadyl_warrior_magic_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1197	godwars_spiritual_ork_ranger_ranged_attack_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1222	godwars_zamarok_bdygrd_ranged_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1223	godwars_zamorak_bdygrd_ranged_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1225	godwars_zamorak_magic_attack_proj	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	1191	godwars_zamorak_magic_attack_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; scripts area_godwars
+spotanim	968	golem_rock_projectile_spotanim	stay	-	medium	used by thrown_rock only
+spotanim	2107	gotr_abyssal_lantern_blisterwood_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2108	gotr_abyssal_lantern_magic_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2105	gotr_abyssal_lantern_maple_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2098	gotr_abyssal_lantern_normal_blue_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2102	gotr_abyssal_lantern_normal_green_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2101	gotr_abyssal_lantern_normal_purple_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2099	gotr_abyssal_lantern_normal_red_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2097	gotr_abyssal_lantern_normal_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2100	gotr_abyssal_lantern_normal_white_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2103	gotr_abyssal_lantern_oak_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2109	gotr_abyssal_lantern_redwood_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2104	gotr_abyssal_lantern_willow_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2106	gotr_abyssal_lantern_yew_spotanim	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2085	gotr_portal_beam_air	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2092	gotr_portal_beam_blood	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2093	gotr_portal_beam_body	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2090	gotr_portal_beam_chaos	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2094	gotr_portal_beam_cosmic	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2091	gotr_portal_beam_death	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2087	gotr_portal_beam_earth	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2088	gotr_portal_beam_fire	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2096	gotr_portal_beam_law	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2089	gotr_portal_beam_mind	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2095	gotr_portal_beam_nature	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	2086	gotr_portal_beam_water	minigames/minigame_gotr	gotr.spotanim	high	gotr stem; declared minigame
+spotanim	667	grab_evil_twin_drop_twin	macro_evil_twin	macro_evil_twin.spotanim	high	script and stem macro_evil_twin
+spotanim	666	grab_evil_twin_grabbed	macro_evil_twin	macro_evil_twin.spotanim	high	script and stem macro_evil_twin
+spotanim	1450	granite_hammer_sa_spotanim	skill_combat	combat.spotanim	high	script skill_combat
+spotanim	77	gunthix_claw	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1806	hallowed_escape_spot	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1795	hallowed_grapple_spot	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1805	hallowed_ring_teleport	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1798	hallowed_statue_lightning_end_strike	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1796	hallowed_statue_lightning_start_strike	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1797	hallowed_statue_lightning_strike	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1802	hallowed_telepad_activate_backward	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1804	hallowed_telepad_activate_backward_rev	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1801	hallowed_telepad_activate_forward	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1803	hallowed_telepad_activate_forward_rev	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1816	hallowed_telepad_ready_backward	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1815	hallowed_telepad_ready_forward	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1800	hallowed_telepad_telegraph_backward	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	1799	hallowed_telepad_telegraph_forward	minigames/minigame_sepulchre	sepulchre.spotanim	medium	hallowed stem table
+spotanim	84	heal_casting	stay	-	high	generic heal spell; scripts scattered
+spotanim	1643	hespori_vine_impact	minigames/minigame_hespori	hespori.spotanim	medium	hespori stem
+spotanim	1244	hh_bone_ball_burst	stay	-	medium	league spotanim refs only; hh unclear
+spotanim	1245	hh_bone_ball_spin	stay	-	medium	league spotanim refs only; hh unclear
+spotanim	1242	hh_hellfire_burst	stay	-	medium	league spotanim refs only; hh unclear
+spotanim	1243	hh_hellfire_hit	stay	-	medium	league spotanim refs only; hh unclear
+spotanim	1241	hh_hellfire_mage_absorb	stay	-	medium	league spotanim refs only; hh unclear
+spotanim	113	highlvlalchemy_casting	skill_magic	magic.spotanim	high	script skill_magic
+spotanim	193	holy_water_launch	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	192	holy_water_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	3470	horn_of_plenty_spotanim01	general	general.spotanim	low	script general only
+spotanim	294	horror_spines_travel	quests/quest_horror	horror.spotanim	medium	script quest_horror
+spotanim	1678	hosdun_druid_casting	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1681	hosdun_druid_wave_impact	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1679	hosdun_druid_wave_travel	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1685	hosdun_olbertus_change_to_mutant_spot_part2_spotanim	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1684	hosdun_shaeded_spell	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1683	hosdun_spider_bolt_impact	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1682	hosdun_spider_bolt_travel	areas/area_forthos	forthos.spotanim	medium	hosdun stem table
+spotanim	1618	human_drink_from_vial_cadava_spotanim	quests/quest_romeojuliet	romeojuliet.spotanim	medium	script quest_romeojuliet
+spotanim	1743	human_jormungand_freed_spotanim	stay	-	medium	toa spotanim ref; jormungand unclear
+spotanim	2660	hunter_spear_launch	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2661	hunter_spear_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	912	hunting_butterfly_glacialis_out_spot_anim	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	916	hunting_butterfly_glacialis_out_spot_anim_no_trail	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	913	hunting_butterfly_ruby_out_spot_anim	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	917	hunting_butterfly_ruby_out_spot_anim_no_trail	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	911	hunting_butterfly_snowy_out_spot_anim	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	915	hunting_butterfly_snowy_out_spot_anim_no_trail	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	910	hunting_butterfly_warlock_out_spot_anim	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	914	hunting_butterfly_warlock_out_spot_anim_no_trail	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	2665	hunting_moth_moonlight_out_spot_anim	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	2663	hunting_moth_moonlight_out_spot_anim_no_trail	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	2664	hunting_moth_sunlight_out_spot_anim	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	2662	hunting_moth_sunlight_out_spot_anim_no_trail	skill_hunter	hunter.spotanim	high	hunter dbrow or script
+spotanim	87	ibanblast_casting	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	89	ibanblast_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	88	ibanblast_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	83	ibansbolt	quests/quest_upass	upass.spotanim	medium	script quest_upass
+spotanim	369	ice_barrage_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	2375	ice_barrage_impact_long	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	368	ice_barrage_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	363	ice_blitz_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	362	ice_blitz_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	367	ice_burst_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	366	ice_burst_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	361	ice_rush_impact	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	360	ice_rush_travel	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	359	icebeam_impact	quests/quest_deserttreasure	deserttreasure.spotanim	medium	script quest_deserttreasure
+spotanim	1120	ii_dragon_arrow_normal_projanim	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1122	ii_dragon_dart_projanim	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1123	ii_dragondart_launch	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1316	imbued_heart_impact	skill_slayer	slayer.spotanim	medium	script skill_slayer
+spotanim	2328	impact_muspah_attack_magic_01	bosses/boss_muspah	muspah.spotanim	medium	muspah stem
+spotanim	1865	inferior_demonbane_cast_spotanim	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1866	inferior_demonbane_hit_spotanim	skill_combat	combat.spotanim	high	spell or ammo dbrow in skill_combat
+spotanim	1381	inferno_babysplitter_mage	minigames/minigame_inferno	inferno.spotanim	medium	inferno stem table
+spotanim	1609	inferno_babysplitter_mage_big	minigames/minigame_inferno	inferno.spotanim	medium	inferno stem table

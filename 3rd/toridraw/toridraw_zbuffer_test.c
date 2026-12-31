@@ -4,8 +4,9 @@
  * The painter's sort orders whole faces, so it cannot express "these two
  * triangles each occlude the other" — the case a model whose parts
  * interpenetrate is made of. TORIDRAW_MODEL_FLAG_ZBUFFER routes such a model
- * through graphics/raster/zbuffer/zbuf.screen.u.c instead, which resolves it per
- * pixel against the scene's z-buffer after resetting it.
+ * through the depth twins of the painter kernels (impl/raster/dispatch/
+ * tri.zbuf.u.c) instead, which resolve it per pixel against the scene's
+ * z-buffer after resetting it.
  *
  * Everything here drives the real pipeline — ToriDraw_RenderModel1Project /
  * 2SortFaces / 3Raster on a hand-built model — rather than calling the kernels
@@ -26,6 +27,12 @@
  *   - coverage is unchanged. A depth-tested face must touch exactly the pixels
  *     its stock twin touched, or the flag alters silhouettes and seams it was
  *     only meant to reorder.
+ *   - more than coverage: a lone face drawn into a cleared buffer, where depth
+ *     can reject nothing, is BIT-IDENTICAL to its painter twin, for every
+ *     family the painter has -- flat and gouraud, opaque and translucent, and
+ *     the perspective, flat-shaded, colour-keyed and affine texture kernels.
+ *     That is what says each depth twin kept its family's blocking (four-pixel
+ *     gouraud colour, eight-pixel texture fit) instead of going per pixel.
  *   - depth is perspective-correct. A long quad receding from the eye crosses
  *     another at a place that linear-in-screen-space depth gets wrong, and the
  *     crossing has to land where the geometry says.
@@ -33,6 +40,9 @@
  *     back-to-front blend still composites in order.
  *   - the buffer is reset per model, so one model's depths cannot reject
  *     another's pixels, and a model that does not opt in is unaffected.
+ *   - inside a frame-wide pass (ToriDraw_SceneZBufferBeginPass) it is NOT, so
+ *     a far model drawn after a near one stays hidden -- the software depth
+ *     renderer's contract -- and closing the pass restores the reset.
  *
  * Build and run:
  *   make -C src test-zbuffer
@@ -104,9 +114,9 @@ struct Mesh
     struct ToriDraw_ModelHandle hnd;
     struct ToriDraw_BoundsCylinder bounds;
 
-    vertexint_t vx[MAX_VERTICES];
-    vertexint_t vy[MAX_VERTICES];
-    vertexint_t vz[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vx[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vy[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vz[MAX_VERTICES];
     faceint_t fa[MAX_FACES];
     faceint_t fb[MAX_FACES];
     faceint_t fc[MAX_FACES];
@@ -114,7 +124,7 @@ struct Mesh
     hsl16_t cb[MAX_FACES];
     hsl16_t cc[MAX_FACES];
     alphaint_t alpha[MAX_FACES];
-    int infos[MAX_FACES];
+    uint8_t priorities[MAX_FACES];
 };
 
 static void
@@ -131,17 +141,17 @@ mesh_init(struct Mesh* m)
     m->model.face_colors_a = m->ca;
     m->model.face_colors_b = m->cb;
     m->model.face_colors_c = m->cc;
-    m->model.face_infos = m->infos;
-    m->model.bounds_cylinder = &m->bounds;
+    m->model.face_infos = ToriDraw_FaceInfosZero(MAX_FACES);
+    m->model.has_bounds_cylinder = true;
 
     /* A sphere about the origin that contains every vertex any test builds, so
      * the cull and the near-clip gate see a model shaped like the geometry. */
-    m->bounds.radius = EXTENT * 2;
-    m->bounds.min_y = -EXTENT;
-    m->bounds.max_y = EXTENT;
-    m->bounds.center_to_top_edge = EXTENT * 3;
-    m->bounds.center_to_bottom_edge = EXTENT * 3;
-    m->bounds.min_z_depth_any_rotation = EXTENT * 3;
+    m->model.bounds_cylinder.radius = EXTENT * 2;
+    m->model.bounds_cylinder.min_y = -EXTENT;
+    m->model.bounds_cylinder.max_y = EXTENT;
+    m->model.bounds_cylinder.center_to_top_edge = EXTENT * 3;
+    m->model.bounds_cylinder.center_to_bottom_edge = EXTENT * 3;
+    m->model.bounds_cylinder.min_z_depth_any_rotation = EXTENT * 3;
 
     m->hnd.kind = TORIDRAWMK_MODEL;
     m->hnd.u.model.model = &m->model;
@@ -166,7 +176,7 @@ mesh_add_vertex(struct Mesh* m, int x, int y, int z)
 
 /**
  * A flat-shaded triangle. Flat rather than gouraud so a drawn pixel has one
- * exact expected colour: g_hsl16_to_rgb_table[hsl], with no interpolation to
+ * exact expected colour: g_hsl16_to_pixel_table[hsl], with no interpolation to
  * reason about. The selector for flat shading is TORIDRAWHSL16_FLAT in
  * colors_c, which is how the model decoder spells it.
  */
@@ -187,7 +197,6 @@ mesh_add_face(struct Mesh* m, int a, int b, int c, int hsl, int face_alpha)
     m->cb[at] = (hsl16_t)hsl;
     m->cc[at] = TORIDRAWHSL16_FLAT;
     m->alpha[at] = (alphaint_t)face_alpha;
-    m->infos[at] = 0;
     m->model.face_count = at + 1;
     return at;
 }
@@ -317,8 +326,8 @@ static struct ToriDraw_Camera
 camera(void)
 {
     struct ToriDraw_Camera cam = {
-        .proj_mode = TORIDRAW_PROJ_MODE_SCALE,
-        .proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT,
+        .projection_mode = TORIDRAW_PROJECTION_MODE_SCALE,
+        .projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT,
         .near_plane_z = 50,
     };
     return cam;
@@ -446,7 +455,7 @@ frame_coverage_differences(const struct Frame* a, const struct Frame* b)
 static int
 rgb_of(int hsl)
 {
-    return (int)g_hsl16_to_rgb_table[hsl];
+    return (int)g_hsl16_to_pixel_table[hsl];
 }
 
 /**
@@ -574,6 +583,171 @@ test_crossing_quads(struct ToriDraw_Scene* scene)
         checked);
 }
 
+/**
+ * Render through ToriDraw_RenderZBuffered — the entry point that skips the sort.
+ *
+ * Deliberately does not touch `flags`: this path is opted into by CALLING it,
+ * and a test that set the flag anyway could not tell the two features apart.
+ */
+static bool
+render_model_unsorted(
+    struct ToriDraw_Scene* scene,
+    struct Mesh* mesh,
+    struct Frame* frame)
+{
+    struct ToriDraw_ViewPort vp = viewport();
+    struct ToriDraw_Camera cam = camera();
+    struct ToriDraw_Position pos = position();
+
+    return ToriDraw_RenderZBuffered(
+               mesh->hnd, scene, &pos, &vp, &cam, frame->pixels, false) ==
+           TORIDRAW_CULL_VISIBLE;
+}
+
+/**
+ * The unsorted entry point resolves the crossing, on a model carrying no flag.
+ *
+ * Two claims, and the second is the one worth the fixture: that it works at all,
+ * and that it lands on the SAME picture the flagged, sorted depth render does.
+ * The second is what says "no sort" removed a step rather than changed an
+ * answer — the sort's other job, back-face culling, still has to happen, and if
+ * it did not this frame would carry the quads' reverse windings on top of them.
+ */
+static void
+test_unsorted_entry_point(struct ToriDraw_Scene* scene)
+{
+    struct Mesh mesh;
+    struct Frame unsorted;
+    struct Frame sorted_depth;
+    long wrong;
+    long checked;
+
+    build_crossing_quads(&mesh);
+    mesh.model.flags = 0;
+
+    frame_clear(&unsorted);
+    CHECK(render_model_unsorted(scene, &mesh, &unsorted), "unsorted render culled");
+    CHECK(mesh.model.flags == 0, "the entry point wrote TORIDRAW_MODEL_FLAG_ZBUFFER back");
+
+    count_crossing_errors(&unsorted, 3, &wrong, &checked);
+    CHECK(checked > 1000, "unsorted render covered only %ld pixels", checked);
+    CHECK(
+        wrong == 0,
+        "unsorted depth render left %ld/%ld pixels showing the farther quad",
+        wrong,
+        checked);
+
+    frame_clear(&sorted_depth);
+    CHECK(render_model(scene, &mesh, &sorted_depth, true, ORDER_SORTED), "depth render culled");
+    CHECK(
+        frame_differences_outside_band(&unsorted, &sorted_depth, 2) == 0,
+        "sorted and unsorted depth renders differ on %ld pixels away from the equal-depth "
+        "crossing — dropping the sort changed more than the order",
+        frame_differences_outside_band(&unsorted, &sorted_depth, 2));
+}
+
+/**
+ * Two quads at exactly the same place and depth, different colours.
+ *
+ * The fixture exists because draw order is normally INVISIBLE under a depth
+ * test — that is the whole point of one — which makes "the sort was skipped"
+ * unfalsifiable on ordinary geometry. At an exact depth tie it is visible: the
+ * kernels take strictly-nearer, so a tie keeps what is already there and the
+ * face drawn FIRST is the one you see. The picture then names the order.
+ */
+static void
+build_coincident_quads(struct Mesh* m)
+{
+    int const v0 = 0;
+    int const v1 = 1;
+    int const v2 = 2;
+    int const v3 = 3;
+
+    mesh_init(m);
+
+    mesh_add_vertex(m, -EXTENT, -EXTENT, 0);
+    mesh_add_vertex(m, EXTENT, -EXTENT, 0);
+    mesh_add_vertex(m, EXTENT, EXTENT, 0);
+    mesh_add_vertex(m, -EXTENT, EXTENT, 0);
+
+    /* The same four vertices twice: identical geometry, identical depth. */
+    mesh_add_quad(m, v0, v1, v2, v3, HSL_NEAR_LEFT, 0);
+    mesh_add_quad(m, v0, v1, v2, v3, HSL_NEAR_RIGHT, 0);
+}
+
+/**
+ * Face priorities cannot reach the unsorted path, because nothing ranks faces.
+ *
+ * The evidence is an EQUALITY: the same model with and without priorities must
+ * produce the identical frame. That is only worth anything on geometry where
+ * the order is observable, hence the tie fixture — on the crossing quads the
+ * depth test resolves every pixel the same way whatever order they arrive in,
+ * so an equality there cannot tell "ignored" from "obeyed but harmless".
+ *
+ * The control is the painter render, which must CHANGE when the priorities are
+ * added. Without it, an equality could just as well mean the priority array
+ * never reached the engine at all.
+ */
+static void
+test_unsorted_ignores_priorities(struct ToriDraw_Scene* scene)
+{
+    struct Mesh mesh;
+    struct Frame plain;
+    struct Frame prioritised;
+    struct Frame painter_plain;
+    struct Frame painter_prioritised;
+
+    build_coincident_quads(&mesh);
+
+    frame_clear(&plain);
+    frame_clear(&painter_plain);
+    CHECK(render_model_unsorted(scene, &mesh, &plain), "unsorted render culled");
+    CHECK(
+        render_model(scene, &mesh, &painter_plain, false, ORDER_SORTED),
+        "painter render culled");
+
+    /*
+     * Quad B's faces are ranked AHEAD of quad A's, so any sorting path draws B
+     * first and B wins the tie — the reverse of the model's own face order.
+     * Priority 0 is emitted in the first run and 9 in the last but one, so
+     * giving B the 0 puts it first. mesh_add_quad emits four faces per quad
+     * (both windings of each triangle), so faces 0-3 are A and 4-7 are B.
+     *
+     * Priorities are stored packed, two faces to a byte — writing one byte per
+     * face gives every even face its neighbour's priority and every odd face a
+     * zero, which is a silent way to produce no ordering change at all.
+     */
+    for( int f = 0; f < mesh.model.face_count; f++ )
+    {
+        int const prio = (f < 4) ? 9 : 0;
+        uint8_t* byte = &mesh.priorities[f >> 1];
+
+        if( f & 1 )
+            *byte = (uint8_t)((*byte & 0x0F) | (prio << 4));
+        else
+            *byte = (uint8_t)((*byte & 0xF0) | prio);
+    }
+    mesh.model.face_priorities = mesh.priorities;
+
+    frame_clear(&prioritised);
+    frame_clear(&painter_prioritised);
+    CHECK(render_model_unsorted(scene, &mesh, &prioritised), "unsorted render culled");
+    CHECK(
+        render_model(scene, &mesh, &painter_prioritised, false, ORDER_SORTED),
+        "painter render culled");
+
+    CHECK(
+        frame_differences(&painter_plain, &painter_prioritised) > 0,
+        "adding face priorities changed nothing in the PAINTER render — the priority "
+        "array is not reaching the sort, so the equality below proves nothing");
+
+    CHECK(
+        frame_differences(&plain, &prioritised) == 0,
+        "%ld pixels changed when face priorities were added to a model drawn through "
+        "ToriDraw_RenderZBuffered, which does not sort at all",
+        frame_differences(&plain, &prioritised));
+}
+
 static void
 test_order_independence(struct ToriDraw_Scene* scene)
 {
@@ -656,6 +830,175 @@ test_coverage_parity(struct ToriDraw_Scene* scene)
         frame_coverage_differences(&painter, &depth));
 }
 
+/* --- painter / depth parity ---------------------------------------------- */
+
+#define TEX_ID_PATTERN 5
+#define TEX_ID_KEYED 6
+
+/**
+ * A texture that shows where it is sampled: two-colour 4x4 checks with a ramp
+ * across them, so a texel off by one in u or v is a different colour. The keyed
+ * variant punches RGB-0 holes in it, which the colour-key gate must skip.
+ */
+static struct ToriDraw_Texture*
+make_pattern_texture(bool keyed)
+{
+    struct ToriDraw_Texture* tex = (struct ToriDraw_Texture*)calloc(1, sizeof(*tex));
+
+    assert(tex);
+    tex->texels = (int*)malloc((size_t)TEX_WIDTH * TEX_WIDTH * sizeof(int));
+    assert(tex->texels);
+    for( int v = 0; v < TEX_WIDTH; v++ )
+        for( int u = 0; u < TEX_WIDTH; u++ )
+        {
+            int rgb = ((u >> 2) ^ (v >> 2)) & 1 ? 0x00E0A040 : 0x003060C0;
+
+            rgb += (u << 1) | (v << 9);
+            if( keyed && ((u + v) % 7) == 0 )
+                rgb = 0;
+            tex->texels[v * TEX_WIDTH + u] = rgb;
+        }
+    tex->width = TEX_WIDTH;
+    tex->height = TEX_WIDTH;
+    tex->opaque = !keyed;
+    return tex;
+}
+
+enum ParityKind
+{
+    PARITY_FLAT,
+    PARITY_GOURAUD,
+    PARITY_TEXTURE,
+    PARITY_TEXTURE_FLAT_SHADED,
+    PARITY_TEXTURE_KEYED,
+    PARITY_TEXTURE_AFFINE,
+};
+
+static uint8_t g_parity_render_types[2];
+
+/**
+ * One triangle, tilted in depth so its keys differ at every corner, in both
+ * windings -- the camera culls one, so exactly one face draws and nothing can
+ * occlude anything.
+ */
+static void
+build_parity_triangle(struct Mesh* m, enum ParityKind kind, int face_alpha)
+{
+    mesh_init(m);
+    {
+        int const v0 = mesh_add_vertex(m, -EXTENT, -EXTENT / 2, 60);
+        int const v1 = mesh_add_vertex(m, EXTENT, -EXTENT, -90);
+        int const v2 = mesh_add_vertex(m, -EXTENT / 3, EXTENT, 20);
+
+        mesh_add_face(m, v0, v1, v2, 0, face_alpha);
+        mesh_add_face(m, v0, v2, v1, 0, face_alpha);
+    }
+    if( face_alpha != 0 )
+        mesh_enable_alpha(m);
+
+    for( int f = 0; f < m->model.face_count; f++ )
+    {
+        switch( kind )
+        {
+        case PARITY_FLAT:
+            m->ca[f] = 21000;
+            m->cb[f] = 21000;
+            m->cc[f] = TORIDRAWHSL16_FLAT;
+            break;
+        case PARITY_GOURAUD:
+            m->ca[f] = 5000;
+            m->cb[f] = 9030;
+            m->cc[f] = 13070;
+            break;
+        default:
+            break;
+        }
+    }
+
+    if( kind >= PARITY_TEXTURE )
+    {
+        mesh_make_textured(
+            m, kind == PARITY_TEXTURE_KEYED ? TEX_ID_KEYED : TEX_ID_PATTERN,
+            kind == PARITY_TEXTURE_FLAT_SHADED);
+        for( int f = 0; f < m->model.face_count; f++ )
+        {
+            m->ca[f] = 30;
+            m->cb[f] = kind == PARITY_TEXTURE_FLAT_SHADED ? 30 : 95;
+            if( kind != PARITY_TEXTURE_FLAT_SHADED )
+                m->cc[f] = 127;
+        }
+        if( kind == PARITY_TEXTURE_AFFINE )
+        {
+            /* A non-plane mapping type routes the painter to its affine family. */
+            g_parity_render_types[0] = 1;
+            g_parity_render_types[1] = 1;
+            m->model.texture_render_types = g_parity_render_types;
+            m->model.textured_face_count = 2;
+        }
+    }
+}
+
+static void
+test_painter_parity(struct ToriDraw_Scene* scene)
+{
+    static const struct
+    {
+        enum ParityKind kind;
+        int face_alpha;
+        const char* name;
+    } cases[] = {
+        { PARITY_FLAT, 0, "flat opaque" },
+        { PARITY_FLAT, 110, "flat translucent" },
+        { PARITY_GOURAUD, 0, "gouraud opaque" },
+        { PARITY_GOURAUD, 110, "gouraud translucent" },
+        { PARITY_TEXTURE, 0, "textured perspective" },
+        { PARITY_TEXTURE_FLAT_SHADED, 0, "textured flat-shaded" },
+        { PARITY_TEXTURE_KEYED, 0, "textured colour-keyed" },
+        { PARITY_TEXTURE_AFFINE, 0, "textured affine" },
+    };
+
+    {
+        struct ToriDraw_Texture* pattern = make_pattern_texture(false);
+        struct ToriDraw_Texture* keyed = make_pattern_texture(true);
+
+        ToriDraw_SceneSetTexture(scene, TEX_ID_PATTERN, pattern);
+        ToriDraw_SceneSetTexture(scene, TEX_ID_KEYED, keyed);
+    }
+
+    for( size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++ )
+    {
+        struct Mesh mesh;
+        struct Frame painter;
+        struct Frame depth;
+        long covered = 0;
+
+        build_parity_triangle(&mesh, cases[i].kind, cases[i].face_alpha);
+
+        frame_clear(&painter);
+        frame_clear(&depth);
+        CHECK(
+            render_model(scene, &mesh, &painter, false, ORDER_SORTED),
+            "%s: painter render culled",
+            cases[i].name);
+        CHECK(
+            render_model(scene, &mesh, &depth, true, ORDER_SORTED),
+            "%s: depth render culled",
+            cases[i].name);
+
+        for( int p = 0; p < VIEW_W * VIEW_H; p++ )
+            if( painter.pixels[p] != BACKGROUND )
+                covered++;
+
+        CHECK(covered > 1000, "%s: the triangle covered only %ld pixels", cases[i].name, covered);
+        CHECK(
+            frame_differences(&painter, &depth) == 0,
+            "%s: the depth twin drew %ld pixels differently from its painter twin on a "
+            "lone face -- it is not the same kernel plus a z-buffer",
+            cases[i].name,
+            frame_differences(&painter, &depth));
+    }
+}
+
 /**
  * A crossing placed where interpolating depth linearly in screen space gets the
  * answer wrong.
@@ -735,7 +1078,7 @@ test_perspective_correct_depth(struct ToriDraw_Scene* scene)
         double const x_model = -(double)EXTENT + t * 2.0 * (double)EXTENT;
         double const z_camera = (double)CAMERA_DISTANCE + (double)flat_z;
         double const screen_x =
-            x_model * (double)TORIDRAW_PROJ_SCALE_DEFAULT / z_camera + (double)(VIEW_W / 2);
+            x_model * (double)TORIDRAW_PROJECTION_SCALE_DEFAULT / z_camera + (double)(VIEW_W / 2);
         double const error = (double)boundary - screen_x;
 
         CHECK(
@@ -919,6 +1262,41 @@ register_test_textures(struct ToriDraw_Scene* scene)
     ToriDraw_SceneSetTexture(scene, TEX_ID_RIGHT, right);
 }
 
+/* Same footprint, different depths, as two separate models. */
+static void
+build_stacked_models(struct Mesh* near_mesh, struct Mesh* far_mesh)
+{
+    mesh_init(near_mesh);
+    {
+        int const v0 = mesh_add_vertex(near_mesh, -EXTENT / 2, -EXTENT / 2, -EXTENT);
+        int const v1 = mesh_add_vertex(near_mesh, EXTENT / 2, -EXTENT / 2, -EXTENT);
+        int const v2 = mesh_add_vertex(near_mesh, EXTENT / 2, EXTENT / 2, -EXTENT);
+        int const v3 = mesh_add_vertex(near_mesh, -EXTENT / 2, EXTENT / 2, -EXTENT);
+
+        mesh_add_quad(near_mesh, v0, v1, v2, v3, HSL_NEAR_LEFT, 0);
+    }
+    mesh_init(far_mesh);
+    {
+        int const v0 = mesh_add_vertex(far_mesh, -EXTENT / 2, -EXTENT / 2, EXTENT);
+        int const v1 = mesh_add_vertex(far_mesh, EXTENT / 2, -EXTENT / 2, EXTENT);
+        int const v2 = mesh_add_vertex(far_mesh, EXTENT / 2, EXTENT / 2, EXTENT);
+        int const v3 = mesh_add_vertex(far_mesh, -EXTENT / 2, EXTENT / 2, EXTENT);
+
+        mesh_add_quad(far_mesh, v0, v1, v2, v3, HSL_NEAR_RIGHT, 0);
+    }
+}
+
+static long
+frame_count_rgb(const struct Frame* f, int rgb)
+{
+    long n = 0;
+
+    for( int i = 0; i < VIEW_W * VIEW_H; i++ )
+        if( (int)f->pixels[i] == rgb )
+            n++;
+    return n;
+}
+
 static void
 test_buffer_is_reset_per_model(struct ToriDraw_Scene* scene)
 {
@@ -928,28 +1306,9 @@ test_buffer_is_reset_per_model(struct ToriDraw_Scene* scene)
     struct ToriDraw_ViewPort vp = viewport();
     struct ToriDraw_Camera cam = camera();
     struct ToriDraw_Position pos = position();
-    int const rgb_far = rgb_of(HSL_NEAR_RIGHT);
-    long far_pixels = 0;
+    long far_pixels;
 
-    /* Same footprint, different depths, as two separate models. */
-    mesh_init(&near_mesh);
-    {
-        int const v0 = mesh_add_vertex(&near_mesh, -EXTENT / 2, -EXTENT / 2, -EXTENT);
-        int const v1 = mesh_add_vertex(&near_mesh, EXTENT / 2, -EXTENT / 2, -EXTENT);
-        int const v2 = mesh_add_vertex(&near_mesh, EXTENT / 2, EXTENT / 2, -EXTENT);
-        int const v3 = mesh_add_vertex(&near_mesh, -EXTENT / 2, EXTENT / 2, -EXTENT);
-
-        mesh_add_quad(&near_mesh, v0, v1, v2, v3, HSL_NEAR_LEFT, 0);
-    }
-    mesh_init(&far_mesh);
-    {
-        int const v0 = mesh_add_vertex(&far_mesh, -EXTENT / 2, -EXTENT / 2, EXTENT);
-        int const v1 = mesh_add_vertex(&far_mesh, EXTENT / 2, -EXTENT / 2, EXTENT);
-        int const v2 = mesh_add_vertex(&far_mesh, EXTENT / 2, EXTENT / 2, EXTENT);
-        int const v3 = mesh_add_vertex(&far_mesh, -EXTENT / 2, EXTENT / 2, EXTENT);
-
-        mesh_add_quad(&far_mesh, v0, v1, v2, v3, HSL_NEAR_RIGHT, 0);
-    }
+    build_stacked_models(&near_mesh, &far_mesh);
 
     frame_clear(&frame);
     near_mesh.model.flags = TORIDRAW_MODEL_FLAG_ZBUFFER;
@@ -958,9 +1317,7 @@ test_buffer_is_reset_per_model(struct ToriDraw_Scene* scene)
     ToriDraw_RenderModel(near_mesh.hnd, scene, &pos, &vp, &cam, frame.pixels);
     ToriDraw_RenderModel(far_mesh.hnd, scene, &pos, &vp, &cam, frame.pixels);
 
-    for( int i = 0; i < VIEW_W * VIEW_H; i++ )
-        if( (int)frame.pixels[i] == rgb_far )
-            far_pixels++;
+    far_pixels = frame_count_rgb(&frame, rgb_of(HSL_NEAR_RIGHT));
 
     /* The far model is drawn second and must win outright: models layer by the
      * order the scene draws them, and the buffer the first model filled has to
@@ -970,6 +1327,222 @@ test_buffer_is_reset_per_model(struct ToriDraw_Scene* scene)
         "only %ld pixels of the second model survived the first model's depths — the "
         "buffer is not being reset per model",
         far_pixels);
+}
+
+/*
+ * The frame-wide pass: the same two models, drawn near-then-far with no face
+ * sort, as the software depth renderer draws the world. Inside the pass the far
+ * one is behind every pixel the near one wrote and must not show; the control
+ * is the identical draw with no pass open, where the per-model reset lets it
+ * through -- without that, "hidden" could be the far model failing to draw.
+ */
+static void
+test_frame_pass_spans_models(struct ToriDraw_Scene* scene)
+{
+    const struct ToriDraw_Kernel* table =
+        ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwareZBuffered());
+    struct Mesh near_mesh;
+    struct Mesh far_mesh;
+    struct Frame in_pass;
+    struct Frame no_pass;
+    struct ToriDraw_ViewPort vp = viewport();
+    struct ToriDraw_Camera cam = camera();
+    struct ToriDraw_Position pos = position();
+    int const rgb_near = rgb_of(HSL_NEAR_LEFT);
+    int const rgb_far = rgb_of(HSL_NEAR_RIGHT);
+
+    build_stacked_models(&near_mesh, &far_mesh);
+
+    frame_clear(&in_pass);
+    ToriDraw_SceneZBufferBeginPass(scene, &cam, VIEW_W, VIEW_H);
+    ToriDraw_RenderModelWithTable(near_mesh.hnd, scene, &pos, &vp, &cam, in_pass.pixels, table);
+    ToriDraw_RenderModelWithTable(far_mesh.hnd, scene, &pos, &vp, &cam, in_pass.pixels, table);
+    ToriDraw_SceneZBufferEndPass(scene);
+
+    frame_clear(&no_pass);
+    ToriDraw_RenderModelWithTable(near_mesh.hnd, scene, &pos, &vp, &cam, no_pass.pixels, table);
+    ToriDraw_RenderModelWithTable(far_mesh.hnd, scene, &pos, &vp, &cam, no_pass.pixels, table);
+
+    CHECK(
+        frame_count_rgb(&in_pass, rgb_near) > 1000,
+        "the near model drew only %ld pixels inside the pass",
+        frame_count_rgb(&in_pass, rgb_near));
+    CHECK(
+        frame_count_rgb(&in_pass, rgb_far) == 0,
+        "%ld pixels of the far model showed through the near one inside a frame-wide "
+        "pass — the per-model reset is still running",
+        frame_count_rgb(&in_pass, rgb_far));
+    CHECK(
+        frame_count_rgb(&no_pass, rgb_far) > 1000,
+        "control: with no pass open the far model drew only %ld pixels — the reset "
+        "after EndPass is not restored",
+        frame_count_rgb(&no_pass, rgb_far));
+}
+
+/* Pixels that are neither the clear colour nor either quad's own colour: the
+ * near quad blended over the far one. */
+static long
+frame_count_blended(const struct Frame* f, int rgb_near, int rgb_far)
+{
+    long n = 0;
+
+    for( int i = 0; i < VIEW_W * VIEW_H; i++ )
+    {
+        int const p = (int)f->pixels[i];
+
+        if( p != 0 && p != rgb_near && p != rgb_far )
+            n++;
+    }
+    return n;
+}
+
+/*
+ * The deferred translucency of the depth world: a translucent near model that
+ * ARRIVES first, an opaque far one after it. Through the one software-zbuffered
+ * table the far model passes the depth test the translucent one never wrote
+ * and paints over it -- the control, and the bug. Through the opaque table and
+ * then the translucent one, the far model is drawn first and the near one
+ * blends over it.
+ */
+static void
+test_deferred_translucency_spans_models(struct ToriDraw_Scene* scene)
+{
+    const struct ToriDraw_Kernel* single =
+        ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwareZBuffered());
+    const struct ToriDraw_Kernel* opaque =
+        ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwareZBufferedOpaque());
+    const struct ToriDraw_Kernel* translucent =
+        ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwareZBufferedTranslucent());
+    struct Mesh near_mesh;
+    struct Mesh far_mesh;
+    struct Frame one_table;
+    struct Frame opaque_only;
+    struct Frame deferred;
+    struct ToriDraw_ViewPort vp = viewport();
+    struct ToriDraw_Camera cam = camera();
+    struct ToriDraw_Position pos = position();
+    int const rgb_near = rgb_of(HSL_NEAR_LEFT);
+    int const rgb_far = rgb_of(HSL_NEAR_RIGHT);
+
+    build_stacked_models(&near_mesh, &far_mesh);
+    for( int i = 0; i < near_mesh.model.face_count; i++ )
+        near_mesh.alpha[i] = 0x80;
+    mesh_enable_alpha(&near_mesh);
+
+    frame_clear(&one_table);
+    ToriDraw_SceneZBufferBeginPass(scene, &cam, VIEW_W, VIEW_H);
+    ToriDraw_RenderModelWithTable(near_mesh.hnd, scene, &pos, &vp, &cam, one_table.pixels, single);
+    ToriDraw_RenderModelWithTable(far_mesh.hnd, scene, &pos, &vp, &cam, one_table.pixels, single);
+    ToriDraw_SceneZBufferEndPass(scene);
+
+    frame_clear(&deferred);
+    ToriDraw_SceneZBufferBeginPass(scene, &cam, VIEW_W, VIEW_H);
+    ToriDraw_RenderModelWithTable(near_mesh.hnd, scene, &pos, &vp, &cam, deferred.pixels, opaque);
+    ToriDraw_RenderModelWithTable(far_mesh.hnd, scene, &pos, &vp, &cam, deferred.pixels, opaque);
+    memcpy(opaque_only.pixels, deferred.pixels, sizeof(opaque_only.pixels));
+    ToriDraw_RenderModelWithTable(
+        near_mesh.hnd, scene, &pos, &vp, &cam, deferred.pixels, translucent);
+    ToriDraw_SceneZBufferEndPass(scene);
+
+    CHECK(
+        frame_count_rgb(&one_table, rgb_far) > 1000,
+        "control: through the one table the far model showed only %ld pixels over the "
+        "translucent near one drawn before it -- the fixture does not reproduce the bug",
+        frame_count_rgb(&one_table, rgb_far));
+    CHECK(
+        frame_count_blended(&opaque_only, rgb_near, rgb_far) == 0,
+        "the opaque table drew %ld blended pixels -- it must leave translucent faces "
+        "to the translucent table",
+        frame_count_blended(&opaque_only, rgb_near, rgb_far));
+    CHECK(
+        frame_count_rgb(&deferred, rgb_far) == 0,
+        "%ld pixels of the far model showed unblended through the translucent near one "
+        "with the translucency deferred",
+        frame_count_rgb(&deferred, rgb_far));
+    CHECK(
+        frame_count_blended(&deferred, rgb_near, rgb_far) > 1000,
+        "the translucent near model blended over only %ld pixels of the far one",
+        frame_count_blended(&deferred, rgb_near, rgb_far));
+}
+
+/*
+ * The translucent table orders a model's translucent faces itself: two
+ * translucent quads, near and far, stored in either order, draw the same
+ * pixels. The one table draws them in model order, and the two orders differ
+ * there -- the control.
+ */
+static void
+build_two_translucent_quads(struct Mesh* m, bool near_first)
+{
+    mesh_init(m);
+    for( int k = 0; k < 2; k++ )
+    {
+        bool const near = (k == 0) == near_first;
+        int const z = near ? -EXTENT : EXTENT;
+        int const v0 = mesh_add_vertex(m, -EXTENT / 2, -EXTENT / 2, z);
+        int const v1 = mesh_add_vertex(m, EXTENT / 2, -EXTENT / 2, z);
+        int const v2 = mesh_add_vertex(m, EXTENT / 2, EXTENT / 2, z);
+        int const v3 = mesh_add_vertex(m, -EXTENT / 2, EXTENT / 2, z);
+
+        mesh_add_quad(m, v0, v1, v2, v3, near ? HSL_NEAR_LEFT : HSL_NEAR_RIGHT, 0x80);
+    }
+    mesh_enable_alpha(m);
+}
+
+static void
+test_translucent_faces_sorted_in_model(struct ToriDraw_Scene* scene)
+{
+    const struct ToriDraw_Kernel* single =
+        ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwareZBuffered());
+    const struct ToriDraw_Kernel* translucent =
+        ToriDraw_KernelTake(scene, ToriDraw_KernelGetSoftwareZBufferedTranslucent());
+    struct Mesh meshes[2];
+    struct Frame unsorted[2];
+    struct Frame sorted[2];
+    struct ToriDraw_ViewPort vp = viewport();
+    struct ToriDraw_Camera cam = camera();
+    struct ToriDraw_Position pos = position();
+
+    for( int k = 0; k < 2; k++ )
+    {
+        build_two_translucent_quads(&meshes[k], k == 0);
+
+        frame_clear(&unsorted[k]);
+        ToriDraw_SceneZBufferBeginPass(scene, &cam, VIEW_W, VIEW_H);
+        ToriDraw_RenderModelWithTable(
+            meshes[k].hnd, scene, &pos, &vp, &cam, unsorted[k].pixels, single);
+        ToriDraw_SceneZBufferEndPass(scene);
+
+        frame_clear(&sorted[k]);
+        ToriDraw_SceneZBufferBeginPass(scene, &cam, VIEW_W, VIEW_H);
+        ToriDraw_RenderModelWithTable(
+            meshes[k].hnd, scene, &pos, &vp, &cam, sorted[k].pixels, translucent);
+        ToriDraw_SceneZBufferEndPass(scene);
+    }
+
+    {
+        long unsorted_differ = 0;
+        long sorted_differ = 0;
+        long drawn = 0;
+
+        for( int i = 0; i < VIEW_W * VIEW_H; i++ )
+        {
+            unsorted_differ += unsorted[0].pixels[i] != unsorted[1].pixels[i];
+            sorted_differ += sorted[0].pixels[i] != sorted[1].pixels[i];
+            drawn += sorted[0].pixels[i] != 0;
+        }
+        CHECK(
+            unsorted_differ > 1000,
+            "control: the one table drew the two face orders alike (%ld pixels apart) -- "
+            "the fixture cannot see the order",
+            unsorted_differ);
+        CHECK(drawn > 1000, "the translucent table drew only %ld pixels", drawn);
+        CHECK(
+            sorted_differ == 0,
+            "the translucent table drew %ld pixels differently for the two face orders -- "
+            "its translucent faces are not sorted",
+            sorted_differ);
+    }
 }
 
 static void
@@ -1085,20 +1658,23 @@ main(void)
         return 1;
     }
 
-    printf(
-        "zbuffer depth storage: %zu bytes/pixel (%s)\n",
-        sizeof(torizdepth_t),
-        TORIDRAW_ZDEPTH_HALF ? "16-bit half" : "32-bit float");
+    printf("zbuffer depth storage: %zu bytes/pixel (32-bit float)\n", sizeof(torizdepth_t));
 
     test_crossing_quads(scene);
+    test_unsorted_entry_point(scene);
+    test_unsorted_ignores_priorities(scene);
     test_order_independence(scene);
     test_coverage_parity(scene);
+    test_painter_parity(scene);
     test_perspective_correct_depth(scene);
     test_translucent_does_not_write_depth(scene);
     register_test_textures(scene);
     test_textured_faces(scene, false);
     test_textured_faces(scene, true);
     test_buffer_is_reset_per_model(scene);
+    test_frame_pass_spans_models(scene);
+    test_deferred_translucency_spans_models(scene);
+    test_translucent_faces_sorted_in_model(scene);
     test_flag_is_opt_in(scene);
     test_inert_without_a_buffer();
     test_explicit_sizing();

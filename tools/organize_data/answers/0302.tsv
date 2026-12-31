@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	12659	swan_fence1	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12660	swan_fence2	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12661	swan_fence3	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12722	swan_fence4	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13591	swan_fishing_weights	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13586	swan_fixed_wall_1	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13587	swan_fixed_wall_2	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13588	swan_fixed_wall_3	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12655	swan_furnace	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13601	swan_largebarrel_empty	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13603	swan_largebarrel	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13592	swan_machine_crusher	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13593	swan_machine_crusher_inactive	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13594	swan_machine_firebox	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13596	swan_machine_firebox_lit	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13595	swan_machine_firebox_logs	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13478	swan_rusty_wall_1	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13479	swan_rusty_wall_2	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13480	swan_rusty_wall_3	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13581	swan_rusty_wall_4	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13582	swan_rusty_wall_5	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13608	swan_seaweed_net	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13609	swan_seaweed_net_full	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12610	swan_sink2	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12612	swan_table	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	12604	swansong_hatchet	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13611	swansong_hatchet_multi	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	2559	swansong_pickaxe	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13610	swansong_pickaxe_multi	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	2734	sword_store_icon	general	map_icons.loc	medium	map icon locs, many areas
+loc	823	sworddummy	areas/area_burthorpe	burthorpe.loc	medium	placed Burthorpe 45_55
+loc	55081	table_aldarin01_party01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	55082	table_aldarin01_party01_end01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	55079	table_aldarin01_table01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	55080	table_aldarin01_table01_diagonal	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	52457	table_civitas01_table01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57334	table_clay01_talkasti01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	61419	table_drakan01_lab01	areas/area_vampyrium	vampyrium.loc	medium	drakan01 stem; family of statues
+loc	61421	table_drakan01_lab01_2x2	areas/area_vampyrium	vampyrium.loc	medium	drakan01 stem; family of statues
+loc	61482	table_drakan01_mortuary01	areas/area_vampyrium	vampyrium.loc	medium	drakan01 stem; family of statues
+loc	61420	table_drakan01_tools01	areas/area_vampyrium	vampyrium.loc	medium	drakan01 stem; family of statues
+loc	52398	table_estate01_civitas01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	51518	table_hairdresser01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51519	table_hairdresser02_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51533	table_imcando01_big01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51534	table_imcando01_big01_lamp	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51535	table_imcando01_posh01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51536	table_imcando01_posh01_lamp	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51531	table_imcando01_small01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	51532	table_imcando01_small01_lamp	areas/area_cam_torum	cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	48165	table_lassar01_large01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	47921	table_lassar01_large01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48164	table_lassar01_long01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	47920	table_lassar01_long01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48163	table_lassar01_small01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	47919	table_lassar01_small01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	61033	table_sangvesti01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	61034	table_sangvesti01_broken04	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	61035	table_sangvesti01_broken04_4x4	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60950	table_sangvesti01_clothesshop01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60943	table_sangvesti01_contents01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60945	table_sangvesti01_contents02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60947	table_sangvesti01_contents03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60944	table_sangvesti01_contents01_2x2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60946	table_sangvesti01_contents02_2x2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60949	table_sangvesti01_contents03_2x2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60948	table_sangvesti01_contents03_offset	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60941	table_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60952	table_sangvesti01_default03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60954	table_sangvesti01_default04	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60942	table_sangvesti01_default01_2x2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60951	table_sangvesti01_default02_5x2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60953	table_sangvesti01_default03_2x2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	60955	table_sangvesti01_workbench01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	52419	table_shrine01_civitas01_bloodmoon01	quests/quest_perilousmoons	perilousmoons.loc	low	moon shrines; Perilous Moons guess
+loc	52420	table_shrine01_civitas01_bloodmoon02	quests/quest_perilousmoons	perilousmoons.loc	low	moon shrines; Perilous Moons guess
+loc	52421	table_shrine01_civitas01_bloodmoon03	quests/quest_perilousmoons	perilousmoons.loc	low	moon shrines; Perilous Moons guess
+loc	52422	table_shrine01_civitas01_newmoon01	quests/quest_perilousmoons	perilousmoons.loc	low	moon shrines; Perilous Moons guess
+loc	52423	table_shrine01_civitas01_newmoon02	quests/quest_perilousmoons	perilousmoons.loc	low	moon shrines; Perilous Moons guess
+loc	52424	table_shrine01_civitas01_newmoon03	quests/quest_perilousmoons	perilousmoons.loc	low	moon shrines; Perilous Moons guess
+loc	52801	table_shrine01_teomat01	stay	-	medium	no placement evidence
+loc	52458	table_wooden01_rectangular01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	52459	table_wooden01_rectangular02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	52460	table_wooden01_small01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	52461	table_wooden01_small01_fur01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	52462	table_wooden01_square01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	52463	table_wooden01_square01_fur01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	9010	tai_bwo_jungle_vegetation_easy_1	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9011	tai_bwo_jungle_vegetation_easy_2	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9012	tai_bwo_jungle_vegetation_easy_3	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9013	tai_bwo_jungle_vegetation_easy_4	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9014	tai_bwo_jungle_vegetation_easy_5	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9020	tai_bwo_jungle_vegetation_hard_1	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9021	tai_bwo_jungle_vegetation_hard_2	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9022	tai_bwo_jungle_vegetation_hard_3	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9023	tai_bwo_jungle_vegetation_hard_4	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9024	tai_bwo_jungle_vegetation_hard_5	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9015	tai_bwo_jungle_vegetation_med_1	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9016	tai_bwo_jungle_vegetation_med_2	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9017	tai_bwo_jungle_vegetation_med_3	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9018	tai_bwo_jungle_vegetation_med_4	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9019	tai_bwo_jungle_vegetation_med_5	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	57350	talkasti01_bundle_rug01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57351	talkasti01_bundle_rug02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57352	talkasti01_bundle_rug03	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57376	talkasti01_dugupsoil01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57377	talkasti01_dugupsoil02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57378	talkasti01_dugupsoil03	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57340	talkasti01_fountain01_default01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57353	talkasti01_grass_short01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57343	talkasti01_ornament01_hanging01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57344	talkasti01_ornament01_tools01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57335	talkasti01_potted01_plant01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57336	talkasti01_potted01_plant02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57359	talkasti01_pottery01_default01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57364	talkasti01_pottery01_default02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57365	talkasti01_pottery01_default02a	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57366	talkasti01_pottery01_default02b	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57367	talkasti01_pottery01_default02c	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57368	talkasti01_pottery01_default02d	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57370	talkasti01_pottery01_default03a	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57372	talkasti01_pottery01_default03c	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57373	talkasti01_pottery01_default03d	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57374	talkasti01_pottery01_group01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57375	talkasti01_pottery01_group02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57341	talkasti01_pottery01_hanging01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57342	talkasti01_pottery01_hanging02	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57337	talkasti01_table01_long01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57338	talkasti01_table01_long01_alt01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57339	talkasti01_table01_shrine01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	57379	talkasti01_target01	areas/area_varlamore	varlamore.loc	medium	Varlamore town stems; placed Varlamore
+loc	12117	tangle_dugupsoil1	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12118	tangle_dugupsoil2	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12119	tangle_dugupsoil3	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12038	tangle_wall_fill_mush_green	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12039	tangle_wall_fill_mush_red	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12035	tangle_wall_red	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12031	tanglefoot_wall	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12033	tanglefoot_wall_top_mush_green	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12034	tanglefoot_wall_top_mush_red	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	12032	tanglefoot_wallm	areas/area_lostcity	lostcity.loc	medium	placed 37_68 area_lostcity
+loc	2766	tanner_store_icon	general	map_icons.loc	medium	map icon locs, many areas
+loc	54562	tapo_dungeonkit_temple01_frozen01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	55376	tapo_gateway_portcullis	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54651	tapo_gateway_portcullis01_closed01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54652	tapo_gateway_portcullis01_open01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54327	tapo_ice_drip01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54325	tapo_ice_ripple01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54326	tapo_ice_ripple02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54679	tapo_skeleton01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54680	tapo_skeleton02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54681	tapo_skeleton03	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54675	tapo_stalagmite_icicle01_default02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54677	tapo_stalagmite_icicle01_default01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54676	tapo_stalagmite_icicle01_falloff01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54564	tapo_steps_frozen01_corner01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54565	tapo_steps_frozen01_corner02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54563	tapo_steps_frozen01_default01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54303	tapo_temple_blue_tall	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54304	tapo_temple_blue_tall_dark01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54305	tapo_temple_blue_tall_dark02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54306	tapo_temple_blue_tall_dark03	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54307	tapo_temple_grey_tall	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54311	tapo_temple_grey_tall02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54308	tapo_temple_grey_tall_dark01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54309	tapo_temple_grey_tall_dark02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54310	tapo_temple_grey_tall_dark03	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54312	tapo_temple_grey_tall_decal01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54313	tapo_temple_grey_tall_decal02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54314	tapo_temple_grey_tall_decal03	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54315	tapo_temple_grey_tall_decal04	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54317	tapo_temple_grey_tall_frosted01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54318	tapo_temple_grey_tall_frosted02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54319	tapo_temple_grey_tall_frosted03	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54320	tapo_temple_grey_tall_frosted04	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54321	tapo_temple_grey_tall_frosted05	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54322	tapo_temple_grey_tall_frosted06	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54323	tapo_temple_grey_tall_frosted05_mirror	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54324	tapo_temple_grey_tall_frosted06_mirror	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54350	tapo_temple_tall_top01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54682	tapo_waterfall01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54683	tapo_waterfall02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54684	tapo_waterfall_sparkle01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54555	tapoyauik_dungeonkit_temple01_frozen01	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54557	tapoyauik_dungeonkit_temple01_frozen02	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54556	tapoyauik_dungeonkit_temple01_frozen01_leverbase	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54559	tapoyauik_dungeonkit_temple01_frozen02_leverbase	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54560	tapoyauik_dungeonkit_temple01_frozen03_step	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54524	tapoyauik_main_entrance	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54523	tapoyauik_main_entrance_noop	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54522	tapoyauik_main_entrance_op	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54521	tapoyauik_main_exit	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54520	tapoyauik_main_exit_noop	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54519	tapoyauik_main_exit_op	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54528	tapoyauik_post_quest_shortcut_bottom_blocked	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54529	tapoyauik_post_quest_shortcut_middle	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54539	tapoyauik_traverse_stone	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54538	tapoyauik_traverse_stone_ledge_multi	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54534	tapoyauik_traverse_wall_end	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	54533	tapoyauik_traverse_wall_start	areas/area_tapoyauik	tapoyauik.loc	medium	stem tapo_/tapoyauik_; 69 records
+loc	829	target	general	target.loc	medium	placed in many areas; clue steps
+loc	37434	target_noticeboard	minigames/game_bountyhunter	bountyhunter.loc	low	Streak info noticeboard; Edgeville
+loc	60516	tarnished_pirate_thieving_chest_open	skill_thieving	thieving.loc	medium	picklock thieving chests
+loc	60514	tarnished_pirate_thieving_chest_crown_jewel	skill_thieving	thieving.loc	medium	picklock thieving chests
+loc	60515	tarnished_pirate_thieving_chest_shimmering_atoll	skill_thieving	thieving.loc	medium	picklock thieving chests
+loc	23590	task_icon	general	map_icons.loc	medium	map icon locs, many areas
+loc	34574	tassa_kaal_01	areas/area_kebos_underground	kebos_underground.loc	medium	placed Kebos underground
+loc	34575	tassa_kaal_02	areas/area_kebos_underground	kebos_underground.loc	medium	placed Kebos underground
+loc	34576	tassa_kaal_03	areas/area_kebos_underground	kebos_underground.loc	medium	placed Kebos underground
+loc	14107	taverley_dragon_landingrocks	areas/area_taverly	taverly.loc	medium	stem taverley; placed Taverley
+loc	33175	taxidermist_icon	general	map_icons.loc	medium	map icon locs, many areas
+loc	9042	tbw_support_pole	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9043	tbw_village_fence	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9040	tbwcu_bamboo_door_inactive_l	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9041	tbwcu_bamboo_door_inactive_r	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9038	tbwcu_bamboo_door_l	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	9039	tbwcu_bamboo_door_r	quests/quest_tbwt	tbwt.loc	medium	Tai Bwo Wannai stem; quest_tbwt
+loc	33170	tea_seller_icon	general	map_icons.loc	medium	map icon locs, many areas
+loc	30474	teak_tree_5_dead_top	skill_farming	farming.loc	medium	dead teak tree patch stage
+loc	30475	teak_tree_6_dead_top	skill_farming	farming.loc	medium	dead teak tree patch stage
+loc	30459	teak_tree_dead_fullygrown	skill_farming	farming.loc	medium	dead teak tree patch stage
+loc	40471	temple_coffin_2x1	minigames/game_mortton	mortton.loc	medium	placed Mortton 54_151
+loc	40472	temple_coffin_2x2	minigames/game_mortton	mortton.loc	medium	placed Mortton 54_151
+loc	48312	temple_lassar01_arch01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48313	temple_lassar01_arch02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48326	temple_lassar01_bubbles01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48322	temple_lassar01_drips01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48314	temple_lassar01_pinnacle01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48315	temple_lassar01_pinnacle02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48323	temple_lassar01_ripple01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48324	temple_lassar01_ripple02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48325	temple_lassar01_ripple03	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48320	temple_lassar01_rubble01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48321	temple_lassar01_rubble02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48311	temple_lassar01_steeple01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48317	temple_lassar01_wall02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48318	temple_lassar01_wall03	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48319	temple_lassar01_wallpinnacle01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48328	temple_lassar02_arch01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48329	temple_lassar02_arch02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48337	temple_lassar02_drips01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48330	temple_lassar02_pinnacle01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48331	temple_lassar02_pinnacle02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48341	temple_lassar02_plant02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48342	temple_lassar02_plant03	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48338	temple_lassar02_ripple01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48339	temple_lassar02_ripple02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48335	temple_lassar02_rubble01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48336	temple_lassar02_rubble02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity
+loc	48327	temple_lassar02_steeple01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar01; placed Lassar Undercity

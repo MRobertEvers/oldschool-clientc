@@ -6,10 +6,10 @@ The RuneLite Quest Helper under
 defines how to *test* a quest (`steps.put(N, …)` = quest varbit values) and
 names every subject via `net.runelite.api.gameval.*`. Those gameval constants
 are the osrs239 cache's own names — lowercased they should resolve in
-`OSRS-Content/osrs239-content/configs/all.*.compack`.
+the osrs243 world's id tables (`OSRS-Content/osrs-content/pack/osrs243/<type>.pack`).
 
 This tool is the lane's §4.1 "measure first" gate
-(`docs/QUESTHELPER_CONTENT_PORT_QUEUE.md`, `docs/PORTING_GUIDE.md` §4.6).
+(`docs/archive/2026-08/QUESTHELPER_CONTENT_PORT_QUEUE.md`, `docs/archive/2026-08/PORTING_GUIDE.md` §4.6).
 
 Usage
 -----
@@ -35,18 +35,18 @@ DEFAULT_QH = Path(
     "/Users/matthewevers/Documents/git_repos/quest-helper"
     "/src/main/java/com/questhelper/helpers/quests"
 )
-DEFAULT_CONTENT = REPO / "OSRS-Content" / "osrs239-content"
+DEFAULT_CONTENT = REPO / "OSRS-Content" / "osrs-content"
 
-# gameval kind → (compack file, optional alternate files)
+# gameval kind → (id table, optional alternate files)
 KIND_COMPACK = {
-    "NpcID": ("all.npc.compack",),
-    "ObjectID": ("all.loc.compack",),
-    "ItemID": ("all.obj.compack",),
-    "VarbitID": ("all.varbit.compack",),
-    "VarPlayerID": ("all.varp.compack",),
-    "VarClientID": ("all.varc.compack",),
-    "AnimationID": ("all.seq.compack",),
-    "SpotanimID": ("all.spotanim.compack",),
+    "NpcID": ("npc.pack",),
+    "ObjectID": ("loc.pack",),
+    "ItemID": ("obj.pack",),
+    "VarbitID": ("varbit.pack",),
+    "VarPlayerID": ("varp.pack",),
+    "VarClientID": ("varc.pack",),
+    "AnimationID": ("seq.pack",),
+    "SpotanimID": ("spotanim.pack",),
 }
 
 GAMEVAL_RE = re.compile(
@@ -110,6 +110,14 @@ QUEST_DBROW_HINTS = {
     "troubledtortugans": "quest_troubledtortugans",
     "twilightspromise": "quest_twilightspromise",
 }
+
+
+def load_our_names(content: Path, ns: str) -> set[str]:
+    """Our `ns` names (`pack/<rev>/<ns>.pack`, the tree revision's table:
+    tools/name_ids.py), lower-cased like load_compack_names."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return {name.lower() for name in name_ids.id_map(str(content), ns)}
 
 
 def load_compack_names(path: Path) -> set[str]:
@@ -192,20 +200,20 @@ def extract(helper_dir: Path, content: Path) -> dict:
         points.append((x, z, plane, worldpoint_to_coord(x, z, plane)))
 
     configs = content / "configs"
-    # Both layers of the namespace: the cache's member index and the server's
-    # allocation ledger (quest rows the server adds live in the latter).
-    dbrow_names = load_compack_names(configs / "all.dbrow.compack")
-    dbrow_names |= load_compack_names(content / "pack" / "dbrow.alloc")
+    # Both layers of the namespace: the cache's member index and our name
+    # tables (quest rows the server adds live in the latter).
+    dbrow_names = load_compack_names(configs.parent / "pack/osrs243/dbrow.pack")
+    dbrow_names |= load_our_names(content, "dbrow")
     resolved: dict[str, list[tuple[str, bool, str]]] = {}
     unresolved: list[tuple[str, str]] = []
     for kind, names in sorted(refs.items()):
         files = KIND_COMPACK.get(kind, ())
         pack_names: set[str] = set()
         for fname in files:
-            pack_names |= load_compack_names(configs / fname)
-            # ...and the namespace's server allocation ledger, if any.
+            pack_names |= load_compack_names(configs.parent / "pack" / "osrs243" / fname)
+            # ...and our names of the namespace, if any.
             ns = fname[len("all."):-len(".compack")]
-            pack_names |= load_compack_names(content / "pack" / f"{ns}.alloc")
+            pack_names |= load_our_names(content, ns)
         rows = []
         for n in sorted(names):
             ok = n in pack_names

@@ -1,4 +1,5 @@
 #include "toridraw_model_sprite.h"
+#include "toridraw_alloc.h"
 
 #include "toridraw.h"
 #include "toridraw_model.h"
@@ -414,11 +415,30 @@ ToriDraw_RenderModelExtentsAtWidget(
                 scene, hnd, &xf, origin_x, origin_y, &min_x, &min_y, &max_x, &max_y) )
             return false;
 
+        /*
+         * The eye looks down the widget's centre (the reference sets the
+         * raster centre there, class147.method5050, before drawing), but the
+         * texture kernels measure every pixel from the CLIP's centre and read
+         * the camera-space P/M/N to build their uv planes. So the camera space
+         * is sheared by the difference too, not just the screen points: x +=
+         * shift * z / zoom3d projects to exactly the rebased screen x, and as a
+         * linear map it keeps every face plane, so the uvs come out as if the
+         * centre had moved. Rebasing the screen alone left them aimed at the
+         * clip's centre: a model drawn far from it, like the woodcutting
+         * level-up tree at the left of a 479-wide chatbox, sampled the leaf
+         * texture's empty texels and lost most of its canopy.
+         */
+        int const shift_x = origin_x - raster_origin_x;
+        int const shift_y = origin_y - raster_origin_y;
         int vc = ToriDraw_ModelGetVertexCount(hnd);
         for( int i = 0; i < vc; i++ )
         {
+            int const cz = scene->orthographic_vertices_z[i];
+
             scene->screen_vertices_x[i] -= raster_origin_x;
             scene->screen_vertices_y[i] -= raster_origin_y;
+            scene->orthographic_vertices_x[i] += shift_x * cz / xf.zoom3d;
+            scene->orthographic_vertices_y[i] += shift_y * cz / xf.zoom3d;
         }
 
         draw_x = min_x;
@@ -437,8 +457,15 @@ ToriDraw_RenderModelExtentsAtWidget(
 
         int bw = widget_w > 0 ? widget_w : sw;
         int bh = widget_h > 0 ? widget_h : sh;
-        int origin_x = widget_x + (bw / 2) - blit_offset_x;
-        int origin_y = widget_y + (bh / 2) - blit_offset_y;
+        /* widget_model_project_vertices leaves each vertex relative to the
+         * CENTRE of the sw x sh extents sprite (px + dx - sw/2), as the sprite
+         * baker wants. Here the sprite's top-left goes at widget centre - dx,
+         * so add sw/2 back: the vertex lands at widget centre + px, the deob's
+         * drawOrtho (class144.method4835, centre from class147.method5050) and
+         * GL3. Without it every ortho model sat half its extents up-left: the
+         * quetzal map's scroll left the screen (RSProx 4444 [2038]). */
+        int origin_x = widget_x + (bw / 2) - blit_offset_x + (sw >> 1);
+        int origin_y = widget_y + (bh / 2) - blit_offset_y + (sh >> 1);
 
         if( !widget_model_project_vertices(scene, hnd, &xf, sw, sh, blit_offset_x, blit_offset_y) )
             return false;
@@ -471,12 +498,13 @@ ToriDraw_RenderModelExtentsAtWidget(
 
     struct ToriDraw_Camera camera = { 0 };
     camera.near_plane_z = WIDGET_MODEL_NEAR;
-    camera.proj_mode = TORIDRAW_PROJ_MODE_SCALE;
-    camera.proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT;
+    camera.projection_mode = TORIDRAW_PROJECTION_MODE_SCALE;
+    camera.projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
     camera.texture_affine = 1;
 
-    ToriDraw_RenderModel2SortFaces(hnd, scene);
-    ToriDraw_RenderModel3Raster(scene, &view_port, &camera, pixels, false);
+    ToriDraw_RenderModel2SortFacesWithTable(hnd, scene, ToriDraw_KernelGetSpriteBaker());
+    ToriDraw_RenderModel3RasterWithTable(
+        scene, &view_port, &camera, pixels, ToriDraw_KernelGetSpriteBaker());
 
     *out_draw_x = draw_x;
     *out_draw_y = draw_y;
@@ -614,26 +642,27 @@ ToriDraw_SpriteNewFromModelRasterExtents(
 
     struct ToriDraw_Camera camera = { 0 };
     camera.near_plane_z = WIDGET_MODEL_NEAR;
-    camera.proj_mode = TORIDRAW_PROJ_MODE_SCALE;
-    camera.proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT;
+    camera.projection_mode = TORIDRAW_PROJECTION_MODE_SCALE;
+    camera.projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
 
     size_t pixel_count = (size_t)width * (size_t)height;
-    toripixel_t* pixels = calloc(pixel_count, sizeof(toripixel_t));
+    toripixel_t* pixels = TORIDRAW_CALLOC(pixel_count, sizeof(toripixel_t));
     assert(pixels);
 
-    ToriDraw_RenderModel2SortFaces(hnd, scene);
-    ToriDraw_RenderModel3Raster(scene, &view_port, &camera, pixels, false);
+    ToriDraw_RenderModel2SortFacesWithTable(hnd, scene, ToriDraw_KernelGetSpriteBaker());
+    ToriDraw_RenderModel3RasterWithTable(
+        scene, &view_port, &camera, pixels, ToriDraw_KernelGetSpriteBaker());
 
-    uint32_t* argb = malloc(pixel_count * sizeof(uint32_t));
+    uint32_t* argb = TORIDRAW_MALLOC(pixel_count * sizeof(uint32_t));
     assert(argb);
 
     for( size_t i = 0; i < pixel_count; i++ )
     {
-        uint32_t rgb = (uint32_t)pixels[i];
+        uint32_t rgb = toripixel_to_argb8888(pixels[i]);
         argb[i] = (rgb & 0xFFFFFFu) ? (rgb | 0xFF000000u) : 0u;
     }
 
-    free(pixels);
+    TORIDRAW_FREE(pixels);
 
     if( postprocess_outline )
         ToriDraw_SpritePostprocessObjIconOutline(argb, width, height);
@@ -680,8 +709,8 @@ ToriDraw_SpriteNewFromModelRaster(
     camera.pitch = xan;
     camera.yaw = 0;
     camera.roll = 0;
-    camera.proj_mode = TORIDRAW_PROJ_MODE_SCALE;
-    camera.proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT;
+    camera.projection_mode = TORIDRAW_PROJECTION_MODE_SCALE;
+    camera.projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
     camera.near_plane_z = 1;
 
     struct ToriDraw_BoundsCylinder* bounds = ToriDraw_ModelGetBoundsCylinder(hnd);
@@ -696,21 +725,22 @@ ToriDraw_SpriteNewFromModelRaster(
     position.z = cos_pitch;
 
     size_t pixel_count = (size_t)width * (size_t)height;
-    toripixel_t* pixels = calloc(pixel_count, sizeof(toripixel_t));
+    toripixel_t* pixels = TORIDRAW_CALLOC(pixel_count, sizeof(toripixel_t));
     assert(pixels);
 
-    ToriDraw_RenderModel(hnd, scene, &position, &view_port, &camera, pixels);
+    ToriDraw_RenderModelWithTable(
+        hnd, scene, &position, &view_port, &camera, pixels, ToriDraw_KernelGetSpriteBaker());
 
-    uint32_t* argb = malloc(pixel_count * sizeof(uint32_t));
+    uint32_t* argb = TORIDRAW_MALLOC(pixel_count * sizeof(uint32_t));
     assert(argb);
 
     for( size_t i = 0; i < pixel_count; i++ )
     {
-        uint32_t rgb = (uint32_t)pixels[i] & 0xFFFFFFu;
+        uint32_t rgb = toripixel_to_argb8888(pixels[i]) & 0xFFFFFFu;
         argb[i] = rgb ? (rgb | 0xFF000000u) : 0u;
     }
 
-    free(pixels);
+    TORIDRAW_FREE(pixels);
 
     if( postprocess_outline )
         ToriDraw_SpritePostprocessObjIconOutline(argb, width, height);
@@ -757,8 +787,8 @@ ToriDraw_SpriteNewFromObjIconRaster(
     camera.pitch = xan;
     camera.yaw = 0;
     camera.roll = 0;
-    camera.proj_mode = TORIDRAW_PROJ_MODE_SCALE;
-    camera.proj_scale = TORIDRAW_PROJ_SCALE_DEFAULT;
+    camera.projection_mode = TORIDRAW_PROJECTION_MODE_SCALE;
+    camera.projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
     camera.near_plane_z = 1;
 
     struct ToriDraw_BoundsCylinder* bounds = ToriDraw_ModelGetBoundsCylinder(hnd);
@@ -785,7 +815,7 @@ ToriDraw_SpriteNewFromObjIconRaster(
     }
 
     size_t render_pixel_count = (size_t)render_w * (size_t)render_h;
-    toripixel_t* render_pixels = calloc(render_pixel_count, sizeof(toripixel_t));
+    toripixel_t* render_pixels = TORIDRAW_CALLOC(render_pixel_count, sizeof(toripixel_t));
     assert(render_pixels);
 
     view_port.width = render_w;
@@ -793,10 +823,12 @@ ToriDraw_SpriteNewFromObjIconRaster(
     view_port.x_center = render_w / 2;
     view_port.stride = render_w;
 
-    ToriDraw_RenderModel(hnd, scene, &position, &view_port, &camera, render_pixels);
+    ToriDraw_RenderModelWithTable(
+        hnd, scene, &position, &view_port, &camera, render_pixels,
+        ToriDraw_KernelGetSpriteBaker());
 
     size_t out_pixel_count = (size_t)width * (size_t)height;
-    uint32_t* argb = malloc(out_pixel_count * sizeof(uint32_t));
+    uint32_t* argb = TORIDRAW_MALLOC(out_pixel_count * sizeof(uint32_t));
     assert(argb);
 
     if( osrs_icon )
@@ -806,7 +838,8 @@ ToriDraw_SpriteNewFromObjIconRaster(
             for( int x = 0; x < width; x++ )
             {
                 uint32_t rgb =
-                    (uint32_t)render_pixels[(x + crop_x) + y * render_w] & 0xFFFFFFu;
+                    toripixel_to_argb8888(render_pixels[(x + crop_x) + y * render_w]) &
+                    0xFFFFFFu;
                 argb[x + y * width] = rgb ? (rgb | 0xFF000000u) : 0u;
             }
         }
@@ -815,12 +848,12 @@ ToriDraw_SpriteNewFromObjIconRaster(
     {
         for( size_t i = 0; i < out_pixel_count; i++ )
         {
-            uint32_t rgb = (uint32_t)render_pixels[i] & 0xFFFFFFu;
+            uint32_t rgb = toripixel_to_argb8888(render_pixels[i]) & 0xFFFFFFu;
             argb[i] = rgb ? (rgb | 0xFF000000u) : 0u;
         }
     }
 
-    free(render_pixels);
+    TORIDRAW_FREE(render_pixels);
 
     if( postprocess_outline )
         ToriDraw_SpritePostprocessObjIconOutline(argb, width, height);

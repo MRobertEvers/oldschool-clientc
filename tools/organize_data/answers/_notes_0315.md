@@ -1,0 +1,12 @@
+Least sure decisions (0315-0318):
+- tree_pine_default/dead/stump (0315): sent to general/tree.loc as pine scenery in shayzien and varlamore; alternative areas/area_shayzien.
+- tree_mangrove (0315): stay, placed square 18_43 has no area; alternative a sailing area.
+- trollrescue_* (0316): quests/quest_troll; alternative quest_troll_love or area_trollheim.
+- tt_* (0316): quest_troubledtortugans; ttcellclimbrock stay (Tourist Trap has no folder).
+- ungael_lab/birthing_pool (0317): quest_dragonslayer2; ungael_crater and boat to minigame_vorkath.
+- tzhaar_forge to skill_smithing; tzhaar_sulphar_gas to general/sulphur.loc.
+- venenatis_webbed_floor (0318): minigame_wildy_bosses by belonging; alternative area_forthos (placed).
+- vc_* (0318): quest_ratcatchers for the whole family, incl. generic beds, walls, haystacks.
+- varrock_diary_*: areas/varrock though placed edgeville; varrock_dungeon_pipe to skill_agility.
+- viking_pier_* general/viking_pier.loc (low); viking_longhall to area_rellekka rather than quest_viking.
+- vat_* to skill_herblore brewing; vat_valve stay.

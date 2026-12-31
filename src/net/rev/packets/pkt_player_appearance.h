@@ -23,14 +23,14 @@
  *
  *   3. AN ENCODING-INDEPENDENT DECODER. Each wire layout is read into one
  *      command stream, the way pkt_npc_info.c reads the npc bitstream into
- *      `PktNpcInfoOp`. Ops carry canonical values — a slot op names a kit or an
+ *      `RsprotInfoOp`. Ops carry canonical values — a slot op names a kit or an
  *      obj, never a tagged word — so a consumer that walks ops cannot tell
  *      which revision produced them, and a new revision is a new reader
  *      function rather than a branch in every consumer.
  *
  * Op payloads are fixed-size by design: unlike the npc/player info streams
  * there is no unbounded field here (the longest is a display name), so there is
- * no heap and therefore no `_ops_free` to forget.
+ * no byte arena to size.
  */
 
 #include <stdint.h>
@@ -118,11 +118,18 @@ Appearance_SlotObj(int packed)
 enum AppearanceEncoding
 {
     /*
-     * lc254 / lc245_2 / xrsps233 / osrs230: gender g1, overhead icons g1, ONE
+     * Not an encoding: what a table that never stated one holds. Nothing
+     * reads or writes it (a wire states its own, ToriRSServerWire.appearance;
+     * pkt_appearance_read asserts), so an omission cannot pass as the classic
+     * block.
+     */
+    APPEARANCE_ENC_NONE = 0,
+    /*
+     * lc254 / lc245_2 / osrs230: gender g1, overhead icons g1, ONE
      * 12-entry slot array (`0x100 + kit`, `0x200 + obj`), 5 colours g1, 7
      * animations g2, name g8 base-37, combat level g1.
      */
-    APPEARANCE_ENC_CLASSIC = 0,
+    APPEARANCE_ENC_CLASSIC = 11,
     /*
      * osrs239 (RSProt `PlayerAppearanceEncoder`). Not a reordering — a
      * different shape:
@@ -137,7 +144,74 @@ enum AppearanceEncoding
      *   - and five fields follow the combat level that the classic block has no
      *     room for at all.
      */
-    APPEARANCE_ENC_V5 = 1
+    APPEARANCE_ENC_V5 = 1,
+    /*
+     * lc289 (LostCity's January-2005 build): the classic block plus a two-byte
+     * SKILL LEVEL after the combat level, and nothing else changed
+     * (webclient ClientPlayer.setAppearance, branch 289 — the `team` field
+     * beside it is derived from ObjType and costs no wire bytes).
+     *
+     * A suffix, so a 254 decoder reading a 289 block gets every field it knows
+     * about right and simply stops two bytes early. That is why this went
+     * unnoticed: the appearance blob is length-prefixed inside PLAYER_INFO, so
+     * the under-read cannot desync the packet -- it just silently drops the
+     * one field 289 added.
+     */
+    APPEARANCE_ENC_CLASSIC_LC289 = 2,
+    /*
+     * osrs241 (RSProx PlayerInfoClient.decodeAppearance): the v5 block byte
+     * for byte, except the per-slot obj customisation. At 239 a recolour or
+     * retexture is a packed pair of 4-bit INDICES with a replacement only
+     * behind each index that is not 15 -- unreadable without the obj's own
+     * recolour table. At 241 it is self-delimiting: a count, then count x
+     * (g1 index, g2 colour), and a new 0x10 field (g1 override flag, g2 colour)
+     * before the model ids. So v6 can step over a customised slot where v5 has
+     * to reject the whole appearance.
+     *
+     * (Not so: RSProx's 237-240 decodeAppearance reads that pair byte and then
+     * a g2 behind each index that is not 15, which delimits itself as well as
+     * v6's count does. v5 steps over a customised slot that way now.)
+     */
+    APPEARANCE_ENC_V6 = 3,
+    /*
+     * osrs227-236 (RSProx PlayerInfoClient.decodeAppearance): v5 byte for byte,
+     * except the obj customisation's worn and head model overrides, which are
+     * TWO bytes each where 237 widened them to four.
+     */
+    APPEARANCE_ENC_V4 = 4,
+    /*
+     * osrs223-225 (RSProx PlayerInfoClient.decodeAppearance): v4 without the
+     * obj customisation's worn and head model overrides -- the slot flag has
+     * only 0x1 recolour and 0x2 retexture, and nothing follows a 0x4 or 0x8.
+     */
+    APPEARANCE_ENC_V3 = 5,
+    /*
+     * osrs222-223: v3 byte for byte, but a worn obj is still the classic
+     * `0x200 + obj`. Those caches ship 248 identity kits, which fit below it;
+     * 224's ship 307, and a kit past 255 would land on an obj, so 224 moved
+     * worn objs to 0x800. Read with v3's tag, a 223 obj is a kit id past the
+     * end of the table and the slot draws nothing.
+     */
+    APPEARANCE_ENC_V2 = 6,
+    /*
+     * osrs1 (Old School's launch build, ClientPlayer.setAppearance): the
+     * classic single slot array with worn objs at 0x200, but a skull INDEX
+     * and a prayer INDEX as two signed bytes where the classic block has one
+     * mask byte, the name a NUL-terminated string, and lc289's two-byte skill
+     * level after the combat level. PLAYER_INFO sends it byte-reversed; the
+     * osrs1 reader (3rd/rsprot/streams/info_osrs1.c) hands it over in this
+     * order.
+     */
+    APPEARANCE_ENC_OS1 = 7,
+    /*
+     * osrs243's client set (docs/PACK_REVCONFIG.md, "Wide ids on the client";
+     * src/net/rev/revisions.ini): v6, with every worn obj
+     * APPEARANCE_WIRE_OBJ_WIDE and the obj in four bytes, the transmog npc
+     * after APPEARANCE_WIRE_TRANSMOG four bytes, and the seven animations four
+     * bytes (-1 none). (8 and 9, worn obj or npc
+     * alone, were the partial sets', which are gone.)
+     */
+    APPEARANCE_ENC_V6_WIDE = 10
 };
 
 /* Wire tags, stated together so a mismatch is one line apart rather than one
@@ -148,12 +222,19 @@ enum AppearanceEncoding
 /* 239 only, and only in the first equipment entry: the rest of the equipment
  * array is replaced by a 2-byte npc id and the player renders as that npc. */
 #define APPEARANCE_WIRE_TRANSMOG 0xffff
+/* The wide-obj encodings' worn obj: this word, then the obj in four bytes, in
+ * place of `0x800 + obj`. In those encodings no obj uses the tagged form, so
+ * the word (which narrow would be obj 63486) is free. */
+#define APPEARANCE_WIRE_OBJ_WIDE 0xfffe
 
 static inline int
 Appearance_WireObjTag(enum AppearanceEncoding encoding)
 {
-    return encoding == APPEARANCE_ENC_V5 ? APPEARANCE_WIRE_OBJ_TAG_V5
-                                         : APPEARANCE_WIRE_OBJ_TAG_CLASSIC;
+    return (encoding == APPEARANCE_ENC_V3 || encoding == APPEARANCE_ENC_V4 ||
+            encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
+            encoding == APPEARANCE_ENC_V6_WIDE)
+               ? APPEARANCE_WIRE_OBJ_TAG_V5
+               : APPEARANCE_WIRE_OBJ_TAG_CLASSIC;
 }
 
 /**
@@ -342,7 +423,7 @@ struct PktPlayerAppearance
 {
     int gender;
     int headicon; /* bitmask over the headicons sprite pack */
-    int skull_icon; /* -1 none; 239 only, no consumer yet */
+    int skull_icon; /* -1 none; 239 only (WorldEntity_Player.skull_icon) */
     int slots[APPEARANCE_SLOT_COUNT];    /* canonical: empty | kit | obj */
     int identkit[APPEARANCE_SLOT_COUNT]; /* 239's body-underneath array, canonical */
     int colors[APPEARANCE_COLOUR_COUNT];

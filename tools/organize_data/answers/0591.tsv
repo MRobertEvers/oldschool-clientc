@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	3018	teleport_casting_arrav	quests/quest_curseofarrav	curseofarrav.spotanim	low	arrav teleport variant
+spotanim	2084	teleport_casting_blue	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2062	teleport_casting_earth	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2063	teleport_casting_fire	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2083	teleport_casting_green	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2082	teleport_casting_red	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2061	teleport_casting_water	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	1238	teleport_farm	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	1237	teleport_monastery	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	284	teleport_nardah	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2059	teleport_other_casting_cyan	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	2285	teleport_other_impact_dark	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	283	teleport_rune	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	1236	teleport_slimepit	skill_magic	magic.spotanim	medium	teleport spell fx
+spotanim	1170	terrorchick_food_delivery	areas/area_gnome	gnome.spotanim	low	terrorbird gnome; near qip
+spotanim	4447	thrown_rock	quests/quest_ragandboneman	ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	402	thzfe_sporecloud	minigames/minigame_barrows	barrows.spotanim	low	near barrows spots
+spotanim	419	toad_cannon_impact_blue	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	425	toad_cannon_impact_green	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	421	toad_cannon_impact_red	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	423	toad_cannon_impact_yellow	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	418	toad_cannon_travel_blue	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	424	toad_cannon_travel_green	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	420	toad_cannon_travel_red	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	422	toad_cannon_travel_yellow	quests/quest_tbwt	tbwt.spotanim	low	id block 418-431 tbwt
+spotanim	3004	token_travel	seasonal	halloween.spotanim	low	near pumpkin travel ids
+spotanim	648	torcher_fireball_impact_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	torcher pest control
+spotanim	1812	vyrelord_trapped_despawn	quests/quest_sinsofthefather	sinsofthefather.spotanim	high	vyrelord sins of father
+spotanim	646	torcher_fireball_launch_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	torcher pest control
+spotanim	647	torcher_fireball_travel_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	torcher pest control
+spotanim	1178	town_crier_book_spotanim	general	misc.spotanim	low	town crier book
+spotanim	2599	toxic_blowpipe_specialattack_league04	seasonal	league_4.spotanim	high	stem league4 relics
+spotanim	2610	trailblazer_death_spotanim	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	2613	trailblazer_guardian_01_attack_magic_01_spotanim_01	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	2617	trailblazer_guardian_01_attack_ranged_01_impactanim_01	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	2616	trailblazer_guardian_01_attack_ranged_01_projanim_01	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	1826	trailblazer_league_area_unlock_emote_spotanim_asgarnia	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1827	trailblazer_league_area_unlock_emote_spotanim_fremennik	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1828	trailblazer_league_area_unlock_emote_spotanim_kandarin	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1829	trailblazer_league_area_unlock_emote_spotanim_karamja	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1830	trailblazer_league_area_unlock_emote_spotanim_kharidian_desert	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	795	slug2_blob_hit_anim	quests/quest_theslugmenace	theslugmenace.spotanim	high	stem slug2
+spotanim	2602	trailblazer_league_area_unlock_emote_spotanim_kourend	seasonal	league_4.spotanim	medium	league4 area unlock emote
+spotanim	1831	trailblazer_league_area_unlock_emote_spotanim_misthalin	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1832	trailblazer_league_area_unlock_emote_spotanim_morytania	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1833	trailblazer_league_area_unlock_emote_spotanim_tirannwn	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1834	trailblazer_league_area_unlock_emote_spotanim_wilderness	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1824	trailblazer_league_last_recall_teleport_disappear_spotanim	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	1825	trailblazer_league_last_recall_teleport_reappear_spotanim	seasonal	trailblazer.spotanim	high	stem trailblazer_league
+spotanim	2612	trailblazer_summon_guardian_player_01_spotanim_01	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	2606	trailblazer_undying_retribution_spotanim_01	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	2607	trailblazer_undying_retribution_spotanim_02	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	2605	trailblazer_vengeance_spotanim_01	seasonal	league_4.spotanim	medium	trailblazer guardian relic ids 26xx
+spotanim	626	trek_glowing_circle	minigames/minigame_templetrek	templetrek.spotanim	high	stem trek
+spotanim	629	trek_snail_acid	minigames/minigame_templetrek	templetrek.spotanim	high	stem trek
+spotanim	627	trek_snail_acid_attack	minigames/minigame_templetrek	templetrek.spotanim	high	stem trek
+spotanim	628	trek_snail_acid_travel	minigames/minigame_templetrek	templetrek.spotanim	high	stem trek
+spotanim	625	trek_tentacle_bubbles_spotanim	minigames/minigame_templetrek	templetrek.spotanim	high	stem trek
+spotanim	439	tzhaar_firebreath_attack	minigames/minigame_fightcave	fightcave.spotanim	medium	tzhaar fire attacks jad scripts
+spotanim	441	tzhaar_floor_fire_attack	minigames/minigame_fightcave	fightcave.spotanim	medium	tzhaar fire attacks jad scripts
+spotanim	453	tzhaar_inferno	minigames/minigame_inferno	inferno.spotanim	low	tzhaar inferno fx
+spotanim	440	tzhaar_ranged_fire_attack	minigames/minigame_fightcave	fightcave.spotanim	medium	tzhaar fire attacks jad scripts
+spotanim	1864	undead_grasp_miss_spotanim	skill_combat	combat.spotanim	medium	arceuus spells near combat
+spotanim	351	vampire_coffin_jump2	quests/quest_vampire	vampire.spotanim	medium	vampire slayer coffin
+spotanim	352	vampire_coffin_jump	quests/quest_vampire	vampire.spotanim	medium	vampire slayer coffin
+spotanim	3805	venator_ranged_impact	skill_combat	combat.spotanim	low	venator ranged; weak
+spotanim	3804	venator_ranged_projectile	skill_combat	combat.spotanim	low	venator ranged; weak
+spotanim	3019	venom_zombie_drip	bosses/boss_araxxor	araxxor.spotanim	low	anim araxxor venom drip
+spotanim	1627	vestas_spear_sa_spotanim	skill_combat	combat.spotanim	high	sa weapon
+spotanim	2937	vfx_amoxliatl_ice_appear_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2946	vfx_amoxliatl_ice_block_explode_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2945	vfx_amoxliatl_ice_block_idle_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2936	vfx_amoxliatl_ice_block_projectile_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2935	vfx_amoxliatl_ice_block_projectile_impact_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2944	vfx_amoxliatl_ice_block_spawn_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2938	vfx_amoxliatl_ice_disappear_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2941	vfx_amoxliatl_ice_floor_attack_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2940	vfx_amoxliatl_ice_floor_idle_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2943	vfx_amoxliatl_ice_floor_single_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	2939	vfx_amoxliatl_ice_floor_spawn_01	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	stem amoxliatl boss
+spotanim	3956	vfx_aranei_magic_cast	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3958	vfx_aranei_magic_impact	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3957	vfx_aranei_magic_projectile	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3970	vfx_aranei_shield_door_despawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3968	vfx_aranei_shield_door_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3969	vfx_aranei_shield_door_idle_longer	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3971	vfx_aranei_shield_door_idle_then_despawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3967	vfx_aranei_shield_door_spawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3966	vfx_aranei_shield_pillar_despawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3963	vfx_aranei_shield_pillar_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3965	vfx_aranei_shield_pillar_idle_then_despawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3964	vfx_aranei_shield_pillar_spawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3962	vfx_aranei_shield_window_despawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3959	vfx_aranei_shield_window_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3961	vfx_aranei_shield_window_idle_then_despawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3960	vfx_aranei_shield_window_spawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	aranei myq6
+spotanim	3405	vfx_area_slam_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3406	vfx_area_slam_02	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3407	vfx_area_slam_03	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3408	vfx_area_slam_04	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	2796	vfx_atlatl_impact_01	skill_combat	combat.spotanim	high	weapon special fx
+spotanim	3365	vfx_ayak_impact_special_spotanim	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3364	vfx_ayak_player_special_spotanim	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	302	mm_roofcollapse	general	misc.spotanim	low	roof collapse multi-user
+spotanim	3409	vfx_beam_attack_head_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3412	vfx_beam_charge_up_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3414	vfx_beam_charge_up_burrow_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3411	vfx_beam_end_segment_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3413	vfx_beam_impact_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3410	vfx_beam_middle_segment_01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3587	vfx_beef_tornado	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3874	vfx_blood_bolt_projectile_left01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3875	vfx_blood_bolt_projectile_left02	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3876	vfx_blood_bolt_projectile_left03	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3877	vfx_blood_bolt_projectile_right01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3878	vfx_blood_bolt_projectile_right02	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3879	vfx_blood_bolt_projectile_right03	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3867	vfx_blood_bolt_spawn_left01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3868	vfx_blood_bolt_spawn_left02	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3869	vfx_blood_bolt_spawn_left03	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3870	vfx_blood_bolt_spawn_right01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3871	vfx_blood_bolt_spawn_right02	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3872	vfx_blood_bolt_spawn_right03	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3873	vfx_blood_bolt_spawn_overhead01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3881	vfx_blood_magic_bolt_impact01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	3880	vfx_blood_magic_bolt_projectile_overhead01	skill_magic	magic.spotanim	low	blood bolt spell fx
+spotanim	4040	vfx_bork_12_cycle_stun_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	bork archive
+spotanim	4037	vfx_bork_gong_melee_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	bork archive
+spotanim	4038	vfx_bork_stun_spotanim01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	bork archive
+spotanim	3220	vfx_branda_queen_loc01_despawn01	bosses/boss_royal_titans	royal_titans.spotanim	high	royal titans stem
+spotanim	3218	vfx_branda_queen_loc01_spawn01	bosses/boss_royal_titans	royal_titans.spotanim	high	royal titans stem
+spotanim	3219	vfx_branda_queen_loc01_spawn02	bosses/boss_royal_titans	royal_titans.spotanim	high	royal titans stem
+spotanim	3277	vfx_chasm_of_fire_anvil_sparks	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	yama scripts, stem
+spotanim	2699	vfx_colossi_stab_dust_01	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2700	vfx_colossi_stab_dust_02	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2701	vfx_colossi_stab_dust_03	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2702	vfx_colossi_stab_dust_04	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2703	vfx_colossi_stab_dust_05	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2704	vfx_colossi_stab_dust_06	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2705	vfx_colossi_stab_dust_07	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	2706	vfx_colossi_stab_dust_08	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi colosseum
+spotanim	3596	vfx_cowboss_hm_impact_magic_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3595	vfx_cowboss_hm_impact_melee_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3594	vfx_cowboss_hm_impact_ranged_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3599	vfx_cowboss_hm_launch_magic_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3598	vfx_cowboss_hm_launch_melee_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3597	vfx_cowboss_hm_launch_ranged_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3593	vfx_cowboss_hm_magic_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3592	vfx_cowboss_hm_melee_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3591	vfx_cowboss_hm_ranged_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3602	vfx_cowboss_hm_spawn_magic_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3601	vfx_cowboss_hm_spawn_melee_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3600	vfx_cowboss_hm_spawn_ranged_01	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3590	vfx_cowboss_stomp_impact03	quests/quest_idesofmilk	idesofmilk.spotanim	high	cowboss ides of milk
+spotanim	3455	vfx_crab_boss_disintegrate	quests/quest_crabquest	crabquest.spotanim	medium	crab boss crab quest
+spotanim	3453	vfx_crab_boss_spawn	quests/quest_crabquest	crabquest.spotanim	medium	crab boss crab quest
+spotanim	3427	vfx_demonic_grub_absorption_splat01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3428	vfx_demonic_grub_absorption_splat_diagonal01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3418	vfx_demonic_grub_explosion01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3419	vfx_demonic_grub_explosion02	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3420	vfx_demonic_grub_explosion03	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3421	vfx_demonic_grub_explosion04	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3422	vfx_demonic_grub_explosion05	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3423	vfx_demonic_grub_explosion06	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3424	vfx_demonic_grub_explosion07	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3425	vfx_demonic_grub_explosion08	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3426	vfx_demonic_grub_player_impact01	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3417	vfx_demonic_grub_spawn	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	2779	vfx_djinn_blood_moon_projanim_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2782	vfx_djinn_blood_moon_spotanim_magic	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2750	vfx_djinn_blood_pool_idle	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2761	vfx_djinn_blue_ice_block_cracking_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2764	vfx_djinn_blue_ice_block_explode_02	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2760	vfx_djinn_blue_ice_block_idle_02	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2758	vfx_djinn_blue_ice_block_spawn_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2767	vfx_djinn_blue_magic_impact_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2768	vfx_djinn_blue_magic_impact_02	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2754	vfx_djinn_blue_magic_player_spotanim_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2757	vfx_djinn_blue_magic_player_spotanim_02	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	3346	vfx_djinn_blue_magic_player_spotanim_01_large	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2755	vfx_djinn_blue_magic_player_spotanim_01_reverse	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2756	vfx_djinn_blue_magic_projectile_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2765	vfx_djinn_blue_magic_projectile_02	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2766	vfx_djinn_blue_magic_projectile_03	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2780	vfx_djinn_blue_moon_projanim_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2783	vfx_djinn_blue_moon_spotanim_magic	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2753	vfx_djinn_blue_tempest_despawn	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	1840	tempoross_fire_spawn	minigames/minigame_tempoross	tempoross.spotanim	high	tempoross
+spotanim	2752	vfx_djinn_blue_tempest_idle	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2751	vfx_djinn_blue_tempest_spawn	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2781	vfx_djinn_eclipse_moon_projanim_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2773	vfx_djinn_eclipse_moon_spotanim_end	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2784	vfx_djinn_eclipse_moon_spotanim_magic	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2772	vfx_djinn_eclipse_moon_spotanim_start	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2769	vfx_djinn_ice_floor_spawn_01	quests/quest_perilousmoons	perilousmoons.spotanim	high	djinn perilous moons
+spotanim	2558	vfx_dm_boss_combined	minigames/minigame_deadman	deadman.spotanim	high	deadman stem
+spotanim	2556	vfx_dm_boss_despawn	minigames/minigame_deadman	deadman.spotanim	high	deadman stem
+spotanim	2555	vfx_dm_boss_loop	minigames/minigame_deadman	deadman.spotanim	high	deadman stem
+spotanim	2554	vfx_dm_boss_spawn	minigames/minigame_deadman	deadman.spotanim	high	deadman stem
+spotanim	2559	vfx_dm_breach_proj	minigames/minigame_deadman	deadman.spotanim	high	deadman stem
+spotanim	2519	vfx_dm_breach_spawn	minigames/minigame_deadman	deadman.spotanim	high	deadman stem
+spotanim	3375	vfx_dom_burrow	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3376	vfx_dom_burrow_idle	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3372	vfx_dom_burrowed_emerge	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3373	vfx_dom_burrowed_explosion	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3374	vfx_dom_burrowed_explosion_aoe	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3371	vfx_dom_burrowed_movement	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3377	vfx_dom_despawn	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3370	vfx_doom_area_slam	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3445	vfx_doom_boss_blood_projectile	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3438	vfx_doom_boss_blood_splat_despawn_e	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3437	vfx_doom_boss_blood_splat_despawn_n	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3442	vfx_doom_boss_blood_splat_despawn_ne	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3441	vfx_doom_boss_blood_splat_despawn_nw	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3439	vfx_doom_boss_blood_splat_despawn_s	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	494	champions_imp_dagger_travel	quests/quest_championschallenge	championschallenge.spotanim	high	champions stem
+spotanim	3443	vfx_doom_boss_blood_splat_despawn_se	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3444	vfx_doom_boss_blood_splat_despawn_sw	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	1682	hosdun_spider_bolt_travel	areas/area_forthos	forthos.spotanim	high	hosdun forthos
+spotanim	3440	vfx_doom_boss_blood_splat_despawn_w	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3430	vfx_doom_boss_blood_splat_e	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3429	vfx_doom_boss_blood_splat_n	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3434	vfx_doom_boss_blood_splat_ne	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3433	vfx_doom_boss_blood_splat_nw	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3431	vfx_doom_boss_blood_splat_s	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3435	vfx_doom_boss_blood_splat_se	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3436	vfx_doom_boss_blood_splat_sw	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3432	vfx_doom_boss_blood_splat_w	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3415	vfx_doom_boss_burrowed_movement_telegraph	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3416	vfx_doom_boss_burrowed_telegraph_spawn	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3446	vfx_doom_mound	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3447	vfx_doom_mound_beam_cancel	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3450	vfx_doom_mound_burrow	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3449	vfx_doom_mound_burrowed_emerge	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3451	vfx_doom_mound_despawn	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3448	vfx_doom_mound_melee_attack	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	4024	vfx_doom_scorpion_01_player_death_01_fast	minigames/minigame_dom	dom.spotanim	medium	doom of mokhaiotl block
+spotanim	3900	vfx_drakan_blood_combo_left_90	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3901	vfx_drakan_blood_combo_right_90	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3902	vfx_drakan_blood_combo_left_270	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3903	vfx_drakan_blood_combo_right_270	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3904	vfx_drakan_blood_combo_left_back	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3906	vfx_drakan_blood_combo_left_old	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3911	vfx_drakan_blood_combo_particle_left	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3912	vfx_drakan_blood_combo_particle_right	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3913	vfx_drakan_blood_combo_particle_left_90	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3914	vfx_drakan_blood_combo_particle_right_90	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3917	vfx_drakan_blood_combo_particle_left_270	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3918	vfx_drakan_blood_combo_particle_right_270	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3927	vfx_drakan_blood_combo_particle_left_270_slow	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3923	vfx_drakan_blood_combo_particle_left_90_slow	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3915	vfx_drakan_blood_combo_particle_left_back	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3925	vfx_drakan_blood_combo_particle_left_back_slow	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3909	vfx_drakan_blood_combo_particle_left_black	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3921	vfx_drakan_blood_combo_particle_left_slow	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan
+spotanim	3919	vfx_drakan_blood_combo_particle_left_slow_black	areas/area_castle_drakan	castle_drakan.spotanim	high	stem drakan

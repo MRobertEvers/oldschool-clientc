@@ -30,34 +30,40 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import config_text
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANE = "ported/rs2012_qbd_td"
+# The torirs_extras world's records and index packs (docs/PACK_REVCONFIG.md,
+# "The extras world: torirs_extras"); its textures are textures/torirs_extras/.
+WORLD_CONFIGS = os.path.join("configs", "torirs_extras")
+WORLD_TEXTURES = os.path.join("textures", "torirs_extras")
 
 
 # --- naming ----------------------------------------------------------------
 def load_names(tree):
-    """dest model id -> a human label, from the lane's pack + text configs."""
-    lane = os.path.join(tree, LANE)
-    pack = os.path.join(lane, "pack", "7_models.pack")
+    """dest model id -> a human label, from the world's pack + rs2012 configs."""
+    cfgdir = os.path.join(tree, WORLD_CONFIGS)
+    pack = os.path.join(cfgdir, "7_models.pack")
     src_of = {}   # dest id -> source model id
     for line in open(pack, encoding="utf-8", errors="replace"):
         line = line.strip()
         if "=" not in line:
             continue
         dest, path = line.split("=", 1)
+        dest = dest.strip()
         m = re.search(r"rs2012_model_(\d+)", path)
         if dest.isdigit() and m:
             src_of[int(dest)] = int(m.group(1))
 
     # Any config value mentioning a dest model id lends that block's name.
     names = {}
-    cfgdir = os.path.join(lane, "configs")
     for fn in sorted(os.listdir(cfgdir)):
-        if not fn.endswith((".loc", ".npc", ".obj", ".spotanim", ".inv")):
+        if not fn.startswith("rs2012") or \
+                not fn.endswith((".loc", ".npc", ".obj", ".spotanim", ".inv")):
             continue
         block, label = None, None
         kind = fn.rsplit(".", 1)[1]
-        for line in open(os.path.join(cfgdir, fn), encoding="utf-8", errors="replace"):
+        for line in config_text.read_lines(os.path.join(cfgdir, fn), errors="replace"):
             line = line.strip()
             if line.startswith("["):
                 block, label = line[1:-1], None
@@ -206,7 +212,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", required=True, help="dir of baked .ob3 models")
     ap.add_argument("--out", required=True, help="output PNG")
-    ap.add_argument("--tree", default=os.path.join(REPO, "OSRS-Content/osrs239-content"))
+    ap.add_argument("--tree", default=os.path.join(REPO, "OSRS-Content/osrs-content"))
     ap.add_argument("--view", default=os.path.join(REPO, "src/build_win64_opt/rs2012_model_view.exe"))
     ap.add_argument("--tile", type=int, default=128)
     ap.add_argument("--angles", type=int, default=1)
@@ -244,10 +250,10 @@ def main():
     if args.limit:
         items = items[:args.limit]
 
-    # --lane-textures wants the TREE root; it appends the lane path itself.
+    # --world-textures wants the TREE root; it appends the textures path itself.
     extra = []
-    if os.path.exists(os.path.join(args.tree, LANE, "textures", "texture_0.texture")):
-        extra += ["--textures", "--lane-textures", args.tree]
+    if os.path.exists(os.path.join(args.tree, WORLD_TEXTURES, "texture_0.texture")):
+        extra += ["--textures", "--world-textures", args.tree]
 
     done = [0]
     total = len(items)

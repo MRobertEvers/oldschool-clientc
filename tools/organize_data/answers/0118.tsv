@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	17542	placeholder_rag_polished_baby_basilisk_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17482	placeholder_rag_polished_baby_blue_dragon_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17476	placeholder_rag_polished_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17458	placeholder_rag_polished_bear_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17548	placeholder_rag_polished_cave_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17500	placeholder_rag_polished_dagganoth_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17545	placeholder_rag_polished_desert_lizard_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17536	placeholder_rag_polished_experiment_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17515	placeholder_rag_polished_fire_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17524	placeholder_rag_polished_ghoul_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17470	placeholder_rag_polished_giant_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17467	placeholder_rag_polished_giant_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17455	placeholder_rag_polished_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17518	placeholder_rag_polished_ice_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17557	placeholder_rag_polished_jackal_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17488	placeholder_rag_polished_jogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17551	placeholder_rag_polished_medium_frog_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17494	placeholder_rag_polished_mogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17497	placeholder_rag_polished_monkey_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17512	placeholder_rag_polished_moss_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17485	placeholder_rag_polished_ogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17539	placeholder_rag_polished_rabbit_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+loc	42207	shayzien_ladder	areas/area_shayzien	shayzien.loc	medium	stem shayzien; ladder
+obj	17461	placeholder_rag_polished_ram_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17479	placeholder_rag_polished_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17530	placeholder_rag_polished_seagull_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17503	placeholder_rag_polished_snake_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17521	placeholder_rag_polished_terrorbird_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17527	placeholder_rag_polished_troll_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17533	placeholder_rag_polished_undead_cow_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17464	placeholder_rag_polished_unicorn_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17554	placeholder_rag_polished_vulture_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17509	placeholder_rag_polished_werewolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17473	placeholder_rag_polished_wolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17491	placeholder_rag_polished_zogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17506	placeholder_rag_polished_zombie_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17541	placeholder_rag_pot_baby_basilisk_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17481	placeholder_rag_pot_baby_blue_dragon_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17475	placeholder_rag_pot_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17457	placeholder_rag_pot_bear_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17547	placeholder_rag_pot_cave_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17499	placeholder_rag_pot_dagganoth_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17544	placeholder_rag_pot_desert_lizard_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17535	placeholder_rag_pot_experiment_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17514	placeholder_rag_pot_fire_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17523	placeholder_rag_pot_ghoul_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17469	placeholder_rag_pot_giant_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17466	placeholder_rag_pot_giant_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17454	placeholder_rag_pot_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17517	placeholder_rag_pot_ice_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17556	placeholder_rag_pot_jackal_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17487	placeholder_rag_pot_jogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17550	placeholder_rag_pot_medium_frog_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17493	placeholder_rag_pot_mogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17496	placeholder_rag_pot_monkey_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17511	placeholder_rag_pot_moss_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17484	placeholder_rag_pot_ogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+varp	926	varp_hunting_trail_basevar8	skill_hunter	hunter.varp	medium	hunting trail var family
+obj	17538	placeholder_rag_pot_rabbit_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17460	placeholder_rag_pot_ram_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17478	placeholder_rag_pot_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17529	placeholder_rag_pot_seagull_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17502	placeholder_rag_pot_snake_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17520	placeholder_rag_pot_terrorbird_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17526	placeholder_rag_pot_troll_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17532	placeholder_rag_pot_undead_cow_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17463	placeholder_rag_pot_unicorn_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17452	placeholder_rag_pot_vinegar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17553	placeholder_rag_pot_vulture_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17508	placeholder_rag_pot_werewolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17472	placeholder_rag_pot_wolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17490	placeholder_rag_pot_zogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17505	placeholder_rag_pot_zombie_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17537	placeholder_rag_rabbit_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17459	placeholder_rag_ram_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17558	placeholder_rag_ram_helm	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17477	placeholder_rag_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17528	placeholder_rag_seagull_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17501	placeholder_rag_snake_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17519	placeholder_rag_terrorbird_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17525	placeholder_rag_troll_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17531	placeholder_rag_undead_cow_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17462	placeholder_rag_unicorn_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17451	placeholder_rag_vinegar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17552	placeholder_rag_vulture_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17507	placeholder_rag_werewolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17471	placeholder_rag_wolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17489	placeholder_rag_zogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	17504	placeholder_rag_zombie_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_ bones
+obj	22387	placeholder_raids_challenge_morph	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20839	placeholder_raids_cluefest_helm	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20841	placeholder_raids_cluefest_platebody	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+loc	37940	tut2_nav_exit	tutorial	tutorial.loc	high	placed 26_95 tutorial; stem tut2
+obj	20843	placeholder_raids_cluefest_platelegs	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20845	placeholder_raids_cluefest_plateskirt	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20898	placeholder_raids_houndmaster_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20900	placeholder_raids_reward_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20891	placeholder_raids_tekton_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20887	placeholder_raids_thievingchest_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20896	placeholder_raids_vanguard_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20889	placeholder_raids_vasanistirio_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	20894	placeholder_raids_vespula_book	minigames/minigame_cox	cox.obj	medium	raids = Chambers of Xeric
+obj	31679	placeholder_rainbow_crab_a	stay	-	high	placeholder; base home unknown
+obj	31682	placeholder_rainbow_crab_b	stay	-	high	placeholder; base home unknown
+obj	31685	placeholder_rainbow_crab_c	stay	-	high	placeholder; base home unknown
+obj	31705	placeholder_rainbow_crab_meat	stay	-	high	placeholder; base home unknown
+obj	31711	placeholder_rainbow_crab_paste	stay	-	high	placeholder; base home unknown
+obj	14394	placeholder_rainbow_partyhat	stay	-	high	placeholder; base home unknown
+obj	13880	placeholder_rake	skill_farming	farming.obj	medium	farming tool/seed
+obj	31735	placeholder_ralphs_fabric_roll	stay	-	high	placeholder; base home unknown
+obj	15608	placeholder_ramble_blue_token_var	stay	-	high	placeholder; base home unknown
+obj	15614	placeholder_ramble_lumberjack_boots	skill_woodcutting	woodcutting.obj	low	lumberjack outfit
+obj	15613	placeholder_ramble_lumberjack_hat	skill_woodcutting	woodcutting.obj	low	lumberjack outfit
+obj	15612	placeholder_ramble_lumberjack_legs	skill_woodcutting	woodcutting.obj	low	lumberjack outfit
+obj	15611	placeholder_ramble_lumberjack_top	skill_woodcutting	woodcutting.obj	low	lumberjack outfit
+obj	15607	placeholder_ramble_red_token_var	stay	-	high	placeholder; base home unknown
+obj	15606	placeholder_ramble_yellow_token_var	stay	-	high	placeholder; base home unknown
+obj	13769	placeholder_ranarr_seed	skill_farming	farming.obj	medium	farming tool/seed
+obj	15219	placeholder_ranarr_weed	skill_herblore	herblore.obj	medium	herblore ingredient
+obj	19291	placeholder_ranarrvial	skill_herblore	herblore.obj	medium	herblore ingredient
+obj	19996	placeholder_ranger_gloves	stay	-	high	placeholder; base home unknown
+obj	18394	placeholder_ranger_ring	stay	-	high	placeholder; base home unknown
+obj	16006	placeholder_ranger_tunic	stay	-	high	placeholder; base home unknown
+obj	23251	placeholder_rangers_tights	stay	-	high	placeholder; base home unknown
+obj	28799	placeholder_rat_boss_spine	stay	-	high	placeholder; base home unknown
+obj	16603	placeholder_rat_poison	stay	-	high	placeholder; base home unknown
+obj	17189	placeholder_ratcatchers_cat_antipoison	quests/quest_ratcatchers	ratcatchers.obj	high	stem ratcatchers_
+loc	23704	sos_pest_rope_down	areas/area_stronghold	stronghold.loc	medium	placed 33_82 stronghold
+obj	17193	placeholder_ratcatchers_music	quests/quest_ratcatchers	ratcatchers.obj	high	stem ratcatchers_
+obj	17194	placeholder_ratcatchers_party_directions	quests/quest_ratcatchers	ratcatchers.obj	high	stem ratcatchers_
+obj	17192	placeholder_ratcatchers_poisonedcheese	quests/quest_ratcatchers	ratcatchers.obj	high	stem ratcatchers_
+obj	17196	placeholder_ratcatchers_smokey_weedpot	quests/quest_ratcatchers	ratcatchers.obj	high	stem ratcatchers_
+obj	17195	placeholder_ratcatchers_weedpot	quests/quest_ratcatchers	ratcatchers.obj	high	stem ratcatchers_
+obj	17191	placeholder_ratpits_manual	minigames/minigame_rat_pits	rat_pits.obj	medium	rat pits manual
+obj	17197	placeholder_rats_tail	stay	-	high	placeholder; base home unknown
+obj	15443	placeholder_raw_anchovies	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	18481	placeholder_raw_anglerfish	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15462	placeholder_raw_bass	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	18995	placeholder_raw_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking raw dish
+obj	19221	placeholder_raw_bear_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	19219	placeholder_raw_beef	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	17786	placeholder_raw_beef_undead	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	31694	placeholder_raw_blue_crab_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	32343	placeholder_raw_bluefin	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	25835	placeholder_raw_boar_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	25671	placeholder_raw_catfish	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15481	placeholder_raw_cave_eel	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	25659	placeholder_raw_cavefish	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	19222	placeholder_raw_chicken	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	17787	placeholder_raw_chicken_undead	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	17954	placeholder_raw_chompy	skill_cooking	cooking.obj	low	raw chompy; cooking input
+obj	15453	placeholder_raw_cod	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	19052	placeholder_raw_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking raw dish
+obj	18271	placeholder_raw_dark_crab	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15451	placeholder_raw_giant_carp	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	32311	placeholder_raw_giant_krill	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	19025	placeholder_raw_gnomebowl	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking raw dish
+obj	25653	placeholder_raw_guppy	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	32319	placeholder_raw_haddock	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	32335	placeholder_raw_halibut	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15454	placeholder_raw_herring	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	33823	placeholder_raw_impaler_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+loc	2887	kharazi_jungle_tree_logs	quests/quest_legends	quest_legends.loc	high	lostcity legends; legends script
+obj	31563	placeholder_raw_jumbo_squid	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	19114	placeholder_raw_lava_eel	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15466	placeholder_raw_lobster	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15458	placeholder_raw_mackerel	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15470	placeholder_raw_mantaray	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	32351	placeholder_raw_marlin	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	17064	placeholder_raw_monkfish	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	24784	placeholder_raw_mystery_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	18957	placeholder_raw_oomlie	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	15456	placeholder_raw_pike	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	16413	placeholder_raw_rabbit	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	31702	placeholder_raw_rainbow_crab_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	19220	placeholder_raw_rat_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	31688	placeholder_raw_red_crab_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	15447	placeholder_raw_salmon	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15445	placeholder_raw_sardine	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15472	placeholder_raw_seaturtle	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15468	placeholder_raw_shark	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15441	placeholder_raw_shrimp	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15464	placeholder_raw_swordfish	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	31555	placeholder_raw_swordtip_squid	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	33108	placeholder_raw_tbone_steak	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	25665	placeholder_raw_tetra	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15449	placeholder_raw_trout	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	15460	placeholder_raw_tuna	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	19116	placeholder_raw_ugthanki_meat	skill_cooking	cooking.obj	medium	raw meat; cooking input
+obj	32327	placeholder_raw_yellowfin	skill_fishing	fishing.obj	medium	raw fish; fishing product
+obj	19173	placeholder_rawswamppaste	stay	-	high	placeholder; base home unknown
+obj	31960	placeholder_ray_barbs	stay	-	high	placeholder; base home unknown
+obj	19245	placeholder_rcu_instruction_book	stay	-	high	placeholder; base home unknown
+obj	17224	placeholder_rd_makeover_ticket	stay	-	high	placeholder; base home unknown
+obj	23229	placeholder_rd_ornament_kit	stay	-	high	placeholder; base home unknown
+obj	16625	placeholder_recommendedletter	quests/quest_recruitmentdrive	quest_recruitmentdrive.obj	low	recommendation letter item
+obj	17675	placeholder_red_bead	quests/quest_imp	quest_imp.obj	medium	imp catcher bead
+obj	14371	placeholder_red_cape	stay	-	high	placeholder; base home unknown
+obj	31673	placeholder_red_crab	stay	-	high	placeholder; base home unknown
+obj	31691	placeholder_red_crab_meat	stay	-	high	placeholder; base home unknown
+obj	14202	placeholder_red_dragon_vambraces	skill_combat	combat.obj	medium	dragonhide armour
+obj	14112	placeholder_red_dragonhide_body	skill_combat	combat.obj	medium	dragonhide armour
+obj	15904	placeholder_red_dragonhide_body_gold	skill_combat	combat.obj	medium	dragonhide armour
+obj	15906	placeholder_red_dragonhide_body_trim	skill_combat	combat.obj	medium	dragonhide armour
+obj	14188	placeholder_red_dragonhide_chaps	skill_combat	combat.obj	medium	dragonhide armour
+obj	15905	placeholder_red_dragonhide_chaps_gold	skill_combat	combat.obj	medium	dragonhide armour
+obj	15907	placeholder_red_dragonhide_chaps_trim	skill_combat	combat.obj	medium	dragonhide armour
+obj	13979	placeholder_red_logs	skill_firemaking	firemaking.obj	medium	coloured logs firemaking
+obj	15321	placeholder_red_mutagen	stay	-	high	placeholder; base home unknown
+obj	14387	placeholder_red_partyhat	stay	-	high	placeholder; base home unknown
+obj	22594	placeholder_red_salt	stay	-	high	placeholder; base home unknown
+obj	15242	placeholder_red_spiders_eggs	skill_herblore	herblore.obj	medium	herblore ingredient
+obj	16312	placeholder_red_topaz	stay	-	high	placeholder; base home unknown
+obj	16943	placeholder_red_vine_worm	stay	-	high	placeholder; base home unknown
+obj	18933	placeholder_redberries	stay	-	high	placeholder; base home unknown
+obj	13810	placeholder_redberry_bush_seed	skill_farming	farming.obj	medium	farming tool/seed
+obj	18926	placeholder_redberry_pie	skill_cooking	cooking.obj	medium	cooked pie
+obj	16602	placeholder_redcog	stay	-	high	placeholder; base home unknown
+obj	16289	placeholder_reddye	stay	-	high	placeholder; base home unknown
+obj	16826	placeholder_redkey	stay	-	high	placeholder; base home unknown
+obj	31051	placeholder_redwood_hiking_staff	stay	-	high	placeholder; base home unknown
+obj	22872	placeholder_redwood_tree_seed	skill_farming	farming.obj	medium	farming tool/seed
+obj	16797	placeholder_reed_hollow	stay	-	high	placeholder; base home unknown
+obj	32883	placeholder_reef_snake_gland	stay	-	high	placeholder; base home unknown
+obj	16415	placeholder_regicide_alchemy	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16405	placeholder_regicide_barrel_empty	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16406	placeholder_regicide_barrel_lid	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16407	placeholder_regicide_barrel_lid_fused	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16409	placeholder_regicide_barrel_naphtha	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16411	placeholder_regicide_barrel_naphtha_quicklime_mix	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16410	placeholder_regicide_barrel_naphtha_sulphar_mix	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16408	placeholder_regicide_barrel_tar	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16412	placeholder_regicide_cloth	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16399	placeholder_regicide_crystal_pendant	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16398	placeholder_regicide_iorwerth_message	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16397	placeholder_regicide_quest_kings_summons	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16402	placeholder_regicide_quicklime	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16403	placeholder_regicide_quicklime_dust	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16400	placeholder_regicide_sulphar	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	16404	placeholder_regicide_sulphar_dust	quests/quest_regicide	quest_regicide.obj	high	stem regicide_
+obj	17073	placeholder_relicpart1	stay	-	high	placeholder; base home unknown
+obj	17074	placeholder_relicpart2	stay	-	high	placeholder; base home unknown
+obj	17075	placeholder_relicpart3	stay	-	high	placeholder; base home unknown
+obj	17732	placeholder_research_notes	stay	-	high	placeholder; base home unknown
+varp	3786	varp_dt2_primary	quests/quest_deserttreasureii	deserttreasureii.varp	medium	stem dt2_; varbit family
+obj	17731	placeholder_research_package	stay	-	high	placeholder; base home unknown
+obj	31213	placeholder_reward_combatant	stay	-	high	placeholder; base home unknown
+obj	31215	placeholder_reward_craftsman	stay	-	high	placeholder; base home unknown
+obj	31217	placeholder_reward_gatherer	stay	-	high	placeholder; base home unknown
+obj	19474	placeholder_reward_gem_bag	stay	-	high	placeholder; base home unknown
+obj	24854	placeholder_reward_gem_bag_guild	stay	-	high	placeholder; base home unknown
+obj	15289	placeholder_rexpet	stay	-	high	placeholder; base home unknown
+obj	16363	placeholder_ring_mould	skill_crafting	crafting.obj	medium	crafting mould
+obj	23187	placeholder_ring_of_3rd_age	stay	-	high	placeholder; base home unknown
+obj	17581	placeholder_ring_of_charos	stay	-	high	placeholder; base home unknown
+obj	17756	placeholder_ring_of_charos_unlocked	stay	-	high	placeholder; base home unknown

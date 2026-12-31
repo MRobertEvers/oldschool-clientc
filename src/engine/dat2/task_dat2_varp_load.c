@@ -1,16 +1,18 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/store_read.h"
 #include "varp/varp_manager.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Load every varplayer type into the VarPManager, once, at boot.
@@ -41,6 +43,7 @@
 struct Task_Dat2VarpLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct Dat2BuildCache* bc;
     struct VarPManager* varps;
@@ -49,28 +52,28 @@ struct Task_Dat2VarpLoad
     struct RSCache_RecordAddress addr;
     struct RSCache_ReferenceTable* ref;
     int group_index;
+    /* The records read, in the order read: (ids[i], types[i]). */
+    int32_t* ids;
     struct VarPType* types;
     int type_count;
+    int type_capacity;
     int decoded;
+    struct StoreRead read;
 };
 
-/* Grow the id-indexed table so `id` fits. A zeroed slot reads as clientcode 0,
- * which is exactly right for "this id names no varplayer record". */
-static bool
-varp_types_reserve(
-    struct Task_Dat2VarpLoad* task,
-    int id)
+/* Room for one more record. */
+static void
+varp_types_reserve(struct Task_Dat2VarpLoad* task)
 {
-    if( id < task->type_count )
-        return true;
-    int want = id + 1;
-    struct VarPType* grown = realloc(task->types, (size_t)want * sizeof(*grown));
-    assert(grown);
-    for( int i = task->type_count; i < want; i++ )
-        memset(&grown[i], 0, sizeof(grown[i]));
-    task->types = grown;
-    task->type_count = want;
-    return true;
+    if( task->type_count < task->type_capacity )
+        return;
+    task->type_capacity = task->type_capacity ? task->type_capacity * 2 : 1024;
+    task->ids = ToriMem_Realloc(ToriRS_TaskMem(&task->task), task->ids,
+                                (size_t)task->type_capacity * sizeof(*task->ids));
+    task->types = ToriMem_Realloc(ToriRS_TaskMem(&task->task), task->types,
+                                  (size_t)task->type_capacity * sizeof(*task->types));
+    assert(task->ids);
+    assert(task->types);
 }
 
 static void
@@ -84,17 +87,18 @@ varp_decode_one(
 
     if( id < 0 || size <= 0 )
         return;
-    if( !varp_types_reserve(task, id) )
-        return;
+    varp_types_reserve(task);
 
     memset(&entry, 0, sizeof(entry));
     RSCache_Dat2ConfigVarplayerDecodeInplace(&entry, (uint8_t const*)data, size);
 
     if( entry._consumed != size )
-        fprintf(
-            stderr, "varp %d: decode consumed %d of %d bytes\n", id, entry._consumed, size);
+        TORIRS_LOG("varp %d: decode consumed %d of %d bytes\n", id, entry._consumed, size);
 
-    task->types[id].clientcode = entry.clientcode;
+    memset(&task->types[task->type_count], 0, sizeof(task->types[0]));
+    task->types[task->type_count].clientcode = entry.clientcode;
+    task->ids[task->type_count] = id;
+    task->type_count++;
     task->decoded++;
 }
 
@@ -113,26 +117,54 @@ varp_decode_group(
             filelist->file_sizes[i]);
 }
 
+/* Ascending by id; a later record of the same id replaces the earlier
+ * (insertion sort keeps equal ids in read order). Then install exactly these
+ * ids as declared: an id the cache has no record of has no slot. */
 static void
 varp_install(struct Task_Dat2VarpLoad* task)
 {
-    if( !VarPManager_SetVarpTypes(task->varps, task->types, task->type_count) )
-        fprintf(stderr, "varp: failed to install %d types\n", task->type_count);
+    int kept = 0;
+
+    for( int i = 1; i < task->type_count; i++ )
+    {
+        int32_t id = task->ids[i];
+        struct VarPType type = task->types[i];
+        int j = i - 1;
+
+        while( j >= 0 && task->ids[j] > id )
+        {
+            task->ids[j + 1] = task->ids[j];
+            task->types[j + 1] = task->types[j];
+            j--;
+        }
+        task->ids[j + 1] = id;
+        task->types[j + 1] = type;
+    }
+    for( int i = 0; i < task->type_count; i++ )
+    {
+        if( kept > 0 && task->ids[kept - 1] == task->ids[i] )
+            kept--;
+        task->ids[kept] = task->ids[i];
+        task->types[kept] = task->types[i];
+        kept++;
+    }
+    if( !VarPManager_SetVarpTypesDeclared(task->varps, task->ids, task->types, kept) )
+        TORIRS_ERR("varp: failed to install %d types\n", kept);
     else
-        printf(
-            "varp load: %d types (%d records, ids 0..%d)\n",
-            task->type_count,
-            task->decoded,
-            task->type_count - 1);
-    free(task->types);
+        TORIRS_LOG("varp load: %d declared (%d records; %d direct slots, %d wide)\n", kept,
+            task->decoded, task->varps->varp_direct_count, task->varps->varp_high_count);
+    ToriMem_Free(ToriRS_TaskMem(&task->task), task->ids);
+    ToriMem_Free(ToriRS_TaskMem(&task->task), task->types);
+    task->ids = NULL;
     task->types = NULL;
     task->type_count = 0;
+    task->type_capacity = 0;
 }
 
-static int
-Task_Dat2VarpLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2VarpLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2VarpLoad* task = (struct Task_Dat2VarpLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
@@ -147,25 +179,43 @@ Task_Dat2VarpLoad_Run(
 
     if( task->addr.group_shift != 0 )
     {
-        RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->addr.table);
-        PT_YIELD(&task->pt);
-        task->ref = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->addr.table);
+        task->ref = StoreRead_TakeListing(&task->read);
         if( !task->ref )
         {
-            fprintf(
-                stderr,
-                "varp: table %d absent; every clientcode will read 0\n",
+            TORIRS_LOG("varp: table %d absent; every clientcode will read 0\n",
                 task->addr.table);
             PT_EXIT(&task->pt);
+        }
+
+        /* Every group the table names, fetched together. @see the same wave in
+         * task_dat2_varbit_load.c: the ids are all known the instant the
+         * reference table lands, so the walk below reads them out of the
+         * resident store instead of paying a round trip apiece. The table owns
+         * the id array and outlives the yield, so it is lent, not copied. */
+        if( task->ref->id_count > 1 )
+        {
+            ToriRS_IO_QueueCachePrefetch(
+                pass->door,
+                &task->ask,
+                0,
+                task->addr.table,
+                TORIRS_IO_CACHE_DAT2,
+                task->ref->ids,
+                task->ref->id_count);
+            TASK_AWAIT_READ(task, &task->ask);
+            ToriRS_IO_ClearItem(&task->ask.item);
         }
 
         for( task->group_index = 0; task->group_index < task->ref->id_count;
              task->group_index++ )
         {
-            RSCache_IO_Dat2RecordGroupLoad(
-                io, 0, task->addr.table, task->ref->ids[task->group_index]);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2RecordGroupDecode(io, 0, task->addr.table);
+            TASK_AWAIT_STORE(
+                task,
+                &task->bc->base,
+                &task->read,
+                TaskArchiveBytes_Key(task->addr.table, task->ref->ids[task->group_index]));
+            archive = StoreRead_KeepDat2(&task->read);
             if( !archive )
                 continue;
             filelist = RSCache_FileListNewFromDecode(
@@ -186,16 +236,18 @@ Task_Dat2VarpLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER);
-    PT_YIELD(&task->pt);
-
-    archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER);
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER));
+    archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
         /* Not every cache carries the group. Leaving the table NULL keeps the
          * manager in untyped mode, which is the pre-existing behaviour: varps
          * still store and transmit, they just drive no client behaviour. */
-        fprintf(stderr, "varp: config group absent; every clientcode will read 0\n");
+        TORIRS_LOG("varp: config group absent; every clientcode will read 0\n");
         PT_EXIT(&task->pt);
     }
 
@@ -203,7 +255,7 @@ Task_Dat2VarpLoad_Run(
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !filelist || !archive->file_ids )
     {
-        fprintf(stderr, "varp: failed to split the config group\n");
+        TORIRS_ERR("varp: failed to split the config group\n");
         RSCache_FileListFree(filelist);
         RSCache_Dat2DiskArchiveFree(archive);
         PT_EXIT(&task->pt);
@@ -223,12 +275,14 @@ static void
 Task_Dat2VarpLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2VarpLoad* task = (struct Task_Dat2VarpLoad*)task_base;
-    free(task->types);
-    free(task_base);
+    ToriMem_Free(ToriRS_TaskMem(task_base), task->ids);
+    ToriMem_Free(ToriRS_TaskMem(task_base), task->types);
+    ToriRS_IO_Drop(&((struct Task_Dat2VarpLoad*)task_base)->ask, task_base->completed);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2VarpLoad_VTable = {
-    .run = Task_Dat2VarpLoad_Run,
+    .step = Task_Dat2VarpLoad_Step,
     .free = Task_Dat2VarpLoad_Free,
 };
 
@@ -240,7 +294,7 @@ CreateTask_Dat2VarpLoad(
     assert(provider);
     assert(varps);
 
-    struct Task_Dat2VarpLoad* task = calloc(1, sizeof(*task));
+    struct Task_Dat2VarpLoad* task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2VarpLoad_VTable;
     strcpy(task->task.name, "Dat2VarpLoad");

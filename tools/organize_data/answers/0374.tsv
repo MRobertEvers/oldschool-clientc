@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+param	2130	param_2130	stay	-	high	no evidence points anywhere
+param	2131	param_2131	stay	-	high	no evidence points anywhere
+param	2134	param_2134	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2138	param_2138	stay	-	high	no evidence points anywhere
+param	2139	param_2139	stay	-	high	no evidence points anywhere
+param	2142	param_2142	player	player.param	medium	follows owner skillcape_max_worn@player
+param	2147	param_2147	stay	-	high	no evidence points anywhere
+param	2155	param_2155	stay	-	high	no evidence points anywhere
+param	2163	param_2163	stay	-	high	no evidence points anywhere
+param	2171	param_2171	stay	-	high	no evidence points anywhere
+param	2179	param_2179	stay	-	high	no evidence points anywhere
+param	2187	param_2187	stay	-	high	no evidence points anywhere
+param	2226	param_2226	stay	-	high	no evidence points anywhere
+param	2229	param_2229	stay	-	high	no evidence points anywhere
+param	2230	param_2230	stay	-	high	no evidence points anywhere
+param	2231	param_2231	stay	-	high	no evidence points anywhere
+param	2232	param_2232	stay	-	high	no evidence points anywhere
+param	2233	param_2233	stay	-	high	no evidence points anywhere
+param	2234	param_2234	stay	-	high	no evidence points anywhere
+param	2235	param_2235	stay	-	high	no evidence points anywhere
+param	2257	param_2257	stay	-	high	no evidence points anywhere
+param	2258	param_2258	stay	-	high	no evidence points anywhere
+param	2259	param_2259	skill_magic	magic.param	medium	owners are spell records
+param	2264	param_2264	stay	-	high	no evidence points anywhere
+param	2265	param_2265	stay	-	high	no evidence points anywhere
+param	2268	param_2268	skill_magic	magic.param	medium	owners are spell records
+param	2280	param_2280	stay	-	high	no evidence points anywhere
+param	2284	param_2284	stay	-	high	no evidence points anywhere
+param	2289	param_2289	stay	-	high	no evidence points anywhere
+param	2291	param_2291	stay	-	high	no evidence points anywhere
+param	2294	param_2294	stay	-	high	no evidence points anywhere
+param	2295	param_2295	stay	-	high	no evidence points anywhere
+param	2296	param_2296	stay	-	high	no evidence points anywhere
+param	2312	param_2312	quests/quest_recipefordisaster	recipefordisaster.param	medium	owners 100_dave_spice
+param	2314	param_2314	stay	-	high	no evidence points anywhere
+param	2323	param_2323	stay	-	high	no evidence points anywhere
+param	2324	param_2324	stay	-	high	no evidence points anywhere
+param	2325	param_2325	stay	-	high	no evidence points anywhere
+param	2327	param_2327	stay	-	high	no evidence points anywhere
+param	2328	param_2328	stay	-	high	no evidence points anywhere
+param	2329	param_2329	stay	-	high	no evidence points anywhere
+param	2330	param_2330	stay	-	high	no evidence points anywhere
+param	2331	param_2331	stay	-	high	no evidence points anywhere
+param	2332	param_2332	stay	-	high	no evidence points anywhere
+param	2333	param_2333	stay	-	high	no evidence points anywhere
+param	2334	param_2334	stay	-	high	no evidence points anywhere
+param	2335	param_2335	stay	-	high	no evidence points anywhere
+param	2336	param_2336	stay	-	high	no evidence points anywhere
+param	2337	param_2337	stay	-	high	no evidence points anywhere
+param	2338	param_2338	stay	-	high	no evidence points anywhere
+param	2339	param_2339	stay	-	high	no evidence points anywhere
+param	2340	param_2340	stay	-	high	no evidence points anywhere
+param	2341	param_2341	stay	-	high	no evidence points anywhere
+param	2396	param_2396	ladders_stairs	ladders_stairs.param	medium	owners grimstone shortcuts
+param	2414	param_2414	stay	-	high	no evidence points anywhere
+param	2421	param_2421	stay	-	high	no evidence points anywhere
+param	2422	param_2422	stay	-	high	no evidence points anywhere
+param	2431	param_2431	stay	-	high	no evidence points anywhere
+param	2432	param_2432	stay	-	high	no evidence points anywhere
+param	2442	param_2442	sailing	sailing.param	medium	owners sailing_/port_task items
+param	2456	param_2456	cannon	cannon.param	medium	owners are cannonballs
+param	2483	param_2483	stay	-	high	no evidence points anywhere
+param	2504	param_2504	sailing	sailing.param	medium	owners sailing_/port_task items
+param	2505	param_2505	sailing	sailing.param	medium	owners sailing_/port_task items
+param	2509	param_2509	stay	-	high	no evidence points anywhere
+param	2515	param_2515	stay	-	high	no evidence points anywhere
+param	2516	param_2516	stay	-	high	no evidence points anywhere
+param	2519	param_2519	stay	-	high	no evidence points anywhere
+param	2520	param_2520	stay	-	high	no evidence points anywhere
+param	2521	param_2521	stay	-	high	no evidence points anywhere
+param	2532	param_2532	stay	-	high	no evidence points anywhere
+param	2533	param_2533	stay	-	high	no evidence points anywhere
+param	2535	param_2535	stay	-	high	no evidence points anywhere
+param	2536	param_2536	stay	-	high	no evidence points anywhere
+param	2547	param_2547	stay	-	high	no evidence points anywhere
+param	2549	param_2549	stay	-	high	no evidence points anywhere
+param	2572	param_2572	stay	-	high	no evidence points anywhere
+param	2573	param_2573	stay	-	high	no evidence points anywhere
+param	2574	param_2574	stay	-	high	no evidence points anywhere
+param	2575	param_2575	stay	-	high	no evidence points anywhere
+param	2576	param_2576	stay	-	high	no evidence points anywhere
+param	2578	param_2578	stay	-	high	no evidence points anywhere
+param	2581	param_2581	stay	-	high	no evidence points anywhere
+param	2583	param_2583	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	2628	param_2628	quests/quest_bloodmoonrises	bloodmoonrises.param	high	owners myq6_; ruling quest_bloodmoonrises
+param	2637	param_2637	stay	-	high	no evidence points anywhere
+param	2638	param_2638	stay	-	high	no evidence points anywhere
+param	2641	param_2641	stay	-	high	no evidence points anywhere
+param	2645	param_2645	sailing	sailing.param	medium	owners sailing_/port_task items
+param	2646	param_2646	sailing	sailing.param	medium	owners sailing_/port_task items
+param	2647	param_2647	sailing	sailing.param	medium	owners sailing_/port_task items
+param	2655	param_2655	skill_herblore	herblore.param	high	owners herblore potions
+param	2659	param_2659	stay	-	high	no evidence points anywhere
+param	2660	param_2660	stay	-	high	no evidence points anywhere
+param	2661	param_2661	stay	-	high	no evidence points anywhere
+param	2662	param_2662	stay	-	high	no evidence points anywhere
+param	2679	param_2679	stay	-	high	no evidence points anywhere
+param	2680	param_2680	stay	-	high	no evidence points anywhere
+param	2681	param_2681	stay	-	high	no evidence points anywhere
+param	2682	param_2682	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	2722	param_2722	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2731	param_2731	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	2736	param_2736	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	2737	param_2737	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	2762	param_2762	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2764	param_2764	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2765	param_2765	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2766	param_2766	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2767	param_2767	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2768	param_2768	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2769	param_2769	areas/area_guthixian_archive	guthixian_archive.param	high	owners tfa_; hints guthixian archive
+param	2774	param_2774	stay	-	high	no evidence points anywhere
+param	12	rangebonus_ammo	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	434	skillrequire	stay	-	high	no evidence points anywhere
+param	435	skillrequire2	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+param	623	trail_clue_row	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	726	trail_is_beginner	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	347	trail_is_easy	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	350	trail_is_elite	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	349	trail_is_hard	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	393	trail_is_master	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	348	trail_is_medium	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	258	trail_item_group	minigames/game_trail	trail.param	high	trail_ names; script trail; stem table
+param	13	weapon_attackrange	skill_combat	combat.param	medium	owners combat weapons; script skill_combat
+seq	3439	100_coral_flower	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3364	100_cul_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3365	100_cul_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3366	100_cul_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3367	100_dave_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3368	100_dave_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	7012	100_dave_spectate	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3369	100_dave_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3376	100_dwarf_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3377	100_dwarf_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3379	100_dwarf_sit	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3378	100_dwarf_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3497	100_egg_whisk	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3384	100_gob_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3385	100_gob_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3387	100_gob_sit	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3386	100_gob_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3407	100_goblin_cauldren_blast	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3405	100_goblin_cauldren_flames	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3406	100_goblin_cauldren_shake	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3404	100_goblin_cauldren_tumble	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3402	100_goblin_fall_from_wall	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3401	100_goblin_on_wall	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3408	100_goblin_roof_blast	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3409	100_goblin_roof_flames	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3403	100_goblin_scrape_and_eat	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3400	100_goblin_thrown_back	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3388	100_gobtwo_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3389	100_gobtwo_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3391	100_gobtwo_sit	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3390	100_gobtwo_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3361	100_guide_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3362	100_guide_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3363	100_guide_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3397	100_gypsy_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3478	100_ilm_banana_tree_pull_down	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3485	100_ilm_climb_slope	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3487	100_ilm_climb_tree	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3492	100_ilm_climb_tree_fail	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3493	100_ilm_falling	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3479	100_ilm_gorilla_banana_tree_pull_down	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3495	100_ilm_human_slicing_banana	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3494	100_ilm_monkey_down_vine	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3491	100_ilm_monkey_swim	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3490	100_ilm_monkey_swim_ready	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3484	100_ilm_monkeybar_jump_down	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3482	100_ilm_monkeybar_jump_up	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3483	100_ilm_monkeybar_move	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3486	100_ilm_slope_fail_slide_back	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3531	100_ilm_snake_ground_out_hole	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3533	100_ilm_snake_hidden_out_of_sight	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3530	100_ilm_snake_high_out_hole	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3528	100_ilm_snake_low_out_hole	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3527	100_ilm_snake_low_out_hole_constant	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3529	100_ilm_snake_mid_out_hole	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3532	100_ilm_snake_out_then_in_hole	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3534	100_ilm_snake_upperwall_out_hole	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3489	100_ilm_stepping_stone_fail	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3480	100_ilm_stepping_stone_jump	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3481	100_ilm_stepping_stone_jump_test	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3488	100_ilm_vine_swing	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3466	100_jubbly_death	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3465	100_jubbly_defend	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3460	100_jubbly_ogre_bow	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3462	100_jubbly_ogre_kick	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3463	100_jubbly_ready	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3475	100_jubbly_root_chopping	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3474	100_jubbly_swimming	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3472	100_jubbly_toad_balloon_deflate	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3470	100_jubbly_toad_balloon_inflate	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3469	100_jubbly_toad_balloon_ready	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3471	100_jubbly_toad_inflating	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3473	100_jubbly_treading_water	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3459	100_jubbly_tree_fall	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3464	100_jubbly_walk	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3496	100_meat_tenderiser	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3392	100_monkey_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3393	100_monkey_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3395	100_monkey_sit	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3394	100_monkey_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3461	100_ogre_arrow	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3380	100_ogre_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3381	100_ogre_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3383	100_ogre_sit	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3382	100_ogre_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	5796	100_osman_fountain_drink	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3358	100_osman_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3359	100_osman_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	5803	100_osman_seasons_elemental_point	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	5801	100_osman_seasons_elemental_ready	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	5802	100_osman_seasons_elemental_walk	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3360	100_osman_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3440	100_pirate_bubbles	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3373	100_pirate_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3374	100_pirate_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	4353	100_pirate_underwater_bubbles	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3375	100_pirate_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3370	100_sir_freeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3371	100_sir_froze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3372	100_sir_unfreeze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3396	100_sit_ready_chair	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3221	100_vibrating_chair	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3446	100guide_egg_lift	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3448	100guide_egg_lift_back	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3447	100guide_egg_travel	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3449	100guide_egg_travel_back	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	3445	100guide_spotlight	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_; ruling recipefordisaster
+seq	1537	abyssal_attack	stay	-	high	no evidence points anywhere
+seq	3298	abyssal_bludgeon_crush	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	1652	abyssal_bludgeon_ready	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	2847	abyssal_bludgeon_run	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	3293	abyssal_bludgeon_walk	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	3295	abyssal_dagger_block	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	3294	abyssal_dagger_hack	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	3296	abyssal_dagger_idle	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	3297	abyssal_dagger_lunge	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	3300	abyssal_dagger_special	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	4520	abyssal_dagger_special_spotanim	skill_combat	combat.seq	high	owners abyssal weapons; script skill_combat
+seq	1538	abyssal_death	stay	-	high	no evidence points anywhere
+seq	2309	abyssal_demon_teleport	stay	-	high	no evidence points anywhere
+seq	2181	abyssal_leech_attack	stay	-	high	no evidence points anywhere
+seq	2183	abyssal_leech_death	stay	-	high	no evidence points anywhere
+seq	2182	abyssal_leech_defend	stay	-	high	no evidence points anywhere
+seq	2180	abyssal_leech_ready	stay	-	high	no evidence points anywhere
+seq	2179	abyssal_leech_walk	stay	-	high	no evidence points anywhere
+seq	7115	abyssal_miasma_spotanim	stay	-	high	no evidence points anywhere

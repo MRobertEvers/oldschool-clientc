@@ -53,6 +53,31 @@
 #define RSCACHE_CS2_OP_PUSH_VARC_STRING 49
 #define RSCACHE_CS2_OP_POP_VARC_STRING 50
 #define RSCACHE_CS2_OP_SWITCH 60
+/*
+ * The long stack (OSRS >= 237). Push/pop pairs over the same three places the
+ * int stack has — a varc, a local, a constant — plus a varp read as a long
+ * (64/65, new in 241), and the six compare-and-branch forms. The rev-239 deob's
+ * core loop (Statics, `class42.field258`) is the reference; 64/65 postdate it
+ * and are read off cache.osrs241, where 64's operand is a varp id and its
+ * result feeds `tostring_spacer_long`.
+ *
+ * PUSH_CONSTANT_LONG and POP_LONG_DISCARD repeat clientscript.c's spelling
+ * exactly, which the unity build needs.
+ */
+#define RSCACHE_CS2_OP_PUSH_VARC_LONG 51
+#define RSCACHE_CS2_OP_POP_VARC_LONG 52
+#define RSCACHE_CS2_OP_PUSH_CONSTANT_LONG 61
+#define RSCACHE_CS2_OP_POP_LONG_DISCARD 62
+#define RSCACHE_CS2_OP_PUSH_VAR_LONG 64
+#define RSCACHE_CS2_OP_POP_VAR_LONG 65
+#define RSCACHE_CS2_OP_PUSH_LONG_LOCAL 66
+#define RSCACHE_CS2_OP_POP_LONG_LOCAL 67
+#define RSCACHE_CS2_OP_LONG_BRANCH_NOT 68
+#define RSCACHE_CS2_OP_LONG_BRANCH_EQUALS 69
+#define RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN 70
+#define RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN 71
+#define RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN_OR_EQUALS 72
+#define RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN_OR_EQUALS 73
 #define RSCACHE_CS2_OP_PUSH_VARCLANSETTING 74
 #define RSCACHE_CS2_OP_PUSH_VARCLAN 76
 #define RSCACHE_CS2_OP_ENUM 3408
@@ -74,16 +99,16 @@
  * indexed field's. Neither is answerable from a fixed signature, which is why
  * these have their own kinds rather than an entry in the generated table.
  */
-#define RSCACHE_CS2_OP_DB_FIND_WITH_COUNT 7500
+#define RSCACHE_CS2_OP_DB_FIND 7500
 #define RSCACHE_CS2_OP_DB_GETFIELD 7502
-#define RSCACHE_CS2_OP_DB_FIND_FILTER_WITH_COUNT 7507
-#define RSCACHE_CS2_OP_DB_FIND 7508
-#define RSCACHE_CS2_OP_DB_FIND_FILTER 7510
+#define RSCACHE_CS2_OP_DB_FIND_REFINE 7507
+#define RSCACHE_CS2_OP_DB_FIND_PRE228 7508
+#define RSCACHE_CS2_OP_DB_LISTALL_PRE228 7510
 #define RSCACHE_CS2_OP_ADD 4000
 #define RSCACHE_CS2_OP_SUB 4001
 #define RSCACHE_CS2_OP_MULTIPLY 4002
-#define RSCACHE_CS2_OP_DIV 4003
-#define RSCACHE_CS2_OP_MOD 4011
+#define RSCACHE_CS2_OP_DIVIDE 4003
+#define RSCACHE_CS2_OP_MODULO 4011
 #define RSCACHE_CS2_OP_AND 4014
 #define RSCACHE_CS2_OP_OR 4015
 
@@ -107,8 +132,8 @@ enum RSCache_CS2_CommandKind
     RSCACHE_CS2_CMD_TYPED_POP,
     /** Three fixed ints, descriptor-selected values, then the descriptor string. */
     RSCACHE_CS2_CMD_DESCRIPTOR_ARGS,
-    /** Rev-239 opcode 210: all pending int payload values, one int result. */
-    RSCACHE_CS2_CMD_VARIADIC_INT_RESULT,
+    /** Opcode 210: two selector-controlled values among five fixed ints. */
+    RSCACHE_CS2_CMD_FIND_PARAM,
     RSCACHE_CS2_CMD_CLIENTSCRIPT,
     RSCACHE_CS2_CMD_PARAM,
     /** Active-component param lookup; result stack comes from the param config. */
@@ -119,6 +144,12 @@ enum RSCache_CS2_CommandKind
     RSCACHE_CS2_CMD_DB_GETFIELD,
     /** db_find and friends: the search value's stack comes from the column. */
     RSCACHE_CS2_CMD_DB_FIND,
+    /**
+     * array_delete / array_max: pops its recorded arguments and pushes one value
+     * onto the array's own element stack (Statics.method7522), which the
+     * interpreter reads off the value's consumer.
+     */
+    RSCACHE_CS2_CMD_ARRAY_ELEMENT,
 };
 
 struct RSCache_CS2_CommandInfo
@@ -174,6 +205,29 @@ RSCache_CS2_CommandOverride(
 void
 RSCache_CS2_CommandClearOverrides(void);
 
+struct RSCache;
+struct RSCache_CS2CommandsForm;
+
+/**
+ * Fit the table to one cache's era: install the command signatures its
+ * revision table names (`rev->cs2.commands`, src/forms/cs2/). A cache older
+ * than 241 still has the Grand Exchange's values on the int stack (3905, 3908,
+ * 3925, 3932 pushed ints until 241 moved them to longs); mobile_keyboardshowstring
+ * (6522) takes a third int from 243 and is set to its era's shape either way.
+ * The profile must carry a revision table (RSCache_ProfileRev asserts it).
+ * Call once the profile is resolved.
+ */
+void
+RSCache_CS2_CommandApplyProfile(const struct RSCache* cache);
+
+/**
+ * Install one commands form's signatures. For a caller with no profile that
+ * names the era it means, e.g. RSCACHE_CS2_COMMANDS_LATEST
+ * (src/forms/cs2/cs2_commands_forms.h) for the content tree's.
+ */
+void
+RSCache_CS2_CommandApplyForm(const struct RSCache_CS2CommandsForm* form);
+
 /**
  * Lowercase source spelling. NULL when unnamed — the caller decides whether
  * that is fatal (the compiler) or printable as a bare id (a raw disassembly).
@@ -181,7 +235,10 @@ RSCache_CS2_CommandClearOverrides(void);
 const char*
 RSCache_CS2_CommandName(int opcode);
 
-/** Opcode for a source spelling, or -1. Case-insensitive. */
+/**
+ * Opcode for a source spelling, or -1. Semantic names are case-insensitive;
+ * the `_1234` compatibility spelling is also accepted for an existing row.
+ */
 int
 RSCache_CS2_CommandOfName(const char* name);
 

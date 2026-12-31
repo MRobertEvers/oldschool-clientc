@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	13021	loc_13021	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13022	loc_13022	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13023	loc_13023	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13024	loc_13024	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13025	loc_13025	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13026	loc_13026	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13027	loc_13027	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13028	loc_13028	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13029	loc_13029	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13030	loc_13030	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13031	loc_13031	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13032	loc_13032	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13033	loc_13033	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13034	loc_13034	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13035	loc_13035	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13036	loc_13036	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13037	loc_13037	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13046	loc_13046	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13048	loc_13048	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13049	loc_13049	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13050	loc_13050	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13051	loc_13051	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13052	loc_13052	skill_construction	construction.loc	low	candle effect near POH ids
+loc	13053	loc_13053	skill_construction	construction.loc	low	candle effect near POH ids
+loc	13054	loc_13054	skill_construction	construction.loc	low	candle effect near POH ids
+loc	13055	loc_13055	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13056	loc_13056	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13058	loc_13058	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13059	loc_13059	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13060	loc_13060	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13061	loc_13061	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13062	loc_13062	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13063	loc_13063	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13065	loc_13065	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13066	loc_13066	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13067	loc_13067	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13068	loc_13068	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13069	loc_13069	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13070	loc_13070	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13072	loc_13072	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13073	loc_13073	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13074	loc_13074	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13075	loc_13075	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13076	loc_13076	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13077	loc_13077	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13079	loc_13079	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13080	loc_13080	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13081	loc_13081	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13082	loc_13082	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13083	loc_13083	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13084	loc_13084	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13086	loc_13086	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13087	loc_13087	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13088	loc_13088	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13089	loc_13089	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13090	loc_13090	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13098	loc_13098	skill_construction	construction.loc	high	placed POH region 29_79; near POH doors
+loc	13111	loc_13111	skill_construction	construction.loc	medium	POH square 29/30_79
+loc	13113	loc_13113	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	anim eyeglo_fluffy_reveal
+loc	13116	loc_13116	skill_construction	construction.loc	medium	POH square 29/30_79
+loc	13125	loc_13125	skill_construction	construction.loc	medium	POH square 29/30_79
+loc	13371	loc_13371	skill_construction	construction.loc	medium	near poh_ records; POH squares
+loc	13410	loc_13410	skill_construction	construction.loc	medium	near poh_ records; POH squares
+loc	13845	loc_13845	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13851	loc_13851	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13852	loc_13852	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13853	loc_13853	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13854	loc_13854	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13855	loc_13855	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13856	loc_13856	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13857	loc_13857	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13858	loc_13858	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13859	loc_13859	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13860	loc_13860	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13861	loc_13861	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13862	loc_13862	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13863	loc_13863	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13865	loc_13865	minigames/minigame_templetrek	templetrek.loc	medium	near temple trek ids; swamp/lava scenery
+loc	13874	loc_13874	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13880	loc_13880	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13883	loc_13883	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13885	loc_13885	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13890	loc_13890	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13898	loc_13898	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13902	loc_13902	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13903	loc_13903	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13905	loc_13905	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13907	loc_13907	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13908	loc_13908	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13909	loc_13909	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13910	loc_13910	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13911	loc_13911	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13912	loc_13912	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13930	loc_13930	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13934	loc_13934	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13962	loc_13962	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13963	loc_13963	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13968	loc_13968	quests/quest_soulsbane	soulsbane.loc	high	names soulsbane records; near
+loc	13981	loc_13981	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13982	loc_13982	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13983	loc_13983	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13984	loc_13984	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13985	loc_13985	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13986	loc_13986	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13987	loc_13987	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13988	loc_13988	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13989	loc_13989	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13990	loc_13990	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13991	loc_13991	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13992	loc_13992	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	13993	loc_13993	quests/quest_soulsbane	soulsbane.loc	medium	near soulsbane; placed Tolna rift squares
+loc	14000	loc_14000	quests/quest_soulsbane	soulsbane.loc	high	names soulsbane records; near
+loc	14001	loc_14001	quests/quest_soulsbane	soulsbane.loc	high	names soulsbane records; near
+loc	14004	loc_14004	quests/quest_ragandboneman	ragandboneman.loc	medium	names ragandboneman records
+loc	14014	loc_14014	quests/quest_ragandboneman	ragandboneman.loc	low	near ragandboneman; 52_54
+loc	14015	loc_14015	quests/quest_ragandboneman	ragandboneman.loc	low	near ragandboneman; 52_54
+loc	14033	loc_14033	general	scenery.loc	low	multi-area scenery, no name
+loc	14034	loc_14034	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14036	loc_14036	general	scenery.loc	low	multi-area scenery, no name
+loc	14037	loc_14037	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14038	loc_14038	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14039	loc_14039	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14042	loc_14042	general	scenery.loc	low	multi-area scenery, no name
+loc	14046	loc_14046	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14047	loc_14047	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14048	loc_14048	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14052	loc_14052	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14053	loc_14053	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14054	loc_14054	areas/area_seers	seers.loc	low	placed 41_53 seers; near fishingcompo
+loc	14055	loc_14055	quests/quest_fishingcompo	quest_fishingcompo.loc	medium	placed 44_54; near fishingcompo
+loc	14056	loc_14056	quests/quest_fishingcompo	quest_fishingcompo.loc	medium	placed 44_54; near fishingcompo
+loc	14057	loc_14057	quests/quest_fishingcompo	quest_fishingcompo.loc	medium	placed 44_54; near fishingcompo
+loc	14058	loc_14058	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14059	loc_14059	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14060	loc_14060	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14061	loc_14061	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14062	loc_14062	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14063	loc_14063	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14064	loc_14064	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14065	loc_14065	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14066	loc_14066	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14067	loc_14067	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14068	loc_14068	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14069	loc_14069	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14070	loc_14070	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14071	loc_14071	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14072	loc_14072	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14073	loc_14073	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14074	loc_14074	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14075	loc_14075	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14076	loc_14076	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14077	loc_14077	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14078	loc_14078	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14079	loc_14079	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14080	loc_14080	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14081	loc_14081	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14082	loc_14082	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14083	loc_14083	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14084	loc_14084	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14085	loc_14085	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14086	loc_14086	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14087	loc_14087	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14088	loc_14088	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14089	loc_14089	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14090	loc_14090	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14091	loc_14091	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14092	loc_14092	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14093	loc_14093	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14094	loc_14094	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14095	loc_14095	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14096	loc_14096	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14097	loc_14097	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14098	loc_14098	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14099	loc_14099	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14100	loc_14100	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14101	loc_14101	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14102	loc_14102	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14103	loc_14103	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14104	loc_14104	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14105	loc_14105	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14106	loc_14106	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14107	loc_14107	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14108	loc_14108	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14109	loc_14109	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14110	loc_14110	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14111	loc_14111	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14112	loc_14112	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14113	loc_14113	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14114	loc_14114	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14115	loc_14115	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14116	loc_14116	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14117	loc_14117	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14118	loc_14118	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14119	loc_14119	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14120	loc_14120	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14121	loc_14121	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14122	loc_14122	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14123	loc_14123	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14125	loc_14125	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14126	loc_14126	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14127	loc_14127	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14128	loc_14128	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14129	loc_14129	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14130	loc_14130	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14131	loc_14131	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14132	loc_14132	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14133	loc_14133	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14134	loc_14134	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14135	loc_14135	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14136	loc_14136	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14137	loc_14137	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14138	loc_14138	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14142	loc_14142	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14143	loc_14143	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14144	loc_14144	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14145	loc_14145	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14146	loc_14146	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14147	loc_14147	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14148	loc_14148	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14149	loc_14149	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14150	loc_14150	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14151	loc_14151	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14152	loc_14152	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14153	loc_14153	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14154	loc_14154	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14155	loc_14155	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14156	loc_14156	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14160	loc_14160	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14161	loc_14161	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14162	loc_14162	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14164	loc_14164	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14165	loc_14165	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14166	loc_14166	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14167	loc_14167	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	14170	loc_14170	quests/quest_olafsquest	olafsquest.loc	low	Use-Logs; near olafsquest
+loc	14172	loc_14172	quests/quest_olafsquest	olafsquest.loc	medium	names olafsquest records
+loc	14179	loc_14179	quests/quest_enakhraslament	enakhraslament.loc	medium	anim enakh_light_streaming
+loc	14180	loc_14180	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14183	loc_14183	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14184	loc_14184	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14185	loc_14185	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14186	loc_14186	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14187	loc_14187	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14188	loc_14188	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14190	loc_14190	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14191	loc_14191	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14199	loc_14199	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14200	loc_14200	quests/quest_olafsquest	olafsquest.loc	low	near olafsquest ids; instance squares
+loc	14210	loc_14210	minigames/minigame_pestcontrol	pestcontrol.loc	medium	placed 41_40 pest control
+loc	14211	loc_14211	minigames/minigame_pestcontrol	pestcontrol.loc	medium	placed 41_40 pest control

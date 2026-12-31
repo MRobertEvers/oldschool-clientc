@@ -1,0 +1,200 @@
+14	gemstone_crab	Gemstone Crab	160	none	0	1..5	[1, 33, 50]	idx1095 idx4508 idx4509	[1271, 3171, 0]	areas/area_varlamore
+12	toa_path_apmeken_baboon_ranged_2	Baboon Thrower	68	none	0	2..13	[42, 78, 79, 83]	idx3263 idx3411 idx3413	[3808, 5288, 0]	minigames/minigame_toa
+12	toa_path_apmeken_baboon_shaman	Baboon Shaman	74	none	0	3..16	[42, 77, 78, 79]	idx3263 idx3411 idx3413	[3816, 5272, 0]	minigames/minigame_toa
+12	toa_path_apmeken_baboon_thrall	Baboon Thrall	52	none	0	0..8	[42, 73, 77, 78]	idx3263 idx3411 idx3413	[3810, 5285, 0]	minigames/minigame_toa
+11	toa_path_apmeken_baboon_ranged_1	Baboon Thrower	56	none	0	5..11	[42, 73, 77, 80]	idx3263 idx3411 idx3413	[3816, 5288, 0]	minigames/minigame_toa
+10	toa_path_apmeken_baboon_magic_1	Baboon Mage	56	none	0	2..14	[42, 73, 77, 83]	idx3263 idx3411 idx4292	[3816, 5272, 0]	minigames/minigame_toa
+10	toa_path_apmeken_baboon_magic_2	Baboon Mage	68	none	0	2..12	[42, 77, 79, 83]	idx3263 idx3411 idx3413	[3808, 5272, 0]	minigames/minigame_toa
+8	toa_kephri_guardian_ranged	Spitting Scarab	89	none	0	2..10	[42, 82, 83, 104]	idx3263 idx3411 idx3413	[3556, 5413, 0]	minigames/minigame_toa
+8	yama_judge_of_yama	Judge of Yama	168	none	0	21..21	[27, 32, 58, 59]	idx3268 idx3329 idx3368	[1478, 10098, 0]	minigames/minigame_chasm_of_fire,skill_combat/combat_stats.rs2
+7	araxyte_normal	Araxyte	96	none	0	1..5	[16, 19, 20, 53]	idx1084 idx1139 idx3263	[3680, 9802, 0]	quests/quest_nightatthetheatre
+7	elite_dark_ranger_1	Elite Dark Ranger	96	none	0	0..5	[13, 60, 101, 126]	idx469 idx470 idx471	[4110, 4693, 1]	quests/quest_whileguthixsleeps
+7	toa_path_apmeken_baboon_melee_2	Baboon Brawler	68	none	0	2..10	[42, 79, 83, 102]	idx3413 idx4292 idx4354	[3808, 5272, 0]	minigames/minigame_toa
+7	toa_path_apmeken_baboon_zombie	Volatile Baboon	72	none	0	3..8	[42, 73, 83, 103]	idx4322 idx4323 idx4354	[3816, 5288, 0]	minigames/minigame_toa
+6	colosseum_javelin_colossus	Javelin Colossus	278	none	0	4..23	[7, 8, 9, 52]	idx1223 idx1231 idx3268	[1831, 3107, 0]	minigames/minigame_colosseum
+6	colosseum_manticore	Manticore	320	none	0	4..20	[6, 52, 53, 61]	idx1223 idx1231 idx3268	[1835, 3108, 0]	minigames/minigame_colosseum
+6	colosseum_shockwave_colossus	Shockwave Colossus	239	none	0	3..22	[6, 53, 61]	idx1223 idx1231 idx3268	[1812, 3108, 0]	minigames/minigame_colosseum
+6	colosseum_standard_mager	Serpent shaman	161	none	0	3..15	[5, 7, 8, 52]	idx1223 idx1231 idx3268	[1826, 3108, 0]	minigames/minigame_colosseum
+6	elite_dark_warrior_1	Elite Dark Warrior	96	none	0	0..5	[13, 60, 101, 126]	idx470 idx471 idx472	[4112, 4711, 1]	quests/quest_whileguthixsleeps
+6	elite_dark_warrior_2	Elite Dark Warrior	96	none	0	1..4	[13, 60, 126]	idx470 idx471 idx472	[4111, 4713, 1]	quests/quest_whileguthixsleeps
+6	toa_baba_baboon	Baboon	77	none	0	3..14	[42, 43]	idx4322 idx4323 idx4354	[3815, 5409, 0]	minigames/minigame_toa
+6	toa_kephri_scarab_rangekite	Agile Scarab	53	none	0	2..12	[42, 43]	idx4292 idx4323 idx4354	[3549, 5414, 0]	minigames/minigame_toa
+5	callisto_singles	Artio	320	none	0	1..13	[73, 74, 75, 76]	idx3269 idx3276 idx3277	[1757, 11538, 0]	minigames/minigame_wildy_bosses
+5	elite_black_knight_1	Elite Black Knight	138	none	0	1..4	[13, 60, 126]	idx470 idx471 idx473	[4112, 4706, 1]	quests/quest_whileguthixsleeps
+5	elite_black_knight_2	Elite Black Knight	138	none	0	1..5	[13, 60, 126]	idx470 idx471 idx472	[4105, 4723, 1]	quests/quest_whileguthixsleeps
+5	elite_dark_ranger_2	Elite Dark Ranger	96	none	0	1..6	[13, 60, 101, 126]	idx470 idx471 idx473	[4115, 4694, 1]	quests/quest_whileguthixsleeps
+5	godwars_bloodveld	Bloodveld	81	none	0	0..4	[6, 34, 73, 79]	idx2944 idx3262 idx3265	[2847, 5281, 2]	areas/area_godwars,drop_tables,skill_slayer
+5	mm_jungle_spider	Jungle spider	37	none	0	1..4	[50, 66, 71]	idx4562 idx4564 idx4565	[2754, 2717, 0]	quests/quest_mm
+4	araxyte_large	Araxyte	146	none	0	0..2	[16, 55, 79, 126]	idx1139 idx4036 idx4075	[3664, 9816, 0]	quests/quest_nightatthetheatre
+4	barrows_karil	Karil the Tainted	98	none	0	1..2	[4, 28, 38, 48]	idx1104 idx3258 idx3259	[3552, 9685, 0]	minigames/minigame_barrows
+4	barrows_torag	Torag the Corrupted	115	none	0	1..1	[5, 23, 28, 38]	idx1104 idx3258 idx3259	[3568, 9684, 3]	minigames/minigame_barrows
+4	colosseum_jaguar_warrior	Jaguar warrior	234	none	0	6..8	[7, 53, 85]	idx1211 idx1223 idx3268	[1822, 3119, 0]	minigames/minigame_colosseum
+4	elite_dark_mage_1	Elite Dark Mage	96	none	0	1..5	[13, 60]	idx470 idx471 idx474	[4133, 4717, 1]	quests/quest_whileguthixsleeps
+4	elite_dark_mage_2	Elite Dark Mage	96	none	0	0..5	[13, 60]	idx470 idx471 idx474	[4130, 4720, 1]	quests/quest_whileguthixsleeps
+4	godwars_ancient_imp	Imp	7	none	0	1..2	[42, 51, 96, 102]	idx3262 idx3265 idx3267	[2905, 5346, 2]	areas/area_godwars,drop_tables
+4	mm_jungle_snake	Snake	24	none	0	0..4	[50, 66]	idx4562 idx4563 idx4564	[2784, 2713, 0]	quests/quest_mm
+4	pest_shifter_4a	Shifter	90	none	0	1..3	[60]	idx3992 idx4003 idx4009	[2678, 2590, 0]	minigames/minigame_pestcontrol
+3	barrows_dharok	Dharok the Wretched	115	none	0	1..2	[2, 3, 5, 6]	idx1104 idx3259 idx4034	[3534, 9702, 0]	minigames/minigame_barrows
+3	barrows_verac	Verac the Defiled	115	none	0	1..2	[2, 29, 38]	idx3258 idx3259 idx4034	[3575, 9707, 3]	minigames/minigame_barrows
+3	cowboss	Brutus	30	none	0	7..7	[31, 96, 126]	idx4129 idx4325 idx4381	[3261, 3287, 0]	interface_collection,quests/quest_atailoftwocats,quests/quest_idesofmilk
+3	double_agent_master	Double agent	141	none	0	1..1	[60, 61, 77, 85]	idx1016 idx3907 idx3909	[2463, 5148, 0]	trail
+3	mm_warehouse_spider	Spider	1	none	0	0..3	[50, 66]	idx4562 idx4563 idx4565	[2735, 9200, 0]	quests/quest_mm
+3	pest_defiler_4a	Defiler	80	none	0	1..9	[60]	idx3992 idx4009 idx4015	[2677, 2589, 0]	minigames/minigame_pestcontrol
+3	pest_torcher_4a	Torcher	79	none	0	1..5	[60]	idx3992 idx4009 idx4014	[2678, 2590, 0]	minigames/minigame_pestcontrol
+3	toa_path_apmeken_baboon_melee_1	Baboon Brawler	56	none	0	6..11	[42, 86, 122]	idx3263 idx4322 idx4354	[3808, 5288, 0]	minigames/minigame_toa
+3	tob_nylocas_big_fighting_magic	Nylocas Hagios	260	none	24	1..10	[3, 5, 6, 7]	idx3268 idx3281 idx787	[3291, 4247, 0]	minigames/minigame_tob
+3	tob_nylocas_big_fighting_melee	Nylocas Ischyros	260	none	24	2..9	[3, 5, 6, 7]	idx3268 idx3281 idx787	[3300, 4249, 0]	minigames/minigame_tob
+3	tob_nylocas_fighting_magic	Nylocas Hagios	162	none	24	2..10	[3, 5, 6, 7]	idx3268 idx3281 idx787	[3301, 4249, 0]	minigames/minigame_tob
+3	tob_nylocas_fighting_melee	Nylocas Ischyros	162	none	24	1..8	[3, 5, 6, 7]	idx3268 idx3281 idx787	[3296, 4244, 0]	minigames/minigame_tob
+3	tob_nylocas_fighting_ranged	Nylocas Toxobolos	162	none	24	2..8	[3, 5, 6, 7]	idx3268 idx3281 idx787	[3291, 4247, 0]	minigames/minigame_tob
+3	tob_sotetseg_combat	Sotetseg	995	none	24	10..10	[10, 14, 18]	idx3268 idx3281 idx787	[3277, 4326, 0]	minigames/minigame_tob
+3	vorkath_spawn	Zombified Spawn	64	none	0	7..7	[8, 29, 81]	idx3262 idx3263 idx786	[2265, 4059, 0]	minigames/minigame_vorkath
+3	wgs_skeleton_1	Skeleton	132	none	0	0..5	[77, 126]	idx479 idx480 idx481	[2923, 3803, 0]	quests/quest_whileguthixsleeps
+3	wgs_skeleton_2	Skeleton	132	none	0	0..4	[77, 126]	idx479 idx480 idx481	[2926, 3826, 0]	quests/quest_whileguthixsleeps
+3	wgs_skeleton_4	Skeleton	132	none	0	0..5	[77, 126]	idx479 idx480 idx481	[2926, 3827, 0]	quests/quest_whileguthixsleeps
+2	araxxor	Araxxor	890	none	0	5..8	[77, 85]	idx1084 idx787	[3631, 9814, 0]	bosses/boss_araxxor
+2	barrows_ahrim	Ahrim the Blighted	98	none	0	0..2	[38, 47]	idx1104 idx4034	[3555, 9703, 3]	minigames/minigame_barrows
+2	barrows_guthan	Guthan the Infested	115	none	0	1..1	[4, 38]	idx3259 idx4034	[3568, 9707, 0]	minigames/minigame_barrows
+2	colosseum_modifier_bees	Bee Swarm	0	none	0	3..3	[56, 59]	idx1223 idx4095	[1831, 3108, 0]	minigames/minigame_colosseum
+2	crystal_hunllef_death	Crystalline Hunllef	674	none	0	5..7	[49, 67]	idx1144 idx3268	[1909, 5686, 1]	minigames/minigame_gauntlet
+2	crystal_hunllef_death_hm	Corrupted Hunllef	894	none	0	2..10	[26, 49]	idx1144 idx3268	[1977, 5684, 1]	minigames/minigame_gauntlet
+2	deserttreasure_mummy_1	Mummy	96	none	0	1..1	[56, 101]	idx3003 idx4629	[2902, 4967, 3]	quests/quest_deserttreasure,skill_combat
+2	feud_marketseller	Market seller	0	none	0	14..14	[64]	idx4536 idx4537	[3359, 2986, 0]	quests/quest_thefeud,shop/pollnivneach
+2	fourdiamonds_sword_bandit_free	Bandit	57	none	0	2..3	[56, 71]	idx4622 idx4629	[3190, 2970, 0]	quests/quest_deserttreasure
+2	giant_rockcrab	Giant Rock Crab	137	none	0	1..1	[126]	idx2934 idx3415	[1842, 4405, 3]	quests/quest_viking
+2	godwars_ancient_cyclops	Cyclops	81	none	0	2..4	[6, 34]	idx3262 idx3265	[2844, 5339, 2]	areas/area_godwars
+2	godwars_ancient_cyclops2	Cyclops	81	none	0	2..4	[6, 34]	idx3262 idx3265	[2848, 5340, 2]	areas/area_godwars
+2	hauntedmine_suprise_ghost_hidden	Haze	0	none	0	0..1	[56, 126]	idx3045 idx4647	[2804, 4597, 0]	quests/quest_hauntedmine
+2	inferno_creature_harpie	Jal-MejRah	85	none	0	3..16	[11, 12, 13, 14]	idx3256 idx3281	[2279, 5334, 0]	minigames/minigame_inferno
+2	inferno_creature_mager	Jal-Zek	490	none	0	4..16	[11, 12, 13, 14]	idx3256 idx3281	[2262, 5335, 0]	minigames/minigame_inferno
+2	inferno_creature_melee	Jal-ImKot	240	none	0	1..18	[7, 11, 12, 13]	idx3256 idx3281	[3296, 4245, 0]	minigames/minigame_inferno
+2	inferno_creature_ranger	Jal-Xil	370	none	0	4..18	[11, 12, 13, 15]	idx3256 idx3281	[2262, 5335, 0]	minigames/minigame_inferno
+2	inferno_creature_splitter	Jal-Ak	165	none	0	5..17	[8, 11, 12, 13]	idx3256 idx3281	[3277, 4326, 0]	minigames/minigame_inferno
+2	inferno_creature_splitter_mage	Jal-AkRek-Mej	70	none	0	1..13	[11, 12, 13, 14]	idx3256 idx3281	[2275, 5343, 0]	minigames/minigame_inferno
+2	inferno_creature_splitter_melee	Jal-AkRek-Ket	70	none	0	1..11	[11, 12, 13, 14]	idx3256 idx3281	[2272, 5342, 0]	minigames/minigame_inferno
+2	inferno_creature_splitter_range	Jal-AkRek-Xil	70	none	0	2..12	[11, 12, 13, 14]	idx3256 idx3281	[2274, 5342, 0]	minigames/minigame_inferno
+2	leviathan	The Leviathan	798	none	0	6..9	[11, 12, 17, 18]	idx3268 idx787	[2078, 6369, 0]	bosses/boss_dt2,quests/quest_deserttreasureii
+2	macro_countcheck_surface	Count Check	0	none	0	1..2	[43]	idx4517 idx4528	[1839, 9957, 0]	macro_count_check
+2	macro_highwayman	Rick Turpentine	0	none	0	1..1	[28, 41]	idx4464 idx4503	[2890, 9683, 0]	macro_rick_turpentine
+2	mm_monkey_guard	Monkey Guard	149	none	0	1..5	[50, 66]	idx4562 idx4563	[2763, 2771, 0]	quests/quest_mm
+2	mm_skeleton	Skeleton	142	none	0	1..11	[50, 66]	idx4562 idx4563	[2714, 9139, 0]	quests/quest_mm
+2	raids_dogodile	Muttadile	0	none	0	6..12	[11, 103]	idx4392 idx842	[3341, 5329, 1]	minigames/minigame_cox
+2	scarab_swarm	Scarabs	92	none	0	1..3	[56, 101]	idx3003 idx4629	[2835, 4961, 2]	quests/quest_deserttreasure
+2	scrambled_chicken	Large chicken	16	none	0	1..3	[26, 126]	idx1103 idx3055	[1242, 3138, 0]	quests/quest_scrambled
+2	scrambled_dragon	Red dragon	106	none	0	3..5	[30, 101]	idx1103 idx3055	[1256, 9481, 0]	quests/quest_scrambled
+2	shade_level1	Loar Shade	40	none	0	1..7	[22, 56]	idx4469 idx4647	[3502, 3306, 0]	minigames/game_mortton,quests/quest_mortton
+2	slayer_bloodveld_baby_strongholdcave	Bloodveld	76	none	0	2..3	[53, 61]	idx4068 idx4075	[2440, 9821, 0]	drop_tables
+2	slayer_bloodveld_strongholdcave	Bloodveld	76	none	0	1..3	[53, 61]	idx4068 idx4075	[2435, 9823, 0]	drop_tables
+2	surok_outlaw6	Outlaw	32	none	0	3..6	[41, 126]	idx3200 idx4483	[3122, 3478, 0]	quests/quest_whatliesbelow
+2	toa_kephri_guardian_melee	Soldier Scarab	89	none	0	2..4	[42]	idx4292 idx4355	[3556, 5406, 0]	minigames/minigame_toa
+2	toa_scabaras_scarab	Scarab	56	none	0	4..5	[42]	idx4356 idx4390	[3555, 5273, 0]	minigames/minigame_toa
+2	tob_nylocas_big_fighting_ranged	Nylocas Toxobolos	260	none	24	1..8	[4, 5, 6, 7]	idx3268 idx3281	[3295, 4244, 0]	minigames/minigame_tob
+2	verzik_nylocas_magic	Nylocas Hagios	162	none	24	3..4	[14, 17]	idx3268 idx3281	[3166, 4319, 0]	minigames/minigame_tob
+2	wgs_skeleton_3	Skeleton	132	none	0	1..5	[77, 126]	idx479 idx480	[2927, 3808, 0]	quests/quest_whileguthixsleeps
+2	zeah_lizardshaman_spawn	Spawn	0	none	0	1..14	[11, 56, 57, 58]	idx3259 idx4392	[1315, 10096, 0]	minigames/minigame_cox
+1	akkha_enrage	Akkha	337	none	0	13..13	[82]	idx3263	[3674, 5407, 1]	minigames/minigame_toa
+1	arcquest_ghost1	Tormented Soul	16	none	-	6..6	[31]	idx4426	[1589, 3821, 0]	quests/quest_ascentofarceuus
+1	arcquest_soul	Trapped Soul	30	none	-	1..1	[14]	idx4426	[1282, 3728, 0]	quests/quest_ascentofarceuus
+1	barbarianwoman_varrock	Barbarian	8	none	0	3..3	[27]	idx4385	[3222, 3402, 0]	areas/varrock,drop_tables
+1	blooddiamond_vampirewarrior	Dessous	139	none	0	1..1	[56]	idx4629	[3570, 3405, 0]	quests/quest_deserttreasure,skill_combat
+1	burgh_vampire_juve_1_attackable	Vampyre Juvinate	50	none	0	1..1	[55, 71]	idx4634	[3514, 3240, 0]	quests/quest_inaidofthemyreque
+1	chaos_temple_monk1	Monk of Zamorak	22	none	0	7..7	[126]	idx3226	[2938, 3516, 0]	drop_tables
+1	chaos_temple_monk2	Monk of Zamorak	17	none	0	1..3	[126]	idx3226	[2934, 3515, 0]	drop_tables
+1	colosseum_minotaur	Minotaur	318	none	0	8..8	[9]	idx3268	[1824, 3093, 0]	minigames/minigame_colosseum
+1	colosseum_sol_p1	Sol Heredit	1563	none	0	5..5	[53]	idx4095	[1823, 3108, 0]	minigames/minigame_colosseum
+1	corscurs_navigator_combat	Ithoi the Navigator	35	none	0	4..4	[27]	idx4352	[2529, 2839, 1]	quests/quest_corsaircurse
+1	count_draynor	Count Draynor	34	aggressive	0	1..1	[27]	idx4373	[3078, 9774, 0]	quests/quest_vampire
+1	count_draynor_done	Count Draynor	34	none	0	1..1	[15]	idx4373	[3078, 9774, 0]	quests/quest_vampire
+1	crystal_hunllef_magic	Crystalline Hunllef	674	none	0	2..3	[3]	idx3259	[1907, 5688, 1]	minigames/minigame_gauntlet
+1	crystal_hunllef_ranged	Crystalline Hunllef	674	none	0	4..4	[56]	idx3259	[1910, 5686, 1]	minigames/minigame_gauntlet
+1	desert_treasure_invisible_npc	default	1	none	0	1..1	[33]	idx4524	[2543, 5510, 0]	quests/quest_anothersliceofham,quests/quest_corsaircurse,quests/quest_deathtothe
+1	doti_adala_mask_upstairs_postfight	default	0	none	0	1..1	[29]	idx4480	[1445, 2934, 2]	quests/quest_deathontheisle
+1	dov_armoured_zombie_melee_1	Armoured zombie	82	none	0	0..2	[126]	idx3210	[3553, 4596, 0]	quests/quest_defenderofvarrock
+1	dttd_ham_guard_mill	Guard	22	none	0	4..7	[19]	idx4523	[2000, 5086, 0]	quests/quest_deathtothedorgeshuun,quests/quest_thegreatbrainrobbery
+1	dttd_sigmund_ranged_vs_zanik	Sigmund	50	none	0	3..3	[19]	idx4523	[2001, 5086, 0]	quests/quest_deathtothedorgeshuun
+1	duck	Duck	1	none	0	10..10	[126]	idx3192	[3153, 3359, 0]	drop_tables,general,quests/quest_currentaffairs,quests/quest_dragonslayer2,quest
+1	fai_barbarian_8	Barbarian	17	none	0	1..1	[126]	idx3194	[3080, 3437, 0]	areas/barbarian_village,drop_tables,npc
+1	fairy_tanglefoot_sml1	Baby tanglefoot	45	none	0	7..7	[55]	idx4605	[2377, 4386, 0]	drop_tables,quests/quest_fairytale1,skill_combat
+1	fd_damis_tougher	Damis	174	none	0	2..2	[71]	idx4626	[2740, 5089, 0]	quests/quest_deserttreasure
+1	feud_arabian_guard_coward	Cowardly Bandit	56	none	0	2..2	[64]	idx4541	[3366, 3002, 0]	quests/quest_thefeud
+1	firediamond_firewarrior	Fareed	167	none	0	3..3	[56]	idx4623	[3308, 9376, 0]	quests/quest_deserttreasure,skill_combat
+1	general_khazard	General Khazard	142	none	5	2..2	[27]	idx4396	[2601, 3154, 0]	quests/quest_arena
+1	ghost	Ghost	19	none	0	2..2	[35]	idx4421	[2897, 9820, 0]	areas/area_guthixian_archive,areas/area_karamja,areas/area_stronghold,areas/lumb
+1	gnome	Gnome	1	none	0	4..4	[53]	idx4068	[2427, 3421, 0]	areas/area_desert,areas/area_gnome,areas/area_keldagrim,areas/area_mage_arena,ar
+1	gnomekingsguard	Gnome guard	23	none	0	1..1	[53]	idx4075	[2445, 3424, 1]	areas/area_gnome,quests/quest_grandtree
+1	goblin_armed_mcannon_2	Goblin	2	none	0	1..1	[19]	idx4409	[2564, 9851, 0]	drop_tables
+1	goblin_armed_mcannon_4	Goblin	2	none	0	1..1	[19]	idx4409	[2569, 9847, 0]	drop_tables
+1	goblin_guard	Goblin guard	42	none	0	1..1	[34]	idx4412	[2327, 9394, 0]	quests/quest_itgronigen
+1	goblin_unarmed_mcannon_4	Goblin	2	none	0	1..1	[34]	idx4409	[2582, 9835, 0]	drop_tables
+1	guard1	Guard	21	none	0	1..1	[126]	idx4054	[3006, 3320, 0]	drop_tables,skill_thieving
+1	guarddog	Guard dog	44	none	0	1..1	[34]	idx4404	[2667, 3487, 0]	drop_tables
+1	hauntedmine_boss_ghost	Treus Dayth	95	(none stated)	-	10..10	[56]	idx4647	[2780, 4459, 0]	quests/quest_hauntedmine
+1	hauntedmine_boss_ghost_faded	Ghost	95	none	0	6..6	[56]	idx4647	[2779, 4461, 0]	quests/quest_hauntedmine
+1	hespori	Hespori	284	none	0	1..1	[101, 102, 125]	idx3265	[1246, 10086, 0]	general,minigames/minigame_hespori,quests/quest_nightatthetheatre,skill_combat
+1	ics_little_het	Apparition	81	none	0	1..1	[48]	idx4487	[3286, 9194, 0]	quests/quest_icthlarin
+1	ics_little_priestdoorman	Priest	0	none	0	13..13	[41]	idx4486	[3283, 2811, 0]	quests/quest_icthlarin
+1	ics_scarab_swarm	Scarab Swarm	98	none	0	2..3	[101, 126]	idx2999	[2119, 4356, 2]	quests/quest_icthlarin
+1	imp	Imp	2	none	0	0..0	[126]	idx4054	[3012, 3319, 0]	areas/ardougne_east,areas/lumbridge,areas/varrock,areas/wizard_tower,drop_tables
+1	inferno_jad	JalTok-Jad	900	none	0	6..11	[11, 12]	idx3281	[2265, 5347, 0]	minigames/minigame_fightcave,minigames/minigame_inferno
+1	inferno_moving_safespot	<col=00ffff>Ancestral Glyph</col>	0	none	0	4..4	[12]	idx3281	[2262, 5349, 0]	minigames/minigame_inferno
+1	kalphite_worker_chamber	Kalphite Worker	28	none	0	5..5	[56]	idx3259	[3476, 9501, 0]	areas/area_kalphite,drop_tables
+1	khazard_warlord_combat	Khazard warlord	112	none	0	1..1	[32]	idx4394	[2457, 3302, 0]	quests/quest_tree
+1	kourend_rockcrab	King Sand Crab	107	none	0	2..2	[35]	idx4418	[1694, 9824, 0]	interface_diaries
+1	macro_dwarf	Drunken Dwarf	0	none	0	1..1	[12]	idx1101	[2629, 9549, 2]	macro_drunken_dwarf
+1	macro_swarm	Swarm	0	none	0	1..1	[21]	idx4433	[2763, 3442, 0]	areas/area_seers
+1	mcannon_goblin_guard	Goblin	2	none	0	2..2	[19]	idx4409	[2601, 9810, 0]	drop_tables
+1	mm_duke	Duke	149	none	0	4..4	[50]	idx4562	[2763, 2772, 0]	quests/quest_mm
+1	mummy_turn_to_ash	Mummy ashes	96	none	0	0..0	[101]	idx3003	[3250, 9325, 0]	quests/quest_deserttreasure
+1	muspah_final	Phantom Muspah	741	none	0	9..9	[33]	idx3265	[2844, 4258, 0]	bosses/boss_muspah
+1	nylocas_boss_ranged	Nylocas Vasilias	800	none	30	5..5	[6]	idx3268	[3294, 4247, 0]	minigames/minigame_tob
+1	pest_brawler_3	Brawler	101	none	0	3..3	[126]	idx4009	[2678, 2590, 0]	minigames/minigame_pestcontrol
+1	pest_brawler_4	Brawler	129	none	0	1..1	[60]	idx3992	[2678, 2590, 0]	minigames/minigame_pestcontrol
+1	pirate3_aggressive	Pirate	23	none	0	2..2	[27]	idx4370	[3000, 9580, 0]	npc
+1	poh_babyreddragon	Baby red dragon	65	none	0	3..4	[126]	idx2861	[1973, 5725, 2]	skill_construction
+1	poh_guarddog	Guard dog	44	none	0	3..3	[126]	idx2861	[1974, 5726, 2]	skill_construction
+1	poh_hellhound	Hellhound	122	none	0	3..3	[126]	idx2861	[1974, 5725, 2]	skill_construction
+1	poh_hobgoblin	Hobgoblin	54	none	0	1..3	[126]	idx2861	[1972, 5726, 2]	skill_construction
+1	poh_skeleton	Skeleton	22	none	0	1..3	[126]	idx2861	[1974, 5726, 2]	skill_construction
+1	poh_troll	Troll	91	none	0	3..3	[126]	idx2861	[1973, 5726, 2]	skill_construction
+1	raids_dogodile_junior	Muttadile	0	none	0	2..2	[11]	idx4392	[3319, 5315, 1]	minigames/minigame_cox
+1	raids_tightrope_mage	Deathly mage	0	none	0	7..7	[25]	idx819	[3312, 5363, 1]	minigames/minigame_cox
+1	raids_tightrope_ranger	Deathly ranger	0	none	0	10..11	[25]	idx819	[3314, 5373, 1]	minigames/minigame_cox
+1	rat	Rat	1	none	0	7..7	[41]	idx4483	[3126, 3481, 0]	areas/rimmington,areas/varrock,drop_tables,general,minigames/minigame_barrows,mi
+1	scrambled_jaguar	Black jaguar	88	none	0	3..3	[30]	idx1103	[1328, 3121, 0]	quests/quest_scrambled
+1	shapeshifterglob	Witch's experiment	19	none	5	4..4	[28]	idx4377	[2936, 3463, 0]	quests/quest_ball
+1	shayzienquest_lizardman_boss	Corrupt Lizardman	46	(none stated)	5	5..5	[36]	idx4425	[1172, 9948, 0]	quests/quest_taleoftherighteous
+1	skull_skeleton	Skeleton	13	aggressive	0	1..1	[3]	idx4341	[3119, 9567, 0]	quests/quest_priest
+1	smoke_devil	Smoke devil	160	none	0	2..4	[53, 55, 58, 59]	idx4075	[2416, 9446, 0]	skill_slayer
+1	snakeboss_minion_magic	Snakeling	90	none	0	1..9	[55, 57, 58]	idx3259	[2272, 3069, 0]	minigames/minigame_zulrah
+1	snakeboss_minion_melee	Snakeling	90	none	0	0..6	[55, 56, 57, 58]	idx3259	[2273, 3075, 0]	minigames/minigame_zulrah
+1	soc_quest_juvenile	Strange creature	93	none	0	5..8	[119]	idx3110	[1331, 9757, 0]	quests/quest_shadowsofcustodia
+1	soulbane_anger_bear	Angry bear	40	none	0	2..2	[37]	idx4430	[3016, 5235, 0]	quests/quest_soulsbane
+1	superior_bloodveld	Insatiable Bloodveld	202	none	0	3..3	[61]	idx4068	[2435, 9818, 0]	skill_slayer
+1	superior_cave_horror	Cave abomination	206	none	0	3..6	[53, 57]	idx4042	[3732, 9455, 0]	skill_slayer
+1	superior_nechryael	Nechryarch	300	none	0	0..2	[52, 53, 54, 55]	idx820	[3336, 10109, 0]	skill_slayer
+1	surok_outlaw5	Outlaw	32	none	0	3..3	[126]	idx3200	[3123, 3479, 0]	quests/quest_whatliesbelow
+1	swamp_wallbeast	Hole in the wall	0	none	0	2..2	[85]	idx1084	[3216, 9588, 0]	quests/quest_tearsofguthix,skill_slayer
+1	templetrek_ghast_invis_1	Ghast	0	none	0	1..2	[16]	idx1139	[1998, 5030, 0]	minigames/minigame_templetrek
+1	templetrek_ghast_invis_2	Ghast	0	none	0	6..9	[16]	idx1139	[2220, 5036, 0]	minigames/minigame_templetrek
+1	thrantax	Thrantax the Mighty	92	none	0	1..1	[21]	idx4433	[2779, 3515, 0]	quests/quest_arthur
+1	toa_baba_coffin	Ba-Ba	359	none	0	3..3	[42]	idx4355	[3813, 5406, 0]	minigames/minigame_toa
+1	toa_baba_digging	Ba-Ba	359	none	0	3..3	[42]	idx4322	[3813, 5406, 0]	minigames/minigame_toa
+1	toa_het_orb	<col=00ffff>Orb of Darkness</col>	0	none	0	5..5	[42]	idx4356	[3815, 5275, 0]	minigames/minigame_toa
+1	toa_kephri_shield_scarab	Scarab Swarm	8	none	0	5..5	[73]	idx4323	[3810, 5276, 0]	minigames/minigame_toa
+1	tob_nylocas_incoming_melee	Nylocas Ischyros	162	none	24	5..5	[7, 13]	idx3281	[3295, 4245, 0]	minigames/minigame_tob
+1	tourtrap_qip_rowdy_desert_mining_guard_1	Guard	45	none	0	1..1	[50]	idx4531	[3294, 3025, 0]	quests/quest_desertrescue
+1	tree_spirit	Tree spirit	101	none	0	1..1	[46]	idx4591	[2861, 9737, 0]	minigames/minigame_pestcontrol,quests/quest_zanaris
+1	trollromance_arrg_attackable	Arrg	113	none	0	2..2	[47]	idx4456	[2910, 3611, 0]	quests/quest_troll_love
+1	trr_giant_lobster	Giant lobster	112	none	0	2..2	[89]	idx4128	[2846, 8939, 1]	quests/quest_redreef
+1	trr_pirate_1	Pirate	52	none	0	2..4	[101]	idx4128	[2850, 2324, 0]	quests/quest_redreef
+1	trr_pirate_4	Pirate	52	none	0	2..2	[101]	idx4128	[2853, 2326, 0]	quests/quest_redreef
+1	trr_pirate_captain	Black Eye Bethel	191	none	0	2..2	[89]	idx4128	[2865, 2325, 2]	quests/quest_redreef
+1	varlamore_guard_f_4	Guard	21	none	0	2..2	[1]	idx1095	[1680, 3114, 0]	skill_thieving
+1	varlamore_guard_f_5	Guard	21	none	0	4..4	[1]	idx1095	[1688, 3106, 0]	skill_thieving
+1	verzik_nylocas_melee	Nylocas Ischyros	162	none	24	4..4	[14]	idx3268	[3166, 4319, 0]	minigames/minigame_tob
+1	verzik_nylocas_ranged	Nylocas Toxobolos	162	none	24	3..4	[18, 21]	idx3281	[3167, 4318, 0]	minigames/minigame_tob
+1	vmq2_cultist_m_1	Cultist	34	none	0	3..3	[28]	idx4444	[1441, 3176, 0]	quests/quest_twilightspromise
+1	vmq2_knight_6_combat_done	Knight of Varlamore	81	none	0	5..5	[46]	idx4444	[1824, 3107, 0]	quests/quest_twilightspromise
+1	yama	Yama	1238	none	0	6..6	[126]	idx3322	[1501, 10076, 0]	minigames/minigame_chasm_of_fire,skill_combat/combat_stats.rs2,skill_magic
+1	zeah_sandcrab	Sand Crab	15	none	0	1..1	[126]	idx941	[2069, 2600, 0]	interface_diaries
+1	zeah_sandcrab_small	Sand Crab	15	none	0	1..1	[126]	idx941	[2326, 2770, 0]	interface_diaries

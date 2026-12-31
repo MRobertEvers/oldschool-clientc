@@ -1,4 +1,6 @@
 #include "dat2_config_soundscape.h"
+#include <assert.h>
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
@@ -32,11 +34,11 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     memset(entry, 0, sizeof(*entry));
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
 
@@ -61,19 +63,19 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
              * int[n]`, so a second opcode 1 replaces the first outright. */
             if( entry->loop_ids )
                 entry->superseded_loops++;
-            free(entry->loop_ids);
+            RSCACHE_FREE(entry->loop_ids);
             entry->loop_ids = NULL;
             entry->loop_count = 0;
             if( count > 0 )
             {
-                entry->loop_ids = (int*)malloc((size_t)count * sizeof(int));
+                entry->loop_ids = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
                 if( !entry->loop_ids )
                     return;
                 entry->loop_count = count;
             }
             for( int i = 0; i < count; i++ )
             {
-                int id = g2(&buf);
+                int id = g2_12(&buf);
                 if( entry->loop_ids )
                     entry->loop_ids[i] = id;
             }
@@ -82,20 +84,20 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
 
         case 2:
         {
-            int min_ms = g2(&buf) * 20;
-            int max_ms = g2(&buf) * 20;
+            int min_ms = g2_12(&buf) * 20;
+            int max_ms = g2_12(&buf) * 20;
             int count = g1(&buf);
             int* ids = NULL;
 
             if( count > 0 )
             {
-                ids = (int*)malloc((size_t)count * sizeof(int));
+                ids = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
                 if( !ids )
                     return;
             }
             for( int i = 0; i < count; i++ )
             {
-                int id = g2(&buf);
+                int id = g2_12(&buf);
                 if( ids )
                     ids[i] = id;
             }
@@ -113,19 +115,19 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
             else
             {
                 entry->dropped_sets++;
-                free(ids);
+                RSCACHE_FREE(ids);
             }
             break;
         }
 
         case 3:
             entry->fade_in_curve = g1(&buf);
-            entry->fade_in_ms = g2(&buf) * 20;
+            entry->fade_in_ms = g2_12(&buf) * 20;
             break;
 
         case 4:
             entry->fade_out_curve = g1(&buf);
-            entry->fade_out_ms = g2(&buf) * 20;
+            entry->fade_out_ms = g2_12(&buf) * 20;
             break;
 
         default:
@@ -147,7 +149,7 @@ struct RSCache_Dat2ConfigSoundscape*
 RSCache_Dat2ConfigSoundscapeNewDecode(const void* data, int data_size)
 {
     struct RSCache_Dat2ConfigSoundscape* entry =
-        (struct RSCache_Dat2ConfigSoundscape*)calloc(1, sizeof(*entry));
+        (struct RSCache_Dat2ConfigSoundscape*)RSCACHE_CALLOC(1, sizeof(*entry));
 
     if( !entry )
         return NULL;
@@ -160,12 +162,12 @@ RSCache_Dat2ConfigSoundscapeFreeInplace(struct RSCache_Dat2ConfigSoundscape* ent
 {
     if( !entry )
         return;
-    free(entry->loop_ids);
+    RSCACHE_FREE(entry->loop_ids);
     entry->loop_ids = NULL;
     entry->loop_count = 0;
     for( int i = 0; i < RSCACHE_SOUNDSCAPE_MAX_SETS; i++ )
     {
-        free(entry->sets[i].ids);
+        RSCACHE_FREE(entry->sets[i].ids);
         entry->sets[i].ids = NULL;
         entry->sets[i].id_count = 0;
     }
@@ -178,7 +180,7 @@ RSCache_Dat2ConfigSoundscapeFree(struct RSCache_Dat2ConfigSoundscape* entry)
     if( !entry )
         return;
     RSCache_Dat2ConfigSoundscapeFreeInplace(entry);
-    free(entry);
+    RSCACHE_FREE(entry);
 }
 
 uint32_t
@@ -186,8 +188,7 @@ RSCache_Dat2ConfigSoundscapeEncodeBound(const struct RSCache_Dat2ConfigSoundscap
 {
     uint32_t bound = 1; /* the terminator */
 
-    if( !entry )
-        return 0;
+    assert(entry);
     /*
      * Opcode 1 is counted even when it carries no ids. A decoded record can
      * hold `order = {1, ...}` with `loop_count == 0` -- the writer emitted an
@@ -217,7 +218,7 @@ soundscape_emit(
         p1(buf, 1);
         p1(buf, entry->loop_count);
         for( int i = 0; i < entry->loop_count; i++ )
-            p2(buf, entry->loop_ids[i]);
+            p2_12(buf, entry->loop_ids[i]);
         return 1;
 
     case 2:
@@ -233,24 +234,24 @@ soundscape_emit(
          * multiple of 20 cannot have come off the wire and would not round
          * trip; nothing in this tree produces one.
          */
-        p2(buf, set->min_ms / 20);
-        p2(buf, set->max_ms / 20);
+        p2_12(buf, set->min_ms / 20);
+        p2_12(buf, set->max_ms / 20);
         p1(buf, set->id_count);
         for( int j = 0; j < set->id_count; j++ )
-            p2(buf, set->ids[j]);
+            p2_12(buf, set->ids[j]);
         return 1;
     }
 
     case 3:
         p1(buf, 3);
         p1(buf, entry->fade_in_curve);
-        p2(buf, entry->fade_in_ms / 20);
+        p2_12(buf, entry->fade_in_ms / 20);
         return 1;
 
     case 4:
         p1(buf, 4);
         p1(buf, entry->fade_out_curve);
-        p2(buf, entry->fade_out_ms / 20);
+        p2_12(buf, entry->fade_out_ms / 20);
         return 1;
 
     default:
@@ -267,8 +268,8 @@ RSCache_Dat2ConfigSoundscapeEncode(
     struct RSCache_Buffer buf;
     int set_cursor = 0;
 
-    if( !entry || !out )
-        return 0;
+    assert(entry);
+    assert(out);
     /* A record whose decode threw payload away cannot be rebuilt from what was
      * kept. Saying so beats writing a shorter record that looks fine. */
     if( entry->dropped_sets > 0 || entry->superseded_loops > 0 )

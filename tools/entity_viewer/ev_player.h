@@ -44,6 +44,11 @@ struct EV_PlayerSpec
     /** Equipped obj ids, in draw order. -1 entries are skipped. */
     int worn[EV_PLAYER_MAX_WORN];
     int worn_count;
+    /** Set when the spec came from an appearance buffer: draw exactly the
+     *  kits and objs it names, as the client does. No default body is filled
+     *  in, and nothing is hidden, because the buffer's empty slots already
+     *  say what the equipment covers. */
+    int exact;
 };
 
 /**
@@ -88,6 +93,17 @@ ev_spotanim_model_id(
 void
 ev_player_spec_init(struct EV_PlayerSpec* spec);
 
+/** The body slot (0..EV_PLAYER_PARTS-1) an identity kit's body part dresses:
+ *  male parts are 0..6, female 7..13 dress the same seven slots. -1 for a
+ *  part outside both. */
+int
+ev_player_kit_slot(int body_part_id);
+
+/** Fill each body part still -1 in `kits` with the first selectable kit the
+ *  cache offers for it in `gender` (0 male, 1 female): the default body. */
+void
+ev_resolve_default_kits(struct Tool_Dat2Cache* c, int kits[EV_PLAYER_PARTS], int gender);
+
 /**
  * Composite the player: identity-kit part models plus the gendered wear models
  * of every worn obj, each recoloured by its own record, merged, lit and bounded.
@@ -126,6 +142,15 @@ ev_build_player_model(
  * lighting, so trying a different one is a config change and not a model edit —
  * and being able to try it without editing anything is the point.
  *
+ * `free_yaw` is a further rotation about y, 0..2047, applied in the same place
+ * and for the same reason: it must land BEFORE the lighting bake, because RS
+ * lighting is per-face from the geometry's orientation and a mesh turned after
+ * the bake is lit for a pose it is no longer in. It exists for the graphic that
+ * is NOT attached to an entity — a `spotanim_map` sits on a tile in world
+ * space, so to reproduce one inside a model that the renderer will then turn by
+ * the player's yaw, it has to be pre-turned by the inverse. Pass 0 for the
+ * attached case, where the record's own angle is the whole rotation.
+ *
  * `out_seq_id` receives the record's animation id (-1 when it has none).
  * Returns an owned model or NULL.
  */
@@ -135,6 +160,7 @@ ev_build_spotanim_model(
     int spotanim_id,
     const char* model_file_override,
     int angle_override,
+    int free_yaw,
     int* out_seq_id);
 
 /*

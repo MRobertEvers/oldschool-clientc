@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	34308	placeholder_port_task_lootsack_t0_civitas_illa_fortis	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34378	placeholder_port_task_lootsack_t0_coins	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34178	placeholder_port_task_lootsack_t0_corsair_cove	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34338	placeholder_port_task_lootsack_t0_deepfin_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34088	placeholder_port_task_lootsack_t0_entrana	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34148	placeholder_port_task_lootsack_t0_etceteria	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34118	placeholder_port_task_lootsack_t0_hosidius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34108	placeholder_port_task_lootsack_t0_jatizso	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+loc	6102	dwarf_keldagrim_door_interior_poor	areas/area_keldagrim	keldagrim.loc	medium	placed 45_159 Keldagrim; stem
+obj	34198	placeholder_port_task_lootsack_t0_lands_end	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34168	placeholder_port_task_lootsack_t0_lunar_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34228	placeholder_port_task_lootsack_t0_musa_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34098	placeholder_port_task_lootsack_t0_neitiznot	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34138	placeholder_port_task_lootsack_t0_piscatoris	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34328	placeholder_port_task_lootsack_t0_port_khazard	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34358	placeholder_port_task_lootsack_t0_port_piscarilius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34368	placeholder_port_task_lootsack_t0_port_roberts	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34348	placeholder_port_task_lootsack_t0_port_sarim	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34288	placeholder_port_task_lootsack_t0_port_tyras	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34188	placeholder_port_task_lootsack_t0_prifddinas	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34268	placeholder_port_task_lootsack_t0_red_rock	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34238	placeholder_port_task_lootsack_t0_rellekka	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34158	placeholder_port_task_lootsack_t0_ruins_of_unkah	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34218	placeholder_port_task_lootsack_t0_summer_shore	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34128	placeholder_port_task_lootsack_t0_sunset_coast	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34258	placeholder_port_task_lootsack_t0_the_pandemonium	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34248	placeholder_port_task_lootsack_t0_void_knights_outpost	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34210	placeholder_port_task_lootsack_t1_aldarin	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34320	placeholder_port_task_lootsack_t1_ardougne	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34280	placeholder_port_task_lootsack_t1_brimhaven	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34080	placeholder_port_task_lootsack_t1_cairn_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34300	placeholder_port_task_lootsack_t1_catherby	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34310	placeholder_port_task_lootsack_t1_civitas_illa_fortis	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34380	placeholder_port_task_lootsack_t1_coins	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34180	placeholder_port_task_lootsack_t1_corsair_cove	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34340	placeholder_port_task_lootsack_t1_deepfin_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34090	placeholder_port_task_lootsack_t1_entrana	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34150	placeholder_port_task_lootsack_t1_etceteria	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34120	placeholder_port_task_lootsack_t1_hosidius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34110	placeholder_port_task_lootsack_t1_jatizso	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34200	placeholder_port_task_lootsack_t1_lands_end	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+loc	56988	av_stepstone_1	skill_agility	agility.loc	high	agility maplink; script folder
+obj	34170	placeholder_port_task_lootsack_t1_lunar_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34230	placeholder_port_task_lootsack_t1_musa_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34100	placeholder_port_task_lootsack_t1_neitiznot	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34140	placeholder_port_task_lootsack_t1_piscatoris	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34330	placeholder_port_task_lootsack_t1_port_khazard	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34360	placeholder_port_task_lootsack_t1_port_piscarilius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34370	placeholder_port_task_lootsack_t1_port_roberts	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34350	placeholder_port_task_lootsack_t1_port_sarim	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34290	placeholder_port_task_lootsack_t1_port_tyras	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34190	placeholder_port_task_lootsack_t1_prifddinas	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34270	placeholder_port_task_lootsack_t1_red_rock	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34240	placeholder_port_task_lootsack_t1_rellekka	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34160	placeholder_port_task_lootsack_t1_ruins_of_unkah	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34220	placeholder_port_task_lootsack_t1_summer_shore	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34130	placeholder_port_task_lootsack_t1_sunset_coast	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34260	placeholder_port_task_lootsack_t1_the_pandemonium	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34250	placeholder_port_task_lootsack_t1_void_knights_outpost	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34212	placeholder_port_task_lootsack_t2_aldarin	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34322	placeholder_port_task_lootsack_t2_ardougne	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34282	placeholder_port_task_lootsack_t2_brimhaven	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34082	placeholder_port_task_lootsack_t2_cairn_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34302	placeholder_port_task_lootsack_t2_catherby	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34312	placeholder_port_task_lootsack_t2_civitas_illa_fortis	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34382	placeholder_port_task_lootsack_t2_coins	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34182	placeholder_port_task_lootsack_t2_corsair_cove	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34342	placeholder_port_task_lootsack_t2_deepfin_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34092	placeholder_port_task_lootsack_t2_entrana	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34152	placeholder_port_task_lootsack_t2_etceteria	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34122	placeholder_port_task_lootsack_t2_hosidius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34112	placeholder_port_task_lootsack_t2_jatizso	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34202	placeholder_port_task_lootsack_t2_lands_end	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34172	placeholder_port_task_lootsack_t2_lunar_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	8911	harmless_black_mask_5	skill_combat	combat.obj	medium	black mask family in combat
+obj	34232	placeholder_port_task_lootsack_t2_musa_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34102	placeholder_port_task_lootsack_t2_neitiznot	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34142	placeholder_port_task_lootsack_t2_piscatoris	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34332	placeholder_port_task_lootsack_t2_port_khazard	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34362	placeholder_port_task_lootsack_t2_port_piscarilius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34372	placeholder_port_task_lootsack_t2_port_roberts	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34352	placeholder_port_task_lootsack_t2_port_sarim	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34292	placeholder_port_task_lootsack_t2_port_tyras	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34192	placeholder_port_task_lootsack_t2_prifddinas	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34272	placeholder_port_task_lootsack_t2_red_rock	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34242	placeholder_port_task_lootsack_t2_rellekka	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34162	placeholder_port_task_lootsack_t2_ruins_of_unkah	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34222	placeholder_port_task_lootsack_t2_summer_shore	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34132	placeholder_port_task_lootsack_t2_sunset_coast	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34262	placeholder_port_task_lootsack_t2_the_pandemonium	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34252	placeholder_port_task_lootsack_t2_void_knights_outpost	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34214	placeholder_port_task_lootsack_t3_aldarin	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34324	placeholder_port_task_lootsack_t3_ardougne	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34284	placeholder_port_task_lootsack_t3_brimhaven	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34084	placeholder_port_task_lootsack_t3_cairn_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34304	placeholder_port_task_lootsack_t3_catherby	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34314	placeholder_port_task_lootsack_t3_civitas_illa_fortis	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34384	placeholder_port_task_lootsack_t3_coins	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34184	placeholder_port_task_lootsack_t3_corsair_cove	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34344	placeholder_port_task_lootsack_t3_deepfin_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34094	placeholder_port_task_lootsack_t3_entrana	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34154	placeholder_port_task_lootsack_t3_etceteria	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34124	placeholder_port_task_lootsack_t3_hosidius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34114	placeholder_port_task_lootsack_t3_jatizso	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34204	placeholder_port_task_lootsack_t3_lands_end	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34174	placeholder_port_task_lootsack_t3_lunar_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34234	placeholder_port_task_lootsack_t3_musa_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+npc	2042	snakeboss_boss_ranged	minigames/minigame_zulrah	zulrah.npc	high	Zulrah; zulrah scripts
+obj	34104	placeholder_port_task_lootsack_t3_neitiznot	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34144	placeholder_port_task_lootsack_t3_piscatoris	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34334	placeholder_port_task_lootsack_t3_port_khazard	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34364	placeholder_port_task_lootsack_t3_port_piscarilius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34374	placeholder_port_task_lootsack_t3_port_roberts	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34354	placeholder_port_task_lootsack_t3_port_sarim	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34294	placeholder_port_task_lootsack_t3_port_tyras	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34194	placeholder_port_task_lootsack_t3_prifddinas	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34274	placeholder_port_task_lootsack_t3_red_rock	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34244	placeholder_port_task_lootsack_t3_rellekka	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34164	placeholder_port_task_lootsack_t3_ruins_of_unkah	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34224	placeholder_port_task_lootsack_t3_summer_shore	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34134	placeholder_port_task_lootsack_t3_sunset_coast	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34264	placeholder_port_task_lootsack_t3_the_pandemonium	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34254	placeholder_port_task_lootsack_t3_void_knights_outpost	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34216	placeholder_port_task_lootsack_t4_aldarin	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34326	placeholder_port_task_lootsack_t4_ardougne	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34286	placeholder_port_task_lootsack_t4_brimhaven	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34086	placeholder_port_task_lootsack_t4_cairn_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34306	placeholder_port_task_lootsack_t4_catherby	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34316	placeholder_port_task_lootsack_t4_civitas_illa_fortis	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34386	placeholder_port_task_lootsack_t4_coins	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34186	placeholder_port_task_lootsack_t4_corsair_cove	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34346	placeholder_port_task_lootsack_t4_deepfin_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34096	placeholder_port_task_lootsack_t4_entrana	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34156	placeholder_port_task_lootsack_t4_etceteria	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34126	placeholder_port_task_lootsack_t4_hosidius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34116	placeholder_port_task_lootsack_t4_jatizso	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34206	placeholder_port_task_lootsack_t4_lands_end	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34176	placeholder_port_task_lootsack_t4_lunar_isle	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34236	placeholder_port_task_lootsack_t4_musa_point	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34106	placeholder_port_task_lootsack_t4_neitiznot	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+varp	6112	varp_hc_stockmarket_rank98	player	varp_defaults.varp	medium	name family player
+obj	34146	placeholder_port_task_lootsack_t4_piscatoris	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34336	placeholder_port_task_lootsack_t4_port_khazard	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34366	placeholder_port_task_lootsack_t4_port_piscarilius	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34376	placeholder_port_task_lootsack_t4_port_roberts	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34356	placeholder_port_task_lootsack_t4_port_sarim	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34296	placeholder_port_task_lootsack_t4_port_tyras	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34196	placeholder_port_task_lootsack_t4_prifddinas	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34276	placeholder_port_task_lootsack_t4_red_rock	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34246	placeholder_port_task_lootsack_t4_rellekka	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34166	placeholder_port_task_lootsack_t4_ruins_of_unkah	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34226	placeholder_port_task_lootsack_t4_summer_shore	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34136	placeholder_port_task_lootsack_t4_sunset_coast	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34266	placeholder_port_task_lootsack_t4_the_pandemonium	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	34256	placeholder_port_task_lootsack_t4_void_knights_outpost	sailing	cargo_crates_bas.obj	medium	port task lootsack; sailing
+obj	16647	placeholder_postcharcoalmixture	stay	-	high	placeholder; base home unknown
+obj	15347	placeholder_postie_pete_yin_yang	stay	-	high	placeholder; base home unknown
+obj	19110	placeholder_pot_empty	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	17790	placeholder_pot_bonemeal	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	30976	placeholder_pot_bonemeal_alan	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17809	placeholder_pot_bonemeal_ancestral_fayg	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17811	placeholder_pot_bonemeal_ancestral_ourg	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17810	placeholder_pot_bonemeal_ancestral_raurg	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17795	placeholder_pot_bonemeal_babydragon	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	28985	placeholder_pot_bonemeal_babywyrm	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17791	placeholder_pot_bonemeal_bat	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17802	placeholder_pot_bonemeal_bearded_gorilla_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17812	placeholder_pot_bonemeal_beast	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17792	placeholder_pot_bonemeal_big	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17793	placeholder_pot_bonemeal_burnt	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17794	placeholder_pot_bonemeal_burnt_jogre	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17813	placeholder_pot_bonemeal_dagannoth	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17796	placeholder_pot_bonemeal_dragon	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	143	1doseprayerrestore	skill_herblore	brewing/potions.obj	high	lostcity herblore potions
+obj	22117	placeholder_pot_bonemeal_dragon_superior	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	22757	placeholder_pot_bonemeal_drake	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	31336	placeholder_pot_bonemeal_frost_dragon	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	22759	placeholder_pot_bonemeal_hydra	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17807	placeholder_pot_bonemeal_jogre	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17805	placeholder_pot_bonemeal_large_zombie_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17797	placeholder_pot_bonemeal_lavadragon	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17800	placeholder_pot_bonemeal_medium_ninja_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17801	placeholder_pot_bonemeal_normal_gorilla_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17803	placeholder_pot_bonemeal_normal_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17806	placeholder_pot_bonemeal_skeleton	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17799	placeholder_pot_bonemeal_small_ninja_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17804	placeholder_pot_bonemeal_small_zombie_monkey	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	31334	placeholder_pot_bonemeal_strykewyrm	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17798	placeholder_pot_bonemeal_wolf	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	22755	placeholder_pot_bonemeal_wyrm	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17814	placeholder_pot_bonemeal_wyvern	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	17808	placeholder_pot_bonemeal_zogre	skill_prayer	ectofuntus.obj	medium	bonemeal; ectofuntus
+obj	19111	placeholder_pot_flour	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	18931	placeholder_pot_of_butter	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	24789	placeholder_pot_of_not_garlic_butter	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	16301	placeholder_pot_unfired	skill_crafting	crafting.obj	medium	clay pottery product
+obj	19198	placeholder_potato_baked	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	19199	placeholder_potato_butter	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	22874	placeholder_potato_cactus_seed	skill_farming	farming.obj	medium	farming seed
+obj	19200	placeholder_potato_cheese	skill_cooking	cooking.obj	medium	cooking ingredient/product
+obj	30948	placeholder_potato_sack_hat	stay	-	high	placeholder; base home unknown
+obj	13796	placeholder_potato_seed	skill_farming	farming.obj	medium	farming seed
+obj	17699	placeholder_potlid	skill_crafting	crafting.obj	medium	clay pottery product
+obj	17698	placeholder_potlid_unfired	skill_crafting	crafting.obj	medium	clay pottery product
+obj	17080	placeholder_powering_crystal1	stay	-	high	placeholder; base home unknown
+obj	17081	placeholder_powering_crystal2	stay	-	high	placeholder; base home unknown
+obj	17082	placeholder_powering_crystal3	stay	-	high	placeholder; base home unknown
+obj	17083	placeholder_powering_crystal4	stay	-	high	placeholder; base home unknown
+obj	16646	placeholder_precharcoalmixture	stay	-	high	placeholder; base home unknown
+obj	19064	placeholder_premade_blurberry_special	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19065	placeholder_premade_choc_saturday	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19049	placeholder_premade_chocchip_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19044	placeholder_premade_chocolate_bomb	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19066	placeholder_premade_drunk_dragon	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19042	placeholder_premade_fruit_batta	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19067	placeholder_premade_fruit_blast	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19068	placeholder_premade_pineapple_punch	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19069	placeholder_premade_sgg	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19050	placeholder_premade_spicy_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19045	placeholder_premade_tangled_toads_legs	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19040	placeholder_premade_toad_batta	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19051	placeholder_premade_toad_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19047	placeholder_premade_veg_ball	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19043	placeholder_premade_vegetable_batta	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19070	placeholder_premade_wizard_blizzard	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19039	placeholder_premade_worm_batta	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19048	placeholder_premade_worm_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	19046	placeholder_premade_worm_hole	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome restaurant premade dish
+obj	16547	placeholder_pressure_gauge	stay	-	medium	placeholder; base home unknown
+obj	21315	placeholder_pride17_scarf	seasonal	pride.obj	low	pride event cosmetic
+obj	27036	placeholder_pride22_flower_crown	seasonal	pride.obj	low	pride event cosmetic
+obj	27144	placeholder_pride22_flower_crown_asexual	seasonal	pride.obj	low	pride event cosmetic
+obj	27142	placeholder_pride22_flower_crown_bisexual	seasonal	pride.obj	low	pride event cosmetic
+obj	27156	placeholder_pride22_flower_crown_gay	seasonal	pride.obj	low	pride event cosmetic
+obj	27152	placeholder_pride22_flower_crown_genderqueer	seasonal	pride.obj	low	pride event cosmetic
+obj	27154	placeholder_pride22_flower_crown_lesbian	seasonal	pride.obj	low	pride event cosmetic
+obj	27150	placeholder_pride22_flower_crown_nonbinary	seasonal	pride.obj	low	pride event cosmetic
+obj	27148	placeholder_pride22_flower_crown_pansexual	seasonal	pride.obj	low	pride event cosmetic
+obj	27146	placeholder_pride22_flower_crown_transgender	seasonal	pride.obj	low	pride event cosmetic
+obj	28117	placeholder_pride23_jumper	seasonal	pride.obj	low	pride event cosmetic
+obj	28127	placeholder_pride23_poets_jacket	seasonal	pride.obj	low	pride event cosmetic
+obj	29490	placeholder_pride24_cape	seasonal	pride.obj	low	pride event cosmetic
+obj	29494	placeholder_pride24_cape_asexual	seasonal	pride.obj	low	pride event cosmetic
+obj	29492	placeholder_pride24_cape_bisexual	seasonal	pride.obj	low	pride event cosmetic
+obj	29506	placeholder_pride24_cape_gay	seasonal	pride.obj	low	pride event cosmetic
+obj	29502	placeholder_pride24_cape_genderqueer	seasonal	pride.obj	low	pride event cosmetic
+obj	29504	placeholder_pride24_cape_lesbian	seasonal	pride.obj	low	pride event cosmetic
+obj	29500	placeholder_pride24_cape_nonbinary	seasonal	pride.obj	low	pride event cosmetic
+obj	29498	placeholder_pride24_cape_pansexual	seasonal	pride.obj	low	pride event cosmetic
+obj	29496	placeholder_pride24_cape_transgender	seasonal	pride.obj	low	pride event cosmetic
+obj	29508	placeholder_pride24_shirt	seasonal	pride.obj	low	pride event cosmetic
+obj	17282	placeholder_priest_gown	stay	-	high	placeholder; base home unknown
+obj	17283	placeholder_priest_robe	stay	-	high	placeholder; base home unknown
+obj	24052	placeholder_prif_amlodd_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24056	placeholder_prif_arclight_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23958	placeholder_prif_armour_seed	areas/area_prifddinas	prifddinas.obj	medium	stem prif_

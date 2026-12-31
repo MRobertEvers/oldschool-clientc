@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "engine/torirs_component_from_rscache.h"
 
 #include "engine/torirs_component_hook.h"
@@ -6,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 static void
 torirs_copy_menu_actions(
@@ -16,8 +18,9 @@ torirs_copy_menu_actions(
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
 
-    if( !src_actions || src_count <= 0 )
+    if( src_count <= 0 )
         return;
+    assert(src_actions);
 
     int const limit =
         src_count < TORIRS_MENU_ACTION_SLOTS ? src_count : TORIRS_MENU_ACTION_SLOTS;
@@ -52,10 +55,12 @@ torirs_component_type_from_raw(int type)
         return TORIRS_COMPONENT_MODEL;
     case TORIRS_COMPONENT_INV_TEXT:
         return TORIRS_COMPONENT_INV_TEXT;
+    case TORIRS_COMPONENT_TOOLTIP:
+        return TORIRS_COMPONENT_TOOLTIP;
     case TORIRS_COMPONENT_LINE:
         return TORIRS_COMPONENT_LINE;
     default:
-        fprintf(stderr, "torirs_component_type_from_raw: unknown dat2 type=%d\n", type);
+        TORIRS_ERR("torirs_component_type_from_raw: unknown dat2 type=%d\n", type);
         assert(false && "unknown dat2 component type");
         return TORIRS_COMPONENT_LAYER;
     }
@@ -88,6 +93,30 @@ torirs_dat2_sprite_ref_from_id(
     snprintf(out, out_size, "spr:%d", sprite_id);
 }
 
+/* A transmit trigger list, all of it, as the component's own block
+ * (ToriMem_Assets(), freed with the component). NULL with count 0 when the
+ * cache gives none. */
+static int*
+torirs_component_copy_triggers(
+    int32_t const* src,
+    int32_t src_len,
+    int* out_count)
+{
+    int* dst;
+
+    assert(out_count);
+    assert(src_len >= 0);
+    *out_count = 0;
+    if( src_len == 0 )
+        return NULL;
+    assert(src);
+    dst = ToriMem_Alloc(ToriMem_Assets(), (size_t)src_len * sizeof(*dst));
+    for( int i = 0; i < src_len; i++ )
+        dst[i] = src[i];
+    *out_count = src_len;
+    return dst;
+}
+
 static void
 torirs_component_copy_inv_slots_dat2(
     struct ToriRS_Component* dst,
@@ -98,19 +127,20 @@ torirs_component_copy_inv_slots_dat2(
         return;
     assert(dst);
 
+    struct ToriRS_ComponentInvSlots* slots = ToriRS_ComponentInvSlotsEnsure(dst);
     for( int i = 0; i < TORIRS_INV_SLOT_MAX; i++ )
     {
         if( src->invSlotOffsetX )
-            dst->inv_slot_offset_x[i] = src->invSlotOffsetX[i];
+            slots->offset_x[i] = src->invSlotOffsetX[i];
         if( src->invSlotOffsetY )
-            dst->inv_slot_offset_y[i] = src->invSlotOffsetY[i];
+            slots->offset_y[i] = src->invSlotOffsetY[i];
         if( src->invSlotGraphicId )
         {
-            dst->inv_slot_graphic_id[i] = src->invSlotGraphicId[i];
+            slots->graphic_id[i] = src->invSlotGraphicId[i];
             torirs_dat2_sprite_ref_from_id(
                 src->invSlotGraphicId[i],
-                dst->inv_slot_sprite_ref[i],
-                sizeof(dst->inv_slot_sprite_ref[i]));
+                slots->sprite_ref[i],
+                sizeof(slots->sprite_ref[i]));
         }
     }
 }
@@ -127,11 +157,12 @@ torirs_component_copy_scripts(
 {
     dst->scripts_count = scripts_count;
     dst->comparator_count = comparator_count;
-    if( scripts_count <= 0 || !scripts )
+    if( scripts_count <= 0 )
         return;
+    assert(scripts);
 
-    dst->scripts = calloc((size_t)scripts_count, sizeof(int*));
-    dst->scripts_lengths = calloc((size_t)scripts_count, sizeof(int));
+    dst->scripts = ToriMem_Calloc(ToriMem_Assets(), (size_t)scripts_count, sizeof(int*));
+    dst->scripts_lengths = ToriMem_Calloc(ToriMem_Assets(), (size_t)scripts_count, sizeof(int));
     assert(dst->scripts);
     assert(dst->scripts_lengths);
 
@@ -143,7 +174,7 @@ torirs_component_copy_scripts(
         assert(scripts_lengths && scripts_lengths[i] > 0);
         int len = scripts_lengths[i];
 
-        dst->scripts[i] = malloc((size_t)len * sizeof(int));
+        dst->scripts[i] = ToriMem_Alloc(ToriMem_Assets(), (size_t)len * sizeof(int));
         assert(dst->scripts[i]);
         memcpy(dst->scripts[i], scripts[i], (size_t)len * sizeof(int));
         dst->scripts_lengths[i] = len;
@@ -156,7 +187,7 @@ torirs_component_copy_scripts(
 
     if( script_comparator )
     {
-        dst->script_comparator = malloc((size_t)comparator_count * sizeof(int));
+        dst->script_comparator = ToriMem_Alloc(ToriMem_Assets(), (size_t)comparator_count * sizeof(int));
         assert(dst->script_comparator);
         memcpy(
             dst->script_comparator, script_comparator, (size_t)comparator_count * sizeof(int));
@@ -164,7 +195,7 @@ torirs_component_copy_scripts(
 
     if( script_operand )
     {
-        dst->script_operand = malloc((size_t)comparator_count * sizeof(int));
+        dst->script_operand = ToriMem_Alloc(ToriMem_Assets(), (size_t)comparator_count * sizeof(int));
         assert(dst->script_operand);
         memcpy(dst->script_operand, script_operand, (size_t)comparator_count * sizeof(int));
     }
@@ -178,8 +209,9 @@ torirs_copy_script_hook(
 {
     assert(dst);
     memset(dst, 0, sizeof(*dst));
-    if( !src || src_len <= 0 )
+    if( src_len <= 0 )
         return;
+    assert(src);
 
     int n = src_len;
     if( n > TORIRS_COMPONENT_HOOK_ARG_MAX )
@@ -274,35 +306,12 @@ torirs_component_copy_dat2_hooks(
     COPY_HOOK(TORIRS_COMPONENT_HOOK_STAT_TRANSMIT, onStatTransmit);
 #undef COPY_HOOK
 
-    if( src->inventoryTriggers && src->inventoryTriggersLen > 0 )
-    {
-        int n = src->inventoryTriggersLen;
-        if( n > TORIRS_INVENTORY_TRIGGER_MAX )
-            n = TORIRS_INVENTORY_TRIGGER_MAX;
-        dst->inventory_triggers_count = n;
-        for( int i = 0; i < n; i++ )
-            dst->inventory_triggers[i] = src->inventoryTriggers[i];
-    }
-
-    if( src->varpTriggers && src->varpTriggersLen > 0 )
-    {
-        int n = src->varpTriggersLen;
-        if( n > TORIRS_VARP_TRIGGER_MAX )
-            n = TORIRS_VARP_TRIGGER_MAX;
-        dst->varp_triggers_count = n;
-        for( int i = 0; i < n; i++ )
-            dst->varp_triggers[i] = src->varpTriggers[i];
-    }
-
-    if( src->statTriggers && src->statTriggersLen > 0 )
-    {
-        int n = src->statTriggersLen;
-        if( n > TORIRS_VARP_TRIGGER_MAX )
-            n = TORIRS_VARP_TRIGGER_MAX;
-        dst->stat_triggers_count = n;
-        for( int i = 0; i < n; i++ )
-            dst->stat_triggers[i] = src->statTriggers[i];
-    }
+    dst->inventory_triggers = torirs_component_copy_triggers(
+        src->inventoryTriggers, src->inventoryTriggersLen, &dst->inventory_triggers_count);
+    dst->varp_triggers = torirs_component_copy_triggers(
+        src->varpTriggers, src->varpTriggersLen, &dst->varp_triggers_count);
+    dst->stat_triggers = torirs_component_copy_triggers(
+        src->statTriggers, src->statTriggersLen, &dst->stat_triggers_count);
 
     /*
      * Exactly the twelve kinds this test named before the hooks moved behind
@@ -336,8 +345,9 @@ ToriRS_ComponentFromRSCacheDat2(const struct RSCache_Dat2Component* src)
 {
     assert(src);
 
-    struct ToriRS_Component* dst = calloc(1, sizeof(struct ToriRS_Component));
+    struct ToriRS_Component* dst = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_Component));
     assert(dst);
+    ToriRS_ComponentStringsClear(dst);
 
     dst->id = src->id;
     dst->type = torirs_component_type_from_raw(src->type);
@@ -350,6 +360,7 @@ ToriRS_ComponentFromRSCacheDat2(const struct RSCache_Dat2Component* src)
     dst->active_model_type = src->activeModelId >= 0 ? src->modelType : 0;
     dst->active_model_id = src->activeModelId;
     dst->model_seq_id = src->modelSeqId;
+    dst->model_active_seq_id = src->activeAnimId;
     dst->model_zoom = src->modelZoom;
     dst->model_xan = src->modelXAngle;
     dst->model_yan = src->modelYAngle;
@@ -440,24 +451,33 @@ ToriRS_ComponentFromRSCacheDat2(const struct RSCache_Dat2Component* src)
     if( src->type == TORIRS_COMPONENT_LINE )
         dst->line_horizontal = src->lineDirection ? 1 : 0;
 
-    torirs_dat2_sprite_ref_from_id(src->graphic, dst->sprite_ref, sizeof(dst->sprite_ref));
-    torirs_dat2_sprite_ref_from_id(
-        src->activeGraphic, dst->sprite_active_ref, sizeof(dst->sprite_active_ref));
+    {
+        /* The two sprite names and the ops are built here; the source's own
+         * strings go in as they are (ToriRS_ComponentSetStrings cuts each at
+         * its old field length). */
+        char sprite_ref[TORIRS_SPRITE_REF_MAX] = { 0 };
+        char sprite_active_ref[TORIRS_SPRITE_REF_MAX] = { 0 };
+        char ops[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
+        struct ToriRS_ComponentStringsIn in;
 
-    if( src->text )
-        strncpy(dst->text, src->text, sizeof(dst->text) - 1);
-    if( src->activeText )
-        strncpy(dst->active_text, src->activeText, sizeof(dst->active_text) - 1);
-    if( src->option )
-        strncpy(dst->option, src->option, sizeof(dst->option) - 1);
-    if( src->type == TORIRS_COMPONENT_INV && src->objOps )
-        torirs_copy_menu_actions(dst->ops, src->objOps, 5);
-    else
-        torirs_copy_menu_actions(dst->ops, src->ops, src->opsLen);
-    if( src->targetVerb )
-        strncpy(dst->target_verb, src->targetVerb, sizeof(dst->target_verb) - 1);
-    if( src->targetText )
-        strncpy(dst->target_base, src->targetText, sizeof(dst->target_base) - 1);
+        torirs_dat2_sprite_ref_from_id(src->graphic, sprite_ref, sizeof(sprite_ref));
+        torirs_dat2_sprite_ref_from_id(src->activeGraphic, sprite_active_ref, sizeof(sprite_active_ref));
+        if( src->type == TORIRS_COMPONENT_INV && src->objOps )
+            torirs_copy_menu_actions(ops, src->objOps, 5);
+        else
+            torirs_copy_menu_actions(ops, src->ops, src->opsLen);
+        memset(&in, 0, sizeof(in));
+        in.sprite_ref = sprite_ref;
+        in.sprite_active_ref = sprite_active_ref;
+        in.text = src->text;
+        in.active_text = src->activeText;
+        in.option = src->option;
+        for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+            in.ops[i] = ops[i];
+        in.target_verb = src->targetVerb;
+        in.target_base = src->targetText;
+        ToriRS_ComponentSetStrings(dst, &in);
+    }
 
     torirs_component_apply_graphic_hitbox_only(dst);
     torirs_component_copy_inv_slots_dat2(dst, src);
@@ -467,13 +487,55 @@ ToriRS_ComponentFromRSCacheDat2(const struct RSCache_Dat2Component* src)
     return dst;
 }
 
+/* A definition's CS1 scripts and comparators, unpacked from its encoded
+ * bytes into the component's own arrays. */
+static void
+torirs_component_copy_dat1_scripts(
+    struct ToriRS_Component* dst,
+    const IfDef* src)
+{
+    dst->scripts_count = src->scripts_count;
+    dst->comparator_count = src->comparator_count;
+    if( src->scripts_count > 0 )
+    {
+        dst->scripts = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->scripts_count, sizeof(int*));
+        dst->scripts_lengths = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->scripts_count, sizeof(int));
+        assert(dst->scripts);
+        assert(dst->scripts_lengths);
+        for( int i = 0; i < src->scripts_count; i++ )
+        {
+            int len;
+            const uint8_t* ops = RSCache_Dat1ComponentViewScript(src, i, &len);
+            if( len <= 0 )
+                continue;
+            dst->scripts[i] = ToriMem_Alloc(ToriMem_Assets(), (size_t)len * sizeof(int));
+            assert(dst->scripts[i]);
+            for( int j = 0; j < len; j++ )
+                dst->scripts[i][j] = (ops[2 * j] << 8) | ops[2 * j + 1];
+            dst->scripts_lengths[i] = len;
+        }
+    }
+    /* The cache sizes the comparator arrays by their own count, which can
+     * differ from scripts_count. */
+    if( src->comparator_count > 0 )
+    {
+        dst->script_comparator = ToriMem_Alloc(ToriMem_Assets(), (size_t)src->comparator_count * sizeof(int));
+        dst->script_operand = ToriMem_Alloc(ToriMem_Assets(), (size_t)src->comparator_count * sizeof(int));
+        assert(dst->script_comparator);
+        assert(dst->script_operand);
+        for( int i = 0; i < src->comparator_count; i++ )
+            RSCache_Dat1ComponentViewComparator(src, i, &dst->script_comparator[i], &dst->script_operand[i]);
+    }
+}
+
 struct ToriRS_Component*
-ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
+ToriRS_ComponentFromRSCacheDat1(const IfDef* src)
 {
     assert(src);
 
-    struct ToriRS_Component* dst = calloc(1, sizeof(struct ToriRS_Component));
+    struct ToriRS_Component* dst = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_Component));
     assert(dst);
+    ToriRS_ComponentStringsClear(dst);
 
     dst->id = src->id;
     dst->type = torirs_component_type_from_raw(src->type);
@@ -485,12 +547,20 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
     dst->hide = src->hide ? 1 : 0;
     dst->button_type = src->buttonType;
     dst->client_code = src->clientCode;
-    dst->click_mask = src->targetMask;
-    /* dat1 keeps the mask as its own field, decoded only for a BUTTON_TARGET or
+    /*
+     * dat1 keeps the mask as its own field, decoded only for a BUTTON_TARGET or
      * an INV, and left at -1 ("never read") everywhere else. -1 is not a mask:
-     * passed on as one it would answer yes to every target kind, so the
-     * not-a-target case is spelled 0 here the way every other generation
-     * spells it. */
+     * passed on as one it answers yes to every bit there is.
+     *
+     * BOTH fields need saying, and only one of them used to say it. As a
+     * CLICK mask, -1 sets the drag-depth bits, so UITree_ComponentIsDraggable
+     * answered yes for every ordinary IF1 widget in the cache -- an era whose
+     * interfaces have no drag concept at all -- and most of a 2004 gameframe
+     * could be picked up and thrown around. It also makes every one of them a
+     * drop target and a click target, which is the same mistake wearing three
+     * hats.
+     */
+    dst->click_mask = src->targetMask > 0 ? src->targetMask : 0;
     dst->target_mask = src->targetMask > 0 ? src->targetMask : 0;
     dst->parent_id = src->layer;
 
@@ -510,26 +580,17 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
     dst->shadowed = src->shadowed ? 1 : 0;
     dst->text_h_align = src->center ? 1 : 0;
 
-    if( src->text )
-        strncpy(dst->text, src->text, sizeof(dst->text) - 1);
-    if( src->activeText )
-        strncpy(dst->active_text, src->activeText, sizeof(dst->active_text) - 1);
-    if( src->option )
-        strncpy(dst->option, src->option, sizeof(dst->option) - 1);
-
-    /* Sprite refs stay names; ids resolve at dat1 pack load. */
+    /* Sprite refs stay names; ids resolve at dat1 pack load. The strings are
+     * set below, with the ops, in one block. */
     dst->graphic = -1;
     dst->graphic_active = -1;
-    if( src->graphic )
-        strncpy(dst->sprite_ref, src->graphic, sizeof(dst->sprite_ref) - 1);
-    if( src->activeGraphic )
-        strncpy(dst->sprite_active_ref, src->activeGraphic, sizeof(dst->sprite_active_ref) - 1);
 
     dst->model_type = src->modelType;
     dst->model_id = src->model;
     dst->active_model_type = src->activeModelType;
     dst->active_model_id = src->activeModel;
     dst->model_seq_id = src->anim;
+    dst->model_active_seq_id = src->activeAnim;
     dst->model_zoom = src->zoom;
     dst->model_xan = src->xan;
     dst->model_yan = src->yan;
@@ -550,18 +611,15 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
          * item ops) and usable = objUse (show "Use"). */
         dst->inv_obj_ops = src->interactable ? 1 : 0;
         dst->inv_obj_use = src->usable ? 1 : 0;
+        struct ToriRS_ComponentInvSlots* slots = ToriRS_ComponentInvSlotsEnsure(dst);
         for( int i = 0; i < TORIRS_INV_SLOT_MAX; i++ )
         {
-            dst->inv_slot_graphic_id[i] = -1;
-            if( src->invSlotOffsetX )
-                dst->inv_slot_offset_x[i] = src->invSlotOffsetX[i];
-            if( src->invSlotOffsetY )
-                dst->inv_slot_offset_y[i] = src->invSlotOffsetY[i];
-            if( src->invSlotGraphic && src->invSlotGraphic[i] )
-                strncpy(
-                    dst->inv_slot_sprite_ref[i],
-                    src->invSlotGraphic[i],
-                    sizeof(dst->inv_slot_sprite_ref[i]) - 1);
+            slots->graphic_id[i] = -1;
+            if( !src->has_inv_slots )
+                continue;
+            slots->offset_x[i] = src->invSlotOffsetX[i];
+            slots->offset_y[i] = src->invSlotOffsetY[i];
+            IfDef_StrCopy(src->invSlotGraphic[i], slots->sprite_ref[i], sizeof(slots->sprite_ref[i]));
         }
     }
 
@@ -572,126 +630,155 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
         dst->line_horizontal = src->fill ? 1 : 0;
     }
 
-    torirs_copy_menu_actions(dst->ops, src->iop, 5);
-    if( src->targetVerb )
-        strncpy(dst->target_verb, src->targetVerb, sizeof(dst->target_verb) - 1);
-    if( src->targetText )
-        strncpy(dst->target_base, src->targetText, sizeof(dst->target_base) - 1);
+    {
+        char sprite_ref[TORIRS_SPRITE_REF_MAX];
+        char sprite_active_ref[TORIRS_SPRITE_REF_MAX];
+        char text[TORIRS_COMPONENT_TEXT_MAX];
+        char active_text[TORIRS_COMPONENT_TEXT_MAX];
+        char option[TORIRS_MENU_ACTION_LEN];
+        char ops[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
+        char target_verb[TORIRS_MENU_ACTION_LEN];
+        char target_base[TORIRS_MENU_ACTION_LEN];
+        struct ToriRS_ComponentStringsIn in;
+
+        memset(&in, 0, sizeof(in));
+        in.sprite_ref = IfDef_StrCopy(src->graphic, sprite_ref, sizeof(sprite_ref));
+        in.sprite_active_ref = IfDef_StrCopy(src->activeGraphic, sprite_active_ref, sizeof(sprite_active_ref));
+        in.text = IfDef_StrCopy(src->text, text, sizeof(text));
+        in.active_text = IfDef_StrCopy(src->activeText, active_text, sizeof(active_text));
+        in.option = IfDef_StrCopy(src->option, option, sizeof(option));
+        for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        {
+            ops[i][0] = '\0';
+            if( src->has_iop && i < RSCACHE_DAT1_COMPONENT_IOPS )
+                IfDef_StrCopy(src->iop[i], ops[i], sizeof(ops[i]));
+            in.ops[i] = ops[i];
+        }
+        in.target_verb = IfDef_StrCopy(src->targetVerb, target_verb, sizeof(target_verb));
+        in.target_base = IfDef_StrCopy(src->targetText, target_base, sizeof(target_base));
+        ToriRS_ComponentSetStrings(dst, &in);
+    }
 
     torirs_component_apply_graphic_hitbox_only(dst);
-    torirs_component_copy_scripts(
-        dst,
-        src->scripts_count,
-        src->scripts,
-        src->scripts_lengths,
-        src->comparator_count,
-        src->scriptComparator,
-        src->scriptOperand);
+    torirs_component_copy_dat1_scripts(dst, src);
     dst->script_kind = 0;
 
     return dst;
 }
 
+/* One component reached by the pack's walk: its id, its parent in the walk,
+ * and its position relative to that parent. */
+struct Dat1WalkEntry
+{
+    int id;
+    int parent;
+    int rel_x;
+    int rel_y;
+};
+
 struct ToriRS_ComponentPack*
 ToriRS_ComponentPackFromRSCacheDat1(
-    const struct RSCache_Dat1ConfigComponentList* list,
+    const IfStore* store,
     int root_id)
 {
     struct ToriRS_ComponentPack* pack;
-    struct RSCache_Dat1ConfigComponent const* root;
     uint8_t* visited;
-    int* stack;
-    int* parent_of;
-    int* rel_x_of;
-    int* rel_y_of;
-    int* order;
+    struct Dat1WalkEntry* stack;
+    struct Dat1WalkEntry* order;
+    int capacity;
     int stack_top;
     int order_count;
+    int first;
+    int count;
 
-    assert(list);
-    if( !list->components || root_id < 0 || root_id >= list->components_count )
-        return NULL;
-    root = list->components[root_id];
-    if( !root )
+    assert(store);
+    if( !IfStore_Has(store, root_id) )
         return NULL;
 
-    visited = calloc((size_t)list->components_count, sizeof(uint8_t));
-    stack = calloc((size_t)list->components_count, sizeof(int));
-    parent_of = calloc((size_t)list->components_count, sizeof(int));
-    rel_x_of = calloc((size_t)list->components_count, sizeof(int));
-    rel_y_of = calloc((size_t)list->components_count, sizeof(int));
-    order = calloc((size_t)list->components_count, sizeof(int));
+    /* Every component the walk reaches is pushed once (`visited`), so the
+     * stack and the order hold at most the reachable ones: the interface's
+     * own members, unless a layer names a child outside it. */
+    IfStore_ChildRange(store, root_id, &first, &count);
+    capacity = count > 0 ? count : 1;
+    visited = ToriMem_Calloc(ToriMem_Assets(), (size_t)(IfStore_Count(store) + 7) / 8, 1);
+    stack = ToriMem_Alloc(ToriMem_Assets(), (size_t)capacity * sizeof(*stack));
+    order = ToriMem_Alloc(ToriMem_Assets(), (size_t)capacity * sizeof(*order));
     assert(visited);
     assert(stack);
-    assert(parent_of);
-    assert(rel_x_of);
-    assert(rel_y_of);
     assert(order);
 
     /* Preorder DFS with an explicit stack; children pushed reversed so they pop
-     * in declaration order (v1 dat1_component_walk). */
+     * in declaration order (v1 dat1_component_walk). A dat1 definition has no
+     * position of its own: the root sits at its parent's origin. */
     stack_top = 0;
     order_count = 0;
-    stack[stack_top++] = root_id;
-    parent_of[root_id] = -1;
-    rel_x_of[root_id] = root->x;
-    rel_y_of[root_id] = root->y;
-    visited[root_id] = 1;
+    stack[stack_top].id = root_id;
+    stack[stack_top].parent = -1;
+    stack[stack_top].rel_x = 0;
+    stack[stack_top].rel_y = 0;
+    stack_top++;
+    visited[root_id >> 3] |= (uint8_t)(1u << (root_id & 7));
 
     while( stack_top > 0 )
     {
-        int comp_id = stack[--stack_top];
-        struct RSCache_Dat1ConfigComponent const* comp = list->components[comp_id];
-        if( !comp )
+        struct Dat1WalkEntry const entry = stack[--stack_top];
+        IfDef def;
+
+        /* stack_top + order_count is what has been pushed: never past
+         * `capacity` (the push below grows it first). */
+        order[order_count++] = entry;
+
+        IfStore_Decode(store, entry.id, &def);
+        if( def.type != RSCACHE_DAT1_COMPONENT_TYPE_LAYER )
             continue;
-
-        order[order_count++] = comp_id;
-
-        if( comp->type == RSCACHE_DAT1_COMPONENT_TYPE_LAYER && comp->children )
+        for( int i = def.children_count - 1; i >= 0; i-- )
         {
-            for( int i = comp->children_count - 1; i >= 0; i-- )
+            int child_id;
+            int child_x;
+            int child_y;
+
+            RSCache_Dat1ComponentViewChild(&def, i, &child_id, &child_x, &child_y);
+            if( !IfStore_Has(store, child_id) || (visited[child_id >> 3] & (1u << (child_id & 7))) )
+                continue;
+            visited[child_id >> 3] |= (uint8_t)(1u << (child_id & 7));
+            if( stack_top + order_count >= capacity )
             {
-                int child_id = comp->children[i];
-                struct RSCache_Dat1ConfigComponent const* child;
-                if( child_id < 0 || child_id >= list->components_count )
-                    continue;
-                child = list->components[child_id];
-                if( !child || visited[child_id] )
-                    continue;
-                visited[child_id] = 1;
-                parent_of[child_id] = comp_id;
-                rel_x_of[child_id] = comp->childX[i] + child->x;
-                rel_y_of[child_id] = comp->childY[i] + child->y;
-                stack[stack_top++] = child_id;
+                capacity *= 2;
+                stack = ToriMem_Realloc(ToriMem_Assets(), stack, (size_t)capacity * sizeof(*stack));
+                order = ToriMem_Realloc(ToriMem_Assets(), order, (size_t)capacity * sizeof(*order));
+                assert(stack);
+                assert(order);
             }
+            stack[stack_top].id = child_id;
+            stack[stack_top].parent = entry.id;
+            stack[stack_top].rel_x = child_x;
+            stack[stack_top].rel_y = child_y;
+            stack_top++;
         }
     }
 
-    pack = calloc(1, sizeof(struct ToriRS_ComponentPack));
+    pack = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_ComponentPack));
     assert(pack);
     pack->component_count = order_count;
-    pack->components = calloc((size_t)order_count, sizeof(struct ToriRS_Component));
+    pack->components = ToriMem_Calloc(ToriMem_Assets(), (size_t)order_count, sizeof(struct ToriRS_Component));
     assert(pack->components);
 
     for( int i = 0; i < order_count; i++ )
     {
-        int comp_id = order[i];
-        struct ToriRS_Component* converted =
-            ToriRS_ComponentFromRSCacheDat1(list->components[comp_id]);
-        if( !converted )
-            continue;
+        IfDef def;
+        struct ToriRS_Component* converted;
+
+        IfStore_Decode(store, order[i].id, &def);
+        converted = ToriRS_ComponentFromRSCacheDat1(&def);
         pack->components[i] = *converted;
-        free(converted);
+        ToriMem_Free(ToriMem_Assets(), converted);
         ToriRS_ComponentApplyWalkLayout(
-            &pack->components[i], parent_of[comp_id], rel_x_of[comp_id], rel_y_of[comp_id]);
+            &pack->components[i], order[i].parent, order[i].rel_x, order[i].rel_y);
     }
 
-    free(visited);
-    free(stack);
-    free(parent_of);
-    free(rel_x_of);
-    free(rel_y_of);
-    free(order);
+    ToriMem_Free(ToriMem_Assets(), visited);
+    ToriMem_Free(ToriMem_Assets(), stack);
+    ToriMem_Free(ToriMem_Assets(), order);
     return pack;
 }
 
@@ -710,9 +797,19 @@ torirs_component_pack_apply_layout(
         if( !rs )
             continue;
 
-        int rel_x = rs->if3 ? rs->baseX : rs->x;
-        int rel_y = rs->if3 ? rs->baseY : rs->y;
-        ToriRS_ComponentApplyWalkLayout(dst, rs->layer, rel_x, rel_y);
+        /*
+         * `baseX`/`baseY` for BOTH formats. `x`/`y` on the decoded component
+         * are the reference's RUNTIME position — a field the server writes —
+         * and the dat2 decoder never populates them: every one of its three
+         * paths, IF1 included, reads the authored position into `baseX`.
+         *
+         * Reading `x` for an if3=0 component therefore read a zero, and every
+         * IF1 component in the cache laid out at its parent's origin. It is
+         * quiet because the legacy interfaces are few and mostly small:
+         * `messagescroll`'s scroll model sat at (0,0) instead of (220,166),
+         * and 65 interfaces in the corpus were wrong the same way.
+         */
+        ToriRS_ComponentApplyWalkLayout(dst, rs->layer, rs->baseX, rs->baseY);
         if( rs->baseWidth > 0 )
             dst->width = rs->baseWidth;
         if( rs->baseHeight > 0 )
@@ -727,12 +824,15 @@ ToriRS_ComponentPackFromRSCacheDat2(const struct RSCache_Dat2ComponentPack* src)
     if( src->component_count <= 0 || !src->components )
         return NULL;
 
-    struct ToriRS_ComponentPack* pack = calloc(1, sizeof(struct ToriRS_ComponentPack));
+    struct ToriRS_ComponentPack* pack = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_ComponentPack));
     assert(pack);
 
     pack->component_count = src->component_count;
-    pack->components = calloc((size_t)pack->component_count, sizeof(struct ToriRS_Component));
+    pack->components = ToriMem_Calloc(ToriMem_Assets(), (size_t)pack->component_count, sizeof(struct ToriRS_Component));
     assert(pack->components);
+    /* A slot whose component does not convert stays, with no strings. */
+    for( int i = 0; i < pack->component_count; i++ )
+        ToriRS_ComponentStringsClear(&pack->components[i]);
 
     for( int i = 0; i < pack->component_count; i++ )
     {
@@ -741,7 +841,7 @@ ToriRS_ComponentPackFromRSCacheDat2(const struct RSCache_Dat2ComponentPack* src)
         if( !converted )
             continue;
         pack->components[i] = *converted;
-        free(converted);
+        ToriMem_Free(ToriMem_Assets(), converted);
     }
 
     torirs_component_pack_apply_layout(pack, src);

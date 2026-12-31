@@ -22,18 +22,19 @@
  * ## Two mixing generations
  *
  * The tone synthesis is identical in both eras. How tones are summed into the
- * output is not, and each era is matched to its own reference client:
+ * output is not, and each era is matched to its own reference client. The
+ * revision's mixer slot (src/forms/sound/sound_slots.h) says which:
  *
- *   RSCACHE_CODEC_SOUND_WAVE  — Client-TS `Wave.generate` / Client3 `wave.c`.
+ *   synth_mix_v1 — Client-TS `Wave.generate` / Client3 `wave.c`.
  *     The buffer starts at -128 and tone contributions are added in **wrapping**
  *     signed-8-bit arithmetic. A sum loud enough to overflow wraps, which is
  *     audible, and reproducing it is what makes these effects sound like the
  *     2004 client rather than a cleaned-up version of it.
- *   RSCACHE_CODEC_SOUND_SYNTH — rt4 `SynthSound.getSamples`.
+ *   synth_mix_v2 — rt4 `SynthSound.getSamples`.
  *     The buffer starts at 0 and contributions **clamp** to [-128, 127].
  *
- * Both then interpret their byte as a sample; WAVE's is already biased by 128,
- * SYNTH's is signed and gets the bias added on the way out, so callers see one
+ * Both then interpret their byte as a sample; v1's is already biased by 128,
+ * v2's is signed and gets the bias added on the way out, so callers see one
  * format.
  *
  * ## Deviation: the noise table
@@ -74,6 +75,47 @@ RSCache_SoundEffectRender(
     const struct RSCache* cache,
     const struct RSCache_SoundEffect* effect,
     struct RSCache_SoundPcm* out);
+
+/**
+ * The same render in steps, for a caller that must stop between them (a
+ * background job that checks its clock): New sizes and allocates it (NULL
+ * when the effect has no audible tone, as the one-call render's false),
+ * each Step does at most `budget` samples of work -- of a tone's oscillators,
+ * gate, reverb, filter and clamp, its mix, and the final bias, in that order,
+ * stopping inside a tone where the budget runs out -- and answers whether the
+ * render is finished, and Take hands over the PCM, as the one-call render
+ * fills `out`. The samples do not depend on the budget. The effect is
+ * borrowed: the caller keeps it alive until Free. The one-call render above is
+ * these four with an unbounded budget.
+ */
+struct RSCache_SoundRender;
+
+struct RSCache_SoundRender*
+RSCache_SoundRenderNew(
+    const struct RSCache* cache,
+    const struct RSCache_SoundEffect* effect);
+
+bool
+RSCache_SoundRenderStep(
+    struct RSCache_SoundRender* render,
+    int budget);
+
+void
+RSCache_SoundRenderTake(
+    struct RSCache_SoundRender* render,
+    struct RSCache_SoundPcm* out);
+
+/** NULL is accepted. */
+void
+RSCache_SoundRenderFree(struct RSCache_SoundRender* render);
+
+/**
+ * Build the waveform tables every render reads, now. A render builds them on
+ * first use; a caller that will render on two threads calls this first, on
+ * one, so the tables are never written while another thread reads them.
+ */
+void
+RSCache_SoundRenderPrepare(void);
 
 /**
  * Repeat the loop span `loop_count` times in place of the single pass the

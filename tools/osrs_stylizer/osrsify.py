@@ -62,6 +62,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))  # tools/, for config_text
+
+import config_text  # noqa: E402
 
 
 def open_ui(port=8765):
@@ -228,7 +231,7 @@ def parse_seq_config(path, wanted):
     sections = {}
     current = None
     with open(path, "r", encoding="utf-8", errors="replace") as f:
-        for line in f:
+        for line in config_text.filter_lines(f):
             line = line.strip()
             if line.startswith("[") and line.endswith("]"):
                 current = line[1:-1]
@@ -939,7 +942,7 @@ def run_backport(o):
     to run before the baseline, the poly budget and every candidate.
 
     Output goes to <run>/backport via --models-out; --apply is never passed,
-    because a search must not rewrite the content lane it is searching.
+    because a search must not rewrite the content tree it is searching.
     Failure is fatal, unlike defight: a run that was asked to backport must
     not quietly go on to search the un-baked models."""
     if not os.path.exists(o.bake_tool):
@@ -1159,8 +1162,12 @@ def measure_zviol(o, models):
 # model is half-present in a way nothing reports —
 #
 #   models/<...>/<name>.ob3           the geometry itself
-#   ported/<lane>/pack/7_models.pack  id -> path, how the packer finds it
-#   configs/rs2012.npc                model<N>=<id>, already authored by hand
+#   <N>_models.pack                   id -> path, how the packer finds it: the
+#                                     world's pack/<world>/7_models.pack
+#                                     (`id = name file("<folder>/name")`)
+#   the npc's record                  model<N>=<id>, already authored by hand
+#                                     (e.g. scripts/bosses/boss_queen_black_dragon/
+#                                     torirs_extras/rs2012.npc)
 #
 # — so this writes the first two and leaves the npc record alone: repointing a
 # form at a new model id is an editorial decision, not a mechanical one. The
@@ -1188,7 +1195,8 @@ def model_counts(o, path):
 
 def pack_entry_for(dest_path):
     """A pack file names a model by its path under the content tree's models/
-    directory, without the extension: models/ported/x/y.ob3 -> ported/x/y."""
+    directory, without the extension: models/torirs_extras/y.ob3 ->
+    torirs_extras/y."""
     parts = os.path.abspath(dest_path).replace("\\", "/").split("/")
     if "models" not in parts:
         raise SystemExit(
@@ -1212,16 +1220,25 @@ def update_pack(pack_path, entries, dry_run):
     eol = "\r\n" if raw.count(b"\r\n") > raw.count(b"\n") - raw.count(b"\r\n") \
         else "\n"
     lines = raw.decode("utf-8").splitlines()
+    # A world's index pack spells a line `id = name file("<world>/name")`; the
+    # tree's, `id=path`. A new line is written the way the file already is.
+    entry = re.compile(r'^\s*(\d+)\s*=\s*(\S+)(?:\s+file\("([^"]*)"\))?')
+    world = any(' file("' in l for l in lines)
+
+    def parse(text):
+        m = entry.match(text)
+        return (m.group(1), m.group(3) or m.group(2)) if m else (None, None)
+
     notes = []
     for pid, value in entries:
         for other in lines:
-            k, _, v = other.partition("=")
-            if v.strip() == value and k.strip() != str(pid):
-                notes.append("  ! %s is ALSO registered as id %s" % (value, k.strip()))
-        line = "%d=%s" % (pid, value)
-        prefix = "%d=" % pid
+            k, v = parse(other)
+            if v == value and k != str(pid):
+                notes.append("  ! %s is ALSO registered as id %s" % (value, k))
+        line = ('%d = %s file("%s")' % (pid, value.rsplit("/", 1)[-1], value)
+                if world else "%d=%s" % (pid, value))
         for i, existing in enumerate(lines):
-            if existing.startswith(prefix):
+            if parse(existing)[0] == str(pid):
                 notes.append("  %s (%s)" % (line, "unchanged" if existing == line
                                             else "replaced " + existing))
                 lines[i] = line
@@ -1357,7 +1374,7 @@ def do_author(o):
     log("")
     log("next: repoint the npc record's model<N>= at %s if it does not already,"
         % ", ".join(str(p) for p in o.pack_id))
-    log("      then re-pack the cache:  make -C src mock230-cache-rs2012")
+    log("      then re-pack the cache:  make -C src torirsserver-cache-rs2012")
 
 
 def main():
@@ -1430,8 +1447,8 @@ def main():
                     help="HD source cache the bake reads materials out of — "
                          "NOT --cache, which is the dat2 cache the sequences "
                          "decode from")
-    ap.add_argument("--backport-tree", default="OSRS-Content/osrs239-content",
-                    help="content tree whose ported lane gets baked")
+    ap.add_argument("--backport-tree", default="OSRS-Content/osrs-content",
+                    help="content tree whose torirs_extras models get baked")
     ap.add_argument("--matte", type=int, default=None,
                     help="compress each baked face's lightness toward its "
                          "material's mean by N%% and roll highlights off at "
@@ -1527,7 +1544,7 @@ def main():
                         help="inserted before .ob3 in the authored filename "
                              "(e.g. _lowpoly) so the original stays in place")
     author.add_argument("--pack", help="pack file to register in, e.g. "
-                                       "<lane>/pack/7_models.pack")
+                                       "pack/torirs_extras/7_models.pack")
     author.add_argument("--pack-id", action="append", type=int, default=[],
                         help="pack id for each authored model (repeatable, "
                              "paired with the models in order)")

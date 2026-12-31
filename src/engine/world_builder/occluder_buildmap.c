@@ -1,6 +1,7 @@
 #include "occluder_buildmap.h"
+#include "mem/torirs_mem.h"
 
-#include "heightmap.h"
+#include "world/map/heightmap.h"
 #include "painters/scene_occluders.h"
 
 #include <assert.h>
@@ -35,12 +36,12 @@ occluder_buildmap_new(
     assert(size_z > 0);
     assert(levels > 0);
 
-    map = calloc(1, sizeof(*map));
+    map = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*map));
     assert(map);
 
     n = size_x * size_z * levels;
-    map->marks = calloc((size_t)n, sizeof(uint16_t));
-    map->floor_opacity = calloc((size_t)n, sizeof(uint8_t));
+    map->marks = ToriMem_Calloc(ToriMem_Scene(), (size_t)n, sizeof(uint16_t));
+    map->floor_opacity = ToriMem_Calloc(ToriMem_Scene(), (size_t)n, sizeof(uint8_t));
     assert(map->marks);
     assert(map->floor_opacity);
     map->size_x = size_x;
@@ -54,9 +55,9 @@ occluder_buildmap_free(struct OccluderBuildmap* map)
 {
     if( !map )
         return;
-    free(map->marks);
-    free(map->floor_opacity);
-    free(map);
+    ToriMem_Free(ToriMem_Scene(), map->marks);
+    ToriMem_Free(ToriMem_Scene(), map->floor_opacity);
+    ToriMem_Free(ToriMem_Scene(), map);
 }
 
 void
@@ -117,8 +118,9 @@ occluder_buildmap_mark_flat_floor(
     int height_ne,
     int height_nw)
 {
-    if( !map || level <= 0 )
+    if( level <= 0 )
         return;
+    assert(map);
     if( !occluder_buildmap_floor_opacity(map, x, z, level) )
         return;
     if( height_sw != height_se || height_sw != height_ne || height_sw != height_nw )
@@ -162,8 +164,8 @@ occluder_buildmap_build_occluders(
 
     scene_occluders_clear(out);
 
-    /* Copy ground heights so the painters TU can sample corners without
-     * depending on world_builder/heightmap. */
+    /* The heightmap's plane, read in place: the painters TU samples corners
+     * without depending on world_builder/heightmap, and keeps no copy. */
     scene_occluders_set_ground_heights(
         out,
         heightmap->heights,

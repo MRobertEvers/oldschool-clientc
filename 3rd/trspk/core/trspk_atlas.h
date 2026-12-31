@@ -101,6 +101,8 @@ struct TRSPK_Atlas
     uint32_t free_rects_cap;
 
     struct TRSPK_AtlasDirtyRect dirty_rect;
+    /* Bounds of every pixel ever written: the rest is still zero. */
+    struct TRSPK_AtlasDirtyRect written_rect;
 
     uint32_t flags;
 };
@@ -141,6 +143,7 @@ trspk_atlas_set_dirty(struct TRSPK_Atlas* atlas)
     atlas->dirty_rect.y = 0;
     atlas->dirty_rect.w = atlas->width;
     atlas->dirty_rect.h = atlas->height;
+    atlas->written_rect = atlas->dirty_rect;
     trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
 }
 
@@ -166,6 +169,14 @@ trspk_atlas_mark_dirty_rect(
     uint32_t y,
     uint32_t w,
     uint32_t h);
+
+/*
+ * The texture this atlas went to is gone: everything written since the atlas
+ * was made is dirty. (A new texture starts as zeros, as the atlas did, so the
+ * rest need not be sent.) Nothing without a CPU copy.
+ */
+void
+trspk_atlas_texture_lost(struct TRSPK_Atlas* atlas);
 
 /*
  * Copy the current merged dirty bounds into rect_out.
@@ -241,6 +252,17 @@ trspk_atlas_init_binpack(
 void
 trspk_atlas_free(struct TRSPK_Atlas* atlas);
 
+/*
+ * Free the CPU pixel buffer and keep the layout (grid slots, bin-pack free
+ * rectangles). For a renderer that has uploaded the whole atlas once and
+ * writes every later tile straight to its texture: from here `pixels` is
+ * NULL, the insert functions are called with src_pixels NULL (they place
+ * without blitting), and trspk_atlas_update_rect / trspk_atlas_clear_rect
+ * must not be called. The atlas is never dirty again.
+ */
+void
+trspk_atlas_release_pixels(struct TRSPK_Atlas* atlas);
+
 /* ------------------------------------------------------------------ */
 /* Grid insertion                                                       */
 /* ------------------------------------------------------------------ */
@@ -305,5 +327,16 @@ trspk_atlas_binpack_insert(
     uint32_t src_w,
     uint32_t src_h,
     struct TRSPK_AtlasTile* tile_out);
+
+/*
+ * Give the whole sheet back to the bin-pack allocator: every tile handed out
+ * so far is forgotten, and the next insert may land on top of it. The
+ * guillotine allocator has no per-tile free, so this is the only way a sheet
+ * that has filled ever takes a new tile again. The pixels are left as they
+ * are (each insert overwrites its own tile); the caller drops every UV it
+ * holds into the sheet.
+ */
+void
+trspk_atlas_binpack_reset(struct TRSPK_Atlas* atlas);
 
 #endif

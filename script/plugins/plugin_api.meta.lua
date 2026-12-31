@@ -1,0 +1,1419 @@
+---@meta
+-- LuaLS mirror of the native plugin API major 3. The runtime/meta inventory test
+-- compares every module and callable in this file with torirs_plugin_lua.c.
+
+---@deprecated Removed by the sandbox; use api.core.log.
+---@type nil
+print = nil
+---@deprecated Removed by the sandbox.
+---@type nil
+require = nil
+---@deprecated Removed by the sandbox.
+---@type nil
+load = nil
+---@deprecated Removed by the sandbox.
+---@type nil
+loadfile = nil
+---@deprecated Removed by the sandbox.
+---@type nil
+dofile = nil
+
+---@deprecated Removed so an instruction-budget error cannot be caught and retried forever.
+---@type nil
+pcall = nil
+---@deprecated Removed so an instruction-budget error cannot be caught and retried forever.
+---@type nil
+xpcall = nil
+--- setmetatable is the sandbox's own: it refuses a metatable carrying __gc
+--- (a finalizer would run from lua_close, outside any callback budget) and a
+--- protected (__metatable) target; everything else is stock Lua.
+---@param t table
+---@param mt table?
+---@return table
+function setmetatable(t, mt) end
+---@deprecated Removed so protected runtime metatables cannot be mutated.
+---@type nil
+getmetatable = nil
+---@deprecated Removed; use api.core.log so output follows the client log policy.
+---@type nil
+warn = nil
+
+---@alias torirs.Colour integer|string
+---@alias torirs.ResultName 'ok'|'not_found'|'pending'|'unsupported'|'conflict'|'budget'|'invalid'|'error'
+---@alias torirs.AssetState 'pending'|'ready'|'missing'|'invalid'|'budget'|'error'
+---@alias torirs.Verdict boolean|'consume'|nil
+---@alias torirs.PanelView 'page'|'settings'
+---@alias torirs.KeyName 'shift'|'ctrl'|'space'|'tab'|'escape'
+---@alias torirs.ImageRef integer
+---@alias torirs.ModelRef integer
+---@alias torirs.MeshRef integer
+---@alias torirs.SceneInstanceRef integer
+
+---@class torirs.Rect
+---@field x integer
+---@field y integer
+---@field width integer
+---@field height integer
+---@field w integer Alias of width.
+---@field h integer Alias of height.
+
+---@class torirs.PlayerSnap
+---@field name string
+---@field true_x integer
+---@field true_z integer
+---@field level integer
+---@field fine_x integer
+---@field fine_z integer
+---@field dest_x integer
+---@field dest_z integer
+---@field flag_x integer
+---@field flag_z integer
+---@field server_pid integer
+---@field element_id integer
+---@field combat_level integer
+---@field orientation integer Drawn yaw 0..2047 (0 south, 512 west; RuneLite's getOrientation).
+---@field anim_id integer The action sequence playing, -1 none (getAnimation).
+---@field interacting integer Face-entity lock: -1 none, an npc server slot, or 32768 + a player pid (getInteracting).
+---@field gender integer 0 male, 1 female (PlayerComposition.getGender).
+
+---@class torirs.NpcSnap
+---@field server_slot integer
+---@field npc_id integer
+---@field base_npc_id integer
+---@field name string
+---@field combat_level integer
+---@field size integer
+---@field true_x integer
+---@field true_z integer
+---@field level integer
+---@field fine_x integer
+---@field fine_z integer
+---@field element_id integer
+---@field visible_ops integer
+---@field health_ratio integer
+---@field health_scale integer
+---@field orientation integer Drawn yaw 0..2047 (0 south, 512 west; RuneLite's getOrientation).
+---@field anim_id integer The action sequence playing, -1 none (getAnimation).
+---@field interacting integer Face-entity lock: -1 none, an npc server slot, or 32768 + a player pid (getInteracting).
+
+---@class torirs.ItemSnap
+---@field obj_id integer
+---@field count integer
+---@field cost integer
+---@field value integer
+---@field name string
+---@field tile_x integer
+---@field tile_z integer
+---@field level integer
+---@field element_id integer
+
+---@class torirs.ScenerySnap
+---@field loc_id integer
+---@field name string
+---@field tile_x integer
+---@field tile_z integer
+---@field level integer
+---@field size_x integer
+---@field size_z integer
+---@field shape integer
+---@field angle integer
+---@field element_id integer
+---@field interactive boolean
+---@field visible_ops integer
+
+---@class torirs.FrameEvent
+---@field now_ms integer
+---@field drawn_frames integer
+
+---@class torirs.TickEvent
+---@field cycle integer
+
+---@class torirs.WorldLoadedEvent
+---@field base_tile_x integer
+---@field base_tile_z integer
+
+---@class torirs.ScreenChangedEvent
+---@field screen string
+---@field previous string
+
+---@class torirs.AssetEvent
+---@field name string
+---@field size integer
+---@field ok boolean
+
+---@class torirs.ChatMessageEvent
+---@field type integer
+---@field sender string
+---@field text string
+
+---@class torirs.GameEvent
+---@field kind string
+---@field subject string
+---@field value integer
+---@field text string
+
+---@class torirs.KeyEvent
+---@field key integer
+---@field ch integer
+---@field down boolean
+
+---@class torirs.MenuRow
+---@field text string
+---@field action integer
+---@field pick_kind integer
+---@field npc_slot integer
+---@field player_pid integer
+---@field target_id integer
+---@field component_id integer
+---@field slot integer
+---@field option string RuneLite's MenuEntry option: the text before the target's colour ("Talk-to").
+---@field target string RuneLite's target, markup kept and spelt as <col=rrggbb> ("<col=ffff00>Hans"); "" when the row names none.
+---@field identifier integer MenuEntry identifier: npc slot, player pid, loc/obj id, CC_OP op number (1-based), or the obj on an item row.
+---@field param0 integer Scene tile x of a loc/obj/walk row; a widget row's dynamic child index (-1 static) or item slot.
+---@field param1 integer Scene tile z of a loc/obj/walk row; a widget row's component id (a dynamic child's parent).
+---@field type integer RuneLite's MenuAction id (9 NPC_FIRST_OPTION, 57 CC_OP, 30 WIDGET_CONTINUE, 1500 RUNELITE for a plugin row...), -1 when RuneLite has none.
+
+---@class torirs.VarChangedEvent
+---@field varp integer
+---@field value integer
+---@field old integer
+
+---@class torirs.InterfaceEvent
+---@field group integer Interface group id.
+---@field open boolean true mounted (WidgetLoaded), false unmounted (WidgetClosed).
+
+---@class torirs.InventoryChangedEvent
+---@field inv integer Inventory container id (93 backpack, 94 worn, 95 bank...).
+
+---@class torirs.LocChangedEvent
+---@field tile_x integer Absolute tile.
+---@field tile_z integer
+---@field level integer
+---@field shape integer
+---@field angle integer
+---@field loc_id integer The loc now standing, -1 for a removal.
+---@field old_loc_id integer The loc it replaced, -1 when none stood there.
+---@field old_shape integer -1 when none stood there.
+---@field old_angle integer
+
+---@class torirs.ItemSearchEvent
+---@field query string What the search box holds.
+---@field tradeable_only boolean
+
+---@class torirs.MapAnimEvent
+---@field tile_x integer Absolute tile.
+---@field tile_z integer
+---@field level integer
+---@field spotanim integer
+---@field height integer World units above the ground.
+---@field delay integer Client cycles before it starts.
+---@field cycle integer World cycle it was applied on.
+
+---@class torirs.MenuBuildEvent
+---@field hover_pass boolean
+---@field rows torirs.MenuRow[]
+
+---@class torirs.MenuSelectEvent
+---@field row torirs.MenuRow
+---@field tag integer
+---@field owned boolean
+---@field x integer
+---@field y integer
+
+---@class torirs.PanelActionEvent
+---@field id string
+---@field action 'activate'|'toggle'|'text'|'pick'|'drag'|'scroll'|'key'|'menu'|'unknown'
+---@field value integer
+---@field on boolean
+---@field text string Stable option value for a select action, never its label.
+---@field x integer
+---@field y integer
+---@field generation integer
+---@field serial integer
+---@field sequence integer
+
+---@class torirs.PanelLayoutEvent
+---@field width integer
+---@field height integer
+---@field scale_milli integer
+---@field scale number
+---@field size_class 'compact'|'medium'|'expanded'|'unknown'
+---@field visible boolean
+---@field game_visible boolean
+---@field generation integer
+
+---@class torirs.CoreApi
+---@field log fun(...: any)
+---@field notify fun(text: string)
+---@field screen fun(): integer
+---@field frame_ms fun(): integer
+---@field frame_work_us fun(): integer
+---@field lane fun(): torirs.Lane?
+---@field capability fun(name: string): boolean
+---@field plugin_id fun(): string
+
+---@class torirs.Lane
+---@field game integer
+---@field epoch integer
+---@field revision integer
+
+---@class torirs.ConfigApi
+---@field has fun(key: string): boolean
+---@field get_bool fun(key: string): boolean?
+---@field get_int fun(key: string): integer?
+---@field get_color fun(key: string): integer?
+---@field get_string fun(key: string): string?
+---@field set fun(key: string, value: any): boolean, torirs.ResultName
+---@field [string] boolean|integer|string|function Declared config keys are readable properties.
+
+---@class torirs.WorldApi
+---@field scene_origin fun(): integer?, integer? Current southwest scene corner in absolute tiles, or nil without a world; works on mid-session enable.
+---@field instance_zone fun(level: integer, zone_x: integer, zone_z: integer): integer?, integer?, integer?, integer? The template an instanced scene zone (absolute tiles / 8) was copied from: template tile x, z, level and clockwise rotation; nil on a normal scene, outside it, or for a void zone.
+---@field local_player fun(): torirs.PlayerSnap?
+---@field npc_next fun(cursor?: integer): integer?, torirs.NpcSnap?
+---@field npc_by_slot fun(server_slot: integer): torirs.NpcSnap?
+---@field player_next fun(cursor?: integer): integer?, torirs.PlayerSnap?
+---@field item_next fun(cursor?: integer): integer?, torirs.ItemSnap?
+---@field scenery_next fun(cursor?: integer): integer?, torirs.ScenerySnap?
+---@field loc_anim_next fun(cursor?: integer): integer?, table? The recent LOC_ANIMs, oldest first: { x, z, level, shape, seq_id, cycle } (absolute tile; cycle the client cycle it was applied on -- dedupe by cycle, tile and seq)
+
+---@class torirs.InputApi
+---@field key_held fun(key: torirs.KeyName|integer): boolean
+---@field pointer fun(): integer?, integer?
+---@field hover_tile fun(): integer?, integer?, integer?
+---@field hover_entity fun(): torirs.HoverEntity?
+---@field text_input fun(enabled: boolean)
+---@field chat_focus fun(focused: boolean)
+
+---@class torirs.HoverEntity
+---@field kind integer
+---@field element_id integer
+---@field tile_x integer
+---@field tile_z integer
+---@field level integer
+
+---@class torirs.MenuRowRef
+---@field row? integer A row of this build's payload, 1-based.
+---@field tag? integer One of this plugin's menu.add tags in this build.
+---@field deprioritized? boolean
+
+---@class torirs.MenuApi
+---@field add fun(text: string, action_id: integer): boolean Only during on_menu_build; retain the intended operation, not an unchecked native slot.
+---@field set_order fun(rows: torirs.MenuRowRef[]): boolean, torirs.ResultName The whole menu of this build, bottom row first (Menu.setMenuEntries): each entry {row = i} (1-based into this build's rows) or {tag = t} (this plugin's menu.add tag of this build), deprioritized = true sinks it below the rest. ev.rows is the WHOLE menu as it stands when this handler runs (native rows and every earlier plugin's rows, in the order it left them), so an unlisted row is removed. Applied when this handler returns; plugins run in event_priority order (higher first), each ordering the menu the ones before it left (RuneLite's subscriber priority), and the build is NOT re-sorted. A deprioritized row sinks below the rest once the build is done. Only during on_menu_build; 'invalid' for a bad index/tag or a row listed twice.
+---@field set_text fun(row: integer, text: string): boolean, torirs.ResultName Replace a payload row's drawn text (option, a space, the target with @tag@ colours); it keeps its action. 'budget' past 127 bytes. Only during on_menu_build.
+---@field shown fun(): {x: integer, y: integer, width: integer, height: integer}? The right-click menu's box while it is up (Client.isMenuOpen, Menu.getMenuX/Y/Width/Height), nil otherwise.
+
+---@class torirs.DrawApi
+---@field project fun(fine_x: integer, fine_z: integer, height?: integer): integer?, integer?
+---@field element_height fun(element_id: integer): integer
+---@field hsl_from_rgb fun(rgb: torirs.Colour): integer
+---@field hsl_to_rgb fun(hsl: integer): integer
+
+---@class torirs.AssetsApi
+---@field request fun(name: string): torirs.AssetState
+---@field bytes fun(name: string): string?
+---@field save fun(name: string, data: string): boolean, torirs.ResultName
+---@field release fun(name: string)
+---@field image fun(name: string): torirs.ImageRef?, torirs.AssetState
+---@field image_size fun(image: torirs.ImageRef): integer?, integer?
+---@field image_release fun(image: torirs.ImageRef)
+---@field model fun(name: string): torirs.ModelRef?, torirs.AssetState
+---@field model_release fun(model: torirs.ModelRef)
+---@field screenshot fun(destination: string, name: string): boolean, string
+---@field image_pixels fun(image: torirs.ImageRef): integer[]?
+---@field image_compose fun(name: string, width: integer, height: integer, argb: integer[]): torirs.ImageRef?, torirs.AssetState
+---@field capture_root fun(destination?: string): 'none'|'folder'|'browser', string Where screenshot(destination, ...) captures are kept: a folder (its absolute path, to show) or this browser's storage (the record prefix); 'none' when this run keeps no files.
+---@field capture_list fun(destination?: string): integer?, torirs.ResultName Ticket for every .png below the destination; capture_answer's rest is `<path>\t<mtime s>\t<bytes>` lines (0 where the store cannot say; a browser cannot).
+---@field capture_open fun(destination?: string, path?: string): integer?, torirs.ResultName Ticket: show the folder (desktop) or download them as one .zip (browser); with `path`, that one picture.
+---@field pick_folder fun(start?: string): integer?, torirs.ResultName Ticket: the platform's folder chooser at `start`. Answers ok + the folder, cancelled, or unsupported (a browser, Android).
+---@field capture_answer fun(ticket: integer): 'pending'|'ready'|'invalid', ('ok'|'cancelled'|'unsupported'|'error')?, string? Once: 'ready', the verdict, and the lines after it (or the reason).
+---@field capture_image fun(destination: string?, path: string, max_width: integer, max_height: integer): torirs.ImageRef?, torirs.AssetState A capture fitted in the box, read lazily and cached (LRU of 24). 'pending' is the first answer; ask again when next drawing. Never released by the script.
+
+---@class torirs.SceneApi
+---@field mesh_create fun(): torirs.MeshRef?, torirs.ResultName
+---@field mesh_destroy fun(mesh: torirs.MeshRef)
+---@field mesh_vertex fun(mesh: torirs.MeshRef, x: integer, y: integer, z: integer): boolean, torirs.ResultName
+---@field mesh_face fun(mesh: torirs.MeshRef, a: integer, b: integer, c: integer, hsl: integer, alpha?: integer): boolean, torirs.ResultName
+---@field instance_create fun(): torirs.SceneInstanceRef?, torirs.ResultName
+---@field instance_destroy fun(instance: torirs.SceneInstanceRef)
+---@field instance_model fun(instance: torirs.SceneInstanceRef, model: torirs.ModelRef): boolean, torirs.ResultName
+---@field instance_position fun(instance: torirs.SceneInstanceRef, tile_x: integer, tile_z: integer, level: integer, height?: integer, yaw?: integer): boolean, torirs.ResultName
+---@field instance_active fun(instance: torirs.SceneInstanceRef, active: boolean)
+---@field instance_mesh fun(instance: torirs.SceneInstanceRef, mesh: torirs.MeshRef): boolean, torirs.ResultName
+---@field instance_cache_model fun(instance: torirs.SceneInstanceRef, kind: integer, id: integer): boolean, torirs.ResultName
+---@field instance_recolor fun(instance: torirs.SceneInstanceRef, from_hsl: integer, to_hsl: integer): boolean, torirs.ResultName
+---@field instance_clear_recolors fun(instance: torirs.SceneInstanceRef)
+---@field instance_animation fun(instance: torirs.SceneInstanceRef, sequence_id: integer, loop: boolean): boolean, torirs.ResultName
+---@field instance_light fun(instance: torirs.SceneInstanceRef, ambient: integer, contrast: integer): boolean, torirs.ResultName
+---@field instance_ready fun(instance: torirs.SceneInstanceRef): boolean
+---@field instance_place fun(instance: torirs.SceneInstanceRef, fine_x: integer, fine_z: integer, level: integer, height?: integer, yaw?: integer): boolean, torirs.ResultName instance_position at a sub-tile point: ABSOLUTE fine units (tile*128 + 0..127; 64 = the tile's centre, where instance_position stands it). RuneLite's RuneLiteObject.setLocation(LocalPoint). 'invalid' for a negative coordinate, a level outside 0..3 or a yaw outside 0..2047.
+---@field instance_element fun(instance: torirs.SceneInstanceRef): integer? The scene element it is drawn as (draw.world_hull / draw.element_height take it); nil while it is not drawn (model loading, off the scene, never placed). An inactive instance keeps its element.
+---@field instance_hit fun(instance: torirs.SceneInstanceRef): boolean The pointer is on its MODEL in the frame's per-triangle pick (the one the minimenu is built from; the instance is never a menu row itself): RuneLite's getClickbox(...).contains(mouse). false while inactive, not drawn, or the pointer is off the viewport.
+
+---@class torirs.PanelApi
+---@field request fun(description: torirs.PanelDescription): boolean, torirs.ResultName
+---@field invalidate fun()
+---@field attention fun(wanted: boolean)
+---@field show fun() Open this plugin's registered page in the side panel at the next frame start (ClientToolbar.openPanel); a page already up stays up.
+---@field set_text fun(id: string, text: string): boolean, torirs.ResultName
+--- The row's NAME, not its value. key_value, toggle, select and action_row are
+--- built from a label and carry their value in a second string, so set_text
+--- cannot restate one -- on those four it is the reading, the chosen entry or
+--- the summary. A kind whose single string already travels as `text` refuses
+--- this rather than taking a second spelling for it.
+---@field set_label fun(id: string, label: string): boolean, torirs.ResultName
+---@field set_value fun(id: string, value: integer|boolean): boolean, torirs.ResultName
+---@field set_height fun(id: string, preferred_height: integer): boolean, torirs.ResultName A custom well's height: 0 the default, under 48 raised to 48, -1 collapses it (hidden, no room; a later height shows it again).
+---@field set_options fun(id: string, value: string, options: torirs.SelectOption[]): boolean, torirs.ResultName
+---@field redraw fun(id: string)
+--- Mint one row a new identity, so a click authored against the picture it
+--- used to show is refused. For a row whose INPUT identity changed while the
+--- page's row sequence did not -- a custom well whose y-to-item mapping moved.
+--- Changing only a caption or a value is set_text/set_value, not this.
+---@field reidentify fun(id: string): boolean, torirs.ResultName
+--- The reader's place, in logical pixels of page scrolled past the top.
+--- -1 when no page of this plugin's is up, which is NOT 0 -- the top of one
+--- that is. The host carries the place across a rebuild of the same page by
+--- itself; these are for MOVING it.
+---@field scroll fun(): integer
+---@field scroll_to fun(scroll: integer): boolean, torirs.ResultName
+
+---@class torirs.CacheApi
+---@field varbit fun(id: integer): integer
+---@field varp fun(id: integer): integer
+---@field component_rect fun(component_id: integer): torirs.Rect?
+---@field invoke fun(component_id: integer, operation: integer): boolean
+---@field named_id fun(kind: string, name: string): integer?
+---@field varc_int fun(id: integer): integer A client varc int (getVarcIntValue); -1 when never set, the client's own Varcs answer.
+---@field varc_str fun(id: integer): string? A client varc string (getVarcStrValue); "" when never set, nil for an id outside 0..32767.
+---@field set_varc_int fun(id: integer, value: integer): boolean, torirs.ResultName The store a script's own write lands in; 'invalid' outside 0..32767, 'unsupported' in a draw callback.
+---@field set_varc_str fun(id: integer, value: string): boolean, torirs.ResultName
+---@field enum_def fun(id: integer): torirs.EnumDef?, torirs.AssetState getEnum. nil, 'pending' while the record loads (this call queued it: ask again); nil, 'missing' when the load ran and there is no such enum.
+---@field npc_def fun(id: integer): torirs.NpcDef?, torirs.AssetState getNpcDefinition; 'pending' / 'missing' as enum_def.
+---@field loc_def fun(id: integer): torirs.LocDef?, torirs.AssetState getObjectDefinition; 'pending' / 'missing' as enum_def.
+---@field sprite_image fun(id: integer, frame?: integer): torirs.ImageRef?, torirs.AssetState SpriteManager.getSprite: frame (default 0) of a cache sprite as this plugin's image; 'pending' while it loads (ask again), 'missing' for no such sprite/frame. Re-copies on every call: keep the ref.
+---@field set_varbit fun(id: integer, value: integer): boolean, torirs.ResultName Client.setVarbit: a CLIENT-SIDE write, as a clientscript's own (the base varp's local copy and its transmit listeners), never a packet; the server's next VARP replaces it. 'invalid' for an unknown varbit, 'unsupported' in a draw callback.
+---@field seq_def fun(id: integer): {id: integer, frame_count: integer, frame_lengths: integer[], duration: integer, frame_step: integer, skeletal: boolean}?, torirs.AssetState Client.loadAnimation: frame lengths in client cycles, duration their sum, frame_step -1 for none; 'pending' while the seq loads (queued), 'missing' when the cache has none.
+
+---@class torirs.EnumDef
+---@field id integer
+---@field key_type string The cache's key type character ('i', 'o', ...), "" when the record states none.
+---@field value_type string 's' or 'i': the client keeps only whether the values are strings, so an obj-valued enum reads 'i'.
+---@field value_is_string boolean
+---@field default integer|string The default value (string when value_is_string).
+---@field keys integer[] In the cache's order.
+---@field values (integer|string)[] values[i] belongs to keys[i].
+
+---@class torirs.NpcDef
+---@field id integer
+---@field name string
+---@field actions (string|false)[] Five slots; false for an empty one (RuneLite's null).
+---@field size integer
+---@field combat_level integer
+---@field transform_varbit integer
+---@field transform_varp integer
+---@field impostor integer The multinpc child the client's varps select now (getTransformedComposition), -1 for none.
+---@field transforms integer[]
+---@field models integer[]
+---@field recolor_from integer[]
+---@field recolor_to integer[]
+
+---@class torirs.LocDef
+---@field id integer
+---@field name string
+---@field actions (string|false)[] Five slots; false for an empty one.
+---@field size_x integer
+---@field size_z integer
+---@field transform_varbit integer
+---@field transform_varp integer
+---@field impostor integer The multiloc child the client's varps select now (getImpostor), -1 for none.
+---@field map_scene integer
+---@field map_icon integer
+---@field transforms integer[]
+
+---@class torirs.ClientApi
+---@field display_get fun(setting: integer): integer?, integer?, integer?
+---@field display_set fun(setting: integer, value: integer): boolean, torirs.ResultName
+---@field display table<string, integer> TORIRS_DISPLAY_* setting numbers for display_get/display_set, by lower-case name (renderer_active, render_width, ...).
+---@field renderer_label table<integer, string> What each renderer is called, keyed by the display_get(display.renderer_active) value (0 = Software).
+---@field feature_next fun(cursor?: integer): integer?, torirs.Feature?
+---@field feature_get fun(key: string): integer?
+---@field feature_set fun(key: string, value: integer): boolean, torirs.ResultName
+---@field world_cycle fun(): integer
+---@field datestamp fun(): string?
+---@field setting_color fun(varp_id: integer, fallback?: integer): integer
+---@field memory_bytes fun(): integer? The process's memory footprint; nil when it was not measured.
+---@field disable_self fun(reason: string)
+---@field open_url fun(url: string): boolean, torirs.ResultName LinkBrowser.browse: an http(s) url (<= 500 printable bytes, else 'invalid') to the player's browser (desktop browser, the browser lane's window.open, an Android intent) at the frame's end; 'unsupported' on a headless/replay lane or in a draw callback, 'conflict' while one is already waiting this frame.
+---@field worldmap_jump fun(tile_x: integer, tile_z: integer, level?: integer): boolean, torirs.ResultName WorldMap.setWorldMapPositionTarget: glide the open world map to an absolute tile; 'unsupported' while the map is closed, 'not_found' when the area shown does not cover it.
+---@field monitor_arm fun(on: boolean): boolean, torirs.ResultName Arm (on page shown) or disarm (on hidden) the client monitor: arming swaps in the measuring versions of the figures with no free source; 'unsupported' in a build without the monitor.
+---@field monitor fun(): torirs.ClientMonitor One sample of the client. Only while armed.
+---@field frame_history fun(capacity?: integer): integer[], integer[] The newest `capacity` (default 240, 1..1024) complete frames, oldest first: work and interval in microseconds. Only while armed.
+---@field telemetry fun(): torirs.Telemetry The client's telemetry: the master, its own estimated cost since the previous reading, and every source.
+---@field telemetry_set fun(source: integer, on: boolean): boolean, torirs.ResultName The telemetry master (source -1) or one source (its index in telemetry().sources, 0-based) on or off; 'unsupported' in a build without telemetry.
+
+---@class torirs.Telemetry The client's telemetry (ToriRS_Telemetry, src/telemetry/telemetry.h). Rates are since the host's previous reading; times are the module's own estimate.
+---@field compiled boolean
+---@field on boolean
+---@field rated boolean
+---@field sample_serial integer
+---@field us_per_frame number
+---@field hooks_per_frame number
+---@field events_per_min number
+---@field bytes_per_min number
+---@field upload_bytes_per_min number
+---@field cost string
+---@field heaviest string
+---@field sources { name: string, on: boolean, us_per_frame: number, hooks_per_frame: number, events_per_min: number }[]
+
+---@class torirs.ClientMonitor One sample of the client (ToriRS_ClientMonitor). A *_state is a ToriRS_MonitorFigure: 0 absent (no such row here), 1 known, 2 n/a on this renderer, 3 n/a in this browser, 4 n/a on this platform, 5 not yet (a rate's first sample).
+---@field sample_serial integer
+---@field fps integer
+---@field budget_us integer
+---@field frames integer
+---@field work_mean_us integer
+---@field work_p99_us integer
+---@field work_max_us integer
+---@field interval_mean_us integer
+---@field renderer integer
+---@field context integer 0 none (software), 1 live, 2 lost, 3 fell back to software
+---@field gpu_state integer
+---@field gpu string
+---@field gpu_version string
+---@field gpu_bytes_state integer
+---@field gpu_bytes integer
+---@field busy_state integer
+---@field busy_permille integer
+---@field cpu_state integer
+---@field cpu_permille integer
+---@field heap_in_use_bytes integer
+---@field heap_size_state integer
+---@field heap_size_bytes integer
+---@field groups {name: string, live_bytes: integer}[]
+---@field process_state integer
+---@field process_bytes integer
+---@field js_heap_state integer
+---@field js_heap_bytes integer
+---@field net_state integer
+---@field net_in_bytes_per_s integer
+---@field net_out_bytes_per_s integer
+---@field audio_state integer
+---@field audio_voices integer
+---@field audio_dropped_frames integer
+---@field audio_stolen_voices integer
+---@field worker_state integer 0 no worker on this device, 1 not started, 2 starting, 3 running, 4 lost
+---@field worker_stale boolean The figures are the last a since-lost worker gave
+---@field worker_jobs_state integer
+---@field worker_jobs integer
+---@field worker_busy_state integer
+---@field worker_busy_permille integer
+---@field worker_cpu_state integer
+---@field worker_cpu_permille integer
+---@field worker_heap_state integer
+---@field worker_heap_in_use_bytes integer
+---@field worker_heap_size_state integer
+---@field worker_heap_size_bytes integer
+---@field worker_store_state integer
+---@field worker_store_reads_per_s integer
+---@field worker_store_misses integer
+---@field worker_tasks_state integer
+---@field worker_opens_thread integer
+---@field worker_opens_inline integer
+---@field worker_restarts integer
+---@field worker_lost integer
+---@field worker_decode_state integer
+---@field worker_decode_sent integer
+---@field worker_decode_answered integer
+
+---@class torirs.Feature
+---@field key string
+---@field label string
+---@field section string
+---@field kind integer
+---@field value integer
+---@field min integer
+---@field max integer
+---@field choices string
+---@field values integer[] Numeric value corresponding to each choice label.
+---@field value_count integer
+---@field is_default boolean True when the current value comes from the revision default.
+
+---@class torirs.Skill
+---@field index integer
+---@field name string
+---@field current_level integer
+---@field base_level integer
+---@field xp integer
+---@field level_xp integer
+---@field next_level_xp integer
+---@field stated boolean True when the server has stated this skill, so every number above is a reading. api.game.skill returns nil while a skill has no reading, so a snapshot you hold is stated.
+
+---@class torirs.ItemInfo
+---@field obj_id integer
+---@field name string
+---@field cost integer
+---@field stackable boolean
+---@field cert_link integer
+---@field wearpos integer
+---@field wearpos2 integer
+---@field wearpos3 integer
+---@field has_bonuses boolean
+---@field bonuses integer[]
+---@field attack_rate integer
+---@field ranged_strength integer
+
+---@class torirs.Highlight
+---@field kind integer
+---@field element_id integer
+---@field tile_x integer
+---@field tile_z integer
+---@field level integer
+---@field size_x integer
+---@field size_z integer
+---@field rgb integer
+---@field opacity integer
+---@field outline_width integer
+---@field flags integer
+---@field name string
+---@field fine_x integer
+---@field fine_z integer
+---@field overhead_height integer
+
+---@class torirs.LootSource
+---@field id integer
+---@field name string
+---@field row_count integer
+---@field kill_count integer
+
+---@class torirs.LootRow
+---@field obj_id integer
+---@field quantity integer
+---@field value integer
+
+---@class torirs.GameApi
+---@field skill fun(index: integer): torirs.Skill?
+---@field run_energy fun(): integer
+---@field inventory_size fun(inventory: integer): integer
+---@field inventory_slot fun(inventory: integer, slot: integer): integer?, integer?
+---@field item_info fun(obj_id: integer): torirs.ItemInfo?
+---@field item_image fun(obj_id: integer, count?: integer, style?: integer): torirs.ImageRef?, torirs.AssetState
+---@field highlight_next fun(cursor?: integer): integer?, torirs.Highlight?
+---@field loot_source_next fun(cursor?: integer): integer?, torirs.LootSource?
+---@field loot_row_next fun(source_id: integer, cursor?: integer): integer?, torirs.LootRow?
+---@field entity_part fun(kind: integer, a: integer, b: integer, c: integer, d: integer): string?
+---@field entity_look fun(part: string, look: table): boolean, torirs.ResultName
+---@field entity_ops fun(part: string, mode: integer, operations: string[], action_id?: integer): boolean, torirs.ResultName
+---@field loot_revision fun(): integer
+---@field loot_source_clear fun(source_id: integer): boolean
+---@field chat_add fun(type: integer, sender: string?, text: string): boolean, torirs.ResultName A chatbox line on THIS client only (addChatMessage): never a packet, raises no on_chat_message. type is the wire chat type 0..127 (RuneLite ChatMessageType value); 'unsupported' in a draw callback.
+---@field hint_arrow_tile fun(tile_x: integer, tile_z: integer, level?: integer): boolean, torirs.ResultName The HINT_ARROW packet's own arrow, over the tile's centre on the player's plane (the client's arrow has no level). Replaces the server's, as setHintArrow does.
+---@field hint_arrow_npc fun(server_slot: integer): boolean, torirs.ResultName 'not_found' when no live npc holds the slot.
+---@field hint_arrow_clear fun(): boolean, torirs.ResultName
+---@field hint_arrow fun(): torirs.HintArrow? nil when no arrow is up.
+---@field sound fun(sound_id: integer, loops?: integer, delay?: integer): boolean, torirs.ResultName playSoundEffect: the SYNTH_SOUND queue, loops default 1 (once), delay in client ticks.
+---@field weight fun(): integer kg, as UPDATE_RUNWEIGHT stated (getWeight).
+---@field world_types fun(): integer The WORLDFLAGS mask (getWorldType's mask; bit 0 members).
+---@field tick fun(): integer Server ticks executed (getTickCount).
+---@field container_size fun(container_id: integer): integer getItemContainer(id) for ANY container, by the id on_inventory_changed reports (93 backpack, 516 a shop, 659 group storage, ...); 0 when the client holds no such container.
+---@field container_slot fun(container_id: integer, slot: integer): integer?, integer? One slot of that container: obj id (-1 empty) and count; nil when it is not held or the slot is outside it.
+---@field world_entity_next fun(cursor?: integer): integer?, torirs.WorldEntity? WorldView.worldEntities(): the live sailing boats, iterator of npc_next. Anything aboard is addressed in the entity's own staging rectangle (base_x/base_z, size_x/size_z).
+---@field world_entity_to_main fun(id: integer, deck_fine_x: integer, deck_fine_z: integer): integer?, integer? WorldEntity.transformToMainWorld: a point of the entity's own world (fine units from its staging base) to ABSOLUTE root fine units, through the hull's live position and yaw; nil when the entity is gone.
+---@field world_entity_loc_next fun(id: integer, cursor?: integer): integer?, torirs.ScenerySnap? The locs of the entity's OWN world (deck and hull pieces; WorldEntity.getWorldView().getScene()), scenery_next's iterator and shape: tiles ABSOLUTE in its staging rectangle (minus base_x/base_z = the deck tile world_entity_to_main carries), level its own plane, element_id the drawn model. nil at the end or for an entity that is not live.
+
+---@class torirs.WorldEntity
+---@field id integer Wire id = its world view id (never 0).
+---@field parent_view integer 0 = the root scene.
+---@field config_id integer WorldEntityConfig id.
+---@field fine_x integer Where the hull is now, ABSOLUTE fine units (tile*128).
+---@field fine_z integer
+---@field angle integer Yaw 0..2047.
+---@field level integer The level it floats on in its parent.
+---@field deck_level integer The plane of its own world the deck is authored at.
+---@field base_x integer Its own world's staging rectangle, absolute tiles (0,0 before it is built).
+---@field base_z integer
+---@field size_x integer
+---@field size_z integer
+
+---@class torirs.HintArrow
+---@field kind 'npc'|'tile'|'player'
+---@field tile_x? integer Absolute, for a tile arrow.
+---@field tile_z? integer
+---@field npc_slot integer Server slot for an npc arrow, -1 otherwise.
+---@field player_pid integer Pid for a player arrow, -1 otherwise.
+
+---@class torirs.Graphics
+---@field rect fun(x: integer, y: integer, width: integer, height: integer, rgb: torirs.Colour, alpha?: integer)
+---@field line fun(x0: integer, y0: integer, x1: integer, y1: integer, rgb: torirs.Colour, alpha?: integer)
+---@field text fun(x: integer, y: integer, text: string, rgb?: torirs.Colour)
+---@field image fun(image: torirs.ImageRef, x: integer, y: integer, alpha?: integer)
+---@field world_tile fun(tile_x: integer, tile_z: integer, level: integer, fill_rgb: torirs.Colour, outline_rgb?: torirs.Colour, alpha?: integer, outline_width?: integer): boolean, torirs.ResultName the wash is `alpha` and the border `outline_width` (default 2, 0 draws no border at all)
+---@field world_hull fun(element_id: integer, rgb: torirs.Colour, alpha?: integer, shape?: 'bounds'|'mesh'|integer): boolean, torirs.ResultName
+---@field image_clip fun(image: torirs.ImageRef, x: integer, y: integer, clip: torirs.Rect, alpha?: integer)
+---@field context fun(): torirs.DrawContext?
+---@field polygon fun(points: number[], fill_rgb: torirs.Colour, fill_alpha: integer, outline_rgb?: torirs.Colour, outline_width?: integer): boolean, torirs.ResultName `points` = {x1, y1, x2, y2, ...} callback pixels, 1..256 points, floats truncated like Java's (int); even-odd fill (java.awt.Polygon's) when fill_alpha > 0; a border only when outline_rgb is given (width default 1, 0 draws none); 'budget' when the frame's allotment is spent.
+---@field text_width fun(text: string): integer? Pixel width in the font `text` draws with; nil while that font is not resident. `text` draws CENTRED on x, so a left-aligned layout adds half of this -- except in a panel well's draw (on_ui_draw), where it STARTS at x on every presenter.
+---@field text_height fun(): integer? That font's line height; nil while it is not resident.
+---@field project fun(fine_x: integer, fine_z: integer, height?: integer): integer?, integer? api.draw.project, in this callback's coordinates.
+---@field minimap_project fun(fine_x: integer, fine_z: integer): integer?, integer? Scene-local fine point on the minimap as drawn this frame (rotation, 4 px/tile, around the local player); nil when the map is not drawn, or past the dot ring, or outside the map box -- where the client draws no dot either.
+---@field minimap_bounds fun(): torirs.MinimapBounds? The drawn minimap; nil when it is not drawn.
+---@field worldmap_project fun(tile_x: integer, tile_z: integer, level: integer): integer?, integer? Absolute tile's CENTRE on the open world map; nil when the map is closed or its area does not cover the tile. A covered tile scrolled out of view still answers: clip to worldmap_bounds.
+---@field worldmap_bounds fun(): torirs.Rect? The open world map's view rectangle; nil when it is closed.
+
+---@class torirs.MinimapBounds
+---@field x integer The map box: the scissor every minimap dot is drawn inside.
+---@field y integer
+---@field width integer
+---@field height integer
+---@field w integer
+---@field h integer
+---@field cx integer The local player's pixel (the box centre).
+---@field cy integer
+---@field radius integer The dot ring: nothing past it from (cx, cy) is drawn as a dot.
+
+---@class torirs.PanelBuilder
+---@field heading fun(text: string)
+---@field paragraph fun(text: string)
+---@field toggle fun(id: string, label: string, value: boolean)
+---@field select fun(id: string, label: string, value: string, options: torirs.SelectOption[])
+---@field button fun(id: string, label: string, enabled?: boolean)
+---@field custom fun(id: string, preferred_height?: integer) Low-level bitmap surface; do not use for ordinary text, lists, stats, or settings.
+---@field label fun(id: string, text: string)
+---@field key_value fun(id: string, label: string, value: string)
+---@field action_row fun(id: string, label: string, summary?: string) Full-width native navigation row; activation reports `action == 'activate'`.
+---@field node fun(node: torirs.PanelNode): boolean, torirs.ResultName
+
+---@class torirs.PanelNode
+---@field kind integer
+---@field id string
+---@field label? string
+---@field text? string
+---@field value? integer
+---@field preferred_height? integer
+---@field options? torirs.SelectOption[]
+
+---@class torirs.DrawContext
+---@field bounds torirs.Rect
+---@field clip torirs.Rect
+
+---@class torirs.SelectOption
+---@field value string Stable value delivered in an action.
+---@field label string Presentation only; duplicates and '|' are legal.
+---@field enabled? boolean
+---@field detail? string Accessible explanatory text.
+
+---@class torirs.PanelDescription
+---@field icon_asset? string
+---@field preferred_width? integer
+
+---@class torirs.ConfigItem
+---@field key string
+---@field type? 'bool'|'int'|'color'|'colour'|'string'|'enum'|'text'
+---@field label? string
+---@field default? boolean|integer|string
+---@field min? integer
+---@field max? integer
+---@field choices? string
+---@field rows? integer
+
+---@class torirs.WidgetActionRef
+
+---@class torirs.WidgetAction
+---@field label string Current native action label.
+---@field ref torirs.WidgetActionRef Checked retained action.
+
+---@class torirs.Widget
+---@field visible fun(self:torirs.Widget):boolean?
+---@field actions fun(self:torirs.Widget):torirs.WidgetAction[]?
+---@field create_text fun(self:torirs.Widget,key:string):torirs.Widget? Creates or returns this owner's child.
+---@field set_text fun(self:torirs.Widget,text:string):boolean,string Owned text only.
+---@field set_text_color fun(self:torirs.Widget,color:torirs.Colour):boolean,string Owned text only.
+---@field set_text_outline fun(self:torirs.Widget,outline:boolean):boolean,string Native or owned text; false resumes native shadow style.
+---@field set_text_align fun(self:torirs.Widget,horizontal:integer,vertical:integer):boolean,string 0=start, 1=center, 2=end; owned text only.
+---@field create_image fun(self:torirs.Widget,key:string):torirs.Widget? Creates or returns this owner's keyed image child.
+---@field set_image fun(self:torirs.Widget,image:integer,width:integer,height:integer):boolean,string Owned image controls take one of this plugin's live images and a size; a native sprite, graphic or compass with size 0,0 takes the image as a retained re-skin while it shows a graphic of its own (size stays the widget's; non-zero is invalid_argument).
+---@field set_mask fun(self:torirs.Widget,image:integer?):boolean,string Native minimap, compass or sprite only: retained clip where the image is transparent; nil removes the native mask.
+---@field set_opacity fun(self:torirs.Widget,opacity:integer):boolean,string 255 opaque, 0 invisible. On a NATIVE widget a retained edit (reset/teardown restores the game's; the game writing its transparency drops it).
+---@field set_anchor fun(self:torirs.Widget,target:torirs.Widget?,relation:"native"|"over"|"behind"|"replace"):boolean,string Retained depth relation to another widget: drawn and hit directly over it, behind it, or in its place (replace inherits the target's native visibility both ways). "native" with a nil target clears this owner's relation; self, ancestor/descendant pairs and cycles are invalid_argument.
+---@field set_on_op fun(self:torirs.Widget,op:integer,label:string?,callback:fun(widget:torirs.Widget,event:torirs.WidgetOperationEvent)?):boolean,string Owned controls only. Arms menu operation `op` (1..10, numbered as the cache numbers a component's; 1 is the left-click default and the rows read down the menu in op order) with this label, delivered through the native hit test and retained-menu checks. One callback answers for every row of a control and the event carries which was chosen; replacing it retires earlier menu rows. A nil callback clears that one operation and leaves the others armed.
+---@field remove fun(self:torirs.Widget):boolean,string Removes only this owner's widget.
+---@field position fun(self:torirs.Widget):torirs.Rect? Native-parent-local, unscrolled geometry.
+---@field bounds fun(self:torirs.Widget):torirs.Rect? Drawn canvas geometry, including scroll/drag.
+---@field state fun(self:torirs.Widget):torirs.WidgetState? Everything a follower needs in one read; the host also raises 'state_changed' on a watch when any of it moves.
+---@field children fun(self:torirs.Widget):torirs.Widget[]?
+---@field parent fun(self:torirs.Widget):torirs.Widget? Native parent; not a presentation reparent.
+---@field set_projection_height fun(self:torirs.Widget,height:integer):boolean,string World-unit lift for an anchored overlay layer; camera projection stays native.
+---@field text fun(self:torirs.Widget):string? Current native text input.
+---@field set_position fun(self:torirs.Widget,x:integer,y:integer):boolean,string
+---@field move_after fun(self:torirs.Widget,sibling:torirs.Widget):boolean,string Owned controls only: move this control to directly after `sibling` among their shared parent's children, its place in the draw order.
+---@field set_canvas_position fun(self:torirs.Widget,x:integer,y:integer):boolean,string Owned controls only: the box at canvas x,y under whatever parent the control was created in; the parent decides draw order, this decides screen position. Retained until set_position.
+---@field set_size fun(self:torirs.Widget,width:integer,height:integer):boolean,string
+---@field set_hidden fun(self:torirs.Widget,hidden:boolean):boolean,string Presentation only; native hiding remains authoritative. Reset/disable reveals current native state or another owner's edit.
+---@field revalidate fun(self:torirs.Widget):boolean,string
+---@field reset fun(self:torirs.Widget):boolean,string Releases only this plugin's edits.
+---@field detail fun(self:torirs.Widget):torirs.WidgetDetail? RuneLite's Widget getters in one read; nil for a widget that is gone.
+---@field dynamic_children fun(self:torirs.Widget):torirs.Widget[]? cc_create children in child-index order (getDynamicChildren); {} for none, nil when gone.
+---@field static_children fun(self:torirs.Widget):torirs.Widget[]? The interface's own components under this one (getStaticChildren).
+---@field nested_children fun(self:torirs.Widget):torirs.Widget[]? Roots of interfaces mounted in this component (getNestedChildren).
+---@field set_native_text fun(self:torirs.Widget,text:string):boolean,string Retained edit of a NATIVE text widget's string (setText), owner-scoped like set_hidden; reset/teardown shows the game's text again, and the game writing a new string drops it (restate it, as RuneLite plugins do). <= 4096 bytes. Owned or non-text: native_blocked.
+---@field set_native_text_color fun(self:torirs.Widget,color:torirs.Colour):boolean,string Retained edit of a NATIVE text widget's base colour (setTextColor); a cache hover/active colour still wins while it applies.
+---@field create_item fun(self:torirs.Widget,key:string):torirs.Widget? Owned item control (createChild GRAPHIC + setItemId), keyed and idempotent like create_image (shares its keys).
+---@field set_item fun(self:torirs.Widget,obj:integer,quantity:integer?,quantity_mode:integer?):boolean,string An owned item control's obj (-1 clears) and stack (default 1); on a NATIVE item cell (graphic/objbox, e.g. a bank slot) a retained re-lay every reader sees, until reset/teardown restores the game's or the game writes the cell (which drops it). quantity_mode = RuneLite's ItemQuantityMode (0 never, 1 always, 2 stackable; -1/absent the cell's own rule), carried with the re-lay; outside -1..2 raises. 'pending' while the obj's model loads; the icon then appears by itself. Other native widgets: native_blocked.
+---@field create_rect fun(self:torirs.Widget,key:string):torirs.Widget? Owned RECTANGLE control, keyed like create_image (shares its keys).
+---@field set_rect fun(self:torirs.Widget,rgb:integer,filled:boolean?):boolean,string An owned rectangle's colour and fill (an outline is 1 px); opacity is set_opacity.
+---@field create_model fun(self:torirs.Widget,key:string):torirs.Widget? Owned MODEL control, keyed like create_image; draws nothing until set_model.
+---@field set_model fun(self:torirs.Widget,kind:'none'|'npc'|'obj'|'model'|'player',id:integer?):boolean,string What an owned model shows: an npc's chathead (npc id), an obj's model, a cache model, or the local player's chathead (no id). 'pending' while it loads; it then binds by itself.
+---@field set_model_pose fun(self:torirs.Widget,x_angle:integer,y_angle:integer,z_angle:integer,zoom:integer?):boolean,string An owned model's camera: RuneLite's rotationX/Y/Z (2048ths of a turn) and modelZoom (0 keeps it).
+---@field set_model_anim fun(self:torirs.Widget,sequence:integer):boolean,string The sequence an owned model plays (-1 none).
+---@field set_native_hidden fun(self:torirs.Widget,hidden:boolean):boolean,string A NATIVE widget's own hide, written through (RuneLite's setHidden on a game widget: false shows a node the game hid); reset/teardown restores the game's, the game's own hide write drops it. Owned controls: native_blocked.
+---@field set_scroll_size fun(self:torirs.Widget,width:integer,height:integer):boolean,string A NATIVE layer's scroll size (setScrollWidth/Height); a plain write the game's next one replaces. Other widgets: native_blocked.
+---@field set_sprite fun(self:torirs.Widget,sprite:integer):boolean,string A cache sprite: an owned image control's art at its size, or a retained re-skin of a native sprite/graphic (reset drops it). 'unavailable' for a sprite the cache lacks.
+---@field listener fun(self:torirs.Widget,name:string):(integer|string)[]? A native CS2 listener as RuneLite's Object[] {script_id, args...}; name "onInvTransmit"|"onKey"|"onOp"|"onTimer"|"onVarTransmit"|"onClick"|"onLoad"|... (unknown names raise). nil when none is armed; always nil for onLoad.
+
+---@class torirs.WidgetDetail
+---@field id integer RuneLite's id: a dynamic child answers its parent's component id.
+---@field index integer Dynamic child index, -1 for a static component.
+---@field type integer WidgetType (0 layer, 2 inventory, 3 rectangle, 4 text, 5 graphic, 6 model, 7 text inventory, 9 line); -1 for a client-built node.
+---@field content_type integer The cache clientcode.
+---@field item_id integer -1 when none.
+---@field item_quantity integer
+---@field sprite_id integer Cache sprite shown, -1 for none, an obj icon, or non-cache art.
+---@field model_id integer
+---@field model_type integer WidgetModelType: 0 none, 1 model, 2 npc chathead, 3 local player chathead, 4 item.
+---@field animation_id integer
+---@field text string The widget's OWN text (a set_native_text edit is not answered here).
+---@field text_color integer
+---@field font_id integer Cache font, -1 for a client chrome font.
+---@field name string The op base (getName).
+---@field actions string[] getActions(): op labels, "" for an empty slot below the last one.
+---@field hidden boolean isHidden: this widget or an ancestor does not show.
+---@field self_hidden boolean
+---@field x integer Drawn canvas box.
+---@field y integer
+---@field width integer
+---@field height integer
+---@field original_x integer Authored position/size inputs (getOriginalX...).
+---@field original_y integer
+---@field original_width integer
+---@field original_height integer
+---@field relative_x integer Laid-out position within the parent.
+---@field relative_y integer
+---@field scroll_x integer
+---@field scroll_y integer
+---@field scroll_width integer
+---@field scroll_height integer
+---@field opacity integer Transparency, 0 opaque .. 255 invisible (RuneLite's).
+---@field parent_id integer getParentId, -1 at the top.
+
+---@class torirs.WidgetState
+---@field x integer Drawn canvas geometry.
+---@field y integer
+---@field width integer
+---@field height integer
+---@field local_x integer Native-parent-local, unscrolled geometry.
+---@field local_y integer
+---@field local_width integer
+---@field local_height integer
+---@field presented boolean Paints this frame; the same answer as :visible().
+---@field own_hidden boolean The node's own hide bit: a CS2 if_sethide or a dat1 IF_SETTAB.
+---@field native_hidden boolean The engine's native suppression, not the script's.
+---@field input_present boolean Reachable by the native hit test as the lane left it; a plugin's own hiding is not folded in.
+---@field graphic_token integer Change token for a node that carries art, 0 for one that does not. Never an identity.
+---@field paints_own_art boolean This node or something below it paints a PICTURE this frame -- what a REPLACE of it would consume. Text does not count. Zero graphic_token does not answer this: a button's art is on a child.
+---@field text_hash integer FNV-1a 64 of a text node's string, 0 for a non-text node.
+---@field facets integer What the LANE says about this widget, as a mask of api.widgets.facet values. 0 is 'no', never 'unknown'.
+---@field facet torirs.WidgetFacets The same bits already unpacked.
+---@field incarnation integer The reference's incarnation.
+
+--- What the lane says about a widget, as opposed to what the tree says about the node.
+--- A bit is set only for a widget the facet is about -- `selected` is meaningless on the
+--- compass -- and a facet this revision cannot derive reads false.
+---@class torirs.WidgetFacets
+---@field given boolean A sidebar tab the lane has given the player. Clear means the icon must not be drawn: the click would open nothing.
+---@field selected boolean The sidebar tab currently showing.
+---@field flashing boolean The sidebar tab the game flagged to flash. The flag, not the blink -- the half-second gap is the frame's to draw.
+---@field drawn boolean The minimap or compass surface is permitted to paint. Not `presented`, which is whether this node draws.
+---@field oriented boolean The compass rose is live, so north is readable. Reported on the minimap too: one MINIMAP_TOGGLE mode governs both.
+---@field walkable boolean A click on the minimap walks. Clear in the modes that draw the map and refuse the step.
+---@field active boolean This orb's toggle is on: run is on, or the special attack is armed.
+---@field hidden_by_cutscene boolean A cutscene has folded the gameplay HUD away. Set on every watched widget -- a plugin's own decoration goes with it.
+
+--- The mask constants behind torirs.WidgetState.facets, for code that tests `facets`
+--- directly rather than reading the unpacked `facet` table.
+---@class torirs.WidgetFacetBits
+---@field given integer
+---@field selected integer
+---@field flashing integer
+---@field drawn integer
+---@field oriented integer
+---@field walkable integer
+---@field active integer
+---@field hidden_by_cutscene integer
+
+---@class torirs.WidgetBindingEvent
+---@field kind 'bound'|'unbound'|'tree_changed'|'state_changed'
+---@field role string
+---@field native_revision integer
+
+---@class torirs.WidgetOperationEvent
+---@field kind 'operation'
+---@field operation integer Always 1 for an owned control's single operation.
+---@field native_revision integer The registration that produced this operation.
+
+---@class torirs.WidgetsApi
+---@field invoke fun(action:torirs.WidgetActionRef):boolean, string? Rechecks current native visibility, masks and widget identity.
+---@field watch fun(role:string,callback:fun(widget:torirs.Widget,event:torirs.WidgetBindingEvent)?):boolean,string Follows native binding identity; nil removes this subscription.
+---@field watch_state fun(role:string,callback:fun(widget:torirs.Widget,event:torirs.WidgetBindingEvent)?):boolean,string As watch, and also raises 'state_changed' once per fence in which the bound widget's native state moved (read it with widget:state()); a plain watch never does.
+---@field find fun(role:string):torirs.Widget?
+---@field find_all fun(role:string):(torirs.Widget|false)[]? All current matches in the role's own numbering: t[m+1] is member m, false where this frame has no member m; count is one past the highest present. Skip false entries when iterating. ground_item_labels is unavailable without the native CS2 overlay adapter.
+---@field watch_tree fun(callback:fun(widget:torirs.Widget?,event:torirs.WidgetBindingEvent)?):boolean,string Initial and topology-change publication notifications; nil unregisters. The callback receives nil widget and queries current references.
+---@field get fun(component_id:integer):torirs.Widget? Revision-specific lookup.
+---@field facet torirs.WidgetFacetBits The mask constants behind torirs.WidgetState.facets.
+
+---@class torirs.ScriptRef
+---@class torirs.ScriptEvent
+---@field name string
+---@field script_id integer
+---@field widget? torirs.Widget The live widget at an approved hook site.
+---@field ref torirs.ScriptRef Valid only during this synchronous callback.
+---@class torirs.ScriptHookEvent
+---@field script_id integer The watched clientscript.
+---@field invoked boolean A gosub callee (RuneLite's null getScriptEvent); false for a top-level script.
+---@field widget? torirs.Widget A top-level listener script's source widget, when the VM names one.
+---@field ref torirs.ScriptRef Valid only during this synchronous callback. Index 0 is the TOP: at pre the LAST argument, at post the last value returned.
+---@class torirs.ScriptsApi
+---@field available fun():boolean False on CS1/revconfig adapters.
+---@field invalidate fun(callback_name:string):boolean Rebuild cached native results at the next safe point, including during shutdown.
+---@field counts fun(ref:torirs.ScriptRef):integer,integer Integer and string stack sizes.
+---@field get_int fun(ref:torirs.ScriptRef,index:integer):integer Index 0 is the top remaining slot.
+---@field set_int fun(ref:torirs.ScriptRef,index:integer,value:integer):boolean
+---@field get_string fun(ref:torirs.ScriptRef,index:integer):string
+---@field set_string fun(ref:torirs.ScriptRef,index:integer,value:string):boolean At most 16384 bytes, no embedded NUL.
+---@field watch fun(script_id:integer, on:boolean):boolean, torirs.ResultName? Raise on_script_pre / on_script_post for this clientscript (on) or stop (off). At most 32 ids a plugin ('budget_exceeded'); 'invalid_argument' outside 0..65535; unwatched ids cost nothing.
+---@field run fun(script_id:integer, ...:integer|string):integer[]?,string[]|string runScript: runs the clientscript to completion NOW on the client VM, returning what it left on the int and string stacks (bottom first). Refused (nil, reason) from a draw callback, inside on_script_callback or while any script runs ('wrong_context'); 'pending' when it or something it reaches is not resident (the load is queued: ask again later); 'native_blocked' when it needs an interface mount; 'invalid_argument' for more ints/strings than the script takes; 'failed' for a script error.
+
+---@alias torirs.PorcelainInput 'element'|'asset'|'config'|'screen'|'canvas'|'explicit'
+---@alias torirs.PorcelainCadence 'logic_tick'|'server_tick'|'frame'
+---@alias torirs.PorcelainBind 'bound'|'absent'|'pending'
+---@alias torirs.PorcelainPlacementKind 'replace'|'inside'|'beside'|'at_element'|'at_canvas'|'at_usable'|'within'
+---@alias torirs.PorcelainCorner 'top_left'|'top_right'|'bottom_left'|'bottom_right'|'centre'
+---@alias torirs.PorcelainSide 'left'|'right'|'above'|'below'
+---@alias torirs.PorcelainDerivedState 'ready'|'pending'|'failed'
+---@alias torirs.PorcelainFindingName 'absent'|'refused'|'arbitration_lost'|'asset_missing'|'asset_error'|'derived_failed'|'budget'|'unsupported'
+---@alias torirs.PorcelainFace 'page'|'settings'|'both'
+---@alias torirs.PorcelainRowKind 'heading'|'paragraph'|'label'|'key_value'|'toggle'|'select'|'button'|'action_row'|'separator'|'progress'|'custom'
+
+
+--- The Porcelain layer: describe what should exist relative to NAMED ELEMENTS
+--- of the game UI, and the client keeps that description true as the cache's
+--- scripts, the server and the engine change those elements.
+---
+--- Every verb has the same NAME as its C counterpart on `api->porcelain`.
+--- Only the arity is shorter: a Lua script is one plugin, so the handle is the
+--- script's own and never an argument -- the same shortening `api.widgets.get`
+--- already takes. Call `open` once from `on_start`.
+---
+--- `open` installs the pump. The runtime fences before your on_frame_start and
+--- commits after it, notes 'config' before your on_config_changed, and
+--- forwards the server tick before your on_server_tick -- so a Lua plugin
+--- writes none of that and cannot half-write it. A fence with no commit is a
+--- `fence without commit` finding, which is the failure the hand-written pump
+--- made possible. `on_asset` is NOT pumped: the layer polls its own pending
+--- images at every fence and stamps the asset input itself.
+---
+--- So do NOT call `fence`, `commit`, `note('config')` or `tick('server_tick')`
+--- from a Lua plugin. Fencing twice in one frame is what the finding above
+--- names, and the API inventory test refuses any script/plugins/*.lua that
+--- spells one. The verbs remain on this table because the C library has no
+--- pump and reaches them by hand.
+---
+--- The pump costs a plugin with nothing to reconcile nothing at all: no
+--- description, no timer, no asset and no armed key edge is ZERO engine calls
+--- and ZERO allocations per frame, which is why there is no opt-out.
+---
+--- An element is named by a small grammar: "minimap", "orb:run",
+--- "chat_filter:3", "tab:inventory", "panel:inventory", "role:my_role".
+--- An element a lane does not have answers `bind == 'absent'` with one
+--- finding; it is never a guess and never a lineage test.
+---@class torirs.PorcelainApi
+---@field open fun(): boolean Open the layer for this plugin, and INSTALL ITS PUMP. False when the host did not install the layer.
+---@field close fun() Remove every owned control, release every image, reset every edit, drop every claim.
+---@field describe fun(fn: fun(d: torirs.PorcelainDescribe)) The one describe function. Re-run only when an input moved.
+---@field invalidate fun() Re-run describe at the next fence.
+---@field note fun(input: torirs.PorcelainInput) One of this plugin's inputs moved.
+---@field fence fun() Reconcile this plugin. `open` installs this: the runtime fences BEFORE your on_frame_start.
+---@field commit fun() Flush every fenced plugin with EXACTLY ONE layout resolve. `open` installs this too, AFTER your on_frame_start.
+---@field relinquish fun() Drop every claim, before arbitration runs again.
+---@field element fun(element: string): torirs.PorcelainElementState
+---@field count fun(family: string): integer How many members this LANE has. Never a picked number.
+---@field set fun(key: string, motion: torirs.PorcelainMotion): boolean, torirs.ResultName The direct per-frame path.
+---@field findings fun(): torirs.PorcelainFinding[]
+---@field expect_absent fun(element: string, why: string) Legal at any time. Fails loudly in BOTH directions.
+---@field expect_unsupported fun(feature: string, why: string) Declare a lane limitation. One expected finding, and every later unsupported finding naming it is expected too.
+---@field note_key fun(key: integer, down: boolean) Forward this plugin's own on_key; key_edge takes the edge from it.
+---@field has fun(capability: string): boolean
+---@field require fun(capability: string, feature: string): boolean False turns the feature off and records one finding.
+---@field tier fun(tiers: torirs.PorcelainTiers, value: integer): integer Strictly greater; a threshold at or below zero disables its tier.
+---@field tiers_from_config fun(): torirs.PorcelainTiers? This plugin's own four keys.
+---@field config_list_add fun(key: string, item: string): boolean Measures before joining; refuses rather than truncating.
+---@field menu_tag fun(subject: integer, op: integer): integer Subject and intent frozen into the retained row.
+---@field setting fun(varbit_name: string, inverted?: boolean): boolean Absent is OFF, with one finding across many reads.
+---@field setting_value fun(name: string, absent: integer): integer The same named row as a NUMBER; name is `varbit:x`, `varp:x` or a bare varbit name. `absent` is this feature's OFF answer and is not optional.
+---@field key_edge fun(config_key: string, fn: fun(down: boolean)): boolean False on a touch lane, with one finding.
+---@field image fun(name: string): integer?, torirs.AssetStateName
+---@field image_size fun(name: string): integer?, integer The picture's own size, or nil while it is not READY.
+---@field model fun(name: string): nil, torirs.AssetStateName A model handle has no Lua representation; the STATE is the answer.
+---@field derived fun(key: string, inputs: string, width: integer, height: integer, paint: fun(w: integer, h: integer): integer[]?): integer?, torirs.PorcelainDerivedState
+---@field when_ready fun(what: string, fn: fun(what: integer)) Comma-separated: game, world, stats, player, derived.
+---@field every fun(cadence: torirs.PorcelainCadence, fn: fun(elapsed_ms: integer))
+---@field every_server_tick fun(fn: fun()) Fires on EVERY lane; there is no synthesised cadence.
+---@field every_ms fun(milliseconds: integer, fn: fun(elapsed_ms: integer)) Re-registering the same handler RE-INTERVALS it; it does not append.
+---@field cancel_every fun(fn: fun()) Drop the timer registered for this handler.
+---@field tick fun(cadence: torirs.PorcelainCadence) Forward this plugin's own tick callback. `open` already forwards 'server_tick'.
+---@field counters_read fun(): torirs.PorcelainCounters Engine calls and allocations this handle has made since the last reset.
+---@field counters_reset fun() Zero them, so a steady-state assertion starts from a known point.
+---@field draw_context fun(element?: string): torirs.PorcelainDrawContext? The drawable rect of the pass now running, and an element's box on it.
+---@field menu_add fun(text: string, action_id: integer): boolean menu.add, with the refusal recorded as a finding.
+---@field note_menu fun() From on_menu_build: stamps the hovered cell on the hover pass.
+---@field hover fun(): torirs.PorcelainHover? The hovered cell, while it is still live.
+---@field native_overlay fun(labels_role: string, callback: string, fn: fun(name: string): boolean?) The suppress-then-format latch over a lane's own caption script.
+---@field note_script fun() From on_script_callback: drives the latch and routes the caption.
+---@field table fun(asset: string, parse: fun(bytes: string): boolean?): boolean Read, parse and release a shipped data file, once.
+---@field notify fun(kind: string, subject: integer, text: string) One announcement per (kind, subject) per frame.
+---@field panel fun(descriptor?: torirs.PorcelainPanel) on_start only. Register the shared pane and say which faces the description covers.
+---@field panel_build fun(view?: 'page'|'settings') Forward on_ui_build. Declares nothing on a face the description does not cover.
+---@field panel_action fun(event: torirs.PanelAction): boolean Forward on_ui_action. False when no described row owns the id.
+---@field panel_draw fun(node: string): boolean Forward on_ui_draw. False when no described CUSTOM row paints it.
+---@field panel_restate fun(key: string) The HOST's copy of ONE row drifted -- a refused pick, which the host commits before it dispatches. That row's setters, and not the page.
+---@field panel_scroll fun(): integer The reader's place; -1 when no page of this plugin's is up.
+---@field panel_scroll_to fun(scroll: integer) Move it. Clamped by the presenter's next layout, never here.
+---@field hull fun(element_id: integer, rgb: integer|string, alpha?: integer, shape?: 'bounds'|'mesh'): boolean draw.world_hull with both refusals recorded: false means nothing was drawn.
+---@field tile fun(tile_x: integer, tile_z: integer, level: integer, fill_rgb: integer|string, outline_rgb?: integer|string, alpha?: integer, outline_width?: integer): boolean draw.world_tile with its budget refusal recorded: false means the footprint was cut short. `outline_width` defaults to 2; 0 draws no border.
+---@field finding fun(verb: string, element: string|nil, result: torirs.PorcelainFindingName|integer, detail?: string) This plugin's OWN finding, in the channel Porcelain's verbs already use.
+---@field menu_untag fun(tag: integer): integer, integer The inverse of menu_tag, so the operations-per-subject constant lives in one place.
+---@field key_down fun(key: string): boolean Is this key held NOW. The edge form's VALUE vocabulary: a name, a decimal code, or one character.
+---@field config_list_remove fun(key: string, item: string): boolean Take one item out of a stored list. Absent is true and costs no write.
+---@field config_list_set fun(key: string, items: string[]): boolean State the whole list: sorted, deduplicated, refused rather than truncated.
+---@field usable fun(): torirs.PorcelainBox? The usable canvas: the frame root less a PRESENTED lane strip spanning a full edge. nil before anything of this lane has bound.
+
+--- The describe builder, handed to the describe function and legal only
+--- inside it. Items are applied in DESCRIPTION ORDER and a later item is over
+--- an earlier one by default.
+---@class torirs.PorcelainDescribe
+---@field control fun(item: torirs.PorcelainItem) Picture, operation and hit box. `image = nil` is an invisible hit box.
+---@field piece fun(item: torirs.PorcelainItem) Picture only: no operation, no hit box.
+---@field text fun(item: torirs.PorcelainItem) Text in an EXPLICIT box: nothing measures a string.
+---@field blocker fun(item: torirs.PorcelainItem) An invisible, armed hit box.
+---@field move fun(element: string, box: torirs.PorcelainBox, anchor_modes?: integer) Omit x or y to keep it block-relative.
+---@field hide fun(element: string) A presentation hide. Never an unhide.
+---@field raise fun(element: string, over?: string, behind?: boolean) Where a NATIVE element sits in the draw order. Omit `over` for "above everything this plugin owns", which is the frame provider's sentence.
+---@field skin fun(element: string, image?: string, mask?: string) Independent halves.
+---@field opacity fun(element: string, opacity: integer)
+---@field unsupported fun(reason: string) This feature cannot run on this lane. One finding, no items.
+---@field row fun(row: torirs.PorcelainRow) One panel row. The ordered (key, kind, identity label) sequence IS the declaration.
+---@field reidentify fun(key: string) Mint ONE described row a new serial: growth without a page rebuild.
+
+---@class torirs.PorcelainItem
+---@field key string Stable identity. A key not re-described is removed.
+---@field image? string Asset or derived key. nil means "exists, draws nothing".
+---@field place torirs.PorcelainPlace
+---@field w? integer
+---@field h? integer
+---@field opacity? integer 255 opaque .. 1 barely there. NOT 0: an absent field reads as 0, so 0 is UNSET and means opaque; pass -1 for invisible. A fade that counts down to 0 is reported as a finding rather than silently snapping back to fully painted.
+---@field text? string
+---@field rgb? integer
+---@field align? integer 0 left, 1 centre (the default), 2 right.
+---@field outline? boolean
+---@field op_label? string
+---@field on_op? fun(key: string)
+---@field hit? boolean
+---@field enabled? boolean False is drawn, inert, no menu row.
+---@field visible_with? string An extra presented-gate: OVER inherits nothing.
+
+--- What Porcelain_Panel registers. `icon_asset` nil asks for the baked
+--- wrench, which is a meaning and not an absence.
+---@class torirs.PorcelainPanel
+---@field icon_asset? string
+---@field width? integer Default 320.
+---@field faces? torirs.PorcelainFace Default 'both'.
+
+--- One described panel row.
+---
+--- A zeroed row is a legal, live heading, which is why the inert spelling is
+--- `disabled` rather than `enabled`.
+---
+--- The declaration identity is (key, kind). `label` USED to be part of it for
+--- key_value, toggle, select and action_row, because the host's patch path had
+--- no arm that restated one and renaming one cost a page rebuild; panel
+--- set_label exists now, so a rename is a setter like any other property. For
+--- heading, paragraph, label and button the string travels as the row's text,
+--- so either spelling works there.
+---@class torirs.PorcelainRow
+---@field key string Stable identity, and the id every action and setter names.
+---@field kind torirs.PorcelainRowKind
+---@field label? string
+---@field text? string
+---@field value? integer toggle: the checked state. progress: the bar.
+---@field options? torirs.SelectOption[] select only. Copied: a stack local is fine.
+---@field height? integer custom: the well's logical height (48..2048; -1 COLLAPSES it: still declared, hidden on every presenter, grown back by a later height).
+---@field disabled? boolean button: drawn dim, pressing it does nothing.
+---@field hit_key? integer custom: the y-to-item identity. A VALUE change must not be in it.
+---@field paint_key? integer custom: what the next paint will draw. A change to it is one redraw.
+---@field on_action? fun(key: string, action: torirs.PanelAction)
+--- custom only: a SECONDARY click in the well, at `action.x`/`y`. Its own slot
+--- and never a fall-through from on_action -- a row that asked for clicks only
+--- must not be handed a right click as one.
+---@field on_menu? fun(key: string, action: torirs.PanelAction)
+---@field paint? fun(key: string, draw: torirs.Graphics) custom only.
+
+---@class torirs.PorcelainPlace
+---@field kind torirs.PorcelainPlacementKind
+---@field on? string The element this item belongs to.
+---@field depth? string Sit over (or behind) THIS element instead.
+---@field sibling_of? string at_canvas/at_usable only: create the control under THIS element's parent (its place in the tree), keeping the canvas box.
+---@field behind? boolean
+---@field corner? torirs.PorcelainCorner For kind 'inside' and kind 'within'.
+---@field side? torirs.PorcelainSide For kind 'beside'.
+---@field dx? integer
+---@field dy? integer
+
+---@class torirs.PorcelainBox
+---@field x? integer
+---@field y? integer
+---@field width? integer
+---@field height? integer
+
+--- What the pass now running may draw on. `bounds` and `clip` are the
+--- callback's own, pass-local; `element` is a canvas-space answer and is
+--- filled only when `canvas_space` is true, which the world and canvas
+--- passes are and a panel well is not. For the usable canvas -- a frame
+--- provider's question, and a cost every other caller used to pay -- ask
+--- porcelain.usable().
+---@class torirs.PorcelainDrawContext
+---@field bounds torirs.Rect
+---@field clip torirs.Rect
+---@field element torirs.Rect
+---@field element_bound boolean
+---@field canvas_space boolean
+
+--- The hovered container cell, from the menu build's hover pass. `container`
+--- is 'inv', 'worn', 'bank', 'other' or 'none'; `container_id` is the cell's
+--- own `(interface << 16) | component`, so two containers this vocabulary
+--- cannot name are still two keys.
+---@class torirs.PorcelainHover
+---@field obj integer
+---@field container string
+---@field container_id integer
+---@field slot integer
+---@field frame integer
+
+---@class torirs.PorcelainElementState
+---@field bind torirs.PorcelainBind
+---@field ok boolean
+---@field presented boolean Every veto folded in.
+---@field own_hidden boolean The node's own hide bit.
+---@field native_hidden boolean The engine's native suppression.
+---@field input_present boolean
+---@field graphic_token integer A CHANGE token, never an identity.
+---@field paints_own_art boolean This element or something below it paints a PICTURE -- what a REPLACE of it consumes. Text does not count.
+---@field facets integer
+---@field incarnation integer
+---@field box torirs.PorcelainBox Canvas space.
+---@field local_box torirs.PorcelainBox Parent-local, unscrolled.
+
+---@class torirs.PorcelainMotion
+---@field x? integer
+---@field y? integer
+---@field opacity? integer
+---@field image? string
+
+---@class torirs.PorcelainFinding
+---@field verb string
+---@field result integer
+---@field detail string
+---@field expected boolean
+---@field first_frame integer
+---@field count integer
+
+--- What the layer has actually spent. The steady-state rule -- an unchanged
+--- description makes zero engine calls and zero allocations -- is a reading
+--- from here, not a belief: `property_applies` counts items whose property set
+--- was walked AT ALL, so "no engine call because the hash matched" is
+--- distinguishable from "every per-field compare happened to match".
+---@class torirs.PorcelainCounters
+---@field engine_calls integer
+---@field allocations integer
+---@field describe_runs integer
+---@field creates integer
+---@field removes integer
+---@field setters integer
+---@field revalidates integer
+---@field property_applies integer
+
+---@class torirs.PorcelainTiers
+---@field low integer
+---@field medium integer
+---@field high integer
+---@field insane integer
+
+--- Lua-only: a protected call the host's own refusals pass straight through,
+--- and source modules read on demand from the script's own directory (the
+--- manifest source= without ".lua": plugins/quest_helper.lua reads
+--- plugins/quest_helper/<dotted.name with dots as slashes>.lua).
+---@class torirs.SandboxApi
+---@field protect fun(fn: function, ...: any): boolean, ... true and fn's results, or false and the error. Never catches the instruction budget or the memory cap: once either refused, the error is raised again.
+---@field module_request fun(name: string): 'pending'|'ready'|'missing'|'invalid' The first request queues the read; ask again on a later frame until it is not pending. name is dotted [a-z0-9_-] segments.
+---@field module_load fun(name: string): any Compile (text only) and run a READY module in this script's environment under the running callback's budget, once; later loads return the first result (true when the chunk returned nothing). Raises when it is not ready or will not compile.
+---@field module_unload fun(name: string): true Forget a LOADED module: its result leaves the module table and the next module_request reads the file again ('pending' -> 'ready'), module_load runs it again; the slot is reused (not counted again toward the 512-module limit). Raises for a name that is not loaded.
+---@field memory_limit fun(): integer This script's Lua heap cap in bytes: the manifest's memory_mb= (MiB, 1..64, default 16) times 1048576. An allocation past it fails with Lua's memory error.
+
+---@class torirs.Api
+---@field widgets torirs.WidgetsApi
+---@field scripts torirs.ScriptsApi
+---@field core torirs.CoreApi
+---@field config torirs.ConfigApi
+---@field world torirs.WorldApi
+---@field input torirs.InputApi
+---@field menu torirs.MenuApi
+---@field draw torirs.DrawApi
+---@field assets torirs.AssetsApi
+---@field scene torirs.SceneApi
+---@field panel torirs.PanelApi
+---@field cache torirs.CacheApi
+---@field client torirs.ClientApi
+---@field game torirs.GameApi
+---@field porcelain torirs.PorcelainApi
+---@field sandbox torirs.SandboxApi @luaonly What only a Lua plugin needs; there is no C counterpart.
+---@field drive torirs.DriveApi @testonly Present only when ContentTest_Enabled() or TORIRS_DRIVE_ON_DEMAND=1 (a watched client, raid seam23): the quest driver's engine seam.
+
+--[[ The quest driver's test-only module (src/plugin/torirs_plugin_drive.h).
+
+It is registered by src/plugin/torirs_plugin_drive.c through
+PluginLua_SetTestModules and exists only in a process started with
+TORIRS_CONTENT_TEST, which is why the field above carries @testonly: the
+inventory test pins its surface like any other module, but does not require it
+to be in the canonical module set a shipped plugin may use.
+
+The table is FLAT and is assembled from six files, one per owner
+(docs/archive/2026-09/ARCHITECT.md).  Names must not collide across those files; the ordering
+of the groups below is the order they are registered in.
+
+Every verb answers (result, detail) with result in
+ok|timeout|not_found|refused|covered|no_row|not_visible|closed|unsupported,
+except the plain readers marked as returning a value.
+]]
+---@class torirs.DriveApi
+--- core-scheduler
+---@field await fun(descriptor: table, deadline_ticks: integer): string, any Yield until the descriptor is satisfied; deadline in SERVER TICKS.
+---@field pump fun() Resume the coroutine while its await is satisfied. Called once per frame from on_frame_start.
+---@field events fun(after_serial: integer): string, table Drive event ring, by cursor. `refused` when the cursor fell off the end.
+---@field tick fun(): integer The world cycle: the unit every deadline is counted in.
+---@field settled fun(): boolean No async pending, frame settled, no world load in flight.
+---@field symbol fun(kind: string, name: string): string, integer Content symbol to id (kinds npc obj loc component interface varp varbit stat inv seq). Never a literal id in a test.
+---@field symbol_name fun(kind: string, id: integer): string, string Id back to the content symbol, so a test compares names.
+---@field cheat fun(text: string): string, string Run a debugproc in-process and return its verdict: ran|failed|none.
+---@field ledger fun(row: table): string, string Append one ledger row and mirror it to stderr.
+---@field report fun(text: string) The stderr mirror on its own, for a note that is not a step.
+---@field finish fun(code: integer): string, string End the process with this code at the next frame boundary.
+---@field session fun(): table { dir, script }: where artefacts land and which quest is running.
+---@field relog fun(offline_ticks: integer?): string, nil SCRIPTRUN ONLY: drop the seat as a socket close does ([logout] runs, the character is saved where it stands), stay offline `offline_ticks` server ticks (default 2), then log a fresh session in under the same name from that save; answers 'ok' once the new login's scene is answered (the pid may differ). QD.session.relog uses it when present. The live client has no such field: its relog is the logout button and the title screen.
+---@field start fun(path: string, session_dir: string): string, string On demand (TORIRS_DRIVE_ON_DEMAND=1): start an already-wrapped script file (run.py's wrapper; the Scripts tab uses play since seam24) on the next frame the world is ready, its ledger/shots under session_dir (created). `refused` with the reason when one is running, the world is not ready, the file is missing, or the client is not on demand. Raid seam23.
+---@field stop fun(): string, string On demand: end the running script at its next yield; its ledger gets a run.unfinished FAIL row and a SUMMARY with exit=none. `refused` when none runs or the client is not on demand. Raid seam23.
+---@field status fun(): string, table {state = idle|running|finished, script, session, step, verdict (the last ledger row), rows, pass, fail, blocked, summary (the SUMMARY line once finished), exit, on_demand, runs, starting, stopping, and from seam24: play (a Play started it), id, suite, account (the fresh account), leg, legs (leg k of n for a legs file), refusal (why the last Play never began)}. Answers on a test run too. Raid seam23/24.
+---@field tests fun(refresh?: boolean): string, string On demand: the scripts manifest tests/tests.ini ([test:<id>] sections: suite, title, source, fixture, legs, party, max_frames, available, reason), read through the IO layer as a SCRIPT item like plugins/plugins.ini (TORIRS_TESTS_MANIFEST overrides the path). `timeout`,"pending" while the read is in flight, then `ok` and the text; `refresh` reads it again. `refused` on a test run or when absent. Raid seam24.
+---@field play fun(test: {id: string, source: string, fixture: string, suite?: string, title?: string, legs?: integer, start?: string, reset_fixture?: string, account?: string, session?: string, party?: {role?: integer, size: integer, names?: string[], launch?: boolean, windowed?: boolean[]}, quit?: boolean}): string, string On demand: play the test file at script item `source` (read again now: an edit runs on the next Play) on a FRESH account written from script item `fixture`; ledger and shots in build/quest_gate/watch/<account>/. `ok` and the account, or `refused` with the reason (on a test run, a script running, the world not ready). Logs the current account out and the fresh one in (QD.core_run_test). Raid seam24. Raid seam37: `account` plays on a given account (a member's, named by its leader; its save is the leader's to write), `session` is the run directory (relative to the working directory), `party` makes the Play a raider's: QD_PARTY {role, size, names} is set before the test's chunk runs, and with `launch = true` (role 1) every raider's fixture is written and QD.core_run_test brings the members up through the launch service (raid.lua QD.launch._party_up); `quit = true` exits the client with the Play's exit code once it finishes.
+--- launch channel (raid seam37: the embedded IO server's launch service, src/platform/launch_sessions.h; each verb queues one `launch/<verb>` item on the plugin channel and answers a ticket; read the answer with launch_answer)
+---@field launch_open fun(body: string|table): string, integer, integer `ok`, ticket, port. pid= (this process) and saves= (TORIRSSERVER_SAVES) are filled in; port=0 or none picks a free loopback port, returned third. `unsupported` where the party link is POSIX-only.
+---@field launch_spawn fun(body: string): string, integer `ok`, ticket. The body's seat blocks (seat=, account=, password=, headless=, directory=, autoplay=<json>, env=KEY=VALUE, unset=KEY) are ordered, so a string.
+---@field launch_command fun(body: string|table): string, integer `ok`, ticket: session=, token=, seat=<n|all>, command=<play {json}|stop|cheat <line>|quit>.
+---@field launch_status fun(body: string|table): string, integer `ok`, ticket: session=, token=.
+---@field launch_close fun(body: string|table): string, integer `ok`, ticket: session=, token= (quit to every seat, the grace, then the kill).
+---@field launch_answer fun(ticket: integer): string, string `timeout`,`pending` until it lands; then once: `ok`, the answer text | `refused`, `error: ...` | `unsupported`, `unsupported: ...` (web, Android, iOS, Windows, a process with no service).
+---@field party_host fun(port: integer, size: integer): string, string Host the party at RUNTIME: listen on 127.0.0.1:port now; the embedded transport attaches at its next poll and every boundary then waits for size-1 READYs (TORIRS_EMBED_PARTY_WAIT_S). Call it AFTER launch_spawn. `refused` without a world, without TORIRS_MAX_FRAMES, when already hosting, or when the port will not bind.
+---@field party fun(): string, table {role, size, names?, launch?, launched (spawned by a launch service), session (TORIRS_LAUNCH_SESSION), frame_locked (TORIRS_MAX_FRAMES > 0, or engaged by party_host), mail_answers, mail (the first line of the last mailbox answer), launch_session and launch_token (the launch session this client's driver last opened, "" until one is open and after its close lands: the Scripts tab reads launch/status and sends Stop all and close with them)}.
+---@field quit fun(code?: integer): string, string End this client at the end of this frame with `code` (a running script gets the run.unfinished row a stop writes). What a member does on its leader's `quit`.
+---@field forget_varps fun(): string, string During a Play only, with no account in the world: zero the CLIENT's varps (what VARP_RESET does) so the fresh account does not read the last one's; QD.core_run_test calls it between log-out and log-in. `refused` otherwise. Raid seam24.
+---@field barrier_mark fun(file: string): string, nil Write <run dir>/<file> (a bare name; the run dir is the session dir's parent) for t.party.barrier. Raid seam17.
+---@field barrier_present fun(file: string): string, nil ok when <run dir>/<file> exists, not_found otherwise. Raid seam17.
+---@field players fun(): string, table|nil Every player in this client's entity pool: { name, x, z, level, pid, me, anim }; the `me` row also { seq, seq_tick, seq_starts, seq_history = { {n, seq, tick, age}, ... } }: the action seqs this client's own screen saw its player start (raid seam48). Raid seam17.
+---@field render_skip fun(on: boolean?): string, table Render skip (seam34; src/app/app_render.c): with a boolean, switch it first; always answers {skip, rendered, drawn, skipped, caught_up} -- rendered is App_NoteFrameDrawn's count, drawn/skipped the loop iterations drawn and not, caught_up the skipped frames picked for a read. While on, a frame draws only for a screenshot or t.render.frame; a pushed click picks its frame and pick_holds/pick_point/camera pick a skipped previous frame late first, without a picture, so the run is the same run as with skip off. Backs t.render.skip.
+---@field render_frame fun(): string, table Owe the current frame a draw (App_RenderSkipRequestDraw); answers the same state table. Backs t.render.frame, which awaits `rendered` moving past it.
+---@field view_attach fun(role: string): string, table The runner camera split (raid camera seam runner_view_split; src/app/app_render.c App_ViewAttachPlayerClient): "AutomationRunner" (the only role a script attaches; any other name answers "refused") gives the script a world view of its own -- camera, pointer, picks, menu, photographs -- beside the watcher's, which keeps what the physical mouse and keys do. Always "ok" with the view_status table; attached=false with a reason in a client that presents nothing (every test run: one view, nothing created) or on a lane that cannot carry a second view (D3D9, GLES, WebGL). QD.core_run_test (the Scripts tab's Play) attaches at start; QD.finish and the on-demand release detach.
+---@field view_detach fun(): string, table Give the watcher back the one view: views[0] takes the watcher's camera, pointer and menu (what is on screen stays), nothing the runner did is carried over. A no-op when nothing is attached. "ok", view_status.
+---@field view_status fun(): string, table {attached, views, presentable, interact, reason?, lane_refusal?, runner = {yaw, pitch, zoom, pointer_x, pointer_y, menu_open, picked}, watcher = {...} (attached only), offscreen, offscreen_reads, offscreen_shots, presented, delivered, dropped, held, watcher_serial}: offscreen counts the runner's offscreen software frames (reads = drawn late for a pick read, shots = photographs), presented the watcher's frames, delivered/dropped/held the physical input events that reached the game, were refused (Interact off) or waited for the runner's gesture.
+---@field view_interact fun(on: boolean?): string, table The Interact switch (owner decision 1; off when a script starts): true lets the watcher's clicks and keys act on the game through their own view (each one a `watcher.<what>` ledger row), false makes them a spectator's (camera orbit, zoom, hover-inspect and the plugin chrome still work). With no argument a pure read. "refused" while nothing is attached; otherwise "ok", view_status.
+---@field view_watcher fun(after: integer?): string, table The watcher's actions while Interact was on, after serial `after`, oldest first: {{serial, tick, what = "click"|"right_click"|"key"|"wheel", x, y, detail}, ...} (the last 32 kept). core.lua writes them as `watcher.<what>` rows.
+--- core-state
+---@field varp fun(varp_id: integer): string, integer
+---@field varbit fun(varbit_id: integer): string, integer
+---@field varbit_base fun(varbit_id: integer): string, integer The base varp, because var events carry a varp id.
+---@field var_server fun(varp_id: integer): string, integer The client's record of the SERVER's value; not the same read as varp.
+---@field varbit_server fun(varbit_id: integer): string, integer The varbit-width var_server: the bits varbit would read, out of the server record instead of var[].
+---@field var_content fun(varp_id: integer): string, integer The EMBEDDED SERVER's own copy, not the client's arrays at all. For an id the client's varp table cannot address -- never transmitted, so varp and var_server both answer not_found forever. unsupported on a socket-server run. It cannot see a desync; a row that reads it says so.
+---@field varbit_content fun(varbit_id: integer): string, integer, integer, boolean The EMBEDDED SERVER's own value for a varbit, its base varp, and whether that base ever reaches the client (content transmit=yes and an id the client's array addresses). var.server reads it instead of varbit_server only when it never can (seam35). unsupported on a socket-server run.
+---@field inv_count fun(container_id: integer, obj_id: integer): string, integer
+---@field inv_slot fun(container_id: integer, slot: integer): string, table
+---@field inv_capacity fun(container_id: integer): string, integer
+---@field skill fun(stat_index: integer): string, table { level, base_level, experience, stated }.
+---@field messages fun(count: integer): string, table Chat lines newest first, including clan chat and the logout line.
+---@field message_serial fun(): string, integer The serial an await must be scoped above.
+---@field vessel fun(): string, table The EMBEDDED SERVER's hull under the bound player's feet plus the client's wev for it: { aboard, player_x/z/level, and aboard: handle, serial, view_id, config_id, level, hull_x/z, fine_x/z, angle, heading, speed_tier, state, sails_set, anchored, at_helm, arrivals, arrival_last, client_live, client_hull_x/z, client_angle }. Ask it, never world.tile(), where a sea leg is: a rider stands on a deck staging square. unsupported on a socket-server run (seam16).
+--- verbs-chat
+---@field modal_group fun(): string, integer The interface mounted under chat_modal_host.
+---@field resume fun(component_id: integer): string, string Arm the resume-pausebutton seam: the only way a dialogue row is clicked.
+---@field pause_pending fun(): string, integer The component a resume is outstanding on, or -1. Compared by id, never by presence.
+---@field close_modal fun(): string, string Idempotent.
+---@field meslayer_mode fun(): string, integer Which prompt the chat input is, if any. Typing blind would send a public message.
+---@field count_answer? fun(value: integer): string, string Scriptrun only: answer an open p_countdialog prompt (RESUME_P_COUNTDIALOG); "refused" when none is up. The client types into its chatbox instead.
+---@field click_armed fun(component_id: integer): string, boolean Does this component's effective IF_SETEVENTS carry CLICK.
+---@field options fun(): string, table { title, rows }: chatmenu's cc_create'd title and rows, no content symbol exists for either.
+---@field option_row fun(row: integer): string, integer A live chatmenu row's component id, for arming resume; row is 1..5.
+--- verbs-read
+---@field widget_model fun(component_id: integer): string, table { kind, id }: the raw identity the server sent, not the composite.
+---@field widget_text fun(component_id: integer): string, string A text component's string, "" if it has none or is not a text node.
+---@field widget_presented fun(component_id: integer): string, boolean Visible right now: not display-hidden and natively visible.
+---@field widget_bounds fun(component_id: integer): string, table|nil Where the component is drawn now: { x, y, width, height } in canvas pixels (the space mouse_move / mouse_button take), scroll and an in-flight drag included; not_found for no live node.
+---@field widget_at fun(x: integer, y: integer): string, integer The component a press at canvas pixel x,y lands on (top-most of the client's hit stack), or -1.
+---@field title_button fun(action: string): string, table|nil Where the title screen's button for `action` ("existing_user", "login", "cancel", ...) is drawn: { x, y, width, height } in canvas pixels; the title panel is centred in the canvas, so this moves with the window. not_found off the title screen.
+---@field widget_own_hidden fun(component_id: integer): string, boolean What the cache or a script said, independent of native hiding. not_found reads as hidden.
+--- verbs-pointer
+---@field screen_position fun(kind: string, id: integer): string, table { x, y, element_id }.
+---@field pick_holds fun(element_id: integer): string, boolean Does this frame's pickset hold it. Meaningless before a frame rendered at the moved-to point.
+---@field pick_point fun(): string, table { valid, x, y, view_x, view_y, view_w, view_h }: WHICH pixel the pickset above was hittested at, so a held=false is a reading of a rendered frame rather than a guess about timing. view_w 0 means there is no world rectangle to test a candidate pixel against.
+---@field world_gate fun(x: integer, y: integer): string, table { world, why, component_id }: would a frame hittest the WORLD at (x, y)? The client's own app_world_mouse_gate; `why` is world, outside, modal, menu (an open minimenu owns the whole canvas), ui (component_id names the component over it) or gate. The pixel hunt skips a refused pixel for free (seam11).
+---@field mouse_move fun(x: integer, y: integer): string, string
+---@field mouse_button fun(button: integer, down: boolean, x: integer, y: integer): string, string
+---@field menu_visible fun(): string, boolean
+---@field menu_rows fun(): string, table
+---@field menu_row_find fun(action: integer, kind: string, target_id: integer): string, table Action < 0 is the wildcard the collapsed use-item row needs.
+---@field action_for_slot fun(kind: string, slot: integer): string, integer The action id the client's own builder would use for that op.
+---@field world_op fun(kind: string, id: integer, option: integer): string, string The LOGGED bypass. Never the default; every call is a ledger note.
+---@field op_available fun(kind: string, id: integer, option: integer): string, boolean Does this world target actually OFFER that op? app_minimenu_ui_pick_live validates only UI and INV_SLOT picks, so the bypass owes its own answer.
+---@field inv_op fun(component_id: integer, slot: integer, obj_id: integer, count: integer, option: integer, subop?: integer): string, string A backpack/worn CELL's numbered held op. 1..5 = OPHELD1..5, 0 = Examine, subop N > 0 = that op's submenu entry N (1-based, the obj record's subaction=<op>,<N>,<name>; sent as IF_SUBOP), negative arms the held-item selection (Use) and is refused unless objsel came back holding it. refused ALSO when the client itself declined the pick, and the detail is then the sentence naming which condition -- nothing was dispatched, so a retry cannot double-send.
+---@field inv_arm fun(component_id: integer, slot: integer, obj_id: integer, count: integer): string, string The same cell's Use arming, taken WHATEVER is armed now -- which inv_op(..., -1) cannot do: with a selection live it is encoded as an OPHELDU of the item on itself and leaves nothing armed. An arming already live for this cell sends nothing and says so.
+---@field spell_arm fun(component_id: integer): string, string Arms a spellbook spell (app->targetsel) from its component through the one TGT_BUTTON "Cast" row the real menu builder offers, run by the real dispatcher. refused when the real menu would not offer that row (no target verb, effective target mask 0, tab not shown) or targetsel did not come back armed; "already armed, nothing sent" when this spell is live. The twin of inv_arm for spells (seam cast_spell_on_npc).
+---@field inv_cast fun(component_id: integer, slot: integer, obj_id: integer, count: integer): string, string The ARMED spell (spell_arm first) cast on a backpack cell through the one TGT_HELD "<spell> -> <item>" row the real menu builder offers, run by the real dispatcher (OPHELDT). refused, sending nothing and clearing the arming, when no spell is armed, the mask has no held-item bit, the pick is not live, or the spell stayed armed after the row ran (seam27 held cast).
+---@field inv_use_on fun(component_id: integer, slot: integer, obj_id: integer, count: integer): string, string The CLICKED cell of an item-on-item (OPHELDU); the armed one is already in app->objsel, put there by inv_op(..., -1). The client encodes the use itself. no_row for a cell used on itself, refused when nothing was armed or the client did not encode it.
+---@field move_to fun(tile_x: integer, tile_z: integer): string, string
+---@field move_near fun(kind: string, id: integer): string, string Re-issued every tick while pending: the target can walk.
+---@field camera fun(yaw: integer, pitch: integer, zoom: integer): string, string
+---@field camera_pose fun(): string, table The live follow-camera pose {yaw, pitch, zoom, owned}: what DrivePointer_Camera writes, read back as it IS. owned is false while a CAM_* script or the debug unlock holds the eye. QD.shot reads it to put the press pose back after an aimed photograph.
+---@field camera_turn_toward fun(yaw: integer, pitch: integer, zoom: integer): string, table One poll of a camera TURN (raid seam25): holds the arrow keys and rolls the wheel a notch the way a person would, toward the pose, the shortest way round; -> 'ok', {yaw, pitch, zoom, arrived, yaw_arrived, pitch_arrived, zoom_arrived} read back live. Refused for the pitch/zoom api.drive.camera refuses, and while a cutscene or an unlocked camera owns the angles. QD.drive.camera_aim is its only caller.
+---@field camera_turn_release fun(): string Lets go of every arrow key a turn holds (raid seam25); made on every way out of a turn, and by a driver reload.
+---@field camera_state fun(): string, table The camera READ side (seam32): {x, z, level, yaw, pitch, zoom, server_driven, serial, last_op, last_target = {x, z, height, op}}; x/z the eye's world tile, server_driven while a CAM_MOVETO/LOOKAT holds it, serial counts every CAM_* packet. Backs t.world.camera().
+---@field camera_events fun(since: integer): string, table, integer Every CAM_* packet with serial > since, oldest first ({serial, op, tick, x, z, height, speed, speed2}; a shake carries axis, amplitude, speed), and the oldest serial the 64-deep ring still holds. Backs t.cutscene.await.
+---@field player_idle fun(): string, boolean route_length 0 AND the map flag cleared; they settle a tick apart.
+---@field model_points fun(element_id: integer, origin_x: integer, origin_y: integer, max: integer?): string, table The screen centroids of a scene element's visible, unclipped, non-sliver faces, nearest the origin first, at least 6 px apart ({faces = n, {x, y}, ...}; max 1..32, default 12) -- candidates to PROBE, never pixels to press (b66-seam1). Backs QD.drive._model_aim, which click_minimenu runs only after its whole hunt answered covered on a loc; not_found when the element is not live, unsupported when it has no full model, not_visible when no centroid is on the viewport.
+--- verbs-ui
+---@field group_present fun(interface_id: integer): string, boolean Mount liveness, both lanes.
+---@field component fun(symbol: string, sub: integer): string, integer Qualified "<iface>:<child>" symbol to a component id.
+---@field model_pose fun(symbol: string, sub: integer?): string, table|nil A type-6 MODEL component's pose now: { component, model, xan, yan, zan, zoom, x_speed, y_speed } -- the cache's baked angles until IF_SETANGLE / IF_SETROTATESPEED (server if_setangle / if_setrotatespeed) change them; refused for a component that is not a model (seam16).
+---@field if_click fun(component_id: integer, op: integer): string, string One path for IF1 button types and IF3 numbered ops.
+---@field tab fun(tab_number: integer): string, string
+---@field tab_by_name fun(name: string): string, integer|nil Tab NAME through app->revconfig_refs' "tab" kind (the [tabs] map, else a panel_<name> role); no_row for a name neither source declares.
+---@field modal_live fun(): string, boolean Re-verified; modal_host_uid is never cleared on close.
+---@field menu_rect fun(x?: integer, y?: integer): string, table|nil The open minimenu's box {x, y, width, height, margin, hit}; hit is UIMinimenu_HitOption at (x, y): a 1-based menu_rows index it would SELECT, -1 swallowed (title bar or margin), -2 outside. closed when no menu is up (raid seam4).
+---@field npcs fun(radius: integer): string, table Nearest first; names normalised of <col=..>.
+---@field locs fun(radius: integer): string, table Each row carries loc_id (the id the MAP or a zone packet placed) AND resolved_loc_id (the multiloc child it currently draws as). And `shape`, the RSCACHE_LOC_SHAPE_* the map placed it with (0-3/9 walls, 10-11 centrepiece).
+---@field loc_copies fun(loc_id: integer, radius?: integer): string, table Every placed copy of ONE loc id (the PLACED id, no multiloc swap) in the loaded scene, nearest first, rows shaped as `locs`' rows, plus `total` = every copy inside `radius` (0 = the whole scene) even past the 1024-row cap. Filters on the id before ranking, so a count is never cut short by `locs`' nearest-8192 window (raid seam11).
+---@field loc_variants fun(loc_id: integer): string, table|nil { resolved, slots } -- the multiloc child this def draws as now, and its flattened family. `timeout` while the def is being fetched: poll again next frame.
+---@field objs fun(radius: integer): string, table
+---@field spotanims fun(radius: integer): string, table Map graphics (MAP_ANIM), nearest first: { spotanim_id, x, z, level, active, cycles_left, element_id }; cycles_left is CLIENT cycles. Raid seam 1, world.spotanims / world.hazard_at.
+---@field projectiles fun(radius: integer): string, table Projectiles in flight, nearest DESTINATION first: { spotanim_id, src_x, src_z, dst_x, dst_z, level, target, target_npc_slot, launched, cycles_left, duration (the server-sent flight in client cycles, fixed), element_id }. Raid seam 1, world.projectiles.
+---@field server_tick fun(): string, integer|nil The embedded server's own tick (srv->tick), not the client cycle tick(); unsupported on a socket-server run. Raid seam 1, t.tick.
+---@field ticklog_start fun(): string, table|nil Turn the server tick log on (idempotent): { start_tick, tick, serial, path }; rows also go to <session>/ticklog.tsv. Raid seam 1.
+---@field ticklog fun(after_serial: integer?, max: integer?, kind: string?, slot: integer?): string, table|nil Tick-log rows after a serial, kind and npc world slot filtered in C: { {serial, tick, kind, a..f, label}..., next_serial, serial, tick }; refused while the log is off.
+---@field ticklog_mark fun(label: string): string, table|nil A mark row at the current server tick: { serial, tick }; refused while the log is off.
+---@field server_npc_slot fun(client_slot: integer): string, integer|nil The world npc slot the tick log keys by, for a client NPC_INFO slot; not_found once the client no longer names it.
+---@field server_los fun(level: integer, sx: integer, sz: integer, sw: integer, sh: integer, dx: integer, dz: integer, dw: integer, dh: integer): string, table|nil The SERVER's line routines for two footprints this tick (torirs_server_los_query.c): { line_of_sight, approached, line_of_walk, intersect, in_scene, gap, src_flags, dst_flags, blockers = {{x, z, flags}...}, blockers_truncated, tick }; unsupported on a socket-server run. Waves seam los_and_pack, t.world.los.
+---@field server_npc_pack fun(radius: integer, only_slot: integer?): string, table|nil Every server npc within radius (0..104) of the driven player (or the one WORLD slot only_slot), the nearest 512, nearest first: { tick, pid, player_x, player_z, level, rows = {{slot, client_slot, type, symbol, x, z, level, size, hitpoints, max_hitpoints, dying, attackrange, mode, target_kind, target_pid, target_slot, target_client_slot, target_type, target_symbol, target_via_mode, face_entity, walk_x, walk_z, anim_seq, anim_tick, sees_player, los_player, gap_player}...} }; not_found before login. Waves seam los_and_pack, t.npc.pack.
+---@field npc_record fun(npc_id: integer): string, table|nil An npc type's record from both sides: { id, client = { id, name, size, combat_level, category, models, heads, readyanim, walkanim, walkanim_b/r/l, turnanim_l/r, runanim (each with a _name), turn_speed, idle_anim_restart, width_scale, height_scale, height, head_icon_group/index, interactable, minimap_visible, sound_idle/crawl/walk/run, sound_radius, transform_count, params = {[id]=value}, param_names } | nil, client_reason, server = { id, authored, symbol, name, combat_level, size, hitpoints, attack, strength, defence, ranged, magic, bonus = {stabattack..prayerbonus}, attackrate, attackrange, damagetype, attack/defend/death_anim (+ _name), attack/defend/death_sound (+ _name), respawnrate, death_delay, wanderrange, huntrange, maxrange, aggressive, retaliate, givechase } | nil, server_reason }; client is nil until the client resolved the record, server nil on a socket-server run. Waves seam npc_record_reads, t.npc.record.
+---@field seq_length fun(seq_id: integer): string, table|string|nil A sequence as the client steps it: { seq_id, name, frames, cycles, lengths, skeletal, frame_step, max_loops, priority, frame_sounds = {{frame, id, loops, radius}...} }; not_found until the client resolved it. Waves seam npc_record_reads, t.seq.length.
+---@field npc_pose fun(client_slot: integer): string, table|string|nil A client npc's two animation tracks: { slot, npc_id, base_npc_id, pose_seq, pose_frame, pose_kind, action_seq, action_frame, readyanim, walkanim, turnanim, runanim, walkanim_b/l/r } (seq ids with a _name); not_found when no client npc has that NPC_INFO slot. Waves seam npc_record_reads, t.npc.pose.
+---@field player_tile fun(): string, table { x, z, level }.
+---@field key fun(name: string, down: boolean): string, string
+---@field text fun(text: string): string, string 1..63 printable ASCII.
+---@field shot fun(name: string, keep: boolean|nil): string, string, boolean, boolean Request a capture and await the file. A third return, true when the picture was byte-identical to the last one written and was deleted again -- the detail is then "unchanged since <name>", not a path. `keep` writes it regardless (t.exec's -FAIL shot). A fourth, `captured`, true once the renderer has taken the pixels (QD.shot puts an aimed camera back on it).
+--- verbs read from their C bodies (2026-12-02): the solvers, the loc index, and the ones each host alone
+--- registers. "Scriptrun only:" marks a verb only src/torirsserver/torirs_server_scriptrun.c binds;
+--- plugin_lua_api_inventory_test.py holds the marker to the registrations both ways.
+---@field aplan fun(spec: table): string, table|nil ToB v2 action planner. spec: now+hp required; from, h, beam, run, inter, swing_ready, stunned_until, click_cost, move_cost, targets, hits, marks, held, chasers, watchers, zones, pulls, goal, edge. `ok`, {path = {x, z, mid?, act, tgt?, swing?, refused?}[], risk, risk_rule, risk_hp, why/why_rule/why_hp, loss, soft, value, hp_worst, cost, steps, clicks, expanded, routes}; `refused`/`not_visible`/`no_row`.
+---@field bloat_first_bad fun(spec: table, x: integer, z: integer, at: integer): string, integer?, integer? `ok`, lethal_t, damage_t (0 = none in at+1..at+hold_long) standing at x,z. spec: lap {x,z}[], corner boolean[], size, pos, branches {dir, speed}[], tick, down_at?, rise, hold_long, hands? {x,z,t0,t1}[], stomp? {x,z,t,before}. `not_visible` / `no_row` return the status ALONE, on both lanes.
+---@field botdrive fun(agent: string): string, string The embedded world runs the bot runner's drive with `agent` (a shell command) from its next tick, until the Play ends. `ok`,"queued" | `ok`,"already driving" | `refused` (empty agent, or no embedded world: a member or logged out). Client only: scriptrun answers `unsupported`,"scriptrun: drive.botdrive needs a client".
+---@field cast_npc fun(npc_id: integer, spell_component: integer, element_id: integer?): string, string|nil Arm the spell's Cast row and press "Cast <spell> -> <npc>" (OPNPCT); detail is the refusal sentence, nil on ok. `ok`, `refused`, `not_found`. The client takes the first copy of the type, scriptrun the nearest; scriptrun also answers `not_visible` beyond the draw distance.
+---@field deck_loc_point? fun(name: string?, op: string?, loc_id: integer?): string, table|nil Client only: the deck loc whose name contains `name`, offering `op`, of type `loc_id` (at least one required, else a Lua error): `ok`, {x, y, element_id, points = {x, y}[]} -- its footprint's screen point and its model's visible face centroids, nearest first. `not_found` / `not_visible`.
+---@field friend_add fun(name: string): string, string FRIENDLIST_ADD for `name` (1..12 characters, else `refused`). `ok`. The client also answers `not_visible` when not in game; scriptrun also refuses "not a name" (base-37 of 0).
+---@field if_drag? fun(src: string, src_slot: integer, dst: string, dst_slot: integer): string, string Scriptrun only: INV_BUTTOND between two component SYMBOLS' slots (the client drags pixels with QD.ui.drag). `ok`; `not_found` (detail: the unknown symbol); `refused` (the source's interface is not open).
+---@field instance_zone fun(x: integer, z: integer, level: integer): string, table|string|nil The REBUILD_REGION template zone sent for that tile: `ok`, {template_x, template_z, template_level, rotation}; `not_found` (detail nil on the client, "no instance zone there" on scriptrun).
+---@field loc_anims fun(radius: integer?): string, table Every LOC_ANIM applied in the recent tick window within `radius` (0/nil: all), oldest first: `ok`, {x, z, level, shape, seq_id, tick}[]; tick is the server tick that sent it. Always `ok` (an empty list on a client with no world).
+---@field loc_element fun(element_id: integer): string, table|nil The loc copy named by `element_id`: `ok`, a `locs` row; `not_found`. Rows differ by lane: client {loc_id, resolved_loc_id, x, z, level, element_id, shape, seq, seq_frame, ambient_sound, ambient_range, ambient_inner, ambient_random}; scriptrun {loc_id, resolved_loc_id, x, z, level, shape, angle, element_id (its list slot + 1)}.
+---@field loc_find fun(ids: integer|integer[]|nil, opts: table?): string, table The loc index's query: ids nil (any), one id, or 1..256; opts {rule = "either"|"placed", radius, level, x, z, limit (default 1)}. `ok`, rows in `locs` order (see loc_element for each lane's row) plus `total` = every match. The client caps limit at 8192.
+---@field loc_row? fun(option: string|string[], name: string, radius: integer?, loc_id: integer?): string, table|string|nil Scriptrun only: press "<option> <name>" on the nearest loc within radius (16) whose name holds `name` ("" any) and an op holds `option` (or one of a list), of loc_id if given. `ok`, {row_text, element_id}; `not_found` / `not_visible` with a detail sentence.
+---@field locs_of fun(radius: integer?, ids: integer[]): string, table `locs(radius)`'s rows, in its order, kept where loc_id or resolved_loc_id is one of `ids` (1..16). Always `ok`. Row fields differ by lane as loc_element's.
+---@field meet_rank fun(spec: table): string, table, integer, integer Verzik P3's ball meeting-tile rank, pure geometry. spec: t {x,z}, n? {x,z}, her? {x,z,size}, arena {x0,z0,x1,z1}, ticks, max_level (4), r (12), webs? {x,z}[], crabs? {x,z}[]. `ok`, {x, z, k1, k2}[] best first, level (0: none), cells.
+---@field mouse_wheel? fun(notch: integer): string Client only: one wheel notch (+1 up, -1 down; anything else is a Lua error) at the pointer's current position. Returns the status alone: `ok`, `refused` (the command bus did not take it), `unsupported` (no command bus).
+---@field npc_sees fun(x: integer, z: integer, size: integer, tx: integer, tz: integer): string, boolean|nil Does a size-`size` npc at south-west x,z see tile tx,tz by the planner's watcher rule: `ok`, seen. `not_visible` when the footprint or tile is off the map or there is no player/collision; `no_row` without a collision map at that level.
+---@field npc_stall fun(x: integer, z: integer, size: integer, tx: integer, tz: integer, steps: integer): string, table|nil A naive npc pursuit of tx,tz for at most `steps` (0..64) steps over the collision map: `ok`, {x, z, stalled, steps}. `not_visible` (start off the map, or no player/collision), `no_row`.
+---@field plan fun(spec: table): string, table|nil The raider's beam search over the collision map. spec: now (required), from, h, beam, run, move_cost, chasers, forbid, zones, pulls, watchers, goal, edge. `ok`, {path = {x, z, mid?}[], lethal, damage, soft, expanded, why?}; `refused` (from off the scene), `not_visible`, `no_row`.
+---@field player_delayed fun(): string, table|nil The embedded server's "is the player held?" (ToriRSServer_PlayerDelayed): `ok`, {delayed, delay_ticks, tick}; `unsupported` on a socket run, `not_found` with nobody logged in. Client only: scriptrun answers `unsupported`,"scriptrun: drive.player_delayed needs a client".
+---@field resume_namedialog? fun(text: string): string, string Scriptrun only: RESUME_P_NAMEDIALOG with `text`, as an interface's clientscript sends it. `ok`; `refused` when the text is over 198 bytes.
+---@field settings_var? fun(kind: string, id: integer, value: integer): string, string The TORIRS_CONTROL_SETTINGS_VAR frame an All Settings row's write sends (`kind` "varbit" or "varp"); the client also writes its own copy first. The server decides. `ok`; `refused` for another kind.
+---@field resume_objdialog? fun(obj: integer): string, string Scriptrun only: RESUME_P_OBJDIALOG with `obj` (the item search answered). Always `ok`.
+---@field resume_script? fun(component: string, sub: integer): string, string Scriptrun only: RESUME_PAUSEBUTTON(component SYMBOL, sub) as a clientscript sends it, with no server-armed resume row. `ok`; `not_found` (unknown symbol); `refused` (its interface is not open).
+---@field resume_stringdialog? fun(text: string): string, string Scriptrun only: RESUME_P_STRINGDIALOG with `text`, as a typed string box sends it. `ok`; `refused` when the text is over 198 bytes.
+---@field route fun(x: integer, z: integer, opts: table?): string, table|nil The walk to x,z; opts {from = {x, z}, size (route to an entity's reach), range (needs size: cut where the ranged op fires), run (boolean, default false)}. `ok`, {tiles = {x, z, run}[], ticks = {x, z}[], arrive = {x, z}, from = {x, z}, nearest, run}; `not_found` (no route), `refused`, `not_visible`, `no_row`.
+---@field run_energy fun(): string, integer `ok`, run energy as UPDATE_RUNENERGY carried it, 0..10000 (the orb shows / 100). Not varp 300.
+---@field sail_build? fun(part: string): string, string Scriptrun only: the shipyard catalogue's Build row for dbrow symbol `part` (IF_SCRIPT_TRIGGER on sailing_customisation:facility_click_layer, row 0). `ok`; `not_found` (no such dbrow/component); `refused` (catalogue not open, or op 1 not armed).
+---@field say fun(text: string): string, string A line of chat as the chatbox sends it: `ok`,"said"; `refused` for a "::" line, empty, over 80 characters or uncarriable. The client also answers `not_visible` when not in game and always sends PUBLIC; scriptrun picks the chat type from a "/" (friends) or "//" (clan) prefix.
+---@field set_heading? fun(heading: integer): string, string Scriptrun only: SET_HEADING with a 16-point compass heading. `ok`; `refused` outside 0..15.
+---@field sote_guard fun(spec: table): string, table Sotetseg guard tiles. spec: me {x,z}, r, max (0..512), fixed {t, grey}[], mov {tk, red, a, o?, x, z}[], hyp {tk, lv, o, x, z}[]. `ok`, rows as POSITIONAL arrays {x, z, t, kind} (kind 0 maybe, 1 ball, 2 ric, 3 pair).
+---@field tiles_nearest fun(from: table, tiles: table, max_d: integer, cap: integer): string, integer[] 1-based indices into `tiles` ({x, z}[], up to 8192) within Chebyshev max_d of from {x, z}, nearest first then x, z, at most `cap`. Always `ok`.
+---@field widget_find_op? fun(layer: integer, op: string, name: string?): string, table|string|nil Client only: under widget handle `layer`, the first component whose right-click op reads exactly `op` and whose option contains `name`: `ok`, {handle, node, op (1-based slot), option, x, y, width, height, presented}; `not_found` with "<n> node(s); ops: ..." as detail; `not_visible` without a tree.
+---@field widget_node? fun(handle: integer): string, table|nil Client only: the tree node a widget handle resolves to: `ok`, {node, component_id, parent, parent_component_id, dynamic, sub, freed}; `not_found`, `not_visible`.
+---@field world_use fun(kind: string, id: integer, element_id: integer?): string, table|string|nil The armed item/spell used on a copy of `id` (npc|loc|obj; client also player). Client: status, detail|nil: `ok`, `refused`, `not_found`, `not_visible`, `no_row`, `unsupported`. Scriptrun: `ok`, {row_text, element_id, row_action = "use"|"cast"}; `refused`, `not_found`, `not_visible`, `unsupported` (a spell on a loc).
+---@field yellow_chains fun(pools: table, n: integer, hop: integer, top: integer, nodes: integer): string, table|nil, integer? Verzik yellow-pool chains over pools {x, z}[] (n 1..8): `ok`, {i, j, k}[] (1-based pool indices), hop; or `ok`, nil when none.
+---@field yellow_match fun(raiders: table, firsts: table, thirds: table): string, table|nil Each raider ({x, z}[]) to a chain by its first/third pool tiles (same length): `ok`, {chain, rev}[] as POSITIONAL pairs (1-based chain, rev true = run from its third pool); or `ok`, nil when none.
+
+---@class torirs.Plugin
+---@field id string Stable plugin id.
+---@field title? string
+---@field version? string
+---@field event_priority? integer Higher values receive ordinary events first.
+---@field draw_order? integer Lower values draw first within a draw pass.
+---@field config? torirs.ConfigItem[]
+---@field on_start? fun(api: torirs.Api)
+---@field on_stop? fun(api: torirs.Api)
+---@field on_frame_start? fun(api: torirs.Api, ev: torirs.FrameEvent)
+---@field on_logic_tick? fun(api: torirs.Api, ev: torirs.TickEvent)
+---@field on_server_tick? fun(api: torirs.Api, ev: torirs.TickEvent)
+---@field on_script_callback? fun(api:torirs.Api,event:torirs.ScriptEvent) Synchronous; cannot yield or invoke native scripts.
+---@field on_world_loaded? fun(api: torirs.Api, ev: torirs.WorldLoadedEvent)
+---@field on_screen_changed? fun(api: torirs.Api, ev: torirs.ScreenChangedEvent)
+---@field on_npc_spawn? fun(api: torirs.Api, npc: torirs.NpcSnap)
+---@field on_npc_retype? fun(api: torirs.Api, npc: torirs.NpcSnap)
+---@field on_npc_despawn? fun(api: torirs.Api, npc: torirs.NpcSnap)
+---@field on_item_spawn? fun(api: torirs.Api, item: torirs.ItemSnap)
+---@field on_item_changed? fun(api: torirs.Api, item: torirs.ItemSnap)
+---@field on_item_despawn? fun(api: torirs.Api, item: torirs.ItemSnap)
+---@field on_loc_changed? fun(api: torirs.Api, ev: torirs.LocChangedEvent) A root-scene loc replaced/added/removed after the scene was built, as the scenery shows it (*ObjectDespawned + *ObjectSpawned); next frame start. A scene build raises none.
+---@field on_map_anim? fun(api: torirs.Api, ev: torirs.MapAnimEvent) A MAP_ANIM graphic on a root-scene tile (GraphicsObjectCreated); next frame start.
+---@field on_script_pre? fun(api:torirs.Api,event:torirs.ScriptHookEvent) A watched script (scripts.watch) is about to run: synchronously in the VM, read/write its arguments through event.ref; no scripts.run.
+---@field on_script_post? fun(api:torirs.Api,event:torirs.ScriptHookEvent) A watched script returned: read/write what it returned through event.ref.
+---@field on_command? fun(api:torirs.Api,event:{name: string, args: string[], text: string}):("consume"|nil) A "::" command (name = first word, args = the rest split at spaces, text = everything after "::") BEFORE it goes to the server; "consume" keeps it from the server and from later plugins (RuneLite's CommandExecuted).
+---@field on_item_search? fun(api: torirs.Api, ev: torirs.ItemSearchEvent): integer[]? The GE item search (OC_FIND, tradeable filter), synchronously inside its script: return obj ids to show exactly those (GrandExchangeSearched consumed + setGeSearchResultIds), nil to search as usual. No scripts.run, no yield.
+---@field on_config_changed? fun(api: torirs.Api, key: string)
+---@field on_asset? fun(api: torirs.Api, ev: torirs.AssetEvent)
+---@field on_chat_message? fun(api: torirs.Api, ev: torirs.ChatMessageEvent)
+---@field on_game_event? fun(api: torirs.Api, ev: torirs.GameEvent)
+---@field on_key? fun(api: torirs.Api, ev: torirs.KeyEvent): torirs.Verdict
+---@field on_menu_build? fun(api: torirs.Api, ev: torirs.MenuBuildEvent): torirs.Verdict
+---@field on_menu_select? fun(api: torirs.Api, ev: torirs.MenuSelectEvent): torirs.Verdict
+---@field on_draw_world? fun(api: torirs.Api, draw: torirs.Graphics)
+---@field on_draw_canvas? fun(api: torirs.Api, draw: torirs.Graphics)
+---@field on_ui_build? fun(api: torirs.Api, panel: torirs.PanelBuilder, view: torirs.PanelView)
+---@field on_ui_action? fun(api: torirs.Api, ev: torirs.PanelActionEvent)
+---@field on_ui_draw? fun(api: torirs.Api, node: string, draw: torirs.Graphics)
+---@field on_ui_layout? fun(api: torirs.Api, ev: torirs.PanelLayoutEvent)
+---@field on_panel_shown? fun(api: torirs.Api, shown: boolean) This plugin's page was shown (true) or hidden (false); every shown is answered by one hidden, the last before on_stop. Never polled: a page that arms a timer here costs nothing while closed.
+---@field on_var_changed? fun(api: torirs.Api, ev: torirs.VarChangedEvent) Once per changed varp per server tick, before on_server_tick (VarbitChanged). The first tick after the plugin starts only records.
+---@field on_interface? fun(api: torirs.Api, ev: torirs.InterfaceEvent) An interface group mounted or unmounted (WidgetLoaded/WidgetClosed), from the mount itself, delivered at the next frame start.
+---@field on_inventory_changed? fun(api: torirs.Api, ev: torirs.InventoryChangedEvent) A container changed (ItemContainerChanged), coalesced per frame.

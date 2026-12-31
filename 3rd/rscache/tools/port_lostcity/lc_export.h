@@ -349,8 +349,7 @@ lc_config_record(
     enum RSCache_Type type,
     int config_kind,
     int id,
-    struct Tool_Bytes* out,
-    int* out_group_revision);
+    struct Tool_Bytes* out);
 
 /** LostCity's model-name suffix for a loc shape, e.g. 10 -> "_8". */
 const char*

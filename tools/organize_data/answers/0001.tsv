@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	12024	arena_guard_family_vis	quests/quest_arena	quest_arena.npc	high	stem arena_; placed 40_49 Khazard arena
+npc	12039	arena_ogre_cage	quests/quest_arena	quest_arena.npc	high	stem arena_; placed 40_49 Khazard arena
+npc	12040	arena_ogre_vis	quests/quest_arena	quest_arena.npc	high	stem arena_; placed 40_49 Khazard arena
+npc	12042	arena_scorpion_cage	quests/quest_arena	quest_arena.npc	high	stem arena_; placed 40_49 Khazard arena
+npc	12043	arena_scorpion_vis	quests/quest_arena	quest_arena.npc	high	stem arena_; placed 40_49 Khazard arena
+npc	1604	arenamage2	areas/area_mage_arena	mage_arena.npc	high	stem arenamage; hint mage_arena
+npc	3200	arhein	shop/catherby	catherby.npc	medium	hint lostcity shop/catherby
+npc	11868	aris	areas/varrock	varrock.npc	medium	hint lostcity shop/varrock
+npc	6631	armadyl_pet	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	14654	auburn_child_f_1	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	14655	auburn_child_m_1	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	2886	aubury	areas/varrock	varrock.npc	medium	hint lostcity shop/varrock
+npc	12848	avium_giant1	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	12849	avium_giant2	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	12850	avium_giant3	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	7955	baby_black_dragon_nohunt	npc	tolerance.npc	medium	generic dragon definition
+npc	1872	baby_black_dragon_strongholdcave	npc	tolerance.npc	medium	generic dragon definition
+npc	14105	baby_blue_dragon_tapoyauik_1	npc	tolerance.npc	medium	generic dragon definition
+npc	14106	baby_blue_dragon_tapoyauik_2	npc	tolerance.npc	medium	generic dragon definition
+npc	14705	baby_custodian_stalker	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	5872	babygreendragon2	npc	tolerance.npc	medium	generic dragon definition
+npc	5873	babygreendragon3	npc	tolerance.npc	medium	generic dragon definition
+npc	245	babyreddragon2	npc	tolerance.npc	medium	generic dragon definition
+npc	246	babyreddragon3	npc	tolerance.npc	medium	generic dragon definition
+npc	2125	badger1	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2126	badger2	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	5066	bailey	quests/quest_seaslug	seaslug.npc	medium	hint fishing platform; Sea Slug
+npc	3208	baker_merchant	areas/area_ardougne_east	ardougne_east.npc	medium	hint lostcity ardougne_east
+npc	9294	bakuna	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	6632	bandos_pet	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	1613	banker1	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	1618	banker2	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	1634	banker1_east	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	2897	banker1_new	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	1633	banker1_west	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	3089	banker2_east	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	1286	shade_level5	minigames/game_mortton	mortton.npc	high	hints lostcity,script,name family
+npc	2898	banker2_new	interface_bank	interface_bank.npc	medium	banker family; hint interface_bank
+npc	2881	baraek	areas/varrock	varrock.npc	medium	hint lostcity shop/varrock
+npc	1028	barbarian_guard	npc	tolerance.npc	medium	barbarian guard; hint barbarian outpost
+npc	3262	barbarianwoman_varrock	areas/varrock	varrock.npc	low	name varrock; placed 50_53
+npc	1662	barbassault_barbarian_attacker_helper	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1657	barbassault_barbarian_captain	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1663	barbassault_barbarian_collector_helper	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1656	barbassault_barbarian_commander	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1664	barbassault_barbarian_defender_helper	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1665	barbassault_barbarian_healer_helper	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5777	barbassault_egg_launcher_cannon	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5778	barbassault_egg_launcher_cannon_north	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5739	barbassault_pen_fighter_lv1	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5740	barbassault_pen_fighter_lv2	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5741	barbassault_pen_fighter_lv3	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5742	barbassault_pen_fighter_lv4	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5743	barbassault_pen_fighter_lv5	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5744	barbassault_pen_fighter_lv6	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5745	barbassault_pen_fighter_lv7	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5746	barbassault_pen_fighter_lv8	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5747	barbassault_pen_fighter_lv9	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1667	barbassault_pen_fighter_tutor	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5766	barbassault_pen_healer_lv1	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5767	barbassault_pen_healer_lv2	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5768	barbassault_pen_healer_lv3	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5769	barbassault_pen_healer_lv4	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5770	barbassault_pen_healer_lv5	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5771	barbassault_pen_healer_lv6	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5772	barbassault_pen_healer_lv7	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5773	barbassault_pen_healer_lv8	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5774	barbassault_pen_healer_lv9	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1670	barbassault_pen_healer_tutor	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5775	barbassault_pen_queen_new	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5776	barbassault_pen_queen_spawn	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5757	barbassault_pen_ranger_lv1	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5758	barbassault_pen_ranger_lv2	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5759	barbassault_pen_ranger_lv3	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5760	barbassault_pen_ranger_lv4	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5761	barbassault_pen_ranger_lv5	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1518	0_44_53_saltfish	skill_fishing	fishing.npc	medium	fishing spot; hint skill_fishing
+npc	5762	barbassault_pen_ranger_lv6	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5763	barbassault_pen_ranger_lv7	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5764	barbassault_pen_ranger_lv8	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5765	barbassault_pen_ranger_lv9	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1668	barbassault_pen_ranger_tutor	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5748	barbassault_pen_runner_lv1	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5749	barbassault_pen_runner_lv2	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5750	barbassault_pen_runner_lv3	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5751	barbassault_pen_runner_lv4	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5752	barbassault_pen_runner_lv5	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5753	barbassault_pen_runner_lv6	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5754	barbassault_pen_runner_lv7	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5755	barbassault_pen_runner_lv8	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	5756	barbassault_pen_runner_lv9	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1669	barbassault_pen_runner_tutor	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	1655	barbassault_turret_top	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault_ minigame family
+npc	7285	barbguard1_precrawl	npc	tolerance.npc	medium	barbarian guard; hint barbarian outpost
+npc	14824	barracuda_barb	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14818	barracuda_blenny	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14822	barracuda_cochu	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14821	barracuda_griems	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14820	barracuda_tetra	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	1678	barrows_bloodworm	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1680	barrows_giantrat	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1681	barrows_giantrat2	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1682	barrows_giantrat3	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1684	barrows_giantspider	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1687	barrows_skeleton_armed	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1688	barrows_skeleton_armed2	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1685	barrows_skeleton_unarmed	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1686	barrows_skeleton_unarmed2	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	1683	barrows_spider	minigames/minigame_barrows	barrows.npc	high	stem barrows_; placed 55_151
+npc	14948	bas_anne	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14949	bas_anne_combat	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14943	bas_mermaid_feldip_gulf	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14944	bas_mermaid_storm_tempor	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14946	bas_mermaid_underwater	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14947	bas_mermaid_underwater_vis	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	14945	bas_mermaid_vis	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	2039	snakeboss_tyrasguard_1	minigames/minigame_zulrah	zulrah.npc	high	hints script and name family
+npc	2834	bat	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	6075	battle_tortoise	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	6076	battle_tortoise_war2	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	5967	battlefield_d_skingnomeknight	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	5966	battlefield_gnomeknight	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	11559	bcs_bolt_npc	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11482	bcs_champion_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11512	bcs_crocodile	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11514	bcs_crocodile_named	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11513	bcs_crocodile_vis	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11502	bcs_high_priest_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11477	bcs_maisa_combat	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	4200	bcs_mehhar	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11493	bcs_menaphite_akh_combat_charging	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11523	bcs_necropolis_guard_1_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11525	bcs_necropolis_guard_1_cutscene_alt	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11527	bcs_necropolis_guard_2_combat	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11524	bcs_necropolis_guard_2_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11526	bcs_necropolis_guard_2_cutscene_alt	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11487	bcs_osman_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11503	bcs_priest_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11510	bcs_scarab_mage_friendly_n	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11511	bcs_scarab_mage_friendly_s	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	11509	bcs_scarab_swarm	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs_ Beneath Cursed Sands
+npc	4638	bedabin	areas/area_desert	desert.npc	high	stem bedabin; placed 49_47; hint desert
+npc	4655	bedabin_fighter	areas/area_desert	desert.npc	high	stem bedabin; placed 49_47; hint desert
+npc	5905	betty	shop/port_sarim	port_sarim.npc	medium	hint lostcity shop/port_sarim
+npc	4073	bigdave	areas/area_seers	seers.npc	medium	hint lostcity area_seers
+npc	4265	billy_rehnison	quests/quest_elena	elena.npc	high	hint quest_elena; Plague City cast
+npc	10660	bim_burntof_nodrink	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2049	black_demon2	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2050	black_demon3	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2051	black_demon4	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2052	black_demon5	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	240	black_demon_strongholdcave_1	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	5874	black_demon_strongholdcave_2	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	5875	black_demon_strongholdcave_3	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	5876	black_demon_strongholdcave_4	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	5877	black_demon_strongholdcave_5	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2790	cow	areas/lumbridge	lumbridge.npc	medium	placed Lumbridge farms 49_51
+npc	14146	black_dragon_echokbd	npc	tolerance.npc	medium	generic dragon definition
+npc	1832	black_swan	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	2849	black_unicorn	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	3911	black_unicorn_foal	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	3241	blandebir	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	4534	blessed_giantrat	quests/quest_upass	quest_upass.npc	medium	hint lostcity upass
+npc	4535	blessed_giantrat2	quests/quest_upass	quest_upass.npc	medium	hint lostcity upass
+npc	7232	bloodhoundpet	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	15090	blue_crab	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	14103	blue_dragon_tapoyauik_1	areas/area_varlamore	gemstone_crab.npc	medium	stem tapoyauik Varlamore
+npc	14104	blue_dragon_tapoyauik_2	areas/area_varlamore	gemstone_crab.npc	medium	stem tapoyauik Varlamore
+npc	1312	bluemoon_bartender	areas/varrock	varrock.npc	medium	hint lostcity shop/varrock
+npc	6531	blurberry	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	6532	blurberrybarmen	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	15190	boat_hp_npc_colossal	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	15189	boat_hp_npc_large	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	15188	boat_hp_npc_medium	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	15187	boat_hp_npc_small	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	15186	boat_hp_npc_tiny	sailing	sailing.npc	medium	stem barracuda_/bas_/boat_ sailing
+npc	4069	bonzo	areas/area_seers	seers.npc	medium	hint lostcity area_seers
+npc	7320	br_host	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	8721	br_reward_shopkeeper	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	10371	br_wizard_casual	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	10373	br_wizard_competitive	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	10372	br_wizard_highstakes	stay	-	low	generic, unplaced or unclear; no home evidence
+npc	541	brain_box_of_cats	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	552	brain_brother_tranquility_brainless	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	551	brain_brother_tranquility_human	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	553	brain_monk_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	554	brain_monk_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	555	brain_monk_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	556	brain_monk_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1956	brain_multi_monk_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1957	brain_multi_monk_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1958	brain_multi_monk_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1959	brain_multi_monk_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1960	brain_multi_monk_5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1961	brain_multi_monk_6	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1962	brain_multi_monk_7	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	3109	man4	areas/lumbridge	lumbridge.npc	medium	hint script/name family
+npc	1963	brain_multi_monk_8	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1964	brain_multi_tranquility	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	548	brain_puffin	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	542	brain_real_monk_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	543	brain_real_monk_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	544	brain_real_monk_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	545	brain_real_monk_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	549	brain_rock_puffin	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	546	brain_rufus	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	540	brain_toy_cat	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1953	brain_tranquility	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	557	brain_zombie_monk_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	558	brain_zombie_monk_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	559	brain_zombie_monk_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	560	brain_zombie_monk_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	563	brain_zombie_pirate_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	565	brain_zombie_pirate_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	567	brain_zombie_pirate_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	568	brain_zombie_pirate_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	569	brain_zombie_pirate_5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	571	brain_zombie_pirate_6	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	572	brain_zombie_pirate_7	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	573	brain_zombie_pirate_8	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	574	brain_zombie_pirate_9	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	575	brain_zombie_pirate_10	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	576	brain_zombie_pirate_11	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	577	brain_zombie_pirate_12	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	578	brain_zombie_pirate_13	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	579	brain_zombie_pirate_14	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	580	brain_zombie_pirate_15	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	581	brain_zombie_pirate_16	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	582	brain_zombie_pirate_17	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	584	brain_zombie_pirate_18	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	586	brain_zombie_pirate_19	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	588	brain_zombie_pirate_20	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	590	brain_zombie_pirate_21	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	592	brain_zombie_pirate_22	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	593	brain_zombie_pirate_23	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	595	brain_zombie_pirate_24	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	3443	wgs_silif_darksquall_cell_armour	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs_; hint script
+npc	597	brain_zombie_pirate_25	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	599	brain_zombie_pirate_26	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	564	brain_zombie_pirate_underwater_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	566	brain_zombie_pirate_underwater_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	570	brain_zombie_pirate_underwater_5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	583	brain_zombie_pirate_underwater_17	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	585	brain_zombie_pirate_underwater_18	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	587	brain_zombie_pirate_underwater_19	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	589	brain_zombie_pirate_underwater_20	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	591	brain_zombie_pirate_underwater_21	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	594	brain_zombie_pirate_underwater_23	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	596	brain_zombie_pirate_underwater_24	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	598	brain_zombie_pirate_underwater_25	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	4252	bravek	quests/quest_elena	elena.npc	high	hint quest_elena; Plague City cast
+npc	5572	break_zomb_headless	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	5571	break_zomb_neck	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	5568	break_zomb_waist	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	5575	break_zombie_half	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	5576	break_zombie_half_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery

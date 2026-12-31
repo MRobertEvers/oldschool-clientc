@@ -5,14 +5,6 @@
 
 struct RSCache;
 
-/** Early RS2 BAS sequence references are u16 with 65535 as the sentinel. */
-#define RSCACHE_CODEC_BAS_RS2_U16 1
-/** The 727 client reads BAS sequence references as BigSmart values. */
-#define RSCACHE_CODEC_BAS_RS2_727 2
-
-int
-RSCache_Dat2ConfigBasCodecVersion(const struct RSCache* cache);
-
 /**
  * Base Animation Set (BAS)
  * BasType / render-animation config (RS2 config group 32).
@@ -35,6 +27,13 @@ struct RSCache_Dat2ConfigBas
     int _consumed;
 };
 
+/**
+ * Decode one BAS record: the u16 layout (no profile), or the layout the
+ * profile selects. NULL when the bytes are not such a record: a code the
+ * layout does not know stops the decode (logged as "BasType: Unknown
+ * opcode"), and a record read up to an unknown code is refused rather than
+ * returned half-read. `_consumed` is where the decode stopped.
+ */
 struct RSCache_Dat2ConfigBas*
 RSCache_Dat2ConfigBasNewDecode(
     char* data,
@@ -46,14 +45,27 @@ RSCache_Dat2ConfigBasNewDecodeProfile(
     char* data,
     int data_size);
 
-/** Encode the stored motion fields (opcodes 1, 40–42) plus terminator.
- *  Returns bytes written, or 0 on failure. */
+/** Encode the stored motion fields (opcodes 1, 40–42) plus terminator, in
+ *  the u16 layout (the inverse of RSCache_Dat2ConfigBasNewDecode). Returns
+ *  bytes written, or 0 when `out_capacity` is below the bound or a reference
+ *  does not fit a u16 (above 65534; 65535 is the layout's -1). */
 uint32_t
 RSCache_Dat2ConfigBasEncode(
     const struct RSCache_Dat2ConfigBas* bas,
     uint8_t* out,
     uint32_t out_capacity);
 
+/** As RSCache_Dat2ConfigBasEncode, in the layout the profile selects (the
+ *  inverse of RSCache_Dat2ConfigBasNewDecodeProfile): BigSmart references from
+ *  rev 727. */
+uint32_t
+RSCache_Dat2ConfigBasEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigBas* bas,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+/** An upper bound on what either encoder writes for `bas`. */
 uint32_t
 RSCache_Dat2ConfigBasEncodeBound(const struct RSCache_Dat2ConfigBas* bas);
 

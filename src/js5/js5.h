@@ -191,6 +191,10 @@ struct Js5Progress
 {
     enum Js5State state;
     enum Js5Error last_error;
+    /** What the last terminal error was about: an archive and group (255,
+     *  <archive> for a reference table), -1 when there is no error. */
+    int error_archive;
+    int error_group;
     uint16_t current_port;
     uint8_t handshake_status;
     uint8_t xor_key;
@@ -255,6 +259,28 @@ Js5ClientRequestGroup(
     int archive,
     int group,
     enum Js5Priority priority);
+
+/*
+ * The server rewrote this archive (a live reload's CACHE_INVALIDATE for it):
+ * forget its reference table and re-prime it from the server -- a fresh
+ * 255/255 master, then 255/archive when its entry moved. Until the new table
+ * is installed the archive's groups are not ready (Js5ClientRequestGroup
+ * answers DEFERRED, Js5ClientGroupReady false); then every stored group is
+ * validated against it again, so a group whose CRC changed is fetched and
+ * overwritten on disk while the rest stay. A request on the wire is
+ * re-sent after a reconnect. Returns false only on a failed client.
+ */
+bool
+Js5ClientInvalidateArchive(
+    struct Js5Client* client,
+    int archive);
+
+/* An invalidation's new reference table is still on its way: until it lands, a
+ * group the server just added reads as absent. False on a failed client. */
+bool
+Js5ClientReprimePending(
+    const struct Js5Client* client,
+    int archive);
 
 void
 Js5ClientSetLoggedIn(

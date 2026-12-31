@@ -1,0 +1,28 @@
+type	id	name	home_folder	home_file	confidence	reason
+mapelement	1232	mapelement_1232	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1233	mapelement_1233	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1236	mapelement_1236	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	199	mapelement_199	areas/area_mortmyre	mortmyre.mapelement	medium	label placed in mortmyre
+mapelement	1237	mapelement_1237	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1238	mapelement_1238	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1239	mapelement_1239	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	269	mapelement_269	areas/area_lunar_isle	lunar_isle.mapelement	medium	label placed in lunar_isle
+mapelement	623	mapelement_623	minigames/minigame_larran	larran.mapelement	medium	Larran's chest
+mapelement	1240	mapelement_1240	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1241	mapelement_1241	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1242	mapelement_1242	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1244	mapelement_1244	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1245	mapelement_1245	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1246	mapelement_1246	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	823	mapelement_823	quests/quest_theslugmenace	theslugmenace.mapelement	high	quest start icon; users theslugmenace
+mapelement	1247	mapelement_1247	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1248	mapelement_1248	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1249	mapelement_1249	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1250	mapelement_1250	sailing	sailing.mapelement	medium	sailing sea or island label
+mapelement	1257	mapelement_1257	areas/area_vampyrium	vampyrium.mapelement	medium	Vampyrium region label
+mapelement	301	mapelement_301	areas/area_shayzien	shayzien.mapelement	medium	label placed in shayzien
+mapelement	468	mapelement_468	quests/quest_blackknight	blackknight.mapelement	medium	Black Knights' base; near blackknight quest
+mapelement	1258	mapelement_1258	areas/area_vampyrium	vampyrium.mapelement	medium	Vampyrium region label
+mapelement	1259	mapelement_1259	areas/area_vampyrium	vampyrium.mapelement	medium	Vampyrium region label
+mapelement	1263	mapelement_1263	areas/area_wyrmscraig	wyrmscraig.mapelement	low	Wyrmscraig neighbours; sea square 39_34
+mapelement	1264	mapelement_1264	areas/area_wyrmscraig	wyrmscraig.mapelement	low	Wyrmscraig neighbours; sea square 39_34

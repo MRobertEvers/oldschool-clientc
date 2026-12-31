@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	14170	olaf_fire_base	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; olafsquest scripts
+loc	14172	olaf_multi_fire	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; olafsquest scripts
+loc	1621	oldbigstone_castlewall	general	old_buildings.loc	medium	old building kit, many areas
+loc	1646	oldcastlearrowslit	general	old_buildings.loc	medium	old building kit, many areas
+loc	1622	oldcastlebattlements	general	old_buildings.loc	medium	old building kit, many areas
+loc	26639	oldcastlebattlements_nonblock	general	old_buildings.loc	medium	old building kit, many areas
+loc	1945	oldcastlecrumbly_l	general	old_buildings.loc	medium	old building kit, many areas
+loc	26636	oldcastlecrumbly_l_nonblock	general	old_buildings.loc	medium	old building kit, many areas
+loc	1946	oldcastlecrumbly_r	general	old_buildings.loc	medium	old building kit, many areas
+loc	26637	oldcastlecrumbly_r_nonblock	general	old_buildings.loc	medium	old building kit, many areas
+loc	1620	oldcastlewall	general	old_buildings.loc	medium	old building kit, many areas
+loc	26638	oldcastlewall_nonblock	general	old_buildings.loc	medium	old building kit, many areas
+loc	1623	oldcastlewall_with_battlements_a	general	old_buildings.loc	medium	old building kit, many areas
+loc	1898	oldchair	general	old_furniture.loc	medium	old furniture in several areas
+loc	1899	oldchair2	general	old_furniture.loc	medium	old furniture in several areas
+loc	1901	oldlongtable	general	old_furniture.loc	medium	old furniture in several areas
+loc	1633	oldroof_chimney_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	1632	oldroof_chimney_redslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	1634	oldroof_chimney_thatched	general	old_buildings.loc	medium	old building kit, many areas
+npc	823	melzar_the_mad	quests/quest_dragon	quest_dragon.npc	high	lostcity quest_dragon; quest scripts
+loc	9475	oldroof_chimney_wood	general	old_buildings.loc	medium	old building kit, many areas
+loc	5737	oldroof_doublelength_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	1643	oldroof_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	54130	oldroof_greyslate_small_filler	general	old_buildings.loc	medium	old building kit, many areas
+loc	1642	oldroof_redslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	54129	oldroof_redslate_small_filler	general	old_buildings.loc	medium	old building kit, many areas
+loc	16386	oldroof_singlelength_greyslate_a	general	old_buildings.loc	medium	old building kit, many areas
+loc	16387	oldroof_singlelength_greyslate_b	general	old_buildings.loc	medium	old building kit, many areas
+loc	1641	oldroof_thatched	general	old_buildings.loc	medium	old building kit, many areas
+npc	10831	verzik_phase1_story	minigames/minigame_tob	tob.npc	high	tob scripts; verzik
+loc	31847	oldroof_thatched_darker	general	old_buildings.loc	medium	old building kit, many areas
+loc	54128	oldroof_thatched_lvl2fix	general	old_buildings.loc	medium	old building kit, many areas
+loc	5710	oldroof_tip	general	old_buildings.loc	medium	old building kit, many areas
+loc	5734	oldroof_tip_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5736	oldroof_tip_x_junction_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	1640	oldroof_wooden	general	old_buildings.loc	medium	old building kit, many areas
+loc	5745	oldroofedge_al_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5747	oldroofedge_all_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5739	oldroofedge_doublelength_l_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5743	oldroofedge_doublelength_ll_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5740	oldroofedge_doublelength_r_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5744	oldroofedge_doublelength_rr_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5741	oldroofedge_endl_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5765	oldroofedge_endl_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	5742	oldroofedge_endr_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5766	oldroofedge_endr_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	5757	oldroofedge_rough2_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5779	oldroofedge_rough2_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	5756	oldroofedge_rough_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	5778	oldroofedge_rough_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	5738	oldroofedge_tip_greyslate	general	old_buildings.loc	medium	old building kit, many areas
+loc	1635	oldroofedgeoutsidewalll_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	1636	oldroofedgeoutsidewallr_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	1637	oldroofoutsidewall_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	1638	oldroofoutsidewalll_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	1639	oldroofoutsidewallr_thatched	general	old_buildings.loc	medium	old building kit, many areas
+loc	1644	oldroofwallfiller	general	old_buildings.loc	medium	old building kit, many areas
+loc	1649	oldstone_arch_left	general	old_buildings.loc	medium	old building kit, many areas
+loc	1650	oldstone_arch_right	general	old_buildings.loc	medium	old building kit, many areas
+loc	1656	oldstone_arched_doorbase_l	general	old_buildings.loc	medium	old building kit, many areas
+loc	1653	oldstone_arched_doortop_b_l	general	old_buildings.loc	medium	old building kit, many areas
+loc	1654	oldstone_arched_doortop_b_r	general	old_buildings.loc	medium	old building kit, many areas
+loc	1900	oldsuitofarmour	general	old_furniture.loc	medium	old furniture in several areas
+loc	1896	oldthrone	general	old_furniture.loc	medium	old furniture in several areas
+loc	1631	oldwall	general	old_buildings.loc	medium	old building kit, many areas
+loc	1658	oldwall_blackback_a	general	old_buildings.loc	medium	old building kit, many areas
+loc	50011	oldwall_blackback_a_dark01	general	old_buildings.loc	medium	old building kit, many areas
+loc	50013	oldwall_blackback_a_dark02	general	old_buildings.loc	medium	old building kit, many areas
+loc	50015	oldwall_blackback_a_dark03	general	old_buildings.loc	medium	old building kit, many areas
+loc	1659	oldwall_blackback_b	general	old_buildings.loc	medium	old building kit, many areas
+loc	50012	oldwall_blackback_b_dark01	general	old_buildings.loc	medium	old building kit, many areas
+loc	50014	oldwall_blackback_b_dark02	general	old_buildings.loc	medium	old building kit, many areas
+loc	50016	oldwall_blackback_b_dark03	general	old_buildings.loc	medium	old building kit, many areas
+loc	50017	oldwall_blackback_slope01	general	old_buildings.loc	medium	old building kit, many areas
+loc	50018	oldwall_blackback_slope02	general	old_buildings.loc	medium	old building kit, many areas
+loc	1939	oldwall_castletower	general	old_buildings.loc	medium	old building kit, many areas
+loc	6209	oldwall_no_occlude	general	old_buildings.loc	medium	old building kit, many areas
+loc	29884	olm_hand_left	minigames/minigame_cox	cox.loc	high	cox scripts; olm
+loc	29887	olm_hand_right	minigames/minigame_cox	cox.loc	high	cox scripts; olm
+loc	29881	olm_head	minigames/minigame_cox	cox.loc	high	cox scripts; olm
+loc	10087	ominous_fishing_spot_a	skill_fishing	fishing.loc	medium	fishing spot ops
+loc	10088	ominous_fishing_spot_b	skill_fishing	fishing.loc	medium	fishing spot ops
+loc	10089	ominous_fishing_spot_c	skill_fishing	fishing.loc	medium	fishing spot ops
+loc	5538	onion_offset	stay	-	high	unplaced, no evidence
+loc	30163	openbankdoor_l_noop	tutorial	tutorial.loc	medium	placed tutorial; bank door
+loc	30162	openbankdoor_r_noop	tutorial	tutorial.loc	medium	placed tutorial; bank door
+loc	1737	openoddwall_l	stay	-	high	unplaced, no evidence
+loc	1735	openoddwall_r	stay	-	high	unplaced, no evidence
+loc	420	orangebed	general	bed.loc	medium	bed family
+loc	51573	ornament_pickaxe01_display01	areas/area_cam_torum	cam_torum.loc	medium	placed Cam Torum
+loc	51574	ornament_pickaxe01_display02	areas/area_cam_torum	cam_torum.loc	medium	placed Cam Torum
+loc	51575	ornament_pickaxe01_display03	areas/area_cam_torum	cam_torum.loc	medium	placed Cam Torum
+loc	51576	ornament_pickaxe01_display04	areas/area_cam_torum	cam_torum.loc	medium	placed Cam Torum
+loc	5621	ornate_vase1	areas/lumbridge	lumbridge.loc	high	placed Lumbridge
+loc	3621	ornateroof_thatched	minigames/game_mortton	mortton.loc	high	placed Mortton
+loc	3622	ornateroofedge_thatched	minigames/game_mortton	mortton.loc	high	placed Mortton
+loc	3620	ornatewall_brick_swampy	minigames/game_mortton	mortton.loc	high	placed Mortton
+loc	62170	ornatewall_upper01	areas/area_paterdomus	paterdomus.loc	medium	placed Paterdomus temple square
+loc	47188	osb10_balloons01_year10	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47244	osb10_clickzone_bim	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47245	osb10_clickzone_combatachievements	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47204	osb10_clickzone_ctc2	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47232	osb10_clickzone_darkmeyer	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47251	osb10_clickzone_deadmanreborn	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	56665	vmq4_crypt_stairs_top	quests/quest_sinsofthefather	sinsofthefather.loc	medium	vmq4 stem; crypt stairs
+loc	47224	osb10_clickzone_death	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47269	osb10_clickzone_emirsarena	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47211	osb10_clickzone_exiles	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47226	osb10_clickzone_ferox	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47207	osb10_clickzone_forthos	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+obj	24697	blisterwood_sickle	quests/quest_sinsofthefather	sinsofthefather.obj	high	single script folder quest
+loc	47268	osb10_clickzone_giantsfoundry	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47254	osb10_clickzone_gim	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47267	osb10_clickzone_gotr	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47206	osb10_clickzone_hosidius	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47246	osb10_clickzone_kingdomdivided	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47208	osb10_clickzone_lms	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47225	osb10_clickzone_mahoganyhomes	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47266	osb10_clickzone_maledictus	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47205	osb10_clickzone_mimic	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47273	osb10_clickzone_muspah	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47255	osb10_clickzone_nex	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47217	osb10_clickzone_nightmare	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47265	osb10_clickzone_phosani	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47227	osb10_clickzone_porcine	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47219	osb10_clickzone_priff	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47274	osb10_clickzone_questspeedrunning	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47234	osb10_clickzone_shades	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47257	osb10_clickzone_shatteredleague	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47242	osb10_clickzone_shootingstars	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47228	osb10_clickzone_soulwars	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47243	osb10_clickzone_tempoross	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47282	osb10_clickzone_toa	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47235	osb10_clickzone_trailblazerleague	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47212	osb10_clickzone_twistedleague	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47241	osb10_clickzone_tzhaarketrak	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47272	osb10_clickzone_unrankedgim	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47278	osb10_clickzone_wbr	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47213	osb10_figure07_league01_tier01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47214	osb10_figure07_league01_tier02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47215	osb10_figure07_league01_tier03	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47216	osb10_figure07_league01_trophy01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47240	osb10_figure07_league02_gateway01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47236	osb10_figure07_league02_tier01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47237	osb10_figure07_league02_tier02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47238	osb10_figure07_league02_tier03	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47239	osb10_figure07_league02_trophy01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47260	osb10_figure07_league03_sage01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47258	osb10_figure07_league03_tier01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47259	osb10_figure07_league03_tier02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47261	osb10_figure07_league03_trophy01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47209	osb10_figure07_lms01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47210	osb10_figure07_lms02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47222	osb10_figure07_prifddinas01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47223	osb10_figure07_prifddinas02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47252	osb10_figure09_deadman01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47253	osb10_figure09_deadman02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47262	osb10_figure09_goblin01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47263	osb10_figure09_goblin02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47264	osb10_figure09_goblin03	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47249	osb10_figure09_warrior01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47250	osb10_figure09_wizard01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47270	osb10_figure10_pvp01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47271	osb10_figure10_pvp02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47275	osb10_figure10_questspeedrunning01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47276	osb10_figure10_questspeedrunning02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47277	osb10_figure10_questspeedrunning03	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47218	osb10_nightmare_pillar01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47221	osb10_statue07_hunllef01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47220	osb10_statue07_zalcano01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47233	osb10_statue08_blisterwood	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47229	osb10_statue08_soulwars01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47230	osb10_statue08_soulwars02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47231	osb10_statue08_tree01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47248	osb10_statue09_joy01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47247	osb10_statue09_xamphur01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47286	osb10_statue10_akkha01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47283	osb10_statue10_amascut01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47287	osb10_statue10_baba01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47279	osb10_statue10_callisto01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47288	osb10_statue10_kephri01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47281	osb10_statue10_venenatis01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47280	osb10_statue10_vetion01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47284	osb10_statue10_warden01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47285	osb10_statue10_warden02	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47289	osb10_statue10_zebak01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47194	osb10_toys01_gnomechild10	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47195	osb10_toys01_gnomechild10_solo01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47190	osb10_toys01_jad10	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47191	osb10_toys01_jad10_solo01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47189	osb10_toys01_mixed10	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47192	osb10_toys01_straydog10	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+obj	2160	spicy_worm	skill_cooking	gnome_cooking/gnome_cooking.obj	high	lostcity skill_cooking; scripts
+loc	47193	osb10_toys01_straydog10_solo01	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47180	osb10_warmfire	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31922	osb5_adventure_log	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31923	osb5_altar_occult	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31889	osb5_border_straight_keldagrim	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31888	osb5_brazier	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31926	osb5_brazier_lit	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31890	osb5_candle_holder	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31884	osb5_castle_window	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31940	osb5_cog	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31885	osb5_curtain	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31935	osb5_display_agility	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31904	osb5_display_armour_armadyl	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	10424	elid_underground_lake_door_open	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid stem; quest door
+loc	31903	osb5_display_armour_bandos	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31908	osb5_display_cerberus	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31915	osb5_display_clue_elite	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31916	osb5_display_clue_master	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31921	osb5_display_corp	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31914	osb5_display_diary_book	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31913	osb5_display_diary_women	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31928	osb5_display_dmm1	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31929	osb5_display_dmm2	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31931	osb5_display_fossil_map	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31911	osb5_display_gargoyle	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31920	osb5_display_gra	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31933	osb5_display_hardcore_ironman	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31932	osb5_display_ironman	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31906	osb5_display_kraken	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31934	osb5_display_mm2	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31936	osb5_display_nmz	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31918	osb5_display_olm	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31917	osb5_display_runite_minor	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31909	osb5_display_sire	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31910	osb5_display_skotizo	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31902	osb5_display_slayer_helmet	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31912	osb5_display_vorkath	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31930	osb5_display_world_map	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31905	osb5_display_zeah_map	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31919	osb5_display_zuk	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31907	osb5_display_zulrah	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31883	osb5_dragon_square	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31896	osb5_dungeon_pillar	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31894	osb5_dungeon_walls	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31897	osb5_dungeon_walls_upper	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31939	osb5_exchange_guy	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31937	osb5_exchange_pillar	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31938	osb5_exchange_pillar_m	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31901	osb5_goblin_crowd_green	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31900	osb5_goblin_crowd_red	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31924	osb5_jewellery_box	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31925	osb5_mounted_max_cape	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31891	osb5_passageway	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31892	osb5_passageway_leave	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	47316	osb5_passageway_noop	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31893	osb5_passageway_pillar	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31927	osb5_pyromancer	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31882	osb5_table_globe	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31898	osb5_velvet_chair	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31887	osb5_vial_shelf	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	31886	osb5_weapon_barrel	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34685	osb6_display_attas	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event
+loc	34684	osb6_display_hydra	holidayevents/osb_birthday	osb_birthday.loc	high	stem osb birthday event

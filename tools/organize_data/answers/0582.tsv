@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	2831	split_head	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	medium	break_zombie_split; near gbr
+seq	2830	split_head_spot	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	medium	break_zombie_split; near gbr
+seq	2833	split_hip	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	medium	break_zombie_split; near gbr
+seq	2832	split_hip_spot	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	medium	break_zombie_split; near gbr
+seq	2829	split_mid	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	medium	break_zombie_split; near gbr
+seq	2828	split_mid_spot	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	medium	break_zombie_split; near gbr
+seq	9709	spotanim_amascut01_sucking01_glow02	minigames/minigame_toa	toa.seq	high	amascut toa; near
+seq	14497	spotanim_amulet_of_fire_create	skill_firemaking	firemaking.seq	low	near ids firemaking
+seq	10319	spotanim_brain_01_falling_01	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10320	spotanim_brain_01_falling_02	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10313	spotanim_brain_01_falling_break_01	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10314	spotanim_brain_01_falling_break_02	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10315	spotanim_brain_01_falling_stay_01	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10316	spotanim_brain_01_falling_stay_02	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10317	spotanim_brain_01_falling_stay_03	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10318	spotanim_brain_01_falling_stay_04	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10648	spotanim_casthighlvlalchemy_fire	skill_magic	magic.seq	medium	alchemy spell
+seq	10647	spotanim_castlowlvlalchemy_fire	skill_magic	magic.seq	medium	alchemy spell
+seq	12404	spotanim_confliction_craft	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10200	spotanim_duke_vent_01_despawn_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10201	spotanim_duke_vent_01_despawn_02	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10202	spotanim_duke_vent_01_despawn_03	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10203	spotanim_duke_vent_01_despawn_04	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10196	spotanim_duke_vent_01_idle_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10197	spotanim_duke_vent_01_idle_02	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10198	spotanim_duke_vent_01_idle_03	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10199	spotanim_duke_vent_01_idle_04	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10192	spotanim_duke_vent_01_spawn_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10193	spotanim_duke_vent_01_spawn_02	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10194	spotanim_duke_vent_01_spawn_03	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10195	spotanim_duke_vent_01_spawn_04	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	11126	spotanim_elder_maul_special_impact	skill_combat	combat.seq	high	weapon special
+seq	10308	spotanim_leviathan_explode	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10309	spotanim_leviathan_explode_02	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10098	spotanim_leviathan_smoke_01	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10100	spotanim_leviathan_smoke_03	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10101	spotanim_leviathan_smoke_04	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10102	spotanim_leviathan_smoke_05	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10103	spotanim_leviathan_smoke_06	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10104	spotanim_leviathan_smoke_07	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10105	spotanim_leviathan_smoke_08	bosses/boss_dt2	dt2.seq	medium	leviathan dt2 boss
+seq	10207	spotanim_npc_duke_sucellus01_attack_melee_chip_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	10208	spotanim_npc_duke_sucellus01_attack_melee_main_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus dt2 boss
+seq	9826	spotanim_speedrun_home_teleport	seasonal	seasonal.seq	medium	league speedrun
+seq	9827	spotanim_speedrun_home_teleport_5	seasonal	seasonal.seq	medium	league speedrun
+seq	9828	spotanim_speedrun_home_teleport_6	seasonal	seasonal.seq	medium	league speedrun
+seq	9830	spotanim_speedrun_home_teleport_return	seasonal	seasonal.seq	medium	league speedrun
+seq	2800	squidy_tickle	quests/quest_rumdeal	rumdeal.seq	medium	near rumdeal squidy
+seq	4181	standing_shot	minigames/minigame_warriorsguild	warriorsguild.seq	medium	shot put room
+seq	1134	star_attack	bosses/boss_corp	corp.seq	medium	corp spirit beast spotanim
+seq	2754	starjump	macro_drill_demon	macro_drill_demon.seq	medium	family starjump drill demon
+seq	7188	starjump_short	macro_drill_demon	macro_drill_demon.seq	medium	family starjump drill demon
+seq	1902	start_spinning_plate	quests/quest_forgettabletale	forgettabletale.seq	medium	plate spinning forgettabletale
+seq	1903	start_spinning_plate_f	quests/quest_forgettabletale	forgettabletale.seq	medium	plate spinning forgettabletale
+seq	12296	statue_icosahedron01_despawn	areas/area_varlamore	varlamore.seq	low	near varlamore ids
+seq	11052	statue_icosahedron01_shake	areas/area_varlamore	varlamore.seq	low	near varlamore ids
+seq	2835	steam_head_play	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	near gbr ids
+seq	2834	steam_head_spot	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	near gbr ids
+seq	4242	steam_pump	areas/area_mos_leharmless	mos_leharmless.seq	low	trouble brewing island; no folder
+seq	4243	steam_pump_release	areas/area_mos_leharmless	mos_leharmless.seq	low	trouble brewing island; no folder
+seq	8196	stoneglow_long	minigames/minigame_hydra	hydra.seq	medium	used by hydra spotanim
+seq	1904	stop_spinning_plate	quests/quest_forgettabletale	forgettabletale.seq	medium	plate spinning forgettabletale
+seq	1905	stop_spinning_plate_f	quests/quest_forgettabletale	forgettabletale.seq	medium	plate spinning forgettabletale
+seq	14423	stunned_3cycle	general	general.seq	low	stun effects shared
+seq	14424	stunned_4cycle	general	general.seq	low	stun effects shared
+seq	10087	stunned_5cycle	general	general.seq	low	stun effects shared
+seq	10088	stunned_6cycle	general	general.seq	low	stun effects shared
+seq	1066	stunned_shove	general	general.seq	medium	used by many features
+seq	1054	stunned_thieving	general	general.seq	medium	used by many features
+seq	14279	stymphike_takeoff	skill_hunter	hunter.seq	medium	near hunter ids
+seq	8283	sulphur_lizard_melee	general	general.seq	medium	family general
+seq	10685	summon_point_merge	general	general.seq	low	near ids only
+seq	1503	summon_spell	general	general.seq	low	near ids only
+seq	6101	surok_king_roald_attack	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	14398	surok_king_roald_attack_walkmerge	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6098	surok_king_roald_collapse	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6100	surok_king_roald_impact	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6099	surok_king_roald_new_collapse	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6102	surok_player_pickaxe_swing	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6104	surok_player_rune_combine	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6096	surok_surok_document_burning	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	6097	surok_surok_document_burning_spot	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	1084	surok_surok_spell_casting	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	5640	surok_surok_spell_casting_impact	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	2743	elf_light_crystal	quests/quest_mourningsendpartii	mourningsendpartii.seq	high	used by mourning crystal loc
+seq	5639	surok_surok_spell_casting_proj	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	5638	surok_surok_spell_casting_spot	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	5633	surok_zaff_spell_casting	quests/quest_whatliesbelow	whatliesbelow.seq	medium	surok what lies below
+seq	5210	swing_lasso	skill_hunter	hunter.seq	medium	near hunter ids
+seq	11899	tangled_lizard_charge	minigames/minigame_hespori	hespori.seq	low	names hespori
+seq	11552	tapoyauik_traverse_wall_fail_l	quests/quest_heartofdarkness	heartofdarkness.seq	low	near vmq3 ids
+seq	11551	tapoyauik_traverse_wall_fail_r	quests/quest_heartofdarkness	heartofdarkness.seq	low	near vmq3 ids
+seq	12342	tecpatl_stab	areas/area_varlamore	varlamore.seq	low	tecpatl; near ids
+seq	3869	teleport_cabbage_human	skill_magic	magic.seq	medium	teleport spell
+seq	3877	teleport_farm	skill_magic	magic.seq	medium	teleport spell
+seq	3872	teleport_nardah_human	skill_magic	magic.seq	medium	teleport spell
+seq	1814	teleport_other_interface	skill_magic	magic.seq	medium	teleport spell
+seq	1815	teleport_other_interface_right	skill_magic	magic.seq	medium	teleport spell
+seq	3867	teleport_rune_human	skill_magic	magic.seq	medium	teleport spell
+seq	3874	teleport_slime_human	skill_magic	magic.seq	medium	teleport spell
+seq	2445	temp_gauge_flag_fuel_low_in	minigames/minigame_blastfurnace	blastfurnace.seq	high	blast furnace gauge
+seq	2444	temp_gauge_flag_fuel_low_out	minigames/minigame_blastfurnace	blastfurnace.seq	high	blast furnace gauge
+seq	2447	temp_gauge_flag_pipe_broken_in	minigames/minigame_blastfurnace	blastfurnace.seq	high	blast furnace gauge
+seq	2446	temp_gauge_flag_pipe_broken_out	minigames/minigame_blastfurnace	blastfurnace.seq	high	blast furnace gauge
+seq	3734	templetrek_bog_prodding	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3777	templetrek_exclaimation_mark	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3724	templetrek_giant_snail_slime_attack	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	4331	templetrek_girl_unarmed_attack	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3735	templetrek_sinking_anim	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3778	templetrek_trip_all_start_2	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	11392	luc2_undead_demon_melee	bosses/boss_tormented_demons	tormented_demons.seq	high	used by tormented demons
+seq	3748	templetrek_trip_anim_initial_start	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3787	templetrek_trip_anim_route_1_and_2_start_11	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3750	templetrek_trip_anim_route_1_and_2_trip_2	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3751	templetrek_trip_anim_route_1_and_2_trip_3	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3759	templetrek_trip_anim_route_1_and_2_trip_11	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3752	templetrek_trip_anim_route_1_trip_4	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3753	templetrek_trip_anim_route_1_trip_5	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3754	templetrek_trip_anim_route_1_trip_6	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3755	templetrek_trip_anim_route_1_trip_7	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3756	templetrek_trip_anim_route_1_trip_8	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3757	templetrek_trip_anim_route_1_trip_9	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3758	templetrek_trip_anim_route_1_trip_10	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3760	templetrek_trip_anim_route_2_trip_4	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3761	templetrek_trip_anim_route_2_trip_5	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3762	templetrek_trip_anim_route_2_trip_6	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3763	templetrek_trip_anim_route_2_trip_7	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3764	templetrek_trip_anim_route_2_trip_8	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3765	templetrek_trip_anim_route_2_trip_9	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3766	templetrek_trip_anim_route_2_trip_10	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3767	templetrek_trip_anim_route_3_trip_2	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3768	templetrek_trip_anim_route_3_trip_3	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3769	templetrek_trip_anim_route_3_trip_4	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3770	templetrek_trip_anim_route_3_trip_5	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3771	templetrek_trip_anim_route_3_trip_6	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3772	templetrek_trip_anim_route_3_trip_7	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3773	templetrek_trip_anim_route_3_trip_8	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3774	templetrek_trip_anim_route_3_trip_9	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3775	templetrek_trip_anim_route_3_trip_10	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	5339	goat_update_ready	general	general.seq	medium	used by npcs of several quests
+seq	3776	templetrek_trip_anim_route_3_trip_11	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3749	templetrek_trip_anim_route_all_trip_1	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3779	templetrek_trip_route_1_and_2_start_3	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3780	templetrek_trip_route_1_and_2_start_4	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3781	templetrek_trip_route_1_start_5	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3782	templetrek_trip_route_1_start_6	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3783	templetrek_trip_route_1_start_7	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3784	templetrek_trip_route_1_start_8	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3785	templetrek_trip_route_1_start_9	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3786	templetrek_trip_route_1_start_10	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3788	templetrek_trip_route_2_start_5	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3789	templetrek_trip_route_2_start_6	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3790	templetrek_trip_route_2_start_7	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3791	templetrek_trip_route_2_start_8	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3792	templetrek_trip_route_2_start_9	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3793	templetrek_trip_route_2_start_10	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3794	templetrek_trip_route_3_start_2	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3795	templetrek_trip_route_3_start_3	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3796	templetrek_trip_route_3_start_4	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3797	templetrek_trip_route_3_start_5	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3798	templetrek_trip_route_3_start_6	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3799	templetrek_trip_route_3_start_7	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	10773	coa_fort_fire	quests/quest_curseofarrav	curseofarrav.seq	high	stem coa
+seq	3800	templetrek_trip_route_3_start_8	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3801	templetrek_trip_route_3_start_9	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3802	templetrek_trip_route_3_start_10	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	3860	tentacle_monster_spawn	skill_runecraft	runecraft.seq	low	near zmi ids
+seq	8909	tentacle_trawler_monster_attack	minigames/game_trawler	trawler.seq	medium	trawler monster
+seq	8953	tentacle_trawler_monster_hold	minigames/game_trawler	trawler.seq	medium	trawler monster
+seq	8910	tentacle_trawler_monster_recoil	minigames/game_trawler	trawler.seq	medium	trawler monster
+seq	8952	tentacle_trawler_monster_sweep	minigames/game_trawler	trawler.seq	medium	trawler monster
+seq	10781	terrified_emote_long	interface_emote	emote.seq	low	emote
+seq	12075	terrified_emote_loop	interface_emote	emote.seq	low	emote
+seq	6789	terror_bird_ready_extra	general	general.seq	medium	terrorbird family
+seq	323	terrorbird_block	general	general.seq	medium	terrorbird family
+seq	327	terrorbird_mounted_attack	general	general.seq	medium	terrorbird family
+seq	10895	npc_colossi_shockwave_01_death	minigames/minigame_colosseum	colosseum.seq	high	used by colosseum
+seq	328	terrorbird_mounted_attack_spear	general	general.seq	medium	terrorbird family
+seq	329	terrorbird_mounted_block	general	general.seq	medium	terrorbird family
+seq	331	terrorbird_mounted_death	general	general.seq	medium	terrorbird family
+seq	330	terrorbird_mounted_ready	general	general.seq	medium	terrorbird family
+seq	326	terrorbird_mounted_walk	general	general.seq	medium	terrorbird family
+seq	324	terrorbird_ready	general	general.seq	medium	terrorbird family
+seq	321	terrorbird_walk	general	general.seq	medium	terrorbird family
+seq	6760	terrorchick_food_delivery	general	general.seq	medium	terrorbird family
+seq	11893	the_godsword_special_attack	seasonal	seasonal.seq	medium	near league ids
+seq	11894	the_godsword_special_attack_part_1	seasonal	seasonal.seq	medium	near league ids
+seq	11895	the_godsword_special_attack_part_2	seasonal	seasonal.seq	medium	near league ids
+seq	11896	the_godsword_special_attack_part_3	seasonal	seasonal.seq	medium	near league ids
+seq	11897	the_godsword_special_attack_part_4	seasonal	seasonal.seq	medium	near league ids
+seq	11898	the_godsword_special_attack_part_5	seasonal	seasonal.seq	medium	near league ids
+seq	3570	the_thing_shear	quests/quest_coldwar	coldwar.seq	high	near coldwar the_thing
+seq	1077	throw_bucketofwater	general	general.seq	medium	used by two quests
+seq	11692	pillar_zema01_prayer01_phase_empty	bosses/boss_hueycoatl	hueycoatl.seq	high	huey pillar loc
+seq	2613	thzaar_magic_attack	minigames/minigame_fightcave	fightcave.seq	low	tzhaar ring; near general
+seq	2614	thzarr_ring_chuck	minigames/minigame_fightcave	fightcave.seq	low	tzhaar ring; near general
+seq	13482	ti_mantis_slash_attack	sailing	sailing.seq	medium	near sailing ids
+seq	13484	ti_mantis_strike_spell	sailing	sailing.seq	medium	near sailing ids
+seq	2050	tog_climb_slope_down	minigames/game_tearsofguthix	tearsofguthix.seq	high	stem tog
+seq	2045	tog_drink_bowl	minigames/game_tearsofguthix	tearsofguthix.seq	high	stem tog
+seq	2043	tog_lean_forward_bowl	minigames/game_tearsofguthix	tearsofguthix.seq	high	stem tog
+seq	2040	tog_ready_bowl	minigames/game_tearsofguthix	tearsofguthix.seq	high	stem tog
+seq	2042	tog_run_bowl	minigames/game_tearsofguthix	tearsofguthix.seq	high	stem tog
+seq	2041	tog_walk_bowl	minigames/game_tearsofguthix	tearsofguthix.seq	high	stem tog
+seq	14392	top_spider_magic_attack_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14394	top_spider_magic_death_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14393	top_spider_magic_meleeattack_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14387	top_spider_melee_attack_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14388	top_spider_melee_death_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14390	top_spider_ranged_attack_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14389	top_spider_ranged_death_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	14391	top_spider_ranged_meleeattack_quiet	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	6868	torcher_teleport	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control torcher
+seq	6865	town_crier_bell_ring	general	general.seq	medium	town crier
+seq	1126	town_crier_book	general	general.seq	medium	town crier
+seq	6866	town_crier_show_book	general	general.seq	medium	town crier
+seq	10629	trailblazer_death_player_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10630	trailblazer_death_spotanim	seasonal	seasonal.seq	high	league trailblazer
+seq	10638	trailblazer_guardian_01_attack_magic_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10639	trailblazer_guardian_01_attack_magic_01_spotanim_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10643	trailblazer_guardian_01_attack_ranged_01_impactanim_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10642	trailblazer_guardian_01_attack_ranged_01_projanim_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10637	trailblazer_guardian_01_defend_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10636	trailblazer_guardian_01_idle_01	seasonal	seasonal.seq	high	league trailblazer
+seq	8792	trailblazer_league_area_unlock_emote	seasonal	seasonal.seq	high	league trailblazer
+seq	8794	trailblazer_league_last_recall_teleport_disappear	seasonal	seasonal.seq	high	league trailblazer
+seq	8795	trailblazer_league_last_recall_teleport_disappear_spotanim	seasonal	seasonal.seq	high	league trailblazer
+seq	8796	trailblazer_league_last_recall_teleport_reappear	seasonal	seasonal.seq	high	league trailblazer
+seq	8797	trailblazer_league_last_recall_teleport_reappear_spotanim	seasonal	seasonal.seq	high	league trailblazer
+seq	10632	trailblazer_spawn_guardian_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10633	trailblazer_spawn_guardian_02	seasonal	seasonal.seq	high	league trailblazer
+seq	10634	trailblazer_spawn_guardian_03	seasonal	seasonal.seq	high	league trailblazer
+seq	10631	trailblazer_spawn_player_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10644	trailblazer_summon_guardian_player_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10645	trailblazer_summon_guardian_player_01_female	seasonal	seasonal.seq	high	league trailblazer
+seq	10646	trailblazer_summon_guardian_player_01_spotanim_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10627	trailblazer_undying_retribution_spotanim_01	seasonal	seasonal.seq	high	league trailblazer
+seq	10628	trailblazer_undying_retribution_spotanim_02	seasonal	seasonal.seq	high	league trailblazer
+seq	10626	trailblazer_vengeance_spotanim_01	seasonal	seasonal.seq	high	league trailblazer
+seq	13729	trailbound_teleport01	seasonal	seasonal.seq	high	league trailblazer
+seq	13721	transmutation_cast	seasonal	seasonal.seq	high	league trailblazer
+seq	13722	transmutation_cast_downgrade	seasonal	seasonal.seq	high	league trailblazer
+seq	9999	trap_bear01_activate	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto trap
+seq	10000	trap_bear01_idle	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto trap
+seq	9998	trap_bear01_spawn	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto trap
+seq	640	trawler_khazzard	minigames/game_trawler	trawler.seq	high	stem trawler
+seq	3120	treasure_magic_closechest	skill_construction	construction.seq	medium	near construction ids
+seq	4118	treasure_magic_closechest_end	skill_construction	construction.seq	medium	near construction ids
+seq	3119	treasure_magic_openchest_ready	skill_construction	construction.seq	medium	near construction ids
+seq	14277	tree_darkwood01_attacking01	skill_hunter	hunter.seq	low	near hunter ids
+seq	12041	trek_gnome_eat	areas/area_gnome	gnome.seq	low	near gnome ids
+seq	3745	trek_healing_spell	minigames/minigame_templetrek	templetrek.seq	high	stem templetrek
+seq	351	triffid_angry_grow	macro_strange_plant	macro_strange_plant.seq	medium	strange plant event
+seq	352	triffid_angry_ready	macro_strange_plant	macro_strange_plant.seq	medium	strange plant event
+seq	356	triffid_angry_walk	macro_strange_plant	macro_strange_plant.seq	medium	strange plant event
+seq	927	troll_ready_sword+shield	quests/quest_death	death.seq	medium	near death troll anims

@@ -67,20 +67,25 @@ packet_runclientscript_v1_out(RsprotExec *x, MsgRunClientScript *m)
             RSPROT_JSTR(x, a->sval);
             break;
         case (char)MSG_RUNCLIENTSCRIPT_TYPE_LONG:
-            RSPROT_U8(x, a->lval);
+            RSPROT_U8_12345678(x, a->lval);
             break;
         default:
-            RSPROT_U4(x, a->ival);
+            RSPROT_U4_1234(x, a->ival);
             break;
         }
     }
 
     /* Last, after every argument. */
-    RSPROT_U4(x, m->id);
+    RSPROT_U4_1234(x, m->id);
 }
 
 const RsprotVersionRange rsprot_runclientscript_out[] = {
-    { 221, 239, (RsprotCodecFn)packet_runclientscript_v1_out },
+    /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_runclientscript_v1_out },
+    { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(239), (RsprotCodecFn)packet_runclientscript_v1_out },
+    /* 240-241 (RSProx osrs-240 and osrs-241, RunClientScriptDecoder): decode body unchanged from 239. */
+    { RSPROT_OSRS_ID(240), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_runclientscript_v1_out },
+    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_runclientscript_v1_out },
 };
 
 const int rsprot_runclientscript_out_count =

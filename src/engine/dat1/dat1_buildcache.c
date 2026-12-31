@@ -1,12 +1,18 @@
+#include "mem/torirs_mem.h"
+#include "mem/torimem_rscache.h"
 #include "engine/dat1/dat1_buildcache.h"
 
 #include "engine/dat1/dat1_tasks.h"
+#include "engine/task_model_load.h"
 #include "engine/torirs_sprite_from_rscache.h"
 #include "engine/torirs_types.h"
+#include "ui/ifstore.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include "log/torirs_log.h"
 
 struct MapEntry_CacheModel
 {
@@ -72,7 +78,7 @@ dat1_hmap_new(
     size_t capacity)
 {
     size_t buffer_size = dat1_hmap_buffer_bytes(entry_size, capacity);
-    void* buffer = malloc(buffer_size);
+    void* buffer = ToriMem_Alloc(ToriMem_Assets(), buffer_size);
     assert(buffer);
 
     struct HashConfig config = {
@@ -92,7 +98,7 @@ dat1_hmap_free(struct HMap* map)
 {
     if( !map )
         return;
-    free(hmap_free(map));
+    ToriMem_Free(ToriMem_Assets(), hmap_free(map));
 }
 
 static void
@@ -113,16 +119,16 @@ dat1_hmap_maybe_grow(struct HMap** map_out)
 
     new_capacity = map->capacity * 2;
     buffer_size = dat1_hmap_buffer_bytes(map->entry_size, new_capacity);
-    new_buffer = malloc(buffer_size);
+    new_buffer = ToriMem_Alloc(ToriMem_Assets(), buffer_size);
     assert(new_buffer);
 
     if( hmap_resize(*map_out, new_buffer, buffer_size, new_capacity, &old_buffer) != HMAP_OK )
     {
-        free(new_buffer);
+        ToriMem_Free(ToriMem_Assets(), new_buffer);
         return;
     }
 
-    free(old_buffer);
+    ToriMem_Free(ToriMem_Assets(), old_buffer);
 }
 
 static void
@@ -154,15 +160,53 @@ dat1_jagfile_clear(struct RSCache_FileListDat** slot)
     *slot = NULL;
 }
 
+/*
+ * CacheProviderVTable::ModelUseFlags: the version list's "model_index", one
+ * byte per model (OnDemand.modelUse; LostCity's packer names the bits). Read
+ * once from the resident version list, kept with it. NULL before a version
+ * list is resident, or on a cache that has none (225 loads its models from a
+ * jagfile and has no on-demand index).
+ */
+static uint8_t const*
+Dat1_ModelUseFlags(
+    struct CacheProvider* provider,
+    int* out_count)
+{
+    struct Dat1BuildCache* bc = (struct Dat1BuildCache*)provider;
+    struct RSCache_FileListDat* versionlist;
+    int data_idx;
+
+    assert(provider);
+    assert(out_count);
+    *out_count = 0;
+    if( !bc->model_use )
+    {
+        versionlist = bc->versionlist_jagfile;
+        if( !versionlist )
+            return NULL;
+        data_idx = RSCache_FileListDatFindFileByName(versionlist, "model_index");
+        if( data_idx < 0 || versionlist->file_sizes[data_idx] <= 0 )
+            return NULL;
+        bc->model_use_count = versionlist->file_sizes[data_idx];
+        bc->model_use = ToriMem_Alloc(ToriMem_Assets(), (size_t)bc->model_use_count);
+        assert(bc->model_use);
+        memcpy(bc->model_use, versionlist->files[data_idx], (size_t)bc->model_use_count);
+    }
+    *out_count = bc->model_use_count;
+    return bc->model_use;
+}
+
 static struct CacheProviderVTable dat1_vtable = {
-    .Task_ModelLoad = CreateTask_Dat1ModelLoad,
+    .Task_ModelLoad = CreateTask_SealedModelLoad,
+    .ModelUseFlags = Dat1_ModelUseFlags,
     .Task_ComponentPackLoad = CreateTask_Dat1ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat1ClientScriptLoad,
+    .ComponentPackDecode = Dat1_ComponentPackDecodeResident,
     .Task_ObjLoad = CreateTask_Dat1ObjLoad,
     .Task_NpcLoad = CreateTask_Dat1NpcLoad,
     .Task_SpotanimLoad = CreateTask_Dat1SpotanimLoad,
-    .Task_SoundLoad = CreateTask_Dat1SoundLoad,
     .Task_IdkLoad = CreateTask_Dat1IdkLoad,
+    .Task_IdkTableLoad = CreateTask_Dat1IdkTableLoad,
     .Task_MapTerrainLoad = CreateTask_Dat1MapTerrainLoad,
     .Task_MapSceneryLoad = CreateTask_Dat1MapSceneryLoad,
     .Task_LocLoad = CreateTask_Dat1LocLoad,
@@ -183,7 +227,8 @@ static struct CacheProviderVTable dat1_vtable = {
 struct Dat1BuildCache*
 dat1_buildcache_new(void)
 {
-    struct Dat1BuildCache* dat1_buildcache = calloc(1, sizeof(*dat1_buildcache));
+    struct Dat1BuildCache* dat1_buildcache =
+        ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*dat1_buildcache));
     assert(dat1_buildcache);
 
     dat1_buildcache->next_sprite_id = DAT1_SPRITE_ID_BASE;
@@ -225,9 +270,12 @@ dat1_buildcache_free(struct Dat1BuildCache* dat1_buildcache)
 
     dat1_jagfile_clear(&dat1_buildcache->config_jagfile);
     dat1_jagfile_clear(&dat1_buildcache->versionlist_jagfile);
-    free(dat1_buildcache->anim_versions);
+    ToriMem_Free(ToriMem_Assets(), dat1_buildcache->anim_versions);
     dat1_buildcache->anim_versions = NULL;
-    free(dat1_buildcache->anim_frame_dir);
+    ToriMem_Free(ToriMem_Assets(), dat1_buildcache->model_use);
+    dat1_buildcache->model_use = NULL;
+    dat1_buildcache->model_use_count = 0;
+    ToriMem_Free(ToriMem_Assets(), dat1_buildcache->anim_frame_dir);
     dat1_buildcache->anim_frame_dir = NULL;
     dat1_jagfile_clear(&dat1_buildcache->media_2d_graphics_jagfile);
     dat1_jagfile_clear(&dat1_buildcache->title_fonts_jagfile);
@@ -237,11 +285,8 @@ dat1_buildcache_free(struct Dat1BuildCache* dat1_buildcache)
         RSCache_FileListDatIndexedFree(dat1_buildcache->loc_index);
         dat1_buildcache->loc_index = NULL;
     }
-    if( dat1_buildcache->interfaces_list )
-    {
-        RSCache_Dat1ConfigComponentListFree(dat1_buildcache->interfaces_list);
-        dat1_buildcache->interfaces_list = NULL;
-    }
+    IfStore_Free(dat1_buildcache->interfaces_store);
+    dat1_buildcache->interfaces_store = NULL;
 
     dat1_buildcache_models_cleanup(dat1_buildcache);
     dat1_buildcache_objs_cleanup(dat1_buildcache);
@@ -276,7 +321,7 @@ dat1_buildcache_free(struct Dat1BuildCache* dat1_buildcache)
     dat1_hmap_free(dat1_buildcache->map_scenery_hmap);
     CacheProvider_FreeEngineCaches(&dat1_buildcache->base);
 
-    free(dat1_buildcache);
+    ToriMem_Free(ToriMem_Assets(), dat1_buildcache);
 }
 
 struct CacheProvider*
@@ -379,7 +424,7 @@ dat1_buildcache_get_sound_bank(struct Dat1BuildCache* dat1_buildcache)
         dat1_buildcache->sounds_jagfile->file_sizes[sounds_idx]);
     if( !dat1_buildcache->sound_bank )
     {
-        fprintf(stderr, "dat1 sound: sounds.dat did not decode\n");
+        TORIRS_LOG("dat1 sound: sounds.dat did not decode\n");
         return NULL;
     }
     /* The stream is self-terminating, so a short read means a mis-framed record
@@ -387,9 +432,7 @@ dat1_buildcache_get_sound_bank(struct Dat1BuildCache* dat1_buildcache)
      * would still play, just the wrong ones. */
     if( dat1_buildcache->sound_bank->_consumed !=
         dat1_buildcache->sounds_jagfile->file_sizes[sounds_idx] )
-        fprintf(
-            stderr,
-            "dat1 sound: sounds.dat consumed %d of %d bytes\n",
+        TORIRS_LOG("dat1 sound: sounds.dat consumed %d of %d bytes\n",
             dat1_buildcache->sound_bank->_consumed,
             dat1_buildcache->sounds_jagfile->file_sizes[sounds_idx]);
     return dat1_buildcache->sound_bank;
@@ -495,7 +538,8 @@ dat1_buildcache_get_anim_versions(
 
     data = (unsigned char const*)versionlist->files[data_idx];
     count = versionlist->file_sizes[data_idx] / 2;
-    dat1_buildcache->anim_versions = malloc((size_t)count * sizeof(uint16_t));
+    dat1_buildcache->anim_versions =
+        ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(uint16_t));
     assert(dat1_buildcache->anim_versions);
     for( int i = 0; i < count; i++ )
         dat1_buildcache->anim_versions[i] =
@@ -534,7 +578,8 @@ dat1_anim_frame_dir_add(
         int cap = dat1_buildcache->anim_frame_dir_cap ? dat1_buildcache->anim_frame_dir_cap : 1024;
         while( cap <= max_id )
             cap *= 2;
-        dat1_buildcache->anim_frame_dir = realloc(
+        dat1_buildcache->anim_frame_dir = ToriMem_Realloc(
+            ToriMem_Assets(),
             dat1_buildcache->anim_frame_dir,
             (size_t)cap * sizeof(*dat1_buildcache->anim_frame_dir));
         assert(dat1_buildcache->anim_frame_dir);
@@ -1202,21 +1247,20 @@ dat1_buildcache_idks_cleanup(struct Dat1BuildCache* dat1_buildcache)
 }
 
 void
-dat1_buildcache_set_interfaces_list(
+dat1_buildcache_set_interfaces_store(
     struct Dat1BuildCache* dat1_buildcache,
-    struct RSCache_Dat1ConfigComponentList* interfaces_list)
+    struct IfStore* store)
 {
     assert(dat1_buildcache);
-    if( dat1_buildcache->interfaces_list )
-        RSCache_Dat1ConfigComponentListFree(dat1_buildcache->interfaces_list);
-    dat1_buildcache->interfaces_list = interfaces_list;
+    IfStore_Free(dat1_buildcache->interfaces_store);
+    dat1_buildcache->interfaces_store = store;
 }
 
-struct RSCache_Dat1ConfigComponentList*
-dat1_buildcache_get_interfaces_list(struct Dat1BuildCache* dat1_buildcache)
+struct IfStore*
+dat1_buildcache_get_interfaces_store(struct Dat1BuildCache* dat1_buildcache)
 {
     assert(dat1_buildcache);
-    return dat1_buildcache->interfaces_list;
+    return dat1_buildcache->interfaces_store;
 }
 
 int
@@ -1278,6 +1322,7 @@ dat1_buildcache_idks_init_from_config_jagfile(struct Dat1BuildCache* dat1_buildc
     for( int i = 0; i < idk_list->idks_count; i++ )
         dat1_buildcache_idk_add(dat1_buildcache, i, idk_list->idks[i]);
 
-    free(idk_list->idks);
-    free(idk_list);
+    /* The decoder's list (lib:rscache); the idks were copied out above. */
+    RSCACHE_FREE(idk_list->idks);
+    RSCACHE_FREE(idk_list);
 }

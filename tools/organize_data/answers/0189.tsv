@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	41585	decokit_crystal_barronite01	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal squares 45_90,47_90
+loc	41586	decokit_crystal_barronite02	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal squares 45_90,47_90
+loc	41587	decokit_crystal_barronite03	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal squares 45_90,47_90
+loc	54339	decokit_ice01_tapoyauik01	stay	-	medium	decor kit; squares have no area
+loc	54340	decokit_ice01_tapoyauik02	stay	-	medium	decor kit; squares have no area
+loc	54341	decokit_ice01_tapoyauik03	stay	-	medium	decor kit; squares have no area
+loc	54342	decokit_ice01_tapoyauik04	stay	-	medium	decor kit; squares have no area
+loc	54343	decokit_ice01_tapoyauik05	stay	-	medium	decor kit; squares have no area
+loc	54345	decokit_ice01_tapoyauik07	stay	-	medium	decor kit; squares have no area
+loc	54346	decokit_ice01_tapoyauik08	stay	-	medium	decor kit; squares have no area
+loc	56022	decokit_ice_default01	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	56023	decokit_ice_default02	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	56024	decokit_ice_default03	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	56025	decokit_ice_default04	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37552	decokit_lava_9slice01	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37553	decokit_lava_9slice02	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37554	decokit_lava_9slice03	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37555	decokit_lava_9slice04	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37556	decokit_lava_9slice05	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37557	decokit_lava_9slice06	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37559	decokit_lava_9slice07	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37560	decokit_lava_9slice08	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	37561	decokit_lava_9slice09	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	42494	decokit_lava_default01	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42495	decokit_lava_default02	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42496	decokit_lava_default03	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42497	decokit_lava_default04	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42498	decokit_lava_edge01	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42499	decokit_lava_edge02	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42500	decokit_lava_glow_1	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42503	decokit_lava_glow_3	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42504	decokit_lava_glow_4	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42505	decokit_lava_glow_5	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42502	decokit_lava_glow_q	general	decokit_lava.loc	medium	lava decor in several areas
+loc	42501	decokit_lava_glow_w	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44765	decokit_lava_large01	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44767	decokit_lava_large02	general	decokit_lava.loc	medium	lava decor in several areas
+obj	32789	cargo_crate_pineapples_the_summer_shore	sailing	cargo_crates_bas.obj	high	port task cargo crate; sailing
+loc	44769	decokit_lava_large03	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44771	decokit_lava_large04	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44764	decokit_lava_medium01	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44766	decokit_lava_medium02	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44768	decokit_lava_medium03	general	decokit_lava.loc	medium	lava decor in several areas
+loc	44770	decokit_lava_medium04	general	decokit_lava.loc	medium	lava decor in several areas
+loc	60045	decokit_lighthouse_web01_straight04	stay	-	medium	decor kit; squares have no area
+loc	60046	decokit_lighthouse_web01_straight05	stay	-	medium	decor kit; squares have no area
+loc	51860	decokit_mud01_corner01	stay	-	medium	decor kit; squares have no area
+loc	51862	decokit_mud01_corner03	stay	-	medium	decor kit; squares have no area
+loc	51864	decokit_mud01_edge02	stay	-	medium	decor kit; squares have no area
+loc	51858	decokit_mud01_middle01	stay	-	medium	decor kit; squares have no area
+loc	55133	decokit_mud01_pawprints01	stay	-	medium	decor kit; squares have no area
+loc	55134	decokit_mud01_pawprints02	stay	-	medium	decor kit; squares have no area
+loc	56035	decokit_obisidian_breakup01	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	56036	decokit_obisidian_breakup02	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave square
+loc	42420	decokit_planks_corner01	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42421	decokit_planks_corner02	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42422	decokit_planks_corner03	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42423	decokit_planks_corner04	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42416	decokit_planks_edge01	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42417	decokit_planks_edge02	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42418	decokit_planks_edge03	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42419	decokit_planks_edge04	areas/area_shayzien	shayzien.loc	medium	placed shayzien squares 23_56,23_57
+loc	42268	decokit_rock01_corner01	general	decokit.loc	medium	decor kit in several areas
+loc	42269	decokit_rock01_corner02	general	decokit.loc	medium	decor kit in several areas
+loc	42270	decokit_rock01_corner03	general	decokit.loc	medium	decor kit in several areas
+loc	42271	decokit_rock01_edge01	general	decokit.loc	medium	decor kit in several areas
+loc	42272	decokit_rock01_edge02	general	decokit.loc	medium	decor kit in several areas
+loc	42273	decokit_rock01_edge03	general	decokit.loc	medium	decor kit in several areas
+loc	42274	decokit_rock01_edge04	general	decokit.loc	medium	decor kit in several areas
+loc	42275	decokit_rock01_join01	general	decokit.loc	medium	decor kit in several areas
+loc	42276	decokit_rock01_join02	general	decokit.loc	medium	decor kit in several areas
+loc	42266	decokit_rock01_middle01	general	decokit.loc	medium	decor kit in several areas
+loc	42267	decokit_rock01_middle02	general	decokit.loc	medium	decor kit in several areas
+loc	50930	decokit_rock01_middle01_dark01	general	decokit.loc	medium	decor kit in several areas
+loc	50931	decokit_rock01_middle01_dark02	general	decokit.loc	medium	decor kit in several areas
+loc	44248	decokit_sand01_pile01	areas/area_desert	desert.loc	high	placed desert; placement high
+loc	54624	decokit_snow01_corner01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54627	decokit_snow01_corner02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54630	decokit_snow01_corner03	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54625	decokit_snow01_corner01_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54626	decokit_snow01_corner01_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54631	decokit_snow01_corner03_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54632	decokit_snow01_corner03_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54633	decokit_snow01_edge01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54639	decokit_snow01_edge03	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54634	decokit_snow01_edge01_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54635	decokit_snow01_edge01_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54640	decokit_snow01_edge03_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54644	decokit_snow01_edge04_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54645	decokit_snow01_join01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54648	decokit_snow01_join02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54646	decokit_snow01_join01_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54647	decokit_snow01_join01_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54649	decokit_snow01_join02_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54650	decokit_snow01_join02_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54616	decokit_snow01_middle01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+obj	31081	custodian_antler_guard	skill_prayer	antler_guard.obj	medium	prayer feature dbrow; antler guard
+loc	54617	decokit_snow01_middle01_dark01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54618	decokit_snow01_middle01_dark02	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	54622	decokit_snow01_round01	areas/area_cam_torum	cam_torum.loc	low	square 26_150 beside cam torum
+loc	43830	decokit_tiles_broken01	general	decokit.loc	medium	decor kit in several areas
+loc	43831	decokit_tiles_broken02	general	decokit.loc	medium	decor kit in several areas
+loc	43832	decokit_tiles_broken03	general	decokit.loc	medium	decor kit in several areas
+loc	43829	decokit_tiles_default01	general	decokit.loc	medium	decor kit in several areas
+loc	43587	decokit_vines01_abyssal02_corner	stay	-	medium	decor kit; squares have no area
+loc	43589	decokit_vines01_abyssal02_diag01	stay	-	medium	decor kit; squares have no area
+loc	43590	decokit_vines01_abyssal02_diag02	stay	-	medium	decor kit; squares have no area
+loc	43593	decokit_vines01_abyssal02_end01	stay	-	medium	decor kit; squares have no area
+loc	43588	decokit_vines01_abyssal02_junction	stay	-	medium	decor kit; squares have no area
+loc	43598	decokit_vines01_abyssal03_diag01	stay	-	medium	decor kit; squares have no area
+loc	43599	decokit_vines01_abyssal03_diag02	stay	-	medium	decor kit; squares have no area
+loc	43601	decokit_vines01_abyssal03_diagfiller	stay	-	medium	decor kit; squares have no area
+loc	43602	decokit_vines01_abyssal03_end01	stay	-	medium	decor kit; squares have no area
+loc	43603	decokit_vines01_abyssal03_end02	stay	-	medium	decor kit; squares have no area
+loc	43597	decokit_vines01_abyssal03_junction	stay	-	medium	decor kit; squares have no area
+loc	43595	decokit_vines01_abyssal03_straight	stay	-	medium	decor kit; squares have no area
+loc	43578	decokit_vines01_abyssal_corner	stay	-	medium	decor kit; squares have no area
+loc	43580	decokit_vines01_abyssal_diag01	stay	-	medium	decor kit; squares have no area
+loc	43581	decokit_vines01_abyssal_diag02	stay	-	medium	decor kit; squares have no area
+loc	43583	decokit_vines01_abyssal_diagfiller	stay	-	medium	decor kit; squares have no area
+loc	43584	decokit_vines01_abyssal_end01	stay	-	medium	decor kit; squares have no area
+loc	43585	decokit_vines01_abyssal_end02	stay	-	medium	decor kit; squares have no area
+loc	43579	decokit_vines01_abyssal_junction	stay	-	medium	decor kit; squares have no area
+loc	43577	decokit_vines01_abyssal_straight	stay	-	medium	decor kit; squares have no area
+loc	42287	decokit_vines01_blood_corner	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42289	decokit_vines01_blood_diag01	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42290	decokit_vines01_blood_diag02	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42291	decokit_vines01_blood_diag03	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42292	decokit_vines01_blood_diagfiller	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42293	decokit_vines01_blood_end01	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42294	decokit_vines01_blood_end02	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42288	decokit_vines01_blood_junction	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42286	decokit_vines01_blood_straight	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42278	decokit_vines01_dark_corner	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42280	decokit_vines01_dark_diag01	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42281	decokit_vines01_dark_diag02	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42283	decokit_vines01_dark_diagfiller	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42284	decokit_vines01_dark_end01	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42285	decokit_vines01_dark_end02	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42279	decokit_vines01_dark_junction	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	42277	decokit_vines01_dark_straight	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground square
+loc	12723	swan_door_l	areas/area_piscatoris	piscatoris.loc	medium	colony gate placed piscatoris
+loc	48153	decokit_vines01_shadow_diag01	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48154	decokit_vines01_shadow_diag02	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48155	decokit_vines01_shadow_diag03	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48156	decokit_vines01_shadow_diagfiller	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48157	decokit_vines01_shadow_end01	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48158	decokit_vines01_shadow_end02	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48152	decokit_vines01_shadow_junction	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	48150	decokit_vines01_shadow_straight	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar undercity squares
+loc	42629	decokit_web01_hanging01	areas/area_morytania_underground	morytania_underground.loc	medium	web sacks placed morytania underground
+loc	42634	decokit_web01_straight04	stay	-	medium	decor kit; squares have no area
+loc	42635	decokit_web01_straight05	stay	-	medium	decor kit; squares have no area
+loc	42630	decokit_web02_hanging02	areas/area_morytania_underground	morytania_underground.loc	medium	web sacks placed morytania underground
+loc	42631	decokit_web02_hanging03	areas/area_morytania_underground	morytania_underground.loc	medium	web sacks placed morytania underground
+loc	42632	decokit_web03_laying01	areas/area_morytania_underground	morytania_underground.loc	medium	web sacks placed morytania underground
+loc	42633	decokit_web03_laying02	areas/area_morytania_underground	morytania_underground.loc	medium	web sacks placed morytania underground
+loc	60147	deepfin_bunkbed	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60145	deepfin_furnace	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60164	deepfin_minecart_full	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60165	deepfin_minecart_empty	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60149	deepfin_mining_buoy	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60152	deepfin_track_curve_a	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60153	deepfin_track_curve_b	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60154	deepfin_track_curve_c	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60155	deepfin_track_curve_d	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60156	deepfin_track_points_a	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60160	deepfin_track_points_a_mirrored	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60157	deepfin_track_points_b	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60161	deepfin_track_points_b_mirrored	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60158	deepfin_track_points_c	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60162	deepfin_track_points_c_mirrored	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60159	deepfin_track_points_d	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60163	deepfin_track_points_d_mirrored	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	60151	deepfin_trackstraight_gdecor	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin_; shrouded ocean underground
+loc	56780	demon_tear_tree_3x3	areas/area_cam_torum	cam_torum.loc	low	square 20_148 beside cam torum
+loc	56782	demon_tear_tree_3x3_noop	areas/area_cam_torum	cam_torum.loc	low	square 20_148 beside cam torum
+loc	56781	demon_tear_tree_3x3_op	areas/area_cam_torum	cam_torum.loc	low	square 20_148 beside cam torum
+loc	26648	desert_gazebo_corner	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	26649	desert_gazebo_roof	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	26652	desert_gazebo_roof_inner	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	26650	desert_gazebo_roof_ripped	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	26653	desert_gazebo_roof_support	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	26647	desert_gazebo_support	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	44219	desert_long_grass_1	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	44220	desert_long_grass_2	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	44221	desert_long_grass_3	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	44222	desert_long_grass_4	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	6482	desert_treasure_oblix1	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+obj	832	iron_javelin_p	skill_combat	ranged/javelins.obj	high	lostcity javelins; combat scripts
+loc	6485	desert_treasure_oblix2	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6488	desert_treasure_oblix3	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6491	desert_treasure_oblix4	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6494	desert_treasure_opensidemove	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6496	desert_treasure_skewsteps	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	382	desertbasket_closed	general	desert.loc	medium	desert scenery in alkharid and desert
+loc	1531	desertdoor_animate	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	1532	desertdoor_inactive	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	16666	desertoutsidestairs	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	1414	desertroofbeams	general	desert.loc	medium	desert scenery in alkharid and desert
+loc	1416	desertroofwall	general	desert.loc	medium	desert scenery in alkharid and desert
+loc	26587	desertroofwall_noblockrange	general	desert.loc	medium	desert scenery in alkharid and desert
+loc	26586	desertroofwall_raised	areas/area_desert	desert.loc	medium	desert stem; placed desert
+obj	1211	adamant_dagger	skill_combat	melee/daggers.obj	high	lostcity melee daggers; combat scripts
+loc	6519	deserttreasure_cracks	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6518	deserttreasure_cracks_test	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6521	deserttreasure_pitfall	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6522	deserttreasure_pitfall_animated	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6505	deserttreasure_sarcophigi_wall	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6520	deserttreasure_scarab_pour	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	6629	deserttreasure_wall_crusher	quests/quest_deserttreasure	deserttreasure.loc	medium	stem desert treasure quest
+loc	1415	desertwall	general	desert.loc	medium	desert scenery in alkharid and desert
+loc	6216	desertwall_arch_l	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	6217	desertwall_arch_r	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	26585	desertwall_raised	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	6214	desertwall_roofedge_l	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	6215	desertwall_roofedge_r	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	6218	desertwall_support_arch_l	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	6219	desertwall_support_arch_r	areas/area_desert	desert.loc	medium	desert stem; placed desert
+loc	21799	desertwall_window_built_in	areas/area_alkharid	alkharid.loc	medium	placed alkharid; placement high
+loc	1848	desertwindow	general	desert.loc	medium	desert scenery in alkharid and desert
+loc	10638	devious_altar	quests/quest_deviousminds	deviousminds.loc	medium	script deviousminds; devious altar
+loc	46842	devious_altar_pouch_noop	quests/quest_deviousminds	deviousminds.loc	medium	script deviousminds; devious altar
+loc	46843	devious_altar_scorched_noop	quests/quest_deviousminds	deviousminds.loc	medium	script deviousminds; devious altar
+loc	55263	df_altar_losanium01_darkfrost01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55264	df_altar_losanium01_darkfrost02	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55265	df_altar_losanium01_darkfrost03	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55266	df_altar_losanium01_darkfrost04	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55268	df_altar_losanium01_darkfrost05	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55270	df_altar_losanium01_darkfrost06	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55272	df_altar_losanium01_darkfrost07	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55267	df_altar_losanium01_darkfrost04_m	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55269	df_altar_losanium01_darkfrost05_m	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55271	df_altar_losanium01_darkfrost06_m	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55262	df_altar_losanium01_hueycoatl01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55260	df_cave_rock01_falloff01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55254	df_cave_rock01_rocks04	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55256	df_cave_rock01_rocks06	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55248	df_cave_snow01_barrier01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55240	df_cave_snow01_entrance01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55241	df_cave_snow01_entrance02	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55242	df_cave_snow01_entrance03	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55245	df_cave_snow01_entrance03_diag	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55246	df_cave_snow01_entrance03_diag_huey	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55247	df_cave_snow01_entrance03_diag_huey_respawn	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55243	df_cave_snow01_entrance03_huey	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	2231	zqclimbingrocks	quests/quest_zombiequeen	zombiequeen.loc	high	script zombiequeen; lostcity quest
+loc	55244	df_cave_snow01_entrance03_huey_respawn	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55259	df_cave_snow01_falloff01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55249	df_cave_snow01_rocks01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55250	df_cave_snow01_rocks02	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55252	df_cave_snow01_rocks03	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55253	df_cave_snow01_rocks04	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55251	df_cave_snow01_rocks02_m	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar
+loc	55261	df_tent_mountain01_dwarf01	bosses/boss_hueycoatl	hueycoatl.loc	medium	darkfrost cave; hueycoatl lair, altar

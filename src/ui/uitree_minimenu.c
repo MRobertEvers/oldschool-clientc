@@ -7,7 +7,59 @@
 struct UIMinimenuLayout
 UIMinimenu_LayoutFromLineBox(int line_box)
 {
+    return UIMinimenu_LayoutFromLineBoxStyled(line_box, UI_MINIMENU_STYLE_DESKTOP);
+}
+
+/*
+ * The touch geometry, derived from the desktop one so the two cannot drift:
+ * the desktop numbers below are all functions of the glyph line box, and the
+ * touch popup is the same functions of a taller row band and a taller title
+ * bar, with the text centred in whichever band it sits in.
+ */
+static struct UIMinimenuLayout
+minimenu_layout_touch(int box)
+{
+    /* About twice the desktop stride: a 16-box font's rows go from 15 to 31
+     * canvas pixels, which at a phone's 150-200% UI scale is the 48-60 device
+     * pixel target a finger needs. The desktop stride is box - 1. */
+    int const row_stride = 2 * box - 1;
+    int const header_bar_h = box + 8;
+    struct UIMinimenuLayout layout;
+
+    layout.line_height = box - 2;
+    layout.row_stride = row_stride;
+    layout.header_text_y = header_bar_h - 2;
+    layout.header_bar_h = header_bar_h;
+    layout.separator_y = header_bar_h + 2;
+    /* Desktop: option_base_y = separator_y + (row_stride - 2). */
+    layout.option_base_y = layout.separator_y + row_stride - 2;
+    layout.hover_above = row_stride - 2;
+    layout.hover_below = 3;
+    /* Desktop: chrome_h = option_base_y + hover_below + 2 - row_stride, the
+     * two being the bottom border. */
+    layout.chrome_h = layout.option_base_y + layout.hover_below + 2 - row_stride;
+    layout.width_pad = 24;
+    /* Keeps the finger on the title bar, as the desktop bias keeps the mouse
+     * there: box - 5 is header/2 + 3 for a 16-box header. */
+    layout.click_y_bias = header_bar_h / 2 + 3;
+    layout.border_inset = layout.separator_y + 1;
+    layout.text_inset_x = 8;
+    layout.header_text_top = 2 + (header_bar_h - box) / 2;
+    /* The band is hover_above + hover_below = row_stride + 1 tall; the text
+     * box is box + 1, centred. */
+    layout.row_text_box_h = box + 1;
+    layout.row_text_offset_y = (row_stride + 1 - layout.row_text_box_h) / 2 + 1;
+    return layout;
+}
+
+struct UIMinimenuLayout
+UIMinimenu_LayoutFromLineBoxStyled(int line_box, enum UIMinimenuStyle style)
+{
     int const box = line_box > 0 ? line_box : UITREE_MINIMENU_DEFAULT_LINE_BOX;
+
+    if( style == UI_MINIMENU_STYLE_TOUCH )
+        return minimenu_layout_touch(box);
+    assert(style == UI_MINIMENU_STYLE_DESKTOP);
 
     struct UIMinimenuLayout layout;
     /* box - 2 matches the historical "line height" the reference chrome was
@@ -29,6 +81,13 @@ UIMinimenu_LayoutFromLineBox(int line_box)
     layout.width_pad = 8;
     layout.click_y_bias = box - 5;
     layout.border_inset = box + 3;
+    /* Reference: rows and title draw at x + 3, the title box starts just under
+     * the border, and a row's text box starts one pixel into its band and is
+     * row_stride + 2 tall (so box + 1). */
+    layout.text_inset_x = 3;
+    layout.header_text_top = 2;
+    layout.row_text_offset_y = 1;
+    layout.row_text_box_h = box + 1;
     return layout;
 }
 
@@ -48,6 +107,7 @@ UIMinimenu_Hide(struct UIMinimenu* menu)
     menu->visible = false;
     menu->option_count = 0;
     menu->hovered_option = -1;
+    menu->scroll_y = 0;
 }
 
 bool
@@ -67,6 +127,7 @@ UIMinimenu_AddOption(
     snprintf(menu->options[idx].text, sizeof(menu->options[idx].text), "%s", text);
     menu->options[idx].action = action;
     menu->options[idx].action_index = action_index;
+    menu->options[idx].subop = 0;
     menu->options[idx].pick = pick;
     return true;
 }
@@ -84,7 +145,8 @@ UIMinimenu_SortPriorityActions(struct UIMinimenu* menu)
         sorted = true;
         for( int i = 0; i < menu->option_count - 1; i++ )
         {
-            if( menu->options[i].action < 1000 && menu->options[i + 1].action > 1000 )
+            if( (menu->options[i].action < 1000 || menu->options[i].action == UITREE_MINIMENU_ACTION_OWNED_WIDGET) &&
+                menu->options[i + 1].action > 1000 && menu->options[i + 1].action != UITREE_MINIMENU_ACTION_OWNED_WIDGET )
             {
                 struct UIMinimenuOption tmp = menu->options[i];
                 menu->options[i] = menu->options[i + 1];
@@ -104,13 +166,33 @@ UIMinimenu_PrepareShow(
     struct UIMinimenuLayout* out_layout,
     int* out_content_width)
 {
+    return UIMinimenu_PrepareShowStyled(
+        menu,
+        line_box,
+        UI_MINIMENU_STYLE_DESKTOP,
+        measure,
+        measure_ud,
+        out_layout,
+        out_content_width);
+}
+
+bool
+UIMinimenu_PrepareShowStyled(
+    struct UIMinimenu const* menu,
+    int line_box,
+    enum UIMinimenuStyle style,
+    UIMinimenuMeasureFn measure,
+    void* measure_ud,
+    struct UIMinimenuLayout* out_layout,
+    int* out_content_width)
+{
     assert(menu);
     if( menu->option_count <= 0 )
         return false;
     assert(out_layout);
     assert(out_content_width);
 
-    *out_layout = UIMinimenu_LayoutFromLineBox(line_box);
+    *out_layout = UIMinimenu_LayoutFromLineBoxStyled(line_box, style);
 
     int max_w = 0;
     if( measure )
@@ -162,7 +244,89 @@ UIMinimenu_OptionY(struct UIMinimenu const* menu, int option_index)
         return menu->y;
 
     int const row = (menu->option_count - 1 - option_index) * menu->layout.row_stride;
-    return menu->y + row + menu->layout.option_base_y;
+    return menu->y + row + menu->layout.option_base_y - menu->scroll_y;
+}
+
+int
+UIMinimenu_ScrollMax(struct UIMinimenu const* menu)
+{
+    assert(menu);
+    return menu->content_height > menu->height ? menu->content_height - menu->height : 0;
+}
+
+bool
+UIMinimenu_ScrollBy(struct UIMinimenu* menu, int dy)
+{
+    int const max = UIMinimenu_ScrollMax(menu);
+    int next = menu->scroll_y + dy;
+
+    if( next > max )
+        next = max;
+    if( next < 0 )
+        next = 0;
+    if( next == menu->scroll_y )
+        return false;
+    menu->scroll_y = next;
+    return true;
+}
+
+void
+UIMinimenu_RowsWindow(struct UIMinimenu const* menu, int* out_top, int* out_bottom)
+{
+    assert(menu);
+    assert(out_top);
+    assert(out_bottom);
+    /* The top row's band starts at separator_y and the bottom row's ends two
+     * pixels above the popup's bottom edge (the border), in both styles. */
+    *out_top = menu->y + menu->layout.separator_y;
+    *out_bottom = menu->y + menu->height - 2;
+}
+
+bool
+UIMinimenu_RevealOption(struct UIMinimenu* menu, int option_index)
+{
+    int top;
+    int bottom;
+    int band_top;
+    int band_bottom;
+
+    assert(menu);
+    assert(option_index >= 0);
+    assert(option_index < menu->option_count);
+    UIMinimenu_RowsWindow(menu, &top, &bottom);
+    band_top = UIMinimenu_OptionY(menu, option_index) - menu->layout.hover_above;
+    band_bottom = UIMinimenu_OptionY(menu, option_index) + menu->layout.hover_below;
+    if( band_top < top )
+        return UIMinimenu_ScrollBy(menu, band_top - top);
+    if( band_bottom > bottom )
+        return UIMinimenu_ScrollBy(menu, band_bottom - bottom);
+    return false;
+}
+
+void
+UIMinimenu_RowTextBox(
+    struct UIMinimenu const* menu,
+    int option_index,
+    int* out_x,
+    int* out_y,
+    int* out_w,
+    int* out_h)
+{
+    assert(menu);
+    assert(option_index >= 0);
+    assert(option_index < menu->option_count);
+    assert(out_x);
+    assert(out_y);
+    assert(out_w);
+    assert(out_h);
+
+    {
+        int const band_top = UIMinimenu_OptionY(menu, option_index) - menu->layout.hover_above;
+        *out_x = menu->x + menu->layout.text_inset_x;
+        *out_y = band_top + menu->layout.row_text_offset_y;
+        *out_w = menu->width - 2 * menu->layout.text_inset_x;
+        *out_h = menu->layout.row_text_box_h;
+    }
 }
 
 void
@@ -188,6 +352,12 @@ UIMinimenu_ShowAt(
         x = viewport_w - width;
     if( x < 0 )
         x = 0;
+    /* Taller than the viewport: the reference clamps the top to 0 and lets
+     * the rest run off the bottom, where no pointer can reach it. Cut the
+     * popup to the viewport instead and let the rows scroll. */
+    int const content_height = height;
+    if( viewport_h > 0 && height > viewport_h )
+        height = viewport_h;
     if( y + height > viewport_h )
         y = viewport_h - height;
     if( y < 0 )
@@ -199,6 +369,8 @@ UIMinimenu_ShowAt(
     menu->y = y;
     menu->width = width;
     menu->height = height;
+    menu->content_height = content_height;
+    menu->scroll_y = 0;
     menu->hovered_option = -1;
 }
 
@@ -209,13 +381,24 @@ UIMinimenu_HitOption(struct UIMinimenu const* menu, int click_x, int click_y)
     if( !menu->visible )
         return -1;
 
-    for( int i = 0; i < menu->option_count; i++ )
     {
-        int const option_y = UIMinimenu_OptionY(menu, i);
-        if( click_x > menu->x && click_x < menu->x + menu->width &&
-            click_y > option_y - menu->layout.hover_above &&
-            click_y < option_y + menu->layout.hover_below )
-            return i;
+        int rows_top;
+        int rows_bottom;
+        UIMinimenu_RowsWindow(menu, &rows_top, &rows_bottom);
+        /* A row scrolled under the title bar or past the bottom border is not
+         * there to press. A popup that fits is unchanged: its bands lie
+         * inside this window already. */
+        if( click_y >= rows_top && click_y < rows_bottom )
+        {
+            for( int i = 0; i < menu->option_count; i++ )
+            {
+                int const option_y = UIMinimenu_OptionY(menu, i);
+                if( click_x > menu->x && click_x < menu->x + menu->width &&
+                    click_y > option_y - menu->layout.hover_above &&
+                    click_y < option_y + menu->layout.hover_below )
+                    return i;
+            }
+        }
     }
 
     if( click_x < menu->x - 10 || click_x > menu->x + menu->width + 10 ||
@@ -239,4 +422,73 @@ UIMinimenu_UpdateHover(struct UIMinimenu* menu, int mouse_x, int mouse_y)
         return false;
     menu->hovered_option = hovered;
     return true;
+}
+
+void
+UIMinimenu_AfterimageShow(struct UIMinimenu* menu, int option_index)
+{
+    struct UIMinimenuAfterimage* image;
+
+    assert(menu);
+    assert(menu->visible);
+    assert(option_index >= 0);
+    assert(option_index < menu->option_count);
+
+    image = &menu->afterimage;
+    memset(image, 0, sizeof(*image));
+    image->active = true;
+    /* The band the tap hit, plus the popup's one-pixel border all round. The
+     * band's bottom edge is exclusive (HitOption tests < option y + below), so
+     * the box is the band's height plus two. */
+    {
+        int const band_top =
+            UIMinimenu_OptionY(menu, option_index) - menu->layout.hover_above;
+        int const band_h = menu->layout.hover_above + menu->layout.hover_below;
+        image->x = menu->x;
+        image->y = band_top - 1;
+        image->w = menu->width;
+        image->h = band_h + 2;
+    }
+    UIMinimenu_RowTextBox(
+        menu, option_index, &image->text_x, &image->text_y, &image->text_w, &image->text_h);
+    image->font_id = menu->font_id;
+    image->color = menu->hovered_option == option_index ? 0xFFFF00 : 0xFFFFFF;
+    snprintf(image->text, sizeof(image->text), "%s", menu->options[option_index].text);
+    image->cycle_ms = 0;
+}
+
+void
+UIMinimenu_AfterimageTick(struct UIMinimenu* menu, int delta_ms)
+{
+    assert(menu);
+    assert(delta_ms >= 0);
+    if( !menu->afterimage.active )
+        return;
+    menu->afterimage.cycle_ms += delta_ms;
+    if( menu->afterimage.cycle_ms >=
+        UITREE_MINIMENU_AFTERIMAGE_HOLD_MS + UITREE_MINIMENU_AFTERIMAGE_FADE_MS )
+        menu->afterimage.active = false;
+}
+
+bool
+UIMinimenu_AfterimageActive(struct UIMinimenu const* menu)
+{
+    assert(menu);
+    return menu->afterimage.active;
+}
+
+int
+UIMinimenu_AfterimageTrans(struct UIMinimenu const* menu)
+{
+    int faded;
+
+    assert(menu);
+    if( !menu->afterimage.active )
+        return 255;
+    faded = menu->afterimage.cycle_ms - UITREE_MINIMENU_AFTERIMAGE_HOLD_MS;
+    if( faded <= 0 )
+        return 0;
+    if( faded >= UITREE_MINIMENU_AFTERIMAGE_FADE_MS )
+        return 255;
+    return faded * 255 / UITREE_MINIMENU_AFTERIMAGE_FADE_MS;
 }

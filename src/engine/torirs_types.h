@@ -1,6 +1,7 @@
 #ifndef TORIRS_TYPES_H
 #define TORIRS_TYPES_H
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include "engine/torirs_component_hook.h"
@@ -76,6 +77,8 @@ struct ToriRS_Bones
 struct ToriRS_Model
 {
     uint8_t flags;
+    /* It and everything it points to are one allocation, at its start. */
+    bool one_block;
     int vertex_count;
     int face_count;
     gc_vertexint_t* vertices_x;
@@ -89,7 +92,12 @@ struct ToriRS_Model
     gc_faceint_t* face_indices_c;
     gc_faceint_t* face_textures;
     gc_alphaint_t* face_alphas;
-    int* face_infos;
+    /* Per-face depth bias for the rev-241 depth buffer, or NULL
+     * [class131.field1755]. RSCache_Model.face_z_offsets. */
+    int8_t* face_z_offsets;
+    /* The cache's render-type byte per face, or NULL (all type 0). Packed to
+     * two bits a face when a ToriDraw_Model is made from this one. */
+    uint8_t* face_infos;
     uint8_t* face_priorities;
     /* Uniform priority for models that carry no per-face array (header priority != 255). Only
      * meaningful when merging: the merged model's faces inherit it, which is what keeps a loc's
@@ -145,23 +153,209 @@ struct ToriRS_Texture
     int average_hsl;
 };
 
+/*
+ * One tile of a map square, decoded and with its height resolved: what the
+ * world builder applies and the editor derives. A VALUE, not what a square
+ * stores -- a square holds the 8-byte ToriRS_MapTile below and no height at
+ * all; ToriRS_MapTerrainColumn (torirs_map_from_rscache.h) makes these.
+ */
 struct ToriRS_MapFloor
 {
     uint16_t overlay_id;
-    uint8_t underlay_id;
+    /** The record's id + 1 (0 = none), as wide as the map states it
+     *  (RSCache_MapFloor::underlay_id). */
+    uint16_t underlay_id;
+    /**
+     * The RESOLVED height the renderer meshes from: scaled by the tile-height
+     * basis, generated from Perlin noise where the file authored none, and
+     * carrying the level below where it sits above level 0.
+     *
+     * Nothing writable survives in this field — see the authored pair below.
+     */
     int16_t height;
     uint8_t settings;
     uint8_t shape;
     uint8_t rotation;
+
+    /**
+     * What the FILE said about this tile's height, kept beside what the
+     * renderer uses.
+     *
+     * The height fixup rewrites `height` for every tile, so after it has run
+     * "the file gave no height" and "the file gave this height" are the same
+     * state as far as `height` is concerned. Anything that has to write terrain
+     * back — the map editor — needs the difference: a tile whose height was
+     * never authored must stay unauthored on disk, or a save bakes generated
+     * terrain into the source and the square stops being procedural forever.
+     *
+     * `has_authored_height` records that the height opcode was present;
+     * `authored_height` keeps the raw byte, because a tile that genuinely
+     * authored zero is spelled `h1` in text and would otherwise be lost.
+     */
+    uint8_t has_authored_height;
+    uint8_t authored_height;
 };
 
+/** ToriRS_MapTile::flags: the file stated a height (the opcode was present). */
+#define TORIRS_MAP_TILE_AUTHORED_HEIGHT 0x01
+
+/*
+ * One tile as a map square STORES it: 8 bytes, what the file said and nothing
+ * derived from it.
+ *
+ * There is no height here. The resolved height is a function of the authored
+ * pair, the level below and Perlin noise at the square's world coordinates
+ * (RSCache_MapTerrainFixup's rule), so it is computed where it is used --
+ * ToriRS_MapTerrainColumn -- instead of being held for every tile of every
+ * resident square. Shape and rotation are the attribute opcode's two views
+ * (shape 0..11, rotation 0..3) and share a byte; the ids stay u16 because an
+ * OldSchool map states overlay and underlay ids above 255.
+ *
+ * The all-zero tile is "the file said nothing here", and it is what a read of
+ * a tile the square does not store answers.
+ */
+struct ToriRS_MapTile
+{
+    uint16_t overlay_id;
+    /** The record's id + 1 (0 = none). */
+    uint16_t underlay_id;
+    uint8_t settings;
+    /** shape << 2 | rotation. */
+    uint8_t shape_rotation;
+    /** The raw height byte; meaningless without TORIRS_MAP_TILE_AUTHORED_HEIGHT. */
+    uint8_t authored_height;
+    /** TORIRS_MAP_TILE_*. */
+    uint8_t flags;
+};
+
+/*
+ * One level of a map square: only the tiles that are not the zero tile.
+ *
+ * `rows[z]` has bit x set when tile (x, z) is stored; `row_start[z]` is how
+ * many tiles rows 0..z-1 store, so tile (x, z) is
+ * tiles[row_start[z] + popcount(rows[z] below bit x)] -- one lookup, no
+ * search. Tiles are in index order (z, then x). On the LostCity maps a level 0
+ * stores ~3,700 of its 4,096 tiles and an upper level, where there is one,
+ * ~200-600, so a level costs what it holds plus 640 bytes of index.
+ */
+struct ToriRS_MapTerrainLevel
+{
+    uint64_t rows[TORIRS_MAP_TERRAIN_Z];
+    uint16_t row_start[TORIRS_MAP_TERRAIN_Z];
+    int tile_count;
+    struct ToriRS_MapTile tiles[];
+};
+
+/*
+ * A map square's terrain. A level whose every tile is the zero tile is not
+ * stored (`levels[l]` NULL): most squares have nothing above level 0, and a
+ * read of such a level answers the zero tile.
+ *
+ * Read through ToriRS_MapTerrainTile (stored fields) or ToriRS_MapTerrainColumn
+ * (decoded floors with resolved heights); write through
+ * ToriRS_MapTerrainSetLevel / ToriRS_MapTerrainSetTile.
+ */
 struct ToriRS_MapTerrain
 {
     int map_x;
     int map_z;
-    struct ToriRS_MapFloor
-        tiles_xyz[TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z * TORIRS_MAP_TERRAIN_LEVELS];
+    struct ToriRS_MapTerrainLevel* levels[TORIRS_MAP_TERRAIN_LEVELS];
 };
+
+static inline int
+ToriRS_MapTileIsZero(struct ToriRS_MapTile tile)
+{
+    return tile.overlay_id == 0 && tile.underlay_id == 0 && tile.settings == 0 &&
+           tile.shape_rotation == 0 && tile.authored_height == 0 && tile.flags == 0;
+}
+
+static inline int
+ToriRS_MapTileShape(struct ToriRS_MapTile tile)
+{
+    return tile.shape_rotation >> 2;
+}
+
+static inline int
+ToriRS_MapTileRotation(struct ToriRS_MapTile tile)
+{
+    return tile.shape_rotation & 3;
+}
+
+static inline int
+ToriRS_MapTileHasAuthoredHeight(struct ToriRS_MapTile tile)
+{
+    return (tile.flags & TORIRS_MAP_TILE_AUTHORED_HEIGHT) != 0;
+}
+
+/** The stored tile at (x, z, level), square-local; the zero tile where the
+ *  square stores none. */
+static inline struct ToriRS_MapTile
+ToriRS_MapTerrainTile(
+    const struct ToriRS_MapTerrain* terrain,
+    int x,
+    int z,
+    int level)
+{
+    const struct ToriRS_MapTerrainLevel* stored;
+    struct ToriRS_MapTile zero = { 0 };
+    uint64_t row;
+    uint64_t bit;
+
+    assert(terrain);
+    assert(x >= 0);
+    assert(x < TORIRS_MAP_TERRAIN_X);
+    assert(z >= 0);
+    assert(z < TORIRS_MAP_TERRAIN_Z);
+    assert(level >= 0);
+    assert(level < TORIRS_MAP_TERRAIN_LEVELS);
+
+    stored = terrain->levels[level];
+    if( !stored )
+        return zero;
+    row = stored->rows[z];
+    bit = (uint64_t)1 << x;
+    if( !(row & bit) )
+        return zero;
+    return stored->tiles[stored->row_start[z] + __builtin_popcountll(row & (bit - 1))];
+}
+
+/** A stored tile as a floor, with the height its caller resolved. */
+static inline struct ToriRS_MapFloor
+ToriRS_MapTileFloor(
+    struct ToriRS_MapTile tile,
+    int height)
+{
+    struct ToriRS_MapFloor floor;
+
+    floor.overlay_id = tile.overlay_id;
+    floor.underlay_id = tile.underlay_id;
+    floor.height = (int16_t)height;
+    floor.settings = tile.settings;
+    floor.shape = (uint8_t)ToriRS_MapTileShape(tile);
+    floor.rotation = (uint8_t)ToriRS_MapTileRotation(tile);
+    floor.has_authored_height = (uint8_t)ToriRS_MapTileHasAuthoredHeight(tile);
+    floor.authored_height = tile.authored_height;
+    return floor;
+}
+
+/** What a square stores of a floor: everything but its resolved `height`,
+ *  which the square derives again on read. */
+static inline struct ToriRS_MapTile
+ToriRS_MapFloorTile(const struct ToriRS_MapFloor* floor)
+{
+    struct ToriRS_MapTile tile;
+
+    assert(floor);
+    assert(floor->shape < 64);
+    assert(floor->rotation < 4);
+    tile.overlay_id = floor->overlay_id;
+    tile.underlay_id = floor->underlay_id;
+    tile.settings = floor->settings;
+    tile.shape_rotation = (uint8_t)(floor->shape << 2 | floor->rotation);
+    tile.authored_height = floor->authored_height;
+    tile.flags = floor->has_authored_height ? TORIRS_MAP_TILE_AUTHORED_HEIGHT : 0;
+    return tile;
+}
 
 struct ToriRS_MapLoc
 {
@@ -203,6 +397,20 @@ struct ToriRS_Flotype
 /* 64: matches UITREE_MENU_OPTION_LEN; col-tagged labels exceed 32 chars. */
 #define TORIRS_MENU_ACTION_LEN 64
 
+/*
+ * A loc's model table: per entry a shape and its model list; `shapes` NULL is
+ * one flat list (config opcode 5 / 7) that answers shape 10 only. The same
+ * layout as ToriRS_Location's own shapes / models / lengths, which this can
+ * view (ToriRS_LocationModelTable).
+ */
+struct ToriRS_LocationModels
+{
+    int* shapes;
+    int** models;
+    int* lengths;
+    int count;
+};
+
 struct ToriRS_Location
 {
     int id;
@@ -215,6 +423,12 @@ struct ToriRS_Location
     int** models;
     int* lengths;
     int shapes_and_model_count;
+    /** The low-detail table: what a low-memory client draws instead of the
+     *  table above: the record's second model table
+     *  (RSCache_Dat2ConfigLoc's low_detail_model_table); `count` 0 when it states one,
+     *  and then both modes draw the table above. Pick through
+     *  ToriRS_LocationModelTable. */
+    struct ToriRS_LocationModels low_detail;
     int size_x;
     int size_z;
     int blocks_walk;
@@ -226,6 +440,11 @@ struct ToriRS_Location
     int force_approach;
     int wall_width;
     int seq_id;
+    /** LocType `deferanimchange` (OSRS config opcode 90; deob class393.field4940).
+     *  1: a LOC_ANIM read while a change placing this loc is still pending is
+     *  carried onto it (deob Statics, the LOC_ANIM decode; see
+     *  App_WorldSceneryAnim). */
+    int defer_anim_change;
     int contoured_ground;
     int contour_ground_type;
     int contour_ground_param;
@@ -279,34 +498,73 @@ struct ToriRS_Location
     /** LocType.active: 0 = the reference never picks this loc (see
      *  torirs_location_from_rscache.c). */
     int is_interactive;
+    /** LocType.forcedecor (config opcode 73; rscache `obstructs_ground`): a
+     *  ground decoration (shape 22) the low-memory build places although it
+     *  is not active (ClientBuild.addLoc). */
+    int force_decor;
     /** LocType.raiseobject (config opcode 75 / rscache support_items): when 1,
      *  ground item stacks on this loc's tile are drawn raised by the model
      *  height (Client-TS objRaise = minY). Defaulted in Dat2ConfigLocFinish. */
     int raiseobject;
+    /**
+     * The record's params (config opcode 249), as CS2's `%s` reads them.
+     *
+     * The WHOLE table, unlike the handful of keys this client resolves into
+     * plain fields: the client IS a script host, and
+     * clientscript 5350 reads `param_2312` off whatever the pointer
+     * is over to decide which highlight group it belongs in. A key the content
+     * never sets costs nothing; only records that carry params allocate.
+     */
+    /**
+     * The record's `category` (loc opcode 61 / npc opcode 18).
+     *
+     * Carried for the client TRIGGER lookup: a trigger script can be bound to
+     * a whole category rather than to one id, and the fishing spot indicators
+     * are bound that way -- seventeen npc categories, one script each. Without
+     * it the category form of the hash cannot be formed and those scripts stay
+     * unreachable, which is indistinguishable from a cache that has none.
+     * See game/rs_client_trigger.h. 0 is "no category".
+     */
+    int category;
+    struct ToriRS_Param* params;
+    int param_count;
 };
 
 /**
  * Param keys the CLIENT reads off a config.
  *
- * Params are ordinarily the server's: content names them and the number is an
- * allocation, not a constant. The client has no name index, so a key it reads
- * has to be pinned here — which makes this the one place the two halves can
- * disagree, and the reason the list is short.
+ * Params are ordinarily the server's: content names them and each world's
+ * pack/<world>/param.pack gives the id. The client has no param names (the
+ * cache's gamevals carry none), so a key it reads is pinned here -- which makes
+ * this the one place the engine and a world can disagree, and the reason the
+ * list is short.
  *
- * The value is allocated once by tools/ss_allocate.py and recorded in
- * OSRS-Content/osrs239-content/pack/param.alloc. Ids there are stable: the
- * allocator only appends, and keeps an id even after its declaration goes away.
- * If this constant and that ledger ever disagree, the ledger is right and the
- * client is reading someone else's param.
+ * The id is the one the world's param.pack pins for the name
+ * (`3096=zbuffer_model` in torirs_extras). Ids are per world, so every world
+ * that names the param must pin it at this id, and no world may give this id
+ * another name: tools/check_engine_ids.py (make -C src test-engine-ids) reads
+ * every world's table and fails otherwise. It reads the trailing comment.
  */
-#define TORIRS_PARAM_ZBUFFER_MODEL 2730 /* param.alloc: 2730=zbuffer_model */
+#define TORIRS_PARAM_ZBUFFER_MODEL 3096 /* engine-id param zbuffer_model */
+
+/* Maximum number of nested NpcType.multiNpc selections followed for one
+ * effective type. Shared by world entities and interface chatheads so the two
+ * cannot disagree about which child a shell names. */
+#define TORIRS_NPC_MULTI_MAX_DEPTH 4
+
+/** Npc overhead icon slots a type carries (npc config opcode 102's mask is a
+ *  byte; the reference's override, class629, has eight). */
+#define TORIRS_NPCTYPE_HEADICON_SLOTS 8
 
 struct ToriRS_Npctype
 {
     int id;
     char name[TORIRS_NAME_MAX];
-    /** Examine text (NpcType.desc, config opcode 3). Empty on dat2 (OSRS) caches,
-     *  where NPC examine is server-driven and no config opcode carries it. */
+    /** Examine text (NpcType.desc, config opcode 3). Jagex's own dat2 records
+     *  state none -- OldSchool retired the opcode in 2006 and sends npc examine
+     *  from the server -- so on a pristine cache this stays empty and the
+     *  examine handler falls back to "It's a <name>.". The content pack
+     *  authors it into the npc archive under that same opcode. */
     char desc[TORIRS_DESC_MAX];
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
     int combat_level;
@@ -317,8 +575,8 @@ struct ToriRS_Npctype
      *
      * -1 for a state with no sound. `sound_radius` is the distance in tiles
      * beyond which the npc is not heard; 0 means the record named no sounds.
-     * These were decoded and discarded until now, so npcs have never been
-     * audible moving.
+     * Carried into the plugin record (torirs_plugin_drive_record.c); nothing
+     * plays them, so npcs are silent when moving.
      */
     int sound_idle;
     int sound_crawl;
@@ -340,16 +598,67 @@ struct ToriRS_Npctype
     int* retextures_from;
     int* retextures_to;
     int retexture_count;
-    /* Movement animation set (dat1 config; -1 = none). This rev's NPC config
-     * has no turnanim/runanim — turning falls back to walkanim. */
+    /** The type's recolour-all (npc config opcode 42, rev 241+; rev-242 deob
+     *  class454.field5610): while `has_recolor_all`, every face of the body
+     *  and the chathead takes `recolor_all` INSTEAD of the per-colour list,
+     *  unless a customisation sends its own (class454.method10217). The
+     *  retextures still apply. Absent for no opcode 42, or 65535 there (-1 as
+     *  the reference's short). A flag, not a -1 value: 0 is a colour, and a
+     *  type built zeroed must not paint itself black. */
+    bool has_recolor_all;
+    int recolor_all;
+    /*
+     * Movement animation set (-1 = none).
+     *
+     * dat1's NPC config has no turnanim/runanim (turning falls back to
+     * walkanim), but that is not the rule for dat2, where the whole set
+     * exists: opcodes 15/16 are the turn-on-the-spot pair, 114/115 the run set
+     * and 116/117 the crawl set, and `dat2_config_npc.c` has decoded all of
+     * them.
+     *
+     * The set must be carried through: `World_UpdateMoverMovementAndAnimation`
+     * picks `runanim` over `walkanim` at move_speed >= 8 and
+     * `World_EntityFace` prefers `turnanim`. 347 npcs state a run animation
+     * and 65 a turn animation; dropped here, they run with walking legs and
+     * never turn on the spot.
+     */
     int readyanim;
     int walkanim;
     int walkanim_b;
     int walkanim_r;
     int walkanim_l;
+    /** Opcodes 15/16: turn-on-the-spot, left and right. The world facet's
+     *  `turnanim` is the left one and `turnanim_r` the right; rev-239
+     *  Statics.method1 picks by the direction the yaw is stepping. */
+    int turnanim_l;
+    int turnanim_r;
+    /** Opcodes 114/115: the run set, chosen by the mover at speed. */
+    int runanim;
+    int runanim_b;
+    int runanim_r;
+    int runanim_l;
+    /** Opcodes 116/117: the crawl set. rev-239 method3520 selects it at move
+     *  speed <= 2, which is the ordinary walk while still turning toward the
+     *  step -- not only a crawl-typed step. */
+    int crawlanim;
+    int crawlanim_b;
+    int crawlanim_r;
+    int crawlanim_l;
     /** NpcType.turnspeed (dat1 opcode 103, default 32). 0 = the entity never
      *  turns — Client-TS entityFace returns immediately for those. */
     int turn_speed;
+    /** NpcType opcode 109: the record clears rev-239's class405.field5146. Such
+     *  an npc does not slow to speed 2 while turning mid-walk, and its queue
+     *  catch-up rungs sit one tile earlier (method3520 / method3611). dat1 has
+     *  no such opcode. */
+    bool no_rotation_flag;
+    /** NpcType opcode 130 (rev 236+): when an ACTION animation finishes, the
+     *  entity's idle animator is reset to frame 0 instead of being left wherever
+     *  it drifted to underneath. The reference gates its `method9990` on this
+     *  exact flag (`class86.method2909` -> `class405.field5176`), and players
+     *  never have it (`class105.method2909` returns a hard false). 33 npcs in
+     *  osrs239 set it. */
+    bool idle_anim_restart;
     /** Model scale, 128 == 1.0 (reference widthScale/heightScale, dat1 resizeh/resizev,
      *  dat2 opcodes 97/98). Applied as scale(width, height, width) — NpcModelLoader. */
     int width_scale;
@@ -363,6 +672,21 @@ struct ToriRS_Npctype
      *  like npcs (spawn points, glyphs, invisible event npcs) from the map.
      *  Defaults true; only a record that states opcode 93 turns it off. */
     bool minimap_visible;
+    /** NpcType.interactable (dat2 opcode 107, another bare flag that *clears*
+     *  the default; dat1 has no such opcode and this is true there).
+     *
+     *  The reference's minimap gate is BOTH flags, not opcode 93 alone:
+     *  `if (var8 != null && var8.isMinimapVisible() && var8.isInteractible())`
+     *  in rev-239's `method2403`, tested on the TRANSFORMED composition. Which
+     *  is how Jagex hides the Theatre of Blood's Nylocas supports without ever
+     *  touching opcode 93 on them — 8358 states `interactable=no` and nothing
+     *  else, and the dot never draws. Reading only opcode 93 put a dot on every
+     *  such record and made the cache look like it was stating the wrong thing.
+     *
+     *  Named for the reference field and not for pickability: nothing else in
+     *  this client reads it yet, and the minimap is the one place the reference
+     *  spends it that we have. */
+    bool interactable;
     /**
      * Overhead prayer icon (dat2 opcode 102 / dat1 opcode 102).
      *
@@ -372,13 +696,16 @@ struct ToriRS_Npctype
      * 2 magic, matching the player overhead pass). Both -1 when the record
      * states no icon, which is all but 77 of this cache's 16,292 npcs.
      *
-     * Only the FIRST icon is carried. The record's field is a list (a
-     * multi-icon npc is legal on the wire), but the reference plots one frame
-     * for an npc where a player gets an eight-bit mask, and nothing in this
-     * cache states more than one.
+     * Every slot the record states (up to TORIRS_NPCTYPE_HEADICON_SLOTS; the
+     * record's field is a bit mask of slots), each slot its own group and
+     * frame, -1 for a slot it leaves empty: the reference's npc overhead
+     * draws every slot whose group and frame are set, each placed by its
+     * slot (deob class405.method9179 / method9181, Statics.method6709), and
+     * NPC_HEADICON_SPECIFIC's first write copies all of them (class629). No
+     * record in cache.osrs239 or cache.osrs242 states more than slot 0.
      */
-    int head_icon_group;
-    int head_icon_index;
+    int head_icon_group[TORIRS_NPCTYPE_HEADICON_SLOTS];
+    int head_icon_index[TORIRS_NPCTYPE_HEADICON_SLOTS];
     /** NpcType ambient/contrast (opcodes 100/101). Contrast arrives pre-scaled
      *  by 5 from the decoder. Used when the era/manifest enables
      *  npc_light_uses_type_ambient_contrast (xrsps); Client-TS ignores them. */
@@ -394,12 +721,118 @@ struct ToriRS_Npctype
      *  record can move its own overheads, and it exists precisely because a
      *  model-less npc never refreshes logicalHeight from anything. */
     int height;
+    /** Opcode 126 (rev 231+) footprintSize, fine units; the decoder fills
+     *  0.4 * size * 128 when the record states none. The deob projects an
+     *  npc's overheads from the HIGHEST ground across a square this wide
+     *  (Statics.method7004, via NPC.method2869), not the ground at its centre.
+     *  0 = sample the centre only, which is every revision before 231. */
+    int footprint_size;
     /** Client render hint from the npc's params: draw this npc's model through
      *  the depth-tested kernels rather than the painter's sort. Param
      *  `zbuffer_model` (TORIRS_PARAM_ZBUFFER_MODEL); 0 for every npc that does
      *  not name it, which is the shipping behaviour. */
     int zbuffer_model;
+    /** Dat2 opcode 147 (rev 236+) cleared the type's zbuf flag
+     *  [class431.field5435]. The rev-241 depth buffer then draws the npc in
+     *  two passes, colour then depth, as it draws every player (class77.
+     *  method1206; TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS). False for dat1 and
+     *  for every record without the opcode. */
+    bool zbuf_off;
+    /** NpcType.multiNpc (dat2 opcode 106) -- same shape as a loc's transform
+     *  table (ToriRS_Location.transform_*), resolved the same way, through
+     *  VarPManager_ResolveTransform. A shell record with transform_count > 0
+     *  carries no model of its own; `transforms[N]` is the live variant's id
+     *  for varp/varbit value N, and the last entry is the fallback. -1 dat1
+     *  and any record with no opcode 106. */
+    int transform_varbit;
+    int transform_varp;
+    int* transforms;
+    int transform_count;
+    /**
+     * The record's params (config opcode 249), as CS2's `%s` reads them.
+     *
+     * The WHOLE table, unlike the handful of keys this client resolves into
+     * plain fields: the client IS a script host, and
+     * clientscript 5350 reads `param_2312` off whatever the pointer
+     * is over to decide which highlight group it belongs in. A key the content
+     * never sets costs nothing; only records that carry params allocate.
+     */
+    /**
+     * The record's `category` (loc opcode 61 / npc opcode 18).
+     *
+     * Carried for the client TRIGGER lookup: a trigger script can be bound to
+     * a whole category rather than to one id, and the fishing spot indicators
+     * are bound that way -- seventeen npc categories, one script each. Without
+     * it the category form of the hash cannot be formed and those scripts stay
+     * unreachable, which is indistinguishable from a cache that has none.
+     * See game/rs_client_trigger.h. 0 is "no category".
+     */
+    int category;
+    struct ToriRS_Param* params;
+    int param_count;
 };
+
+/*
+ * The entity's own facts -- size, the whole stance set, turn speed -- for a
+ * multinpc are the SHELL's: the record the wire named, never the rung its
+ * varbit selects. The rung draws the body and names the npc and its ops;
+ * it does not move it.
+ *
+ * Deob (rev 239, src_osrs239_rl1_12_33): Statics.method4320 copies size
+ * (op 12), turn speed, readyanim (op 13), the walk set (14/17), the idle
+ * turns (15/16) and the run and crawl sets into the actor from
+ * `class86.field1237` -- the type decoded off the npc-info add and the
+ * changetype mask, never transformed -- and nothing in the type's decode
+ * fills an absent field from a transform. `transform()` (class405.method9174)
+ * is called only where the model, the name and the ops are read.
+ *
+ * The cache only makes sense this way. The Corsair Curse's sick crew are
+ * shells stating `dream_cyrisus_sitting_up` / `_barely_conscious`, size 2 and
+ * turnspeed 0 over rungs that are the crew standing in `human_ready`: taking
+ * the rung stood all four up beside their beds (RSProx index 4352 sends the
+ * shells with no [bas] at all). The 55 rungs whose shell states no readyanim
+ * are the Recipe for Disaster council frozen in place (`hundred_*_frozen`)
+ * and the fossil herbiboars: frozen BECAUSE the shell's idle is -1.
+ * Verzik's `verzik_initial_base` (no size, no readyanim) under
+ * `verzik_initial` (size 5, `verzik_phase1_idle`) is the same rule.
+ *
+ * Before 2026-10-25 this filled the rung's gaps from the shell and let a
+ * rung that stated a field keep it -- the 52 records that disagree, the
+ * sick crew among them, showed the wrong stance.
+ */
+struct ToriRS_NpcEntityFacts
+{
+    int size;
+    int readyanim;
+    int walkanim;
+    int walkanim_b;
+    int walkanim_l;
+    int walkanim_r;
+    int turnanim;
+    int turnanim_r;
+    int runanim;
+    int runanim_b;
+    int runanim_l;
+    int runanim_r;
+    int crawlanim;
+    int crawlanim_b;
+    int crawlanim_l;
+    int crawlanim_r;
+    int turn_speed;
+};
+
+/**
+ * Fill `out` from the shell -- the record the wire named.
+ *
+ * `shell` may be NULL (a caller with no wire id, the hotkey spawn): then the
+ * drawn record is the only one there is. It may also BE `drawn`, which every
+ * non-multinpc is once the caller has looked the wire's id up.
+ */
+void
+ToriRS_NpctypeEntityFacts(
+    struct ToriRS_Npctype const* drawn,
+    struct ToriRS_Npctype const* shell,
+    struct ToriRS_NpcEntityFacts* out);
 
 /* Spotanim (graphical effect) config — reference SpotType (config/SpotType.ts).
  * A single model animated by a seq, with recolour/retexture, resize and a
@@ -415,10 +848,20 @@ struct ToriRS_Spotanimtype
     int angle; /* 0 / 90 / 180 / 270 */
     int ambient;
     int contrast;
-    int recol_s[6];
-    int recol_d[6];
-    int retex_s[6]; /* dat2 only; dat1 leaves 0 */
-    int retex_d[6];
+    /* Dat2 opcode 10 (deob class380.field4766 cleared): worn as an object of
+     * its own it is not a click on its actor (client.method10677). */
+    bool not_pickable;
+    /* Pairs [0, recol_count) / [0, retex_count) apply, in order. osrs239
+     * records carry up to 9 recolour pairs and the format up to 255; the
+     * source colour may be 0. Each list is allocated to its count from
+     * ToriMem_Assets() (NULL when 0) and owned by the type
+     * (ToriRS_SpotanimtypeFree releases it). */
+    int recol_count;
+    int retex_count; /* dat2 only; dat1 leaves 0 */
+    int* recol_s;
+    int* recol_d;
+    int* retex_s;
+    int* retex_d;
 };
 
 struct ToriRS_Idk
@@ -478,6 +921,17 @@ struct ToriRS_Objtype
     /** Base GE/alch value (cache opcode 12). The loot tracker's value column
      *  is cost*qty; CS2 reads it through OC_COST (cs2_command 4003). */
     int cost;
+    /** Grand Exchange tradeable: dat2 obj opcode 65 (reference ObjType
+     *  field5059). OC_FIND's second argument restricts a search to these. dat1
+     *  has no Grand Exchange and leaves it 0. */
+    int ge_tradeable;
+    /** Members-only: dat2 obj opcode 16 (reference ObjType field5030, read by
+     *  OC_MEMBERS). A note or placeholder answers for the item it stands for,
+     *  copied in once that item is resident (CacheProvider_ObjtypeGet). */
+    int members;
+    /** Bought-variant template: dat2 obj opcode 140, -1 when this is not a
+     *  bought variant. Such a record is never Grand Exchange tradeable. */
+    int bought_template;
     /** Shift-click inventory op, dat2 opcode 42 (reference ObjType field5070,
      *  read by OC_SHIFTCLICKIOP). A 0-based index into `inv_actions`, -1 for
      *  "this item has no shift-click op", and **-2 for "unstated"**, which is
@@ -509,6 +963,9 @@ struct ToriRS_Objtype
     int* recolors_from;
     int* recolors_to;
     int recolor_count;
+    int* retextures_from;
+    int* retextures_to;
+    int retexture_count;
     struct ToriRS_Param* params;
     int param_count;
     /* Worn-equipment model ids for the player appearance build (-1 = none). */
@@ -577,6 +1034,12 @@ struct ToriRS_SkeletalAnim
     int bone_count;
     int frame_count;
     float* matrices; /* [frame_count * bone_count * 16] */
+    /* Transparency, as ToriDraw_SkeletalAnim's: per alpha group its face
+     * labels, per frame and group the curve value (x 255 onto face alpha). */
+    int alpha_group_count;
+    int* alpha_label_counts; /* [alpha_group_count] */
+    int** alpha_labels;      /* [alpha_group_count][alpha_label_counts[g]] */
+    float* alpha_values;     /* [frame_count * alpha_group_count] */
 };
 
 /** Per-vertex animaya skin data attached to a model. */
@@ -619,6 +1082,10 @@ struct ToriRS_Sound
     int loop_end;
     bool ping_pong;
     int queue_delay;
+    /* The block `pcm` or `pcm16` is in (ToriMem_HandoverAlloc) and its bytes;
+     * NULL: each is an allocation of its own. */
+    void* block;
+    size_t block_bytes;
 };
 
 #define TORIRS_SPRITE_REF_MAX 128
@@ -634,6 +1101,15 @@ struct ToriRS_SpriteFrame
     int crop_y;
     int crop_width;
     int crop_height;
+    /* The cache's pixel box within the frame. trim_width 0 when the producer
+     * stated none. @see ToriDraw_Sprite::trim_x. */
+    int trim_x;
+    int trim_width;
+    int trim_y;
+    int trim_height;
+    /* Whether the alpha byte is a real channel; carried to the ToriDraw
+     * sprite this frame becomes. @see ToriDraw_Sprite::alpha_channel. */
+    unsigned char alpha_channel;
 };
 
 struct ToriRS_Sprite
@@ -645,6 +1121,8 @@ struct ToriRS_Sprite
 
 struct ToriRS_Font
 {
+    /* It and its glyphs are one allocation, at its start. */
+    bool one_block;
     char name[16];
     uint8_t* glyph_alpha[TORIRS_FONT_GLYPH_COUNT];
     int glyph_width[TORIRS_FONT_GLYPH_COUNT];
@@ -660,6 +1138,8 @@ struct ToriRS_Font
 struct ToriRS_Enum
 {
     int id;
+    /** The key type character (config opcode 1); 0 when the record has none. */
+    char input_type;
     bool output_is_string;
     int default_int;
     char* default_string;
@@ -681,6 +1161,40 @@ struct ToriRS_Struct
     int id;
     struct ToriRS_Param* params;
     int param_count;
+};
+
+/**
+ * The base type of every VarClanType (config group 47): what a VARCLAN packet
+ * carries for the var and what PUSH_VARCLAN may read. Indexed by var id;
+ * -1 for an id with no record or no type.
+ */
+/** One variable of a group config (deob class437). */
+struct ToriRS_GroupTypeVar
+{
+    int type_id;
+    signed char base; /* 0 int, 1 long, 2 string, -1 not a type */
+    int32_t default_int;
+    int64_t default_long;
+    char* default_string;
+};
+
+/** A group config's variables, by scope. */
+struct ToriRS_GroupType
+{
+    int var_count[3];
+    struct ToriRS_GroupTypeVar* vars[3];
+};
+
+struct ToriRS_GroupTypes
+{
+    struct ToriRS_GroupType* types;
+    int count;
+};
+
+struct ToriRS_VarClanTypes
+{
+    signed char* base_type; /* 0 int, 1 long, 2 string */
+    int count;
 };
 
 struct ToriRS_ParamType
@@ -793,11 +1307,28 @@ struct ToriRS_WorldMapArea
     int overview_height;
 };
 
-/** Every world map area in the cache — one object, loaded once. */
+/**
+ * Every world map area in the cache — one object, loaded in two halves, as the
+ * reference loads it.
+ *
+ * THE AREAS ("details": names, origin, zoom, sections, bounds) are decoded at
+ * boot (Task_Dat2WorldMapAreasLoad; reference boot state class78.field658,
+ * Statics.java:38805-38823, class652.method13748), so every world map script
+ * op that reads an area answers at once. THE COMPOSITE ("compositemap": the
+ * surface's region sources and the element icons; "compositetexture": the
+ * overview PNGs) is decoded only when the map is first shown, detached and
+ * sliced, and filled into these same area records in place: an area's
+ * region_sources, icons and overview_pixels are empty until then, and
+ * `composite_loaded` says when they are not (what WORLDMAP_ISLOADED reports).
+ * The records never move, so a pointer to an area taken before the fill stays
+ * good after it.
+ */
 struct ToriRS_WorldMapAreas
 {
     struct ToriRS_WorldMapArea* areas;
     int count;
+    /** 1 once every area's composite half is filled in. */
+    int composite_loaded;
 };
 
 /** Map element config ("mapFunctions", config group 35). */
@@ -821,6 +1352,10 @@ enum ToriRS_ComponentType
     TORIRS_COMPONENT_GRAPHIC = 5,
     TORIRS_COMPONENT_MODEL = 6,
     TORIRS_COMPONENT_INV_TEXT = 7,
+    /* IF1 tooltip (2007-era caches, e.g. OldSchool revision 1): a hover box
+     * whose `text` the client draws in p12 on a 0xFFFFA0 panel once the
+     * pointer has rested on it (Client.drawLayer type 8). */
+    TORIRS_COMPONENT_TOOLTIP = 8,
     TORIRS_COMPONENT_LINE = 9,
 };
 
@@ -831,8 +1366,6 @@ enum ToriRS_ComponentType
 #define TORIRS_COMPONENT_HOOK_ARG_MAX 64
 /** Matches OSRS INV slotGraphic array length (equipment silhouettes, etc.). */
 #define TORIRS_INV_SLOT_MAX 20
-#define TORIRS_INVENTORY_TRIGGER_MAX 8
-#define TORIRS_VARP_TRIGGER_MAX 8
 
 /**
  * Target-mask flags — "what may this component be aimed at".
@@ -878,8 +1411,47 @@ struct ToriRS_ScriptHook
     char strv[TORIRS_COMPONENT_HOOK_STR_MAX][TORIRS_COMPONENT_HOOK_STR_LEN];
 };
 
+struct ToriRS_Component;
+
+/* The four inv-slot columns, split out of struct ToriRS_Component and minted
+ * only for the components that are inventories. Inline they were 2800 of a
+ * component's 4556 bytes -- 61% -- carried by every label, rectangle, model
+ * and line in every loaded pack, roughly 4 MB across a gameframe, for the sake
+ * of the few dozen grids that use them. sprite_ref is the bulk of it.
+ *
+ * NULL means not-an-inventory, and reads the same as the all-zero columns a
+ * non-inventory component used to carry: every reader either tests the id for
+ * > 0 or is already handed a NULL-checked pointer. */
+struct ToriRS_ComponentInvSlots
+{
+    /** Raw cache inv-slot graphic ids (dat2 invSlotGraphicId). */
+    int graphic_id[TORIRS_INV_SLOT_MAX];
+    /** Per-slot pixel offsets (dat1 invSlotOffsetX/Y). */
+    int offset_x[TORIRS_INV_SLOT_MAX];
+    int offset_y[TORIRS_INV_SLOT_MAX];
+    /** Empty-slot background sprite refs (dat1 invSlotGraphic name or dat2 spr:id). */
+    char sprite_ref[TORIRS_INV_SLOT_MAX][TORIRS_SPRITE_REF_MAX];
+};
+
+/* Mints the block on first write. Every caller is already inside a branch that
+ * has established the component is an inventory. */
+struct ToriRS_ComponentInvSlots*
+ToriRS_ComponentInvSlotsEnsure(struct ToriRS_Component* component);
+
 struct ToriRS_Component
 {
+    /**
+     * The component's strings -- sprite_ref, sprite_active_ref, text,
+     * active_text, option, ops[], target_verb, target_base -- in ONE owned
+     * block (ToriRS_ComponentSetStrings), never NULL: an absent one is "".
+     * They were fixed arrays (1,152 of the struct's 1,680 bytes at 32-bit, for
+     * strings that are mostly empty or a word); a ComponentPack's components are
+     * read-only templates (the tree copies a string into its own node when it
+     * builds one), so the block is set once by the converter and freed with
+     * the component (torirs_component_release_owned). NULL `strings` with every
+     * pointer at "" is a component with none.
+     */
+    char* strings;
     int id;
     enum ToriRS_ComponentType type;
     int parent_id;
@@ -923,8 +1495,6 @@ struct ToriRS_Component
     int sprite_angle;
     uint8_t horizontal_flip;
     uint8_t vertical_flip;
-    /** Raw cache inv-slot graphic ids (dat2 invSlotGraphicId). */
-    int inv_slot_graphic_id[TORIRS_INV_SLOT_MAX];
     int transparency;
     /** Raw text horizontal alignment (dat2 textHorizontalAlignment). */
     int text_h_align;
@@ -936,9 +1506,9 @@ struct ToriRS_Component
     uint8_t line_horizontal;
     uint8_t drag_dead_zone;
     uint8_t drag_dead_time;
-    char sprite_ref[TORIRS_SPRITE_REF_MAX];
+    char const* sprite_ref;
     /** Client.ts graphic2 / dat activeGraphic: sprite when getIfActive. */
-    char sprite_active_ref[TORIRS_SPRITE_REF_MAX];
+    char const* sprite_active_ref;
     /** MODEL components only. dat1 modelType / dat2 modelType.
      *  Selects what model_id refers to and src2 render path:
      *    0 = none
@@ -959,6 +1529,7 @@ struct ToriRS_Component
     int active_model_id;
     /** MODEL cache sequence (dat2 modelSeqId); -1 = none. Reference widget.sequenceId. */
     int model_seq_id;
+    int model_active_seq_id;
     /** MODEL preview camera: dat2 modelZoom / dat1 zoom. */
     int model_zoom;
     /** MODEL preview pitch: dat2 modelXAngle / dat1 xan. */
@@ -989,9 +1560,9 @@ struct ToriRS_Component
     int center;
     int shadowed;
     /** Client.ts text: inactive label. */
-    char text[TORIRS_COMPONENT_TEXT_MAX];
+    char const* text;
     /** Client.ts text2 / dat activeText. Used when script comparators pass. */
-    char active_text[TORIRS_COMPONENT_TEXT_MAX];
+    char const* active_text;
     int inv_cols;
     int inv_rows;
     int margin_x;
@@ -1010,11 +1581,9 @@ struct ToriRS_Component
     int inv_obj_use;
     /** LINE widget line thickness (dat2 lineWidth). */
     int line_width;
-    /** Per-slot pixel offsets (dat1 invSlotOffsetX/Y). */
-    int inv_slot_offset_x[TORIRS_INV_SLOT_MAX];
-    int inv_slot_offset_y[TORIRS_INV_SLOT_MAX];
-    /** Empty-slot background sprite refs (dat1 invSlotGraphic name or dat2 spr:id). */
-    char inv_slot_sprite_ref[TORIRS_INV_SLOT_MAX][TORIRS_SPRITE_REF_MAX];
+    /** Inv-slot columns, or NULL when this component is not an inventory.
+     *  Owned; released by torirs_component_release_owned. */
+    struct ToriRS_ComponentInvSlots* inv_slots;
     /** Client.ts hide: layer skipped unless hovered_component_id == component id. */
     uint8_t hide;
     int button_type;
@@ -1058,23 +1627,26 @@ struct ToriRS_Component
      * one or not). Indexed by ToriRS_ComponentHookKind; go through the
      * accessors, which distinguish "absent" from "present but empty". */
     struct ToriRS_ScriptHook* hooks[TORIRS_COMPONENT_HOOK_COUNT];
+    /* The transmit hooks' trigger lists, as long as the cache says (it
+     * counts them in a byte). Owned, ToriMem_Assets(), NULL when empty:
+     * they were inline arrays of 8 that cut longer lists without a word. */
     int inventory_triggers_count;
-    int inventory_triggers[TORIRS_INVENTORY_TRIGGER_MAX];
+    int* inventory_triggers;
     int varp_triggers_count;
-    int varp_triggers[TORIRS_VARP_TRIGGER_MAX];
+    int* varp_triggers;
     int stat_triggers_count;
-    int stat_triggers[TORIRS_VARP_TRIGGER_MAX];
+    int* stat_triggers;
     /** GRAPHIC with no sprite refs: draw nothing, keep layout hitbox. */
     uint8_t graphic_hitbox_only;
     /** dat2 tiled: repeat sprite across IF3 layout rect. */
     uint8_t tiled;
-    char option[TORIRS_MENU_ACTION_LEN];
-    char ops[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
+    char const* option;
+    char const* ops[TORIRS_MENU_ACTION_SLOTS];
     /** BUTTON_TARGET spell strings (dat1 targetVerb/targetText, dat2
      * targetVerb/targetText): "Cast" + "Wind Strike" form the "Cast Wind
      * Strike ..." target-mode verb. Empty when the component is not a spell. */
-    char target_verb[TORIRS_MENU_ACTION_LEN];
-    char target_base[TORIRS_MENU_ACTION_LEN];
+    char const* target_verb;
+    char const* target_base;
 };
 
 struct ToriRS_ComponentPack
@@ -1104,6 +1676,18 @@ ToriRS_FlotypeFree(struct ToriRS_Flotype* flotype);
 
 void
 ToriRS_LocationFree(struct ToriRS_Location* loc);
+
+/*
+ * The model table a scene draws `loc` with: its low-detail table when
+ * `low_detail` (ToriRS_LowMem::loc_low_detail_models) and the loc has one,
+ * else its own shapes / models / lengths. A view: nothing is copied, and it
+ * lives as long as `loc`. Every reader that picks models to load or to build
+ * asks here, so a load and the build it feeds never pick different tables.
+ */
+struct ToriRS_LocationModels
+ToriRS_LocationModelTable(
+    const struct ToriRS_Location* loc,
+    int low_detail);
 
 void
 ToriRS_NpctypeFree(struct ToriRS_Npctype* npctype);
@@ -1159,6 +1743,34 @@ ToriRS_StructFree(struct ToriRS_Struct* s);
 
 void
 ToriRS_ParamTypeFree(struct ToriRS_ParamType* p);
+
+/** What ToriRS_ComponentSetStrings copies in: the converter's own buffers,
+ *  each NUL-terminated (NULL or "" = none). */
+struct ToriRS_ComponentStringsIn
+{
+    char const* sprite_ref;
+    char const* sprite_active_ref;
+    char const* text;
+    char const* active_text;
+    char const* option;
+    char const* ops[TORIRS_MENU_ACTION_SLOTS];
+    char const* target_verb;
+    char const* target_base;
+};
+
+/** Point every string field of `component` at "" (no block). For a component
+ *  made without a converter, and a pack slot that did not convert. */
+void
+ToriRS_ComponentStringsClear(struct ToriRS_Component* component);
+
+/** Copy `in` into one block the component owns and point its fields into it
+ *  (empty ones at ""). Replaces any earlier block. Each string is cut at its
+ *  old fixed field's length (TORIRS_COMPONENT_TEXT_MAX and the rest), so what
+ *  a reader sees is what the arrays held. */
+void
+ToriRS_ComponentSetStrings(
+    struct ToriRS_Component* component,
+    struct ToriRS_ComponentStringsIn const* in);
 
 void
 ToriRS_ComponentFree(struct ToriRS_Component* component);

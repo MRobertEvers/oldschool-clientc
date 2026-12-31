@@ -21,12 +21,12 @@ Two sources for the id, and they cover different halves of the catalogue:
 
 ## What gets written
 
-    OSRS-Content/osrs239-content/wiki/owners/<title>.wikitext   raw wikitext
-    OSRS-Content/osrs239-content/wiki/shop_owners.csv           the join
+    OSRS-Content/osrs-content/wiki/owners/<title>.wikitext   raw wikitext
+    OSRS-Content/osrs-content/wiki/shop_owners.csv           the join
 
 One row per (shop, owner npc id): a shop with a keeper *and* an assistant is
 two rows, because both need the trigger. `spawned` is the reachability column —
-whether that gameval appears in a `*.spawn` file under server/scripts, the same
+whether that gameval appears in a `*.spawn` file the worlds' lists name, the same
 test `wiki_npc_roster.py` uses. A shop whose owner is not spawned can still be
 authored; it just cannot be walked up to and tested yet, and it should not be
 counted as done.
@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime
-import glob
 import json
 import os
 import re
@@ -47,13 +46,14 @@ import urllib.parse
 import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OUT_DIR = os.path.join(CONTENT, "wiki", "owners")
 MANIFEST = os.path.join(CONTENT, "wiki", "owners_manifest.tsv")
 OWNERS_CSV = os.path.join(CONTENT, "wiki", "shop_owners.csv")
-NPC_COMPACK = os.path.join(CONTENT, "configs", "all.npc.compack")
-SPAWN_GLOB = os.path.join(CONTENT, "server", "scripts", "**", "*.spawn")
+NPC_COMPACK = os.path.join(CONTENT, "pack", "osrs243", "npc.pack")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 API = "https://oldschool.runescape.wiki/api.php"
 UA = "3draster-shops/1.0 (mrobertevers@gmail.com; docs/SHOPS_PLAN.md)"
@@ -187,7 +187,7 @@ def load_gamevals() -> dict[str, str]:
 
 def load_spawned() -> set[str]:
     spawned: set[str] = set()
-    for path in glob.glob(SPAWN_GLOB, recursive=True):
+    for path in [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, None, (".spawn",))]:
         in_npc = False
         for line in open(path, encoding="utf-8"):
             stripped = line.strip()
@@ -259,7 +259,7 @@ def _row(shop, owner_name, owner_page, npc_id, gamevals, spawned, source) -> dic
     # The wiki's npc id often names a *multinpc variant* — the display form a
     # varbit picks between at runtime — while the world only ever spawns the
     # multinpc *base*, `<variant>_multi` (same pattern as the Lumbridge
-    # doomsayer: docs/mock230-lumbridge-content.md). `contact_market_baker`
+    # doomsayer). `contact_market_baker`
     # (Nathifa's wiki id) never appears in a `.spawn` file; `.spawn` names
     # `contact_market_baker_multi`. Binding the variant is how a trigger goes
     # dead silently — the npc genuinely stands in the world, under the other

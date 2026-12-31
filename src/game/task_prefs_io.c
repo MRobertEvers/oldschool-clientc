@@ -13,30 +13,29 @@
  */
 
 #include "game/rs_prefs.h"
+#include "mem/torirs_mem.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* One slot, one item, no overlap: each of these tasks issues a single request
- * and parks on it. */
-#define PREFS_IO_SLOT 0
+#include "log/torirs_log.h"
 
 struct Task_PrefsLoad
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct RS_Prefs* prefs;
     char path[TORIRS_IOITEM_MAX_PATH];
 };
 
-static int
-Task_PrefsLoad_Run(
+static enum ToriRS_TaskStep
+Task_PrefsLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PrefsLoad* task = (struct Task_PrefsLoad*)task_base;
     struct ToriRS_IOItem* item;
@@ -48,23 +47,30 @@ Task_PrefsLoad_Run(
      * memory — and so an early exit below needs no cleanup. */
     RS_Prefs_Defaults(task->prefs);
 
-    ToriRS_IO_QueueFileRead(io, PREFS_IO_SLOT, task->path);
-    PT_YIELD(&task->pt);
+    ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
+    TASK_AWAIT_READ(task, &task->ask);
 
-    item = &io->io_slots[PREFS_IO_SLOT];
+    item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
         RS_Prefs_Decode(task->prefs, IOITEM_DATA(item), IOITEM_DATA_SIZE(item));
-    /* No file is a first launch, not an error, so nothing is reported here.
-     * The slot is shared with every other task on this queue and the next one
-     * to use it asserts that it was left empty. */
+    /* No file is a first launch, not an error, so nothing is reported here. */
     ToriRS_IO_ClearItem(item);
 
     PT_END(&task->pt);
 }
 
+/* Its own deallocator: task_free's NULL-vtable fallback is a plain free(),
+ * and this shell comes from PROCESS. */
+static void
+Task_PrefsLoad_Free(struct ToriRS_Task* task_base)
+{
+    ToriRS_IO_Drop(&((struct Task_PrefsLoad*)task_base)->ask, task_base->completed);
+    ToriMem_Free(ToriMem_Process(), task_base);
+}
+
 static struct ToriRS_TaskVTable Task_PrefsLoad_VTable = {
-    .run = Task_PrefsLoad_Run,
-    .free = NULL,
+    .step = Task_PrefsLoad_Step,
+    .free = Task_PrefsLoad_Free,
 };
 
 struct ToriRS_Task*
@@ -77,7 +83,7 @@ CreateTask_PrefsLoad(
     assert(prefs);
     assert(path && *path);
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_PrefsLoad_VTable;
     strcpy(task->task.name, "PrefsLoad");
@@ -90,6 +96,7 @@ CreateTask_PrefsLoad(
 struct Task_PrefsSave
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     char path[TORIRS_IOITEM_MAX_PATH];
     /* Read only after the yield; a protothread local would not survive it. */
@@ -100,10 +107,10 @@ struct Task_PrefsSave
     int size;
 };
 
-static int
-Task_PrefsSave_Run(
+static enum ToriRS_TaskStep
+Task_PrefsSave_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_PrefsSave* task = (struct Task_PrefsSave*)task_base;
 
@@ -112,16 +119,12 @@ Task_PrefsSave_Run(
     if( !task->data )
         PT_EXIT(&task->pt); /* encode failed; already reported */
 
-    ToriRS_IO_QueueFileWrite(io, PREFS_IO_SLOT, task->path, task->data, task->size);
-    PT_YIELD(&task->pt);
+    ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
+    TASK_AWAIT_READ(task, &task->ask);
 
-    task->item = &io->io_slots[PREFS_IO_SLOT];
+    task->item = &task->ask.item;
     if( IOITEM_ERROR_CODE(task->item) != 0 )
-        fprintf(stderr, "prefs: could not write %s\n", task->path);
-    /* Hand the borrowed payload back before releasing the slot: ClearItem frees
-     * whatever `data` points at, and this buffer is the task's. */
-    task->item->data = NULL;
-    task->item->data_size = 0;
+        TORIRS_LOG("prefs: could not write %s\n", task->path);
     ToriRS_IO_ClearItem(task->item);
 
     PT_END(&task->pt);
@@ -134,12 +137,13 @@ Task_PrefsSave_Free(struct ToriRS_Task* task_base)
 {
     struct Task_PrefsSave* task = (struct Task_PrefsSave*)task_base;
 
-    free(task->data);
-    free(task);
+    ToriMem_Free(ToriMem_Process(), task->data);
+    ToriRS_IO_Drop(&((struct Task_PrefsSave*)task_base)->ask, task_base->completed);
+    ToriMem_Free(ToriMem_Process(), task);
 }
 
 static struct ToriRS_TaskVTable Task_PrefsSave_VTable = {
-    .run = Task_PrefsSave_Run,
+    .step = Task_PrefsSave_Step,
     .free = Task_PrefsSave_Free,
 };
 
@@ -153,14 +157,14 @@ CreateTask_PrefsSave(
     assert(prefs);
     assert(path && *path);
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_PrefsSave_VTable;
     strcpy(task->task.name, "PrefsSave");
     snprintf(task->path, sizeof(task->path), "%s", path);
     /* Encoded now, while the caller's snapshot is the one it asked to save. */
     if( !RS_Prefs_Encode(prefs, &task->data, &task->size) )
-        fprintf(stderr, "prefs: could not encode settings for %s\n", path);
+        TORIRS_LOG("prefs: could not encode settings for %s\n", path);
     PT_INIT(&task->pt);
     return &task->task;
 }

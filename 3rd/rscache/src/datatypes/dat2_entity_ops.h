@@ -74,15 +74,58 @@ RSCache_EntityOpsDecodeSubOp(
     struct RSCache_EntityOps* ops,
     struct RSCache_Buffer* buffer);
 
+/**
+ * How many bytes a conditional op's varp and varbit ids take: a property of
+ * the form, never of the data (as enum RSCache_ParamKey is for param keys).
+ * 2 in every Jagex layout; 4 in the forms of a wide set with varp and varbit
+ * (docs/PACK_REVCONFIG.md). A record holds -1 for "none" whatever the width:
+ * the narrow layouts spell it 65535, the wide ones -1.
+ */
+enum RSCache_VarIdWidth
+{
+    RSCACHE_VAR_ID_U16 = 2,
+    RSCACHE_VAR_ID_I32 = 4,
+};
+
+/* One varp or varbit id at a layout's width (65535 reads as -1). The same
+ * reader and writer serve the conditional ops, the multiloc and multinpc
+ * transforms and the varbit record's base var. */
+int
+RSCache_VarIdGet(
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width);
+
+/* Asserts RSCache_VarIdFits: a form's encode_check refuses the record first. */
+void
+RSCache_VarIdPut(
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width,
+    int id);
+
+/* -1, or an id the width can spell (narrow: below 65535, its "none"). */
+bool
+RSCache_VarIdFits(
+    enum RSCache_VarIdWidth var_width,
+    int id);
+
+/* Every conditional op's and conditional sub-op's varp and varbit fit the
+ * width: what a form's encode_check asks before RSCache_EntityOpsEncode. */
+bool
+RSCache_EntityOpsVarIdsFit(
+    const struct RSCache_EntityOps* ops,
+    enum RSCache_VarIdWidth var_width);
+
 void
 RSCache_EntityOpsDecodeCondOp(
     struct RSCache_EntityOps* ops,
-    struct RSCache_Buffer* buffer);
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width);
 
 void
 RSCache_EntityOpsDecodeCondSubOp(
     struct RSCache_EntityOps* ops,
-    struct RSCache_Buffer* buffer);
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width);
 
 /**
  * Emit every stored entry. `op_base` is the first plain-op opcode (30 for
@@ -96,7 +139,8 @@ RSCache_EntityOpsEncode(
     int op_base,
     int sub_op,
     int cond_op,
-    int cond_sub_op);
+    int cond_sub_op,
+    enum RSCache_VarIdWidth var_width);
 
 /** True when any plain op slot is non-NULL (used by loc wallOrDoor). */
 bool
@@ -104,6 +148,8 @@ RSCache_EntityOpsHasAnyOp(const struct RSCache_EntityOps* ops);
 
 /** Exactly the bytes `RSCache_EntityOpsEncode` will write, derived from it. */
 uint32_t
-RSCache_EntityOpsBound(const struct RSCache_EntityOps* ops);
+RSCache_EntityOpsBound(
+    const struct RSCache_EntityOps* ops,
+    enum RSCache_VarIdWidth var_width);
 
 #endif

@@ -1,15 +1,16 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /* DBTABLE config group (config kind 39). Same shape as the DBROW load task: read
  * the whole config group through the split-group LRU, find the file whose id is
@@ -31,10 +32,10 @@ struct Task_Dat2DbTableLoad
     struct Dat2Group const* group;
 };
 
-static int
-Task_Dat2DbTableLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2DbTableLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2DbTableLoad* task = (struct Task_Dat2DbTableLoad*)task_base;
     struct RSCache_Dat2ConfigDbTable* table = NULL;
@@ -42,29 +43,26 @@ Task_Dat2DbTableLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS,
-        RSCACHE_DAT2_CONFIG_KIND_DBTABLE, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_DBTABLE, task->group);
 
     if( !task->group )
     {
-        fprintf(
-            stderr, "Failed to decode dat2 dbtable config group for table %d\n", task->table_id);
+        TORIRS_ERR("Failed to decode dat2 dbtable config group for table %d\n", task->table_id);
         PT_EXIT(&task->pt);
     }
 
     pos = Dat2Group_IndexOf(task->group, task->table_id);
     if( pos < 0 )
     {
-        fprintf(stderr, "Failed to find dat2 dbtable %d in config group\n", task->table_id);
+        TORIRS_ERR("Failed to find dat2 dbtable %d in config group\n", task->table_id);
         PT_EXIT(&task->pt);
     }
 
-    table = calloc(1, sizeof(*table));
+    table = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*table));
     assert(table);
     table->id = task->table_id;
     RSCache_Dat2ConfigDbTableDecodeInplace(
-        table, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+        table, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
 
     CacheProvider_DbTableAdd(&task->bc->base, task->table_id, table);
 
@@ -74,11 +72,11 @@ Task_Dat2DbTableLoad_Run(
 static void
 Task_Dat2DbTableLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2DbTableLoad_VTable = {
-    .run = Task_Dat2DbTableLoad_Run,
+    .step = Task_Dat2DbTableLoad_Step,
     .free = Task_Dat2DbTableLoad_Free,
 };
 
@@ -96,7 +94,7 @@ CreateTask_Dat2DbTableLoad(
     if( table_id < 0 || CacheProvider_DbTableHas(provider, table_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2DbTableLoad_VTable;
     strcpy(task->task.name, "Dat2DbTableLoad");

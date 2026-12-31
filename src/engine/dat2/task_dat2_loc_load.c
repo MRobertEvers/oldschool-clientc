@@ -1,16 +1,19 @@
+#include "telemetry/telemetry.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
+#include "engine/store_read.h"
 #include "engine/torirs_location_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 struct Task_Dat2LocLoad
 {
@@ -23,12 +26,13 @@ struct Task_Dat2LocLoad
     struct Dat2Group const* group;
     int group_table;
     int group_id;
+    struct StoreRead read;
 };
 
-static int
-Task_Dat2LocLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2LocLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2LocLoad* task = (struct Task_Dat2LocLoad*)task_base;
     struct RSCache_Dat2ConfigLoc* rscache_loc = NULL;
@@ -65,13 +69,46 @@ Task_Dat2LocLoad_Run(
     task->group_id = task->addr.group_shift
                          ? (task->loc_id >> task->addr.group_shift)
                          : RSCACHE_DAT2_CONFIG_KIND_LOCS;
-    DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache,
-        task->group_table, task->group_id, task->group);
+    /*
+     * The group, split a step at a time with the slice asked in between. In a
+     * world build this task runs on the time-sliced later queue, and the
+     * loc group (56,000 members) split in one call was one 5.7 ms unit under
+     * UBSan ('later-queue task Dat2LocLoad ran 5.71 ms between two slice
+     * checks'). One split per group is in flight, and every load waiting for
+     * the group steps the same one (dat2_group_cache.h). On a queue with no
+     * slice the ask never stops it and the split ends in this step.
+     *
+     * Not TASK_AWAIT_GROUP: its read and this loop's slice check are two
+     * suspension points, and a macro puts both on one __LINE__.
+     */
+    task->group = Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id);
+    while( !task->group )
+    {
+        TASK_YIELD_BEFORE(task, LEDGER_CONFIG, 1);
+        if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
+        {
+            TASK_AWAIT_STORE(
+                task, &task->bc->base, &task->read, TaskArchiveBytes_Key(task->group_table, task->group_id));
+            {
+                struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&task->read);
+
+                if( !archive )
+                    break;
+                Dat2GroupCache_SplitOffer(task->bc->group_cache, task->group_table, task->group_id, archive);
+            }
+        }
+        task->group = Dat2GroupCache_SplitStep(task->bc->group_cache, task->group_table, task->group_id);
+        if( task->group )
+            break;
+        /* Malformed, or dropped by a live reload and read again next pass. */
+        if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) &&
+            !Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id) )
+            break;
+    }
 
     if( !task->group )
     {
-        fprintf(stderr, "Failed to decode dat2 loc group for loc %d\n", task->loc_id);
+        TORIRS_ERR("Failed to decode dat2 loc group for loc %d\n", task->loc_id);
         PT_EXIT(&task->pt);
     }
 
@@ -81,20 +118,22 @@ Task_Dat2LocLoad_Run(
         task->group,
         task->addr.group_shift ? (task->loc_id & task->addr.file_mask)
                                : task->loc_id);
-    if( getenv("TORIRS_LOC_MODEL_DEBUG") )
-        fprintf(
-            stderr,
-            "locgroup: loc %d -> table %d group %d files %d -> pos %d\n",
+    if( ToriTelemetry_DebugEnv("TORIRS_LOC_MODEL_DEBUG") )
+        TORIRS_LOG("locgroup: loc %d -> table %d group %d files %d -> pos %d\n",
             task->loc_id, task->group_table, task->group_id,
             task->group->file_count, pos);
     if( pos >= 0 )
         rscache_loc = RSCache_Dat2ConfigLocNewDecodeProfile(
             CacheProvider_Profile(&task->bc->base),
-            task->group->filelist->files[pos],
-            task->group->filelist->file_sizes[pos]);
+            Dat2Group_Member(task->group, pos),
+            Dat2Group_MemberSize(task->group, pos));
     if( !rscache_loc )
     {
-        fprintf(stderr, "Failed to load dat2 loc %d\n", task->loc_id);
+        /* Not a record of this cache. One the map editor's session made since
+         * the cache was built is defined from its text instead. */
+        if( CacheProvider_AbsentRecord(&task->bc->base, CACHEPROVIDER_CATALOG_LOC, task->loc_id) )
+            PT_EXIT(&task->pt);
+        TORIRS_ERR("Failed to load dat2 loc %d\n", task->loc_id);
         PT_EXIT(&task->pt);
     }
     rscache_loc->_id = task->loc_id;
@@ -105,7 +144,7 @@ Task_Dat2LocLoad_Run(
     RSCache_Dat2ConfigLocFree(rscache_loc);
     if( !torirs_loc )
     {
-        fprintf(stderr, "Failed to convert dat2 loc %d\n", task->loc_id);
+        TORIRS_ERR("Failed to convert dat2 loc %d\n", task->loc_id);
         PT_EXIT(&task->pt);
     }
 
@@ -122,9 +161,7 @@ Task_Dat2LocLoad_Run(
     if( getenv("TORIRS_LOC_CFG") &&
         (int)strtol(getenv("TORIRS_LOC_CFG"), NULL, 0) == task->loc_id )
     {
-        fprintf(
-            stderr,
-            "loc_cfg %d: name='%s' size=%dx%d seq=%d shapes=%s groups=%d\n",
+        TORIRS_LOG("loc_cfg %d: name='%s' size=%dx%d seq=%d shapes=%s groups=%d\n",
             task->loc_id,
             torirs_loc->name ? torirs_loc->name : "",
             torirs_loc->size_x,
@@ -132,26 +169,27 @@ Task_Dat2LocLoad_Run(
             torirs_loc->seq_id,
             torirs_loc->shapes ? "yes" : "no(implicit shape 10)",
             torirs_loc->shapes_and_model_count);
-        fprintf(
-            stderr,
-            "  transforms: count=%d varbit=%d varp=%d ->",
+        /* REPORT, not LOG: the decoded ops are what a live reload's proof
+         * reads, and an optimized client compiles LOG out. */
+        TORIRS_REPORT("loc_cfg %d decoded: name='%s' ops [%s] [%s] [%s] [%s] [%s]\n",
+            task->loc_id, torirs_loc->name, torirs_loc->actions[0], torirs_loc->actions[1],
+            torirs_loc->actions[2], torirs_loc->actions[3], torirs_loc->actions[4]);
+        TORIRS_LOG("  transforms: count=%d varbit=%d varp=%d ->",
             torirs_loc->transform_count,
             torirs_loc->transform_varbit,
             torirs_loc->transform_varp);
         for( int i = 0; i < torirs_loc->transform_count; i++ )
-            fprintf(stderr, " %d", torirs_loc->transforms[i]);
-        fprintf(stderr, "\n");
+            TORIRS_LOG(" %d", torirs_loc->transforms[i]);
+        TORIRS_LOG("\n");
         for( int i = 0; i < torirs_loc->shapes_and_model_count; i++ )
         {
-            fprintf(
-                stderr,
-                "  group %d: shape=%d models(%d):",
+            TORIRS_LOG("  group %d: shape=%d models(%d):",
                 i,
                 torirs_loc->shapes ? torirs_loc->shapes[i] : -1,
                 torirs_loc->lengths ? torirs_loc->lengths[i] : 0);
             for( int j = 0; torirs_loc->lengths && j < torirs_loc->lengths[i]; j++ )
-                fprintf(stderr, " %d", torirs_loc->models[i][j]);
-            fprintf(stderr, "\n");
+                TORIRS_LOG(" %d", torirs_loc->models[i][j]);
+            TORIRS_LOG("\n");
         }
     }
 
@@ -163,11 +201,11 @@ Task_Dat2LocLoad_Run(
 static void
 Task_Dat2LocLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2LocLoad_VTable = {
-    .run = Task_Dat2LocLoad_Run,
+    .step = Task_Dat2LocLoad_Step,
     .free = Task_Dat2LocLoad_Free,
 };
 
@@ -185,7 +223,7 @@ CreateTask_Dat2LocLoad(
     if( CacheProvider_LocationHas(provider, loc_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2LocLoad_VTable;
     strcpy(task->task.name, "Dat2LocLoad");

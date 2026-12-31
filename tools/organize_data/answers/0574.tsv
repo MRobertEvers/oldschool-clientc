@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	14	ibansboltcasting	skill_magic	magic.seq	low	iban blast spell
+seq	85	human_woodcrafting_axe_trailblazer_no_infernal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	528	human_whirlpool	general	misc.seq	low	generic misc anim
+seq	566	human_weapons_crimson_kisten_attack_alt	skill_combat	combat.seq	medium	weapon/combat anim
+seq	637	ii_human_walk_thru_wheat_fast_affinity	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	812	human_trans_casting	general	transform.seq	low	generic transform anim
+seq	826	human_walk_f_dh	general	walk.seq	low	generic walk anim
+seq	904	human_upass_hang_ready	quests/quest_upass	upass.seq	high	upass stem
+seq	905	human_upass_stumble_into_hang	quests/quest_upass	upass.seq	high	upass stem
+seq	906	human_upass_climb_out_of_hang	quests/quest_upass	upass.seq	high	upass stem
+seq	1078	human_transform	general	transform.seq	low	generic transform anim
+seq	1708	hw07_arm_from_the_ground_emote	seasonal	seasonal.seq	medium	halloween stem
+seq	1717	hw07_arm_from_the_ground_spotanim	seasonal	seasonal.seq	medium	halloween stem
+seq	1809	human_wall_beast_specialattack_start	skill_slayer	slayer.seq	low	wall beast slayer
+seq	1810	human_wall_beast_specialattack_ready	skill_slayer	slayer.seq	low	wall beast slayer
+seq	1811	human_wall_beast_specialattack_end	skill_slayer	slayer.seq	low	wall beast slayer
+seq	1996	ic_flyout	quests/quest_icthlarin	icthlarin.seq	medium	near icthlarin
+seq	2325	human_toadcannon_prepare	areas/area_gnome	gnome.seq	low	toad cannon; near gnome
+seq	2326	human_toadcannon_fire	areas/area_gnome	gnome.seq	low	toad cannon; near gnome
+seq	2327	human_woodcrafting_axe_bronze	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	2394	human_use_insect_repellant	areas/area_seers	seers.seq	medium	names seers
+seq	2450	human_throw_bucket	general_use	general_use.seq	medium	names general_use
+seq	2581	human_wobbleandfall_short_l	skill_agility	agility.seq	medium	balance fall
+seq	2582	human_wobbleandfall_short_r	skill_agility	agility.seq	medium	balance fall
+seq	2920	intro_banner_santa_dance	general	welcome_screen.seq	medium	welcome screen banners
+seq	2921	intro_banner_security_lock	general	welcome_screen.seq	medium	welcome screen banners
+seq	2922	intro_banner_scamming_happy	general	welcome_screen.seq	medium	welcome screen banners
+seq	2923	intro_banner_scamming_sad	general	welcome_screen.seq	medium	welcome screen banners
+seq	2924	intro_banner_scamming_swap	general	welcome_screen.seq	medium	welcome screen banners
+seq	3183	human_woodcrafting_axe_infernal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	3297	abyssal_dagger_lunge	skill_combat	combat.seq	medium	weapon/combat anim
+seq	3593	jester_jumps_in	skill_construction	construction.seq	medium	near construction
+seq	3649	human_use_telescope	skill_construction	construction.seq	medium	POH furniture use
+seq	3651	human_use_crystalball	skill_construction	construction.seq	medium	POH furniture use
+seq	3654	human_use_armour_repair_stand	skill_construction	construction.seq	medium	POH furniture use
+seq	3655	human_use_painting_stand	skill_construction	construction.seq	medium	POH furniture use
+seq	3656	human_use_banner_stand	skill_construction	construction.seq	medium	POH furniture use
+seq	3696	human_use_pizzaoven	skill_construction	construction.seq	medium	POH furniture use
+seq	3697	human_use_toolrack	skill_construction	construction.seq	medium	POH furniture use
+seq	4109	human_use_workbench_stool_1	skill_construction	construction.seq	medium	POH furniture use
+seq	4110	human_use_workbench_stool_2	skill_construction	construction.seq	medium	POH furniture use
+seq	4648	imp_caught	quests/quest_imp	imp.seq	low	imp
+seq	4831	slug2_prince_defend	quests/quest_theslugmenace	theslugmenace.seq	high	used by theslugmenace
+seq	5192	hunting_ferret_backoff	skill_hunter	hunter.seq	high	hunter stem
+seq	5204	hunting_speedybeast_invisible	skill_hunter	hunter.seq	high	hunter stem
+seq	5215	hunting_setting_sapling_trap	skill_hunter	hunter.seq	high	hunter stem
+seq	5217	hunting_baiting_small_traps	skill_hunter	hunter.seq	high	hunter stem
+seq	5224	hunting_pitfall_collapsed	skill_hunter	hunter.seq	high	hunter stem
+seq	5228	hunter_big_cat_bite	skill_hunter	hunter.seq	high	hunter stem
+seq	5229	hunter_big_cat_butt	skill_hunter	hunter.seq	high	hunter stem
+seq	5231	hunter_bigcat_leap_npc	skill_hunter	hunter.seq	high	hunter stem
+seq	5248	human_walkother_salamander	skill_hunter	hunter.seq	low	salamander
+seq	5275	huntingbeast_approach	skill_hunter	hunter.seq	high	hunter stem
+seq	5276	huntingbeast_missingloc	skill_hunter	hunter.seq	high	hunter stem
+seq	5277	huntingbeast_backoff	skill_hunter	hunter.seq	high	hunter stem
+seq	5285	imp_update_champion_attack	quests/quest_championschallenge	championschallenge.seq	medium	champion imp
+seq	5286	hunter_xbow_launch	skill_hunter	hunter.seq	high	hunter stem
+seq	6361	human_woodcrafting_axe_rune	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6362	human_woodcrafting_axe_adamant	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6363	human_woodcrafting_axe_mithril	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6364	human_woodcrafting_axe_black	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6365	human_woodcrafting_axe_steel	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6366	human_woodcrafting_axe_iron	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6367	human_woodcrafting_axe_dragon	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	6591	ii_jar_maker_spotanim	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6593	ii_human_walk_thru_wheat_fast	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6594	ii_human_walk_thru_wheat_mid_speed	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6596	ii_wheat_grow	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6600	ii_human_dart_throw	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6601	ii_human_teleport	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6602	ii_portal_spotanim	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6603	ii_human_net_run	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6604	ii_human_net_ready	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6605	ii_human_net_throw	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6607	ii_human_net_walkforward	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6608	ii_human_net_walkbackwards	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6609	ii_human_net_walkright	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6610	ii_human_net_walkleft	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6611	ii_human_net_turnonspot	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6615	ii_impling_caught	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6616	ii_impling_dodge	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6617	ii_impling_escape_anim	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6618	ii_impling_noise	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6629	ii_imp_pickpocket_fail	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	6842	human_wakes_up_goblin	quests/quest_itgronigen	itgronigen.seq	medium	near itgronigen
+seq	7265	human_woodcrafting_axe_3a	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	7553	infernaleel_break	skill_fishing	fishing.seq	medium	infernal eel
+seq	8157	my2arm_troll_sitting_idle	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.seq	high	used by mfwm
+seq	8258	hydra_death	minigames/minigame_hydra	hydra.seq	high	hydra stem
+seq	8261	hydra_lesser_attack_ranged	minigames/minigame_hydra	hydra.seq	high	hydra stem
+seq	8263	hydra_lesser_attack_special	minigames/minigame_hydra	hydra.seq	high	hydra stem
+seq	8265	hydra_chathead_talk	minigames/minigame_hydra	hydra.seq	high	hydra stem
+seq	8304	human_woodcrafting_axe_gilded	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8325	human_woodcutting_gauntlet_axe_hm	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8326	human_woodcrafting_axe_crystal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8462	human_walk_b_long	general	walk.seq	low	generic walk anim
+seq	8491	human_use_lectern	skill_construction	construction.seq	low	lectern guess
+seq	8522	hw19_costume_crafting	seasonal	seasonal.seq	medium	halloween stem
+seq	8564	husk_ranged_attack	bosses/boss_nightmare	nightmare.seq	medium	nightmare husk
+seq	8567	husk_spawn	bosses/boss_nightmare	nightmare.seq	medium	nightmare husk
+seq	8676	hallowed_statue_lightning_strike_idle	minigames/minigame_sepulchre	sepulchre.seq	medium	sepulchre statue
+seq	8779	human_woodcrafting_axe_league_trailblazer	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8858	jaltokjad_chathead_pet	minigames/minigame_fightcave	fightcave.seq	medium	jad chathead
+seq	8891	ii_human_walk_thru_wheat_mid_speed_affinity	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	8892	ii_human_walk_thru_wheat_slowly_affinity	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	8926	human_woodcrafting_imcando_hammer	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8954	human_trawler_hack_axe_bronze	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8955	human_trawler_hack_axe_iron	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8956	human_trawler_hack_axe_steel	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8957	human_trawler_hack_axe_black	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8958	human_trawler_hack_axe_mithril	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8959	human_trawler_hack_axe_adamant	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8960	human_trawler_hack_axe_rune	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8961	human_trawler_hack_axe_gilded	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8962	human_trawler_hack_axe_dragon	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8963	human_trawler_hack_axe_infernal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8964	human_trawler_hack_axe_3a	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8965	human_trawler_hack_axe_crystal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8966	human_trawler_hack_axe_league_trailblazer	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8967	human_trawler_hack_axe_trailblazer_no_infernal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	8969	infernaleel_break_imcando	skill_fishing	fishing.seq	medium	infernal eel
+seq	9055	human_zyanyi_turn	general	misc.seq	low	generic misc anim
+seq	9057	human_unconscious_transition	general	unconscious.seq	low	generic unconscious anim
+seq	9160	human_trophy_league03_block	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9161	human_xbows_league03_idle	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9162	hw12_human_shake_bottle	seasonal	seasonal.seq	medium	halloween stem
+seq	9163	hw21_spotanim_shake_bottle	seasonal	seasonal.seq	medium	halloween stem
+seq	9164	human_xbows_league03_walk_f	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9165	human_xbows_league03_walk_b	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9204	human_xbows_league03_run	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9205	human_xbows_league03_attack	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9206	human_xbows_league03_attack_pvn	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9261	human_trophy_league03_run	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9262	human_trophy_league03_attack	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9272	human_trophy_league03_idle	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9273	human_trophy_league03_walk	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	9423	human_walk_appear	general	walk.seq	low	generic walk anim
+seq	9424	human_walk_appear_slow	general	walk.seq	low	generic walk anim
+seq	9433	human_unconscious_transition_barely_conscious	quests/quest_beneathcursedsands	beneathcursedsands.seq	medium	near beneathcursedsands
+seq	9434	human_unconscious_transition_barely_conscious_loop	quests/quest_beneathcursedsands	beneathcursedsands.seq	medium	near beneathcursedsands
+seq	9459	human_weapon_giant01_run	quests/quest_sleepinggiants	sleepinggiants.seq	medium	near sleepinggiants
+seq	9460	human_weapon_giant01_ready	quests/quest_sleepinggiants	sleepinggiants.seq	medium	near sleepinggiants
+seq	9461	human_weapon_giant01_walk	quests/quest_sleepinggiants	sleepinggiants.seq	medium	near sleepinggiants
+seq	9676	npc_wardens_attackright01	minigames/minigame_toa	toa.seq	high	used by toa scripts
+seq	10054	human_weapon_giant01_walkr	quests/quest_sleepinggiants	sleepinggiants.seq	medium	near sleepinggiants
+seq	10055	human_weapon_giant01_walkl	quests/quest_sleepinggiants	sleepinggiants.seq	medium	near sleepinggiants
+seq	10096	human_xbow_enchant_arrowtip_walkmerge	skill_fletching	fletching.seq	medium	bolt tip enchant
+seq	10214	interface_icon_cthonian01_idle	quests/quest_deserttreasureii	deserttreasureii.seq	medium	duke sight; dt2
+seq	10215	interface_icon_cthonian01_disappear	quests/quest_deserttreasureii	deserttreasureii.seq	medium	duke sight; dt2
+seq	10216	interface_icon_cthonian01_appear	quests/quest_deserttreasureii	deserttreasureii.seq	medium	duke sight; dt2
+seq	10414	human_walk_30	general	walk.seq	low	generic walk anim
+seq	10504	hw23_emote_bat_spotanim	seasonal	seasonal.seq	medium	halloween stem
+seq	10575	human_woodcrafting_bronze_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10576	human_woodcrafting_iron_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10577	human_woodcrafting_steel_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10578	human_woodcrafting_black_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10579	human_woodcrafting_mithril_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10580	human_woodcrafting_adamant_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10581	human_woodcrafting_rune_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10582	human_woodcrafting_dragon_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10583	human_woodcrafting_crystal_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10584	human_woodcrafting_crystal_inactive_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10585	human_woodcrafting_3a_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10607	human_trawler_hack_bronze_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10608	human_trawler_hack_iron_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10609	human_trawler_hack_steel_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10610	human_trawler_hack_black_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10611	human_trawler_hack_mithril_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10612	human_trawler_hack_adamant_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10613	human_trawler_hack_rune_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10614	human_trawler_hack_dragon_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10615	human_trawler_hack_crystal_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10616	human_trawler_hack_crystal_inactive_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10617	human_trawler_hack_3a_2h_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	10681	interrogated_idle	quests/quest_childrenofthesun	childrenofthesun.seq	medium	near childrenofthesun
+seq	10783	huntingfox_approach	skill_hunter	hunter.seq	high	hunter stem
+seq	10784	huntingfox_backoff	skill_hunter	hunter.seq	high	hunter stem
+seq	10785	huntingfox_missingloc	skill_hunter	hunter.seq	high	hunter stem
+seq	10786	huntingfox_deadfall_empty	skill_hunter	hunter.seq	high	hunter stem
+seq	10787	huntingfox_deadfall_failing	skill_hunter	hunter.seq	high	hunter stem
+seq	10791	huntingfox_deadfall_catchingtest	skill_hunter	hunter.seq	high	hunter stem
+seq	10936	hunterjerboa_update_attack_sfx	skill_hunter	hunter.seq	high	hunter stem
+seq	11055	ice_shatter_special_attack	skill_combat	combat.seq	medium	weapon/combat anim
+seq	11138	human_weapon_emberlight_01_spec	skill_combat	combat.seq	medium	weapon/combat anim
+seq	11525	ii_human_walk_thru_wheat_fastest	minigames/minigame_puropuro	puropuro.seq	high	ii stem = puropuro
+seq	11593	human_walk_b_2loops	general	walk.seq	low	generic walk anim
+seq	11736	human_unarmedpunch_quick	skill_combat	combat.seq	medium	unarmed combat anim
+seq	11738	human_unarmed_def_long	skill_combat	combat.seq	medium	unarmed combat anim
+seq	11768	hw24_carve_pumpkin	seasonal	seasonal.seq	medium	halloween stem
+seq	11769	hw24_crow_group_land	seasonal	seasonal.seq	medium	halloween stem
+seq	11770	hw24_crow_group_takeoff	seasonal	seasonal.seq	medium	halloween stem
+seq	11772	hw24_crow_idle	seasonal	seasonal.seq	medium	halloween stem
+seq	11773	hw24_crow_launch	seasonal	seasonal.seq	medium	halloween stem
+seq	11774	hw24_cat_spawn	seasonal	seasonal.seq	medium	halloween stem
+seq	11775	hw24_cat_despawn	seasonal	seasonal.seq	medium	halloween stem
+seq	11815	human_woodcrafting_axe_trailblazer	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	11816	human_woodcrafting_axe_trailblazer_reloaded	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	11817	human_woodcrafting_axe_trailblazer_reloaded_no_infernal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	11871	human_trawler_hack_axe_trailblazer	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	11872	human_trawler_hack_axe_trailblazer_reloaded	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	11873	human_trawler_hack_axe_trailblazer_reloaded_no_infernal	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	11914	leagues_5_godsword_special_vfx	seasonal	seasonal.seq	high	leagues stem
+seq	11942	human_weapon_staff_book01_ready	skill_combat	combat.seq	medium	weapon/combat anim
+seq	11943	human_weapon_staff_book01_walk	skill_combat	combat.seq	medium	weapon/combat anim
+seq	11944	human_weapon_staff_book01_run	skill_combat	combat.seq	medium	weapon/combat anim
+seq	11952	ice_minion_death_spotanim	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11953	ice_minion_spawn_spotanim	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11954	ice_minion_spawn01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11959	ice_minion_explode01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11960	ice_minion_explode_spotanim	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11963	ice_giant_eldric_king_spawn01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11973	ice_giant_eldric_king_attack_melee01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11975	ice_giant_eldric_king_attack_summon01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11977	ice_giant_eldric_king_attack_summon02	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11980	ice_giant_edric_king_attack_aoe02	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11983	ice_giant_eldric_king_teleport01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	11985	ice_giant_eldric_king_inactive01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans stem
+seq	12025	human_woodcutting_league_axe	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	12090	humantree_hug	seasonal	seasonal.seq	low	tree hug; near seasonal
+seq	12195	human_wipe_head_1	general	misc.seq	low	generic misc anim
+seq	12212	human_troll_flyback_withsound	quests/quest_shadowsofcustodia	shadowsofcustodia.seq	medium	near shadowsofcustodia
+seq	12213	human_troll_flyback_abort	quests/quest_shadowsofcustodia	shadowsofcustodia.seq	medium	near shadowsofcustodia
+seq	12335	human_unarmedblock_leather_hit_3	quests/quest_scrambled	scrambled.seq	low	near scrambled
+seq	12525	human_walk_60	general	walk.seq	low	generic walk anim
+seq	12545	hunting_crab_spawn	skill_hunter	hunter.seq	high	hunter stem
+seq	13143	ironwood_blowpipe_attack	skill_combat	combat.seq	medium	weapon/combat anim
+seq	13146	hunting_crab01_trap01_idle	skill_hunter	hunter.seq	high	hunter stem
+seq	13148	hunting_crab01_trap01_triggered_loop	skill_hunter	hunter.seq	high	hunter stem
+seq	13149	hunting_searching_bushes_norestart	skill_hunter	hunter.seq	high	hunter stem
+seq	13696	human_xmas25_christmas_dinner_ready	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	13697	human_xmas25_christmas_dinner_walk_f	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	13698	human_xmas25_christmas_dinner_walk_b	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	13699	human_xmas25_christmas_dinner_run	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	13700	human_xmas25_christmas_dinner_attack	seasonal	seasonal.seq	medium	league/xmas weapon anim
+seq	13726	impersonation_marking01	seasonal	seasonal.seq	medium	near seasonal
+seq	13870	human_woodcutting_demonic_pact	skill_woodcutting	woodcutting.seq	medium	axe chopping anim family
+seq	13948	human_venator_screech_impact	areas/area_castle_drakan	castle_drakan.seq	high	venator; castle drakan
+seq	14092	human_weapons_aranei_magic_made_sword_unsheath	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14093	human_weapons_aranei_magic_made_sword_unsheath_loud	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14094	human_weapons_aranei_magic_made_sword_unsheath_silent	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14095	human_weapons_aranei_magic_made_sword_sheath	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14096	human_weapons_aranei_magic_made_sword_slash	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14193	impaler_deer_attack	areas/area_castle_drakan	castle_drakan.seq	high	impaler deer; castle drakan
+seq	14194	impaler_deer_death	areas/area_castle_drakan	castle_drakan.seq	high	impaler deer; castle drakan
+seq	14244	human_weapons_hallowed_flail01_attack01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14245	human_weapons_hallowed_flail01_walk_f	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14246	human_weapons_hallowed_flail01_run_f	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14247	human_weapons_hallowed_flail01_defend	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14248	human_weapons_hallowed_flail01_ready01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14249	human_weapons_hallowed_flail01_attack02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14258	human_weapons_hallowed_flail01_turnonspot	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14259	human_weapons_sunspear_spec	skill_combat	combat.seq	medium	weapon/combat anim
+seq	14408	human_throwrope_up_snake	quests/quest_sinsofthefather	sinsofthefather.seq	medium	names sinsofthefather
+seq	14479	human_triple_jump_middle	areas/area_guthixian_archive	guthixian_archive.seq	low	near ids archive
+seq	15161	jelly_range	skill_combat	combat.seq	medium	weapon/combat anim
+seq	15263	human_yama_shortjump02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	low	yama stem; near graveyard

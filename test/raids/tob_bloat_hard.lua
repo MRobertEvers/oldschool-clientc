@@ -1,0 +1,18 @@
+-- tob_bloat_hard: the Pestilent Bloat, HARD MODE, five seats, played by its solver
+-- (script/plugins/quest_driver/tob2_<room>.lua) in the relay's kit: the
+-- relay (script/plugins/quest_driver/tob_relay.lua) run for this one room,
+-- the party landed at its door through t.raid.enter and stopped after it.
+--
+-- GREEN: the room cleared with no raider dead.
+--
+--   python3 tools/raid_gate/run.py tob_bloat_hard --party 5 --name f1 --no-publish
+return QD_ROOT.raid.tob_relay_test("hard", {
+    from = "bloat",
+    to = "bloat",
+    -- read by tools/quest_gate/run.py and tools/raid_gate/prepare_scripts.py
+    -- (the Scripts tab) by regex: tob_relay_test's own fields are not seen
+    fixture = "tob_normal_done.ini",
+    party = 5,
+    max_frames = 90000,
+    detail = 3000,
+})

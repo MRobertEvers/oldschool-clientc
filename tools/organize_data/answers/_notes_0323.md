@@ -1,0 +1,11 @@
+# Notes 0323-0326 (least sure)
+- wild1..6_ (dugupsoil, mushrooms, trees, skeletons, walls): kept whole family in areas/area_wilderness (stem plus wilderness squares z56-61), though many also stand in other areas; alternative general/configs/wild*.loc.
+- wild_falloff*, wild_mud_grass*, wildbush*, wild_escapecave_rockslide*: general (placed in 3+ areas). wild_sign_civil* kept in wilderness with the sign family.
+- wild_callisto/venanatis/vetion decor: bosses/boss_wilderness_singles (configs/bosses.loc); alternative minigame_wildy_bosses. wild_cave_* and wild_slayer_*: minigames/minigame_wildyslayer.
+- werewolf_* and wild_agility_banner: skill_agility; alternative area_canifis / wilderness.
+- wgs_*seed_counter* (3): quests/quest_handinthesand (used_by handsand multiloc) against stem wgs.
+- wallkit_twilight05 (colosseum models, underground placement): minigame_colosseum; alternative area_varlamore_underground.
+- wallkit_tonali*: area_varlamore_underground by name and z-range only (low for 5 of 0323).
+- wallkit_zema_* (not zema02): area_stranglewood though 19_48/19_49 squares are varlamore.
+- wallkit_wooden01/02: area_varlamore; five variants placed only in unknown squares stay.
+- wallkit_museum01 (46_155), rag3, tomb01_smashed, wardens_door: stay.

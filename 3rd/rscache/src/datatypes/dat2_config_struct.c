@@ -1,5 +1,11 @@
 #include "dat2_config_struct.h"
+#include "../forms/misc/param_record_forms.h"
+#include "../forms/parts/opstream.h"
+#include "../rscache_profile.h"
+#include "../rscache_rev.h"
+#include "../rscache_alloc.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,10 +17,14 @@ RSCache_Dat2ConfigStructDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     memset(&entry->params, 0, sizeof(entry->params));
-    if( !data || data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
+    RSCache_PresenceReset(&entry->present);
+    /* No bytes, or the bare terminator, is the empty record: nothing stated. */
+    if( data_size <= 0 )
+        return;
+    assert(data);
+    if( data_size == 1 && ((const uint8_t*)data)[0] == 0 )
         return;
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
@@ -24,7 +34,7 @@ RSCache_Dat2ConfigStructDecodeInplace(
         int opcode = g1(&buf);
         if( opcode == 0 )
             break;
-        if( !RSCache_Dat2ConfigStructDecodeOp(entry, opcode, &buf, 0) )
+        if( !RSCache_Dat2ConfigStructDecodeOp(entry, opcode, &buf) )
             break;
     }
 }
@@ -34,13 +44,12 @@ bool
 RSCache_Dat2ConfigStructDecodeOp(
     struct RSCache_Dat2ConfigStruct* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 249 )
     {
-        RSCache_BufferReadParams(buffer, &entry->params);
+        RSCache_BufferGparams(buffer, &entry->params, RSCACHE_PARAM_KEY_U24);
+        RSCache_PresenceSet(&entry->present, RSCACHE_STRUCT_FIELD_PARAMS);
         return true;
     }
     /*
@@ -59,18 +68,19 @@ RSCache_Dat2ConfigStructEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !entry || !out )
-        return 0;
+    assert(entry);
+    assert(out);
 
     struct RSCache_Buffer buf;
     RSCache_BufferInit(&buf, out, out_capacity);
 
-    /* A struct record is nothing but a param map, so an empty one is a bare
-     * terminator — which is also what the decoder treats as "no record". */
-    if( entry->params.count > 0 )
+    /* A struct record is nothing but a param map. One the record did not state is
+     * a bare terminator; one it stated with no entries is written with count 0,
+     * because that is what the record carried. */
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_STRUCT_FIELD_PARAMS) )
     {
         p1(&buf, 249);
-        pparams(&buf, &entry->params);
+        pparams(&buf, &entry->params, RSCACHE_PARAM_KEY_U24);
     }
 
     p1(&buf, 0);
@@ -87,13 +97,13 @@ RSCache_Dat2ConfigStructFreeInplace(struct RSCache_Dat2ConfigStruct* entry)
     if( entry->params.values )
     {
         for( i = 0; i < entry->params.count; i++ )
-            free(entry->params.values[i]);
-        free(entry->params.values);
+            RSCACHE_FREE(entry->params.values[i]);
+        RSCACHE_FREE(entry->params.values);
         entry->params.values = NULL;
     }
-    free(entry->params.keys);
+    RSCACHE_FREE(entry->params.keys);
     entry->params.keys = NULL;
-    free(entry->params.kinds);
+    RSCACHE_FREE(entry->params.kinds);
     entry->params.kinds = NULL;
     entry->params.count = 0;
     entry->params.capacity = 0;
@@ -105,14 +115,91 @@ RSCache_Dat2ConfigStructFree(struct RSCache_Dat2ConfigStruct* entry)
     if( !entry )
         return;
     RSCache_Dat2ConfigStructFreeInplace(entry);
-    free(entry);
+    RSCACHE_FREE(entry);
 }
 
 uint32_t
 RSCache_Dat2ConfigStructEncodeBound(const struct RSCache_Dat2ConfigStruct* entry)
 {
     /* Params opcode (1) + its payload, then the terminator (1). */
-    if( !entry )
-        return 2u;
-    return 2u + RSCache_BufferParamsBound(&entry->params);
+    assert(entry);
+    return 2u + RSCache_BufferParamsBound(&entry->params, RSCACHE_PARAM_KEY_U24);
+}
+
+/* ---- profile entry points ------------------------------------------------ */
+
+static const struct RSCache_OpForm*
+struct_profile_form(const struct RSCache* cache)
+{
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.struct_config;
+
+    /* A dat1 revision has no dat2 struct records. */
+    assert(form);
+    return form;
+}
+
+void
+RSCache_Dat2ConfigStructDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigStruct* entry,
+    const void* data,
+    int data_size)
+{
+    const struct RSCache_OpForm* form = struct_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    if( data_size <= 0 )
+    {
+        form->record_init(entry);
+        return;
+    }
+    assert(data);
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
+    RSCache_OpStreamDecode(form, entry, &buffer);
+}
+
+bool
+RSCache_Dat2ConfigStructDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigStruct* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer)
+{
+    const struct RSCache_OpForm* form = struct_profile_form(cache);
+    struct RSCache_OpState state;
+
+    assert(entry);
+    assert(buffer);
+    RSCache_OpStateInit(&state, form);
+    return RSCache_OpStreamDecodeOp(form, entry, opcode, buffer, &state);
+}
+
+uint32_t
+RSCache_Dat2ConfigStructEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigStruct* entry,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    const struct RSCache_OpForm* form = struct_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    assert(out);
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(form, entry, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigStructEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigStruct* entry)
+{
+    assert(entry);
+    /* params opcode (1) + the map in the form's key width,
+     * terminator (1). */
+    return 1u +
+           RSCache_BufferParamsBound(&entry->params, RSCache_ParamRecordFormKey(struct_profile_form(cache))) +
+           1u;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate rev_kronos_ui.ini and rev_kronos_ui_cache.ini from cache interface dumps."""
+"""Generate client_revconfig_osrs_kronos_ui.ini and client_revconfig_osrs_kronos.ini from cache interface dumps."""
 
 from __future__ import annotations
 

@@ -1,0 +1,3 @@
+areas/area_falador	Falador town and farm: falador_* and fai_* people, guards, wildlife and shops share this stem and placement.
+areas/area_fossil_island	Fossil Island: roughly seventy fossil_* npcs (camp, pools, tar monsters, puffer fish, zygomites) share one stem and placement.
+minigames/minigame_volcanic_mine	The Volcanic Mine minigame: fossil_mining_boulder_* variants and the lava beast are its records (10).

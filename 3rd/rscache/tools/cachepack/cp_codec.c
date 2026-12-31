@@ -57,18 +57,28 @@ codec_underlay(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, 
 {
     struct RSCache_Dat2ConfigUnderlay entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        &entry, (char*)data, size, RSCache_Dat2ConfigFloFlags(&ctx->profile));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        &ctx->profile,
+        &entry,
+        (char*)data,
+        size);
     return RSCache_Dat2ConfigUnderlayEncode(&entry, out, cap);
 }
 
 static uint32_t
 codec_overlay(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, uint32_t cap)
 {
+    /* The overlay encoder writes the OldSchool shape only (an RS2 texture is a
+     * u16 under opcode 3, past what opcode 2's u8 can carry). */
+    if( !RSCache_Dat2ConfigOverlayHasEncoder(&ctx->profile) )
+        return 0;
     struct RSCache_Dat2ConfigOverlay entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-        &entry, (char*)data, size, RSCache_Dat2ConfigFloFlags(&ctx->profile));
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        &ctx->profile,
+        &entry,
+        (char*)data,
+        size);
     uint32_t written = RSCache_Dat2ConfigOverlayEncode(&entry, out, cap);
     RSCache_Dat2ConfigOverlayFreeInplace(&entry);
     return written;
@@ -80,7 +90,7 @@ codec_idk(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, uint3
     struct RSCache_Dat2ConfigIdk entry;
     memset(&entry, 0, sizeof(entry));
     RSCache_Dat2ConfigIdkDecodeInplace(&entry, (char*)data, size);
-    uint32_t written = RSCache_Dat2ConfigIdkEncode(&entry, out, cap);
+    uint32_t written = RSCache_Dat2ConfigIdkEncodeProfile(&ctx->profile, &entry, out, cap);
     /* No FreeInplace exists for this one; see cp_idk.c. */
     free(entry.model_ids);
     free(entry.recolors_from);
@@ -95,8 +105,8 @@ codec_inv(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, uint3
 {
     struct RSCache_Dat2ConfigInv entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigInvDecodeInplace(&entry, data, size);
-    uint32_t written = RSCache_Dat2ConfigInvEncode(&entry, out, cap);
+    RSCache_Dat2ConfigInvDecodeProfile(&ctx->profile, &entry, data, size);
+    uint32_t written = RSCache_Dat2ConfigInvEncodeProfile(&ctx->profile, &entry, out, cap);
     RSCache_Dat2ConfigInvFreeInplace(&entry);
     return written;
 }
@@ -170,7 +180,7 @@ codec_spotanim(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, 
     struct RSCache_Dat2ConfigSpotanim* entry =
         RSCache_Dat2ConfigSpotanimNewDecodeProfile(&ctx->profile, (char*)data, size);
     uint32_t written =
-        RSCache_Dat2ConfigSpotanimEncodeRevision(ctx->profile.revision, entry, out, cap);
+        RSCache_Dat2ConfigSpotanimEncodeProfile(&ctx->profile, entry, out, cap);
     RSCache_Dat2ConfigSpotanimFree(entry);
     return written;
 }
@@ -180,8 +190,8 @@ codec_varbit(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, ui
 {
     struct RSCache_Dat2ConfigVarbit entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigVarbitDecodeInplace(&entry, data, size);
-    uint32_t written = RSCache_Dat2ConfigVarbitEncode(&entry, out, cap);
+    RSCache_Dat2ConfigVarbitDecodeProfile(&ctx->profile, &entry, data, size);
+    uint32_t written = RSCache_Dat2ConfigVarbitEncodeProfile(&ctx->profile, &entry, out, cap);
     RSCache_Dat2ConfigVarbitFreeInplace(&entry);
     return written;
 }
@@ -209,8 +219,11 @@ codec_hitsplat(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, 
 {
     struct RSCache_Dat2ConfigHitsplat entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigHitsplatDecodeInplace(
-        &entry, data, size, (unsigned)RSCache_Dat2ConfigHitsplatFlags(ctx ? &ctx->profile : NULL));
+    /* No context: the OldSchool form, as an unidentified profile used to get. */
+    if( ctx )
+        RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(&ctx->profile, &entry, data, size);
+    else
+        RSCache_Dat2ConfigHitsplatDecodeInplace(&entry, data, size);
     return RSCache_Dat2ConfigHitsplatEncode(&entry, out, cap);
 }
 
@@ -228,8 +241,8 @@ codec_struct(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, ui
 {
     struct RSCache_Dat2ConfigStruct entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigStructDecodeInplace(&entry, data, size);
-    uint32_t written = RSCache_Dat2ConfigStructEncode(&entry, out, cap);
+    RSCache_Dat2ConfigStructDecodeProfile(&ctx->profile, &entry, data, size);
+    uint32_t written = RSCache_Dat2ConfigStructEncodeProfile(&ctx->profile, &entry, out, cap);
     RSCache_Dat2ConfigStructFreeInplace(&entry);
     return written;
 }

@@ -1,4 +1,5 @@
 #include "shademap.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -17,17 +18,27 @@ shademap2_coord(
     return sx + sz * shademap->width + level * shademap->width * shademap->height;
 }
 
+/* A shade as the map stores it: one byte, as the reference's levelShademap. */
+static inline uint8_t
+shade_byte(int shade)
+{
+    assert(shade >= 0);
+    assert(shade <= 255);
+    return (uint8_t)shade;
+}
+
 struct Shademap2*
 shademap2_new(
     int tile_width,
     int tile_height,
     int levels)
 {
-    struct Shademap2* shademap = malloc(sizeof(struct Shademap2));
+    struct Shademap2* shademap = ToriMem_Alloc(ToriMem_Scene(), sizeof(struct Shademap2));
     assert(shademap);
-    shademap->map = malloc((size_t)tile_width * (size_t)tile_height * (size_t)levels * sizeof(int));
+    shademap->map = ToriMem_Alloc(
+        ToriMem_Scene(), (size_t)tile_width * (size_t)tile_height * (size_t)levels * sizeof(*shademap->map));
     assert(shademap->map);
-    memset(shademap->map, 0, (size_t)tile_width * (size_t)tile_height * (size_t)levels * sizeof(int));
+    memset(shademap->map, 0, (size_t)tile_width * (size_t)tile_height * (size_t)levels * sizeof(*shademap->map));
     shademap->width = tile_width;
     shademap->height = tile_height;
     shademap->levels = levels;
@@ -39,8 +50,20 @@ shademap2_free(struct Shademap2* shademap)
 {
     if( !shademap )
         return;
-    free(shademap->map);
-    free(shademap);
+    ToriMem_Free(ToriMem_Scene(), shademap->map);
+    ToriMem_Free(ToriMem_Scene(), shademap);
+}
+
+void
+shademap2_set(
+    struct Shademap2* shademap,
+    int sx,
+    int sz,
+    int level,
+    int shade)
+{
+    assert(shademap);
+    shademap->map[shademap2_coord(shademap, sx, sz, level)] = shade_byte(shade);
 }
 
 bool
@@ -51,8 +74,9 @@ shademap2_in_bounds(
     int level)
 {
     /* The shademap is build-only (freed at build end). A runtime loc spawn
-     * (WorldBuilder_ApplyLocChange) has none, and doesn't need shade bake — all
-     * shademap writers gate on this, so a NULL map makes them no-ops. */
+     * (WorldBuilder_ApplyLocChange) has none and needs no shade bake; that case
+     * is answered by the caller (world_scenery.u.c's scenery_shade_* shims), so
+     * reaching here without a map is a bug. */
     assert(shademap);
     return sx >= 0 && sx < shademap->width && sz >= 0 && sz < shademap->height && level >= 0 &&
            level < shademap->levels;
@@ -71,19 +95,19 @@ shademap2_set_wall_corner(
     {
     case 0:
         if( shademap2_in_bounds(shademap, sx, sz + 1, slevel) )
-            shademap->map[shademap2_coord(shademap, sx, sz + 1, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx, sz + 1, slevel)] = shade_byte(shade);
         break;
     case 1:
         if( shademap2_in_bounds(shademap, sx + 1, sz + 1, slevel) )
-            shademap->map[shademap2_coord(shademap, sx + 1, sz + 1, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx + 1, sz + 1, slevel)] = shade_byte(shade);
         break;
     case 2:
         if( shademap2_in_bounds(shademap, sx + 1, sz, slevel) )
-            shademap->map[shademap2_coord(shademap, sx + 1, sz, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx + 1, sz, slevel)] = shade_byte(shade);
         break;
     case 3:
         if( shademap2_in_bounds(shademap, sx, sz, slevel) )
-            shademap->map[shademap2_coord(shademap, sx, sz, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx, sz, slevel)] = shade_byte(shade);
         break;
     default:
         assert(false && "Invalid orientation");
@@ -104,27 +128,27 @@ shademap2_set_wall(
     {
     case 0:
         if( shademap2_in_bounds(shademap, sx, sz, slevel) )
-            shademap->map[shademap2_coord(shademap, sx, sz, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx, sz, slevel)] = shade_byte(shade);
         if( shademap2_in_bounds(shademap, sx, sz + 1, slevel) )
-            shademap->map[shademap2_coord(shademap, sx, sz + 1, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx, sz + 1, slevel)] = shade_byte(shade);
         break;
     case 1:
         if( shademap2_in_bounds(shademap, sx, sz + 1, slevel) )
-            shademap->map[shademap2_coord(shademap, sx, sz + 1, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx, sz + 1, slevel)] = shade_byte(shade);
         if( shademap2_in_bounds(shademap, sx + 1, sz + 1, slevel) )
-            shademap->map[shademap2_coord(shademap, sx + 1, sz + 1, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx + 1, sz + 1, slevel)] = shade_byte(shade);
         break;
     case 2:
         if( shademap2_in_bounds(shademap, sx + 1, sz, slevel) )
-            shademap->map[shademap2_coord(shademap, sx + 1, sz, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx + 1, sz, slevel)] = shade_byte(shade);
         if( shademap2_in_bounds(shademap, sx + 1, sz + 1, slevel) )
-            shademap->map[shademap2_coord(shademap, sx + 1, sz + 1, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx + 1, sz + 1, slevel)] = shade_byte(shade);
         break;
     case 3:
         if( shademap2_in_bounds(shademap, sx, sz, slevel) )
-            shademap->map[shademap2_coord(shademap, sx, sz, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx, sz, slevel)] = shade_byte(shade);
         if( shademap2_in_bounds(shademap, sx + 1, sz, slevel) )
-            shademap->map[shademap2_coord(shademap, sx + 1, sz, slevel)] = shade;
+            shademap->map[shademap2_coord(shademap, sx + 1, sz, slevel)] = shade_byte(shade);
         break;
     default:
         assert(false && "Invalid orientation");
@@ -147,7 +171,7 @@ shademap2_set_sized(
         for( int z = 0; z < size_z; z++ )
         {
             if( shademap2_in_bounds(shademap, sx + x, sz + z, slevel) )
-                shademap->map[shademap2_coord(shademap, sx + x, sz + z, slevel)] = shade;
+                shademap->map[shademap2_coord(shademap, sx + x, sz + z, slevel)] = shade_byte(shade);
         }
     }
 }

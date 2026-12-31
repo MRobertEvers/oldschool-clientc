@@ -1,6 +1,8 @@
 #ifndef RSCACHE_COMPRESSION_H
 #define RSCACHE_COMPRESSION_H
 
+#include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #define RSCACHE_GZIP_NO_FOOTER 1
@@ -18,6 +20,18 @@ RSCache_CompressionGzipUncompressedSize(
     uint8_t* compressed_data,
     int compressed_length);
 
+/* Where the deflate stream of a gzip or a zlib file begins and how long it is.
+ * A zlib one is the whole file, its header included. False: it is neither, or it
+ * is cut short. */
+bool
+RSCache_CompressionDeflateSpan(
+    const uint8_t* data,
+    size_t size,
+    size_t* out_begin,
+    size_t* out_size,
+    bool* out_is_zlib);
+
+/* 0: corrupt, or longer than `out_length`. A shorter one leaves zeros. */
 uint32_t
 RSCache_CompressionBzipDecompress(
     uint8_t* out,

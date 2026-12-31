@@ -1,15 +1,16 @@
 #include "entity_pathing.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "features/features.h"
 
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 
 void
 World_EntityAddHitmark(
-    uint8_t* damage_values,
-    uint8_t* damage_types,
+    int* damage_values,
+    int16_t* damage_types,
     int* damage_start_cycles,
     int* damage_cycles,
     int loop_cycle,
@@ -121,8 +122,8 @@ World_EntityAddHitmark(
     if( chosen < 0 )
         return;
 
-    damage_values[chosen] = (uint8_t)damage_value;
-    damage_types[chosen] = (uint8_t)damage_type;
+    damage_values[chosen] = damage_value;
+    damage_types[chosen] = damage_type;
     damage_start_cycles[chosen] = start_cycle;
     /* `duration` is the type's own `field5309` (opcode 9), defaulted by the
      * caller to the reference's pre-loop 70 when the cache has no record. This
@@ -185,12 +186,29 @@ World_CoordStep(
 }
 
 void
+World_DirectionDelta(
+    int direction,
+    int* dx,
+    int* dz)
+{
+    struct World_StepCoord step = { 0 };
+
+    assert(dx);
+    assert(dz);
+    World_CoordStep(&step, direction);
+    *dx = step.x;
+    *dz = step.z;
+}
+
+void
 World_EntityPathingPushXZ(
     struct WorldEntityFacet_Pathing* pathing,
     int x,
     int z,
     int step_type)
 {
+    assert(step_type == WORLD_PATHSTEP_WALK || step_type == WORLD_PATHSTEP_RUN ||
+           step_type == WORLD_PATHSTEP_CRAWL);
     if( pathing->route_length < 9 )
         pathing->route_length++;
 
@@ -198,12 +216,13 @@ World_EntityPathingPushXZ(
     {
         pathing->route_x[i] = pathing->route_x[i - 1];
         pathing->route_z[i] = pathing->route_z[i - 1];
-        pathing->route_run[i] = pathing->route_run[i - 1];
+        pathing->route_step[i] = pathing->route_step[i - 1];
     }
 
     pathing->route_x[0] = (uint8_t)x;
     pathing->route_z[0] = (uint8_t)z;
-    pathing->route_run[0] = step_type == WORLD_PATHSTEP_RUN ? 1 : 0;
+    pathing->route_step[0] = (uint8_t)step_type;
+    pathing->unplaced = 0;
 }
 
 void
@@ -227,11 +246,13 @@ World_EntityPathingJump(
     int x,
     int z)
 {
-    if( force_teleport )
+    /* A spawned entity's first placement snaps: see `unplaced`. */
+    if( force_teleport || pathing->unplaced )
     {
         pathing->route_length = 0;
         pathing->route_x[0] = (uint8_t)x;
         pathing->route_z[0] = (uint8_t)z;
+        pathing->unplaced = 0;
         return WORLD_PATHING_JUMP_TELEPORT;
     }
 
@@ -253,10 +274,23 @@ World_EntityPathingJumpCollisionAware(
     bool force_teleport,
     int x,
     int z,
-    int step_type)
+    int step_type,
+    int scene_size)
 {
     int src_x = pathing->route_x[0];
     int src_z = pathing->route_z[0];
+    /* The run-route smoothing below queues intermediate tiles, and queuing is
+     * a placement -- it would clear `unplaced` and turn the endpoint jump
+     * into a walk from the spawn tile. Decide the teleport once, up front.
+     *
+     * rev-239 Statics.method1338 has no 8-tile window (that is the npc's
+     * class86.method2949): a step is queued whenever both the
+     * new tile and the newest queued one lie inside the scene (method3333),
+     * however far apart they are, and method3520's 288-unit snap is what puts
+     * an actor down when it cannot walk there. */
+    bool teleport = force_teleport || pathing->unplaced != 0 || x < 0 || z < 0 ||
+                    x >= scene_size || z >= scene_size || src_x >= scene_size ||
+                    src_z >= scene_size;
 
     /* RuneLite rev-239 Statics.method3189 -> method2600: RUN traversal is
      * geometry-independent from the GPI WALK/RUN displacement opcode. Before
@@ -264,7 +298,7 @@ World_EntityPathingJumpCollisionAware(
      * newest queued tile and retain every intermediate turn. The renderer then
      * consumes a continuous run route around the corner instead of either
      * cutting the diagonal or slowing the server tick to a walk. */
-    if( !force_teleport && collision && step_type == WORLD_PATHSTEP_RUN )
+    if( !teleport && collision && step_type == WORLD_PATHSTEP_RUN )
     {
         int route_x[10];
         int route_z[10];
@@ -281,19 +315,16 @@ World_EntityPathingJumpCollisionAware(
             collision, src_x, src_z, x, z, &nearest, route_x, route_z, 10, NULL);
 
         /* try_route is destination-first; actor queues are filled source-first.
-         * Exclude route[0], because World_EntityPathingJump queues the reported
-         * endpoint below exactly as method3189 does after method2600 returns. */
+         * Exclude route[0]: the reported endpoint is queued below exactly as
+         * method3189 does after method2600 returns. */
         for( int i = route_len - 1; i > 0; i-- )
             World_EntityPathingPushXZ(pathing, route_x[i], route_z[i], step_type);
     }
 
-    {
-        enum World_PathingJump jump =
-            World_EntityPathingJump(pathing, force_teleport, x, z);
-        if( jump == WORLD_PATHING_JUMP_WALK )
-            pathing->route_run[0] = step_type == WORLD_PATHSTEP_RUN ? 1 : 0;
-        return jump;
-    }
+    if( teleport )
+        return World_EntityPathingJump(pathing, true, x, z);
+    World_EntityPathingPushXZ(pathing, x, z, step_type);
+    return WORLD_PATHING_JUMP_WALK;
 }
 
 void
@@ -304,6 +335,41 @@ World_EntityDrawPositionSetToTile(
     int size_x,
     int size_z)
 {
-    draw_position->x = (uint32_t)(tile_x * 128 + size_x * 64);
-    draw_position->z = (uint32_t)(tile_z * 128 + size_z * 64);
+    World_DrawPositionSet(
+        draw_position, tile_x * 128 + size_x * 64, tile_z * 128 + size_z * 64);
+}
+
+void
+World_EntityApplyHeadbar(
+    struct WorldEntityFacet_Combat* combat,
+    struct WorldEntity_Headbar bar,
+    int cycle)
+{
+    int held = -1;
+
+    assert(combat);
+    assert(bar.type >= 0);
+    /* What the bar shows NOW, for an update that starts later. Another type's
+     * fill is a fraction of another width, so only the same type carries over. */
+    if( bar.start_cycle > cycle && combat->healthbar_type == bar.type &&
+        combat->healthbar_end_cycle > cycle )
+    {
+        int const elapsed = cycle - combat->healthbar_start_cycle;
+
+        if( elapsed < 0 )
+            held = combat->healthbar_held_fill;
+        else if( combat->healthbar_duration > elapsed )
+            held = (combat->healthbar_end_fill - combat->healthbar_start_fill) * elapsed /
+                       combat->healthbar_duration +
+                   combat->healthbar_start_fill;
+        else
+            held = combat->healthbar_end_fill;
+    }
+    combat->healthbar_held_fill = held;
+    combat->healthbar_type = bar.type;
+    combat->healthbar_start_cycle = bar.start_cycle;
+    combat->healthbar_duration = bar.duration;
+    combat->healthbar_start_fill = bar.start_fill;
+    combat->healthbar_end_fill = bar.end_fill;
+    combat->healthbar_end_cycle = bar.end_cycle;
 }

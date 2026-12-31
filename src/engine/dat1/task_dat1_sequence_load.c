@@ -1,10 +1,13 @@
+#include "mem/torirs_mem.h"
+#include "torirs_env.h"
+#include "mem/torimem_toridraw.h"
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
+#include "engine/store_read.h"
 #include "engine/toridraw_animation_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 #include "toridraw_animation.h"
 #include "toridraw_scene.h"
 
@@ -12,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Dat1 sequences.
@@ -42,6 +46,7 @@ struct Task_Dat1SequenceLoad
 
     /* Protothread cursor: locals do not survive the archive-load yields. */
     int pending_archive_id;
+    struct StoreRead read;
 };
 
 /* Register the assembled animation, or an empty sentinel when the sequence
@@ -55,9 +60,9 @@ seq_register_result(
 {
     if( !anim )
     {
-        anim = calloc(1, sizeof(*anim));
-        if( getenv("TORIRS_ANIM_DEBUG") )
-            fprintf(stderr, "dat1 seq_load: seq=%d unavailable\n", self->seq_id);
+        anim = TORIDRAW_CALLOC(1, sizeof(*anim));
+        if( torirs_env_anim_debug() )
+            TORIRS_LOG("dat1 seq_load: seq=%d unavailable\n", self->seq_id);
     }
     if( anim )
         ToriDraw_SceneAnimationAdd(self->scene, self->seq_id, anim);
@@ -77,10 +82,8 @@ seq_build_animation(struct Task_Dat1SequenceLoad* self)
 
     if( !seq_list || self->seq_id < 0 || self->seq_id >= seq_list->seqs_count )
     {
-        if( getenv("TORIRS_ANIM_DEBUG") )
-            fprintf(
-                stderr,
-                "dat1 seq_load: seq=%d no list (list=%p count=%d)\n",
+        if( torirs_env_anim_debug() )
+            TORIRS_LOG("dat1 seq_load: seq=%d no list (list=%p count=%d)\n",
                 self->seq_id,
                 (void*)seq_list,
                 seq_list ? seq_list->seqs_count : -1);
@@ -91,10 +94,8 @@ seq_build_animation(struct Task_Dat1SequenceLoad* self)
     frame_count = seq->frame_count;
     if( frame_count <= 0 || !seq->frames )
     {
-        if( getenv("TORIRS_ANIM_DEBUG") )
-            fprintf(
-                stderr,
-                "dat1 seq_load: seq=%d empty (frame_count=%d frames=%p)\n",
+        if( torirs_env_anim_debug() )
+            TORIRS_LOG("dat1 seq_load: seq=%d empty (frame_count=%d frames=%p)\n",
                 self->seq_id,
                 frame_count,
                 (void*)seq->frames);
@@ -111,10 +112,8 @@ seq_build_animation(struct Task_Dat1SequenceLoad* self)
 
         if( !frame )
         {
-            if( getenv("TORIRS_ANIM_DEBUG") )
-                fprintf(
-                    stderr,
-                    "dat1 seq_load: seq=%d frame %d/%d id=%d not in any archive\n",
+            if( torirs_env_anim_debug() )
+                TORIRS_LOG("dat1 seq_load: seq=%d frame %d/%d id=%d not in any archive\n",
                     self->seq_id,
                     i,
                     frame_count,
@@ -194,53 +193,31 @@ seq_next_missing_archive(struct Task_Dat1SequenceLoad* self)
     return -1;
 }
 
-static int
-Task_Dat1SequenceLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat1SequenceLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat1SequenceLoad* self = (struct Task_Dat1SequenceLoad*)task_base;
 
     PT_BEGIN(&self->pt);
 
+    TASK_AWAIT_TASK_IF(self, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     if( !dat1_buildcache_get_config_jagfile(self->bc) )
     {
-        struct RSCache_FileListDat* config_jagfile = NULL;
-
-        RSCache_IO_Dat1ConfigJagfileLoad(io, 0);
-        PT_YIELD(&self->pt);
-
-        config_jagfile = RSCache_IO_Dat1ConfigJagfileDecode(io, 0);
-        if( !config_jagfile )
-        {
-            fprintf(stderr, "Failed to decode dat1 config jagfile for seq %d\n", self->seq_id);
-            seq_register_result(self, NULL);
-            PT_EXIT(&self->pt);
-        }
-
-        dat1_buildcache_set_config_jagfile(self->bc, config_jagfile);
+        TORIRS_ERR("Failed to decode dat1 config jagfile for seq %d\n", self->seq_id);
+        seq_register_result(self, NULL);
+        PT_EXIT(&self->pt);
     }
 
     /* Version list: "anim_index" maps global frame ids to ANIMATIONS
      * archives; without it no frame can be resolved. */
+    TASK_AWAIT_TASK_IF(self, CreateTask_Dat1JagfileLoad(self->bc, RSCACHE_DAT1_CONFIG_VERSION_LIST));
     if( !dat1_buildcache_get_versionlist_jagfile(self->bc) )
     {
-        struct RSCache_FileListDat* versionlist_jagfile = NULL;
-
-        RSCache_IO_Dat1JagfileLoad(io, 0, RSCACHE_DAT1_CONFIG_VERSION_LIST);
-        PT_YIELD(&self->pt);
-
-        versionlist_jagfile =
-            RSCache_IO_Dat1JagfileDecode(io, 0, RSCACHE_DAT1_CONFIG_VERSION_LIST);
-        if( !versionlist_jagfile )
-        {
-            fprintf(
-                stderr, "Failed to decode dat1 version list for seq %d\n", self->seq_id);
-            seq_register_result(self, NULL);
-            PT_EXIT(&self->pt);
-        }
-
-        dat1_buildcache_set_versionlist_jagfile(self->bc, versionlist_jagfile);
+        TORIRS_ERR("Failed to decode dat1 version list for seq %d\n", self->seq_id);
+        seq_register_result(self, NULL);
+        PT_EXIT(&self->pt);
     }
 
     /* Frame archives, one await each. seq_next_missing_archive re-derives
@@ -252,16 +229,18 @@ Task_Dat1SequenceLoad_Run(
         if( self->pending_archive_id < 0 )
             break;
 
-        RSCache_IO_Dat1AnimBaseFramesLoad(io, 0, self->pending_archive_id);
-        PT_YIELD(&self->pt);
-
+        TASK_AWAIT_STORE(
+            self,
+            &self->bc->base,
+            &self->read,
+            TaskArchiveBytes_SpaceKey( TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, self->pending_archive_id));
         {
-            struct RSCache_Dat1AnimBaseFrames* abf = RSCache_IO_Dat1AnimBaseFramesDecode(io, 0);
+            struct RSCache_Dat1AnimBaseFrames* const abf = StoreRead_AnimBaseFrames(&self->read);
+
+            StoreRead_End(&self->read);
             if( !abf )
             {
-                fprintf(
-                    stderr,
-                    "Failed to load dat1 anim archive %d for seq %d\n",
+                TORIRS_ERR("Failed to load dat1 anim archive %d for seq %d\n",
                     self->pending_archive_id,
                     self->seq_id);
                 seq_register_result(self, NULL);
@@ -279,11 +258,11 @@ Task_Dat1SequenceLoad_Run(
 static void
 Task_Dat1SequenceLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat1SequenceLoad_VTable = {
-    .run = Task_Dat1SequenceLoad_Run,
+    .step = Task_Dat1SequenceLoad_Step,
     .free = Task_Dat1SequenceLoad_Free,
 };
 
@@ -300,7 +279,7 @@ CreateTask_Dat1SequenceLoad(
     if( seq_id < 0 || ToriDraw_SceneAnimationHas(scene, seq_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat1SequenceLoad_VTable;
     strncpy(task->task.name, "Dat1SequenceLoad", sizeof(task->task.name) - 1);

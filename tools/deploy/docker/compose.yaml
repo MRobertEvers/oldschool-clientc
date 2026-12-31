@@ -1,0 +1,103 @@
+# The world, as a container that owns nothing but execution: it runs the
+# deploy package the live host runs (tools/deploy/build_package.py
+# --server-cache, built for Linux by build-package.sh), its five servers
+# under the package's torirsd.
+#
+#   docker compose up -d --build     bring it up
+#   docker compose restart           pick up a new package (after sync-payload.sh)
+#   docker compose down              stop it (saves everyone first)
+#
+# Paths come from .env beside this file; copy .env.example and edit.
+
+services:
+  torirs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Must be able to write the saves and logs directories below, or every
+        # logout fails to persist. `id -u` / `id -g` of their owner.
+        TORIRS_UID: ${TORIRS_UID:-1000}
+        TORIRS_GID: ${TORIRS_GID:-1000}
+    image: torirs-runtime:latest
+    container_name: torirs
+
+    volumes:
+      # The package (sync-payload.sh's copy of the stage), READ-ONLY. Read-only
+      # stops the container writing to its own payload; it does not stop the
+      # host replacing what is under it, which is exactly the property wanted
+      # here -- sync a new package, `docker compose restart`, done. No image
+      # rebuild.
+      - ${TORIRS_DEPLOY_ROOT}:/opt/torirs:ro
+      # The client cache, read-WRITE, and only because io_server insists on
+      # it: it opens main_file_cache.dat2 "rb+" (RSCache_Dat2DiskNewFromDirectory,
+      # src/ioserver/io_server.c), so a read-only cache makes it exit with "no
+      # dat2 cache at ./cache.<world>" and torirsd stops the whole set. Nothing
+      # writes there; the mode is what the open demands. (A read-only open
+      # exists -- RSCache_Dat2DiskNewReadOnlyFromDirectory, which the game
+      # server already uses -- and moving io_server onto it would let this
+      # line go.) Everything else in the package is opened read-only.
+      - ${TORIRS_DEPLOY_ROOT}/cache.${TORIRS_WORLD:?set TORIRS_WORLD in .env}:/opt/torirs/cache.${TORIRS_WORLD}:rw
+      # ...and the two directories that are the servers' to write, mounted
+      # over the top of it read-write. Nested bind mounts resolve
+      # longest-path-first, so these win inside the read-only tree above. THIS
+      # is the persistence: saves/ holds everything that persists (characters,
+      # player accounts, saves/website.sqlite, saves/hiscores.sqlite,
+      # saves/service.key), so a rebuilt image, a deleted container or a
+      # `docker system prune` cannot touch it.
+      - ${TORIRS_SAVES_DIR}:/opt/torirs/saves:rw
+      - ${TORIRS_LOGS_DIR}:/opt/torirs/logs:rw
+
+    # NOTE: no port is configured here but the published side. Inside the
+    # container the servers listen where the package's torirsd.ini says
+    # (43594 game, 8088 website; build_package.py --game-port/--web-port),
+    # and only the host side varies, in `ports:` below. Publishing a host
+    # port as the container's port is the obvious mistake and it is silent:
+    # the mapping then points at a port nothing listens on while the log
+    # says the world is up, and only the healthcheck notices.
+    ports:
+      - "${TORIRS_GAME_PORT:-43594}:43594"
+      - "${TORIRS_WEB_PORT:-8088}:8088"
+
+    # A logout is a save handed to the account server per player, and the
+    # whole point of the stop path is that it finishes. torirsd stops the
+    # servers one by one, each given up to stop_timeout_ms (torirsd.ini,
+    # 90 s) before it is killed; the game is the one that takes time, and it
+    # is stopped first. 120 s keeps Docker's SIGKILL behind torirsd's own
+    # timeout for it.
+    stop_grace_period: 120s
+    # torirsd exits 1 when any server exits on its own, having stopped the
+    # rest; this starts the whole set again (systemd's Restart=always live).
+    restart: unless-stopped
+    init: true
+
+    # ------------------------------------------------------------- sandbox
+    # Nothing in here needs privilege: the servers bind ports above 1024, read
+    # files and talk TCP.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    # A fence against a runaway, not a sizing exercise.
+    mem_limit: 4g
+    cpus: 8.0
+
+    healthcheck:
+      # bash's /dev/tcp rather than curl or nc, so the runtime image needs
+      # neither. Checks the game port, which is the one that matters: it opens
+      # only once the world's content and scripts are loaded.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/43594"]
+      interval: 30s
+      timeout: 5s
+      start_period: 180s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"

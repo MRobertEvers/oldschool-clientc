@@ -86,26 +86,6 @@ main(void)
     printf("v1 avg time: %.3f ns (checksum=%lld)\n", (double)v1_total / ITERATIONS, checksum);
     printf("v2 avg time: %.3f ns (checksum=%lld)\n", (double)v2_total / ITERATIONS, checksum);
 
-    // // Benchmark version 1
-    // double t1 = now_sec();
-    // for( size_t i = 0; i < N; i++ )
-    // {
-    //     checksum += dot_v1(xa[i], ya[i], xb[i], yb[i], xc[i], yc[i]);
-    // }
-    // double t2 = now_sec();
-    // printf("v1 time: %.3f sec (checksum=%lld)\n", t2 - t1, checksum);
-
-    // checksum = 0;
-
-    // // Benchmark version 2
-    // double t3 = now_sec();
-    // for( size_t i = 0; i < N; i++ )
-    // {
-    //     checksum += dot_v2(xa[i], ya[i], xb[i], yb[i], xc[i], yc[i]);
-    // }
-    // double t4 = now_sec();
-    // printf("v2 time: %.3f sec (checksum=%lld)\n", t4 - t3, checksum);
-
     free(xa);
     free(ya);
     free(xb);

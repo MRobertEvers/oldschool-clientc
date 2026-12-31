@@ -1,0 +1,146 @@
+{{External|rs|rsc=Silk Stall}}
+{{Otheruses|the Thieving stall|decorative stalls|Silk stall (disambiguation)}}
+{{Infobox Scenery
+|version1 = Ardougne and Kourend
+|version2 = Prifddinas
+|version3 = Civitas illa Fortis
+|name = Silk stall
+|image1 = [[File:Silk stall.png|250x250px]]
+|image2 = [[File:Silk stall (Prifddinas).png|250x250px]]
+|image3 = [[File:Silk stall.png|250x250px]]
+|release1 = [[30 April]] [[2002]]
+|release2 = [[25 July]] [[2019]]
+|release3 = [[20 March]] [[2024]]
+|update1 = Latest RuneScape News (30 April 2002)
+|update2 = Song of the Elves
+|update3 = Varlamore: Part One
+|members = Yes
+|quest = No
+|location1 = [[East Ardougne]], [[Kourend Castle]]
+|location2 = [[Prifddinas]]
+|location3 = [[Civitas illa Fortis]]
+|options = Steal-from
+|examine1 = Fine silk woven by experts.
+|examine2 = Garments for the discerning.
+|examine3 = Fine silk woven by experts.
+|map = No
+|id1 = 11729
+|id2 = 36569
+|id3 = 51933
+}}
+A '''silk stall''' is a [[stall]] that players can steal [[silk]] from at level 20 [[Thieving]]. Players earn 24 Thieving [[experience]] every time they steal some silk (around 16,500 experience per hour), and it restocks every 5.4 seconds (9 ticks). Players may sell silk to the [[Silk merchant]] for 60 [[coins]] after they barter with him, provided they have not recently stolen from the stall (in the last 20–30 minutes). Players risk the possibility of being spotted by a [[guard]] or [[Knight of Ardougne]] while thieving. Players may choose to fight them, trap them inside a nearby building, or find a spot where they are unable to be attacked to resume thieving.
+
+==Locations==
+{{ObjectTableHead}}
+{{ObjectLocLine
+|name = Silk stall
+|location = [[Kourend Castle]] Courtyard
+|members = Yes
+|mapID = 0
+|plane = 0
+|x:1626,y:3681
+|mtype = pin
+|leagueRegion = Kourend
+}}
+{{ObjectLocLine
+|name = Silk stall
+|location = [[Ardougne]] Market
+|members = Yes
+|mapID = 0
+|plane = 0
+|x:2662,y:3314|x:2656,y:3302
+|mtype = pin
+|leagueRegion = Kandarin
+}}
+{{ObjectLocLine
+|name = Silk stall
+|location = [[Prifddinas]]
+|members = Yes
+|mapID = 29
+|plane = 0
+|x:3281,y:6094
+|mtype = pin
+|leagueRegion = Tirannwn
+}}
+{{ObjectLocLine
+|name = Silk stall
+|location = [[Civitas illa Fortis]] Bazaar
+|members = Yes
+|mapID = 0
+|plane = 0
+|x:1676,y:3114
+|mtype = pin
+|leagueRegion = Varlamore
+}}
+{{ObjectTableBottom}}
+
+==Thieving info==
+{{Thieving info
+|name = Silk stall
+|level = 20
+|xp = 24
+|type = Stall
+|time = 4.8 seconds
+}}
+
+{{DropsTableHead}}
+{{DropsLineSkill|name=Silk|quantity=1|rarity=Always|skill=Thieving}}
+{{DropsTableBottom}}
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLineSkill
+|name=Rocky
+|quantity=1
+|skill=thieving
+|rarity=1/68,426
+|altrarity=1/66,451
+|altraritydash=yes
+|raritynotes=
+{{CiteTwitter
+|author=Mod Kieren
+|url=https://twitter.com/JagexKieren/status/780410304731709440
+|date=26 September 2016
+|archiveurl=https://reldo.runescape.wiki/i/104505
+|archivedate=26 May 2020
+|quote=Okay... first one! Thieving pet rates! Others soon :). Retweet! [https://pbs.twimg.com/media/CtSTBe9XEAABH3h.jpg]
+}}{{Refn|group=d| The drop rate increases with Thieving level; see [[Rocky#Drop_rates|Rocky]] page for more details.}}
+}}
+{{DropsTableBottom}}
+==Methods==
+*There are two [[silk]] [[stalls]] in [[Ardougne]]; the north-east is the safest, seeing as the owner is not nearby, so you have more chances of getting silk. But, many players choose the south-west one because it has fewer [[guard]]s around. There is also a silk stall in the [[Al Kharid]] market in the northern area, but it cannot be pilfered. An additional, thievable silk stall can be found at the [[Kourend Castle]] courtyard.
+*If you get spotted and manage to get the guard or [[Knight of Ardougne|knight]] snagged on something (so he can't attack you) and you resume thieving while he's trying to attack you, your chances of being caught are much lower. It seems to be more effective when a knight is snagged. Sometimes, when you get a guard or knight snagged on something, he'll simply walk away.
+*Make sure the owner is facing away from you when you steal; otherwise, you will always get caught.
+*Make sure the guards, [[heroes]], and knights do not see you when you steal. If they are close and have a visual on you, there is a greater risk of getting caught.
+*The best way to steal from a silk stall would be to trap the knight and the guard next to it to the rectangle-shaped building north of the silver trader. Once you do that, stand behind the silk stall that has no owner.
+*The most likely spot to go unnoticed while stealing silk would be behind and to the right of the sign next to the [[silver stall]], by the upper-left corner of the unmanned silk stall, because it provides protection from most of both the south and the north, while focusing more on the south as the most likely place for guards to be.
+
+===Kill the guards===
+Choose the north-eastern [[silk]] stall. Stand between the stall and the building, as if you were the stall holder. Kill the guard that patrols behind the silk stall and the [[silver stall]]. Start stealing silk. Watch out for the [[Knight of Ardougne|knights of Ardougne]] and the other [[guard]]s. Don't mind the [[hero]] in blue or the [[paladin]]. They can be standing right next to you when you're stealing, but don't do anything unless your [[combat level]] is near theirs. Every time the guard behind you reappears, kill him and continue stealing.
+
+===Trap the guards===
+Another method to use is trap the closest [[guard]] and the closest [[Knight of Ardougne|knight]] in the house north and north-east of the north stall and then steal from the north stall. To trap the guard and knight, just attack them, and go into the house so that they follow you into it. Once you both are in the house, walk to the first space outside the door and then shut it, and the guard is stuck inside. If you are trying to trap both the knight and guard in the same house, note that the guard may get out while the knight is being trapped, or vice versa, so to make sure they don't, once you are both in the building, shut the doors fast and don't open them until the other guard is away from the door. For higher-level players (60+ [[Combat]]), you may want to attack them and turn [[Auto Retaliate]] off so you don't kill them while trying to trap them because if they die, they [[respawn]] outside the building.
+When you reach level 38 [[Thieving]], there is a [[master farmer]] outside the north entrance to [[Ardougne]] that you can pickpocket.
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 17 January 2005
+|update = Karamja Dungeon
+|change = The scenery was graphically updated.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Silk stall (historical).png|center|150x300px]]
+|[[File:Silk stall.png|center|150x300px]]
+|-
+|29 March 2004 –<br>17 January 2005
+|17 January 2005 –<br>present
+|}
+==References==
+{{Reflist}}
+{{Stalls}}
+{{Kingstown}}
+{{East Ardougne}}
+{{Prifddinas}}

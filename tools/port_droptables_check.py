@@ -6,13 +6,13 @@ port_droptables_check — the bars the drop tables slice needs and nothing else 
     tools/port_droptables_check.py --check    # the build bar (test-port)
 
 Four things go wrong here, all of them silently, and none of them is caught by
-`sscompile`, by `mock230_pack` or by the name-resolution gate.
+`sscompile`, by `ToriRSServer_Pack` or by the name-resolution gate.
 
 1.  **A duplicate trigger binding.** Two files both declaring `[ai_queue3,goblin]`
     compile to two scripts, not one — measured, because the inherited claim was
-    that the compiler collapses them (docs/LOSTCITY_PORT_TRIAGE.md §16.11).
+    that the compiler collapses them (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §16.11).
     `SSVM_ProviderLoad` sorts by key, counts equal adjacent keys into
-    `provider->duplicate_keys`, and **nothing in mock230 ever reads that field**.
+    `provider->duplicate_keys`, and **nothing in ToriRSServer ever reads that field**.
     `find_by_key` is a `bsearch`, so which of the two answers is whichever the
     search lands on: walk-order dependent, and one whole table quietly does not
     exist. §13 bar 4 calls a second binding a conflict; until this file, nothing
@@ -32,8 +32,8 @@ Four things go wrong here, all of them silently, and none of them is caught by
     chicken silently keeps the old table and only its siblings get the new one.
 
 4.  **A bound table that forgets `npc_param(death_drop)`.** Binding
-    `[ai_queue3,<npc>]` at all *suppresses* the engine's death-drop fallback
-    (`mock230_world_npc_died`, MOCK230_FALLBACK_AI_QUEUE3). A table that does not
+    `[ai_queue3,<npc>]` at all *suppresses* the default death drop, content's
+    `[ai_queue3,_]` (skill_combat/npc_combat.rs2). A table that does not
     re-state the drop takes the bones away from an npc that had them, and the
     only symptom is loot that looks slightly thin. Either state it, or waive it in
     the file with `// no-death-drop: <reason>` on its own line — a waiver is a
@@ -45,8 +45,12 @@ import os
 import re
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+import config_text
+import name_ids
+import world_lists
+
+REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 
 # The trigger families whose subject is an npc type (or an npc category).
 NPC_TRIGGERS = (
@@ -93,19 +97,18 @@ def load_pack(path):
     return out
 
 
-def load_npc_categories(path):
-    """{npc name: category id} out of configs/all.npc."""
+def load_npc_categories(tree):
+    """{npc name: category id} out of every npc record osrs243's list names."""
     out, cur = {}, None
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            line = line.rstrip()
-            if line.startswith("[") and line.endswith("]"):
-                cur = line[1:-1]
-            elif cur and line.startswith("category="):
-                try:
-                    out[cur] = int(line.split("=", 1)[1])
-                except ValueError:
-                    pass
+    for line in config_text.revision_text(tree, "osrs243", "npc").splitlines():
+        line = line.rstrip()
+        if line.startswith("[") and line.endswith("]"):
+            cur = line[1:-1]
+        elif cur and line.startswith("category="):
+            try:
+                out[cur] = int(line.split("=", 1)[1])
+            except ValueError:
+                pass
     return out
 
 
@@ -133,25 +136,21 @@ class Block:
         self.body = []
 
 
-def parse_tree(scripts_dir):
-    """Every `[kind,subject]` block in the tree, with its body lines."""
+def parse_tree(tree):
+    """Every `[kind,subject]` block of the scripts the tree's worlds' lists name
+    (tools/world_lists.py), with its body lines."""
     blocks = []
-    for root, _dirs, files in os.walk(scripts_dir):
-        if os.path.basename(root) == "build":
-            continue
-        for fn in sorted(files):
-            if not fn.endswith(".rs2"):
-                continue
-            path = os.path.join(root, fn)
-            cur = None
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                for n, raw in enumerate(fh, 1):
-                    m = TRIGGER_RE.match(raw.rstrip("\n"))
-                    if m:
-                        cur = Block(m.group(1), m.group(2), m.group(3), path, n)
-                        blocks.append(cur)
-                    elif cur is not None:
-                        cur.body.append(raw.rstrip("\n"))
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        path = os.path.join(tree, rel)
+        cur = None
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for n, raw in enumerate(fh, 1):
+                m = TRIGGER_RE.match(raw.rstrip("\n"))
+                if m:
+                    cur = Block(m.group(1), m.group(2), m.group(3), path, n)
+                    blocks.append(cur)
+                elif cur is not None:
+                    cur.body.append(raw.rstrip("\n"))
     return blocks
 
 
@@ -175,13 +174,12 @@ def resolve_body(block, labels, seen=None):
 
 
 def run(tree, report):
-    scripts = os.path.join(tree, "server", "scripts")
-    npc_pack = load_pack(os.path.join(tree, "configs", "all.npc.compack"))
-    cat_pack = load_pack(os.path.join(tree, "pack", "category.pack"))
-    npc_cat = load_npc_categories(os.path.join(tree, "configs", "all.npc"))
+    npc_pack = load_pack(os.path.join(tree, "pack", "osrs243", "npc.pack"))
+    cat_pack = load_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
+    npc_cat = load_npc_categories(tree)
     cat_map = load_categories_map(os.path.join(tree, "port", "categories.map"))
 
-    blocks = parse_tree(scripts)
+    blocks = parse_tree(tree)
     # Both kinds, because resolve_body follows both. A proc and a label cannot
     # share a name in this grammar, so one dict is safe.
     labels = {b.subject: b for b in blocks if b.kind in ("label", "proc")}
@@ -217,7 +215,7 @@ def run(tree, report):
         # ---- bar 2: a category subject must be minted --------------------
         if name not in cat_pack:
             problems.append(
-                "[%s,%s] at %s names a category pack/category.pack does not state"
+                "[%s,%s] at %s names a category pack/<rev>/category.pack does not state"
                 % (b.kind, b.subject, where))
             continue
         disposition = cat_map.get(name, ("(not in categories.map)", "-"))[0]
@@ -236,7 +234,7 @@ def run(tree, report):
         where = "%s:%d" % (os.path.relpath(b.path, tree), b.line)
         if b.subject not in npc_pack:
             problems.append(
-                "[%s,%s] at %s names an npc configs/all.npc.compack does not state"
+                "[%s,%s] at %s names an npc pack/osrs243/npc.pack does not state"
                 % (b.kind, b.subject, where))
             continue
         rows.append(("npc", b.kind, b.subject, str(npc_pack[b.subject]),

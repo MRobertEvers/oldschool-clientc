@@ -54,6 +54,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse, parse_qs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))  # tools/, for config_text
+
+import config_text  # noqa: E402
 
 RUNS = {}  # name -> absolute run dir
 
@@ -88,7 +91,7 @@ def seq_frames(seqcfg_path, name):
     current = None
     frames = []
     with open(seqcfg_path, "r", encoding="utf-8", errors="replace") as f:
-        for line in f:
+        for line in config_text.filter_lines(f):
             line = line.strip()
             if line.startswith("[") and line.endswith("]"):
                 current = line[1:-1]
@@ -363,8 +366,8 @@ OPTS = [
          group="backport",
          help="HD source cache the bake reads materials out of — NOT --cache, "
               "which is the dat2 cache the sequences decode from"),
-    dict(flag="backport-tree", kind="str", default="OSRS-Content/osrs239-content",
-         group="backport", help="content tree whose ported lane gets baked"),
+    dict(flag="backport-tree", kind="str", default="OSRS-Content/osrs-content",
+         group="backport", help="content tree whose imported models get baked"),
     dict(flag="bake-tool", kind="str", default="", group="backport",
          help="material bake binary (blank = default)"),
     dict(flag="bake-timeout", kind="float", default="600", group="backport",
@@ -503,7 +506,7 @@ OPTS = [
          help="inserted before .ob3 in the authored filename (e.g. _lowpoly) "
               "so the original stays in place"),
     dict(flag="pack", kind="str", default="", group="author",
-         help="pack file to register in, e.g. <lane>/pack/7_models.pack"),
+         help="pack file to register in, e.g. pack/<world>/7_models.pack"),
     dict(flag="pack-id", kind="list", default="", group="author",
          help="pack id for each authored model, one per line, paired with "
               "the models in order"),
@@ -733,8 +736,7 @@ WIZARD = _flat([
         when=["_authwrite", "in", ["beside"]], default="_lowpoly"),
     ask("author-pack", "pack", "Which pack file registers it?",
         "The client finds a model through a pack file, so a model copied in "
-        "without one is invisible. Usually &lt;lane&gt;/pack/7_models.pack, "
-        "and that is what this is filled with when you come from a result. "
+        "without one is invisible. Usually pack/&lt;world&gt;/7_models.pack. "
         "An id already in the pack is repointed; a new one is appended.",
         when=["mode", "in", ["author"]]),
     ask("author-pack-id", "pack-id", "Which pack id does each part get?",
@@ -784,11 +786,11 @@ WIZARD = _flat([
                "transparent faces are dropped — so it has to run before the "
                "baseline is banked, or every score afterwards is measured "
                "against the wrong model. The bake writes into the run "
-               "directory and never touches the content lane.",
+               "directory and never touches the content tree.",
          fields=[dict(name="_backport", cards=[
-             dict(value="no", label="No — search the lane as it stands",
-                  desc="Use the OB3s already in the ported lane. Right when "
-                       "the lane was baked with the recipe you want."),
+             dict(value="no", label="No — search the models as they stand",
+                  desc="Use the OB3s already in the tree. Right when "
+                       "they were baked with the recipe you want."),
              dict(value="yes", label="Yes — bake, then search the result",
                   desc="Re-run the material bake with your own recipe first.",
                   sets={"backport": True}),
@@ -836,8 +838,8 @@ WIZARD = _flat([
                "confusing the two is the usual reason a bake reports finding "
                "no materials at all."),
               ("backport-tree", "Which content tree gets baked?",
-               "The bake reads this tree's ported lane and writes the result "
-               "into the run directory. The lane itself is never modified, "
+               "The bake reads this tree's imported models and writes the result "
+               "into the run directory. The tree itself is never modified, "
                "whatever recipe you pick."),
           ]),
     dict(key="render", title="How does this content draw?",
@@ -3162,11 +3164,11 @@ function authorAns(run, tag) {
   // it blank and let the flow ask rather than proposing to write into runs/
   const dir = models.length ? dirOf(models[0]) : '';
   if (dir && !/[\\\\/]runs[\\\\/]/.test(dir)) a['author-out'] = dir;
-  // the lane root is the parent of models/, and every model in a lane is
-  // registered from that lane's own pack/
-  const lane = dir.replace(/[\\\\/]models[\\\\/][\\s\\S]*$/, '');
-  const pack = cfg.pack || (lane && lane !== dir
-    ? lane + '/pack/7_models.pack' : '');
+  // a model in <content>/models/<world>/ is registered in that world's own
+  // pack file, <content>/pack/<world>/7_models.pack
+  const home = dir.match(/^([\\s\\S]*)[\\\\/]models[\\\\/]([^\\\\/]+)/);
+  const pack = cfg.pack || (home
+    ? home[1] + '/pack/' + home[2] + '/7_models.pack' : '');
   if (pack) a.pack = pack;
   const ids = models.map(m => (m.match(/(\\d+)\\.ob3$/i) || [])[1]);
   if (ids.length && ids.every(Boolean)) a['pack-id'] = ids.join('\\n');
@@ -3327,7 +3329,7 @@ function authorPlan(p) {
     <div class="muted">Afterwards: repoint the NPC record's
       <code>model&lt;N&gt;=</code> if it does not already use
       ${ids.length > 1 ? 'those ids' : 'that id'}, then re-pack the cache with
-      <code>make -C src mock230-cache-rs2012</code>.</div></div>`;
+      <code>make -C src torirsserver-cache-rs2012</code>.</div></div>`;
 }
 function wzReview(steps) {
   const p = wzPayload(), keys = Object.keys(p);
@@ -3766,7 +3768,7 @@ const st = { wasm: null, frameCount: 0, frame: 0, playing: false,
              zoom0: 1400, speed: 1200, keys: new Set(),
              frameAcc: 0, lastT: 0, seq: '' };
 const U2R = Math.PI / 1024;       // engine angle units -> radians
-const PROJ_SCALE = 512;           // TORIDRAW_PROJ_SCALE_DEFAULT
+const PROJ_SCALE = 512;           // TORIDRAW_PROJECTION_SCALE_DEFAULT
 
 // Camera basis in world coordinates (matches the engine's rotation forms:
 // yaw is x' = x cos + z sin, z' = z cos - x sin; pitch mixes y/z).

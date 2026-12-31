@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	61121	vampyrium_stepping_stone_hascleared	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61116	vampyrium_stepping_stone_shortcut_pillar	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61118	vampyrium_stepping_stone_shortcut_pillar_noop	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61117	vampyrium_stepping_stone_shortcut_pillar_op	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	47599	vardorvis_escape_1	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47600	vardorvis_escape_2	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47601	vardorvis_escape_3	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47602	vardorvis_escape_anim	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47603	vardorvis_exit	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47604	vardorvis_exit_noop	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	49476	vardorvis_scoreboard	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47597	vardorvis_scoreboard_vis	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47598	vardorvis_scoreboard_vis_awakened	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	47596	vardorvis_scoreboard_vis_noop	bosses/boss_dt2	vardorvis.loc	medium	stem vardorvis; stem table dt2
+loc	52576	varlamore_buffalo_dairy	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	57212	varlamore_buffalo_dairy_flipped	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52584	varlamore_drummer	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52797	varlamore_libation_bowl_empty	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	53016	varlamore_libation_bowl_full	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	53018	varlamore_libation_bowl	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52798	varlamore_libation_bowl_empty_noop	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	53017	varlamore_libation_bowl_full_noop	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51495	varlamore_mining_pickaxe_barrel	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51485	varlamore_mining_rock	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51486	varlamore_mining_rock_empty	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51487	varlamore_mining_rock02	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51488	varlamore_mining_rock_empty02	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51489	varlamore_mining_rock03	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51490	varlamore_mining_rock_empty03	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51491	varlamore_mining_rock04	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	51492	varlamore_mining_rock_empty04	skill_mining	mining.loc	medium	mining rocks and barrel
+loc	55235	varlamore_moon_chestclosed	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	55236	varlamore_moon_chestopen	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52813	varlamore_nice_chest	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52814	varlamore_nice_chest_open	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52799	varlamore_prayer_activity_altar	skill_prayer	prayer.loc	medium	prayer activity altar
+loc	52800	varlamore_prayer_activity_altar_noop	skill_prayer	prayer.loc	medium	prayer activity altar
+loc	51885	varlamore_statue01_atlazora01_1x1	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51886	varlamore_statue01_atlazora01_2x2	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51887	varlamore_statue01_atlazora01_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51888	varlamore_statue01_atlazora01_4x4	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51892	varlamore_statue01_dizana01_1x1	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51893	varlamore_statue01_dizana01_2x2	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51894	varlamore_statue01_dizana01_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51895	varlamore_statue01_dizana01_4x4	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51889	varlamore_statue01_marhuitz01_1x1	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51890	varlamore_statue01_marhuitz01_2x2	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51891	varlamore_statue01_marhuitz01_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51876	varlamore_statue01_quoatlos01_1x1	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51877	varlamore_statue01_quoatlos01_2x2	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51878	varlamore_statue01_quoatlos01_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51879	varlamore_statue01_quoatlos01_4x4	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51880	varlamore_statue01_quoatlos02_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51896	varlamore_statue01_taur01_1x1	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51897	varlamore_statue01_taur01_2x2	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51898	varlamore_statue01_taur01_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51899	varlamore_statue01_taur01_4x4	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51881	varlamore_statue01_xerna01	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51882	varlamore_statue01_xerna01_2x2	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51883	varlamore_statue01_xerna01_3x3	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	51884	varlamore_statue01_xerna01_4x4	areas/area_varlamore	varlamore.loc	high	stem varlamore; placed varlamore
+loc	52008	varlamore_thieving_house_chest04	skill_thieving	thieving.loc	medium	thieving house
+loc	51999	varlamore_thieving_house_door_open	skill_thieving	thieving.loc	medium	thieving house
+loc	51998	varlamore_thieving_house_door_locked	skill_thieving	thieving.loc	medium	thieving house
+loc	52004	varlamore_thieving_house_glass_case	skill_thieving	thieving.loc	medium	thieving house
+loc	52011	varlamore_thieving_house_jewellery_case01	skill_thieving	thieving.loc	medium	thieving house
+loc	52010	varlamore_thieving_house_wardrobe02	skill_thieving	thieving.loc	medium	thieving house
+loc	52000	varlamore_thieving_house_window_open	skill_thieving	thieving.loc	medium	thieving house
+loc	52001	varlamore_thieving_house_window_closed	skill_thieving	thieving.loc	medium	thieving house
+loc	52998	varlamore_thieving_house_window_multi	skill_thieving	thieving.loc	medium	thieving house
+loc	55195	varlamore_wyrm_agility_advanced_balance_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55193	varlamore_wyrm_agility_advanced_jump_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55197	varlamore_wyrm_agility_advanced_monkeybars_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55181	varlamore_wyrm_agility_balance_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55185	varlamore_wyrm_agility_basic_balance_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55189	varlamore_wyrm_agility_basic_jump_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55187	varlamore_wyrm_agility_basic_monkeybars_1_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55183	varlamore_wyrm_agility_multijump_termites	skill_agility	agility.loc	high	wyrm agility course
+loc	55177	varlamore_wyrm_agility_termites_active	skill_agility	agility.loc	high	wyrm agility course
+loc	1079	varock1_signpost	stay	-	medium	unplaced generic signpost
+loc	7138	varrock_castle_banner	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16474	varrock_diary_coal	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16475	varrock_diary_coal_shovel	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16476	varrock_diary_decorshield1	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16469	varrock_diary_furnace	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16512	varrock_diary_materialsupply	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16470	varrock_diary_wetstone	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16473	varrock_diary_woodscraps	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	16472	varrock_diary_workbench_lathe	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	62409	varrock_dungeon_pipe_2_sc	skill_agility	agility.loc	medium	squeeze pipe shortcut
+loc	52975	varrock_quetzal_landing_site	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	50874	varrock_quetzal_landing_site_hidden	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	50875	varrock_quetzal_landing_site_vis	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	52974	varrock_quetzal_torch	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	50873	varrock_quetzal_torch_vis	areas/varrock	varrock.loc	medium	stem varrock_; diary, quetzal, banner
+loc	23931	vat_empty	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24912	vat_asgarnian_ale_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24913	vat_asgarnian_ale_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24911	vat_asgarnian_ale_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24915	vat_asgarnian_ale_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24914	vat_asgarnian_ale_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24937	vat_axemans_folly_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24938	vat_axemans_folly_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24936	vat_axemans_folly_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24940	vat_axemans_folly_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24939	vat_axemans_folly_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23933	vat_bad_ale	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23934	vat_bad_cider	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23935	vat_barley	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24942	vat_chefs_delight_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24943	vat_chefs_delight_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24941	vat_chefs_delight_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24945	vat_chefs_delight_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24944	vat_chefs_delight_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24952	vat_cider_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24953	vat_cider_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24951	vat_cider_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24955	vat_cider_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24954	vat_cider_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24927	vat_dragon_bitter_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24928	vat_dragon_bitter_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24926	vat_dragon_bitter_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24930	vat_dragon_bitter_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24929	vat_dragon_bitter_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23939	vat_dwarven_stout_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23940	vat_dwarven_stout_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23938	vat_dwarven_stout_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24910	vat_dwarven_stout_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23941	vat_dwarven_stout_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24917	vat_greenmans_ale_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24918	vat_greenmans_ale_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24916	vat_greenmans_ale_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24920	vat_greenmans_ale_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24919	vat_greenmans_ale_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	8874	vat_kelda_stout	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	8872	vat_kelda_stout_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	8873	vat_kelda_stout_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	8871	vat_kelda_stout_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24932	vat_moonlight_mead_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24933	vat_moonlight_mead_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24931	vat_moonlight_mead_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24935	vat_moonlight_mead_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24934	vat_moonlight_mead_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24947	vat_slayers_respite_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24948	vat_slayers_respite_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24946	vat_slayers_respite_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24950	vat_slayers_respite_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24949	vat_slayers_respite_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	23937	vat_valve_2	stay	-	medium	valves unrelated to brewing vats
+loc	55339	vat_valve_3	stay	-	medium	valves unrelated to brewing vats
+loc	62189	vat_valve_4	stay	-	medium	valves unrelated to brewing vats
+loc	23932	vat_water	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24922	vat_wizards_mind_bomb_brewing_1	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24923	vat_wizards_mind_bomb_brewing_2	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24921	vat_wizards_mind_bomb_hops	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24925	vat_wizards_mind_bomb_mature	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	24924	vat_wizards_mind_bomb_normal	skill_herblore	brewing/brew.loc	medium	fermenting vat brewing
+loc	10331	vc_arched_blackbacka_l	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10332	vc_arched_blackbacka_r	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10296	vc_bar_stool	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10293	vc_barrel_bar	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10294	vc_barrel_bar_tap	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10358	vc_bigbed	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10289	vc_broken_wall	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10359	vc_brownbed	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10297	vc_candle	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10360	vc_carpet_rolledup_pile	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10298	vc_crates	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10333	vc_crumblywall1	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10334	vc_crumblywall2	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10328	vc_curved_sewerwall_blackback	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10285	vc_door_closed_inactive	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10342	vc_dwarfrat_wall1	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10343	vc_dwarfrat_wall2	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10344	vc_dwarfrat_wall1_inactive	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10345	vc_dwarfrat_wall2_inactive	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10326	vc_elfdoor_closed_always	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10361	vc_elfdooropen_noclose	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10362	vc_haystack2	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10341	vc_interior_wall_1	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10307	vc_lantern_decor	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10290	vc_mousetrap	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10291	vc_mousetrap_set	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10292	vc_mousetrap_trap	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10339	vc_paintedbrickwall_1	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10340	vc_paintedbrickwall_2	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10310	vc_rat_barrel	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10302	vc_rat_barrel2_dwarf	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10303	vc_rat_barrel3_dwarf	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10301	vc_rat_barrel_dwarf	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10312	vc_rat_house	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10300	vc_rat_house_dwarf	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10316	vc_rat_prop1	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10317	vc_rat_prop2	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10311	vc_rat_valve	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10299	vc_rat_valve_dwarf	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10335	vc_rat_wall1	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10336	vc_rat_wall2	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10337	vc_rat_wall1_inactive	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10338	vc_rat_wall2_inactive	quests/quest_ratcatchers	ratcatchers.loc	high	rat props; stem table
+loc	10313	vc_sacks	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10304	vc_sacks_dwarf	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10329	vc_sewerwall_a	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10330	vc_sewerwall_b	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	10324	vc_trellis_top	quests/quest_ratcatchers	ratcatchers.loc	medium	stem vc_; stem table
+loc	4709	veg_store_icon	general	store_icon.loc	medium	map icon in several areas
+loc	26764	venenatis_webbed_floor	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	stem venenatis; placed forthos
+loc	56001	vfx_branda_queen_loc01_idle01	bosses/boss_royal_titans	royal_titans.loc	medium	stem branda/eldric vfx
+loc	56002	vfx_eldric_king_loc01_idle01	bosses/boss_royal_titans	royal_titans.loc	medium	stem branda/eldric vfx
+loc	61424	vials_drakan01_distilation01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; mixing kit
+loc	61425	vials_drakan01_distilation02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; mixing kit
+loc	61426	vials_drakan01_distilation03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; mixing kit
+loc	61427	vials_drakan01_distilation04	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; mixing kit
+loc	61422	vials_drakan01_tube01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; mixing kit
+loc	61423	vials_drakan01_tube01_resized01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; mixing kit
+loc	17029	viking_furnace_door_right_mirror	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	26597	viking_longhall_roof1_raised	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	26599	viking_longhall_roof_edge_abode1_mirror_raised	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	26598	viking_longhall_roof_edge_abode1_raised	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	13111	viking_longhall_wall_inner	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	21626	viking_longhall_wall_support_blend	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	21627	viking_longhall_wall_support_blend_mirror	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	21624	viking_longhall_wall_support_cap	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	21625	viking_longhall_wall_support_cap_mirror	areas/area_rellekka	rellekka.loc	medium	placed rellekka
+loc	58202	viking_pier_ledger_table_icon	general	viking_pier.loc	low	pier pieces in many areas
+loc	62384	viking_pier_no_mapscene	general	viking_pier.loc	low	pier pieces in many areas
+loc	58200	viking_pier_port_task_board_icon	general	viking_pier.loc	low	pier pieces in many areas
+loc	8969	viking_pier_rail_broken	general	viking_pier.loc	low	pier pieces in many areas
+loc	8971	viking_pier_rail_curve_in	general	viking_pier.loc	low	pier pieces in many areas
+loc	8970	viking_pier_rail_curve_out	general	viking_pier.loc	low	pier pieces in many areas
+loc	58201	viking_pier_salvaging_station_icon	general	viking_pier.loc	low	pier pieces in many areas
+loc	62408	viking_pier_style_stile	general	viking_pier.loc	low	pier pieces in many areas
+loc	37423	vikingexile_cave_waterfall1	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37404	vikingexile_fish_market	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37405	vikingexile_fur_market	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	20094	vikingexile_geyser_large	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37402	vikingexile_geyser_large_noop	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37403	vikingexile_geyser_large_op	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	20093	vikingexile_geyser_small	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37400	vikingexile_geyser_small_noop	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37401	vikingexile_geyser_small_op	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37424	vikingexile_jormungand_wall_head	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37419	vikingexile_prison_boss_door_left	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37420	vikingexile_prison_boss_door_right	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37421	vikingexile_prison_boss_door	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37422	vikingexile_prison_boss_door_noop	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37412	vikingexile_prison_cave_wall	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37413	vikingexile_prison_cavetop	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37415	vikingexile_prison_cavetop_falloff_inside_corner	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest
+loc	37416	vikingexile_prison_cavetop_falloff_outside_corner	quests/quest_fremennikexiles	fremennikexiles.loc	high	stem vikingexile; exiles quest

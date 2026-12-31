@@ -991,7 +991,7 @@ static int
 verify_roundtrip(struct Part* pt, uint8_t* bytes, uint32_t size)
 {
     struct RSCache_Model* m = pt->m;
-    struct RSCache_Model* back = RSCache_ModelNewDecode(bytes, (int)size);
+    struct RSCache_Model* back = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL);
     if (!back)
     {
         printf("  VERIFY FAIL: %s does not decode\n", pt->out_path);
@@ -1126,7 +1126,7 @@ main(int argc, char** argv)
         pt->out_path = out_paths[p];
         int size = 0;
         uint8_t* bytes = read_file(pt->in_path, &size);
-        pt->m = RSCache_ModelNewDecodeProvenance(bytes, size, &pt->prov);
+        pt->m = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, size, &pt->prov);
         if (!pt->m || !pt->prov)
             die("%s does not decode as a model", pt->in_path);
         free(bytes);

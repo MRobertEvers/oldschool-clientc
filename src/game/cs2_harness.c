@@ -21,16 +21,18 @@
  */
 
 #include "game/cs2_harness.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include "cs2vm2/cs2vm2.h"
 #include "game/rs_cs2_dispatch.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 #define HARNESS_MAX_CASES 4096
 #define HARNESS_MAX_ARGS 32
@@ -47,7 +49,11 @@ struct HarnessCase
     int str_arg_count;
 };
 
-static struct CS2VM2_TraceRecord s_trace[HARNESS_TRACE_MAX];
+/* Heap, not .bss: at HARNESS_TRACE_MAX x sizeof(CS2VM2_TraceRecord) this is
+ * 5.34 MB of private commit charged to every client start, and the harness
+ * only runs when TORIRS_CS2_HARNESS is set.  Owned by CS2Harness_Run, the
+ * only path that can reach harness_dump_case. */
+static struct CS2VM2_TraceRecord* s_trace;
 
 /* ---------------------------------------------------------------------
  * Case file
@@ -179,7 +185,7 @@ harness_parse_case(char const* body, char const* end, struct HarnessCase* out)
                 p++;
             }
             int copy = (int)(p - text);
-            char* dup = (char*)malloc((size_t)copy + 1);
+            char* dup = (char*)ToriMem_Alloc(ToriMem_Script(), (size_t)copy + 1);
             assert(dup);
             memcpy(dup, text, (size_t)copy);
             dup[copy] = '\0';
@@ -197,13 +203,13 @@ harness_load_cases(char const* path, struct HarnessCase* cases, int max_cases)
     FILE* fp = fopen(path, "rb");
     if( !fp )
     {
-        fprintf(stderr, "cs2_harness: cannot open %s\n", path);
+        TORIRS_ERR("cs2_harness: cannot open %s\n", path);
         return 0;
     }
     fseek(fp, 0, SEEK_END);
     long size = ftell(fp);
     fseek(fp, 0, SEEK_SET);
-    char* text = (char*)malloc((size_t)size + 1);
+    char* text = (char*)ToriMem_Alloc(ToriMem_Script(), (size_t)size + 1);
     assert(text);
     size_t read = fread(text, 1, (size_t)size, fp);
     text[read] = '\0';
@@ -246,7 +252,7 @@ harness_load_cases(char const* path, struct HarnessCase* cases, int max_cases)
             p = q + 1;
         }
     }
-    free(text);
+    ToriMem_Free(ToriMem_Script(), text);
     return count;
 }
 
@@ -266,7 +272,7 @@ harness_write(
     FILE* fp = fopen(path, "w");
     if( !fp )
     {
-        fprintf(stderr, "cs2_harness: cannot write %s\n", path);
+        TORIRS_ERR("cs2_harness: cannot write %s\n", path);
         return;
     }
     fprintf(fp, "{\n");
@@ -302,18 +308,32 @@ harness_write(
 int
 CS2Harness_Run(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
+    CS2Harness_Drain_Fn drain,
+    void* drain_user,
     char const* cases_path,
     char const* out_dir,
     CS2Harness_Shot_Fn shot,
     void* shot_user)
 {
-    static struct HarnessCase cases[HARNESS_MAX_CASES];
+    assert(host);
+    assert(drain);
+    /* calloc, not malloc: these replace zero-initialised .bss, and
+     * harness_load_cases only fills the cases it actually parses. */
+    struct HarnessCase* cases = ToriMem_Calloc(ToriMem_Script(), HARNESS_MAX_CASES, sizeof(*cases));
+    assert(cases);
+    s_trace = ToriMem_Calloc(ToriMem_Script(), HARNESS_TRACE_MAX, sizeof(*s_trace));
+    assert(s_trace);
+
     int count = harness_load_cases(cases_path, cases, HARNESS_MAX_CASES);
     if( count <= 0 )
+    {
+        ToriMem_Free(ToriMem_Script(), cases);
+        ToriMem_Free(ToriMem_Script(), s_trace);
+        s_trace = NULL;
         return 0;
+    }
 
-    fprintf(stderr, "cs2_harness: %d case(s) from %s -> %s\n", count, cases_path, out_dir);
+    TORIRS_LOG("cs2_harness: %d case(s) from %s -> %s\n", count, cases_path, out_dir);
 
     for( int i = 0; i < count; i++ )
     {
@@ -331,24 +351,19 @@ CS2Harness_Run(
             str_args[s] = item->str_args[s];
         }
 
-        CS2VM2_TraceCaptureBegin(s_trace, HARNESS_TRACE_MAX);
+        CS2VM2_TraceCaptureBegin(host->vms, s_trace, HARNESS_TRACE_MAX);
         RS_CS2_RunScript(
             host,
-            runner,
             item->script_id,
             item->int_arg_count > 0 ? item->int_args : NULL,
             item->int_arg_count + item->str_arg_count,
             str_mask,
             item->str_arg_count > 0 ? str_args : NULL,
             item->str_arg_count);
-        /* RS_CS2_RunScript queues rather than runs: a script has to be read
-         * out of the cache first, and the whole client is protothreaded around
-         * that IO. Ending the capture straight after the call therefore records
-         * nothing at all — which is exactly what the first run of this harness
-         * produced, 46 artifacts with zero instructions each. Drain the runner
-         * so the script has actually executed before the trace is taken. */
-        TaskRunner_Drain(runner);
-        int steps = CS2VM2_TraceCaptureEnd();
+        /* RS_CS2_RunScript raises the script, which runs in its turn: drain the
+         * main queue so that it has run before the trace is taken. */
+        drain(drain_user);
+        int steps = CS2VM2_TraceCaptureEnd(host->vms);
 
         harness_write(out_dir, item, 0, steps);
 
@@ -364,10 +379,13 @@ CS2Harness_Run(
 
         for( int s = 0; s < item->str_arg_count; s++ )
         {
-            free(item->str_args[s]);
+            ToriMem_Free(ToriMem_Script(), item->str_args[s]);
             item->str_args[s] = NULL;
         }
     }
-    fprintf(stderr, "cs2_harness: done\n");
+    TORIRS_LOG("cs2_harness: done\n");
+    ToriMem_Free(ToriMem_Script(), cases);
+    ToriMem_Free(ToriMem_Script(), s_trace);
+    s_trace = NULL;
     return count;
 }

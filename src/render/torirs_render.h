@@ -46,13 +46,108 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_SPRITE,
     TORIRSRC_FONT,
     TORIRSRC_LINE,
+    /* Convex polygon, as a begin / point... / end run.
+     *
+     * A run rather than one command carrying an array: the emit layer produces
+     * exactly one command per step, so a primitive whose size varies has to be
+     * spelled as a sequence or the walk needs a sub-step counter threaded
+     * through it and every backend. The overlay stream is bracketed the same
+     * way, so one overlay item maps to one command the whole way down.
+     *
+     * Backends accumulate points between BEGIN and END and draw on END. A run
+     * that is never closed draws nothing, which is the right failure: a
+     * truncated command list should lose the polygon, not paint a half one. */
+    TORIRSRC_POLYGON_BEGIN,
+    TORIRSRC_POLYGON_POINT,
+    TORIRSRC_POLYGON_END,
 
-    /* --- BATCHING (3D) — reserved for GPU; Soft3D no-ops --- */
-    TORIRSRC_BATCH3D_BEGIN,
+    /*
+     * THE STATIC WORLD, AS ZONES -- the only way view 0's static scenery
+     * reaches a GPU renderer (3rd/trspk/core/trspk_zone.h has the renderer's
+     * side and the rules). It is a set of ZONES, 8 x 8 tiles on every level,
+     * each named by its WORLD zone coordinate (world tile >> 3); a 104-tile
+     * scene is a 13 x 13 window of them.
+     *
+     *   ZONE_BEGIN(zone_x, zone_z, tag)   open a zone. `tag` names it among
+     *                                     the zones sent at that coordinate (a
+     *                                     serial, never 0; it says nothing of
+     *                                     what the zone holds). The
+     *                                     BATCH3D_MODEL_ADDs that follow, up to
+     *                                     its ZONE_END, are its records: each
+     *                                     names the zone (zone_x / zone_z), and
+     *                                     its world_position is relative to the
+     *                                     ZONE'S ORIGIN (its south-west corner,
+     *                                     level 0 height), not the scene base.
+     *   BATCH3D_MODEL_ADD                 one record of the open zone: an
+     *                                     element's model, baked once.
+     *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
+     *                                     cuts it into parts, and bakes and
+     *                                     uploads each when the game asks
+     *                                     (core/trspk_host.h). It is never
+     *                                     written again, and is drawn as soon as
+     *                                     all of it is up and the scene shows
+     *                                     it.
+     *   ZONE_DROP(zone_x, zone_z, tag)    its elements go, and its content is not
+     *                                     what is there any more: its buffers are
+     *                                     others' once no frame in flight draws
+     *                                     from them. `tag` says which one: two
+     *                                     zones of one coordinate can be there
+     *                                     (the one shown, and the one to take its
+     *                                     place). One ZONE_DROP or ZONE_UNBIND
+     *                                     ends every ZONE_BEGIN and ZONE_KEEP.
+     *   ZONE_UNBIND(zone_x, zone_z, tag)  its elements go, its content is good
+     *                                     still: it is drawn no more, and the
+     *                                     renderer may keep its buffers until
+     *                                     it needs the room. A ZONE_KEEP of the
+     *                                     same tag brings it back, if the
+     *                                     renderer has it
+     *                                     (core/trspk_host.h, claim).
+     *   ZONE_KEEP(zone_x, zone_z, tag,    a zone that was unbound under that tag
+     *     keep, keep_count)               and claimed is drawn again: it is not
+     *                                     sent, baked or uploaded. `keep` names
+     *                                     its records' elements now, in the
+     *                                     order its adds came, one for one; an
+     *                                     entry whose face_count the adds would
+     *                                     not have made a record of is skipped,
+     *                                     one with element_id -1 is a record
+     *                                     drawn no more, an animated one is
+     *                                     drawn from its track.
+     *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
+     *     base_zone_z, size_zones)        that window, placed from its base. The
+     *                                     only swap. No command comes for a zone
+     *                                     that both windows have. Every position
+     *                                     of a command after it is from its
+     *                                     base; after a WORLD_CLEAR, of the
+     *                                     next one's.
+     *   WORLD_CLEAR(scene_reset)          view 0's static pool was cleared:
+     *                                     every RETAINED per-element model of it
+     *                                     goes -- the pose table, the announced
+     *                                     tracks, the retained group. Zones went
+     *                                     by their own ZONE_DROP or ZONE_UNBIND
+     *                                     before it; with scene_reset every zone
+     *                                     goes too, unnamed.
+     *
+     * The window moves first, and its zones come one at a time: each is drawn once
+     * it is up and the scene shows it, and until then what it replaces is
+     * (3rd/toridraw/toridraw_scene_zones.h). Whether a picture of the world may be
+     * drawn at all is the game's word (ToriDraw_SceneSetWorldAwaited).
+     *
+     * Only view 0's static pool is zoned. A world-entity view's scenery (a
+     * boat's deck) is loaded and drawn per element (MODEL_LOAD), as every
+     * runtime change is: a changed or removed element hides its zone record
+     * (MODEL_UNLOAD, ANIM_LOAD, a MODEL_LOAD's bake) and is drawn on the
+     * retained per-element path.
+     *
+     * Soft3D reads the scene itself and ignores every command here.
+     */
     TORIRSRC_BATCH3D_MODEL_ADD,
-    TORIRSRC_BATCH3D_ANIM_ADD,
-    TORIRSRC_BATCH3D_END,
-    TORIRSRC_BATCH3D_CLEAR,
+    TORIRSRC_ZONE_BEGIN,
+    TORIRSRC_ZONE_END,
+    TORIRSRC_ZONE_DROP,
+    TORIRSRC_ZONE_UNBIND,
+    TORIRSRC_ZONE_KEEP,
+    TORIRSRC_WORLD_PRESENT,
+    TORIRSRC_WORLD_CLEAR,
 
     /* --- BATCHING (2D) --- */
     TORIRSRC_TEX_BEGIN,
@@ -61,6 +156,61 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_SPRITE_END,
     TORIRSRC_FONT_BEGIN,
     TORIRSRC_FONT_END,
+
+    /* --- THE HELD WORLD PICTURE (render/viewport_blank.h) ---
+     *
+     * Right after the END_3D of the frame's world pass, when the app asks: the
+     * renderer keeps the world viewport's pixels just drawn (KEEP), draws the
+     * kept pixels into the viewport instead of a world that is not there
+     * (DRAW), or lets them go with what they stand in (DROP). The rectangle is
+     * the one the pass's BEGIN_3D opened. A renderer with no kept picture
+     * answers DRAW with a black viewport. Soft3D keeps none and ignores it. */
+    TORIRSRC_WORLD_HOLD,
+};
+
+enum ToriRS_WorldHoldOp
+{
+    TORIRS_WORLD_HOLD_NONE = 0,
+    TORIRS_WORLD_HOLD_KEEP,
+    TORIRS_WORLD_HOLD_DRAW,
+    TORIRS_WORLD_HOLD_DROP,
+};
+
+struct ToriRS_RenderCommand_WorldHold
+{
+    enum ToriRS_WorldHoldOp op;
+};
+
+/**
+ * One vertex of the WORLD OVERLAY: translucent triangles in world space
+ * (scene-local fine units, y the ground height as the world's own vertices
+ * have it), straight-alpha ARGB. The layout is D3DFVF_XYZ | D3DFVF_DIFFUSE.
+ */
+struct ToriRS_WorldOverlayVertex
+{
+    float x;
+    float y;
+    float z;
+    uint32_t argb;
+};
+
+/**
+ * END_3D's payload: the world overlay a depth renderer draws after the
+ * world, depth-tested against it without writing depth, so a tint lies on
+ * the ground and whatever stands in front of it covers it (the map editor's
+ * collision layers). A triangle list; NULL / 0 when there is none. A
+ * renderer that cannot depth-test ignores it: the App only fills it for one
+ * that said it can (App_SetRendererWorldOverlay), and draws the 2D overlay
+ * otherwise.
+ */
+struct ToriRS_RenderCommand_End3D
+{
+    struct ToriRS_WorldOverlayVertex const* overlay;
+    int overlay_vertex_count;
+    /** Vertices from here on are LINES: where something covers them they
+     *  are still drawn, faintly, so a wall's line under the wall's own top
+     *  reads; the triangles before it (fills) are simply hidden. */
+    int overlay_line_first;
 };
 
 struct ToriRS_RenderCommand_Begin3D
@@ -68,6 +218,9 @@ struct ToriRS_RenderCommand_Begin3D
     struct ToriDraw_ViewPort view_port;
     struct ToriDraw_Camera camera;
     struct ToriDraw_Position camera_position;
+    /** CAM_SKYBOX's model, drawn first by the software painter (deob class135,
+     *  which skips it under a GPU). TORIDRAWMK_NONE for none. */
+    struct ToriDraw_ModelHandle skybox;
 };
 
 struct ToriRS_RenderCommand_Model
@@ -95,6 +248,11 @@ struct ToriRS_RenderCommand_Model
     int pick_tile_x; /* -1 for non-terrain */
     int pick_tile_z;
     int pick_tile_level;
+    /** World-entity view this draw came out of, 0 for the root scene. For a
+     *  view draw, pick_tile_x/z are that view's OWN (deck-local) tiles — the
+     *  deob's per-view hovered tile — and a walk click resolves them against
+     *  the view's staging base, not the root scene's. */
+    int pick_view;
 };
 
 struct ToriRS_RenderCommand_ModelWidget
@@ -114,6 +272,11 @@ struct ToriRS_RenderCommand_ModelWidget
     int model_zan;
     int model_x_offset;
     int model_y_offset;
+    /* Vertical centring term, added to the y translation only (the reference's
+     * `model_min_y / 2` — see ToriDraw_SpriteNewFromObjIconRaster, which is the
+     * composition an obj icon is authored against). 0 for an ordinary widget
+     * model, which is positioned by its own record. */
+    int model_center_y;
     uint8_t model_orthog;
     uint8_t model_fixed_zoom;
 };
@@ -134,15 +297,38 @@ struct ToriRS_RenderCommand_AnimLoad
     struct ToriDraw_Position world_position;
 };
 
+/* BATCH3D_MODEL_ADD: a record of the open zone (zone_x, zone_z), its
+ * element's model placed at world_position, relative to the zone's origin. */
 struct ToriRS_RenderCommand_Batch
 {
-    int batch_id;
-    bool clear_all;
     int element_id;
-    int pose_id;
-    int anim_index;
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position world_position;
+    int zone_x;
+    int zone_z;
+};
+
+/* ZONE_BEGIN / ZONE_END / ZONE_DROP / ZONE_UNBIND / ZONE_KEEP (zone_x, zone_z: the zone;
+ * tag: which zone sent at that coordinate, a serial; ZONE_KEEP's
+ * keep[keep_count]: its records' elements, the scene's until the frame ends)
+ * and WORLD_PRESENT (zone_x, zone_z: the window's south-west zone;
+ * size_zones: its side). */
+struct ToriRS_RenderCommand_Zone
+{
+    int zone_x;
+    int zone_z;
+    uint32_t tag;
+    int size_zones;
+    const struct ToriDraw_ZoneKeepEntry* keep;
+    int keep_count;
+};
+
+/* WORLD_CLEAR: scene_reset, every zone goes as well (the whole scene was
+ * reset); without it only the retained per-element models of view 0's
+ * static pool (a rebuild). */
+struct ToriRS_RenderCommand_WorldClear
+{
+    bool scene_reset;
 };
 
 struct ToriRS_RenderCommand_TexLoad
@@ -259,17 +445,39 @@ struct ToriRS_RenderCommand_Font
     int center;
     int y_align;
     int line_height;
-    int shadowed;
+    int shadowed; /* 0=none, 1=one-pixel shadow, 2=four-sided outline */
     /** Baseline mode: `y` is the text bottom (reference PixFont.drawString does
      * `y -= height2d`), not a box top. Set for world-space overlay text like
      * hitsplats, which the reference draws with `centreString`, not a widget
      * box. When 0, y/w/h/y_align describe a box (widget text). */
     int baseline;
+    /** 1: the text is plain -- every byte a glyph, no markup, one line
+     *  (ToriDraw2D_DrawStringPlain). Set for the chrome's text, which is the
+     *  plugins' and the chrome's own, never the game's. Baseline mode only. */
+    int plain;
     char const* text;
     int scissor_x;
     int scissor_y;
     int scissor_w;
     int scissor_h;
+};
+
+struct ToriRS_RenderCommand_PolygonBegin
+{
+    int argb;
+    /** 0..255, 0 = opaque. Highlights are drawn as a wash over the model, so
+     *  the fill is nearly always translucent. */
+    int trans;
+    int scissor_x;
+    int scissor_y;
+    int scissor_w;
+    int scissor_h;
+};
+
+struct ToriRS_RenderCommand_PolygonPoint
+{
+    int x;
+    int y;
 };
 
 struct ToriRS_RenderCommand_Line
@@ -298,6 +506,8 @@ struct ToriRS_RenderCommand
         struct ToriRS_RenderCommand_ModelLoad model_load;
         struct ToriRS_RenderCommand_AnimLoad anim_load;
         struct ToriRS_RenderCommand_Batch batch;
+        struct ToriRS_RenderCommand_Zone zone;
+        struct ToriRS_RenderCommand_WorldClear world_clear;
         struct ToriRS_RenderCommand_TexLoad tex_load;
         struct ToriRS_RenderCommand_SpriteLoad sprite_load;
         struct ToriRS_RenderCommand_FontLoad font_load;
@@ -306,6 +516,10 @@ struct ToriRS_RenderCommand
         struct ToriRS_RenderCommand_FillRect fill_rect;
         struct ToriRS_RenderCommand_Font font;
         struct ToriRS_RenderCommand_Line line;
+        struct ToriRS_RenderCommand_PolygonBegin polygon_begin;
+        struct ToriRS_RenderCommand_PolygonPoint polygon_point;
+        struct ToriRS_RenderCommand_WorldHold world_hold;
+        struct ToriRS_RenderCommand_End3D end_3d;
     } u;
 };
 

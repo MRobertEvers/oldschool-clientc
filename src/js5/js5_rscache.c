@@ -1,3 +1,5 @@
+#include "mem/torirs_mem.h"
+#include "mem/torimem_rscache.h"
 #include "js5_rscache.h"
 #include <assert.h>
 
@@ -16,8 +18,8 @@ js5_rscache_read_raw(
     size_t* size)
 {
     struct Js5RscacheStorage* storage = (struct Js5RscacheStorage*)user;
-    if( !storage || !storage->disk )
-        return JS5_STORAGE_ERROR;
+    assert(storage);
+    assert(storage->disk);
     assert(data);
     assert(size);
     *data = NULL;
@@ -43,7 +45,8 @@ static void
 js5_rscache_release_raw(void* user, uint8_t* data)
 {
     (void)user;
-    free(data);
+    /* Taken out of an rscache archive above: lib:rscache owns it. */
+    RSCACHE_FREE(data);
 }
 
 static int
@@ -54,9 +57,12 @@ js5_rscache_install_reference(
     size_t size)
 {
     struct Js5RscacheStorage* storage = (struct Js5RscacheStorage*)user;
-    if( !storage || !storage->disk || size > INT_MAX )
-        return JS5_STORAGE_ERROR;
+    assert(storage);
+    assert(storage->disk);
     assert(container);
+    /* Too large to store: refused. */
+    if( size > INT_MAX )
+        return JS5_STORAGE_ERROR;
     return RSCache_Dat2DiskInstallReferenceTableRaw(
                storage->disk, archive, container, (int)size)
                ? JS5_STORAGE_OK
@@ -71,10 +77,15 @@ js5_rscache_activate_reference(
     size_t size)
 {
     struct Js5RscacheStorage* storage = (struct Js5RscacheStorage*)user;
-    if( !storage || !storage->disk || !container || archive < 0 ||
-        archive >= RSCACHE_DAT2_DISK_TABLE_CAPACITY || size > INT_MAX )
+    assert(storage);
+    assert(storage->disk);
+    assert(container);
+    assert(archive >= 0);
+    assert(archive < RSCACHE_DAT2_DISK_TABLE_CAPACITY);
+    /* Too large to store: refused. */
+    if( size > INT_MAX )
         return JS5_STORAGE_ERROR;
-    if( storage->disk->tables[archive] )
+    if( RSCache_Dat2DiskReferenceTable(storage->disk, archive) )
         return JS5_STORAGE_OK;
     /*
      * A reference can survive an interrupted cache creation while idxN did
@@ -98,10 +109,14 @@ js5_rscache_install_group(
     uint32_t version)
 {
     struct Js5RscacheStorage* storage = (struct Js5RscacheStorage*)user;
-    if( !storage || !storage->disk || size > (size_t)INT_MAX - 4u )
-        return JS5_STORAGE_ERROR;
+    assert(storage);
+    assert(storage->disk);
     assert(container);
-    uint8_t* stored = (uint8_t*)malloc(size + 4u);
+    /* A group too large to store is the server's to answer for, not a bug
+     * here: refused. */
+    if( size > (size_t)INT_MAX - 4u )
+        return JS5_STORAGE_ERROR;
+    uint8_t* stored = (uint8_t*)ToriMem_Alloc(ToriMem_Net(), size + 4u);
     assert(stored);
     memcpy(stored, container, size);
     stored[size] = (uint8_t)(version >> 24u);
@@ -113,7 +128,7 @@ js5_rscache_install_group(
      * lets the same adapter serve both backings. */
     int result = RSCache_Dat2DiskWriteArchiveTo(
         storage->disk, archive, group, stored, (int)(size + 4u));
-    free(stored);
+    ToriMem_Free(ToriMem_Net(), stored);
     return result == 0 ? JS5_STORAGE_OK : JS5_STORAGE_ERROR;
 }
 
@@ -129,9 +144,7 @@ Js5RscacheStorageInit(
     assert(storage);
     assert(disk);
     size_t length = strlen(directory) + 1u;
-    char* copy = (char*)malloc(length);
-    assert(copy);
-    memcpy(copy, directory, length);
+    char* copy = (char*)ToriMem_Memdup(ToriMem_Net(), directory, length);
     storage->disk = disk;
     storage->directory = copy;
     return true;
@@ -141,7 +154,7 @@ void
 Js5RscacheStorageClear(struct Js5RscacheStorage* storage)
 {
     assert(storage);
-    free(storage->directory);
+    ToriMem_Free(ToriMem_Net(), storage->directory);
     storage->directory = NULL;
     storage->disk = NULL;
 }

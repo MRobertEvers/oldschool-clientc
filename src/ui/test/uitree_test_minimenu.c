@@ -259,7 +259,7 @@ test_minimenu_emit(void)
 
     node = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_MINIMENU, 900, 0, 0, 0, 0);
     TEST_ASSERT(node >= 0, "minimenu node pushed");
-    tree->components[node].u.minimenu.font_id = 5;
+    UITree_CompMinimenuMut(tree, node)->font_id = 5;
     UITree_TestResolve(tree);
 
     UIMinimenu_Reset(&menu);
@@ -294,6 +294,177 @@ test_minimenu_emit(void)
     TEST_ASSERT(emit.cmds[8].color == 0xFFFF00, "hovered row yellow");
     /* Bottom-to-top: row 0 (Cancel) sits below row 1 on screen. */
     TEST_ASSERT(emit.cmds[7].y > emit.cmds[8].y, "cancel below op");
+
+    UITree_EmitBufferFree(&emit);
+    UITree_Free(tree);
+}
+
+/* The touch style: rows a finger can land on, the text still the font's own
+ * size and centred in its band, the desktop style untouched. */
+static void
+test_minimenu_touch_layout(void)
+{
+    struct UIMinimenuLayout desktop =
+        UIMinimenu_LayoutFromLineBoxStyled(16, UI_MINIMENU_STYLE_DESKTOP);
+    struct UIMinimenuLayout touch = UIMinimenu_LayoutFromLineBoxStyled(16, UI_MINIMENU_STYLE_TOUCH);
+    struct UIMinimenuLayout plain = UIMinimenu_LayoutFromLineBox(16);
+
+    TEST_ASSERT(memcmp(&desktop, &plain, sizeof(plain)) == 0, "desktop style is the reference");
+    TEST_ASSERT(desktop.text_inset_x == 3, "reference rows draw at x+3");
+    TEST_ASSERT(desktop.header_text_top == 2, "reference title just under the border");
+    TEST_ASSERT(
+        desktop.row_text_offset_y == 1 && desktop.row_text_box_h == 17, "reference row box");
+
+    TEST_ASSERT(touch.row_stride == 31, "touch rows about twice the stride");
+    TEST_ASSERT(touch.line_height == desktop.line_height, "text keeps the font's line height");
+    TEST_ASSERT(touch.header_bar_h > desktop.header_bar_h, "taller title bar");
+    TEST_ASSERT(
+        touch.hover_above + touch.hover_below == touch.row_stride + 1, "bands tile the rows");
+    TEST_ASSERT(touch.width_pad > desktop.width_pad, "wider side allowance");
+    /* The row's text box sits inside its band, centred: as much band above
+     * the text as below it (to a pixel). */
+    {
+        int const band_h = touch.hover_above + touch.hover_below;
+        int const above = touch.row_text_offset_y;
+        int const below = band_h - touch.row_text_offset_y - touch.row_text_box_h;
+        TEST_ASSERT(above > 0 && below >= 0, "text inside the band");
+        TEST_ASSERT(above - below >= 0 && above - below <= 2, "text centred in the band");
+    }
+    {
+        struct UIMinimenu menu;
+        UIMinimenu_Reset(&menu);
+        UIMinimenu_AddOption(&menu, "Cancel", TEST_ACTION_CANCEL, -1, pick_none());
+        UIMinimenu_AddOption(&menu, "Op one", TEST_ACTION_OP1, 0, pick_none());
+        UIMinimenu_ShowAt(&menu, touch, 140, 300, 200, 765, 503);
+        TEST_ASSERT(
+            menu.height == UIMinimenu_OptionY(&menu, 0) + touch.hover_below + 2 - menu.y,
+            "touch popup ends two pixels under the bottom band");
+        TEST_ASSERT(
+            UIMinimenu_OptionY(&menu, 1) - touch.hover_above == menu.y + touch.separator_y,
+            "top band starts on the separator row, as the reference's does");
+        /* The press that opened it lands on the title bar, not a row. */
+        TEST_ASSERT(UIMinimenu_HitOption(&menu, 300, 200) == -1, "opening press is on the title bar");
+        /* And a finger anywhere in a band hits that row. */
+        {
+            int x;
+            int y;
+            int w;
+            int h;
+            int band_top;
+            UIMinimenu_RowTextBox(&menu, 1, &x, &y, &w, &h);
+            band_top = y - touch.row_text_offset_y;
+            TEST_ASSERT(UIMinimenu_HitOption(&menu, x, band_top + 1) == 1, "band top hits");
+            TEST_ASSERT(
+                UIMinimenu_HitOption(&menu, x, band_top + touch.row_stride) == 1, "band bottom hits");
+            TEST_ASSERT(
+                x == menu.x + touch.text_inset_x && w == menu.width - 2 * touch.text_inset_x,
+                "row text inset both sides");
+        }
+    }
+}
+
+/* The afterimage: cut from the popup's row, outlives Hide, lingers opaque,
+ * fades, ends -- and draws from the minimenu node while the popup is gone. */
+static void
+test_minimenu_afterimage(void)
+{
+    struct UITree* tree = UITree_New(8);
+    struct UITreeHost host;
+    struct TestHostState host_state;
+    struct UITreeEmitBuffer emit;
+    struct UIMinimenuLayout layout =
+        UIMinimenu_LayoutFromLineBoxStyled(16, UI_MINIMENU_STYLE_TOUCH);
+    struct UIMinimenu menu;
+    int32_t node;
+    int row_x;
+    int row_y;
+    int row_w;
+    int row_h;
+
+    UITree_TestHostInit(&host, &host_state);
+    UITree_EmitBufferInit(&emit);
+    node = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_MINIMENU, 900, 0, 0, 0, 0);
+    UITree_CompMinimenuMut(tree, node)->font_id = 5;
+    UITree_TestResolve(tree);
+
+    UIMinimenu_Reset(&menu);
+    menu.font_id = 5;
+    TEST_ASSERT(!UIMinimenu_AfterimageActive(&menu), "no afterimage after reset");
+    TEST_ASSERT(UIMinimenu_AfterimageTrans(&menu) == 255, "an inactive afterimage is fully gone");
+    UIMinimenu_AddOption(&menu, "Cancel", TEST_ACTION_CANCEL, -1, pick_none());
+    UIMinimenu_AddOption(&menu, "Op one", TEST_ACTION_OP1, 0, pick_none());
+    UIMinimenu_ShowAt(&menu, layout, 140, 300, 200, 765, 503);
+    UIMinimenu_RowTextBox(&menu, 1, &row_x, &row_y, &row_w, &row_h);
+    menu.hovered_option = 1;
+
+    UIMinimenu_AfterimageShow(&menu, 1);
+    TEST_ASSERT(UIMinimenu_AfterimageActive(&menu), "active after show");
+    TEST_ASSERT(strcmp(menu.afterimage.text, "Op one") == 0, "carries the row's text");
+    TEST_ASSERT(menu.afterimage.color == 0xFFFF00, "carries the row's hovered colour");
+    TEST_ASSERT(menu.afterimage.font_id == 5, "carries the popup's font");
+    TEST_ASSERT(
+        menu.afterimage.text_x == row_x && menu.afterimage.text_y == row_y &&
+            menu.afterimage.text_w == row_w && menu.afterimage.text_h == row_h,
+        "text exactly where the popup drew it");
+    TEST_ASSERT(
+        menu.afterimage.x == menu.x && menu.afterimage.w == menu.width, "box spans the popup");
+    TEST_ASSERT(
+        menu.afterimage.y == UIMinimenu_OptionY(&menu, 1) - layout.hover_above - 1 &&
+            menu.afterimage.h == layout.hover_above + layout.hover_below + 2,
+        "box is the band plus a one-pixel border");
+
+    /* Hide is the app's next move; the afterimage is not the popup's. */
+    UIMinimenu_Hide(&menu);
+    TEST_ASSERT(!menu.visible && UIMinimenu_AfterimageActive(&menu), "outlives hide");
+
+    /* Hidden popup, live afterimage: the node still draws, and draws only the
+     * afterimage: body + four border strips + the text. */
+    host_state.minimenu_visible = 0;
+    host_state.minimenu_state = &menu;
+    TEST_ASSERT(
+        UITree_ComponentShouldEmit(tree, node, &host),
+        "node emits for the afterimage alone");
+    UITree_EmitWalk(tree, &host, &emit, -1);
+    TEST_ASSERT(emit.count == 6, "afterimage is five rects and a text");
+    TEST_ASSERT(
+        emit.cmds[0].kind == UITREE_EMIT_RECT && emit.cmds[0].color == UITREE_MINIMENU_COLOR_BODY,
+        "body first");
+    TEST_ASSERT(
+        emit.cmds[0].x == menu.afterimage.x && emit.cmds[0].w == menu.afterimage.w &&
+            emit.cmds[0].h == menu.afterimage.h,
+        "body is the box");
+    TEST_ASSERT(emit.cmds[1].color == 0 && emit.cmds[1].h == 1, "top border strip");
+    TEST_ASSERT(emit.cmds[4].color == 0 && emit.cmds[4].w == 1, "right border strip");
+    TEST_ASSERT(emit.cmds[0].trans == 0, "opaque while it lingers");
+    TEST_ASSERT(emit.cmds[5].kind == UITREE_EMIT_TEXT, "text last");
+    TEST_ASSERT(strcmp(emit.cmds[5].text, "Op one") == 0, "the chosen row's text");
+    TEST_ASSERT(emit.cmds[5].color == 0xFFFF00, "in the row's colour while it lingers");
+    TEST_ASSERT(emit.cmds[5].text_shadowed, "shadowed like a row");
+    TEST_ASSERT(emit.cmds[5].x == row_x && emit.cmds[5].y == row_y, "text where the row was");
+
+    /* Linger, then fade. */
+    UIMinimenu_AfterimageTick(&menu, UITREE_MINIMENU_AFTERIMAGE_HOLD_MS - 1);
+    TEST_ASSERT(UIMinimenu_AfterimageTrans(&menu) == 0, "still opaque at the end of the hold");
+    UIMinimenu_AfterimageTick(&menu, 1 + UITREE_MINIMENU_AFTERIMAGE_FADE_MS / 2);
+    {
+        int const trans = UIMinimenu_AfterimageTrans(&menu);
+        TEST_ASSERT(trans > 100 && trans < 155, "half faded halfway through the fade");
+        emit.count = 0;
+        UITree_EmitWalk(tree, &host, &emit, -1);
+        TEST_ASSERT(emit.count == 6, "still drawing mid-fade");
+        TEST_ASSERT(emit.cmds[0].trans == trans, "rects carry the fade");
+        TEST_ASSERT(
+            emit.cmds[5].color != 0xFFFF00 && emit.cmds[5].color != UITREE_MINIMENU_COLOR_BODY,
+            "text colour is between the row's and the body's");
+    }
+    UIMinimenu_AfterimageTick(&menu, UITREE_MINIMENU_AFTERIMAGE_FADE_MS);
+    TEST_ASSERT(!UIMinimenu_AfterimageActive(&menu), "gone after hold + fade");
+    TEST_ASSERT(
+        !UITree_ComponentShouldEmit(tree, node, &host),
+        "node stops emitting with it");
+    emit.count = 0;
+    UITree_EmitWalk(tree, &host, &emit, -1);
+    TEST_ASSERT(emit.count == 0, "nothing drawn once it is gone");
 
     UITree_EmitBufferFree(&emit);
     UITree_Free(tree);
@@ -455,6 +626,26 @@ test_minimenu_release_swallow(void)
     TEST_ASSERT(interact.swallow_left_click, "release latched");
     UIMinimenu_Hide(&interact.minimenu);
 
+    /*
+     * The state an early-frame consumer sees on the release frame, pinned.
+     *
+     * This exact pair -- menu already hidden, latch still standing -- is what
+     * anything running BEFORE UITree_InteractFrame observes, and the map
+     * editor's world click (app_map_editor_world_click) is such a consumer:
+     * it triggers on the mouse-up and must not treat this one as a world
+     * click. It reads `swallow_left_click` rather than `minimenu.visible`
+     * for precisely the reason asserted here -- visible is already 0, so a
+     * gate on it alone opens and the release lands in the world. That was a
+     * real bug: picking "Select Object" from the menu also latched the
+     * terrain underneath it.
+     */
+    TEST_ASSERT(
+        !interact.minimenu.visible,
+        "menu is already hidden when the release frame begins");
+    TEST_ASSERT(
+        interact.swallow_left_click,
+        "latch still standing when the release frame begins (pre-InteractFrame consumers)");
+
     /* Release at the same point: menu is gone, but nothing may fire. */
     LibToriRS_Input_Begin(input, 20);
     LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, row_x, row_y);
@@ -598,6 +789,41 @@ test_hovertext_compose(void)
  * without it the sidebar-tab gate cannot run and an unselected tab's
  * components win the (last-match-wins) hover, which is what shrank the stats
  * tab's per-stat tooltip hitbox to a few pixels. */
+/*
+ * The +2000 priority bias is the REFERENCE's, and must not touch the client's
+ * own synthetic action ids.
+ *
+ * Both rules are unconditional arithmetic on a bare int, so an id the client
+ * invents for a dev-tool row falls into them by accident: at 500000 it is
+ * >= 2000, so normalize handed the dispatcher 498000 and the loc editor's
+ * "Select" row — dispatched by equality against the constant — drew, closed the
+ * menu and did nothing. Anything at or above UITREE_MINIMENU_ACTION_CLIENT_BASE
+ * must round-trip through both rules unchanged.
+ */
+static void
+test_minimenu_client_actions_carry_no_bias(void)
+{
+    int const client = UITREE_MINIMENU_ACTION_CLIENT_BASE;
+
+    TEST_ASSERT(UIMinimenu_ActionNormalize(client) == client,
+                "a client-only action survives normalize");
+    TEST_ASSERT(UIMinimenu_ActionDeprioritize(client) == client,
+                "and is never given the bias in the first place");
+    TEST_ASSERT(
+        UIMinimenu_ActionNormalize(UIMinimenu_ActionDeprioritize(client)) == client,
+        "so it round-trips through both");
+
+    /* The reference band still behaves exactly as before. */
+    TEST_ASSERT(UIMinimenu_ActionDeprioritize(TEST_ACTION_OP1) == TEST_ACTION_OP1 + 2000,
+                "a normal-priority op still takes the bias");
+    TEST_ASSERT(
+        UIMinimenu_ActionNormalize(UIMinimenu_ActionDeprioritize(TEST_ACTION_OP1)) ==
+            TEST_ACTION_OP1,
+        "and normalize still removes it");
+    TEST_ASSERT(UIMinimenu_ActionDeprioritize(TEST_ACTION_EXAMINE) == TEST_ACTION_EXAMINE,
+                "an already-high id is left alone");
+}
+
 static void
 test_interact_hover_uses_host(void)
 {
@@ -614,14 +840,14 @@ test_interact_hover_uses_host(void)
 
     {
         int32_t shown = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_SIDEBAR, 400, 0, 0, 200, 200);
-        tree->components[shown].u.sidebar.tabno = 1;
+        UITree_CompSidebarMut(tree, shown)->tabno = 1;
         int32_t shown_cell = UITree_TestPushXy(tree, shown, UIELEM_RS_LAYER, 401, 0, 0, 64, 32);
-        tree->components[shown_cell].behavior.over_layer_id = 900;
+        UITree_CompSetOverLayerId(tree, shown_cell, 900);
 
         int32_t other = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_SIDEBAR, 410, 0, 0, 200, 200);
-        tree->components[other].u.sidebar.tabno = 2;
+        UITree_CompSidebarMut(tree, other)->tabno = 2;
         int32_t other_cell = UITree_TestPushXy(tree, other, UIELEM_RS_LAYER, 411, 0, 0, 64, 32);
-        tree->components[other_cell].behavior.over_layer_id = 911;
+        UITree_CompSetOverLayerId(tree, other_cell, 911);
     }
     UITree_TestResolve(tree);
     host_state.selected_tab = 1;
@@ -636,18 +862,196 @@ test_interact_hover_uses_host(void)
     UITree_Free(tree);
 }
 
+
+/* A popup with more rows than the viewport holds: the reference let the rest
+ * run off the bottom of the screen, out of reach. Ours is cut to the viewport
+ * and its rows scroll under a title bar that stays put. */
+static void
+fill_tall_menu(struct UIMinimenu* menu, int rows)
+{
+    UIMinimenu_AddOption(menu, "Cancel", TEST_ACTION_CANCEL, -1, pick_none());
+    for( int i = 1; i < rows; i++ )
+        UIMinimenu_AddOption(menu, "Take Coins", TEST_ACTION_OP1, 0, pick_none());
+}
+
+static void
+test_minimenu_scroll_geometry(void)
+{
+    struct UIMinimenuLayout layout = UIMinimenu_LayoutFromLineBox(16);
+    struct UIMinimenu menu;
+    int rows_top;
+    int rows_bottom;
+
+    UIMinimenu_Reset(&menu);
+    fill_tall_menu(&menu, 50);
+    UIMinimenu_ShowAt(&menu, layout, 120, 300, 400, 765, 503);
+    TEST_ASSERT(menu.content_height == 50 * 15 + 21, "content height is every row");
+    TEST_ASSERT(menu.height == 503, "popup cut to the viewport");
+    TEST_ASSERT(menu.y == 0, "cut popup starts at the top");
+    TEST_ASSERT(menu.scroll_y == 0, "opens scrolled to the top rows");
+    TEST_ASSERT(UIMinimenu_ScrollMax(&menu) == menu.content_height - 503, "scroll range");
+
+    UIMinimenu_RowsWindow(&menu, &rows_top, &rows_bottom);
+    TEST_ASSERT(
+        UIMinimenu_HitOption(&menu, menu.x + 10, UIMinimenu_OptionY(&menu, 49) - 2) == 49,
+        "top row reachable at scroll 0");
+    TEST_ASSERT(UIMinimenu_OptionY(&menu, 0) > rows_bottom, "Cancel below the window");
+
+    TEST_ASSERT(UIMinimenu_ScrollBy(&menu, 100000), "scrolls");
+    TEST_ASSERT(menu.scroll_y == UIMinimenu_ScrollMax(&menu), "clamped at the bottom");
+    TEST_ASSERT(!UIMinimenu_ScrollBy(&menu, 1), "no further");
+    TEST_ASSERT(
+        UIMinimenu_HitOption(&menu, menu.x + 10, UIMinimenu_OptionY(&menu, 0) - 2) == 0,
+        "Cancel reachable once scrolled");
+    TEST_ASSERT(
+        UIMinimenu_OptionY(&menu, 0) + layout.hover_below == rows_bottom,
+        "bottom row's band ends at the bottom border");
+    /* A row scrolled under the title bar is not hit through it. */
+    TEST_ASSERT(UIMinimenu_HitOption(&menu, menu.x + 10, menu.y + 4) == -1, "title is chrome");
+
+    TEST_ASSERT(UIMinimenu_RevealOption(&menu, 49), "reveal scrolls back up");
+    TEST_ASSERT(
+        UIMinimenu_OptionY(&menu, 49) - layout.hover_above >= rows_top, "revealed row in window");
+    TEST_ASSERT(!UIMinimenu_RevealOption(&menu, 49), "already visible: no move");
+
+    /* A popup that fits is unchanged and does not scroll. */
+    UIMinimenu_Hide(&menu);
+    fill_tall_menu(&menu, 3);
+    UIMinimenu_ShowAt(&menu, layout, 120, 300, 200, 765, 503);
+    TEST_ASSERT(menu.height == menu.content_height, "fitting popup keeps its height");
+    TEST_ASSERT(UIMinimenu_ScrollMax(&menu) == 0, "fitting popup has no scroll");
+    TEST_ASSERT(!UIMinimenu_ScrollBy(&menu, 30), "fitting popup does not move");
+}
+
+static void
+scroll_frame_begin(struct LibToriRS_Input* input, uint64_t t, int touch)
+{
+    LibToriRS_Input_Begin(input, t);
+    input->touch_down = touch;
+}
+
+/* The wheel on the desktop; a swipe, a tap and the long press's edge on
+ * touch. */
+static void
+test_minimenu_scroll_input(void)
+{
+    struct UIMinimenuLayout layout = UIMinimenu_LayoutFromLineBoxStyled(16, UI_MINIMENU_STYLE_TOUCH);
+    struct UITree* tree = UITree_New(8);
+    struct UITreeHost host;
+    struct TestHostState host_state;
+    struct UIInteraction interact;
+    struct LibToriRS_Input input_storage;
+    struct LibToriRS_Input* input;
+    struct UIInteractOut out;
+    struct UIMinimenu* menu = &interact.minimenu;
+    int x;
+    int rows_top;
+    int rows_bottom;
+    uint64_t t = 1000;
+
+    UITree_TestHostInit(&host, &host_state);
+    UITree_TestResolve(tree);
+    UIInteraction_Init(&interact);
+    input = LibToriRS_Input_Init(&input_storage, 0);
+
+    /* Wheel: a notch down shows rows further down, and is taken from the
+     * input so nothing under the popup scrolls with it. */
+    fill_tall_menu(menu, 40);
+    UIMinimenu_ShowAt(menu, layout, 140, 300, 250, 765, 503);
+    x = menu->x + 20;
+    scroll_frame_begin(input, t += 20, 0);
+    LibToriRS_Input_PushMouseMove(input, x, 250);
+    input->curr.mouse_wheel_y = -1;
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    TEST_ASSERT(menu->scroll_y == 3 * layout.row_stride, "wheel notch scrolls three rows");
+    TEST_ASSERT(input->curr.mouse_wheel_y == 0, "wheel consumed");
+    TEST_ASSERT(menu->visible, "wheel keeps the popup");
+
+    /* Swipe: a finger dragged up the popup moves the rows with it, 1:1 from
+     * where it landed, and presses nothing -- not on the drag, not on the
+     * release. */
+    UIMinimenu_Hide(menu);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    fill_tall_menu(menu, 40);
+    UIMinimenu_ShowAt(menu, layout, 140, 300, 250, 765, 503);
+    scroll_frame_begin(input, t += 20, 1);
+    LibToriRS_Input_PushMouseMove(input, x, 400);
+    LibToriRS_Input_PushMouseDown(input, TORIRSM_LEFT, x, 400);
+    LibToriRS_Input_PushMouseMove(input, x, 300);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    TEST_ASSERT(out.minimenu_select < 0, "swipe press selects nothing");
+    TEST_ASSERT(menu->scroll_y == 100, "rows follow the finger");
+    scroll_frame_begin(input, t += 20, 1);
+    LibToriRS_Input_PushMouseMove(input, x, 250);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    TEST_ASSERT(menu->scroll_y == 150, "and keep following it");
+    scroll_frame_begin(input, t += 20, 1);
+    LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, x, 250);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    TEST_ASSERT(out.minimenu_select < 0, "swipe release selects nothing");
+    TEST_ASSERT(menu->visible, "popup stays open after a swipe");
+
+    /* A tap (press and release together) still picks the row under it. */
+    {
+        int const row_y = UIMinimenu_OptionY(menu, 20) - 2;
+        scroll_frame_begin(input, t += 20, 1);
+        LibToriRS_Input_PushMouseMove(input, x, row_y);
+        LibToriRS_Input_PushMouseDown(input, TORIRSM_LEFT, x, row_y);
+        LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, x, row_y);
+        LibToriRS_Input_End(input);
+        UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+        TEST_ASSERT(out.minimenu_select == 20, "tap picks the scrolled row");
+    }
+
+    /* The long press that opened the popup, sliding to the bottom edge,
+     * scrolls -- but not until it has moved a row from where it started. */
+    UIMinimenu_Hide(menu);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    fill_tall_menu(menu, 40);
+    UIMinimenu_ShowAt(menu, layout, 140, 300, 495, 765, 503);
+    UIMinimenu_RowsWindow(menu, &rows_top, &rows_bottom);
+    scroll_frame_begin(input, t += 20, 1);
+    LibToriRS_Input_PushMouseMove(input, x, rows_bottom - 3);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    scroll_frame_begin(input, t += 50, 1);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    TEST_ASSERT(menu->scroll_y == 0, "a still finger on the edge does not scroll");
+    scroll_frame_begin(input, t += 50, 1);
+    LibToriRS_Input_PushMouseMove(input, x, 250);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    scroll_frame_begin(input, t += 50, 1);
+    LibToriRS_Input_PushMouseMove(input, x, rows_bottom - 3);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
+    TEST_ASSERT(menu->scroll_y > 0, "the slide to the edge scrolls");
+
+    UITree_Free(tree);
+}
+
 void
 test_minimenu(void)
 {
     printf("TEST: minimenu / cross\n");
     test_hovertext_compose();
+    test_minimenu_client_actions_carry_no_bias();
     test_minimenu_layout_math();
     test_minimenu_width_holds_the_rows();
     test_minimenu_hide_keeps_font();
     test_minimenu_clamping();
+    test_minimenu_scroll_geometry();
+    test_minimenu_scroll_input();
     test_minimenu_sort();
     test_minimenu_hit_and_hover();
     test_minimenu_emit();
+    test_minimenu_touch_layout();
+    test_minimenu_afterimage();
     test_cross_model();
     test_cross_action_policy();
     test_minimenu_release_swallow();

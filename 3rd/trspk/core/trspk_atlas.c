@@ -1,4 +1,5 @@
 #include "trspk_atlas.h"
+#include "../trspk_alloc.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -22,10 +23,17 @@ tile_fill(
     tile->y       = tile_y;
     tile->w       = tile_w;
     tile->h       = tile_h;
-    tile->u_start = (float)tile_x / (float)atlas_w;
-    tile->v_start = (float)tile_y / (float)atlas_h;
-    tile->u_end   = (float)(tile_x + tile_w) / (float)atlas_w;
-    tile->v_end   = (float)(tile_y + tile_h) / (float)atlas_h;
+    /* One reciprocal per axis instead of two divides. The four DIVSS this
+     * replaces do not pipeline on the Pentium 4 target, and the pair of
+     * edges on each axis share a divisor. */
+    {
+        const float inv_w = 1.0f / (float)atlas_w;
+        const float inv_h = 1.0f / (float)atlas_h;
+        tile->u_start = (float)tile_x * inv_w;
+        tile->v_start = (float)tile_y * inv_h;
+        tile->u_end   = (float)(tile_x + tile_w) * inv_w;
+        tile->v_end   = (float)(tile_y + tile_h) * inv_h;
+    }
 }
 
 static void
@@ -57,7 +65,8 @@ rect_is_valid(
     uint32_t                  w,
     uint32_t                  h)
 {
-    if( !atlas || !trspk_atlas_is_initialized(atlas) || !atlas->pixels || !w || !h )
+    assert(atlas);
+    if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels || !w || !h )
     {
         return false;
     }
@@ -65,6 +74,29 @@ rect_is_valid(
     /* Subtraction avoids overflow in x + w and y + h validation. */
     return x < atlas->width && y < atlas->height &&
            w <= atlas->width - x && h <= atlas->height - y;
+}
+
+/* `into` grown to hold `rect` (an empty one is none). */
+static void
+rect_merge(
+    struct TRSPK_AtlasDirtyRect* into,
+    struct TRSPK_AtlasDirtyRect rect)
+{
+    uint32_t const right = into->x + into->w;
+    uint32_t const bottom = into->y + into->h;
+    uint32_t const rect_right = rect.x + rect.w;
+    uint32_t const rect_bottom = rect.y + rect.h;
+    if( into->w == 0u )
+    {
+        *into = rect;
+        return;
+    }
+    if( rect.x < into->x )
+        into->x = rect.x;
+    if( rect.y < into->y )
+        into->y = rect.y;
+    into->w = (rect_right > right ? rect_right : right) - into->x;
+    into->h = (rect_bottom > bottom ? rect_bottom : bottom) - into->y;
 }
 
 bool
@@ -80,30 +112,23 @@ trspk_atlas_mark_dirty_rect(
         return false;
     }
 
-    if( !trspk_atlas_is_dirty(atlas) )
     {
-        atlas->dirty_rect.x = x;
-        atlas->dirty_rect.y = y;
-        atlas->dirty_rect.w = w;
-        atlas->dirty_rect.h = h;
-        trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
-        return true;
+        struct TRSPK_AtlasDirtyRect const rect = { x, y, w, h };
+        rect_merge(&atlas->dirty_rect, rect);
+        rect_merge(&atlas->written_rect, rect);
     }
-
-    uint32_t old_right  = atlas->dirty_rect.x + atlas->dirty_rect.w;
-    uint32_t old_bottom = atlas->dirty_rect.y + atlas->dirty_rect.h;
-    uint32_t right      = x + w;
-    uint32_t bottom     = y + h;
-    uint32_t merged_x   = x < atlas->dirty_rect.x ? x : atlas->dirty_rect.x;
-    uint32_t merged_y   = y < atlas->dirty_rect.y ? y : atlas->dirty_rect.y;
-    uint32_t merged_r   = right > old_right ? right : old_right;
-    uint32_t merged_b   = bottom > old_bottom ? bottom : old_bottom;
-
-    atlas->dirty_rect.x = merged_x;
-    atlas->dirty_rect.y = merged_y;
-    atlas->dirty_rect.w = merged_r - merged_x;
-    atlas->dirty_rect.h = merged_b - merged_y;
+    trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
     return true;
+}
+
+void
+trspk_atlas_texture_lost(struct TRSPK_Atlas* atlas)
+{
+    assert(atlas);
+    if( !atlas->pixels || atlas->written_rect.w == 0u )
+        return;
+    atlas->dirty_rect = atlas->written_rect;
+    trspk_flags_set(&atlas->flags, TRSPK_ATLAS_FLAG_DIRTY);
 }
 
 bool
@@ -111,7 +136,8 @@ trspk_atlas_get_dirty_rect(
     const struct TRSPK_Atlas*    atlas,
     struct TRSPK_AtlasDirtyRect* rect_out)
 {
-    if( !atlas || !trspk_atlas_is_dirty(atlas) )
+    assert(atlas);
+    if( !trspk_atlas_is_dirty(atlas) )
     {
         return false;
     }
@@ -132,10 +158,13 @@ trspk_atlas_update_rect(
     uint32_t            src_w,
     uint32_t            src_h)
 {
-    if( !src_pixels || !rect_is_valid(atlas, dst_x, dst_y, src_w, src_h) )
+    assert(atlas);
+    assert(atlas->pixels);
+    if( !rect_is_valid(atlas, dst_x, dst_y, src_w, src_h) )
     {
         return false;
     }
+    assert(src_pixels);
     if( atlas->channels > UINT32_MAX / src_w ||
         src_stride < src_w * atlas->channels )
     {
@@ -156,6 +185,8 @@ trspk_atlas_clear_rect(
     uint32_t            w,
     uint32_t            h)
 {
+    assert(atlas);
+    assert(atlas->pixels);
     if( !rect_is_valid(atlas, x, y, w, h) )
     {
         return false;
@@ -174,7 +205,8 @@ trspk_atlas_clear_rect(
 void
 trspk_atlas_clear(struct TRSPK_Atlas* atlas)
 {
-    if( !atlas || !trspk_atlas_is_initialized(atlas) || !atlas->pixels )
+    assert(atlas);
+    if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels )
     {
         return;
     }
@@ -214,7 +246,7 @@ trspk_atlas_init_grid(
     }
 
     uint32_t stride = atlas_w * channels;
-    uint8_t* pixels = (uint8_t*)calloc(1, (size_t)stride * atlas_h);
+    uint8_t* pixels = (uint8_t*)TRSPK_CALLOC(1, (size_t)stride * atlas_h);
     if( !pixels )
     {
         return false;
@@ -235,6 +267,7 @@ trspk_atlas_init_grid(
     atlas->free_rects_count = 0;
     atlas->free_rects_cap   = 0;
     trspk_atlas_clear_dirty(atlas);
+    memset(&atlas->written_rect, 0, sizeof(atlas->written_rect));
     trspk_atlas_set_initialized(atlas);
     return true;
 }
@@ -381,7 +414,7 @@ trspk_atlas_init_binpack(
         return false;
     }
 
-    struct TRSPK_AtlasFreeRect* free_rects = (struct TRSPK_AtlasFreeRect*)malloc(
+    struct TRSPK_AtlasFreeRect* free_rects = (struct TRSPK_AtlasFreeRect*)TRSPK_MALLOC(
         TRSPK_ATLAS_BINPACK_INIT_CAP * sizeof(*free_rects));
     if( !free_rects )
     {
@@ -389,10 +422,10 @@ trspk_atlas_init_binpack(
     }
 
     uint32_t stride = atlas_w * channels;
-    uint8_t* pixels = (uint8_t*)calloc(1, (size_t)stride * atlas_h);
+    uint8_t* pixels = (uint8_t*)TRSPK_CALLOC(1, (size_t)stride * atlas_h);
     if( !pixels )
     {
-        free(free_rects);
+        TRSPK_FREE(free_rects);
         return false;
     }
 
@@ -416,6 +449,7 @@ trspk_atlas_init_binpack(
     atlas->free_rects_count = 1;
     atlas->free_rects_cap   = TRSPK_ATLAS_BINPACK_INIT_CAP;
     trspk_atlas_clear_dirty(atlas);
+    memset(&atlas->written_rect, 0, sizeof(atlas->written_rect));
     trspk_atlas_set_initialized(atlas);
     return true;
 }
@@ -428,7 +462,7 @@ static bool
 binpack_grow(struct TRSPK_Atlas* atlas)
 {
     uint32_t                    new_cap    = atlas->free_rects_cap * 2u;
-    struct TRSPK_AtlasFreeRect* new_rects  = (struct TRSPK_AtlasFreeRect*)realloc(
+    struct TRSPK_AtlasFreeRect* new_rects  = (struct TRSPK_AtlasFreeRect*)TRSPK_REALLOC(
         atlas->free_rects, new_cap * sizeof(*new_rects));
     if( !new_rects )
     {
@@ -573,9 +607,34 @@ trspk_atlas_binpack_insert(
     return true;
 }
 
+void
+trspk_atlas_binpack_reset(struct TRSPK_Atlas* atlas)
+{
+    assert(atlas);
+    assert(trspk_atlas_is_initialized(atlas));
+    assert(atlas->mode == TRSPK_ATLAS_MODE_BINPACK);
+    assert(atlas->free_rects);
+    assert(atlas->free_rects_cap >= 1u);
+    atlas->free_rects[0].x = 0;
+    atlas->free_rects[0].y = 0;
+    atlas->free_rects[0].w = atlas->width;
+    atlas->free_rects[0].h = atlas->height;
+    atlas->free_rects_count = 1;
+}
+
 /* ------------------------------------------------------------------ */
 /* Lifetime — free                                                     */
 /* ------------------------------------------------------------------ */
+
+void
+trspk_atlas_release_pixels(struct TRSPK_Atlas* atlas)
+{
+    assert(atlas);
+    assert(trspk_atlas_is_initialized(atlas));
+    TRSPK_FREE(atlas->pixels);
+    atlas->pixels = NULL;
+    trspk_atlas_clear_dirty(atlas);
+}
 
 void
 trspk_atlas_free(struct TRSPK_Atlas* atlas)
@@ -584,8 +643,8 @@ trspk_atlas_free(struct TRSPK_Atlas* atlas)
     {
         return;
     }
-    free(atlas->pixels);
-    free(atlas->free_rects);
+    TRSPK_FREE(atlas->pixels);
+    TRSPK_FREE(atlas->free_rects);
     atlas->pixels           = NULL;
     atlas->free_rects       = NULL;
     atlas->free_rects_count = 0;

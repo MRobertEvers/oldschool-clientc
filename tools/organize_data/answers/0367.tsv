@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+mapelement	332	mapelement_332	areas/area_quidamortem	quidamortem.mapelement	medium	named Mount Quidamortem label
+mapelement	333	mapelement_333	minigames/minigame_chasm_of_fire	chasm_of_fire.mapelement	medium	label Chasm of Fire
+mapelement	334	mapelement_334	stay	-	high	no placement; label only
+mapelement	335	mapelement_335	stay	-	high	no placement; label only
+mapelement	336	mapelement_336	stay	-	high	no placement; label only
+mapelement	337	mapelement_337	stay	-	high	no placement; label only
+mapelement	338	mapelement_338	stay	-	high	no placement; label only
+mapelement	339	mapelement_339	stay	-	high	no placement; label only
+mapelement	340	mapelement_340	stay	-	high	no placement; label only
+mapelement	341	mapelement_341	stay	-	high	no placement; label only
+mapelement	342	mapelement_342	stay	-	high	no placement; label only
+mapelement	343	mapelement_343	stay	-	high	no placement; label only
+mapelement	344	mapelement_344	stay	-	high	no placement; label only
+mapelement	345	mapelement_345	minigames/minigame_rat_pits	rat_pits.mapelement	medium	label Rat Pits
+mapelement	346	mapelement_346	stay	-	high	no placement; label only
+mapelement	347	mapelement_347	stay	-	high	no placement; label only
+mapelement	348	mapelement_348	stay	-	high	no placement; label only
+mapelement	349	mapelement_349	stay	-	high	no placement; label only
+mapelement	350	mapelement_350	stay	-	high	no placement; label only
+mapelement	351	mapelement_351	stay	-	high	no placement; label only
+mapelement	352	mapelement_352	stay	-	high	no placement; label only
+mapelement	353	mapelement_353	stay	-	high	no placement; label only
+mapelement	354	mapelement_354	stay	-	high	no placement; label only
+mapelement	355	mapelement_355	stay	-	high	no placement; label only
+mapelement	356	mapelement_356	stay	-	high	no placement; label only
+mapelement	357	mapelement_357	stay	-	high	no placement; label only
+mapelement	358	mapelement_358	stay	-	high	no placement; label only
+mapelement	359	mapelement_359	stay	-	high	no placement; label only
+mapelement	360	mapelement_360	stay	-	high	no placement; label only
+mapelement	361	mapelement_361	stay	-	high	no placement; label only
+mapelement	362	mapelement_362	stay	-	high	no placement; label only
+mapelement	363	mapelement_363	stay	-	high	no placement; label only
+mapelement	364	mapelement_364	stay	-	high	no placement; label only
+mapelement	365	mapelement_365	stay	-	high	no placement; label only
+mapelement	366	mapelement_366	stay	-	high	no placement; label only
+mapelement	367	mapelement_367	stay	-	high	no placement; label only
+mapelement	368	mapelement_368	stay	-	high	no placement; label only
+mapelement	369	mapelement_369	stay	-	high	no placement; label only
+mapelement	370	mapelement_370	stay	-	high	no placement; label only
+mapelement	371	mapelement_371	stay	-	high	no placement; label only
+mapelement	372	mapelement_372	stay	-	high	no placement; label only
+mapelement	373	mapelement_373	stay	-	high	no placement; label only
+mapelement	374	mapelement_374	stay	-	high	no placement; label only
+mapelement	375	mapelement_375	stay	-	high	no placement; label only
+mapelement	376	mapelement_376	stay	-	high	no placement; label only
+mapelement	377	mapelement_377	stay	-	high	no placement; label only
+mapelement	378	mapelement_378	stay	-	high	no placement; label only
+mapelement	379	mapelement_379	stay	-	high	no placement; label only
+mapelement	380	mapelement_380	stay	-	high	no placement; label only
+mapelement	381	mapelement_381	stay	-	high	no placement; label only
+mapelement	382	mapelement_382	stay	-	high	no placement; label only
+mapelement	383	mapelement_383	stay	-	high	no placement; label only
+mapelement	384	mapelement_384	areas/area_godwars	godwars.mapelement	medium	god wars faction base label
+mapelement	385	mapelement_385	areas/area_godwars	godwars.mapelement	medium	god wars faction base label
+mapelement	386	mapelement_386	areas/area_godwars	godwars.mapelement	medium	god wars faction base label
+mapelement	387	mapelement_387	areas/area_godwars	godwars.mapelement	medium	god wars faction base label
+mapelement	388	mapelement_388	stay	-	high	no placement; label only
+mapelement	389	mapelement_389	stay	-	high	no placement; label only
+mapelement	390	mapelement_390	stay	-	high	no placement; label only
+mapelement	391	mapelement_391	stay	-	high	no placement; label only
+mapelement	392	mapelement_392	stay	-	high	no placement; label only
+mapelement	393	mapelement_393	stay	-	high	no placement; label only
+mapelement	394	mapelement_394	stay	-	high	no placement; label only
+mapelement	395	mapelement_395	stay	-	high	no placement; label only
+mapelement	396	mapelement_396	stay	-	high	no placement; label only
+mapelement	397	mapelement_397	stay	-	high	no placement; label only
+mapelement	398	mapelement_398	stay	-	high	no placement; label only
+mapelement	399	mapelement_399	stay	-	high	no placement; label only
+mapelement	400	mapelement_400	quests/quest_dragon	dragon.mapelement	medium	Elvarg Dragon Slayer boss
+mapelement	401	mapelement_401	stay	-	high	no placement; label only
+mapelement	402	mapelement_402	stay	-	high	no placement; label only
+mapelement	403	mapelement_403	stay	-	high	no placement; label only
+mapelement	404	mapelement_404	stay	-	high	no placement; label only
+mapelement	405	mapelement_405	stay	-	high	no placement; label only
+mapelement	406	mapelement_406	stay	-	high	no placement; label only
+mapelement	407	mapelement_407	stay	-	high	no placement; label only
+mapelement	408	mapelement_408	quests/quest_betweenarock	betweenarock.mapelement	medium	Dondakan's rock Between a Rock
+mapelement	409	mapelement_409	stay	-	high	no placement; label only
+mapelement	410	mapelement_410	minigames/minigame_blastfurnace	blastfurnace.mapelement	medium	label Blast Furnace
+mapelement	411	mapelement_411	stay	-	high	no placement; label only
+mapelement	412	mapelement_412	stay	-	high	no placement; label only
+mapelement	413	mapelement_413	stay	-	high	no placement; label only
+mapelement	414	mapelement_414	stay	-	high	no placement; label only
+mapelement	415	mapelement_415	stay	-	high	no placement; label only
+mapelement	416	mapelement_416	stay	-	high	no placement; label only
+mapelement	417	mapelement_417	areas/area_miscellania	miscellania.mapelement	medium	label Miscellania
+mapelement	418	mapelement_418	stay	-	high	no placement; label only
+mapelement	419	mapelement_419	stay	-	high	no placement; label only
+mapelement	420	mapelement_420	stay	-	high	no placement; label only
+mapelement	421	mapelement_421	stay	-	high	no placement; label only
+mapelement	422	mapelement_422	stay	-	high	no placement; label only
+mapelement	423	mapelement_423	quests/quest_championschallenge	championschallenge.mapelement	medium	label Champions Challenge
+mapelement	424	mapelement_424	stay	-	high	no placement; label only
+mapelement	425	mapelement_425	stay	-	high	no placement; label only
+mapelement	426	mapelement_426	stay	-	high	no placement; label only
+mapelement	427	mapelement_427	stay	-	high	no placement; label only
+mapelement	428	mapelement_428	stay	-	high	no placement; label only
+mapelement	429	mapelement_429	minigames/game_tearsofguthix	tearsofguthix.mapelement	medium	label Tears of Guthix
+mapelement	430	mapelement_430	areas/lumbridge	lumbridge.mapelement	medium	label Lumbridge Castle cellar
+mapelement	431	mapelement_431	stay	-	high	no placement; label only
+mapelement	432	mapelement_432	stay	-	high	no placement; label only
+mapelement	433	mapelement_433	quests/quest_crest	crest.mapelement	medium	Chronozon Family Crest boss
+mapelement	434	mapelement_434	stay	-	high	no placement; label only
+mapelement	435	mapelement_435	stay	-	high	no placement; label only
+mapelement	436	mapelement_436	stay	-	high	no placement; label only
+mapelement	437	mapelement_437	stay	-	high	no placement; label only
+mapelement	438	mapelement_438	stay	-	high	no placement; label only
+mapelement	439	mapelement_439	stay	-	high	no placement; label only
+mapelement	440	mapelement_440	stay	-	high	no placement; label only
+mapelement	441	mapelement_441	stay	-	high	no placement; label only
+mapelement	442	mapelement_442	stay	-	high	no placement; label only
+mapelement	443	mapelement_443	stay	-	high	no placement; label only
+mapelement	444	mapelement_444	stay	-	high	no placement; label only
+mapelement	445	mapelement_445	minigames/minigame_motherlode	motherlode.mapelement	medium	label Motherlode Mine
+mapelement	446	mapelement_446	stay	-	high	no placement; label only
+mapelement	447	mapelement_447	stay	-	high	no placement; label only
+mapelement	448	mapelement_448	stay	-	high	no placement; label only
+mapelement	449	mapelement_449	stay	-	high	no placement; label only
+mapelement	450	mapelement_450	stay	-	high	no placement; label only
+mapelement	451	mapelement_451	stay	-	high	no placement; label only
+mapelement	452	mapelement_452	stay	-	high	no placement; label only
+mapelement	453	mapelement_453	stay	-	high	no placement; label only
+mapelement	454	mapelement_454	stay	-	high	no placement; label only
+mapelement	455	mapelement_455	stay	-	high	no placement; label only
+mapelement	456	mapelement_456	stay	-	high	no placement; label only
+mapelement	457	mapelement_457	stay	-	high	no placement; label only
+mapelement	458	mapelement_458	stay	-	high	no placement; label only
+mapelement	459	mapelement_459	stay	-	high	no placement; label only
+mapelement	460	mapelement_460	stay	-	high	no placement; label only
+mapelement	461	mapelement_461	stay	-	high	no placement; label only
+mapelement	462	mapelement_462	stay	-	high	no placement; label only
+mapelement	463	mapelement_463	stay	-	high	no placement; label only
+mapelement	464	mapelement_464	stay	-	high	no placement; label only
+mapelement	465	mapelement_465	stay	-	high	no placement; label only
+mapelement	466	mapelement_466	stay	-	high	no placement; label only
+mapelement	467	mapelement_467	stay	-	high	no placement; label only
+mapelement	468	mapelement_468	quests/quest_blackknight	blackknight.mapelement	medium	Black Knights base label
+mapelement	469	mapelement_469	stay	-	high	no placement; label only
+mapelement	470	mapelement_470	stay	-	high	no placement; label only
+mapelement	471	mapelement_471	stay	-	high	no placement; label only
+mapelement	472	mapelement_472	stay	-	high	no placement; label only
+mapelement	473	mapelement_473	quests/quest_zanaris	zanaris.mapelement	medium	Dramen tree Lost City
+mapelement	474	mapelement_474	stay	-	high	no placement; label only
+mapelement	475	mapelement_475	stay	-	high	no placement; label only
+mapelement	476	mapelement_476	stay	-	high	no placement; label only
+mapelement	477	mapelement_477	stay	-	high	no placement; label only
+mapelement	478	mapelement_478	stay	-	high	no placement; label only
+mapelement	479	mapelement_479	stay	-	high	no placement; label only
+mapelement	480	mapelement_480	stay	-	high	no placement; label only
+mapelement	481	mapelement_481	stay	-	high	no placement; label only
+mapelement	482	mapelement_482	stay	-	high	no placement; label only
+mapelement	483	mapelement_483	stay	-	high	no placement; label only
+mapelement	484	mapelement_484	minigames/minigame_cerberus	cerberus.mapelement	low	Key Master label
+mapelement	485	mapelement_485	stay	-	high	no placement; label only
+mapelement	486	mapelement_486	stay	-	high	no placement; label only
+mapelement	487	mapelement_487	stay	-	high	no placement; label only
+mapelement	488	mapelement_488	stay	-	high	no placement; label only
+mapelement	489	mapelement_489	stay	-	high	no placement; label only
+mapelement	490	mapelement_490	stay	-	high	no placement; label only
+mapelement	491	mapelement_491	stay	-	high	no placement; label only
+mapelement	492	mapelement_492	stay	-	high	no placement; label only
+mapelement	493	mapelement_493	stay	-	high	no placement; label only
+mapelement	494	mapelement_494	minigames/minigame_fightcave	fightcave.mapelement	medium	label Fight Cave
+mapelement	495	mapelement_495	stay	-	high	no placement; label only
+mapelement	496	mapelement_496	stay	-	high	no placement; label only
+mapelement	497	mapelement_497	stay	-	high	no placement; label only
+mapelement	498	mapelement_498	stay	-	high	no placement; label only
+mapelement	499	mapelement_499	stay	-	high	no placement; label only
+mapelement	500	mapelement_500	stay	-	high	no placement; label only
+mapelement	501	mapelement_501	stay	-	high	no placement; label only
+mapelement	502	mapelement_502	stay	-	high	no placement; label only
+mapelement	503	mapelement_503	stay	-	high	no placement; label only
+mapelement	504	mapelement_504	stay	-	high	no placement; label only
+mapelement	505	mapelement_505	stay	-	high	no placement; label only
+mapelement	506	mapelement_506	stay	-	high	no placement; label only
+mapelement	507	mapelement_507	minigames/minigame_dagannothkings	dagannothkings.mapelement	medium	label Dagannoth Kings
+mapelement	508	mapelement_508	stay	-	high	no placement; label only
+mapelement	509	mapelement_509	stay	-	high	no placement; label only
+mapelement	510	mapelement_510	areas/area_mage_arena	mage_arena.mapelement	medium	label Mage Arena bank
+mapelement	511	mapelement_511	stay	-	high	no placement; label only
+mapelement	512	mapelement_512	bosses/boss_corp	corp.mapelement	medium	label Corporeal Beast
+mapelement	513	mapelement_513	stay	-	high	no placement; label only
+mapelement	514	mapelement_514	stay	-	high	no placement; label only
+mapelement	515	mapelement_515	minigames/minigame_thermy	thermy.mapelement	medium	label Thermonuclear Smoke Devil
+mapelement	516	mapelement_516	stay	-	high	no placement; label only
+mapelement	517	mapelement_517	stay	-	high	no placement; label only
+mapelement	518	mapelement_518	stay	-	high	no placement; label only
+mapelement	519	mapelement_519	stay	-	high	no placement; label only
+mapelement	520	mapelement_520	minigames/minigame_puropuro	puropuro.mapelement	medium	label Puro-puro
+mapelement	521	mapelement_521	stay	-	high	no placement; label only
+mapelement	522	mapelement_522	stay	-	high	no placement; label only
+mapelement	523	mapelement_523	stay	-	high	no placement; label only
+mapelement	524	mapelement_524	stay	-	high	no placement; label only
+mapelement	525	mapelement_525	stay	-	high	no placement; label only
+mapelement	526	mapelement_526	stay	-	high	no placement; label only
+mapelement	527	mapelement_527	stay	-	high	no placement; label only
+mapelement	528	mapelement_528	stay	-	high	no placement; label only
+mapelement	529	mapelement_529	stay	-	high	no placement; label only
+mapelement	530	mapelement_530	stay	-	high	no placement; label only
+mapelement	531	mapelement_531	stay	-	high	no placement; label only
+mapelement	532	mapelement_532	stay	-	high	no placement; label only
+mapelement	533	mapelement_533	stay	-	high	no placement; label only
+mapelement	534	mapelement_534	areas/area_mor_ul_rek	mor_ul_rek.mapelement	medium	label Mor Ul Rek
+mapelement	535	mapelement_535	minigames/minigame_inferno	inferno.mapelement	medium	label The Inferno
+mapelement	536	mapelement_536	stay	-	high	no placement; label only
+mapelement	537	mapelement_537	stay	-	high	no placement; label only
+mapelement	538	mapelement_538	stay	-	high	no placement; label only
+mapelement	539	mapelement_539	stay	-	high	no placement; label only
+mapelement	540	mapelement_540	minigames/minigame_volcanic_mine	volcanic_mine.mapelement	medium	label Volcano Mine
+mapelement	541	mapelement_541	stay	-	high	no placement; label only
+mapelement	542	mapelement_542	stay	-	high	no placement; label only
+mapelement	543	mapelement_543	stay	-	high	no placement; label only
+mapelement	544	mapelement_544	areas/area_fossil_island	fossil_island.mapelement	medium	label Fossil Island
+mapelement	545	mapelement_545	stay	-	high	no placement; label only
+mapelement	546	mapelement_546	stay	-	high	no placement; label only
+mapelement	547	mapelement_547	stay	-	high	no placement; label only
+mapelement	548	mapelement_548	stay	-	high	no placement; label only
+mapelement	549	mapelement_549	stay	-	high	no placement; label only
+mapelement	550	mapelement_550	stay	-	high	no placement; label only
+mapelement	551	mapelement_551	stay	-	high	no placement; label only
+mapelement	552	mapelement_552	stay	-	high	no placement; label only
+mapelement	553	mapelement_553	stay	-	high	no placement; label only
+mapelement	554	mapelement_554	stay	-	high	no placement; label only
+mapelement	555	mapelement_555	stay	-	high	no placement; label only
+mapelement	556	mapelement_556	stay	-	high	no placement; label only
+mapelement	557	mapelement_557	stay	-	high	no placement; label only
+mapelement	558	mapelement_558	areas/area_myths_guild	myths_guild.mapelement	medium	label Myths Guild
+mapelement	559	mapelement_559	areas/area_corsair_cove	corsair_cove.mapelement	medium	label Corsair Cove
+mapelement	560	mapelement_560	stay	-	high	no placement; label only
+mapelement	561	mapelement_561	stay	-	high	no placement; label only
+mapelement	562	mapelement_562	stay	-	high	no placement; label only
+mapelement	563	mapelement_563	stay	-	high	no placement; label only
+mapelement	564	mapelement_564	stay	-	high	no placement; label only
+mapelement	565	mapelement_565	stay	-	high	no placement; label only
+mapelement	566	mapelement_566	stay	-	high	no placement; label only
+mapelement	567	mapelement_567	minigames/minigame_lithkren	lithkren.mapelement	medium	label Lithkren
+mapelement	568	mapelement_568	stay	-	high	no placement; label only
+mapelement	569	mapelement_569	stay	-	high	no placement; label only
+mapelement	570	mapelement_570	stay	-	high	no placement; label only
+mapelement	571	mapelement_571	areas/area_kebos	kebos.mapelement	medium	label Kebos Lowlands
+mapelement	572	mapelement_572	areas/area_paterdomus	paterdomus.mapelement	medium	label Paterdomus Temple
+mapelement	573	mapelement_573	areas/area_darkmeyer	darkmeyer.mapelement	medium	label Darkmeyer
+mapelement	574	mapelement_574	areas/area_slepe	slepe.mapelement	medium	label Slepe
+mapelement	575	mapelement_575	stay	-	high	no placement; label only
+mapelement	576	mapelement_576	stay	-	medium	quest folder missing: ['quest_shellofafriend']
+mapelement	577	mapelement_577	quests/quest_birdsandthewasps	birdsandthewasps.mapelement	high	dbrow quest map link
+mapelement	578	mapelement_578	stay	-	medium	quest folder missing: ['quest_newleaf']
+mapelement	579	mapelement_579	quests/quest_ragandboneman	ragandboneman.mapelement	high	dbrow quest map link
+mapelement	580	mapelement_580	stay	-	high	no placement; label only
+mapelement	581	mapelement_581	quests/quest_graveyard	graveyard.mapelement	high	dbrow quest map link

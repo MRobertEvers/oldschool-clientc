@@ -119,6 +119,8 @@ static void
 csv_ints(FILE* f, int* first, const int* v, int count)
 {
     csv_sep(f, first);
+    if( count <= 0 )
+        return;
     assert(v);
     for( int i = 0; i < count; i++ )
         fprintf(f, i ? " %d" : "%d", v[i]);
@@ -130,6 +132,8 @@ static void
 csv_head_icons(FILE* f, int* first, const int* archives, const short* sprites, int count)
 {
     csv_sep(f, first);
+    if( count <= 0 )
+        return;
     assert(archives);
     assert(sprites);
     for( int i = 0; i < count; i++ )
@@ -141,6 +145,8 @@ static void
 csv_pairs(FILE* f, int* first, const int* from, const int* to, int count)
 {
     csv_sep(f, first);
+    if( count <= 0 )
+        return;
     assert(from);
     assert(to);
     for( int i = 0; i < count; i++ )
@@ -276,6 +282,17 @@ resolve_profile(
     if( !RSCache_ProfileIsIdentified(out) )
     {
         fprintf(stderr, "Resolved profile identity is unset\n");
+        return 0;
+    }
+    if( !out->rev )
+    {
+        fprintf(stderr,
+                "No revision table for game=%s epoch=%s revision=%s (quirks %s): this "
+                "library cannot decode that cache\n",
+                game_name,
+                epoch_name,
+                revision_text,
+                quirks_list ? quirks_list : "none");
         return 0;
     }
     return 1;
@@ -471,7 +488,7 @@ npc_row(
     int c = 1;
 
     csv_int(f, &c, id);
-    csv_str(f, &c, n->name);
+    csv_str(f, &c, n->name ? n->name : "");
     csv_int(f, &c, n->combat_level);
     csv_int(f, &c, n->size);
     csv_int(f, &c, n->footprint_size);
@@ -500,7 +517,7 @@ npc_row(
     csv_ints(f, &c, n->configs, n->configs_count);
 
     for( int i = 0; i < 5; i++ )
-        csv_str(f, &c, n->actions[i]);
+        csv_str(f, &c, n->actions[i] ? n->actions[i] : "");
 
     csv_ints(f, &c, n->models, n->models_count);
     csv_ints(f, &c, n->chathead_models, n->chathead_models_count);
@@ -556,7 +573,6 @@ npc_decode_tracked(
     struct RSCache_Dat2ConfigNpc* out,
     int* out_stop_opcode)
 {
-    int flags = RSCache_Dat2ConfigNpcFlags(profile);
     struct RSCache_Buffer buffer;
 
     /* The library's own entry point callocs before Init, so Init does not zero
@@ -579,14 +595,14 @@ npc_decode_tracked(
             *out_stop_opcode = -1;
             break;
         }
-        if( !RSCache_Dat2ConfigNpcDecodeOp(out, opcode, &buffer, (unsigned)flags) )
+        if( !RSCache_Dat2ConfigNpcDecodeOp(out, opcode, &buffer, profile) )
         {
             *out_stop_opcode = opcode;
             break;
         }
     }
 
-    RSCache_Dat2ConfigNpcFinish(out, (unsigned)flags);
+    RSCache_Dat2ConfigNpcFinish(out, profile);
 }
 
 static int
@@ -626,10 +642,7 @@ walk_npcs(
             continue;
         }
 
-        /* The group's own revision selects the codec variant for records inside
-         * it — a cache can hold groups written at different times. */
         struct RSCache local = *profile;
-        RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -652,7 +665,8 @@ walk_npcs(
             npc_decode_tracked(&local, files->files[i], files->file_sizes[i], &npc, &stop_opcode);
 
             npc_row(out, id, &npc, files->file_sizes[i], stop_opcode);
-            raw_write(raw, id, files->files[i], files->file_sizes[i]);
+            if( raw )
+                raw_write(raw, id, files->files[i], files->file_sizes[i]);
 
             stats->records++;
             if( stop_opcode == -1 && npc._consumed == files->file_sizes[i] )
@@ -700,8 +714,8 @@ obj_row(
     int c = 1;
 
     csv_int(f, &c, id);
-    csv_str(f, &c, o->name);
-    csv_str(f, &c, o->examine);
+    csv_str(f, &c, o->name ? o->name : "");
+    csv_str(f, &c, o->examine ? o->examine : "");
     csv_int(f, &c, o->cost);
     csv_bool(f, &c, o->is_members);
     csv_bool(f, &c, o->tradeable);
@@ -754,9 +768,9 @@ obj_row(
     csv_pairs(f, &c, o->retextures_from, o->retextures_to, o->retexture_count);
 
     for( int i = 0; i < 5; i++ )
-        csv_str(f, &c, o->actions[i]);
+        csv_str(f, &c, o->actions[i] ? o->actions[i] : "");
     for( int i = 0; i < 5; i++ )
-        csv_str(f, &c, o->if_actions[i]);
+        csv_str(f, &c, o->if_actions[i] ? o->if_actions[i] : "");
 
     csv_ints(f, &c, o->count_obj, 10);
     csv_ints(f, &c, o->count_co, 10);
@@ -779,7 +793,6 @@ obj_decode_tracked(
     int* out_consumed,
     int* out_stop_opcode)
 {
-    int flags = RSCache_Dat2ConfigObjFlags(profile);
     struct RSCache_Buffer buffer;
 
     memset(out, 0, sizeof(*out));
@@ -803,7 +816,7 @@ obj_decode_tracked(
             *out_stop_opcode = -1;
             break;
         }
-        if( !RSCache_Dat2ConfigObjDecodeOp(out, opcode, &buffer, (unsigned)flags) )
+        if( !RSCache_Dat2ConfigObjDecodeOp(out, opcode, &buffer, profile) )
         {
             /* Back up over the opcode byte: nothing after it was consumed. */
             *out_consumed = (int)buffer.position - 1;
@@ -851,7 +864,6 @@ walk_objs(
         }
 
         struct RSCache local = *profile;
-        RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_OBJ, archive->revision);
 
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -876,7 +888,8 @@ walk_objs(
                 &local, files->files[i], files->file_sizes[i], &obj, &consumed, &stop_opcode);
 
             obj_row(out, id, &obj, files->file_sizes[i], consumed, stop_opcode);
-            raw_write(raw, id, files->files[i], files->file_sizes[i]);
+            if( raw )
+                raw_write(raw, id, files->files[i], files->file_sizes[i]);
 
             stats->records++;
             if( stop_opcode == -1 && consumed == files->file_sizes[i] )
@@ -1007,6 +1020,19 @@ main(int argc, char** argv)
             rev_name, game_name, epoch_name, revision_text, quirks_list, &profile) )
         return 1;
 
+    /* The walks read npc and obj records out of a dat2 config table. A dat1
+     * cache keeps them in the config jagfile under a different layout, and the
+     * dat2 decoders assert on a profile that has none -- refuse here, by name,
+     * before anything is opened. */
+    if( RSCache_IsDat1(&profile) )
+    {
+        fprintf(
+            stderr,
+            "dump_stats: %s is a dat1 profile; this tool reads dat2 caches only\n",
+            rev_name ? rev_name : "the stated identity");
+        return 1;
+    }
+
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1031,7 +1057,7 @@ main(int argc, char** argv)
         else
         {
             struct RawSink raw = { 0 };
-            if( !raw_open(&raw, raw_dir, "npc") )
+            if( raw_dir && !raw_open(&raw, raw_dir, "npc") )
                 rc = 1;
 
             struct WalkStats s = { 0 };
@@ -1057,7 +1083,7 @@ main(int argc, char** argv)
         else
         {
             struct RawSink raw = { 0 };
-            if( !raw_open(&raw, raw_dir, "obj") )
+            if( raw_dir && !raw_open(&raw, raw_dir, "obj") )
                 rc = 1;
 
             struct WalkStats s = { 0 };

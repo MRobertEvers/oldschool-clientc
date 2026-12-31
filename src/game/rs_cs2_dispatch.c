@@ -1,9 +1,15 @@
 #include "rs_cs2_dispatch.h"
+#include "mem/torirs_mem.h"
 
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
+#include "game/cs2_transmit.h"
 #include "ui/uitree_layout.h"
 
 #include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 void
@@ -86,61 +92,94 @@ RS_CS2_SetEventDragTarget(
     if( target_id >= 0 )
     {
         int32_t tidx = UITree_FindByComponentId(tree, target_id);
-        if( tidx >= 0 && tree->components[tidx].dynamic )
+        if( tidx >= 0 && UITree_CompDynamic(tree, tidx) )
         {
-            int32_t const parent = tree->components[tidx].parent;
-            host->event_drag_target_child_index = tree->components[tidx].dynamic_child_index;
+            int32_t const parent = UITree_CompParent(tree, tidx);
+            host->event_drag_target_child_index = UITree_CompDynamicChildIndex(tree, tidx);
             /* A runtime child has no independent gamepack component address:
              * event_drop is its owner's packed component id and
              * event_dropsubid is the dynamic index, exactly like event_com /
-             * event_comsubid in Task_CS2Run.  The C-only allocated node id must
+             * event_comsubid (cs2_int_argument).  The C-only allocated node id must
              * never leak into CS2 or same-container reorder hooks return early. */
             if( parent >= 0 && (uint32_t)parent < tree->component_count )
-                host->event_drag_target_id = tree->components[parent].component_id;
+                host->event_drag_target_id = UITree_CompComponentId(tree, parent);
         }
     }
 }
 
 void
-RS_CS2_DispatchHook(
+RS_CS2_DispatchNodeHook(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
+    int component_id,
+    struct UITree const* tree,
+    int32_t node,
+    enum UITreeHookKind kind)
+{
+    struct UITreeRuntimeScriptHook hook;
+
+    assert(host);
+    assert(tree);
+    hook = UITree_Hook(tree, node, kind);
+    RS_CS2_DispatchHook(host, component_id, &hook);
+}
+
+int
+RS_CS2_HookIsSet(
     int component_id,
     struct UITreeRuntimeScriptHook const* hook)
 {
-    struct ToriRS_Task* task;
-
-    assert(host);
-    assert(runner);
-    if( !hook || hook->script_id <= 0 || component_id < 0 )
-        return;
-
-    {
-        char const* strp[UITREE_HOOK_STR_ARG_MAX];
-        UITree_HookStrArgv(hook, strp, (int)(sizeof(strp) / sizeof(strp[0])));
-        task = CreateTask_CS2RunMixed(
-            host,
-            hook->script_id,
-            component_id,
-            component_id,
-            UITree_HookArgs(hook),
-            hook->argc,
-            hook->str_mask,
-            strp,
-            hook->str_argc);
-    }
-    if( !task )
-        return;
-    /* Enqueue only — the app's per-frame pump drives it. The task queue is a
-     * strict serial FIFO, so hook ordering is preserved across IO yields. */
-    ToriRS_TaskQueue_Add(runner->queue, task);
-    runner->frame_settle_pending = 1;
+    return hook && hook->script_id > 0 && component_id >= 0;
 }
 
 void
-RS_CS2_RunScript(
+RS_CS2_DispatchHook(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
+    int component_id,
+    struct UITreeRuntimeScriptHook const* hook)
+{
+    struct RS_CS2Call call;
+    char const* strs[UITREE_HOOK_STR_ARG_MAX];
+    int ints[UITREE_HOOK_ARG_MAX];
+
+    assert(host);
+    /* An unset hook (NULL, or no script) is the dozens of dispatch sites'
+     * common case: tested once, here. */
+    if( !RS_CS2_HookIsSet(component_id, hook) )
+        return;
+    call = RS_CS2_CallMake(hook->script_id, component_id);
+    UITree_HookStrArgv(hook, strs, UITREE_HOOK_STR_ARG_MAX);
+    call.count = UITree_HookArgsCopy(hook, ints, UITREE_HOOK_ARG_MAX);
+    call.ints = ints;
+    call.str_mask = hook->str_mask;
+    call.strs = strs;
+    call.str_count = hook->str_argc;
+    RS_CS2_Raise(host, &call, NULL);
+}
+
+int
+RS_CS2_RaiseResizes(struct RS_CS2Host* host)
+{
+    int raised = 0;
+
+    assert(host);
+    assert(host->tree);
+    while( host->resizes.count > 0 )
+    {
+        int32_t const node =
+            UITree_ResolveRef(host->tree, *(struct UITreeNodeRef const*)RS_CS2Records_Head(&host->resizes));
+
+        RS_CS2Records_Drop(&host->resizes);
+        if( node < 0 )
+            continue;
+        RS_CS2_DispatchNodeHook(
+            host, UITree_CompComponentId(host->tree, node), host->tree, node, UITREE_HOOK_ON_RESIZE);
+        raised++;
+    }
+    return raised;
+}
+
+static struct RS_CS2Call
+rs_cs2_script_call(
     int script_id,
     int const* int_args,
     int arg_count,
@@ -148,27 +187,75 @@ RS_CS2_RunScript(
     char const* const* str_args,
     int str_arg_count)
 {
-    struct ToriRS_Task* task;
+    struct RS_CS2Call call = RS_CS2_CallMake(script_id, -1);
+
+    call.ints = int_args;
+    call.count = arg_count;
+    call.str_mask = str_mask;
+    call.strs = str_args;
+    call.str_count = str_arg_count;
+    return call;
+}
+
+void
+RS_CS2_RunScript(
+    struct RS_CS2Host* host,
+    int script_id,
+    int const* int_args,
+    int arg_count,
+    uint64_t str_mask,
+    char const* const* str_args,
+    int str_arg_count)
+{
+    struct RS_CS2Call const call =
+        rs_cs2_script_call(script_id, int_args, arg_count, str_mask, str_args, str_arg_count);
 
     assert(host);
-    assert(runner);
+    /* No such script in this cache's role table: the caller asks for one by
+     * role, and a role may name none. */
     if( script_id <= 0 )
         return;
+    RS_CS2_Raise(host, &call, NULL);
+}
 
-    task = CreateTask_CS2RunMixed(
-        host,
-        script_id,
-        -1,
-        -1,
-        arg_count > 0 ? int_args : NULL,
-        arg_count,
-        str_mask,
-        str_args,
-        str_arg_count);
-    if( !task )
+void
+RS_CS2_RunScriptLong(
+    struct RS_CS2Host* host,
+    int* join,
+    int script_id,
+    int const* int_args,
+    int arg_count,
+    uint64_t str_mask,
+    char const* const* str_args,
+    int str_arg_count,
+    uint64_t long_mask,
+    int64_t const* long_args)
+{
+    struct RS_CS2Call call =
+        rs_cs2_script_call(script_id, int_args, arg_count, str_mask, str_args, str_arg_count);
+
+    assert(host);
+    if( script_id <= 0 )
         return;
-    ToriRS_TaskQueue_Add(runner->queue, task);
-    runner->frame_settle_pending = 1;
+    call.long_mask = long_mask;
+    call.longs = long_args;
+    RS_CS2_Raise(host, &call, join);
+}
+
+void
+RS_CS2_RunScriptAsSubject(
+    struct RS_CS2Host* host,
+    int script_id,
+    struct RS_ClientOpContext const* subject)
+{
+    struct RS_CS2Call call = RS_CS2_CallMake(script_id, -1);
+
+    assert(host);
+    assert(subject);
+    if( script_id <= 0 )
+        return;
+    call.subject = subject;
+    RS_CS2_Raise(host, &call, NULL);
 }
 
 /*
@@ -196,7 +283,7 @@ RS_CS2_RunScript(
  * table is empty on the way out, which catches the dual defect: a flag that
  * gains a guard key but not a clear-down re-dispatches on every tick forever.
  */
-#define RS_CS2_DIRTY_FLAG_CAP 8
+#define RS_CS2_DIRTY_FLAG_CAP 16
 
 static size_t
 rs_cs2_dirty_flags(
@@ -211,6 +298,12 @@ rs_cs2_dirty_flags(
     out[n++] = &host->stat_transmit_dirty;
     out[n++] = &host->misc_transmit_dirty;
     out[n++] = &host->friend_transmit_dirty;
+    out[n++] = &host->chat_transmit_dirty;
+    out[n++] = &host->clan_transmit_dirty;
+    out[n++] = &host->stock_transmit_dirty;
+    out[n++] = &host->active_offers_transmit_dirty;
+    out[n++] = &host->clan_settings_transmit_dirty;
+    out[n++] = &host->clan_channel_transmit_dirty;
     assert(n <= RS_CS2_DIRTY_FLAG_CAP);
     return n;
 }
@@ -245,137 +338,92 @@ RS_CS2_TransmitsPending(struct RS_CS2Host* host)
     return 0;
 }
 
-void
-RS_CS2_PumpTransmits(
-    struct RS_CS2Host* host,
-    struct TaskRunner* runner)
+/* The channels with no trigger lists: every widget that holds the hook runs
+ * when the channel's flag is up, in this order. Gated on a real change and not
+ * on an unhide, because a listener rebuilds a whole list. A line of chat is the
+ * client's own and has no server repaint behind it: this pass is the only thing
+ * that draws it. */
+static void
+rs_cs2_raise_unlisted(struct RS_CS2Host* host)
 {
-    struct ToriRS_Task* task;
-
-    assert(host);
-    assert(runner);
-
-    /* Once per logic tick (TS processWidgetTransmits parity): re-dispatch the
-     * transmit hooks when a widget was unhidden (widgets_loaded_dirty), a
-     * varp/varc value changed (var_transmit_dirty), or a container changed
-     * (inv_transmit_dirty). The per-hook last_seen_serial gate inside the
-     * dispatch tasks keeps up-to-date hooks from re-firing, so a quiet tick
-     * runs zero scripts.
-     *
-     * The guard is the dirty-flag table above, not a hand-written list of
-     * conditions. See that comment for what the hand-written list cost. */
-    if( !RS_CS2_TransmitsPending(host) )
-        return;
-
-    runner->frame_settle_pending = 1;
-
-    /* Inv hooks re-run on unhide OR a container change. The container filter
-     * mirrors the var one: a plain UPDATE_INV only re-runs the hooks that list
-     * that container as a trigger, while an unhide (which says nothing about
-     * what changed) re-checks everything. Dispatching only on unhide was the
-     * bug that left a server-driven inventory permanently blank — the paint
-     * script ran once at build time against an empty container and nothing
-     * ever asked it to run again. */
-    if( host->widgets_loaded_dirty || host->inv_transmit_dirty )
+    struct
     {
-        int container = -1;
-        if( !host->widgets_loaded_dirty && !host->inv_changed_all &&
-            host->inv_changed_count == 1 )
-            container = host->inv_changed_ids[0];
-        task = CreateTask_CS2InvTransmitDispatch(host, container);
-        assert(task);
-        ToriRS_TaskQueue_Add(runner->queue, task);
-    }
+        int dirty;
+        enum UITreeHookKind hook;
+    } const channels[] = {
+        { host->misc_transmit_dirty,          UITREE_HOOK_ON_MISC_TRANSMIT          },
+        { host->friend_transmit_dirty,        UITREE_HOOK_ON_FRIEND_TRANSMIT        },
+        { host->chat_transmit_dirty,          UITREE_HOOK_ON_CHAT_TRANSMIT          },
+        { host->clan_transmit_dirty,          UITREE_HOOK_ON_CLAN_TRANSMIT          },
+        { host->stock_transmit_dirty,         UITREE_HOOK_ON_STOCK_TRANSMIT         },
+        { host->active_offers_transmit_dirty, UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT },
+        { host->clan_settings_transmit_dirty, UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT },
+        { host->clan_channel_transmit_dirty,  UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT  },
+    };
 
-    /* An unhide has to re-check every hook (a widget that was hidden through any
-     * number of value changes must repaint). A plain value change only re-runs
-     * the hooks that listed one of the changed vars as a trigger — otherwise
-     * rev230's per-tick clock varc drags every hook's script along with it. */
-    {
-        int const* ids = host->var_changed_ids;
-        int count = host->var_changed_count;
-        if( host->widgets_loaded_dirty || host->var_changed_all )
-        {
-            ids = NULL;
-            count = 0;
-        }
-        task = CreateTask_CS2VarTransmitDispatchSet(host, ids, count);
-        assert(task);
-        ToriRS_TaskQueue_Add(runner->queue, task);
-    }
+    for( size_t i = 0; i < sizeof(channels) / sizeof(channels[0]); i++ )
+        if( channels[i].dirty )
+            RS_CS2_RaiseTreeHooks(host, channels[i].hook, 1);
+}
 
-    /*
-     * Stat transmits. Filtered by the changed skills the same way the var
-     * dispatch filters on changed varps.
-     *
-     * The XP-drop hook does NOT list the skills as triggers — an earlier version
-     * of this comment said it did. Decompiled, `script1003`'s
-     * `if_setonstattransmit` carries no `{...}` trigger list at all, so
-     * `trigger_count == 0` and it matches any stat change; the twenty-four
-     * `stat_xp(stat_N)` terms in the hook string are ARGUMENTS, the xp baselines
-     * captured at arm time. `script1004` diffs against those and re-arms itself,
-     * which is why a *delayed* dispatch does not lose a drop — it merges it into
-     * the next one, at the wrong moment and at the summed value. See
-     * mock230_player_systems.md §5.4.
-     *
-     * `TORIRS_STAT_DEBUG=1` prints each hook this fires, which is how the
-     * XP-drop panel's listener was confirmed to be reached at all.
-     */
-    if( host->stat_transmit_dirty )
-    {
-        int const* ids = host->stat_changed_ids;
-        int count = host->stat_changed_count;
+/* Down before anything runs: a listener's own changes are the next round's. */
+static void
+rs_cs2_clear_dirty(struct RS_CS2Host* host)
+{
+    int* flags[RS_CS2_DIRTY_FLAG_CAP];
+    size_t const count = rs_cs2_dirty_flags(host, flags);
 
-        if( host->stat_changed_all )
-        {
-            ids = NULL;
-            count = 0;
-        }
-        task = CreateTask_CS2StatTransmitDispatchSet(host, ids, count);
-        assert(task);
-        ToriRS_TaskQueue_Add(runner->queue, task);
-    }
-
-    /* Misc transmits (run energy, run weight). No trigger set to filter on —
-     * the hooks carry none — so this re-runs every registered misc hook, which
-     * is why it is gated on a real value change rather than on the unhide flag
-     * as well. There are only a couple of these hooks in the gameframe. */
-    if( host->misc_transmit_dirty )
-    {
-        task = CreateTask_CS2MiscTransmitDispatch(host);
-        assert(task);
-        ToriRS_TaskQueue_Add(runner->queue, task);
-    }
-
-    /* Friend transmits (the friends and ignore side panels). Like misc there is
-     * no trigger set — IF_SETONFRIENDTRANSMIT registers none — so every hook
-     * re-runs, and like misc it is gated on a real change rather than on the
-     * unhide flag: the hooks it fires cc_deleteall and rebuild a whole list.
-     * Without this branch the panels paint once at mount, against whatever the
-     * store held at that instant, and never again. */
-    if( host->friend_transmit_dirty )
-    {
-        task = CreateTask_CS2FriendTransmitDispatch(host);
-        assert(task);
-        ToriRS_TaskQueue_Add(runner->queue, task);
-    }
-
-    host->widgets_loaded_dirty = 0;
-    host->var_transmit_dirty = 0;
+    for( size_t i = 0; i < count; i++ )
+        *flags[i] = 0;
     host->var_changed_count = 0;
     host->var_changed_all = 0;
-    host->inv_transmit_dirty = 0;
     host->inv_changed_count = 0;
     host->inv_changed_all = 0;
-    host->stat_transmit_dirty = 0;
     host->stat_changed_count = 0;
     host->stat_changed_all = 0;
-    host->misc_transmit_dirty = 0;
-    host->friend_transmit_dirty = 0;
+}
 
-    /* The clear-down has to cover the whole table. A flag that is a guard key
-     * but is not cleared here re-opens the guard on the very next tick and
-     * re-dispatches forever — the dual of the bug the table was introduced for,
-     * and the reason both ends now read from the same list. */
+void
+RS_CS2_PumpTransmits(struct RS_CS2Host* host)
+{
+    assert(host);
+    assert(host->main_queue);
+    if( !RS_CS2_TransmitsPending(host) )
+        return;
+    /* A settle is owed even when nothing below finds a listener. */
+    host->main_queue->frame_settle_pending = 1;
+
+    /*
+     * The three channels with lists. A change runs the listeners that name it;
+     * an unhide runs those that noted a change while hidden, and only those.
+     * The skills are the one channel told what changed: the XP drop panel's
+     * listener has no list and compares the experience it was armed with
+     * against the present (script1003, script1004).
+     */
+    if( host->inv_transmit_dirty )
+        RS_CS2_RaiseTransmit(host, RS_CS2_TRANSMIT_INV, 0, NULL, 0);
+    if( host->widgets_loaded_dirty )
+        RS_CS2_RaiseTransmit(host, RS_CS2_TRANSMIT_INV, 1, NULL, 0);
+    if( host->var_transmit_dirty )
+        RS_CS2_RaiseTransmit(
+            host,
+            RS_CS2_TRANSMIT_VAR,
+            0,
+            host->var_changed_ids,
+            host->var_changed_all ? 0 : host->var_changed_count);
+    if( host->widgets_loaded_dirty )
+        RS_CS2_RaiseTransmit(host, RS_CS2_TRANSMIT_VAR, 1, NULL, 0);
+    if( host->stat_transmit_dirty )
+        RS_CS2_RaiseTransmit(
+            host,
+            RS_CS2_TRANSMIT_STAT,
+            0,
+            host->stat_changed_ids,
+            host->stat_changed_all ? 0 : host->stat_changed_count);
+    if( host->widgets_loaded_dirty )
+        RS_CS2_RaiseTransmit(host, RS_CS2_TRANSMIT_STAT, 1, NULL, 0);
+    rs_cs2_raise_unlisted(host);
+
+    rs_cs2_clear_dirty(host);
     assert(!RS_CS2_TransmitsPending(host));
 }

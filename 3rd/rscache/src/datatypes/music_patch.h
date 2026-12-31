@@ -2,6 +2,7 @@
 #define RSCACHE_DATATYPES_MUSIC_PATCH_H
 
 #include <stdbool.h>
+#include <assert.h>
 #include <stdint.h>
 
 /*
@@ -111,7 +112,8 @@ RSCache_MusicPatchNoteSampleId(
     const struct RSCache_MusicPatch* patch,
     int note)
 {
-    if( !patch || note < 0 || note >= 128 || patch->sample_ref[note] == 0 )
+    assert(patch);
+    if( note < 0 || note >= 128 || patch->sample_ref[note] == 0 )
         return -1;
     return (patch->sample_ref[note] - 1) >> 2;
 }
@@ -123,7 +125,8 @@ RSCache_MusicPatchNoteIsMusicSample(
     const struct RSCache_MusicPatch* patch,
     int note)
 {
-    if( !patch || note < 0 || note >= 128 || patch->sample_ref[note] == 0 )
+    assert(patch);
+    if( note < 0 || note >= 128 || patch->sample_ref[note] == 0 )
         return false;
     return ((patch->sample_ref[note] - 1) & 1) != 0;
 }

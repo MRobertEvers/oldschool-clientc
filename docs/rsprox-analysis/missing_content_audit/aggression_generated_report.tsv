@@ -1,0 +1,111 @@
+EMIT	barrows_skeleton_armed	1687	RSProx 5 session(s), first idx1104
+EMIT	barrows_skeleton_unarmed	1685	RSProx 4 session(s), first idx3258
+EMIT	brain_zombie_pirate_18	584	RSProx 1 session(s), first idx807
+EMIT	crypt_of_tonali_skeleton_2	14427	wiki 'Skeleton' (aggressive = Yes)
+EMIT	dungeon_dagganoth_lighter	2259	RSProx 1 session(s), first idx2934
+EMIT	dungeon_dagganoth_lighter_deeper	5942	RSProx 2 session(s), first idx2934
+EMIT	dungeon_dagganoth_mainroom_deeper	5943	RSProx 2 session(s), first idx2934
+EMIT	earth_nagua	14420	RSProx 3 session(s), first idx3111
+EMIT	fossil_ammonitecrab	7799	wiki 'Ammonite Crab' (aggressive = Yes); RSProx 1 session(s), first idx3023
+EMIT	fossil_tarmonster	7804	wiki 'Tar Monster' (aggressive = Yes); RSProx 3 session(s), first idx3021
+EMIT	ghost	85	wiki 'Ghost' (aggressive = Yes)
+EMIT	giant_leech	15441	wiki 'Leech' (aggressive = Yes)
+EMIT	giant_rockcrab	2261	wiki 'Giant Rock Crab' (aggressive = Yes)
+EMIT	ics_little_croc_blocked	11581	wiki 'Crocodile' (aggressive = Yes)
+EMIT	ics_little_jackal_alt	11583	wiki 'Jackal' (aggressive = Yes)
+EMIT	kourend_cyclops1	7270	RSProx 3 session(s), first idx3006
+EMIT	mmsnailpoint_red+black	2650	wiki 'Blood Blamish Snail' (aggressive = Yes)
+EMIT	mmsnailround_red+black	2645	wiki 'Blood Blamish Snail' (aggressive = Yes)
+EMIT	slayer_lizard_large1_green_lowrange	12003	wiki 'Desert Lizard' (aggressive = Yes)
+EMIT	tribeswoman_variant01	11956	wiki 'Tribeswoman' (aggressive = Yes)
+EMIT	ullek_locust	11585	wiki 'Locust' (aggressive = Yes)
+EMIT	varlamore_dark_jaguar	12978	wiki 'Black jaguar' (aggressive = Yes)
+EMIT	varlamore_jaguar	12976	wiki 'Jaguar' (aggressive = Yes); RSProx 3 session(s), first idx1099
+EMIT	varlamore_jaguar_cub	12977	wiki 'Jaguar cub' (aggressive = Yes)
+EMIT	varlamore_mugger	13282	wiki 'Mugger' (aggressive = Yes)
+EMIT	varlamore_ocelot_1	14545	wiki 'Ocelot' (aggressive = Yes)
+EMIT	varlamore_ocelot_2	14546	wiki 'Ocelot' (aggressive = Yes)
+EMIT	varlamore_scorpion_savannah	13001	wiki 'Scorpion' (aggressive = Yes)
+EMIT	varlamore_snake_rainforest	14916	wiki 'Snake' (aggressive = Yes)
+EMIT	varlamore_snake_savannah	13002	wiki 'Snake' (aggressive = Yes)
+EMIT	wbr_bear	11989	RSProx 5 session(s), first idx3275
+EMIT	wbr_cave_poisonspider	11990	RSProx 5 session(s), first idx3275
+EMIT	wbr_poisonspider	11999	wiki 'Poison spider' (aggressive = Yes); RSProx 4 session(s), first idx3276
+EMIT	wildy_agility_skeleton_1	13495	RSProx 2 session(s), first idx450
+EMIT	wildy_agility_skeleton_2_longhunt	13501	RSProx 1 session(s), first idx458
+EMIT	wildy_agility_skeleton_4	13498	RSProx 2 session(s), first idx457
+EMIT	zombie2_rural1	45	RSProx 2 session(s), first idx3393
+EMIT	zombie2_rural2	46	RSProx 2 session(s), first idx3385
+EMIT	zombie_armed2	50	wiki 'Zombie' (aggressive = Yes)
+EMIT	zombie_armed_rural1	59	RSProx 1 session(s), first idx4144
+EMIT	zombie_unarmed2	27	wiki 'Zombie' (aggressive = Yes)
+EMIT	zombie_unarmed3	28	wiki 'Zombie' (aggressive = Yes)
+SKIP	arenamage1	mechanic/quest name	Kolodion
+SKIP	barbassault_pen_fighter_tutor	boss/minigame name	Penance Fighter
+SKIP	barbassault_pen_ranger_tutor	boss/minigame name	Penance Ranger
+SKIP	cerberus_sitting	mechanic/quest name	Cerberus
+SKIP	culinaromancer_froze	mechanic/quest name	Culinaromancer
+SKIP	dagannoth_water_creature_1x1_invisible	mechanic/quest name	
+SKIP	dagannoth_water_creature_1x1_invisible2	mechanic/quest name	
+SKIP	dark_seren_cutscene	boss/minigame name	Fragment of Seren
+SKIP	elite_black_knight_1	huntmode stated by hand	Elite Black Knight
+SKIP	elite_black_knight_2	huntmode stated by hand	Elite Black Knight
+SKIP	elite_dark_mage_1	huntmode stated by hand	Elite Dark Mage
+SKIP	elite_dark_mage_2	huntmode stated by hand	Elite Dark Mage
+SKIP	elite_dark_ranger_1	huntmode stated by hand	Elite Dark Ranger
+SKIP	elite_dark_ranger_2	huntmode stated by hand	Elite Dark Ranger
+SKIP	elite_dark_warrior_1	huntmode stated by hand	Elite Dark Warrior
+SKIP	elite_dark_warrior_2	huntmode stated by hand	Elite Dark Warrior
+SKIP	flytrap	mechanic/quest name	
+SKIP	fossil_ammonitecrab_inactive	mechanic/quest name	
+SKIP	fossil_tarmonster_bubbles	mechanic/quest name	
+SKIP	gnomeballer_orange	mechanic/quest name	
+SKIP	hallowed_bat_01	boss/minigame name	
+SKIP	hallowed_bat_02	boss/minigame name	
+SKIP	jelly_tapoyauik	wiki says not aggressive	Chilled jelly
+SKIP	kr_cam_bedivere	mechanic/quest name	Sir Bedivere
+SKIP	kr_cam_gawain	mechanic/quest name	Sir Gawain
+SKIP	kr_cam_kay	mechanic/quest name	Sir Kay
+SKIP	kr_cam_lancelot	mechanic/quest name	Sir Lancelot
+SKIP	kr_cam_lucan	mechanic/quest name	Sir Lucan
+SKIP	kr_cam_pelleas	mechanic/quest name	Sir Pelleas
+SKIP	kr_cam_tristram	mechanic/quest name	Sir Tristram
+SKIP	lotr_skeleton_lvl_13	boss/minigame name	
+SKIP	lotr_skeleton_lvl_25	boss/minigame name	
+SKIP	lotr_skeleton_lvl_45	boss/minigame name	
+SKIP	lotr_zombie2_lvl_30	boss/minigame name	
+SKIP	mm2_monkey_archer	mechanic/quest name	Monkey Archer
+SKIP	mmsnailpoint_blue	own ai script	Bruise Blamish Snail
+SKIP	mmsnailpoint_swamp	own ai script	Myre Blamish Snail
+SKIP	mmsnailpoint_yellow	own ai script	Ochre Blamish Snail
+SKIP	mmsnailround_blue	own ai script	Bruise Blamish Snail
+SKIP	mmsnailround_orange	own ai script	Bark Blamish Snail
+SKIP	mmsnailround_swamp	own ai script	Myre Blamish Snail
+SKIP	mmsnailround_yellow	own ai script	Ochre Blamish Snail
+SKIP	nasty_tree_swamp	mechanic/quest name	
+SKIP	pirate_irate_gardener	wiki says not aggressive	Gardener
+SKIP	shantay_guard_still	mechanic/quest name	Shantay Guard
+SKIP	skeletal_miner_sitting	mechanic/quest name	
+SKIP	skeleton_unagressive	mechanic/quest name	Skeleton
+SKIP	skeleton_unagressive2	mechanic/quest name	Skeleton
+SKIP	skeleton_unagressive3	mechanic/quest name	Skeleton
+SKIP	skeletonmage	own ai script	Skeleton Mage
+SKIP	slayer_abyssal	wiki says not aggressive	Abyssal demon
+SKIP	slayer_nechryael	wiki says not aggressive	Nechryael
+SKIP	soulbane_conf_beast	mechanic/quest name	Confusion beast
+SKIP	soulbane_fear_beast	mechanic/quest name	Fear reaper
+SKIP	soulbane_less_beast3	mechanic/quest name	Hopeless creature
+SKIP	superior_gargoyle_dead	wiki says not aggressive	Marble gargoyle
+SKIP	superior_nechryael_magic_spawn	wiki says not aggressive	Chaotic death spawn
+SKIP	superior_nechryael_melee_spawn	wiki says not aggressive	Chaotic death spawn
+SKIP	superior_nechryael_ranged_spawn	wiki says not aggressive	Chaotic death spawn
+SKIP	tob_noble_4	boss/minigame name	
+SKIP	trollromance_arrg	mechanic/quest name	Arrg
+SKIP	wgs_khazard_guard_1	huntmode stated by hand	Elite Khazard Guard
+SKIP	wgs_khazard_guard_2	huntmode stated by hand	Elite Khazard Guard
+SKIP	wgs_khazard_guard_3	huntmode stated by hand	Elite Khazard Guard
+SKIP	wgs_khazard_guard_4	huntmode stated by hand	Elite Khazard Guard
+SKIP	wild_cave_nechryael	wiki says not aggressive	Greater Nechryael
+SKIP	zombie2	own ai script	Zombie
+SKIP	zombie_armed	own ai script	Zombie
+SKIP	zombie_unarmed	own ai script	Zombie

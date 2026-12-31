@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /** Legacy id kept for the player's own bookkeeping. */
 #define MUSIC_STREAM_ID 0
@@ -32,7 +33,7 @@
     do                                                                                             \
     {                                                                                              \
         if( ToriRS_AudioTraceEnabled() )                                                           \
-            fprintf(stderr, __VA_ARGS__);                                                          \
+            TORIRS_LOG(__VA_ARGS__);                                                          \
     } while( 0 )
 
 void
@@ -51,10 +52,49 @@ ToriRS_Music_Init(struct ToriRS_MusicPlayer* player)
     player->state = TORIRS_MUSIC_IDLE;
 }
 
-/** Drop the song currently installed and everything it held. */
+/** `ToriRS_MidiSynth_Finished` under the backend's exclusion. */
+static bool
+music_synth_finished(struct ToriRS_MusicPlayer* player)
+{
+    bool finished;
+
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
+    finished = ToriRS_MidiSynth_Finished(&player->synth);
+    ToriRS_AudioExclusion_Release(&player->exclusion);
+    return finished;
+}
+
+void
+ToriRS_Music_SetExclusion(
+    struct ToriRS_MusicPlayer* player,
+    struct ToriRS_AudioExclusion exclusion)
+{
+    assert(player);
+    player->exclusion = exclusion;
+}
+
+void
+ToriRS_Music_Reserve(
+    struct ToriRS_MusicPlayer* player,
+    int frames)
+{
+    assert(player);
+    ToriRS_MidiSynth_Reserve(&player->synth, frames);
+}
+
+/**
+ * Drop the song currently installed and everything it held.
+ *
+ * Under the backend's exclusion: the mixer holds this player as a generator's
+ * ctx, so on a callback backend the device thread can be inside `synth` right
+ * now. The ASSET_UNLOAD that retires the generator is only *queued* by the
+ * caller and is not applied until the frame's SubmitAll, so the window between
+ * the two is real -- this is what closes it.
+ */
 static void
 release_current(struct ToriRS_MusicPlayer* player)
 {
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
     ToriRS_MidiSynth_Stop(&player->synth);
     for( int i = 0; i < player->retained_count; i++ )
         ToriRS_SoundBank_ReleasePatch(&player->bank, player->retained_patches[i]);
@@ -62,6 +102,7 @@ release_current(struct ToriRS_MusicPlayer* player)
     RSCache_MusicSongFree(player->song);
     player->song = NULL;
     player->current_song = -1;
+    ToriRS_AudioExclusion_Release(&player->exclusion);
 }
 
 void
@@ -70,12 +111,10 @@ ToriRS_Music_Free(struct ToriRS_MusicPlayer* player)
     if( !player )
         return;
     release_current(player);
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
     ToriRS_MidiSynth_Free(&player->synth);
     ToriRS_SoundBank_Free(&player->bank);
-    RSCache_VorbisSetupFree(player->vorbis_setup);
-    player->vorbis_setup = NULL;
-    RSCache_VorbisSetupFree(player->rs2012_vorbis_setup);
-    player->rs2012_vorbis_setup = NULL;
+    ToriRS_AudioExclusion_Release(&player->exclusion);
 }
 
 void
@@ -119,12 +158,12 @@ ToriRS_Music_Request(
     player->request_loop = loop;
     player->request_fade_out_ms = fade_out_ms;
     player->request_fade_in_ms = fade_in_ms;
-    player->request_loading = false;
     /* Fades are counted in client ticks; the request carries milliseconds
      * because that is what the wire carries. */
     player->fade_ticks = fade_out_ms > 0 ? (fade_out_ms + 19) / 20 : 0;
     player->state = player->fade_ticks > 0 && player->current_song >= 0 ? TORIRS_MUSIC_FADING
                                                                        : player->state;
+    player->stop_pending = song_id < 0 && player->fade_ticks == 0 && player->current_song >= 0;
     MUSIC_TRACE(
         "music: request song=%d source=%d loop=%d fade %d/%dms\n",
         song_id,
@@ -181,7 +220,9 @@ ToriRS_Music_Swap(
      * the one loaded in the synth -- this is the whole difference between a
      * swap and a song change.
      */
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
     resume_tick = player->synth.current_tick;
+    ToriRS_AudioExclusion_Release(&player->exclusion);
     ToriRS_Music_Request(
         player, incoming, TORIRS_MUSIC_SOURCE_TRACK, player->current_loop, fade_out_ms, fade_in_ms);
 
@@ -215,6 +256,7 @@ ToriRS_Music_SetVolume(
     if( volume > TORIRS_AUDIO_VOLUME_MAX )
         volume = TORIRS_AUDIO_VOLUME_MAX;
     player->volume = volume;
+    /* null-sentinel: NULL out: set the level without queueing a command */
     if( !out )
         return;
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_BUS_VOLUME);
@@ -230,7 +272,7 @@ ToriRS_Music_TakeLoadRequest(
     enum ToriRS_MusicSource* out_source)
 {
     assert(player);
-    if( !player->has_request || player->request_loading )
+    if( !player->has_request )
         return false;
     if( player->request_song < 0 )
         return false;
@@ -239,7 +281,6 @@ ToriRS_Music_TakeLoadRequest(
      * rather than shorter. */
     if( player->fade_ticks > 0 )
         return false;
-    player->request_loading = true;
     player->state = TORIRS_MUSIC_LOADING;
     if( out_song )
         *out_song = player->request_song;
@@ -381,6 +422,13 @@ close_stream(
         command.asset_id = MUSIC_ASSET_ID;
         ToriRS_AudioQueue_Push(out, &command);
     }
+    else
+    {
+        /* No queue here (an install from the load task): the unload was
+         * dropped, which left the old generator resident. The next tick
+         * queues it, ahead of the open. */
+        player->unload_pending = true;
+    }
     player->stream_open = false;
 }
 
@@ -394,14 +442,25 @@ ToriRS_Music_Installed(
     int patch_count,
     struct ToriRS_AudioQueue* out)
 {
-    if( !player )
-    {
-        RSCache_MusicSongFree(song);
-        return;
-    }
+    assert(player);
+    /* null-sentinel: NULL: the decode failed */
     if( !song )
     {
         ToriRS_Music_LoadFailed(player, song_id);
+        return;
+    }
+    /* Still the song asked for? A newer request may have come while this
+     * one loaded; installing it anyway played the older song over the newer
+     * request (and, with the newer one failing, kept it playing). */
+    if( !player->has_request || player->request_song != song_id || player->request_source != source )
+    {
+        MUSIC_TRACE(
+            "music: song %d loaded after a newer request (%d), not installed\n",
+            song_id,
+            player->has_request ? player->request_song : -1);
+        for( int i = 0; i < patch_count; i++ )
+            ToriRS_SoundBank_ReleasePatch(&player->bank, patch_ids[i]);
+        RSCache_MusicSongFree(song);
         return;
     }
 
@@ -416,6 +475,10 @@ ToriRS_Music_Installed(
     for( int i = 0; i < patch_count && i < TORIRS_MUSIC_MAX_PATCHES; i++ )
         player->retained_patches[player->retained_count++] = patch_ids[i];
 
+    /* Rewiring the synth is the other half of release_current's window: the
+     * generator may still be resident, so the device thread can be inside
+     * MidiSynth_Render while MidiFile_Open rebuilds the track table. */
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
     if( !ToriRS_MidiSynth_PlayFrom(
             &player->synth,
             song->midi,
@@ -423,14 +486,16 @@ ToriRS_Music_Installed(
             player->current_loop,
             player->request_resume_tick) )
     {
+        ToriRS_AudioExclusion_Release(&player->exclusion);
         MUSIC_TRACE("music: song %d is not a MIDI file after unpack\n", song_id);
         release_current(player);
         player->state = TORIRS_MUSIC_IDLE;
         player->has_request = false;
-        player->request_loading = false;
         player->songs_failed++;
         return;
     }
+
+    ToriRS_AudioExclusion_Release(&player->exclusion);
 
     /* Consumed: an ordinary song change after this must start from the top. */
     player->request_resume_tick = 0;
@@ -447,7 +512,6 @@ ToriRS_Music_Installed(
     player->pending_fade_in_ms = player->request_fade_in_ms;
     player->state = TORIRS_MUSIC_PLAYING;
     player->has_request = false;
-    player->request_loading = false;
     player->songs_started++;
     /*
      * Check what the loader claims against what the bank holds.
@@ -467,9 +531,7 @@ ToriRS_Music_Installed(
                 missing++;
         }
         if( missing > 0 )
-            fprintf(
-                stderr,
-                "music: song %d retained %d patches but %d are absent from the bank -- "
+            TORIRS_ERR("music: song %d retained %d patches but %d are absent from the bank -- "
                 "the soundfont did not assemble\n",
                 song_id,
                 player->retained_count,
@@ -496,11 +558,11 @@ ToriRS_Music_LoadFailed(
     assert(player);
     MUSIC_TRACE("music: song %d failed to load\n", song_id);
     player->songs_failed++;
-    if( player->request_song == song_id )
-    {
-        player->has_request = false;
-        player->request_loading = false;
-    }
+    /* Only the song still asked for: an older one that failed after a newer
+     * request leaves the newer one loading. */
+    if( !player->has_request || player->request_song != song_id )
+        return;
+    player->has_request = false;
     if( player->state == TORIRS_MUSIC_LOADING )
         player->state = player->current_song >= 0 ? TORIRS_MUSIC_PLAYING : TORIRS_MUSIC_IDLE;
 }
@@ -519,6 +581,16 @@ ToriRS_Music_Tick(
     (void)feedback;
 
     assert(player);
+
+    /* An unload an install could not queue (it had no queue): first, so it
+     * lands before anything below opens the asset again. */
+    if( player->unload_pending && out )
+    {
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_ASSET_UNLOAD);
+        command.asset_id = MUSIC_ASSET_ID;
+        ToriRS_AudioQueue_Push(out, &command);
+        player->unload_pending = false;
+    }
 
     /* Fade-out before a switch. Counted in ticks so it is frame-rate
      * independent; the actual ramp belongs to the music voice in the mixer. */
@@ -547,8 +619,23 @@ ToriRS_Music_Tick(
         }
     }
 
-    /* A non-looping song that has run out: hand back to whatever it interrupted. */
-    if( player->state == TORIRS_MUSIC_PLAYING && ToriRS_MidiSynth_Finished(&player->synth) )
+    /* Stopped with no fade-out: retire it now. On the tick, like the release
+     * below, because closing the stream queues ASSET_UNLOAD. */
+    if( player->stop_pending )
+    {
+        MUSIC_TRACE("music: stopping song %d (no fade-out)\n", player->current_song);
+        player->stop_pending = false;
+        release_current(player);
+        close_stream(player, out);
+        player->state = TORIRS_MUSIC_IDLE;
+    }
+
+    /* A non-looping song that has run out: hand back to whatever it interrupted.
+     * `playing` and the node count this reads are written by the device thread
+     * on a callback backend, so the read is taken under the exclusion -- a
+     * stale answer here either retires a song mid-note or leaves a finished one
+     * installed for a tick. */
+    if( player->state == TORIRS_MUSIC_PLAYING && music_synth_finished(player) )
     {
         int resume = player->resume_song;
         bool resume_loop = player->resume_loop;
@@ -560,6 +647,36 @@ ToriRS_Music_Tick(
         player->resume_song = -1;
         if( resume >= 0 )
             ToriRS_Music_Request(player, resume, TORIRS_MUSIC_SOURCE_TRACK, resume_loop, 0, 0);
+    }
+
+    /*
+     * Retire the outgoing song before any loader can start.
+     *
+     * The loader grows the soundbank, and growing it moves `bank->patches` and
+     * `bank->samples` -- while a live `ToriRS_MidiNode` holds raw pointers into
+     * both (torirs_midi_synth.h: `node->patch`, `node->sound`). So a song that
+     * is still sounding when the next one's loader runs has its notes reading
+     * a freed array.
+     *
+     * The fade path already avoids this: TakeLoadRequest refuses while
+     * `fade_ticks > 0`, and fade-end releases above. A fade-out of *zero* has
+     * no such tick -- and that is every jingle (RS_Audio_Jingle requests with
+     * 0/0) -- so the release has to happen here instead. It belongs on the tick
+     * rather than in Request because closing the stream means queueing
+     * ASSET_UNLOAD, and Request has no queue to put it on.
+     *
+     * app_tick.c calls this before TakeLoadRequest, so the loader still starts
+     * on this tick; it just starts with nothing sounding.
+     */
+    if( player->has_request && player->request_song >= 0 && player->fade_ticks == 0 &&
+        player->current_song >= 0 )
+    {
+        MUSIC_TRACE(
+            "music: retiring song %d before loading %d (no fade-out)\n",
+            player->current_song,
+            player->request_song);
+        release_current(player);
+        close_stream(player, out);
     }
 
     if( player->state != TORIRS_MUSIC_PLAYING && player->state != TORIRS_MUSIC_FADING )

@@ -1,5 +1,7 @@
 #include "dat2_config_db.h"
+#include "../rscache_alloc.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,7 +20,7 @@ read_column_fields(
     int type_count,
     int* out_tuple_count)
 {
-    int tuple_count = RSCache_BufferReadUnsignedShortSmart(buf);
+    int tuple_count = RSCache_BufferGsmart1or2(buf);
     int total;
     struct RSCache_DbValue* values;
 
@@ -27,7 +29,7 @@ read_column_fields(
         return NULL;
 
     total = tuple_count * type_count;
-    values = calloc((size_t)total, sizeof(*values));
+    values = RSCACHE_CALLOC((size_t)total, sizeof(*values));
     if( !values )
     {
         *out_tuple_count = 0;
@@ -42,12 +44,12 @@ read_column_fields(
             if( RSCache_DbTypeIsString(types[i]) )
             {
                 v->is_string = true;
-                v->string_value = RSCache_BufferReadStringNullTerminated(buf);
+                v->string_value = RSCache_BufferGjstr(buf);
             }
             else
             {
                 v->is_string = false;
-                v->int_value = RSCache_BufferG4(buf);
+                v->int_value = RSCache_BufferG4_1234(buf);
             }
         }
     }
@@ -63,11 +65,11 @@ free_column_inplace(struct RSCache_DbColumn* col)
     {
         int total = col->tuple_count * col->type_count;
         for( int i = 0; i < total; i++ )
-            free(col->values[i].string_value);
-        free(col->values);
+            RSCACHE_FREE(col->values[i].string_value);
+        RSCACHE_FREE(col->values);
         col->values = NULL;
     }
-    free(col->types);
+    RSCACHE_FREE(col->types);
     col->types = NULL;
     col->type_count = 0;
     col->tuple_count = 0;
@@ -85,21 +87,15 @@ decode_columns(
     bool is_table)
 {
     int alloc = RSCache_BufferG1(buf);
-    struct RSCache_DbColumn* cols;
+    struct RSCache_DbColumn* cols = NULL;
 
-    if( alloc <= 0 )
+    /* An alloc of 0 still carries its 0xff-terminated column list -- the client
+     * reads it either way -- so the loop below runs regardless; every column it
+     * lists is out of range and lands in the scratch. */
+    if( alloc > 0 )
     {
-        *cols_out = NULL;
-        *count_out = 0;
-        return;
-    }
-
-    cols = calloc((size_t)alloc, sizeof(*cols));
-    if( !cols )
-    {
-        *cols_out = NULL;
-        *count_out = 0;
-        return;
+        cols = RSCACHE_CALLOC((size_t)alloc, sizeof(*cols));
+        assert(cols);
     }
 
     for( ;; )
@@ -121,9 +117,9 @@ decode_columns(
         }
 
         type_count = RSCache_BufferG1(buf);
-        types = type_count > 0 ? malloc((size_t)type_count * sizeof(int)) : NULL;
+        types = type_count > 0 ? RSCACHE_MALLOC((size_t)type_count * sizeof(int)) : NULL;
         for( int i = 0; i < type_count; i++ )
-            types[i] = RSCache_BufferReadUnsignedShortSmart(buf);
+            types[i] = RSCache_BufferGsmart1or2(buf);
 
         /* An out-of-range column id would be malformed; decode into a scratch
          * column so the value block is still consumed and the stream stays
@@ -153,12 +149,13 @@ RSCache_Dat2ConfigDbRowDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     entry->table_id = -1;
     entry->column_count = 0;
     entry->columns = NULL;
-    if( !data || data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
+    RSCache_PresenceReset(&entry->present);
+    assert(data);
+    if( data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
         return;
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
@@ -169,9 +166,15 @@ RSCache_Dat2ConfigDbRowDecodeInplace(
         if( opcode == 0 )
             break;
         if( opcode == 3 )
+        {
             decode_columns(&buf, &entry->columns, &entry->column_count, false);
+            RSCache_PresenceSet(&entry->present, RSCACHE_DBROW_FIELD_COLUMNS);
+        }
         else if( opcode == 4 )
-            entry->table_id = RSCache_BufferReadVarInt2(&buf);
+        {
+            entry->table_id = RSCache_BufferGvarint2(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_DBROW_FIELD_TABLE);
+        }
     }
 }
 
@@ -184,7 +187,7 @@ RSCache_Dat2ConfigDbRowFreeInplace(struct RSCache_Dat2ConfigDbRow* entry)
     {
         for( int i = 0; i < entry->column_count; i++ )
             free_column_inplace(&entry->columns[i]);
-        free(entry->columns);
+        RSCACHE_FREE(entry->columns);
         entry->columns = NULL;
     }
     entry->column_count = 0;
@@ -199,11 +202,12 @@ RSCache_Dat2ConfigDbTableDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     entry->column_count = 0;
     entry->columns = NULL;
-    if( !data || data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
+    RSCache_PresenceReset(&entry->present);
+    assert(data);
+    if( data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
         return;
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
@@ -214,7 +218,10 @@ RSCache_Dat2ConfigDbTableDecodeInplace(
         if( opcode == 0 )
             break;
         if( opcode == 1 )
+        {
             decode_columns(&buf, &entry->columns, &entry->column_count, true);
+            RSCache_PresenceSet(&entry->present, RSCACHE_DBTABLE_FIELD_COLUMNS);
+        }
     }
 }
 
@@ -227,7 +234,7 @@ RSCache_Dat2ConfigDbTableFreeInplace(struct RSCache_Dat2ConfigDbTable* entry)
     {
         for( int i = 0; i < entry->column_count; i++ )
             free_column_inplace(&entry->columns[i]);
-        free(entry->columns);
+        RSCACHE_FREE(entry->columns);
         entry->columns = NULL;
     }
     entry->column_count = 0;
@@ -242,23 +249,23 @@ RSCache_Dat2DbIndexFileDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     entry->file_id = file_id;
     entry->tuple_size = 0;
     entry->tuples = NULL;
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
 
-    entry->tuple_size = RSCache_BufferReadVarInt2(&buf);
+    entry->tuple_size = RSCache_BufferGvarint2(&buf);
     if( entry->tuple_size <= 0 )
     {
         entry->tuple_size = 0;
         return;
     }
-    entry->tuples = calloc((size_t)entry->tuple_size, sizeof(*entry->tuples));
+    entry->tuples = RSCACHE_CALLOC((size_t)entry->tuple_size, sizeof(*entry->tuples));
     if( !entry->tuples )
     {
         entry->tuple_size = 0;
@@ -269,13 +276,13 @@ RSCache_Dat2DbIndexFileDecodeInplace(
     {
         struct RSCache_DbIndexTuple* tuple = &entry->tuples[tp];
         tuple->base_type = RSCache_BufferG1(&buf);
-        tuple->entry_count = RSCache_BufferReadVarInt2(&buf);
+        tuple->entry_count = RSCache_BufferGvarint2(&buf);
         if( tuple->entry_count <= 0 )
         {
             tuple->entry_count = 0;
             continue;
         }
-        tuple->entries = calloc((size_t)tuple->entry_count, sizeof(*tuple->entries));
+        tuple->entries = RSCACHE_CALLOC((size_t)tuple->entry_count, sizeof(*tuple->entries));
         if( !tuple->entries )
         {
             tuple->entry_count = 0;
@@ -287,21 +294,21 @@ RSCache_Dat2DbIndexFileDecodeInplace(
             switch( tuple->base_type )
             {
             case RSCACHE_DB_BASE_STRING:
-                ent->string_value = RSCache_BufferReadStringNullTerminated(&buf);
+                ent->string_value = RSCache_BufferGjstr(&buf);
                 break;
             case RSCACHE_DB_BASE_LONG:
-                ent->long_value = RSCache_BufferG8(&buf);
+                ent->long_value = RSCache_BufferG8_12345678(&buf);
                 break;
             default:
-                ent->int_value = RSCache_BufferG4(&buf);
+                ent->int_value = RSCache_BufferG4_1234(&buf);
                 break;
             }
-            ent->row_count = RSCache_BufferReadVarInt2(&buf);
+            ent->row_count = RSCache_BufferGvarint2(&buf);
             if( ent->row_count > 0 )
             {
-                ent->row_ids = malloc((size_t)ent->row_count * sizeof(int));
+                ent->row_ids = RSCACHE_MALLOC((size_t)ent->row_count * sizeof(int));
                 for( int r = 0; r < ent->row_count; r++ )
-                    ent->row_ids[r] = RSCache_BufferReadVarInt2(&buf);
+                    ent->row_ids[r] = RSCache_BufferGvarint2(&buf);
             }
         }
     }
@@ -317,12 +324,12 @@ RSCache_Dat2DbIndexFileFreeInplace(struct RSCache_DbIndexFile* entry)
         struct RSCache_DbIndexTuple* tuple = &entry->tuples[tp];
         for( int e = 0; e < tuple->entry_count; e++ )
         {
-            free(tuple->entries[e].string_value);
-            free(tuple->entries[e].row_ids);
+            RSCACHE_FREE(tuple->entries[e].string_value);
+            RSCACHE_FREE(tuple->entries[e].row_ids);
         }
-        free(tuple->entries);
+        RSCACHE_FREE(tuple->entries);
     }
-    free(entry->tuples);
+    RSCACHE_FREE(entry->tuples);
     entry->tuples = NULL;
     entry->tuple_size = 0;
 }
@@ -395,11 +402,11 @@ encode_columns(
         RSCache_BufferP1(buf, is_table && has_values ? (c | 0x80) : c);
         RSCache_BufferP1(buf, col->type_count);
         for( int i = 0; i < col->type_count; i++ )
-            RSCache_BufferWriteUnsignedShortSmart(buf, col->types[i]);
+            RSCache_BufferPsmart1or2(buf, col->types[i]);
 
         if( is_table && !has_values )
             continue;
-        RSCache_BufferWriteUnsignedShortSmart(buf, col->tuple_count);
+        RSCache_BufferPsmart1or2(buf, col->tuple_count);
         for( int t = 0; t < col->tuple_count; t++ )
         {
             for( int i = 0; i < col->type_count; i++ )
@@ -416,7 +423,7 @@ encode_columns(
                 }
                 else
                 {
-                    RSCache_BufferP4(buf, v->int_value);
+                    RSCache_BufferP4_1234(buf, v->int_value);
                 }
             }
         }
@@ -430,8 +437,7 @@ RSCache_Dat2ConfigDbRowEncodeBound(const struct RSCache_Dat2ConfigDbRow* entry)
 {
     uint32_t need = 1 + 1 + 5; /* opcode 3, opcode 4 + varint2, terminator */
 
-    if( !entry )
-        return 1;
+    assert(entry);
     if( entry->columns )
         need += columns_bound(entry->columns, entry->column_count);
     return need + 8;
@@ -445,8 +451,9 @@ RSCache_Dat2ConfigDbRowEncode(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry || !out )
-        return 0;
+    assert(entry);
+    assert(out);
+    assert(capacity >= RSCache_Dat2ConfigDbRowEncodeBound(entry));
     RSCache_BufferInit(&buf, out, capacity);
 
     /*
@@ -458,19 +465,19 @@ RSCache_Dat2ConfigDbRowEncode(
      * semantic check and caught immediately by byte comparison: 15,418 of 16,711
      * rows differed, and the 1,293 that passed were the ones with no table id.
      */
-    if( entry->table_id >= 0 )
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_DBROW_FIELD_TABLE) )
     {
+        assert(entry->table_id >= 0);
         RSCache_BufferP1(&buf, 4);
-        RSCache_BufferWriteVarInt2(&buf, entry->table_id);
+        RSCache_BufferPvarint2(&buf, entry->table_id);
     }
-    if( entry->columns && entry->column_count > 0 )
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_DBROW_FIELD_COLUMNS) )
     {
         RSCache_BufferP1(&buf, 3);
         encode_columns(&buf, entry->columns, entry->column_count, false);
     }
     RSCache_BufferP1(&buf, 0);
-    if( buf.position > capacity )
-        return 0;
+    assert(buf.position <= capacity);
     return buf.position;
 }
 
@@ -479,8 +486,7 @@ RSCache_Dat2ConfigDbTableEncodeBound(const struct RSCache_Dat2ConfigDbTable* ent
 {
     uint32_t need = 1 + 1; /* opcode 1, terminator */
 
-    if( !entry )
-        return 1;
+    assert(entry);
     if( entry->columns )
         need += columns_bound(entry->columns, entry->column_count);
     return need + 8;
@@ -494,17 +500,17 @@ RSCache_Dat2ConfigDbTableEncode(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry || !out )
-        return 0;
+    assert(entry);
+    assert(out);
+    assert(capacity >= RSCache_Dat2ConfigDbTableEncodeBound(entry));
     RSCache_BufferInit(&buf, out, capacity);
 
-    if( entry->columns && entry->column_count > 0 )
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_DBTABLE_FIELD_COLUMNS) )
     {
         RSCache_BufferP1(&buf, 1);
         encode_columns(&buf, entry->columns, entry->column_count, true);
     }
     RSCache_BufferP1(&buf, 0);
-    if( buf.position > capacity )
-        return 0;
+    assert(buf.position <= capacity);
     return buf.position;
 }

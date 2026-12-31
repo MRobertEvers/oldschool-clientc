@@ -4,6 +4,7 @@
 /* Internal types and layout for the painters translation unit (painters.c + painters_*.u.c). */
 
 #include "painters.h"
+#include "scenegrid.h"
 #include "scene_occluders.h"
 
 #include <assert.h>
@@ -32,30 +33,91 @@ enum TileOcclusion
     TILE_OCCLUSION_VISIBLE = 2,
 };
 
+/*
+ * One tile's paint state for the current paint, 8 bytes (frame scratch over
+ * the whole grid, so its width is the walk's cache footprint). The link stays
+ * 32-bit: a chunk-list scene (the editor's) reaches 512 x 512 x 4 tiles, past
+ * any 16-bit index. The flags share one byte as bitfields.
+ */
 struct TilePaint
 {
-    int32_t queue_next; /* bucket intrusive list; -1 = end (valid only when in_queue) */
+    union
+    {
+        /* Bucket painter: the intrusive list link; -1 = end (valid only when
+         * in_queue). */
+        int32_t queue_next;
+        /* Distance-metric painter: queued revisits outstanding. One painter
+         * runs a paint, so the two never share a frame. */
+        int32_t queue_count;
+    };
     uint8_t step;
-    uint8_t queue_count; /* distancemetric painter only */
     uint8_t near_wall_flags;
-    uint8_t in_queue;
+    /** Bucket painter: memoized seam-exception scan of THIS tile as a
+     *  neighbour. 0 = not yet scanned this paint (cleared in classify).
+     *  Else 1 + clamped max near-corner distance of this tile's pending
+     *  scenery, or SEAM_SCAN_DISQUALIFIED for "has walls / nothing pending".
+     *  Elements only leave the pending set as they draw, so the cached max is
+     *  an upper bound: a stale value can only delay a relaxation (the gate
+     *  blocks and the tile retries), never grant one wrongly. */
+    uint8_t seam_scan;
+    /**
+     * Per-frame ground-occlusion tri-state for this tile (enum
+     * TileOcclusion): not yet computed, hidden behind an occluder, or
+     * visible. Computed once in the ground pass; emit sites read it instead
+     * of re-running the four-corner test.
+     */
+    uint8_t occlusion : 2;
+    uint8_t in_queue : 1;
     /** Scenery chain already in reference emission order this paint (see
      *  scenery_chain_sort_once). Cleared in the classify pass. */
-    uint8_t scenery_sorted;
-    /**
-     * Per-frame ground-occlusion tri-state for this tile:
-     *   0 = not yet computed
-     *   1 = ground hidden behind an occluder
-     *   2 = ground visible
-     * Computed once in the ground pass; emit sites read it instead of
-     * re-running the four-corner test.
-     */
-    uint8_t occlusion;
+    uint8_t scenery_sorted : 1;
+    /** Bucket painter: the ground pass was let through by the seam exception
+     *  while a far neighbour was still pending, so this tile has put down its
+     *  TERRAIN and nothing else -- its walls, decor, ground objects and ground
+     *  decor are deferred to the release site. Two things wait on the plain
+     *  reference gate because of that: the tile's own scenery and completion,
+     *  and (painter_paint_bucket's readiness test) any element whose footprint
+     *  covers this tile, which would otherwise be emitted BEFORE the ground
+     *  decor it is standing on. Cleared in the classify pass. */
+    uint8_t seam_relaxed : 1;
 };
+
+_Static_assert(sizeof(struct TilePaint) == 8, "TilePaint is the walk's 8-byte scratch");
+
+#define SEAM_SCAN_DISQUALIFIED 255
 
 struct ElementPaint
 {
     uint8_t drawn;
+};
+
+/**
+ * One dynamic registration, as painter_add_* received it. The per-cycle
+ * dynamic pass records these instead of touching the tiles; painter_dynamics_commit
+ * compares the cycle's list with the previous one and replays it only when
+ * something changed. Zero-filled before use so memcmp can compare them.
+ */
+struct PainterDynRecord
+{
+    uint8_t op; /* enum PainterDynOp */
+    uint8_t flags;
+    uint8_t level;
+    int8_t wall_ab;
+    int8_t side;
+    int16_t sx;
+    int16_t sz;
+    int16_t size_x;
+    int16_t size_z;
+    int32_t entity;
+    int32_t model_height;
+};
+
+enum PainterDynOp
+{
+    PAINTER_DYN_OP_NONE = 0,
+    PAINTER_DYN_OP_SCENERY,
+    PAINTER_DYN_OP_WALL,
+    PAINTER_DYN_OP_GROUND_DECOR,
 };
 
 struct Painter
@@ -102,19 +164,82 @@ struct Painter
      *  via the per-frame painter_add_normal_scenery pass (world_cycle) instead. */
     int suppress_slot_registration;
 
-    struct PaintersTile* tiles;
+    /* The per-tile store: a cell for every tile, a record for the tiles that
+     * hold something (painters/scenegrid.h). */
+    struct SceneGrid grid;
     struct TilePaint* tile_paints;
-    int tile_count;
+    /* grid.tile_count, the bound every per-tile scratch is sized by. */
     int tile_capacity;
 
     struct SceneryNode* scenery_pool;
     int scenery_pool_count;
     int scenery_pool_capacity;
+    /** scenery_pool_count as of painter_mark_static_count. Every node the
+     *  static build made sits below it and every dynamic node above, so
+     *  painter_reset_to_static hands the dynamic nodes back wholesale by
+     *  truncating to it (before that the pool only ever grew: ~180 nodes a
+     *  frame in Lumbridge). */
+    int static_scenery_pool_count;
+
+    /** The scene element each terrain mesh draws with, indexed like tiles
+     *  (painter_coord_idx over sx, sz, mesh level); -1 where no mesh. The
+     *  world's plane, borrowed (painter_bind_terrain): read by the paint walk
+     *  so a terrain command carries its element id. */
+    int32_t const* terrain_element;
+    /** The heightmap's plane, borrowed with it: what painter_wire_get hands
+     *  a scene's occluders read off the wire. */
+    int16_t const* ground_heights;
+    int ground_heights_width;
+    int ground_heights_height;
+
+    /* The dynamic registration journal (TORIRS_PAINTER_DYN_SKIP). Between
+     * painter_dynamics_begin and painter_dynamics_commit the add calls are
+     * recorded here rather than applied; commit compares against the previous
+     * cycle's list and only rebuilds when it differs. `static_generation`
+     * counts every change to the static set (marks, releases, build-path
+     * adds) so a skip is refused when the base the dynamics sit on moved. */
+    int dyn_recording;
+    int dyn_skip_override; /* -1 = follow the env knob */
+    struct PainterDynRecord* dyn_journal;
+    int dyn_journal_count;
+    int dyn_journal_capacity;
+    struct PainterDynRecord* dyn_previous;
+    int dyn_previous_count;
+    int dyn_previous_capacity;
+    int dyn_previous_valid;
+    uint32_t static_generation;
+    uint32_t dyn_previous_generation;
+    /** Cycles painter_dynamics_commit found nothing changed and skipped. */
+    uint32_t dyn_skipped_count;
 
     struct PaintersElement* elements;
     struct ElementPaint* element_paints;
     int element_count;
     int element_capacity;
+
+    /* The ceilings an add is checked against before it takes anything
+     * (painter_room): the index type's (PAINTER_INDEX_MAX + 1 elements and
+     * nodes, SCENEGRID_CONTENT_MAX records) unless a test lowered them. */
+    int element_limit;
+    int scenery_limit;
+    int record_limit;
+    /* Refused registrations: this cycle's so far, the static build's (set at
+     * painter_mark_static_count) and the last dynamic cycle's (set at the
+     * reset that ends it); the store that refused first and how full it was. */
+    int refused_cycle;
+    int refused_static;
+    int refused_dynamic;
+    enum PainterPool refused_pool;
+    int refused_used;
+    int refused_limit;
+    /* What the log last said (a line only when the total changes), and the
+     * cycles since, so a count that flickers says so once in a while rather
+     * than every frame. */
+    int refused_reported;
+    enum PainterPool refused_reported_pool;
+    int refused_quiet_cycles;
+    /* Chains cut because a walk ran longer than the pool (a cycle). */
+    int chains_cut;
 
     void* bucket_ctx;
     void* w3d_ctx;
@@ -123,7 +248,31 @@ struct Painter
     /** Planar occluders for this scene; owned by the painter when set via
      * painter_set_occluders. NULL = occlusion disabled. */
     struct SceneOccluders* occluders;
+
+    /** Nested world views reachable from this painter, indexed by view id.
+     *  Rebuilt per frame; entry 0 is never active (view 0 is the root). */
+    struct PainterWorldEntityView world_entity_views[PAINTER_MAX_WORLD_VIEWS];
 };
+
+/** The tile `idx` (its cell `cell`) draws first as its bridge underpass, or
+ * -1: the same column, at the level its flags name
+ * (painter_tile_push_down_column). */
+static inline int
+painter_tile_underpass_idx(
+    struct Painter const* painter,
+    int idx,
+    struct GridCell const* cell)
+{
+    uint16_t const flags = painters_tile_get_flags(cell);
+    int const plane = painter->width * painter->height;
+
+    if( (flags & PAINTERS_TILE_FLAG_HAS_UNDERPASS) == 0 )
+        return -1;
+    return idx +
+           ((int)((flags & PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_MASK) >> PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT) -
+            (int)painters_tile_get_paintgrid_level(cell)) *
+               plane;
+}
 
 /**
  * Bridge tiles are drawn via bridge_tile, not the normal level iteration. Otherwise a tile is
@@ -182,6 +331,18 @@ scenery_is_raised(const struct PaintersElement* el)
 }
 
 /**
+ * True when el is a world-entity pseudo-loc. Its `entity` field is a VIEW ID,
+ * never a scene element: the painter descends into that view instead of
+ * emitting a model command. @see PNTR_SCENERY_WORLDENTITY.
+ */
+static inline int
+scenery_is_world_entity(const struct PaintersElement* el)
+{
+    return el->kind == PNTRELEM_SCENERY &&
+           (el->_scenery.flags & PNTR_SCENERY_WORLDENTITY) != 0;
+}
+
+/**
  * True when outer's footprint strictly contains inner's (larger area, inner
  * min/max inside outer). Used to defer stacked 1x1 locs behind multi-tile bases.
  */
@@ -220,7 +381,8 @@ scenery_footprint_contains(
  * centre (class112.java:1030-1058). This is the whole of the reference's
  * loc-vs-loc ordering — there is no containment rule and no static/dynamic
  * distinction; an earlier containment heuristic here inverted the order
- * around every multi-tile loc (docs/ORANGE_WEDGE.md §24-25).
+ * around every multi-tile loc (§24-25 of docs/ORANGE_WEDGE.md,
+ * deleted 2026-08-09; in git history).
  */
 static inline int
 scenery_far_corner_dist(
@@ -304,13 +466,13 @@ scenery_centre_dist_sq(
 static inline void
 scenery_chain_sort_once(
     struct Painter* painter,
-    struct PaintersTile* tile,
+    int32_t scenery_head,
     struct TilePaint* tile_paint,
     int camera_sx,
     int camera_sz)
 {
     int32_t nodes[SCENERY_SORT_BATCH_MAX];
-    int16_t elems[SCENERY_SORT_BATCH_MAX];
+    PainterIndex elems[SCENERY_SORT_BATCH_MAX];
     uint8_t spans[SCENERY_SORT_BATCH_MAX];
     int keys[SCENERY_SORT_BATCH_MAX];
     int64_t tie[SCENERY_SORT_BATCH_MAX];
@@ -322,7 +484,7 @@ scenery_chain_sort_once(
         return;
     tile_paint->scenery_sorted = 1;
 
-    for( int32_t sn = tile->scenery_head; sn != -1 && count < SCENERY_SORT_BATCH_MAX;
+    for( int32_t sn = scenery_head; sn != -1 && count < SCENERY_SORT_BATCH_MAX;
          sn = painter->scenery_pool[sn].next )
     {
         struct SceneryNode const* node = &painter->scenery_pool[sn];
@@ -348,7 +510,7 @@ scenery_chain_sort_once(
         }
         if( best != a )
         {
-            int16_t tmp_e = elems[a];
+            PainterIndex tmp_e = elems[a];
             uint8_t tmp_s = spans[a];
             int tmp_k = keys[a];
             int64_t tmp_t = tie[a];

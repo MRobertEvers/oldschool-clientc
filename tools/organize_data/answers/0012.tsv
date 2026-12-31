@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	3529	merlin	areas/area_camelot	camelot.npc	high	lostcity camelot; script area_camelot
+npc	4059	merlin2	areas/area_camelot	camelot.npc	high	lostcity camelot; script area_camelot
+npc	7712	mguild_dwarf1	skill_mining	mining_guild.npc	medium	stem mguild; mining guild
+npc	7717	mguild_oreseller	skill_mining	mining_guild.npc	medium	stem mguild; shop/mining_guild
+npc	7718	mguild_pickaxeseller	skill_mining	mining_guild.npc	medium	stem mguild; shop/mining_guild
+npc	6620	mini_chaos_ele	bosses/boss_wilderness_singles	bosses.npc	medium	Chaos Elemental pet; wilderness boss
+npc	7735	minnow_fisherman_multi	skill_fishing	fishing_guild.npc	medium	minnow fishermen at fishing guild
+npc	15387	minotaurs_rest_minotaur_1	minigames/minigame_colosseum	colosseum.npc	medium	stem minotaurs_rest; colosseum minotaur model
+npc	15388	minotaurs_rest_minotaur_2	minigames/minigame_colosseum	colosseum.npc	medium	stem minotaurs_rest; Colosseum minotaur
+npc	15389	minotaurs_rest_minotaur_3	minigames/minigame_colosseum	colosseum.npc	medium	stem minotaurs_rest; Colosseum minotaur
+npc	3670	misc_advisor_ghrim	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	766	misc_banker	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3661	misc_chicken	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3662	misc_chicken_brown	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3658	misc_etc_carpenter	areas/area_miscellania	miscellania.npc	high	stem misc_etc; placed Miscellania
+npc	3659	misc_etc_farmer	areas/area_miscellania	miscellania.npc	high	stem misc_etc; placed Miscellania
+npc	767	misc_etc_man_1	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	768	misc_etc_man_2	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	770	misc_etc_woman_1	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	771	misc_etc_woman_2	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	772	misc_etc_woman_3	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3672	misc_farmer	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3655	misc_fisherman	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3656	misc_gardener	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3668	misc_king_vargas	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3653	misc_lumberjack	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+obj	22323	sanguinesti_staff	skill_combat	combat.obj	medium	scripts skill_combat; combat staff
+npc	3654	misc_miner	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3666	misc_prince_brand	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3667	misc_princess_astrid	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	765	misc_queen_sigrid	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3663	misc_rooster	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3680	misc_sailor	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	3671	misc_smithy	areas/area_miscellania	miscellania.npc	high	lostcity miscellania; placed there
+npc	9693	misdrievus_shadum	areas/area_darkmeyer	darkmeyer.npc	high	placed Darkmeyer; vyre noble
+npc	13944	mistrock_child_m_1	areas/area_varlamore	varlamore.npc	medium	stem mistrock; sibling placed Varlamore
+npc	13945	mistrock_child_m_2	areas/area_varlamore	varlamore.npc	medium	stem mistrock; sibling placed Varlamore
+npc	13946	mistrock_child_f_1	areas/area_varlamore	varlamore.npc	medium	stem mistrock; sibling placed Varlamore
+npc	13947	mistrock_child_f_2	areas/area_varlamore	varlamore.npc	medium	stem mistrock; placed Varlamore
+npc	13933	mistrock_guard_1	areas/area_varlamore	varlamore.npc	medium	stem mistrock; placed Varlamore
+npc	13934	mistrock_guard_2	areas/area_varlamore	varlamore.npc	medium	stem mistrock; placed Varlamore
+npc	13935	mistrock_guard_3	areas/area_varlamore	varlamore.npc	medium	stem mistrock; placed Varlamore
+npc	7116	mm2_airship_shadow	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	7157	mm2_anita_postquest	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; post-quest Anita
+npc	6812	mm2_awowogei	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	7114	mm2_carado_postboss	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	7146	mm2_demon_gorilla_1_magic	minigames/minigame_gorilla	gorilla.npc	medium	scripts minigame_gorilla; placed gorilla area
+npc	7144	mm2_demon_gorilla_1_melee	minigames/minigame_gorilla	gorilla.npc	medium	scripts minigame_gorilla; placed gorilla area
+npc	7145	mm2_demon_gorilla_1_ranged	minigames/minigame_gorilla	gorilla.npc	medium	scripts minigame_gorilla; placed gorilla area
+npc	7111	mm2_garkor_breach	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	6804	mm2_kruk_noncombat	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	1449	mm2_kruk_noncombat_multi	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	7115	mm2_lab_glough	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II lab
+npc	7112	mm2_lumo_breach	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	6803	mm2_maniacal_monkey	areas/area_ape_atoll	ape_atoll.npc	medium	Maniacal monkey for Ape Atoll dungeon
+npc	7119	mm2_monkey_archer_maze	areas/area_ape_atoll	ape_atoll.npc	medium	placed Ape Atoll dungeon
+npc	6765	mm2_monkey_banker	areas/area_ape_atoll	ape_atoll.npc	medium	placed Ape Atoll
+npc	6811	mm2_monkey_boat_guard	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; boat guard
+npc	1450	mm2_monkey_boat_guard_multi	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; boat guard
+npc	7122	mm2_monkey_platform_guard_1	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7123	mm2_monkey_platform_guard_2	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7124	mm2_monkey_platform_guard_3	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7125	mm2_monkey_platform_guard_4	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7126	mm2_monkey_platform_guard_5	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+loc	31790	ds2_ogre_corsair_vine_ladder	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2; quest beats ladder folder
+npc	7127	mm2_monkey_platform_guard_6	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7128	mm2_monkey_platform_guard_7	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7129	mm2_monkey_platform_guard_8	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7130	mm2_monkey_platform_guard_9	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7131	mm2_monkey_platform_guard_10	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7134	mm2_monkey_platform_guard_12	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7135	mm2_monkey_platform_guard_13	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7136	mm2_monkey_platform_guard_14	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7137	mm2_monkey_platform_guard_15	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7138	mm2_monkey_platform_guard_16	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7139	mm2_monkey_platform_guard_17	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7140	mm2_monkey_platform_guard_18	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7141	mm2_monkey_platform_guard_19	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7142	mm2_monkey_platform_guard_20	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7143	mm2_monkey_platform_guard_21	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7132	mm2_monkey_platform_guard_11a	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7133	mm2_monkey_platform_guard_11b	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; platform guard
+npc	7110	mm2_nieve_follower_bossfight	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; Monkey Madness II
+npc	7150	mm2_tortured_gorilla_1	minigames/minigame_gorilla	gorilla.npc	medium	placed gorilla area; tortured gorilla
+npc	7151	mm2_tortured_gorilla_2	minigames/minigame_gorilla	gorilla.npc	medium	placed gorilla area; tortured gorilla
+npc	7096	mm2_tortured_gorilla_lab_defeated	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; lab scene
+npc	7097	mm2_tortured_gorilla_stronghold	quests/quest_monkeymadnessii	monkeymadnessii.npc	medium	stem mm2; stronghold scene
+npc	5264	mm_awowogei_cutscene	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	7162	mm_bunkdo_aa	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7163	mm_bunkdo_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7166	mm_bunkwicket_aa	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7167	mm_bunkwicket_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7164	mm_carado_aa	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7165	mm_carado_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	1460	mm_caranock	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	1445	mm_daero_2ops	quests/quest_mm	quest_mm.npc	high	stem mm; owner mm_daero
+npc	5250	mm_daga	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	7176	mm_duke_noncombat	quests/quest_mm	quest_mm.npc	high	stem mm; owner mm_duke
+npc	7177	mm_duke_postquest	quests/quest_mm	quest_mm.npc	high	stem mm; owner mm_duke
+npc	7181	mm_garkor	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	7159	mm_garkor_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	5253	mm_hamab	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+loc	23972	fai_wiztower_poor_door	areas/area_wizard_tower	wizard_tower.loc	medium	placed Wizard Tower; door has area
+npc	5252	mm_ifaba	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	5241	mm_jungle_bird_blue	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; stem mm
+npc	5240	mm_jungle_bird_green	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; stem mm
+npc	5242	mm_jungle_scorpion	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	7172	mm_karam_aa1	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7173	mm_karam_aa2	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7174	mm_karam_aa3	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	1453	mm_lumdo_1op	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	1454	mm_lumdo_2ops	quests/quest_mm	quest_mm.npc	high	stem mm; owner mm_lumdo
+npc	7160	mm_lumo_aa	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7161	mm_lumo_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	6794	mm_monkey_ninja_teaser	quests/quest_mm	quest_mm.npc	medium	stem mm; teaser archer
+npc	6796	mm_monkey_ninja_teaser_multi	quests/quest_mm	quest_mm.npc	medium	stem mm; teaser archer
+npc	5275	mm_religious_guard	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	5276	mm_religious_trapdoor_guard	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	5246	mm_salenab	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	5249	mm_solihib	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	1466	mm_transmogrification_ancient_monkey	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; stem mm
+npc	1465	mm_transmogrification_bearded_gorilla	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; owner quest_mm obj
+npc	1468	mm_transmogrification_large_zombie_monkey	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; owner quest_mm obj
+npc	1463	mm_transmogrification_medium_ninja_monkey	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; owner quest_mm obj
+npc	1464	mm_transmogrification_normal_gorilla	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; owner quest_mm obj
+npc	1462	mm_transmogrification_small_ninja_monkey	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; owner quest_mm obj
+npc	1467	mm_transmogrification_small_zombie_monkey	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; owner quest_mm obj
+npc	5251	mm_tutab	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	2021	mm_waydar	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	1446	mm_waydar_2ops	quests/quest_mm	quest_mm.npc	high	stem mm; owner mm_waydar
+npc	7168	mm_waymottin_aa	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7169	mm_waymottin_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	7193	mm_zooknock	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; script quest_mm
+npc	7171	mm_zooknock_gs	quests/quest_mm	quest_mm.npc	high	stem mm; lostcity quest_mm
+npc	1	molanisk	npc	molanisk.npc	medium	generic creature; no area or quest
+npc	8581	molch_altar_shaman	areas/area_kebos	kebos.npc	medium	stem molch; Kebos swamp lizardmen
+npc	8582	molch_city_shaman	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8579	molch_lizardman_guard	areas/area_kebos_underground	kebos_underground.npc	medium	stem molch; placed Kebos underground
+npc	8576	molch_lova_engineer	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8566	molch_shay_bowmen_1	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+obj	4512	castlewars_shield_3	skill_combat	combat.obj	medium	family castlewars_shield in skill_combat
+npc	8575	molch_shay_catapult_loader	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8577	molch_shay_general	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8571	molch_shay_nurse	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8567	molch_shay_spearmen_1	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8569	molch_shay_spearmen_2	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8568	molch_shay_swordsmen_1	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8570	molch_shay_swordsmen_2	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8572	molch_shay_wounded_1	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8573	molch_shay_wounded_2	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8574	molch_shay_wounded_3	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	8578	molch_tree_frog	areas/area_kebos	kebos.npc	medium	stem molch; placed Kebos
+npc	5780	mole_baby_01	bosses/boss_giantmole	giantmole.npc	medium	baby mole of Giant Mole lair
+npc	5781	mole_baby_02	bosses/boss_giantmole	giantmole.npc	medium	baby mole of Giant Mole lair
+npc	5782	mole_baby_03	bosses/boss_giantmole	giantmole.npc	medium	baby mole of Giant Mole lair
+npc	6635	mole_pet	bosses/boss_giantmole	giantmole.npc	medium	Giant Mole pet
+npc	10651	mole_pet_naked	bosses/boss_giantmole	giantmole.npc	medium	Giant Mole pet variant
+npc	4246	monk_ardougne	areas/area_ardougne_east	ardougne_east.npc	high	lostcity ardougne east; placed there
+npc	2848	monkey	npc	monkey.npc	medium	generic monkey in many areas and quests
+npc	9589	mordan_nikazsi	quests/quest_sinsofthefather	sinsofthefather.npc	high	script sinsofthefather; vampyre guard
+npc	3479	morgan	areas/draynor	draynor.npc	medium	lostcity draynor; placed Draynor
+npc	4072	morris	areas/area_seers	seers.npc	high	lostcity seers; placed Seers Village
+npc	9689	mort_nightshade	areas/area_darkmeyer	darkmeyer.npc	high	placed Darkmeyer; vyre noble
+npc	9708	mortina_daubenton	areas/area_darkmeyer	darkmeyer.npc	high	placed Darkmeyer; vyre noble
+npc	8678	morytania_boot_vampyre	stay	-	medium	feral vampyre; no area evidence
+npc	8234	morytania_wandering_ghost	stay	-	medium	unnamed ghost; no area evidence
+npc	5340	mosol_rei	quests/quest_zombiequeen	zombiequeen.npc	high	lostcity zombiequeen; script zombiequeen
+npc	8696	mosol_rei_complete	quests/quest_zombiequeen	zombiequeen.npc	high	owner mosol_rei_multi; zombiequeen
+npc	13028	moss_lizard	stay	-	medium	no stem, area or script evidence
+npc	2090	mossgiant	npc	moss_giant.npc	medium	generic moss giant in many areas
+npc	12773	moth_moonlight_noclick	areas/area_neypotzli	neypotzli.npc	medium	placed Neypotzli
+npc	4117	mountain_goat2	quests/quest_death	quest_death.npc	medium	lostcity quest_death; placed Burthorpe
+npc	8970	mourner1_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	8999	mourner2_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	9000	mourner3_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	9004	mourner_armed_guard_vis	areas/area_ardougne_west	mourner.npc	high	owner in area_ardougne_west; lostcity mourner
+npc	9003	mourner_armed_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	7382	mourner_elena_guard	areas/area_ardougne_west	mourner.npc	high	placed West Ardougne; lostcity mourner
+varp	266	varp_if6	skill_slayer	slayer.varp	medium	family varp_if in skill_slayer
+npc	8975	mourner_elena_guard_vis	areas/area_ardougne_west	mourner.npc	medium	owner mourner_elena_guard
+npc	9018	mourner_hideout_gnome_guard_vis	areas/area_ardougne_west	mourner.npc	medium	stem mourner; hideout family
+npc	9017	mourner_hideout_guard_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	9016	mourner_hideout_head_mourner_vis	areas/area_ardougne_west	mourner.npc	low	stem mourner; lostcity says regicide
+npc	8771	mourner_hideout_slave_guard_vis	areas/area_ardougne_west	mourner.npc	medium	stem mourner; hideout family
+npc	8774	mourner_slave_no_tools_vis	quests/quest_upass	quest_upass.npc	low	slave of Iban; Underground Pass
+npc	1136	mourner_slave_pickaxe	quests/quest_upass	quest_upass.npc	low	slave of Iban; Underground Pass
+npc	8772	mourner_slave_pickaxe_vis	quests/quest_upass	quest_upass.npc	low	slave of Iban; Underground Pass
+npc	8773	mourner_slave_spade_vis	quests/quest_upass	quest_upass.npc	low	slave of Iban; Underground Pass
+npc	9008	mournerstew2_vis	areas/area_ardougne_west	mourner.npc	high	owner in area_ardougne_west; lostcity mourner
+npc	9007	mournerstew3_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	8971	mournertwa_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	8972	mournertwb_vis	areas/area_ardougne_west	mourner.npc	medium	lostcity ardougne west mourner
+npc	9010	mournerwatchtower_vis	areas/area_ardougne_west	mourner.npc	low	stem mourner; watchtower suffix unclear
+npc	5292	mourning_arianwyn	quests/quest_mourningsendparti	mend1.npc	high	scripts both Mourning's End parts
+npc	4010	mourning_deathalter_dwarf_vis	quests/quest_mourningsendpartii	mend2.npc	medium	script mourningsendpartii
+npc	1480	mourning_elf_bankerf	areas/area_tirannwn	tirannwn.npc	medium	Lletya town elf; placed Tirannwn
+npc	1479	mourning_elf_bankerm	areas/area_tirannwn	tirannwn.npc	medium	Lletya town elf; placed Tirannwn
+npc	5295	mourning_guard_range	areas/area_tirannwn	tirannwn.npc	medium	Lletya guard; placed Tirannwn
+npc	5296	mourning_guard_range2	areas/area_tirannwn	tirannwn.npc	medium	Lletya guard; placed Tirannwn
+npc	5305	mourning_plaguesheep_1	quests/quest_sheepherder	quest_sheepherder.npc	high	owner plaguesheep in quest_sheepherder
+npc	5306	mourning_plaguesheep_2	quests/quest_sheepherder	quest_sheepherder.npc	high	owner plaguesheep in quest_sheepherder
+npc	5307	mourning_plaguesheep_3	quests/quest_sheepherder	quest_sheepherder.npc	high	owner plaguesheep in quest_sheepherder
+npc	5308	mourning_plaguesheep_4	quests/quest_sheepherder	quest_sheepherder.npc	high	owner plaguesheep in quest_sheepherder
+npc	1478	mourning_seamstress	areas/area_tirannwn	tirannwn.npc	medium	Lletya shop; placed Tirannwn
+npc	5297	mourning_town_elf_1	areas/area_tirannwn	tirannwn.npc	medium	Lletya town elf; placed Tirannwn
+npc	2592	mudskipper_ogre	areas/rimmington	rimmington.npc	low	Mogre; Skippy miniquest near Rimmington
+npc	513	mugger	npc	mugger.npc	medium	generic mugger in many areas
+npc	3230	multi_skippy	areas/rimmington	rimmington.npc	low	placed Rimmington; Skippy miniquest
+npc	719	mummy_f_turn_to_ash	minigames/minigame_pyramidplunder	plunder.npc	low	mummy ashes; pyramid plunder guess
+npc	5607	murphy	minigames/game_trawler	trawler.npc	high	lostcity trawler; script game_trawler
+npc	10707	murphy_lobby	minigames/game_trawler	trawler.npc	high	lostcity trawler; sibling murphy
+npc	12076	muspah_final_quest	bosses/boss_muspah	muspah.npc	medium	stem muspah; quest version
+npc	12014	muspah_pet	bosses/boss_muspah	muspah.npc	medium	stem muspah; pet
+npc	12015	muspah_pet_melee	bosses/boss_muspah	muspah.npc	medium	stem muspah; pet
+npc	12016	muspah_pet_shielded	bosses/boss_muspah	muspah.npc	medium	stem muspah; pet
+npc	12083	muspah_projectile	bosses/boss_muspah	muspah.npc	medium	stem muspah; boss projectile
+loc	8475	oak_tree_diseased_3	skill_farming	farming.loc	high	tree patch loc; family in farming
+npc	12079	muspah_soulsplit	bosses/boss_muspah	muspah.npc	high	script boss_muspah; stem muspah
+npc	12081	muspah_teleport_quest	bosses/boss_muspah	muspah.npc	medium	stem muspah; quest version
+npc	12590	muspah_transmog	bosses/boss_muspah	muspah.npc	medium	stem muspah; transmog
+npc	8424	my2arm_ambassador	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8423	my2arm_ambassador_multi	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollheim
+npc	8438	my2arm_dontknowwhat	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8440	my2arm_dontknowwhat_stunned	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8441	my2arm_dontknowwhat_throneroom	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8469	my2arm_entry_postquest	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8474	my2arm_flashback_dwarf_1	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8475	my2arm_flashback_dwarf_2	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8476	my2arm_flashback_dwarf_3	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8470	my2arm_flashback_troll_1	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8471	my2arm_flashback_troll_2	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8472	my2arm_flashback_troll_3	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8473	my2arm_flashback_troll_4	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8425	my2arm_mother	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8478	my2arm_mother_battle	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8434	my2arm_mushroom	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8437	my2arm_mushroom_outside	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8436	my2arm_mushroom_throneroom	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8456	my2arm_sentry_butterfly	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8458	my2arm_sentry_butterfly_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8457	my2arm_sentry_butterfly_fakespectator	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8459	my2arm_sentry_butterfly_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8448	my2arm_sentry_driftwood_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8449	my2arm_sentry_driftwood_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8452	my2arm_sentry_goatpoo_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8453	my2arm_sentry_goatpoo_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8446	my2arm_sentry_icicle_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8447	my2arm_sentry_icicle_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8460	my2arm_sentry_oddstone	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8462	my2arm_sentry_oddstone_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8461	my2arm_sentry_oddstone_fakespectator	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8463	my2arm_sentry_oddstone_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8450	my2arm_sentry_pebble_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; placed Trollweiss
+npc	8451	my2arm_sentry_pebble_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8444	my2arm_sentry_root_background	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure
+npc	8445	my2arm_sentry_root_patrolling	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem my2arm; My Arm's Big Adventure

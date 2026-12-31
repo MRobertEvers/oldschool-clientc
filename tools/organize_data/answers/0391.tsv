@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	14089	human_weapons_aranei_magic_made_sword_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	npc myq6_aranei owners
+seq	14091	human_weapons_aranei_magic_made_sword_run	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	npc myq6_aranei owners
+seq	14090	human_weapons_aranei_magic_made_sword_walk	quests/quest_bloodmoonrises	bloodmoonrises.seq	high	npc myq6_aranei owners
+seq	14253	human_weapons_crimson_kisten_attack	skill_combat	combat.seq	high	obj owner crimson_kisten
+seq	14257	human_weapons_crimson_kisten_def	skill_combat	combat.seq	high	obj owner crimson_kisten
+seq	14251	human_weapons_crimson_kisten_ready01	skill_combat	combat.seq	high	obj owner crimson_kisten
+seq	14254	human_weapons_crimson_kisten_run_f	skill_combat	combat.seq	high	obj owner crimson_kisten
+seq	14255	human_weapons_crimson_kisten_special	skill_combat	combat.seq	high	obj owner crimson_kisten
+seq	14252	human_weapons_crimson_kisten_walk_f	skill_combat	combat.seq	high	obj owner crimson_kisten
+seq	3945	human_wilderness_portal	skill_construction	construction.seq	medium	single script folder
+seq	11591	human_wine_jug_pour	quests/quest_deathontheisle	deathontheisle.seq	medium	single script folder
+seq	770	human_wobbleandfall_l	skill_agility	agility.seq	low	scripts agility and quests
+seq	771	human_wobbleandfall_r	skill_agility	agility.seq	low	scripts agility and quests
+seq	5754	human_woodcrafting_hammer	quests/quest_thefremennikisles	thefremennikisles.seq	medium	script folder
+seq	5756	human_woodcrafting_knife	quests/quest_thefremennikisles	thefremennikisles.seq	medium	script folder
+seq	7264	human_woodcutting_3a_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	869	human_woodcutting_adamant_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	873	human_woodcutting_black_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	5383	human_woodcutting_blessed_axe	quests/quest_animalmagnetism	animalmagnetism.seq	medium	blessed axe; quest script
+seq	5384	human_woodcutting_blessed_axe_miss	quests/quest_animalmagnetism	animalmagnetism.seq	medium	blessed axe; quest script
+seq	879	human_woodcutting_bronze_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	8324	human_woodcutting_crystal_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	2846	human_woodcutting_dragon_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	8303	human_woodcutting_gilded_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	2117	human_woodcutting_infernal_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	877	human_woodcutting_iron_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	871	human_woodcutting_mithril_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	867	human_woodcutting_rune_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	875	human_woodcutting_steel_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	12026	human_woodcutting_trailblazer_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	24	human_woodcutting_trailblazer_axe_no_infernal	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	11939	human_woodcutting_trailblazer_reloaded_axe	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	11940	human_woodcutting_trailblazer_reloaded_axe_no_infernal	skill_woodcutting	woodcutting.seq	high	axe anim; woodcutting script
+seq	13694	human_workbench_crafting_loop	sailing	sailing.seq	medium	sailing shipyard npc owner
+seq	1196	human_wretch	quests/quest_tbwt	tbwt.seq	medium	single script folder
+seq	4462	human_xbow_enchant_arrowtip	skill_magic	magic.seq	high	spell dbrow owners and script
+seq	9161	human_xbows_league03_idle	stay	-	medium	league guardian only; unplaced
+seq	9204	human_xbows_league03_run	stay	-	medium	league guardian only; unplaced
+seq	12152	human_yama_portal_fall_on_face	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama stem; chasm script
+seq	12149	human_yama_portalfall	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama stem; chasm script
+seq	12196	human_yama_shortjump01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama stem; chasm script
+seq	1709	human_zamorakspear_block	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1710	human_zamorakspear_lunge	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1713	human_zamorakspear_ready	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1707	human_zamorakspear_run	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1712	human_zamorakspear_slash	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1711	human_zamorakspear_stab	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1702	human_zamorakspear_turnonspot	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1703	human_zamorakspear_walk_f	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1704	human_zamorakspear_walk_b	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1706	human_zamorakspear_walkleft	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	1705	human_zamorakspear_walkright	skill_combat	combat.seq	high	obj spear owners skill_combat
+seq	7185	human_zenytecutting	skill_crafting	crafting.seq	medium	dbrow zenyte_cutting owner
+seq	1306	human_zombie_walk	minigames/game_mortton	mortton.seq	low	mort_ afflicted npcs
+seq	9050	human_zyanyi_idle	stay	-	medium	two quests share cutscene npcs
+seq	9051	human_zyanyi_walk	stay	-	medium	two quests share cutscene npcs
+seq	9054	human_zyanyi_walk_b	stay	-	medium	two quests share cutscene npcs
+seq	9052	human_zyanyi_walk_l	stay	-	medium	two quests share cutscene npcs
+seq	9053	human_zyanyi_walk_r	stay	-	medium	two quests share cutscene npcs
+seq	8420	hunllef_attack_melee	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8419	hunllef_attack_ranged	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8418	hunllef_attack_special	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8754	hunllef_attack_transition_magic	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8755	hunllef_attack_transition_ranged	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8421	hunllef_death_part_a	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8422	hunllef_death_part_b	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8428	hunllef_pet_walk	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8757	hunllef_projectile_magic	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8756	hunllef_projectile_ranged	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8417	hunllef_ready	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8753	hunllef_spawn	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8423	hunllef_tornado_proj	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8424	hunllef_tornado_proj_short	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	8416	hunllef_walk	minigames/minigame_gauntlet	gauntlet.seq	high	hunllef stem; gauntlet npcs
+seq	5230	hunter_big_cat_death	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5227	hunter_big_cat_defend	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5225	hunter_big_cat_ready	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5226	hunter_big_cat_walk	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5235	hunter_bigcat_dead	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5234	hunter_bigcat_fall_in_pit	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5232	hunter_bigcat_leap_proj1	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5233	hunter_bigcat_leap_proj2	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5214	hunting_butterfly_out_jar	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5184	hunting_chinchompa_approaching	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5185	hunting_chinchompa_backoff	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5183	hunting_chinchompa_death	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5182	hunting_chinchompa_ready	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5181	hunting_chinchompa_walking	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	13147	hunting_crab01_trap01_triggered	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	12543	hunting_crab_ready	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	12544	hunting_crab_trap_success	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	12542	hunting_crab_walk	skill_hunter	hunter.seq	high	hunting stem; hunter owners
+seq	5191	hunting_ferret_approaching	skill_hunter	hunter.seq	medium	hunter dbrow owner
+seq	5261	hunting_footprints_fade_away	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5260	hunting_footprints_fade_in	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5218	hunting_imp_caught	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5221	hunting_imp_caught_in_trap	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5219	hunting_imp_static	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5222	hunting_imp_trapped	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5220	hunting_imp_waiting_to_trap	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	7171	hunting_impling_catch	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5255	hunting_noose_catch	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5257	hunting_noose_desert	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5258	hunting_noose_jungle	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5256	hunting_noose_polar	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5349	hunting_noose_razorback	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5254	hunting_noose_ready	skill_hunter	hunter.seq	medium	hunting_noose stem family
+seq	5253	hunting_noose_run	skill_hunter	hunter.seq	medium	hunting_noose stem family
+seq	5252	hunting_noose_turnonspot	skill_hunter	hunter.seq	medium	hunting_noose stem family
+seq	5250	hunting_noose_walk_f	skill_hunter	hunter.seq	medium	hunting_noose stem family
+seq	5251	hunting_noose_walk_b	skill_hunter	hunter.seq	medium	hunting_noose stem family
+seq	5259	hunting_noose_wood	skill_hunter	hunter.seq	medium	hunting_noose stem family
+seq	5169	hunting_ojibway_fail	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5170	hunting_ojibway_failed	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5213	hunting_opening_butterfly_jar	skill_hunter	hunter.seq	high	hunting stem; hunter script
+seq	5223	hunting_pitfall_collapse	skill_hunter	hunter.seq	medium	hunting_pitfall stem
+seq	5269	hunting_sapling_full	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5268	hunting_sapling_catching	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5271	hunting_sapling_failed	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5270	hunting_sapling_failing	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5267	hunting_sapling_set	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5216	hunting_searching_bushes	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5212	hunting_setting_trap_small	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5240	hunting_snare_capture_rabbit0	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5241	hunting_snare_capture_rabbit1	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5242	hunting_snare_capture_rabbit2	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5237	hunting_snare_falls	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5236	hunting_teasing_animal	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5274	huntingbeast_proj	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5273	huntingbeast_ready	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	5272	huntingbeast_walk	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	10790	huntingfox_deadfall_full	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	10788	huntingfox_deadfall_catching	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	10789	huntingfox_deadfall_catching_south	skill_hunter	hunter.seq	high	hunting stem; trap locs
+seq	8566	husk_death	bosses/boss_nightmare	nightmare.seq	high	husk npcs; follows owner
+seq	8562	husk_idle	bosses/boss_nightmare	nightmare.seq	high	husk npcs; follows owner
+seq	8565	husk_magic_attack	bosses/boss_nightmare	nightmare.seq	high	husk npcs; follows owner
+seq	8563	husk_walk	bosses/boss_nightmare	nightmare.seq	high	husk npcs; follows owner
+seq	8521	hw19_spooky_idle	seasonal	seasonal.seq	low	halloween hw stem
+seq	8492	hw19_spooky_walk	seasonal	seasonal.seq	low	halloween hw stem
+seq	8775	hw20_poh_pumpkin_idle	seasonal	seasonal.seq	low	halloween hw stem
+seq	11771	hw24_crow_group_idle	seasonal	seasonal.seq	low	halloween hw stem
+seq	7329	hween16_hostage	quests/quest_misthalinmystery	misthalinmystery.seq	medium	hween16 stem; quest scripts
+seq	7327	hween16_knife_walk	quests/quest_misthalinmystery	misthalinmystery.seq	medium	hween16 stem; quest scripts
+seq	7331	hween16_remove_mask	quests/quest_misthalinmystery	misthalinmystery.seq	medium	hween16 stem; quest scripts
+seq	7328	hween16_slash	quests/quest_misthalinmystery	misthalinmystery.seq	medium	hween16 stem; quest scripts
+seq	8279	hydra_geyser	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8280	hydra_geyser_off	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8262	hydra_lesser_attack_magic	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8264	hydra_lesser_death	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8260	hydra_lesser_ready	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8259	hydra_lesser_walk	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8233	hydra_stage_1_ready	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	9111	hydra_stage_1_switch_attack	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8232	hydra_stage_1_walk	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8296	hydra_stage_1_walk_silent	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8240	hydra_stage_2_ready	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8298	hydra_stage_2_ready_silent	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8238	hydra_stage_2_spawn	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	9112	hydra_stage_2_switch_attack	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8239	hydra_stage_2_walk	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8297	hydra_stage_2_walk_silent	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8247	hydra_stage_3_ready	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8245	hydra_stage_3_spawn	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	9113	hydra_stage_3_switch_attack	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8246	hydra_stage_3_walk	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8299	hydra_stage_3_walk_silent	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8257	hydra_stage_4_death	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8254	hydra_stage_4_ready	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	9114	hydra_stage_4_switch_attack	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8253	hydra_stage_4_walk	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8300	hydra_stage_4_walk_silent	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	8287	hydraboss_pool_landed	minigames/minigame_hydra	hydra.seq	high	hydra stem; hydra npcs
+seq	655	ibanblast_casting	skill_combat	combat.seq	medium	spell anims; skill_combat owner
+seq	657	ibanblast_impact	skill_combat	combat.seq	medium	spell anims; skill_combat owner
+seq	656	ibanblast_travel	skill_combat	combat.seq	medium	spell anims; skill_combat owner
+seq	649	ibansbolt	quests/quest_upass	upass.seq	medium	single script folder
+seq	1994	ic_pit_fall	quests/quest_icthlarin	icthlarin.seq	high	ic_ stem; icthlarin script
+seq	1992	ic_pit_jump	quests/quest_icthlarin	icthlarin.seq	high	ic_ stem; icthlarin script
+seq	1995	ic_running	quests/quest_icthlarin	icthlarin.seq	high	ic_ stem; icthlarin script
+seq	1993	ic_up_ons	quests/quest_icthlarin	icthlarin.seq	high	ic_ stem; icthlarin script
+seq	1965	ice_barrage_impact	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	10089	ice_barrage_impact_long	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	1964	ice_barrage_travel	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	1961	ice_blitz_impact	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	1960	ice_blitz_travel	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	1963	ice_burst_impact	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	1962	ice_burst_travel	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	11979	ice_giant_edric_king_attack_aoe01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11987	ice_giant_eldric_king_death01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11969	ice_giant_eldric_king_idle01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11986	ice_giant_eldric_king_inactive02	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11971	ice_giant_eldric_king_walk01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11950	ice_minion_attack01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11951	ice_minion_death01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11948	ice_minion_idle01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	11949	ice_minion_walk01	bosses/boss_royal_titans	royal_titans.seq	high	rt npc owners
+seq	1959	ice_rush_impact	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	1958	ice_rush_travel	skill_combat	combat.seq	medium	ice spell anims; combat owner
+seq	5278	iceberg_moves	skill_hunter	hunter.seq	medium	hunting_polar_ice locs
+seq	2311	ics_comedy_fall	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2008	ics_overlay	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	1997	ics_pit_secret_door	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	1998	ics_secret_door	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	9439	ics_stumble_back	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2002	ics_tile_turn_b2f	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2001	ics_tile_turn_f2b	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2003	ics_tilecounter4	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2004	ics_tilecounter4_3	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2005	ics_tilecounter3_2	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2006	ics_tilecounter2_1	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2007	ics_tilecounter1_0	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	9436	icthalarins_door_closed	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	1999	icthalarins_door_closes	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2000	icthalarins_door_opens	quests/quest_icthlarin	icthlarin.seq	high	ics_ stem; icthlarin script
+seq	2644	igniferum_attack	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2646	igniferum_death	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2645	igniferum_defend	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2649	igniferum_fire_launch_impact	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2648	igniferum_fire_launch_travel	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2647	igniferum_ranged	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2642	igniferum_ready	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	2643	igniferum_walk	minigames/minigame_fightcave	fightcave.seq	high	fightcave owners
+seq	6622	ii_flaming_projectile	minigames/minigame_puropuro	puropuro.seq	low	ii_ stem
+seq	7554	ii_human_dart_throw_pvn	skill_combat	combat.seq	medium	combat owners; sinsofthefather script
+seq	6606	ii_human_net_throw_oldnet	skill_hunter	hunter.seq	medium	net throw; hunter script
+seq	6595	ii_human_walk_thru_wheat_slowly	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6628	ii_imp_pickpocket	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6630	ii_imp_release	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6613	ii_impling_ready	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6621	ii_impling_release_escape_spotanim	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6619	ii_impling_release_kicked	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6620	ii_impling_release_travel	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6614	ii_impling_walk	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6627	ii_magic_wheat_m	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6623	ii_magic_wheat_bl	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6624	ii_magic_wheat_bm	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6625	ii_magic_wheat_br	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6626	ii_magic_wheat_mr	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6592	ii_player_use_jar_maker	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6612	ii_smokepuff_anim	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6597	ii_wheat_grow_frame1	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6599	ii_wheat_wilt	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	6598	ii_wheat_wilt_frame1	minigames/minigame_puropuro	puropuro.seq	high	ii_ stem; puropuro script
+seq	8933	imcando_sacred_forge	stay	-	medium	shared across unrelated owners
+seq	169	imp_attack	stay	-	medium	shared across unrelated owners
+seq	170	imp_block	stay	-	medium	shared across unrelated owners
+seq	172	imp_death	stay	-	medium	shared across unrelated owners
+seq	171	imp_ready	stay	-	medium	shared across unrelated owners
+seq	10107	imp_run	quests/quest_deserttreasureii	deserttreasureii.seq	medium	dt2 maze npc owner

@@ -18,7 +18,7 @@
 # The third panel this harness used to draw - a port through per-face HD/SD
 # material kernels - is gone with the kernels themselves. See the README.
 #
-# Nothing here writes the lane, packs a cache or touches the client.
+# Nothing here writes the world's models, packs a cache or touches the client.
 #
 #   tools/qbd_port_compare.sh                  # every form
 #   FORMS=default tools/qbd_port_compare.sh
@@ -27,10 +27,10 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
-TREE="${TREE:-OSRS-Content/osrs239-content}"
-LANE="${LANE:-$TREE/models/ported/rs2012_qbd_td}"
+TREE="${TREE:-OSRS-Content/osrs-content}"
+MODELS="${MODELS:-$TREE/models/torirs_extras}"
 PRIO="${PRIO:-docs/rs2012_qbd_priorities/run}"
-OUT="${OUT:-docs/qbd_port_compare}"
+OUT="${OUT:-build/qbd_port_compare}"
 BIN="${BIN:-src/build_win64_opt}"
 VIEW="${VIEW:-$BIN/rs2012_model_view.exe}"
 FORMS="${FORMS:-default worm soul}"
@@ -69,7 +69,7 @@ render() {
         args+=(--model "$path")
     done
     # shellcheck disable=SC2046
-    "$VIEW" "${args[@]}" --lane-textures "$TREE" $(view_args_for "$form") "$@" \
+    "$VIEW" "${args[@]}" --world-textures "$TREE" $(view_args_for "$form") "$@" \
         --bg 202430 --out "$OUT/images/${form}_${label}.bmp" >/dev/null 2>&1 ||
         { echo "  ! $label failed"; return 1; }
     echo "  $label"
@@ -80,10 +80,10 @@ for form in $FORMS; do
     render "$form" priorities "$PRIO"                                   || true
     render "$form" zbuffer    "$PRIO" --ignore-priorities --zbuffer     || true
 
-    # Kept out of the sheet but rendered anyway: the lane as the client draws
-    # it, which is the white-and-black dragon the README explains. Evidence,
+    # Kept out of the sheet but rendered anyway: the world's models as the client draws
+    # them, which is the white-and-black dragon the README explains. Evidence,
     # not a third port.
-    render "$form" lane "$LANE" >/dev/null 2>&1 || true
+    render "$form" world "$MODELS" >/dev/null 2>&1 || true
 done
 
 python3 tools/qbd_port_compare_sheets.py --dir "$OUT/images" --forms "$FORMS"

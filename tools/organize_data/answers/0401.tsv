@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	7396	olm_pet_idle	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7395	olm_pet_walk	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7470	olm_shattering_crystal	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	7471	olm_shockwave	minigames/minigame_cox	cox.seq	high	olm cox scripts and owners
+seq	4321	ork_update_death	npc	ork.seq	medium	owner npcs in npc folder
+seq	4322	ork_update_defend	npc	ork.seq	medium	owner npcs in npc folder
+seq	4320	ork_update_double_grip_attack	npc	ork.seq	medium	owner npcs in npc folder
+seq	4318	ork_update_weapon_ready	npc	ork.seq	medium	owner npcs in npc folder
+seq	4319	ork_update_weapon_walk	npc	ork.seq	medium	owner npcs in npc folder
+seq	14835	ornament_censer_activate	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14834	ornament_censer_inactive_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14833	ornament_censer_ready_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	7969	osb5_spot_5_slash	stay	-	high	no evidence of a home
+seq	7973	osb5_spot_rs_slash	stay	-	high	no evidence of a home
+seq	8295	osb6_display_mobile_idle	stay	-	high	no evidence of a home
+seq	8856	osb8_skillcape_banana_spotanim_sequence	stay	-	high	no evidence of a home
+seq	3709	oub_monster1_attack	stay	-	high	no evidence of a home
+seq	3710	oub_monster1_block	stay	-	high	no evidence of a home
+seq	3711	oub_monster1_death	stay	-	high	no evidence of a home
+seq	3707	oub_monster1_ready	stay	-	high	no evidence of a home
+seq	3708	oub_monster1_walk	stay	-	high	no evidence of a home
+seq	7116	overseer_idle	stay	-	high	no evidence of a home
+seq	2329	paint_frog_hit	stay	-	high	no evidence of a home
+seq	2328	paint_frog_travel	stay	-	high	no evidence of a home
+seq	3	paintball	stay	-	high	no evidence of a home
+seq	5	paintball_travel	stay	-	high	no evidence of a home
+seq	12528	painting_spooky_halloween01_blink	seasonal	seasonal.seq	medium	hw25 halloween loc
+seq	4	paintsplash	stay	-	high	no evidence of a home
+seq	12606	pandemonium_roof_tarp	quests/quest_pandemonium	pandemonium.seq	high	pandemonium locs
+seq	12605	pandemonium_roof_tarp_support	quests/quest_pandemonium	pandemonium.seq	high	pandemonium locs
+seq	12607	pandemonium_table_parrot	quests/quest_pandemonium	pandemonium.seq	high	pandemonium locs
+seq	2670	panther_death	quests/quest_atailoftwocats	atailoftwocats.seq	medium	twocats and flashback owners
+seq	2666	panther_ghost_sits	quests/quest_atailoftwocats	atailoftwocats.seq	medium	twocats and flashback owners
+seq	2668	panther_ready	quests/quest_atailoftwocats	atailoftwocats.seq	medium	twocats and flashback owners
+seq	2667	panther_walk	quests/quest_atailoftwocats	atailoftwocats.seq	medium	twocats and flashback owners
+seq	784	partyroom_dance	minigames/game_partyroom	partyroom.seq	high	script game_partyroom
+seq	6825	pattern_dragon_teacher_ready	stay	-	high	no evidence of a home
+seq	6857	pattern_giant_at_desk_ready	stay	-	high	no evidence of a home
+seq	6858	pattern_goblin1_at_desk_ready	stay	-	high	no evidence of a home
+seq	6859	pattern_goblin2_at_desk_ready	stay	-	high	no evidence of a home
+seq	6826	pattern_imp_on_stool_ready	stay	-	high	no evidence of a home
+seq	6856	pattern_mummy_at_desk_ready	stay	-	high	no evidence of a home
+seq	6854	pattern_rocking_horse_anim	stay	-	high	no evidence of a home
+seq	6855	pattern_zombie_at_desk_ready	stay	-	high	no evidence of a home
+seq	1097	pears_growing	quests/quest_druidspirit	druidspirit.seq	medium	peartree_druidicspirit2 loc
+seq	5734	peng_agility_glitter01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5729	peng_balloon_platform	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5731	peng_blast_doors_open	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5733	peng_blast_doors_close	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5732	peng_blast_doors_opened	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5675	peng_bongo_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5728	peng_cannon_platform	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5663	peng_chat_happy	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5664	peng_chat_happy_fast	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5661	peng_chat_idle	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5662	peng_chat_quizzical	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5665	peng_chat_sad	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5673	peng_cowbell_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5717	peng_detransmogrify	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5693	peng_emote_bow	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5696	peng_emote_cheer	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5698	peng_emote_clap	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5699	peng_emote_flap	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5700	peng_emote_preen	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5697	peng_emote_shiver	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5694	peng_emote_spin	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5695	peng_emote_wave	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5741	peng_finnishline01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5739	peng_flagpole_flap01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5667	peng_geentoo_run	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5677	peng_general_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5676	peng_general_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5669	peng_gentoo_attack	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5671	peng_gentoo_death	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5670	peng_gentoo_defend	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5685	peng_gentoo_pushups	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5687	peng_gentoo_pushups_east	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5686	peng_gentoo_pushups_west	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5668	peng_gentoo_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5681	peng_gentoo_situps	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5684	peng_gentoo_situps_east	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5682	peng_gentoo_situps_north	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5683	peng_gentoo_situps_west	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5678	peng_gentoo_starjump	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5680	peng_gentoo_starjump_east	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5679	peng_gentoo_starjump_west	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5666	peng_gentoo_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5716	peng_human_detransmogrify	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5746	peng_human_shovel_snow	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5714	peng_human_transmogrify	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5724	peng_icelord_attack	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5726	peng_icelord_death	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5723	peng_icelord_defend	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	8533	peng_icelord_ice_barrage	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5727	peng_icelord_icicle_proj	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5725	peng_icelord_ranged_attack	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5722	peng_icelord_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5721	peng_icelord_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5712	peng_icicle_fall	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5713	peng_icicle_fall_fail	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5701	peng_icicle_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5702	peng_icicle_walk_fail	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5740	peng_interogation_chair01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5691	peng_jump	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5708	peng_jump_a	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5709	peng_jump_b	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5710	peng_jump_c	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5692	peng_jump_fail	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5730	peng_jump_platform	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5718	peng_larry_hide	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5735	peng_map_interface_outward	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5736	peng_map_interface_return	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5672	peng_penguin_fallover	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5674	peng_player_bongo	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5720	peng_polar_bear_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5719	peng_polar_bear_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5711	peng_slide_jump_fail	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5705	peng_slide_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5707	peng_slide_run	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5706	peng_slide_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5703	peng_slippery_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5704	peng_slippery_walk_fail	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5748	peng_snow_impact	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5747	peng_snow_shovel	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5738	peng_spinning_light01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5737	peng_steam_generator01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5688	peng_swim_ready	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5689	peng_swim_walk	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5690	peng_swim_walk_backward	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5715	peng_transmogrify	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	5742	peng_war_table_light01	quests/quest_coldwar	coldwar.seq	high	peng stem, coldwar scripts
+seq	237	penguin_attack	stay	-	high	no evidence of a home
+seq	236	penguin_death	stay	-	high	no evidence of a home
+seq	3939	pest_cauldron	stay	-	high	repair shared by quests; cauldron generic
+seq	3927	pest_flag_anim	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3925	pest_lander_boat_anim	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6887	pest_magic_attack	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3930	pest_portal_death	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3935	pest_portal_death_east	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3938	pest_portal_death_west	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3928	pest_portal_on_anim	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3933	pest_portal_on_anim_east	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3936	pest_portal_on_anim_west	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6884	pest_portal_shield_death	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6885	pest_portal_shield_death_east	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6886	pest_portal_shield_death_west	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6881	pest_portal_shield_defend	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6882	pest_portal_shield_defend_east	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6883	pest_portal_shield_defend_west	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6878	pest_portal_shield_ready	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6879	pest_portal_shield_ready_east	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6880	pest_portal_shield_ready_west	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3929	pest_portal_shrinking_anim	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3934	pest_portal_shrinking_anim_east	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3937	pest_portal_shrinking_anim_west	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3931	pest_repair	stay	-	high	repair shared by quests; cauldron generic
+seq	8918	pest_repair_imcando_hammer	stay	-	high	repair shared by quests; cauldron generic
+seq	15168	pest_repair_quick	stay	-	high	repair shared by quests; cauldron generic
+seq	15169	pest_repair_quick_imcando_hammer	stay	-	high	repair shared by quests; cauldron generic
+seq	3905	pest_shifter_portal	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3904	pest_shifter_teleportattack	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6874	pest_skill_banner_billowing	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6873	pest_skill_banner_flap	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6875	pest_skill_banner_flapq	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6876	pest_spinner_explode	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	6877	pest_spinner_explode_spot	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3911	pest_spinner_repairing	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3912	pest_spinner_sparks	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3926	pest_void_knight_casting	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	3932	pest_void_knight_glow_anim	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control stem
+seq	10715	pet_rat_boss_walk_01	bosses/boss_scurrius	scurrius.seq	medium	scurrius boss family
+seq	6657	petrock_human_ready	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6660	petrock_human_running	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6664	petrock_human_stay	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6665	petrock_human_stick	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6661	petrock_human_turnonspot	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6658	petrock_human_walk	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6659	petrock_human_walk_b	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6662	petrock_human_walk_l	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6663	petrock_human_walk_r	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6669	petrock_projanim_stick	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6667	petrock_spotanim_stay	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6668	petrock_spotanim_stick	quests/quest_viking	viking.seq	high	script quest_viking
+seq	6670	petrock_spotanim_stick_land	quests/quest_viking	viking.seq	high	script quest_viking
+seq	10618	pheasant_idle	forestry	forestry.seq	medium	gathering_event_pheasant owner
+seq	2371	pheasent_attack	macro_freaky_forester	freaky_forester.seq	high	freaky forester event
+seq	2373	pheasent_death	macro_freaky_forester	freaky_forester.seq	high	freaky forester event
+seq	2372	pheasent_defend	macro_freaky_forester	freaky_forester.seq	high	freaky forester event
+seq	2370	pheasent_ready	macro_freaky_forester	freaky_forester.seq	high	freaky forester event
+seq	2369	pheasent_walk	macro_freaky_forester	freaky_forester.seq	high	freaky forester event
+seq	1445	pickaxe_beforesummon	quests/quest_hauntedmine	hauntedmine.seq	high	possessed pickaxe haunted mine
+seq	1448	pickaxe_projectile_summon	quests/quest_hauntedmine	hauntedmine.seq	high	possessed pickaxe haunted mine
+seq	1447	pickaxe_projectile_summon_spotanim	quests/quest_hauntedmine	hauntedmine.seq	high	possessed pickaxe haunted mine
+seq	1449	pickaxe_projectile_travel	quests/quest_hauntedmine	hauntedmine.seq	high	possessed pickaxe haunted mine
+seq	1446	pickaxe_summon	quests/quest_hauntedmine	hauntedmine.seq	high	possessed pickaxe haunted mine
+seq	2280	picking_high	skill_farming	farming.seq	medium	farming scripts
+seq	2282	picking_low	skill_farming	farming.seq	medium	farming scripts
+seq	10094	picking_low_short	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	script quest
+seq	2281	picking_mid	skill_farming	farming.seq	medium	farming scripts
+seq	11692	pillar_zema01_prayer01_phase_empty	bosses/boss_hueycoatl	hueycoatl.seq	high	huey_pillar locs
+seq	4015	pinball_ball_hit	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4014	pinball_chicane	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4005	pinball_post	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4006	pinball_post_inactive	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4010	pinball_troll_ease_lft	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4009	pinball_troll_ease_rht	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4007	pinball_troll_lft	macro_pinball	pinball.seq	high	script macro_pinball
+seq	4008	pinball_troll_rht	macro_pinball	pinball.seq	high	script macro_pinball
+seq	13613	pirate_shipwreck_depleted_idle	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13612	pirate_shipwreck_full_idle	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	2137	pitcher_plant	areas/area_keldagrim	keldagrim.seq	medium	dwarf_keldagrim locs
+seq	3195	plaguecity_human_doublepipesqueeze	quests/quest_elena	elena.seq	high	script quest_elena
+seq	2795	player_churns_milk_long	general_use	general_use.seq	medium	script general_use
+seq	2794	player_churns_milk_medium	general_use	general_use.seq	medium	script general_use
+seq	2793	player_churns_milk_short	general_use	general_use.seq	medium	script general_use
+seq	11065	pmoon_lizard_trap_trigger	skill_hunter	hunter.seq	medium	script skill_hunter
+seq	10989	pmoon_macuahuitl_crush	skill_combat	combat.seq	medium	owner obj in skill_combat
+seq	10432	pog_animated_sulphur_jets_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10481	pog_arg_poster	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10482	pog_arg_poster_rigged	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10486	pog_arg_poster_static	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10476	pog_bolrie_angry	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10475	pog_bolrie_king	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10473	pog_bolrie_listening	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10480	pog_bolrie_poster	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10483	pog_bolrie_poster_rip	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10485	pog_bolrie_poster_static	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10477	pog_bolrie_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10474	pog_bolrie_thinking	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10471	pog_bolries_adviser_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10472	pog_bolries_adviser_talking	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10468	pog_bolries_advisor_fade_reveal	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10469	pog_bolries_advisor_fade_reveal_static	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10449	pog_engineered_terror_bird_button_push	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10456	pog_engineered_terror_bird_panic_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10448	pog_engineered_terror_bird_panic_run	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10444	pog_engineered_terror_bird_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10445	pog_engineered_terror_bird_ready_extra	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10447	pog_engineered_terror_bird_ready_extra_reversed	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10446	pog_engineered_terror_bird_ready_reversed	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10443	pog_engineered_terror_bird_walk	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10488	pog_eyeglo_singing_bowl_overcharge	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10461	pog_food_appearing_shanks	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10462	pog_food_appearing_shanks_static	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10463	pog_food_appearing_shanks_static_2	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10493	pog_gas_clouds	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10494	pog_gas_clouds_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10430	pog_grapple_swing	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10491	pog_hazelmere_cast_shield	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10492	pog_hazelmere_cast_teleport	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast

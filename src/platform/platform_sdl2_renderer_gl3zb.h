@@ -31,27 +31,30 @@
  * ## What it needs from the caller
  *
  * The context must have a depth buffer, which is decided at
- * ToriRS_GL3_Init. The app must also be in TORIRS_WORLD_DEPTH so the visible
+ * ToriPlatformSDL2_Renderer_GL3_Init. The app must also be in TORIRS_WORLD_DEPTH so the visible
  * set is collected without the tile wavefront and the opaque face-distance
  * sort; without that the mode is correct but pays for work it discards.
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 
 struct ToriDraw_Camera;
 struct ToriDraw_Scene;
-struct ToriRS_GL3;
+struct GL3WorldProjector;
+struct ToriPlatformSDL2_Renderer_GL3;
+struct ToriRS_RenderCommand;
 struct ToriRS_RenderCommand_Model;
 
 /** Release the pass's buffers. Safe on a renderer that never used the mode. */
 void
-GL3ZB_Free(struct ToriRS_GL3* renderer);
+GL3ZB_Free(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 
 /** Clear depth for one world pass, scissored to the world viewport so the UI
  *  around it is untouched. */
 void
 GL3ZB_BeginPass(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int gl_x,
     int gl_y,
     int gl_w,
@@ -61,27 +64,44 @@ GL3ZB_BeginPass(
  *  Call after the shared matrices are built. */
 void
 GL3ZB_ApplyProjectionDepth(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     const struct ToriDraw_Camera* camera);
 
 /** Depth test/write state for the opaque pass. */
 void
-GL3ZB_BindDrawState(struct ToriRS_GL3* renderer);
+GL3ZB_BindDrawState(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 
 /** Classify one world model's faces and submit them: opaque now, translucent
- *  queued for GL3ZB_DrawAlphaPass. */
+ *  queued for GL3ZB_DrawAlphaPass. `projected`: whether ctx's bench holds this
+ *  model's projection (the draw projects only for a pick under the cursor);
+ *  a model with translucent faces is projected here when it does not.
+ *  `group`: the draw binding its vertices are in (a TRSPK_VBO_GROUP_* or a
+ *  zone's, GL3_ZONE_BINDING + zone). */
 void
 GL3ZB_SubmitModel(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand_Model const* mcmd,
     struct ToriDraw_Scene* ctx,
     uint32_t group,
     uint32_t vertex_base,
-    int face_count);
+    int face_count,
+    bool projected);
 
-/** Draw the queued translucent models, back to front. No-op when none. */
+/** Sort the queued translucent models back to front and write their indices,
+ *  in that order, to `staging` — the tail of the frame's index staging, so
+ *  they go up in the frame's one upload. `staging` must hold
+ *  renderer->alpha_index_count indices. No-op when none are queued. */
 void
-GL3ZB_DrawAlphaPass(struct ToriRS_GL3* renderer);
+GL3ZB_StageAlphaPass(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t* staging);
+
+/** Draw the staged translucent models. `index_base` is where the staged tail
+ *  starts in the uploaded element buffer. No-op when none are queued. */
+void
+GL3ZB_DrawAlphaPass(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t index_base);
 
 /*
  * Drop a cached face classification.
@@ -94,18 +114,85 @@ GL3ZB_DrawAlphaPass(struct ToriRS_GL3* renderer);
  */
 void
 GL3ZB_ForgetElement(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int element_id);
 
 void
 GL3ZB_ForgetTrack(
-    struct ToriRS_GL3* renderer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int element_id,
     int anim_index);
 
 /** Drop the frame's queue. Must run even on a frame that bailed early, or its
  *  models would be drawn against the next frame's depth buffer and camera. */
 void
-GL3ZB_ResetFrame(struct ToriRS_GL3* renderer);
+GL3ZB_ResetFrame(struct ToriPlatformSDL2_Renderer_GL3* renderer);
+
+/*
+ * The rev-241 client's world pass, which Sailing OSRS
+ * (platform_sdl2_renderer_gl3_os235sailing.c) and Post-TFA OSRS
+ * (platform_sdl2_renderer_gl3_os241tfa.c) both run over their own vertices:
+ * its depth key with each face's bias (their programs' vertex stage), a
+ * buffer cleared to 0 and tested GL_GREATER, two-pass players and opcode-147
+ * npcs, and the translucent pass in arrival order, writing depth. A parallel
+ * camera has no depth in w; it runs the plain pass's mapping and test.
+ * docs/archive/2026-10/toridraw_rszbuffer.md.
+ */
+
+/** BEGIN_3D: the pass's camera, its depth clear and its depth key. */
+void
+GL3ZB_Rev241Begin3D(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command);
+
+/** END_3D: the opaque chain, then the runs in the client's order. */
+void
+GL3ZB_Rev241End3D(struct ToriPlatformSDL2_Renderer_GL3* renderer);
+
+/** One world model's faces the client's way: a two-pass model's in priority
+ *  order as an opaque and a translucent run; any other model's opaque faces
+ *  into the order-free chain and its blended faces in depth-bucket order.
+ *  `projected` as GL3ZB_SubmitModel's. `projector`: a Post-TFA zone
+ *  record's faces in its zone's projector stream (`group` is then the zone's
+ *  binding, GL3_ZONE_BINDING + zone), or NULL (face f is then vertices
+ *  vertex_base + 3f of `group`); a run is split where the stream changes, so
+ *  the order holds across the two. */
+void
+GL3ZB_SubmitModelRev241(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand_Model const* mcmd,
+    struct ToriDraw_Scene* ctx,
+    uint32_t group,
+    uint32_t vertex_base,
+    int face_count,
+    bool projected,
+    const struct GL3WorldProjector* projector);
+
+/** GL3ZB_BeginPass, clearing to 0: the client's key is larger when nearer. */
+void
+GL3ZB_BeginPassKeyed(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int gl_x,
+    int gl_y,
+    int gl_w,
+    int gl_h);
+
+/** GL3ZB_BindDrawState, testing GL_GREATER. */
+void
+GL3ZB_BindDrawStateKeyed(struct ToriPlatformSDL2_Renderer_GL3* renderer);
+
+/** The queued runs to `staging` in the client's order: two-pass opaque runs,
+ *  then every other run as it arrived. */
+void
+GL3ZB_StageRunsInArrivalOrder(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t* staging);
+
+/** Draw the staged runs: a two-pass run colour only then depth only, a
+ *  translucent run blending and writing depth. */
+void
+GL3ZB_DrawRuns(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t index_base);
 
 #endif

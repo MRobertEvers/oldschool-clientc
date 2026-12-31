@@ -1,4 +1,6 @@
 #include "dat1_config_spotanim.h"
+#include <assert.h>
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
@@ -25,23 +27,21 @@ bool
 RSCache_Dat1ConfigSpotanimDecodeOp(
     struct RSCache_Dat1ConfigSpotanim* spotanim,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* dat1 spotanim has no era-dependent opcode. */
 
     if( opcode == 1 )
-        spotanim->model = g2(buffer);
+        spotanim->model = g2_12(buffer);
     else if( opcode == 2 )
-        spotanim->anim = g2(buffer);
+        spotanim->anim = g2_12(buffer);
     else if( opcode == 3 )
         spotanim->dispose_alpha = true;
     else if( opcode == 4 )
-        spotanim->resizeh = g2(buffer);
+        spotanim->resizeh = g2_12(buffer);
     else if( opcode == 5 )
-        spotanim->resizev = g2(buffer);
+        spotanim->resizev = g2_12(buffer);
     else if( opcode == 6 )
-        spotanim->angle = g2(buffer);
+        spotanim->angle = g2_12(buffer);
     else if( opcode == 7 )
         spotanim->ambient = g1(buffer);
     else if( opcode == 8 )
@@ -52,14 +52,14 @@ RSCache_Dat1ConfigSpotanimDecodeOp(
     else if( opcode >= 40 && opcode < 50 )
     {
         int slot = opcode - 40;
-        int value = g2(buffer);
+        int value = g2_12(buffer);
         if( slot < RSCACHE_SPOTANIM_COLOUR_SLOTS )
             spotanim->recol_s[slot] = value;
     }
     else if( opcode >= 50 && opcode < 60 )
     {
         int slot = opcode - 50;
-        int value = g2(buffer);
+        int value = g2_12(buffer);
         if( slot < RSCACHE_SPOTANIM_COLOUR_SLOTS )
             spotanim->recol_d[slot] = value;
     }
@@ -92,7 +92,7 @@ RSCache_Dat1ConfigSpotanimDecodeInplace(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat1ConfigSpotanimDecodeOp(spotanim, opcode, &buffer, 0) )
+        if( !RSCache_Dat1ConfigSpotanimDecodeOp(spotanim, opcode, &buffer) )
         {
             /* An unknown opcode desynchronises the rest of the table (entries
              * are only sequentially addressable), so stop here rather than
@@ -114,25 +114,21 @@ RSCache_Dat1ConfigSpotanimListNewDecode(
     struct RSCache_Buffer buffer;
     int count;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
 
-    list = malloc(sizeof(*list));
-    if( !list )
-        return NULL;
+    list = RSCACHE_MALLOC(sizeof(*list));
+    assert(list);
     memset(list, 0, sizeof(*list));
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
-    count = g2(&buffer);
+    count = g2_12(&buffer);
     if( count <= 0 )
         return list;
 
-    list->spotanims = calloc((size_t)count, sizeof(*list->spotanims));
-    if( !list->spotanims )
-    {
-        free(list);
-        return NULL;
-    }
+    list->spotanims = RSCACHE_CALLOC((size_t)count, sizeof(*list->spotanims));
+    assert(list->spotanims);
     list->spotanims_count = count;
 
     for( int i = 0; i < count; i++ )
@@ -151,15 +147,14 @@ RSCache_Dat1ConfigSpotanimListFree(struct RSCache_Dat1ConfigSpotanimList* list)
 {
     if( !list )
         return;
-    free(list->spotanims);
-    free(list);
+    RSCACHE_FREE(list->spotanims);
+    RSCACHE_FREE(list);
 }
 
 uint32_t
 RSCache_Dat1ConfigSpotanimEncodeBound(const struct RSCache_Dat1ConfigSpotanim* spotanim)
 {
-    if( !spotanim )
-        return 8u;
+    assert(spotanim);
     /* Every opcode is a code byte plus at most two payload bytes. */
     return 8u + (uint32_t)spotanim->opcode_count * 3u;
 }
@@ -173,8 +168,8 @@ RSCache_Dat1ConfigSpotanimEncode(
     struct RSCache_Buffer buffer;
     int i;
 
-    if( !spotanim || !out )
-        return 0;
+    assert(spotanim);
+    assert(out);
     if( out_capacity < RSCache_Dat1ConfigSpotanimEncodeBound(spotanim) )
         return 0;
     RSCache_BufferInit(&buffer, out, out_capacity);
@@ -185,19 +180,19 @@ RSCache_Dat1ConfigSpotanimEncode(
 
         p1(&buffer, opcode);
         if( opcode == 1 )
-            p2(&buffer, spotanim->model);
+            p2_12(&buffer, spotanim->model);
         else if( opcode == 2 )
-            p2(&buffer, spotanim->anim);
+            p2_12(&buffer, spotanim->anim);
         else if( opcode == 3 )
         {
             /* A bare flag: the opcode byte is the whole payload. */
         }
         else if( opcode == 4 )
-            p2(&buffer, spotanim->resizeh);
+            p2_12(&buffer, spotanim->resizeh);
         else if( opcode == 5 )
-            p2(&buffer, spotanim->resizev);
+            p2_12(&buffer, spotanim->resizev);
         else if( opcode == 6 )
-            p2(&buffer, spotanim->angle);
+            p2_12(&buffer, spotanim->angle);
         else if( opcode == 7 )
             p1(&buffer, spotanim->ambient);
         else if( opcode == 8 )
@@ -208,14 +203,14 @@ RSCache_Dat1ConfigSpotanimEncode(
 
             /* Slots past the array's width were consumed and discarded by the
              * decoder, so their value is gone. Zero keeps the stream aligned. */
-            p2(&buffer,
+            p2_12(&buffer,
                slot < RSCACHE_SPOTANIM_COLOUR_SLOTS ? spotanim->recol_s[slot] : 0);
         }
         else if( opcode >= 50 && opcode < 60 )
         {
             int slot = opcode - 50;
 
-            p2(&buffer,
+            p2_12(&buffer,
                slot < RSCACHE_SPOTANIM_COLOUR_SLOTS ? spotanim->recol_d[slot] : 0);
         }
         else

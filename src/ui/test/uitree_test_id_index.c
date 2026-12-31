@@ -1,3 +1,4 @@
+#include "ui/uitree_checkpoint.h"
 #include "test_harness.h"
 
 #include <stdlib.h>
@@ -11,19 +12,32 @@
 
 /* The oracle for UITree_FindChildBySubid: the sibling-list scan that the
  * child_key_max ceiling short-circuits. */
+/* Set op text `slot` of node `idx` (the options are a run: decode, edit, write). */
+static void
+test_set_op(
+    struct UITree* tree,
+    int32_t idx,
+    int slot,
+    char const* text)
+{
+    struct UITreeMenuOptions opts;
+    UITree_MenuOptionsGet(tree, idx, &opts);
+    UITree_StringSetC(&opts.ops[slot], text);
+    UITree_MenuOptionsSet(tree, idx, &opts);
+}
+
 static int32_t
 find_child_linear(
     struct UITree const* tree,
     int32_t parent_index,
     int sub_id)
 {
-    for( int32_t child = tree->components[parent_index].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_index); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
-        struct UITreeComponent const* comp = &tree->components[child];
-        if( comp->dynamic && comp->dynamic_child_index == sub_id )
+        if( UITree_CompDynamic(tree, child) && UITree_CompDynamicChildIndex(tree, child) == sub_id )
             return child;
-        if( !comp->dynamic && (comp->component_id & 0xFFFF) == (sub_id & 0xFFFF) )
+        if( !UITree_CompDynamic(tree, child) && (UITree_CompComponentId(tree, child) & 0xFFFF) == (sub_id & 0xFFFF) )
             return child;
     }
     return -1;
@@ -67,9 +81,9 @@ find_linear(
     int32_t fallback = -1;
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        if( tree->components[i].component_id != component_id )
+        if( UITree_CompComponentId(tree, i) != component_id )
             continue;
-        if( tree->components[i].dynamic )
+        if( UITree_CompDynamic(tree, i) )
             return (int32_t)i;
         if( fallback < 0 )
             fallback = (int32_t)i;
@@ -84,7 +98,7 @@ check_all_ids(
 {
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        int const id = tree->components[i].component_id;
+        int const id = UITree_CompComponentId(tree, i);
         if( id < 0 )
             continue;
         if( UITree_FindByComponentId(tree, id) != find_linear(tree, id) )
@@ -130,14 +144,14 @@ test_id_index(void)
      * prepends or drops nodes. */
     {
         int count = 0;
-        int32_t child = tree->components[parent].first_child;
+        int32_t child = UITree_CompFirstChild(tree, parent);
         while( child >= 0 )
         {
             TEST_ASSERT(
-                tree->components[child].component_id == ((161 << 16) | (100 + count)),
+                UITree_CompComponentId(tree, child) == ((161 << 16) | (100 + count)),
                 "child list is in push order");
             count++;
-            child = tree->components[child].next_sibling;
+            child = UITree_CompNextSibling(tree, child);
         }
         TEST_ASSERT(count == 64, "all children linked");
     }
@@ -228,9 +242,403 @@ test_id_index(void)
             UITree_FindByComponentId(tree, dup) == reused, "index picks the lower index too");
     }
     UITree_Free(tree);
+
+    /* The last answer is kept beside the map. The shape that exercises it is a
+     * container rebuild: the script asks for the group's root, the container
+     * and the row in turn, and every row replaces the one before it in the
+     * same slot. An answer held from before a replace must never outlive the
+     * node it named, and a tree that has answered nothing must not answer -1
+     * with node 0. */
+    tree = UITree_New(4);
+    TEST_ASSERT(tree != NULL, "UITree_New (last answer)");
+    TEST_ASSERT(UITree_FindByComponentId(tree, -1) < 0, "-1 misses on an empty tree");
+    TEST_ASSERT(UITree_FindByComponentId(tree, 0) < 0, "id 0 misses on an empty tree");
+    {
+        int const root_id = 161 << 16;
+        int32_t root = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, root_id, 0, 0, 300, 300);
+        int32_t box = UITree_TestPushXy(tree, root, UIELEM_RS_LAYER, parent_id, 0, 0, 200, 200);
+        int held[8];
+        int mismatches = 0;
+        TEST_ASSERT(root >= 0 && box >= 0, "push root + container");
+        TEST_ASSERT(UITree_FindByComponentId(tree, -1) < 0, "-1 misses on a filled tree");
+
+        for( int i = 0; i < 8; i++ )
+            held[i] = -1;
+        for( int round = 0; round < 6; round++ )
+        {
+            for( int sub = 0; sub < 48; sub++ )
+            {
+                mismatches += UITree_FindByComponentId(tree, root_id) != root;
+                mismatches += UITree_FindByComponentId(tree, parent_id) != box;
+                int32_t row = UITree_CcCreate(tree, box, parent_id, UIELEM_RS_RECT, sub);
+                int const row_id = row >= 0 ? UITree_CompComponentId(tree, row) : -1;
+                mismatches += row < 0;
+                mismatches += UITree_FindByComponentId(tree, row_id) != row;
+                mismatches += UITree_FindByComponentId(tree, row_id) != find_linear(tree, row_id);
+                mismatches += UITree_FindByComponentId(tree, parent_id) != box;
+                /* Ids held from earlier rows and rounds: some name live rows,
+                 * some name rows since replaced, some have been handed out
+                 * again. Whatever they are, the answer is the scan's. */
+                for( int i = 0; i < 8; i++ )
+                    mismatches +=
+                        UITree_FindByComponentId(tree, held[i]) != find_linear(tree, held[i]);
+                held[(round * 48 + sub) % 8] = row_id;
+            }
+            check_all_ids(tree, "container rebuild round");
+            if( round == 3 )
+            {
+                UITree_CcDeleteAll(tree, box);
+                for( int i = 0; i < 8; i++ )
+                    mismatches +=
+                        UITree_FindByComponentId(tree, held[i]) != find_linear(tree, held[i]);
+            }
+        }
+        TEST_ASSERT(mismatches == 0, "the last answer agrees with the scan through a rebuild");
+    }
+    UITree_Free(tree);
 }
 
-/* The submenu block hangs off menu_options by pointer and is owned per component,
+/* Two shortcuts sit beside the id map and must never change an answer:
+ * cc_find hands the lookup the dynamic child it found (UITree_NoteDynamicChild),
+ * and cc_create's allocator skips asking the map about a low id no live node
+ * has. Each is exact only under a condition; these are the cases on both
+ * sides of it. */
+void
+test_id_shortcuts(void)
+{
+    printf("TEST: id lookup shortcuts\n");
+
+    /* Counted across the whole test: a tree that built its id map, its count
+     * table, its pools and its string cells must give every block back when it
+     * is freed. (The 64 KB count table was once freed by a checkpoint's
+     * teardown and not by the tree's own.) */
+    intptr_t const blocks_before = ToriMem_Ui()->live_blocks;
+
+    int const iface = 161;
+    int const other = 300;
+    int const parent_id = (iface << 16) | 50;
+    struct UITree* tree = UITree_New(8);
+    TEST_ASSERT(tree != NULL, "UITree_New");
+    int32_t parent = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, parent_id, 0, 0, 100, 100);
+    int32_t far = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, (other << 16) | 1, 0, 0, 100, 100);
+    TEST_ASSERT(parent >= 0 && far >= 0, "push two interfaces");
+
+    /* A static node already holds a low id in the dynamic range, in this
+     * interface and in another one. The allocator must not hand this
+     * interface's out; the other interface's is no obstacle. */
+    int const taken = (iface << 16) | 0x8003;
+    int32_t squatter = UITree_TestPushXy(tree, parent, UIELEM_RS_RECT, taken, 0, 0, 5, 5);
+    int32_t elsewhere = UITree_TestPushXy(tree, far, UIELEM_RS_RECT, (other << 16) | 0x8001, 0, 0, 5, 5);
+    TEST_ASSERT(squatter >= 0 && elsewhere >= 0, "push the two squatters");
+    TEST_ASSERT(UITree_FindByComponentId(tree, taken) == squatter, "map is built");
+
+    int clash = 0;
+    int mismatch = 0;
+    int32_t rows[12];
+    for( int sub = 0; sub < 12; sub++ )
+    {
+        rows[sub] = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
+        int const id = rows[sub] >= 0 ? UITree_CompComponentId(tree, rows[sub]) : -1;
+        clash += id == taken;
+        mismatch += rows[sub] < 0 || UITree_FindByComponentId(tree, id) != rows[sub];
+        for( int earlier = 0; earlier < sub; earlier++ )
+            clash += UITree_CompComponentId(tree, rows[earlier]) == id;
+    }
+    TEST_ASSERT(clash == 0, "no dynamic child was given an id a live node holds");
+    TEST_ASSERT(mismatch == 0, "every new child is found by its id");
+    TEST_ASSERT(UITree_FindByComponentId(tree, taken) == squatter, "the squatter still answers for its id");
+    check_all_ids(tree, "after allocation around a squatter");
+
+    /* Rows replaced over and over: the ids released are free again, the ids
+     * in use are not, and the map agrees with the scan throughout. */
+    for( int round = 0; round < 5; round++ )
+    {
+        for( int sub = 0; sub < 12; sub++ )
+        {
+            int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
+            int const id = r >= 0 ? UITree_CompComponentId(tree, r) : -1;
+            mismatch += r < 0 || UITree_FindByComponentId(tree, id) != find_linear(tree, id);
+            clash += id == taken;
+        }
+        check_all_ids(tree, "rows replaced");
+    }
+    TEST_ASSERT(clash == 0 && mismatch == 0, "replacement keeps ids unique and found");
+
+    /* cc_find's note: after it, the child is found, and it is the scan's answer. */
+    {
+        int32_t child = UITree_FindChildBySubid(tree, parent, parent_id, 7);
+        TEST_ASSERT(child >= 0, "find a row by sub-id");
+        int const id = UITree_CompComponentId(tree, child);
+        (void)UITree_FindByComponentId(tree, parent_id); /* something else was asked last */
+        UITree_NoteDynamicChild(tree, child);
+        TEST_ASSERT(UITree_FindByComponentId(tree, id) == child, "noted child is found");
+        TEST_ASSERT(find_linear(tree, id) == child, "and is the scan's answer");
+        UITree_NoteDynamicChild(tree, -1);
+        UITree_NoteDynamicChild(tree, squatter); /* not dynamic: ignored */
+        TEST_ASSERT(UITree_FindByComponentId(tree, taken) == squatter, "a static node is not noted");
+    }
+
+    /* Two dynamic nodes with one id: the lower index answers, and noting the
+     * other must not change that. */
+    {
+        int const dup = (iface << 16) | 0x9100;
+        struct UITreeNodeSpec spec;
+        memset(&spec, 0, sizeof(spec));
+        spec.type = UIELEM_RS_RECT;
+        spec.component_id = dup;
+        spec.dynamic = 1;
+        spec.dynamic_child_index = 500;
+        int32_t first = UITree_Push(tree, parent, &spec);
+        spec.dynamic_child_index = 501;
+        int32_t second = UITree_Push(tree, parent, &spec);
+        TEST_ASSERT(first >= 0 && second >= 0 && first != second, "push two dynamic nodes with one id");
+        int32_t const winner = find_linear(tree, dup);
+        int32_t const loser = winner == first ? second : first;
+        TEST_ASSERT(UITree_FindByComponentId(tree, dup) == winner, "the scan's winner answers");
+        UITree_NoteDynamicChild(tree, loser);
+        TEST_ASSERT(UITree_FindByComponentId(tree, dup) == winner, "noting the other node changes nothing");
+        /* Nor does noting an unrelated dynamic child while a duplicate exists. */
+        int32_t child = UITree_FindChildBySubid(tree, parent, parent_id, 3);
+        UITree_NoteDynamicChild(tree, child);
+        TEST_ASSERT(
+            child >= 0 && UITree_FindByComponentId(tree, UITree_CompComponentId(tree, child)) == child,
+            "an unrelated child is still found");
+        check_all_ids(tree, "with a dynamic duplicate");
+    }
+    /* Text, options and handlers too, some released into the pools, some live. */
+    {
+        int const args[2] = { 1, 2 };
+        for( int sub = 100; sub < 140; sub++ )
+        {
+            int32_t r = UITree_CcCreate(tree, parent, parent_id, 4, sub);
+            (void)UITree_SetTextAt(tree, r, "label");
+            test_set_op(tree, r, 0, "Use");
+            UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_CLICK, 9, args, 2, 0, NULL, 0);
+        }
+        for( int sub = 100; sub < 120; sub++ )
+            (void)UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
+        struct UITree* cp = UITree_CheckpointTake(tree);
+        UITree_CheckpointRestore(tree, cp);
+        UITree_CheckpointFree(cp);
+        (void)UITree_FindByComponentId(tree, parent_id); /* the restored tree rebuilds its map */
+    }
+    TEST_ASSERT(tree->id_high_counts != NULL, "the tree has its id count table");
+    UITree_Free(tree);
+    TEST_ASSERT(ToriMem_Ui()->live_blocks == blocks_before, "a freed tree leaves no block behind");
+}
+
+
+/* A reclaimed node's options and handler runs are released to the tree's run
+ * arena and their handles come back for the next node that needs one. What
+ * must hold: a recycled handle carries nothing of the node that had it; the
+ * arena accounts for what it dropped; and a tree torn down with runs live
+ * frees them (the leak audit and ASan see that half). Under ASan the string
+ * pool keeps nothing, so its counts are checked only where it is on. */
+void
+test_block_pool(void)
+{
+    printf("TEST: released-block pool\n");
+
+    int const iface = 161;
+    int const parent_id = (iface << 16) | 40;
+    int const pooling = UITREE_POOLS_ON;
+    int const args[3] = { 7, 8, 9 };
+    char const* const strs[1] = { "label" };
+    struct UITree* tree = UITree_New(8);
+    TEST_ASSERT(tree != NULL, "UITree_New");
+
+    int32_t parent = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, parent_id, 0, 0, 100, 100);
+    TEST_ASSERT(parent >= 0, "push parent");
+    TEST_ASSERT(tree->runs.handles == 0, "the runs arena starts empty");
+
+    /* Row 0: options with a submenu, and a handler with int and string
+     * arguments. */
+    int32_t row = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
+    TEST_ASSERT(row >= 0, "create row");
+    TEST_ASSERT(!UITree_HasMenuOptions(tree, row), "a new row has no options run");
+    test_set_op(tree, row, 0, "Withdraw-1");
+    {
+        struct UITreeMenuOptions opts;
+        UITree_MenuOptionsGet(tree, row, &opts);
+        UITree_StringSetC(&opts.option, "Bank");
+        UITree_MenuOptionsSet(tree, row, &opts);
+    }
+    uint16_t const run = UITree_CompMenuOptions(tree, row);
+    TEST_ASSERT(run != 0, "options run on first write");
+    TEST_ASSERT(
+        strcmp(UITree_MenuOp(tree, row, 0).text, "Withdraw-1") == 0 &&
+            strcmp(UITree_MenuOption(tree, row).text, "Bank") == 0,
+        "both texts read back from the run");
+    TEST_ASSERT(UITree_MenuSubmenuSetEntry(tree, row, 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set a submenu entry");
+    TEST_ASSERT(UITree_CompHooks(tree, row) == 0, "a new row has no hooks run");
+    UITree_HookWriteAt(tree, row, UITREE_HOOK_ON_CLICK, 1234, args, 3, 0, strs, 1);
+    uint16_t const hooks_run = UITree_CompHooks(tree, row);
+    TEST_ASSERT(hooks_run != 0, "hooks run on first write");
+    TEST_ASSERT(UITree_Hook(tree, row, UITREE_HOOK_ON_CLICK).script_id == 1234, "handler stored");
+    uint32_t const handles = tree->runs.handles;
+
+    /* Replace the row: its runs are released. */
+    int32_t row2 = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
+    TEST_ASSERT(row2 >= 0, "replace row");
+    TEST_ASSERT(!UITree_HasMenuOptions(tree, row2), "the replacement has no options block");
+    TEST_ASSERT(UITree_CompHooks(tree, row2) == 0, "the replacement has no hooks run");
+    TEST_ASSERT(UITree_HookMask(tree, row2) == 0, "and reads as having no hooks");
+    TEST_ASSERT(tree->runs.len[run] == 0 && tree->runs.len[hooks_run] == 0, "both runs' handles were released");
+
+    {
+        struct UITreeMenuView view;
+        UITree_MenuOptionsView(tree, row2, &view);
+        int empty = view.option.len == 0 && view.target_verb.len == 0 && view.target_base.len == 0 &&
+                    view.option_action == 0 && UITree_CompMenuSubmenus(tree, row2) == NULL;
+        for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
+            empty = empty && view.ops[i].len == 0 && view.ops[i].text[0] == '\0' && view.op_actions[i] == 0;
+        TEST_ASSERT(empty, "the replacement's options read empty");
+    }
+    TEST_ASSERT(UITree_MenuSubmenuEntry(tree, row2, 2, 3)[0] == '\0', "no submenu survives");
+    /* The released handles are the next runs'. */
+    test_set_op(tree, row2, 1, "Examine");
+    TEST_ASSERT(
+        UITree_CompMenuOptions(tree, row2) == run || UITree_CompMenuOptions(tree, row2) == hooks_run,
+        "a released handle is reused");
+
+    /* A handler's arguments are exactly what it was given, whatever was there
+     * before it. */
+    {
+        int const one[1] = { 42 };
+        int const five[5] = { 1, 2, 3, 4, 5 };
+        int many[UITREE_HOOK_ARG_MAX + 3];
+        for( int i = 0; i < UITREE_HOOK_ARG_MAX + 3; i++ )
+            many[i] = 100 + i;
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_CLICK, 500, one, 1, 0, NULL, 0);
+        TEST_ASSERT(tree->runs.handles == handles, "the hooks run took a released handle");
+        struct UITreeRuntimeScriptHook h = UITree_Hook(tree, row2, UITREE_HOOK_ON_CLICK);
+        TEST_ASSERT(h.argc == 1 && UITree_HookArg(&h, 0) == 42 && h.str_argc == 0, "one argument reads back");
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_CLICK, 501, five, 5, 0, NULL, 0);
+        h = UITree_Hook(tree, row2, UITREE_HOOK_ON_CLICK);
+        TEST_ASSERT(h.script_id == 501 && h.argc == 5 && UITree_HookArg(&h, 4) == 5, "five arguments read back");
+        /* A list past the cap is cut to it. */
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_TIMER, 502, many, UITREE_HOOK_ARG_MAX + 3, 0, NULL, 0);
+        h = UITree_Hook(tree, row2, UITREE_HOOK_ON_TIMER);
+        TEST_ASSERT(h.argc == UITREE_HOOK_ARG_MAX && UITree_HookArg(&h, UITREE_HOOK_ARG_MAX - 1) == 100 + UITREE_HOOK_ARG_MAX - 1,
+            "a long list reads back, cut at the cap");
+        h = UITree_Hook(tree, row2, UITREE_HOOK_ON_CLICK);
+        TEST_ASSERT(h.script_id == 501 && UITree_HookArg(&h, 0) == 1, "the other hook is untouched");
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_TIMER, 0, NULL, 0, 0, NULL, 0);
+        TEST_ASSERT(UITree_HookMask(tree, row2) == UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK), "unbinding one kind keeps the rest");
+    }
+
+    /* Short text lives in the tree's string pool; a long string does not. A
+     * recycled cell carries nothing of the last string. */
+    {
+        /* 4 is the cache's text widget type (cc_create's own numbering). */
+        int32_t label = UITree_CcCreate(tree, parent, parent_id, 4, 900);
+        TEST_ASSERT(label >= 0 && UITree_CompType(tree, label) == UIELEM_RS_TEXT, "create a text row");
+        TEST_ASSERT(UITree_SetTextAt(tree, label, "Withdraw-All-but-one"), "set short text");
+        char const* const first = UITree_CompRsText(tree, label)->text;
+        TEST_ASSERT(strcmp(first, "Withdraw-All-but-one") == 0, "short text reads back");
+        if( pooling )
+            TEST_ASSERT(tree->string_pool.live == 1, "the short string is in a cell");
+        TEST_ASSERT(UITree_SetTextAt(tree, label, "Hi"), "replace with shorter text");
+        TEST_ASSERT(strcmp(UITree_CompRsText(tree, label)->text, "Hi") == 0, "shorter text reads back");
+        if( pooling )
+            TEST_ASSERT(tree->string_pool.live == 1, "the replaced string's cell was released");
+        TEST_ASSERT(
+            UITree_SetTextAt(tree, label, "A label that is certainly longer than the short size"),
+            "set long text");
+        TEST_ASSERT(
+            strcmp(UITree_CompRsText(tree, label)->text,
+                "A label that is certainly longer than the short size") == 0,
+            "long text reads back");
+        TEST_ASSERT(tree->string_pool.live == 0, "a long string is not in a cell");
+        TEST_ASSERT(UITree_SetTextAt(tree, label, "Ok"), "back to short text");
+        if( pooling )
+        {
+            char const* const again = UITree_CompRsText(tree, label)->text;
+            TEST_ASSERT(tree->string_pool.live == 1, "short again: one cell in use");
+            TEST_ASSERT(again[3] == '\0' && again[20] == '\0', "a recycled cell is zeroed past its text");
+        }
+        /* Thirty-one characters is the longest short string; thirty-two is long. */
+        TEST_ASSERT(UITree_SetTextAt(tree, label, "1234567890123456789012345678901"), "31 characters");
+        TEST_ASSERT(strlen(UITree_CompRsText(tree, label)->text) == 31, "31 characters read back");
+        if( pooling )
+            TEST_ASSERT(tree->string_pool.live == 1, "31 characters fit a cell");
+        TEST_ASSERT(UITree_SetTextAt(tree, label, "12345678901234567890123456789012"), "32 characters");
+        TEST_ASSERT(strlen(UITree_CompRsText(tree, label)->text) == 32, "32 characters read back");
+        TEST_ASSERT(tree->string_pool.live == 0, "32 characters do not");
+
+        /* More strings than one chunk holds, then all released. */
+        {
+            int const rows = (int)UITREE_STRING_CHUNK_CELLS + 50;
+            int bad = 0;
+            for( int sub = 0; sub < rows; sub++ )
+            {
+                char want[24];
+                int32_t r = UITree_CcCreate(tree, parent, parent_id, 4, 1000 + sub);
+                snprintf(want, sizeof(want), "row %d", sub);
+                bad += r < 0 || !UITree_SetTextAt(tree, r, want);
+            }
+            for( int sub = 0; sub < rows; sub++ )
+            {
+                char want[24];
+                int32_t r = UITree_FindChildBySubid(tree, parent, parent_id, 1000 + sub);
+                snprintf(want, sizeof(want), "row %d", sub);
+                bad += r < 0 || strcmp(UITree_CompRsText(tree, r)->text, want) != 0;
+            }
+            TEST_ASSERT(bad == 0, "every string across two chunks reads back");
+            if( pooling )
+                TEST_ASSERT(tree->string_pool.live == (uint32_t)rows, "one cell a row");
+            UITree_CcDeleteAll(tree, parent);
+            TEST_ASSERT(tree->string_pool.live == 0, "every cell released with its row");
+        }
+    }
+
+    /* Many rows with options and a handler, all released at once. */
+    {
+        int const rows = 1024 + 40;
+        for( int sub = 0; sub < rows; sub++ )
+        {
+            int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
+            TEST_ASSERT(r >= 0, "create many rows");
+            test_set_op(tree, r, 1, "Examine");
+            UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_TIMER, 77, args, 2, 0, NULL, 0);
+        }
+        UITree_CcDeleteAll(tree, parent);
+        TEST_ASSERT(tree->runs.dead <= tree->runs.used, "the runs arena accounts for what it dropped");
+    }
+
+    /* A checkpoint's copy does not share the live tree's arena or string
+     * cells, and a string that was in a cell survives the round trip. */
+    {
+        int32_t kept = UITree_CcCreate(tree, parent, parent_id, 4, 77);
+        TEST_ASSERT(kept >= 0 && UITree_SetTextAt(tree, kept, "kept label"), "a short string before the checkpoint");
+        struct UITree* cp = UITree_CheckpointTake(tree);
+        TEST_ASSERT(cp != NULL, "checkpoint");
+        TEST_ASSERT(cp->runs.bytes != tree->runs.bytes || !tree->runs.bytes, "copy has its own runs arena");
+        TEST_ASSERT(cp->string_pool.chunks == NULL && cp->string_pool.live == 0, "copy has an empty string pool");
+        UITree_CheckpointRestore(tree, cp);
+        TEST_ASSERT(tree->string_pool.chunks == NULL && tree->string_pool.live == 0, "a restored tree starts its string pool again");
+        kept = UITree_FindChildBySubid(tree, parent, parent_id, 77);
+        TEST_ASSERT(
+            kept >= 0 && strcmp(UITree_CompRsText(tree, kept)->text, "kept label") == 0,
+            "the string reads back after the restore");
+        TEST_ASSERT(UITree_SetTextAt(tree, kept, "changed"), "and can be replaced");
+        TEST_ASSERT(strcmp(UITree_CompRsText(tree, kept)->text, "changed") == 0, "the replacement reads back");
+        UITree_CheckpointFree(cp);
+    }
+
+    /* Torn down with runs released and live. */
+    {
+        int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
+        test_set_op(tree, r, 0, "Torn");
+        UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_OP, 5, args, 3, 0, strs, 1);
+        UITree_CcDeleteAll(tree, parent);
+        r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 1);
+        UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_OP, 6, args, 3, 0, strs, 1);
+    }
+    UITree_Free(tree);
+}
+
+/* The submenu block hangs off the component by pointer and is owned per component,
  * so the interesting cases are the ownership ones: a copy must not alias the
  * source, and reclaim/free must release it exactly once (run under ASan to check
  * that half). */
@@ -248,41 +656,38 @@ test_menu_submenus(void)
     int32_t row = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
     TEST_ASSERT(parent >= 0 && row >= 0, "push parent + row");
 
-    struct UITreeMenuOptions* opts = UITree_MenuOptionsMut(&tree->components[row]);
-    TEST_ASSERT(opts->submenus == NULL, "no block until a submenu is set");
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 1, 1)[0] == '\0', "unset entry reads empty");
+    int c = row;
+    TEST_ASSERT(UITree_CompMenuSubmenus(tree, c) == NULL, "no block until a submenu is set");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(tree, c, 1, 1)[0] == '\0', "unset entry reads empty");
 
-    TEST_ASSERT(UITree_MenuSubmenuSetEntry(opts, 2, 3, "Withdraw-10"), "set entry");
-    TEST_ASSERT(opts->submenus != NULL, "block allocated on first write");
-    TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(opts, 2, 3), "Withdraw-10") == 0, "entry reads back");
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 2, 4)[0] == '\0', "neighbour entry still empty");
-    TEST_ASSERT(!UITree_MenuSubmenuSetEntry(opts, 0, 1, "x"), "op index 0 rejected");
+    TEST_ASSERT(UITree_MenuSubmenuSetEntry(tree, c, 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set entry");
+    TEST_ASSERT(UITree_CompMenuSubmenus(tree, c) != NULL, "block allocated on first write");
+    TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(tree, c, 2, 3), "Withdraw-10") == 0, "entry reads back");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(tree, c, 2, 4)[0] == '\0', "neighbour entry still empty");
+    TEST_ASSERT(!UITree_MenuSubmenuSetEntry(tree, c, 0, 1, "x", strlen("x")), "op index 0 rejected");
     TEST_ASSERT(
-        !UITree_MenuSubmenuSetEntry(opts, UITREE_SUBMENU_OP_SLOTS + 1, 1, "x"),
+        !UITree_MenuSubmenuSetEntry(tree, c, UITREE_SUBMENU_OP_SLOTS + 1, 1, "x", strlen("x")),
         "op index past the end rejected");
 
     /* CC_COPY must give the copy its own block. */
     int32_t copy = UITree_CcCopy(tree, parent, parent_id, 0, 1);
     TEST_ASSERT(copy >= 0, "cc_copy row");
+    c = row;
     {
-        struct UITreeMenuOptions* dst = UITree_MenuOptionsMut(&tree->components[copy]);
-        TEST_ASSERT(dst->submenus != NULL, "copy carries the submenus");
-        TEST_ASSERT(dst->submenus != UITree_MenuOptions(&tree->components[row])->submenus, "copy is not an alias");
-        TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(dst, 2, 3), "Withdraw-10") == 0, "copied entry");
-        TEST_ASSERT(UITree_MenuSubmenuSetEntry(dst, 2, 3, "Withdraw-X"), "write to the copy");
-        TEST_ASSERT(
-            strcmp(UITree_MenuSubmenuEntry(UITree_MenuOptions(&tree->components[row]), 2, 3),
-                   "Withdraw-10") == 0,
-            "source unchanged by the copy's write");
+        TEST_ASSERT(UITree_CompMenuSubmenus(tree, copy) != NULL, "copy carries the submenus");
+        TEST_ASSERT(UITree_CompMenuSubmenus(tree, copy) != UITree_CompMenuSubmenus(tree, c), "copy is not an alias");
+        TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(tree, copy, 2, 3), "Withdraw-10") == 0, "copied entry");
+        TEST_ASSERT(UITree_MenuSubmenuSetEntry(tree, copy, 2, 3, "Withdraw-X", strlen("Withdraw-X")), "write to the copy");
+        TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(tree, c, 2, 3), "Withdraw-10") == 0, "source unchanged by the copy's write");
     }
 
     /* Clearing one op keeps the block; clearing all of them drops it. */
-    UITree_MenuSubmenuClear(opts, 2);
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 2, 3)[0] == '\0', "cleared op entry");
-    UITree_MenuSubmenuSetEntry(opts, 1, 1, "Ok");
-    UITree_MenuSubmenuClear(opts, 0);
-    TEST_ASSERT(opts->submenus == NULL, "clear-all releases the block");
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 1, 1)[0] == '\0', "reads empty after release");
+    UITree_MenuSubmenuClear(tree, c, 2);
+    TEST_ASSERT(UITree_MenuSubmenuEntry(tree, c, 2, 3)[0] == '\0', "cleared op entry");
+    UITree_MenuSubmenuSetEntry(tree, c, 1, 1, "Ok", strlen("Ok"));
+    UITree_MenuSubmenuClear(tree, c, 0);
+    TEST_ASSERT(UITree_CompMenuSubmenus(tree, c) == NULL, "clear-all releases the block");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(tree, c, 1, 1)[0] == '\0', "reads empty after release");
 
     /* Reclaim (with a live block on the copy) then tree free: no leak, no double
      * free. */
@@ -335,9 +740,9 @@ test_child_subid(void)
         int32_t again = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_TEXT, 7);
         TEST_ASSERT(again >= 0, "re-create row 7");
         int count = 0;
-        for( int32_t child = tree->components[parent].first_child; child >= 0;
-             child = tree->components[child].next_sibling )
-            if( tree->components[child].dynamic && tree->components[child].dynamic_child_index == 7 )
+        for( int32_t child = UITree_CompFirstChild(tree, parent); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
+            if( UITree_CompDynamic(tree, child) && UITree_CompDynamicChildIndex(tree, child) == 7 )
                 count++;
         TEST_ASSERT(count == 1, "re-create replaced instead of duplicating");
         (void)before;
@@ -382,6 +787,53 @@ test_child_subid(void)
         check_subids(tree, other, (iface << 16) | 21, 105, "after reparent (new parent)");
         check_subids(tree, parent, parent_id, 105, "after reparent (old parent)");
     }
+
+    UITree_Free(tree);
+}
+
+/* The script's cc_find answers only from cc_create children. chatbox:59 holds
+ * the 500 static line boxes 162:60..559 and, once chatbox_init has run, 2000
+ * dynamic row children in slots 0..1999; a rebuildchatbox that ran before the
+ * init found the static box for every row slot >= 60, unhid it and wrote a
+ * chat line into it, which then drew under the real rows for the session
+ * (iPhone, 2026-11-28). Forty statics, so the lookups also take the key map. */
+void
+test_cc_find_dynamic_only(void)
+{
+    printf("TEST: cc_find sees only cc_create children\n");
+
+    int const iface = 162;
+    int const parent_id = (iface << 16) | 59;
+    struct UITree* tree = UITree_New(8);
+    TEST_ASSERT(tree != NULL, "UITree_New");
+
+    int32_t parent = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, parent_id, 0, 0, 400, 100);
+    TEST_ASSERT(parent >= 0, "push parent");
+    for( int i = 0; i < 40; i++ )
+        UITree_TestPushXy(tree, parent, UIELEM_RS_TEXT, (iface << 16) | (60 + i), 0, i, 8, 8);
+
+    /* Before the rows exist: every slot misses, including the ones a static
+     * box shares a number with (the general lookup still finds those). */
+    for( int sub = 0; sub < 120; sub++ )
+        TEST_ASSERT(UITree_FindDynamicChildBySubid(tree, parent, sub) < 0, "no row before init");
+    TEST_ASSERT(
+        UITree_FindChildBySubid(tree, parent, parent_id, 60) >= 0,
+        "the general lookup still falls back to the static box");
+
+    int32_t rows[120];
+    for( int sub = 0; sub < 120; sub++ )
+    {
+        rows[sub] = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_TEXT, sub);
+        TEST_ASSERT(rows[sub] >= 0, "cc_create row");
+    }
+    for( int sub = 0; sub < 120; sub++ )
+        TEST_ASSERT(UITree_FindDynamicChildBySubid(tree, parent, sub) == rows[sub], "row found");
+    TEST_ASSERT(UITree_FindDynamicChildBySubid(tree, parent, 120) < 0, "past the last row");
+    TEST_ASSERT(UITree_FindDynamicChildBySubid(tree, parent, -1) < 0, "negative slot");
+
+    UITree_CcDeleteAll(tree, parent);
+    for( int sub = 0; sub < 120; sub++ )
+        TEST_ASSERT(UITree_FindDynamicChildBySubid(tree, parent, sub) < 0, "no row after deleteall");
 
     UITree_Free(tree);
 }

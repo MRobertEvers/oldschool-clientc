@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	20420	loc_20420	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20421	loc_20421	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20422	loc_20422	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20423	loc_20423	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20425	loc_20425	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20427	loc_20427	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20428	loc_20428	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20432	loc_20432	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20434	loc_20434	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20436	loc_20436	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20437	loc_20437	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20438	loc_20438	skill_mining	rocks.loc	low	unnamed between ore vein ids
+loc	20443	loc_20443	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20444	loc_20444	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20445	loc_20445	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20446	loc_20446	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20447	loc_20447	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20448	loc_20448	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20449	loc_20449	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20450	loc_20450	skill_mining	rocks.loc	medium	Ore vein Mine/Prospect
+loc	20459	loc_20459	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair stool, passageway, cage door
+loc	20465	loc_20465	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair stool, passageway, cage door
+loc	20466	loc_20466	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair stool, passageway, cage door
+loc	20467	loc_20467	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair stool, passageway, cage door
+loc	20468	loc_20468	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair stool, passageway, cage door
+loc	20469	loc_20469	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair stool, passageway, cage door
+loc	20470	loc_20470	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20471	loc_20471	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20472	loc_20472	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20473	loc_20473	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20474	loc_20474	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20475	loc_20475	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20476	loc_20476	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20477	loc_20477	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20478	loc_20478	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20479	loc_20479	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20480	loc_20480	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20481	loc_20481	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20482	loc_20482	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20483	loc_20483	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20484	loc_20484	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20485	loc_20485	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20486	loc_20486	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20487	loc_20487	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20488	loc_20488	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20489	loc_20489	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20491	loc_20491	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20492	loc_20492	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20493	loc_20493	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20494	loc_20494	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20495	loc_20495	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20496	loc_20496	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20497	loc_20497	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20498	loc_20498	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20499	loc_20499	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20501	loc_20501	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20502	loc_20502	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20503	loc_20503	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20505	loc_20505	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20506	loc_20506	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20507	loc_20507	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20508	loc_20508	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20509	loc_20509	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20512	loc_20512	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20513	loc_20513	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20514	loc_20514	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20515	loc_20515	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20516	loc_20516	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20517	loc_20517	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20518	loc_20518	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20519	loc_20519	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20520	loc_20520	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20521	loc_20521	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20522	loc_20522	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20523	loc_20523	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20524	loc_20524	quests/quest_hauntedmine	hauntedmine.loc	low	squares 53_50/53_150 Haunted Mine
+loc	20531	loc_20531	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair bars, flames
+loc	20532	loc_20532	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair bars, flames
+loc	20533	loc_20533	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair bars, flames
+loc	20534	loc_20534	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair bars, flames
+loc	20537	loc_20537	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair bars, flames
+loc	20538	loc_20538	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	Tarn lair bars, flames
+loc	20539	loc_20539	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20540	loc_20540	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20541	loc_20541	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_72 Tarn
+loc	20542	loc_20542	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_72 Tarn
+loc	20544	loc_20544	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20546	loc_20546	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20547	loc_20547	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20548	loc_20548	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20550	loc_20550	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20551	loc_20551	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20552	loc_20552	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20553	loc_20553	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20554	loc_20554	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20555	loc_20555	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20556	loc_20556	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20557	loc_20557	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20558	loc_20558	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20559	loc_20559	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20560	loc_20560	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20561	loc_20561	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20562	loc_20562	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20563	loc_20563	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20564	loc_20564	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20565	loc_20565	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20566	loc_20566	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20567	loc_20567	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20568	loc_20568	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20569	loc_20569	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20570	loc_20570	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20571	loc_20571	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20572	loc_20572	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20573	loc_20573	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20575	loc_20575	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20580	loc_20580	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed 49_71/49_72 Tarn
+loc	20581	loc_20581	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20582	loc_20582	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20585	loc_20585	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20586	loc_20586	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20587	loc_20587	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20588	loc_20588	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20589	loc_20589	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20590	loc_20590	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20591	loc_20591	quests/quest_hauntedmine	hauntedmine.loc	low	square 53_150 Haunted Mine
+loc	20592	loc_20592	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20593	loc_20593	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20594	loc_20594	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20595	loc_20595	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20601	loc_20601	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20603	loc_20603	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20605	loc_20605	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20606	loc_20606	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20612	loc_20612	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20613	loc_20613	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20615	loc_20615	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20616	loc_20616	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20617	loc_20617	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20618	loc_20618	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20619	loc_20619	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20620	loc_20620	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20621	loc_20621	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20622	loc_20622	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20623	loc_20623	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20624	loc_20624	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20625	loc_20625	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20626	loc_20626	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20630	loc_20630	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20632	loc_20632	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20633	loc_20633	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20634	loc_20634	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20635	loc_20635	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20636	loc_20636	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20637	loc_20637	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20638	loc_20638	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20639	loc_20639	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20640	loc_20640	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20641	loc_20641	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20642	loc_20642	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20643	loc_20643	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20644	loc_20644	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20645	loc_20645	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20646	loc_20646	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20647	loc_20647	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20648	loc_20648	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20649	loc_20649	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20650	loc_20650	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20651	loc_20651	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20654	loc_20654	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20660	loc_20660	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20661	loc_20661	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20662	loc_20662	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20663	loc_20663	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20664	loc_20664	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20670	loc_20670	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20672	loc_20672	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20673	loc_20673	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20674	loc_20674	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20675	loc_20675	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20676	loc_20676	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20677	loc_20677	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20678	loc_20678	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20679	loc_20679	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20680	loc_20680	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20681	loc_20681	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20682	loc_20682	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20683	loc_20683	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20684	loc_20684	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20685	loc_20685	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20686	loc_20686	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20687	loc_20687	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20688	loc_20688	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20690	loc_20690	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20691	loc_20691	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20700	loc_20700	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20701	loc_20701	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20704	loc_20704	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20708	loc_20708	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20710	loc_20710	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20712	loc_20712	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20721	loc_20721	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20723	loc_20723	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20725	loc_20725	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20726	loc_20726	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20727	loc_20727	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20728	loc_20728	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20729	loc_20729	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20735	loc_20735	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20737	loc_20737	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20738	loc_20738	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20739	loc_20739	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20740	loc_20740	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20741	loc_20741	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20742	loc_20742	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20743	loc_20743	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20744	loc_20744	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20745	loc_20745	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20746	loc_20746	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20747	loc_20747	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20748	loc_20748	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20751	loc_20751	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20752	loc_20752	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20790	loc_20790	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20814	loc_20814	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20821	loc_20821	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20822	loc_20822	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20823	loc_20823	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20824	loc_20824	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20829	loc_20829	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20830	loc_20830	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20831	loc_20831	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20832	loc_20832	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20833	loc_20833	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20834	loc_20834	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20835	loc_20835	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20836	loc_20836	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20837	loc_20837	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20838	loc_20838	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20841	loc_20841	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20842	loc_20842	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20843	loc_20843	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20844	loc_20844	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20845	loc_20845	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20846	loc_20846	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20847	loc_20847	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20848	loc_20848	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20849	loc_20849	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20850	loc_20850	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20851	loc_20851	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims
+loc	20852	loc_20852	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; lotr anims

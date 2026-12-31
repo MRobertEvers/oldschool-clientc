@@ -1,0 +1,12 @@
+210,391 elements=30719 (owned 14850 shared 2206 lent 13663) elements_hash=7a0abebcca2a42ea scene_half=3839706 hash=3c1ef8970c8c383b
+401,428 elements=31372 (owned 14416 shared 5613 lent 11343) elements_hash=fa579b5814d3b100 scene_half=4012486 hash=b970ffe0c767f6fb
+396,432 elements=27725 (owned 14236 shared 3916 lent 9573) elements_hash=97110cb77995a769 scene_half=3445454 hash=8091190478d8cba0
+332,412 elements=21981 (owned 11746 shared 1744 lent 8491) elements_hash=b1330a8bb84461ea scene_half=2952024 hash=46e891f970c1d937
+173,362 elements=18451 (owned 11430 shared 1017 lent 6004) elements_hash=065afd257b34f829 scene_half=2410014 hash=f83cb8060a086f1f
+402,400 elements=19274 (owned 11372 shared 1324 lent 6578) elements_hash=40a037072806ac6e scene_half=2562940 hash=ec149faeffb08f5a
+386,431 elements=19643 (owned 10984 shared 1123 lent 7536) elements_hash=3b6c377be89f9f95 scene_half=2679022 hash=6ad3afd0c73d9482
+445,320 elements=12398 (owned 12398 shared 0 lent 0) elements_hash=a697fbd6713d9fa1 scene_half=1574630 hash=a3400b9834996015
+355,379 elements=19449 (owned 10777 shared 1642 lent 7030) elements_hash=dd4ee2dae557d825 scene_half=2795132 hash=a30eaa4e5e7003f6
+323,410 elements=22977 (owned 11944 shared 1926 lent 9107) elements_hash=bd8b0dac566f883c scene_half=3068004 hash=9552d49845888725
+400,450 elements=16393 (owned 10615 shared 191 lent 5587) elements_hash=c9de95a8983367c7 scene_half=2169236 hash=6b80d46228c506cc
+380,330 elements=10766 (owned 10511 shared 63 lent 192) elements_hash=c6d5b91a1ee31423 scene_half=1272084 hash=e7c8186c9cbd9c86

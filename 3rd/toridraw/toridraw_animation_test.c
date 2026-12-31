@@ -55,24 +55,154 @@ check_classic_animation_refreshes_bounds(void)
         .y = frame_y,
         .z = frame_z,
     };
-    struct ToriDraw_BoundsCylinder bounds = { 0 };
+    struct ToriDraw_ModelCold cold = {
+        .vertex_bones = &vertex_bones,
+    };
     struct ToriDraw_Model model = {
         .vertex_count = 1,
         .vertices_x = vertices_x,
         .vertices_y = vertices_y,
         .vertices_z = vertices_z,
-        .vertex_bones = &vertex_bones,
-        .bounds_cylinder = &bounds,
+        .cold = &cold,
+        .has_bounds_cylinder = true,
     };
 
     ToriDraw_ModelSetBoundsCylinder(&model);
-    CHECK(bounds.radius == 0, "bind-pose radius seeded");
-    CHECK(bounds.min_z_depth_any_rotation == 1, "bind-pose depth bias seeded");
+    CHECK(model.bounds_cylinder.radius == 0, "bind-pose radius seeded");
+    CHECK(model.bounds_cylinder.min_z_depth_any_rotation == 1, "bind-pose depth bias seeded");
 
     ToriDraw_ModelAnimateFrame(&model, &base, &frame);
     CHECK(vertices_x[0] == 2000, "classic frame translated test vertex");
-    CHECK(bounds.radius == 2000, "classic frame refreshed horizontal radius");
-    CHECK(bounds.min_z_depth_any_rotation == 2001, "classic frame refreshed depth bias");
+    CHECK(model.bounds_cylinder.radius == 2000, "classic frame refreshed horizontal radius");
+    CHECK(model.bounds_cylinder.min_z_depth_any_rotation == 2001, "classic frame refreshed depth bias");
+}
+
+/*
+ * A head and the beard that meets it: one quad each, sharing the edge
+ * (0,0,0)-(0,10,0), with the shared points on bone 0 in the head and on bone 1
+ * in the beard. The head carries one vertex no face uses. The beard's two
+ * texture mappings are a plane (p/m/n are its vertices) and a cylinder (p/m/n
+ * are an axis, here past its vertex count).
+ */
+static struct ToriDraw_Model*
+new_seam_part(
+    int far_x,
+    int bone,
+    bool textured)
+{
+    static const int16_t quad_y[5] = { 0, 10, 10, 0, 77 };
+    struct ToriDraw_Model* m = calloc(1, sizeof(*m));
+    struct ToriDraw_Bones* bones = calloc(1, sizeof(*bones));
+    int const spare = textured ? 0 : 1;
+
+    assert(m);
+    assert(bones);
+    m->vertex_count = 4 + spare;
+    m->vertices_x = calloc(5, sizeof(vertexint_t));
+    m->vertices_y = calloc(5, sizeof(vertexint_t));
+    m->vertices_z = calloc(5, sizeof(vertexint_t));
+    for( int v = 0; v < m->vertex_count; v++ )
+    {
+        m->vertices_x[v] = (vertexint_t)(v == 2 || v == 3 ? far_x : v == 4 ? 77 : 0);
+        m->vertices_y[v] = quad_y[v];
+    }
+    m->face_count = 2;
+    m->face_indices_a = calloc(2, sizeof(faceint_t));
+    m->face_indices_b = calloc(2, sizeof(faceint_t));
+    m->face_indices_c = calloc(2, sizeof(faceint_t));
+    m->face_indices_b[0] = 1;
+    m->face_indices_c[0] = 2;
+    m->face_indices_b[1] = 2;
+    m->face_indices_c[1] = 3;
+    m->face_colors = calloc(2, sizeof(hsl16_t));
+
+    bones->bones_count = bone + 1;
+    bones->bones = calloc((size_t)bone + 1, sizeof(boneint_t*));
+    bones->bones_sizes = calloc((size_t)bone + 1, sizeof(boneint_t));
+    bones->bones[bone] = calloc(5, sizeof(boneint_t));
+    bones->bones_sizes[bone] = (boneint_t)m->vertex_count;
+    for( int v = 0; v < m->vertex_count; v++ )
+        bones->bones[bone][v] = (boneint_t)v;
+    ToriDraw_ModelColdWrite(m)->vertex_bones = bones;
+
+    if( textured )
+    {
+        m->textured_face_count = 2;
+        m->textured_p_coordinate = calloc(2, sizeof(faceint_t));
+        m->textured_m_coordinate = calloc(2, sizeof(faceint_t));
+        m->textured_n_coordinate = calloc(2, sizeof(faceint_t));
+        m->texture_render_types = calloc(2, sizeof(uint8_t));
+        m->textured_m_coordinate[0] = 1;
+        m->textured_n_coordinate[0] = 3;
+        m->texture_render_types[1] = 1;
+        m->textured_p_coordinate[1] = 500;
+        m->textured_m_coordinate[1] = 2;
+        m->textured_n_coordinate[1] = -7;
+    }
+    return m;
+}
+
+static void
+check_merge_welds_a_seam(void)
+{
+    struct ToriDraw_Model* parts[2] = { new_seam_part(-10, 0, false),
+                                        new_seam_part(10, 1, true) };
+    struct ToriDraw_Model* m = ToriDraw_ModelNewMerge(parts, 2);
+    const struct ToriDraw_Bones* bones = ToriDraw_ModelColdRead(m)->vertex_bones;
+    uint8_t transform_types[1] = { 1 };
+    uint8_t transform_bones[1] = { 1 };
+    uint8_t* bone_groups[1] = { transform_bones };
+    uint16_t bone_group_lengths[1] = { 1 };
+    struct ToriDraw_AnimBase base = {
+        .length = 1,
+        .types = transform_types,
+        .bone_groups = bone_groups,
+        .bone_group_lengths = bone_group_lengths,
+    };
+    int16_t frame_groups[1] = { 0 };
+    int16_t frame_x[1] = { 100 };
+    int16_t frame_yz[1] = { 0 };
+    struct ToriDraw_AnimFrame frame = {
+        .length = 1,
+        .groups = frame_groups,
+        .x = frame_x,
+        .y = frame_yz,
+        .z = frame_yz,
+    };
+
+    CHECK(m->vertex_count == 6, "two shared points are one vertex each, the unused one is gone");
+    CHECK(m->face_count == 4, "a weld drops no face");
+    CHECK(
+        m->face_indices_a[2] == m->face_indices_a[0] && m->face_indices_b[2] == m->face_indices_b[0],
+        "both parts' faces name the same seam vertices");
+    CHECK(bones->bones_sizes[0] == 4, "the first part's bone keeps the seam");
+    CHECK(bones->bones_sizes[1] == 2, "the second part's bone gives the seam up");
+    CHECK(
+        m->textured_p_coordinate[0] == m->face_indices_a[2] &&
+            m->textured_m_coordinate[0] == m->face_indices_b[2] &&
+            m->textured_n_coordinate[0] == m->face_indices_c[3],
+        "a plane mapping follows its vertices");
+    CHECK(
+        m->textured_p_coordinate[1] == 500 && m->textured_m_coordinate[1] == 2 &&
+            m->textured_n_coordinate[1] == -7,
+        "a cylinder mapping's axis is not an index");
+
+    /* The beard's bone moves; the seam stays with the head and stays shut. */
+    ToriDraw_ModelAnimateFrame(m, &base, &frame);
+    CHECK(m->vertices_x[m->face_indices_a[2]] == 0, "the seam does not move with the second bone");
+    CHECK(m->vertices_x[m->face_indices_c[2]] == 110, "the rest of the second part does");
+    ToriDraw_ModelFree(m);
+
+    /* A finished graphic onto a finished body: end to end, nothing joined. */
+    m = ToriDraw_ModelMergeLit(parts, 2);
+    CHECK(m->vertex_count == 9, "the lit merge keeps every vertex");
+    CHECK(m->face_indices_a[2] == 5 && m->vertices_x[7] == 10, "the lit merge keeps part order");
+    CHECK(ToriDraw_ModelColdRead(m)->vertex_bones->bones_sizes[1] == 4, "and each part's bones");
+    CHECK(m->textured_p_coordinate[0] == 5, "and offsets a plane mapping");
+    CHECK(m->textured_p_coordinate[1] == 500, "but not an axis");
+    ToriDraw_ModelFree(m);
+    ToriDraw_ModelFree(parts[0]);
+    ToriDraw_ModelFree(parts[1]);
 }
 
 /*
@@ -249,6 +379,11 @@ check_duplicate_animation_registration_keeps_the_first(void)
  * Negative controls, both verified: drop the original_vertices copy out of
  * ToriDraw_ModelCopy and the first three CHECKs fail; drop the capture out of
  * ToriDraw_SceneElementSetModel and the last one fails.
+ *
+ * Since ef1a116c3 SetModel captures only for an element that is already
+ * animated (capturing for every mounted model cost 3.3 MB a region), and the
+ * element captures when it becomes animated; between them an element still
+ * cannot hold an unresettable model, and that is what is checked.
  */
 static void
 check_a_copied_model_keeps_its_bind_pose(void)
@@ -256,6 +391,7 @@ check_a_copied_model_keeps_its_bind_pose(void)
     struct ToriDraw_Model* src = ToriDraw_ModelNew(2, 0, 0);
     struct ToriDraw_Model* copy;
     struct ToriDraw_Model* uncaptured;
+    struct ToriDraw_Model* swapped;
     struct ToriDraw_Scene* scene;
     struct ToriDraw_ModelHandle hnd;
     int element_id;
@@ -283,9 +419,9 @@ check_a_copied_model_keeps_its_bind_pose(void)
     CHECK(copy != NULL, "model copy allocation");
     if( copy )
     {
-        CHECK(copy->original_vertices_x != NULL, "a copy carries a bind pose at all");
+        CHECK(ToriDraw_ModelColdRead(copy)->original_vertices_x != NULL, "a copy carries a bind pose at all");
         CHECK(
-            copy->original_vertices_y && copy->original_vertices_y[0] == 20,
+            ToriDraw_ModelColdRead(copy)->original_vertices_y && ToriDraw_ModelColdRead(copy)->original_vertices_y[0] == 20,
             "the copy's bind pose is the source's BIND, not the pose it was copied in");
         ToriDraw_ModelAnimateReset(copy);
         CHECK(
@@ -320,12 +456,129 @@ check_a_copied_model_keeps_its_bind_pose(void)
     element_id = ToriDraw_SceneElementAdd(scene);
     ToriDraw_SceneElementSetModel(scene, element_id, hnd);
     CHECK(
-        uncaptured->original_vertices_x && uncaptured->original_vertices_y &&
-            uncaptured->original_vertices_y[0] == 77,
-        "mounting a model with no bind pose captures one, so no element can hold "
-        "a model whose AnimateReset is a no-op");
+        !ToriDraw_ModelColdRead(uncaptured)->original_vertices_x,
+        "a model mounted on an element nothing animates is not captured yet");
+    ToriDraw_SceneElementSetAnimationSeq(scene, element_id, 1);
+    CHECK(
+        ToriDraw_ModelColdRead(uncaptured)->original_vertices_x && ToriDraw_ModelColdRead(uncaptured)->original_vertices_y &&
+            ToriDraw_ModelColdRead(uncaptured)->original_vertices_y[0] == 77,
+        "the element becoming animated captures its model's bind pose");
+
+    /* The QBD's order: a model swapped under the live animation. */
+    swapped = ToriDraw_ModelNew(2, 0, 0);
+    CHECK(swapped != NULL, "swapped model allocation");
+    if( swapped )
+    {
+        swapped->vertices_x = calloc(2, sizeof(vertexint_t));
+        swapped->vertices_y = calloc(2, sizeof(vertexint_t));
+        swapped->vertices_z = calloc(2, sizeof(vertexint_t));
+        assert(swapped->vertices_y);
+        swapped->vertices_y[0] = 55;
+        hnd.u.model.model = swapped;
+        ToriDraw_SceneElementSetModel(scene, element_id, hnd);
+        CHECK(
+            ToriDraw_ModelColdRead(swapped)->original_vertices_x && ToriDraw_ModelColdRead(swapped)->original_vertices_y &&
+                ToriDraw_ModelColdRead(swapped)->original_vertices_y[0] == 55,
+            "mounting a model under a live animation captures its bind pose, so no element "
+            "can hold a model whose AnimateReset is a no-op");
+    }
 
     ToriDraw_SceneFree(scene);
+}
+
+/*
+ * A resized model is animated at its AUTHORED size and resized afterwards.
+ *
+ * The reference does exactly that -- NpcType.getModel and MapSpotAnim.getModel
+ * both animate the copy and only then call resize() -- and the two orders are
+ * not the same picture. A keyframe's translations and ORIGIN pivots are
+ * authored in the model's own units, so baking the resize into the bind pose
+ * first leaves them at full magnitude against geometry that is no longer full
+ * size. On Xarpus (resizeh/resizev 64, i.e. half) that lifted him several tiles
+ * off the floor of his own arena: the model's feet ended up where the
+ * animator's units said the wings should be.
+ *
+ * The check is arithmetic rather than pictorial. One vertex, one TRANSLATE of
+ * +2000, a half-size post-resize: animate-then-resize gives 1000, and
+ * resize-then-animate would give 2000 (the bind vertex is at the origin, so
+ * only the translation distinguishes the two).
+ */
+static void
+check_resize_is_applied_after_the_animation(void)
+{
+    vertexint_t vertices_x[1] = { 0 };
+    vertexint_t vertices_y[1] = { 0 };
+    vertexint_t vertices_z[1] = { 0 };
+    vertexint_t originals_x[1] = { 0 };
+    vertexint_t originals_y[1] = { 0 };
+    vertexint_t originals_z[1] = { 0 };
+    boneint_t bone_vertices[1] = { 0 };
+    boneint_t* bones[1] = { bone_vertices };
+    boneint_t bone_sizes[1] = { 1 };
+    struct ToriDraw_Bones vertex_bones = {
+        .bones_count = 1,
+        .bones = bones,
+        .bones_sizes = bone_sizes,
+    };
+    uint8_t transform_types[1] = { 1 }; /* TRANSLATE */
+    uint8_t transform_bones[1] = { 0 };
+    uint8_t* bone_groups[1] = { transform_bones };
+    uint16_t bone_group_lengths[1] = { 1 };
+    struct ToriDraw_AnimBase base = {
+        .length = 1,
+        .types = transform_types,
+        .bone_groups = bone_groups,
+        .bone_group_lengths = bone_group_lengths,
+    };
+    int16_t frame_groups[1] = { 0 };
+    int16_t frame_x[1] = { 2000 };
+    int16_t frame_y[1] = { 2000 };
+    int16_t frame_z[1] = { 0 };
+    struct ToriDraw_AnimFrame frame = {
+        .length = 1,
+        .groups = frame_groups,
+        .x = frame_x,
+        .y = frame_y,
+        .z = frame_z,
+    };
+    struct ToriDraw_ModelCold cold = {
+        .original_vertices_x = originals_x,
+        .original_vertices_y = originals_y,
+        .original_vertices_z = originals_z,
+        .vertex_bones = &vertex_bones,
+    };
+    struct ToriDraw_Model model = {
+        .vertex_count = 1,
+        .vertices_x = vertices_x,
+        .vertices_y = vertices_y,
+        .vertices_z = vertices_z,
+        .cold = &cold,
+        .has_bounds_cylinder = true,
+    };
+
+    ToriDraw_ModelSetPostResize(&model, 64, 64, 64);
+    CHECK(cold.post_resize, "a non-identity resize is recorded");
+
+    ToriDraw_ModelAnimateFrame(&model, &base, &frame);
+    CHECK(vertices_x[0] == 1000, "translation is resized, not applied at full size");
+    CHECK(vertices_y[0] == 1000, "and on the axis the floating boss was wrong on");
+
+    /* The bind pose stays at the authored size, or the next frame composes with
+     * a shrunken one and the model creeps toward zero. */
+    CHECK(originals_x[0] == 0 && originals_y[0] == 0, "the bind pose is left alone");
+
+    /* Replaying the same frame is idempotent -- the resize is re-derived from
+     * the bind pose every time rather than compounding. */
+    ToriDraw_ModelAnimateReset(&model);
+    ToriDraw_ModelAnimateFrame(&model, &base, &frame);
+    CHECK(vertices_y[0] == 1000, "a second pose of the same frame lands in the same place");
+
+    /* Identity resizes leave the pose exactly where the animator put it. */
+    ToriDraw_ModelSetPostResize(&model, 128, 128, 128);
+    CHECK(!cold.post_resize, "an identity resize records nothing");
+    ToriDraw_ModelAnimateReset(&model);
+    ToriDraw_ModelAnimateFrame(&model, &base, &frame);
+    CHECK(vertices_y[0] == 2000, "an unresized model is posed verbatim");
 }
 
 int
@@ -342,9 +595,11 @@ main(void)
     int frame;
 
     check_classic_animation_refreshes_bounds();
+    check_merge_welds_a_seam();
     check_projectile_sequence_loops();
     check_duplicate_animation_registration_keeps_the_first();
     check_a_copied_model_keeps_its_bind_pose();
+    check_resize_is_applied_after_the_animation();
 
     frame = 12;
     CHECK(ToriDraw_AnimationAdvanceObjectFrame(&anim, &frame), "interior frame advances");

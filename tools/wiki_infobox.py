@@ -6,7 +6,7 @@ blocks. Library, plus a CLI for inspecting one cached page.
     tools/wiki_infobox.py "Goblin"
     tools/wiki_infobox.py "Black Knight" --raw hitpoints
 
-See docs/NPC_WIKI_STATS_PLAN.md §2. A page can hold more than one
+See docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §2. A page can hold more than one
 `Infobox Monster` template (`{{Multi Infobox}}` wraps two on "Black Knight" —
 aggressive and passive forms are different combat records for the same
 creature) and each template can hold more than one version
@@ -14,7 +14,7 @@ creature) and each template can hold more than one version
 this module hands back is flat: one dict per **version block**, carrying
 every field that applies to it (shared keys merged under the versioned ones)
 and the list of cache npc ids (`|id=` or `|id1=`, `|id2=`, ...) that version
-covers. That id list is the whole join — see `gen_npc_stats.py`.
+covers. That id list is the whole join — see `wiki_npc_join.py`.
 
 Template and wikilink parsing is real (brace/bracket depth counting), not a
 regex-over-the-whole-page: field values routinely nest another template
@@ -32,7 +32,7 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MONSTERS_DIR = os.path.join(REPO, "OSRS-Content", "osrs239-content", "wiki", "monsters")
+MONSTERS_DIR = os.path.join(REPO, "OSRS-Content", "osrs-content", "wiki", "monsters")
 
 TEMPLATE_OPEN_RE = re.compile(r"\{\{\s*Infobox[ _]Monster\b", re.IGNORECASE)
 
@@ -235,8 +235,9 @@ IGNORED_NAMESPACES = ("File:", "Category:", "Image:", "Template:")
 
 def disambiguation_candidates(wikitext: str) -> list[str]:
     """Every article-namespace wikilink on a page with no `Infobox Monster` —
-    the fan-out for `gen_npc_stats.py`'s disambiguation fallback (§ "Fields
-    with no destination" in docs/NPC_WIKI_STATS_PLAN.md §2, extended in the
+    the fan-out the retired `gen_npc_stats.py` used as a disambiguation
+    fallback (`wiki_npc_join.py` reads every fetched page, candidates included; § "Fields
+    with no destination" in docs/archive/2026-08/NPC_WIKI_STATS_PLAN.md §2, extended in the
     implementation to resolve names like "Soldier" or "Mummy" that the wiki
     only disambiguates). Order-preserved, deduplicated. Not filtered further
     here — the caller verifies a candidate by checking whether the npc id it

@@ -1,17 +1,18 @@
 #include "engine/dat2/dat2_tasks.h"
+#include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"
 #include "engine/torirs_objtype_from_rscache.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <rscache.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 struct Task_Dat2ObjLoad
 {
@@ -52,8 +53,8 @@ obj_adapt_member(
      */
     rscache_obj = RSCache_Dat2ConfigObjNewDecodeProfile(
         CacheProvider_Profile(&dat2_buildcache->base),
-        group->filelist->files[pos],
-        group->filelist->file_sizes[pos]);
+        Dat2Group_Member(group, pos),
+        Dat2Group_MemberSize(group, pos));
     if( !rscache_obj )
         return 0;
     rscache_obj->_id = obj_id;
@@ -67,10 +68,10 @@ obj_adapt_member(
     return 1;
 }
 
-static int
-Task_Dat2ObjLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ObjLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ObjLoad* task = (struct Task_Dat2ObjLoad*)task_base;
     int pos;
@@ -79,21 +80,30 @@ Task_Dat2ObjLoad_Run(
 
     /* One record, not the group's 30,891 — see the note in task_dat2_loc_load.c.
      * The group stays split in the LRU, so the next id is an array index. */
-    DAT2_GROUP_AWAIT(
-        &task->pt, io, 0, task->bc->group_cache,
-        RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
 
     if( !task->group )
     {
-        fprintf(
-            stderr, "Failed to decode dat2 object config group for obj %d\n", task->obj_id);
+        TORIRS_ERR("Failed to decode dat2 object config group for obj %d\n", task->obj_id);
         PT_EXIT(&task->pt);
     }
 
     pos = Dat2Group_IndexOf(task->group, task->obj_id);
-    if( pos < 0 || !obj_adapt_member(task->bc, task->group, pos, task->obj_id) )
+    if( pos < 0 )
     {
-        fprintf(stderr, "Failed to load dat2 obj %d\n", task->obj_id);
+        /* Not a record of this cache. One the map editor's session made since
+         * the cache was built is defined from its text instead. */
+        if( CacheProvider_AbsentRecord(&task->bc->base, CACHEPROVIDER_CATALOG_OBJ, task->obj_id) )
+            PT_EXIT(&task->pt);
+        /* The group was read and does not list it: an answer, not a failed
+         * read, so nothing asks again (ObjModelLoad_NeedsWork). */
+        TORIRS_ERR("dat2 obj %d is not in this cache's objtype group\n", task->obj_id);
+        CacheProvider_ObjtypeMarkAbsent(&task->bc->base, task->obj_id);
+        PT_EXIT(&task->pt);
+    }
+    if( !obj_adapt_member(task->bc, task->group, pos, task->obj_id) )
+    {
+        TORIRS_ERR("Failed to load dat2 obj %d\n", task->obj_id);
         PT_EXIT(&task->pt);
     }
 
@@ -117,12 +127,14 @@ Task_Dat2ObjLoad_Run(
          * "" — is what a note or placeholder record carries. */
         if( obj && (obj->name[0] == '\0' || strcmp(obj->name, "null") == 0) )
         {
-            if( obj->cert_template > 0 && obj->cert_link > 0 )
+            /* >= 0: a link to obj 0 (Dwarf remains' placeholder) is a link;
+             * the decoder's "none" is -1. */
+            if( obj->cert_template > 0 && obj->cert_link >= 0 )
                 link = obj->cert_link;
-            else if( obj->placeholder_template >= 0 && obj->placeholder_link > 0 )
+            else if( obj->placeholder_template >= 0 && obj->placeholder_link >= 0 )
                 link = obj->placeholder_link;
         }
-        if( link > 0 && !CacheProvider_ObjtypeHas(&task->bc->base, link) )
+        if( link >= 0 && !CacheProvider_ObjtypeHas(&task->bc->base, link) )
         {
             link_pos = Dat2Group_IndexOf(task->group, link);
             if( link_pos >= 0 )
@@ -136,11 +148,11 @@ Task_Dat2ObjLoad_Run(
 static void
 Task_Dat2ObjLoad_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ObjLoad_VTable = {
-    .run = Task_Dat2ObjLoad_Run,
+    .step = Task_Dat2ObjLoad_Step,
     .free = Task_Dat2ObjLoad_Free,
 };
 
@@ -158,7 +170,7 @@ CreateTask_Dat2ObjLoad(
     if( CacheProvider_ObjtypeHas(provider, obj_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2ObjLoad_VTable;
     strcpy(task->task.name, "Dat2ObjLoad");
@@ -181,33 +193,33 @@ struct Task_Dat2ObjLoadAll
     struct Dat2Group const* group;
 };
 
-static int
-Task_Dat2ObjLoadAll_Run(
+static enum ToriRS_TaskStep
+Task_Dat2ObjLoadAll_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* cache_io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2ObjLoadAll* task = (struct Task_Dat2ObjLoadAll*)task_base;
     int idx;
 
     PT_BEGIN(&task->pt);
 
-    DAT2_GROUP_AWAIT(
-        &task->pt, cache_io, 0, task->bc->group_cache,
-        RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_OBJECT, task->group);
 
     if( !task->group )
     {
-        fprintf(stderr, "Failed to decode dat2 object config group for load-all\n");
+        TORIRS_ERR("Failed to decode dat2 object config group for load-all\n");
         PT_EXIT(&task->pt);
     }
 
     /* This one really does want every record — OC_FIND searches names — but it
      * wants the *adapted* objtypes. Decoding and releasing each raw record in
      * turn keeps one of them live at a time instead of all 30,891. */
-    for( idx = 0; idx < task->group->filelist->file_count; idx++ )
+    for( idx = 0; idx < task->group->members.count; idx++ )
     {
         int obj_id = task->group->file_ids ? task->group->file_ids[idx] : idx;
 
+        if( obj_id + 1 > task->bc->base.objtype_count )
+            task->bc->base.objtype_count = obj_id + 1;
         if( CacheProvider_ObjtypeHas(&task->bc->base, obj_id) )
             continue;
         (void)obj_adapt_member(task->bc, task->group, idx, obj_id);
@@ -221,11 +233,11 @@ Task_Dat2ObjLoadAll_Run(
 static void
 Task_Dat2ObjLoadAll_Free(struct ToriRS_Task* task_base)
 {
-    free(task_base);
+    ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2ObjLoadAll_VTable = {
-    .run = Task_Dat2ObjLoadAll_Run,
+    .step = Task_Dat2ObjLoadAll_Step,
     .free = Task_Dat2ObjLoadAll_Free,
 };
 
@@ -239,7 +251,7 @@ CreateTask_Dat2ObjLoadAll(struct CacheProvider* provider)
     if( provider->objtypes_all_loaded )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2ObjLoadAll_VTable;
     strcpy(task->task.name, "Dat2ObjLoadAll");

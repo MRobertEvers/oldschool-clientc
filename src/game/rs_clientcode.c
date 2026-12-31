@@ -1,18 +1,19 @@
 #include "rs_clientcode.h"
+#include "torirs_env.h"
 
 #include "app.h"
+#include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/uitree_scene_bridge.h"
 #include "rs_idk_design.h"
 #include "rs_social.h"
 #include "ui/uitree.h"
-#include "ui/uitree_layout.h"
 
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /* Set a node's text in place (ownership matches UITree_ApplyText: heap copy).
  * Compares first so a per-tick pass does not churn allocations or force
@@ -23,33 +24,26 @@ set_node_text(
     int32_t idx,
     char const* text)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     char const* current;
 
-    if( c->type != UIELEM_RS_TEXT )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
         return 0;
-    current = c->u.rs_text.text ? c->u.rs_text.text : "";
+    current = UITree_CompRsText(tree, idx)->text ? UITree_CompRsText(tree, idx)->text : "";
     if( strcmp(current, text) == 0 )
         return 0;
 
-    {
-        char* copy = strdup(text);
-        assert(copy);
-        free((void*)c->u.rs_text.text);
-        c->u.rs_text.text = copy;
-    }
-    UITree_MarkNodeDirty(tree, idx);
-    return 1;
+    return UITree_SetTextAt(tree, idx, text) ? 1 : 0;
 }
 
 static int
 set_button_type(
-    struct UITreeComponent* c,
+    struct UITree* tree,
+    int32_t idx,
     int button_type)
 {
-    if( c->behavior.button_type == button_type )
+    if( UITree_CompButtonType(tree, idx) == button_type )
         return 0;
-    c->behavior.button_type = button_type;
+    (void)UITree_SetButtonTypeAt(tree, idx, button_type);
     return 1;
 }
 
@@ -58,20 +52,19 @@ set_button_type(
 static int
 set_list_scroll_height(
     struct UITree* tree,
-    struct UITreeComponent* c,
+    int32_t idx,
     int count)
 {
     int scroll_height = count * 15 + 20;
-    int box_h = c->position.height;
+    int box_h = UITree_CompHeight(tree, idx);
     if( scroll_height <= box_h )
         scroll_height = box_h + 1;
-    if( c->type != UIELEM_RS_LAYER || c->u.rs_layer.scroll_height == scroll_height )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_LAYER || UITree_CompRsLayer(tree, idx)->scroll_height == scroll_height )
         return 0;
-    c->u.rs_layer.scroll_height = scroll_height;
-    /* A layer's scroll extent is the box its children lay out against, so this
-     * is a layout input like any position field (see UITree::layout_stale). */
-    UITree_LayoutInvalidate(tree);
-    return 1;
+    return UITree_SetScrollSizeAt(
+               tree, idx, UITree_CompRsLayer(tree, idx)->scroll_width, scroll_height)
+               ? 1
+               : 0;
 }
 
 static int
@@ -81,21 +74,20 @@ friends_row_tick(
     struct RS_Social const* social,
     int client_code)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     int changed = 0;
     int count = social->server_status == RS_SOCIAL_SERVER_CONNECTED ? social->friend_count : 0;
 
     if( client_code == RS_CC_FRIENDS_START && social->server_status == RS_SOCIAL_SERVER_LOADING )
     {
         changed |= set_node_text(tree, idx, "Loading friend list");
-        changed |= set_button_type(c, 0);
+        changed |= set_button_type(tree, idx, 0);
         return changed;
     }
     if( client_code == RS_CC_FRIENDS_START &&
         social->server_status == RS_SOCIAL_SERVER_CONNECTING )
     {
         changed |= set_node_text(tree, idx, "Connecting to friendserver");
-        changed |= set_button_type(c, 0);
+        changed |= set_button_type(tree, idx, 0);
         return changed;
     }
 
@@ -105,12 +97,12 @@ friends_row_tick(
         if( row >= count )
         {
             changed |= set_node_text(tree, idx, "");
-            changed |= set_button_type(c, 0);
+            changed |= set_button_type(tree, idx, 0);
         }
         else
         {
             changed |= set_node_text(tree, idx, social->friend_name[row]);
-            changed |= set_button_type(c, 1);
+            changed |= set_button_type(tree, idx, 1);
         }
     }
     return changed;
@@ -123,7 +115,6 @@ friends_world_row_tick(
     struct RS_Social const* social,
     int client_code)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     int changed = 0;
     int count = social->server_status == RS_SOCIAL_SERVER_CONNECTED ? social->friend_count : 0;
     int row = client_code > 800 ? client_code - RS_CC_FRIENDS2_UPDATE_START
@@ -132,7 +123,7 @@ friends_world_row_tick(
     if( row >= count )
     {
         changed |= set_node_text(tree, idx, "");
-        changed |= set_button_type(c, 0);
+        changed |= set_button_type(tree, idx, 0);
         return changed;
     }
 
@@ -147,7 +138,7 @@ friends_world_row_tick(
             snprintf(text, sizeof(text), "@yel@World-%d", world);
         changed |= set_node_text(tree, idx, text);
     }
-    changed |= set_button_type(c, 1);
+    changed |= set_button_type(tree, idx, 1);
     return changed;
 }
 
@@ -158,19 +149,18 @@ ignores_row_tick(
     struct RS_Social const* social,
     int client_code)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     int changed = 0;
     int row = client_code - RS_CC_IGNORES_START;
 
     if( row >= social->ignore_count )
     {
         changed |= set_node_text(tree, idx, "");
-        changed |= set_button_type(c, 0);
+        changed |= set_button_type(tree, idx, 0);
     }
     else
     {
         changed |= set_node_text(tree, idx, social->ignore_name[row]);
-        changed |= set_button_type(c, 1);
+        changed |= set_button_type(tree, idx, 1);
     }
     return changed;
 }
@@ -180,7 +170,7 @@ ignores_row_tick(
  * from the current kits/colours/gender. The reference first calls
  * IdkType.checkModel() on all seven kits and returns (retrying next frame) if
  * any model is still loading; here that gate is "every referenced model is
- * resident", with the missing ones queued on the async pipeline.
+ * resident", with the missing ones queued on the load queue.
  *
  * Returns nonzero once the composite has been rebuilt.
  */
@@ -188,7 +178,7 @@ static int
 design_preview_rebuild(struct App* app)
 {
     struct RS_IdkDesign* design = &app->idk_design;
-    int model_ids[RS_IDK_DESIGN_LOAD_TRACK_MAX];
+    int model_ids[RS_IDK_DESIGN_MODELS_MAX];
     int model_count;
     int missing = 0;
 
@@ -196,7 +186,8 @@ design_preview_rebuild(struct App* app)
         return 0;
 
     /* The kit table is only walkable once the idk configs are resident, and
-     * the preview mount is what prefetches them (PackAssetsLoad needs_player). */
+     * the preview mount's model task is what prefetches them (MountModelContinuation's
+     * default appearance, CreateTask_PlayerAppearanceLoad). */
     if( !RS_IdkDesign_EnsureResolved(design, app->provider) )
         return 0;
 
@@ -212,12 +203,10 @@ design_preview_rebuild(struct App* app)
         if( CacheProvider_ModelHas(app->provider, model_ids[i]) )
             continue;
         missing = 1;
-        if( RS_IdkDesign_LoadRequestAdd(design, model_ids[i]) )
-        {
-            struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, model_ids[i]);
-            if( task )
-                ToriRS_TaskQueue_Add(app->runner.queue, task);
-        }
+        /* Wanted every tick it is missing; the assets table holds the one
+         * load (a window of 64 ids here re-queued past it, and a model whose
+         * load failed was never asked for again until the design changed). */
+        (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_MODEL, model_ids[i], 0));
     }
     if( missing )
         return 0; /* retry next tick, like the reference's checkModel() gate */
@@ -227,11 +216,8 @@ design_preview_rebuild(struct App* app)
         return 0;
 
     design->redraw = 0;
-    design->load_requested_count = 0;
-    if( getenv("TORIRS_ANIM_DEBUG") )
-        fprintf(
-            stderr,
-            "design_preview: rebuilt gender=%d kits=[%d,%d,%d,%d,%d,%d,%d] "
+    if( torirs_env_anim_debug() )
+        TORIRS_LOG("design_preview: rebuilt gender=%d kits=[%d,%d,%d,%d,%d,%d,%d] "
             "colours=[%d,%d,%d,%d,%d]\n",
             design->gender,
             design->parts[0], design->parts[1], design->parts[2], design->parts[3],
@@ -254,17 +240,16 @@ design_gender_button_tick(
     int32_t idx,
     int client_code)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     struct RS_IdkDesign* design = &app->idk_design;
     int want;
 
-    if( c->type != UIELEM_RS_GRAPHIC )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC )
         return 0;
 
     if( !design->button_scene_valid )
     {
-        design->button_scene_id[0] = c->u.rs_graphic.scene_id;
-        design->button_scene_id[1] = c->u.rs_graphic.scene_id_active;
+        design->button_scene_id[0] = UITree_CompRsGraphic(tree, idx)->scene_id;
+        design->button_scene_id[1] = UITree_CompRsGraphic(tree, idx)->scene_id_active;
         design->button_scene_valid = 1;
     }
     /* A cache whose gender buttons carry no second sprite has nothing to swap;
@@ -272,14 +257,172 @@ design_gender_button_tick(
     if( design->button_scene_id[0] < 0 || design->button_scene_id[1] < 0 )
         return 0;
 
+    /* Reference: the SELECTED gender's button wears graphic2 (button2), the
+     * other one the plain graphic — `if (idkDesignGender) com.graphic =
+     * idkDesignButton2` on the male button, mirrored on the female one. */
     want = ((client_code == RS_CC_SWITCH_TO_MALE) == (design->gender == 0))
-               ? design->button_scene_id[0]
-               : design->button_scene_id[1];
-    if( c->u.rs_graphic.scene_id == want )
+               ? design->button_scene_id[1]
+               : design->button_scene_id[0];
+    if( UITree_CompRsGraphic(tree, idx)->scene_id == want )
         return 0;
-    c->u.rs_graphic.scene_id = want;
-    UITree_MarkNodeDirty(tree, idx);
+    (void)UITree_SetGraphicAt(tree, idx, want, UITree_CompRsGraphic(tree, idx)->atlas_index);
     return 1;
+}
+
+/*
+ * Welcome screen (reference clientComponent, CC_LAST_LOGIN_INFO onwards). The
+ * five rows below are the whole of what the client does with LAST_LOGIN_INFO,
+ * and every one of them is a plain read of App::session_info.welcome -- the
+ * packet exec stores, and nothing else in the client consults it.
+ *
+ * `last_ip == 0` means the server did not send one (and, at login, that no
+ * LAST_LOGIN_INFO has arrived yet); the reference blanks the row rather than
+ * printing an address of 0.0.0.0.
+ */
+static int
+welcome_last_login_tick(
+    struct App* app,
+    struct UITree* tree,
+    int32_t idx)
+{
+    char text[128];
+    char when[32];
+    uint32_t ip;
+
+    assert(app);
+    assert(tree);
+    if( app->session_info.welcome.last_ip == 0 )
+        return set_node_text(tree, idx, "");
+
+    if( app->session_info.welcome.days_since_login == 0 )
+        snprintf(when, sizeof(when), "earlier today");
+    else if( app->session_info.welcome.days_since_login == 1 )
+        snprintf(when, sizeof(when), "yesterday");
+    else
+        snprintf(when, sizeof(when), "%d days ago", app->session_info.welcome.days_since_login);
+
+    ip = (uint32_t)app->session_info.welcome.last_ip;
+    /* A loopback address is not information -- it is every account on a local
+     * server -- so the reference drops the "from:" clause for it rather than
+     * printing 127.0.0.1 to everyone. */
+    if( ip == 0x7f000001u )
+        snprintf(text, sizeof(text), "You last logged in %s.", when);
+    else
+        snprintf(
+            text,
+            sizeof(text),
+            "You last logged in %s from: %u.%u.%u.%u",
+            when,
+            (ip >> 24) & 0xff,
+            (ip >> 16) & 0xff,
+            (ip >> 8) & 0xff,
+            ip & 0xff);
+    return set_node_text(tree, idx, text);
+}
+
+/* Reference recolours this row as well as retexting it: zero unread is yellow,
+ * anything waiting is green. */
+static int
+welcome_unread_tick(
+    struct App* app,
+    struct UITree* tree,
+    int c,
+    int32_t idx)
+{
+    char text[64];
+    int colour;
+    int changed = 0;
+
+    assert(app);
+    assert(tree);
+    assert(c >= 0);
+    if( app->session_info.welcome.unread_messages == 1 )
+    {
+        snprintf(text, sizeof(text), "1 unread message");
+        colour = RS_CC_WELCOME_COLOUR_GREEN;
+    }
+    else if( app->session_info.welcome.unread_messages > 1 )
+    {
+        snprintf(
+            text, sizeof(text), "%d unread messages", app->session_info.welcome.unread_messages);
+        colour = RS_CC_WELCOME_COLOUR_GREEN;
+    }
+    else
+    {
+        snprintf(text, sizeof(text), "0 unread messages");
+        colour = RS_CC_WELCOME_COLOUR_YELLOW;
+    }
+
+    changed |= set_node_text(tree, idx, text);
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT && UITree_CompRsText(tree, c)->color != colour )
+    {
+        (void)UITree_SetColourAt(tree, idx, colour);
+        changed = 1;
+    }
+    return changed;
+}
+
+/*
+ * The three recovery-question lines, which are one paragraph split across three
+ * components -- so each row's text depends on which of the three paragraphs is
+ * being told, not just on its own index. days_since_recovery carries two
+ * non-day sentinels for that: 200 = never set, 201 = nothing to say (and then
+ * member_warning may want the three rows for its own paragraph instead).
+ */
+static int
+welcome_recovery_tick(
+    struct App* app,
+    struct UITree* tree,
+    int32_t idx,
+    int client_code)
+{
+    int const row = client_code - RS_CC_RECOVERY1;
+    static char const* const k_members[3] = {
+        "@yel@This is a non-members world: @whi@Since you are a member we",
+        "@whi@recommend you use a members world instead. You may use",
+        "@whi@this world but member benefits are unavailable whilst here.",
+    };
+    static char const* const k_never_set[3] = {
+        "You have not yet set any password recovery questions.",
+        "We strongly recommend you do so now to secure your account.",
+        "Do this from the 'account management' area on our front webpage",
+    };
+    char text[128];
+
+    assert(app);
+    assert(tree);
+    /* The caller keys on the 652..654 range, so a row outside 0..2 means that
+     * range and this arithmetic have drifted apart -- and the two array reads
+     * below would be the first thing to notice, silently. */
+    assert(row >= 0);
+    assert(row < 3);
+    if( app->session_info.welcome.days_since_recovery == RS_CC_RECOVERY_DAYS_SILENT )
+        return set_node_text(
+            tree, idx, app->session_info.welcome.member_warning == 1 ? k_members[row] : "");
+    if( app->session_info.welcome.days_since_recovery == RS_CC_RECOVERY_DAYS_NEVER_SET )
+        return set_node_text(tree, idx, k_never_set[row]);
+
+    if( row == 0 )
+    {
+        char when[32];
+        if( app->session_info.welcome.days_since_recovery == 0 )
+            snprintf(when, sizeof(when), "Earlier today");
+        else if( app->session_info.welcome.days_since_recovery == 1 )
+            snprintf(when, sizeof(when), "Yesterday");
+        else
+            snprintf(
+                when,
+                sizeof(when),
+                "%d days ago",
+                app->session_info.welcome.days_since_recovery);
+        snprintf(text, sizeof(text), "%s you changed your recovery questions", when);
+        return set_node_text(tree, idx, text);
+    }
+    if( row == 1 )
+        return set_node_text(
+            tree, idx, "If you do not remember making this change then cancel it immediately");
+    return set_node_text(
+        tree, idx, "Do this from the 'account management' area on our front webpage");
 }
 
 int
@@ -298,13 +441,14 @@ RS_ClientCode_Tick(
     for( int ci = 0; ci < tree->client_code.count; ci++ )
     {
         int32_t i = tree->client_code.slots[ci];
-        struct UITreeComponent* c;
+        int c;
         int cc;
-        assert(i >= 0 && (uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->freed )
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        if( UITree_CompFreed(tree, c) )
             continue;
-        cc = c->behavior.client_code;
+        cc = UITree_CompClientCode(tree, c);
         if( cc <= 0 )
             continue;
 
@@ -318,21 +462,27 @@ RS_ClientCode_Tick(
         else if( cc == RS_CC_FRIENDS_SIZE )
             changed |= set_list_scroll_height(
                 tree,
-                c,
+                (int32_t)i,
                 social->server_status == RS_SOCIAL_SERVER_CONNECTED ? social->friend_count : 0);
         else if( cc >= RS_CC_IGNORES_START && cc <= RS_CC_IGNORES_END )
             changed |= ignores_row_tick(tree, (int32_t)i, social, cc);
         else if( cc == RS_CC_IGNORES_SIZE )
-            changed |= set_list_scroll_height(tree, c, social->ignore_count);
-        else if( cc == RS_CC_DESIGN_PREVIEW && c->type == UIELEM_RS_MODEL )
+            changed |= set_list_scroll_height(tree, (int32_t)i, social->ignore_count);
+        else if( cc == RS_CC_DESIGN_PREVIEW && UITree_CompType(tree, c) == UIELEM_RS_MODEL )
         {
             /* Reference: modelXAn=150, modelYAn=sin(loop/40)*256 wrapped. */
             int yan = ((int)(sin((double)loop_cycle / 40.0) * 256.0)) & 0x7ff;
-            c->u.rs_model.xan = 150;
-            if( c->u.rs_model.yan != yan )
+            if( UITree_CompRsModel(tree, c)->xan != 150 || UITree_CompRsModel(tree, c)->yan != yan )
             {
-                c->u.rs_model.yan = yan;
-                UITree_MarkNodeDirty(tree, (int32_t)i);
+                (void)UITree_SetModelPoseAt(
+                    tree,
+                    (int32_t)i,
+                    UITree_CompRsModel(tree, c)->x_offset,
+                    UITree_CompRsModel(tree, c)->y_offset,
+                    150,
+                    yan,
+                    UITree_CompRsModel(tree, c)->zan,
+                    0);
                 changed = 1;
             }
             if( app->idk_design.redraw && design_preview_rebuild(app) )
@@ -344,10 +494,11 @@ RS_ClientCode_Tick(
         else if( cc == RS_CC_SWITCH_TO_MALE || cc == RS_CC_SWITCH_TO_FEMALE )
             changed |= design_gender_button_tick(app, tree, (int32_t)i, cc);
         else if( cc == RS_CC_LAST_LOGIN_INFO || cc == RS_CC_LAST_LOGIN_INFO2 )
-            changed |= set_node_text(
-                tree, (int32_t)i, "You last logged in @yel@earlier today@whi@.");
+            changed |= welcome_last_login_tick(app, tree, (int32_t)i);
         else if( cc == RS_CC_UNREAD_MESSAGES )
-            changed |= set_node_text(tree, (int32_t)i, "0 unread messages");
+            changed |= welcome_unread_tick(app, tree, c, (int32_t)i);
+        else if( cc >= RS_CC_RECOVERY1 && cc <= RS_CC_RECOVERY3 )
+            changed |= welcome_recovery_tick(app, tree, (int32_t)i, cc);
     }
 
     return changed;
@@ -356,19 +507,29 @@ RS_ClientCode_Tick(
 int
 RS_ClientCode_Button(
     struct App* app,
-    struct UITreeComponent const* component)
+    struct UITree const* tree,
+    int component)
 {
     int cc;
 
     assert(app);
-    assert(component);
-    cc = component->behavior.client_code;
+    assert(component >= 0);
+    cc = UITree_CompClientCode(tree, component);
 
     switch( cc )
     {
     case RS_CC_LOGOUT:
-        /* Reference sets logoutTimer=250 and notifies the server. */
-        fprintf(stderr, "clientcode: logout requested\n");
+        /*
+         * "Click here to logout".
+         *
+         * Asks; does not leave. Returning 1 is what sends the request -- the
+         * caller notifies the server with IF_BUTTON after this returns -- and
+         * the tick behind it arms the wait for the server's answer, the
+         * reference's logoutTimer=250. Until that answer lands the player is
+         * still in the world, which is the point: only the server knows
+         * whether they are allowed out of it yet. @see app_logout_tick.
+         */
+        SessionEnd_RequestLogout(&app->session_end);
         return 1;
     case RS_CC_ACCEPT_DESIGN:
         /* Reference sends IDK_SAVEDESIGN and returns true, so the plain
@@ -419,7 +580,7 @@ RS_ClientCode_Button(
                 app->chat.social_header,
                 k_social[i].header,
                 sizeof(app->chat.social_header) - 1);
-            app->need_redraw = 1;
+            RedrawRequest_Raise(&app->redraw_request);
             break;
         }
         return 0;
@@ -433,7 +594,7 @@ RS_ClientCode_Button(
              * clientCode tick via idkDesignRedraw. */
             if( app->provider )
                 RS_IdkDesign_Button(&app->idk_design, app->provider, cc);
-            app->need_redraw = 1;
+            RedrawRequest_Raise(&app->redraw_request);
             return 0;
         }
         return 0;

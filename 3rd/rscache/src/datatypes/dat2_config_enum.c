@@ -1,7 +1,9 @@
 #include "dat2_config_enum.h"
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -19,8 +21,8 @@ RSCache_Dat2ConfigEnumDecodeInplace(
     char** string_values = NULL;
     int count = 0;
 
-    if( !entry )
-        return;
+    assert(entry);
+    RSCache_PresenceReset(&entry->present);
     /*
      * The lone-terminator case is *not* special-cased out any more. Returning
      * early for a 1-byte `00` record skipped setting `_consumed`, so every empty
@@ -28,8 +30,9 @@ RSCache_Dat2ConfigEnumDecodeInplace(
      * perfectly. The loop below handles that record correctly on its own: it
      * reads opcode 0, stops, and records one byte consumed.
      */
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
 
@@ -42,39 +45,41 @@ RSCache_Dat2ConfigEnumDecodeInplace(
         {
         case 1:
             entry->input_type = (char)g1(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_INPUT_TYPE);
             break;
         case 2:
             entry->output_type = (char)g1(&buf);
             entry->output_is_string = entry->output_type == 's';
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_OUTPUT_TYPE);
             break;
         case 3:
         {
-            char* s = gcstring(&buf);
-            free(entry->default_string);
+            char* s = gjstr(&buf);
+            RSCACHE_FREE(entry->default_string);
             entry->default_string = s;
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_DEFAULT_STRING);
             break;
         }
         case 4:
-            entry->default_int = g4(&buf);
+            entry->default_int = g4_1234(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_DEFAULT_INT);
             break;
         case 5:
         {
-            int size = g2(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_STRING_VALUES);
+            int size = g2_12(&buf);
             for( int i = 0; i < size; i++ )
             {
-                int key = g4(&buf);
-                char* value = gcstring(&buf);
+                int key = g4_1234(&buf);
+                char* value = gjstr(&buf);
                 if( count >= key_cap )
                 {
                     int new_cap = key_cap < 8 ? 8 : key_cap * 2;
-                    int* new_keys = realloc(keys, (size_t)new_cap * sizeof(int));
+                    int* new_keys = RSCACHE_REALLOC(keys, (size_t)new_cap * sizeof(int));
                     char** new_strings =
-                        realloc(string_values, (size_t)new_cap * sizeof(char*));
-                    if( !new_keys || !new_strings )
-                    {
-                        free(value);
-                        goto decode_fail;
-                    }
+                        RSCACHE_REALLOC(string_values, (size_t)new_cap * sizeof(char*));
+                    assert(new_keys);
+                    assert(new_strings);
                     keys = new_keys;
                     string_values = new_strings;
                     key_cap = new_cap;
@@ -87,18 +92,19 @@ RSCache_Dat2ConfigEnumDecodeInplace(
         }
         case 6:
         {
-            int size = g2(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_INT_VALUES);
+            int size = g2_12(&buf);
             for( int i = 0; i < size; i++ )
             {
-                int key = g4(&buf);
-                int value = g4(&buf);
+                int key = g4_1234(&buf);
+                int value = g4_1234(&buf);
                 if( count >= key_cap )
                 {
                     int new_cap = key_cap < 8 ? 8 : key_cap * 2;
-                    int* new_keys = realloc(keys, (size_t)new_cap * sizeof(int));
-                    int* new_values = realloc(int_values, (size_t)new_cap * sizeof(int));
-                    if( !new_keys || !new_values )
-                        goto decode_fail;
+                    int* new_keys = RSCACHE_REALLOC(keys, (size_t)new_cap * sizeof(int));
+                    int* new_values = RSCACHE_REALLOC(int_values, (size_t)new_cap * sizeof(int));
+                    assert(new_keys);
+                    assert(new_values);
                     keys = new_keys;
                     int_values = new_values;
                     key_cap = new_cap;
@@ -111,19 +117,20 @@ RSCache_Dat2ConfigEnumDecodeInplace(
         }
         case 7:
         {
-            int size = g2(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_LONG_VALUES);
+            int size = g2_12(&buf);
             for( int i = 0; i < size; i++ )
             {
-                int key = g4(&buf);
-                int64_t value = g8(&buf);
+                int key = g4_1234(&buf);
+                int64_t value = g8_12345678(&buf);
                 if( count >= key_cap )
                 {
                     int new_cap = key_cap < 8 ? 8 : key_cap * 2;
-                    int* new_keys = realloc(keys, (size_t)new_cap * sizeof(int));
+                    int* new_keys = RSCACHE_REALLOC(keys, (size_t)new_cap * sizeof(int));
                     int64_t* new_values =
-                        realloc(long_values, (size_t)new_cap * sizeof(int64_t));
-                    if( !new_keys || !new_values )
-                        goto decode_fail;
+                        RSCACHE_REALLOC(long_values, (size_t)new_cap * sizeof(int64_t));
+                    assert(new_keys);
+                    assert(new_values);
                     keys = new_keys;
                     long_values = new_values;
                     key_cap = new_cap;
@@ -135,7 +142,8 @@ RSCache_Dat2ConfigEnumDecodeInplace(
             break;
         }
         case 8:
-            entry->default_long = g8(&buf);
+            entry->default_long = g8_12345678(&buf);
+            RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_DEFAULT_LONG);
             break;
         default:
             /*
@@ -159,18 +167,6 @@ decode_done:
     entry->long_values = long_values;
     entry->string_values = string_values;
     entry->count = count;
-    return;
-
-decode_fail:
-    free(keys);
-    free(int_values);
-    free(long_values);
-    if( string_values )
-    {
-        for( int i = 0; i < count; i++ )
-            free(string_values[i]);
-        free(string_values);
-    }
 }
 
 uint32_t
@@ -179,100 +175,86 @@ RSCache_Dat2ConfigEnumEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !entry || !out )
-        return 0;
+    assert(entry);
+    assert(out);
+    assert(out_capacity >= RSCache_Dat2ConfigEnumEncodeBound(entry));
+
+    const struct RSCache_Presence* has = &entry->present;
+    bool strings = RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_STRING_VALUES);
+    bool ints = RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_INT_VALUES);
+    bool longs = RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_LONG_VALUES);
+
+    /* The decoder appends every map opcode into the same `keys`, so a record
+     * stating two maps has no one representation to write back. */
+    assert(strings + ints + longs <= 1);
 
     struct RSCache_Buffer buf;
     RSCache_BufferInit(&buf, out, out_capacity);
 
     /*
-     * Opcodes 1 and 2, the two type characters, each written only when the record
-     * carries one.
-     *
-     * Zero means "the source had no such opcode", which is a different state from
-     * "the type is int" and has to stay one: writing them unconditionally would
-     * append two opcodes to every enum that omitted them, and every one of those
-     * records would stop being byte-identical.
-     *
-     * The `output_is_string` fallback covers a record built in memory rather than
-     * decoded — `cp_pack_enum` sets the flag from `outputstring=yes` and may leave
-     * `output_type` at 0 — so the string marker still reaches the wire.
+     * Exactly the stated fields, in the order every enum in cache.osrs239 writes
+     * them: the two type characters, the map, then the default. Two things used
+     * to cost 2,592 records: the default was written before the map (2,417
+     * re-encoded at the same length), and a field was written only when its value
+     * differed from the zeroed struct, which dropped 157 explicit `default=0`s
+     * and 18 stated maps with no entries.
      */
-    if( entry->input_type )
+    if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_INPUT_TYPE) )
     {
         p1(&buf, 1);
-        p1(&buf, (int)entry->input_type);
+        p1(&buf, (uint8_t)entry->input_type); /* a wire byte held in a (signed) char */
     }
-    if( entry->output_type )
+    if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_OUTPUT_TYPE) )
     {
         p1(&buf, 2);
-        p1(&buf, (int)entry->output_type);
-    }
-    else if( entry->output_is_string )
-    {
-        p1(&buf, 2);
-        p1(&buf, (int)'s');
+        p1(&buf, (uint8_t)entry->output_type); /* a wire byte held in a (signed) char */
     }
 
-    if( entry->default_string )
+    if( strings || ints || longs )
     {
-        p1(&buf, 3);
-        pjstr(&buf, entry->default_string, RSCACHE_JSTR_TERMINATOR_NULL);
+        assert(entry->count >= 0);
+        assert(entry->count <= 0xFFFF);
+        assert(entry->count == 0 || entry->keys);
+        p1(&buf, strings ? 5 : longs ? 7 : 6);
+        p2_12(&buf, entry->count);
+        for( int i = 0; i < entry->count; i++ )
+        {
+            p4_1234(&buf, entry->keys[i]);
+            if( strings )
+            {
+                assert(entry->string_values);
+                assert(entry->string_values[i]);
+                pjstr(&buf, entry->string_values[i]);
+            }
+            else if( longs )
+            {
+                assert(entry->long_values);
+                p8_12345678(&buf, entry->long_values[i]);
+            }
+            else
+            {
+                assert(entry->int_values);
+                p4_1234(&buf, entry->int_values[i]);
+            }
+        }
     }
-    if( entry->default_int != 0 )
+
+    if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_DEFAULT_STRING) )
+    {
+        assert(entry->default_string);
+        p1(&buf, 3);
+        pjstr(&buf, entry->default_string);
+    }
+    if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_DEFAULT_INT) )
     {
         p1(&buf, 4);
-        p4(&buf, entry->default_int);
+        p4_1234(&buf, entry->default_int);
     }
-    if( entry->default_long != 0 )
+    if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_DEFAULT_LONG) )
     {
         p1(&buf, 8);
-        p8(&buf, entry->default_long);
+        p8_12345678(&buf, entry->default_long);
     }
-
-    if( entry->count > 0 )
-    {
-        /* One block of the appropriate type. The decoder appends opcode 5/6/7
-         * entries into the same arrays, so a record that used both cannot be
-         * distinguished afterwards and re-encodes as a single block. */
-        if( entry->output_is_string )
-        {
-            p1(&buf, 5);
-            p2(&buf, entry->count);
-            for( int i = 0; i < entry->count; i++ )
-            {
-                p4(&buf, entry->keys[i]);
-                pjstr(
-                    &buf,
-                    entry->string_values && entry->string_values[i] ? entry->string_values[i] : "",
-                    RSCACHE_JSTR_TERMINATOR_NULL);
-            }
-        }
-        else if( entry->long_values )
-        {
-            p1(&buf, 7);
-            p2(&buf, entry->count);
-            for( int i = 0; i < entry->count; i++ )
-            {
-                p4(&buf, entry->keys[i]);
-                p8(&buf, entry->long_values[i]);
-            }
-        }
-        else
-        {
-            p1(&buf, 6);
-            p2(&buf, entry->count);
-            for( int i = 0; i < entry->count; i++ )
-            {
-                p4(&buf, entry->keys[i]);
-                p4(&buf, entry->int_values ? entry->int_values[i] : 0);
-            }
-        }
-    }
-
-    /* Opcode 1 is consumed and discarded by the decoder, so it cannot be
-     * reproduced. A record carrying it round-trips semantically but not
-     * byte-exactly. */
 
     p1(&buf, 0);
     return buf.position;
@@ -285,19 +267,19 @@ RSCache_Dat2ConfigEnumFreeInplace(struct RSCache_Dat2ConfigEnum* entry)
 
     if( !entry )
         return;
-    free(entry->keys);
+    RSCACHE_FREE(entry->keys);
     entry->keys = NULL;
-    free(entry->int_values);
+    RSCACHE_FREE(entry->int_values);
     entry->int_values = NULL;
-    free(entry->long_values);
+    RSCACHE_FREE(entry->long_values);
     entry->long_values = NULL;
-    free(entry->default_string);
+    RSCACHE_FREE(entry->default_string);
     entry->default_string = NULL;
     if( entry->string_values )
     {
         for( i = 0; i < entry->count; i++ )
-            free(entry->string_values[i]);
-        free(entry->string_values);
+            RSCACHE_FREE(entry->string_values[i]);
+        RSCACHE_FREE(entry->string_values);
         entry->string_values = NULL;
     }
     entry->count = 0;
@@ -309,7 +291,7 @@ RSCache_Dat2ConfigEnumFree(struct RSCache_Dat2ConfigEnum* entry)
     if( !entry )
         return;
     RSCache_Dat2ConfigEnumFreeInplace(entry);
-    free(entry);
+    RSCACHE_FREE(entry);
 }
 
 uint32_t
@@ -320,8 +302,7 @@ RSCache_Dat2ConfigEnumEncodeBound(const struct RSCache_Dat2ConfigEnum* entry)
     uint32_t need = 64u;
     int i;
 
-    if( !entry )
-        return need;
+    assert(entry);
     if( entry->default_string )
         need += (uint32_t)strlen(entry->default_string) + 2u;
     need += (uint32_t)entry->count * 12u + 8u;

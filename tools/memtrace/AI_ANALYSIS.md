@@ -11,19 +11,19 @@ This guide explains how to export a trace from the viewer and use **Cursor Agent
 ### Browser (WASM)
 
 ```bash
-make -C src2/programs/browser MEMTRACE=1 clean all
-# serve dist/ and run the app — see memtrace/README.md
+make -C src MEMTRACE=1 web
+# serve build-web/ and run the app — see README.md
 ```
 
 1. Play through the scenario (load assets, enter world, perform the action you suspect is wasteful).
-2. Click **Memtrace** in the app header (allow popups).
+2. Click **heap profile** in the page header (allow popups).
 3. In the viewer tab, confirm the timeline and **Still live at end of trace** look reasonable.
 
 ### Native
 
 ```bash
-make -C src2/programs/sdl2 MEMTRACE=1
-./sdl2   # run your scenario; memtrace.bin written on exit
+make -C src MEMTRACE=1
+./src/torirs_mt --manifest manifests/manifest_osrs243.ini   # memtrace.bin written on exit
 ```
 
 Open `memtrace.bin` in [viewer.html](viewer.html) (drag/drop or **Load memtrace.bin**), or decode with [decode_memtrace.py](decode_memtrace.py) first.

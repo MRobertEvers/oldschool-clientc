@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	6649	mourning_ederns_journal	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6104	mourning_excavation_key	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	12498	trail_bandos_vambraces	trail	trail.obj	high	trail reward dbrow
+obj	6646	mourning_fractured_crystal_1	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6647	mourning_fractured_crystal_2	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6083	mourning_gnome_key	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6084	mourning_head_mourner_key	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6639	mourning_mirror	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6069	mourning_mourner_boots	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6070	mourning_mourner_cloak	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6068	mourning_mourner_gloves	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6067	mourning_mourner_legs	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6071	mourning_mourner_message	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	22131	poh_shield_dorgeshuun_adamant	skill_construction	construction.obj	high	construction script
+obj	6065	mourning_mourner_top	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	23773	mourning_notes	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6086	mourning_ogre_bellows_blue	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6088	mourning_ogre_bellows_green	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6085	mourning_ogre_bellows_red	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6087	mourning_ogre_bellows_yellow	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6082	mourning_paint_gun	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6081	mourning_paint_gun_broken	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6066	mourning_ripped_mourner_legs	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6097	mourning_sieve	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+inv	854	cam_torum_shop_herbalist	areas/area_cam_torum	cam_torum.inv	medium	Cam Torum shop stock
+obj	6072	mourning_soap	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6099	mourning_teleport_crystal_4	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6100	mourning_teleport_crystal_3	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6101	mourning_teleport_crystal_2	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6102	mourning_teleport_crystal_1	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	13102	mourning_teleport_crystal_5	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	6096	mourning_toxic_naphtha	quests/quest_mourningsendparti	mourningsendparti.obj	medium	stem; part I scripts
+obj	991	muddy_key	areas/area_wilderness	wilderness.obj	low	wilderness script, drop tables
+obj	4698	mudrune	skill_runecraft	runecraft.obj	high	runecraft dbrows
+obj	6666	mudskipper_flippers	stay	-	high	nothing points anywhere
+obj	9780	skillcape_crafting	skill_crafting	crafting.obj	high	crafting dbrow and script
+obj	6665	mudskipper_hat	stay	-	high	nothing points anywhere
+obj	20083	mummy_body	trail	trail.obj	high	trail reward dbrow
+obj	20092	mummy_feet	trail	trail.obj	high	trail reward dbrow
+obj	20086	mummy_hands	trail	trail.obj	high	trail reward dbrow
+obj	20080	mummy_head	trail	trail.obj	high	trail reward dbrow
+obj	20089	mummy_legs	trail	trail.obj	high	trail reward dbrow
+obj	21690	mushroom_pie	skill_cooking	cooking.obj	high	cooking dbrow
+obj	5282	mushroom_seed	skill_farming	farming.obj	high	farming spore
+obj	5260	mushroom_spore_2	skill_farming	farming.obj	high	farming spore
+obj	5261	mushroom_spore_3	skill_farming	farming.obj	high	farming spore
+obj	5262	mushroom_spore_4	skill_farming	farming.obj	high	farming spore
+obj	5263	mushroom_spore_5	skill_farming	farming.obj	high	farming spore
+obj	13221	music_cape	skill_construction	construction.obj	medium	construction script
+obj	13223	music_cape_hood	skill_construction	construction.obj	medium	construction script
+obj	13222	music_cape_trimmed	skill_construction	construction.obj	medium	construction script
+obj	12351	musketeer_hat	trail	trail.obj	high	trail reward dbrow
+obj	12443	musketeer_legs	trail	trail.obj	high	trail reward dbrow
+obj	12441	musketeer_top	trail	trail.obj	high	trail reward dbrow
+obj	27643	muspah_pet_morph	bosses/boss_muspah	muspah.obj	high	muspah stem
+obj	27590	muspahpet	bosses/boss_muspah	muspah.obj	high	muspah stem
+obj	27592	muspahpet_melee	bosses/boss_muspah	muspah.obj	high	muspah stem
+obj	27593	muspahpet_shielded	bosses/boss_muspah	muspah.obj	high	muspah stem
+obj	22591	my2arm_book	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	22607	my2arm_dummy_fire_ghast	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	22609	my2arm_dummy_fire_gwd	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	22608	my2arm_dummy_fire_herb	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	22606	my2arm_dummy_fire_light	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	22590	my2arm_goatpoo	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	22589	my2arm_potion	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.obj	high	stem; quest scripts
+obj	9903	myarm_book	quests/quest_myarmsbigadventure	myarmsbigadventure.obj	high	stem; quest scripts
+obj	9902	myarm_hardytubers	quests/quest_myarmsbigadventure	myarmsbigadventure.obj	high	stem; quest scripts
+obj	9901	myarm_lump	quests/quest_myarmsbigadventure	myarmsbigadventure.obj	high	stem; quest scripts
+obj	9654	myq3_agil_key_1	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9650	myq3_blood_pouch	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9660	myq3_bucket_empty	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9659	myq3_bucket_water	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9646	myq3_castle_sketch_1	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9647	myq3_castle_sketch_2	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9648	myq3_castle_sketch_3	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9652	myq3_haemalchemy_vol_1	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9651	myq3_lab_ornate_key	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9661	myq3_quest_complete_icon	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9653	myq3_safalaan_message	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9655	myq3_sanguine_ladder_top	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9649	myq3_sarius_message	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9900	myq3_shortcut_key_outline	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9662	myq3_shortcut_rewardkey	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9656	myq3_xp_tome_3	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9657	myq3_xp_tome_2	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	9658	myq3_xp_tome_1	quests/quest_darknessofhallowvale	darknessofhallowvale.obj	high	stem; quest scripts
+obj	22414	myq4_chain	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22413	myq4_flaygian_notes	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22402	myq4_herb	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22403	myq4_meat	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22404	myq4_meat_crushed	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22410	myq4_notes	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22407	myq4_potion	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22406	myq4_potion_unfinished	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22408	myq4_potion_unfinished_water	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22409	myq4_potion_water	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22411	myq4_serafina_book	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	22415	myq4_xp_tome	quests/quest_tasteofhope	tasteofhope.obj	high	stem; quest scripts
+obj	24682	myq5_arboretum_note	quests/quest_sinsofthefather	sinsofthefather.obj	high	stem; quest scripts
+obj	24672	myq5_haemalchemy_vol_2	quests/quest_sinsofthefather	sinsofthefather.obj	high	stem; quest scripts
+obj	24690	myq5_xp_tome	quests/quest_sinsofthefather	sinsofthefather.obj	high	stem; quest scripts
+obj	33704	myq6_derygull_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33799	myq6_entry_hall_potion	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33705	myq6_erysail_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33707	myq6_essiandar_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33706	myq6_friar_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33798	myq6_hallowed_marks	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33702	myq6_iriandul_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33720	myq6_ivan_follower_obj	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33708	myq6_ivandis_writings	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33796	myq6_leaves	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33795	myq6_rotten_diary	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33703	myq6_sarl_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33701	myq6_squire_journal	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33797	myq6_stew	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33721	myq6_veliaf_follower_obj	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	33715	myq6_xp_tome	quests/quest_bloodmoonrises	bloodmoonrises.obj	high	stem myq6_; declared quest
+obj	9644	myreque_citizen_feet	areas/area_meiyerditch	meiyerditch.obj	medium	Meiyerditch black market stock
+obj	9642	myreque_citizen_legs	areas/area_meiyerditch	meiyerditch.obj	medium	Meiyerditch black market stock
+obj	9640	myreque_citizen_torso	areas/area_meiyerditch	meiyerditch.obj	medium	Meiyerditch black market stock
+obj	29929	mysterymask01	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29931	mysterymask03	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29932	mysterymask04	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29933	mysterymask05	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29934	mysterymask01_reward	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29936	mysterymask02_reward	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29938	mysterymask03_reward	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29940	mysterymask04_reward	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	29942	mysterymask05_reward	quests/quest_deathontheisle	deathontheisle.obj	high	quest scripts
+obj	30627	mystic_vigour_prayer_scroll	stay	-	high	nothing points anywhere
+obj	22114	mythical_cape	areas/area_myths_guild	myths_guild.obj	medium	Myths guild cape; poh trophy
+obj	10937	nail_beast_nail	minigames/minigame_templetrek	templetrek.obj	medium	temple trek script
+obj	4823	nails_adamant	general	nails.obj	medium	used by smithing, sailing, quests
+obj	4821	nails_black	general	nails.obj	medium	used by smithing, sailing, quests
+obj	4819	nails_bronze	general	nails.obj	medium	used by smithing, sailing, quests
+obj	31406	nails_dragon	general	nails.obj	medium	used by smithing, sailing, quests
+obj	4820	nails_iron	general	nails.obj	medium	used by smithing, sailing, quests
+obj	4822	nails_mithril	general	nails.obj	medium	used by smithing, sailing, quests
+obj	4824	nails_rune	general	nails.obj	medium	used by smithing, sailing, quests
+obj	31954	narwhal_horn	sailing	sailing.obj	medium	sailing boat dbrows
+obj	31957	narwhal_horn_knife	sailing	sailing.obj	medium	sailing boat dbrows
+obj	6012	nasturtium	skill_farming	farming.obj	high	farming seeds and plants
+obj	5098	nasturtium_seed	skill_farming	farming.obj	high	farming seeds and plants
+obj	5196	nasturtium_seed_2	skill_farming	farming.obj	high	farming seeds and plants
+obj	5197	nasturtium_seed_3	skill_farming	farming.obj	high	farming seeds and plants
+obj	5198	nasturtium_seed_4	skill_farming	farming.obj	high	farming seeds and plants
+obj	5199	nasturtium_seed_5	skill_farming	farming.obj	high	farming seeds and plants
+obj	6040	nature_amulet	stay	-	high	nothing points anywhere
+obj	28152	nature_offerings	stay	-	high	nothing points anywhere
+obj	28154	nature_offerings_component	stay	-	high	nothing points anywhere
+obj	33245	natures_recurve	stay	-	high	nothing points anywhere
+obj	11190	necklace_of_digsite_1	areas/area_digsite	digsite.obj	medium	Digsite pendant
+obj	11191	necklace_of_digsite_2	areas/area_digsite	digsite.obj	medium	Digsite pendant
+obj	11192	necklace_of_digsite_3	areas/area_digsite	digsite.obj	medium	Digsite pendant
+obj	11193	necklace_of_digsite_4	areas/area_digsite	digsite.obj	medium	Digsite pendant
+obj	11194	necklace_of_digsite_5	areas/area_digsite	digsite.obj	medium	Digsite pendant
+obj	11195	necklace_of_digsite	areas/area_digsite	digsite.obj	medium	Digsite pendant
+obj	21157	necklace_of_faith	stay	-	high	nothing points anywhere
+obj	34401	necklace_of_fangs	stay	-	high	nothing points anywhere
+obj	21146	necklace_of_passage_5	general	enchanted_jewellry/necklace_of_passage.obj	medium	enchanted jewellery system
+obj	21149	necklace_of_passage_4	general	enchanted_jewellry/necklace_of_passage.obj	medium	enchanted jewellery system
+obj	21151	necklace_of_passage_3	general	enchanted_jewellry/necklace_of_passage.obj	medium	enchanted jewellery system
+obj	21153	necklace_of_passage_2	general	enchanted_jewellry/necklace_of_passage.obj	medium	enchanted jewellery system
+obj	21155	necklace_of_passage_1	general	enchanted_jewellry/necklace_of_passage.obj	medium	enchanted jewellery system
+obj	24271	neitiznot_faceguard	stay	-	high	nothing points anywhere
+obj	12792	nest_box_empty	stay	-	high	nothing points anywhere
+obj	12793	nest_box_cheapseeds	stay	-	high	nothing points anywhere
+obj	13654	nest_box_decentseeds	stay	-	high	nothing points anywhere
+obj	23062	nest_box_decentseeds_jan2019	stay	-	high	nothing points anywhere
+obj	12794	nest_box_ring	stay	-	high	nothing points anywhere
+obj	34631	net_trap	stay	-	high	nothing points anywhere
+obj	4241	nettles_picked	quests/quest_ghostsahoy	ghostsahoy.obj	medium	quest script
+obj	2512	newbieshrimp	stay	-	high	nothing points anywhere
+obj	9468	newsletter_sawdust	stay	-	high	nothing points anywhere
+obj	26356	nex_frozen_key	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26358	nex_frozen_key_armadyl	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26360	nex_frozen_key_bandos	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26364	nex_frozen_key_saradomin	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26362	nex_frozen_key_zamorak	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26366	nex_message	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26348	nexpet	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	31719	nickel_ore	skill_mining	mining.obj	high	mining dbrow
+obj	25838	nightmare_challenge_morph	bosses/boss_nightmare	nightmare.obj	medium	Nightmare pet and morph
+obj	24491	nightmarepet	bosses/boss_nightmare	nightmare.obj	medium	Nightmare pet and morph
+obj	25836	nightmarepet_parasite	bosses/boss_nightmare	nightmare.obj	medium	Nightmare pet and morph
+obj	26368	nihil_dust	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26372	nihil_horn	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	26231	nihil_shard	areas/area_godwars	godwars.obj	high	godwars scripts
+obj	10154	noose_wand_desert	skill_hunter	hunter.obj	high	hunter scripts
+obj	10155	noose_wand_jungle	skill_hunter	hunter.obj	high	hunter scripts
+obj	10153	noose_wand_polar	skill_hunter	hunter.obj	high	hunter scripts
+obj	10484	noose_wand_razorback	skill_hunter	hunter.obj	high	hunter scripts
+obj	10152	noose_wand_wood	skill_hunter	hunter.obj	high	hunter scripts
+obj	34388	nosave_lanscape_tool	stay	-	high	nothing points anywhere
+obj	33380	nosave_world_damage_clamping	stay	-	high	nothing points anywhere
+obj	33378	nosave_world_incoming_prayer_damage_modifier	stay	-	high	nothing points anywhere
+obj	29790	noxious_halberd_part_1	bosses/boss_araxxor	araxxor.obj	high	araxxor unique dbrow
+obj	29792	noxious_halberd_part_2	bosses/boss_araxxor	araxxor.obj	high	araxxor unique dbrow
+obj	29794	noxious_halberd_part_3	bosses/boss_araxxor	araxxor.obj	high	araxxor unique dbrow
+obj	9026	ntk_ivory_comb	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9028	ntk_scarab_gold	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9032	ntk_scarab_pottery	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9030	ntk_scarab_stone	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9040	ntk_seal_gold	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9042	ntk_seal_stone	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9034	ntk_statuette_gold	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9036	ntk_statuette_pottery	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	9038	ntk_statuette_stone	minigames/minigame_pyramidplunder	pyramidplunder.obj	high	pyramid plunder scripts
+obj	21557	numulite_token_2	stay	-	high	nothing points anywhere
+obj	21558	numulite_token_3	stay	-	high	nothing points anywhere
+obj	21559	numulite_token_4	stay	-	high	nothing points anywhere
+obj	21560	numulite_token_5	stay	-	high	nothing points anywhere
+obj	21561	numulite_token_25	stay	-	high	nothing points anywhere
+obj	25750	nylocaspet	minigames/minigame_tob	tob.obj	medium	Nylocas pet
+obj	11715	nzone_airrune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11773	nzone_berzerker_ring	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11774	nzone_black_mask_10	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11775	nzone_black_mask_9	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11776	nzone_black_mask_8	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11777	nzone_black_mask_7	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11778	nzone_black_mask_6	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11779	nzone_black_mask_5	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11780	nzone_black_mask_4	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11781	nzone_black_mask_3	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11782	nzone_black_mask_2	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11783	nzone_black_mask_1	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11784	nzone_black_mask	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11714	nzone_bloodrune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11712	nzone_chaosrune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11749	nzone_crystal_bow_1000	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11750	nzone_crystal_bow_900	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11751	nzone_crystal_bow_800	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11752	nzone_crystal_bow_700	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11753	nzone_crystal_bow_600	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11754	nzone_crystal_bow_500	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11755	nzone_crystal_bow_400	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11756	nzone_crystal_bow_300	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11757	nzone_crystal_bow_200	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+loc	7987	pineapple_tree_2_dead	skill_farming	farming.loc	high	farming seeds and plants
+obj	11758	nzone_crystal_bow_100	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11748	nzone_crystal_bow_new	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11760	nzone_crystal_shield_1000	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11761	nzone_crystal_shield_900	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11762	nzone_crystal_shield_800	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11763	nzone_crystal_shield_700	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11764	nzone_crystal_shield_600	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11765	nzone_crystal_shield_500	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11766	nzone_crystal_shield_400	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+loc	48304	dt2_lassar_church_ladder_top	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2_; Lassar Undercity
+obj	11767	nzone_crystal_shield_300	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11768	nzone_crystal_shield_200	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11769	nzone_crystal_shield_100	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11759	nzone_crystal_shield_new	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11713	nzone_deathrune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11717	nzone_earthrune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11718	nzone_firerune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_

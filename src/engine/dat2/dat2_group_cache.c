@@ -1,11 +1,14 @@
 #include "dat2_group_cache.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <rscache.h>
+#include "log/torirs_log.h"
 
 /*
  * Slots are scanned linearly. Groups are read at task granularity — a few
@@ -13,6 +16,9 @@
  * costs nothing next to the split it avoids, and it keeps eviction to one pass.
  */
 #define DAT2_GROUP_CACHE_SLOTS 48
+/* Groups being split a step at a time at once: the later queue's
+ * record loads (locs). Full is an assert. */
+#define DAT2_GROUP_SPLITS_MAX 8
 
 struct Dat2GroupCacheSlot
 {
@@ -21,18 +27,39 @@ struct Dat2GroupCacheSlot
     int occupied;
 };
 
+/* A split in flight: the archive it reads (owned) and how far it is. */
+struct Dat2GroupSplitting
+{
+    int used;
+    int table;
+    int group;
+    struct RSCache_Dat2DiskArchive* archive;
+    struct RSCache_FileListSplit split;
+};
+
 struct Dat2GroupCache
 {
     struct Dat2GroupCacheSlot slots[DAT2_GROUP_CACHE_SLOTS];
+    struct Dat2GroupSplitting splits[DAT2_GROUP_SPLITS_MAX];
     size_t bytes;
     size_t budget;
     uint64_t clock;
+
+    /* Census, dumped by DAT2_GROUP_CACHE_CENSUS=1. A budget is only worth
+     * lowering if the misses it buys are cheap, and the miss count is the only
+     * way to tell an eviction that was reclaimed from one that gets re-split on
+     * the very next lookup. */
+    uint64_t hits;
+    uint64_t misses;
+    uint64_t evictions;
+    size_t evicted_bytes;
+    size_t peak_bytes;
 };
 
 struct Dat2GroupCache*
 Dat2GroupCache_New(size_t budget_bytes)
 {
-    struct Dat2GroupCache* cache = calloc(1, sizeof(*cache));
+    struct Dat2GroupCache* cache = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*cache));
     assert(cache);
     cache->budget = budget_bytes;
     return cache;
@@ -43,12 +70,70 @@ dat2_group_cache_release(struct Dat2GroupCacheSlot* slot, size_t* bytes)
 {
     if( !slot->occupied )
         return;
-    if( slot->group.filelist )
-        RSCache_FileListFree(slot->group.filelist);
-    free(slot->group.file_ids);
+    RSCache_FileListPackedFree(&slot->group.members);
+    RSCache_Dat2DiskArchiveFree(slot->group.archive);
     assert(*bytes >= slot->group.bytes);
     *bytes -= slot->group.bytes;
     memset(slot, 0, sizeof(*slot));
+}
+
+/* End a split in flight without a result: its archive and its tables go. */
+static void
+dat2_group_splitting_drop(struct Dat2GroupSplitting* s)
+{
+    if( !s->used )
+        return;
+    RSCache_FileListSplitAbandon(&s->split);
+    RSCache_Dat2DiskArchiveFree(s->archive);
+    memset(s, 0, sizeof(*s));
+}
+
+static struct Dat2GroupSplitting*
+dat2_group_splitting_find(
+    struct Dat2GroupCache const* cache,
+    int table,
+    int group)
+{
+    for( int i = 0; i < DAT2_GROUP_SPLITS_MAX; i++ )
+    {
+        struct Dat2GroupSplitting const* s = &cache->splits[i];
+        if( s->used && s->table == table && s->group == group )
+            return (struct Dat2GroupSplitting*)s;
+    }
+    return NULL;
+}
+
+static void
+dat2_group_cache_census(struct Dat2GroupCache const* cache)
+{
+    uint64_t lookups;
+
+    assert(cache);
+    lookups = cache->hits + cache->misses;
+    TORIRS_REPORT("[dat2_group_cache] budget=%.2f MB peak=%.2f MB live=%.2f MB\n"
+        "[dat2_group_cache] lookups=%llu hits=%llu misses=%llu hit=%.1f%%\n"
+        "[dat2_group_cache] evictions=%llu evicted=%.2f MB\n",
+        cache->budget / (1024.0 * 1024.0),
+        cache->peak_bytes / (1024.0 * 1024.0),
+        cache->bytes / (1024.0 * 1024.0),
+        (unsigned long long)lookups,
+        (unsigned long long)cache->hits,
+        (unsigned long long)cache->misses,
+        lookups ? 100.0 * (double)cache->hits / (double)lookups : 0.0,
+        (unsigned long long)cache->evictions,
+        cache->evicted_bytes / (1024.0 * 1024.0));
+
+    for( int i = 0; i < DAT2_GROUP_CACHE_SLOTS; i++ )
+    {
+        struct Dat2GroupCacheSlot const* slot = &cache->slots[i];
+        if( !slot->occupied )
+            continue;
+        TORIRS_REPORT("[dat2_group_cache]   resident table=%d group=%d files=%d %.2f MB\n",
+            slot->group.table,
+            slot->group.group,
+            slot->group.file_count,
+            slot->group.bytes / (1024.0 * 1024.0));
+    }
 }
 
 void
@@ -56,8 +141,10 @@ Dat2GroupCache_Free(struct Dat2GroupCache* cache)
 {
     if( !cache )
         return;
+    if( getenv("DAT2_GROUP_CACHE_CENSUS") )
+        dat2_group_cache_census(cache);
     Dat2GroupCache_Clear(cache);
-    free(cache);
+    ToriMem_Free(ToriMem_Assets(), cache);
 }
 
 void
@@ -67,6 +154,33 @@ Dat2GroupCache_Clear(struct Dat2GroupCache* cache)
     for( int i = 0; i < DAT2_GROUP_CACHE_SLOTS; i++ )
         dat2_group_cache_release(&cache->slots[i], &cache->bytes);
     assert(cache->bytes == 0);
+    /* A split in flight reads an archive that may be stale too; a task
+     * stepping it finds it gone and reads the group again. */
+    for( int i = 0; i < DAT2_GROUP_SPLITS_MAX; i++ )
+        dat2_group_splitting_drop(&cache->splits[i]);
+}
+
+int
+Dat2GroupCache_Evict(
+    struct Dat2GroupCache* cache,
+    int table,
+    int group)
+{
+    assert(cache);
+    {
+        struct Dat2GroupSplitting* s = dat2_group_splitting_find(cache, table, group);
+        if( s )
+            dat2_group_splitting_drop(s);
+    }
+    for( int i = 0; i < DAT2_GROUP_CACHE_SLOTS; i++ )
+    {
+        struct Dat2GroupCacheSlot* slot = &cache->slots[i];
+        if( !slot->occupied || slot->group.table != table || slot->group.group != group )
+            continue;
+        dat2_group_cache_release(slot, &cache->bytes);
+        return 1;
+    }
+    return 0;
 }
 
 size_t
@@ -102,7 +216,11 @@ Dat2GroupCache_Get(
     assert(cache);
     slot = dat2_group_cache_find(cache, table, group);
     if( !slot )
+    {
+        cache->misses++;
         return NULL;
+    }
+    cache->hits++;
     slot->last_used = ++cache->clock;
     return &slot->group;
 }
@@ -124,6 +242,8 @@ dat2_group_cache_evict_one(struct Dat2GroupCache* cache)
     }
     if( !victim )
         return 0;
+    cache->evictions++;
+    cache->evicted_bytes += victim->group.bytes;
     dat2_group_cache_release(victim, &cache->bytes);
     return 1;
 }
@@ -141,60 +261,23 @@ dat2_group_cache_free_slot(struct Dat2GroupCache* cache)
     return dat2_group_cache_free_slot(cache);
 }
 
-static size_t
-dat2_group_filelist_bytes(struct RSCache_FileList const* filelist)
-{
-    size_t total = sizeof(struct RSCache_FileList);
-
-    assert(filelist);
-    total += (size_t)filelist->file_count * (sizeof(char*) + sizeof(int));
-    for( int i = 0; i < filelist->file_count; i++ )
-    {
-        if( filelist->file_sizes[i] > 0 )
-            total += (size_t)filelist->file_sizes[i];
-    }
-    return total;
-}
-
-struct Dat2Group const*
-Dat2GroupCache_Put(
+/* Keep a finished split of `archive` resident. The cache's reference to
+ * `archive` passes to the slot (the caller retained it for the cache). */
+static struct Dat2Group const*
+dat2_group_cache_install(
     struct Dat2GroupCache* cache,
     int table,
     int group,
-    struct RSCache_Dat2DiskArchive* archive)
+    struct RSCache_Dat2DiskArchive* archive,
+    struct RSCache_FileListPacked* members)
 {
     struct Dat2GroupCacheSlot* slot;
-    struct RSCache_FileList* filelist;
-    int* file_ids = NULL;
     size_t bytes;
 
-    assert(cache);
-    assert(archive);
-
-    slot = dat2_group_cache_find(cache, table, group);
-    if( slot )
-    {
-        slot->last_used = ++cache->clock;
-        return &slot->group;
-    }
-
-    filelist = RSCache_FileListNewFromDecode(
-        archive->data, archive->data_size, archive->file_count);
-    if( !filelist )
-        return NULL;
-
-    if( archive->file_ids && archive->file_count > 0 )
-    {
-        file_ids = malloc((size_t)archive->file_count * sizeof(*file_ids));
-        assert(file_ids);
-        memcpy(
-            file_ids,
-            archive->file_ids,
-            (size_t)archive->file_count * sizeof(*file_ids));
-    }
-
-    bytes = dat2_group_filelist_bytes(filelist)
-            + (file_ids ? (size_t)archive->file_count * sizeof(*file_ids) : 0);
+    /* What the group holds: the archive's bytes and ids (shared with the IO
+     * layer while it keeps them too) and the ends. */
+    bytes = (size_t)archive->data_size + RSCache_FileListPackedBlockBytes(members) +
+            (archive->file_ids ? (size_t)archive->file_count * sizeof(int) : 0);
 
     /* Evict until this fits, but never evict past empty: a single group larger
      * than the whole budget is still worth holding for the run of lookups that
@@ -206,8 +289,8 @@ Dat2GroupCache_Put(
     slot = dat2_group_cache_free_slot(cache);
     if( !slot )
     {
-        RSCache_FileListFree(filelist);
-        free(file_ids);
+        RSCache_FileListPackedFree(members);
+        RSCache_Dat2DiskArchiveFree(archive);
         return NULL;
     }
 
@@ -215,14 +298,116 @@ Dat2GroupCache_Put(
     slot->last_used = ++cache->clock;
     slot->group.table = table;
     slot->group.group = group;
-    slot->group.filelist = filelist;
-    slot->group.file_ids = file_ids;
+    slot->group.archive = archive;
+    slot->group.members = *members;
+    slot->group.file_ids = archive->file_ids;
     slot->group.file_count = archive->file_count;
     slot->group.revision = archive->revision;
     slot->group.bytes = bytes;
     cache->bytes += bytes;
+    if( cache->bytes > cache->peak_bytes )
+        cache->peak_bytes = cache->bytes;
 
     return &slot->group;
+}
+
+struct Dat2Group const*
+Dat2GroupCache_Put(
+    struct Dat2GroupCache* cache,
+    int table,
+    int group,
+    struct RSCache_Dat2DiskArchive* archive)
+{
+    struct Dat2GroupCacheSlot* slot;
+    struct RSCache_FileListPacked members;
+
+    assert(cache);
+    assert(archive);
+
+    slot = dat2_group_cache_find(cache, table, group);
+    if( slot )
+    {
+        slot->last_used = ++cache->clock;
+        return &slot->group;
+    }
+
+    if( RSCache_FileListPackedDecode(archive->data, archive->data_size, archive->file_count, &members) != 0 )
+        return NULL;
+    RSCache_Dat2DiskArchiveRetain(archive);
+    return dat2_group_cache_install(cache, table, group, archive, &members);
+}
+
+int
+Dat2GroupCache_Splitting(
+    struct Dat2GroupCache const* cache,
+    int table,
+    int group)
+{
+    assert(cache);
+    return dat2_group_splitting_find(cache, table, group) != NULL;
+}
+
+void
+Dat2GroupCache_SplitOffer(
+    struct Dat2GroupCache* cache,
+    int table,
+    int group,
+    struct RSCache_Dat2DiskArchive* archive)
+{
+    struct Dat2GroupSplitting* s = NULL;
+
+    assert(cache);
+    assert(archive);
+    if( dat2_group_cache_find(cache, table, group) || dat2_group_splitting_find(cache, table, group) )
+    {
+        RSCache_Dat2DiskArchiveFree(archive);
+        return;
+    }
+    for( int i = 0; i < DAT2_GROUP_SPLITS_MAX && !s; i++ )
+        if( !cache->splits[i].used )
+            s = &cache->splits[i];
+    assert(s);
+    if( RSCache_FileListSplitBegin(&s->split, archive->data, archive->data_size, archive->file_count) != 0 )
+    {
+        RSCache_Dat2DiskArchiveFree(archive);
+        return;
+    }
+    s->used = 1;
+    s->table = table;
+    s->group = group;
+    s->archive = archive;
+}
+
+struct Dat2Group const*
+Dat2GroupCache_SplitStep(
+    struct Dat2GroupCache* cache,
+    int table,
+    int group)
+{
+    struct Dat2GroupSplitting* s;
+    struct RSCache_FileListPacked members;
+    struct RSCache_Dat2DiskArchive* archive;
+    int done;
+
+    assert(cache);
+    s = dat2_group_splitting_find(cache, table, group);
+    if( !s )
+        return Dat2GroupCache_Get(cache, table, group);
+    done = RSCache_FileListSplitStep(&s->split, DAT2_GROUP_SPLIT_ENTRIES);
+    if( done == 0 )
+        return NULL;
+    if( done < 0 )
+    {
+        /* Malformed after all: nothing resident, nothing in flight. */
+        TORIRS_ERR("dat2 group %d/%d: malformed member table; not split\n", table, group);
+        dat2_group_splitting_drop(s);
+        return NULL;
+    }
+    RSCache_FileListSplitTake(&s->split, &members);
+    /* The split's archive is the slot's now: the members are read in it. */
+    archive = s->archive;
+    memset(s, 0, sizeof(*s));
+    return dat2_group_cache_install(cache, table, group, archive, &members);
 }
 
 int
@@ -231,21 +416,23 @@ Dat2Group_IndexOf(
     int file_id)
 {
     assert(group);
-    if( !group->filelist )
-        return -1;
-
     if( !group->file_ids )
     {
         /* No id table: the member id is its index. */
-        if( file_id < 0 || file_id >= group->filelist->file_count )
+        if( file_id < 0 || file_id >= group->members.count )
             return -1;
         return file_id;
     }
 
+    /* Ids are unique in a group, and most groups number their members
+     * densely from 0 (the 63,476 locs do): then the id is its own index, and
+     * a loc load does not walk the whole group to find its record. */
+    if( file_id >= 0 && file_id < group->file_count && group->file_ids[file_id] == file_id )
+        return file_id < group->members.count ? file_id : -1;
     for( int i = 0; i < group->file_count; i++ )
     {
         if( group->file_ids[i] == file_id )
-            return i < group->filelist->file_count ? i : -1;
+            return i < group->members.count ? i : -1;
     }
     return -1;
 }

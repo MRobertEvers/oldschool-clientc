@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	23553	fever_shiphull_leak_inactive	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11251	fever_shiphull_tall	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11288	fever_shipladder_bridge_ledge	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11258	fever_shiprail	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11311	fever_swing_rope	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11332	fever_wall_gate	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11333	fever_wall_gate_mirror	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11343	fever_weapon_locker_nonactive	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	62376	ffg_cathedral_chest	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62374	ffg_corpse_keenan	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62375	ffg_corpse_keenan_vis	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62372	ffg_dust	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62373	ffg_dust_vis	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62379	ffg_escape_gangplank	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62380	ffg_fake_rocks_1	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62382	ffg_fake_rocks_2	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62383	ffg_fake_rocks_2_vis	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	62371	ffg_notebook_rock	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	stem ffg_; placed unquiet ocean underground
+loc	34507	fguild_book_allotments_loc	skill_farming	farming.loc	medium	farming guild bookshelves
+loc	34505	fguild_book_bushes_loc	skill_farming	farming.loc	medium	farming guild bookshelves
+loc	34506	fguild_book_hops_loc	skill_farming	farming.loc	medium	farming guild bookshelves
+loc	57311	fire_camp_trivet02	areas/area_varlamore	varlamore.loc	low	single placement varlamore
+loc	55995	fire_giant_branda_queen_death01_floor01	bosses/boss_royal_titans	royal_titans.loc	medium	branda lava floor; royal titans
+loc	55996	fire_giant_branda_queen_death01_floor02	bosses/boss_royal_titans	royal_titans.loc	medium	branda lava floor; royal titans
+loc	55993	fire_giant_branda_queen_spawn01_floor01	bosses/boss_royal_titans	royal_titans.loc	medium	branda lava floor; royal titans
+loc	55994	fire_giant_branda_queen_spawn01_floor02	bosses/boss_royal_titans	royal_titans.loc	medium	branda lava floor; royal titans
+loc	48176	fireplace_stone01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47932	fireplace_stone01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	716	firewall_diagonal	stay	-	high	unnamed generic wall
+loc	715	firewall_straight	stay	-	high	unnamed generic wall
+loc	31712	fish_stall_warrens	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	20925	fishguilddoor	skill_fishing	fishing.loc	medium	fishing guild door; script skill_fishing
+loc	20926	fishing	skill_fishing	fishing.loc	high	fishing spot; skill_fishing scripts
+loc	14035	fishing_contest_banner	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14043	fishing_contest_barrel_fish	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14042	fishing_contest_barrel_rods	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14050	fishing_contest_chair	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14036	fishing_contest_fence	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14039	fishing_contest_fence_endl	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14038	fishing_contest_fence_endr	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14037	fishing_contest_fence_post	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14045	fishing_contest_jack_bed	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14052	fishing_contest_jack_rods	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14049	fishing_contest_jack_table	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14033	fishing_contest_post	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14034	fishing_contest_post_top	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14048	fishing_contest_rug_corner	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14046	fishing_contest_rug_middle	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14047	fishing_contest_rug_side	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14053	fishing_contest_swordfish_l	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14054	fishing_contest_swordfish_r	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14040	fishing_contest_table	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14041	fishing_contest_table_fish	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	14044	fishing_contest_wooden_table	quests/quest_fishingcompo	quest_fishingcompo.loc	high	stem fishing_contest; placed seers
+loc	2759	fishing_point_icon	skill_fishing	fishing.loc	medium	fishing map icons
+loc	58133	fishing_shoal_icon	skill_fishing	fishing.loc	medium	fishing map icons
+loc	2758	fishing_store_icon	skill_fishing	fishing.loc	medium	fishing map icons
+loc	48	fishinggateclosedr	quests/quest_fishingcompo	quest_fishingcompo.loc	medium	script fishingcompo; placed seers
+loc	3858	fishingrod_static	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	3859	fishingrod_static_diag	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	1052	fishingshopsign	areas/port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	5628	flag_lumbridge	areas/lumbridge	lumbridge.loc	medium	stem lumbridge; placed lumbridge high
+loc	5629	flag_lumbridge_overhang	areas/lumbridge	lumbridge.loc	medium	stem lumbridge; placed lumbridge high
+loc	5630	flag_lumbridge_overhang_pole	areas/lumbridge	lumbridge.loc	medium	stem lumbridge; placed lumbridge high
+loc	7994	banana_tree_1	skill_farming	farming.loc	high	used by farming patches
+loc	869	flagpole	general	flagpole.loc	medium	used by many flagpole locs
+loc	7684	poisonivy_bush_1_dead	skill_farming	farming.loc	high	used by farming patches
+loc	862	flagpole_ardougne	general	flagpole.loc	medium	flagpole family; one per kingdom
+loc	860	flagpole_asgarnia	general	flagpole.loc	medium	flagpole family; one per kingdom
+loc	861	flagpole_kandarin	general	flagpole.loc	medium	flagpole family; one per kingdom
+loc	57477	flatskew_talteklan02_broken01_lvl0	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57478	flatskew_talteklan02_broken01_lvl0_m	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	42487	barbarian_laddertop_norim	areas/area_barbarian_outpost	barbarian_outpost.loc	medium	placed barbarian outpost high
+loc	57479	flatskew_talteklan02_corner01_lvl0	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57480	flatskew_talteklan02_corner02_lvl0	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57475	flatskew_talteklan02_straight01_lvl0	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57481	flatskew_talteklan02_straight01_lvl1	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57486	flatskew_talteklan02_straight01_lvl2	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57476	flatskew_talteklan02_straight02_lvl0	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57482	flatskew_talteklan02_straight02_lvl1	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57487	flatskew_talteklan02_straight02_lvl2	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57483	flatskew_talteklan02_straight03_lvl1	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57488	flatskew_talteklan02_straight03_lvl2	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57484	flatskew_talteklan02_straight04_lvl1	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	57489	flatskew_talteklan02_straight04_lvl2	areas/area_tlati	tlati.loc	medium	stem talteklan; placed tlati
+loc	51037	floor_camtorum_corner01	areas/area_cam_torum	cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	51038	floor_camtorum_corner02	areas/area_cam_torum	cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	51036	floor_camtorum_edge01	areas/area_cam_torum	cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	52335	floor_civitas_edge01	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52339	floor_civitas_edge02	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52340	floor_civitas_edge03	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52341	floor_civitas_edge04	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52343	floor_civitas_edge05	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52344	floor_civitas_edge06	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52336	floor_civitas_edge01_dark01	minigames/minigame_colosseum	colosseum.loc	medium	placed only colosseum
+loc	52337	floor_civitas_edge01_dark02	minigames/minigame_colosseum	colosseum.loc	medium	placed only colosseum
+loc	52342	floor_civitas_edge04_m	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52333	floor_civitas_fade01	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52334	floor_civitas_fade02	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52332	floor_civitas_half01	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52320	floor_civitas_middle01	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52325	floor_civitas_middle02	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed varlamore
+loc	52321	floor_civitas_middle01_dark01	minigames/minigame_colosseum	colosseum.loc	medium	placed only colosseum
+loc	52323	floor_civitas_middle01_dark02	minigames/minigame_colosseum	colosseum.loc	medium	placed only colosseum
+loc	52324	floor_civitas_middle01_dark03	minigames/minigame_colosseum	colosseum.loc	medium	placed only colosseum
+loc	52322	floor_civitas_middle01_dark02_dungeonentrance_icon_clickable	minigames/minigame_colosseum	colosseum.loc	medium	placed only colosseum
+loc	766	floor_depth1	stay	-	high	generic unnamed floor, many or no areas
+loc	768	floor_depth3	stay	-	high	generic unnamed floor, many or no areas
+loc	1003	floor_depth5	stay	-	high	generic unnamed floor, many or no areas
+loc	3864	floor_depth4	stay	-	high	generic unnamed floor, many or no areas
+loc	769	floor_depth1_grey	stay	-	high	generic unnamed floor, many or no areas
+loc	770	floor_depth2_grey	stay	-	high	generic unnamed floor, many or no areas
+loc	5601	floor_depth3_grey	stay	-	high	generic unnamed floor, many or no areas
+loc	5600	floor_depth4_inverted	stay	-	high	generic unnamed floor, many or no areas
+loc	5603	floor_depth5_grey	stay	-	high	generic unnamed floor, many or no areas
+loc	21704	floor_hell_stone_decor_01	stay	-	high	generic unnamed floor, many or no areas
+loc	21705	floor_hell_stone_decor_02	stay	-	high	generic unnamed floor, many or no areas
+loc	21706	floor_hell_stone_decor_03	stay	-	high	generic unnamed floor, many or no areas
+loc	21707	floor_hell_stone_decor_04	stay	-	high	generic unnamed floor, many or no areas
+loc	37633	floor_shadow_1x1	stay	-	high	generic unnamed floor, many or no areas
+loc	37632	floor_shadow_3x3	stay	-	high	generic unnamed floor, many or no areas
+loc	62243	floor_tiles01_broken01	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed only unquiet ocean underground
+loc	62244	floor_tiles01_broken02	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed only unquiet ocean underground
+loc	62245	floor_tiles01_broken03	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed only unquiet ocean underground
+loc	62242	floor_tiles01_default01	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed only unquiet ocean underground
+loc	55093	floorkit_aldarin_wood01_cutoff01	stay	-	high	unnamed floorkit, no known placement
+loc	55090	floorkit_aldarin_wood01_default01	stay	-	high	unnamed floorkit, no known placement
+loc	51116	floorkit_blood01_tile01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51117	floorkit_blood01_tile02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51118	floorkit_blood01_tile03	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51119	floorkit_blood01_tile04	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51120	floorkit_blood01_tile05	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51121	floorkit_blood01_tile06	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51122	floorkit_blood01_tile07	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51123	floorkit_blood01_tile08	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51124	floorkit_blood01_tile09	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51125	floorkit_blood01_tile10	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51126	floorkit_blood01_tile11	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51127	floorkit_blood01_tile12	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51128	floorkit_blood01_tile13	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51129	floorkit_blood01_tile14	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51130	floorkit_blood01_tile15	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51131	floorkit_blood01_tile16	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51132	floorkit_blood01_tile17	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51133	floorkit_blood01_tile18	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51134	floorkit_blood01_tile19	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51135	floorkit_blood01_tile20	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51136	floorkit_blood01_tile21	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51137	floorkit_blood01_tile22	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51138	floorkit_blood01_tile23	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51139	floorkit_blood01_tile24	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51140	floorkit_blood01_tile25	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51142	floorkit_blue01_tile01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51143	floorkit_blue01_tile02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51144	floorkit_blue01_tile03	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51145	floorkit_blue01_tile04	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51146	floorkit_blue01_tile05	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51147	floorkit_blue01_tile06	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51148	floorkit_blue01_tile07	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51149	floorkit_blue01_tile08	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51150	floorkit_blue01_tile09	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51151	floorkit_blue01_tile01_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51152	floorkit_blue01_tile02_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51153	floorkit_blue01_tile03_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51154	floorkit_blue01_tile04_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51155	floorkit_blue01_tile05_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51156	floorkit_blue01_tile06_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51157	floorkit_blue01_tile07_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51158	floorkit_blue01_tile08_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	50976	floorkit_bridge01_connect01	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	50977	floorkit_bridge01_connect01_m	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	50971	floorkit_bridge01_default01	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	50972	floorkit_bridge01_default02	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	50975	floorkit_bridge01_end01	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	50973	floorkit_bridge01_shaded01	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	50974	floorkit_bridge01_shaded02	areas/area_varlamore	varlamore.loc	medium	floorkit bridge placed varlamore
+loc	53122	floorkit_easter24_rug01_corner01	stay	-	high	unnamed floorkit, no known placement
+loc	53119	floorkit_easter24_rug01_side01	stay	-	high	unnamed floorkit, no known placement
+loc	53120	floorkit_easter24_rug01_side02	stay	-	high	unnamed floorkit, no known placement
+loc	51221	floorkit_eclipse01_diagonal01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51224	floorkit_eclipse01_diagonal02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51230	floorkit_eclipse01_diagonal03	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51222	floorkit_eclipse01_diagonal01a	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51223	floorkit_eclipse01_diagonal01a_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51226	floorkit_eclipse01_diagonal02b	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51227	floorkit_eclipse01_diagonal02b_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51228	floorkit_eclipse01_diagonal02c	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51229	floorkit_eclipse01_diagonal02c_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51231	floorkit_eclipse01_diagonal03a	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51236	floorkit_eclipse01_half01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51208	floorkit_eclipse01_straight01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51209	floorkit_eclipse01_straight01a	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51210	floorkit_eclipse01_straight01b	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+obj	9238	xbows_crossbow_bolts_iron_tipped_pearl_enchanted	skill_combat	combat.obj	medium	bolts used by combat dbrows
+npc	5377	observatory_goblin_patrol2	quests/quest_itgronigen	quest_itgronigen.npc	high	script and name family
+loc	51212	floorkit_eclipse01_straight01c_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51213	floorkit_eclipse01_straight01d	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+varp	4184	varp_quetzals_2	skill_hunter	quetzal_transport.varp	medium	quetzal transport varbits
+loc	51214	floorkit_eclipse01_straight01d_mirror	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51215	floorkit_eclipse01_straight01e	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51216	floorkit_eclipse01_straight01f	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51217	floorkit_eclipse01_straight01g	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51218	floorkit_eclipse01_straight01h	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51232	floorkit_eclipse01_triangle01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51234	floorkit_eclipse01_triangle02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51233	floorkit_eclipse01_triangle01a	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51235	floorkit_eclipse01_triangle02a	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51179	floorkit_gradient01_corner01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51180	floorkit_gradient01_diagonal01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51181	floorkit_gradient01_diagonal02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51182	floorkit_gradient01_diagonal03	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51185	floorkit_gradient01_half01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51178	floorkit_gradient01_straight01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51183	floorkit_gradient01_triangle01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51184	floorkit_gradient01_triangle02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51187	floorkit_gradient02_corner01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	56349	floorkit_gradient02_corner01_brightred	stay	-	medium	placed two underground areas
+loc	51188	floorkit_gradient02_diagonal01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51189	floorkit_gradient02_diagonal02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51190	floorkit_gradient02_diagonal03	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	56350	floorkit_gradient02_diagonal01_brightred	stay	-	medium	placed two underground areas
+loc	56351	floorkit_gradient02_diagonal02_brightred	stay	-	medium	placed two underground areas
+loc	56352	floorkit_gradient02_diagonal03_brightred	stay	-	medium	placed two underground areas
+loc	51193	floorkit_gradient02_half01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	56355	floorkit_gradient02_half01_brightred	stay	-	medium	placed two underground areas
+loc	56356	floorkit_gradient02_rshape01_brightred	stay	-	medium	placed two underground areas
+loc	51186	floorkit_gradient02_straight01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	56348	floorkit_gradient02_straight01_brightred	stay	-	medium	placed two underground areas
+loc	51191	floorkit_gradient02_triangle01	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	51192	floorkit_gradient02_triangle02	areas/area_neypotzli	neypotzli.loc	medium	floorkit placed only neypotzli
+loc	56353	floorkit_gradient02_triangle01_brightred	stay	-	medium	placed two underground areas
+loc	56354	floorkit_gradient02_triangle02_brightred	stay	-	medium	placed two underground areas
+loc	56357	floorkit_gradient02_tshape01_brightred	stay	-	medium	placed two underground areas
+loc	51201	floorkit_gradient03_corner01	stay	-	medium	placed in three areas
+loc	51202	floorkit_gradient03_diagonal01	stay	-	medium	placed in three areas
+loc	51203	floorkit_gradient03_diagonal02	stay	-	medium	placed in three areas
+loc	51204	floorkit_gradient03_diagonal03	stay	-	medium	placed in three areas
+loc	51200	floorkit_gradient03_straight01	stay	-	medium	placed in three areas
+loc	51205	floorkit_gradient03_triangle01	stay	-	medium	placed in three areas
+loc	51206	floorkit_gradient03_triangle02	stay	-	medium	placed in three areas
+loc	54248	floorkit_gradient04_corner01	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54249	floorkit_gradient04_diagonal01	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54250	floorkit_gradient04_diagonal02	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54251	floorkit_gradient04_diagonal03	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54254	floorkit_gradient04_half01	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54247	floorkit_gradient04_straight01	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54252	floorkit_gradient04_triangle01	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54253	floorkit_gradient04_triangle02	areas/area_morytania_underground	morytania_underground.loc	medium	placed only morytania underground
+loc	54301	floorkit_gradient05_full01	stay	-	high	unnamed, unplaced floorkit
+loc	54302	floorkit_gradient05_full02	stay	-	high	unnamed, unplaced floorkit
+loc	54292	floorkit_gradient05_corner01	stay	-	high	unnamed, unplaced floorkit
+loc	54293	floorkit_gradient05_corner02	stay	-	high	unnamed, unplaced floorkit
+loc	54294	floorkit_gradient05_diagonal01	stay	-	high	unnamed, unplaced floorkit
+loc	54295	floorkit_gradient05_diagonal01_offset	stay	-	high	unnamed, unplaced floorkit
+loc	54291	floorkit_gradient05_straight01	stay	-	high	unnamed, unplaced floorkit
+loc	54349	floorkit_gradient06_corner01	stay	-	high	unnamed, unplaced floorkit

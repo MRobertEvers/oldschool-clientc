@@ -1,4 +1,5 @@
 #include "cp_assets.h"
+#include <assert.h>
 #include "tool_posix_compat.h"
 #include "tool_progress.h"
 #include "tool_prefetch.h"
@@ -12,12 +13,15 @@ extern const struct CP_AssetCodec cp_codec_worldmap;
 extern const struct CP_AssetCodec cp_codec_worldmapgeo;
 extern const struct CP_AssetCodec cp_codec_dbindex;
 extern const struct CP_AssetCodec cp_codec_font;
+extern const struct CP_AssetCodec cp_codec_defaults;
 
 #include "archive.h"
 #include "checksum.h"
 #include "dat2disk.h"
 #include "filelist.h"
 #include "reference_table.h"
+#include "rscache_treehome.h"
+#include "xtea_config.h"
 
 #include "datatypes/dat2_config_idk.h"
 #include "datatypes/dat2_config_loc.h"
@@ -29,6 +33,7 @@ extern const struct CP_AssetCodec cp_codec_font;
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -110,8 +115,10 @@ static const struct CP_Asset g_assets[CP_ASSET_COUNT] = {
         "binary", "10_binary", "binary", "bin", RSCACHE_DAT2_TABLE_BINARY, 0, -1, NULL },
     [CP_ASSET_JINGLE] = {
         "jingles", "11_musicjingles", "jingle", "jmid", RSCACHE_DAT2_TABLE_MUSIC_JINGLES, 0, -1, NULL },
+    /* A pack line's file("<world>/<name>") is below this folder:
+     * clientscripts/<world>/<name>.cs2 (RSCACHE_TREE_CLIENTSCRIPTS). */
     [CP_ASSET_SCRIPT] = {
-        "scripts", "12_clientscripts", "script", "cs2b", RSCACHE_DAT2_TABLE_CLIENTSCRIPT, 0, -1, &cp_codec_script },
+        RSCACHE_TREE_CLIENTSCRIPTS, "12_clientscripts", "script", "cs2b", RSCACHE_DAT2_TABLE_CLIENTSCRIPT, 0, -1, &cp_codec_script },
     [CP_ASSET_FONT] = {
         "fonts", "13_fonts", "font", "fmb", RSCACHE_DAT2_TABLE_FONTS, 0, -1, &cp_codec_font },
     [CP_ASSET_SAMPLE] = {
@@ -160,6 +167,31 @@ static const struct CP_Asset g_assets[CP_ASSET_COUNT] = {
         CP_ASSET_SPLIT, -1, &cp_codec_dbindex },
     [CP_ASSET_ANIMAYA] = {
         "animayas", "22_animayas", "animaya", "animaya", RSCACHE_DAT2_TABLE_ANIMAYAS, 0, -1, NULL },
+    /*
+     * The defaults table — OldSchool idx17, RS2 idx28. See docs/CACHE_INDEX_16_17.md.
+     *
+     * `CP_ASSET_SPLIT` because its two groups are opposite shapes and the table is
+     * too small to justify a third: osrs239 group 3 is a single 83-byte record and
+     * lands as a bare `.dflt`, while group 1 holds ~4,000 opaque files and lands as
+     * a directory plus a filepack. That is the worldmap-geography shape exactly.
+     *
+     * The codec writes both shapes — `.defaults` for the record, `.colours` for a
+     * group-1 member — and declines to the raw payload for anything it cannot
+     * re-encode byte-for-byte. That check is what makes a codec safe here at all:
+     * bigsmart lets an id under 32767 be written two bytes or four, and only the
+     * source bytes say which, so a record that does not round-trip is written raw
+     * rather than quietly rewritten.
+     *
+     * rs727's idx28 is the same table with a different schema, and declining is
+     * the right answer there rather than a gap: its group 3 opens on opcode 3,
+     * and 45 bytes later the next byte is 142, which is not an opcode this record
+     * has. See test_dat2_defaults.c, which pins that decline — a decoder that
+     * limped on instead would write 3,067 bytes of misread RS2 record into an
+     * OldSchool-shaped struct.
+     */
+    [CP_ASSET_DEFAULTS] = {
+        "defaults", "17_defaults", "defaults", "dflt", RSCACHE_DAT2_TABLE_DEFAULTS,
+        CP_ASSET_SPLIT, -1, &cp_codec_defaults },
 };
 /* clang-format on */
 
@@ -340,6 +372,7 @@ cp_asset_extension(
     int size)
 {
     const struct CP_Asset* asset = cp_asset(id);
+    /* null-sentinel: no payload: the asset's own extension */
     if( !payload || size <= 0 )
         return asset->ext;
     if( size == CP_ASSET_SIZE_ARCHIVE )
@@ -523,15 +556,16 @@ cp_assets_name_models(struct CP_Ctx* ctx)
             if( !loc )
                 continue;
             const char* base = cp_name_ensure(ctx, CP_TYPE_LOC, id);
-            for( int s = 0; s < loc->shapes_and_model_count; s++ )
+            for( int s = 0; s < loc->model_table.count; s++ )
             {
                 /* `shapes == NULL` is opcode 5's shapeless list — the models apply
                  * to whatever shape the map asks for, so there is no suffix. */
                 const char* suffix = "";
-                if( loc->shapes && loc->shapes[s] >= 0 && loc->shapes[s] < 23 )
-                    suffix = LOC_SHAPE_SUFFIX[loc->shapes[s]];
-                for( int m = 0; m < loc->lengths[s]; m++ )
-                    name_model(ctx, loc->models[s][m], "loc", base, suffix);
+                if( loc->model_table.shapes && loc->model_table.shapes[s] >= 0 &&
+                    loc->model_table.shapes[s] < 23 )
+                    suffix = LOC_SHAPE_SUFFIX[loc->model_table.shapes[s]];
+                for( int m = 0; m < loc->model_table.lengths[s]; m++ )
+                    name_model(ctx, loc->model_table.models[s][m], "loc", base, suffix);
             }
             RSCache_Dat2ConfigLocFree(loc);
         }
@@ -616,7 +650,7 @@ cp_assets_name_maps(struct CP_Ctx* ctx)
     for( int i = 0; i < rt->id_count; i++ )
     {
         int id = rt->ids[i];
-        if( id < rt->archive_count && rt->archives[id].identifier != 0 )
+        if( id < rt->archive_count && RSCache_ReferenceTableIdentifier(rt, id) != 0 )
             identified = 1;
     }
 
@@ -654,7 +688,7 @@ cp_assets_name_maps(struct CP_Ctx* ctx)
         name[0] = '\0';
         if( identified )
         {
-            int want = id < rt->archive_count ? rt->archives[id].identifier : 0;
+            int want = id < rt->archive_count ? RSCache_ReferenceTableIdentifier(rt, id) : 0;
             for( int x = 0; x < 256 && !name[0]; x++ )
             {
                 for( int z = 0; z < 256 && !name[0]; z++ )
@@ -728,9 +762,9 @@ cp_assets_name_worldmap(struct CP_Ctx* ctx)
         int archive_id = rt->ids[i];
         char name[64];
 
-        if( archive_id >= 0 && archive_id < pack->capacity && pack->names &&
-            pack->names[archive_id] &&
-            lc_pack_synthetic_id(asset->filler, pack->names[archive_id]) != archive_id )
+        if( archive_id >= 0 && 
+            lc_pack_name(pack, archive_id) &&
+            lc_pack_synthetic_id(asset->filler, lc_pack_name(pack, archive_id)) != archive_id )
             continue; /* someone named it; a re-seed never renames */
 
         if( archive_id < (int)(sizeof(k_kinds) / sizeof(k_kinds[0])) )
@@ -805,6 +839,7 @@ parse_asset_list(
     unsigned* out_mask)
 {
     *out_mask = 0;
+    /* null-sentinel: no `--assets=` list: every kind (cp_assets.h) */
     if( !csv || !*csv )
         return 1;
     char buf[512];
@@ -823,6 +858,197 @@ parse_asset_list(
         }
         *out_mask |= 1u << asset;
         cursor = comma ? comma + 1 : NULL;
+    }
+    return 1;
+}
+
+int
+cp_assets_selects(
+    const char* assets_csv,
+    int asset)
+{
+    unsigned mask = 0;
+
+    assert(asset >= 0 && asset < CP_ASSET_COUNT);
+    if( !parse_asset_list(assets_csv, &mask) )
+        return 0;
+    return mask == 0 || (mask & (1u << asset)) != 0;
+}
+
+/*
+ * Optional archive-level selection for an on-the-fly cache overlay.
+ *
+ * `--assets=interfaces,scripts` restricts kinds, but an authoring preview wants
+ * one interface and the scripts reachable from its hooks, not all 9,725 client
+ * scripts. The list is deliberately a tiny text file rather than a command-line
+ * CSV so a large call graph does not run into an argv length ceiling:
+ *
+ *     interfaces=12
+ *     scripts=274
+ */
+struct CP_ArchivePick
+{
+    int asset;
+    int archive;
+};
+
+struct CP_ArchiveFilter
+{
+    struct CP_ArchivePick* picks;
+    int count;
+};
+
+static char*
+trim_space(char* text)
+{
+    while( *text && isspace((unsigned char)*text) ) text++;
+    char* end = text + strlen(text);
+    while( end > text && isspace((unsigned char)end[-1]) ) end--;
+    *end = '\0';
+    return text;
+}
+
+static void
+cp_archive_filter_free(
+    struct CP_ArchiveFilter* filter)
+{
+    free(filter->picks);
+    memset(filter, 0, sizeof(*filter));
+}
+
+static int
+cp_archive_filter_contains(
+    const struct CP_ArchiveFilter* filter,
+    int asset,
+    int archive)
+{
+    for( int i = 0; i < filter->count; i++ )
+        if( filter->picks[i].asset == asset && filter->picks[i].archive == archive )
+            return 1;
+    return 0;
+}
+
+static int
+cp_archive_filter_load(
+    struct CP_ArchiveFilter* filter,
+    const char* path)
+{
+    FILE* input = fopen(path, "rb");
+    if( !input )
+    {
+        fprintf(stderr, "cachepack: cannot read archive list %s: %s\n", path,
+                strerror(errno));
+        return 0;
+    }
+
+    char line[512];
+    int line_number = 0;
+    while( fgets(line, sizeof(line), input) )
+    {
+        line_number++;
+        char* comment = strchr(line, '#');
+        if( comment ) *comment = '\0';
+        char* row = trim_space(line);
+        if( !*row ) continue;
+
+        char* separator = strchr(row, '=');
+        if( !separator ) separator = strchr(row, ':');
+        if( !separator )
+        {
+            fprintf(stderr, "cachepack: %s:%d: expected <asset>=<archive id>\n", path,
+                    line_number);
+            fclose(input);
+            cp_archive_filter_free(filter);
+            return 0;
+        }
+        *separator = '\0';
+        char* kind = trim_space(row);
+        char* number = trim_space(separator + 1);
+        int asset = cp_asset_by_name(kind);
+        char* after = NULL;
+        errno = 0;
+        long archive = strtol(number, &after, 10);
+        after = after ? trim_space(after) : after;
+        if( asset < 0 || errno != 0 || !number[0] || !after || *after || archive < 0 ||
+            archive > INT_MAX )
+        {
+            fprintf(stderr, "cachepack: %s:%d: invalid archive selection '%s=%s'\n", path,
+                    line_number, kind, number);
+            fclose(input);
+            cp_archive_filter_free(filter);
+            return 0;
+        }
+        if( cp_archive_filter_contains(filter, asset, (int)archive) )
+            continue;
+
+        struct CP_ArchivePick* grown =
+            realloc(filter->picks, (size_t)(filter->count + 1) * sizeof(*grown));
+        if( !grown )
+        {
+            fclose(input);
+            cp_archive_filter_free(filter);
+            return 0;
+        }
+        filter->picks = grown;
+        filter->picks[filter->count].asset = asset;
+        filter->picks[filter->count].archive = (int)archive;
+        filter->count++;
+    }
+    fclose(input);
+    if( filter->count == 0 )
+    {
+        fprintf(stderr, "cachepack: archive list %s is empty\n", path);
+        return 0;
+    }
+    return 1;
+}
+
+/**
+ * A square the editor made has no row in the map pack yet. Its id and its name
+ * are the same fact, `(x << 8) | z` and `m<x>_<z>`, so a selected square needs
+ * no row to be packed under the right name.
+ */
+static void
+cp_archive_filter_name_maps(
+    struct CP_Ctx* ctx,
+    const struct CP_ArchiveFilter* filter)
+{
+    for( int i = 0; i < filter->count; i++ )
+    {
+        const struct CP_ArchivePick* pick = &filter->picks[i];
+        char name[32];
+
+        if( pick->asset != CP_ASSET_MAP || pick->archive > 0xFFFF || cp_asset_name_get(ctx, CP_ASSET_MAP, pick->archive) )
+            continue;
+        snprintf(name, sizeof(name), "m%d_%d", pick->archive >> 8, pick->archive & 0xFF);
+        cp_asset_name_set(ctx, CP_ASSET_MAP, pick->archive, name);
+    }
+}
+
+static int
+cp_archive_filter_validate(
+    const struct CP_Ctx* ctx,
+    const struct CP_ArchiveFilter* filter,
+    unsigned asset_mask,
+    int all_assets,
+    const char* path)
+{
+    for( int i = 0; i < filter->count; i++ )
+    {
+        const struct CP_ArchivePick* pick = &filter->picks[i];
+        if( !all_assets && !(asset_mask & (1u << pick->asset)) )
+        {
+            fprintf(stderr, "cachepack: %s selects %s=%d, but --assets excludes %s\n", path,
+                    cp_asset(pick->asset)->dir, pick->archive, cp_asset(pick->asset)->dir);
+            return 0;
+        }
+        const struct LC_Pack* pack = &ctx->names.asset_packs[pick->asset];
+        if( pick->archive >= pack->max || !lc_pack_name(pack, pick->archive) )
+        {
+            fprintf(stderr, "cachepack: %s selects unknown archive %s=%d\n", path,
+                    cp_asset(pick->asset)->dir, pick->archive);
+            return 0;
+        }
     }
     return 1;
 }
@@ -992,6 +1218,25 @@ report_orphans(
                orphans, first);
 }
 
+/*
+ * The XTEA key a map group is encrypted with, or NULL when it is stored plain.
+ *
+ * xteas.json lists every loc group of an encrypted cache, and gives the ones
+ * Jagex stored plain the key 0,0,0,0 (cache.osrs1: 145 of 926). A zero key is
+ * not "no encryption" to XTEA -- it is a key like any other -- so treating it
+ * as one encrypted every plain square on the way back in.
+ */
+static uint32_t*
+cp_asset_xtea_key(
+    int table_id,
+    int archive_id)
+{
+    int32_t* key = RSCache_XteaConfigFindKey(table_id, archive_id);
+    if( !key || (!key[0] && !key[1] && !key[2] && !key[3]) )
+        return NULL;
+    return (uint32_t*)key;
+}
+
 static int
 export_one(
     struct CP_Ctx* ctx,
@@ -1020,8 +1265,13 @@ export_one(
     for( int a = 0; a < rt->id_count; a++ )
     {
         int archive_id = rt->ids[a];
-        struct RSCache_Dat2DiskArchive* archive =
-            RSCache_Dat2DiskArchiveNewLoad(ctx->cache.disk, table_id, archive_id);
+        /* An encrypted group opens with its key, from the cache's xteas.json
+         * (tool_dat2_open and cp_exact_keys_unpack load it); with no key, or
+         * an all-zero one, it is read as stored. Pack encrypts it again with
+         * the same key. */
+        struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
+            ctx->cache.disk, table_id, archive_id,
+            (asset->flags & CP_ASSET_ENCRYPTED) ? cp_asset_xtea_key(table_id, archive_id) : NULL);
         if( !archive )
         {
             /* Map archives before OldSchool 237 are XTEA encrypted, and a square
@@ -1039,13 +1289,16 @@ export_one(
         }
 
         const char* name = cp_asset_name_ensure(ctx, id, archive_id);
+        /* Where its files go: the pack line's file("...") when it has one
+         * (a re-unpack into a tree that filed it elsewhere), else its name. */
+        const char* file = cp_asset_file(ctx, id, archive_id);
         char path[1500];
 
         const struct CP_AssetCodec* codec = asset_codec(asset);
 
         if( codec && codec->write )
         {
-            snprintf(path, sizeof(path), "%s/%s", root, name);
+            snprintf(path, sizeof(path), "%s/%s", root, file);
             char* slash = strrchr(path, '/');
             if( slash )
             {
@@ -1095,7 +1348,7 @@ export_one(
             {
                 struct LC_Pack members;
                 char stem[1600];
-                snprintf(stem, sizeof(stem), "%s/%s", root, name);
+                snprintf(stem, sizeof(stem), "%s/%s", root, file);
                 cp_member_pack_load(&members, stem, "filepack", asset->pack);
                 if( ensure_dir_recursive(stem) == 0 )
                 {
@@ -1107,8 +1360,7 @@ export_one(
                         const char* listed = NULL;
                         char fallback[128];
 
-                        if( file_id >= 0 && file_id < members.capacity && members.names )
-                            listed = members.names[file_id];
+                        listed = lc_pack_name(&members, file_id);
                         if( !listed )
                         {
                             /* The world map names its members after the maps, so a
@@ -1125,7 +1377,7 @@ export_one(
                                 snprintf(stem_buf, sizeof(stem_buf), "%d", file_id);
                                 member_name = stem_buf;
                             }
-                            snprintf(fallback, sizeof(fallback), "%s/%s.%s", name, member_name,
+                            snprintf(fallback, sizeof(fallback), "%s/%s.%s", file, member_name,
                                      cp_asset_extension(id, member, member_size));
                             listed = fallback;
                             lc_pack_set(&members, file_id, listed);
@@ -1161,7 +1413,7 @@ export_one(
              * would name the archive after one of the files inside it. */
             const char* ext = cp_asset_extension(
                 id, payload, archive->file_count > 1 ? CP_ASSET_SIZE_ARCHIVE : payload_size);
-            snprintf(path, sizeof(path), "%s/%s.%s", root, name, ext);
+            snprintf(path, sizeof(path), "%s/%s.%s", root, file, ext);
             /* A renamed model carries its subdirectory in the name. */
             char* slash = strrchr(path, '/');
             if( slash )
@@ -1174,6 +1426,44 @@ export_one(
             {
                 written++;
                 bytes += payload_size;
+            }
+
+            /*
+             * The member ids, beside the bytes, when they are not the single
+             * file 0 a minted reference entry defaults to (cp_reference_sync).
+             *
+             * A whole payload carries its chunk table but not its file ids —
+             * those live only in the reference table — and a pack with no
+             * --base has no donor entry to inherit them from. Animsets are the
+             * big case: 10,855 of osrs239's 10,902 list sparse frame ids, up
+             * to 295 per archive. The single-file tables write nothing here,
+             * which is why models do not grow 61,615 sidecars.
+             */
+            int plain_single = archive->file_count == 1 &&
+                               (!archive->file_ids || archive->file_ids[0] == 0);
+            if( archive->file_count > 0 && !plain_single )
+            {
+                struct LC_Pack members;
+                char stem[1600];
+
+                snprintf(stem, sizeof(stem), "%s/%s", root, file);
+                memset(&members, 0, sizeof(members));
+                snprintf(members.type, sizeof(members.type), "record");
+                int member_ok = 1;
+                for( int f = 0; f < archive->file_count && member_ok; f++ )
+                {
+                    int file_id = archive->file_ids ? archive->file_ids[f] : f;
+                    char filler[32];
+                    snprintf(filler, sizeof(filler), "record_%d", file_id);
+                    member_ok = lc_pack_set(&members, file_id, filler);
+                }
+                if( !member_ok || !cp_member_pack_save(&members, stem, "memberpack") )
+                {
+                    lc_pack_free(&members);
+                    RSCache_Dat2DiskArchiveFree(archive);
+                    return -1;
+                }
+                lc_pack_free(&members);
             }
         }
 
@@ -1270,7 +1560,7 @@ archive_in_cache(struct CP_Ctx* ctx, int table_id, int archive_id)
     rt = ctx->cache.disk->tables[table_id];
     if( !rt || !rt->archives || archive_id < 0 || archive_id >= rt->archive_count )
         return 0;
-    return rt->archives[archive_id].index >= 0;
+    return RSCache_ReferenceTableHasArchive(rt, archive_id);
 }
 
 static int
@@ -1316,6 +1606,7 @@ put_archive(
     const char* out_cache_dir,
     int table_id,
     int archive_id,
+    const struct LC_Pack* pack,
     /* The archive's pack name, so the reference table can carry the identifier
      * the client resolves by. NULL where the caller has no name for it. */
     const char* name,
@@ -1345,11 +1636,249 @@ put_archive(
     if( rc == 0 )
         cp_reference_sync(ctx, table_id, archive_id, container, (int)container_size, file_ids,
                           file_count, out_dirty);
-    /* The archive's name is only known here, and without it the entry the sync
-     * just made is unreachable by name (see cp_reference_set_name). */
-    cp_reference_set_name(ctx, table_id, archive_id, name, out_dirty);
+    /* The identifier is only known here. A pack line may carry hashname/hashcode
+     * when the filename is not what the client hashes (world-map scripts). */
+    if( name && name[0] )
+    {
+        int identifier = cp_pack_archive_identifier(pack, archive_id, name);
+        cp_reference_set_identifier(ctx, table_id, archive_id, identifier, out_dirty);
+    }
     free(container);
     return rc == 0;
+}
+
+void
+cp_asset_path(
+    const struct CP_Ctx* ctx,
+    const struct CP_Asset* asset,
+    const char* file,
+    char* out,
+    size_t cap)
+{
+    assert(ctx);
+    assert(asset);
+    assert(file);
+    assert(out);
+    snprintf(out, cap, "%s/%s/%s", ctx->srcdir, asset->dir, file);
+}
+
+const char*
+cp_asset_file(
+    const struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id)
+{
+    const struct LC_Pack* pack;
+    const char* file;
+
+    assert(ctx);
+    pack = &ctx->names.asset_packs[id];
+    file = lc_pack_file(pack, archive_id);
+    return file ? file : cp_asset_name_get((struct CP_Ctx*)ctx, id, archive_id);
+}
+
+/*
+ * One archive's payload from the tree: the codec's form first, then a split
+ * archive's members, then the raw file, then `<name>.memberpack`'s member ids
+ * for a raw multi-file payload. What `import_one` writes for each pack line,
+ * and what `cachepack pack --revconfig`'s source supplies for each group
+ * (cp_revconfig.c), so the two cannot build an archive differently.
+ */
+int
+cp_asset_payload(
+    struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id,
+    const char* file,
+    uint8_t** out_payload,
+    int* out_payload_size,
+    int** out_file_ids,
+    int* out_file_count)
+{
+    const struct CP_Asset* asset = cp_asset(id);
+
+    assert(ctx);
+    assert(file);
+    assert(out_payload);
+    assert(out_payload_size);
+    assert(out_file_ids);
+    assert(out_file_count);
+    const char* name = file; /* for the messages: the path is what was looked for */
+    char base[1600];
+    cp_asset_path(ctx, asset, file, base, sizeof(base));
+
+    uint8_t* payload = NULL;
+    int payload_size = 0;
+    int* file_ids = NULL;
+    int file_count = 0;
+
+    const struct CP_AssetCodec* codec = asset_codec(asset);
+
+    /* Codec first, then the split — the same order the export and the fidelity
+     * pass use. A table can have both, and only the codec knows which of its
+     * archives it owns. */
+    if( codec && codec->read )
+        payload = codec->read(ctx, archive_id, base, &file_ids, &file_count, &payload_size);
+
+    /* The codec's own form is on disk and did not encode: that fails the pack,
+     * and nothing below may stand in for it. Falling through used to let a
+     * `.cs2b` beside a `.cs2` that does not compile ship its bytecode with not
+     * even a counter moving. */
+    if( !payload && codec && codec->read )
+    {
+        char codec_path[1700];
+        snprintf(codec_path, sizeof(codec_path), "%s.%s", base, codec->ext);
+        if( file_exists(codec_path) )
+        {
+            fprintf(stderr, "cachepack: %s does not encode — the pack fails rather "
+                            "than keep the base cache's bytes\n", codec_path);
+            return CP_ASSET_PAYLOAD_DECLINED;
+        }
+    }
+
+    if( !payload && (asset->flags & CP_ASSET_SPLIT) )
+    {
+        /*
+         * Rebuilt from the filepack, not from a directory listing: it says which
+         * file each member is and its ascending ids are the order the container
+         * gets. A member it lists and the disk does not is reported — writing a
+         * shorter archive would put every later member under the wrong id.
+         */
+        struct LC_Pack members;
+        cp_member_pack_load(&members, base, "filepack", asset->pack);
+        if( members.max > 0 )
+        {
+            struct RSCache_FileList list;
+            memset(&list, 0, sizeof(list));
+            list.files = calloc((size_t)members.count, sizeof(char*));
+            list.file_sizes = calloc((size_t)members.count, sizeof(int));
+            int* ids = calloc((size_t)members.count, sizeof(int));
+            int missing = 0;
+
+            if( list.files && list.file_sizes && ids )
+            {
+                LC_PACK_FOR_EACH(&members, member)
+                {
+                    const char* listed = lc_pack_name(&members, member);
+                    uint8_t* bytes = NULL;
+                    int bytes_size = 0;
+                    char member_path[1700];
+
+                    if( !listed )
+                        continue;
+                    /* A member is a filename beside the filepack (cp_decode.c,
+                     * "member packs"), as the map and geography codecs read
+                     * theirs: the group's folder is `<kind>/<rev>/` in the
+                     * first-seen layout, not always the kind's folder. */
+                    {
+                        const char* slash = strrchr(base, '/');
+                        snprintf(member_path, sizeof(member_path), "%.*s/%s",
+                                 slash ? (int)(slash - base) : 1, slash ? base : ".", listed);
+                    }
+                    if( !read_file(member_path, &bytes, &bytes_size) )
+                    {
+                        missing++;
+                        continue;
+                    }
+                    list.files[list.file_count] = (char*)bytes;
+                    list.file_sizes[list.file_count] = bytes_size;
+                    ids[list.file_count] = member;
+                    list.file_count++;
+                }
+                if( missing )
+                    cp_warn(ctx, &ctx->warn_unresolved_name,
+                            "cachepack: %s/%s.filepack lists %d member(s) that are not on "
+                            "disk\n",
+                            asset->dir, name, missing);
+                if( list.file_count > 0 )
+                {
+                    uint32_t bound = RSCache_FileListEncodeBound(&list);
+                    payload = malloc(bound ? bound : 1);
+                    uint32_t encoded =
+                        payload ? RSCache_FileListEncode(&list, payload, bound) : 0;
+                    if( encoded == 0 )
+                    {
+                        free(payload);
+                        payload = NULL;
+                    }
+                    else
+                    {
+                        payload_size = (int)encoded;
+                        file_ids = ids;
+                        file_count = list.file_count;
+                        ids = NULL;
+                    }
+                }
+            }
+            for( int f = 0; f < list.file_count; f++ )
+                free(list.files[f]);
+            free(list.files);
+            free(list.file_sizes);
+            free(ids);
+        }
+        lc_pack_free(&members);
+    }
+
+    if( payload )
+    {
+        /* Handled above, and the member list came back with it — in *file order*,
+         * so the container and the reference table's child list agree with what
+         * the tree states rather than with a sort. */
+    }
+    else
+    {
+        /*
+         * Single file: try every extension this table can produce.
+         *
+         * **A codec extension is deliberately not in this list.** The codec's own
+         * `read` has already had first refusal on `<base>.<codec ext>`; if it
+         * declined, that file is its *friendly* form and reading it here as a raw
+         * payload would pack decompiled text into the cache as though it were
+         * bytecode. A codec form that did not encode never reaches this point:
+         * it failed the pack above. (I added the codec extensions here and had
+         * to take them back out — the exclusion is the design, not an
+         * oversight.)
+         */
+        static const char* const SNIFFED[] = { "png", "jpg", "gif", "mid",
+                                               "ogg", "ob2", "ob3", "model" };
+        char path[1700];
+
+        snprintf(path, sizeof(path), "%s.%s", base, asset->ext);
+        read_file(path, &payload, &payload_size);
+        for( size_t c = 0; c < sizeof(SNIFFED) / sizeof(SNIFFED[0]) && !payload; c++ )
+        {
+            snprintf(path, sizeof(path), "%s.%s", base, SNIFFED[c]);
+            read_file(path, &payload, &payload_size);
+        }
+    }
+
+    /* A raw multi-file payload normally inherits its child ids from an
+     * archive already present in --base.  A foreign import mints a brand
+     * new archive, so there is no reference-table entry to inherit from.
+     * `<base>.memberpack` states only that metadata while the adjacent raw
+     * file continues to carry the already-encoded FileList payload. */
+    if( payload && file_count == 0 )
+    {
+        struct LC_Pack members;
+        cp_member_pack_load(&members, base, "memberpack", asset->pack);
+        if( members.max > 0 )
+        {
+            int count = 0;
+            LC_PACK_FOR_EACH(&members, member)
+                if( lc_pack_name(&members, member) ) count++;
+            file_ids = malloc((size_t)count * sizeof(int));
+            assert(file_ids || count == 0);
+            LC_PACK_FOR_EACH(&members, member)
+                if( lc_pack_name(&members, member) ) file_ids[file_count++] = member;
+        }
+        lc_pack_free(&members);
+    }
+
+    *out_payload = payload;
+    *out_payload_size = payload_size;
+    *out_file_ids = file_ids;
+    *out_file_count = file_count;
+    return payload ? CP_ASSET_PAYLOAD_OK : CP_ASSET_PAYLOAD_NONE;
 }
 
 static int
@@ -1357,8 +1886,10 @@ import_one(
     struct CP_Ctx* ctx,
     enum CP_AssetId id,
     const char* out_cache_dir,
+    const struct CP_ArchiveFilter* filter,
     int* out_files,
-    int* out_missing)
+    int* out_missing,
+    int* out_declined)
 {
     const struct CP_Asset* asset = cp_asset(id);
     int table_id = RSCache_Dat2DiskTableId(ctx->cache.disk, asset->table);
@@ -1395,165 +1926,39 @@ import_one(
      * just means that one file is read cold, exactly as before.
      */
     struct Tool_Prefetch prefetch;
-    tool_prefetch_begin(&prefetch, root);
+    memset(&prefetch, 0, sizeof(prefetch));
+    /* A sparse overlay normally reads a few dozen files out of a table holding
+     * thousands. Warming the whole directory would make the optimisation more
+     * expensive than the work it is meant to accelerate. */
+    if( !filter )
+        tool_prefetch_begin(&prefetch, root);
 
-    for( int archive_id = 0; archive_id < pack->max; archive_id++ )
+    LC_PACK_FOR_EACH(pack, archive_id)
     {
-        const char* name = pack->names ? pack->names[archive_id] : NULL;
+        if( filter && !cp_archive_filter_contains(filter, id, archive_id) )
+            continue;
+        const char* name = lc_pack_name(pack, archive_id);
         if( !name )
             continue;
+        /* The bytes are at the line's file("...") path, or at its name. */
+        const char* file = cp_asset_file(ctx, id, archive_id);
 
         char base[1600];
-        snprintf(base, sizeof(base), "%s/%s", root, name);
+        snprintf(base, sizeof(base), "%s/%s", root, file);
 
         uint8_t* payload = NULL;
         int payload_size = 0;
         int* file_ids = NULL;
         int file_count = 0;
+        int got = cp_asset_payload(ctx, id, archive_id, file, &payload, &payload_size, &file_ids,
+                                   &file_count);
 
-        const struct CP_AssetCodec* codec = asset_codec(asset);
-
-        /* Codec first, then the split — the same order the export and the fidelity
-         * pass use. A table can have both, and only the codec knows which of its
-         * archives it owns. */
-        if( codec && codec->read )
-            payload = codec->read(ctx, archive_id, base, &file_ids, &file_count, &payload_size);
-
-        if( !payload && (asset->flags & CP_ASSET_SPLIT) )
+        if( got == CP_ASSET_PAYLOAD_DECLINED )
         {
-            /*
-             * Rebuilt from the filepack, not from a directory listing: it says which
-             * file each member is and its ascending ids are the order the container
-             * gets. A member it lists and the disk does not is reported — writing a
-             * shorter archive would put every later member under the wrong id.
-             */
-            struct LC_Pack members;
-            cp_member_pack_load(&members, base, "filepack", asset->pack);
-            if( members.max > 0 )
-            {
-                struct RSCache_FileList list;
-                memset(&list, 0, sizeof(list));
-                list.files = calloc((size_t)members.max, sizeof(char*));
-                list.file_sizes = calloc((size_t)members.max, sizeof(int));
-                int* ids = calloc((size_t)members.max, sizeof(int));
-                int missing = 0;
-
-                if( list.files && list.file_sizes && ids )
-                {
-                    for( int member = 0; member < members.max; member++ )
-                    {
-                        const char* listed = members.names[member];
-                        uint8_t* bytes = NULL;
-                        int bytes_size = 0;
-                        char member_path[1700];
-
-                        if( !listed )
-                            continue;
-                        snprintf(member_path, sizeof(member_path), "%s/%s", root, listed);
-                        if( !read_file(member_path, &bytes, &bytes_size) )
-                        {
-                            missing++;
-                            continue;
-                        }
-                        list.files[list.file_count] = (char*)bytes;
-                        list.file_sizes[list.file_count] = bytes_size;
-                        ids[list.file_count] = member;
-                        list.file_count++;
-                    }
-                    if( missing )
-                        cp_warn(ctx, &ctx->warn_unresolved_name,
-                                "cachepack: %s/%s.filepack lists %d member(s) that are not on "
-                                "disk\n",
-                                asset->dir, name, missing);
-                    if( list.file_count > 0 )
-                    {
-                        uint32_t bound = RSCache_FileListEncodeBound(&list);
-                        payload = malloc(bound ? bound : 1);
-                        uint32_t encoded =
-                            payload ? RSCache_FileListEncode(&list, payload, bound) : 0;
-                        if( encoded == 0 )
-                        {
-                            free(payload);
-                            payload = NULL;
-                        }
-                        else
-                        {
-                            payload_size = (int)encoded;
-                            file_ids = ids;
-                            file_count = list.file_count;
-                            ids = NULL;
-                        }
-                    }
-                }
-                for( int f = 0; f < list.file_count; f++ )
-                    free(list.files[f]);
-                free(list.files);
-                free(list.file_sizes);
-                free(ids);
-            }
-            lc_pack_free(&members);
+            declined++;
+            continue;
         }
 
-        if( payload )
-        {
-            /* Handled above, and the member list came back with it — in *file order*,
-             * so the container and the reference table's child list agree with what
-             * the tree states rather than with a sort. */
-        }
-        else
-        {
-            /*
-             * Single file: try every extension this table can produce.
-             *
-             * **A codec extension is deliberately not in this list.** The codec's own
-             * `read` has already had first refusal on `<base>.<codec ext>`; if it
-             * declined, that file is its *friendly* form and reading it here as a raw
-             * payload would pack decompiled text into the cache as though it were
-             * bytecode. Declining and keeping the cache's own bytes is the correct
-             * answer, and the `codec-declined` counter is how it is reported rather
-             * than hidden. (I added the codec extensions here and had to take them
-             * back out — the exclusion is the design, not an oversight.)
-             */
-            static const char* const SNIFFED[] = { "png", "jpg", "gif", "mid",
-                                                   "ogg", "ob2", "ob3", "model" };
-            char path[1700];
-
-            snprintf(path, sizeof(path), "%s.%s", base, asset->ext);
-            read_file(path, &payload, &payload_size);
-            for( size_t c = 0; c < sizeof(SNIFFED) / sizeof(SNIFFED[0]) && !payload; c++ )
-            {
-                snprintf(path, sizeof(path), "%s.%s", base, SNIFFED[c]);
-                read_file(path, &payload, &payload_size);
-            }
-        }
-
-        /* A raw multi-file payload normally inherits its child ids from an
-         * archive already present in --base.  A foreign import mints a brand
-         * new archive, so there is no reference-table entry to inherit from.
-         * `<base>.memberpack` states only that metadata while the adjacent raw
-         * file continues to carry the already-encoded FileList payload. */
-        if( payload && file_count == 0 )
-        {
-            struct LC_Pack members;
-            cp_member_pack_load(&members, base, "memberpack", asset->pack);
-            if( members.max > 0 )
-            {
-                int count = 0;
-                for( int member = 0; member < members.max; member++ )
-                    if( members.names && members.names[member] ) count++;
-                file_ids = malloc((size_t)count * sizeof(int));
-                if( !file_ids && count > 0 )
-                {
-                    lc_pack_free(&members);
-                    free(payload);
-                    tool_prefetch_end(&prefetch);
-                    return 0;
-                }
-                for( int member = 0; member < members.max; member++ )
-                    if( members.names && members.names[member] ) file_ids[file_count++] = member;
-            }
-            lc_pack_free(&members);
-        }
 
         if( !payload )
         {
@@ -1580,12 +1985,16 @@ import_one(
             }
             if( on_disk )
             {
-                /* The friendly form is there; the codec would not turn it back into
-                 * bytes. For `script` that is the documented semantic bar — 219 of
-                 * osrs239's clientscripts decompile but do not recompile — and
-                 * keeping the base cache's bytes is the right answer. Reported
-                 * because "the tree's copy was not used" should never be silent. */
+                /* The friendly form is there and the codec could not turn it back
+                 * into bytes — a script that does not compile. That fails the pack.
+                 * Keeping the base cache's bytes instead used to be the answer, and
+                 * it made every such file a silent dropped edit: the bake succeeded,
+                 * the cache booted, and the tree's copy never reached a client
+                 * (3,077 osrs239 scripts at once, unnoticed). The codec has already
+                 * printed why; this names the file it gave up on. */
                 declined++;
+                fprintf(stderr, "cachepack: %s does not encode — the pack fails rather "
+                                "than keep the base cache's bytes\n", probe);
             }
             else if( archive_in_cache(ctx, table_id, archive_id) )
             {
@@ -1595,7 +2004,7 @@ import_one(
                 if( missing <= 5 )
                     fprintf(stderr, "cachepack: %s/%s is indexed and in the cache, "
                                     "but no file is on disk\n",
-                            asset->dir, name);
+                            asset->dir, file);
             }
             else
             {
@@ -1604,6 +2013,7 @@ import_one(
                  * gameval archive 14 names one this revision never shipped. Nothing
                  * to write and nothing wrong. */
                 phantom++;
+                if( filter ) missing++;
             }
             free(file_ids);
             continue;
@@ -1611,7 +2021,7 @@ import_one(
 
         uint32_t* key = NULL;
         if( asset->flags & CP_ASSET_ENCRYPTED )
-            key = RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, table_id, archive_id);
+            key = cp_asset_xtea_key(table_id, archive_id);
 
         if( !out_cache_dir )
         {
@@ -1622,7 +2032,7 @@ import_one(
              * ran as a full pack. */
             written++;
         }
-        else if( put_archive(ctx, out_cache_dir, table_id, archive_id, name, payload,
+        else if( put_archive(ctx, out_cache_dir, table_id, archive_id, pack, name, payload,
                              payload_size, file_ids, file_count, key, &dirty) )
         {
             written++;
@@ -1650,6 +2060,7 @@ import_one(
         printf("  %-19s %6d missing, %d codec-declined, %d not in cache\n", asset->dir,
                missing, declined, phantom);
         *out_missing += missing;
+        *out_declined += declined;
     }
     *out_files += written;
     return 1;
@@ -1658,12 +2069,34 @@ import_one(
 int
 cp_assets_import(
     struct CP_Ctx* ctx,
-    const char* out_cache_dir)
+    const char* out_cache_dir,
+    const char* assets_csv,
+    const char* archive_list_path)
 {
     assert_extensions_distinct();
 
+    unsigned mask = 0;
+    if( !parse_asset_list(assets_csv, &mask) )
+        return 0;
+    int all = mask == 0;
+
+    struct CP_ArchiveFilter filter;
+    memset(&filter, 0, sizeof(filter));
+    if( archive_list_path && !cp_archive_filter_load(&filter, archive_list_path) )
+        return 0;
+    const struct CP_ArchiveFilter* active_filter = archive_list_path ? &filter : NULL;
+    if( active_filter )
+        cp_archive_filter_name_maps(ctx, active_filter);
+    if( active_filter &&
+        !cp_archive_filter_validate(ctx, active_filter, mask, all, archive_list_path) )
+    {
+        cp_archive_filter_free(&filter);
+        return 0;
+    }
+
     int total = 0;
     int missing = 0;
+    int declined = 0;
     struct Tool_Progress progress;
 
     /*
@@ -1673,9 +2106,14 @@ cp_assets_import(
      * names itself as it goes, which is the question being asked here anyway —
      * "what is it doing", not "how many bytes are left".
      */
-    tool_progress_begin(&progress, "assets", CP_ASSET_COUNT);
+    int selected_kinds = 0;
+    for( int i = 0; i < CP_ASSET_COUNT; i++ )
+        if( all || (mask & (1u << i)) ) selected_kinds++;
+    tool_progress_begin(&progress, "assets", selected_kinds);
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
     {
+        if( !all && !(mask & (1u << i)) )
+            continue;
         /*
          * Per-kind wall time. The kinds are not remotely the same size — models
          * alone is tens of thousands of archives against a handful for fonts —
@@ -1685,9 +2123,10 @@ cp_assets_import(
         time_t kind_started = time(NULL);
         int before = total;
 
-        if( !import_one(ctx, i, out_cache_dir, &total, &missing) )
+        if( !import_one(ctx, i, out_cache_dir, active_filter, &total, &missing, &declined) )
         {
             tool_progress_end(&progress);
+            cp_archive_filter_free(&filter);
             return 0;
         }
         tool_progress_step(&progress, 1);
@@ -1702,16 +2141,22 @@ cp_assets_import(
      * Always printed, including the zero, so a bar can grep for the line rather
      * than for its absence — an absent line and a passing run look identical.
      */
-    printf("%s %d asset archives, %d indexed but missing.\n",
-           out_cache_dir ? "Imported" : "Checked", total, missing);
-    return missing == 0;
+    printf("%s %d asset archives, %d indexed but missing, %d codec-declined.\n",
+           out_cache_dir ? "Imported" : "Checked", total, missing, declined);
+    cp_archive_filter_free(&filter);
+    /* A declined archive is a tree file that did not encode — a full repack and
+     * an explicit archive list alike. Either way the output would carry the
+     * base cache's bytes where the tree states something else. */
+    if( declined )
+        fprintf(stderr, "cachepack: %d archive(s) were codec-declined\n", declined);
+    return missing == 0 && declined == 0;
 }
 
 /* ---- fidelity ----------------------------------------------------------- */
 
 /*
  * The bar for the asset half of the tree, and it is not the same bar for every
- * table (docs/CONTENT_PACK_PLAN.md §0.2).
+ * table (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0.2).
  *
  * **Whole-cache byte-identity is the wrong bar and is not used.** It is
  * unreachable for a reason that loses nothing: Jagex's packer does not write
@@ -1818,17 +2263,17 @@ verify_split_archive(
     cp_member_pack_load(&back, stem, "filepack", asset->pack);
     struct RSCache_FileList list;
     memset(&list, 0, sizeof(list));
-    list.files = calloc((size_t)(back.max > 0 ? back.max : 1), sizeof(char*));
-    list.file_sizes = calloc((size_t)(back.max > 0 ? back.max : 1), sizeof(int));
-    for( int member = 0; member < back.max; member++ )
+    list.files = calloc((size_t)(back.count > 0 ? back.count : 1), sizeof(char*));
+    list.file_sizes = calloc((size_t)(back.count > 0 ? back.count : 1), sizeof(int));
+    LC_PACK_FOR_EACH(&back, member)
     {
         uint8_t* bytes = NULL;
         int bytes_size = 0;
         char path[1800];
 
-        if( !back.names[member] )
+        if( !lc_pack_name(&back, member) )
             continue;
-        snprintf(path, sizeof(path), "%s/%s", root, back.names[member]);
+        snprintf(path, sizeof(path), "%s/%s", root, lc_pack_name(&back, member));
         if( !read_file(path, &bytes, &bytes_size) )
             continue;
         list.files[list.file_count] = (char*)bytes;
@@ -2012,6 +2457,13 @@ cp_assets_verify(
     printf("  %-19s %8s %8s %8s %8s   %6s %6s %6s\n", "table", "records", "exact", "same-len",
            "differ", "codec", "declin", "unread");
 
+    /* A codec that states what the cache held beside the pack files (the
+     * sprite encodings) states it in the scratch, read back from there: the
+     * round trip must not write into the --src tree. */
+    char statedir[sizeof(ctx->statedir)];
+    memcpy(statedir, ctx->statedir, sizeof(statedir));
+    snprintf(ctx->statedir, sizeof(ctx->statedir), "%s/pack", tmpdir);
+
     int ok = 1;
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
     {
@@ -2020,6 +2472,7 @@ cp_assets_verify(
         if( !verify_one_asset(ctx, i, tmpdir) )
             ok = 0;
     }
+    memcpy(ctx->statedir, statedir, sizeof(statedir));
 
     printf("\n`differ` is the only column that fails a run: it means the payload came back a\n"
            "different length, i.e. a field did not survive. `same-len` is byte ordering —\n"

@@ -24,12 +24,14 @@
  */
 
 #include "cs2_compile.h"
+#include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
 #include "cs2_command.h"
 #include "cs2_lossless.h"
 #include "cs2_support.h"
 
+#include <assert.h>
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -48,6 +50,7 @@ enum cs2_cc_token_kind
     CS2_CC_TOK_END = 0,
     CS2_CC_TOK_IDENT,
     CS2_CC_TOK_INT,
+    CS2_CC_TOK_LONG,     /* 123L   */
     CS2_CC_TOK_STRING,
     CS2_CC_TOK_LOCAL,    /* $name  */
     CS2_CC_TOK_GLOBAL,   /* %name  */
@@ -67,6 +70,7 @@ struct cs2_cc_token
      */
     int start;
     int int_value;
+    int64_t long_value;
     int line;
     char punct;
     /** Set for `<=`, `>=`; the punct stays '<' or '>'. */
@@ -87,6 +91,8 @@ struct cs2_cc_ops
     uint16_t* opcodes;
     int* int_operands;
     char** string_operands;
+    /* `push_constant_long`'s operand; zero everywhere else. */
+    int64_t* long_operands;
     int count;
     int capacity;
 };
@@ -108,6 +114,8 @@ struct cs2_cc_local
     enum RSCache_CS2_Type type;
     int slot;
     bool is_string;
+    /* The long bank: `def_long`, a `long` argument. Never an array. */
+    bool is_long;
     bool is_array;
 };
 
@@ -134,8 +142,10 @@ struct cs2_cc_compiler
 
     int int_local_count;
     int string_local_count;
+    int long_local_count;
     int int_argument_count;
     int string_argument_count;
+    int long_argument_count;
 
     int script_id;
     enum RSCache_CS2_Type return_types[128];
@@ -145,8 +155,11 @@ struct cs2_cc_compiler
     int override_local_string_count;
     int override_int_argument_count;
     int override_string_argument_count;
+    int override_local_long_count;
+    int override_long_argument_count;
     bool return_default_override[128];
     int return_default_values[128];
+    int64_t return_default_long_values[128];
 
     /*
      * Nesting depth inside a `calc(...)`.
@@ -190,10 +203,11 @@ static void
 cs2_cc_ops_free(struct cs2_cc_ops* ops)
 {
     for( int i = 0; i < ops->count; i++ )
-        free(ops->string_operands[i]);
-    free(ops->opcodes);
-    free(ops->int_operands);
-    free(ops->string_operands);
+        RSCACHE_FREE(ops->string_operands[i]);
+    RSCACHE_FREE(ops->opcodes);
+    RSCACHE_FREE(ops->int_operands);
+    RSCACHE_FREE(ops->string_operands);
+    RSCACHE_FREE(ops->long_operands);
     memset(ops, 0, sizeof(*ops));
 }
 
@@ -205,23 +219,26 @@ cs2_cc_ops_reserve(struct cs2_cc_ops* ops, int needed)
     int capacity = ops->capacity ? ops->capacity * 2 : 128;
     while( capacity < needed )
         capacity *= 2;
-    uint16_t* opcodes = (uint16_t*)realloc(ops->opcodes, (size_t)capacity * sizeof(uint16_t));
-    int* int_operands = (int*)realloc(ops->int_operands, (size_t)capacity * sizeof(int));
+    uint16_t* opcodes = (uint16_t*)RSCACHE_REALLOC(ops->opcodes, (size_t)capacity * sizeof(uint16_t));
+    int* int_operands = (int*)RSCACHE_REALLOC(ops->int_operands, (size_t)capacity * sizeof(int));
     char** string_operands =
-        (char**)realloc(ops->string_operands, (size_t)capacity * sizeof(char*));
-    if( opcodes )
-        ops->opcodes = opcodes;
-    if( int_operands )
-        ops->int_operands = int_operands;
-    if( string_operands )
-        ops->string_operands = string_operands;
-    if( !opcodes || !int_operands || !string_operands )
-        return false;
+        (char**)RSCACHE_REALLOC(ops->string_operands, (size_t)capacity * sizeof(char*));
+    int64_t* long_operands =
+        (int64_t*)RSCACHE_REALLOC(ops->long_operands, (size_t)capacity * sizeof(int64_t));
+    assert(opcodes);
+    assert(int_operands);
+    assert(string_operands);
+    assert(long_operands);
+    ops->opcodes = opcodes;
+    ops->int_operands = int_operands;
+    ops->string_operands = string_operands;
+    ops->long_operands = long_operands;
     for( int i = ops->capacity; i < capacity; i++ )
     {
         ops->opcodes[i] = 0;
         ops->int_operands[i] = 0;
         ops->string_operands[i] = NULL;
+        ops->long_operands[i] = 0;
     }
     ops->capacity = capacity;
     return true;
@@ -238,7 +255,17 @@ cs2_cc_emit(struct cs2_cc_compiler* cc, int opcode, int operand)
     int index = cc->ops.count++;
     cc->ops.opcodes[index] = (uint16_t)opcode;
     cc->ops.int_operands[index] = operand;
+    cc->ops.long_operands[index] = 0;
     return index;
+}
+
+static void
+cs2_cc_emit_long(struct cs2_cc_compiler* cc, int64_t value)
+{
+    int index = cs2_cc_emit(cc, RSCACHE_CS2_OP_PUSH_CONSTANT_LONG, 0);
+    if( cc->failed )
+        return;
+    cc->ops.long_operands[index] = value;
 }
 
 static void
@@ -248,7 +275,7 @@ cs2_cc_emit_string(struct cs2_cc_compiler* cc, const char* text)
     if( cc->failed )
         return;
     size_t length = strlen(text ? text : "");
-    char* copy = (char*)malloc(length + 1);
+    char* copy = (char*)RSCACHE_MALLOC(length + 1);
     if( !copy )
     {
         cs2_cc_fail(cc, "out of memory");
@@ -270,10 +297,11 @@ cs2_cc_rollback(struct cs2_cc_compiler* cc, int mark)
 {
     for( int i = mark; i < cc->ops.count; i++ )
     {
-        free(cc->ops.string_operands[i]);
+        RSCACHE_FREE(cc->ops.string_operands[i]);
         cc->ops.string_operands[i] = NULL;
         cc->ops.opcodes[i] = 0;
         cc->ops.int_operands[i] = 0;
+        cc->ops.long_operands[i] = 0;
     }
     cc->ops.count = mark;
     cc->failed = false;
@@ -393,9 +421,11 @@ cs2_cc_scan(struct cs2_cc_compiler* cc, struct cs2_cc_token* token)
         while( cc->source[cc->position] )
         {
             char current = cc->source[cc->position];
+            /* `\<` and `\>` are text, not brackets (cs2_gen.c escapes a '<'
+             * its constant never closes). */
             if( current == '\\' &&
-                (cc->source[cc->position + 1] == '"' ||
-                 cc->source[cc->position + 1] == '\\') )
+                (cc->source[cc->position + 1] == '"' || cc->source[cc->position + 1] == '\\' ||
+                 cc->source[cc->position + 1] == '<' || cc->source[cc->position + 1] == '>') )
             {
                 cc->position += 2;
                 continue;
@@ -461,6 +491,14 @@ cs2_cc_scan(struct cs2_cc_compiler* cc, struct cs2_cc_token* token)
             {
                 token->kind = CS2_CC_TOK_INT;
                 token->int_value = (int)value;
+                return;
+            }
+            /* `123L`: the decompiler's spelling of a long literal. */
+            long long long_value = strtoll(token->text, &end, 10);
+            if( end && end[0] == 'L' && end[1] == '\0' && end != token->text )
+            {
+                token->kind = CS2_CC_TOK_LONG;
+                token->long_value = (int64_t)long_value;
                 return;
             }
         }
@@ -598,6 +636,23 @@ cs2_cc_split_local_name(const char* name, int* out_slot, bool* out_array)
     return true;
 }
 
+/** The opcode that pushes a local's bank: string (and every array handle), long, int. */
+static int
+cs2_cc_local_push(const struct cs2_cc_local* local)
+{
+    if( local->is_string )
+        return RSCACHE_CS2_OP_PUSH_STRING_LOCAL;
+    return local->is_long ? RSCACHE_CS2_OP_PUSH_LONG_LOCAL : RSCACHE_CS2_OP_PUSH_INT_LOCAL;
+}
+
+static int
+cs2_cc_local_pop(const struct cs2_cc_local* local)
+{
+    if( local->is_string )
+        return RSCACHE_CS2_OP_POP_STRING_LOCAL;
+    return local->is_long ? RSCACHE_CS2_OP_POP_LONG_LOCAL : RSCACHE_CS2_OP_POP_INT_LOCAL;
+}
+
 static int
 cs2_cc_find_local(struct cs2_cc_compiler* cc, const char* name)
 {
@@ -641,19 +696,23 @@ cs2_cc_declare_local(
     /*
      * Which bank the name lives in.
      *
-     * A plain string local is the obvious case. An array *argument* is the
-     * other one: at this revision the elements live in the interpreter's own
-     * table (`Statics.field5246`, indexed by the array slot — see opcodes 44/45/
-     * 46 in the client), and what a caller actually passes is a handle, pushed
-     * with `push_string_local`. Script 465 in cache.osrs239 is the plain
-     * example: `[proc,script465](intarray, int, int)` and a trailer that reads
-     * `args 2i/1s`, with the recursive call pushing string local 0 first.
+     * A plain string local is the obvious case. Every array is the other one:
+     * an array *is* a string local holding a handle. DEFINE_ARRAY's operand
+     * names the string local that receives the handle (high half) and the
+     * element type (low byte); PUSH/POP_ARRAY_INT name that local and reach
+     * the elements through it. So passing an array to a proc pushes the string
+     * local (`[proc,script465](intarray, int, int)` reads `args 2i/1s`), a proc
+     * returning one is popped into a string local, and `array_create` stores
+     * its handle the same way. Across all of cache.osrs239 no array slot is
+     * ever also used as a plain string, and every array slot sits below the
+     * trailer's string-local count — there is no separate array bank.
      *
-     * A locally *defined* array is not an argument and gets no handle: it is
-     * reached only through its slot, so it stays where it was.
+     * So the bare name moves the handle: `$intarray0` alone is
+     * PUSH_STRING_LOCAL 0, `$intarray0 = ...` is POP_STRING_LOCAL 0, and
+     * `$intarray0(i)` is the element.
      */
-    cc->locals[index].is_string =
-        is_array ? is_argument : type == RSCACHE_CS2_TYPE_STRING;
+    cc->locals[index].is_string = is_array || type == RSCACHE_CS2_TYPE_STRING;
+    cc->locals[index].is_long = !is_array && type == RSCACHE_CS2_TYPE_LONG;
 
     if( cc->locals[index].is_string )
     {
@@ -661,6 +720,13 @@ cs2_cc_declare_local(
             cc->string_local_count = slot + 1;
         if( is_argument )
             cc->string_argument_count++;
+    }
+    else if( cc->locals[index].is_long )
+    {
+        if( slot + 1 > cc->long_local_count )
+            cc->long_local_count = slot + 1;
+        if( is_argument )
+            cc->long_argument_count++;
     }
     else
     {
@@ -707,7 +773,13 @@ cs2_cc_declare_local_from_name(struct cs2_cc_compiler* cc, const char* name)
     memcpy(identifier, name, head);
     identifier[head] = '\0';
 
+    /* A named local keeps its type as a suffix — `$count_int3`,
+     * `$label_string0`, `$order_intarray0` — so when the whole head is not a
+     * type, its last `_` word is. */
     enum RSCache_CS2_Type type = RSCache_CS2_TypeOfIdentifier(identifier);
+    const char* last_word = strrchr(identifier, '_');
+    if( type == RSCACHE_CS2_TYPE_NONE && last_word && last_word[1] != '\0' )
+        type = RSCache_CS2_TypeOfIdentifier(last_word + 1);
     if( type == RSCACHE_CS2_TYPE_NONE )
         type = RSCACHE_CS2_TYPE_INT;
     return cs2_cc_declare_local(cc, name, type, false);
@@ -978,7 +1050,8 @@ cs2_cc_decode_string(struct cs2_cc_compiler* cc, const char* utf8, int length)
     for( int i = 0; i < length; i++ )
     {
         if( utf8[i] == '\\' && i + 1 < length &&
-            (utf8[i + 1] == '"' || utf8[i + 1] == '\\') )
+            (utf8[i + 1] == '"' || utf8[i + 1] == '\\' || utf8[i + 1] == '<' ||
+             utf8[i + 1] == '>') )
             i++;
         scratch[written++] = utf8[i];
     }
@@ -1019,6 +1092,13 @@ cs2_cc_string_literal(struct cs2_cc_compiler* cc, const char* body)
     for( ;; )
     {
         char ch = body[index];
+        /* An escaped character is literal text in the run: `\<` most of all,
+         * which must not open a tag. */
+        if( ch == '\\' && body[index + 1] != '\0' )
+        {
+            index += 2;
+            continue;
+        }
         if( ch != '\0' && ch != '<' )
         {
             index++;
@@ -1044,6 +1124,11 @@ cs2_cc_string_literal(struct cs2_cc_compiler* cc, const char* body)
         int expression_start = ++index;
         while( body[index] && depth > 0 )
         {
+            if( body[index] == '\\' && body[index + 1] != '\0' )
+            {
+                index += 2;
+                continue;
+            }
             if( body[index] == '<' )
                 depth++;
             else if( body[index] == '>' && --depth == 0 )
@@ -1107,9 +1192,14 @@ cs2_cc_string_literal(struct cs2_cc_compiler* cc, const char* body)
         cs2_cc_emit(cc, RSCACHE_CS2_OP_JOIN_STRING, parts);
 }
 
-/** `%var12`, `%varbit7`, … — the prefix names the kind, the suffix the id. */
+/**
+ * `%var12`, `%varbit7`, … — the prefix names the kind, the suffix the id — or a
+ * global's name, `%cutscene_status`, from the names tables (one namespace
+ * across varp, varbit, varcint and varcstring). The numbered spelling wins, so
+ * a name can never shadow one.
+ */
 static bool
-cs2_cc_global_kind(const char* name, int* out_push, int* out_pop, int* out_id)
+cs2_cc_numbered_global(const char* name, int* out_push, int* out_pop, int* out_id)
 {
     static const struct
     {
@@ -1117,12 +1207,15 @@ cs2_cc_global_kind(const char* name, int* out_push, int* out_pop, int* out_id)
         int push;
         int pop;
     } kinds[] = {
-        /* Longest first: `varcstring` must beat `varc`, and `varbit` beat `var`. */
+        /* Longest first: `varcstring` must beat `varc`, and `varbit` and
+         * `varlong` beat `var`. */
         { "varclansetting", RSCACHE_CS2_OP_PUSH_VARCLANSETTING, -1 },
         { "varcstring", RSCACHE_CS2_OP_PUSH_VARC_STRING, RSCACHE_CS2_OP_POP_VARC_STRING },
+        { "varclong", RSCACHE_CS2_OP_PUSH_VARC_LONG, RSCACHE_CS2_OP_POP_VARC_LONG },
         { "varclan", RSCACHE_CS2_OP_PUSH_VARCLAN, -1 },
         { "varcint", RSCACHE_CS2_OP_PUSH_VARC_INT, RSCACHE_CS2_OP_POP_VARC_INT },
         { "varbit", RSCACHE_CS2_OP_PUSH_VARBIT, RSCACHE_CS2_OP_POP_VARBIT },
+        { "varlong", RSCACHE_CS2_OP_PUSH_VAR_LONG, RSCACHE_CS2_OP_POP_VAR_LONG },
         { "var", RSCACHE_CS2_OP_PUSH_VAR, RSCACHE_CS2_OP_POP_VAR },
     };
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
@@ -1133,14 +1226,121 @@ cs2_cc_global_kind(const char* name, int* out_push, int* out_pop, int* out_id)
         const char* digits = name + length;
         if( !*digits )
             continue;
+        bool numbered = true;
         for( const char* cursor = digits; *cursor; cursor++ )
         {
             if( !isdigit((unsigned char)*cursor) )
-                return false;
+                numbered = false;
         }
+        if( !numbered )
+            break; /* `varbit_6`, `variable`: not a numbered global */
         *out_push = kinds[i].push;
         *out_pop = kinds[i].pop;
         *out_id = atoi(digits);
+        return true;
+    }
+
+    return false;
+}
+
+static bool
+cs2_cc_global_kind(
+    struct cs2_cc_compiler* cc,
+    const char* name,
+    int* out_push,
+    int* out_pop,
+    int* out_id)
+{
+    /* The long tables first: a long varp's name (`varp_...`) is also a name
+     * the int tables' fallback below could read as an int varp. */
+    static const struct
+    {
+        enum RSCache_CS2_NameTable table;
+        int push;
+        int pop;
+    } longs[] = {
+        { RSCACHE_CS2_NAMES_VARPLONG, RSCACHE_CS2_OP_PUSH_VAR_LONG, RSCACHE_CS2_OP_POP_VAR_LONG },
+        { RSCACHE_CS2_NAMES_VARCLONG, RSCACHE_CS2_OP_PUSH_VARC_LONG, RSCACHE_CS2_OP_POP_VARC_LONG },
+    };
+    for( size_t i = 0; i < sizeof(longs) / sizeof(longs[0]); i++ )
+    {
+        if( RSCache_CS2_NamesLookupId(cs2_cc_names(cc), longs[i].table, name, out_id) )
+        {
+            *out_push = longs[i].push;
+            *out_pop = longs[i].pop;
+            return true;
+        }
+    }
+
+    if( cs2_cc_numbered_global(name, out_push, out_pop, out_id) )
+        return true;
+
+    static const struct
+    {
+        enum RSCache_CS2_NameTable table;
+        int push;
+        int pop;
+    } named[] = {
+        { RSCACHE_CS2_NAMES_VARBIT, RSCACHE_CS2_OP_PUSH_VARBIT, RSCACHE_CS2_OP_POP_VARBIT },
+        { RSCACHE_CS2_NAMES_VARP, RSCACHE_CS2_OP_PUSH_VAR, RSCACHE_CS2_OP_POP_VAR },
+        { RSCACHE_CS2_NAMES_VARCINT, RSCACHE_CS2_OP_PUSH_VARC_INT, RSCACHE_CS2_OP_POP_VARC_INT },
+        { RSCACHE_CS2_NAMES_VARCSTRING,
+          RSCACHE_CS2_OP_PUSH_VARC_STRING,
+          RSCACHE_CS2_OP_POP_VARC_STRING },
+    };
+    for( size_t i = 0; i < sizeof(named) / sizeof(named[0]); i++ )
+    {
+        if( RSCache_CS2_NamesLookupId(cs2_cc_names(cc), named[i].table, name, out_id) )
+        {
+            *out_push = named[i].push;
+            *out_pop = named[i].pop;
+            return true;
+        }
+    }
+
+    /*
+     * A name that carries its kind: `varp_awarded_points`,
+     * `varbit_cutscene_status`, `varp_6271` (docs/PACK_REVCONFIG.md, "Names,
+     * not ids, on disk"), against tables that do not: unpack's round-trip
+     * check compiles the decompiled text, spelled with the tree's names,
+     * against the cache's own gameval names, and without this every
+     * vartransmit trigger list naming a tree var fails it (`'$varp_...' is
+     * used before it is defined`). After the kind, digits are the id (a var
+     * Jagex has not named); otherwise the rest is looked up in the kind's
+     * table. Only when the full spelling is not bound: a table that holds it
+     * answered above. A var of ours (`varp_torirs_...`) has no Jagex id and is
+     * not found. A varc's kind does not say int or string, so `varc_` is left
+     * to the named tables.
+     */
+    static const struct
+    {
+        const char* prefix;
+        enum RSCache_CS2_NameTable table;
+        int push;
+        int pop;
+    } carried[] = {
+        { "varp_", RSCACHE_CS2_NAMES_VARP, RSCACHE_CS2_OP_PUSH_VAR, RSCACHE_CS2_OP_POP_VAR },
+        { "varbit_", RSCACHE_CS2_NAMES_VARBIT, RSCACHE_CS2_OP_PUSH_VARBIT, RSCACHE_CS2_OP_POP_VARBIT },
+    };
+    for( size_t i = 0; i < sizeof(carried) / sizeof(carried[0]); i++ )
+    {
+        size_t length = strlen(carried[i].prefix);
+        const char* rest = name + length;
+        bool numbered = true;
+
+        if( strncmp(name, carried[i].prefix, length) != 0 || !*rest )
+            continue;
+        for( const char* cursor = rest; *cursor; cursor++ )
+        {
+            if( !isdigit((unsigned char)*cursor) )
+                numbered = false;
+        }
+        if( numbered )
+            *out_id = atoi(rest);
+        else if( !RSCache_CS2_NamesLookupId(cs2_cc_names(cc), carried[i].table, rest, out_id) )
+            continue;
+        *out_push = carried[i].push;
+        *out_pop = carried[i].pop;
         return true;
     }
     return false;
@@ -1185,6 +1385,23 @@ cs2_cc_proc_call(struct cs2_cc_compiler* cc)
         return;
     }
 
+    enum RSCache_CS2_Type param_types[64];
+    int param_count = -1;
+    if( cc->options && cc->options->script_params.load )
+        param_count = cc->options->script_params.load(
+            cc->options->script_params.user, callee_id, param_types,
+            (int)(sizeof(param_types) / sizeof(param_types[0])));
+
+    /* A header lists a script's int-stack parameters before its string-stack
+     * ones, while a call passes them interleaved in their real order — bytecode
+     * keeps only the two counts — so argument i is not parameter i. What the type
+     * decides at a call is whether a quoted literal is a graphic: when the callee
+     * takes one, a literal that names a graphic is pushed as its id. */
+    bool takes_graphic = false;
+    for( int i = 0; i < param_count; i++ )
+        if( param_types[i] == RSCACHE_CS2_TYPE_GRAPHIC )
+            takes_graphic = true;
+
     if( cs2_cc_accept_punct(cc, '(') )
     {
         while( !cs2_cc_at_punct(cc, ')') && !cc->failed && cc->token.kind != CS2_CC_TOK_END )
@@ -1195,7 +1412,14 @@ cs2_cc_proc_call(struct cs2_cc_compiler* cc)
              * inner subtraction unwrapped. `cs2_cc_command_arguments` already
              * allowed for that; a proc call did not, and refused 18 scripts of
              * cache.osrs239 on the closing parenthesis. */
-            cs2_cc_argument(cc, RSCACHE_CS2_TYPE_NONE);
+            enum RSCache_CS2_Type expected = RSCACHE_CS2_TYPE_NONE;
+            int graphic_id = -1;
+            if( takes_graphic && cc->token.kind == CS2_CC_TOK_STRING &&
+                (RSCache_CS2_NamesLookupId(
+                     cs2_cc_names(cc), RSCACHE_CS2_NAMES_GRAPHIC, cc->token.text, &graphic_id) ||
+                 cs2_cc_parse_id_suffixed(cc->token.text, &graphic_id)) )
+                expected = RSCACHE_CS2_TYPE_GRAPHIC;
+            cs2_cc_argument(cc, expected);
             if( !cs2_cc_accept_punct(cc, ',') )
                 break;
         }
@@ -1223,6 +1447,8 @@ cs2_cc_infer_type(struct cs2_cc_compiler* cc, const char* text, enum cs2_cc_toke
     {
     case CS2_CC_TOK_INT:
         return RSCACHE_CS2_TYPE_INT;
+    case CS2_CC_TOK_LONG:
+        return RSCACHE_CS2_TYPE_LONG;
     case CS2_CC_TOK_STRING:
         return RSCACHE_CS2_TYPE_STRING;
     case CS2_CC_TOK_CONSTANT:
@@ -1328,7 +1554,7 @@ cs2_cc_infer_type(struct cs2_cc_compiler* cc, const char* text, enum cs2_cc_toke
         int push = 0;
         int pop = 0;
         int id = 0;
-        if( !cs2_cc_global_kind(text, &push, &pop, &id) )
+        if( !cs2_cc_global_kind(cc, text, &push, &pop, &id) )
             return RSCACHE_CS2_TYPE_NONE;
         return push == RSCACHE_CS2_OP_PUSH_VARC_STRING ? RSCACHE_CS2_TYPE_STRING
                                                        : RSCACHE_CS2_TYPE_INT;
@@ -1567,8 +1793,8 @@ cs2_cc_command_arguments(
  * A pre-237 cache does write the type letter, and there is none in this tree to
  * measure against, so no revision threshold is invented here — the same
  * position B6 takes on the trailer width. If one is added,
- * `RSCache_ClientScriptFlags`'s `RSCache_RevisionAtLeastOsrs(…, 237, …)` gate is
- * where the era switch belongs, and it should be verified against that cache's
+ * the revision tables' `misc.clientscript` slot (clientscript_v2 from
+ * OldSchool 237) is where the era switch belongs, and it should be verified against that cache's
  * bytes before it is believed.
  */
 static char
@@ -2035,13 +2261,20 @@ cs2_cc_hook(struct cs2_cc_compiler* cc, int opcode, bool dot)
             while( cc->token.kind != CS2_CC_TOK_END && !cc->failed )
             {
                 /* A vartransmit trigger is a varp *name*, not a value, so it is
-                 * pushed as its id rather than read. */
+                 * pushed as its id rather than read. Only a vartransmit list
+                 * reads a bare name as a varp: a stattransmit list says
+                 * `attack` and means the stat, which is also a varp's name. */
+                bool var_triggers = opcode == RSCACHE_CS2_OP_CC_SETONVARTRANSMIT ||
+                                    opcode == RSCACHE_CS2_OP_IF_SETONVARTRANSMIT;
                 if( cc->token.kind == CS2_CC_TOK_GLOBAL || cc->token.kind == CS2_CC_TOK_IDENT )
                 {
                     int push = 0;
                     int pop = 0;
                     int id = 0;
-                    if( cs2_cc_global_kind(cc->token.text, &push, &pop, &id) )
+                    bool found = cc->token.kind == CS2_CC_TOK_GLOBAL || var_triggers
+                                     ? cs2_cc_global_kind(cc, cc->token.text, &push, &pop, &id)
+                                     : cs2_cc_numbered_global(cc->token.text, &push, &pop, &id);
+                    if( found )
                     {
                         cs2_cc_emit(cc, RSCACHE_CS2_OP_PUSH_CONSTANT_INT, id);
                         cs2_cc_next(cc);
@@ -2122,7 +2355,7 @@ cs2_cc_command(struct cs2_cc_compiler* cc, const char* name, bool dot)
         cs2_cc_emit(cc, opcode, 0);
         return;
     }
-    if( info->kind == RSCACHE_CS2_CMD_VARIADIC_INT_RESULT )
+    if( info->kind == RSCACHE_CS2_CMD_FIND_PARAM )
     {
         if( !cs2_cc_expect_punct(cc, '(') )
             return;
@@ -2132,7 +2365,12 @@ cs2_cc_command(struct cs2_cc_compiler* cc, const char* name, bool dot)
         {
             if( written++ && !cs2_cc_expect_punct(cc, ',') )
                 return;
-            cs2_cc_argument(cc, RSCACHE_CS2_TYPE_INT);
+            cs2_cc_argument(cc, RSCACHE_CS2_TYPE_NONE);
+        }
+        if( written < 5 || written > 7 )
+        {
+            cs2_cc_fail(cc, "'%s' needs five fixed arguments and up to two selected values", name);
+            return;
         }
         cs2_cc_expect_punct(cc, ')');
         cs2_cc_emit(cc, opcode, dot ? 1 : 0);
@@ -2198,7 +2436,10 @@ cs2_cc_command(struct cs2_cc_compiler* cc, const char* name, bool dot)
         cs2_cc_emit(cc, opcode, 0);
         return;
     }
-    if( info->kind != RSCACHE_CS2_CMD_BASIC && info->kind != RSCACHE_CS2_CMD_TYPED_POP )
+    /* An array-element command's arguments are fixed; only its result's stack
+     * is not, and that is the caller's business (cs2_cc_result_stacks). */
+    if( info->kind != RSCACHE_CS2_CMD_BASIC && info->kind != RSCACHE_CS2_CMD_TYPED_POP &&
+        info->kind != RSCACHE_CS2_CMD_ARRAY_ELEMENT )
     {
         cs2_cc_fail(cc, "'%s' cannot be written as a call", name);
         return;
@@ -2236,11 +2477,11 @@ cs2_cc_calc(struct cs2_cc_compiler* cc, int max_precedence)
             precedence = 1;
             break;
         case '/':
-            opcode = RSCACHE_CS2_OP_DIV;
+            opcode = RSCACHE_CS2_OP_DIVIDE;
             precedence = 1;
             break;
         case '%':
-            opcode = RSCACHE_CS2_OP_MOD;
+            opcode = RSCACHE_CS2_OP_MODULO;
             precedence = 1;
             break;
         case '+':
@@ -2280,6 +2521,11 @@ cs2_cc_expression(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type expected)
     {
     case CS2_CC_TOK_INT:
         cs2_cc_emit(cc, RSCACHE_CS2_OP_PUSH_CONSTANT_INT, cc->token.int_value);
+        cs2_cc_next(cc);
+        return;
+
+    case CS2_CC_TOK_LONG:
+        cs2_cc_emit_long(cc, cc->token.long_value);
         cs2_cc_next(cc);
         return;
 
@@ -2340,11 +2586,7 @@ cs2_cc_expression(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type expected)
             cs2_cc_emit(cc, RSCACHE_CS2_OP_PUSH_ARRAY_INT, cc->locals[index].slot);
             return;
         }
-        cs2_cc_emit(
-            cc,
-            cc->locals[index].is_string ? RSCACHE_CS2_OP_PUSH_STRING_LOCAL
-                                        : RSCACHE_CS2_OP_PUSH_INT_LOCAL,
-            cc->locals[index].slot);
+        cs2_cc_emit(cc, cs2_cc_local_push(&cc->locals[index]), cc->locals[index].slot);
         return;
     }
 
@@ -2353,7 +2595,7 @@ cs2_cc_expression(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type expected)
         int push = 0;
         int pop = 0;
         int id = 0;
-        if( !cs2_cc_global_kind(cc->token.text, &push, &pop, &id) )
+        if( !cs2_cc_global_kind(cc, cc->token.text, &push, &pop, &id) )
         {
             cs2_cc_fail(cc, "unknown global '%%%s'", cc->token.text);
             return;
@@ -2531,12 +2773,37 @@ cs2_cc_expression(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type expected)
 static void
 cs2_cc_condition(struct cs2_cc_compiler* cc, struct cs2_cc_jumps* pass, struct cs2_cc_jumps* fail);
 
+static int
+cs2_cc_result_stacks(
+    struct cs2_cc_compiler* cc,
+    int mark,
+    enum RSCache_CS2_StackType* stacks,
+    int capacity);
+
 static void
 cs2_cc_comparison(struct cs2_cc_compiler* cc, struct cs2_cc_jumps* pass)
 {
+    /* `$graphic5 = "bankbuttons,2"`: a quoted graphic is pushed as an id only
+     * when the expected type says graphic, so a comparison against a typed local
+     * hands that type to its right-hand side. Without it the literal went on the
+     * string stack and `branch_equals` popped a string as an int. */
+    enum RSCache_CS2_Type right_expected = RSCACHE_CS2_TYPE_NONE;
+    if( cc->token.kind == CS2_CC_TOK_LOCAL && cs2_cc_peek(cc)->kind == CS2_CC_TOK_PUNCT )
+    {
+        int local = cs2_cc_find_local(cc, cc->token.text);
+        if( local >= 0 && !cc->locals[local].is_array )
+            right_expected = cc->locals[local].type;
+    }
+
+    int left_mark = cc->ops.count;
     cs2_cc_expression(cc, RSCACHE_CS2_TYPE_NONE);
     if( cc->failed )
         return;
+    /* Two longs compare with 68..73 (the deob's long-stack branches), whose
+     * operators print exactly as the int ones; the left side says which. */
+    enum RSCache_CS2_StackType left_stacks[64];
+    int left_count = cs2_cc_result_stacks(cc, left_mark, left_stacks, 64);
+    bool long_compare = left_count > 0 && left_stacks[left_count - 1] == RSCACHE_CS2_STACK_LONG;
 
     if( cc->token.kind != CS2_CC_TOK_PUNCT )
     {
@@ -2564,8 +2831,32 @@ cs2_cc_comparison(struct cs2_cc_compiler* cc, struct cs2_cc_jumps* pass)
         cs2_cc_fail(cc, "'%c' is not a comparison", cc->token.punct);
         return;
     }
+    if( long_compare )
+    {
+        switch( opcode )
+        {
+        case RSCACHE_CS2_OP_BRANCH_EQUALS:
+            opcode = RSCACHE_CS2_OP_LONG_BRANCH_EQUALS;
+            break;
+        case RSCACHE_CS2_OP_BRANCH_NOT:
+            opcode = RSCACHE_CS2_OP_LONG_BRANCH_NOT;
+            break;
+        case RSCACHE_CS2_OP_BRANCH_LESS_THAN:
+            opcode = RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN;
+            break;
+        case RSCACHE_CS2_OP_BRANCH_GREATER_THAN:
+            opcode = RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN;
+            break;
+        case RSCACHE_CS2_OP_BRANCH_LESS_THAN_OR_EQUALS:
+            opcode = RSCACHE_CS2_OP_LONG_BRANCH_LESS_THAN_OR_EQUALS;
+            break;
+        default:
+            opcode = RSCACHE_CS2_OP_LONG_BRANCH_GREATER_THAN_OR_EQUALS;
+            break;
+        }
+    }
     cs2_cc_next(cc);
-    cs2_cc_expression(cc, RSCACHE_CS2_TYPE_NONE);
+    cs2_cc_expression(cc, right_expected);
     if( cc->failed )
         return;
     cs2_cc_jumps_add(cc, pass, cs2_cc_emit(cc, opcode, 0));
@@ -2790,7 +3081,7 @@ cs2_cc_switch(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type subject_type)
     /* 256 was not enough: `[proc,skill_guide_build]` and three others carry
      * more, the same way the decoder's switch tables had to stop being `[32]`
      * of `[256]`. Heap, because 1,024 of these is 2 MB of stack. */
-    struct cs2_cc_case* cases = (struct cs2_cc_case*)calloc(1024, sizeof(*cases));
+    struct cs2_cc_case* cases = (struct cs2_cc_case*)RSCACHE_CALLOC(1024, sizeof(*cases));
     if( !cases )
     {
         cs2_cc_fail(cc, "out of memory for a switch");
@@ -2907,6 +3198,7 @@ cs2_cc_switch(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type subject_type)
                 RSCache_CS2_StrBufAppend(&body, cc->token.text);
                 break;
             case CS2_CC_TOK_INT:
+            case CS2_CC_TOK_LONG: /* the text keeps its `L` */
                 RSCache_CS2_StrBufAppend(&body, cc->token.text);
                 break;
             case CS2_CC_TOK_STRING:
@@ -2959,9 +3251,9 @@ cs2_cc_switch(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type subject_type)
             if( entries->count == entries->capacity )
             {
                 int capacity = entries->capacity ? entries->capacity * 2 : 16;
-                entries->keys = (int*)realloc(entries->keys, (size_t)capacity * sizeof(int));
+                entries->keys = (int*)RSCACHE_REALLOC(entries->keys, (size_t)capacity * sizeof(int));
                 entries->targets =
-                    (int*)realloc(entries->targets, (size_t)capacity * sizeof(int));
+                    (int*)RSCACHE_REALLOC(entries->targets, (size_t)capacity * sizeof(int));
                 if( !entries->keys || !entries->targets )
                 {
                     cs2_cc_fail(cc, "out of memory");
@@ -3023,7 +3315,7 @@ cs2_cc_switch(struct cs2_cc_compiler* cc, enum RSCache_CS2_Type subject_type)
     /* A `break` lands after the default body, not on it. */
     cs2_cc_jumps_patch(cc, &ends, cc->ops.count);
 done:
-    free(cases);
+    RSCACHE_FREE(cases);
 }
 
 /** `return;` / `return(a, b);` */
@@ -3032,9 +3324,15 @@ cs2_cc_return(struct cs2_cc_compiler* cc)
 {
     if( cs2_cc_accept_punct(cc, '(') )
     {
+        /* Each value is compiled as the type the header declares for its slot,
+         * so `return("premier_gold")` from a `(graphic)` script pushes the
+         * sprite's id rather than the string. */
+        int index = 0;
         while( !cs2_cc_at_punct(cc, ')') && !cc->failed && cc->token.kind != CS2_CC_TOK_END )
         {
-            cs2_cc_expression(cc, RSCACHE_CS2_TYPE_NONE);
+            cs2_cc_expression(
+                cc, index < cc->return_type_count ? cc->return_types[index] : RSCACHE_CS2_TYPE_NONE);
+            index++;
             if( !cs2_cc_accept_punct(cc, ',') )
                 break;
         }
@@ -3058,7 +3356,8 @@ cs2_cc_assign_target_type(struct cs2_cc_compiler* cc, const struct cs2_cc_token*
         int index = cs2_cc_find_local(cc, target->text);
         if( index < 0 )
             index = cs2_cc_declare_local_from_name(cc, target->text);
-        if( index >= 0 )
+        /* An array's value is its handle, not an element. */
+        if( index >= 0 && !cc->locals[index].is_array )
             return cc->locals[index].type;
         return RSCACHE_CS2_TYPE_NONE;
     }
@@ -3079,18 +3378,14 @@ cs2_cc_emit_store(struct cs2_cc_compiler* cc, const struct cs2_cc_token* target)
             cs2_cc_fail(cc, "'$%s' is assigned before it is defined", target->text);
             return;
         }
-        cs2_cc_emit(
-            cc,
-            cc->locals[index].is_string ? RSCACHE_CS2_OP_POP_STRING_LOCAL
-                                        : RSCACHE_CS2_OP_POP_INT_LOCAL,
-            cc->locals[index].slot);
+        cs2_cc_emit(cc, cs2_cc_local_pop(&cc->locals[index]), cc->locals[index].slot);
         return;
     }
 
     int push = 0;
     int pop = 0;
     int id = 0;
-    if( !cs2_cc_global_kind(target->text, &push, &pop, &id) || pop < 0 )
+    if( !cs2_cc_global_kind(cc, target->text, &push, &pop, &id) || pop < 0 )
     {
         cs2_cc_fail(cc, "'%%%s' cannot be assigned", target->text);
         return;
@@ -3178,47 +3473,95 @@ cs2_cc_db_result_stacks(
     return 1;
 }
 
-static void
-cs2_cc_emit_call_discards(struct cs2_cc_compiler* cc, int mark)
+/** The element stack of the array local whose handle instruction `index` pushes. */
+static int
+cs2_cc_array_element_stack(struct cs2_cc_compiler* cc, int index)
 {
-    if( cc->failed || cc->ops.count <= mark )
-        return;
+    if( index < 0 || cc->ops.opcodes[index] != RSCACHE_CS2_OP_PUSH_STRING_LOCAL )
+        return -1;
+    for( int i = 0; i < cc->local_count; i++ )
+    {
+        if( cc->locals[i].is_array && cc->locals[i].slot == cc->ops.int_operands[index] )
+            return (int)RSCache_CS2_TypeStackType(cc->locals[i].type);
+    }
+    return -1;
+}
+
+/**
+ * What the last instruction (emitted since `mark`) leaves on the stacks, in push
+ * order. -1 when that is not statically known — see cs2_cc_emit_call_discards.
+ */
+static int
+cs2_cc_result_stacks(
+    struct cs2_cc_compiler* cc,
+    int mark,
+    enum RSCache_CS2_StackType* stacks,
+    int capacity)
+{
+    if( cc->failed || cc->ops.count <= mark || capacity < 1 )
+        return -1;
 
     int index = cc->ops.count - 1;
     int opcode = cc->ops.opcodes[index];
-    enum RSCache_CS2_StackType stacks[64];
     int count = 0;
+
+    switch( opcode )
+    {
+    case RSCACHE_CS2_OP_PUSH_CONSTANT_LONG:
+    case RSCACHE_CS2_OP_PUSH_LONG_LOCAL:
+    case RSCACHE_CS2_OP_PUSH_VARC_LONG:
+    case RSCACHE_CS2_OP_PUSH_VAR_LONG:
+        stacks[0] = RSCACHE_CS2_STACK_LONG;
+        return 1;
+    default:
+        break;
+    }
 
     if( opcode == RSCACHE_CS2_OP_GOSUB_WITH_PARAMS )
     {
         if( !cc->options || !cc->options->scripts.load )
-            return;
+            return -1;
         const struct RSCache_CS2_Script* callee =
             cc->options->scripts.load(cc->options->scripts.user, cc->ops.int_operands[index]);
         if( !callee )
-            return;
-        count = RSCache_CS2_ScriptReturnTypes(callee, stacks, 64);
-        if( count < 0 )
-            return;
+            return -1;
+        count = RSCache_CS2_ScriptReturnTypes(callee, stacks, capacity);
+        if( count < 0 || count > capacity )
+            return -1;
     }
     else
     {
         const struct RSCache_CS2_CommandInfo* info = RSCache_CS2_CommandGet(opcode);
         if( !info )
-            return;
+            return -1;
         switch( info->kind )
         {
         case RSCACHE_CS2_CMD_BASIC:
         case RSCACHE_CS2_CMD_TYPED_POP:
-            for( int i = 0; i < info->def_count && count < 64; i++ )
+        /* `cc_find_param`'s *arguments* depend on the param's type; what it
+         * pushes is fixed (one int, found or not), so its defs say what to drop. */
+        case RSCACHE_CS2_CMD_FIND_PARAM:
+            for( int i = 0; i < info->def_count && count < capacity; i++ )
             {
                 const struct RSCache_CS2_Prototype* proto =
                     RSCache_CS2_ProtoGet(RSCache_CS2_CommandDef(info, i));
                 if( !proto )
-                    return;
+                    return -1;
                 stacks[count++] = RSCache_CS2_TypeStackType(proto->type);
             }
             break;
+        case RSCACHE_CS2_CMD_ARRAY_ELEMENT:
+        {
+            /* The array's element stack, from the local whose handle the call
+             * was given first (`array_delete($stringarray0, $int0)`). An array
+             * this script never names as one keeps the recorded int. */
+            int element = -1;
+            for( int i = mark; i < index && element < 0; i++ )
+                element = cs2_cc_array_element_stack(cc, i);
+            stacks[count++] = element < 0 ? RSCACHE_CS2_STACK_INT
+                                          : (enum RSCache_CS2_StackType)element;
+            break;
+        }
         case RSCACHE_CS2_CMD_JOIN_STRING:
             stacks[count++] = RSCACHE_CS2_STACK_STRING;
             break;
@@ -3228,9 +3571,9 @@ cs2_cc_emit_call_discards(struct cs2_cc_compiler* cc, int mark)
         case RSCACHE_CS2_CMD_DB_FIND:
             /* One int — the number of matching rows — however wide the column
              * is, so no operand needs reading. */
-            count = cs2_cc_db_result_stacks(cc, info->kind, 0, stacks, 64);
+            count = cs2_cc_db_result_stacks(cc, info->kind, 0, stacks, capacity);
             if( count < 0 )
-                return;
+                return -1;
             break;
         case RSCACHE_CS2_CMD_DB_GETFIELD:
         {
@@ -3240,13 +3583,13 @@ cs2_cc_emit_call_discards(struct cs2_cc_compiler* cc, int mark)
              * before the call. Anything else and the shape is unread and
              * nothing is dropped. */
             if( index - 2 < mark )
-                return;
+                return -1;
             if( cc->ops.opcodes[index - 2] != RSCACHE_CS2_OP_PUSH_CONSTANT_INT )
-                return;
+                return -1;
             count = cs2_cc_db_result_stacks(cc, info->kind, cc->ops.int_operands[index - 2],
-                                            stacks, 64);
+                                            stacks, capacity);
             if( count < 0 )
-                return;
+                return -1;
             break;
         }
         default:
@@ -3254,16 +3597,25 @@ cs2_cc_emit_call_discards(struct cs2_cc_compiler* cc, int mark)
              * return, switch, define_array) or has a shape only an argument
              * knows and this cannot recover (param, enum). Neither wants a
              * discard from here. */
-            return;
+            return -1;
         }
     }
+    return count;
+}
 
+static void
+cs2_cc_emit_call_discards(struct cs2_cc_compiler* cc, int mark)
+{
+    enum RSCache_CS2_StackType stacks[64];
+    int count = cs2_cc_result_stacks(cc, mark, stacks, 64);
     for( int i = count - 1; i >= 0; i-- )
     {
-        cs2_cc_emit(cc,
-                    stacks[i] == RSCACHE_CS2_STACK_STRING ? RSCACHE_CS2_OP_POP_STRING_DISCARD
-                                                          : RSCACHE_CS2_OP_POP_INT_DISCARD,
-                    0);
+        int discard = RSCACHE_CS2_OP_POP_INT_DISCARD;
+        if( stacks[i] == RSCACHE_CS2_STACK_STRING )
+            discard = RSCACHE_CS2_OP_POP_STRING_DISCARD;
+        else if( stacks[i] == RSCACHE_CS2_STACK_LONG )
+            discard = RSCACHE_CS2_OP_POP_LONG_DISCARD;
+        cs2_cc_emit(cc, discard, 0);
     }
 }
 
@@ -3308,10 +3660,24 @@ cs2_cc_statement(struct cs2_cc_compiler* cc)
         return;
     }
 
-    /* `def_<type> $name ...` — a declaration, and for an array also its size. */
+    /* `def_<type> $name ...` — a declaration, and for an array also its size.
+     * `def_<type>array $namearrayN = ...` declares an array local from a
+     * handle (`array_create`, a proc's return) rather than defining a new one. */
     if( cc->token.kind == CS2_CC_TOK_IDENT && strncmp(cc->token.text, "def_", 4) == 0 )
     {
-        enum RSCache_CS2_Type type = RSCache_CS2_TypeOfLiteral(cc->token.text + 4);
+        const char* type_text = cc->token.text + 4;
+        size_t type_length = strlen(type_text);
+        bool handle_array = false;
+        char base[64];
+        if( type_length > 5 && strcmp(type_text + type_length - 5, "array") == 0 &&
+            type_length - 5 < sizeof(base) )
+        {
+            memcpy(base, type_text, type_length - 5);
+            base[type_length - 5] = '\0';
+            type_text = base;
+            handle_array = true;
+        }
+        enum RSCache_CS2_Type type = RSCache_CS2_TypeOfLiteral(type_text);
         if( type == RSCACHE_CS2_TYPE_NONE )
         {
             cs2_cc_fail(cc, "'%s' does not name a type", cc->token.text);
@@ -3328,8 +3694,13 @@ cs2_cc_statement(struct cs2_cc_compiler* cc)
         int index = cs2_cc_declare_local(cc, name, type, false);
         if( index < 0 )
             return;
+        if( handle_array && !cc->locals[index].is_array )
+        {
+            cs2_cc_fail(cc, "def_%sarray: '$%s' is not named as an array", type_text, name);
+            return;
+        }
 
-        if( cs2_cc_accept_punct(cc, '(') )
+        if( !handle_array && cs2_cc_accept_punct(cc, '(') )
         {
             cs2_cc_expression(cc, RSCACHE_CS2_TYPE_INT);
             cs2_cc_expect_punct(cc, ')');
@@ -3343,12 +3714,9 @@ cs2_cc_statement(struct cs2_cc_compiler* cc)
         }
         if( !cs2_cc_expect_punct(cc, '=') )
             return;
-        cs2_cc_expression(cc, type);
-        cs2_cc_emit(
-            cc,
-            cc->locals[index].is_string ? RSCACHE_CS2_OP_POP_STRING_LOCAL
-                                        : RSCACHE_CS2_OP_POP_INT_LOCAL,
-            cc->locals[index].slot);
+        /* An array's value is its handle, not an element. */
+        cs2_cc_expression(cc, cc->locals[index].is_array ? RSCACHE_CS2_TYPE_NONE : type);
+        cs2_cc_emit(cc, cs2_cc_local_pop(&cc->locals[index]), cc->locals[index].slot);
         cs2_cc_accept_punct(cc, ';');
         return;
     }
@@ -3388,9 +3756,9 @@ cs2_cc_statement(struct cs2_cc_compiler* cc)
 
         if( array_store )
         {
-            /* An array outlives a `gosub`, so a proc stores into one its caller
-             * defined and this script holds no `def_`. The name still says which
-             * slot and which element type. */
+            /* A proc can store into an array whose handle it received or was
+             * returned, so this script may hold no `def_` for it. The name
+             * still says which slot and which element type. */
             int index = cs2_cc_find_local(cc, targets[0].text);
             if( index < 0 )
                 index = cs2_cc_declare_local_from_name(cc, targets[0].text);
@@ -3649,16 +4017,16 @@ cs2_cc_drop_redundant_branches(struct cs2_cc_compiler* cc)
     if( cc->failed || cc->ops.count <= 0 )
         return;
 
-    int* absolute = (int*)malloc((size_t)cc->ops.count * sizeof(int));
-    int* mapping = (int*)malloc((size_t)(cc->ops.count + 1) * sizeof(int));
+    int* absolute = (int*)RSCACHE_MALLOC((size_t)cc->ops.count * sizeof(int));
+    int* mapping = (int*)RSCACHE_MALLOC((size_t)(cc->ops.count + 1) * sizeof(int));
     int* switch_pcs = NULL;
     if( cc->switch_count > 0 )
-        switch_pcs = (int*)malloc((size_t)cc->switch_count * sizeof(int));
+        switch_pcs = (int*)RSCACHE_MALLOC((size_t)cc->switch_count * sizeof(int));
     if( !absolute || !mapping || (cc->switch_count > 0 && !switch_pcs) )
     {
-        free(absolute);
-        free(mapping);
-        free(switch_pcs);
+        RSCACHE_FREE(absolute);
+        RSCACHE_FREE(mapping);
+        RSCACHE_FREE(switch_pcs);
         return; /* Nothing is lost by skipping the pass: the code is correct. */
     }
 
@@ -3709,6 +4077,7 @@ cs2_cc_drop_redundant_branches(struct cs2_cc_compiler* cc)
                 {
                     cc->ops.opcodes[written] = cc->ops.opcodes[i];
                     cc->ops.int_operands[written] = cc->ops.int_operands[i];
+                    cc->ops.long_operands[written] = cc->ops.long_operands[i];
                     cc->ops.string_operands[written] = cc->ops.string_operands[i];
                     cc->ops.string_operands[i] = NULL;
                     absolute[written] = absolute[i];
@@ -3717,7 +4086,7 @@ cs2_cc_drop_redundant_branches(struct cs2_cc_compiler* cc)
             }
             else
             {
-                free(cc->ops.string_operands[i]);
+                RSCACHE_FREE(cc->ops.string_operands[i]);
                 cc->ops.string_operands[i] = NULL;
             }
         }
@@ -3751,9 +4120,9 @@ cs2_cc_drop_redundant_branches(struct cs2_cc_compiler* cc)
         }
     }
 
-    free(absolute);
-    free(mapping);
-    free(switch_pcs);
+    RSCACHE_FREE(absolute);
+    RSCACHE_FREE(mapping);
+    RSCACHE_FREE(switch_pcs);
 }
 
 /* -------------------------------------------------------------------------
@@ -3826,15 +4195,20 @@ RSCache_CS2_Compile(
         const char* frame = strstr(source, "// @rscache-frame ");
         if( frame )
         {
-            int li = 0, ls = 0, ai = 0, as = 0;
-            if( sscanf(frame, "// @rscache-frame %d %d %d %d", &li, &ls, &ai, &as) == 4 &&
-                li >= 0 && ls >= 0 && ai >= 0 && as >= 0 )
+            /* Four counts, then the long bank's two where the frame has one. */
+            int li = 0, ls = 0, ai = 0, as = 0, ll = 0, al = 0;
+            int read = sscanf(frame, "// @rscache-frame %d %d %d %d %d %d", &li, &ls, &ai, &as,
+                              &ll, &al);
+            if( (read == 4 || read == 6) && li >= 0 && ls >= 0 && ai >= 0 && as >= 0 &&
+                ll >= 0 && al >= 0 )
             {
                 cc.frame_counts_override = true;
                 cc.override_local_int_count = li;
                 cc.override_local_string_count = ls;
                 cc.override_int_argument_count = ai;
                 cc.override_string_argument_count = as;
+                cc.override_local_long_count = ll;
+                cc.override_long_argument_count = al;
             }
         }
 
@@ -3851,11 +4225,15 @@ RSCache_CS2_Compile(
                 if( end == epilogue || slot < 0 || slot >= 128 || *end != '=' )
                     break;
                 epilogue = end + 1;
-                long value = strtol(epilogue, &end, 10);
+                long long value = strtoll(epilogue, &end, 10);
                 if( end == epilogue )
                     break;
                 cc.return_default_override[slot] = true;
                 cc.return_default_values[slot] = (int)value;
+                cc.return_default_long_values[slot] = (int64_t)value;
+                /* A long slot's default is spelled with its `L`. */
+                if( *end == 'L' )
+                    end++;
                 epilogue = end;
             }
         }
@@ -3903,6 +4281,9 @@ RSCache_CS2_Compile(
         {
             if( RSCache_CS2_TypeStackType(cc.return_types[i]) == RSCACHE_CS2_STACK_STRING )
                 cs2_cc_emit_string(&cc, "");
+            else if( RSCache_CS2_TypeStackType(cc.return_types[i]) == RSCACHE_CS2_STACK_LONG )
+                cs2_cc_emit_long(
+                    &cc, cc.return_default_override[i] ? cc.return_default_long_values[i] : 0);
             else
                 cs2_cc_emit(&cc, RSCACHE_CS2_OP_PUSH_CONSTANT_INT,
                             cc.return_default_override[i]
@@ -3923,12 +4304,14 @@ RSCache_CS2_Compile(
         struct RSCache_CS2_Script* script = &out->script;
         RSCache_CS2_ScriptInit(script);
         script->script_id = cc.script_id;
-        script->signature = (char*)calloc(1, 1);
+        script->signature = (char*)RSCACHE_CALLOC(1, 1);
         script->op_count = cc.ops.count;
         script->opcodes = cc.ops.opcodes;
         script->int_operands = cc.ops.int_operands;
         script->string_operands = cc.ops.string_operands;
-        script->long_operands = (int64_t*)calloc((size_t)cc.ops.count, sizeof(int64_t));
+        /* Handed over like the other operand arrays; the buffer is never empty
+         * (the epilogue's `return` is always in it). */
+        script->long_operands = cc.ops.long_operands;
         script->int_argument_count = cc.frame_counts_override ? cc.override_int_argument_count
                                                               : cc.int_argument_count;
         script->string_argument_count = cc.frame_counts_override
@@ -3939,6 +4322,11 @@ RSCache_CS2_Compile(
         script->local_string_count = cc.frame_counts_override
                                          ? cc.override_local_string_count
                                          : cc.string_local_count;
+        script->local_long_count = cc.frame_counts_override ? cc.override_local_long_count
+                                                            : cc.long_local_count;
+        script->long_argument_count = cc.frame_counts_override
+                                          ? cc.override_long_argument_count
+                                          : cc.long_argument_count;
 
         if( RSCache_CS2_ScriptAllocSwitches(script, cc.switch_count) )
         {
@@ -3988,9 +4376,50 @@ RSCache_CS2_Compile(
     cs2_cc_ops_free(&cc.ops);
     for( int i = 0; i < cc.switch_count; i++ )
     {
-        free(cc.switches[i].keys);
-        free(cc.switches[i].targets);
+        RSCACHE_FREE(cc.switches[i].keys);
+        RSCACHE_FREE(cc.switches[i].targets);
     }
     RSCache_CS2_ArenaFree(&cc.arena);
     return ok;
+}
+
+int
+RSCache_CS2_HeaderParamTypes(const char* source, enum RSCache_CS2_Type* out, int capacity)
+{
+    assert(source);
+    assert(out);
+    /* The header is the first line that opens a bracket; `// <id>` banners and
+     * metadata comments come before it. */
+    const char* line = source;
+    while( *line && *line != '[' )
+    {
+        const char* next = strchr(line, '\n');
+        if( !next )
+            return -1;
+        line = next + 1;
+    }
+    const char* close = strchr(line, ']');
+    if( !close || close[1] != '(' )
+        return -1;
+    const char* cursor = close + 2;
+    int count = 0;
+    while( *cursor && *cursor != ')' && *cursor != '\n' )
+    {
+        while( *cursor == ' ' || *cursor == ',' )
+            cursor++;
+        char word[32];
+        int length = 0;
+        while( *cursor && *cursor != ' ' && *cursor != ')' && *cursor != ',' && length < 31 )
+            word[length++] = *cursor++;
+        word[length] = '\0';
+        if( length == 0 )
+            break;
+        /* `type $name` — skip to past the name. */
+        while( *cursor && *cursor != ',' && *cursor != ')' && *cursor != '\n' )
+            cursor++;
+        if( count < capacity )
+            out[count] = RSCache_CS2_TypeOfLiteral(word);
+        count++;
+    }
+    return count < capacity ? count : capacity;
 }

@@ -1,4 +1,9 @@
+#include "telemetry/telemetry.h"
+#include "mem/torirs_mem.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_texture_decode.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/store_read.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/proctex/proctex_generator.h"
@@ -7,28 +12,14 @@
 
 #include "datatypes/dat2_proctexture.h"
 
-#include "asyncio.h"
-#include "cache/rscache_io.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <rscache.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-struct TextureLayer
-{
-    const uint8_t* palette_pixels;
-    int width;
-    int height;
-    const int* palette; /* RGB entries */
-    int palette_length;
-    /* Per-pixel coverage from the sprite's alpha plane (dat2 FLAG_ALPHA), used
-     * only by an alpha-blended texture. NULL when the sprite has none, which is
-     * every stock texture sprite. */
-    const uint8_t* pixel_alphas;
-    int blend_type; /* from dat2 sprite_types; 0 = replace */
-};
+#include "log/torirs_log.h"
 
 struct Task_Dat2TextureLoad
 {
@@ -36,9 +27,11 @@ struct Task_Dat2TextureLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int texture_id;
-    struct RSCache_Dat2Texture* def;
-    struct RSCache_Dat2SpritePack** packs;
-    int sprite_index;
+    /* The sprite-backed system's: its layers, decoded and laid over each other. */
+    struct SealedAnswer answer;
+    struct StoreRead read;
+    /** A program's sprites still loading. */
+    int pending;
     struct RSCache_Dat2ProcTexture* proc_def;
 
     /* Procedural dependency closure, walked one item per await. Both are worklists that grow
@@ -49,7 +42,6 @@ struct Task_Dat2TextureLoad
     int dep_texture_cursor;
     int dep_sprites[64];
     int dep_sprite_count;
-    int dep_sprite_cursor;
     /*
      * The id currently being awaited, per worklist.
      *
@@ -61,7 +53,6 @@ struct Task_Dat2TextureLoad
      * index that would trip a bounds check.
      */
     int dep_texture_id;
-    int dep_sprite_id;
 };
 
 /* Size procedural textures are baked at. The material's `small` flag selects 64 in the
@@ -96,12 +87,7 @@ proctex_program_put(
     {
         int want = texture_id + 64;
         struct RSCache_Dat2ProcTexture** grown =
-            realloc(bc->proctex_programs, (size_t)want * sizeof(*grown));
-        if( !grown )
-        {
-            RSCache_Dat2ProcTextureFree(program);
-            return;
-        }
+            ToriMem_Realloc(ToriMem_Assets(), bc->proctex_programs, (size_t)want * sizeof(*grown));
         memset(
             grown + bc->proctex_program_capacity,
             0,
@@ -137,12 +123,7 @@ proctex_sprite_put(
     {
         int want = bc->proctex_sprite_capacity ? bc->proctex_sprite_capacity * 2 : 32;
         struct Dat2ProcTexSprite* grown =
-            realloc(bc->proctex_sprites, (size_t)want * sizeof(*grown));
-        if( !grown )
-        {
-            free(argb);
-            return;
-        }
+            ToriMem_Realloc(ToriMem_Assets(), bc->proctex_sprites, (size_t)want * sizeof(*grown));
         bc->proctex_sprites = grown;
         bc->proctex_sprite_capacity = want;
     }
@@ -228,20 +209,20 @@ proctex_resolve_texture(
         return false;
     }
 
-    pixels = calloc((size_t)size * (size_t)size, sizeof(*pixels));
+    pixels = ToriMem_Calloc(ToriMem_Assets(), (size_t)size * (size_t)size, sizeof(*pixels));
     assert(pixels);
 
     gen = ProcTexGenerator_New(proctex_resolve_sprite, proctex_resolve_texture, bc);
     if( !gen )
     {
-        free(pixels);
+        ToriMem_Free(ToriMem_Assets(), pixels);
         return false;
     }
     if( !ProcTexGenerator_Render(gen, program, size, 1.0, pixels, &unsupported, NULL) ||
         unsupported > 0 )
     {
         ProcTexGenerator_Free(gen);
-        free(pixels);
+        ToriMem_Free(ToriMem_Assets(), pixels);
         proctex_sprite_put(bc, cache_key, NULL, 0, 0);
         return false;
     }
@@ -298,23 +279,21 @@ proctex_bake(
 
     if( !ProcTexGenerator_IsFullySupported(def, &first_unsupported) )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
-            fprintf(
-                stderr,
-                "proctex %d: skipped, operation %d (%s) has no evaluator yet\n",
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+            TORIRS_ERR("proctex %d: skipped, operation %d (%s) has no evaluator yet\n",
                 texture_id,
                 first_unsupported,
                 RSCache_ProcTexOpName(first_unsupported));
         return NULL;
     }
 
-    pixels = calloc((size_t)size * (size_t)size, sizeof(*pixels));
+    pixels = ToriMem_Calloc(ToriMem_Assets(), (size_t)size * (size_t)size, sizeof(*pixels));
     assert(pixels);
 
     gen = ProcTexGenerator_New(proctex_resolve_sprite, proctex_resolve_texture, bc);
     if( !gen )
     {
-        free(pixels);
+        ToriMem_Free(ToriMem_Assets(), pixels);
         return NULL;
     }
 
@@ -323,16 +302,16 @@ proctex_bake(
     if( !ProcTexGenerator_Render(gen, def, size, 0.8, pixels, &unsupported, &transparent) ||
         unsupported > 0 )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
-            fprintf(stderr, "proctex %d: render failed (unsupported=%d)\n",
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
+            TORIRS_ERR("proctex %d: render failed (unsupported=%d)\n",
                     texture_id, unsupported);
         ProcTexGenerator_Free(gen);
-        free(pixels);
+        ToriMem_Free(ToriMem_Assets(), pixels);
         return NULL;
     }
     ProcTexGenerator_Free(gen);
 
-    texture = calloc(1, sizeof(*texture));
+    texture = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*texture));
     assert(texture);
     texture->texels = pixels;
     texture->width = size;
@@ -357,223 +336,127 @@ proctex_bake(
     return texture;
 }
 
-static void
-task_dat2_texture_load_clear_packs(struct Task_Dat2TextureLoad* task)
+/* --- one sprite, fetched as a sibling --------------------------------------
+ *
+ * A procedural program's sprites are known in full before the first read, so
+ * each is one sub-task rather than a loop that waits in the middle of itself.
+ * That is what keeps the cursors out of the task struct, and the reads still
+ * leave in one batch because every sibling queues in the same pass.
+ */
+
+struct Task_Dat2TextureSpriteLoad
 {
-    int i;
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Dat2BuildCache* bc;
+    int sprite_id;
+    struct StoreRead read;
+};
 
-    assert(task);
-
-    if( task->packs && task->def )
-    {
-        for( i = 0; i < task->def->sprite_ids_count; i++ )
-        {
-            if( task->packs[i] )
-                RSCache_Dat2SpritePackFree(task->packs[i]);
-        }
-    }
-    free(task->packs);
-    task->packs = NULL;
-    task->def = NULL;
-    task->sprite_index = 0;
-}
-
-
-/** Replace a texel's alpha with the sprite's per-pixel coverage.
- *  The palette supplies colour only: indices are shared between pixels, so two
- *  pixels of the same colour would otherwise be forced to the same coverage. */
-static inline int
-texture_apply_pixel_alpha(int texel, const uint8_t* pixel_alphas, int index)
-{
-    if( !pixel_alphas )
-        return texel;
-    return (int)(((uint32_t)pixel_alphas[index] << 24) | ((uint32_t)texel & 0x00FFFFFFu));
-}
-
-static struct ToriRS_Texture*
-texture_bake(
-    const struct TextureLayer* layers,
-    int layer_count,
-    int dest_size,
-    int animation_direction,
-    int animation_speed,
-    int average_hsl)
-{
-    struct ToriRS_Texture* texture;
-    int* pixels;
-    bool opaque;
-    int i;
-
-    assert(layers);
-    assert(layer_count > 0);
-    assert(dest_size == 64 || dest_size == 128);
-
-    pixels = calloc((size_t)dest_size * (size_t)dest_size, sizeof(*pixels));
-    assert(pixels);
-
-    opaque = true;
-
-    for( i = 0; i < layer_count; i++ )
-    {
-        const struct TextureLayer* layer = &layers[i];
-        int* adjusted_palette;
-        int pi;
-        int pixel_index;
-
-        assert(layer->palette_pixels);
-        assert(layer->palette);
-        assert(layer->palette_length > 0);
-        assert(layer->width > 0 && layer->height > 0);
-
-        adjusted_palette = malloc((size_t)layer->palette_length * sizeof(*adjusted_palette));
-        assert(adjusted_palette);
-
-        for( pi = 0; pi < layer->palette_length; pi++ )
-        {
-            int alpha = 0xff;
-            if( (layer->palette[pi] & 0xf8f8ff) == 0 )
-                alpha = 0;
-            adjusted_palette[pi] = (alpha << 24) | ToriRS_TextureGammaBlend(layer->palette[pi], 0.8);
-        }
-
-        for( pixel_index = 0; pixel_index < layer->width * layer->height; pixel_index++ )
-        {
-            int palette_index = layer->palette_pixels[pixel_index];
-            assert(palette_index >= 0 && palette_index < layer->palette_length);
-            if( (adjusted_palette[palette_index] & 0xf8f8ff) == 0 )
-                opaque = false;
-        }
-
-        if( getenv("TORIRS_TEX_DEBUG") )
-            fprintf(
-                stderr,
-                "tex_bake: layer=%d blend=%d w=%d h=%d palette_len=%d dest=%d\n",
-                i,
-                layer->blend_type,
-                layer->width,
-                layer->height,
-                layer->palette_length,
-                dest_size);
-
-        /* Only blend_type 0 (replace) is implemented, matching legacy decode. */
-        if( layer->blend_type == 0 )
-        {
-            if( dest_size == layer->width )
-            {
-                for( pixel_index = 0; pixel_index < layer->width * layer->height; pixel_index++ )
-                {
-                    int palette_index = layer->palette_pixels[pixel_index];
-                    pixels[pixel_index] = adjusted_palette[palette_index];
-                }
-            }
-            else if( layer->width == 64 && dest_size == 128 )
-            {
-                int x;
-                int y;
-                pixel_index = 0;
-                for( x = 0; x < dest_size; x++ )
-                {
-                    for( y = 0; y < dest_size; y++ )
-                    {
-                        int src_index = ((x >> 1) << 6) + (y >> 1);
-                        int palette_index = layer->palette_pixels[src_index];
-                        pixels[pixel_index++] = adjusted_palette[palette_index];
-                    }
-                }
-            }
-            else if( layer->width == 128 && dest_size == 64 )
-            {
-                int x;
-                int y;
-                pixel_index = 0;
-                for( x = 0; x < dest_size; x++ )
-                {
-                    for( y = 0; y < dest_size; y++ )
-                    {
-                        int src_index = (y << 1) + ((x << 1) << 7);
-                        int palette_index = layer->palette_pixels[src_index];
-                        pixels[pixel_index++] = adjusted_palette[palette_index];
-                    }
-                }
-            }
-        }
-
-        free(adjusted_palette);
-    }
-
-    texture = calloc(1, sizeof(*texture));
-    assert(texture);
-
-    texture->texels = pixels;
-    texture->width = dest_size;
-    texture->height = dest_size;
-    texture->opaque = opaque;
-    texture->animation_direction = animation_direction;
-    texture->animation_speed = animation_speed;
-    texture->average_hsl = average_hsl;
-    if( texture->average_hsl == 0 )
-        texture->average_hsl = ToriRS_TextureAverageHsl(pixels, dest_size, dest_size);
-
-    return texture;
-}
-
-static struct ToriRS_Texture*
-texture_from_sprite_packs(
-    struct RSCache_Dat2SpritePack* const* packs,
-    const struct RSCache_Dat2Texture* def,
-    int dest_size)
-{
-    struct TextureLayer* layers;
-    struct ToriRS_Texture* texture;
-    int i;
-
-    assert(packs);
-    assert(def);
-    assert(def->sprite_ids_count > 0);
-    assert(dest_size == 64 || dest_size == 128);
-
-    layers = calloc((size_t)def->sprite_ids_count, sizeof(*layers));
-    assert(layers);
-
-    for( i = 0; i < def->sprite_ids_count; i++ )
-    {
-        struct RSCache_Dat2SpritePack* pack = packs[i];
-        struct RSCache_Dat2Sprite* sprite;
-
-        assert(pack);
-        assert(pack->count > 0);
-        sprite = &pack->sprites[0];
-
-        layers[i].palette_pixels = sprite->palette_pixels;
-        layers[i].width = sprite->width;
-        layers[i].height = sprite->height;
-        layers[i].palette = pack->palette;
-        layers[i].palette_length = pack->palette_length;
-        layers[i].pixel_alphas = sprite->pixel_alphas;
-        layers[i].blend_type = 0;
-        if( i > 0 && def->sprite_types )
-            layers[i].blend_type = def->sprite_types[i - 1];
-    }
-
-    texture = texture_bake(
-        layers,
-        def->sprite_ids_count,
-        dest_size,
-        def->animation_direction,
-        def->animation_speed,
-        def->average_hsl);
-    free(layers);
-    return texture;
-}
-
-static int
-Task_Dat2TextureLoad_Run(
+static enum ToriRS_TaskStep
+Task_Dat2TextureSpriteLoad_Step(
     struct ToriRS_Task* task_base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
+{
+    struct Task_Dat2TextureSpriteLoad* task = (struct Task_Dat2TextureSpriteLoad*)task_base;
+    struct RSCache_Dat2DiskArchive const* archive;
+    struct RSCache_Dat2SpritePack* pack = NULL;
+
+    PT_BEGIN(&task->pt);
+
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_SPRITES, task->sprite_id));
+    archive = StoreRead_Dat2(&task->read);
+    if( archive )
+        pack = RSCache_Dat2SpritePackNewDecodeProfile(
+            CacheProvider_Profile(&task->bc->base),
+            (const unsigned char*)archive->data,
+            archive->data_size,
+            RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    StoreRead_End(&task->read);
+
+    if( pack && pack->count > 0 )
+    {
+        struct RSCache_Dat2Sprite* sprite = &pack->sprites[0];
+        int count = sprite->width * sprite->height;
+        int32_t* argb =
+            ToriMem_Alloc(ToriMem_Assets(), (size_t)(count > 0 ? count : 1) * sizeof(*argb));
+
+        assert(argb);
+        for( int i = 0; i < count; i++ )
+            argb[i] = pack->palette[sprite->palette_pixels[i]];
+        proctex_sprite_put(task->bc, task->sprite_id, argb, sprite->width, sprite->height);
+    }
+    else
+        /* Record the miss so the resolver fails fast instead of re-searching. */
+        proctex_sprite_put(task->bc, task->sprite_id, NULL, 0, 0);
+    if( pack )
+        RSCache_Dat2SpritePackFree(pack);
+
+    PT_END(&task->pt);
+}
+
+static void
+Task_Dat2TextureSpriteLoad_Free(struct ToriRS_Task* task_base)
+{
+    ToriMem_Free(ToriMem_Assets(), task_base);
+}
+
+static struct ToriRS_TaskVTable Task_Dat2TextureSpriteLoad_VTable = {
+    .step = Task_Dat2TextureSpriteLoad_Step,
+    .free = Task_Dat2TextureSpriteLoad_Free,
+};
+
+static struct ToriRS_Task*
+create_sprite_load(
+    struct Dat2BuildCache* bc,
+    int sprite_id)
+{
+    struct Task_Dat2TextureSpriteLoad* task;
+
+    assert(bc);
+    if( sprite_id < 0 )
+        return NULL;
+    /* Already resident in the procedural store: nothing to do, and NULL is
+     * what Task_Spawn takes for that. */
+    if( proctex_sprite_get(bc, sprite_id) )
+        return NULL;
+
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_Dat2TextureSpriteLoad_VTable;
+    strcpy(task->task.name, "Dat2TextureSpriteLoad");
+    task->bc = bc;
+    task->sprite_id = sprite_id;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
+static void
+texture_add(
+    struct Task_Dat2TextureLoad const* task,
+    struct TaskParcel const* part)
+{
+    struct RSCache_Dat2Texture const* const def = dat2_buildcache_texture_get(task->bc, task->texture_id);
+    struct ToriRS_Texture* texture;
+
+    assert(def);
+    texture = TaskTextureDecode_Open(part, def);
+    if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
+        TORIRS_LOG("tex_bake: id=%d layers=%d size=%d opaque=%d hsl=%d\n", task->texture_id, def->sprite_ids_count,
+            texture->width, texture->opaque, texture->average_hsl);
+    CacheProvider_TextureAdd(&task->bc->base, task->texture_id, texture);
+}
+
+static enum ToriRS_TaskStep
+Task_Dat2TextureLoad_Step(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_Pass* pass)
 {
     struct Task_Dat2TextureLoad* task = (struct Task_Dat2TextureLoad*)task_base;
     struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct ToriRS_Texture* torirs_texture = NULL;
+    struct RSCache_Dat2Texture const* def;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
 
@@ -586,18 +469,17 @@ Task_Dat2TextureLoad_Run(
     {
         if( RSCache_Dat2UsesProcTextures(CacheProvider_Profile(&task->bc->base), true) )
         {
-            RSCache_IO_Dat2MaterialTableLoad(io, 0);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2MaterialTableDecode(io, 0);
-            if( archive )
+            TASK_AWAIT_STORE(task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MATERIALS, 0));
+            archive = StoreRead_Dat2(&task->read);
+            /* Another texture's load may have made it meanwhile. */
+            if( archive && !task->bc->materials )
             {
-                task->bc->materials = RSCache_Dat2MaterialTableNewDecode(
+                task->bc->materials = RSCache_Dat2MaterialTableNewDecodeProfile(
+                    CacheProvider_Profile(&task->bc->base),
                     archive->data,
-                    archive->data_size,
-                    RSCache_Dat2ProcTextureFlags(CacheProvider_Profile(&task->bc->base)));
-                RSCache_Dat2DiskArchiveFree(archive);
-                archive = NULL;
+                    archive->data_size);
             }
+            StoreRead_End(&task->read);
             task->bc->proctex_mode =
                 task->bc->materials ? DAT2_PROCTEX_PROCEDURAL : DAT2_PROCTEX_SPRITE;
         }
@@ -606,9 +488,7 @@ Task_Dat2TextureLoad_Run(
             task->bc->proctex_mode = DAT2_PROCTEX_SPRITE;
         }
 
-        fprintf(
-            stderr,
-            "textures: %s system%s\n",
+        TORIRS_LOG("textures: %s system%s\n",
             task->bc->proctex_mode == DAT2_PROCTEX_PROCEDURAL ? "procedural (RS2 materials)"
                                                               : "sprite-backed",
             task->bc->materials ? "" : " (no materials table)");
@@ -620,26 +500,20 @@ Task_Dat2TextureLoad_Run(
 
         /* RS2 gives every texture id its own archive, so there is no shared group to memoise
          * — one load per id. */
-        RSCache_IO_Dat2ProcTextureLoad(io, 0, task->texture_id);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2ProcTextureDecode(io, 0);
-        if( !archive )
-        {
-            fprintf(stderr, "Failed to load proc texture %d\n", task->texture_id);
-            PT_EXIT(&task->pt);
-        }
-
-        task->proc_def = RSCache_Dat2ProcTextureNewDecode(
-            archive->data,
-            archive->data_size,
-            task->texture_id,
-            RSCache_Dat2ProcTextureFlags(CacheProvider_Profile(&task->bc->base)));
-        RSCache_Dat2DiskArchiveFree(archive);
-        archive = NULL;
+        TASK_AWAIT_STORE(
+            task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->texture_id));
+        archive = StoreRead_Dat2(&task->read);
+        if( archive )
+            task->proc_def = RSCache_Dat2ProcTextureNewDecodeProfile(
+                CacheProvider_Profile(&task->bc->base),
+                archive->data,
+                archive->data_size,
+                task->texture_id);
+        StoreRead_End(&task->read);
 
         if( !task->proc_def )
         {
-            fprintf(stderr, "Failed to decode proc texture %d\n", task->texture_id);
+            TORIRS_ERR("Failed to decode proc texture %d\n", task->texture_id);
             PT_EXIT(&task->pt);
         }
         proctex_program_put(task->bc, task->texture_id, task->proc_def);
@@ -667,18 +541,20 @@ Task_Dat2TextureLoad_Run(
             task->dep_texture_id = task->dep_textures[task->dep_texture_cursor];
             if( !proctex_program_get(task->bc, task->dep_texture_id) )
             {
-                RSCache_IO_Dat2ProcTextureLoad(io, 0, task->dep_texture_id);
-                PT_YIELD(&task->pt);
-                archive = RSCache_IO_Dat2ProcTextureDecode(io, 0);
-                if( !archive )
-                    continue;
-                dep = RSCache_Dat2ProcTextureNewDecode(
-                    archive->data,
-                    archive->data_size,
-                    task->dep_texture_id,
-                    RSCache_Dat2ProcTextureFlags(CacheProvider_Profile(&task->bc->base)));
-                RSCache_Dat2DiskArchiveFree(archive);
-                archive = NULL;
+                TASK_AWAIT_STORE(
+                    task,
+                    &task->bc->base,
+                    &task->read,
+                    TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, task->dep_texture_id));
+                archive = StoreRead_Dat2(&task->read);
+                dep = NULL;
+                if( archive )
+                    dep = RSCache_Dat2ProcTextureNewDecodeProfile(
+                        CacheProvider_Profile(&task->bc->base),
+                        archive->data,
+                        archive->data_size,
+                        task->dep_texture_id);
+                StoreRead_End(&task->read);
                 if( !dep )
                     continue;
                 proctex_program_put(task->bc, task->dep_texture_id, dep);
@@ -703,56 +579,16 @@ Task_Dat2TextureLoad_Run(
                     dep->sprite_dependencies[i]);
         }
 
-        /* Sprite dependencies: decode each pack once and flatten to ARGB for the generator. */
-        for( task->dep_sprite_cursor = 0;
-             task->dep_sprite_cursor < task->dep_sprite_count;
-             task->dep_sprite_cursor++ )
-        {
-            struct RSCache_Dat2SpritePack* pack;
-
-            task->dep_sprite_id = task->dep_sprites[task->dep_sprite_cursor];
-            if( proctex_sprite_get(task->bc, task->dep_sprite_id) )
-                continue;
-
-            RSCache_IO_Dat2SpriteLoad(io, 0, task->dep_sprite_id);
-            PT_YIELD(&task->pt);
-            archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-            if( !archive )
-            {
-                /* Record the miss so the resolver fails fast instead of re-searching. */
-                proctex_sprite_put(task->bc, task->dep_sprite_id, NULL, 0, 0);
-                continue;
-            }
-
-            pack = RSCache_Dat2SpritePackNewDecode(
-                (const unsigned char*)archive->data,
-                archive->data_size,
-                RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
-            RSCache_Dat2DiskArchiveFree(archive);
-            archive = NULL;
-
-            if( pack && pack->count > 0 )
-            {
-                struct RSCache_Dat2Sprite* sprite = &pack->sprites[0];
-                int count = sprite->width * sprite->height;
-                int32_t* argb = malloc((size_t)(count > 0 ? count : 1) * sizeof(*argb));
-                assert(argb);
-                for( int i = 0; i < count; i++ )
-                    argb[i] = pack->palette[sprite->palette_pixels[i]];
-                proctex_sprite_put(
-                    task->bc,
-                    task->dep_sprite_id,
-                    argb,
-                    sprite->width,
-                    sprite->height);
-            }
-            else
-            {
-                proctex_sprite_put(task->bc, task->dep_sprite_id, NULL, 0, 0);
-            }
-            if( pack )
-                RSCache_Dat2SpritePackFree(pack);
-        }
+        /* Every dependency, fetched together. The closure above is a real
+         * chain -- a program names programs, and each has to be decoded
+         * before it can name the next -- but the SPRITES it reaches are a set
+         * the moment that walk ends. */
+        for( int i = 0; i < task->dep_sprite_count; i++ )
+            Task_Spawn(
+                &task->task,
+                create_sprite_load(task->bc, task->dep_sprites[i]),
+                &task->pending);
+        TASK_AWAIT_TASKS(task, task->pending);
 
         proc_texture = proctex_bake(
             proctex_program_get(task->bc, task->texture_id),
@@ -772,82 +608,39 @@ Task_Dat2TextureLoad_Run(
      * load entirely instead of re-decompressing it per texture. */
     if( !dat2_buildcache_texture_get(task->bc, task->texture_id) )
     {
-        RSCache_IO_Dat2TextureGroupLoad(io, 0);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2TextureGroupDecode(io, 0);
-        if( !archive )
-        {
-            fprintf(
-                stderr, "Failed to decode dat2 texture group for texture %d\n", task->texture_id);
-            PT_EXIT(&task->pt);
-        }
-
-        dat2_buildcache_textures_init_from_archive(task->bc, archive, NULL, 0);
-        RSCache_Dat2DiskArchiveFree(archive);
+        TASK_AWAIT_STORE(task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_TEXTURES, 0));
+        archive = StoreRead_Dat2(&task->read);
+        if( archive )
+            dat2_buildcache_textures_init_from_archive(task->bc, archive, NULL, 0);
+        StoreRead_End(&task->read);
     }
 
-    task->def = dat2_buildcache_texture_get(task->bc, task->texture_id);
-    if( !task->def )
+    def = dat2_buildcache_texture_get(task->bc, task->texture_id);
+    if( !def )
     {
-        fprintf(stderr, "Failed to load dat2 texture %d\n", task->texture_id);
+        TORIRS_ERR("Failed to load dat2 texture %d\n", task->texture_id);
         PT_EXIT(&task->pt);
     }
 
-    if( task->def->sprite_ids_count <= 0 )
+    if( def->sprite_ids_count <= 0 || def->sprite_ids_count > TASK_TEXTURE_LAYERS_MAX )
     {
-        fprintf(stderr, "Dat2 texture %d has no sprite layers\n", task->texture_id);
+        TORIRS_LOG("Dat2 texture %d has %d sprite layers\n", task->texture_id, def->sprite_ids_count);
         PT_EXIT(&task->pt);
     }
 
-    task->packs = calloc((size_t)task->def->sprite_ids_count, sizeof(*task->packs));
-    assert(task->packs);
-    task->sprite_index = 0;
-
-    for( ; task->sprite_index < task->def->sprite_ids_count; task->sprite_index++ )
-    {
-        RSCache_IO_Dat2SpriteLoad(io, 0, task->def->sprite_ids[task->sprite_index]);
-        PT_YIELD(&task->pt);
-
-        archive = RSCache_IO_Dat2SpriteDecode(io, 0);
-        if( !archive )
-        {
-            fprintf(
-                stderr,
-                "Failed to decode sprite %d for texture %d\n",
-                task->def->sprite_ids[task->sprite_index],
-                task->texture_id);
-            task_dat2_texture_load_clear_packs(task);
-            PT_EXIT(&task->pt);
-        }
-
-        task->packs[task->sprite_index] = RSCache_Dat2SpritePackNewDecode(
-            (const unsigned char*)archive->data,
-            archive->data_size,
-            RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
-        RSCache_Dat2DiskArchiveFree(archive);
-        if( !task->packs[task->sprite_index] || task->packs[task->sprite_index]->count <= 0 )
-        {
-            fprintf(
-                stderr,
-                "Failed to decode sprite pack %d for texture %d\n",
-                task->def->sprite_ids[task->sprite_index],
-                task->texture_id);
-            task_dat2_texture_load_clear_packs(task);
-            PT_EXIT(&task->pt);
-        }
-    }
-
-    torirs_texture = texture_from_sprite_packs(task->packs, task->def, 128);
-    task_dat2_texture_load_clear_packs(task);
-
-    if( !torirs_texture )
-    {
-        fprintf(stderr, "Failed to bake dat2 texture %d\n", task->texture_id);
-        PT_EXIT(&task->pt);
-    }
-
-    CacheProvider_TextureAdd(&task->bc->base, task->texture_id, torirs_texture);
+    /* 128, or 64 under [memory] lowmem=1 (the reference's low-memory mode; a
+     * 128 sprite is sampled down). */
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(task->bc->base.task_workers, TASK_KIND_TEXTURE_DECODE, (uint64_t)task->texture_id + 1u,
+            TaskTextureDecode_In(
+                CacheProvider_Profile(&task->bc->base), def, task->bc->base.texture_size_max == 64 ? 64 : 128),
+            &task->answer));
+    part = task->answer.part;
+    if( part && !CacheProvider_TextureHas(&task->bc->base, task->texture_id) )
+        texture_add(task, part);
+    TaskParcel_Free(part);
+    if( !part )
+        TORIRS_ERR("Failed to bake dat2 texture %d\n", task->texture_id);
 
     PT_END(&task->pt);
 }
@@ -856,12 +649,12 @@ static void
 Task_Dat2TextureLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2TextureLoad* task = (struct Task_Dat2TextureLoad*)task_base;
-    task_dat2_texture_load_clear_packs(task);
-    free(task);
+    StoreRead_End(&task->read);
+    ToriMem_Free(ToriMem_Assets(), task);
 }
 
 static struct ToriRS_TaskVTable Task_Dat2TextureLoad_VTable = {
-    .run = Task_Dat2TextureLoad_Run,
+    .step = Task_Dat2TextureLoad_Step,
     .free = Task_Dat2TextureLoad_Free,
 };
 
@@ -879,7 +672,7 @@ CreateTask_Dat2TextureLoad(
     if( CacheProvider_TextureHas(provider, texture_id) )
         return NULL;
 
-    task = calloc(1, sizeof(*task));
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2TextureLoad_VTable;
     strcpy(task->task.name, "Dat2TextureLoad");

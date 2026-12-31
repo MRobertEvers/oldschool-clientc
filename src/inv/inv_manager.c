@@ -1,4 +1,5 @@
 #include "inv_manager.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -19,7 +20,7 @@ static void
 inv_container_free_slots(struct InvContainer* c)
 {
     assert(c);
-    free(c->slots);
+    ToriMem_Free(ToriMem_Session(), c->slots);
     c->slots = NULL;
     c->slot_count = 0;
 }
@@ -30,10 +31,62 @@ inv_container_alloc_slots(struct InvContainer* c, int slot_count)
     assert(c);
     assert(slot_count > 0);
 
-    struct InvSlot* slots = calloc((size_t)slot_count, sizeof(struct InvSlot));
+    struct InvSlot* slots = ToriMem_Calloc(ToriMem_Session(), (size_t)slot_count, sizeof(struct InvSlot));
     assert(slots);
 
     for( int i = 0; i < slot_count; i++ )
+        inv_slot_clear(&slots[i]);
+
+    c->slots = slots;
+    c->slot_count = slot_count;
+    return true;
+}
+
+/*
+ * Widen a container in place, keeping what is already in it.
+ *
+ * A container's slot count is not something the first packet about it gets to
+ * decide for the rest of the session, and treating it that way is what made a
+ * backpack stop accepting items part-way down.
+ *
+ * UPDATE_INV_FULL's "capacity" is written by the server as the *used prefix* —
+ * slots up to and including the last occupied one (torirs_server_container.c's
+ * `used_prefix`, an explicit "the empty tail costs nothing to omit"). The
+ * client used it as the container's size, so a login that restored 17 items
+ * built a 17-slot backpack: every later UPDATE_INV_PARTIAL naming slot 17 or
+ * beyond was dropped by the `slot >= slot_count` bound below, and
+ * `emit_rs_inv_slots` drew those cells as empty because the host lookup missed.
+ * The server counted 28 slots and 3 free; the player saw eleven empty cells and
+ * `::give` answering "did not fit". Nothing was wrong with the server's
+ * placement — `ToriRSServer_ContainerAdd` fills the first free slot and always did.
+ * The cells the player was aiming at existed only on the server.
+ *
+ * The bank has the same shape and the worse consequence: it is transmitted
+ * whole rather than per slot, so ApplyFull's clamp silently discarded every
+ * slot past the prefix the bank happened to have when it first opened.
+ *
+ * So: the wire may name any slot, and naming one past the end grows the
+ * container rather than being dropped. Growth only — a later, shorter FULL
+ * still clears its tail (that is the server saying those slots are empty, not
+ * that they are gone).
+ */
+static bool
+inv_container_ensure_slots(struct InvContainer* c, int slot_count)
+{
+    struct InvSlot* slots;
+    int const old_count = c ? c->slot_count : 0;
+
+    assert(c);
+    if( slot_count <= old_count )
+        return true;
+    if( slot_count > INV_MANAGER_MAX_SLOTS )
+        return false;
+    if( !c->slots )
+        return inv_container_alloc_slots(c, slot_count);
+
+    slots = ToriMem_Realloc(ToriMem_Session(), c->slots, (size_t)slot_count * sizeof(struct InvSlot));
+    assert(slots);
+    for( int i = old_count; i < slot_count; i++ )
         inv_slot_clear(&slots[i]);
 
     c->slots = slots;
@@ -70,11 +123,23 @@ inv_manager_get_or_create_container(
     for( int i = 0; i < mgr->container_count; i++ )
     {
         if( mgr->containers[i].inv_id == inv_id )
+        {
+            /* A later, larger claim about the same container widens it. */
+            if( slot_count > 0 )
+                (void)inv_container_ensure_slots(&mgr->containers[i], slot_count);
             return &mgr->containers[i];
+        }
     }
 
-    if( mgr->container_count >= INV_MANAGER_STORE_MAX )
-        return NULL;
+    if( mgr->container_count == mgr->container_capacity )
+    {
+        int const capacity = mgr->container_capacity ? mgr->container_capacity * 2 : 16;
+
+        mgr->containers = ToriMem_Realloc(
+            ToriMem_Session(), mgr->containers, (size_t)capacity * sizeof(*mgr->containers));
+        assert(mgr->containers);
+        mgr->container_capacity = capacity;
+    }
 
     if( slot_count <= 0 )
         slot_count = INV_MANAGER_DEFAULT_BACKPACK_SLOTS;
@@ -87,6 +152,13 @@ inv_manager_get_or_create_container(
 
     mgr->container_count++;
     return c;
+}
+
+bool
+InvManager_SlotWantsIcon(struct InvSlot const* slot)
+{
+    assert(slot);
+    return slot->obj_id > INV_MANAGER_EMPTY_OBJ_ID && slot->scene_id == INV_MANAGER_NO_SCENE_ID;
 }
 
 void
@@ -104,6 +176,7 @@ InvManager_Free(struct InvManager* mgr)
     assert(mgr);
     for( int i = 0; i < mgr->container_count; i++ )
         inv_container_free_slots(&mgr->containers[i]);
+    ToriMem_Free(ToriMem_Session(), mgr->containers);
     memset(mgr, 0, sizeof(*mgr));
     mgr->selection.source_id = INV_MANAGER_SOURCE_INVALID;
     mgr->selection.slot = INV_MANAGER_NO_SELECTION;
@@ -157,6 +230,21 @@ InvManager_ResolveSource(
     return idx;
 }
 
+struct InvContainer*
+InvManager_ServerContainer(
+    struct InvManager* mgr,
+    int container_id,
+    int slot_count)
+{
+    struct InvContainer* container;
+
+    assert(mgr);
+    assert(container_id >= 0);
+    container = inv_manager_get_or_create_container(mgr, container_id, slot_count);
+    assert(container);
+    return container;
+}
+
 int
 InvManager_EnsureContainer(
     struct InvManager* mgr,
@@ -171,7 +259,19 @@ InvManager_EnsureContainer(
     for( int i = 0; i < mgr->source_count; i++ )
     {
         if( mgr->sources[i].used && mgr->sources[i].container_id == container_id )
+        {
+            /* Already known, but perhaps as fewer slots than this caller has
+             * just been told about — the first UPDATE_INV_FULL for a container
+             * carries only its used prefix. See inv_container_ensure_slots. */
+            struct InvContainer* c = InvManager_GetContainer(mgr, container_id);
+            if( c && slot_count > 0 )
+            {
+                (void)inv_container_ensure_slots(c, slot_count);
+                if( c->slot_count > mgr->sources[i].slot_count )
+                    mgr->sources[i].slot_count = c->slot_count;
+            }
             return i;
+        }
     }
 
     if( mgr->source_count >= INV_MANAGER_SOURCE_MAX )
@@ -304,7 +404,16 @@ InvManager_SetSlot(
     assert(container);
     assert(container->slots);
     if( slot >= container->slot_count )
-        return false;
+    {
+        /* Emptying a slot the container does not have yet is already true, and
+         * refusing to allocate for it keeps a stray slot index from sizing the
+         * container. An item, though, has to land: see
+         * inv_container_ensure_slots for the backpack this used to swallow. */
+        if( data->obj_id <= INV_MANAGER_EMPTY_OBJ_ID )
+            return true;
+        if( !inv_container_ensure_slots(container, slot + 1) )
+            return false;
+    }
 
     int obj_id = data->obj_id;
     int obj_count = data->obj_count;
@@ -358,7 +467,10 @@ InvManager_ApplyFull(
 
     if( count < 0 )
         count = 0;
-    if( count > container->slot_count )
+    /* Widen rather than truncate: a FULL that names more slots than the
+     * container was created with is the server correcting an earlier, shorter
+     * claim about its size (inv_container_ensure_slots). */
+    if( count > container->slot_count && !inv_container_ensure_slots(container, count) )
         count = container->slot_count;
 
     for( int i = 0; i < count; i++ )
@@ -373,11 +485,11 @@ InvManager_ApplyFull(
              *
              * Emptiness is the obj id's to say — the branch above already tests
              * it, and the encoder writes the pair independently for exactly
-             * this reason (mock230_encode.c: "`obj_id >= 0` is the occupancy
+             * this reason (torirs_server_encode.c: "`obj_id >= 0` is the occupancy
              * test, not `count > 0`"). Two things on the wire legitimately
              * carry an obj with a count of zero: a bank placeholder, and an
              * out-of-stock shop line, which a shop keeps in place at zero
-             * rather than deleting (mock230_container_clear_slot).
+             * rather than deleting (ToriRSServer_ContainerClearSlot).
              *
              * The floor made both of them lie, and it lied differently
              * depending on the obj: a stackable at zero stock drew a yellow
@@ -448,10 +560,16 @@ InvManager_ApplyPartial(
     for( int i = 0; i < count; i++ )
     {
         int const slot = slots[i];
-        if( slot < 0 || slot >= container->slot_count )
+        if( slot < 0 )
             continue;
         int const oid = obj_ids ? obj_ids[i] : INV_MANAGER_EMPTY_OBJ_ID;
         int const oc = obj_counts ? obj_counts[i] : 0;
+        /* Past the end: an item widens the container, an empty slot is already
+         * what it says (inv_container_ensure_slots). */
+        if( slot >= container->slot_count &&
+            (oid <= INV_MANAGER_EMPTY_OBJ_ID ||
+             !inv_container_ensure_slots(container, slot + 1)) )
+            continue;
         if( oid > INV_MANAGER_EMPTY_OBJ_ID )
         {
             /* Count zero is kept — see ApplyFull for the two things on the wire
@@ -633,4 +751,144 @@ InvManager_SelectionMatches(
 {
     assert(mgr);
     return mgr->selection.source_id == source_id && mgr->selection.slot == slot;
+}
+
+/* --- session checkpoint (replay/replay_checkpoint.h) --------------------- */
+
+#include "replay/replay_checkpoint_util.h"
+
+static void
+inv_checkpoint_copy(
+    struct InvManager* dst,
+    struct InvManager const* src)
+{
+    dst->containers = NULL;
+    dst->container_capacity = src->container_count;
+    if( src->container_count > 0 )
+    {
+        dst->containers = ToriMem_Alloc(
+            ToriMem_Session(), (size_t)src->container_count * sizeof(*dst->containers));
+        assert(dst->containers);
+    }
+    for( int i = 0; i < src->container_count; i++ )
+    {
+        dst->containers[i] = src->containers[i];
+        dst->containers[i].slots =
+            Ckpt_Dup(ToriMem_Session(), src->containers[i].slots,
+                     (size_t)src->containers[i].slot_count * sizeof(struct InvSlot));
+    }
+    dst->container_count = src->container_count;
+    memcpy(dst->sources, src->sources, sizeof(dst->sources));
+    dst->source_count = src->source_count;
+    dst->selection = src->selection;
+}
+
+static void
+inv_checkpoint_free_slots(struct InvManager* mgr)
+{
+    for( int i = 0; i < mgr->container_count; i++ )
+        ToriMem_Free(ToriMem_Session(), mgr->containers[i].slots);
+    ToriMem_Free(ToriMem_Session(), mgr->containers);
+    mgr->containers = NULL;
+    mgr->container_count = 0;
+    mgr->container_capacity = 0;
+}
+
+struct InvManager*
+InvManager_CheckpointTake(struct InvManager const* mgr)
+{
+    struct InvManager* cp;
+
+    assert(mgr);
+    cp = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*cp));
+    assert(cp);
+    inv_checkpoint_copy(cp, mgr);
+    return cp;
+}
+
+void
+InvManager_CheckpointRestore(
+    struct InvManager* mgr,
+    struct InvManager const* cp)
+{
+    assert(mgr);
+    assert(cp);
+    inv_checkpoint_free_slots(mgr);
+    /* The icons the slots name (scene_id / atlas_index) are kept: the UI scene
+     * bridge never evicts an obj icon, so a restored slot's icon is still the
+     * one the reconcile pass rasterised for it. */
+    inv_checkpoint_copy(mgr, cp);
+}
+
+void
+InvManager_CheckpointFree(struct InvManager* cp)
+{
+    if( !cp )
+        return;
+    inv_checkpoint_free_slots(cp);
+    ToriMem_Free(ToriMem_Session(), cp);
+}
+
+size_t
+InvManager_CheckpointBytes(struct InvManager const* cp)
+{
+    size_t bytes;
+
+    assert(cp);
+    bytes = sizeof(*cp);
+    for( int i = 0; i < cp->container_count; i++ )
+        bytes += sizeof(struct InvContainer) +
+                 (size_t)cp->containers[i].slot_count * sizeof(struct InvSlot);
+    return bytes;
+}
+
+int
+InvManager_CheckpointEqual(
+    struct InvManager const* a,
+    struct InvManager const* b,
+    char* why,
+    int why_cap)
+{
+    assert(a);
+    assert(b);
+    CKPT_EQ_INT(a, b, container_count, why, why_cap);
+    for( int i = 0; i < a->container_count; i++ )
+    {
+        struct InvContainer const* ca = &a->containers[i];
+        struct InvContainer const* cb = &b->containers[i];
+
+        if( ca->inv_id != cb->inv_id || ca->slot_count != cb->slot_count )
+        {
+            Ckpt_Why(why, why_cap, "container[%d] inv %d (%d slots) != inv %d (%d slots)", i,
+                     ca->inv_id, ca->slot_count, cb->inv_id, cb->slot_count);
+            return 0;
+        }
+        for( int s = 0; s < ca->slot_count; s++ )
+        {
+            /* What the server made true; the icon is the client's drawing of it. */
+            if( ca->slots[s].obj_id != cb->slots[s].obj_id ||
+                ca->slots[s].obj_count != cb->slots[s].obj_count )
+            {
+                Ckpt_Why(why, why_cap, "inv %d slot %d: obj %d x%d != obj %d x%d", ca->inv_id, s,
+                         ca->slots[s].obj_id, ca->slots[s].obj_count, cb->slots[s].obj_id,
+                         cb->slots[s].obj_count);
+                return 0;
+            }
+        }
+    }
+    CKPT_EQ_INT(a, b, source_count, why, why_cap);
+    for( int i = 0; i < INV_MANAGER_SOURCE_MAX; i++ )
+    {
+        if( strcmp(a->sources[i].name, b->sources[i].name) != 0 ||
+            a->sources[i].container_id != b->sources[i].container_id ||
+            a->sources[i].slot_count != b->sources[i].slot_count ||
+            a->sources[i].used != b->sources[i].used )
+        {
+            Ckpt_Why(why, why_cap, "sources[%d] (%s)", i, a->sources[i].name);
+            return 0;
+        }
+    }
+    CKPT_EQ_INT(a, b, selection.source_id, why, why_cap);
+    CKPT_EQ_INT(a, b, selection.slot, why, why_cap);
+    return 1;
 }

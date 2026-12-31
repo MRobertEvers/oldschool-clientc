@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	24953	loc_24953	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24954	loc_24954	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24956	loc_24956	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24957	loc_24957	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24958	loc_24958	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24959	loc_24959	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24960	loc_24960	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24961	loc_24961	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24962	loc_24962	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24963	loc_24963	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24964	loc_24964	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24966	loc_24966	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24967	loc_24967	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24968	loc_24968	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24969	loc_24969	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24970	loc_24970	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24971	loc_24971	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24972	loc_24972	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24973	loc_24973	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24974	loc_24974	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24975	loc_24975	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24976	loc_24976	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24977	loc_24977	areas/area_canifis	canifis.loc	low	unplaced; near canifis
+loc	24978	loc_24978	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24979	loc_24979	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24980	loc_24980	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24981	loc_24981	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24982	loc_24982	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24983	loc_24983	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24992	loc_24992	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24993	loc_24993	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24994	loc_24994	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24996	loc_24996	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24997	loc_24997	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24998	loc_24998	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	24999	loc_24999	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25000	loc_25000	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25001	loc_25001	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25002	loc_25002	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25003	loc_25003	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25004	loc_25004	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25005	loc_25005	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25007	loc_25007	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25008	loc_25008	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25009	loc_25009	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25010	loc_25010	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25013	loc_25013	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25015	loc_25015	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25030	loc_25030	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25031	loc_25031	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25032	loc_25032	minigames/minigame_puropuro	puropuro.loc	low	unplaced; near puropuro ids
+loc	25036	loc_25036	quests/quest_dragon	quest_dragon.loc	medium	Repair; dragon quest user
+loc	25049	loc_25049	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25050	loc_25050	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25051	loc_25051	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25052	loc_25052	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25053	loc_25053	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25054	loc_25054	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25055	loc_25055	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25056	loc_25056	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25057	loc_25057	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25061	loc_25061	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25062	loc_25062	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25063	loc_25063	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25064	loc_25064	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25065	loc_25065	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25066	loc_25066	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25067	loc_25067	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25068	loc_25068	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25069	loc_25069	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25070	loc_25070	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25071	loc_25071	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25072	loc_25072	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25073	loc_25073	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25074	loc_25074	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25075	loc_25075	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25076	loc_25076	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25077	loc_25077	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25078	loc_25078	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25079	loc_25079	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25083	loc_25083	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25086	loc_25086	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25092	loc_25092	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25093	loc_25093	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25094	loc_25094	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25095	loc_25095	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25096	loc_25096	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25097	loc_25097	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25098	loc_25098	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25099	loc_25099	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25100	loc_25100	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25101	loc_25101	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25102	loc_25102	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25103	loc_25103	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25104	loc_25104	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25105	loc_25105	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25106	loc_25106	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25107	loc_25107	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25108	loc_25108	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25109	loc_25109	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25110	loc_25110	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25111	loc_25111	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25112	loc_25112	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25113	loc_25113	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25114	loc_25114	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25120	loc_25120	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25121	loc_25121	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25124	loc_25124	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25125	loc_25125	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25126	loc_25126	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25127	loc_25127	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25128	loc_25128	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25133	loc_25133	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25134	loc_25134	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25135	loc_25135	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25140	loc_25140	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25141	loc_25141	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25142	loc_25142	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25143	loc_25143	quests/quest_dragon	quest_dragon.loc	low	dragon block; near quest_dragon
+loc	25144	loc_25144	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25145	loc_25145	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25146	loc_25146	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25147	loc_25147	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25162	loc_25162	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25163	loc_25163	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25164	loc_25164	quests/quest_dragon	quest_dragon.loc	low	dragon block; near quest_dragon
+loc	25165	loc_25165	quests/quest_dragon	quest_dragon.loc	low	dragon block; near quest_dragon
+loc	25166	loc_25166	quests/quest_dragon	quest_dragon.loc	low	dragon block; near quest_dragon
+loc	25167	loc_25167	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25168	loc_25168	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25193	loc_25193	quests/quest_dragon	quest_dragon.loc	low	dragon block; near quest_dragon
+loc	25209	loc_25209	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25215	loc_25215	quests/quest_dragon	quest_dragon.loc	medium	dragon block; near quest_dragon
+loc	25217	loc_25217	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25218	loc_25218	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25219	loc_25219	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25221	loc_25221	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25222	loc_25222	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25223	loc_25223	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25224	loc_25224	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25225	loc_25225	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25226	loc_25226	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25229	loc_25229	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25230	loc_25230	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25231	loc_25231	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25232	loc_25232	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25233	loc_25233	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25235	loc_25235	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25236	loc_25236	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25238	loc_25238	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25239	loc_25239	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25241	loc_25241	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25242	loc_25242	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25243	loc_25243	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25245	loc_25245	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25249	loc_25249	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25250	loc_25250	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25251	loc_25251	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; near ancient cavern ids
+loc	25253	loc_25253	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25254	loc_25254	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25255	loc_25255	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25256	loc_25256	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25257	loc_25257	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25258	loc_25258	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25259	loc_25259	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25260	loc_25260	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25261	loc_25261	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25262	loc_25262	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25271	loc_25271	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25272	loc_25272	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25273	loc_25273	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25280	loc_25280	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25281	loc_25281	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25282	loc_25282	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25283	loc_25283	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25284	loc_25284	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25285	loc_25285	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25296	loc_25296	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25297	loc_25297	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25299	loc_25299	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25300	loc_25300	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25301	loc_25301	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25302	loc_25302	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25303	loc_25303	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25304	loc_25304	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25305	loc_25305	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25306	loc_25306	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25308	loc_25308	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25309	loc_25309	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25310	loc_25310	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25311	loc_25311	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25312	loc_25312	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25314	loc_25314	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25315	loc_25315	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25316	loc_25316	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25317	loc_25317	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25318	loc_25318	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25319	loc_25319	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25320	loc_25320	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25321	loc_25321	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25322	loc_25322	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25323	loc_25323	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25324	loc_25324	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25325	loc_25325	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25326	loc_25326	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25327	loc_25327	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25328	loc_25328	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25329	loc_25329	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25330	loc_25330	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25331	loc_25331	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25332	loc_25332	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25333	loc_25333	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25334	loc_25334	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25335	loc_25335	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25337	loc_25337	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25342	loc_25342	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25343	loc_25343	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25344	loc_25344	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25345	loc_25345	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25346	loc_25346	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25347	loc_25347	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25348	loc_25348	areas/area_ancient_cavern	ancient_cavern.loc	low	unplaced; ancient cavern ids
+loc	25350	loc_25350	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25351	loc_25351	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25352	loc_25352	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25353	loc_25353	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25354	loc_25354	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25355	loc_25355	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25356	loc_25356	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25357	loc_25357	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25359	loc_25359	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25360	loc_25360	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25361	loc_25361	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25363	loc_25363	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25364	loc_25364	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25367	loc_25367	areas/area_ancient_cavern	ancient_cavern.loc	medium	placed ancient cavern
+loc	25368	loc_25368	skill_mining	rocks.loc	medium	Rocks Mine Prospect
+loc	25369	loc_25369	skill_mining	rocks.loc	medium	Rocks Mine Prospect
+loc	25370	loc_25370	skill_mining	rocks.loc	medium	Rocks Mine Prospect
+loc	25374	loc_25374	areas/area_ancient_cavern	ancient_cavern.loc	low	campfire unplaced; near ancient cavern
+loc	25375	loc_25375	areas/area_gnome	gnome.loc	low	placed gnome; ancient cavern block
+loc	25379	loc_25379	areas/area_varlamore	varlamore.loc	low	unplaced; near varlamore ids
+loc	25380	loc_25380	areas/area_varlamore	varlamore.loc	low	unplaced; near varlamore ids
+loc	25381	loc_25381	areas/area_varlamore	varlamore.loc	low	unplaced; near varlamore ids
+loc	25382	loc_25382	areas/area_varlamore	varlamore.loc	low	unplaced; near varlamore ids
+loc	25383	loc_25383	areas/area_varlamore	varlamore.loc	low	unplaced; near varlamore ids
+loc	25384	loc_25384	areas/area_varlamore	varlamore.loc	low	unplaced; near varlamore ids
+loc	25394	loc_25394	quests/quest_itgronigen	itgronigen.loc	low	unplaced; near itgronigen ids
+loc	25395	loc_25395	quests/quest_itgronigen	itgronigen.loc	low	unplaced; near itgronigen ids
+loc	25396	loc_25396	quests/quest_itgronigen	itgronigen.loc	low	unplaced; near itgronigen ids

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	12889	varbit_ca_total_tasks_completed_master	interface_combat_achievements	combat_achievements.varbit	high	stem ca; script interface
+varbit	12886	varbit_ca_total_tasks_completed_medium	interface_combat_achievements	combat_achievements.varbit	high	stem ca; script interface
+varbit	6530	varbit_cadavabush	quests/quest_romeojuliet	quest_romeojuliet.varbit	medium	cadava bush; script romeojuliet
+varbit	12101	varbit_camdozaal_defence_buff	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12099	varbit_camdozaal_fish_catch_buff	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12100	varbit_camdozaal_fish_prep_buff	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12102	varbit_camdozaal_mining_buff	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12068	varbit_camdozaal_ramarno_intro	quests/quest_belowicemountain	quest_belowicemountain.varbit	medium	npc owner belowicemountain
+varbit	12103	varbit_camdozaal_rewards_buff	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12104	varbit_camdozaal_timed_multi_buff	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12074	varbit_camdozaal_vault_barrier_f	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12069	varbit_camdozaal_vault_barrier_a	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12070	varbit_camdozaal_vault_barrier_b	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12071	varbit_camdozaal_vault_barrier_c	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12072	varbit_camdozaal_vault_barrier_d	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12073	varbit_camdozaal_vault_barrier_e	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12075	varbit_camdozaal_vault_barrier_g	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12088	varbit_camdozaal_vault_chest_large_1	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12089	varbit_camdozaal_vault_chest_large_2	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12090	varbit_camdozaal_vault_chest_large_3	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12084	varbit_camdozaal_vault_chest_medium_1	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12085	varbit_camdozaal_vault_chest_medium_2	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12086	varbit_camdozaal_vault_chest_medium_3	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12087	varbit_camdozaal_vault_chest_medium_4	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12078	varbit_camdozaal_vault_chest_small_1	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12079	varbit_camdozaal_vault_chest_small_2	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12080	varbit_camdozaal_vault_chest_small_3	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12081	varbit_camdozaal_vault_chest_small_4	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12082	varbit_camdozaal_vault_chest_small_5	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	12083	varbit_camdozaal_vault_chest_small_6	areas/area_camdozaal	camdozaal.varbit	high	stem camdozaal; area declared
+varbit	14176	varbit_cannon_low_amount	cannon	cannon.varbit	medium	stem cannon
+varbit	14175	varbit_cannon_low_notification_enabled	cannon	cannon.varbit	medium	stem cannon
+varbit	14177	varbit_cannon_no_ammo_notification_enabled	cannon	cannon.varbit	medium	stem cannon
+varbit	1844	varbit_canoe_avoid_if	canoes	canoes.varbit	high	stem; script canoes
+varbit	20259	varbit_canoe_river	canoes	canoes.varbit	high	stem; script canoes
+varbit	1846	varbit_canoe_startfrom	canoes	canoes.varbit	high	stem; script canoes
+varbit	1843	varbit_canoe_type	canoes	canoes.varbit	high	stem; script canoes
+varbit	20256	varbit_canoestation_state_ardougne_zoo	canoes	canoes.varbit	high	stem; script canoes
+varbit	1841	varbit_canoestation_state_barbarianvillage	canoes	canoes.varbit	high	stem; script canoes
+varbit	20254	varbit_canoestation_state_castle_wars	canoes	canoes.varbit	high	stem; script canoes
+varbit	1840	varbit_canoestation_state_championsguild	canoes	canoes.varbit	high	stem; script canoes
+varbit	20257	varbit_canoestation_state_chaos_druid_tower	canoes	canoes.varbit	high	stem; script canoes
+varbit	1842	varbit_canoestation_state_edgeville	canoes	canoes.varbit	high	stem; script canoes
+varbit	1839	varbit_canoestation_state_lumbridge	canoes	canoes.varbit	high	stem; script canoes
+varbit	10527	varbit_canoestation_state_sanctuary	canoes	canoes.varbit	high	stem; script canoes
+varbit	20255	varbit_canoestation_state_tree_gnome_stronghold	canoes	canoes.varbit	high	stem; script canoes
+varbit	20258	varbit_canoestation_state_tree_gnome_village	canoes	canoes.varbit	high	stem; script canoes
+varbit	16780	varbit_captain_harlan_intro	areas/lumbridge	lumbridge.varbit	medium	script areas/lumbridge
+varbit	14779	varbit_carnillean_dog_vis	quests/quest_hazeelcult	quest_hazeelcult.varbit	high	script hazeelcult
+varbit	15545	varbit_castle_drakan_armoury_statue_1	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15546	varbit_castle_drakan_armoury_statue_2	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15547	varbit_castle_drakan_armoury_statue_3	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15548	varbit_castle_drakan_armoury_statue_4	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15558	varbit_castle_drakan_dining_room_fireplace_lit	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15501	varbit_castle_drakan_emblem_gallery_to_west_chapel_hallway	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15507	varbit_castle_drakan_emblem_ranis_hallway_to_ranis_chamber	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15505	varbit_castle_drakan_emblem_ranis_hallway_to_ranis_parlour	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15506	varbit_castle_drakan_emblem_vanesculas_hallway_to_ranis_hallway	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15504	varbit_castle_drakan_emblem_vanesculas_hallway_to_vanesculas_study	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15503	varbit_castle_drakan_emblem_vanesculas_study_to_vanesculas_chamber	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15502	varbit_castle_drakan_emblem_west_chapel_hallway_to_north_chapel_hallway	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15563	varbit_castle_drakan_gallery_display_case	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15536	varbit_castle_drakan_kitchen_sink_emptied	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15538	varbit_castle_drakan_kitchen_venator_opened	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15537	varbit_castle_drakan_larder_sink_collapsed	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15543	varbit_castle_drakan_lowerniel_fireplace_lit	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15535	varbit_castle_drakan_parlour_fireplace	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15559	varbit_castle_drakan_parlour_fireplace_lit	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15509	varbit_castle_drakan_puzzle_clock_1_hand_replaced	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15510	varbit_castle_drakan_puzzle_clock_2_hand_replaced	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15525	varbit_castle_drakan_puzzle_library	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15523	varbit_castle_drakan_puzzle_venator_head	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15521	varbit_castle_drakan_ranis_fireplace_lit	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15526	varbit_castle_drakan_shield_mount	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15470	varbit_castle_drakan_teleport	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15531	varbit_castle_drakan_teleporter_outer_library_hallway_to_throne_room_parlour	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15533	varbit_castle_drakan_teleporter_servants_quarters_to_chapel_library	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15532	varbit_castle_drakan_teleporter_upper_storeroom_to_guest_chamber_storeroom	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15539	varbit_castle_drakan_throne_room_lever_1	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15540	varbit_castle_drakan_throne_room_lever_2	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15541	varbit_castle_drakan_throne_room_lever_3	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15542	varbit_castle_drakan_throne_room_lever_4	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15562	varbit_castle_drakan_vanescula_fireplace_lit	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	15511	varbit_castle_drakan_wall_destroyed	areas/area_castle_drakan	castle_drakan.varbit	high	stem; declared area
+varbit	5087	varbit_cata_hole1	minigames/minigame_catacombs	catacombs.varbit	high	stem cata; script catacombs
+varbit	5088	varbit_cata_hole2	minigames/minigame_catacombs	catacombs.varbit	high	stem cata; script catacombs
+varbit	5089	varbit_cata_hole3	minigames/minigame_catacombs	catacombs.varbit	high	stem cata; script catacombs
+varbit	5090	varbit_cata_hole4	minigames/minigame_catacombs	catacombs.varbit	high	stem cata; script catacombs
+varbit	12341	varbit_cata_hole_giants_den	minigames/minigame_catacombs	catacombs.varbit	high	stem cata; script catacombs
+varbit	1452	varbit_champions_defeated_earthwarrior	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1453	varbit_champions_defeated_ghoul	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1454	varbit_champions_defeated_giant	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1455	varbit_champions_defeated_goblin	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1456	varbit_champions_defeated_hobgoblin	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1462	varbit_champions_defeated_human	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1457	varbit_champions_defeated_imp	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1458	varbit_champions_defeated_jogre	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1459	varbit_champions_defeated_lesserdemon	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1460	varbit_champions_defeated_skeleton	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	1461	varbit_champions_defeated_zombie	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	6278	varbit_champions_slain	quests/quest_championschallenge	quest_championschallenge.varbit	medium	champions challenge banners
+varbit	11209	varbit_chartering_previous_destination	transport_charter	transport_charter.varbit	high	script; follows owner
+varbit	16284	varbit_chasm_voice_progress	minigames/minigame_chasm_of_fire	chasm_of_fire.varbit	high	script minigame_chasm_of_fire
+varbit	898	varbit_chat_fanellaman	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	897	varbit_chat_gabooty	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	899	varbit_chat_jag	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	895	varbit_chat_karaday	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	894	varbit_chat_layleen	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	893	varbit_chat_mamma	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	900	varbit_chat_murc	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	901	varbit_chat_rion	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	896	varbit_chat_safta	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	892	varbit_chat_sharimika	quests/quest_tbwt	quest_tbwt.varbit	medium	tbwcu npcs; follows owner
+varbit	4097	varbit_chatchannel_on_logout	interface_friends	friends.varbit	high	script interface_friends
+varbit	10670	varbit_chatmodal_unclamp	macro_quiz_master	macro_quiz_master.varbit	medium	script macro_quiz_master
+varbit	244	varbit_checklandinglights	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	script quest
+varbit	1910	varbit_chickenquest	stay	-	medium	no home evidenced
+varbit	933	varbit_clan_affinitystatus	interface_friends	friends.varbit	high	script interface_friends
+varbit	12164	varbit_clan_guest_affinitystatus	interface_friends	friends.varbit	high	script interface_friends
+varbit	926	varbit_clan_hall_colour_displayed	areas/area_clan_hall	clan_hall.varbit	medium	clan hall locs; declared
+varbit	4289	varbit_clanwars_myteam	minigames/game_clanwars	game_clanwars.varbit	high	stem; clan wars locs
+varbit	8063	varbit_cluequest	quests/quest_xmarksthespot	quest_xmarksthespot.varbit	medium	scripts xmarksthespot
+varbit	8258	varbit_cluequest_clue_reward	quests/quest_xmarksthespot	quest_xmarksthespot.varbit	medium	scripts xmarksthespot
+varbit	8065	varbit_cluequest_coin_reward	quests/quest_xmarksthespot	quest_xmarksthespot.varbit	medium	scripts xmarksthespot
+varbit	8066	varbit_cluequest_lamp_reward	quests/quest_xmarksthespot	quest_xmarksthespot.varbit	medium	scripts xmarksthespot
+varbit	8064	varbit_cluequest_prev_distance	quests/quest_xmarksthespot	quest_xmarksthespot.varbit	medium	scripts xmarksthespot
+varbit	11479	varbit_coa	quests/quest_curseofarrav	quest_curseofarrav.varbit	high	stem coa; scripts curseofarrav
+varbit	11483	varbit_coa_floor_puzzle_disabled	quests/quest_curseofarrav	quest_curseofarrav.varbit	high	stem coa; scripts curseofarrav
+varbit	11481	varbit_coa_mastaba_lever_1	quests/quest_curseofarrav	quest_curseofarrav.varbit	high	stem coa; scripts curseofarrav
+varbit	11482	varbit_coa_mastaba_lever_2	quests/quest_curseofarrav	quest_curseofarrav.varbit	high	stem coa; scripts curseofarrav
+varbit	14577	varbit_collection_player_bodytype	interface_collection	collection.varbit	high	script interface_collection
+varbit	9809	varbit_colosseum_boss_cutscene_seen	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9801	varbit_colosseum_doom_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9993	varbit_colosseum_entry_warning	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9804	varbit_colosseum_gloria_met	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	11410	varbit_colosseum_highest_wave	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9811	varbit_colosseum_killtime_best	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9812	varbit_colosseum_killtime_latest	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9802	varbit_colosseum_loot_opened	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9807	varbit_colosseum_master_intro	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9790	varbit_colosseum_modifier_blasphemy_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	10681	varbit_colosseum_modifier_doom_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9796	varbit_colosseum_modifier_frailty_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	4588	varbit_colosseum_modifier_mantimayhem_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9795	varbit_colosseum_modifier_myopia_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9792	varbit_colosseum_modifier_reentry_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9798	varbit_colosseum_modifier_relentless_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9797	varbit_colosseum_modifier_solarflare_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9791	varbit_colosseum_modifier_toxicity_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9799	varbit_colosseum_modifier_volatility_stacks_client	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9788	varbit_colosseum_selected_modifier	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	9800	varbit_colosseum_sol_grapple_pending	minigames/minigame_colosseum	colosseum.varbit	high	stem; script colosseum
+varbit	357	varbit_combat_weapon_category	interface_combat	combat.varbit	medium	scripts combat interface
+varbit	10562	varbit_con_contract_discussed	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10554	varbit_con_contract_hotspot_1_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10555	varbit_con_contract_hotspot_2_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10556	varbit_con_contract_hotspot_3_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10557	varbit_con_contract_hotspot_4_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10558	varbit_con_contract_hotspot_5_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10559	varbit_con_contract_hotspot_6_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10560	varbit_con_contract_hotspot_7_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	10561	varbit_con_contract_hotspot_8_display	skill_construction	construction.varbit	medium	construction contract locs
+varbit	18334	varbit_conch_coral_patches_unlocked	quests/quest_troubledtortugans	quest_troubledtortugans.varbit	medium	follows owner npc
+varbit	3274	varbit_contact	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3276	varbit_contact_bankers_vis	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3279	varbit_contact_been_downstairs	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	13866	varbit_contact_discussed_menaphos	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	13867	varbit_contact_found_kaleef	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3278	varbit_contact_maisa_ans	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3284	varbit_contact_maisa_invis	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	13868	varbit_contact_met_maisa	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3286	varbit_contact_never_had_keris	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	13870	varbit_contact_osman_met	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	13869	varbit_contact_osman_told	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3275	varbit_contact_people_vis	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	13871	varbit_contact_told_priest	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	3287	varbit_contact_used_reward_lamp	quests/quest_contact	quest_contact.varbit	high	stem; scripts quest_contact
+varbit	10648	varbit_cooking_success_count	skill_cooking	cooking.varbit	high	script skill_cooking
+varbit	2185	varbit_corp_beast_insideinstance	bosses/boss_corp	corp.varbit	medium	corp portal loc
+varbit	6072	varbit_corscurs_cabinboy	quests/quest_corsaircurse	quest_corsaircurse.varbit	high	stem; scripts corsaircurse
+varbit	6073	varbit_corscurs_cook	quests/quest_corsaircurse	quest_corsaircurse.varbit	high	stem; scripts corsaircurse
+varbit	6075	varbit_corscurs_navigator	quests/quest_corsaircurse	quest_corsaircurse.varbit	high	stem; scripts corsaircurse
+varbit	6071	varbit_corscurs_progress	quests/quest_corsaircurse	quest_corsaircurse.varbit	high	stem; scripts corsaircurse
+varbit	6074	varbit_corscurs_thief	quests/quest_corsaircurse	quest_corsaircurse.varbit	high	stem; scripts corsaircurse
+varbit	20160	varbit_cowboss_regular_dontaskagain	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	20110	varbit_cowboss_reward_lamp	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	20090	varbit_cowboss_scoreboards	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	20106	varbit_cowquest	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	20107	varbit_cowquest_gillie_information	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	20109	varbit_cowquest_reward	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	20108	varbit_cowquest_seth_information	quests/quest_idesofmilk	quest_idesofmilk.varbit	high	stem; scripts idesofmilk
+varbit	15860	varbit_crab_bandmate_8	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15861	varbit_crab_bandmate_9	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15862	varbit_crab_bandmate_10	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15863	varbit_crab_bandmate_11	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15887	varbit_crab_bass	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15843	varbit_crab_bassname	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15852	varbit_crab_floatsam_hidden	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15842	varbit_crab_main	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15844	varbit_crab_seashell_1	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15845	varbit_crab_seashell_2	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15846	varbit_crab_seashell_3	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15847	varbit_crab_seashell_4	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15848	varbit_crab_seashell_5	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15849	varbit_crab_seashell_6	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15850	varbit_crab_seashell_7	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	15865	varbit_crab_shy	quests/quest_crabquest	quest_crabquest.varbit	medium	stem crab cast; declared quest
+varbit	18402	varbit_crab_trap_crown_jewel_1	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18403	varbit_crab_trap_crown_jewel_2	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18404	varbit_crab_trap_crown_jewel_3	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18405	varbit_crab_trap_crown_jewel_4	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18406	varbit_crab_trap_crown_jewel_5	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18397	varbit_crab_trap_great_conch_east_1	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18398	varbit_crab_trap_great_conch_east_2	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18399	varbit_crab_trap_great_conch_east_3	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18400	varbit_crab_trap_great_conch_east_4	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18401	varbit_crab_trap_great_conch_east_5	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18392	varbit_crab_trap_great_conch_north_1	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18393	varbit_crab_trap_great_conch_north_2	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18394	varbit_crab_trap_great_conch_north_3	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18395	varbit_crab_trap_great_conch_north_4	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18396	varbit_crab_trap_great_conch_north_5	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18387	varbit_crab_trap_pandemonium_1	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18388	varbit_crab_trap_pandemonium_2	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18389	varbit_crab_trap_pandemonium_3	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18390	varbit_crab_trap_pandemonium_4	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	18391	varbit_crab_trap_pandemonium_5	skill_hunter	hunter.varbit	medium	script skill_hunter
+varbit	13715	varbit_creatureoffenkenstrain	quests/quest_fenkenstrain	quest_fenkenstrain.varbit	medium	script quest_fenkenstrain
+varbit	18282	varbit_current_affairs	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18288	varbit_current_affairs_audit_start	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18289	varbit_current_affairs_form_2_given	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18285	varbit_current_affairs_form_given	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18290	varbit_current_affairs_form_q1	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18291	varbit_current_affairs_form_q2	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18292	varbit_current_affairs_form_q3	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18293	varbit_current_affairs_form_q4	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18294	varbit_current_affairs_form_q5	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18295	varbit_current_affairs_form_q6	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18296	varbit_current_affairs_form_q7	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18297	varbit_current_affairs_form_q8	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18298	varbit_current_affairs_form_q1_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18299	varbit_current_affairs_form_q2_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18300	varbit_current_affairs_form_q3_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18301	varbit_current_affairs_form_q4_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18302	varbit_current_affairs_form_q5_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18303	varbit_current_affairs_form_q6_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18304	varbit_current_affairs_form_q7_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18305	varbit_current_affairs_form_q8_correct	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	18287	varbit_current_affairs_kit_purchased	quests/quest_currentaffairs	quest_currentaffairs.varbit	high	stem; scripts quest
+varbit	14192	varbit_current_hint_arrow	stay	-	medium	no home evidenced

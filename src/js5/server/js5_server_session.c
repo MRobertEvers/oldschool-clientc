@@ -1,4 +1,5 @@
 #include "js5_server_session.h"
+#include "mem/torirs_mem.h"
 #include <assert.h>
 
 #include "js5_server_cache.h"
@@ -7,6 +8,11 @@
 #include <string.h>
 
 #define JS5_HANDSHAKE_BYTES 21u
+/* Revision 1 (OldSchool's 2013 launch build) sends p1 15 + p4 revision and
+ * nothing else: the seeds arrived with later builds. The revision is what
+ * says how long the handshake is -- the client's own rule (js5/js5.c). */
+#define JS5_HANDSHAKE_BYTES_NO_SEEDS 5u
+#define JS5_REVISION_NO_SEEDS 1u
 #define JS5_REQUEST_BYTES 4u
 #define JS5_WIRE_BLOCK_BYTES 512u
 #define JS5_OUTPUT_SCRATCH_BYTES (16u * 1024u)
@@ -125,7 +131,7 @@ Js5ServerSessionConfigInit(struct Js5ServerSessionConfig* config)
 {
     assert(config);
     memset(config, 0, sizeof(*config));
-    config->revision = 239u;
+    config->revision = 243u;
     config->max_pending_per_lane = 200u;
     config->handshake_timeout_ms = 10000u;
     config->idle_timeout_ms = 300000u;
@@ -148,17 +154,12 @@ Js5ServerSessionNew(
         (!cache && !effective.server_full) )
         return NULL;
 
-    session = (struct Js5ServerSession*)calloc(1u, sizeof(*session));
+    session = (struct Js5ServerSession*)ToriMem_Calloc(ToriMem_ServerNet(), 1u, sizeof(*session));
     assert(session);
-    session->urgent.requests = (struct Js5ServerRequest*)calloc(
-        effective.max_pending_per_lane, sizeof(*session->urgent.requests));
-    session->normal.requests = (struct Js5ServerRequest*)calloc(
-        effective.max_pending_per_lane, sizeof(*session->normal.requests));
-    if( !session->urgent.requests || !session->normal.requests )
-    {
-        Js5ServerSessionFree(session);
-        return NULL;
-    }
+    session->urgent.requests = (struct Js5ServerRequest*)ToriMem_Calloc(
+        ToriMem_ServerNet(), effective.max_pending_per_lane, sizeof(*session->urgent.requests));
+    session->normal.requests = (struct Js5ServerRequest*)ToriMem_Calloc(
+        ToriMem_ServerNet(), effective.max_pending_per_lane, sizeof(*session->normal.requests));
     session->urgent.capacity = effective.max_pending_per_lane;
     session->normal.capacity = effective.max_pending_per_lane;
     session->cache = cache;
@@ -178,10 +179,10 @@ Js5ServerSessionFree(struct Js5ServerSession* session)
     if( !session )
         return;
     Js5ServerBlobFree(&session->current_blob);
-    free(session->urgent.requests);
-    free(session->normal.requests);
+    ToriMem_Free(ToriMem_ServerNet(), session->urgent.requests);
+    ToriMem_Free(ToriMem_ServerNet(), session->normal.requests);
     memset(session, 0, sizeof(*session));
-    free(session);
+    ToriMem_Free(ToriMem_ServerNet(), session);
 }
 
 static bool
@@ -197,12 +198,22 @@ js5_session_handshake(struct Js5ServerSession* session)
     session->client_revision = js5_read_u32(session->input + 1u);
     if( session->config.server_full )
         status = JS5_STATUS_SERVER_FULL;
-    else if( session->client_revision != session->config.revision )
-        status = JS5_STATUS_OUT_OF_DATE;
-    else
+    else if( session->client_revision == session->config.revision )
         status = JS5_STATUS_OK;
+    else
+    {
+        status = JS5_STATUS_OUT_OF_DATE;
+        for( uint32_t i = 0u; i < session->config.alternate_count; i++ )
+            if( session->config.alternates[i].revision == session->client_revision )
+            {
+                session->cache = session->config.alternates[i].cache;
+                status = JS5_STATUS_OK;
+                break;
+            }
+    }
 
-    /* Bytes 5..20 are login/XTEA seeds. They are deliberately never retained. */
+    /* Bytes 5..20 are login/XTEA seeds (none at revision 1). They are
+     * deliberately never retained. */
     memset(session->input, 0, sizeof(session->input));
     session->input_size = 0u;
     session->input_expected = JS5_REQUEST_BYTES;
@@ -268,8 +279,9 @@ Js5ServerSessionFeed(
     size_t size,
     uint64_t now_ms)
 {
-    if( !session || (!data && size > 0u) )
+    if( (!data && size > 0u) )
         return -1;
+    assert(session);
     session->current_time_ms = now_ms;
     if( session->state != JS5_SERVER_SESSION_HANDSHAKE &&
         session->state != JS5_SERVER_SESSION_ACTIVE )
@@ -284,6 +296,10 @@ Js5ServerSessionFeed(
             js5_session_fail(session, JS5_SERVER_SESSION_ERROR_PROTOCOL);
             return -1;
         }
+        if( session->state == JS5_SERVER_SESSION_HANDSHAKE &&
+            session->input_size == JS5_HANDSHAKE_BYTES_NO_SEEDS &&
+            js5_read_u32(session->input + 1u) == JS5_REVISION_NO_SEEDS )
+            session->input_expected = JS5_HANDSHAKE_BYTES_NO_SEEDS;
         if( session->input_size != session->input_expected )
             continue;
         if( session->state == JS5_SERVER_SESSION_HANDSHAKE )
@@ -460,8 +476,8 @@ Js5ServerSessionTick(
     struct Js5ServerSession* session,
     uint64_t now_ms)
 {
-    if( !session || session->state == JS5_SERVER_SESSION_CLOSED ||
-        session->state == JS5_SERVER_SESSION_FAILED )
+    assert(session);
+    if( session->state == JS5_SERVER_SESSION_CLOSED || session->state == JS5_SERVER_SESSION_FAILED )
         return;
     session->current_time_ms = now_ms;
     if( session->state == JS5_SERVER_SESSION_HANDSHAKE &&
@@ -500,8 +516,7 @@ Js5ServerSessionGetStats(
 {
     assert(stats);
     memset(stats, 0, sizeof(*stats));
-    if( !session )
-        return;
+    assert(session);
     stats->state = session->state;
     stats->error = session->error;
     stats->client_revision = session->client_revision;

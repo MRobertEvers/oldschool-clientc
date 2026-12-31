@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "torirs_types.h"
 
 #include <assert.h>
@@ -7,14 +8,25 @@
 size_t
 ToriRS_MapTerrainSizeOf(const struct ToriRS_MapTerrain* terrain)
 {
+    size_t bytes;
+
     assert(terrain);
-    return sizeof(*terrain);
+    bytes = sizeof(*terrain);
+    for( int level = 0; level < TORIRS_MAP_TERRAIN_LEVELS; level++ )
+        if( terrain->levels[level] )
+            bytes += offsetof(struct ToriRS_MapTerrainLevel, tiles) +
+                     (size_t)terrain->levels[level]->tile_count * sizeof(struct ToriRS_MapTile);
+    return bytes;
 }
 
 void
 ToriRS_MapTerrainFree(struct ToriRS_MapTerrain* terrain)
 {
-    free(terrain);
+    if( !terrain )
+        return;
+    for( int level = 0; level < TORIRS_MAP_TERRAIN_LEVELS; level++ )
+        ToriMem_Free(ToriMem_Assets(), terrain->levels[level]);
+    ToriMem_Free(ToriMem_Assets(), terrain);
 }
 
 size_t
@@ -32,8 +44,8 @@ ToriRS_MapLocsFree(struct ToriRS_MapLocs* locs)
 {
     if( !locs )
         return;
-    free(locs->locs);
-    free(locs);
+    ToriMem_Free(ToriMem_Assets(), locs->locs);
+    ToriMem_Free(ToriMem_Assets(), locs);
 }
 
 size_t
@@ -46,7 +58,7 @@ ToriRS_FlotypeSizeOf(const struct ToriRS_Flotype* flotype)
 void
 ToriRS_FlotypeFree(struct ToriRS_Flotype* flotype)
 {
-    free(flotype);
+    ToriMem_Free(ToriMem_Assets(), flotype);
 }
 
 static void
@@ -56,9 +68,60 @@ torirs_location_free_models(struct ToriRS_Location* loc)
     if( !loc->models )
         return;
     for( int i = 0; i < loc->shapes_and_model_count; i++ )
-        free(loc->models[i]);
-    free(loc->models);
+        ToriMem_Free(ToriMem_Assets(), loc->models[i]);
+    ToriMem_Free(ToriMem_Assets(), loc->models);
     loc->models = NULL;
+}
+
+static void
+torirs_location_models_free(struct ToriRS_LocationModels* table)
+{
+    assert(table);
+    if( table->models )
+    {
+        for( int i = 0; i < table->count; i++ )
+            ToriMem_Free(ToriMem_Assets(), table->models[i]);
+        ToriMem_Free(ToriMem_Assets(), table->models);
+    }
+    ToriMem_Free(ToriMem_Assets(), table->shapes);
+    ToriMem_Free(ToriMem_Assets(), table->lengths);
+    memset(table, 0, sizeof(*table));
+}
+
+static size_t
+torirs_location_models_table_sizeof(const struct ToriRS_LocationModels* table)
+{
+    size_t bytes = 0;
+
+    assert(table);
+    if( table->shapes )
+        bytes += (size_t)table->count * sizeof(*table->shapes);
+    if( table->lengths )
+        bytes += (size_t)table->count * sizeof(*table->lengths);
+    if( table->models )
+    {
+        bytes += (size_t)table->count * sizeof(*table->models);
+        for( int i = 0; i < table->count; i++ )
+            bytes += (size_t)table->lengths[i] * sizeof(**table->models);
+    }
+    return bytes;
+}
+
+struct ToriRS_LocationModels
+ToriRS_LocationModelTable(
+    const struct ToriRS_Location* loc,
+    int low_detail)
+{
+    struct ToriRS_LocationModels table;
+
+    assert(loc);
+    if( low_detail && loc->low_detail.count > 0 )
+        return loc->low_detail;
+    table.shapes = loc->shapes;
+    table.models = loc->models;
+    table.lengths = loc->lengths;
+    table.count = loc->shapes_and_model_count;
+    return table;
 }
 
 static size_t
@@ -83,6 +146,7 @@ ToriRS_LocationSizeOf(const struct ToriRS_Location* loc)
     if( loc->shapes )
         bytes += (size_t)loc->shapes_and_model_count * sizeof(*loc->shapes);
     bytes += torirs_location_models_sizeof(loc);
+    bytes += torirs_location_models_table_sizeof(&loc->low_detail);
     if( loc->lengths )
         bytes += (size_t)loc->shapes_and_model_count * sizeof(*loc->lengths);
     if( loc->recolors_from )
@@ -103,16 +167,23 @@ ToriRS_LocationFree(struct ToriRS_Location* loc)
 {
     if( !loc )
         return;
-    free(loc->shapes);
+    ToriMem_Free(ToriMem_Assets(), loc->shapes);
     torirs_location_free_models(loc);
-    free(loc->lengths);
-    free(loc->recolors_from);
-    free(loc->recolors_to);
-    free(loc->retextures_from);
-    free(loc->retextures_to);
-    free(loc->transforms);
-    free(loc->ambient_sound_ids);
-    free(loc);
+    ToriMem_Free(ToriMem_Assets(), loc->lengths);
+    torirs_location_models_free(&loc->low_detail);
+    ToriMem_Free(ToriMem_Assets(), loc->recolors_from);
+    ToriMem_Free(ToriMem_Assets(), loc->recolors_to);
+    ToriMem_Free(ToriMem_Assets(), loc->retextures_from);
+    ToriMem_Free(ToriMem_Assets(), loc->retextures_to);
+    if( loc->params )
+    {
+        for( int i = 0; i < loc->param_count; i++ )
+            ToriMem_Free(ToriMem_Assets(), loc->params[i].string_value);
+        ToriMem_Free(ToriMem_Assets(), loc->params);
+    }
+    ToriMem_Free(ToriMem_Assets(), loc->transforms);
+    ToriMem_Free(ToriMem_Assets(), loc->ambient_sound_ids);
+    ToriMem_Free(ToriMem_Assets(), loc);
 }
 
 void
@@ -120,13 +191,20 @@ ToriRS_NpctypeFree(struct ToriRS_Npctype* npctype)
 {
     if( !npctype )
         return;
-    free(npctype->models);
-    free(npctype->heads);
-    free(npctype->recolors_from);
-    free(npctype->recolors_to);
-    free(npctype->retextures_from);
-    free(npctype->retextures_to);
-    free(npctype);
+    ToriMem_Free(ToriMem_Assets(), npctype->models);
+    ToriMem_Free(ToriMem_Assets(), npctype->heads);
+    ToriMem_Free(ToriMem_Assets(), npctype->recolors_from);
+    ToriMem_Free(ToriMem_Assets(), npctype->recolors_to);
+    ToriMem_Free(ToriMem_Assets(), npctype->retextures_from);
+    ToriMem_Free(ToriMem_Assets(), npctype->retextures_to);
+    if( npctype->params )
+    {
+        for( int i = 0; i < npctype->param_count; i++ )
+            ToriMem_Free(ToriMem_Assets(), npctype->params[i].string_value);
+        ToriMem_Free(ToriMem_Assets(), npctype->params);
+    }
+    ToriMem_Free(ToriMem_Assets(), npctype->transforms);
+    ToriMem_Free(ToriMem_Assets(), npctype);
 }
 
 size_t
@@ -147,6 +225,8 @@ ToriRS_NpctypeSizeOf(const struct ToriRS_Npctype* npctype)
         bytes += (size_t)npctype->retexture_count * sizeof(*npctype->retextures_from);
     if( npctype->retextures_to )
         bytes += (size_t)npctype->retexture_count * sizeof(*npctype->retextures_to);
+    if( npctype->transforms )
+        bytes += (size_t)npctype->transform_count * sizeof(*npctype->transforms);
     return bytes;
 }
 
@@ -155,8 +235,8 @@ ToriRS_IdkFree(struct ToriRS_Idk* idk)
 {
     if( !idk )
         return;
-    free(idk->model_ids);
-    free(idk);
+    ToriMem_Free(ToriMem_Assets(), idk->model_ids);
+    ToriMem_Free(ToriMem_Assets(), idk);
 }
 
 size_t
@@ -176,15 +256,17 @@ ToriRS_ObjtypeFree(struct ToriRS_Objtype* objtype)
     int i;
     if( !objtype )
         return;
-    free(objtype->recolors_from);
-    free(objtype->recolors_to);
+    ToriMem_Free(ToriMem_Assets(), objtype->recolors_from);
+    ToriMem_Free(ToriMem_Assets(), objtype->recolors_to);
+    ToriMem_Free(ToriMem_Assets(), objtype->retextures_from);
+    ToriMem_Free(ToriMem_Assets(), objtype->retextures_to);
     if( objtype->params )
     {
         for( i = 0; i < objtype->param_count; i++ )
-            free(objtype->params[i].string_value);
-        free(objtype->params);
+            ToriMem_Free(ToriMem_Assets(), objtype->params[i].string_value);
+        ToriMem_Free(ToriMem_Assets(), objtype->params);
     }
-    free(objtype);
+    ToriMem_Free(ToriMem_Assets(), objtype);
 }
 
 size_t
@@ -203,15 +285,27 @@ ToriRS_ObjtypeSizeOf(const struct ToriRS_Objtype* objtype)
 void
 ToriRS_SpotanimtypeFree(struct ToriRS_Spotanimtype* spotanimtype)
 {
-    /* No owned arrays — all fields are fixed-size. */
-    free(spotanimtype);
+    /* The colour lists, allocated to their counts. */
+    if( spotanimtype )
+    {
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->recol_s);
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->recol_d);
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->retex_s);
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->retex_d);
+    }
+    ToriMem_Free(ToriMem_Assets(), spotanimtype);
 }
 
 size_t
 ToriRS_SpotanimtypeSizeOf(const struct ToriRS_Spotanimtype* spotanimtype)
 {
     assert(spotanimtype);
-    return sizeof(*spotanimtype);
+    size_t bytes = sizeof(*spotanimtype);
+    if( spotanimtype->recol_count > 0 )
+        bytes += 2u * (size_t)spotanimtype->recol_count * sizeof(int);
+    if( spotanimtype->retex_count > 0 )
+        bytes += 2u * (size_t)spotanimtype->retex_count * sizeof(int);
+    return bytes;
 }
 
 static void
@@ -223,12 +317,12 @@ torirs_animbase_free(struct ToriRS_AnimBase* base)
     if( base->bone_groups )
     {
         for( int i = 0; i < base->length; i++ )
-            free(base->bone_groups[i]);
-        free(base->bone_groups);
+            ToriMem_Free(ToriMem_Assets(), base->bone_groups[i]);
+        ToriMem_Free(ToriMem_Assets(), base->bone_groups);
     }
-    free(base->bone_group_lengths);
-    free(base->types);
-    free(base);
+    ToriMem_Free(ToriMem_Assets(), base->bone_group_lengths);
+    ToriMem_Free(ToriMem_Assets(), base->types);
+    ToriMem_Free(ToriMem_Assets(), base);
 }
 
 static size_t
@@ -281,17 +375,17 @@ ToriRS_AnimayaSkinFree(struct ToriRS_AnimayaSkin* skin)
     if( skin->groups )
     {
         for( int i = 0; i < skin->vertex_count; i++ )
-            free(skin->groups[i]);
-        free(skin->groups);
+            ToriMem_Free(ToriMem_Assets(), skin->groups[i]);
+        ToriMem_Free(ToriMem_Assets(), skin->groups);
     }
     if( skin->scales )
     {
         for( int i = 0; i < skin->vertex_count; i++ )
-            free(skin->scales[i]);
-        free(skin->scales);
+            ToriMem_Free(ToriMem_Assets(), skin->scales[i]);
+        ToriMem_Free(ToriMem_Assets(), skin->scales);
     }
-    free(skin->group_counts);
-    free(skin);
+    ToriMem_Free(ToriMem_Assets(), skin->group_counts);
+    ToriMem_Free(ToriMem_Assets(), skin);
 }
 
 size_t
@@ -302,6 +396,13 @@ ToriRS_SkeletalAnimSizeOf(const struct ToriRS_SkeletalAnim* skeletal)
     size_t bytes = sizeof(*skeletal);
     if( skeletal->matrices )
         bytes += (size_t)skeletal->frame_count * (size_t)skeletal->bone_count * 16u * sizeof(float);
+    if( skeletal->alpha_group_count > 0 )
+    {
+        bytes += (size_t)skeletal->alpha_group_count * (sizeof(int) + sizeof(int*));
+        bytes += (size_t)skeletal->frame_count * (size_t)skeletal->alpha_group_count * sizeof(float);
+        for( int g = 0; g < skeletal->alpha_group_count; g++ )
+            bytes += (size_t)skeletal->alpha_label_counts[g] * sizeof(int);
+    }
     return bytes;
 }
 
@@ -310,8 +411,13 @@ ToriRS_SkeletalAnimFree(struct ToriRS_SkeletalAnim* skeletal)
 {
     if( !skeletal )
         return;
-    free(skeletal->matrices);
-    free(skeletal);
+    ToriMem_Free(ToriMem_Assets(), skeletal->matrices);
+    for( int g = 0; g < skeletal->alpha_group_count; g++ )
+        ToriMem_Free(ToriMem_Assets(), skeletal->alpha_labels[g]);
+    ToriMem_Free(ToriMem_Assets(), skeletal->alpha_labels);
+    ToriMem_Free(ToriMem_Assets(), skeletal->alpha_label_counts);
+    ToriMem_Free(ToriMem_Assets(), skeletal->alpha_values);
+    ToriMem_Free(ToriMem_Assets(), skeletal);
 }
 
 static size_t
@@ -361,15 +467,15 @@ ToriRS_AnimationFree(struct ToriRS_Animation* anim)
     {
         for( int i = 0; i < anim->frame_count; i++ )
         {
-            free(anim->frames[i].groups);
-            free(anim->frames[i].x);
-            free(anim->frames[i].y);
-            free(anim->frames[i].z);
+            ToriMem_Free(ToriMem_Assets(), anim->frames[i].groups);
+            ToriMem_Free(ToriMem_Assets(), anim->frames[i].x);
+            ToriMem_Free(ToriMem_Assets(), anim->frames[i].y);
+            ToriMem_Free(ToriMem_Assets(), anim->frames[i].z);
         }
-        free(anim->frames);
+        ToriMem_Free(ToriMem_Assets(), anim->frames);
     }
 
-    free(anim);
+    ToriMem_Free(ToriMem_Assets(), anim);
 }
 
 static void
@@ -380,11 +486,11 @@ torirs_bones_free(struct ToriRS_Bones* bones)
     if( bones->bones )
     {
         for( int i = 0; i < bones->bones_count; i++ )
-            free(bones->bones[i]);
-        free(bones->bones);
+            ToriMem_Free(ToriMem_Assets(), bones->bones[i]);
+        ToriMem_Free(ToriMem_Assets(), bones->bones);
     }
-    free(bones->bones_sizes);
-    free(bones);
+    ToriMem_Free(ToriMem_Assets(), bones->bones_sizes);
+    ToriMem_Free(ToriMem_Assets(), bones);
 }
 
 static size_t
@@ -432,6 +538,8 @@ ToriRS_ModelSizeOf(const struct ToriRS_Model* model)
         bytes += (size_t)model->face_count * sizeof(*model->face_textures);
     if( model->face_alphas )
         bytes += (size_t)model->face_count * sizeof(*model->face_alphas);
+    if( model->face_z_offsets )
+        bytes += (size_t)model->face_count * sizeof(*model->face_z_offsets);
     if( model->face_infos )
         bytes += (size_t)model->face_count * sizeof(*model->face_infos);
     if( model->face_priorities )
@@ -461,50 +569,53 @@ ToriRS_ModelReleaseArrays(struct ToriRS_Model* model)
 {
     if( !model )
         return;
+    assert(!model->one_block);
 
-    free(model->vertices_x);
+    ToriMem_Free(ToriMem_Assets(), model->vertices_x);
     model->vertices_x = NULL;
-    free(model->vertices_y);
+    ToriMem_Free(ToriMem_Assets(), model->vertices_y);
     model->vertices_y = NULL;
-    free(model->vertices_z);
+    ToriMem_Free(ToriMem_Assets(), model->vertices_z);
     model->vertices_z = NULL;
-    free(model->face_colors_a);
+    ToriMem_Free(ToriMem_Assets(), model->face_colors_a);
     model->face_colors_a = NULL;
-    free(model->face_colors_b);
+    ToriMem_Free(ToriMem_Assets(), model->face_colors_b);
     model->face_colors_b = NULL;
-    free(model->face_colors_c);
+    ToriMem_Free(ToriMem_Assets(), model->face_colors_c);
     model->face_colors_c = NULL;
-    free(model->face_indices_a);
+    ToriMem_Free(ToriMem_Assets(), model->face_indices_a);
     model->face_indices_a = NULL;
-    free(model->face_indices_b);
+    ToriMem_Free(ToriMem_Assets(), model->face_indices_b);
     model->face_indices_b = NULL;
-    free(model->face_indices_c);
+    ToriMem_Free(ToriMem_Assets(), model->face_indices_c);
     model->face_indices_c = NULL;
-    free(model->face_textures);
+    ToriMem_Free(ToriMem_Assets(), model->face_textures);
     model->face_textures = NULL;
-    free(model->face_alphas);
+    ToriMem_Free(ToriMem_Assets(), model->face_alphas);
     model->face_alphas = NULL;
-    free(model->face_infos);
+    ToriMem_Free(ToriMem_Assets(), model->face_z_offsets);
+    model->face_z_offsets = NULL;
+    ToriMem_Free(ToriMem_Assets(), model->face_infos);
     model->face_infos = NULL;
-    free(model->face_priorities);
+    ToriMem_Free(ToriMem_Assets(), model->face_priorities);
     model->face_priorities = NULL;
-    free(model->face_colors);
+    ToriMem_Free(ToriMem_Assets(), model->face_colors);
     model->face_colors = NULL;
-    free(model->textured_p_coordinate);
+    ToriMem_Free(ToriMem_Assets(), model->textured_p_coordinate);
     model->textured_p_coordinate = NULL;
-    free(model->textured_m_coordinate);
+    ToriMem_Free(ToriMem_Assets(), model->textured_m_coordinate);
     model->textured_m_coordinate = NULL;
-    free(model->textured_n_coordinate);
+    ToriMem_Free(ToriMem_Assets(), model->textured_n_coordinate);
     model->textured_n_coordinate = NULL;
-    free(model->texture_render_types);
+    ToriMem_Free(ToriMem_Assets(), model->texture_render_types);
     model->texture_render_types = NULL;
-    free(model->face_texture_coords);
+    ToriMem_Free(ToriMem_Assets(), model->face_texture_coords);
     model->face_texture_coords = NULL;
     torirs_bones_free(model->vertex_bones);
     model->vertex_bones = NULL;
     torirs_bones_free(model->face_bones);
     model->face_bones = NULL;
-    free(model->bounds_cylinder);
+    ToriMem_Free(ToriMem_Assets(), model->bounds_cylinder);
     model->bounds_cylinder = NULL;
     ToriRS_AnimayaSkinFree(model->animaya_skin);
     model->animaya_skin = NULL;
@@ -538,12 +649,12 @@ ToriRS_ModelAssertPnmTextureInvariant(struct ToriRS_Model const* model)
         if( render_type != 0 )
             continue;
 
-        const int p = model->textured_p_coordinate[texture_face];
-        const int m = model->textured_m_coordinate[texture_face];
-        const int n = model->textured_n_coordinate[texture_face];
-        assert(p >= 0 && p < model->vertex_count);
-        assert(m >= 0 && m < model->vertex_count);
-        assert(n >= 0 && n < model->vertex_count);
+        assert(model->textured_p_coordinate[texture_face] >= 0);
+        assert(model->textured_p_coordinate[texture_face] < model->vertex_count);
+        assert(model->textured_m_coordinate[texture_face] >= 0);
+        assert(model->textured_m_coordinate[texture_face] < model->vertex_count);
+        assert(model->textured_n_coordinate[texture_face] >= 0);
+        assert(model->textured_n_coordinate[texture_face] < model->vertex_count);
     }
 }
 
@@ -553,8 +664,9 @@ ToriRS_ModelFree(struct ToriRS_Model* model)
     if( !model )
         return;
 
-    ToriRS_ModelReleaseArrays(model);
-    free(model);
+    if( !model->one_block )
+        ToriRS_ModelReleaseArrays(model);
+    ToriMem_Free(ToriMem_Assets(), model);
 }
 
 size_t
@@ -573,8 +685,8 @@ ToriRS_TextureFree(struct ToriRS_Texture* texture)
 {
     if( !texture )
         return;
-    free(texture->texels);
-    free(texture);
+    ToriMem_Free(ToriMem_Assets(), texture->texels);
+    ToriMem_Free(ToriMem_Assets(), texture);
 }
 
 size_t
@@ -613,19 +725,19 @@ ToriRS_SequenceFree(struct ToriRS_Sequence* seq)
         {
             for( int i = 0; i < seq->resolved->frame_count; i++ )
             {
-                free(seq->resolved->frames[i].groups);
-                free(seq->resolved->frames[i].x);
-                free(seq->resolved->frames[i].y);
-                free(seq->resolved->frames[i].z);
+                ToriMem_Free(ToriMem_Assets(), seq->resolved->frames[i].groups);
+                ToriMem_Free(ToriMem_Assets(), seq->resolved->frames[i].x);
+                ToriMem_Free(ToriMem_Assets(), seq->resolved->frames[i].y);
+                ToriMem_Free(ToriMem_Assets(), seq->resolved->frames[i].z);
             }
-            free(seq->resolved->frames);
+            ToriMem_Free(ToriMem_Assets(), seq->resolved->frames);
         }
-        free(seq->resolved);
+        ToriMem_Free(ToriMem_Assets(), seq->resolved);
     }
-    free(seq->frames);
-    free(seq->iframes);
-    free(seq->delay);
-    free(seq);
+    ToriMem_Free(ToriMem_Assets(), seq->frames);
+    ToriMem_Free(ToriMem_Assets(), seq->iframes);
+    ToriMem_Free(ToriMem_Assets(), seq->delay);
+    ToriMem_Free(ToriMem_Assets(), seq);
 }
 
 static size_t
@@ -643,8 +755,8 @@ ToriRS_SpriteFrameFree(struct ToriRS_SpriteFrame* frame)
 {
     if( !frame )
         return;
-    free(frame->pixels_argb);
-    free(frame);
+    ToriMem_Free(ToriMem_Assets(), frame->pixels_argb);
+    ToriMem_Free(ToriMem_Assets(), frame);
 }
 
 size_t
@@ -669,10 +781,10 @@ ToriRS_SpriteFree(struct ToriRS_Sprite* sprite)
     if( sprite->frames )
     {
         for( int i = 0; i < sprite->frame_count; i++ )
-            free(sprite->frames[i].pixels_argb);
-        free(sprite->frames);
+            ToriMem_Free(ToriMem_Assets(), sprite->frames[i].pixels_argb);
+        ToriMem_Free(ToriMem_Assets(), sprite->frames);
     }
-    free(sprite);
+    ToriMem_Free(ToriMem_Assets(), sprite);
 }
 
 size_t
@@ -693,9 +805,9 @@ ToriRS_FontFree(struct ToriRS_Font* font)
 {
     if( !font )
         return;
-    for( int i = 0; i < TORIRS_FONT_GLYPH_COUNT; i++ )
-        free(font->glyph_alpha[i]);
-    free(font);
+    for( int i = 0; !font->one_block && i < TORIRS_FONT_GLYPH_COUNT; i++ )
+        ToriMem_Free(ToriMem_Assets(), font->glyph_alpha[i]);
+    ToriMem_Free(ToriMem_Assets(), font);
 }
 
 size_t
@@ -711,9 +823,14 @@ ToriRS_SoundFree(struct ToriRS_Sound* sound)
 {
     if( !sound )
         return;
-    free(sound->pcm);
-    free(sound->pcm16);
-    free(sound);
+    if( sound->block )
+        ToriMem_HandoverFree(sound->block, sound->block_bytes);
+    else
+    {
+        ToriMem_Free(ToriMem_Assets(), sound->pcm);
+        ToriMem_Free(ToriMem_Assets(), sound->pcm16);
+    }
+    ToriMem_Free(ToriMem_Assets(), sound);
 }
 
 void
@@ -723,16 +840,16 @@ ToriRS_EnumFree(struct ToriRS_Enum* e)
 
     if( !e )
         return;
-    free(e->default_string);
-    free(e->keys);
-    free(e->int_values);
+    ToriMem_Free(ToriMem_Assets(), e->default_string);
+    ToriMem_Free(ToriMem_Assets(), e->keys);
+    ToriMem_Free(ToriMem_Assets(), e->int_values);
     if( e->string_values )
     {
         for( i = 0; i < e->count; i++ )
-            free(e->string_values[i]);
-        free(e->string_values);
+            ToriMem_Free(ToriMem_Assets(), e->string_values[i]);
+        ToriMem_Free(ToriMem_Assets(), e->string_values);
     }
-    free(e);
+    ToriMem_Free(ToriMem_Assets(), e);
 }
 
 void
@@ -745,10 +862,10 @@ ToriRS_StructFree(struct ToriRS_Struct* s)
     if( s->params )
     {
         for( i = 0; i < s->param_count; i++ )
-            free(s->params[i].string_value);
-        free(s->params);
+            ToriMem_Free(ToriMem_Assets(), s->params[i].string_value);
+        ToriMem_Free(ToriMem_Assets(), s->params);
     }
-    free(s);
+    ToriMem_Free(ToriMem_Assets(), s);
 }
 
 void
@@ -756,8 +873,8 @@ ToriRS_ParamTypeFree(struct ToriRS_ParamType* p)
 {
     if( !p )
         return;
-    free(p->default_string);
-    free(p);
+    ToriMem_Free(ToriMem_Assets(), p->default_string);
+    ToriMem_Free(ToriMem_Assets(), p);
 }
 
 void
@@ -773,12 +890,120 @@ ToriRS_ComponentApplyWalkLayout(
     component->rel_y = rel_y;
 }
 
+/* ---- the component's strings (one owned block) --------------------------- */
+
+static char const k_component_no_string[] = "";
+
+/* ToriRS_ComponentSizeOf lists the ops by hand. */
+_Static_assert(TORIRS_MENU_ACTION_SLOTS == 5, "ToriRS_ComponentSizeOf lists five ops");
+
+void
+ToriRS_ComponentStringsClear(struct ToriRS_Component* component)
+{
+    assert(component);
+    component->strings = NULL;
+    component->sprite_ref = k_component_no_string;
+    component->sprite_active_ref = k_component_no_string;
+    component->text = k_component_no_string;
+    component->active_text = k_component_no_string;
+    component->option = k_component_no_string;
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        component->ops[i] = k_component_no_string;
+    component->target_verb = k_component_no_string;
+    component->target_base = k_component_no_string;
+}
+
+/* `src` cut at `cap - 1` bytes, as strncpy into the old `char[cap]` was. */
+static size_t
+component_string_len(char const* src, size_t cap)
+{
+    size_t n = 0;
+    /* null-sentinel: NULL: an absent string */
+    if( !src )
+        return 0;
+    while( n + 1 < cap && src[n] )
+        n++;
+    return n;
+}
+
+static char const*
+component_string_put(char** at, char const* src, size_t cap)
+{
+    size_t const n = component_string_len(src, cap);
+    char* out;
+    if( n == 0 )
+        return k_component_no_string;
+    out = *at;
+    memcpy(out, src, n);
+    out[n] = '\0';
+    *at += n + 1;
+    return out;
+}
+
+void
+ToriRS_ComponentSetStrings(
+    struct ToriRS_Component* component,
+    struct ToriRS_ComponentStringsIn const* in)
+{
+    size_t total = 0;
+    char* at;
+
+    assert(component);
+    assert(in);
+    ToriMem_Free(ToriMem_Assets(), component->strings);
+    ToriRS_ComponentStringsClear(component);
+#define COMPONENT_STRING_SIZE(s, cap) \
+    do { size_t const n_ = component_string_len((s), (cap)); if( n_ ) total += n_ + 1; } while( 0 )
+    COMPONENT_STRING_SIZE(in->sprite_ref, TORIRS_SPRITE_REF_MAX);
+    COMPONENT_STRING_SIZE(in->sprite_active_ref, TORIRS_SPRITE_REF_MAX);
+    COMPONENT_STRING_SIZE(in->text, TORIRS_COMPONENT_TEXT_MAX);
+    COMPONENT_STRING_SIZE(in->active_text, TORIRS_COMPONENT_TEXT_MAX);
+    COMPONENT_STRING_SIZE(in->option, TORIRS_MENU_ACTION_LEN);
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        COMPONENT_STRING_SIZE(in->ops[i], TORIRS_MENU_ACTION_LEN);
+    COMPONENT_STRING_SIZE(in->target_verb, TORIRS_MENU_ACTION_LEN);
+    COMPONENT_STRING_SIZE(in->target_base, TORIRS_MENU_ACTION_LEN);
+#undef COMPONENT_STRING_SIZE
+    if( total == 0 )
+        return;
+    component->strings = ToriMem_Alloc(ToriMem_Assets(), total);
+    assert(component->strings);
+    at = component->strings;
+    component->sprite_ref = component_string_put(&at, in->sprite_ref, TORIRS_SPRITE_REF_MAX);
+    component->sprite_active_ref =
+        component_string_put(&at, in->sprite_active_ref, TORIRS_SPRITE_REF_MAX);
+    component->text = component_string_put(&at, in->text, TORIRS_COMPONENT_TEXT_MAX);
+    component->active_text = component_string_put(&at, in->active_text, TORIRS_COMPONENT_TEXT_MAX);
+    component->option = component_string_put(&at, in->option, TORIRS_MENU_ACTION_LEN);
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        component->ops[i] = component_string_put(&at, in->ops[i], TORIRS_MENU_ACTION_LEN);
+    component->target_verb = component_string_put(&at, in->target_verb, TORIRS_MENU_ACTION_LEN);
+    component->target_base = component_string_put(&at, in->target_base, TORIRS_MENU_ACTION_LEN);
+    assert((size_t)(at - component->strings) == total);
+}
+
 size_t
 ToriRS_ComponentSizeOf(const struct ToriRS_Component* component)
 {
     assert(component);
 
     size_t bytes = sizeof(*component);
+    if( component->strings )
+    {
+        /* The block is the strings end to end: its length is where the last
+         * non-empty one ends. */
+        char const* end = component->strings;
+        char const* const fields[] = {
+            component->sprite_ref, component->sprite_active_ref, component->text,
+            component->active_text, component->option, component->ops[0], component->ops[1],
+            component->ops[2], component->ops[3], component->ops[4], component->target_verb,
+            component->target_base,
+        };
+        for( size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); i++ )
+            if( fields[i] && fields[i] >= component->strings && fields[i] + strlen(fields[i]) + 1 > end )
+                end = fields[i] + strlen(fields[i]) + 1;
+        bytes += (size_t)(end - component->strings);
+    }
     if( component->scripts )
     {
         bytes += (size_t)component->scripts_count * sizeof(*component->scripts);
@@ -788,10 +1013,28 @@ ToriRS_ComponentSizeOf(const struct ToriRS_Component* component)
     if( component->scripts_lengths )
         bytes += (size_t)component->scripts_count * sizeof(*component->scripts_lengths);
     if( component->script_comparator )
-        bytes += (size_t)component->scripts_count * sizeof(*component->script_comparator);
+        bytes += (size_t)component->comparator_count * sizeof(*component->script_comparator);
     if( component->script_operand )
-        bytes += (size_t)component->scripts_count * sizeof(*component->script_operand);
+        bytes += (size_t)component->comparator_count * sizeof(*component->script_operand);
+    if( component->inv_slots )
+        bytes += sizeof(*component->inv_slots);
+    bytes += (size_t)(component->inventory_triggers_count + component->varp_triggers_count +
+                      component->stat_triggers_count) *
+             sizeof(int);
     return bytes;
+}
+
+struct ToriRS_ComponentInvSlots*
+ToriRS_ComponentInvSlotsEnsure(struct ToriRS_Component* component)
+{
+    assert(component);
+
+    if( !component->inv_slots )
+    {
+        component->inv_slots = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*component->inv_slots));
+        assert(component->inv_slots);
+    }
+    return component->inv_slots;
 }
 
 static void
@@ -800,25 +1043,40 @@ torirs_component_release_owned(struct ToriRS_Component* component)
     if( !component )
         return;
 
-    /* Before the CS1 early-out below: the hooks are owned whether or not this
-     * component also carries CS1 scripts, and most that have hooks have none. */
     ToriRS_ComponentHooksFree(component);
 
-    if( !component->scripts_lengths )
-        return;
+    /* The strings block, owned the same way (ToriRS_ComponentSetStrings). */
+    ToriMem_Free(ToriMem_Assets(), component->strings);
+    ToriRS_ComponentStringsClear(component);
 
+    ToriMem_Free(ToriMem_Assets(), component->inv_slots);
+    component->inv_slots = NULL;
+
+    /* The transmit trigger lists, owned the same way. */
+    ToriMem_Free(ToriMem_Assets(), component->inventory_triggers);
+    ToriMem_Free(ToriMem_Assets(), component->varp_triggers);
+    ToriMem_Free(ToriMem_Assets(), component->stat_triggers);
+    component->inventory_triggers = NULL;
+    component->varp_triggers = NULL;
+    component->stat_triggers = NULL;
+    component->inventory_triggers_count = 0;
+    component->varp_triggers_count = 0;
+    component->stat_triggers_count = 0;
+
+    /* The scripts and the comparators each by themselves: the cache counts them apart,
+     * and a component may have the second without the first. */
     if( component->scripts )
     {
         for( int i = 0; i < component->scripts_count; i++ )
-            free(component->scripts[i]);
-        free(component->scripts);
+            ToriMem_Free(ToriMem_Assets(), component->scripts[i]);
+        ToriMem_Free(ToriMem_Assets(), component->scripts);
         component->scripts = NULL;
     }
-    free(component->scripts_lengths);
+    ToriMem_Free(ToriMem_Assets(), component->scripts_lengths);
     component->scripts_lengths = NULL;
-    free(component->script_comparator);
+    ToriMem_Free(ToriMem_Assets(), component->script_comparator);
     component->script_comparator = NULL;
-    free(component->script_operand);
+    ToriMem_Free(ToriMem_Assets(), component->script_operand);
     component->script_operand = NULL;
 }
 
@@ -829,7 +1087,7 @@ ToriRS_ComponentFree(struct ToriRS_Component* component)
         return;
 
     torirs_component_release_owned(component);
-    free(component);
+    ToriMem_Free(ToriMem_Assets(), component);
 }
 
 void
@@ -842,9 +1100,9 @@ ToriRS_ComponentPackFree(struct ToriRS_ComponentPack* pack)
     {
         for( int i = 0; i < pack->component_count; i++ )
             torirs_component_release_owned(&pack->components[i]);
-        free(pack->components);
+        ToriMem_Free(ToriMem_Assets(), pack->components);
     }
-    free(pack);
+    ToriMem_Free(ToriMem_Assets(), pack);
 }
 
 size_t
@@ -860,4 +1118,36 @@ ToriRS_ComponentPackSizeOf(const struct ToriRS_ComponentPack* pack)
             bytes += ToriRS_ComponentSizeOf(&pack->components[i]);
     }
     return bytes;
+}
+
+void
+ToriRS_NpctypeEntityFacts(
+    struct ToriRS_Npctype const* drawn,
+    struct ToriRS_Npctype const* shell,
+    struct ToriRS_NpcEntityFacts* out)
+{
+    struct ToriRS_Npctype const* src;
+
+    assert(drawn);
+    assert(out);
+
+    /* The record the wire named, whole; the rung only when there is none. */
+    src = shell ? shell : drawn;
+    out->size = src->size > 0 ? src->size : 1;
+    out->readyanim = src->readyanim;
+    out->walkanim = src->walkanim;
+    out->walkanim_b = src->walkanim_b;
+    out->walkanim_l = src->walkanim_l;
+    out->walkanim_r = src->walkanim_r;
+    out->turnanim = src->turnanim_l;
+    out->turnanim_r = src->turnanim_r;
+    out->runanim = src->runanim;
+    out->runanim_b = src->runanim_b;
+    out->runanim_l = src->runanim_l;
+    out->runanim_r = src->runanim_r;
+    out->crawlanim = src->crawlanim;
+    out->crawlanim_b = src->crawlanim_b;
+    out->crawlanim_l = src->crawlanim_l;
+    out->crawlanim_r = src->crawlanim_r;
+    out->turn_speed = src->turn_speed;
 }

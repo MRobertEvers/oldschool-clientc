@@ -129,7 +129,8 @@ contour_ground_next_type_threshold_blend(
         return true;
     }
 
-    int y_ratio = (vy << CONTOUR_Y_RATIO_FP_SHIFT) / cg->_min_y;
+    /* * (1 << shift), not << shift: vy is negative above the ground plane. */
+    int y_ratio = (vy * (1 << CONTOUR_Y_RATIO_FP_SHIFT)) / cg->_min_y;
     if( cg->_substep == CG_SUBSTEP_BEFORE_PRIMARY_FETCH )
     {
         if( y_ratio >= cg->param )
@@ -309,11 +310,13 @@ contour_ground_init(
     assert(cg);
     cg->_active = false;
 
-    if( used_vertex_count <= 0 || vertex_count <= 0 || used_vertex_count > vertex_count ||
-        !vertices_x || !vertices_y || !vertices_z )
+    if( used_vertex_count <= 0 || vertex_count <= 0 || used_vertex_count > vertex_count )
     {
         return false;
     }
+    assert(vertices_x);
+    assert(vertices_y);
+    assert(vertices_z);
 
     if( type < (int)CONTOUR_GROUND_SCENE_FOLLOW || type > (int)CONTOUR_GROUND_DUAL_LEVEL_BLEND )
     {

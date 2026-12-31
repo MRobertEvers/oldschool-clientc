@@ -1,0 +1,4 @@
+// The `varp` namespace: our names. bankpin_code is pinned; bankpin_set is
+// server-only, numbered by the build.
+5727=bankpin_code
+bankpin_set

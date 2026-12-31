@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "engine/torirs_location_from_rscache.h"
 
 #include <assert.h>
@@ -9,11 +10,9 @@ torirs_copy_menu_actions(
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN],
     char* const* src_actions)
 {
+    assert(src_actions);
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
-
-    if( !src_actions )
-        return;
 
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
     {
@@ -36,7 +35,7 @@ torirs_dup_int_array(
         return NULL;
     assert(src);
 
-    dst = malloc((size_t)count * sizeof(int));
+    dst = ToriMem_Alloc(ToriMem_Assets(), (size_t)count * sizeof(int));
     assert(dst);
     memcpy(dst, src, (size_t)count * sizeof(int));
     return dst;
@@ -47,28 +46,90 @@ torirs_location_copy_shapes_models(
     struct ToriRS_Location* dst,
     const struct RSCache_Dat2ConfigLoc* src)
 {
-    dst->shapes_and_model_count = src->shapes_and_model_count;
+    dst->shapes_and_model_count = src->model_table.count;
     /* A loc encoded with opcode 5 is a single-model loc: the decoder sets a
      * count of 1 and leaves `shapes` NULL on purpose, because shape_select is
      * not used for it. Absent in, absent out — every reader of this field
      * already answers NULL with the implicit shape (world_scenery.u.c,
-     * task_world_load.c, task_dat2_loc_load.c). `lengths` carries no such
+     * world_gather.c, task_dat2_loc_load.c). `lengths` carries no such
      * case: both decode paths allocate it whenever the count is set, so a NULL
      * there is a decoder bug and the assert inside must keep catching it. */
-    dst->shapes = src->shapes
-                      ? torirs_dup_int_array(src->shapes, src->shapes_and_model_count)
+    dst->shapes = src->model_table.shapes
+                      ? torirs_dup_int_array(src->model_table.shapes, src->model_table.count)
                       : NULL;
-    dst->lengths = torirs_dup_int_array(src->lengths, src->shapes_and_model_count);
+    dst->lengths = torirs_dup_int_array(src->model_table.lengths, src->model_table.count);
 
-    if( !src->models || src->shapes_and_model_count <= 0 )
+    if( !src->model_table.models || src->model_table.count <= 0 )
         return;
 
-    dst->models = calloc((size_t)src->shapes_and_model_count, sizeof(int*));
+    dst->models = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->model_table.count, sizeof(int*));
     assert(dst->models);
-    for( int i = 0; i < src->shapes_and_model_count; i++ )
+    for( int i = 0; i < src->model_table.count; i++ )
     {
-        int len = src->lengths ? src->lengths[i] : 0;
-        dst->models[i] = torirs_dup_int_array(src->models[i], len);
+        int len = src->model_table.lengths ? src->model_table.lengths[i] : 0;
+        dst->models[i] = torirs_dup_int_array(src->model_table.models[i], len);
+    }
+}
+
+/* The record's low-detail model table (see ToriRS_Location's low_detail).
+ * Copied whole so the client can pick it under low memory
+ * (ToriRS_LocationModelTable). */
+static void
+torirs_location_copy_low_detail(
+    struct ToriRS_Location* dst,
+    const struct RSCache_Dat2ConfigLocModelTable* table)
+{
+    assert(dst);
+    assert(table);
+    assert(table->count > 0);
+    assert(table->models);
+    assert(table->lengths);
+    dst->low_detail.count = table->count;
+    dst->low_detail.shapes = table->shapes ? torirs_dup_int_array(table->shapes, table->count) : NULL;
+    dst->low_detail.lengths = torirs_dup_int_array(table->lengths, table->count);
+    dst->low_detail.models = ToriMem_Calloc(ToriMem_Assets(), (size_t)table->count, sizeof(int*));
+    assert(dst->low_detail.models);
+    for( int i = 0; i < table->count; i++ )
+        dst->low_detail.models[i] = torirs_dup_int_array(table->models[i], table->lengths[i]);
+}
+
+
+/*
+ * The record's params (opcode 249), carried whole for CS2's `lc_param`.
+ *
+ * The rscache decoder has always parsed these; this conversion simply did not
+ * bring them across, so `lc_param` had nothing to read and no implementation. The
+ * cache's own "Highlight entities on mouse-over" (clientscript 5350) is what
+ * needs them: it reads `param_2312` off the hovered record to decide which
+ * highlight group the thing belongs in.
+ */
+static void
+torirs_location_copy_params(struct ToriRS_Location* dst, struct RSCache_Params const* src)
+{
+    assert(dst);
+    assert(src);
+    if( src->count <= 0 )
+        return;
+
+    dst->param_count = src->count;
+    dst->params = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->count, sizeof(*dst->params));
+    assert(dst->params);
+    for( int i = 0; i < src->count; i++ )
+    {
+        dst->params[i].key = src->keys[i];
+        if( src->kinds && src->kinds[i] == RSCACHE_PARAM_STRING )
+        {
+            char const* str = (char const*)src->values[i];
+            dst->params[i].string_value = ToriMem_Strdup(ToriMem_Assets(), str ? str : "");
+            assert(dst->params[i].string_value);
+        }
+        else if( src->values[i] )
+        {
+            if( src->kinds && src->kinds[i] == RSCACHE_PARAM_LONG )
+                dst->params[i].int_value = (int)*(int64_t*)src->values[i];
+            else
+                dst->params[i].int_value = *(int*)src->values[i];
+        }
     }
 }
 
@@ -81,10 +142,13 @@ ToriRS_LocationFromRSCacheDat2(
 
     assert(src);
 
-    loc = calloc(1, sizeof(*loc));
+    loc = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*loc));
     assert(loc);
 
     loc->id = loc_id;
+    /* Opcode 61. The client trigger lookup's category form is keyed on it —
+     * see game/rs_client_trigger.h. */
+    loc->category = src->category;
     if( src->name )
     {
         strncpy(loc->name, src->name, TORIRS_NAME_MAX - 1);
@@ -96,8 +160,11 @@ ToriRS_LocationFromRSCacheDat2(
         loc->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(loc->actions, src->actions);
+    if( src->actions )
+        torirs_copy_menu_actions(loc->actions, src->actions);
     torirs_location_copy_shapes_models(loc, src);
+    if( src->low_detail_model_table.count > 0 )
+        torirs_location_copy_low_detail(loc, &src->low_detail_model_table);
 
     /* LocType.active (Client-TS LocType.ts:248-256): the decoder already
      * derives it when opcode 19 is absent. A non-active loc gets its scene
@@ -105,6 +172,7 @@ ToriRS_LocationFromRSCacheDat2(
      * registration entirely — walls, gravel and floor decor never reach the
      * right-click menu. */
     loc->is_interactive = src->is_interactive ? 1 : 0;
+    loc->force_decor = src->obstructs_ground ? 1 : 0;
 
     loc->size_x = src->size_x;
     loc->size_z = src->size_z;
@@ -115,6 +183,7 @@ ToriRS_LocationFromRSCacheDat2(
     loc->force_approach = src->force_approach;
     loc->wall_width = src->wall_width;
     loc->seq_id = src->seq_id;
+    loc->defer_anim_change = src->defer_anim_change ? 1 : 0;
     loc->contoured_ground = src->contoured_ground;
     loc->contour_ground_type = src->contour_ground_type;
     loc->contour_ground_param = src->contour_ground_param;
@@ -142,7 +211,7 @@ ToriRS_LocationFromRSCacheDat2(
     loc->ambient_sound_ticks_max = src->ambient_sound_ticks_max;
     if( src->ambient_sound_id_count > 0 && src->ambient_sound_ids )
     {
-        loc->ambient_sound_ids = malloc((size_t)src->ambient_sound_id_count * sizeof(int));
+        loc->ambient_sound_ids = ToriMem_Alloc(ToriMem_Assets(), (size_t)src->ambient_sound_id_count * sizeof(int));
         assert(loc->ambient_sound_ids);
         memcpy(
             loc->ambient_sound_ids,
@@ -166,6 +235,7 @@ ToriRS_LocationFromRSCacheDat2(
 
     /* LocType.raiseobject (opcode 75). Finish has already defaulted -1. */
     loc->raiseobject = src->support_items;
+    torirs_location_copy_params(loc, &src->params);
 
     return loc;
 }

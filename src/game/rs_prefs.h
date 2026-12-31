@@ -1,8 +1,11 @@
 #ifndef SRC_GAME_RS_PREFS_H
 #define SRC_GAME_RS_PREFS_H
 
-#include "asyncio.h"
+#include "game/rs_save_debounce.h"
+#include "task/asyncio.h"
 #include "game/rs_cs2_host.h"
+
+#include <stdbool.h>
 
 /*
  * Device-local settings that outlive a launch.
@@ -17,7 +20,7 @@
  * (preferences<N>.dat) holds the master/music/effects/area volumes beside the
  * rest of the client-side options, and every setter calls the save. Account
  * settings -- the ones a script writes as a varp -- travel the other way and
- * are the server save's business (see net/mock/mock230_save.c); this file must
+ * are the server save's business (see torirsserver/torirs_server_save.c); this file must
  * not duplicate them, or a stale local copy would fight the server's.
  *
  * What is stored is the CS2 option surface: the three arrays behind
@@ -30,6 +33,17 @@
  * mirrors those into the option arrays through RS_CS2Host_SyncAudioVarp before
  * a capture sees them, so both halves of the panel land in the same place.
  */
+
+/**
+ * Logic cycles a settings change waits before it is written to disk.
+ *
+ * A slider drag reports a new volume every 20ms cycle, so writing on each one
+ * would be fifty file rewrites a second for one gesture. Half a second of quiet
+ * collapses a drag into a single write and is still far shorter than the time
+ * between changing a setting and quitting; App_Shutdown flushes the tail
+ * either way.
+ */
+#define APP_PREFS_SAVE_SETTLE_TICKS 25
 
 struct RS_Prefs
 {
@@ -49,6 +63,19 @@ struct RS_Prefs
      * the server-side layout mode, which is an account setting.
      */
     int default_window_mode;
+
+    /**
+     * Where this store is read from and written to: RS_Prefs_Path as the boot
+     * resolved it, NULL while persistence is off or before the boot has
+     * asked. Not a setting: RS_Prefs_Defaults and RS_Prefs_Decode leave it
+     * alone, and the file does not carry it.
+     */
+    char const* file;
+
+    /** When this store last moved and is not yet on disk (game/rs_save_debounce.h).
+     *  A slider drag changes them every tick, so the write waits for the drag
+     *  to settle rather than rewriting the file 50 times a second. */
+    struct RS_SaveDebounce save;
 };
 
 /**
@@ -61,7 +88,16 @@ struct RS_Prefs
 char const*
 RS_Prefs_Path(void);
 
-/** Every option at its fresh-client value. Also the state after a failed load. */
+/** Where this store lives (RS_Prefs_Path's answer, NULL = not persisted). */
+void
+RS_Prefs_SetFile(struct RS_Prefs* prefs, char const* file);
+
+/** The path RS_Prefs_SetFile last stated; NULL when persistence is off. */
+char const*
+RS_Prefs_File(struct RS_Prefs const* prefs);
+
+/** Every option at its fresh-client value. Also the state after a failed load.
+ *  The file the store lives in is left as it was. */
 void
 RS_Prefs_Defaults(struct RS_Prefs* prefs);
 

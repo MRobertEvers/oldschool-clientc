@@ -31,6 +31,9 @@
 
 struct RSCache_CS2_FunctionSet;
 
+/* String-local slots a script can name as an array (an operand's high half). */
+#define RSCACHE_CS2_MAX_ARRAY_SLOTS 256
+
 /* -------------------------------------------------------------------------
  * Values
  * ---------------------------------------------------------------------- */
@@ -39,6 +42,8 @@ struct RSCache_CS2_Value
 {
     enum RSCache_CS2_StackType stack_type;
     int int_value;
+    /* STACK_LONG only: the full int64 `push_constant_long` carries. */
+    int64_t long_value;
     /* Arena-owned; NUL-terminated windows-1252 bytes, exactly as the cache
      * stores them. */
     const char* string_value;
@@ -56,12 +61,19 @@ enum RSCache_CS2_VarKind
     RSCACHE_CS2_VAR_VARCSTRING,
     RSCACHE_CS2_VAR_VARCLANSETTING,
     RSCACHE_CS2_VAR_VARCLAN,
+    /* The long-stack globals: a varc read as a long (51/52) and a varp read as
+     * a long (64/65, new in 241: `ge_newoffer_price` moved there from varbit
+     * 4398). The same id spaces as varcint and var, a different stack. */
+    RSCACHE_CS2_VAR_VARCLONG,
+    RSCACHE_CS2_VAR_VARPLONG,
     /* Locals, distinguished from globals by carrying a script id. */
     RSCACHE_CS2_VAR_STACKINT,
     RSCACHE_CS2_VAR_STACKSTRING,
     RSCACHE_CS2_VAR_INT,
     RSCACHE_CS2_VAR_STRING,
     RSCACHE_CS2_VAR_ARRAY,
+    RSCACHE_CS2_VAR_STACKLONG,
+    RSCACHE_CS2_VAR_LONG,
 
     RSCACHE_CS2_VAR_KIND_COUNT,
 };
@@ -504,11 +516,25 @@ struct RSCache_CS2_Function
     int original_local_string_count;
     int original_int_argument_count;
     int original_string_argument_count;
+    int original_local_long_count;
+    int original_long_argument_count;
     /** Generator may emit fingerprinted/serialized lossless comment metadata. */
     bool generate_lossless_metadata;
     bool preserve_frame_counts;
+    /*
+     * String-local slots that hold an array. An array is not a separate bank:
+     * DEFINE_ARRAY parks a handle in the string local its operand names, and
+     * PUSH/POP_ARRAY_INT reach the elements through that local. So a script
+     * that passes, returns, or stores the array moves the handle with
+     * PUSH/POP_STRING_LOCAL on the same slot. The generator prints such a
+     * string local under the array's name, so one variable has one name.
+     */
+    unsigned char array_slots[RSCACHE_CS2_MAX_ARRAY_SLOTS / 8];
     int* return_default_values;
     bool* return_default_is_int_constant;
+    /* The long-stack counterparts: a `push_constant_long` epilogue slot. */
+    int64_t* return_default_long_values;
+    bool* return_default_is_long_constant;
 };
 
 struct RSCache_CS2_FunctionSet
@@ -547,6 +573,21 @@ RSCache_CS2_VarIntern(
     int script,
     int id);
 
+static inline void
+RSCache_CS2_FunctionMarkArraySlot(struct RSCache_CS2_Function* function, int slot)
+{
+    if( slot >= 0 && slot < RSCACHE_CS2_MAX_ARRAY_SLOTS )
+        function->array_slots[slot >> 3] |= (unsigned char)(1u << (slot & 7));
+}
+
+/** True when string local `slot` of `function` holds an array handle. */
+static inline bool
+RSCache_CS2_FunctionIsArraySlot(const struct RSCache_CS2_Function* function, int slot)
+{
+    return slot >= 0 && slot < RSCACHE_CS2_MAX_ARRAY_SLOTS &&
+           (function->array_slots[slot >> 3] & (1u << (slot & 7))) != 0;
+}
+
 /* -------------------------------------------------------------------------
  * Expression constructors
  * ---------------------------------------------------------------------- */
@@ -556,6 +597,9 @@ RSCache_CS2_ExprConstantInt(struct RSCache_CS2_Arena* arena, int value);
 
 struct RSCache_CS2_Expr*
 RSCache_CS2_ExprConstantString(struct RSCache_CS2_Arena* arena, const char* value);
+
+struct RSCache_CS2_Expr*
+RSCache_CS2_ExprConstantLong(struct RSCache_CS2_Arena* arena, int64_t value);
 
 struct RSCache_CS2_Expr*
 RSCache_CS2_ExprAccess(

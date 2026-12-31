@@ -6,11 +6,12 @@
  * `test_runclientscript_vararg`; this file starts where that one stops, at the
  * bytes, and ends where `App_RunClientScript` picks the struct up.
  *
- * Layout, from `mock230_send_run_clientscript_mixed` (`net/mock/mock230_encode.c`):
+ * Layout, revision 239's (RSProt's RUNCLIENTSCRIPT, which the server writes
+ * through `torirsserver/wire/core/wire_runclientscript.c`):
  *
  *     p1 * argc      one type character per argument, in DECLARATION order
- *     p1             '\n'
- *     args           in REVERSE order: 's' -> jstr (newline-terminated),
+ *     p1             0
+ *     args           in REVERSE order: 's' -> jstr (NUL-terminated),
  *                    anything else -> p4
  *     p4             the clientscript id
  *
@@ -21,30 +22,25 @@
  * it completely — which is why every case below is asymmetric and at least one
  * is mixed.
  *
- * The writer here mirrors the encoder rather than linking it: `mock230_encode.c`
- * writes through a file-static arena and a `struct Mock230Player`, so linking it
+ * The writer here mirrors the encoder rather than linking it: `torirs_server_encode.c`
+ * writes through a file-static arena and a `struct ToriRSServerPlayer`, so linking it
  * pulls in the whole server. The encoder's own output is asserted, byte by byte,
- * by mock230's `--selftest` (the skill guide's four-int payload); what is NOT
- * asserted anywhere else, and is asserted here, is that `osrs230_parse` reads
- * that layout back — including what it does when the payload does not fit.
+ * by ToriRSServer's `--selftest` (the skill guide's four-int payload); what is NOT
+ * asserted anywhere else, and is asserted here, is that the client's 239
+ * executor reads that layout back -- including what it does when the payload
+ * does not fit.
  */
 
 #include "net/rev/gameproto_revisions.h"
+#include "mem/torirs_mem.h"
 #include "net/rev/pktnames.h"
 #include "net/rev/revpacket.h"
-#include "rsareabuf.h"
+#include "rsprot_buf.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-/* net/rev/osrs230/osrs230_parse.c */
-int
-osrs230_parse(
-    struct GameProtoRevTable const* rev,
-    int pkt_name,
-    uint8_t const* data,
-    int len,
-    struct RevPacket* out);
 
 static int g_fail = 0;
 
@@ -89,28 +85,35 @@ write_runclientscript(
     const char* const* strv,
     int argc)
 {
-    struct RSAreaBuf buf;
+    struct RsprotBuf buf;
 
-    rsab_wrap(&buf, out, capacity);
+    rsprot_buf_wrap(&buf, out, capacity);
     for( int i = 0; i < argc; i++ )
-        rsab_p1(&buf, (uint8_t)types[i]);
-    rsab_p1(&buf, '\n');
+        rsprot_p1(&buf, (uint8_t)types[i]);
+    rsprot_p1(&buf, 0);
     for( int i = argc - 1; i >= 0; i-- )
     {
         if( types[i] == 's' )
-            rsab_pjstr(&buf, strv && strv[i] ? strv[i] : "", RSAB_JSTR_NEWLINE);
+            rsprot_pjstr(&buf, strv && strv[i] ? strv[i] : "");
         else
-            rsab_p4(&buf, intv ? intv[i] : 0);
+            rsprot_p4_1234(&buf, intv ? intv[i] : 0);
     }
-    rsab_p4(&buf, script_id);
-    return rsab_ok(&buf) ? (int)rsab_len(&buf) : -1;
+    rsprot_p4_1234(&buf, script_id);
+    return rsprot_buf_ok(&buf) ? (int)buf.wpos : -1;
 }
 
 static int
 parse(uint8_t const* data, int len, struct RevPacket* out)
 {
+    /* The payload lives outside the union now, so a reused packet owns one
+     * from the previous parse; zeroing over it would drop the block. */
+    ToriMem_Free(ToriMem_Net(), out->_runclientscript);
     memset(out, 0, sizeof(*out));
-    return osrs230_parse(NULL, PKT_NAME_RUNCLIENTSCRIPT, data, len, out);
+    {
+        struct GameProtoRevTable const* rev = GameProtoRev_OSRS239();
+
+        return rev->parse_wire(rev, rev->packetin_wire(PKT_NAME_RUNCLIENTSCRIPT), data, len, out);
+    }
 }
 
 /*
@@ -124,7 +127,7 @@ static void
 test_mixed_roundtrip(void)
 {
     uint8_t bytes[512];
-    struct RevPacket pkt;
+    struct RevPacket pkt = { 0 };
     const int intv[5] = { 11, 22, 0, 44, 0 };
     const char* strv[5] = { NULL, NULL, "herb patch", NULL, "second" };
     int len;
@@ -137,17 +140,17 @@ test_mixed_roundtrip(void)
         return;
 
     CHECK_EQ(parse(bytes, len, &pkt), 1, "and parses");
-    CHECK_EQ(pkt._runclientscript.script_id, 1074, "the script id survives");
-    CHECK_EQ(pkt._runclientscript.argc, 5, "five arguments");
-    CHECK_EQ(pkt._runclientscript.intv[0], 11, "int 0");
-    CHECK_EQ(pkt._runclientscript.intv[1], 22, "int 1");
-    CHECK_EQ(pkt._runclientscript.intv[3], 44, "int 3");
-    CHECK(strcmp(pkt._runclientscript.strv[2], "herb patch") == 0, "string 2");
-    CHECK(strcmp(pkt._runclientscript.strv[4], "second") == 0, "string 4");
+    CHECK_EQ(pkt._runclientscript->script_id, 1074, "the script id survives");
+    CHECK_EQ(pkt._runclientscript->argc, 5, "five arguments");
+    CHECK_EQ(pkt._runclientscript->intv[0], 11, "int 0");
+    CHECK_EQ(pkt._runclientscript->intv[1], 22, "int 1");
+    CHECK_EQ(pkt._runclientscript->intv[3], 44, "int 3");
+    CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 2), "herb patch") == 0, "string 2");
+    CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 4), "second") == 0, "string 4");
     /* `str_mask` is what `App_RunClientScript` hands to the CS2 VM to decide
      * which stack each argument goes on. A bit in the wrong place puts a heap
      * pointer where an int belongs. */
-    CHECK_EQ(pkt._runclientscript.str_mask, (1u << 2) | (1u << 4), "str_mask names 2 and 4");
+    CHECK_EQ(pkt._runclientscript->str_mask, (1u << 2) | (1u << 4), "str_mask names 2 and 4");
 
     /*
      * And the hand-off itself, which is where this shape actually broke.
@@ -159,7 +162,7 @@ test_mixed_roundtrip(void)
      */
     {
         char const* strp[PKT_RUNCLIENTSCRIPT_ARG_MAX] = { 0 };
-        int n = pkt_runclientscript_compact_strings(&pkt._runclientscript, strp,
+        int n = pkt_runclientscript_compact_strings(pkt._runclientscript, strp,
                                                     PKT_RUNCLIENTSCRIPT_ARG_MAX);
 
         CHECK_EQ(n, 2, "two strings reach the CS2 dispatch");
@@ -184,7 +187,7 @@ static void
 test_trailing_string_compaction(void)
 {
     uint8_t bytes[512];
-    struct RevPacket pkt;
+    struct RevPacket pkt = { 0 };
     const int intv[5] = { 8, 249, 49155, 4, 0 };
     const char* strv[5] = { NULL, NULL, NULL, NULL, "herb patch" };
     char const* strp[PKT_RUNCLIENTSCRIPT_ARG_MAX] = { 0 };
@@ -195,10 +198,10 @@ test_trailing_string_compaction(void)
 
     len = write_runclientscript(bytes, sizeof(bytes), 1119, "iiiis", intv, strv, 5);
     CHECK_EQ(parse(bytes, len, &pkt), 1, "the payload round-trips");
-    CHECK_EQ(pkt._runclientscript.str_mask, 1u << 4, "only the last argument is a string");
-    CHECK_EQ(pkt._runclientscript.intv[2], 49155, "the packed state word survives");
+    CHECK_EQ(pkt._runclientscript->str_mask, 1u << 4, "only the last argument is a string");
+    CHECK_EQ(pkt._runclientscript->intv[2], 49155, "the packed state word survives");
 
-    n = pkt_runclientscript_compact_strings(&pkt._runclientscript, strp,
+    n = pkt_runclientscript_compact_strings(pkt._runclientscript, strp,
                                             PKT_RUNCLIENTSCRIPT_ARG_MAX);
     CHECK_EQ(n, 1, "one string reaches the CS2 dispatch");
     CHECK(strp[0] && strcmp(strp[0], "herb patch") == 0,
@@ -211,7 +214,7 @@ static void
 test_homogeneous_roundtrip(void)
 {
     uint8_t bytes[512];
-    struct RevPacket pkt;
+    struct RevPacket pkt = { 0 };
     int len;
 
     printf("all-int and all-string payloads\n");
@@ -221,23 +224,23 @@ test_homogeneous_roundtrip(void)
 
         len = write_runclientscript(bytes, sizeof(bytes), 1902, "iiii", intv, NULL, 4);
         CHECK_EQ(parse(bytes, len, &pkt), 1, "the skill guide's four ints parse");
-        CHECK_EQ(pkt._runclientscript.intv[0], 3, "argument 0 is first, not last");
-        CHECK_EQ(pkt._runclientscript.intv[3], 9, "argument 3 is last");
-        CHECK_EQ(pkt._runclientscript.str_mask, 0u, "and no argument is a string");
+        CHECK_EQ(pkt._runclientscript->intv[0], 3, "argument 0 is first, not last");
+        CHECK_EQ(pkt._runclientscript->intv[3], 9, "argument 3 is last");
+        CHECK_EQ(pkt._runclientscript->str_mask, 0u, "and no argument is a string");
     }
     {
         const char* strv[2] = { "Choose an option", "Yes|No" };
 
         len = write_runclientscript(bytes, sizeof(bytes), 58, "ss", NULL, strv, 2);
         CHECK_EQ(parse(bytes, len, &pkt), 1, "the chatmenu's two strings parse");
-        CHECK(strcmp(pkt._runclientscript.strv[0], "Choose an option") == 0, "header first");
-        CHECK(strcmp(pkt._runclientscript.strv[1], "Yes|No") == 0, "options second");
+        CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 0), "Choose an option") == 0, "header first");
+        CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 1), "Yes|No") == 0, "options second");
     }
     {
         len = write_runclientscript(bytes, sizeof(bytes), 1749, "", NULL, NULL, 0);
         CHECK_EQ(parse(bytes, len, &pkt), 1, "an empty argument list parses");
-        CHECK_EQ(pkt._runclientscript.argc, 0, "as zero arguments");
-        CHECK_EQ(pkt._runclientscript.script_id, 1749, "still carrying the script id");
+        CHECK_EQ(pkt._runclientscript->argc, 0, "as zero arguments");
+        CHECK_EQ(pkt._runclientscript->script_id, 1749, "still carrying the script id");
     }
 }
 
@@ -259,7 +262,7 @@ static void
 test_argument_overflow(void)
 {
     uint8_t bytes[2048];
-    struct RevPacket pkt;
+    struct RevPacket pkt = { 0 };
     char types[64];
     int intv[64];
     int len;
@@ -276,10 +279,10 @@ test_argument_overflow(void)
     len = write_runclientscript(bytes, sizeof(bytes), 785, types, intv, NULL,
                                 PKT_RUNCLIENTSCRIPT_ARG_MAX);
     CHECK_EQ(parse(bytes, len, &pkt), 1, "exactly PKT_RUNCLIENTSCRIPT_ARG_MAX arguments parse");
-    CHECK_EQ(pkt._runclientscript.argc, PKT_RUNCLIENTSCRIPT_ARG_MAX, "with every argument");
-    CHECK_EQ(pkt._runclientscript.intv[PKT_RUNCLIENTSCRIPT_ARG_MAX - 1],
+    CHECK_EQ(pkt._runclientscript->argc, PKT_RUNCLIENTSCRIPT_ARG_MAX, "with every argument");
+    CHECK_EQ(pkt._runclientscript->intv[PKT_RUNCLIENTSCRIPT_ARG_MAX - 1],
              1000 + PKT_RUNCLIENTSCRIPT_ARG_MAX - 1, "and the last one intact");
-    CHECK_EQ(pkt._runclientscript.script_id, 785, "and the script id after them");
+    CHECK_EQ(pkt._runclientscript->script_id, 785, "and the script id after them");
 
     /* `ge_pricechecker_prices` (script 785) takes 28 ints — now within the
      * raised PKT_RUNCLIENTSCRIPT_ARG_MAX. One beyond the cap must still fail. */
@@ -295,11 +298,46 @@ test_argument_overflow(void)
     CHECK_EQ(parse(bytes, 8, &pkt), 0, "an unterminated type string is rejected");
 }
 
+/*
+ * The payload-sized string: Jagex sends single arguments of ~2,900
+ * characters, and Sins of the Father's Arboretum note (839) lost the sentence
+ * naming the gallons when each argument had 512 bytes. A long title-less
+ * scroll body and a string after it must both come through whole.
+ */
+static void
+test_long_string(void)
+{
+    static uint8_t bytes[8192];
+    static char body[2901];
+    struct RevPacket pkt = { 0 };
+    const int intv[3] = { 0, 0, 0 };
+    const char* strv[3] = { "", body, "after" };
+    int len;
+
+    printf("a 2,900-character argument\n");
+    for( int i = 0; i < 2900; i++ )
+        body[i] = (char)('a' + i % 26);
+    body[2900] = '\0';
+    len = write_runclientscript(bytes, sizeof(bytes), 418, "sss", intv, strv, 3);
+    CHECK(len > 0, "the payload encodes");
+    if( len <= 0 )
+        return;
+    CHECK_EQ(parse(bytes, len, &pkt), 1, "and parses");
+    CHECK_EQ((int)strlen(pkt_runclientscript_str(pkt._runclientscript, 1)), 2900,
+             "every character of the long argument survives");
+    CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 1), body) == 0, "unchanged");
+    CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 2), "after") == 0,
+          "and the string after it is its own");
+    CHECK(strcmp(pkt_runclientscript_str(pkt._runclientscript, 0), "") == 0, "an empty one stays empty");
+    ToriMem_Free(ToriMem_Net(), pkt._runclientscript);
+}
+
 int
 main(void)
 {
     test_mixed_roundtrip();
     test_trailing_string_compaction();
+    test_long_string();
     test_homogeneous_roundtrip();
     test_argument_overflow();
 

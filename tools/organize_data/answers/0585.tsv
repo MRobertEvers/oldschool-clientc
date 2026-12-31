@@ -1,0 +1,103 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	646	x_mark	quests/quest_xmarksthespot	xmarksthespot.seq	low	x mark; name only
+seq	4454	xbows_fire_and_climbed_grapple_yanille	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	7172	xbows_fletching_blank	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4441	xbows_fletching_mahogany_adamantite	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4440	xbows_fletching_maple_mithril	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4437	xbows_fletching_oak_blurite	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4470	xbows_fletching_pearl	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4439	xbows_fletching_teak_steel	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4438	xbows_fletching_willow_iron	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4436	xbows_fletching_wood_bronze	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	7860	xbows_fletching_yew_dragon	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4442	xbows_fletching_yew_runite	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4457	xbows_human_climb_grapple_downhill	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	4456	xbows_human_climb_grapple_uphill	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	4455	xbows_human_fire_and_climb_grapple	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	4458	xbows_human_hook_grapple_to_rock_part1	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	4459	xbows_human_hook_grapple_to_rock_part2	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	4460	xbows_human_shoot_grapple_up_cliff	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	1780	xbows_human_shoot_grapple_up_cliff_fast	areas/area_godwars	godwars.seq	low	grapple family siblings in godwars
+seq	4464	xbows_karamja_north_swimming_anim	skill_agility	agility.seq	low	swimming anims; near ids weak
+seq	4465	xbows_karamja_south_swimming_anim	skill_agility	agility.seq	low	swimming anims; near ids weak
+seq	4469	xbows_karamja_swimming_spotanim	skill_agility	agility.seq	low	swimming anims; near ids weak
+seq	4466	xbows_lumbridge_east_swimming_anim	skill_agility	agility.seq	low	swimming anims; near ids weak
+seq	4467	xbows_lumbridge_west_swimming_anim	skill_agility	agility.seq	low	swimming anims; near ids weak
+seq	6676	xbows_stringing_crossbow_adamantite	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	6672	xbows_stringing_crossbow_blurite	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	6671	xbows_stringing_crossbow_bronze	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	7961	xbows_stringing_crossbow_dragon	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	6673	xbows_stringing_crossbow_iron	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	6675	xbows_stringing_crossbow_mithril	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	6677	xbows_stringing_crossbow_runite	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	6674	xbows_stringing_crossbow_steel	skill_fletching	fletching.seq	high	crossbow fletching; near fletching
+seq	4468	xbows_water_obelisk_swimming_anim	skill_agility	agility.seq	low	swimming anims; near ids weak
+seq	7388	xmas16_snowglobe_shake	seasonal	seasonal.seq	medium	holiday event anims
+seq	7389	xmas16_snowglobe_snowstorm	seasonal	seasonal.seq	medium	holiday event anims
+seq	10676	xmas_2023_gub_xmas_human_snowball_throw	seasonal	seasonal.seq	medium	holiday event anims
+seq	10677	xmas_2023_human_jump_hurdle	seasonal	seasonal.seq	medium	holiday event anims
+seq	5787	yak_update_graze	areas/area_fremennik_isles	fremennik_isles.seq	medium	yak siblings in fremennik_isles
+seq	5786	yak_update_ready	areas/area_fremennik_isles	fremennik_isles.seq	medium	yak siblings in fremennik_isles
+seq	12174	yama_immunity_fire	minigames/minigame_chasm_of_fire	yama.seq	medium	yama stem; chasm_of_fire
+seq	12175	yama_immunity_shadow	minigames/minigame_chasm_of_fire	yama.seq	medium	yama stem; chasm_of_fire
+seq	13912	yama_loc_glyph_active_fire	minigames/minigame_chasm_of_fire	yama.seq	medium	yama stem; chasm_of_fire
+seq	1460	yoyo_advanced	seasonal	seasonal.seq	medium	holiday event anims
+seq	1458	yoyo_roundworld	seasonal	seasonal.seq	medium	holiday event anims
+seq	1457	yoyo_updown	seasonal	seasonal.seq	medium	holiday event anims
+seq	1459	yoyo_walkdog	seasonal	seasonal.seq	medium	holiday event anims
+seq	8434	zalcano_attack_golem	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8433	zalcano_attack_magic	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8431	zalcano_attack_melee	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8432	zalcano_attack_ranged	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8445	zalcano_chat_idle	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8446	zalcano_chat_talk	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8437	zalcano_fall_down	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8441	zalcano_flyback	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8443	zalcano_furnace	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8449	zalcano_rock_shatter	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	8439	zalcano_stand_up	bosses/boss_zalcano	zalcano.seq	high	zalcano stem; siblings boss_zalcano
+seq	7841	zamorak_demon_boss_attack_magic	minigames/minigame_magearena2	magearena2.seq	medium	users ma2_boss_zamorak; also deadman
+seq	7840	zamorak_demon_boss_attack_melee	minigames/minigame_magearena2	magearena2.seq	medium	users ma2_boss_zamorak; also deadman
+seq	7843	zamorak_demon_boss_death	minigames/minigame_magearena2	magearena2.seq	medium	users ma2_boss_zamorak; also deadman
+seq	7838	zamorak_demon_boss_defend	minigames/minigame_magearena2	magearena2.seq	medium	users ma2_boss_zamorak; also deadman
+seq	7174	wint_light_brazier_bruma	minigames/minigame_wintertodt	wintertodt.seq	high	wintertodt script uses it
+seq	7842	zamorak_demon_boss_spawn	minigames/minigame_magearena2	magearena2.seq	medium	users ma2_boss_zamorak; also deadman
+seq	11349	npc_balance_elemental_air_attack_special01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	wgs script; siblings homed
+seq	1988	zaros_teleport	skill_magic	magic.seq	low	zaros cast; name only
+seq	7753	zaros_vertical_casting_priority	skill_magic	magic.seq	low	zaros cast; name only
+seq	9166	zcb_attack	skill_combat	combat.seq	medium	zaryte crossbow attack
+seq	7169	zeah_chathead_laugh	general	chathead.seq	low	zeah chathead; no folder
+seq	7058	zeah_chathead_nod	general	chathead.seq	low	zeah chathead; no folder
+seq	7060	zeah_chathead_quiz	general	chathead.seq	low	zeah chathead; no folder
+seq	12135	npc_voidflare_spawn	minigames/minigame_chasm_of_fire	yama.seq	high	used by yama_hazards script
+seq	7061	zeah_chathead_sad	general	chathead.seq	low	zeah chathead; no folder
+seq	7170	zeah_chathead_shake_head	general	chathead.seq	low	zeah chathead; no folder
+seq	7646	zeah_chathead_shifty	general	chathead.seq	low	zeah chathead; no folder
+seq	7168	zeah_chathead_talk	general	chathead.seq	low	zeah chathead; no folder
+seq	7639	zgs_special_ornate_player	skill_combat	combat.seq	high	zgs special; near combat
+seq	2103	zogre_bell_ring	quests/quest_zogreflesheaters	zogreflesheaters.seq	low	zogre stem; near ogre drops
+seq	3543	zombie_dance	interface_emote	emote.seq	medium	zombie emote; near emotes
+seq	12069	zombie_dance_loop	interface_emote	emote.seq	medium	zombie emote; near emotes
+seq	1930	deserttreasure_mummy_emerge	quests/quest_deserttreasure	deserttreasure.seq	high	dt pyramid script; siblings
+seq	2820	zombie_death_melt	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	break_zomb; near brainrobbery
+seq	2819	zombie_head_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	break_zomb; near brainrobbery
+seq	2818	zombie_head_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	break_zomb; near brainrobbery
+seq	2817	zombie_torso_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	break_zomb; near brainrobbery
+seq	2816	zombie_torso_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	break_zomb; near brainrobbery
+seq	2815	zombie_torso_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	low	break_zomb; near brainrobbery
+seq	5581	zombie_update_attack_champion	general	zombie_update.seq	medium	zombie_update siblings in general
+seq	5578	zombie_update_attack_dragging	general	zombie_update.seq	medium	zombie_update siblings in general
+seq	5580	zombie_update_death_dragging	general	zombie_update.seq	medium	zombie_update siblings in general
+seq	13680	zombie_update_death_normal_thrall	skill_magic	magic.seq	medium	thrall spell zombie; siblings
+seq	5579	zombie_update_defend_dragging	general	zombie_update.seq	medium	zombie_update siblings in general
+seq	13682	zombie_update_defend_normal_thrall	skill_magic	magic.seq	medium	thrall spell zombie; siblings
+seq	2466	blast_furnace_temp_gauge15	minigames/minigame_blastfurnace	blastfurnace.seq	high	family 100 blastfurnace
+seq	9395	gotr_abyssal_pyramid_defend	minigames/minigame_gotr	gotr.seq	high	gotr stem; neighbours
+seq	9007	zombie_update_raise_dragging	general	zombie_update.seq	medium	zombie_update siblings in general
+seq	9046	zombie_update_thrawl_spawn	skill_magic	magic.seq	medium	thrall spell zombie; siblings
+seq	3544	zombie_walk_emote	interface_emote	emote.seq	medium	zombie emote; near emotes
+seq	12070	zombie_walk_emote_loop	interface_emote	emote.seq	medium	zombie emote; near emotes
+seq	13717	zuk_spawn_no_rock	minigames/minigame_inferno	inferno.seq	medium	zuk inferno
+seq	7979	zukrek_chathead_talk	minigames/minigame_inferno	inferno.seq	medium	zuk inferno
+seq	3329	zygomite_fade_out	areas/area_fossil_island	fossil_island.seq	medium	zygomite siblings fossil_island
+seq	12340	zygomite_leap_out_npc	areas/area_fossil_island	fossil_island.seq	low	zygomite stem; near ids differ

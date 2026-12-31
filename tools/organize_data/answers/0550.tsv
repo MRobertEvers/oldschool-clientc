@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	27480	vine_glass_house_roof_h_piece_01	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27484	vine_glass_house_roof_h_piece_02	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	27471	vine_glass_house_wall_01	areas/area_hosidius	hosidius.loc	high	family hosidius; near
+loc	1208	vineplant	areas/area_shilo	shilo.loc	medium	vine; near shilo
+loc	1231	vinetree_end	areas/area_shilo	shilo.loc	medium	vine; near shilo
+loc	40960	viyeldi_shortcut_rock_multi	skill_agility	agility.loc	medium	shortcut rope; names agility
+loc	40956	viyeldi_shortcut_rock_ropeless	skill_agility	agility.loc	medium	shortcut rope; names agility
+loc	40958	viyeldi_shortcut_rope	skill_agility	agility.loc	medium	shortcut rope; names agility
+loc	40962	viyeldi_shortcut_rope_base_multi	skill_agility	agility.loc	medium	shortcut rope; names agility
+loc	40961	viyeldi_shortcut_rope_multi	skill_agility	agility.loc	medium	shortcut rope; names agility
+loc	24398	vm_barrier_single	areas/varrock	varrock.loc	medium	near varrock; placed varrock
+loc	288	wake	general	ship.loc	low	ship parts; near general
+loc	289	wake2	general	ship.loc	low	ship parts; near general
+loc	290	wake2_left	general	ship.loc	low	ship parts; near general
+loc	1808	wall2	general	wall.loc	low	generic wall; near mixed
+loc	21775	wall_of_souls_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21776	wall_of_souls_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	14113	36_fairy_mushroom_ring_edge	general	fairy_mushroom_ring.loc	high	fairy ring family; near general
+loc	21777	wall_of_souls_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21778	wall_of_souls_04	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21779	wall_of_souls_05	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21780	wall_of_souls_06	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21946	wall_of_souls_07	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	21947	wall_of_souls_curved_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	22494	wall_of_souls_end_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	soul family; near brainrobbery
+loc	52750	walldeco_moss01_default01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	54853	wallkit_aldarin04_tower01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57119	wallkit_auburn01_aqueduct02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57122	wallkit_auburn01_aqueduct01_damaged03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57128	wallkit_auburn02_aqueduct01_transition01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57129	wallkit_auburn02_aqueduct01_transition01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57136	wallkit_auburn03_aqueduct01_transition01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57137	wallkit_auburn03_aqueduct01_transition01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57145	wallkit_auburn04_aqueduct03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57146	wallkit_auburn04_aqueduct03_alt	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57147	wallkit_auburn04_aqueduct03_alt_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57150	wallkit_auburn04_aqueduct03_corner02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57154	wallkit_auburn04_aqueduct03_doorway01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57155	wallkit_auburn04_aqueduct03_fence01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57157	wallkit_auburn04_aqueduct03_fence02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57156	wallkit_auburn04_aqueduct03_fence01_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57158	wallkit_auburn04_aqueduct03_fence02_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57151	wallkit_auburn04_aqueduct05_terminator01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57152	wallkit_auburn04_aqueduct05_terminator02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57153	wallkit_auburn04_aqueduct05_terminator02_mirror	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52037	wallkit_civitas02_billboard01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52038	wallkit_civitas02_billboard02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52039	wallkit_civitas02_billboard03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52040	wallkit_civitas02_billboard04	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52035	wallkit_civitas02_end01_right	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52036	wallkit_civitas02_end01_left	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52041	wallkit_civitas02_window01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52042	wallkit_civitas02_window02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52043	wallkit_civitas02_window03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52044	wallkit_civitas02_window04	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52045	wallkit_civitas02_window05	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52046	wallkit_civitas02_window06	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52114	wallkit_civitas10_default01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52119	wallkit_civitas11_default01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52268	wallkit_colosseum03_gate02	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	52269	wallkit_colosseum03_gate02_m	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	52272	wallkit_colosseum03_gate02_open01	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	52274	wallkit_colosseum03_gate02_open02	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	52273	wallkit_colosseum03_gate02_open01_m	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	52275	wallkit_colosseum03_gate02_open02_m	minigames/minigame_colosseum	colosseum.loc	medium	colosseum modifier/stem; near
+loc	61857	wallkit_drakan01_bank01_door01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61358	wallkit_drakan01_prison02	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61321	wallkit_drakan01_secret01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61342	wallkit_drakan01_servant01_a_flipped	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61540	wallkit_drakan01_servant01_a_flipped_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	high	stem darkmeyer; near
+loc	61343	wallkit_drakan01_servant01_a_type8a	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61344	wallkit_drakan01_servant01_a_type8b	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61345	wallkit_drakan01_servant01_a_type8c	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61346	wallkit_drakan01_servant01_a_type8d	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61539	wallkit_drakan01_servant01_no_blockrange_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	high	stem darkmeyer; near
+loc	61548	wallkit_drakan01_servant01_window01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	high	stem darkmeyer; near
+loc	61549	wallkit_drakan01_servant01_window01_mirror_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	high	stem darkmeyer; near
+loc	61353	wallkit_drakan01_servant_internal01_a	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61354	wallkit_drakan01_servant_internal01_b	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61355	wallkit_drakan01_servant_internal01_c	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	61356	wallkit_drakan01_servant_internal01_d	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; near
+loc	53099	wallkit_easter24_default01_high	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	53105	wallkit_easter24_window01_high	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	53107	wallkit_easter24_window02_high	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	53109	wallkit_easter24_window02_m_high	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	53111	wallkit_easter24_window03_high	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	53113	wallkit_easter24_window03_m_high	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	52288	wallkit_fortis01_wall01_mirror	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52291	wallkit_fortis01_wall02_mirror	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52295	wallkit_fortis02_arrowslit01_mirror	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52293	wallkit_fortis02_wall01_mirror	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	60183	wallkit_hideout01_damaged01	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	near western_ocean_underground
+loc	60184	wallkit_hideout01_damaged02	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	near western_ocean_underground
+loc	60182	wallkit_hideout01_default01	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	near western_ocean_underground
+loc	60186	wallkit_hideout01_door01	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	near western_ocean_underground
+loc	60185	wallkit_hideout01_window01	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	near western_ocean_underground
+loc	57315	wallkit_irrigation01_tall01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	62051	wallkit_jovkai01_door01_l	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62050	wallkit_jovkai01_door01_middle	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62049	wallkit_jovkai01_door01_r	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62040	wallkit_jovkai01_interior01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62041	wallkit_jovkai01_interior02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62052	wallkit_jovkai01_interior01_doorway01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62042	wallkit_jovkai01_junction01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62043	wallkit_jovkai01_junction02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62044	wallkit_jovkai01_junction03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62045	wallkit_jovkai01_junction04	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62046	wallkit_jovkai01_junction05	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62054	wallkit_jovkai01_pillar01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62058	wallkit_jovkai01_rubble02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62059	wallkit_jovkai01_rubble03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62060	wallkit_jovkai01_rubble04	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62055	wallkit_jovkai01_rubble01_a	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62056	wallkit_jovkai01_rubble01_b	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62057	wallkit_jovkai01_rubble01_c	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62061	wallkit_jovkai01_rubble01_tile01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62062	wallkit_jovkai01_rubble02_tile01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62063	wallkit_jovkai01_rubble03_tile01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62064	wallkit_jovkai01_rubble04_tile01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62065	wallkit_jovkai01_rubble05_tile01_end	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62066	wallkit_jovkai01_rubble06_tile01_end	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62038	wallkit_jovkai01_wall01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62039	wallkit_jovkai01_wall02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62047	wallkit_jovkai01_window01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	62048	wallkit_jovkai01_window02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	47723	wallkit_lassar_fence01_end01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar
+loc	47722	wallkit_lassar_fence01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar
+loc	46786	wallkit_mastaba02_corner01_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	46785	wallkit_mastaba02_damaged01_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44188	wallkit_mastaba02_roof01	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44190	wallkit_mastaba02_roof03	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44191	wallkit_mastaba02_roof04	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	46787	wallkit_mastaba02_roof01_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	46788	wallkit_mastaba02_roof02_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	46789	wallkit_mastaba02_roof03_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	46790	wallkit_mastaba02_roof04_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	47290	wallkit_museum01_default01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47291	wallkit_museum01_default01_dark01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47313	wallkit_museum01_pillar01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47297	wallkit_museum01_plain01_black01_middle	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47300	wallkit_museum01_plain01_black02_middle	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47294	wallkit_museum01_plain01_white_middle	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47308	wallkit_museum01_plain02_black01_middle	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47311	wallkit_museum01_plain02_black02_middle	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47305	wallkit_museum01_plain02_white_middle	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47312	wallkit_museum01_top01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47295	wallkit_museum01_transition01_black01_left	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47296	wallkit_museum01_transition01_black01_right	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47298	wallkit_museum01_transition01_black02_left	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47299	wallkit_museum01_transition01_black02_right	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47292	wallkit_museum01_transition01_white_left	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47293	wallkit_museum01_transition01_white_right	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	60449	ocean_outcrop_jagged05	sailing	sailing.loc	medium	sailing family; near
+loc	47306	wallkit_museum01_transition02_black01_left	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47307	wallkit_museum01_transition02_black01_right	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47309	wallkit_museum01_transition02_black02_left	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47310	wallkit_museum01_transition02_black02_right	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47303	wallkit_museum01_transition02_white_left	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47304	wallkit_museum01_transition02_white_right	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47301	wallkit_museum01_upper01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	47302	wallkit_museum01_upper01_dark01	seasonal	seasonal.loc	low	seasonal stem; near seasonal
+loc	51664	wallkit_palisade01_default02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51666	wallkit_palisade01_default03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51669	wallkit_palisade01_default05	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51671	wallkit_palisade01_default06	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51665	wallkit_palisade01_default02_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51667	wallkit_palisade01_default03_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51670	wallkit_palisade01_default05_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57003	wallkit_palisade02_default02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57010	wallkit_palisade02_default06	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57004	wallkit_palisade02_default02_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57006	wallkit_palisade02_default03_m	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57011	wallkit_palisade02_tall01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57496	wallkit_piercing_tree01_default02	areas/area_tlati	tlati.loc	medium	family tlati
+loc	61884	wallkit_sangvesti02_default02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61879	wallkit_sangvesti02_fence01_end01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61880	wallkit_sangvesti02_fence01_end02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	57318	wallkit_talkasti03_tower01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	45552	wallkit_tomb01_smashed01	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45553	wallkit_tomb01_smashed02	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45554	wallkit_tomb01_smashed03	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45555	wallkit_tomb01_smashed04	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45556	wallkit_tomb01_smashed05	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45557	wallkit_tomb01_smashed06	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45558	wallkit_tomb01_smashed07	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45566	wallkit_tomb01_smashed08	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45567	wallkit_tomb01_smashed09	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45568	wallkit_tomb01_smashed10	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	39597	death_office_rug_13	areas/area_deaths_office	deaths_office.loc	high	family deaths_office
+loc	45559	wallkit_tomb01_smashed01_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45560	wallkit_tomb01_smashed02_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45561	wallkit_tomb01_smashed03_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45562	wallkit_tomb01_smashed04_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45563	wallkit_tomb01_smashed05_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45564	wallkit_tomb01_smashed06_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45565	wallkit_tomb01_smashed07_mirror	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	54403	wallkit_twilight02_arch01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	54404	wallkit_twilight02_arch02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	54405	wallkit_twilight02_arch03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	54392	wallkit_twilight04_roof01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	54396	wallkit_twilight_end01_right	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	54397	wallkit_twilight_end01_left	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	57199	wallkit_wooden01_default02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	58119	wallkit_wooden01_default03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	58118	wallkit_wooden01_default01_door_open_noop	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	58115	wallkit_wooden01_default01_upper	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	58120	wallkit_wooden01_window03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	51522	wallshelf_hairdresser01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	near cam_torum
+loc	3096	wallstandard_melee_blue	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3102	wallstandard_melee_green	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3090	wallstandard_melee_red	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3097	wallstandard_ranged_blue	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3103	wallstandard_ranged_green	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3091	wallstandard_ranged_red	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3098	wallstandard_ripped1_blue	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3099	wallstandard_ripped1_bluer	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3104	wallstandard_ripped1_green	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3105	wallstandard_ripped1_greenr	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3092	wallstandard_ripped1_red	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	54373	vmq3_tower_chest_book_open	quests/quest_heartofdarkness	heartofdarkness.loc	high	family heartofdarkness
+loc	3093	wallstandard_ripped1_redl	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	29625	poh_mounted_max_cape_ardy	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	3100	wallstandard_ripped2_blue	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3101	wallstandard_ripped2_bluer	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3106	wallstandard_ripped2_green	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3107	wallstandard_ripped2_greenr	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3094	wallstandard_ripped2_red	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	3095	wallstandard_ripped2_redl	minigames/game_duelarena	duelarena.loc	medium	near duelarena
+loc	45578	wardens_door	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45580	wardens_p3_indicator	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	45581	wardens_p3_indicator_final	minigames/minigame_toa	toa.loc	medium	toa stem; near toa
+loc	5592	waterwheel_drip	areas/lumbridge	lumbridge.loc	medium	near lumbridge
+loc	5593	waterwheel_pole	areas/lumbridge	lumbridge.loc	medium	near lumbridge
+loc	50820	waves_rocks_floor_hard_01	quests/quest_writingsonthewall	writingsonthewall.loc	low	near writingsonthewall
+loc	50821	waves_rocks_floor_hard_02	quests/quest_writingsonthewall	writingsonthewall.loc	low	near writingsonthewall
+loc	50822	waves_rocks_floor_hard_03	quests/quest_writingsonthewall	writingsonthewall.loc	low	near writingsonthewall
+loc	50823	waves_rocks_floor_hard_04	quests/quest_writingsonthewall	writingsonthewall.loc	low	near writingsonthewall
+loc	50824	waves_rocks_floor_hard_05	quests/quest_writingsonthewall	writingsonthewall.loc	low	near writingsonthewall
+loc	47084	wbr_venenatis_web_centre	bosses/boss_wilderness_singles	wilderness_singles.loc	medium	near wilderness singles
+loc	47086	wbr_venenatis_web_corner	bosses/boss_wilderness_singles	wilderness_singles.loc	medium	near wilderness singles
+loc	47085	wbr_venenatis_web_edge	bosses/boss_wilderness_singles	wilderness_singles.loc	medium	near wilderness singles
+loc	1810	webwall	areas/area_wilderness	wilderness.loc	low	near wilderness; Web
+loc	2420	white_icon	general	icon.loc	low	icon; near mixed
+loc	28499	wickerman_01	skill_mining	mining.loc	low	near mining only
+loc	47152	wild_boss_escape_cave_callisto	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	near wildy_bosses
+loc	47153	wild_boss_escape_cave_callisto_side_left	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	near wildy_bosses
+loc	47154	wild_boss_escape_cave_callisto_side_right	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	near wildy_bosses
+loc	47155	wild_boss_escape_cave_exit_venenatis	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	near wildy_bosses
+loc	47156	wild_boss_escape_cave_exit_vetion	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	near wildy_bosses
+loc	26200	wild_door_inactive	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	26204	wild_door_open_inactive	areas/area_wilderness	wilderness.loc	medium	wild stem; near wilderness
+loc	8520	yew_tree_diseased_6	skill_farming	farming.loc	high	farming tree patch; ops Clear/Prune
+loc	33511	wild_doubledoor_l_inactive	quests/quest_forsakentower	forsakentower.loc	low	near forsakentower
+loc	33512	wild_doubledoor_r_inactive	quests/quest_forsakentower	forsakentower.loc	low	near forsakentower
+loc	47165	wild_escapecave_rockslide5	minigames/minigame_wildy_bosses	wildy_bosses.loc	low	wild escape cave; near wildy_bosses
+loc	47166	wild_escapecave_rockslide6	minigames/minigame_wildy_bosses	wildy_bosses.loc	low	wild escape cave; near wildy_bosses

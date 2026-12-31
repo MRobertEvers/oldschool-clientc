@@ -1,4 +1,5 @@
 #include "uitree_builder.h"
+#include "mem/torirs_mem.h"
 #include "uitree_builder_bake.h"
 #include "uitree_builder_manifest.h"
 
@@ -7,7 +8,7 @@
 #include "engine/task_obj_model_load.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_cs2_host.h"
-#include "game/task_cs2_run.h"
+#include "game/cs2_call.h"
 #include "inv/inv_manager.h"
 #include "ui/uitree_layout.h"
 
@@ -15,9 +16,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Same bound as the interface-open path: the two seeded containers (worn +
- * backpack) hold well under this many distinct objs at build time. */
-#define UITREE_BUILD_SEED_OBJ_MAX 32
+/* Same bound as the interface-open path: every worn + backpack slot holding a
+ * distinct obj. It was 32, under the 39 those two containers hold, and the
+ * assert guarding it compiles out of a release build: a 33rd obj overwrote
+ * seed_obj_count with an obj id, and the model load copied that many ints of
+ * whatever followed -- heap addresses loaded as obj ids on every replay of a
+ * full inventory. */
+#define UITREE_BUILD_SEED_OBJ_MAX \
+    (INV_MANAGER_DEFAULT_WORN_SLOTS + INV_MANAGER_DEFAULT_BACKPACK_SLOTS)
 
 /* Containers whose contents exist before any script runs, so their icons have
  * to be rasterized as part of the build rather than by an inv-transmit hook. */
@@ -34,7 +40,6 @@ struct Task_UITreeBuild
     struct UITreeBuilder* builder;
     struct UIBuilderManifest manifest;
     int i;
-    int script_id;
     int seed_obj_ids[UITREE_BUILD_SEED_OBJ_MAX];
     int seed_obj_count;
 };
@@ -67,7 +72,11 @@ collect_seed_objs(struct Task_UITreeBuild* self)
             }
             if( found )
                 continue;
-            assert(self->seed_obj_count < UITREE_BUILD_SEED_OBJ_MAX);
+            /* A container registered wider than its default: the prefetch
+             * stops here; bind_seed_obj_icons still binds what has landed and
+             * the inv-transmit hooks load the rest. */
+            if( self->seed_obj_count >= UITREE_BUILD_SEED_OBJ_MAX )
+                return;
             self->seed_obj_ids[self->seed_obj_count++] = oid;
         }
     }
@@ -105,10 +114,10 @@ bind_seed_obj_icons(struct Task_UITreeBuild* self)
     }
 }
 
-static int
-Task_UITreeBuild_Run(
+static enum ToriRS_TaskStep
+Task_UITreeBuild_Step(
     struct ToriRS_Task* base,
-    struct ToriRS_IO* io)
+    struct ToriRS_Pass* pass)
 {
     struct Task_UITreeBuild* self = (struct Task_UITreeBuild*)base;
     assert(self->builder);
@@ -129,24 +138,31 @@ Task_UITreeBuild_Run(
         src.inline_ini_path =
             self->builder->inline_ini_path[0] ? self->builder->inline_ini_path : NULL;
         src.root_interface_id = self->builder->root_interface_id;
+        src.layout_group =
+            self->builder->layout_group[0] ? self->builder->layout_group : NULL;
+        src.layout_group_exclude =
+            self->builder->layout_group_exclude[0] ? self->builder->layout_group_exclude : NULL;
         uibuilder_manifest_from_sources(&self->manifest, &src);
     }
 
     /* 2. Load every cache asset the manifest needs. */
-    PT_TASK_AWAITSELF(CreateTask_UIBuilderAssetsLoad(self->builder, &self->manifest));
+    TASK_AWAIT_TASK(self, CreateTask_UIBuilderAssetsLoad(self->builder, &self->manifest));
 
-    /* 2b. Client-hardcoded sprites (compass, cross, hitmarks, …) — no INI node
-     * owns these, so they bind to bridge slots instead of tree nodes. */
-    PT_TASK_AWAITSELF_IF(
-        CreateTask_StaticSpritesLoad(self->builder->provider, self->builder->bridge));
+    /* 2b. Host static sprite packs (cross fallback, hitmarks, map dots, …).
+     * Configured nodes prefer their own sprite= binding; bridge slots cover
+     * overlays and compatibility profiles with no explicit binding. */
+    TASK_AWAIT_TASK_IF(self, CreateTask_StaticSpritesLoad(self->builder->provider, self->builder->bridge));
 
     /* 2c. Inventory models for objs the containers already hold, then their
      * icons. Without this the worn/backpack grids mount with empty slots until
      * the first inv transmit — the interface-open path did this and the
      * config-driven one has to as well. */
     collect_seed_objs(self);
-    PT_TASK_AWAITSELF_IF(CreateTask_ObjModelLoad(
-        self->builder->provider, self->seed_obj_ids, NULL, self->seed_obj_count));
+    /* Deferred, the icons are only drawn: the build binds the ones here and
+     * the owner wants the rest (App_RootVisualsContinuation). */
+    if( !self->builder->defer_visual )
+        TASK_AWAIT_TASK_IF(
+            self, CreateTask_ObjModelLoad( self->builder->provider, self->seed_obj_ids, NULL, self->seed_obj_count));
     bind_seed_obj_icons(self);
 
     /* 3. Bake the tree (synchronous; provider is fully populated). */
@@ -155,47 +171,31 @@ Task_UITreeBuild_Run(
     UITree_LayoutResolve(
         self->builder->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 
-    /* 4. Run IF3 on_load hooks collected during bake. */
-    if( self->builder->host )
+    /* 4. Run IF3 on_load hooks collected during bake (a CS1 bake has none to
+     * run: its IF1 scripts are the CS1 host's, on the tick). */
+    if( self->builder->scripts == UITREE_BUILDER_SCRIPTS_CS2 )
     {
         for( self->i = 0; self->i < self->builder->onload_count; self->i++ )
         {
             struct UIBuilderOnLoadEntry const* hook = &self->builder->onloads[self->i];
-            int const* args;
-            int arg_count;
+            struct RS_CS2Call call;
+            char const* strs[UITREE_BUILDER_ONLOAD_STR_MAX];
 
-            self->script_id = hook->script_id;
-            if( self->script_id <= 0 )
+            if( hook->script_id <= 0 )
                 continue;
-
-            /* on_load.argv[0] is the script id; remaining entries are frame locals. */
+            for( int si = 0; si < UITREE_BUILDER_ONLOAD_STR_MAX; si++ )
+                strs[si] = hook->strv[si];
+            call = RS_CS2_CallMake(hook->script_id, hook->component_id);
+            /* argv[0] is the script id (always an int): the arguments follow. */
             if( hook->argc > 1 )
             {
-                args = hook->argv + 1;
-                arg_count = hook->argc - 1;
+                call.ints = hook->argv + 1;
+                call.count = hook->argc - 1;
             }
-            else
-            {
-                args = NULL;
-                arg_count = 0;
-            }
-
-            {
-                /* argv[0] is the script id (always int) — args drop it, shift mask. */
-                char const* strp[UITREE_BUILDER_ONLOAD_STR_MAX];
-                for( int si = 0; si < UITREE_BUILDER_ONLOAD_STR_MAX; si++ )
-                    strp[si] = hook->strv[si];
-                PT_TASK_AWAITSELF_IF(CreateTask_CS2RunMixed(
-                    self->builder->host,
-                    self->script_id,
-                    hook->component_id,
-                    hook->component_id,
-                    args,
-                    arg_count,
-                    hook->str_mask >> 1,
-                    strp,
-                    hook->str_argc));
-            }
+            call.str_mask = hook->str_mask >> 1;
+            call.strs = strs;
+            call.str_count = hook->str_argc;
+            RS_CS2_Call(self->builder->host, &call);
         }
 
         /* 4b. Relayout before the transmit dispatch, not after. The on_load
@@ -208,13 +208,13 @@ Task_UITreeBuild_Run(
         /* 5. Dispatch initial inv- and var-transmit hooks registered by on_load.
          * The var ones paint the stat/quest/settings panels: without them those
          * tabs mount blank until something happens to change a varp. */
-        PT_TASK_AWAITSELF_IF(CreateTask_CS2InvTransmitDispatch(self->builder->host, -1));
-        PT_TASK_AWAITSELF_IF(CreateTask_CS2VarTransmitDispatch(self->builder->host, -1));
+        RS_CS2_TransmitPass(self->builder->host, RS_CS2_TRANSMIT_INV, 0, NULL, 0);
+        RS_CS2_TransmitPass(self->builder->host, RS_CS2_TRANSMIT_VAR, 0, NULL, 0);
     }
 
     /* 6. Player-preview components idle with the player readyanim, not whatever
      * sequence an onLoad script set (TS parity — see uitree_builder_bake.h). */
-    uitree_builder_reassert_player_idle_anim(self->builder->tree);
+    uitree_builder_reassert_player_idle_anim(self->builder->tree, self->builder->bridge);
 
     /* 7. Final layout: the onLoad scripts above resize and reposition nodes. */
     UITree_LayoutResolve(
@@ -234,11 +234,11 @@ Task_UITreeBuild_Free(struct ToriRS_Task* base)
 {
     struct Task_UITreeBuild* self = (struct Task_UITreeBuild*)base;
     uibuilder_manifest_free(&self->manifest);
-    free(self);
+    ToriMem_Free(ToriMem_Ui(), self);
 }
 
 static struct ToriRS_TaskVTable Task_UITreeBuild_VTable = {
-    .run = Task_UITreeBuild_Run,
+    .step = Task_UITreeBuild_Step,
     .free = Task_UITreeBuild_Free,
 };
 
@@ -247,7 +247,7 @@ CreateTask_UITreeBuild(struct UITreeBuilder* builder)
 {
     assert(builder);
 
-    struct Task_UITreeBuild* task = calloc(1, sizeof(*task));
+    struct Task_UITreeBuild* task = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_UITreeBuild_VTable;
     strncpy(task->task.name, "UITreeBuild", sizeof(task->task.name) - 1);

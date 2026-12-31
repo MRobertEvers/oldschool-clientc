@@ -7,7 +7,7 @@ port_name_diff — the display-name and definition diff for the LostCity port.
     tools/port_name_diff.py --write-signed    # re-baseline (a human decision)
     tools/port_name_diff.py --collisions      # what copying an id would land on
 
-Why this exists (docs/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6). Name resolution
+Why this exists (docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6). Name resolution
 answers "does something here have this spelling". It does not answer "is it the
 same thing", and nothing in this repo asked the second question until now. The
 worst case in the corpus passes every check that already exists:
@@ -36,8 +36,13 @@ import os
 import re
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs239-content")
+import config_text
+import home_blocks
+import name_ids
+import world_lists
+
+REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 DEFAULT_REF = os.path.expanduser("~/Documents/git_repos/LostCity_Server")
 
 # The namespaces where both trees state a record and the record says what it is.
@@ -104,9 +109,13 @@ def read_pack(path):
     return by_name, by_id
 
 
-def read_config(path, into=None):
+def read_config(path, into=None, full_key=False):
     """`[name]` sections of `key=value` lines. Repeated keys are kept as a list
-    under the same key so `frame=` can be counted."""
+    under the same key so `frame=` can be counted.
+
+    `full_key` is this tree's config text, where an unset key is written
+    `key=default`/`key=empty`: those lines are dropped (config_text) so they
+    read as the absent key they mean. LostCity's text has no markers."""
     records = into if into is not None else {}
     try:
         handle = open(path, "r", encoding="utf-8", errors="replace")
@@ -114,7 +123,7 @@ def read_config(path, into=None):
         return records
     current = None
     with handle:
-        for raw in handle:
+        for raw in (config_text.filter_lines(handle) if full_key else handle):
             line = raw.split("//")[0].strip()
             if not line:
                 continue
@@ -238,8 +247,11 @@ def build_rows(tree, ref, refs_index):
     rows = []
     for ns, spec in sorted(NAMESPACES.items()):
         this_names, _this_ids = read_pack(
-            os.path.join(tree, "configs", "all.%s.compack" % ns))
-        this_records = read_config(os.path.join(tree, "configs", "all.%s" % ns))
+            os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
+        # every `ns` record osrs243's list names (each whole in its home)
+        this_records = {}
+        for rel in home_blocks.listed(tree, "osrs243", ns):
+            read_config(os.path.join(tree, rel), this_records, full_key=True)
         lc_names, _lc_ids = read_pack(
             os.path.join(ref, "content", "pack", "%s.pack" % LC_PACK.get(ns, ns)))
         lc_records = walk_authored(os.path.join(ref, "content", "scripts"), "." + ns)
@@ -302,7 +314,7 @@ def reference_index(ref):
 # ---------------------------------------------------------------- signing
 
 SIGNED_HEADER = """\
-# Display-name and definition sign-off — docs/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6.
+# Display-name and definition sign-off — docs/archive/2026-07/LOSTCITY_PORT_TRIAGE.md §4.1, bar 6.
 #
 # One line per name present in BOTH trees, as `namespace<TAB>name<TAB>verdict<TAB>signoff`.
 # `tools/port_name_diff.py --check` fails when a row has no line here, or when a
@@ -321,9 +333,9 @@ SIGNED_HEADER = """\
 def authored_tokens(tree):
     """Every `\\w+` token this tree's own authored content uses.
 
-    Only `server/scripts` — `configs/` is the machine export of the cache and
-    mentions every name there is, so including it would make "is this name used
-    here" always true.
+    Only the files the worlds' lists name (tools/world_lists.py) — the cache's
+    own tables (configs/<rev>/, pack/) mention every name there is, so including
+    them would make "is this name used here" always true.
 
     And not the prose. A `.md` beside the scripts is documentation, not content:
     `ladders_stairs/README.md` cites `rock_sample1` as the worked example of a
@@ -331,18 +343,9 @@ def authored_tokens(tree):
     because a file *explained the check*. Same reasoning as excluding
     `configs/` — a mention is not a use."""
     names = set()
-    root = os.path.join(tree, "server", "scripts")
-    for base, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d != "build"]
-        for name in files:
-            if name.endswith(".md"):
-                continue
-            try:
-                with open(os.path.join(base, name), "r", encoding="utf-8",
-                          errors="replace") as handle:
-                    names.update(WORD.findall(handle.read()))
-            except OSError:
-                pass
+    for rel in world_lists.files(tree):
+        with open(os.path.join(tree, rel), "r", encoding="utf-8", errors="replace") as handle:
+            names.update(WORD.findall(handle.read()))
     return names
 
 
@@ -394,10 +397,10 @@ def collisions(tree, ref, limit):
     out = []
     for ns in COLLISION_NAMESPACES:
         this_names, this_ids = read_pack(
-            os.path.join(tree, "configs", "all.%s.compack" % ns))
+            os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
         if not this_names:
             this_names, this_ids = read_pack(
-                os.path.join(tree, "pack", "%s.pack" % ns))
+                os.path.join(name_ids.tree_pack(tree), "%s.pack" % ns))
         lc_names, _ = read_pack(
             os.path.join(ref, "content", "pack", "%s.pack" % LC_PACK.get(ns, ns)))
         for name in sorted(set(this_names) & set(lc_names)):

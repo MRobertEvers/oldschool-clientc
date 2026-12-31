@@ -1,6 +1,9 @@
 #ifndef RSCACHE_TOOLS_LC_PACK_H
 #define RSCACHE_TOOLS_LC_PACK_H
 
+#include <stddef.h>
+#include <stdint.h>
+
 /*
  * LostCity `content/pack/<type>.pack` files: `id=name` per line, sparse, sorted by id
  * on write.
@@ -25,7 +28,7 @@
  * header lines to one `cachepack unpack`, and that header was the record of
  * which param-id claims had been checked against a cache and how.
  *
- * The split is gone (docs/CONTENT_PACK_PLAN.md §3) because the save path grew
+ * The split is gone (docs/archive/2026-07/CONTENT_PACK_PLAN.md §3) because the save path grew
  * the two properties that made it unnecessary:
  *
  *   comments are data     A load captures the header, the blank lines, the
@@ -46,38 +49,64 @@
 /**
  * One pack file in memory, comments and all.
  *
- * `names`, `trailing` and `preceding` are parallel arrays over id, all of length
- * `capacity` and all sparse. A comment array entry is meaningful only where
- * `names[id]` is non-NULL, because a comment is anchored to the id that follows
- * it and an id with no name is not in the file.
+ * Per id the pack holds a name, the comments anchored to it and an optional hash
+ * field. A comment or hash entry is meaningful only where the id has a name,
+ * because those fields are anchored to the id that follows them and an id with no
+ * name is not in the file.
+ *
+ * Storage costs by population, not by the highest id: entries live in fixed-size
+ * pages allocated on first write and kept in a directory sorted by page, so a
+ * table of ordinary low ids plus a band at 0x01000000 (docs/PACK_REVCONFIG.md,
+ * "32-bit ids on the server") holds a few pages for the band rather than sixteen
+ * million empty slots. Nothing outside lc_pack.c reaches the entries: read them
+ * through `lc_pack_name` and its siblings, and walk the listed ids in order with
+ * `lc_pack_next` (`LC_PACK_FOR_EACH`) — never with a loop to `max`, which with
+ * band ids is a sixteen-million-step loop per table.
  */
+enum LC_PackHashKind
+{
+    /** No hash field on this id — a merge leaves whatever the file already has. */
+    LC_PACK_HASH_ABSENT = 0,
+    /** `hashname("…")` — the client looks this string up (djb2). */
+    LC_PACK_HASH_NAME = 1,
+    /** `hashcode(N)` — the identifier column is this signed int. */
+    LC_PACK_HASH_CODE = 2,
+    /** Explicitly no hash field. A merge must not resurrect one from disk. */
+    LC_PACK_HASH_NONE = 3,
+};
+
+struct LC_PackPage;
+
+/** The highest id a pack holds: one below INT32_MAX, so `max` (one past the
+ *  highest listed id) is always an int. Any id up to it costs the same. */
+#define LC_PACK_ID_MAX 0x7ffffffe
+
 struct LC_Pack
 {
     /** Pack basename, e.g. "npc" for `pack/npc.pack`. Owned, so a type named on
      *  a command line does not have to outlive the pack. */
     char type[32];
-    /** id -> name, sparse: NULL for ids the pack does not list. */
-    char** names;
     /**
-     * The `//` comment trailing `id=name`, stored raw.
+     * The entries, by page: `pages[0..page_count)` sorted by page number, a page
+     * allocated on the first write to any id in it. `struct LC_PackPage` is
+     * defined in lc_pack.c alone, so a direct index cannot compile elsewhere.
      *
-     * Raw means from the first `//` to end of line, *including* the whitespace
-     * that separated it from the name and excluding the newline — so a save
-     * reproduces the line byte for byte instead of re-deciding how much padding
-     * a note gets. Use `lc_pack_note` to read the text and `lc_pack_set_note` to
-     * write one; parallel to `names`, NULL where a line carries no comment.
+     * Each id carries its name (NULL when unlisted); the `//` comment trailing
+     * `id=name`, stored raw from the whitespace before `//` to end of line so a
+     * save reproduces the padding (`lc_pack_note` reads the text,
+     * `lc_pack_trailing` the raw bytes); the whole-line comments and blank lines
+     * immediately before the id, anchored to *the id that follows* so a file
+     * sorted on write keeps a justification beside what it justifies
+     * (`lc_pack_preceding`); an optional archive identifier for when the pack
+     * name is not what the client hashes (`enum LC_PackHashKind`); and the
+     * `file("<path>")` saying where the id's files are under its kind's folder
+     * when not at its name (`lc_pack_file`; NULL: at the name).
      */
-    char** trailing;
-    /**
-     * Whole-line comments and blank lines appearing immediately before an id.
-     *
-     * One string per id, holding however many lines were found, each with its
-     * newline. Anchoring to *the id that follows* is what lets the file stay
-     * sorted by id on write while a per-id justification stays attached to what
-     * it justifies.
-     */
-    char** preceding;
-    int capacity;
+    struct LC_PackPage** pages;
+    int page_count;
+    int page_capacity;
+    /** How many ids carry a name. */
+    int count;
     /** One past the highest listed id, matching PackFile.max. */
     int max;
     /** Ids allocated during this run, for the report. */
@@ -107,6 +136,17 @@ struct LC_Pack
      * thinned.
      */
     int malformed;
+    /**
+     * Name -> lowest id carrying it, built on the first `lc_pack_find` and kept
+     * current by `lc_pack_set` while valid. Anything else that writes a name
+     * drops it (`index_valid = 0`) and the next find rebuilds it. A find used to
+     * scan every id, and the server pack calls it about three times per record:
+     * on the 62,000 locs that was most of a two-minute build.
+     */
+    int32_t* index_slots;
+    int index_capacity;
+    int index_used;
+    int index_valid;
 };
 
 enum LC_PackKind
@@ -215,7 +255,8 @@ lc_pack_synthetic_id(
 void
 lc_pack_free(struct LC_Pack* pack);
 
-/** Bind `id` to `name`, replacing whatever the id held. Returns 0 on failure.
+/** Bind `id` to `name`, replacing whatever the id held. Returns 0 on failure,
+ *  which includes an id outside 0..LC_PACK_ID_MAX.
  *
  *  Comments on the id are left alone: a rename is not a retraction of what
  *  someone wrote about the id, and the two are edited independently. */
@@ -239,6 +280,56 @@ int
 lc_pack_remove(
     struct LC_Pack* pack,
     int id);
+
+/** `id`'s name, or NULL when the pack does not list it (any id, any size). */
+const char*
+lc_pack_name(
+    const struct LC_Pack* pack,
+    int id);
+
+/**
+ * The lowest listed id above `id`, or -1 when there is none; `-1` starts a walk.
+ *
+ * The ordered walk over a pack: costs by how many ids are listed, not by how
+ * large they are. `LC_PACK_FOR_EACH(pack, id)` is the loop. "Above", not "at or
+ * after", so the walk never computes `id + 1` past INT32_MAX.
+ */
+int
+lc_pack_next(
+    const struct LC_Pack* pack,
+    int id);
+
+#define LC_PACK_FOR_EACH(pack, id)                                                         \
+    for( int id = lc_pack_next((pack), -1); id >= 0; id = lc_pack_next((pack), id) )
+
+/** `id`'s trailing comment as stored: from the whitespace before `//` to end of
+ *  line. NULL when there is none. `lc_pack_note` is the text alone. */
+const char*
+lc_pack_trailing(
+    const struct LC_Pack* pack,
+    int id);
+
+/** The whole-line comments and blank lines anchored before `id`, each with its
+ *  newline, or NULL. */
+const char*
+lc_pack_preceding(
+    const struct LC_Pack* pack,
+    int id);
+
+/** `id`'s hash field kind; `LC_PACK_HASH_ABSENT` for an id with none. */
+enum LC_PackHashKind
+lc_pack_hash_kind(
+    const struct LC_Pack* pack,
+    int id);
+
+/**
+ * Bytes the pack's entry storage holds (pages and directory, not the strings).
+ *
+ * The table's own accounting, for a test that a sparse id costs a page and not
+ * the distance to it.
+ */
+size_t
+lc_pack_storage_bytes(const struct LC_Pack* pack);
 
 /** Id for `name`, or -1 when the pack does not list it. */
 int
@@ -268,6 +359,50 @@ lc_pack_set_note(
     int id,
     const char* text);
 
+/** `id`'s `file("...")` path, or NULL when its files are at its name. */
+const char*
+lc_pack_file(
+    const struct LC_Pack* pack,
+    int id);
+
+/** Set (or, with NULL, clear) `id`'s `file("...")`. The id must be listed. */
+int
+lc_pack_set_file(
+    struct LC_Pack* pack,
+    int id,
+    const char* path);
+
+/** `hashname("…")` text, or NULL. */
+const char*
+lc_pack_hashname(
+    const struct LC_Pack* pack,
+    int id);
+
+/** True and writes `*out` when the id carries `hashcode(N)`. */
+int
+lc_pack_hashcode(
+    const struct LC_Pack* pack,
+    int id,
+    int* out);
+
+int
+lc_pack_set_hashname(
+    struct LC_Pack* pack,
+    int id,
+    const char* name);
+
+int
+lc_pack_set_hashcode(
+    struct LC_Pack* pack,
+    int id,
+    int code);
+
+/** Drop any hash field. A later merge will not restore one from disk. */
+int
+lc_pack_clear_hash(
+    struct LC_Pack* pack,
+    int id);
+
 /**
  * Id for `name`, appending it at the next free id when absent.
  *
@@ -289,7 +424,7 @@ lc_pack_alloc(
  *
  * For a namespace whose ids the *client's cache* fixes: a new record has to take
  * a number the frozen cache does not use, and `base` is that declared floor. With
- * the cache pinned (docs/CONTENT_PACK_PLAN.md §0, decision 1) the floor is a
+ * the cache pinned (docs/archive/2026-07/CONTENT_PACK_PLAN.md §0, decision 1) the floor is a
  * constant, so this needs no headroom check — just somewhere to start.
  */
 int

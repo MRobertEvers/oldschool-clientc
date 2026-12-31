@@ -1,5 +1,6 @@
 #include "entity_pathing.h"
 #include "test_harness.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <math.h>
 #include <string.h>
@@ -50,7 +51,7 @@ sim_path_followers(void)
     int idle_all = 0;
     for( int t = 0; t < 2000; t++ )
     {
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
         if( (t % 100) == 0 )
         {
             TEST_ASSERT(pool_active_matches_iterate(&world->entities.player), "player iterate");
@@ -123,8 +124,8 @@ sim_projectile_barrage(void)
         int src = 128 + (i % 40) * 8;
         int dst = src + 64 + (i % 20) * 4;
         int idx = World_ProjectileSpawn(
-            world, 3000 + i, 0, src, src, dst, dst, 150, 20, t1, t2, 5 + (i % 15), 0,
-            WORLD_PROJECTILE_TARGET_NONE);
+            world, 3000 + i, 0, 0, src, src, dst, dst, 150, 0, 20, t1, t2, 5 + (i % 15), 0,
+            WORLD_PROJECTILE_TARGET_NONE, WORLD_PROJECTILE_TARGET_NONE);
         TEST_ASSERT(idx >= 0, "proj spawn");
     }
 
@@ -132,7 +133,7 @@ sim_projectile_barrage(void)
 
     for( int t = 0; t < 500 && world->entities.projectile.active_count > 0; t += 5 )
     {
-        World_Cycle(world, 5);
+        World_TestCycle(world, 5);
         removed += World_TestDrainRemovedEvents(world);
 
         for( int i = World_EntityPoolHead(&world->entities.projectile); i != WORLD_ENTITY_NIL;
@@ -172,7 +173,7 @@ sim_spotanim_wave(void)
 
     for( int t = 0; t < 1000 && world->entities.spotanim.active_count > 0; t++ )
     {
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
         if( (t % 20) == 0 )
             removed += World_TestDrainRemovedEvents(world);
     }
@@ -220,8 +221,8 @@ sim_mixed_churn(void)
         if( (t % 20) == 0 )
         {
             World_ProjectileSpawn(
-                world, element++, 0, 200, 200, 400, 400, 100, 10, 0, 8, 8, 0,
-                WORLD_PROJECTILE_TARGET_NONE);
+                world, element++, 0, 0, 200, 200, 400, 400, 100, 0, 10, 0, 8, 8, 0,
+                WORLD_PROJECTILE_TARGET_NONE, WORLD_PROJECTILE_TARGET_NONE);
         }
 
         if( (t % 50) == 0 )
@@ -237,7 +238,7 @@ sim_mixed_churn(void)
             }
         }
 
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
         if( (t % 25) == 0 )
             World_EventsClear(world);
@@ -273,14 +274,15 @@ sim_scene_reset_midflight(void)
     int ni = World_NpcSpawn(world, 2, 99, 0, 12, 12, 1, idle);
     World_TerrainSet(world, 111, 5, 5, 0);
     World_ProjectileSpawn(
-        world, 3, 0, 128, 128, 256, 256, 100, 0, 0, 50, 0, 0, WORLD_PROJECTILE_TARGET_NONE);
+        world, 3, 0, 0, 128, 128, 256, 256, 100, 0, 0, 0, 50, 0, 0, WORLD_PROJECTILE_TARGET_NONE,
+        WORLD_PROJECTILE_TARGET_NONE);
     World_SpotanimSpawn(world, 4, 0, 20 * 128, 20 * 128, 0, 0, 0, 100);
-    World_SceneryRegister(world, 5, 50, 1, 1, 0, 1, 1, 0, 0, 0, "Rock", NULL, 1);
+    World_SceneryRegister(world, SceneryElement_Slot(5), 5, 50, 1, 1, 0, 1, 1, 0, 0, 0, "Rock", NULL, 1);
     World_RegisterSceneryPick(world, 5, 50);
 
     World_PlayerPathPushStep(world, pi, WORLD_PATHSTEP_WALK, 4);
     for( int t = 0; t < 100; t++ )
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
     /* Clear dynamics before reset (ResetScene only clears terrain/picks/events). */
     while( World_EntityPoolHead(&world->entities.player) != WORLD_ENTITY_NIL )
@@ -310,7 +312,7 @@ sim_scene_reset_midflight(void)
     World_PlayerPathPushStep(world, pi, WORLD_PATHSTEP_RUN, 1);
 
     for( int t = 0; t < 100; t++ )
-        World_Cycle(world, 1);
+        World_TestCycle(world, 1);
 
     TEST_ASSERT(World_TerrainElementAt(world, 2, 2, 1) == 222, "terrain after reseed");
     TEST_ASSERT(World_EntityPoolIsActive(&world->entities.player, pi), "player alive");

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	9119	lord_amlodd	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas; clan lord
+npc	9120	lord_cadarn	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas; clan lord
+npc	9123	lord_crwys	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas; clan lord
+npc	4929	lord_daquarius	areas/taverly/dungeon	taverly_dungeon.npc	medium	lostcity taverly dungeon; Wanted quest
+npc	9126	lord_iorwerth_new	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas; clan lord
+npc	9717	lord_jovkai	areas/area_darkmeyer	darkmeyer.npc	medium	vyre lord beside Darkmeyer square
+npc	9716	lord_myrmel	areas/area_darkmeyer	darkmeyer.npc	medium	vyre lord beside Darkmeyer square
+npc	15722	lord_myrmel_vis	areas/area_darkmeyer	darkmeyer.npc	medium	owner lord_myrmel; vyre lord
+npc	7458	lost_property_merchant_combatty	shop/lost_property	lost_property.npc	medium	lost property shop npc in many areas
+npc	5328	lost_tribe_cutscene_mistag	quests/quest_losttribe	losttribe.npc	high	stem lost_tribe; script losttribe
+npc	5326	lost_tribe_cutscene_urtag	quests/quest_losttribe	losttribe.npc	high	stem lost_tribe; script losttribe
+npc	7300	lost_tribe_guide_2ops	quests/quest_losttribe	losttribe.npc	high	stem lost_tribe; Kazgar guide
+npc	7301	lost_tribe_guide_3ops	quests/quest_losttribe	losttribe.npc	high	stem lost_tribe; Kazgar guide
+npc	7298	lost_tribe_mistag_2ops	quests/quest_losttribe	losttribe.npc	high	stem lost_tribe; Mistag
+npc	7299	lost_tribe_mistag_3ops	quests/quest_losttribe	losttribe.npc	high	stem lost_tribe; Mistag
+npc	11383	lotg_dipflip	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11330	lotg_goblin_1_armoured_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11326	lotg_goblin_1_armoured_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11325	lotg_goblin_1_armoured_green	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11328	lotg_goblin_1_armoured_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11324	lotg_goblin_1_armoured_pink	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11329	lotg_goblin_1_armoured_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11323	lotg_goblin_1_armoured_red	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11331	lotg_goblin_1_armoured_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11327	lotg_goblin_1_armoured_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11322	lotg_goblin_1_unarmoured	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11340	lotg_goblin_2_armoured_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11336	lotg_goblin_2_armoured_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11335	lotg_goblin_2_armoured_green	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11338	lotg_goblin_2_armoured_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11334	lotg_goblin_2_armoured_pink	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+obj	20936	raids_vial_twisted_strong_4	skill_herblore	herblore.obj	medium	family raids_vial_twisted_strong in herblore
+npc	11339	lotg_goblin_2_armoured_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11333	lotg_goblin_2_armoured_red	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11341	lotg_goblin_2_armoured_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11337	lotg_goblin_2_armoured_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11332	lotg_goblin_2_unarmoured	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11350	lotg_goblin_3_armoured_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11346	lotg_goblin_3_armoured_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11345	lotg_goblin_3_armoured_green	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11348	lotg_goblin_3_armoured_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11344	lotg_goblin_3_armoured_pink	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11349	lotg_goblin_3_armoured_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11343	lotg_goblin_3_armoured_red	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11351	lotg_goblin_3_armoured_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11347	lotg_goblin_3_armoured_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11342	lotg_goblin_3_unarmoured	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11360	lotg_goblin_4_armoured_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11356	lotg_goblin_4_armoured_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11355	lotg_goblin_4_armoured_green	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11358	lotg_goblin_4_armoured_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11354	lotg_goblin_4_armoured_pink	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11359	lotg_goblin_4_armoured_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11353	lotg_goblin_4_armoured_red	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11361	lotg_goblin_4_armoured_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11357	lotg_goblin_4_armoured_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11352	lotg_goblin_4_unarmoured	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11370	lotg_goblin_5_armoured_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11366	lotg_goblin_5_armoured_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11365	lotg_goblin_5_armoured_green	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11368	lotg_goblin_5_armoured_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11364	lotg_goblin_5_armoured_pink	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11369	lotg_goblin_5_armoured_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11363	lotg_goblin_5_armoured_red	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11371	lotg_goblin_5_armoured_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11367	lotg_goblin_5_armoured_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11362	lotg_goblin_5_unarmoured	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11380	lotg_goblin_6_armoured_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11376	lotg_goblin_6_armoured_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11375	lotg_goblin_6_armoured_green	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+obj	9806	skillcape_firemaking_hood	skill_firemaking	firemaking.obj	medium	firemaking skillcape hood
+npc	11378	lotg_goblin_6_armoured_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11374	lotg_goblin_6_armoured_pink	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11379	lotg_goblin_6_armoured_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11373	lotg_goblin_6_armoured_red	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11381	lotg_goblin_6_armoured_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11377	lotg_goblin_6_armoured_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11372	lotg_goblin_6_unarmoured	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11382	lotg_goblin_preacher	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11394	lotg_goblin_priest_black	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11306	lotg_goblin_priest_black_1op	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11392	lotg_goblin_priest_blue	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11302	lotg_goblin_priest_blue_1op	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11393	lotg_goblin_priest_orange	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11304	lotg_goblin_priest_orange_1op	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11396	lotg_goblin_priest_purple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11310	lotg_goblin_priest_purple_1op	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11395	lotg_goblin_priest_white	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11308	lotg_goblin_priest_white_1op	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11397	lotg_goblin_priest_yellow	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11312	lotg_goblin_priest_yellow_1op	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11268	lotg_goblin_skeleton	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	2303	lotg_grubfoot_at_entrance	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; dbrow quest_landofthegoblins
+npc	11259	lotg_grubfoot_follower	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11391	lotg_hopespear	quests/quest_landofthegoblins	landofthegoblins.npc	medium	stem lotg; Hopespear miniquest
+npc	11301	lotg_hopespear_there	quests/quest_landofthegoblins	landofthegoblins.npc	medium	stem lotg; Hopespear miniquest
+npc	11265	lotg_oldak_cutscene	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11390	lotg_oldak_fairyring	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11266	lotg_oldak_yubiusk	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11262	lotg_zanik_cutscene	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11263	lotg_zanik_cutscene_alt	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11389	lotg_zanik_fairyring	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11261	lotg_zanik_follower	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11386	lotg_zanik_in_lab	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11388	lotg_zanik_in_prison	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11387	lotg_zanik_outside_temple	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	11264	lotg_zanik_yubiusk	quests/quest_landofthegoblins	landofthegoblins.npc	high	stem lotg; Land of the Goblins
+npc	6440	lotr_giant_skeleton	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6441	lotr_mage_skeleton	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+loc	56507	vmq4_janus_house_front_door_right	doors	doors.loc	medium	family vmq4_janus_house_front_door in doors
+npc	6442	lotr_skeleton_lvl_77	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6443	lotr_skeleton_lvl_45	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6444	lotr_skeleton_lvl_25	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6445	lotr_skeleton_lvl_22	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6446	lotr_skeleton_lvl_21	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6447	lotr_skeleton_lvl_13	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6448	lotr_skeleton_miner1	areas/area_tarn_razorlor	tarn_razorlor.npc	medium	stem lotr; family placed Tarn Razorlor
+npc	6467	lotr_skeleton_possesed_1	areas/area_tarn_razorlor	tarn_razorlor.npc	medium	stem lotr; family placed Tarn Razorlor
+npc	6468	lotr_skeleton_possesed_2	areas/area_tarn_razorlor	tarn_razorlor.npc	medium	stem lotr; family placed Tarn Razorlor
+npc	6438	lotr_steel_armour	areas/area_tarn_razorlor	tarn_razorlor.npc	medium	stem lotr; family placed Tarn Razorlor
+npc	6474	lotr_terror_dog_small	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6476	lotr_tran_razorlor_ghost	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; Tarn Razorlor ghost
+npc	6477	lotr_tran_razorlor_mutant	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; Tarn Razorlor mutant
+npc	6449	lotr_zombie1_lvl_53	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6452	lotr_zombie1_lvl_44	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6455	lotr_zombie1_lvl_30	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6458	lotr_zombie1_lvl_25	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6461	lotr_zombie1_lvl_24	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6464	lotr_zombie1_lvl_18	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6450	lotr_zombie2_lvl_53	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6453	lotr_zombie2_lvl_44	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6456	lotr_zombie2_lvl_30	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6459	lotr_zombie2_lvl_25	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6462	lotr_zombie2_lvl_24	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6465	lotr_zombie2_lvl_18	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6451	lotr_zombie3_lvl_53	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6454	lotr_zombie3_lvl_44	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6457	lotr_zombie3_lvl_30	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6460	lotr_zombie3_lvl_25	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6463	lotr_zombie3_lvl_24	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	6466	lotr_zombie3_lvl_18	areas/area_tarn_razorlor	tarn_razorlor.npc	high	stem lotr; placed Tarn Razorlor
+npc	2876	louie_legs	areas/area_alkharid	alkharid.npc	high	lostcity alkharid; placed Al Kharid
+npc	8500	lova_tinker	areas/area_lovakengj	lovakengj.npc	medium	stem lova; placed beside Lovakengj
+npc	11037	lovakengj_assistant_vis	quests/quest_forsakentower	forsakentower.npc	medium	owner lovakengj_assistant in forsakentower
+npc	7079	lovakengj_banker_f_east	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	7078	lovakengj_banker_f_north	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7080	lovakengj_banker_f_south	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7077	lovakengj_banker_f_west	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+obj	12476	rune_full_helm_armadyl	general	rune_full_helm.obj	medium	clue reward used by hunter and combat
+npc	7081	lovakengj_banker_m_east	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	7082	lovakengj_banker_m_south	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7073	lovakengj_blast_hopperguard	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7072	lovakengj_blast_oreguard	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7074	lovakengj_blasted_ore	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7089	lovakengj_charcoal_mother	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	12708	lovakengj_citizen_1	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; unplaced
+npc	12709	lovakengj_citizen_2	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; unplaced
+npc	12710	lovakengj_citizen_3	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; unplaced
+npc	12711	lovakengj_citizen_4	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; unplaced
+npc	12712	lovakengj_citizen_5	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; unplaced
+npc	7091	lovakengj_drunkard_boss	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	7092	lovakengj_drunkard_sub_1	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	7093	lovakengj_drunkard_sub_2	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	7094	lovakengj_drunkard_sub_3	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; placed beside it
+npc	7088	lovakengj_generalstore	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; shop/lovakengj script
+npc	7075	lovakengj_mine_supervisor_1	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7076	lovakengj_mine_supervisor_2	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	7070	lovakengj_sulphur_gas	areas/area_lovakengj	lovakengj.npc	medium	stem lovakengj; sulphur mine
+npc	8627	lovakengj_thirus	areas/area_lovakengj	lovakengj.npc	high	stem lovakengj; placed Lovakengj
+npc	2883	lowe	areas/varrock	varrock.npc	high	lostcity varrock; placed Varrock
+npc	306	lumbridge_guide	areas/lumbridge	lumbridge.npc	high	stem lumbridge; placed Lumbridge
+npc	3836	lunar_baba_yaga_house	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; Lunar Isle house
+npc	9306	lunar_fremennik_pirate_piratecove	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate cove sibling
+npc	3840	lunar_moonclan_monk3	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; shop/lunar_isle script
+npc	3842	lunar_moonclan_monk5	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; shop/lunar_isle script
+npc	3843	lunar_moonclan_monk_man	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; Moon Clan banker
+npc	3852	lunar_mossgiant2	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; Lunar Isle moss giant
+npc	3835	lunar_oneiromancer	areas/area_lunar_isle	lunar_isle.npc	high	stem lunar; placed Lunar Isle
+npc	3862	lunar_pirate_generic_pirate_1	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; placed Lunar Isle
+npc	3864	lunar_pirate_generic_pirate_2	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; placed Lunar Isle
+npc	3866	lunar_pirate_generic_pirate_3	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; placed Lunar Isle
+npc	3867	lunar_pirate_generic_pirate_4	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; placed Lunar Isle
+npc	3868	lunar_pirate_generic_pirate_5	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3870	lunar_pirate_generic_pirate_6	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3871	lunar_pirate_generic_pirate_7	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3872	lunar_pirate_generic_pirate_8	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3874	lunar_pirate_generic_pirate_10	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+obj	12462	rune_platelegs_ancient	general	rune_platelegs.obj	medium	clue reward used by hunter and combat
+npc	3863	lunar_pirate_generic_pirate_1_attackable	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3865	lunar_pirate_generic_pirate_2_attackable	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3869	lunar_pirate_generic_pirate_5_attackable	areas/area_lunar_isle	lunar_isle.npc	medium	stem lunar; pirate family
+npc	3647	luthas	areas/area_karamja	karamja.npc	high	lostcity karamja; placed Karamja
+npc	11068	lynx	areas/area_shayzien	shayzien.npc	low	lynx family; sibling placed Shayzien
+npc	11069	lynx02	areas/area_shayzien	shayzien.npc	low	lynx family; sibling placed Shayzien
+npc	11070	lynx02_noop	areas/area_shayzien	shayzien.npc	medium	placed Shayzien
+npc	7513	ma2_boss_guthix_spawning	minigames/minigame_magearena2	magearena2.npc	medium	stem ma2; Mage Arena 2 boss
+npc	5977	ma2_boss_saradomin_spawning	minigames/minigame_magearena2	magearena2.npc	medium	stem ma2; Mage Arena 2 boss
+npc	7515	ma2_boss_zamorak_spawning	minigames/minigame_magearena2	magearena2.npc	medium	stem ma2; Mage Arena 2 boss
+npc	7514	ma2_guthix_healer	minigames/minigame_magearena2	magearena2.npc	medium	stem ma2; Mage Arena 2 boss
+npc	6742	macro_cubenpc	macro_mysterious_old_man	macro_mysterious_old_man.npc	medium	Mysterious Old Man; lostcity macro events
+npc	390	macro_evil_bob_outside	macro_evil_bob_island	macro_evil_bob_island.npc	high	stem macro_evil_bob; script folder
+npc	5430	macro_frog_generic	macro_frog	macro_frog.npc	high	stem macro_frog; frog prince event
+npc	312	macro_frog_nohat	macro_frog	macro_frog.npc	high	stem macro_frog; frog prince event
+npc	5432	macro_frog_noncombat	macro_frog	macro_frog.npc	high	stem macro_frog; frog prince event
+npc	327	macro_geni_underwater	macro_genie	macro_genie.npc	high	stem macro_geni; genie event
+npc	321	macro_mime	macro_mime	macro_mime.npc	high	stem macro_mime; script macro_mime
+npc	6750	macro_mysterious_old_man	macro_mysterious_old_man	macro_mysterious_old_man.npc	high	stem; script macro_mysterious_old_man
+npc	6751	macro_mysterious_old_man_underwater	macro_mysterious_old_man	macro_mysterious_old_man.npc	high	stem macro_mysterious_old_man
+npc	373	macro_pheasant_model_1	macro_freaky_forester	macro_freaky_forester.npc	medium	pheasant of Freaky Forester event
+npc	374	macro_pheasant_model_3	macro_freaky_forester	macro_freaky_forester.npc	medium	pheasant of Freaky Forester event
+npc	5500	macro_pheasant_model_2	macro_freaky_forester	macro_freaky_forester.npc	medium	pheasant of Freaky Forester event
+npc	5502	macro_pheasant_model_4	macro_freaky_forester	macro_freaky_forester.npc	medium	pheasant of Freaky Forester event
+npc	5444	macro_pirate	macro_combilock_pirate	macro_combilock_pirate.npc	medium	stem macro_pirate; combination lock event
+npc	333	macro_theatre_guthix	macro_mime	macro_mime.npc	medium	mime theatre audience; same square
+npc	332	macro_theatre_saradomin	macro_mime	macro_mime.npc	medium	mime theatre audience; same square
+npc	334	macro_theatre_zamorak	macro_mime	macro_mime.npc	medium	mime theatre audience; same square
+npc	6741	macro_zombie	stay	-	medium	random-event zombie; no matching folder
+npc	4375	mad_skavid	areas/area_yanille	yanille.npc	medium	lostcity yanille; placed Yanille
+npc	1601	magearena_runeshop	areas/area_mage_arena	mage_arena.npc	high	lostcity mage arena; shop script
+npc	15742	maggot_king	stay	-	medium	new boss; too few records for folder
+npc	15741	maggot_king_corpse	stay	-	medium	new boss; too few records for folder
+npc	15740	maggot_king_pet	stay	-	medium	new boss; too few records for folder
+npc	14205	magic_hunter_npc	skill_hunter	hunter.npc	low	imp for hunter; stem magic_hunter
+npc	3247	magic_store_owner	areas/area_yanille	yanille.npc	high	lostcity yanille; placed Yanille
+npc	2844	magicaxe	npc	magic_axe.npc	medium	generic magic axe in many areas
+npc	5975	magictraining_flying_book	minigames/minigame_mta	mta.npc	high	stem magictraining; placed MTA
+loc	6085	dwarf_keldagrim_stairs_lower	areas/area_keldagrim	keldagrim.loc	medium	placed Keldagrim; stairs have area
+npc	5976	magictraining_flying_book2	minigames/minigame_mta	mta.npc	high	stem magictraining; placed MTA
+npc	5974	magictraining_stone_sweeper	minigames/minigame_mta	mta.npc	high	stem magictraining; MTA
+npc	11958	maiden_transmog	minigames/minigame_tob	tob.npc	high	Maiden of Sugadinti; Theatre of Blood
+npc	1306	makeover_mage	areas/area_falador	falador.npc	medium	lostcity falador
+npc	3290	makeover_mage_frog	areas/area_falador	falador.npc	medium	stem makeover_mage
+npc	3493	makinghistory_droalak_fade_npc	quests/quest_makinghistory	makinghistory.npc	high	stem makinghistory
+npc	3490	makinghistory_jorral	quests/quest_makinghistory	makinghistory.npc	high	stem makinghistory; script
+npc	3491	makinghistory_melina_fade_npc	quests/quest_makinghistory	makinghistory.npc	high	stem makinghistory
+npc	3461	malak	quests/quest_deserttreasure	deserttreasure.npc	medium	script deserttreasure; vampyre Ruantun
+npc	3110	man4_for_musa_point	npc	man.npc	medium	generic man; pickpocket family
+npc	6818	man_indoor	npc	man.npc	medium	generic man; pickpocket family
+npc	4264	martha_rehnison	quests/quest_elena	quest_elena.npc	high	lostcity quest_elena; script elena
+npc	4216	mary_the_maid	quests/quest_murder	quest_murder.npc	medium	lostcity murder; Sinclair maid
+npc	5810	master_crafter	skill_crafting	crafting_guild.npc	high	lostcity skill_crafting; crafting guild
+npc	2913	master_fisher	skill_fishing	fishing_guild.npc	high	lostcity skill_fishing; fishing guild
+npc	14703	mature_custodian_stalker	areas/area_varlamore	varlamore.npc	low	custodian stalker family; Varlamore
+npc	6482	max_boulder	quests/quest_legends	quest_legends.npc	low	legends boulder model; lostcity legends
+npc	6483	max_monkey	areas/area_mos_leharmless	mos_leharmless.npc	low	harmless island monkey model
+npc	1379	mdaughter_camp_male1	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1380	mdaughter_camp_male2	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1381	mdaughter_camp_female1	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1382	mdaughter_camp_female2	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1383	mdaughter_camp_female3	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1388	mdaughter_eagle	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1384	mdaughter_goat	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1385	mdaughter_goat2	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1386	mdaughter_goat3	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	1387	mdaughter_goat4	quests/quest_mountaindaughter	quest_mountaindaughter.npc	high	stem mdaughter
+npc	6533	merchant_pies	areas/varrock	varrock.npc	high	placed Varrock; shop/varrock script

@@ -1,4 +1,5 @@
 #include "uitree_builder_manifest.h"
+#include "mem/torirs_mem.h"
 
 #include "revconfig/revconfig_load.h"
 
@@ -6,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 void
 uibuilder_manifest_init(struct UIBuilderManifest* out)
@@ -20,18 +22,18 @@ uibuilder_manifest_free(struct UIBuilderManifest* m)
     assert(m);
     for( int i = 0; i < m->inv_count; i++ )
     {
-        free(m->invs[i].obj_ids);
-        free(m->invs[i].obj_counts);
+        ToriMem_Free(ToriMem_Ui(), m->invs[i].obj_ids);
+        ToriMem_Free(ToriMem_Ui(), m->invs[i].obj_counts);
         m->invs[i].obj_ids = NULL;
         m->invs[i].obj_counts = NULL;
         m->invs[i].item_count = 0;
     }
-    free(m->sprites);
-    free(m->fonts);
-    free(m->components);
-    free(m->invs);
-    free(m->ops);
-    free(m->hotkeys);
+    ToriMem_Free(ToriMem_Ui(), m->sprites);
+    ToriMem_Free(ToriMem_Ui(), m->fonts);
+    ToriMem_Free(ToriMem_Ui(), m->components);
+    ToriMem_Free(ToriMem_Ui(), m->invs);
+    ToriMem_Free(ToriMem_Ui(), m->ops);
+    ToriMem_Free(ToriMem_Ui(), m->hotkeys);
     memset(m, 0, sizeof(*m));
 }
 
@@ -141,7 +143,7 @@ grow_array(
     if( *count < *cap )
         return ptr;
     int new_cap = *cap == 0 ? 8 : *cap * 2;
-    void* grown = realloc(ptr, (size_t)new_cap * elem_size);
+    void* grown = ToriMem_Realloc(ToriMem_Ui(), ptr, (size_t)new_cap * elem_size);
     assert(grown);
     *cap = new_cap;
     return grown;
@@ -153,7 +155,21 @@ find_component(
     char const* name)
 {
     assert(items && name);
-    for( uint32_t i = 0; i < items->item_count; i++ )
+    /*
+     * LAST match, not first: a later declaration of the same name OVERRIDES an
+     * earlier one.
+     *
+     * That is what makes layering work at all, and the load order is built
+     * around it -- `client_revconfig_ui=`, then `client_revconfig=`, then the
+     * manifest's own inline `[revconfig:...]` sections, each able to restate
+     * what came before. It is also what makes a platform-suffixed section an
+     * override rather than a second component with a decorated name: the
+     * suffix is stripped before the name is stored (see
+     * revconfig_load.c), so `[component:cross@mobile]` lands here as a second
+     * `cross`, and scanning forwards would return the desktop one and silently
+     * ignore the override.
+     */
+    for( uint32_t i = items->item_count; i-- > 0; )
     {
         if( items->items[i].kind != RCITEM_UICOMPONENT )
             continue;
@@ -195,6 +211,8 @@ add_sprite(
     strncpy(s->index_filename, cache->index_filename, sizeof(s->index_filename) - 1);
     strncpy(s->table, cache->table, sizeof(s->table) - 1);
     strncpy(s->archive, cache->archive, sizeof(s->archive) - 1);
+    strncpy(s->group, cache->group, sizeof(s->group) - 1);
+    s->defaults_slot = cache->defaults_slot;
     s->crop_x = cache->crop_x;
     s->crop_y = cache->crop_y;
     s->crop_width = cache->crop_width;
@@ -221,6 +239,7 @@ add_font(
         f->font_name,
         font->font_name[0] != '\0' ? font->font_name : font->name,
         sizeof(f->font_name) - 1);
+    strncpy(f->group, font->group, sizeof(f->group) - 1);
 }
 
 static void
@@ -275,12 +294,11 @@ add_inv(
     s->item_count = inv->item_count;
     if( s->item_count <= 0 )
         return;
-    s->obj_ids = calloc((size_t)s->item_count, sizeof(int));
-    s->obj_counts = calloc((size_t)s->item_count, sizeof(int));
-    assert(s->obj_ids && s->obj_counts);
+    s->obj_ids = ToriMem_Calloc(ToriMem_Ui(), (size_t)s->item_count, sizeof(int));
+    s->obj_counts = ToriMem_Calloc(ToriMem_Ui(), (size_t)s->item_count, sizeof(int));
     for( int i = 0; i < s->item_count; i++ )
     {
-        s->obj_ids[i] = atoi(inv->items[i]);
+        s->obj_ids[i] = revconfig_parse_int(inv->items[i]);
         s->obj_counts[i] = 1;
     }
 }
@@ -296,25 +314,52 @@ fill_tree_op_from_component(
     op->componentno = uibuilder_uicomponent_iface_id(comp, root_interface_id);
     strncpy(op->sprite_ref, comp->sprite, sizeof(op->sprite_ref) - 1);
     strncpy(op->sprite_active_ref, comp->sprite_active, sizeof(op->sprite_active_ref) - 1);
+    strncpy(op->sprite_hover_ref, comp->sprite_hover, sizeof(op->sprite_hover_ref) - 1);
+    strncpy(
+        op->sprite_active_hover_ref,
+        comp->sprite_active_hover,
+        sizeof(op->sprite_active_hover_ref) - 1);
     strncpy(op->inv_name, comp->inv, sizeof(op->inv_name) - 1);
     op->font = comp->font;
+    op->ink_style = comp->ink_style;
+    op->ink_walk_color = comp->ink_walk_color;
+    op->ink_interact_color = comp->ink_interact_color;
     op->has_font_ref = comp->has_font_ref;
     if( comp->has_font_ref )
         strncpy(op->font_ref, comp->font_ref, sizeof(op->font_ref) - 1);
     op->tabno = comp->tabno;
     op->selected = comp->selected;
     strncpy(op->slot, comp->slot, sizeof(op->slot) - 1);
+    strncpy(op->role, comp->role, sizeof(op->role) - 1);
     op->level_mask = parse_paint_levels_mask(comp->paint_levels);
-    op->mmb_rotate = comp->mmb_rotate;
-    op->wheel_zoom = comp->wheel_zoom;
     op->hotkey_count = comp->hotkey_count;
     for( int i = 0; i < comp->hotkey_count && i < REVCONFIG_COMPONENT_HOTKEY_MAX; i++ )
         strncpy(op->hotkeys[i], comp->hotkeys[i], sizeof(op->hotkeys[i]) - 1);
     op->color = comp->color;
     op->filled = comp->filled;
+    op->tiled = comp->tiled;
     op->center = comp->center;
+    op->valign = comp->valign;
+    op->over_color = comp->over_color;
     op->shadowed = comp->shadowed;
     strncpy(op->text, comp->text, sizeof(op->text) - 1);
+    strncpy(op->title_field, comp->title_field, sizeof(op->title_field) - 1);
+    strncpy(op->title_prefix, comp->title_prefix, sizeof(op->title_prefix) - 1);
+    strncpy(op->title_caret, comp->title_caret, sizeof(op->title_caret) - 1);
+    op->title_caret_blink = comp->title_caret_blink;
+    strncpy(op->title_mask, comp->title_mask, sizeof(op->title_mask) - 1);
+    op->title_maxlen = comp->title_maxlen;
+    strncpy(op->title_charset, comp->title_charset, sizeof(op->title_charset) - 1);
+    strncpy(op->title_action, comp->title_action, sizeof(op->title_action) - 1);
+    op->title_message_index = comp->title_message_index;
+    op->title_song = comp->title_song;
+    op->title_px_per_percent = comp->title_px_per_percent;
+    op->flame_bias = comp->flame_bias;
+    op->flame_sway = comp->flame_sway;
+    op->flame_run = comp->flame_run;
+    op->flame_row = comp->flame_row;
+    strncpy(op->flame_blur, comp->flame_blur, sizeof(op->flame_blur) - 1);
+    op->text_baseline = comp->text_baseline;
     op->button_type = comp->button_type;
     op->client_code = comp->client_code;
     strncpy(op->option, comp->option, sizeof(op->option) - 1);
@@ -343,6 +388,7 @@ fill_tree_op_from_component(
     strncpy(
         op->chat_op_accept_duel, comp->chat_op_accept_duel, sizeof(op->chat_op_accept_duel) - 1);
     op->chat_op_accept_duel_action = comp->chat_op_accept_duel_action;
+    strncpy(op->chat_prompt, comp->chat_prompt, sizeof(op->chat_prompt) - 1);
     op->chat_button_filter = comp->chat_button_filter;
     strncpy(op->chat_button_label, comp->chat_button_label, sizeof(op->chat_button_label) - 1);
     op->chat_button_label_y = comp->chat_button_label_y;
@@ -405,8 +451,47 @@ add_layout_op(
     op->bottom = layout->bottom;
     op->right = layout->right;
     op->dirty = layout->dirty;
+    op->xalign_center = layout->xalign_center;
+    op->safe_area_source = layout->safe_area_source;
+    op->safe_area_flags = layout->safe_area_flags;
+    op->safe_area_margin = layout->safe_area_margin;
 
     fill_tree_op_from_component(op, comp, root_interface_id);
+}
+
+/* Does this layout row place the chrome's node? Bare '=' shells name nothing. */
+static int
+uibuilder_layout_is_debug_overlay(
+    struct RevConfigItemBuffer const* items,
+    struct RevConfigUILayoutItem const* layout)
+{
+    assert(items);
+    assert(layout);
+    if( layout->component[0] == '\0' )
+        return 0;
+    struct RevConfigUIComponentItem const* comp = find_component(items, layout->component);
+    assert(comp && "layout c= must name a [component:] section");
+    return strcmp(comp->type, "debug_overlay") == 0;
+}
+
+int
+uibuilder_manifest_group_wanted(
+    char const* group,
+    char const* select,
+    char const* exclude)
+{
+    assert(group);
+
+    /* Untagged records belong to every build. Without this the key would be
+     * subtractive and adding it would change what every existing profile
+     * builds. */
+    if( group[0] == '\0' )
+        return 1;
+    if( exclude && exclude[0] != '\0' && strcmp(group, exclude) == 0 )
+        return 0;
+    if( select && select[0] != '\0' )
+        return strcmp(group, select) == 0;
+    return 1;
 }
 
 int
@@ -422,6 +507,17 @@ uibuilder_manifest_from_revconfig_rooted(
     struct UIBuilderManifest* out,
     struct RevConfigItemBuffer const* items,
     int root_interface_id)
+{
+    return uibuilder_manifest_from_revconfig_grouped(out, items, root_interface_id, NULL, NULL);
+}
+
+int
+uibuilder_manifest_from_revconfig_grouped(
+    struct UIBuilderManifest* out,
+    struct RevConfigItemBuffer const* items,
+    int root_interface_id,
+    char const* layout_group,
+    char const* layout_group_exclude)
 {
     assert(out);
     assert(items);
@@ -442,10 +538,14 @@ uibuilder_manifest_from_revconfig_rooted(
         switch( item->kind )
         {
         case RCITEM_CACHE_SPRITE:
-            add_sprite(out, &sprite_cap, &item->u.cache);
+            if( uibuilder_manifest_group_wanted(
+                    item->u.cache.group, layout_group, layout_group_exclude) )
+                add_sprite(out, &sprite_cap, &item->u.cache);
             break;
         case RCITEM_CACHE_FONT:
-            add_font(out, &font_cap, &item->u.font);
+            if( uibuilder_manifest_group_wanted(
+                    item->u.font.group, layout_group, layout_group_exclude) )
+                add_font(out, &font_cap, &item->u.font);
             break;
         case RCITEM_INV:
             add_inv(out, &inv_cap, &item->u.inv);
@@ -458,9 +558,7 @@ uibuilder_manifest_from_revconfig_rooted(
                 if( iface >= 0 )
                     add_component_req(out, &component_cap, iface);
                 else
-                    fprintf(
-                        stderr,
-                        "revconfig: component '%s' is an rs_iface with no componentno= and no "
+                    TORIRS_LOG("revconfig: component '%s' is an rs_iface with no componentno= and no "
                         "root interface to fall back on; it will mount nothing\n",
                         item->u.uicomponent.name);
             }
@@ -473,11 +571,46 @@ uibuilder_manifest_from_revconfig_rooted(
         }
     }
 
+    /*
+     * The chrome's node belongs to EVERY build, whichever group declared it.
+     *
+     * The plugin window and the developer chrome are drawn only through a
+     * debug_overlay node (uitree_emit.c, emit_debug_overlay_pass), and every
+     * profile declares that node among its gameframe rows: the manifest's
+     * [revconfig:layout:root], or a dat1 profile's [layout:fixed] under its
+     * fixed_shell. A group-scoped build -- the title screen's, `title` -- took
+     * none of them, so before a login the edge tab opened a window that was
+     * never drawn: on a phone, no way to change a renderer the saved pick
+     * cannot draw with until the game was already up.
+     *
+     * So when the wanted rows carry no overlay, the first one declared
+     * elsewhere comes along, lifted to the root: its prims are screen-space
+     * and carry their own scissors, so the parent it was parked under (a
+     * container this build may not have) never placed anything.
+     */
+    int overlay_taken = 0;
+    struct RevConfigUILayoutItem const* overlay_elsewhere = NULL;
     for( uint32_t i = 0; i < items->item_count; i++ )
     {
         if( items->items[i].kind != RCITEM_UILAYOUT )
             continue;
-        add_layout_op(out, &op_cap, items, &items->items[i].u.uilayout, root_interface_id);
+        struct RevConfigUILayoutItem const* layout = &items->items[i].u.uilayout;
+        int const overlay = uibuilder_layout_is_debug_overlay(items, layout);
+        if( !uibuilder_manifest_group_wanted(layout->layout_group, layout_group, layout_group_exclude) )
+        {
+            if( overlay && !overlay_elsewhere )
+                overlay_elsewhere = layout;
+            continue;
+        }
+        if( overlay )
+            overlay_taken = 1;
+        add_layout_op(out, &op_cap, items, layout, root_interface_id);
+    }
+    if( !overlay_taken && overlay_elsewhere )
+    {
+        struct RevConfigUILayoutItem lifted = *overlay_elsewhere;
+        lifted.parent[0] = '\0';
+        add_layout_op(out, &op_cap, items, &lifted, root_interface_id);
     }
 
     return 0;
@@ -556,7 +689,8 @@ uibuilder_manifest_from_sources(
     assert(items);
     revconfig_items_build(fields, items);
 
-    int rc = uibuilder_manifest_from_revconfig_rooted(out, items, src->root_interface_id);
+    int rc = uibuilder_manifest_from_revconfig_grouped(
+        out, items, src->root_interface_id, src->layout_group, src->layout_group_exclude);
 
     revconfig_item_buffer_free(items);
     revconfig_buffer_free(fields);

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	26573	lotg_key_black	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26571	lotg_key_blue	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	11419	brut_rune_spear_p++	stay	-	high	nothing points anywhere
+obj	26572	lotg_key_orange	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26575	lotg_key_purple	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26574	lotg_key_white	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26576	lotg_key_yellow	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26569	lotg_pharmakos_berry	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26577	lotg_teleport_artifact	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26579	lotg_whitefish	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+obj	26595	lotg_zanik_follower_obj	quests/quest_landofthegoblins	landofthegoblins.obj	high	stem lotg_; quest scripts
+loc	34024	dragonfruit_tree_3_diseased	skill_farming	farming.loc	high	farming patch tree locs
+obj	10588	lotr_crystalshard_necklace_upgrade	areas/area_tarn_razorlor	tarn_razorlor.obj	medium	stem lotr_ Tarn Razorlor
+obj	10587	lotr_diary	areas/area_tarn_razorlor	tarn_razorlor.obj	medium	stem lotr_ Tarn Razorlor
+obj	13575	lovakengj_blasted_ore	skill_mining	mining.obj	medium	mining dbrow feature
+obj	13573	lovakengj_dynamite_fused	skill_mining	mining.obj	medium	mining dbrow feature
+obj	27426	lovakengj_dynamite_poison	skill_mining	mining.obj	medium	mining dbrow feature
+obj	13572	lovakengj_dynamite_pot	skill_mining	mining.obj	medium	mining dbrow feature
+obj	13542	lovakengj_equipment_body_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13547	lovakengj_equipment_body_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+npc	14957	sailing_intro_will_sarim	quests/quest_pandemonium	pandemonium.npc	high	quest dbrow, script; placed Port Sarim
+obj	13552	lovakengj_equipment_body_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13557	lovakengj_equipment_body_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13562	lovakengj_equipment_body_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13539	lovakengj_equipment_boots_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13544	lovakengj_equipment_boots_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13549	lovakengj_equipment_boots_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13554	lovakengj_equipment_boots_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13559	lovakengj_equipment_boots_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+loc	58409	temple_pyre_rosewood	minigames/game_mortton	mortton.loc	medium	follows owner struct
+obj	13563	lovakengj_equipment_crate	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13538	lovakengj_equipment_gloves_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13543	lovakengj_equipment_gloves_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13548	lovakengj_equipment_gloves_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13553	lovakengj_equipment_gloves_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13558	lovakengj_equipment_gloves_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13540	lovakengj_equipment_helm_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13545	lovakengj_equipment_helm_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+loc	7941	apple_tree_fullygrown	skill_farming	farming.loc	high	farming patch tree locs
+obj	13550	lovakengj_equipment_helm_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13555	lovakengj_equipment_helm_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13560	lovakengj_equipment_helm_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13541	lovakengj_equipment_legs_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13546	lovakengj_equipment_legs_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13551	lovakengj_equipment_legs_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13556	lovakengj_equipment_legs_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13561	lovakengj_equipment_legs_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	5018	cave_goblin_bone_club	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.obj	medium	Nardok shop dttd
+obj	13565	lovakengj_equipment_set_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13566	lovakengj_equipment_set_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13567	lovakengj_equipment_set_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13568	lovakengj_equipment_set_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	13569	lovakengj_equipment_set_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply armour
+obj	19668	lovakengj_minecart_scroll	transport_lovakengj_minecart	lovakengj_minecart.obj	high	minecart scroll stem
+obj	13571	lovakengj_sulphur	skill_mining	mining.obj	medium	mining dbrow feature
+obj	13354	lovakite_bar	skill_smithing	smithing.obj	medium	smithing dbrow feature
+obj	13356	lovakite_ore	skill_mining	mining.obj	medium	mining dbrow feature
+obj	22769	lovaquest_cleansing_fluid_1	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22770	lovaquest_cleansing_fluid_2	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22771	lovaquest_cleansing_fluid_3	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22772	lovaquest_cleansing_fluid_4	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22773	lovaquest_cleansing_fluid_5	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22762	lovaquest_crank	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22765	lovaquest_disk_4	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22766	lovaquest_disk_3	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22767	lovaquest_disk_2	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22768	lovaquest_disk_1	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22760	lovaquest_favour_scroll	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22774	lovaquest_fluid_note	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22761	lovaquest_hammer	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22775	lovaquest_hidden_note	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22763	lovaquest_jug_large	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	22764	lovaquest_jug_small	quests/quest_forsakentower	forsakentower.obj	medium	stem lovaquest; quest scripts
+obj	13125	lumbridge_ring_easy	interface_diaries	diaries.obj	medium	Explorer ring, diary reward
+obj	13128	lumbridge_ring_elite	interface_diaries	diaries.obj	medium	Explorer ring, diary reward
+obj	13127	lumbridge_ring_hard	interface_diaries	diaries.obj	medium	Explorer ring, diary reward
+obj	13126	lumbridge_ring_medium	interface_diaries	diaries.obj	medium	Explorer ring, diary reward
+obj	9102	lunar_amulet	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9078	lunar_book	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9100	lunar_boots	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9101	lunar_cape	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9067	lunar_dream_logs	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9099	lunar_gloves	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9082	lunar_groundtooth	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9096	lunar_helmet	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9098	lunar_legs	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	33141	lunar_minigame_teleport	skill_magic	magic.obj	medium	magic dbrow feature
+obj	9068	lunar_moonclan_headgear	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9094	lunar_moonclan_kindling	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9095	lunar_moonclan_kindling_soaked	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9088	lunar_moonclan_liminal_guam	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9090	lunar_moonclan_liminal_guammarr	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9089	lunar_moonclan_liminal_marr	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9085	lunar_moonclan_liminal_vial_empty	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9087	lunar_moonclan_liminal_vial_full	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9086	lunar_moonclan_liminal_vial_water	areas/area_lunar_isle	lunar_isle.obj	medium	stem lunar_; Lunar Isle shops
+obj	9104	lunar_ring	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9083	lunar_seal_of_passage	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	24955	lunar_tablet_barbarian_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24961	lunar_tablet_catherby_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24959	lunar_tablet_fishing_guild_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24963	lunar_tablet_ice_plateau_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24957	lunar_tablet_khazard_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24949	lunar_tablet_moonclan_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24951	lunar_tablet_ourania_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	24953	lunar_tablet_waterbirth_teleport	skill_magic	magic.obj	high	lunar teleport tablets
+obj	9103	lunar_tiara	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	9097	lunar_torso	quests/quest_lunardiplomacy	lunardiplomacy.obj	high	quest scripts name it
+obj	22045	lutwidge_moonfly	stay	-	high	nothing points anywhere
+obj	29448	ma2_cape_dummy	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	24240	ma2_guthix_cape_broken	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	24249	ma2_guthix_cape_trouver	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	21798	ma2_guthix_heart	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	24236	ma2_saradomin_cape_broken	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	24248	ma2_saradomin_cape_trouver	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	21797	ma2_saradomin_heart	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	21800	ma2_symbol	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	24244	ma2_zamorak_cape_broken	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	24250	ma2_zamorak_cape_trouver	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	21799	ma2_zamorak_heart	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	34633	ma2_zaros_cape	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	34635	ma2_zaros_cape_broken	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	34639	ma2_zaros_cape_darker	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	34637	ma2_zaros_cape_trouver	minigames/minigame_magearena2	magearena2.obj	high	stem ma2_; arena scripts
+obj	12592	macro_black_pickaxehead	skill_mining	mining.obj	low	pickaxe parts
+obj	12594	macro_broken_black_pickaxe	skill_mining	mining.obj	low	pickaxe parts
+obj	6741	macro_broken_dragon_hatchet	skill_woodcutting	woodcutting.obj	low	axe parts
+obj	11923	macro_broken_dragon_pickaxe	skill_mining	mining.obj	low	pickaxe parts
+obj	7597	macro_digger_apron	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7598	macro_digger_bones	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7596	macro_digger_boots	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7599	macro_digger_bowl_empty	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7600	macro_digger_cake	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7601	macro_digger_chefshat	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7587	macro_digger_coffin_object_1	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7588	macro_digger_coffin_object_2	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7589	macro_digger_coffin_object_3	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7590	macro_digger_coffin_object_4	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7591	macro_digger_coffin_object_5	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7602	macro_digger_dibber	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7595	macro_digger_gloves	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7603	macro_digger_hatchet	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7604	macro_digger_kebab	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7605	macro_digger_knife	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7593	macro_digger_legs	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7594	macro_digger_mask	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7606	macro_digger_nuggets	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7607	macro_digger_pick_axe	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7608	macro_digger_plant_pot_empty	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7613	macro_digger_pot_empty	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7609	macro_digger_potato_seeded	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7610	macro_digger_secateurs	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7592	macro_digger_shirt	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7611	macro_digger_skull	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7614	macro_digger_stoneaxe	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7615	macro_digger_stonecook	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7616	macro_digger_stonemine	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7617	macro_digger_stonespade	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7618	macro_digger_stonevase	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	7612	macro_digger_woodlogs	macro_gravedigger	macro_gravedigger.obj	medium	gravedigger random event family
+obj	6743	macro_dragon_hatchethead	skill_woodcutting	woodcutting.obj	low	axe parts
+obj	6188	macro_frog_mask	macro_frog	macro_frog.obj	high	frog event items
+obj	6183	macro_frog_token	macro_frog	macro_frog.obj	high	frog event items
+obj	7952	macro_hatchethandle_dragon	skill_woodcutting	woodcutting.obj	low	axe parts
+obj	6185	macro_prince_legs	macro_frog	macro_frog.obj	high	frog event items
+obj	6184	macro_prince_torso	macro_frog	macro_frog.obj	high	frog event items
+obj	6187	macro_princess_legs	macro_frog	macro_frog.obj	high	frog event items
+obj	6186	macro_princess_torso	macro_frog	macro_frog.obj	high	frog event items
+obj	6189	macro_quiz_food1	macro_certer	macro_certer.obj	medium	certer script names it
+obj	6199	macro_quiz_mystery_box	macro_quiz_master	macro_quiz_master.obj	high	quiz master script
+obj	34035	mad_angel_sword	stay	-	high	nothing points anywhere
+obj	34042	madangelpet	stay	-	high	nothing points anywhere
+obj	29899	mag_colosseum_kebab	quests/quest_meatandgreet	meatandgreet.obj	medium	quest script
+obj	29898	mag_test_kebab	quests/quest_meatandgreet	meatandgreet.obj	medium	quest script
+obj	33665	maggot_egg	stay	-	high	nothing points anywhere
+obj	33642	maggotkingpet	stay	-	high	nothing points anywhere
+obj	5614	magic_carpet	areas/area_desert	desert.obj	medium	desert carpet scripts
+obj	5521	magic_emerald_necklace	skill_runecraft	runecraft.obj	medium	runecraft script
+obj	12932	magic_fang	minigames/minigame_zulrah	zulrah.obj	high	zulrah script
+obj	10025	magic_imp_box	skill_hunter	hunter.obj	high	hunter scripts
+obj	10027	magic_imp_box_full	skill_hunter	hunter.obj	high	hunter scripts
+obj	10028	magic_imp_box_half	skill_hunter	hunter.obj	high	hunter scripts
+obj	33044	magic_rock_of_avarice	stay	-	high	nothing points anywhere
+obj	28564	magic_rock_of_fairies	stay	-	high	nothing points anywhere
+obj	33050	magic_rock_of_fortuity_active	stay	-	high	nothing points anywhere
+obj	33047	magic_rock_of_fortuity_inactive	stay	-	high	nothing points anywhere
+obj	28570	magic_rock_of_undead	stay	-	high	nothing points anywhere
+obj	28561	magic_rock_of_vengeance	stay	-	high	nothing points anywhere
+obj	33431	magic_rock_of_vengeance_1_use	stay	-	high	nothing points anywhere
+obj	33428	magic_rock_of_vengeance_2_use	stay	-	high	nothing points anywhere
+obj	28567	magic_rock_of_weapons	stay	-	high	nothing points anywhere
+obj	6051	magic_roots	skill_herblore	herblore.obj	medium	herblore ingredient
+obj	5123	magic_seed_2	skill_farming	farming.obj	high	tree seed
+obj	5124	magic_seed_3	skill_farming	farming.obj	high	tree seed
+obj	5125	magic_seed_4	skill_farming	farming.obj	high	tree seed
+obj	5126	magic_seed_5	skill_farming	farming.obj	high	tree seed
+obj	6038	magic_string	skill_crafting	crafting.obj	high	crafting script
+obj	6041	magic_strung_emerald_amulet	stay	-	high	nothing points anywhere
+obj	6125	magic_strung_lyre_2	stay	-	high	nothing points anywhere
+obj	6126	magic_strung_lyre_3	stay	-	high	nothing points anywhere
+obj	6127	magic_strung_lyre_4	stay	-	high	nothing points anywhere
+obj	13079	magic_strung_lyre_5	stay	-	high	nothing points anywhere
+obj	23458	magic_strung_lyre_infinite	stay	-	high	nothing points anywhere
+obj	5316	magic_tree_seed	skill_farming	farming.obj	high	tree seed
+obj	6894	magictraining_adamant_kiteshield	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6895	magictraining_adamant_med_helm	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6891	magictraining_arenalorebook	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6904	magictraining_bones1	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6905	magictraining_bones2	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6906	magictraining_bones3	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6907	magictraining_bones4	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8890	magictraining_coins	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8891	magictraining_coins_2	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8892	magictraining_coins_3	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8893	magictraining_coins_4	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8894	magictraining_coins_5	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8895	magictraining_coins_25	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8896	magictraining_coins_100	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8897	magictraining_coins_250	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8898	magictraining_coins_1000	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	8899	magictraining_coins_10000	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6903	magictraining_dragonstone	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6896	magictraining_emerald	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6899	magictraining_enchan_cube	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6898	magictraining_enchan_cylinder	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6900	magictraining_enchan_icosahendron	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6901	magictraining_enchan_pentamid	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6902	magictraining_enchan_shapeorb	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6888	magictraining_guardianstatue	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6893	magictraining_leather_boots	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6926	magictraining_peachspell	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6887	magictraining_proghat_full	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6885	magictraining_proghat_dull	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6886	magictraining_proghat_energised	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	6897	magictraining_rune_longsword	minigames/minigame_mta	mta.obj	high	stem; MTA scripts
+obj	28291	magus_icon	bosses/boss_dt2	dt2.obj	medium	DT2 vestige and ring
+obj	28313	magus_ring	bosses/boss_dt2	dt2.obj	medium	DT2 vestige and ring
+obj	28281	magus_vestige	bosses/boss_dt2	dt2.obj	medium	DT2 vestige and ring
+obj	21488	mahogany_seed	skill_farming	farming.obj	high	tree seed
+obj	21496	mahogany_seeds_2	skill_farming	farming.obj	high	tree seed
+obj	21497	mahogany_seeds_3	skill_farming	farming.obj	high	tree seed
+obj	21498	mahogany_seeds_4	skill_farming	farming.obj	high	tree seed
+obj	21499	mahogany_seeds_5	skill_farming	farming.obj	high	tree seed
+obj	25748	maidenpet	minigames/minigame_tob	tob.obj	medium	Maiden of Sugadinti pet
+obj	22567	main_tutor_icon_dummy	tutorial	tutorial.obj	high	tutorial script
+obj	6759	makinghistory_chest	quests/quest_makinghistory	makinghistory.obj	high	stem; quest scripts
+obj	6755	makinghistory_journal	quests/quest_makinghistory	makinghistory.obj	high	stem; quest scripts
+obj	6754	makinghistory_key	quests/quest_makinghistory	makinghistory.obj	high	stem; quest scripts
+obj	6756	makinghistory_letter1	quests/quest_makinghistory	makinghistory.obj	high	stem; quest scripts
+obj	6757	makinghistory_letter2	quests/quest_makinghistory	makinghistory.obj	high	stem; quest scripts
+obj	6758	makinghistory_scroll1	quests/quest_makinghistory	makinghistory.obj	high	stem; quest scripts
+obj	11931	malediction_shard1	stay	-	high	nothing points anywhere
+obj	11932	malediction_shard2	stay	-	high	nothing points anywhere
+obj	11933	malediction_shard3	stay	-	high	nothing points anywhere
+obj	30856	malformed_infernal_blend	stay	-	high	nothing points anywhere
+obj	25772	malicious_ashes	skill_prayer	prayer.obj	medium	ashes, prayer scripts

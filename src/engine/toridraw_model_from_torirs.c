@@ -1,3 +1,5 @@
+#include "mem/torirs_mem.h"
+#include "mem/torimem_toridraw.h"
 #include "toridraw_model_from_torirs.h"
 
 #include "cache_provider.h"
@@ -101,15 +103,15 @@ bones_from_torirs(const struct ToriRS_Bones* src)
 {
     assert(src);
 
-    struct ToriDraw_Bones* bones = calloc(1, sizeof(struct ToriDraw_Bones));
+    struct ToriDraw_Bones* bones = TORIDRAW_CALLOC(1, sizeof(struct ToriDraw_Bones));
     assert(bones);
 
     bones->bones_count = src->bones_count;
     if( src->bones_count <= 0 )
         return bones;
 
-    bones->bones = calloc((size_t)src->bones_count, sizeof(boneint_t*));
-    bones->bones_sizes = calloc((size_t)src->bones_count, sizeof(boneint_t));
+    bones->bones = TORIDRAW_CALLOC((size_t)src->bones_count, sizeof(boneint_t*));
+    bones->bones_sizes = TORIDRAW_CALLOC((size_t)src->bones_count, sizeof(boneint_t));
     assert(bones->bones);
     assert(bones->bones_sizes);
 
@@ -118,7 +120,7 @@ bones_from_torirs(const struct ToriRS_Bones* src)
         bones->bones_sizes[i] = (boneint_t)src->bones_sizes[i];
         if( src->bones_sizes[i] <= 0 )
             continue;
-        bones->bones[i] = malloc((size_t)src->bones_sizes[i] * sizeof(boneint_t));
+        bones->bones[i] = TORIDRAW_MALLOC((size_t)src->bones_sizes[i] * sizeof(boneint_t));
         assert(bones->bones[i]);
         for( int j = 0; j < src->bones_sizes[i]; j++ )
             bones->bones[i][j] = (boneint_t)src->bones[i][j];
@@ -126,8 +128,27 @@ bones_from_torirs(const struct ToriRS_Bones* src)
     return bones;
 }
 
+static struct ToriDraw_Model*
+toridraw_model_from_torirs(
+    const struct ToriRS_Model* src,
+    int note_wants);
+
 struct ToriDraw_Model*
 ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src)
+{
+    return toridraw_model_from_torirs(src, 1);
+}
+
+struct ToriDraw_Model*
+ToriDraw_ModelFromToriRSQuiet(const struct ToriRS_Model* src)
+{
+    return toridraw_model_from_torirs(src, 0);
+}
+
+static struct ToriDraw_Model*
+toridraw_model_from_torirs(
+    const struct ToriRS_Model* src,
+    int note_wants)
 {
     assert(src);
 
@@ -147,7 +168,8 @@ ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src)
     if( !dst )
         return NULL;
 
-    note_texture_wants(src);
+    if( note_wants )
+        note_texture_wants(src);
 
     dst->textured_face_count = src->textured_face_count;
 
@@ -162,7 +184,9 @@ ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src)
     TORIDRAW_MODEL_COPY(dst, face_colors_c, src->face_colors_c, src->face_count);
     TORIDRAW_MODEL_COPY(dst, face_colors, src->face_colors, src->face_count);
     TORIDRAW_MODEL_COPY(dst, face_alphas, src->face_alphas, src->face_count);
-    TORIDRAW_MODEL_COPY(dst, face_infos, src->face_infos, src->face_count);
+    TORIDRAW_MODEL_COPY(dst, face_z_offsets, src->face_z_offsets, src->face_count);
+    if( src->face_infos && src->face_count > 0 )
+        dst->face_infos = ToriDraw_FaceInfosPack(src->face_infos, src->face_count);
     TORIDRAW_MODEL_COPY(dst, face_textures, src->face_textures, src->face_count);
     TORIDRAW_MODEL_COPY(
         dst, textured_p_coordinate, src->textured_p_coordinate, src->textured_face_count);
@@ -186,48 +210,49 @@ ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src)
 
     /* Most models are unrigged; whether there are bones is decided here. */
     if( src->vertex_bones )
-        dst->vertex_bones = bones_from_torirs(src->vertex_bones);
+        ToriDraw_ModelColdWrite(dst)->vertex_bones = bones_from_torirs(src->vertex_bones);
     if( src->face_bones )
-        dst->face_bones = bones_from_torirs(src->face_bones);
+        ToriDraw_ModelColdWrite(dst)->face_bones = bones_from_torirs(src->face_bones);
 
     if( src->animaya_skin && src->animaya_skin->vertex_count > 0 )
     {
         const struct ToriRS_AnimayaSkin* skin = src->animaya_skin;
         int vc = skin->vertex_count;
+        struct ToriDraw_ModelCold* cold = ToriDraw_ModelColdWrite(dst);
 
-        dst->animaya_vertex_count = vc;
-        dst->animaya_group_counts = malloc((size_t)vc);
-        dst->animaya_groups = calloc((size_t)vc, sizeof(uint8_t*));
-        dst->animaya_scales = calloc((size_t)vc, sizeof(uint8_t*));
-        assert(dst->animaya_group_counts);
-        assert(dst->animaya_groups);
-        assert(dst->animaya_scales);
+        cold->animaya_vertex_count = vc;
+        cold->animaya_group_counts = TORIDRAW_MALLOC((size_t)vc);
+        cold->animaya_groups = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        cold->animaya_scales = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        assert(cold->animaya_group_counts);
+        assert(cold->animaya_groups);
+        assert(cold->animaya_scales);
 
-        memcpy(dst->animaya_group_counts, skin->group_counts, (size_t)vc);
+        memcpy(cold->animaya_group_counts, skin->group_counts, (size_t)vc);
         for( int i = 0; i < vc; i++ )
         {
-            int cnt = (int)dst->animaya_group_counts[i];
+            int cnt = (int)cold->animaya_group_counts[i];
             if( cnt <= 0 )
                 continue;
 
-            dst->animaya_groups[i] = malloc((size_t)cnt);
-            dst->animaya_scales[i] = malloc((size_t)cnt);
-            assert(dst->animaya_groups[i]);
-            assert(dst->animaya_scales[i]);
+            cold->animaya_groups[i] = TORIDRAW_MALLOC((size_t)cnt);
+            cold->animaya_scales[i] = TORIDRAW_MALLOC((size_t)cnt);
+            assert(cold->animaya_groups[i]);
+            assert(cold->animaya_scales[i]);
 
             if( skin->groups && skin->groups[i] )
-                memcpy(dst->animaya_groups[i], skin->groups[i], (size_t)cnt);
+                memcpy(cold->animaya_groups[i], skin->groups[i], (size_t)cnt);
             if( skin->scales && skin->scales[i] )
-                memcpy(dst->animaya_scales[i], skin->scales[i], (size_t)cnt);
+                memcpy(cold->animaya_scales[i], skin->scales[i], (size_t)cnt);
         }
     }
 
     if( src->bounds_cylinder )
     {
-        dst->bounds_cylinder =
-            ToriDraw_BufCopy(src->bounds_cylinder, 1, sizeof(struct ToriDraw_BoundsCylinder));
-        if( !dst->bounds_cylinder )
-            goto fail;
+        /* Same bytes the ToriDraw_BufCopy used to take: the two cylinder
+         * structs are layout-identical, and the size is ToriDraw's. */
+        memcpy(&dst->bounds_cylinder, src->bounds_cylinder, sizeof(struct ToriDraw_BoundsCylinder));
+        dst->has_bounds_cylinder = true;
     }
     else if( dst->vertex_count > 0 && dst->vertices_x && dst->vertices_y && dst->vertices_z )
         ToriDraw_ModelSetBoundsCylinder(dst);

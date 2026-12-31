@@ -9,7 +9,7 @@
  * Walls and roofs OR the all-levels composites so a single mark covers every
  * topLevel merge pass; floors OR the same way.
  *
- * Freed at the end of WorldBuilder_RebuildCenterzoneEnd after the greedy merge
+ * Freed at a build's end (WorldBuilder_BuildStep) after the greedy merge
  * has emitted SceneOccluders planes — same lifetime as shademap / decor_buildmap.
  */
 

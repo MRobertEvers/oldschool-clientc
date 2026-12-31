@@ -62,7 +62,8 @@ ToriRS_PcmVoice_Start(
 {
     assert(voice);
     memset(voice, 0, sizeof(*voice));
-    if( !sound || !sound->samples || sound->sample_count <= 0 )
+    assert(sound);
+    if( !sound->samples || sound->sample_count <= 0 )
         return;
 
     voice->sound = sound;

@@ -1,9 +1,11 @@
 #include "archive.h"
+#include "rscache_alloc.h"
 
 #include "checksum.h"
 #include "compression.h"
 #include "dat2disk.h"
 #include "rsbuffer.h"
+#include "unpack.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -12,6 +14,7 @@
 #include <string.h>
 #include <xteas.h>
 
+#include "rscache_log.h"
 #define NON_OSRS_PACKED_ARCHIVE_FORMAT 5
 
 static uint32_t
@@ -33,8 +36,10 @@ RSCache_ArchiveRawContainerLength(
     size_t data_size,
     size_t* out_container_size)
 {
-    if( !data || !out_container_size || data_size < 5u )
+    if( data_size < 5u )
         return false;
+    assert(data);
+    assert(out_container_size);
 
     uint8_t compression = data[0];
     size_t header_size;
@@ -97,45 +102,30 @@ RSCache_ArchiveRawValidate(
     return true;
 }
 
-/** Optional container trailer: revision after the compressed payload (RuneLite
- *  Container.decompress). Prefer 4 bytes when enough remain (OSRS 235+), else 2. */
-static void
-archive_read_container_revision(
-    struct RSCache_Buffer* buffer,
-    struct RSCache_Dat2DiskArchive* archive)
-{
-    uint32_t remaining = RSCache_BufferRemaining(buffer);
-    if( remaining >= 4u )
-        archive->revision = RSCache_BufferG4(buffer);
-    else if( remaining >= 2u )
-        archive->revision = (int)RSCache_BufferG2(buffer);
-}
-
+/* Java int arithmetic: the hash wraps. Done in uint32_t, where wrapping is
+ * defined, and cast back to the two's-complement int. */
 static int
 hash_djb2(char* name)
 {
-    int hash = 0;
+    uint32_t hash = 0;
     for( int i = 0; name[i] != '\0'; i++ )
-    {
-        hash = (hash << 5) - hash + name[i];
-        hash = hash & hash;
-    }
-    return hash;
+        hash = (hash << 5) - hash + (uint32_t)name[i];
+    return (int)hash;
 }
 
 static int
 hash_rolling_polynomial_uppercase(const char* name)
 {
     char c = 0;
-    int hash = 0;
+    uint32_t hash = 0;
     for( int i = 0; name[i] != '\0'; i++ )
     {
         c = name[i];
         if( c >= 'a' && c <= 'z' )
             c = (char)(c - 'a' + 'A');
-        hash = (hash * 61 + c - 32) | 0;
+        hash = hash * 61u + (uint32_t)c - 32u;
     }
-    return hash;
+    return (int)hash;
 }
 
 int
@@ -150,6 +140,25 @@ RSCache_ArchiveNameHashDat(const char* name)
     return hash_rolling_polynomial_uppercase(name);
 }
 
+/* Run `unpack`, which it frees, and give `archive` the result. False: `archive`
+ * is as it was. */
+static bool
+archive_unpack(
+    struct RSCache_Dat2DiskArchive* archive,
+    struct RSCache_Unpack* unpack)
+{
+    bool const is_done = RSCache_UnpackStep(unpack, RSCACHE_UNPACK_ALL) == RSCACHE_UNPACK_DONE;
+
+    if( is_done )
+    {
+        (void)RSCache_UnpackRevision(unpack, &archive->revision);
+        RSCACHE_FREE(archive->data);
+        archive->data = (char*)RSCache_UnpackTake(unpack, &archive->data_size);
+    }
+    RSCache_UnpackFree(unpack);
+    return is_done;
+}
+
 bool
 RSCache_ArchiveDecryptDecompress(
     struct RSCache_Dat2DiskArchive* archive,
@@ -157,133 +166,8 @@ RSCache_ArchiveDecryptDecompress(
 {
     assert(archive);
 
-    struct RSCache_Buffer buffer = {
-        .data = (uint8_t*)archive->data,
-        .position = 0,
-        .size = (uint32_t)archive->data_size,
-    };
-
-    int compression = g1(&buffer);
-    int size = g4(&buffer);
-    if( xtea_key_nullable && compression != NON_OSRS_PACKED_ARCHIVE_FORMAT )
-        xteas_decrypt(archive->data + buffer.position, size + 4, (int32_t*)xtea_key_nullable);
-
-    int bytes_read;
-
-    switch( compression )
-    {
-    case NON_OSRS_PACKED_ARCHIVE_FORMAT:
-    case 0:
-    {
-        char* data = malloc((size_t)size);
-        if( !data )
-            return false;
-
-        bytes_read = greadto(&buffer, data, size, size);
-        if( bytes_read < size )
-        {
-            free(data);
-            return false;
-        }
-
-        archive_read_container_revision(&buffer, archive);
-        free(archive->data);
-        archive->data = data;
-        archive->data_size = bytes_read;
-        break;
-    }
-    case 1:
-    {
-        int uncompressed_length = g4(&buffer);
-
-        char* compressed_data = malloc((size_t)size);
-        if( !compressed_data )
-            return false;
-
-        bytes_read = greadto(&buffer, compressed_data, size, size);
-        if( bytes_read < size )
-        {
-            free(compressed_data);
-            return false;
-        }
-
-        char* decompressed_data = malloc((size_t)uncompressed_length);
-        if( !decompressed_data )
-        {
-            free(compressed_data);
-            return false;
-        }
-
-        /* A failed decompress leaves decompressed_data uninitialised, so it
-         * must not be published. This used to be unreachable because the bzip
-         * decoder exited the process instead of returning; it now reports and
-         * fails, which is what lets a caller treat a corrupt group as a bad
-         * read and refetch it. */
-        if( RSCache_CompressionBzipDecompress(
-                (uint8_t*)decompressed_data,
-                uncompressed_length,
-                (uint8_t*)compressed_data,
-                size) == 0 )
-        {
-            free(decompressed_data);
-            free(compressed_data);
-            return false;
-        }
-
-        archive_read_container_revision(&buffer, archive);
-
-        free(archive->data);
-        archive->data = decompressed_data;
-        archive->data_size = uncompressed_length;
-        free(compressed_data);
-        break;
-    }
-    case 2:
-    {
-        int uncompressed_length = g4(&buffer) & 0xFFFFFFFF;
-        uint8_t* compressed_data = malloc((size_t)size);
-        if( !compressed_data )
-            return false;
-
-        bytes_read = greadto(&buffer, (char*)compressed_data, size, size);
-        if( bytes_read < size )
-        {
-            free(compressed_data);
-            return false;
-        }
-
-        char* decompressed_data = malloc((size_t)uncompressed_length);
-        if( !decompressed_data )
-        {
-            free(compressed_data);
-            return false;
-        }
-
-        /* Same contract as the bzip branch above: 0 means the buffer was not
-         * filled and must not be published as archive data. */
-        if( RSCache_CompressionGzipDecompress(
-                (uint8_t*)decompressed_data, uncompressed_length, compressed_data, size, 0) == 0 )
-        {
-            free(decompressed_data);
-            free(compressed_data);
-            return false;
-        }
-
-        archive_read_container_revision(&buffer, archive);
-
-        free(archive->data);
-        archive->data = decompressed_data;
-        archive->data_size = uncompressed_length;
-        free(compressed_data);
-        break;
-    }
-    default:
-        printf("Unknown compression method: %d\n", compression);
-        assert("Unknown compression method" && 0);
-        return false;
-    }
-
-    return true;
+    return archive_unpack(
+        archive, RSCache_UnpackBegin((const uint8_t*)archive->data, (size_t)archive->data_size, xtea_key_nullable));
 }
 
 uint32_t
@@ -316,8 +200,9 @@ RSCache_ArchiveEncode(
     int compression,
     uint32_t* xtea_key_nullable)
 {
-    if( !out || (!data && data_size != 0) )
+    if( (!data && data_size != 0) )
         return 0;
+    assert(out);
 
     uint8_t* payload = NULL;
     uint32_t payload_size = 0;
@@ -331,14 +216,14 @@ RSCache_ArchiveEncode(
     case RSCACHE_ARCHIVE_COMPRESSION_BZIP2:
     {
         uint32_t bound = RSCache_CompressionBzipCompressBound((int)data_size);
-        payload = malloc(bound ? bound : 1);
+        payload = RSCACHE_MALLOC(bound ? bound : 1);
         if( !payload )
             return 0;
         payload_size =
             RSCache_CompressionBzipCompress(payload, (int)bound, data, (int)data_size);
         if( payload_size == 0 )
         {
-            free(payload);
+            RSCACHE_FREE(payload);
             return 0;
         }
         break;
@@ -347,14 +232,14 @@ RSCache_ArchiveEncode(
     case RSCACHE_ARCHIVE_COMPRESSION_GZIP:
     {
         uint32_t bound = RSCache_CompressionGzipCompressBound((int)data_size);
-        payload = malloc(bound ? bound : 1);
+        payload = RSCACHE_MALLOC(bound ? bound : 1);
         if( !payload )
             return 0;
         payload_size =
             RSCache_CompressionGzipCompress(payload, (int)bound, data, (int)data_size);
         if( payload_size == 0 )
         {
-            free(payload);
+            RSCACHE_FREE(payload);
             return 0;
         }
         break;
@@ -371,7 +256,7 @@ RSCache_ArchiveEncode(
     uint32_t needed = 1u + 4u + (uncompressed_field ? 4u : 0u) + payload_size;
     if( out_capacity < needed )
     {
-        free(payload);
+        RSCACHE_FREE(payload);
         return 0;
     }
 
@@ -379,16 +264,16 @@ RSCache_ArchiveEncode(
     /* The stored length counts the payload only, not the uncompressed-length
      * field that precedes it — the decoder reads that field separately and then
      * consumes `size` payload bytes. */
-    p4(&buffer, (int)payload_size);
+    p4_1234(&buffer, (int)payload_size);
 
     /* Everything from here is what XTEA covers. */
     uint32_t encrypted_start = buffer.position;
 
     if( uncompressed_field )
-        p4(&buffer, (int)data_size);
+        p4_1234(&buffer, (int)data_size);
 
-    pbuf(&buffer, payload ? payload : data, (int)payload_size);
-    free(payload);
+    pdata(&buffer, payload ? payload : data, (int)payload_size);
+    RSCACHE_FREE(payload);
 
     if( xtea_key_nullable )
     {
@@ -413,46 +298,8 @@ RSCache_ArchiveDecompressDat(
     switch( format )
     {
     case RSCACHE_ARCHIVE_FORMAT_DAT:
-    {
-        /* Dat1 model/anim archives are whole-file gzip. Prefer the gzip ISIZE
-         * footer (mod 2^32) so archives larger than the old 64 KiB scratch
-         * buffer still decompress. When the footer is missing or unusable,
-         * fall back to a growing scratch allocation. */
-        uint32_t expect = 0;
-        if( archive->data_size >= 8 )
-            expect = RSCache_CompressionGzipUncompressedSize(
-                (uint8_t*)archive->data, archive->data_size);
-
-        uint32_t capacity = expect > 0 ? expect : 65536u;
-        uint8_t* out = NULL;
-        uint32_t uncompressed_length = 0;
-        for( ;; )
-        {
-            free(out);
-            out = malloc(capacity ? capacity : 1);
-            if( !out )
-                return false;
-            uncompressed_length = RSCache_CompressionGzipDecompress(
-                out,
-                (int)capacity,
-                (uint8_t*)archive->data,
-                archive->data_size,
-                RSCACHE_GZIP_NO_FOOTER);
-            if( uncompressed_length > 0 )
-                break;
-            if( expect > 0 || capacity >= (1u << 26) )
-            {
-                free(out);
-                return false;
-            }
-            capacity *= 2;
-        }
-
-        free(archive->data);
-        archive->data = out;
-        archive->data_size = (int)uncompressed_length;
-        return true;
-    }
+        return archive_unpack(
+            archive, RSCache_UnpackBeginDat((const uint8_t*)archive->data, (size_t)archive->data_size));
     case RSCACHE_ARCHIVE_FORMAT_DAT_MULTIFILE:
         return true;
     default:

@@ -9,19 +9,29 @@
  *   platform_win32_renderer_d3d9_painter.c   painter's algorithm
  *   platform_win32_renderer_d3d9_zbuffer.c   hardware depth test
  *
- * ToriRS_D3D9_Init picks one by creating (or not creating) the depth
+ * ToriPlatformWin32_Renderer_D3D9_Init picks one by creating (or not creating) the depth
  * implementation's state.  ::zbuffer is that state and doubles as the selector,
  * so the handful of places below that care read as a plain test and a direct
  * call.  See platform_win32_renderer_d3d9_core.h for the contract.
  */
 
+#include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
+#include "mem/torirs_mem.h"
+#include "mem/torimem_toridraw.h"
+#include "engine/boot_bar.h"
+#include "platform/platform_win32_chrome.h"
 #include "platform/platform_win32_renderer_d3d9_core.h"
+#include "toridraw_element_id.h"
 #include <assert.h>
 
 #include "core/trspk_drawrangeex.h"
 #include "core/trspk_math.h"
-#include "perf/torirs_perf.h"
+#include "trspk_alloc.h"
+#include "perf/client_monitor.h"
+#include "platform/platform_window.h"
 #include "render/trspk_sprite.h"
+#include "torirs_env.h"
 
 #include "toridraw.h"
 #include "toridraw_math.h"
@@ -34,15 +44,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 static void d3d9_set_no_texture(IDirect3DDevice9* device);
 static void d3d9_disable_texture_transform(IDirect3DDevice9* device);
 static void d3d9_bind_modulated_texture(IDirect3DDevice9* device, IDirect3DTexture9* texture);
-static void d3d9_set_full_viewport(struct ToriRS_D3D9* renderer);
-static bool d3d9_upload_atlas(struct ToriRS_D3D9* renderer);
-static int d3d9_texture_slot(struct ToriRS_D3D9* renderer, int tex_id);
-static int d3d9_ensure_static_texture(struct ToriRS_D3D9* renderer, int tex_id);
-static bool d3d9_ensure_animated_texture(struct ToriRS_D3D9* renderer, int tex_id);
+static void d3d9_set_full_viewport(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+static bool d3d9_upload_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+static int d3d9_texture_slot(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id);
+static int d3d9_ensure_static_texture(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id);
+static bool d3d9_ensure_animated_texture(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id);
 static void d3d9_map_atlas_uv(
     int slot, float local_u, float local_v, float* out_u, float* out_v);
 static void d3d9_map_animated_uv(float* u, float* v);
@@ -50,7 +61,7 @@ static void d3d9_map_animated_uv(float* u, float* v);
 static void
 d3d9_log_hr(const char* where, HRESULT hr)
 {
-    fprintf(stderr, "D3D9: %s failed (HRESULT 0x%08lx)\n", where, (unsigned long)hr);
+    TORIRS_ERR("D3D9: %s failed (HRESULT 0x%08lx)\n", where, (unsigned long)hr);
 }
 
 static UINT
@@ -73,7 +84,7 @@ d3d9_clampi(int value, int lo, int hi)
 }
 
 static float
-d3d9_ui_x(const struct ToriRS_D3D9* renderer, float logical_x)
+d3d9_ui_x(const struct ToriPlatformWin32_Renderer_D3D9* renderer, float logical_x)
 {
     return (float)renderer->lb_x + logical_x * (float)renderer->lb_w /
             (float)renderer->width -
@@ -81,7 +92,7 @@ d3d9_ui_x(const struct ToriRS_D3D9* renderer, float logical_x)
 }
 
 static float
-d3d9_ui_y(const struct ToriRS_D3D9* renderer, float logical_y)
+d3d9_ui_y(const struct ToriPlatformWin32_Renderer_D3D9* renderer, float logical_y)
 {
     return (float)renderer->lb_y + logical_y * (float)renderer->lb_h /
             (float)renderer->height -
@@ -90,7 +101,7 @@ d3d9_ui_y(const struct ToriRS_D3D9* renderer, float logical_y)
 
 static bool
 d3d9_ui_scissor_rect(
-    const struct ToriRS_D3D9* renderer,
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int x,
     int y,
     int width,
@@ -101,8 +112,14 @@ d3d9_ui_scissor_rect(
     int y0;
     int x1;
     int y1;
-    if( !renderer || !out || width <= 0 || height <= 0 || renderer->width <= 0 ||
-        renderer->height <= 0 || renderer->lb_w <= 0 || renderer->lb_h <= 0 )
+    assert(renderer);
+    assert(out);
+    if( width <= 0 ||
+        height <= 0 ||
+        renderer->width <= 0 ||
+        renderer->height <= 0 ||
+        renderer->lb_w <= 0 ||
+        renderer->lb_h <= 0 )
         return false;
     x0 = d3d9_clampi(x, 0, renderer->width);
     y0 = d3d9_clampi(y, 0, renderer->height);
@@ -116,16 +133,16 @@ d3d9_ui_scissor_rect(
         (LONG)(((int64_t)x1 * renderer->lb_w + renderer->width - 1) / renderer->width);
     out->bottom = renderer->lb_y +
         (LONG)(((int64_t)y1 * renderer->lb_h + renderer->height - 1) / renderer->height);
-    out->left = d3d9_clampi((int)out->left, 0, renderer->client_w);
-    out->top = d3d9_clampi((int)out->top, 0, renderer->client_h);
-    out->right = d3d9_clampi((int)out->right, (int)out->left, renderer->client_w);
-    out->bottom = d3d9_clampi((int)out->bottom, (int)out->top, renderer->client_h);
+    out->left = d3d9_clampi((int)out->left, 0, renderer->target_w);
+    out->top = d3d9_clampi((int)out->top, 0, renderer->target_h);
+    out->right = d3d9_clampi((int)out->right, (int)out->left, renderer->target_w);
+    out->bottom = d3d9_clampi((int)out->bottom, (int)out->top, renderer->target_h);
     return out->right > out->left && out->bottom > out->top;
 }
 
 static bool
 d3d9_ui_intersect_scissor_rect(
-    const struct ToriRS_D3D9* renderer,
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int scissor_x,
     int scissor_y,
     int scissor_w,
@@ -163,11 +180,53 @@ d3d9_ui_rect_equal(const RECT* a, const RECT* b)
         a->bottom == b->bottom;
 }
 
+/*
+ * Interface art is always sampled point. The interface filter is not a
+ * property of each sprite: a Linear or Bicubic interface is drawn 1:1 into the
+ * interface layer and filtered once as a picture (d3d9_ui_layer_composite), and
+ * a Nearest one is point either way.
+ */
+static void
+d3d9_set_ui_sampler(struct ToriPlatformWin32_Renderer_D3D9* renderer, DWORD sampler)
+{
+    IDirect3DDevice9_SetSamplerState(
+        renderer->device, sampler, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+    IDirect3DDevice9_SetSamplerState(
+        renderer->device, sampler, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+}
+
+/*
+ * The 2D (and world) blend. Colour is ordinary straight-alpha "over"; alpha
+ * accumulates as a + dst*(1-a). On the back buffer the alpha channel is never
+ * read. In the interface layer, cleared to transparent black, the pair leaves
+ * the layer holding premultiplied colour and coverage, which is what makes it
+ * filterable without dark fringes and composable with (ONE, INVSRCALPHA).
+ *
+ * A device without separate alpha blending keeps the plain pair; such a device
+ * never opens the layer (::ui_layer_supported), so nothing reads its alpha.
+ */
+static void
+d3d9_blend_ui(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    IDirect3DDevice9* device = renderer->device;
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_BLENDOP, D3DBLENDOP_ADD);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    if( renderer->caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND )
+    {
+        IDirect3DDevice9_SetRenderState(device, D3DRS_SEPARATEALPHABLENDENABLE, TRUE);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_BLENDOPALPHA, D3DBLENDOP_ADD);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_SRCBLENDALPHA, D3DBLEND_ONE);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_DESTBLENDALPHA, D3DBLEND_INVSRCALPHA);
+    }
+}
+
 static bool
-d3d9_upload_ui_atlas(struct ToriRS_D3D9* renderer);
+d3d9_upload_ui_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer);
 
 static void
-d3d9_ui_set_states(struct ToriRS_D3D9* renderer)
+d3d9_ui_set_states(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     IDirect3DDevice9* device = renderer->device;
     IDirect3DDevice9_SetVertexShader(device, NULL);
@@ -177,15 +236,12 @@ d3d9_ui_set_states(struct ToriRS_D3D9* renderer)
     IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ZENABLE, D3DZB_FALSE);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ZWRITEENABLE, FALSE);
-    IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE);
-    IDirect3DDevice9_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-    IDirect3DDevice9_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    d3d9_blend_ui(renderer);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, TRUE);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHAREF, 1u);
     IDirect3DDevice9_SetRenderState(device, D3DRS_SCISSORTESTENABLE, FALSE);
-    IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
-    IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    d3d9_set_ui_sampler(renderer, 0u);
     IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
     IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
@@ -196,7 +252,7 @@ d3d9_ui_set_states(struct ToriRS_D3D9* renderer)
 }
 
 static void
-d3d9_ui_batch_reset(struct ToriRS_D3D9* renderer)
+d3d9_ui_batch_reset(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     renderer->ui_batch.vertex_count = 0u;
     renderer->ui_batch.texture = NULL;
@@ -206,7 +262,7 @@ d3d9_ui_batch_reset(struct ToriRS_D3D9* renderer)
 }
 
 static void
-d3d9_ui_flush(struct ToriRS_D3D9* renderer)
+d3d9_ui_flush(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     struct D3D9UIBatch* batch;
     assert(renderer);
@@ -224,7 +280,12 @@ d3d9_ui_flush(struct ToriRS_D3D9* renderer)
     if( batch->uses_sprite_atlas )
         batch->texture = renderer->ui_sprite_atlas_texture;
     if( batch->texture )
+    {
         d3d9_bind_modulated_texture(renderer->device, batch->texture);
+        /* The generic binder restores point sampling for world textures; the
+         * UI choice applies after it so it cannot leak into the 3D pass. */
+        d3d9_set_ui_sampler(renderer, 0u);
+    }
     else
         d3d9_set_no_texture(renderer->device);
     IDirect3DDevice9_SetRenderState(
@@ -237,13 +298,12 @@ d3d9_ui_flush(struct ToriRS_D3D9* renderer)
         batch->vertex_count / 3u,
         batch->vertices,
         (UINT)sizeof(batch->vertices[0]));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_BATCH_DRAWS, 1);
     batch->vertex_count = 0u;
 }
 
 static bool
 d3d9_ui_prepare_batch(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     IDirect3DTexture9* texture,
     bool uses_sprite_atlas,
     const RECT* scissor,
@@ -268,7 +328,7 @@ d3d9_ui_prepare_batch(
 
 static void
 d3d9_ui_append_quad_vertices(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     IDirect3DTexture9* texture,
     bool uses_sprite_atlas,
     const RECT* scissor,
@@ -298,7 +358,7 @@ d3d9_ui_append_quad_vertices(
 
 static void
 d3d9_ui_append_quad(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     IDirect3DTexture9* texture,
     bool uses_sprite_atlas,
     const RECT* scissor,
@@ -359,8 +419,8 @@ d3d9_disable_texture_transform(IDirect3DDevice9* device)
     IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_TEXCOORDINDEX, 0u);
 }
 
-static void
-d3d9_set_world_states(struct ToriRS_D3D9* renderer)
+void
+d3d9_set_world_states(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     IDirect3DDevice9* device = renderer->device;
     if( !device )
@@ -377,9 +437,7 @@ d3d9_set_world_states(struct ToriRS_D3D9* renderer)
     else
         d3d9_painter_apply_world_states(renderer);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-    IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE);
-    IDirect3DDevice9_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-    IDirect3DDevice9_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    d3d9_blend_ui(renderer);
     IDirect3DDevice9_SetRenderState(device, D3DRS_COLORVERTEX, TRUE);
     IDirect3DDevice9_SetRenderState(device, D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
     IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, TRUE);
@@ -459,7 +517,7 @@ d3d9_apply_texture_scroll(
 }
 
 static void
-d3d9_bind_atlas(struct ToriRS_D3D9* renderer)
+d3d9_bind_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     d3d9_disable_texture_transform(renderer->device);
     if( renderer->atlas_texture )
@@ -472,13 +530,24 @@ d3d9_bind_atlas(struct ToriRS_D3D9* renderer)
         renderer->device, 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
 }
 
+/* The clock the animated textures scroll by. The rates are in 128ths of a
+ * texture a cycle, so the scroll is whole again every 128. */
+static float
+d3d9_texture_cycles(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    assert(renderer);
+    assert(renderer->scene);
+    return (float)(ToriDraw_SceneTexState(renderer->scene)->scroll_cycles % 128u);
+}
+
 static void
-d3d9_bind_animated(struct ToriRS_D3D9* renderer, int tex_id)
+d3d9_bind_animated(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
 {
     struct ToriDraw_Texture* texture = NULL;
     float amount_u = 0.0f;
     float amount_v = 0.0f;
-    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY && renderer->scene )
+    float const cycles = d3d9_texture_cycles(renderer);
+    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY )
         texture = ToriDraw_TextureMapGet(
             &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
     if( texture )
@@ -499,25 +568,66 @@ d3d9_bind_animated(struct ToriRS_D3D9* renderer, int tex_id)
         0,
         D3DSAMP_ADDRESSV,
         amount_v != 0.0f ? D3DTADDRESS_WRAP : D3DTADDRESS_CLAMP);
-    d3d9_apply_texture_scroll(
-        renderer->device, amount_u, amount_v, (float)renderer->frame_clock);
+    d3d9_apply_texture_scroll(renderer->device, amount_u, amount_v, cycles);
+    renderer->texture_scroll[0] = fmodf(cycles * amount_u, 1.0f);
+    renderer->texture_scroll[1] = fmodf(cycles * amount_v, 1.0f);
+}
+
+void
+d3d9_texture_scroll_of(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int tex_id,
+    float out_scroll[2])
+{
+    struct ToriDraw_Texture* texture = NULL;
+    float amount_u = 0.0f;
+    float amount_v = 0.0f;
+    float const cycles = d3d9_texture_cycles(renderer);
+    if( tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY )
+        texture = ToriDraw_TextureMapGet(
+            &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
+    if( texture )
+        d3d9_texture_animation_offsets(
+            texture->animation_direction, texture->animation_speed, &amount_u, &amount_v);
+    out_scroll[0] = fmodf(cycles * amount_u, 1.0f);
+    out_scroll[1] = fmodf(cycles * amount_v, 1.0f);
 }
 
 static bool
-d3d9_read_client_size(struct ToriRS_D3D9* renderer, int* out_w, int* out_h)
+d3d9_read_client_size(struct ToriPlatformWin32_Renderer_D3D9* renderer, int* out_w, int* out_h)
 {
     RECT client;
+    int reserved = 0;
     if( !renderer->hwnd || !GetClientRect(renderer->hwnd, &client) )
         return false;
-    *out_w = (int)(client.right - client.left);
+    /* The platform's main HWND is a container while plugin chrome is attached.
+     * Class-extra storage avoids a renderer -> PlatformWindow link dependency:
+     * the CPU-only D3D retained-resource test links this core without a window
+     * backend, and an arbitrary probe HWND fails the magic check harmlessly. */
+    if( GetWindowLongPtr(
+            renderer->hwnd, TORIRS_WIN32_CHROME_EXTRA_MAGIC_OFFSET) ==
+        (LONG_PTR)TORIRS_WIN32_CHROME_EXTRA_MAGIC )
+        reserved = (int)GetWindowLongPtr(
+            renderer->hwnd, TORIRS_WIN32_CHROME_EXTRA_RESERVED_OFFSET);
+    *out_w = (int)(client.right - client.left) - reserved;
+    if( *out_w < 0 )
+        *out_w = 0;
     *out_h = (int)(client.bottom - client.top);
     return true;
 }
 
 static void
-d3d9_update_letterbox(struct ToriRS_D3D9* renderer)
+d3d9_release_offscreen(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+
+/* Not called inside a scene (d3d9_device_ready returns first), so the box
+ * never moves under a bound target. */
+static void
+d3d9_update_letterbox(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
-    struct TRSPK_Letterbox box;
+    struct ClientScalePresent present;
+    renderer->target_w = renderer->client_w;
+    renderer->target_h = renderer->client_h;
+    renderer->offscreen_wanted = false;
     if( renderer->width <= 0 || renderer->height <= 0 ||
         renderer->client_w <= 0 || renderer->client_h <= 0 )
     {
@@ -527,17 +637,253 @@ d3d9_update_letterbox(struct ToriRS_D3D9* renderer)
         renderer->lb_h = 0;
         return;
     }
-    trspk_compute_letterbox(
-        renderer->width, renderer->height, renderer->client_w, renderer->client_h, &box);
-    renderer->lb_x = box.x;
-    renderer->lb_y = box.y;
-    renderer->lb_w = box.w;
-    renderer->lb_h = box.h;
+    ClientScale_Present(
+        &renderer->client_scale,
+        renderer->width,
+        renderer->height,
+        renderer->client_w,
+        renderer->client_h,
+        &present);
+    renderer->output = present.output;
+    if( present.render_w == present.output.w && present.render_h == present.output.h )
+    {
+        /* The limit is off or no longer binds: give the VRAM back now rather
+         * than at the next Reset. Nothing is bound outside a scene. */
+        if( renderer->offscreen )
+            d3d9_release_offscreen(renderer);
+        renderer->lb_x = present.output.x;
+        renderer->lb_y = present.output.y;
+        renderer->lb_w = present.output.w;
+        renderer->lb_h = present.output.h;
+        return;
+    }
+    renderer->offscreen_wanted = true;
+    renderer->lb_x = 0;
+    renderer->lb_y = 0;
+    renderer->lb_w = present.render_w;
+    renderer->lb_h = present.render_h;
+    renderer->target_w = present.render_w;
+    renderer->target_h = present.render_h;
+}
+
+/* The back buffer, referenced; the caller releases it. GetBackBuffer can
+ * only fail on a bad call, device loss or not. */
+static IDirect3DSurface9*
+d3d9_back_buffer(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    IDirect3DSurface9* back = NULL;
+    HRESULT hr = IDirect3DDevice9_GetBackBuffer(
+        renderer->device, 0u, 0u, D3DBACKBUFFER_TYPE_MONO, &back);
+    assert(SUCCEEDED(hr));
+    (void)hr;
+    assert(back);
+    return back;
+}
+
+/* Put the back buffer back as render target 0. The device holds a reference
+ * to whatever is bound, and Reset refuses while it is a DEFAULT-pool one. */
+static void
+d3d9_unbind_offscreen(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    IDirect3DSurface9* back;
+    HRESULT hr;
+    if( !renderer->offscreen_bound || !renderer->device )
+        return;
+    back = d3d9_back_buffer(renderer);
+    hr = IDirect3DDevice9_SetRenderTarget(renderer->device, 0u, back);
+    IDirect3DSurface9_Release(back);
+    assert(SUCCEEDED(hr));
+    (void)hr;
+    renderer->offscreen_bound = false;
 }
 
 static void
-d3d9_release_default_pool(struct ToriRS_D3D9* renderer)
+d3d9_release_offscreen(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
+    d3d9_unbind_offscreen(renderer);
+    if( renderer->offscreen )
+    {
+        IDirect3DSurface9_Release(renderer->offscreen);
+        renderer->offscreen = NULL;
+    }
+    renderer->offscreen_bound = false;
+    renderer->offscreen_w = 0;
+    renderer->offscreen_h = 0;
+    renderer->frame_in_offscreen = false;
+}
+
+/*
+ * A DEFAULT-pool create or bind that failed while the device was being lost
+ * (a lock screen, UAC, alt-tab out of fullscreen) can report INVALIDCALL or
+ * OUTOFVIDEOMEMORY rather than DEVICELOST. Ask the device which it was: lost
+ * is a runtime state and schedules the Reset; a device that says it is fine
+ * leaves the failure to the caller's assert.
+ */
+static bool
+d3d9_offscreen_device_lost(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    HRESULT const state = IDirect3DDevice9_TestCooperativeLevel(renderer->device);
+    if( state == D3D_OK )
+        return false;
+    renderer->reset_pending = true;
+    return true;
+}
+
+/*
+ * Draw into a render_w x render_h target instead of the back buffer.
+ *
+ * The auto depth-stencil stays bound: it is the back buffer's size, render is
+ * never larger than output, and D3D9 accepts a depth surface at least as large
+ * as the target. Format follows the back buffer so StretchRect can copy it.
+ */
+static bool
+d3d9_bind_offscreen(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    HRESULT hr;
+    assert(renderer->offscreen_wanted);
+    assert(!renderer->offscreen_bound);
+    if( renderer->offscreen &&
+        (renderer->offscreen_w != renderer->lb_w || renderer->offscreen_h != renderer->lb_h) )
+        d3d9_release_offscreen(renderer);
+    if( !renderer->offscreen )
+    {
+        D3DSURFACE_DESC desc;
+        IDirect3DSurface9* back = d3d9_back_buffer(renderer);
+        hr = IDirect3DSurface9_GetDesc(back, &desc);
+        IDirect3DSurface9_Release(back);
+        assert(SUCCEEDED(hr));
+        hr = IDirect3DDevice9_CreateRenderTarget(
+            renderer->device,
+            (UINT)renderer->lb_w,
+            (UINT)renderer->lb_h,
+            desc.Format,
+            D3DMULTISAMPLE_NONE,
+            0u,
+            FALSE,
+            &renderer->offscreen,
+            NULL);
+        if( FAILED(hr) && d3d9_offscreen_device_lost(renderer) )
+        {
+            renderer->offscreen = NULL;
+            return false;
+        }
+        assert(SUCCEEDED(hr));
+        assert(renderer->offscreen);
+        renderer->offscreen_w = renderer->lb_w;
+        renderer->offscreen_h = renderer->lb_h;
+    }
+    hr = IDirect3DDevice9_SetRenderTarget(renderer->device, 0u, renderer->offscreen);
+    if( FAILED(hr) && d3d9_offscreen_device_lost(renderer) )
+        return false;
+    assert(SUCCEEDED(hr));
+    renderer->offscreen_bound = true;
+    return true;
+}
+
+/* After EndScene: back to the back buffer, black bars, and the offscreen
+ * frame stretched onto the output rectangle. */
+static void
+d3d9_resolve_offscreen(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    IDirect3DSurface9* back;
+    RECT source;
+    RECT destination;
+    D3DTEXTUREFILTERTYPE filter = D3DTEXF_POINT;
+    HRESULT hr;
+
+    d3d9_unbind_offscreen(renderer);
+    /* The offscreen frame is complete whether or not the copy below works, so
+     * a capture reads it rather than the cleared back buffer. */
+    renderer->frame_in_offscreen = true;
+    back = d3d9_back_buffer(renderer);
+    /* SetRenderTarget reset the viewport to the whole back buffer. */
+    IDirect3DDevice9_Clear(
+        renderer->device, 0, NULL, D3DCLEAR_TARGET, D3DCOLOR_XRGB(0, 0, 0), 1.0f, 0u);
+    /* A device without linear StretchRect magnification can only point
+     * sample; that is a capability, not a failure. */
+    if( renderer->client_scale.output_filter != CLIENT_SCALE_FILTER_NEAREST &&
+        (renderer->caps.StretchRectFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) )
+        filter = D3DTEXF_LINEAR;
+    source.left = 0;
+    source.top = 0;
+    source.right = renderer->offscreen_w;
+    source.bottom = renderer->offscreen_h;
+    destination.left = renderer->output.x;
+    destination.top = renderer->output.y;
+    destination.right = renderer->output.x + renderer->output.w;
+    destination.bottom = renderer->output.y + renderer->output.h;
+    hr = IDirect3DDevice9_StretchRect(
+        renderer->device, renderer->offscreen, &source, back, &destination, filter);
+    IDirect3DSurface9_Release(back);
+    if( hr == D3DERR_DEVICELOST )
+    {
+        renderer->reset_pending = true;
+        return;
+    }
+    if( FAILED(hr) )
+        d3d9_log_hr("StretchRect(client scale)", hr);
+}
+
+static void
+d3d9_ui_layer_release(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+
+/* Every zone buffer's name forgotten, as the bake module forgets them at
+ * trspk_bake_gpu_reset (or as the renderer goes): their buffers were
+ * released first (d3d9_release_default_pool). */
+static void
+d3d9_zone_buffers_forget(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
+    {
+        struct D3D9ZoneBuffer* zone_buffer;
+        if( !trspk_slots_live(&renderer->zone_buffers, name) )
+            continue;
+        zone_buffer = (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
+        assert(!zone_buffer->vbo);
+        trspk_triangles_free(&zone_buffer->triangles);
+    }
+    trspk_slots_clear(&renderer->zone_buffers);
+}
+
+static void
+d3d9_world_hold_release(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    if( renderer->world_hold )
+        IDirect3DSurface9_Release(renderer->world_hold);
+    renderer->world_hold = NULL;
+    renderer->world_hold_w = 0;
+    renderer->world_hold_h = 0;
+    renderer->world_hold_valid = false;
+}
+
+static void
+d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    /* Baked world data goes with these: the static group's and the zones'
+     * buffers (d3d9_reset_device tells the bake module once the Reset
+     * succeeds). */
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu )
+        renderer->baked_lost = true;
+    /* The zones' buffers (core/trspk_zone.h): their names stay the bake
+     * module's until the Reset succeeds and it forgets them all
+     * (d3d9_reset_device); a name whose buffer went here uploads and draws
+     * nothing meanwhile. */
+    for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
+    {
+        struct D3D9ZoneBuffer* zone_buffer;
+        if( !trspk_slots_live(&renderer->zone_buffers, name) )
+            continue;
+        zone_buffer = (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
+        if( !zone_buffer->vbo )
+            continue;
+        renderer->baked_lost = true;
+        IDirect3DVertexBuffer9_Release(zone_buffer->vbo);
+        zone_buffer->vbo = NULL;
+        zone_buffer->used = 0u;
+    }
+    d3d9_release_offscreen(renderer);
+    d3d9_ui_layer_release(renderer);
+    d3d9_world_hold_release(renderer);
     /* SetIndices retains a device-side reference. Unbind it before dropping
      * our reference or Reset can still see a live DEFAULT-pool resource. */
     if( renderer->device )
@@ -558,21 +904,30 @@ d3d9_release_default_pool(struct ToriRS_D3D9* renderer)
         renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].vbo_gpu = NULL;
     }
     renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].gpu_capacity = 0u;
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu )
+    {
+        IDirect3DVertexBuffer9_Release(
+            renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu);
+        renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu = NULL;
+    }
+    renderer->groups[TRSPK_VBO_GROUP_STATIC].gpu_capacity = 0u;
 }
 
 static void
-d3d9_restore_after_reset(struct ToriRS_D3D9* renderer)
+d3d9_restore_after_reset(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     D3DMATRIX identity;
     d3d9_identity(&identity);
     IDirect3DDevice9_SetTransform(renderer->device, D3DTS_WORLD, &identity);
+    renderer->zone_origin_x = 0;
+    renderer->zone_origin_z = 0;
     IDirect3DDevice9_SetTransform(renderer->device, D3DTS_VIEW, &identity);
     IDirect3DDevice9_SetTransform(renderer->device, D3DTS_PROJECTION, &identity);
     d3d9_set_world_states(renderer);
 }
 
 static bool
-d3d9_reset_device(struct ToriRS_D3D9* renderer, int width, int height)
+d3d9_reset_device(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, int height)
 {
     HRESULT hr;
     if( !renderer->device || width <= 0 || height <= 0 )
@@ -594,11 +949,42 @@ d3d9_reset_device(struct ToriRS_D3D9* renderer, int width, int height)
     renderer->reset_pending = false;
     d3d9_update_letterbox(renderer);
     d3d9_restore_after_reset(renderer);
+    /* Reset released every DEFAULT-pool buffer, including the retained static
+     * group's. Its CPU copy is intact; re-mark it dirty so the next draw's
+     * upload pass rebuilds the buffer from it. */
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
+        trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
+    /* The bake stops believing any zone is on the GPU: none is drawn until the
+     * game has sent it again (trspk_bake_gpu_reset) -- only when baked data was really
+     * released (d3d9_release_default_pool, by this Reset or a failed one
+     * before it). A Reset with no world built yet loses nothing of it. */
+    if( renderer->baked_lost )
+    {
+        /* The module forgets every zone buffer's name now (it does not delete
+         * them: their buffers went before the Reset) and bakes every zone
+         * again into buffers made anew. */
+        d3d9_zone_buffers_forget(renderer);
+        trspk_bake_gpu_reset(&renderer->bake);
+        renderer->baked_lost = false;
+    }
     return true;
 }
 
+/* Is the window in its modal move/size loop (the user dragging an edge)?
+ * Asked of the window's own thread, so the renderer needs no message hook. */
 static bool
-d3d9_device_ready(struct ToriRS_D3D9* renderer)
+d3d9_in_size_move(HWND hwnd)
+{
+    GUITHREADINFO info;
+    memset(&info, 0, sizeof(info));
+    info.cbSize = sizeof(info);
+    if( !hwnd || !GetGUIThreadInfo(GetWindowThreadProcessId(hwnd, NULL), &info) )
+        return false;
+    return (info.flags & GUI_INMOVESIZE) != 0u;
+}
+
+static bool
+d3d9_device_ready(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     int width;
     int height;
@@ -623,6 +1009,24 @@ d3d9_device_ready(struct ToriRS_D3D9* renderer)
         d3d9_log_hr("TestCooperativeLevel", cooperative);
         return false;
     }
+    /*
+     * A resize DRAG sends a size message for every few pixels; a Reset per
+     * message released the world's buffers each time (review 2, finding 5:
+     * the loading box flickered for the whole drag). While the drag lasts the
+     * back buffer keeps its size and Present stretches it over the new client
+     * area; the one Reset comes on the first frame after the drag ends. A
+     * lost device (DEVICENOTRESET) or a Reset already owed is never deferred.
+     */
+    if( size_changed && !renderer->reset_pending && cooperative == D3D_OK && renderer->client_w > 0 &&
+        renderer->client_h > 0 && d3d9_in_size_move(renderer->hwnd) )
+    {
+        renderer->deferred_w = width;
+        renderer->deferred_h = height;
+        d3d9_update_letterbox(renderer);
+        return true;
+    }
+    renderer->deferred_w = 0;
+    renderer->deferred_h = 0;
     if( size_changed || renderer->reset_pending || cooperative == D3DERR_DEVICENOTRESET )
         return d3d9_reset_device(renderer, width, height);
 
@@ -631,13 +1035,16 @@ d3d9_device_ready(struct ToriRS_D3D9* renderer)
 }
 
 static bool
-d3d9_begin_frame_scene(struct ToriRS_D3D9* renderer)
+d3d9_begin_frame_scene(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     HRESULT hr;
     D3DRECT logical_rect;
     if( !d3d9_device_ready(renderer) )
         return false;
 
+    renderer->frame_in_offscreen = false;
+    if( renderer->offscreen_wanted && !d3d9_bind_offscreen(renderer) )
+        return false;
     IDirect3DDevice9_Clear(
         renderer->device, 0, NULL, D3DCLEAR_TARGET, D3DCOLOR_XRGB(0, 0, 0), 1.0f, 0u);
     if( renderer->lb_w > 0 && renderer->lb_h > 0 )
@@ -659,6 +1066,7 @@ d3d9_begin_frame_scene(struct ToriRS_D3D9* renderer)
     if( FAILED(hr) )
     {
         d3d9_log_hr("BeginScene", hr);
+        d3d9_unbind_offscreen(renderer);
         return false;
     }
     renderer->scene_active = true;
@@ -666,7 +1074,7 @@ d3d9_begin_frame_scene(struct ToriRS_D3D9* renderer)
 }
 
 static void
-d3d9_end_frame_scene(struct ToriRS_D3D9* renderer)
+d3d9_end_frame_scene(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     HRESULT hr;
     assert(renderer);
@@ -676,6 +1084,8 @@ d3d9_end_frame_scene(struct ToriRS_D3D9* renderer)
     renderer->scene_active = false;
     if( FAILED(hr) )
         d3d9_log_hr("EndScene", hr);
+    if( renderer->offscreen_bound )
+        d3d9_resolve_offscreen(renderer);
 }
 
 static uint32_t
@@ -701,7 +1111,7 @@ d3d9_ui_rotmask_release_slot(struct D3D9UIRotmaskSlot* slot)
 }
 
 static void
-d3d9_ui_rotmask_invalidate(struct ToriRS_D3D9* renderer, int scene_id)
+d3d9_ui_rotmask_invalidate(struct ToriPlatformWin32_Renderer_D3D9* renderer, int scene_id)
 {
     uint32_t i;
     if( scene_id <= 0 )
@@ -717,7 +1127,7 @@ d3d9_ui_rotmask_invalidate(struct ToriRS_D3D9* renderer, int scene_id)
 }
 
 static int
-d3d9_ui_sprite_slot_index(struct ToriRS_D3D9* renderer, int scene_id, bool create)
+d3d9_ui_sprite_slot_index(struct ToriPlatformWin32_Renderer_D3D9* renderer, int scene_id, bool create)
 {
     int free_index = -1;
     int i;
@@ -728,19 +1138,29 @@ d3d9_ui_sprite_slot_index(struct ToriRS_D3D9* renderer, int scene_id, bool creat
         if( free_index < 0 && renderer->ui_sprite_slots[i].scene_id <= 0 )
             free_index = i;
     }
-    if( !create || free_index < 0 )
+    if( !create )
         return -1;
+    if( free_index < 0 )
+    {
+        renderer->ui_sprite_sheet_full = true;
+        return -1;
+    }
     renderer->ui_sprite_slots[free_index].scene_id = scene_id;
     renderer->ui_sprite_slots[free_index].count = 0;
-    free(renderer->ui_sprite_slots[free_index].uvs);
-    free(renderer->ui_sprite_slots[free_index].loaded);
+    ToriMem_Free(ToriMem_Renderer(), renderer->ui_sprite_slots[free_index].uvs);
+    ToriMem_Free(ToriMem_Renderer(), renderer->ui_sprite_slots[free_index].loaded);
+    /* A slot being handed to a different scene id keeps none of the old
+     * one's atlas tiles: they belong to whatever sprite used to live here,
+     * and reusing them would overwrite it. */
+    ToriMem_Free(ToriMem_Renderer(), renderer->ui_sprite_slots[free_index].tiles);
     renderer->ui_sprite_slots[free_index].uvs = NULL;
     renderer->ui_sprite_slots[free_index].loaded = NULL;
+    renderer->ui_sprite_slots[free_index].tiles = NULL;
     return free_index;
 }
 
 static void
-d3d9_ui_sprite_invalidate(struct ToriRS_D3D9* renderer, int scene_id)
+d3d9_ui_sprite_invalidate(struct ToriPlatformWin32_Renderer_D3D9* renderer, int scene_id)
 {
     int slot_index;
     uint32_t i;
@@ -748,9 +1168,17 @@ d3d9_ui_sprite_invalidate(struct ToriRS_D3D9* renderer, int scene_id)
     if( slot_index >= 0 )
     {
         struct D3D9UISpriteSlot* slot = &renderer->ui_sprite_slots[slot_index];
-        free(slot->uvs);
-        free(slot->loaded);
-        memset(slot, 0, sizeof(*slot));
+
+        /*
+         * Mark the pixels stale; keep the slot and its tiles.
+         *
+         * Freeing them here is what made a replaced sprite consume a fresh
+         * atlas tile on every upload. The next draw re-uploads into the tile
+         * this slot already owns whenever the size is unchanged, which for a
+         * sprite being replaced in place it always is.
+         */
+        if( slot->loaded )
+            memset(slot->loaded, 0, (size_t)slot->count * sizeof(*slot->loaded));
     }
     for( i = 0u; i < D3D9_UI_VARIANT_CAP; i++ )
         if( renderer->ui_variants[i].valid &&
@@ -761,45 +1189,106 @@ d3d9_ui_sprite_invalidate(struct ToriRS_D3D9* renderer, int scene_id)
 
 static bool
 d3d9_ui_upload_sprite_pixels(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const uint32_t* source,
     int width,
     int height,
+    struct D3D9UISpriteTile* tile_io,
     float out_uv[4])
 {
     struct TRSPK_AtlasTile tile;
     uint32_t* argb;
-    size_t count;
-    size_t i;
+    uint32_t padded_width;
+    uint32_t padded_height;
+    int x;
+    int y;
     bool inserted;
-    if( width <= 0 || height <= 0 )
+    if( width <= 0 || height <= 0 ||
+        !trspk_atlas_is_initialized(&renderer->ui_sprite_atlas) ||
+        renderer->ui_sprite_atlas.width < 3u ||
+        renderer->ui_sprite_atlas.height < 3u ||
+        (uint32_t)width > renderer->ui_sprite_atlas.width - 2u ||
+        (uint32_t)height > renderer->ui_sprite_atlas.height - 2u )
         return false;
     assert(source);
-    count = (size_t)width * (size_t)height;
-    argb = (uint32_t*)malloc(count * sizeof(*argb));
+    padded_width = (uint32_t)width + 2u;
+    padded_height = (uint32_t)height + 2u;
+    argb = (uint32_t*)ToriMem_Alloc(
+        ToriMem_Renderer(), (size_t)padded_width * (size_t)padded_height * sizeof(*argb));
     assert(argb);
-    for( i = 0u; i < count; i++ )
-        argb[i] = d3d9_ui_normalize_argb(source[i]);
-    inserted = trspk_atlas_binpack_insert(
-        &renderer->ui_sprite_atlas,
-        (const uint8_t*)argb,
-        (uint32_t)width * 4u,
-        (uint32_t)width,
-        (uint32_t)height,
-        &tile);
-    free(argb);
+    /* Linear filtering reaches half a texel beyond an enlarged quad's first
+     * and last source pixels.  Keep that footprint inside this sprite rather
+     * than letting it sample the next tightly packed atlas entry.  Repeating
+     * the edge matches a dedicated texture using CLAMP_TO_EDGE. */
+    for( y = 0; y < (int)padded_height; y++ )
+    {
+        int source_y = d3d9_clampi(y - 1, 0, height - 1);
+        for( x = 0; x < (int)padded_width; x++ )
+        {
+            int source_x = d3d9_clampi(x - 1, 0, width - 1);
+            argb[(size_t)y * padded_width + (uint32_t)x] =
+                d3d9_ui_normalize_argb(
+                    source[(size_t)source_y * (size_t)width + (size_t)source_x]);
+        }
+    }
+    /*
+     * Reuse the tile this sprite already holds when the replacement is the
+     * same size, and only ask the packer for a new one otherwise. Without
+     * this a sprite replaced every frame walks the sheet until inserts fail
+     * and it silently stops drawing.
+     */
+    if( tile_io && tile_io->valid && tile_io->w == padded_width &&
+        tile_io->h == padded_height )
+    {
+        inserted = trspk_atlas_update_rect(
+            &renderer->ui_sprite_atlas,
+            tile_io->x,
+            tile_io->y,
+            (const uint8_t*)argb,
+            padded_width * 4u,
+            padded_width,
+            padded_height);
+        tile.x = tile_io->x;
+        tile.y = tile_io->y;
+    }
+    else
+    {
+        inserted = trspk_atlas_binpack_insert(
+            &renderer->ui_sprite_atlas,
+            (const uint8_t*)argb,
+            padded_width * 4u,
+            padded_width,
+            padded_height,
+            &tile);
+    }
+    ToriMem_Free(ToriMem_Renderer(), argb);
     if( !inserted )
+    {
+        renderer->ui_sprite_sheet_full = true;
         return false;
-    out_uv[0] = tile.u_start;
-    out_uv[1] = tile.v_start;
-    out_uv[2] = tile.u_end;
-    out_uv[3] = tile.v_end;
+    }
+    if( tile_io )
+    {
+        tile_io->x = tile.x;
+        tile_io->y = tile.y;
+        tile_io->w = padded_width;
+        tile_io->h = padded_height;
+        tile_io->valid = 1u;
+    }
+    out_uv[0] = (float)(tile.x + 1u) / (float)renderer->ui_sprite_atlas.width;
+    out_uv[1] = (float)(tile.y + 1u) / (float)renderer->ui_sprite_atlas.height;
+    out_uv[2] =
+        (float)(tile.x + 1u + (uint32_t)width) /
+        (float)renderer->ui_sprite_atlas.width;
+    out_uv[3] =
+        (float)(tile.y + 1u + (uint32_t)height) /
+        (float)renderer->ui_sprite_atlas.height;
     return true;
 }
 
 static bool
 d3d9_ui_sprite_ensure_base(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int scene_id,
     int atlas_index,
     struct ToriDraw_Sprite** out_sprite,
@@ -822,23 +1311,34 @@ d3d9_ui_sprite_ensure_base(
     if( slot_index < 0 )
         return false;
     slot = &renderer->ui_sprite_slots[slot_index];
-    if( slot->count != count )
+    if( slot->count != count || !slot->tiles )
     {
-        float* uvs = (float*)calloc((size_t)count * 4u, sizeof(float));
-        uint8_t* loaded = (uint8_t*)calloc((size_t)count, sizeof(uint8_t));
+        float* uvs = (float*)ToriMem_Calloc(ToriMem_Renderer(), (size_t)count * 4u, sizeof(float));
+        uint8_t* loaded =
+            (uint8_t*)ToriMem_Calloc(ToriMem_Renderer(), (size_t)count, sizeof(uint8_t));
+        struct D3D9UISpriteTile* tiles = (struct D3D9UISpriteTile*)ToriMem_Calloc(
+            ToriMem_Renderer(), (size_t)count, sizeof(*tiles));
         assert(uvs);
         assert(loaded);
-        free(slot->uvs);
-        free(slot->loaded);
+        assert(tiles);
+        ToriMem_Free(ToriMem_Renderer(), slot->uvs);
+        ToriMem_Free(ToriMem_Renderer(), slot->loaded);
+        ToriMem_Free(ToriMem_Renderer(), slot->tiles);
         slot->uvs = uvs;
         slot->loaded = loaded;
+        slot->tiles = tiles;
         slot->count = count;
     }
     if( !slot->loaded[atlas_index] )
     {
         float uv[4];
         if( !d3d9_ui_upload_sprite_pixels(
-                renderer, sprite->pixels_argb, sprite->width, sprite->height, uv) )
+                renderer,
+                sprite->pixels_argb,
+                sprite->width,
+                sprite->height,
+                &slot->tiles[atlas_index],
+                uv) )
             return false;
         memcpy(&slot->uvs[atlas_index * 4], uv, sizeof(uv));
         slot->loaded[atlas_index] = 1u;
@@ -850,7 +1350,7 @@ d3d9_ui_sprite_ensure_base(
 
 static struct D3D9UISpriteVariant*
 d3d9_ui_sprite_variant(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Sprite* command,
     bool create)
 {
@@ -874,8 +1374,13 @@ d3d9_ui_sprite_variant(
             variant->if3_transform == (uint8_t)(command->if3 && !command->tiled) )
             return variant;
     }
-    if( !create || !free_variant )
+    if( !create )
         return NULL;
+    if( !free_variant )
+    {
+        renderer->ui_sprite_sheet_full = true;
+        return NULL;
+    }
     memset(free_variant, 0, sizeof(*free_variant));
     free_variant->scene_id = command->scene_id;
     free_variant->atlas_index = command->atlas_index;
@@ -904,7 +1409,7 @@ d3d9_ui_clamp_sprite(
     if( source_width <= 0 || source_height <= 0 || width <= 0 || height <= 0 )
         return NULL;
     assert(source);
-    result = (uint32_t*)calloc((size_t)width * (size_t)height, sizeof(*result));
+    result = (uint32_t*)TORIDRAW_CALLOC((size_t)width * (size_t)height, sizeof(*result));
     assert(result);
     for( y = 0; y < source_height; y++ )
     {
@@ -923,7 +1428,7 @@ d3d9_ui_clamp_sprite(
 
 static bool
 d3d9_ui_sprite_ensure_variant(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Sprite* command,
     struct ToriDraw_Sprite** out_sprite,
     float out_uv[4],
@@ -978,7 +1483,7 @@ d3d9_ui_sprite_ensure_variant(
     offset_y = sprite->crop_y;
     nominal_width = sprite->width;
     nominal_height = sprite->height;
-    pixels = (uint32_t*)malloc((size_t)width * (size_t)height * sizeof(*pixels));
+    pixels = (uint32_t*)TORIDRAW_MALLOC((size_t)width * (size_t)height * sizeof(*pixels));
     assert(pixels);
     memcpy(pixels, sprite->pixels_argb, (size_t)width * (size_t)height * sizeof(*pixels));
     if( command->outline > 0 )
@@ -989,7 +1494,7 @@ d3d9_ui_sprite_ensure_variant(
             pixels, width, height, command->outline, &next_width, &next_height);
         if( next )
         {
-            free(pixels);
+            TORIDRAW_FREE(pixels);
             pixels = next;
             width = next_width;
             height = next_height;
@@ -1008,7 +1513,7 @@ d3d9_ui_sprite_ensure_variant(
             &next_height);
         if( next )
         {
-            free(pixels);
+            TORIDRAW_FREE(pixels);
             pixels = next;
             width = next_width;
             height = next_height;
@@ -1031,7 +1536,7 @@ d3d9_ui_sprite_ensure_variant(
                 nominal_height);
             if( next )
             {
-                free(pixels);
+                TORIDRAW_FREE(pixels);
                 pixels = next;
                 width = nominal_width;
                 height = nominal_height;
@@ -1050,12 +1555,12 @@ d3d9_ui_sprite_ensure_variant(
             command->flip_h,
             command->flip_v,
             command->sprite_angle_r2pi65536);
-    if( !d3d9_ui_upload_sprite_pixels(renderer, pixels, width, height, out_uv) )
+    if( !d3d9_ui_upload_sprite_pixels(renderer, pixels, width, height, NULL, out_uv) )
     {
-        free(pixels);
+        TORIDRAW_FREE(pixels);
         return false;
     }
-    free(pixels);
+    TORIDRAW_FREE(pixels);
     variant->u0 = out_uv[0];
     variant->v0 = out_uv[1];
     variant->u1 = out_uv[2];
@@ -1075,7 +1580,7 @@ d3d9_ui_sprite_ensure_variant(
 
 static struct D3D9UIRotmaskSlot*
 d3d9_ui_rotmask_slot(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int scene_id,
     int atlas_index,
     int mask_scene_id,
@@ -1106,11 +1611,8 @@ d3d9_ui_rotmask_slot(
             uint32_t old_capacity = renderer->ui_rotmask_capacity;
             uint32_t new_capacity = old_capacity ? old_capacity * 2u
                                                  : D3D9_UI_ROTMASK_INIT_CAP;
-            struct D3D9UIRotmaskSlot* grown =
-                (struct D3D9UIRotmaskSlot*)realloc(
-                    renderer->ui_rotmasks, (size_t)new_capacity * sizeof(*grown));
-            if( !grown )
-                return NULL;
+            struct D3D9UIRotmaskSlot* grown = (struct D3D9UIRotmaskSlot*)ToriMem_Realloc(
+                ToriMem_Renderer(), renderer->ui_rotmasks, (size_t)new_capacity * sizeof(*grown));
             memset(
                 grown + old_capacity,
                 0,
@@ -1135,7 +1637,7 @@ d3d9_ui_rotmask_slot(
 
 static bool
 d3d9_ui_rotmask_create_texture(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int width,
     int height,
     IDirect3DTexture9** out_texture,
@@ -1148,8 +1650,14 @@ d3d9_ui_rotmask_create_texture(
     UINT texture_height = d3d9_next_pow2((UINT)height);
     IDirect3DTexture9* texture = NULL;
     HRESULT hr;
-    if( !renderer || !renderer->device || !out_texture || !out_texture_width ||
-        !out_texture_height || !out_locked || width <= 0 || height <= 0 ||
+    assert(renderer);
+    assert(out_texture);
+    assert(out_texture_width);
+    assert(out_texture_height);
+    assert(out_locked);
+    if( !renderer->device ||
+        width <= 0 ||
+        height <= 0 ||
         texture_width > renderer->caps.MaxTextureWidth ||
         texture_height > renderer->caps.MaxTextureHeight )
         return false;
@@ -1183,19 +1691,38 @@ d3d9_ui_rotmask_create_texture(
 
 static void
 d3d9_ui_record_rotmask_upload(
-    struct ToriRS_D3D9* renderer, int width, int height)
+    struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, int height)
 {
     uint64_t bytes = (uint64_t)width * (uint64_t)height * 4u;
     renderer->ui_texture_upload_bytes += bytes;
     renderer->ui_texture_upload_count++;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOAD_BYTES, (int64_t)bytes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOADS, 1);
+}
+
+/* FNV-1a over the sprite's pixel buffer and the fields the uploads read.
+ * The sprites behind a rotmask slot (minimap area, compass) are rewritten in
+ * place without any generation counter, so content identity is the only way
+ * to tell an untouched frame from a real refresh. */
+static uint32_t
+d3d9_ui_rotmask_content_hash(const struct ToriDraw_Sprite* sprite)
+{
+    uint32_t hash = 2166136261u;
+    size_t count;
+    size_t i;
+    assert(sprite);
+    assert(sprite->pixels_argb);
+    count = (size_t)sprite->width * (size_t)sprite->height;
+    for( i = 0; i < count; i++ )
+        hash = (hash ^ sprite->pixels_argb[i]) * 16777619u;
+    hash = (hash ^ (uint32_t)sprite->crop_x) * 16777619u;
+    hash = (hash ^ (uint32_t)sprite->crop_y) * 16777619u;
+    hash = (hash ^ (uint32_t)sprite->width) * 16777619u;
+    hash = (hash ^ (uint32_t)sprite->height) * 16777619u;
+    return hash;
 }
 
 static bool
 d3d9_ui_rotmask_upload_source(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct D3D9UIRotmaskSlot* slot,
     const struct ToriDraw_Sprite* sprite)
 {
@@ -1203,6 +1730,7 @@ d3d9_ui_rotmask_upload_source(
     UINT texture_width;
     UINT texture_height;
     D3DLOCKED_RECT locked;
+    uint32_t content_hash;
     int sx;
     int sy;
     int y;
@@ -1211,13 +1739,17 @@ d3d9_ui_rotmask_upload_source(
         return false;
     assert(renderer);
     assert(slot);
+    content_hash = d3d9_ui_rotmask_content_hash(sprite);
+    if( slot->source_texture && slot->source_hash_valid &&
+        slot->source_hash == content_hash )
+        return true;
     if( slot->source_texture )
     {
         /* Content refresh (e.g. minimap floor change, world map rebake): the
          * slot's cache key (scene/atlas ids, dims) is unchanged, but the
          * sprite's pixels_argb may have been rewritten in place since the
-         * texture was last uploaded, so re-copy every frame rather than
-         * trusting a one-time upload. */
+         * texture was last uploaded, so re-copy when the content hash says
+         * the pixels actually changed. */
         HRESULT hr = IDirect3DTexture9_LockRect(slot->source_texture, 0u, &locked, NULL, 0u);
         if( FAILED(hr) )
         {
@@ -1260,6 +1792,8 @@ d3d9_ui_rotmask_upload_source(
     slot->source_texture = texture;
     slot->source_texture_width = texture_width;
     slot->source_texture_height = texture_height;
+    slot->source_hash = content_hash;
+    slot->source_hash_valid = true;
     d3d9_ui_record_rotmask_upload(
         renderer, (int)texture_width, (int)texture_height);
     return true;
@@ -1267,7 +1801,7 @@ d3d9_ui_rotmask_upload_source(
 
 static bool
 d3d9_ui_rotmask_upload_mask(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct D3D9UIRotmaskSlot* slot,
     const struct ToriDraw_Sprite* mask)
 {
@@ -1275,6 +1809,7 @@ d3d9_ui_rotmask_upload_mask(
     UINT texture_width;
     UINT texture_height;
     D3DLOCKED_RECT locked;
+    uint32_t content_hash;
     int x;
     int y;
     assert(mask);
@@ -1282,6 +1817,10 @@ d3d9_ui_rotmask_upload_mask(
         return false;
     assert(renderer);
     assert(slot);
+    content_hash = d3d9_ui_rotmask_content_hash(mask);
+    if( slot->mask_texture && slot->mask_hash_valid &&
+        slot->mask_hash == content_hash )
+        return true;
     if( slot->mask_texture )
     {
         HRESULT hr = IDirect3DTexture9_LockRect(slot->mask_texture, 0u, &locked, NULL, 0u);
@@ -1326,6 +1865,8 @@ d3d9_ui_rotmask_upload_mask(
     slot->mask_texture = texture;
     slot->mask_texture_width = texture_width;
     slot->mask_texture_height = texture_height;
+    slot->mask_hash = content_hash;
+    slot->mask_hash_valid = true;
     d3d9_ui_record_rotmask_upload(
         renderer, (int)texture_width, (int)texture_height);
     return true;
@@ -1347,7 +1888,7 @@ static void d3d9_ui_rotated_sprite_quad(
 
 static void
 d3d9_ui_draw_rotmask_native(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Sprite* command,
     const struct D3D9UIRotmaskSlot* slot,
     const RECT* scissor,
@@ -1367,8 +1908,9 @@ d3d9_ui_draw_rotmask_native(
     IDirect3DDevice9* device = renderer->device;
     DWORD mask_arg = D3DTA_TEXTURE;
     int i;
-    if( !device || !slot->source_texture || !slot->mask_texture || !scissor )
+    if( !device || !slot->source_texture || !slot->mask_texture )
         return;
+    assert(scissor);
 
     /* Draw only the forward-rotated source domain.  The destination-box
      * scissor supplied by the caller removes its overhang, so stage 0 never
@@ -1424,8 +1966,7 @@ d3d9_ui_draw_rotmask_native(
     IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
     IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_TEXCOORDINDEX, 0u);
-    IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_MINFILTER, D3DTEXF_POINT);
-    IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    d3d9_set_ui_sampler(renderer, 0u);
     IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
     IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
@@ -1442,8 +1983,7 @@ d3d9_ui_draw_rotmask_native(
     IDirect3DDevice9_SetTextureStageState(device, 1u, D3DTSS_TEXCOORDINDEX, 1u);
     IDirect3DDevice9_SetTextureStageState(
         device, 1u, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
-    IDirect3DDevice9_SetSamplerState(device, 1u, D3DSAMP_MINFILTER, D3DTEXF_POINT);
-    IDirect3DDevice9_SetSamplerState(device, 1u, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+    d3d9_set_ui_sampler(renderer, 1u);
     IDirect3DDevice9_SetSamplerState(device, 1u, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
     IDirect3DDevice9_SetSamplerState(device, 1u, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     IDirect3DDevice9_SetSamplerState(device, 1u, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
@@ -1452,7 +1992,6 @@ d3d9_ui_draw_rotmask_native(
 
     IDirect3DDevice9_DrawPrimitiveUP(
         device, D3DPT_TRIANGLELIST, 2u, vertices, (UINT)sizeof(vertices[0]));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_ROTMASK_DRAWS, 1);
 
     /* Do not leave device-owned references to slots that an unload event can
      * release before the next draw.  The normal 2D batch re-establishes every
@@ -1519,9 +2058,56 @@ d3d9_ui_rotated_sprite_quad(
     uv[3][1] = tile_uv[3];
 }
 
+/*
+ * Start the UI sprite sheet over, after it ran out on the sprite being drawn.
+ *
+ * The sheet only ever grew. A slot keeps its scene id for the life of the
+ * renderer, the bin-pack allocator has no per-tile free, and a sprite put
+ * back under its id at another size takes a new tile and strands the old
+ * one. So a client that keeps drawing new pictures -- the editor's Gallery
+ * paging through records, its thumbnails re-rendered at S/M/L/XL/XXL under
+ * the same ids, an obj icon per item browsed -- eventually fills it, and from
+ * then on every sprite not already resident drew nothing, for the rest of
+ * the session.
+ *
+ * Every tile is lazily uploaded from the scene on its first draw, so the
+ * sheet can be emptied at any point: the quads already queued are drawn
+ * first (they sample the old tiles), then every slot and variant is
+ * forgotten and the next draw of each re-uploads it. At most once a 2D
+ * pass, so a pass that does not fit even in an empty sheet evicts nothing
+ * more than once.
+ */
+static bool
+d3d9_ui_sprite_sheet_restart(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    int i;
+    uint32_t v;
+
+    assert(renderer);
+    if( !renderer->ui_sprite_sheet_full || renderer->ui_sprite_sheet_restarted )
+        return false;
+    d3d9_ui_flush(renderer);
+    trspk_atlas_binpack_reset(&renderer->ui_sprite_atlas);
+    for( i = 0; i < D3D9_UI_SPRITE_CAP; i++ )
+    {
+        struct D3D9UISpriteSlot* slot = &renderer->ui_sprite_slots[i];
+        ToriMem_Free(ToriMem_Renderer(), slot->uvs);
+        ToriMem_Free(ToriMem_Renderer(), slot->loaded);
+        ToriMem_Free(ToriMem_Renderer(), slot->tiles);
+        memset(slot, 0, sizeof(*slot));
+    }
+    for( v = 0u; v < D3D9_UI_VARIANT_CAP; v++ )
+        renderer->ui_variants[v].valid = false;
+    renderer->ui_sprite_sheet_full = false;
+    renderer->ui_sprite_sheet_restarted = true;
+    if( renderer->ui_sprite_sheet_restarts++ == 0u )
+        fprintf(stderr, "d3d9: the UI sprite sheet filled; started it over (it refills as sprites are drawn)\n");
+    return true;
+}
+
 static void
 d3d9_ui_draw_sprite(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Sprite* command)
 {
     struct ToriDraw_Sprite* sprite = NULL;
@@ -1604,6 +2190,7 @@ d3d9_ui_draw_sprite(
                 renderer, command, slot, &box_scissor, color);
         return;
     }
+    renderer->ui_sprite_sheet_full = false;
     if( !d3d9_ui_sprite_ensure_variant(
             renderer,
             command,
@@ -1612,7 +2199,17 @@ d3d9_ui_draw_sprite(
             &offset_x,
             &offset_y,
             &width,
-            &height) )
+            &height) &&
+        (!d3d9_ui_sprite_sheet_restart(renderer) ||
+         !d3d9_ui_sprite_ensure_variant(
+             renderer,
+             command,
+             &sprite,
+             uv,
+             &offset_x,
+             &offset_y,
+             &width,
+             &height)) )
         return;
     if( command->rotated )
     {
@@ -1766,7 +2363,7 @@ d3d9_ui_draw_sprite(
 
 static void
 d3d9_ui_draw_clear_rect(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_ClearRect* command)
 {
     RECT scissor;
@@ -1792,7 +2389,7 @@ d3d9_ui_draw_clear_rect(
 
 static void
 d3d9_ui_draw_fill_rect(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_FillRect* command)
 {
     RECT scissor;
@@ -1848,9 +2445,81 @@ d3d9_ui_draw_fill_rect(
     }
 }
 
+/* ---- filled polygon ------------------------------------------------------
+ *
+ * The shared decomposition (render/torirs_polygon.c) turns the run into
+ * horizontal spans and each is one untextured quad in the UI batch -- the
+ * same geometry gl3, the GLES/WebGL UI paths and soft3d draw, so a tile wash
+ * or a plugin polygon covers the same pixels here as everywhere else. Before
+ * this the run was dropped, so every tile wash and every filled plugin
+ * polygon was missing on this backend while its outline drew. */
+struct d3d9_span_ctx
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer;
+    RECT scissor;
+    D3DCOLOR color;
+};
+
+static void
+d3d9_polygon_span(
+    void* user_data,
+    int x,
+    int y,
+    int count)
+{
+    struct d3d9_span_ctx* ctx = user_data;
+    if( count <= 0 )
+        return;
+    d3d9_ui_append_quad(
+        ctx->renderer,
+        NULL,
+        false,
+        &ctx->scissor,
+        (float)x,
+        (float)y,
+        (float)(x + count),
+        (float)(y + 1),
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        ctx->color);
+}
+
+static void
+d3d9_ui_polygon_end(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    struct d3d9_span_ctx ctx;
+    int const sx = renderer->polygon.scissor_w > 0 ? renderer->polygon.scissor_x : 0;
+    int const sy = renderer->polygon.scissor_h > 0 ? renderer->polygon.scissor_y : 0;
+    int const sw = renderer->polygon.scissor_w > 0 ? renderer->polygon.scissor_w : renderer->width;
+    int const sh = renderer->polygon.scissor_h > 0 ? renderer->polygon.scissor_h : renderer->height;
+    int alpha;
+
+    if( !renderer->polygon_open )
+        return;
+    renderer->polygon_open = 0;
+    if( !renderer->in2d || !d3d9_ui_scissor_rect(renderer, sx, sy, sw, sh, &ctx.scissor) )
+        return;
+    /* `trans` is the sprite path's sense: 0 opaque, 255 invisible. */
+    alpha = 255 - (renderer->polygon.trans & 0xFF);
+    ctx.color = (D3DCOLOR)(((uint32_t)alpha << 24) | ((uint32_t)renderer->polygon.argb & 0xFFFFFFu));
+    ctx.renderer = renderer;
+    ToriRS_PolygonFillConvex(
+        renderer->polygon_x,
+        renderer->polygon_y,
+        renderer->polygon_count,
+        sx,
+        sy,
+        sw,
+        sh,
+        d3d9_polygon_span,
+        &ctx);
+}
+
 static void
 d3d9_ui_draw_line(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Line* command)
 {
     RECT scissor;
@@ -1912,7 +2581,7 @@ d3d9_ui_draw_line(
 }
 
 static int
-d3d9_ui_font_slot_index(struct ToriRS_D3D9* renderer, int font_id, bool create)
+d3d9_ui_font_slot_index(struct ToriPlatformWin32_Renderer_D3D9* renderer, int font_id, bool create)
 {
     int free_index = -1;
     int i;
@@ -1949,7 +2618,7 @@ d3d9_ui_font_release_slot(struct D3D9UIFontSlot* slot)
 
 static bool
 d3d9_ui_bake_font(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct D3D9UIFontSlot* slot)
 {
     struct ToriDraw_Font* font;
@@ -1972,11 +2641,13 @@ d3d9_ui_bake_font(
     {
         if( font->glyph_width[i] > atlas_width )
             atlas_width = font->glyph_width[i];
-        if( font->glyph_height[i] > 0 )
-            atlas_height += font->glyph_height[i];
+        if( font->glyph_width[i] > 0 && font->glyph_height[i] > 0 &&
+            font->glyph_alpha[i] )
+            atlas_height += font->glyph_height[i] + 2;
     }
     if( atlas_width <= 0 || atlas_height <= 0 )
         return false;
+    atlas_width += 2;
     texture_width = d3d9_next_pow2((UINT)atlas_width);
     texture_height = d3d9_next_pow2((UINT)atlas_height);
     if( texture_width > renderer->caps.MaxTextureWidth ||
@@ -1984,28 +2655,43 @@ d3d9_ui_bake_font(
         return false;
     d3d9_ui_flush(renderer);
     d3d9_ui_font_release_slot(slot);
-    pixels = (uint32_t*)calloc(
-        (size_t)texture_width * (size_t)texture_height, sizeof(*pixels));
-    if( !pixels )
-        return false;
+    pixels = (uint32_t*)ToriMem_Calloc(
+        ToriMem_Renderer(), (size_t)texture_width * (size_t)texture_height, sizeof(*pixels));
     for( i = 0; i < TORIDRAW_FONT_GLYPH_COUNT; i++ )
     {
         int glyph_width = font->glyph_width[i];
         int glyph_height = font->glyph_height[i];
         const uint8_t* alpha = font->glyph_alpha[i];
         int x;
-        if( alpha && glyph_width > 0 && glyph_height > 0 )
-            for( y = 0; y < glyph_height; y++ )
-                for( x = 0; x < glyph_width; x++ )
-                    pixels[(size_t)(atlas_y + y) * texture_width + x] =
-                        ((uint32_t)alpha[(size_t)y * glyph_width + x] << 24) |
-                        0x00ffffffu;
-        slot->glyph_uv[i * 4 + 0] = 0.0f;
-        slot->glyph_uv[i * 4 + 1] = (float)atlas_y / (float)texture_height;
-        slot->glyph_uv[i * 4 + 2] = (float)glyph_width / (float)texture_width;
+        if( !alpha || glyph_width <= 0 || glyph_height <= 0 )
+        {
+            memset(&slot->glyph_uv[i * 4], 0, 4u * sizeof(float));
+            continue;
+        }
+        /* Give every glyph its own CLAMP_TO_EDGE footprint.  Without these
+         * extruded rows, linear UI scaling blends the glyph above or below
+         * across the entire quad and produces the visible horizontal streaks. */
+        for( y = -1; y <= glyph_height; y++ )
+        {
+            int source_y = d3d9_clampi(y, 0, glyph_height - 1);
+            for( x = -1; x <= glyph_width; x++ )
+            {
+                int source_x = d3d9_clampi(x, 0, glyph_width - 1);
+                pixels[(size_t)(atlas_y + y + 1) * texture_width + (size_t)(x + 1)] =
+                    ((uint32_t)alpha[
+                         (size_t)source_y * (size_t)glyph_width + (size_t)source_x]
+                        << 24) |
+                    0x00ffffffu;
+            }
+        }
+        slot->glyph_uv[i * 4 + 0] = 1.0f / (float)texture_width;
+        slot->glyph_uv[i * 4 + 1] =
+            (float)(atlas_y + 1) / (float)texture_height;
+        slot->glyph_uv[i * 4 + 2] =
+            (float)(glyph_width + 1) / (float)texture_width;
         slot->glyph_uv[i * 4 + 3] =
-            (float)(atlas_y + glyph_height) / (float)texture_height;
-        atlas_y += glyph_height;
+            (float)(atlas_y + glyph_height + 1) / (float)texture_height;
+        atlas_y += glyph_height + 2;
     }
     hr = IDirect3DDevice9_CreateTexture(
         renderer->device,
@@ -2020,14 +2706,14 @@ d3d9_ui_bake_font(
     if( FAILED(hr) )
     {
         d3d9_log_hr("CreateTexture(font atlas)", hr);
-        free(pixels);
+        ToriMem_Free(ToriMem_Renderer(), pixels);
         return false;
     }
     hr = IDirect3DTexture9_LockRect(slot->texture, 0u, &locked, NULL, 0u);
     if( FAILED(hr) )
     {
         d3d9_log_hr("LockRect(font atlas)", hr);
-        free(pixels);
+        ToriMem_Free(ToriMem_Renderer(), pixels);
         d3d9_ui_font_release_slot(slot);
         return false;
     }
@@ -2037,7 +2723,7 @@ d3d9_ui_bake_font(
             pixels + (size_t)y * texture_width,
             (size_t)texture_width * 4u);
     IDirect3DTexture9_UnlockRect(slot->texture, 0u);
-    free(pixels);
+    ToriMem_Free(ToriMem_Renderer(), pixels);
     slot->texture_width = texture_width;
     slot->texture_height = texture_height;
     slot->atlas_width = atlas_width;
@@ -2045,15 +2731,11 @@ d3d9_ui_bake_font(
     slot->baked = true;
     renderer->ui_texture_upload_bytes += (uint64_t)texture_width * texture_height * 4u;
     renderer->ui_texture_upload_count++;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOAD_BYTES,
-        (int64_t)((uint64_t)texture_width * texture_height * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOADS, 1);
     return true;
 }
 
 static struct D3D9UIFontSlot*
-d3d9_ui_ensure_font(struct ToriRS_D3D9* renderer, int font_id)
+d3d9_ui_ensure_font(struct ToriPlatformWin32_Renderer_D3D9* renderer, int font_id)
 {
     int slot_index = d3d9_ui_font_slot_index(renderer, font_id, true);
     struct D3D9UIFontSlot* slot;
@@ -2069,9 +2751,11 @@ d3d9_ui_ensure_font(struct ToriRS_D3D9* renderer, int font_id)
 
 struct D3D9UIFontGlyphContext
 {
-    struct ToriRS_D3D9* renderer;
+    struct ToriPlatformWin32_Renderer_D3D9* renderer;
     struct D3D9UIFontSlot* slot;
     RECT scissor;
+    /* The command's logical scissor, which an icon's sprite command takes. */
+    const struct ToriRS_RenderCommand_Font* command;
     bool shadow;
 };
 
@@ -2118,7 +2802,7 @@ d3d9_ui_font_glyph(
 
 static void
 d3d9_ui_draw_font_rules(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct ToriDraw_Font* font,
     const RECT* scissor,
     const char* text,
@@ -2126,26 +2810,57 @@ d3d9_ui_draw_font_rules(
     int y,
     bool center);
 
+/* An `<img=N>` icon goes through the sprite path, so it shares the sprite
+ * atlas and the text's scissor. The shadow passes only advance past it. */
+static void
+d3d9_ui_font_icon(void* opaque, struct ToriDraw_FontIcon const* icon, int x, int y)
+{
+    struct D3D9UIFontGlyphContext* context = (struct D3D9UIFontGlyphContext*)opaque;
+    struct ToriRS_RenderCommand_Sprite command = { 0 };
+    if( context->shadow )
+        return;
+    command.scene_id = icon->scene_id;
+    command.atlas_index = icon->frame;
+    command.x = x;
+    command.y = y;
+    command.scissor_x = context->command->scissor_x;
+    command.scissor_y = context->command->scissor_y;
+    command.scissor_w = context->command->scissor_w;
+    command.scissor_h = context->command->scissor_h;
+    d3d9_ui_draw_sprite(context->renderer, &command);
+}
+
 static void
 d3d9_ui_draw_font_text(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct D3D9UIFontSlot* slot,
+    const struct ToriRS_RenderCommand_Font* command,
     const RECT* scissor,
     const char* text,
     int x,
     int y,
     int color,
     bool shadow,
-    bool center)
+    bool center,
+    bool plain)
 {
     struct D3D9UIFontGlyphContext context;
-    if( !text || !text[0] || !slot || !slot->font || !slot->baked || !slot->texture )
+    assert(slot);
+    assert(text);
+    if( !text[0] || !slot->font || !slot->baked || !slot->texture )
         return;
     context.renderer = renderer;
     context.slot = slot;
     context.scissor = *scissor;
+    context.command = command;
     context.shadow = shadow;
-    ToriDraw_FontVisitGlyphsStyled(
+    /* Plain text (the chrome's): every byte a glyph, no icon, no rule. */
+    if( plain )
+    {
+        ToriDraw_FontVisitGlyphsPlain(slot->font, text, x, y, color, center, d3d9_ui_font_glyph, &context);
+        return;
+    }
+    ToriDraw_FontVisitGlyphsStyledIcons(
         slot->font,
         text,
         x,
@@ -2153,6 +2868,7 @@ d3d9_ui_draw_font_text(
         color,
         center,
         d3d9_ui_font_glyph,
+        d3d9_ui_font_icon,
         &context);
     if( !shadow )
         d3d9_ui_draw_font_rules(renderer, slot->font, scissor, text, x, y, center);
@@ -2264,7 +2980,7 @@ d3d9_ui_font_char_advance(const struct ToriDraw_Font* font, unsigned char ch)
 
 static void
 d3d9_ui_append_rule_quad(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const RECT* scissor,
     int x,
     int y,
@@ -2291,17 +3007,17 @@ d3d9_ui_append_rule_quad(
  * get their own walk over the same tokens. */
 static void
 d3d9_ui_draw_font_rule_range(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct ToriDraw_Font* font,
     const RECT* scissor,
     const char* text,
     int length,
     int x,
-    int y)
+    int y,
+    int underline_rgb,
+    int strike_rgb)
 {
     int ascent = font->line_height > 0 ? font->line_height : 1;
-    int underline_rgb = -1;
-    int strike_rgb = -1;
     int underline_y = y + ascent + 1;
     int strike_y = y + (ascent * 7) / 10;
     int i = 0;
@@ -2334,6 +3050,8 @@ d3d9_ui_draw_font_rule_range(
                 if( parsed >= 0 )
                     strike_rgb = parsed;
             }
+            /* An `<img=N>` icon takes its width; no rule runs under it. */
+            x += ToriDraw_FontMarkupIconAdvance(text, length, i);
             i += consumed;
             if( emit_char == 0 )
                 continue;
@@ -2357,7 +3075,7 @@ d3d9_ui_draw_font_rule_range(
 
 static void
 d3d9_ui_draw_font_rules(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct ToriDraw_Font* font,
     const RECT* scissor,
     const char* text,
@@ -2377,7 +3095,7 @@ d3d9_ui_draw_font_rules(
             line_x -= d3d9_ui_font_measure_range(font, rest, length) / 2;
         if( length > 0 )
             d3d9_ui_draw_font_rule_range(
-                renderer, font, scissor, rest, length, line_x, y);
+                renderer, font, scissor, rest, length, line_x, y, -1, -1);
         if( advance == 0 )
             break;
         y += line_step;
@@ -2385,214 +3103,49 @@ d3d9_ui_draw_font_rules(
     }
 }
 
+/* One laid-out box line, from the style it starts in: a line the box wrapped
+ * onto keeps the colour, underline and strike the line before it ended in. */
 static void
-d3d9_ui_font_vertical_metrics(
-    const struct ToriDraw_Font* font,
-    int* ascent_out,
-    int* descent_out)
-{
-    int fallback = font->line_height > 0 ? font->line_height : 1;
-    int min_y = 0;
-    int max_bottom = 0;
-    bool any = false;
-    int i;
-    for( i = 0; i < TORIDRAW_FONT_GLYPH_COUNT; i++ )
-    {
-        int bottom;
-        if( font->glyph_width[i] <= 0 || font->glyph_height[i] <= 0 ||
-            !font->glyph_alpha[i] )
-            continue;
-        bottom = font->offset_y[i] + font->glyph_height[i];
-        if( !any || font->offset_y[i] < min_y )
-            min_y = font->offset_y[i];
-        if( !any || bottom > max_bottom )
-            max_bottom = bottom;
-        any = true;
-    }
-    if( !any )
-    {
-        *ascent_out = fallback;
-        *descent_out = 0;
-        return;
-    }
-    *ascent_out = fallback - min_y;
-    *descent_out = max_bottom - fallback;
-    if( *ascent_out <= 0 )
-        *ascent_out = fallback;
-    if( *descent_out < 0 )
-        *descent_out = 0;
-}
-
-static bool
-d3d9_ui_font_append_line(
-    const char* lines[],
-    int lengths[],
-    int* count,
-    const char* text,
-    int length)
-{
-    if( *count >= D3D9_UI_FONT_BOX_MAX_LINES )
-        return false;
-    lines[*count] = text;
-    lengths[*count] = length;
-    (*count)++;
-    return true;
-}
-
-static bool
-d3d9_ui_font_segment_has_visible_content(const char* text, int length)
-{
-    int i;
-    if( length <= 0 )
-        return false;
-    assert(text);
-    for( i = 0; i < length; i++ )
-    {
-        unsigned char emit_char = 0;
-        int consumed;
-        if( text[i] == ' ' || text[i] == '|' )
-            continue;
-        consumed = ToriDraw_FontMarkupTokenLength(text, length, i, &emit_char);
-        if( consumed > 0 )
-        {
-            if( emit_char != 0 )
-                return true;
-            i += consumed - 1;
-            continue;
-        }
-        return true;
-    }
-    return false;
-}
-
-static bool
-d3d9_ui_font_wrap_segment(
-    struct ToriDraw_Font* font,
-    const char* text,
-    int length,
-    int max_width,
-    const char* lines[],
-    int lengths[],
-    int* count)
-{
-    int space_width = d3d9_ui_font_measure_range(font, " ", 1);
-    int current_start = -1;
-    int current_length = 0;
-    int current_width = 0;
-    int word_start = 0;
-    int i;
-    if( length <= 0 )
-        return d3d9_ui_font_append_line(lines, lengths, count, text, 0);
-    if( !d3d9_ui_font_segment_has_visible_content(text, length) )
-        return d3d9_ui_font_append_line(lines, lengths, count, text, 0);
-    for( i = 0; i <= length; i++ )
-    {
-        bool at_end = i == length;
-        bool space = !at_end && (text[i] == ' ' || text[i] == '|');
-        int word_length;
-        int word_width;
-        if( !at_end && !space )
-            continue;
-        word_length = i - word_start;
-        if( word_length <= 0 )
-        {
-            word_start = at_end ? i : i + 1;
-            continue;
-        }
-        word_width = d3d9_ui_font_measure_range(font, text + word_start, word_length);
-        if( current_length <= 0 )
-        {
-            current_start = word_start;
-            current_length = word_length;
-            current_width = word_width;
-        }
-        else if( current_width + space_width + word_width > max_width )
-        {
-            if( !d3d9_ui_font_append_line(
-                    lines, lengths, count, text + current_start, current_length) )
-                return false;
-            current_start = word_start;
-            current_length = word_length;
-            current_width = word_width;
-        }
-        else
-        {
-            current_length = i - current_start;
-            current_width += space_width + word_width;
-        }
-        word_start = at_end ? i : i + 1;
-    }
-    if( current_length > 0 )
-        return d3d9_ui_font_append_line(
-            lines, lengths, count, text + current_start, current_length);
-    return true;
-}
-
-static int
-d3d9_ui_font_collect_lines(
-    struct ToriDraw_Font* font,
-    const struct ToriRS_RenderCommand_Font* command,
-    const char* lines[],
-    int lengths[])
-{
-    const char* rest = command->text;
-    int line_height = command->line_height > 0
-        ? command->line_height
-        : (font->line_height > 0 ? font->line_height : 1);
-    int ascent;
-    int descent;
-    int count = 0;
-    bool wrap;
-    d3d9_ui_font_vertical_metrics(font, &ascent, &descent);
-    wrap = command->w > 0 && command->h > 0 &&
-        !(command->h < line_height + ascent + descent && command->h < line_height * 2);
-    while( rest && rest[0] && count < D3D9_UI_FONT_BOX_MAX_LINES )
-    {
-        int length = 0;
-        int advance = 0;
-        const char* line_end = d3d9_ui_font_next_line(rest, &length, &advance);
-        if( wrap )
-        {
-            if( !d3d9_ui_font_wrap_segment(
-                    font, rest, length, command->w > 0 ? command->w : 1,
-                    lines, lengths, &count) )
-                break;
-        }
-        else if( !d3d9_ui_font_append_line(lines, lengths, &count, rest, length) )
-            break;
-        if( advance == 0 )
-            break;
-        rest = line_end + advance;
-    }
-    return count;
-}
-
-static void
-d3d9_ui_draw_font_range(
-    struct ToriRS_D3D9* renderer,
+d3d9_ui_draw_font_box_line(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct D3D9UIFontSlot* slot,
+    const struct ToriRS_RenderCommand_Font* command,
     const RECT* scissor,
-    const char* text,
-    int length,
-    int x,
-    int y,
+    const struct ToriDraw_FontBoxLine* line,
+    int dx,
+    int dy,
     int color,
     bool shadow)
 {
-    char buffer[4096];
-    if( length <= 0 )
+    struct D3D9UIFontGlyphContext context;
+    assert(slot);
+    assert(slot->font);
+    assert(slot->baked);
+    if( !slot->texture )
         return;
-    if( length >= (int)sizeof(buffer) )
-        length = (int)sizeof(buffer) - 1;
-    memcpy(buffer, text, (size_t)length);
-    buffer[length] = '\0';
-    d3d9_ui_draw_font_text(
-        renderer, slot, scissor, buffer, x, y, color, shadow, false);
+    context.renderer = renderer;
+    context.slot = slot;
+    context.scissor = *scissor;
+    context.command = command;
+    context.shadow = shadow;
+    ToriDraw_FontVisitBoxLine(
+        slot->font, line, dx, dy, color, d3d9_ui_font_glyph, d3d9_ui_font_icon, &context);
+    if( !shadow )
+        d3d9_ui_draw_font_rule_range(
+            renderer,
+            slot->font,
+            scissor,
+            line->text,
+            line->len,
+            line->x,
+            line->y,
+            line->style.underline,
+            line->style.strike);
 }
 
 static void
 d3d9_ui_draw_font(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Font* command)
 {
     struct D3D9UIFontSlot* slot;
@@ -2612,66 +3165,39 @@ d3d9_ui_draw_font(
     font = slot ? slot->font : NULL;
     if( !font || !slot->baked || !ToriDraw_FontValidate(font) )
         return;
+    /* Plain is a baseline line (the chrome's), never a laid-out box. */
+    assert(!command->plain || command->baseline);
     if( command->baseline )
     {
         int y = command->y - font->line_height;
         bool center = command->center != 0;
-        if( command->shadowed )
+        for( int pass=0;pass<ToriDraw_FontShadowPassCount(command->shadowed);++pass )
+        {
+            int dx,dy;ToriDraw_FontShadowOffset(command->shadowed,pass,&dx,&dy);
             d3d9_ui_draw_font_text(
-                renderer, slot, &scissor, command->text, command->x + 1, y + 1,
-                command->color, true, center);
+                renderer, slot, command, &scissor, command->text, command->x + dx, y + dy,
+                command->color, true, center, command->plain != 0);
+        }
         d3d9_ui_draw_font_text(
-            renderer, slot, &scissor, command->text, command->x, y,
-            command->color, false, center);
+            renderer, slot, command, &scissor, command->text, command->x, y,
+            command->color, false, center, command->plain != 0);
         return;
     }
     {
-        const char* lines[D3D9_UI_FONT_BOX_MAX_LINES];
-        int lengths[D3D9_UI_FONT_BOX_MAX_LINES];
-        int count = d3d9_ui_font_collect_lines(font, command, lines, lengths);
-        int line_height = command->line_height > 0
-            ? command->line_height
-            : (font->line_height > 0 ? font->line_height : 1);
-        int font_ascent = font->line_height > 0 ? font->line_height : line_height;
-        int ascent;
-        int descent;
-        int logical_height;
-        int first_baseline;
-        int i;
-        if( count <= 0 )
-            return;
-        d3d9_ui_font_vertical_metrics(font, &ascent, &descent);
-        logical_height = command->h > 0
-            ? command->h
-            : line_height * (count - 1) + ascent + descent;
-        first_baseline = ascent;
-        if( command->y_align == 1 )
-            first_baseline = ascent +
-                (logical_height - ascent - descent - line_height * (count - 1)) / 2;
-        else if( command->y_align == 2 )
-            first_baseline = logical_height - descent - line_height * (count - 1);
-        for( i = 0; i < count; i++ )
+        struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
+        int count = ToriDraw2D_LayoutStringBox(
+            font, command->x, command->y, command->w, command->h, command->text, command->color,
+            command->center, command->y_align, command->line_height, lines);
+        for( int i = 0; i < count; i++ )
         {
-            int x = command->x;
-            int y;
-            if( lengths[i] <= 0 )
-                continue;
-            if( command->center != 0 )
+            for( int pass=0;pass<ToriDraw_FontShadowPassCount(command->shadowed);++pass )
             {
-                int text_width = d3d9_ui_font_measure_range(font, lines[i], lengths[i]);
-                if( command->center == 1 )
-                    x += ((command->w > 0 ? command->w : 1) - text_width) / 2;
-                else if( command->center == 2 )
-                    x += (command->w > 0 ? command->w : 1) - text_width;
+                int dx,dy;ToriDraw_FontShadowOffset(command->shadowed,pass,&dx,&dy);
+                d3d9_ui_draw_font_box_line(
+                    renderer, slot, command, &scissor, &lines[i], dx, dy, command->color, true);
             }
-            y = command->y + first_baseline + i * line_height - font_ascent;
-            if( command->shadowed )
-                d3d9_ui_draw_font_range(
-                    renderer, slot, &scissor, lines[i], lengths[i], x + 1, y + 1,
-                    command->color, true);
-            d3d9_ui_draw_font_range(
-                renderer, slot, &scissor, lines[i], lengths[i], x, y,
-                command->color, false);
+            d3d9_ui_draw_font_box_line(
+                renderer, slot, command, &scissor, &lines[i], 0, 0, command->color, false);
         }
     }
 }
@@ -2720,7 +3246,7 @@ d3d9_widget_model_transform_vertex(
  * the native path share the scene's existing bounded face-sort workspace. */
 static bool
 d3d9_widget_model_project(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_ModelWidget* command,
     const struct ToriDraw_WidgetModelTransform* transform,
     float* out_origin_x,
@@ -2830,7 +3356,7 @@ d3d9_widget_model_project(
 
 static bool
 d3d9_widget_model_prepare_textures(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriDraw_Model* model,
     const int* face_order,
     int face_count)
@@ -2907,7 +3433,7 @@ d3d9_widget_model_clip_near(
 
 static void
 d3d9_widget_model_overlay_vertex(
-    const struct ToriRS_D3D9* renderer,
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriDraw_WidgetModelTransform* transform,
     float origin_x,
     float origin_y,
@@ -2919,14 +3445,18 @@ d3d9_widget_model_overlay_vertex(
     if( transform->orthographic )
     {
         float scale = (float)(transform->zoom2d > 100 ? transform->zoom2d : 100);
-        logical_x = origin_x + source->cx * (float)transform->zoom3d / scale;
-        logical_y = origin_y + source->cy * (float)transform->zoom3d / scale;
+        logical_x = origin_x +
+            ToriDraw_WidgetModelScreenOffset(source->cx, transform->zoom3d, scale);
+        logical_y = origin_y +
+            ToriDraw_WidgetModelScreenOffset(source->cy, transform->zoom3d, scale);
         out->rhw = 1.0f;
     }
     else
     {
-        logical_x = origin_x + source->cx * (float)transform->zoom3d / source->cz;
-        logical_y = origin_y + source->cy * (float)transform->zoom3d / source->cz;
+        logical_x = origin_x +
+            ToriDraw_WidgetModelScreenOffset(source->cx, transform->zoom3d, source->cz);
+        logical_y = origin_y +
+            ToriDraw_WidgetModelScreenOffset(source->cy, transform->zoom3d, source->cz);
         out->rhw = 1.0f / source->cz;
     }
     out->x = d3d9_ui_x(renderer, logical_x);
@@ -2940,7 +3470,7 @@ d3d9_widget_model_overlay_vertex(
 
 static void
 d3d9_widget_model_flush_vertices(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int texture_config,
     uint32_t vertex_count)
 {
@@ -2958,12 +3488,11 @@ d3d9_widget_model_flush_vertices(
         vertex_count / 3u,
         renderer->ui_batch.vertices,
         (UINT)sizeof(renderer->ui_batch.vertices[0]));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_WIDGET_DRAWS, 1);
 }
 
 static int
 d3d9_widget_model_face_texture(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct TRSPK_ToriDrawBakeFaceVerts* face,
     float uv[3][2])
 {
@@ -3001,7 +3530,7 @@ d3d9_widget_model_face_texture(
  * plane before D3D receives them, and RHW retains perspective-correct UVs. */
 static void
 d3d9_ui_draw_model_widget(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_ModelWidget* command)
 {
     struct ToriDraw_WidgetModelTransform transform;
@@ -3016,7 +3545,7 @@ d3d9_ui_draw_model_widget(
     uint32_t pending_vertices = 0u;
     int order_index;
     if( !renderer->in2d || !renderer->scene || !renderer->ui_batch.vertices ||
-        command->model.kind != TORIDRAWMK_MODEL ||
+        !ToriDraw_ModelKindIsFull(command->model.kind) ||
         !(model = command->model.u.model.model) || command->w <= 0 || command->h <= 0 )
         return;
     if( !d3d9_ui_scissor_rect(
@@ -3035,13 +3564,14 @@ d3d9_ui_draw_model_widget(
         command->model_zan,
         command->model_x_offset,
         command->model_y_offset,
-        0,
+        command->model_center_y,
         command->model_orthog != 0,
         command->model_fixed_zoom != 0);
     if( !d3d9_widget_model_project(
             renderer, command, &transform, &origin_x, &origin_y) )
         return;
-    sorted_face_count = ToriDraw_RenderModel2SortFaces(command->model, renderer->scene);
+    sorted_face_count = ToriDraw_RenderModel2SortFacesWithTable(
+        command->model, renderer->scene, renderer->kernel);
     if( sorted_face_count <= 0 )
         return;
     face_order = ToriDraw_FaceOrder(renderer->scene);
@@ -3077,9 +3607,10 @@ d3d9_ui_draw_model_widget(
         if( !trspk_toridraw_bake_face_handle(
                 command->model,
                 (uint32_t)face_index,
-                NULL,
+                &trspk_world_placement_identity,
                 renderer->scene,
                 true,
+                TRSPK_BAKE_COLOR_FLOAT,
                 &face) ||
             (face.color_a[3] <= (1.0f / 255.0f) &&
              face.color_b[3] <= (1.0f / 255.0f) &&
@@ -3177,7 +3708,7 @@ d3d9_decode_texture_rgba(
 
 static bool
 d3d9_upload_rgba_texture(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     IDirect3DTexture9** destination,
     const uint8_t* rgba,
     UINT width,
@@ -3230,15 +3761,11 @@ d3d9_upload_rgba_texture(
     }
     IDirect3DTexture9_UnlockRect(texture, 0u);
     *destination = texture;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_ANIMATED_TEXTURE_UPLOAD_BYTES,
-        (int64_t)((uint64_t)width * height * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_ANIMATED_TEXTURE_UPLOADS, 1);
     return true;
 }
 
 static bool
-d3d9_upload_atlas(struct ToriRS_D3D9* renderer)
+d3d9_upload_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     D3DLOCKED_RECT locked;
     struct TRSPK_AtlasDirtyRect dirty;
@@ -3299,10 +3826,6 @@ d3d9_upload_atlas(struct ToriRS_D3D9* renderer)
         }
     }
     IDirect3DTexture9_UnlockRect(renderer->atlas_texture, 0u);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_WORLD_ATLAS_UPLOAD_BYTES,
-        (int64_t)((uint64_t)dirty.w * dirty.h * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_WORLD_ATLAS_UPLOADS, 1);
     trspk_atlas_clear_dirty(&renderer->atlas);
     return true;
 }
@@ -3312,14 +3835,15 @@ d3d9_upload_atlas(struct ToriRS_D3D9* renderer)
  * texture is retained: only the rectangle touched by a newly-seen sprite or
  * transformed variant is locked and copied. */
 static bool
-d3d9_upload_ui_atlas(struct ToriRS_D3D9* renderer)
+d3d9_upload_ui_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     struct TRSPK_AtlasDirtyRect dirty;
     D3DLOCKED_RECT locked;
     RECT lock_rect;
     HRESULT hr;
     uint32_t y;
-    if( !renderer || !renderer->device ||
+    assert(renderer);
+    if( !renderer->device ||
         !trspk_atlas_is_initialized(&renderer->ui_sprite_atlas) ||
         !renderer->ui_sprite_atlas.pixels )
         return false;
@@ -3376,16 +3900,12 @@ d3d9_upload_ui_atlas(struct ToriRS_D3D9* renderer)
     IDirect3DTexture9_UnlockRect(renderer->ui_sprite_atlas_texture, 0u);
     renderer->ui_texture_upload_bytes += (uint64_t)dirty.w * dirty.h * 4u;
     renderer->ui_texture_upload_count++;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOAD_BYTES,
-        (int64_t)((uint64_t)dirty.w * dirty.h * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOADS, 1);
     trspk_atlas_clear_dirty(&renderer->ui_sprite_atlas);
     return true;
 }
 
 static int
-d3d9_texture_slot(struct ToriRS_D3D9* renderer, int tex_id)
+d3d9_texture_slot(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
 {
     int slot;
     if( tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY )
@@ -3398,7 +3918,7 @@ d3d9_texture_slot(struct ToriRS_D3D9* renderer, int tex_id)
         static bool warned;
         if( !warned )
         {
-            fprintf(stderr, "D3D9: the 2048x2048 world texture atlas is full\n");
+            TORIRS_LOG("D3D9: the 2048x2048 world texture atlas is full\n");
             warned = true;
         }
         return -1;
@@ -3410,19 +3930,23 @@ d3d9_texture_slot(struct ToriRS_D3D9* renderer, int tex_id)
 
 static void
 d3d9_reclassify_texture_faces(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int tex_id,
     bool animated);
 
+/* d3d9_load_texture_object's work, the texels decoded into `rgba` (one tile). */
 static bool
-d3d9_load_texture_object(
-    struct ToriRS_D3D9* renderer,
+d3d9_load_texture_object_with(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int tex_id,
-    const struct ToriDraw_Texture* texture)
+    const struct ToriDraw_Texture* texture,
+    uint8_t* rgba)
 {
-    static uint8_t rgba[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
-    if( !renderer->device || tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY ||
-        !texture || !texture->texels )
+    assert(texture);
+    if( !renderer->device ||
+        tex_id < 0 ||
+        tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY ||
+        !texture->texels )
         return false;
     d3d9_decode_texture_rgba(texture, TRSPK_ATLAS_TILE, rgba);
 
@@ -3458,8 +3982,25 @@ d3d9_load_texture_object(
     }
 }
 
+static bool
+d3d9_load_texture_object(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int tex_id,
+    const struct ToriDraw_Texture* texture)
+{
+    /* One tile of RGBA per texture load (64 KB), not a static every process
+     * carries whether or not it ever starts this renderer. */
+    uint8_t* rgba = ToriMem_Alloc(ToriMem_Renderer(), TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    bool loaded;
+
+    assert(rgba);
+    loaded = d3d9_load_texture_object_with(renderer, tex_id, texture, rgba);
+    ToriMem_Free(ToriMem_Renderer(), rgba);
+    return loaded;
+}
+
 static int
-d3d9_ensure_static_texture(struct ToriRS_D3D9* renderer, int tex_id)
+d3d9_ensure_static_texture(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
 {
     struct ToriDraw_Texture* texture;
     int slot;
@@ -3479,7 +4020,7 @@ d3d9_ensure_static_texture(struct ToriRS_D3D9* renderer, int tex_id)
 }
 
 static bool
-d3d9_ensure_animated_texture(struct ToriRS_D3D9* renderer, int tex_id)
+d3d9_ensure_animated_texture(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
 {
     struct ToriDraw_Texture* texture;
     if( tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY || !renderer->scene )
@@ -3492,8 +4033,40 @@ d3d9_ensure_animated_texture(struct ToriRS_D3D9* renderer, int tex_id)
            d3d9_load_texture_object(renderer, tex_id, texture);
 }
 
+/* `tex_id` as a texture of its own in `*destination` (made once; kept until
+ * the caller releases it), so a sampler can clamp and wrap it as the texture
+ * it is rather than as a tile of the atlas. */
+bool
+d3d9_texture_standalone(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int tex_id,
+    IDirect3DTexture9** destination)
+{
+    struct ToriDraw_Texture* texture;
+    uint8_t* rgba;
+    bool loaded;
+    assert(destination);
+    if( *destination )
+        return true;
+    if( tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY || !renderer->scene ||
+        !renderer->device )
+        return false;
+    texture = ToriDraw_TextureMapGet(
+        &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
+    if( !texture || !texture->texels )
+        return false;
+    /* Per upload (once per texture), not a 64 KB static. */
+    rgba = ToriMem_Alloc(ToriMem_Renderer(), TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    assert(rgba);
+    d3d9_decode_texture_rgba(texture, TRSPK_ATLAS_TILE, rgba);
+    loaded = d3d9_upload_rgba_texture(
+        renderer, destination, rgba, TRSPK_ATLAS_TILE, TRSPK_ATLAS_TILE);
+    ToriMem_Free(ToriMem_Renderer(), rgba);
+    return loaded;
+}
+
 static void
-d3d9_unload_texture(struct ToriRS_D3D9* renderer, int tex_id)
+d3d9_unload_texture(struct ToriPlatformWin32_Renderer_D3D9* renderer, int tex_id)
 {
     int slot;
     bool was_animated = false;
@@ -3524,13 +4097,44 @@ d3d9_unload_texture(struct ToriRS_D3D9* renderer, int tex_id)
     }
 }
 
+/* Where a slot's tile starts in the atlas.
+ *
+ * Resolving it costs a division and a modulo, and it is the SAME for all
+ * three corners of a face -- so a face loop resolves it once and maps three
+ * corners against it, rather than re-deriving the tile per corner. */
+struct D3D9AtlasTileUV
+{
+    float origin_u;
+    float origin_v;
+    /** No slot at all: every corner collapses onto the tile centre. */
+    bool untextured;
+};
+
 static void
-d3d9_map_atlas_uv(int slot, float local_u, float local_v, float* out_u, float* out_v)
+d3d9_atlas_tile_uv_begin(int slot, struct D3D9AtlasTileUV* tile)
 {
     const float cell = (float)TRSPK_ATLAS_TILE / (float)D3D9_ATLAS_DIM;
-    if( slot < 0 )
+    unsigned int index;
+    tile->untextured = slot < 0;
+    index = tile->untextured ? 0u : (unsigned int)slot;
+    /* The grid is a power of two wide, so the row and column are a shift
+     * and a mask. Signed / and %% would have made the compiler emit the
+     * sign-correcting sequence for a value that is never negative. */
+    tile->origin_u = (float)(index & (D3D9_ATLAS_COLS - 1u)) * cell;
+    tile->origin_v = (float)(index / D3D9_ATLAS_COLS) * cell;
+}
+
+static void
+d3d9_atlas_tile_uv_map(
+    const struct D3D9AtlasTileUV* tile,
+    float local_u,
+    float local_v,
+    float* out_u,
+    float* out_v)
+{
+    const float cell = (float)TRSPK_ATLAS_TILE / (float)D3D9_ATLAS_DIM;
+    if( tile->untextured )
     {
-        slot = 0;
         local_u = 0.5f;
         local_v = 0.5f;
     }
@@ -3546,8 +4150,16 @@ d3d9_map_atlas_uv(int slot, float local_u, float local_v, float* out_u, float* o
         local_v = 0.008f;
     else if( local_v > 0.992f )
         local_v = 0.992f;
-    *out_u = (float)(slot % (int)D3D9_ATLAS_COLS) * cell + local_u * cell;
-    *out_v = (float)(slot / (int)D3D9_ATLAS_COLS) * cell + local_v * cell;
+    *out_u = tile->origin_u + local_u * cell;
+    *out_v = tile->origin_v + local_v * cell;
+}
+
+static void
+d3d9_map_atlas_uv(int slot, float local_u, float local_v, float* out_u, float* out_v)
+{
+    struct D3D9AtlasTileUV tile;
+    d3d9_atlas_tile_uv_begin(slot, &tile);
+    d3d9_atlas_tile_uv_map(&tile, local_u, local_v, out_u, out_v);
 }
 
 static void
@@ -3582,9 +4194,13 @@ d3d9_reclassify_face_range(
     bool changed = false;
     uint32_t vertex_offset;
 
-    if( !vbo || vbo->format != TRSPK_VERTEX_FORMAT_D3D9 ||
-        !vbo->vertices.as_d3d9 || !triangles || !triangles->config ||
-        vertex_count % 3u != 0u || vertex_base > vbo->vertex_count ||
+    assert(vbo);
+    assert(triangles);
+    if( vbo->format != TRSPK_VERTEX_FORMAT_D3D9 ||
+        vbo->capacity == 0u ||
+        triangles->cap == 0u ||
+        vertex_count % 3u != 0u ||
+        vertex_base > vbo->vertex_count ||
         vertex_count > vbo->vertex_count - vertex_base )
         return false;
 
@@ -3594,7 +4210,7 @@ d3d9_reclassify_face_range(
         uint32_t triangle_index =
             trspk_triangles_index_from_vertex(vertex_index);
         struct TRSPK_VertexD3D9* first =
-            &vbo->vertices.as_d3d9[vertex_index];
+            TRSPK_VBO_AT(vbo, struct TRSPK_VertexD3D9, vertex_index);
         int baked_tex_id;
         int config;
         uint32_t corner;
@@ -3613,7 +4229,7 @@ d3d9_reclassify_face_range(
             for( corner = 0u; corner < 3u; corner++ )
             {
                 struct TRSPK_VertexD3D9* vertex =
-                    &vbo->vertices.as_d3d9[vertex_index + corner];
+                    TRSPK_VBO_AT(vbo, struct TRSPK_VertexD3D9, vertex_index + corner);
                 vertex->texcoord[0] = (vertex->texcoord[0] - origin_u) / cell;
                 vertex->texcoord[1] = (vertex->texcoord[1] - origin_v) / cell;
                 d3d9_map_animated_uv(&vertex->texcoord[0], &vertex->texcoord[1]);
@@ -3627,7 +4243,7 @@ d3d9_reclassify_face_range(
             for( corner = 0u; corner < 3u; corner++ )
             {
                 struct TRSPK_VertexD3D9* vertex =
-                    &vbo->vertices.as_d3d9[vertex_index + corner];
+                    TRSPK_VBO_AT(vbo, struct TRSPK_VertexD3D9, vertex_index + corner);
                 float mapped_u;
                 float mapped_v;
                 d3d9_map_atlas_uv(
@@ -3655,7 +4271,7 @@ d3d9_reclassify_face_range(
  * changes from animated to static. */
 static void
 d3d9_reclassify_texture_faces(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int tex_id,
     bool animated)
 {
@@ -3686,7 +4302,7 @@ d3d9_reclassify_texture_faces(
         bool changed = false;
         uint32_t slot_index;
 
-        if( !arena || !vbo || !vbo->vertices.as_d3d9 )
+        if( !arena || !vbo || vbo->capacity == 0u )
             continue;
 
         for( slot_index = 0u; slot_index < arena->slot_count; slot_index++ )
@@ -3712,44 +4328,36 @@ d3d9_reclassify_texture_faces(
             trspk_vbo_set_dirty(vbo);
     }
 
-    /* Batch pages are scanned only when a texture changes class.  Normal
-     * frames keep both their CPU geometry and managed D3D9 buffers untouched. */
-    for( group_index = 0u; group_index < renderer->static_batch_count; group_index++ )
+}
+
+
+/* Copy a VBO's vertices [first, end) to `dst` end to end, a page's run at a
+ * time (core/trspk_vbo.h): what one memcpy of a contiguous array did. */
+static void
+d3d9_copy_vbo(
+    void* dst,
+    const struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t end)
+{
+    uint8_t* out = (uint8_t*)dst;
+    assert(dst);
+    assert(vbo);
+    while( first < end )
     {
-        struct D3D9StaticBatch* batch = &renderer->static_batches[group_index];
-        uint32_t chunk_count;
-        uint32_t chunk_index;
-        if( !batch->cpu || (!batch->active && !batch->building) )
-            continue;
-        chunk_count = trspk_batch16_chunk_count(batch->cpu);
-        for( chunk_index = 0u; chunk_index < chunk_count; chunk_index++ )
-        {
-            struct TRSPK_Batch16Chunk* chunk =
-                trspk_batch16_get_chunk(batch->cpu, chunk_index);
-            if( chunk && d3d9_reclassify_face_range(
-                    chunk->vbo,
-                    &chunk->triangles,
-                    0u,
-                    chunk->vertex_count,
-                    tex_id,
-                    animated,
-                    slot,
-                    cell,
-                    origin_u,
-                    origin_v) )
-            {
-                trspk_vbo_set_dirty(chunk->vbo);
-                renderer->static_batch_upload_pending = true;
-            }
-        }
+        uint32_t const run = trspk_vbo_run(vbo, first, end);
+        size_t const bytes = (size_t)run * vbo->stride;
+        memcpy(out, trspk_vbo_at(vbo, first), bytes);
+        out += bytes;
+        first += run;
     }
 }
 
 static bool
-d3d9_upload_group(struct ToriRS_D3D9* renderer, struct D3D9ModelGroup* group)
+d3d9_upload_group(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct D3D9ModelGroup* group)
 {
     uint32_t vertex_count;
-    UINT byte_count;
+    struct TRSPK_VBOSpan span = { 0u, 0u };
     void* locked = NULL;
     HRESULT hr;
     if( !renderer->device || !group->vbo_cpu )
@@ -3771,13 +4379,17 @@ d3d9_upload_group(struct ToriRS_D3D9* renderer, struct D3D9ModelGroup* group)
         if( group->vbo_gpu )
             IDirect3DVertexBuffer9_Release(group->vbo_gpu);
         group->vbo_gpu = NULL;
+        /* DEFAULT for the static group too (was MANAGED): vbo_cpu is a full
+         * copy already, so the runtime's MANAGED sysmem mirror only doubled
+         * it. Reset releases this buffer and re-marks vbo_cpu dirty; this
+         * same creation path then rebuilds it on the next upload. */
         hr = IDirect3DDevice9_CreateVertexBuffer(
             renderer->device,
             (UINT)(capacity * sizeof(struct TRSPK_VertexD3D9)),
             D3DUSAGE_WRITEONLY |
                 (group->reset_each_frame ? D3DUSAGE_DYNAMIC : 0u),
             0u,
-            group->reset_each_frame ? D3DPOOL_DEFAULT : D3DPOOL_MANAGED,
+            D3DPOOL_DEFAULT,
             &group->vbo_gpu,
             NULL);
         if( FAILED(hr) )
@@ -3787,511 +4399,44 @@ d3d9_upload_group(struct ToriRS_D3D9* renderer, struct D3D9ModelGroup* group)
             return false;
         }
         group->gpu_capacity = capacity;
+        /* Nothing is in a buffer that did not exist a moment ago, so the
+         * dirty range is not the question -- all of it has to go up. */
+        trspk_vbo_set_dirty(group->vbo_cpu);
     }
-    byte_count = (UINT)(vertex_count * sizeof(struct TRSPK_VertexD3D9));
-    hr = IDirect3DVertexBuffer9_Lock(
-        group->vbo_gpu,
-        0u,
-        byte_count,
-        &locked,
-        group->reset_each_frame ? D3DLOCK_DISCARD : 0u);
-    if( FAILED(hr) )
-    {
-        d3d9_log_hr("Lock(vertex buffer)", hr);
-        return false;
-    }
-    memcpy(locked, group->vbo_cpu->vertices.as_d3d9, byte_count);
-    IDirect3DVertexBuffer9_Unlock(group->vbo_gpu);
+
+    /* Upload only what changed.
+     *
+     * The static group is one buffer holding every retained model in the scene, and its
+     * dirty flag is set by any one of them re-baking. The bake records which vertices it
+     * wrote; this sends those spans and no more, a Lock each.
+     *
+     * The DYNAMIC group is exempt: D3DLOCK_DISCARD hands back a fresh buffer
+     * whose other contents are undefined, so a partial write there would
+     * leave garbage. It is re-baked wholesale every frame anyway. */
     if( group->reset_each_frame )
+        trspk_vbo_set_dirty(group->vbo_cpu);
+    for( uint32_t at = 0u; trspk_vbo_next_dirty(group->vbo_cpu, at, &span); at = span.end )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DYNAMIC_VBO_UPLOAD_BYTES, byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DYNAMIC_VBO_UPLOADS, 1);
-    }
-    else
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOAD_BYTES, byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOADS, 1);
+        hr = IDirect3DVertexBuffer9_Lock(
+            group->vbo_gpu,
+            (UINT)(span.first * sizeof(struct TRSPK_VertexD3D9)),
+            (UINT)((span.end - span.first) * sizeof(struct TRSPK_VertexD3D9)),
+            &locked,
+            group->reset_each_frame ? D3DLOCK_DISCARD : 0u);
+        if( FAILED(hr) )
+        {
+            d3d9_log_hr("Lock(vertex buffer)", hr);
+            return false;
+        }
+        d3d9_copy_vbo(locked, group->vbo_cpu, span.first, span.end);
+        IDirect3DVertexBuffer9_Unlock(group->vbo_gpu);
     }
     trspk_vbo_clear_dirty(group->vbo_cpu);
     return true;
 }
 
 static bool
-d3d9_grow_static_batches(struct ToriRS_D3D9* renderer, uint32_t needed)
-{
-    struct D3D9StaticBatch* grown;
-    uint32_t capacity;
-    if( needed <= renderer->static_batch_capacity )
-        return true;
-    capacity = renderer->static_batch_capacity ? renderer->static_batch_capacity : 8u;
-    while( capacity < needed )
-    {
-        if( capacity > UINT32_MAX / 2u )
-            return false;
-        capacity *= 2u;
-    }
-    grown = (struct D3D9StaticBatch*)realloc(
-        renderer->static_batches, (size_t)capacity * sizeof(*grown));
-    if( !grown )
-        return false;
-    memset(
-        grown + renderer->static_batch_capacity,
-        0,
-        (size_t)(capacity - renderer->static_batch_capacity) * sizeof(*grown));
-    renderer->static_batches = grown;
-    renderer->static_batch_capacity = capacity;
-    return true;
-}
-
-static int
-d3d9_static_batch_slot(
-    struct ToriRS_D3D9* renderer,
-    int batch_id,
-    bool create)
-{
-    uint32_t i;
-    uint32_t reusable = UINT32_MAX;
-    if( batch_id < 0 )
-        return -1;
-    assert(renderer);
-    for( i = 0u; i < renderer->static_batch_count; i++ )
-    {
-        if( renderer->static_batches[i].batch_id == batch_id )
-            return (int)i;
-        if( reusable == UINT32_MAX && !renderer->static_batches[i].active &&
-            !renderer->static_batches[i].building &&
-            trspk_batch16_entry_count(renderer->static_batches[i].cpu) == 0u )
-            reusable = i;
-    }
-    if( create && reusable != UINT32_MAX )
-    {
-        renderer->static_batches[reusable].batch_id = batch_id;
-        return (int)reusable;
-    }
-    if( !create || !d3d9_grow_static_batches(
-            renderer, renderer->static_batch_count + 1u) )
-        return -1;
-    i = renderer->static_batch_count++;
-    renderer->static_batches[i].batch_id = batch_id;
-    renderer->static_batches[i].cpu =
-        trspk_batch16_create(TRSPK_VERTEX_FORMAT_D3D9);
-    if( !renderer->static_batches[i].cpu )
-    {
-        renderer->static_batch_count--;
-        memset(&renderer->static_batches[i], 0, sizeof(renderer->static_batches[i]));
-        return -1;
-    }
-    return (int)i;
-}
-
-static void
-d3d9_rebuild_batch_pose_table(struct ToriRS_D3D9* renderer)
-{
-    uint32_t batch_slot;
-    assert(renderer);
-    trspk_pose_table_clear(&renderer->batch_poses);
-    for( batch_slot = 0u; batch_slot < renderer->static_batch_count; batch_slot++ )
-    {
-        const struct D3D9StaticBatch* batch = &renderer->static_batches[batch_slot];
-        uint32_t entry_count;
-        uint32_t i;
-        if( !batch->active || !batch->cpu )
-            continue;
-        entry_count = trspk_batch16_entry_count(batch->cpu);
-        for( i = 0u; i < entry_count; i++ )
-        {
-            const struct TRSPK_Batch16Entry* entry =
-                trspk_batch16_get_entry(batch->cpu, i);
-            uint32_t page_id;
-            uint32_t locator;
-            if( !entry || entry->element_id < 0 ||
-                entry->chunk_index >= batch->page_id_capacity ||
-                entry->vertex_base > D3D9_BATCH_POSE_BASE_MASK )
-                continue;
-            page_id = batch->page_ids[entry->chunk_index];
-            if( page_id > D3D9_BATCH_POSE_PAGE_MASK ||
-                page_id >= renderer->static_page_count ||
-                !renderer->static_pages[page_id].valid )
-                continue;
-            locator = D3D9_BATCH_POSE_FLAG | (page_id << 16u) |
-                entry->vertex_base;
-            trspk_pose_table_set(
-                &renderer->batch_poses,
-                entry->element_id,
-                entry->anim_index,
-                entry->pose_id,
-                locator);
-        }
-    }
-}
-
-static bool
-d3d9_grow_static_pages(struct ToriRS_D3D9* renderer, uint32_t needed)
-{
-    struct D3D9StaticPageRef* grown;
-    uint32_t capacity;
-    if( needed <= renderer->static_page_capacity )
-        return true;
-    if( needed > D3D9_BATCH_PAGE_LIMIT )
-        return false;
-    capacity = renderer->static_page_capacity ? renderer->static_page_capacity : 32u;
-    while( capacity < needed )
-    {
-        if( capacity >= D3D9_BATCH_PAGE_LIMIT / 2u )
-        {
-            capacity = D3D9_BATCH_PAGE_LIMIT;
-            break;
-        }
-        capacity *= 2u;
-    }
-    grown = (struct D3D9StaticPageRef*)realloc(
-        renderer->static_pages, (size_t)capacity * sizeof(*grown));
-    if( !grown )
-        return false;
-    memset(
-        grown + renderer->static_page_capacity,
-        0,
-        (size_t)(capacity - renderer->static_page_capacity) * sizeof(*grown));
-    renderer->static_pages = grown;
-    renderer->static_page_capacity = capacity;
-    return true;
-}
-
-static bool
-d3d9_static_batch_ensure_chunk_storage(
-    struct ToriRS_D3D9* renderer,
-    uint32_t batch_slot,
-    uint32_t chunk_count)
-{
-    struct D3D9StaticBatch* batch;
-    uint32_t* grown_ids;
-    uint32_t old_capacity;
-    uint32_t capacity;
-    uint32_t i;
-    assert(renderer);
-    if( batch_slot >= renderer->static_batch_count )
-        return false;
-    batch = &renderer->static_batches[batch_slot];
-    if( chunk_count <= batch->page_id_capacity )
-        return true;
-    old_capacity = batch->page_id_capacity;
-    capacity = batch->page_id_capacity;
-    if( capacity == 0u )
-        capacity = 4u;
-    while( capacity < chunk_count )
-    {
-        if( capacity > UINT32_MAX / 2u )
-            return false;
-        capacity *= 2u;
-    }
-    grown_ids = (uint32_t*)realloc(
-        batch->page_ids, (size_t)capacity * sizeof(*grown_ids));
-    if( !grown_ids )
-        return false;
-    batch->page_ids = grown_ids;
-    for( i = old_capacity; i < capacity; i++ )
-    {
-        batch->page_ids[i] = UINT32_MAX;
-    }
-    batch->page_id_capacity = capacity;
-    return true;
-}
-
-static bool
-d3d9_static_batch_assign_page(
-    struct ToriRS_D3D9* renderer,
-    uint32_t batch_slot,
-    uint32_t chunk_index)
-{
-    struct D3D9StaticBatch* batch;
-    uint32_t page_id;
-    assert(renderer);
-    if( batch_slot >= renderer->static_batch_count )
-        return false;
-    batch = &renderer->static_batches[batch_slot];
-    if( chunk_index >= batch->page_id_capacity )
-        return false;
-    page_id = batch->page_ids[chunk_index];
-    if( page_id == UINT32_MAX )
-    {
-        if( renderer->static_page_count >= D3D9_BATCH_PAGE_LIMIT ||
-            !d3d9_grow_static_pages(renderer, renderer->static_page_count + 1u) )
-            return false;
-        page_id = renderer->static_page_count++;
-        batch->page_ids[chunk_index] = page_id;
-    }
-    renderer->static_pages[page_id].batch_slot = batch_slot;
-    renderer->static_pages[page_id].chunk_index = chunk_index;
-    renderer->static_pages[page_id].valid = true;
-    return true;
-}
-
-static bool
-d3d9_ensure_static_batch_vbo(
-    struct ToriRS_D3D9* renderer,
-    uint32_t required_pages,
-    bool* out_recreated)
-{
-    IDirect3DVertexBuffer9* replacement = NULL;
-    uint32_t capacity;
-    uint64_t vertex_capacity;
-    uint64_t byte_capacity;
-    HRESULT hr;
-    if( out_recreated )
-        *out_recreated = false;
-    if( required_pages == 0u )
-        return renderer != NULL;
-    assert(renderer);
-    if( renderer->static_batch_vbo &&
-        renderer->static_batch_gpu_page_capacity >= required_pages )
-        return true;
-    if( !renderer->device )
-        return true;
-
-    capacity = renderer->static_batch_gpu_page_capacity
-        ? renderer->static_batch_gpu_page_capacity
-        : 4u;
-    while( capacity < required_pages )
-    {
-        if( capacity > D3D9_BATCH_PAGE_LIMIT / 2u )
-        {
-            capacity = D3D9_BATCH_PAGE_LIMIT;
-            break;
-        }
-        capacity *= 2u;
-    }
-    vertex_capacity = (uint64_t)capacity * D3D9_VBO_PAGE;
-    byte_capacity = vertex_capacity * sizeof(struct TRSPK_VertexD3D9);
-    if( vertex_capacity > INT_MAX || byte_capacity > UINT_MAX )
-        return false;
-    hr = IDirect3DDevice9_CreateVertexBuffer(
-        renderer->device,
-        (UINT)byte_capacity,
-        D3DUSAGE_WRITEONLY,
-        0u,
-        D3DPOOL_MANAGED,
-        &replacement,
-        NULL);
-    if( FAILED(hr) )
-    {
-        d3d9_log_hr("CreateVertexBuffer(static batch arena)", hr);
-        return false;
-    }
-    if( renderer->device )
-        IDirect3DDevice9_SetStreamSource(renderer->device, 0u, NULL, 0u, 0u);
-    if( renderer->static_batch_vbo )
-        IDirect3DVertexBuffer9_Release(renderer->static_batch_vbo);
-    renderer->static_batch_vbo = replacement;
-    renderer->static_batch_gpu_page_capacity = capacity;
-    if( out_recreated )
-        *out_recreated = true;
-    return true;
-}
-
-static bool
-d3d9_upload_static_batch_chunk(
-    struct ToriRS_D3D9* renderer,
-    struct D3D9StaticBatch* batch,
-    uint32_t chunk_index)
-{
-    struct TRSPK_Batch16Chunk* chunk;
-    uint32_t page_id;
-    UINT byte_offset;
-    uint32_t vertex_count;
-    UINT byte_count;
-    void* locked = NULL;
-    HRESULT hr;
-    if( !renderer || !batch || !batch->cpu ||
-        chunk_index >= batch->page_id_capacity )
-        return false;
-    chunk = trspk_batch16_get_chunk(batch->cpu, chunk_index);
-    if( !chunk || !chunk->vbo )
-        return false;
-    vertex_count = chunk->vertex_count;
-    if( vertex_count == 0u )
-    {
-        trspk_vbo_clear_dirty(chunk->vbo);
-        return true;
-    }
-    if( !renderer->device )
-        return true;
-    if( !renderer->static_batch_vbo )
-        return false;
-    if( !trspk_vbo_is_dirty(chunk->vbo) )
-        return true;
-    if( chunk_index >= batch->page_id_capacity )
-        return false;
-    page_id = batch->page_ids[chunk_index];
-    if( page_id == UINT32_MAX || page_id >= renderer->static_page_count ||
-        page_id >= renderer->static_batch_gpu_page_capacity )
-        return false;
-    byte_offset = (UINT)((uint64_t)page_id * D3D9_VBO_PAGE *
-        sizeof(struct TRSPK_VertexD3D9));
-    byte_count = (UINT)(vertex_count * sizeof(struct TRSPK_VertexD3D9));
-    hr = IDirect3DVertexBuffer9_Lock(
-        renderer->static_batch_vbo,
-        byte_offset,
-        byte_count,
-        &locked,
-        0u);
-    if( FAILED(hr) )
-    {
-        d3d9_log_hr("Lock(static batch vertex buffer)", hr);
-        return false;
-    }
-    memcpy(locked, chunk->vbo->vertices.as_d3d9, byte_count);
-    hr = IDirect3DVertexBuffer9_Unlock(renderer->static_batch_vbo);
-    if( FAILED(hr) )
-    {
-        d3d9_log_hr("Unlock(static batch vertex buffer)", hr);
-        return false;
-    }
-    trspk_vbo_clear_dirty(chunk->vbo);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOAD_BYTES, byte_count);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOADS, 1);
-    return true;
-}
-
-static bool
-d3d9_upload_dirty_static_batches(struct ToriRS_D3D9* renderer);
-
-static void
-d3d9_mark_active_static_batches_dirty(struct ToriRS_D3D9* renderer)
-{
-    uint32_t batch_slot;
-    assert(renderer);
-    for( batch_slot = 0u; batch_slot < renderer->static_batch_count; batch_slot++ )
-    {
-        struct D3D9StaticBatch* batch = &renderer->static_batches[batch_slot];
-        uint32_t chunk_count;
-        uint32_t chunk_index;
-        if( !batch->active || !batch->cpu )
-            continue;
-        chunk_count = trspk_batch16_chunk_count(batch->cpu);
-        for( chunk_index = 0u; chunk_index < chunk_count; chunk_index++ )
-        {
-            struct TRSPK_Batch16Chunk* chunk =
-                trspk_batch16_get_chunk(batch->cpu, chunk_index);
-            if( chunk && chunk->vbo )
-                trspk_vbo_set_dirty(chunk->vbo);
-        }
-    }
-    renderer->static_batch_upload_pending = true;
-}
-
-static bool
-d3d9_static_batch_commit(struct ToriRS_D3D9* renderer, uint32_t batch_slot)
-{
-    struct D3D9StaticBatch* batch;
-    uint32_t chunk_count;
-    uint32_t i;
-    bool recreated = false;
-    assert(renderer);
-    if( batch_slot >= renderer->static_batch_count )
-        return false;
-    batch = &renderer->static_batches[batch_slot];
-    if( !batch->cpu )
-        return false;
-    batch->active = false;
-    chunk_count = trspk_batch16_chunk_count(batch->cpu);
-    if( !d3d9_static_batch_ensure_chunk_storage(
-            renderer, batch_slot, chunk_count) )
-        return false;
-    for( i = 0u; i < batch->page_id_capacity; i++ )
-    {
-        uint32_t page_id = batch->page_ids[i];
-        if( page_id != UINT32_MAX && page_id < renderer->static_page_count )
-            renderer->static_pages[page_id].valid = false;
-    }
-    for( i = 0u; i < chunk_count; i++ )
-        if( !d3d9_static_batch_assign_page(renderer, batch_slot, i) )
-            goto fail;
-    if( !d3d9_ensure_static_batch_vbo(
-            renderer, renderer->static_page_count, &recreated) )
-        goto fail;
-    if( recreated )
-    {
-        d3d9_mark_active_static_batches_dirty(renderer);
-        if( !d3d9_upload_dirty_static_batches(renderer) )
-            goto fail;
-    }
-    for( i = 0u; i < chunk_count; i++ )
-        if( !d3d9_upload_static_batch_chunk(renderer, batch, i) )
-            goto fail;
-    batch->active = true;
-    d3d9_rebuild_batch_pose_table(renderer);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_BATCH_BUILDS, 1);
-    return true;
-
-fail:
-    for( i = 0u; i < batch->page_id_capacity; i++ )
-    {
-        uint32_t page_id = batch->page_ids[i];
-        if( page_id != UINT32_MAX && page_id < renderer->static_page_count )
-            renderer->static_pages[page_id].valid = false;
-    }
-    d3d9_rebuild_batch_pose_table(renderer);
-    return false;
-}
-
-static bool
-d3d9_upload_dirty_static_batches(struct ToriRS_D3D9* renderer)
-{
-    uint32_t batch_slot;
-    assert(renderer);
-    if( !renderer->static_batch_upload_pending )
-        return true;
-    for( batch_slot = 0u; batch_slot < renderer->static_batch_count; batch_slot++ )
-    {
-        struct D3D9StaticBatch* batch = &renderer->static_batches[batch_slot];
-        uint32_t chunk_count;
-        uint32_t chunk;
-        if( !batch->active || !batch->cpu )
-            continue;
-        chunk_count = trspk_batch16_chunk_count(batch->cpu);
-        for( chunk = 0u; chunk < chunk_count; chunk++ )
-            if( !d3d9_upload_static_batch_chunk(renderer, batch, chunk) )
-                return false;
-    }
-    renderer->static_batch_upload_pending = false;
-    return true;
-}
-
-static bool
-d3d9_resolve_static_page(
-    struct ToriRS_D3D9* renderer,
-    uint32_t page_id,
-    struct D3D9StaticBatch** out_batch,
-    struct TRSPK_Batch16Chunk** out_chunk,
-    IDirect3DVertexBuffer9** out_vbo)
-{
-    const struct D3D9StaticPageRef* ref;
-    struct D3D9StaticBatch* batch;
-    struct TRSPK_Batch16Chunk* chunk;
-    if( !renderer || page_id >= renderer->static_page_count ||
-        !renderer->static_pages[page_id].valid )
-        return false;
-    ref = &renderer->static_pages[page_id];
-    if( ref->batch_slot >= renderer->static_batch_count )
-        return false;
-    batch = &renderer->static_batches[ref->batch_slot];
-    if( !batch->active || !batch->cpu ||
-        ref->chunk_index >= trspk_batch16_chunk_count(batch->cpu) )
-        return false;
-    chunk = trspk_batch16_get_chunk(batch->cpu, ref->chunk_index);
-    if( !chunk )
-        return false;
-    if( out_batch )
-        *out_batch = batch;
-    if( out_chunk )
-        *out_chunk = chunk;
-    if( out_vbo )
-        *out_vbo = renderer->static_batch_vbo;
-    return true;
-}
-
-static bool
-d3d9_ensure_ibo(struct ToriRS_D3D9* renderer, uint32_t index_count)
+d3d9_ensure_ibo(struct ToriPlatformWin32_Renderer_D3D9* renderer, uint32_t index_count)
 {
     uint32_t capacity;
     HRESULT hr;
@@ -4329,7 +4474,7 @@ d3d9_reset_group(struct D3D9ModelGroup* group)
 }
 
 static void
-d3d9_rebuild_static_pose_table(struct ToriRS_D3D9* renderer)
+d3d9_rebuild_static_pose_table(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     struct TRSPK_ModelArena* arena;
     uint32_t slot_index;
@@ -4350,7 +4495,7 @@ d3d9_rebuild_static_pose_table(struct ToriRS_D3D9* renderer)
             continue;
         anim_index = slot->pose_id % TRSPK_POSE_TRACK_COUNT;
         pose_id = slot->pose_id / TRSPK_POSE_TRACK_COUNT;
-        trspk_pose_table_set(
+        trspk_pose_table_relocate(
             &renderer->poses,
             slot->element_id,
             anim_index,
@@ -4360,7 +4505,7 @@ d3d9_rebuild_static_pose_table(struct ToriRS_D3D9* renderer)
 }
 
 static void
-d3d9_compact_static_group(struct ToriRS_D3D9* renderer)
+d3d9_compact_static_group(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     struct TRSPK_ModelArena* arena;
     struct TRSPK_ModelArenaGCResult result;
@@ -4373,9 +4518,25 @@ d3d9_compact_static_group(struct ToriRS_D3D9* renderer)
         d3d9_rebuild_static_pose_table(renderer);
 }
 
+/* The cap on baked poses (trspk_pose_cache_trim), once a frame, before any command
+ * reads the pose table, and the gc that reclaims what it took and what this lane's
+ * locs left when they moved on (trspk_pose_replace). */
+static void
+d3d9_trim_static_group(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    struct TRSPK_ModelArena* arena;
+    assert(renderer);
+    arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
+    if( !arena )
+        return;
+    trspk_pose_table_tick(&renderer->poses);
+    (void)trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_VERTICES);
+    d3d9_compact_static_group(renderer);
+}
+
 static bool
 d3d9_pose_element_is_retained(
-    const struct ToriRS_D3D9* renderer,
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int element_id)
 {
     uint32_t element_index;
@@ -4383,7 +4544,7 @@ d3d9_pose_element_is_retained(
     if( element_id < 0 )
         return false;
     assert(renderer);
-    element_index = (uint32_t)element_id;
+    element_index = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);
     for( track = 0; track < TRSPK_POSE_TRACK_COUNT; track++ )
         if( renderer->poses.elements &&
             element_index < renderer->poses.element_count &&
@@ -4394,58 +4555,71 @@ d3d9_pose_element_is_retained(
 
 static bool
 d3d9_pose_track_is_retained(
-    const struct ToriRS_D3D9* renderer,
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int element_id,
     int anim_index)
 {
     uint32_t element_index;
-    if( !renderer || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return false;
-    element_index = (uint32_t)element_id;
+    assert(renderer);
+    element_index = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);
     return renderer->poses.elements && element_index < renderer->poses.element_count &&
         renderer->poses.elements[element_index].tracks[anim_index].pose_count > 0u;
 }
 
 static bool
 d3d9_bake_pose_vertices(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
     uint32_t vertex_base,
     struct ToriDraw_ModelHandle model_handle,
     const struct ToriDraw_Position* world_position)
 {
+    struct TRSPK_WorldPlacement placement;
     int face_count;
     uint32_t face_index;
 
-    if( !renderer || !renderer->scene || !vbo || !triangles )
+    assert(renderer);
+    assert(vbo);
+    assert(triangles);
+    if( !renderer->scene )
         return false;
     face_count = trspk_toridraw_face_count(model_handle);
     if( face_count <= 0 )
         return false;
 
+    /* Every vertex of this model is placed by the same rotation, so it is
+     * resolved here rather than inside the per-corner transform. */
+    trspk_toridraw_placement_init(&placement, world_position);
+
     for( face_index = 0u; face_index < (uint32_t)face_count; face_index++ )
     {
         struct TRSPK_ToriDrawBakeFaceVerts face;
+        struct D3D9AtlasTileUV tile;
         uint32_t vertex = vertex_base + face_index * 3u;
-        float ua = 0.5f;
-        float va = 0.5f;
-        float ub = 0.5f;
-        float vb = 0.5f;
-        float uc = 0.5f;
-        float vc = 0.5f;
+        float ua;
+        float va;
+        float ub;
+        float vb;
+        float uc;
+        float vc;
+        float tex_id_f;
         int triangle_config = TRSPK_TRIANGLES_ATLAS;
         int slot = 0;
         bool missing_texture_slot = false;
 
-        memset(&face, 0, sizeof(face));
+        /* No memset: bake_face_handle either fills every field this loop
+         * reads, or returns false and the face is skipped. Zeroing 128 bytes
+         * per face to then overwrite all of them is pure cost. */
         if( !trspk_toridraw_bake_face_handle(
                 model_handle,
                 face_index,
-                world_position,
+                &placement,
                 renderer->scene,
                 true,
+                TRSPK_BAKE_COLOR_ARGB,
                 &face) )
             continue;
 
@@ -4480,12 +4654,12 @@ d3d9_bake_pose_vertices(
                 else
                     missing_texture_slot = true;
             }
-            d3d9_map_atlas_uv(
-                face.tex_id >= 0 ? slot : -1, face.uv.u1, face.uv.v1, &ua, &va);
-            d3d9_map_atlas_uv(
-                face.tex_id >= 0 ? slot : -1, face.uv.u2, face.uv.v2, &ub, &vb);
-            d3d9_map_atlas_uv(
-                face.tex_id >= 0 ? slot : -1, face.uv.u3, face.uv.v3, &uc, &vc);
+            /* One tile for the whole face; the three corners only clamp and
+             * scale into it. */
+            d3d9_atlas_tile_uv_begin(face.tex_id >= 0 ? slot : -1, &tile);
+            d3d9_atlas_tile_uv_map(&tile, face.uv.u1, face.uv.v1, &ua, &va);
+            d3d9_atlas_tile_uv_map(&tile, face.uv.u2, face.uv.v2, &ub, &vb);
+            d3d9_atlas_tile_uv_map(&tile, face.uv.u3, face.uv.v3, &uc, &vc);
         }
 
         if( missing_texture_slot )
@@ -4493,53 +4667,50 @@ d3d9_bake_pose_vertices(
             /* Slot zero is intentionally opaque white for genuinely
              * untextured faces.  An invalid/full textured face must not use it
              * as a visible fallback. */
-            face.color_a[3] = 0.0f;
-            face.color_b[3] = 0.0f;
-            face.color_c[3] = 0.0f;
+            face.argb_a &= 0x00FFFFFFu;
+            face.argb_b &= 0x00FFFFFFu;
+            face.argb_c &= 0x00FFFFFFu;
         }
 
+        tex_id_f = (float)face.tex_id;
         trspk_triangles_set(
             triangles,
             trspk_triangles_index_from_vertex(vertex),
             triangle_config);
-        trspk_vbo_write_vertex_d3d9(
-            vbo,
-            vertex,
-            face.wx_a,
-            face.wy_a,
-            face.wz_a,
-            face.color_a,
-            ua,
-            va,
-            (float)face.tex_id);
-        trspk_vbo_write_vertex_d3d9(
-            vbo,
-            vertex + 1u,
-            face.wx_b,
-            face.wy_b,
-            face.wz_b,
-            face.color_b,
-            ub,
-            vb,
-            (float)face.tex_id);
-        trspk_vbo_write_vertex_d3d9(
-            vbo,
-            vertex + 2u,
-            face.wx_c,
-            face.wy_c,
-            face.wz_c,
-            face.color_c,
-            uc,
-            vc,
-            (float)face.tex_id);
+        trspk_vbo_write_vertex_d3d9_argb(
+            vbo, vertex, face.wx_a, face.wy_a, face.wz_a, face.argb_a, ua, va,
+            tex_id_f);
+        trspk_vbo_write_vertex_d3d9_argb(
+            vbo, vertex + 1u, face.wx_b, face.wy_b, face.wz_b, face.argb_b, ub, vb,
+            tex_id_f);
+        trspk_vbo_write_vertex_d3d9_argb(
+            vbo, vertex + 2u, face.wx_c, face.wy_c, face.wz_c, face.argb_c, uc, vc,
+            tex_id_f);
+        /* texdata[1]: twice the face's rev-241 depth bias [class174.field2408],
+         * which the win64 OSRS renderers' vertex shader keys depth with (and
+         * no fixed-function stage reads: D3D9_WORLD_FVF has one texcoord). */
+        if( ToriDraw_ModelKindIsFull(model_handle.kind) &&
+            model_handle.u.model.model->face_z_offsets )
+        {
+            float const depth_bias =
+                2.0f * (float)model_handle.u.model.model->face_z_offsets[face_index];
+            struct TRSPK_VertexD3D9* const corners =
+                (struct TRSPK_VertexD3D9*)trspk_vbo_span(vbo, vertex, 3u);
+            corners[0].texdata[1] = depth_bias;
+            corners[1].texdata[1] = depth_bias;
+            corners[2].texdata[1] = depth_bias;
+        }
     }
 
+    /* Once for the model rather than three times per face -- and as a
+     * RANGE, because this model is the only part of a shared retained
+     * buffer that changed. */
+    trspk_vbo_mark_dirty_range(vbo, vertex_base, (uint32_t)face_count * 3u);
     return true;
 }
-
 static uint32_t
 d3d9_bake_into_arena(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct D3D9ModelGroup* group,
     int element_id,
     int anim_index,
@@ -4548,6 +4719,8 @@ d3d9_bake_into_arena(
     const struct ToriDraw_Position* world_position,
     bool update_pose_table)
 {
+    struct ToriDraw_Position const placed =
+        update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     int face_count;
     uint32_t vertex_count;
     int arena_element_id;
@@ -4555,17 +4728,17 @@ d3d9_bake_into_arena(
     uint32_t slot_index;
     const struct TRSPK_ModelSlot* model_slot;
 
-    if( !renderer || !renderer->scene || !group || !group->arena || !group->vbo_cpu )
+    assert(renderer);
+    assert(group);
+    if( !renderer->scene || !group->arena || !group->vbo_cpu )
         return UINT32_MAX;
     face_count = trspk_toridraw_face_count(model_handle);
     if( face_count <= 0 || (uint32_t)face_count > UINT32_MAX / 3u )
         return UINT32_MAX;
     vertex_count = (uint32_t)face_count * 3u;
-    if( vertex_count > TRSPK_BATCH16_MAX_VERTICES )
+    if( vertex_count > TRSPK_POSE_MAX_VERTICES )
     {
-        fprintf(
-            stderr,
-            "D3D9: model has %lu vertices and cannot fit a 16-bit TRSPK page\n",
+        TORIRS_ERR("D3D9: model has %lu vertices and cannot fit a 16-bit TRSPK page\n",
             (unsigned long)vertex_count);
         return UINT32_MAX;
     }
@@ -4581,16 +4754,7 @@ d3d9_bake_into_arena(
     if( update_pose_table && element_id < 0 )
         update_pose_table = false;
     if( update_pose_table )
-    {
-        uint32_t old_slot =
-            trspk_modelarena_find(group->arena, arena_element_id, arena_pose_id);
-        if( old_slot != TRSPK_MODELSLOT_NULL_IDX )
-        {
-            trspk_modelarena_unload(group->arena, old_slot);
-            if( group == &renderer->groups[TRSPK_VBO_GROUP_STATIC] )
-                d3d9_compact_static_group(renderer);
-        }
-    }
+        trspk_pose_replace(&renderer->poses, group->arena, element_id, anim_index, pose_id);
     slot_index = trspk_modelarena_load(
         group->arena, arena_element_id, arena_pose_id, vertex_count);
     model_slot = trspk_modelarena_get(group->arena, slot_index);
@@ -4600,7 +4764,7 @@ d3d9_bake_into_arena(
             &group->triangles,
             model_slot->vertex_base,
             model_handle,
-            world_position) )
+            &placed) )
         return UINT32_MAX;
 
     if( update_pose_table )
@@ -4613,15 +4777,28 @@ d3d9_bake_into_arena(
             model_slot->vertex_base);
         d3d9_zbuffer_pose_baked(
             renderer, element_id, anim_index, pose_id, model_handle);
+        trspk_zone_hide(&renderer->bake, element_id);
     }
     return model_slot->vertex_base;
 }
 
 static void
-d3d9_model_unload(struct ToriRS_D3D9* renderer, int element_id)
+d3d9_model_unload(struct ToriPlatformWin32_Renderer_D3D9* renderer, int element_id)
 {
-    /* Individual unloads own only the legacy arena. Batch geometry and its
-     * pose map remain immutable until the matching batch rebuild/clear. */
+    assert(renderer);
+    /*
+     * The arena's copy goes here. A zone's record of it stays in the zone's
+     * buffer, but no draw resolves this element to it again
+     * (core/trspk_zone.h: a runtime change hides its record; the replacement
+     * is drawn the retained way). Runtime locs are not zone records
+     * (world_builder), and the scene hands a freed element index straight
+     * back out, so the loc a script spawns over a world loc usually arrives
+     * under the world loc's id -- without the hide, the zone drew the old loc
+     * in its place. Nor is a pose of its announced tracks baked from a model
+     * that may be gone.
+     */
+    trspk_zone_hide(&renderer->bake, element_id);
+    trspk_anim_track_forget_element(&renderer->anim_tracks, element_id);
     if( !renderer || element_id < 0 ||
         !renderer->groups[TRSPK_VBO_GROUP_STATIC].arena ||
         !d3d9_pose_element_is_retained(renderer, element_id) )
@@ -4635,7 +4812,7 @@ d3d9_model_unload(struct ToriRS_D3D9* renderer, int element_id)
 
 static void
 d3d9_animation_track_unload(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int element_id,
     int anim_index)
 {
@@ -4643,9 +4820,11 @@ d3d9_animation_track_unload(
     uint32_t slot_index;
 
     /* A pose-track unload likewise must not punch holes in a committed batch. */
-    if( !renderer || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return;
+    assert(renderer);
+    /* Announced but never drawn is still announced: forgotten either way. */
+    trspk_anim_track_forget(&renderer->anim_tracks, element_id, anim_index);
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
     if( !arena || !d3d9_pose_track_is_retained(renderer, element_id, anim_index) )
         return;
@@ -4664,7 +4843,7 @@ d3d9_animation_track_unload(
 
 static void
 d3d9_model_load(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_ModelLoad* command)
 {
     assert(command);
@@ -4684,23 +4863,91 @@ d3d9_model_load(
         true);
 }
 
+/*
+ * One frame of ANIM_LOAD's animation, posed into a throwaway model at render
+ * scale: what d3d9_animation_load baked for every frame, now baked for the
+ * one a draw asks for (d3d9_bake_track_pose). NULL when the copy failed;
+ * otherwise the caller bakes it and ToriDraw_ModelFree's it.
+ */
+static struct ToriDraw_Model*
+d3d9_animation_pose_frame(
+    const struct ToriRS_RenderCommand_AnimLoad* command,
+    int frame)
+{
+    struct ToriDraw_Animation* animation = command->animation;
+    struct ToriDraw_SkeletalAnim* skeletal = animation->skeletal;
+    struct ToriDraw_Model* source = command->model.u.model.model;
+    struct ToriDraw_Model* baked = ToriDraw_ModelCopy(source);
+    const struct ToriDraw_ModelCold* source_bind = ToriDraw_ModelColdRead(source);
+    bool posed = false;
+    if( !baked )
+        return NULL;
+
+    /* A lazy retained bake can run after the scene model was posed for a
+     * previous draw.  ModelCopy copies the current vertices, not the
+     * captured rest arrays, so explicitly seed the copy from the source's
+     * rest pose when one exists. */
+    if( source_bind->original_vertices_x && source_bind->original_vertices_y &&
+        source_bind->original_vertices_z && baked->vertex_count == source->vertex_count )
+    {
+        size_t vertex_bytes =
+            (size_t)baked->vertex_count * sizeof(*baked->vertices_x);
+        memcpy(baked->vertices_x, source_bind->original_vertices_x, vertex_bytes);
+        memcpy(baked->vertices_y, source_bind->original_vertices_y, vertex_bytes);
+        memcpy(baked->vertices_z, source_bind->original_vertices_z, vertex_bytes);
+    }
+    if( baked->face_alphas && source_bind->original_face_alphas &&
+        baked->face_count == source->face_count )
+        memcpy(
+            baked->face_alphas,
+            source_bind->original_face_alphas,
+            (size_t)baked->face_count * sizeof(*baked->face_alphas));
+
+    ToriDraw_ModelCaptureOriginalVertices(baked);
+    const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(baked);
+    /* Missing/empty cache frames hold the rest pose.  Calling the classic
+     * animator for one would assert instead of producing that pose. */
+    if( skeletal )
+    {
+        int skeletal_frame = frame < skeletal->frame_count ? frame : 0;
+        if( skeletal->frame_count > 0 && ToriDraw_SkeletalTrackBaked(&skeletal->palette) &&
+            skin->animaya_vertex_count > 0 && skin->animaya_group_counts &&
+            skin->animaya_groups && skin->animaya_scales )
+        {
+            ToriDraw_ModelAnimateSkeletal(baked, skeletal, skeletal_frame);
+            posed = true;
+        }
+    }
+    else if( animation->frames[frame].length > 0 )
+    {
+        ToriDraw_ModelAnimateFrame(
+            baked, animation->base, &animation->frames[frame]);
+        posed = true;
+    }
+    /* Every pose that DID run has already re-applied the model's
+     * post-animation resize; the rest pose is the one path that has not,
+     * and it still has to be baked at render scale. */
+    if( !posed )
+        ToriDraw_ModelApplyPostTransforms(baked);
+    return baked;
+}
+
 static void
 d3d9_animation_load(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_AnimLoad* command)
 {
     struct ToriDraw_Animation* animation;
-    struct ToriDraw_SkeletalAnim* skeletal;
-    struct ToriDraw_Model* source;
     int anim_index;
-    int frame;
-    if( !command || command->element_id < 0 || !command->animation ||
+    assert(command);
+    if( command->element_id < 0 ||
+        !command->animation ||
         command->animation->frame_count <= 0 ||
-        command->model.kind != TORIDRAWMK_MODEL || !command->model.u.model.model )
+        !ToriDraw_ModelKindIsFull(command->model.kind) ||
+        !command->model.u.model.model )
         return;
     animation = command->animation;
-    skeletal = animation->skeletal;
-    if( !skeletal && (!animation->base || !animation->frames) )
+    if( !animation->skeletal && (!animation->base || !animation->frames) )
         return;
 
     anim_index = d3d9_clampi(command->anim_index, 0, TRSPK_POSE_TRACK_COUNT - 1);
@@ -4708,66 +4955,85 @@ d3d9_animation_load(
      * cannot keep resolving to MODEL_LOAD's rest pose and a shorter replacement
      * cannot serve stale tail frames. */
     d3d9_animation_track_unload(renderer, command->element_id, anim_index);
-    source = command->model.u.model.model;
-    for( frame = 0; frame < animation->frame_count; frame++ )
-    {
-        struct ToriDraw_Model* baked = ToriDraw_ModelCopy(source);
-        struct ToriDraw_ModelHandle handle;
-        if( !baked )
-            continue;
+    /* Announced, not baked: each pose is baked the first time a draw asks
+     * for it (d3d9_draw_model -> d3d9_bake_track_pose). What baking every
+     * frame used to do as a side effect, its zone record stops describing
+     * it. */
+    trspk_zone_hide(&renderer->bake, command->element_id);
+    trspk_anim_track_announce(
+        &renderer->anim_tracks,
+        command->element_id,
+        anim_index,
+        command->model.u.model.model,
+        command->animation,
+        &command->world_position);
+}
 
-        /* A lazy retained bake can run after the scene model was posed for a
-         * previous draw.  ModelCopy copies the current vertices, not the
-         * captured rest arrays, so explicitly seed the copy from the source's
-         * rest pose when one exists. */
-        if( source->original_vertices_x && source->original_vertices_y &&
-            source->original_vertices_z && baked->vertex_count == source->vertex_count )
-        {
-            size_t vertex_bytes =
-                (size_t)baked->vertex_count * sizeof(*baked->vertices_x);
-            memcpy(baked->vertices_x, source->original_vertices_x, vertex_bytes);
-            memcpy(baked->vertices_y, source->original_vertices_y, vertex_bytes);
-            memcpy(baked->vertices_z, source->original_vertices_z, vertex_bytes);
-        }
-        if( baked->face_alphas && source->original_face_alphas &&
-            baked->face_count == source->face_count )
-            memcpy(
-                baked->face_alphas,
-                source->original_face_alphas,
-                (size_t)baked->face_count * sizeof(*baked->face_alphas));
+/* The draw's pose of an announced track, baked into the static arena under
+ * the announced id (and classified there, d3d9_bake_into_arena). False when
+ * no track matches it. */
+static bool
+d3d9_bake_track_pose(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Model* command,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_vertex_base)
+{
+    const struct TRSPK_AnimTrack* track;
+    struct ToriRS_RenderCommand_AnimLoad load;
+    struct ToriDraw_ModelHandle handle;
+    struct ToriDraw_Model* baked;
+    uint32_t vertex_base;
 
-        ToriDraw_ModelCaptureOriginalVertices(baked);
-        /* Missing/empty cache frames hold the rest pose.  Calling the classic
-         * animator for one would assert instead of producing that pose. */
-        if( skeletal )
-        {
-            int skeletal_frame = frame < skeletal->frame_count ? frame : 0;
-            if( skeletal->frame_count > 0 && skeletal->matrices &&
-                baked->animaya_vertex_count > 0 && baked->animaya_group_counts &&
-                baked->animaya_groups && baked->animaya_scales )
-                ToriDraw_ModelAnimateSkeletal(baked, skeletal, skeletal_frame);
-        }
-        else if( animation->frames[frame].length > 0 )
-            ToriDraw_ModelAnimateFrame(
-                baked, animation->base, &animation->frames[frame]);
-        memset(&handle, 0, sizeof(handle));
-        handle.kind = TORIDRAWMK_MODEL;
-        handle.u.model.model = baked;
-        (void)d3d9_bake_into_arena(
-            renderer,
-            &renderer->groups[TRSPK_VBO_GROUP_STATIC],
-            command->element_id,
-            anim_index,
-            frame,
-            handle,
-            &command->world_position,
-            true);
-        ToriDraw_ModelFree(baked);
-    }
+    assert(renderer);
+    assert(command);
+    assert(out_vertex_base);
+    if( !command->animation || command->element_id < 0 ||
+        !ToriDraw_ModelKindIsFull(command->model.kind) || pose_id < 0 ||
+        pose_id >= command->animation->frame_count )
+        return false;
+    track = trspk_anim_track_match(
+        &renderer->anim_tracks,
+        command->element_id,
+        anim_index,
+        command->model.u.model.model,
+        command->animation);
+    if( !track )
+        return false;
+    /* The pose ANIM_LOAD would have baked for this frame: the announced
+     * model's rest pose, posed, at the announced placement, under the
+     * announced id. */
+    memset(&load, 0, sizeof(load));
+    load.element_id = track->announced_id;
+    load.anim_index = anim_index;
+    load.animation = command->animation;
+    load.model = command->model;
+    load.world_position = track->world_position;
+    baked = d3d9_animation_pose_frame(&load, pose_id);
+    if( !baked )
+        return false;
+    memset(&handle, 0, sizeof(handle));
+    handle.kind = TORIDRAWMK_MODEL;
+    handle.u.model.model = baked;
+    vertex_base = d3d9_bake_into_arena(
+        renderer,
+        &renderer->groups[TRSPK_VBO_GROUP_STATIC],
+        track->announced_id,
+        anim_index,
+        pose_id,
+        handle,
+        &track->world_position,
+        true);
+    ToriDraw_ModelFree(baked);
+    if( vertex_base == UINT32_MAX )
+        return false;
+    *out_vertex_base = vertex_base;
+    return true;
 }
 
 bool
-d3d9_reserve_model_indices(struct ToriRS_D3D9* renderer, uint32_t needed)
+d3d9_reserve_model_indices(struct ToriPlatformWin32_Renderer_D3D9* renderer, uint32_t needed)
 {
     uint16_t* grown;
     uint32_t capacity;
@@ -4790,16 +5056,21 @@ d3d9_reserve_model_indices(struct ToriRS_D3D9* renderer, uint32_t needed)
     byte_count = (size_t)capacity * sizeof(*grown);
     if( capacity != 0u && byte_count / sizeof(*grown) != capacity )
         return false;
-    grown = (uint16_t*)realloc(renderer->model_indices, byte_count);
+    grown = (uint16_t*)ToriMem_Realloc(ToriMem_Renderer(), renderer->model_indices, byte_count);
     assert(grown);
     renderer->model_indices = grown;
     renderer->model_index_capacity = capacity;
     return true;
 }
 
-static void
-d3d9_begin_3d(
-    struct ToriRS_D3D9* renderer,
+/*
+ * BEGIN_3D's camera and viewport. False: no device, and no pass. The world
+ * passes compose this, their depth clear, d3d9_begin_3d_matrices, their
+ * projection depth, then d3d9_begin_3d_transforms.
+ */
+bool
+d3d9_begin_3d_viewport(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Begin3D* command)
 {
     const struct ToriDraw_ViewPort* viewport;
@@ -4808,19 +5079,25 @@ d3d9_begin_3d(
     int logical_x;
     int logical_y;
     D3DVIEWPORT9 d3d_viewport;
-    D3DMATRIX view;
-    D3DMATRIX projection;
-    D3DMATRIX world;
-    uint32_t group;
 
     if( !renderer->device )
-        return;
+        return false;
     assert(command);
     if( renderer->ibo_chain )
         trspk_ibochain_reset(renderer->ibo_chain);
     renderer->cur_3d = *command;
     renderer->has_3d = true;
     renderer->in3d = true;
+    /* Publish the prepared camera block.
+     *
+     * The SSE2 projection kernels are gated on
+     * `scene->projection_prepared_camera_source == camera`, and only the SDL2
+     * soft3d renderer ever published it -- so on this lane the pointer was
+     * always NULL, the gate was always false, and every model in every frame
+     * took the scalar fallback. The pointer has to be the same one the
+     * projection is called with, which is &renderer->cur_3d.camera below. */
+    if( renderer->scene )
+        ToriDraw_ScenePrepareProjectionCamera(renderer->scene, &renderer->cur_3d.camera);
     viewport = &renderer->cur_3d.view_port;
     pass_w = viewport->width > 0 ? viewport->width : renderer->width;
     pass_h = viewport->height > 0 ? viewport->height : renderer->height;
@@ -4831,25 +5108,36 @@ d3d9_begin_3d(
     d3d_viewport.X = (DWORD)d3d9_clampi(
         renderer->lb_x + logical_x * renderer->lb_w / renderer->width,
         0,
-        renderer->client_w - 1);
+        renderer->target_w - 1);
     d3d_viewport.Y = (DWORD)d3d9_clampi(
         renderer->lb_y + logical_y * renderer->lb_h / renderer->height,
         0,
-        renderer->client_h - 1);
+        renderer->target_h - 1);
     d3d_viewport.Width = (DWORD)d3d9_clampi(
         pass_w * renderer->lb_w / renderer->width,
         1,
-        renderer->client_w - (int)d3d_viewport.X);
+        renderer->target_w - (int)d3d_viewport.X);
     d3d_viewport.Height = (DWORD)d3d9_clampi(
         pass_h * renderer->lb_h / renderer->height,
         1,
-        renderer->client_h - (int)d3d_viewport.Y);
+        renderer->target_h - (int)d3d_viewport.Y);
     d3d_viewport.MinZ = 0.0f;
     d3d_viewport.MaxZ = 1.0f;
+    renderer->world_viewport = d3d_viewport;
     IDirect3DDevice9_SetViewport(renderer->device, &d3d_viewport);
-    if( renderer->zbuffer )
-        d3d9_zbuffer_begin_pass(renderer);
+    return true;
+}
 
+/* The pass's view and projection from its camera (renderer->view, ->proj). */
+void
+d3d9_begin_3d_matrices(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Begin3D* command)
+{
+    const struct ToriDraw_ViewPort* viewport = &renderer->cur_3d.view_port;
+    int const pass_w = viewport->width > 0 ? viewport->width : renderer->width;
+    int const pass_h = viewport->height > 0 ? viewport->height : renderer->height;
+    trspk_pose_pool_tick(&renderer->pose_pool);
     trspk_compute_pass_matrices(
         renderer->view,
         renderer->proj,
@@ -4862,18 +5150,30 @@ d3d9_begin_3d(
         pass_h,
         /* See the note at the GL caller: this used to project at a hardcoded
          * 512 regardless of what the camera asked for. */
-        (int)command->camera.proj_mode,
-        command->camera.proj_scale,
+        (int)command->camera.projection_mode,
+        command->camera.projection_scale,
         command->camera.fov_rpi2048,
         command->camera.parallel_zoom16);
-    if( renderer->zbuffer )
-        d3d9_zbuffer_setup_projection(renderer, command);
-    else
-        d3d9_painter_setup_projection(renderer);
+}
+
+/* The pass's matrices to the device, and the per-frame groups emptied. */
+void
+d3d9_begin_3d_transforms(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    D3DMATRIX view;
+    D3DMATRIX projection;
+    D3DMATRIX world;
+    uint32_t group;
     d3d9_float16_to_matrix(renderer->view, &view);
     d3d9_float16_to_matrix(renderer->proj, &projection);
     d3d9_identity(&world);
     IDirect3DDevice9_SetTransform(renderer->device, D3DTS_WORLD, &world);
+    /* No zone placed yet; a vertex-shader lane says what it set after this
+     * (d3d9_draw_range translates it for a zone). */
+    renderer->zone_origin_x = 0;
+    renderer->zone_origin_z = 0;
+    renderer->vs_zone_constants = false;
+    renderer->vs_projector_bound = false;
     IDirect3DDevice9_SetTransform(renderer->device, D3DTS_VIEW, &view);
     IDirect3DDevice9_SetTransform(renderer->device, D3DTS_PROJECTION, &projection);
 
@@ -4883,46 +5183,71 @@ d3d9_begin_3d(
 }
 
 static void
-d3d9_draw_model(
-    struct ToriRS_D3D9* renderer,
+d3d9_begin_3d(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Begin3D* command)
+{
+    if( !d3d9_begin_3d_viewport(renderer, command) )
+        return;
+    if( renderer->zbuffer )
+        d3d9_zbuffer_begin_pass(renderer);
+    d3d9_begin_3d_matrices(renderer, command);
+    if( renderer->zbuffer )
+        d3d9_zbuffer_setup_projection(renderer, command);
+    else
+        d3d9_painter_setup_projection(renderer, command);
+    d3d9_begin_3d_transforms(renderer);
+}
+
+/*
+ * A dynamic model into this frame's arena: from the pose pool when the same
+ * model in the same pose at the same place was baked recently
+ * (render/trspk_pose_pool.h), baked otherwise.
+ */
+static uint32_t
+d3d9_bake_dynamic(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct D3D9ModelGroup* group,
+    const struct ToriRS_RenderCommand_Model* command,
+    int anim_index,
+    int pose_id)
+{
+    struct TRSPK_PoseKey key;
+    uint32_t vertex_base;
+    bool const keyed = trspk_pose_key_for_command(renderer->scene, command, &key);
+    anim_index = d3d9_clampi(anim_index, 0, TRSPK_POSE_TRACK_COUNT - 1);
+    if( keyed && pose_id >= 0 && pose_id <= (INT_MAX - anim_index) / TRSPK_POSE_TRACK_COUNT )
+    {
+        vertex_base = trspk_pose_pool_place(&renderer->pose_pool, &key, group->arena,
+            group->vbo_cpu, &group->triangles, command->element_id,
+            pose_id * TRSPK_POSE_TRACK_COUNT + anim_index);
+        if( vertex_base != UINT32_MAX )
+            return vertex_base;
+    }
+    vertex_base = d3d9_bake_into_arena(
+        renderer,
+        group,
+        command->element_id,
+        anim_index,
+        pose_id,
+        command->model,
+        &command->world_position,
+        false);
+    if( keyed && vertex_base != UINT32_MAX )
+        trspk_pose_pool_store(&renderer->pose_pool, &key, group->vbo_cpu, &group->triangles,
+            vertex_base, (uint32_t)trspk_toridraw_face_count(command->model) * 3u);
+    return vertex_base;
+}
+
+/* The pick for a model whose projection is on the scene's bench. */
+static void
+d3d9_pick_test(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Model* command)
 {
-    struct ToriDraw_Position projected_position;
-    struct D3D9ModelPlacement placement;
-    int face_count;
-    int sorted_face_count = 0;
-    bool dynamic;
-    int anim_index;
-    int pose_id;
-    uint32_t vertex_base;
-    uint32_t page_base = 0u;
-    uint32_t local_base;
-    uint32_t binding;
-    uint32_t group;
-    uint32_t index_count;
-
-    if( !renderer->has_3d || !renderer->scene || !renderer->ibo_chain || !command ||
-        command->model.kind == TORIDRAWMK_NONE )
-        return;
-    if( command->animation && command->element_id >= 0 )
-        ToriDraw_SceneElementApplyAnimation(
-            renderer->scene,
-            command->element_id,
-            command->anim_index == 0,
-            command->anim_frame);
-    projected_position = command->position;
-    if( ToriDraw_RenderModel1Project(
-            command->model,
-            renderer->scene,
-            &projected_position,
-            &renderer->cur_3d.view_port,
-            &renderer->cur_3d.camera) != TORIDRAW_CULL_VISIBLE )
-        return;
-
     if( renderer->pick_enabled && command->pickable && command->element_id >= 0 &&
         (command->pick_aabb
-             ? ToriDraw_ProjectedModelContainsAabb(
-                   renderer->scene, renderer->pick_mouse_x, renderer->pick_mouse_y)
+             ? ToriDraw_ProjectedModelBoxHitTest(renderer->scene, command->model, &renderer->cur_3d.view_port, renderer->pick_mouse_x, renderer->pick_mouse_y)
          : command->pick_terrain
              ? ToriDraw_ProjectedTileMouseHitTest(
                    renderer->scene,
@@ -4942,17 +5267,126 @@ d3d9_draw_model(
             command->pick_terrain,
             command->pick_tile_x,
             command->pick_tile_z,
-            command->pick_tile_level);
+            command->pick_tile_level,
+            command->pick_view);
+}
 
-    if( command->pick_only )
-        return;
-    /* The depth path classifies per face during emission and needs no order
-     * up front; the painter path must sort before it can count. */
-    face_count = renderer->zbuffer
-                     ? trspk_toridraw_face_count(command->model)
-                     : d3d9_painter_sort_faces(renderer, command, &sorted_face_count);
-    if( face_count <= 0 )
-        return;
+/* A draw's model up to the point a world pass takes over: false when there
+ * is nothing to draw. */
+bool
+d3d9_model_begin(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Model* command)
+{
+    assert(command);
+    if( !renderer->has_3d ||
+        !renderer->scene ||
+        !renderer->ibo_chain ||
+        command->model.kind == TORIDRAWMK_NONE )
+        return false;
+    return true;
+}
+
+/*
+ * A depth-buffered pass's cull and pick. The pass draws the baked vertices and
+ * lets the GPU test depth, so the software projection is wanted for the pick
+ * only (and a blended model's face sort, which the emitter projects for
+ * itself). The cylinder cull decides visibility without projecting a vertex
+ * and says whether the cursor could be on the model; only then -- or for a
+ * box pick, whose box can outgrow a small model -- is it projected. False:
+ * not visible. `projected`: the scene's bench holds this model's projection.
+ */
+bool
+d3d9_model_cull_depth(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Model* command,
+    bool* projected)
+{
+    struct ToriDraw_Position projected_position = command->position;
+    bool const pick_wanted =
+        renderer->pick_enabled && command->pickable && command->element_id >= 0;
+    bool cursor_inside = false;
+    *projected = false;
+    if( ToriDraw_RenderModel1CullPoint(
+            command->model,
+            renderer->scene,
+            &projected_position,
+            &renderer->cur_3d.view_port,
+            &renderer->cur_3d.camera,
+            renderer->pick_mouse_x,
+            renderer->pick_mouse_y,
+            pick_wanted && !command->pick_aabb ? &cursor_inside : NULL) !=
+        TORIDRAW_CULL_VISIBLE )
+        return false;
+    if( pick_wanted && (command->pick_aabb || cursor_inside) )
+    {
+        if( ToriDraw_RenderModel1ProjectWithTable(
+                command->model,
+                renderer->scene,
+                &projected_position,
+                &renderer->cur_3d.view_port,
+                &renderer->cur_3d.camera,
+                renderer->kernel) != TORIDRAW_CULL_VISIBLE )
+            return false;
+        *projected = true;
+        d3d9_pick_test(renderer, command);
+    }
+    return true;
+}
+
+/*
+ * A static draw of (element, track, pose) from a presented zone
+ * (core/trspk_zone.h): its zone's binding and the record's first vertex in
+ * the zone's buffer. False when no zone holds it (the other paths). Asked
+ * after trspk_bake_hold, which held it if its zone is not up.
+ */
+static bool
+d3d9_zone_place(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_binding,
+    uint32_t* out_vertex_base,
+    int* out_record)
+{
+    struct TRSPK_ZonePlacement placement;
+    assert(renderer);
+    assert(out_binding);
+    assert(out_vertex_base);
+    assert(out_record);
+    if( !trspk_zone_place(renderer->bake.zones, element_id, anim_index, pose_id, &placement) )
+        return false;
+    *out_binding = D3D9_ZONE_BINDING_BASE + placement.part;
+    *out_vertex_base = placement.vertex_base;
+    *out_record = placement.record;
+    return true;
+}
+
+/*
+ * Where a draw's pose is, baked on the first draw that needs it: its binding,
+ * page and local base, with the model indices sized for it. False: nowhere.
+ */
+bool
+d3d9_model_place(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Model* command,
+    int face_count,
+    int sorted_face_count,
+    bool projected_in_scene,
+    struct D3D9ModelPlacement* placement)
+{
+    bool dynamic;
+    int anim_index;
+    int pose_id;
+    uint32_t vertex_base;
+    uint32_t page_base = 0u;
+    uint32_t local_base;
+    uint32_t binding;
+    uint32_t group;
+    uint32_t index_count;
+    int zone_record = -1;
+
     dynamic = command->dynamic || command->element_id < 0;
     anim_index = d3d9_clampi(command->anim_index, 0, TRSPK_POSE_TRACK_COUNT - 1);
     pose_id = command->animation && command->anim_frame >= 0
@@ -4963,35 +5397,21 @@ d3d9_draw_model(
         pose_id = 0;
     group = dynamic ? TRSPK_VBO_GROUP_DYNAMIC : TRSPK_VBO_GROUP_STATIC;
     binding = group;
+    /* A record of a presented zone not baked and uploaded yet is not drawn
+     * this frame (core/trspk_bake.h). */
+    if( !dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return false;
     if( dynamic )
     {
-        vertex_base = d3d9_bake_into_arena(
-            renderer,
-            &renderer->groups[group],
-            command->element_id,
-            anim_index,
-            pose_id,
-            command->model,
-            &command->world_position,
-            false);
+        vertex_base = d3d9_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
     }
-    else if( trspk_pose_table_get(
-                 &renderer->batch_poses,
-                 command->element_id,
-                 anim_index,
-                 pose_id,
-                 &vertex_base) )
+    else if( d3d9_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &vertex_base, &zone_record) )
     {
-        uint32_t page_id;
-        if( (vertex_base & D3D9_BATCH_POSE_FLAG) == 0u )
-            return;
-        page_id = (vertex_base >> 16u) & D3D9_BATCH_POSE_PAGE_MASK;
-        if( page_id >= renderer->static_page_count ||
-            !renderer->static_pages[page_id].valid )
-            return;
-        binding = D3D9_STATIC_PAGE_BINDING_BASE;
-        page_base = page_id * D3D9_VBO_PAGE;
-        vertex_base &= D3D9_BATCH_POSE_BASE_MASK;
+        /* A presented zone's record (core/trspk_zone.h): its page of the
+         * zone's buffer and its base in it; d3d9_draw_range adds the zone's
+         * origin. */
+        page_base = vertex_base & ~(D3D9_VBO_PAGE - 1u);
+        vertex_base -= page_base;
     }
     else if( !trspk_pose_table_get(
                   &renderer->poses,
@@ -5000,22 +5420,30 @@ d3d9_draw_model(
                   pose_id,
                   &vertex_base) )
     {
-        /* Renderer creation or an event-queue overflow can leave a live static
-         * element without its load event.  Preserve the retained contract by
-         * baking the complete animation once on the first miss, not one pose
-         * every frame. */
+        /* A pose of an announced track is baked now, on the first draw that
+         * asks for it. Renderer creation or an event-queue overflow can leave
+         * a live static element without its load event: its track is
+         * announced here first, as its ANIM_LOAD would have. */
+        bool track_baked = false;
         if( command->animation )
         {
-            struct ToriRS_RenderCommand_AnimLoad load;
-            memset(&load, 0, sizeof(load));
-            load.element_id = command->element_id;
-            load.anim_index = anim_index;
-            load.animation = command->animation;
-            load.model = command->model;
-            load.world_position = command->world_position;
-            d3d9_animation_load(renderer, &load);
+            track_baked = d3d9_bake_track_pose(renderer, command, anim_index, pose_id, &vertex_base);
+            if( !track_baked )
+            {
+                struct ToriRS_RenderCommand_AnimLoad load;
+                memset(&load, 0, sizeof(load));
+                load.element_id = command->element_id;
+                load.anim_index = anim_index;
+                load.animation = command->animation;
+                load.model = command->model;
+                load.world_position = command->world_position;
+                d3d9_animation_load(renderer, &load);
+                track_baked =
+                    d3d9_bake_track_pose(renderer, command, anim_index, pose_id, &vertex_base);
+            }
         }
-        if( !trspk_pose_table_get(
+        if( !track_baked &&
+            !trspk_pose_table_get(
                 &renderer->poses,
                 command->element_id,
                 anim_index,
@@ -5032,9 +5460,9 @@ d3d9_draw_model(
                 true);
     }
     if( vertex_base == UINT32_MAX )
-        return;
+        return false;
 
-    if( binding < D3D9_STATIC_PAGE_BINDING_BASE )
+    if( binding < TRSPK_VBO_GROUP_COUNT )
     {
         page_base = vertex_base & ~(D3D9_VBO_PAGE - 1u);
         local_base = vertex_base - page_base;
@@ -5042,19 +5470,68 @@ d3d9_draw_model(
     else
         local_base = vertex_base;
     if( (uint32_t)face_count > UINT32_MAX / 3u )
-        return;
+        return false;
     index_count = (uint32_t)face_count * 3u;
     if( !d3d9_reserve_model_indices(renderer, index_count) )
-        return;
+        return false;
 
-    placement.binding = binding;
-    placement.page_base = page_base;
-    placement.local_base = local_base;
-    placement.face_count = face_count;
-    placement.sorted_face_count = sorted_face_count;
-    placement.anim_index = anim_index;
-    placement.pose_id = pose_id;
-    placement.dynamic = dynamic;
+    placement->binding = binding;
+    placement->page_base = page_base;
+    placement->local_base = local_base;
+    placement->face_count = face_count;
+    placement->sorted_face_count = sorted_face_count;
+    placement->anim_index = anim_index;
+    placement->pose_id = pose_id;
+    placement->zone_record = zone_record;
+    placement->dynamic = dynamic;
+    placement->projected_in_scene = projected_in_scene;
+    return true;
+}
+
+static void
+d3d9_draw_model(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Model* command)
+{
+    struct D3D9ModelPlacement placement;
+    bool projected_in_scene = false;
+    int face_count;
+    int sorted_face_count = 0;
+
+    if( !d3d9_model_begin(renderer, command) )
+        return;
+    if( renderer->zbuffer )
+    {
+        if( !d3d9_model_cull_depth(renderer, command, &projected_in_scene) )
+            return;
+    }
+    else
+    {
+        struct ToriDraw_Position projected_position = command->position;
+        if( ToriDraw_RenderModel1ProjectWithTable(
+                command->model,
+                renderer->scene,
+                &projected_position,
+                &renderer->cur_3d.view_port,
+                &renderer->cur_3d.camera,
+                renderer->kernel) != TORIDRAW_CULL_VISIBLE )
+            return;
+        projected_in_scene = true;
+        d3d9_pick_test(renderer, command);
+    }
+
+    if( command->pick_only )
+        return;
+    /* The depth path classifies per face during emission and needs no order
+     * up front; the painter path must sort before it can count. */
+    face_count = renderer->zbuffer
+                     ? trspk_toridraw_face_count(command->model)
+                     : d3d9_painter_sort_faces(renderer, command, &sorted_face_count);
+    if( face_count <= 0 )
+        return;
+    if( !d3d9_model_place(
+            renderer, command, face_count, sorted_face_count, projected_in_scene, &placement) )
+        return;
     if( renderer->zbuffer )
         d3d9_zbuffer_emit_model(renderer, command, &placement);
     else
@@ -5062,21 +5539,21 @@ d3d9_draw_model(
 }
 
 static void
-d3d9_set_full_viewport(struct ToriRS_D3D9* renderer)
+d3d9_set_full_viewport(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     D3DVIEWPORT9 viewport;
-    if( renderer->client_w <= 0 || renderer->client_h <= 0 )
+    if( renderer->target_w <= 0 || renderer->target_h <= 0 )
         return;
     memset(&viewport, 0, sizeof(viewport));
-    viewport.Width = (DWORD)renderer->client_w;
-    viewport.Height = (DWORD)renderer->client_h;
+    viewport.Width = (DWORD)renderer->target_w;
+    viewport.Height = (DWORD)renderer->target_h;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
     IDirect3DDevice9_SetViewport(renderer->device, &viewport);
 }
 
 static bool
-d3d9_grow_draw_ranges(struct ToriRS_D3D9* renderer, uint32_t needed)
+d3d9_grow_draw_ranges(struct ToriPlatformWin32_Renderer_D3D9* renderer, uint32_t needed)
 {
     struct TRSPK_DrawRange* grown;
     uint32_t capacity;
@@ -5085,10 +5562,10 @@ d3d9_grow_draw_ranges(struct ToriRS_D3D9* renderer, uint32_t needed)
     capacity = renderer->draw_ranges->capacity;
     while( capacity < needed )
         capacity *= 2u;
-    grown = (struct TRSPK_DrawRange*)realloc(
+    /* The list's items are trspk's: trspk_drawrangelist_free releases them. */
+    grown = (struct TRSPK_DrawRange*)TRSPK_REALLOC(
         renderer->draw_ranges->items, (size_t)capacity * sizeof(*grown));
-    if( !grown )
-        return false;
+    assert(grown);
     renderer->draw_ranges->items = grown;
     renderer->draw_ranges->capacity = capacity;
     return true;
@@ -5097,18 +5574,13 @@ d3d9_grow_draw_ranges(struct ToriRS_D3D9* renderer, uint32_t needed)
 static bool
 d3d9_measure_ibo_chain(
     const struct TRSPK_IBOChain* chain,
-    uint32_t* out_indices,
-    uint32_t* out_nodes,
-    uint32_t* out_binding_switches)
+    uint32_t* out_indices)
 {
     const struct TRSPK_IBOChainNode* node;
     uint64_t indices = 0u;
-    uint32_t nodes = 0u;
-    uint32_t switches = 0u;
-    uint32_t previous_group = UINT32_MAX;
-    uint32_t previous_offset = UINT32_MAX;
-    if( !chain || !out_indices || !out_nodes || !out_binding_switches ||
-        chain->index_format != TRSPK_INDEX_FORMAT_U16 )
+    assert(chain);
+    assert(out_indices);
+    if( chain->index_format != TRSPK_INDEX_FORMAT_U16 )
         return false;
     for( node = chain->head; node; node = node->next )
     {
@@ -5116,59 +5588,65 @@ d3d9_measure_ibo_chain(
             node->ibo.index_count % 3u != 0u ||
             (node->ibo.index_count != 0u && !node->ibo.indices.as_u16) )
             return false;
-        if( nodes != 0u &&
-            (node->group != previous_group || node->ibo.offset != previous_offset) )
-            switches++;
         indices += node->ibo.index_count;
-        if( indices > UINT32_MAX || nodes == UINT32_MAX )
+        if( indices > UINT32_MAX )
             return false;
-        previous_group = node->group;
-        previous_offset = node->ibo.offset;
-        nodes++;
     }
     *out_indices = (uint32_t)indices;
-    *out_nodes = nodes;
-    *out_binding_switches = switches;
     return true;
 }
 
+/* The zone buffer named `buffer` (backend.buffer_create's name). */
+static struct D3D9ZoneBuffer*
+d3d9_zone_buffer(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    uint32_t buffer)
+{
+    return (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, buffer);
+}
+
+/* What a draw from `binding` reads on the CPU: each triangle's draw config,
+ * and how many vertices the binding holds (for the ranges' bounds). */
 static bool
 d3d9_binding_cpu_source(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     uint32_t binding,
-    uint32_t base_offset,
-    const struct TRSPK_VBO** out_vbo,
+    uint32_t* out_vertex_count,
     const struct TRSPK_Triangles** out_triangles)
 {
     assert(renderer);
-    assert(out_vbo);
+    assert(out_vertex_count);
     assert(out_triangles);
     if( binding < TRSPK_VBO_GROUP_COUNT )
     {
-        *out_vbo = renderer->groups[binding].vbo_cpu;
+        if( !renderer->groups[binding].vbo_cpu )
+            return false;
+        *out_vertex_count = renderer->groups[binding].vbo_cpu->vertex_count;
         *out_triangles = &renderer->groups[binding].triangles;
-        return *out_vbo != NULL;
+        return true;
     }
     else
     {
-        struct TRSPK_Batch16Chunk* chunk = NULL;
-        uint32_t page_id;
-        if( binding != D3D9_STATIC_PAGE_BINDING_BASE ||
-            base_offset % D3D9_VBO_PAGE != 0u )
+        /* A zone keeps no vertices: its triangles' configs, copied at its
+         * upload (d3d9_bake_zone_upload). */
+        struct TRSPK_Part const* part;
+        struct D3D9ZoneBuffer const* zone_buffer;
+        assert(d3d9_binding_is_zone(binding));
+        part = trspk_zone_part(renderer->bake.zones, binding - D3D9_ZONE_BINDING_BASE);
+        if( !part->buffer )
             return false;
-        page_id = base_offset / D3D9_VBO_PAGE;
-        if( !d3d9_resolve_static_page(
-                renderer, page_id, NULL, &chunk, NULL) )
+        zone_buffer = d3d9_zone_buffer(renderer, part->buffer);
+        if( !zone_buffer->vbo )
             return false;
-        *out_vbo = chunk->vbo;
-        *out_triangles = &chunk->triangles;
-        return *out_vbo != NULL;
+        *out_vertex_count = zone_buffer->used;
+        *out_triangles = &zone_buffer->triangles;
+        return true;
     }
 }
 
 static uint32_t
 d3d9_build_draw_ranges16(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct TRSPK_IBOChain* chain,
     uint16_t* dst)
 {
@@ -5183,16 +5661,17 @@ d3d9_build_draw_ranges16(
 
     for( node = chain->head; node; node = node->next )
     {
-        const struct TRSPK_VBO* vbo;
+        uint32_t vertex_count;
         const struct TRSPK_Triangles* triangles;
         const uint16_t* src = node->ibo.indices.as_u16;
         uint32_t count = node->ibo.index_count;
-        uint32_t absolute_offset = node->group < TRSPK_VBO_GROUP_COUNT
-            ? node->ibo.offset
-            : 0u;
+        /* A group's and a zone's configs are by vertex of the whole buffer:
+         * the node's offset is its page's base plus the bias the depth path's
+         * opaque flush rebased its indices by (page_base + cluster_min). */
+        uint32_t const absolute_offset = node->ibo.offset;
         uint32_t i = 0u;
         if( !d3d9_binding_cpu_source(
-                renderer, node->group, node->ibo.offset, &vbo, &triangles) )
+                renderer, node->group, &vertex_count, &triangles) )
             return UINT32_MAX;
         memcpy(dst + gpu_cursor, src, (size_t)count * sizeof(*dst));
         while( i < count )
@@ -5206,10 +5685,10 @@ d3d9_build_draw_ranges16(
             if( i + 2u >= count || absolute_offset > UINT32_MAX - src[i] )
                 return UINT32_MAX;
             absolute = absolute_offset + src[i];
-            if( absolute + 2u >= vbo->vertex_count )
+            if( absolute + 2u >= vertex_count )
                 return UINT32_MAX;
             triangle = trspk_triangles_index_from_vertex(absolute);
-            if( !triangles->config || triangle >= triangles->cap )
+            if( triangles->cap == 0u || triangle >= triangles->cap )
                 return UINT32_MAX;
             config = trspk_triangles_encode_draw_config(
                 trspk_triangles_get(triangles, triangle));
@@ -5225,7 +5704,7 @@ d3d9_build_draw_ranges16(
                     if( absolute_offset > UINT32_MAX - local )
                         return UINT32_MAX;
                     resolved = absolute_offset + local;
-                    if( resolved >= vbo->vertex_count )
+                    if( resolved >= vertex_count )
                         return UINT32_MAX;
                     if( local < min_vertex )
                         min_vertex = local;
@@ -5259,8 +5738,10 @@ d3d9_build_draw_ranges16(
 }
 
 static void
-d3d9_bind_world_config(struct ToriRS_D3D9* renderer, uint32_t config_idx)
+d3d9_bind_world_config(struct ToriPlatformWin32_Renderer_D3D9* renderer, uint32_t config_idx)
 {
+    renderer->texture_scroll[0] = 0.0f;
+    renderer->texture_scroll[1] = 0.0f;
     if( config_idx == 0u )
         d3d9_bind_atlas(renderer);
     else
@@ -5275,165 +5756,629 @@ d3d9_bind_world_config(struct ToriRS_D3D9* renderer, uint32_t config_idx)
             d3d9_set_no_texture(renderer->device);
         }
     }
+    /* The scroll again, for a vertex shader: one bound in place of the fixed
+     * pipeline ignores D3DTS_TEXTURE0 (the win64 OSRS renderers' reads this
+     * register). Under the fixed pipeline it is an unread constant. */
+    {
+        float const scroll[4] = { renderer->texture_scroll[0], renderer->texture_scroll[1], 0.0f, 0.0f };
+        IDirect3DDevice9_SetVertexShaderConstantF(
+            renderer->device, D3D9_VS_TEXTURE_SCROLL_REGISTER, scroll, 1u);
+    }
 }
 
-void
-d3d9_draw_retained(
-    struct ToriRS_D3D9* renderer,
-    struct TRSPK_IBOChain* chain,
-    bool blended_pass)
+/*
+ * One chain's indices into the frame's index buffer and its draw ranges, the
+ * groups' dirty spans uploaded first. False: nothing
+ * to draw. The ranges are then drawn by d3d9_draw_ranges_configured (each
+ * range's own texture) or d3d9_draw_ranges_bound (the texture the caller
+ * bound), after the world states and the pass's own.
+ */
+bool
+d3d9_retained_prepare(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct TRSPK_IBOChain* chain)
 {
     uint32_t total_indices = 0u;
-    uint32_t chain_nodes = 0u;
-    uint32_t page_switches = 0u;
-    uint32_t draw_calls = 0u;
-    uint32_t texture_switches = 0u;
-    uint32_t stream_switches = 0u;
     void* locked = NULL;
     uint32_t built;
-    const struct TRSPK_DrawRange* range;
-    uint32_t last_binding = UINT32_MAX;
-    uint32_t last_config = UINT32_MAX;
     uint32_t group;
 
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
         if( !d3d9_upload_group(renderer, &renderer->groups[group]) )
-            return;
-    if( !d3d9_upload_dirty_static_batches(renderer) )
-        return;
-    if( !chain || !chain->head )
-        return;
-    if( !d3d9_measure_ibo_chain(
-            chain,
-            &total_indices,
-            &chain_nodes,
-            &page_switches) ||
+            return false;
+    assert(chain);
+    if( !chain->head )
+        return false;
+    if( !d3d9_measure_ibo_chain(chain, &total_indices) ||
         total_indices == 0u || !d3d9_ensure_ibo(renderer, total_indices) ||
         !d3d9_grow_draw_ranges(renderer, total_indices / 3u + 1u) )
-        return;
+        return false;
     if( FAILED(IDirect3DIndexBuffer9_Lock(
             renderer->ibo,
             0u,
             (UINT)(total_indices * sizeof(uint16_t)),
             &locked,
             D3DLOCK_DISCARD)) )
-        return;
+        return false;
 
     built = d3d9_build_draw_ranges16(renderer, chain, (uint16_t*)locked);
     IDirect3DIndexBuffer9_Unlock(renderer->ibo);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_IBO_UPLOAD_BYTES,
-        (int64_t)((uint64_t)total_indices * sizeof(uint16_t)));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_IBO_UPLOADS, 1);
     if( built != total_indices )
-        return;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_IBO_INDICES, total_indices);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_IBO_CHAIN_NODES, chain_nodes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DRAW_RANGES, renderer->draw_ranges->count);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_PAGE_SWITCHES, page_switches);
-
-    d3d9_set_world_states(renderer);
-    if( renderer->zbuffer )
-        d3d9_zbuffer_apply_pass_states(renderer, blended_pass);
+        return false;
     IDirect3DDevice9_SetIndices(renderer->device, renderer->ibo);
-    range = trspk_drawrangelist_head(renderer->draw_ranges);
+    return true;
+}
+
+/* `m` with (x, 0, z) added to the position it is applied to first: a
+ * row-vector matrix's last row gains x times its first and z times its third. */
+static void
+d3d9_matrix_translated(
+    const D3DMATRIX* m,
+    int x,
+    int z,
+    D3DMATRIX* out)
+{
+    *out = *m;
+    for( int c = 0; c < 4; c++ )
+        out->m[3][c] += (float)x * m->m[0][c] + (float)z * m->m[2][c];
+}
+
+/*
+ * Where the vertices drawn next are placed: a zone's origin less the
+ * presented window's base (core/trspk_zone.h), or 0, 0 for every other
+ * binding. The fixed pipeline's world transform (the painter, the depth pass,
+ * XP's OSRS renderers -- whose projected runs generate texcoords from
+ * camera-space position, so their projector follows it), and on a
+ * vertex-shader lane the constants it read the position through. Sent only
+ * when it changes; every ranges loop ends back at 0, 0.
+ */
+static void
+d3d9_zone_origin_apply(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int x,
+    int z)
+{
+    D3DMATRIX world;
+    if( renderer->zone_origin_x == x && renderer->zone_origin_z == z )
+        return;
+    d3d9_identity(&world);
+    world.m[3][0] = (float)x;
+    world.m[3][2] = (float)z;
+    IDirect3DDevice9_SetTransform(renderer->device, D3DTS_WORLD, &world);
+    if( renderer->vs_zone_constants )
+    {
+        D3DMATRIX moved;
+        d3d9_matrix_translated(&renderer->vs_view_proj, x, z, &moved);
+        IDirect3DDevice9_SetVertexShaderConstantF(
+            renderer->device, D3D9_VS_VIEW_PROJ_REGISTER, &moved.m[0][0], 4u);
+        if( renderer->vs_projector_bound )
+        {
+            d3d9_matrix_translated(&renderer->vs_projector, x, z, &moved);
+            IDirect3DDevice9_SetVertexShaderConstantF(
+                renderer->device, D3D9_VS_PROJECTOR_REGISTER, &moved.m[0][0], 4u);
+        }
+    }
+    renderer->zone_origin_x = x;
+    renderer->zone_origin_z = z;
+}
+
+/* One range's stream (when it changed) and its draws. False: the range's
+ * buffer is gone, and it is skipped. */
+static bool
+d3d9_draw_range(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct TRSPK_DrawRange* range,
+    uint32_t* last_binding)
+{
+    uint32_t const index_count = range->end - range->start;
+    if( range->group != *last_binding )
+    {
+        IDirect3DVertexBuffer9* vbo = NULL;
+        int origin_x = 0;
+        int origin_z = 0;
+        if( range->group < TRSPK_VBO_GROUP_COUNT )
+        {
+            vbo = renderer->groups[range->group].vbo_gpu;
+            if( range->group == TRSPK_VBO_GROUP_STATIC )
+                trspk_retained_origin(renderer->bake.zones, &origin_x, &origin_z);
+        }
+        else
+        {
+            /* A part's own buffer, its vertices zone-local. */
+            uint32_t const part = range->group - D3D9_ZONE_BINDING_BASE;
+            uint32_t buffer;
+            assert(d3d9_binding_is_zone(range->group));
+            buffer = trspk_zone_part(renderer->bake.zones, part)->buffer;
+            if( buffer )
+                vbo = d3d9_zone_buffer(renderer, buffer)->vbo;
+            trspk_zone_origin(renderer->bake.zones, trspk_zone_part(renderer->bake.zones, part)->zone, &origin_x, &origin_z);
+        }
+        if( !vbo )
+            return false;
+        IDirect3DDevice9_SetStreamSource(
+            renderer->device,
+            0u,
+            vbo,
+            0u,
+            (UINT)sizeof(struct TRSPK_VertexD3D9));
+        d3d9_zone_origin_apply(renderer, origin_x, origin_z);
+        *last_binding = range->group;
+    }
+    {
+        uint32_t first_index = range->start;
+        uint32_t primitives_left = index_count / 3u;
+        uint32_t primitive_cap = renderer->caps.MaxPrimitiveCount;
+        if( primitive_cap == 0u )
+            primitive_cap = primitives_left;
+        while( primitives_left > 0u )
+        {
+            uint32_t primitive_count = primitives_left < primitive_cap
+                ? primitives_left
+                : primitive_cap;
+            IDirect3DDevice9_DrawIndexedPrimitive(
+                renderer->device,
+                D3DPT_TRIANGLELIST,
+                (INT)range->base_offset,
+                (UINT)range->min_vertex,
+                (UINT)(range->max_vertex - range->min_vertex + 1u),
+                (UINT)first_index,
+                (UINT)primitive_count);
+            first_index += primitive_count * 3u;
+            primitives_left -= primitive_count;
+        }
+    }
+    return true;
+}
+
+/* The prepared ranges, each with its own texture (atlas or animated). */
+void
+d3d9_draw_ranges_configured(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    uint32_t last_binding = UINT32_MAX;
+    uint32_t last_config = UINT32_MAX;
+    const struct TRSPK_DrawRange* range = trspk_drawrangelist_head(renderer->draw_ranges);
     while( range )
     {
-        uint32_t index_count = range->end - range->start;
-        if( index_count >= 3u )
+        if( range->end - range->start >= 3u )
         {
-            if( range->group != last_binding )
-            {
-                IDirect3DVertexBuffer9* vbo = NULL;
-                if( range->group < TRSPK_VBO_GROUP_COUNT )
-                    vbo = renderer->groups[range->group].vbo_gpu;
-                else if( range->group == D3D9_STATIC_PAGE_BINDING_BASE )
-                    vbo = renderer->static_batch_vbo;
-                if( !vbo )
-                {
-                    range = trspk_drawrangelist_next(renderer->draw_ranges, range);
-                    continue;
-                }
-                IDirect3DDevice9_SetStreamSource(
-                    renderer->device,
-                    0u,
-                    vbo,
-                    0u,
-                    (UINT)sizeof(struct TRSPK_VertexD3D9));
-                last_binding = range->group;
-                stream_switches++;
-            }
             if( range->config_idx != last_config )
             {
                 d3d9_bind_world_config(renderer, range->config_idx);
                 last_config = range->config_idx;
-                texture_switches++;
             }
-            {
-                uint32_t first_index = range->start;
-                uint32_t primitives_left = index_count / 3u;
-                uint32_t primitive_cap = renderer->caps.MaxPrimitiveCount;
-                if( primitive_cap == 0u )
-                    primitive_cap = primitives_left;
-                while( primitives_left > 0u )
-                {
-                    uint32_t primitive_count = primitives_left < primitive_cap
-                        ? primitives_left
-                        : primitive_cap;
-                    IDirect3DDevice9_DrawIndexedPrimitive(
-                        renderer->device,
-                        D3DPT_TRIANGLELIST,
-                        (INT)range->base_offset,
-                        (UINT)range->min_vertex,
-                        (UINT)(range->max_vertex - range->min_vertex + 1u),
-                        (UINT)first_index,
-                        (UINT)primitive_count);
-                    draw_calls++;
-                    first_index += primitive_count * 3u;
-                    primitives_left -= primitive_count;
-                }
-            }
+            (void)d3d9_draw_range(renderer, range, &last_binding);
         }
         range = trspk_drawrangelist_next(renderer->draw_ranges, range);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_TEXTURE_SWITCHES, texture_switches);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STREAM_SWITCHES, stream_switches);
+    d3d9_zone_origin_apply(renderer, 0, 0);
     d3d9_disable_texture_transform(renderer->device);
 }
 
-static void
-d3d9_end_3d(struct ToriRS_D3D9* renderer)
+/* The prepared ranges, all with the texture the caller bound. */
+void
+d3d9_draw_ranges_bound(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
-    uint32_t active_pages = 0u;
-    uint32_t page;
-    if( !renderer->has_3d )
-        goto done;
-    if( trspk_atlas_is_dirty(&renderer->atlas) && !d3d9_upload_atlas(renderer) )
-        goto done;
-    if( renderer->ibo_chain && renderer->ibo_chain->head )
-        d3d9_draw_retained(renderer, renderer->ibo_chain, false);
-    if( renderer->zbuffer )
-        d3d9_zbuffer_end_pass(renderer);
+    uint32_t last_binding = UINT32_MAX;
+    const struct TRSPK_DrawRange* range = trspk_drawrangelist_head(renderer->draw_ranges);
+    while( range )
+    {
+        if( range->end - range->start >= 3u )
+            (void)d3d9_draw_range(renderer, range, &last_binding);
+        range = trspk_drawrangelist_next(renderer->draw_ranges, range);
+    }
+    d3d9_zone_origin_apply(renderer, 0, 0);
+    d3d9_disable_texture_transform(renderer->device);
+}
 
-done:
-    for( page = 0u; page < renderer->static_page_count; page++ )
-        if( renderer->static_pages[page].valid )
-            active_pages++;
-    TORIRS_PERF_COUNT_SET(
-        TORIRS_PERF_CTR_D3D9_STATIC_BATCH_ACTIVE_PAGES, active_pages);
+void
+d3d9_draw_retained(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct TRSPK_IBOChain* chain,
+    bool blended_pass)
+{
+    if( !d3d9_retained_prepare(renderer, chain) )
+        return;
+    d3d9_set_world_states(renderer);
+    if( renderer->zbuffer )
+        d3d9_zbuffer_apply_pass_states(renderer, blended_pass);
+    d3d9_draw_ranges_configured(renderer);
+}
+
+/* END_3D's atlas upload. False: no pass, or the atlas could not go up. */
+bool
+d3d9_end_3d_begin(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    /* The prepared block describes a camera that is about to go out of scope;
+     * unpublishing it is what stops a later pass reading a stale one. */
+    if( renderer->scene )
+        ToriDraw_SceneClearProjectionCamera(renderer->scene);
+    if( !renderer->has_3d )
+        return false;
+    return !trspk_atlas_is_dirty(&renderer->atlas) || d3d9_upload_atlas(renderer);
+}
+
+/* The pass closed, drawn or not. The world pass resets its own queues. */
+void
+d3d9_end_3d_close(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
     renderer->has_3d = false;
     renderer->in3d = false;
     if( renderer->ibo_chain )
         trspk_ibochain_reset(renderer->ibo_chain);
+    d3d9_set_full_viewport(renderer);
+}
+
+/*
+ * The world overlay (ToriRS_RenderCommand_End3D): translucent world-space
+ * triangles after the whole world, depth TESTED against it but not written,
+ * so a tint lies on the ground and anything in front of it -- a loc, a wall
+ * top, a roof -- covers it. A small negative bias (where the device has one)
+ * keeps the ground it lies on from z-fighting it; the App lifts it a little
+ * as well. The pass's own view and projection are still on the device.
+ */
+static void
+d3d9_draw_world_overlay(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ToriRS_RenderCommand_End3D const* end)
+{
+    IDirect3DDevice9* device = renderer->device;
+    bool const bias = (renderer->caps.RasterCaps & D3DPRASTERCAPS_DEPTHBIAS) != 0u;
+    bool const slope = (renderer->caps.RasterCaps & D3DPRASTERCAPS_SLOPESCALEDEPTHBIAS) != 0u;
+    float const depth_bias = -0.00002f;
+    float const slope_bias = -1.0f;
+    float const zero = 0.0f;
+    DWORD word;
+
+    int const fills = end->overlay_line_first;
+    int const lines = end->overlay_vertex_count - end->overlay_line_first;
+
+    assert(end->overlay);
+    assert(end->overlay_vertex_count % 3 == 0);
+    assert(end->overlay_line_first % 3 == 0);
+    IDirect3DDevice9_SetVertexShader(device, NULL);
+    IDirect3DDevice9_SetPixelShader(device, NULL);
+    IDirect3DDevice9_SetFVF(device, D3DFVF_XYZ | D3DFVF_DIFFUSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_FOGENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ZENABLE, D3DZB_TRUE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ZWRITEENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_SCISSORTESTENABLE, FALSE);
+    d3d9_blend_ui(renderer);
+    d3d9_set_no_texture(device);
+    if( bias )
+    {
+        memcpy(&word, &depth_bias, sizeof(word));
+        IDirect3DDevice9_SetRenderState(device, D3DRS_DEPTHBIAS, word);
+    }
+    if( slope )
+    {
+        memcpy(&word, &slope_bias, sizeof(word));
+        IDirect3DDevice9_SetRenderState(device, D3DRS_SLOPESCALEDEPTHBIAS, word);
+    }
+    if( fills > 0 )
+        IDirect3DDevice9_DrawPrimitiveUP(
+            device, D3DPT_TRIANGLELIST, (UINT)(fills / 3), end->overlay, (UINT)sizeof(end->overlay[0]));
+    if( lines > 0 )
+    {
+        /* The covered part first, at a fifth of its alpha (the texture
+         * factor scales it), then the visible part over it. */
+        IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_GREATER);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_TEXTUREFACTOR, 0x38FFFFFFu);
+        IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+        IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
+        IDirect3DDevice9_DrawPrimitiveUP(device,
+            D3DPT_TRIANGLELIST,
+            (UINT)(lines / 3),
+            end->overlay + fills,
+            (UINT)sizeof(end->overlay[0]));
+        d3d9_set_no_texture(device);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+        IDirect3DDevice9_DrawPrimitiveUP(device,
+            D3DPT_TRIANGLELIST,
+            (UINT)(lines / 3),
+            end->overlay + fills,
+            (UINT)sizeof(end->overlay[0]));
+    }
+    memcpy(&word, &zero, sizeof(word));
+    if( bias )
+        IDirect3DDevice9_SetRenderState(device, D3DRS_DEPTHBIAS, word);
+    if( slope )
+        IDirect3DDevice9_SetRenderState(device, D3DRS_SLOPESCALEDEPTHBIAS, word);
+}
+
+static void
+d3d9_end_3d(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ToriRS_RenderCommand_End3D const* end)
+{
+    if( d3d9_end_3d_begin(renderer) )
+    {
+        if( renderer->zbuffer )
+            d3d9_zbuffer_flush_opaque(renderer);
+        if( renderer->ibo_chain && renderer->ibo_chain->head )
+            d3d9_draw_retained(renderer, renderer->ibo_chain, false);
+        if( renderer->zbuffer )
+            d3d9_zbuffer_end_pass(renderer);
+        /* Only a depth pass has a depth buffer to test against. */
+        if( renderer->zbuffer && end && end->overlay_vertex_count > 0 )
+            d3d9_draw_world_overlay(renderer, end);
+    }
+    d3d9_end_3d_close(renderer);
     if( renderer->zbuffer )
         d3d9_zbuffer_reset_pass(renderer);
+}
+
+/* ---- interface layer --------------------------------------------------- */
+
+/*
+ * Whether this device can hold the interface layer at all, asked once after
+ * CreateDevice. The layer needs separate alpha blending (to accumulate
+ * coverage) and a layout-sized A8R8G8B8 render-target texture, which is not a
+ * power of two. A device that says no draws the interface directly, point
+ * sampled, and says so in the log.
+ */
+static void
+d3d9_ui_layer_probe(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    D3DDISPLAYMODE mode;
+    DWORD const texture_caps = renderer->caps.TextureCaps;
+    char const* missing = NULL;
+
+    assert(renderer->d3d);
+    renderer->ui_layer_supported = false;
+    if( !(renderer->caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND) )
+        missing = "separate alpha blending";
+    else if( (texture_caps & D3DPTEXTURECAPS_POW2) &&
+             !(texture_caps & D3DPTEXTURECAPS_NONPOW2CONDITIONAL) )
+        missing = "non-power-of-two textures";
+    else if( FAILED(IDirect3D9_GetAdapterDisplayMode(renderer->d3d, D3DADAPTER_DEFAULT, &mode)) ||
+             FAILED(IDirect3D9_CheckDeviceFormat(
+                 renderer->d3d,
+                 D3DADAPTER_DEFAULT,
+                 D3DDEVTYPE_HAL,
+                 mode.Format,
+                 D3DUSAGE_RENDERTARGET,
+                 D3DRTYPE_TEXTURE,
+                 D3DFMT_A8R8G8B8)) )
+        missing = "A8R8G8B8 render-target textures";
+    if( missing )
+    {
+        TORIRS_LOG(
+            "D3D9: no %s; a Linear/Bicubic interface filter draws point sampled\n", missing);
+        return;
+    }
+    renderer->ui_layer_supported = true;
+}
+
+/* A layer only where it changes the picture: an interface filter that is not
+ * Nearest, on an interface drawn at a size other than its own. */
+static bool
+d3d9_ui_layer_wanted(struct ToriPlatformWin32_Renderer_D3D9 const* renderer)
+{
+    return renderer->interface_scale_mode != 0 && renderer->ui_layer_supported &&
+        renderer->lb_w > 0 && renderer->lb_h > 0 &&
+        (DWORD)renderer->width <= renderer->caps.MaxTextureWidth &&
+        (DWORD)renderer->height <= renderer->caps.MaxTextureHeight &&
+        (renderer->lb_w != renderer->width || renderer->lb_h != renderer->height);
+}
+
+static void
+d3d9_ui_layer_release(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    assert(!renderer->ui_layer_open);
+    if( renderer->ui_layer_surface )
+    {
+        IDirect3DSurface9_Release(renderer->ui_layer_surface);
+        renderer->ui_layer_surface = NULL;
+    }
+    if( renderer->ui_layer_texture )
+    {
+        IDirect3DTexture9_Release(renderer->ui_layer_texture);
+        renderer->ui_layer_texture = NULL;
+    }
+    renderer->ui_layer_w = 0;
+    renderer->ui_layer_h = 0;
+}
+
+/* The layout-sized target. False only when the device is being lost, which
+ * schedules the Reset; the segment then draws directly this frame. */
+static bool
+d3d9_ui_layer_ensure(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    int const w = renderer->width;
+    int const h = renderer->height;
+    HRESULT hr;
+
+    if( renderer->ui_layer_texture && renderer->ui_layer_w == w && renderer->ui_layer_h == h )
+        return true;
+    d3d9_ui_layer_release(renderer);
+    hr = IDirect3DDevice9_CreateTexture(
+        renderer->device,
+        (UINT)w,
+        (UINT)h,
+        1u,
+        D3DUSAGE_RENDERTARGET,
+        D3DFMT_A8R8G8B8,
+        D3DPOOL_DEFAULT,
+        &renderer->ui_layer_texture,
+        NULL);
+    if( FAILED(hr) && d3d9_offscreen_device_lost(renderer) )
+    {
+        renderer->ui_layer_texture = NULL;
+        return false;
+    }
+    assert(SUCCEEDED(hr));
+    assert(renderer->ui_layer_texture);
+    hr = IDirect3DTexture9_GetSurfaceLevel(
+        renderer->ui_layer_texture, 0u, &renderer->ui_layer_surface);
+    assert(SUCCEEDED(hr));
+    assert(renderer->ui_layer_surface);
+    (void)hr;
+    renderer->ui_layer_w = w;
+    renderer->ui_layer_h = h;
+    return true;
+}
+
+/*
+ * Redirect the 2D segment into the layer: layout-sized, 1:1, transparent.
+ *
+ * The 2D mapping (d3d9_ui_x/y, d3d9_ui_scissor_rect, d3d9_set_full_viewport)
+ * reads lb_* and target_*, so pointing those at the layer is the whole
+ * redirect; every draw in the segment, model widgets included, lands at layout
+ * resolution. The depth surface is unbound for the segment: D3D9 refuses a
+ * depth surface smaller than the target, the layer can be larger than the
+ * output, and nothing in a 2D segment depth tests.
+ */
+static void
+d3d9_ui_layer_begin(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    IDirect3DDevice9* device = renderer->device;
+    IDirect3DSurface9* target = NULL;
+    IDirect3DSurface9* depth = NULL;
+    HRESULT hr;
+
+    assert(!renderer->ui_layer_open);
+    if( !d3d9_ui_layer_ensure(renderer) )
+        return;
+    hr = IDirect3DDevice9_GetRenderTarget(device, 0u, &target);
+    assert(SUCCEEDED(hr));
+    assert(target);
+    /* NOTFOUND is the painter lane, which has no depth surface. */
+    hr = IDirect3DDevice9_GetDepthStencilSurface(device, &depth);
+    assert(SUCCEEDED(hr) || hr == D3DERR_NOTFOUND);
+    if( FAILED(hr) )
+        depth = NULL;
+    hr = IDirect3DDevice9_SetRenderTarget(device, 0u, renderer->ui_layer_surface);
+    if( FAILED(hr) && d3d9_offscreen_device_lost(renderer) )
+    {
+        IDirect3DSurface9_Release(target);
+        if( depth )
+            IDirect3DSurface9_Release(depth);
+        return;
+    }
+    assert(SUCCEEDED(hr));
+    if( depth )
+        IDirect3DDevice9_SetDepthStencilSurface(device, NULL);
+
+    renderer->ui_layer_saved_target = target;
+    renderer->ui_layer_saved_depth = depth;
+    renderer->ui_layer_saved_lb_x = renderer->lb_x;
+    renderer->ui_layer_saved_lb_y = renderer->lb_y;
+    renderer->ui_layer_saved_lb_w = renderer->lb_w;
+    renderer->ui_layer_saved_lb_h = renderer->lb_h;
+    renderer->ui_layer_saved_target_w = renderer->target_w;
+    renderer->ui_layer_saved_target_h = renderer->target_h;
+    renderer->lb_x = 0;
+    renderer->lb_y = 0;
+    renderer->lb_w = renderer->width;
+    renderer->lb_h = renderer->height;
+    renderer->target_w = renderer->width;
+    renderer->target_h = renderer->height;
+    renderer->ui_layer_open = true;
+
+    /* SetRenderTarget already reset the viewport to the layer; the scissor
+     * test must be off or Clear is clipped to a stale rect. */
     d3d9_set_full_viewport(renderer);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_SCISSORTESTENABLE, FALSE);
+    IDirect3DDevice9_Clear(device, 0, NULL, D3DCLEAR_TARGET, D3DCOLOR_ARGB(0, 0, 0, 0), 1.0f, 0u);
+}
+
+/*
+ * Filter the finished segment onto the output rect it would have drawn to.
+ *
+ * One quad over the output rect, (ONE, INVSRCALPHA) because the layer holds
+ * premultiplied colour. Its corners sit half a pixel up-left of the rect's
+ * edges: D3D9 puts pixel centres on integer coordinates, so pixel lb_x + i
+ * then samples u = (i + 0.5) / lb_w, exactly the GL composite's v_uv.
+ */
+static void
+d3d9_ui_layer_composite(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    IDirect3DDevice9* device = renderer->device;
+    struct D3D9OverlayVertex quad[4];
+    D3DTEXTUREFILTERTYPE filter = D3DTEXF_POINT;
+    DWORD const linear_caps = D3DPTFILTERCAPS_MINFLINEAR | D3DPTFILTERCAPS_MAGFLINEAR;
+    bool restored;
+    float x0;
+    float y0;
+    float x1;
+    float y1;
+    HRESULT hr;
+
+    assert(renderer->ui_layer_open);
+    assert(renderer->ui_layer_saved_target);
+    renderer->ui_layer_open = false;
+    hr = IDirect3DDevice9_SetRenderTarget(device, 0u, renderer->ui_layer_saved_target);
+    restored = SUCCEEDED(hr);
+    /* Only a device being lost may refuse the restore; that schedules the
+     * Reset, and the composite is skipped for this frame. */
+    if( !restored && !d3d9_offscreen_device_lost(renderer) )
+        assert(restored);
+    IDirect3DSurface9_Release(renderer->ui_layer_saved_target);
+    renderer->ui_layer_saved_target = NULL;
+    if( renderer->ui_layer_saved_depth )
+    {
+        IDirect3DDevice9_SetDepthStencilSurface(device, renderer->ui_layer_saved_depth);
+        IDirect3DSurface9_Release(renderer->ui_layer_saved_depth);
+        renderer->ui_layer_saved_depth = NULL;
+    }
+    renderer->lb_x = renderer->ui_layer_saved_lb_x;
+    renderer->lb_y = renderer->ui_layer_saved_lb_y;
+    renderer->lb_w = renderer->ui_layer_saved_lb_w;
+    renderer->lb_h = renderer->ui_layer_saved_lb_h;
+    renderer->target_w = renderer->ui_layer_saved_target_w;
+    renderer->target_h = renderer->ui_layer_saved_target_h;
+    d3d9_set_full_viewport(renderer);
+    if( !restored )
+    {
+        d3d9_ui_set_states(renderer);
+        return;
+    }
+
+    /* Bicubic composites linear here. A Catmull-Rom composite needs a pixel
+     * shader, and both Windows lanes are fixed-function only
+     * (lane-check-fixed-function-win32); GL3 and GLES2 do the real bicubic. */
+    if( (renderer->caps.TextureFilterCaps & linear_caps) == linear_caps )
+        filter = D3DTEXF_LINEAR;
+
+    x0 = (float)renderer->lb_x - 0.5f;
+    y0 = (float)renderer->lb_y - 0.5f;
+    x1 = (float)(renderer->lb_x + renderer->lb_w) - 0.5f;
+    y1 = (float)(renderer->lb_y + renderer->lb_h) - 0.5f;
+    quad[0] = (struct D3D9OverlayVertex){ x0, y0, 0.0f, 1.0f, 0xffffffffu, 0.0f, 0.0f };
+    quad[1] = (struct D3D9OverlayVertex){ x1, y0, 0.0f, 1.0f, 0xffffffffu, 1.0f, 0.0f };
+    quad[2] = (struct D3D9OverlayVertex){ x0, y1, 0.0f, 1.0f, 0xffffffffu, 0.0f, 1.0f };
+    quad[3] = (struct D3D9OverlayVertex){ x1, y1, 0.0f, 1.0f, 0xffffffffu, 1.0f, 1.0f };
+
+    /* The UI baseline (overlay FVF, no Z, no scissor, stage 1 off, clamp, no
+     * texture transform), then what differs for the composite. */
+    d3d9_ui_set_states(renderer);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_SEPARATEALPHABLENDENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_ONE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    IDirect3DDevice9_SetTexture(device, 0u, (IDirect3DBaseTexture9*)renderer->ui_layer_texture);
+    IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+    IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    IDirect3DDevice9_SetTextureStageState(device, 0u, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_MINFILTER, filter);
+    IDirect3DDevice9_SetSamplerState(device, 0u, D3DSAMP_MAGFILTER, filter);
+    IDirect3DDevice9_DrawPrimitiveUP(
+        device, D3DPT_TRIANGLESTRIP, 2u, quad, (UINT)sizeof(quad[0]));
+    /* The device must not keep a reference to the DEFAULT-pool layer: Reset
+     * refuses while one is bound. d3d9_ui_set_states puts the 2D blend back. */
+    IDirect3DDevice9_SetTexture(device, 0u, NULL);
+    d3d9_ui_set_states(renderer);
 }
 
 static void
 d3d9_begin_2d(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand* command)
 {
     (void)command;
@@ -5446,12 +6391,15 @@ d3d9_begin_2d(
     d3d9_ui_set_states(renderer);
     d3d9_ui_flush(renderer);
     d3d9_ui_batch_reset(renderer);
+    if( d3d9_ui_layer_wanted(renderer) )
+        d3d9_ui_layer_begin(renderer);
+    renderer->ui_sprite_sheet_restarted = false;
     renderer->in2d = true;
 }
 
 static void
 d3d9_end_2d(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand* command)
 {
     (void)command;
@@ -5459,142 +6407,368 @@ d3d9_end_2d(
         return;
     d3d9_ui_flush(renderer);
     IDirect3DDevice9_SetRenderState(renderer->device, D3DRS_SCISSORTESTENABLE, FALSE);
+    if( renderer->ui_layer_open )
+        d3d9_ui_layer_composite(renderer);
     renderer->in2d = false;
 }
 
-static void
-d3d9_batch_begin(
-    struct ToriRS_D3D9* renderer,
-    const struct ToriRS_RenderCommand_Batch* command)
-{
-    struct D3D9StaticBatch* batch;
-    uint32_t i;
-    int slot;
-    assert(command);
-    if( command->batch_id < 0 )
-        return;
-    assert(renderer);
-    slot = d3d9_static_batch_slot(renderer, command->batch_id, true);
-    if( slot < 0 )
-        return;
-    batch = &renderer->static_batches[slot];
-    d3d9_zbuffer_batch_dropped(renderer, batch->cpu);
-    for( i = 0u; i < batch->page_id_capacity; i++ )
-    {
-        uint32_t page_id = batch->page_ids[i];
-        if( page_id != UINT32_MAX && page_id < renderer->static_page_count )
-            renderer->static_pages[page_id].valid = false;
-    }
-    trspk_batch16_begin(batch->cpu);
-    batch->active = false;
-    batch->building = true;
-    d3d9_rebuild_batch_pose_table(renderer);
-    renderer->current_batch_slot = slot;
-}
+/* ---- the static world: zones (core/trspk_zone.h) ----------------------------------
+ *
+ * Every D3D9 renderer's static world is zones: the scene sends ZONE_BEGIN ..
+ * WORLD_PRESENT (render/torirs_render.h). The bake, the upload into the
+ * zone's buffer, the hold and the present are the shared module's; this lane bakes
+ * a record into the zone's scratch (d3d9_bake_zone_record), sends the scratch
+ * into the zone's own buffer (d3d9_bake_zone_upload), places a draw in it
+ * (d3d9_zone_place) and adds the zone's origin (d3d9_draw_range). */
 
+/* WORLD_CLEAR: view 0's static pool was cleared -- its retained models go
+ * (the pose table, the announced tracks, the static group's pages:
+ * trspk_modelarena_release, the next region is made of them); with
+ * scene_reset every zone too. Otherwise the scene drops zones one by one
+ * (ZONE_DROP) and the next window keeps what it has (ZONE_KEEP): the drawn
+ * zones' records are unbound from the elements cleared. */
 static void
-d3d9_batch_add(
-    struct ToriRS_D3D9* renderer,
-    const struct ToriRS_RenderCommand_Batch* command,
-    bool animated)
+d3d9_world_clear(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_WorldClear* command)
 {
-    struct D3D9StaticBatch* batch;
-    struct TRSPK_Batch16Reservation reservation;
-    int anim_index;
-    int pose_id;
-    int face_count;
-    uint32_t vertex_count;
-    assert(command);
-    if( command->element_id < 0 || command->model.kind == TORIDRAWMK_NONE )
-        return;
-    if( renderer->current_batch_slot < 0 ||
-        (uint32_t)renderer->current_batch_slot >= renderer->static_batch_count )
-        return;
-    batch = &renderer->static_batches[renderer->current_batch_slot];
-    if( !batch->building || batch->batch_id != command->batch_id )
-        return;
-    face_count = trspk_toridraw_face_count(command->model);
-    if( face_count <= 0 || (uint32_t)face_count > UINT32_MAX / 3u )
-        return;
-    vertex_count = (uint32_t)face_count * 3u;
-    anim_index = animated
-        ? d3d9_clampi(command->anim_index, 0, TRSPK_POSE_TRACK_COUNT - 1)
-        : 0;
-    pose_id = command->pose_id >= 0 ? command->pose_id : 0;
-    if( !trspk_batch16_reserve_pose(
-            batch->cpu,
-            command->element_id,
-            anim_index,
-            pose_id,
-            vertex_count,
-            &reservation) )
-        return;
-    if( d3d9_bake_pose_vertices(
-            renderer,
-            reservation.vbo,
-            reservation.triangles,
-            reservation.vertex_base,
-            command->model,
-            &command->world_position) )
-        d3d9_zbuffer_batch_pose_baked(
-            renderer, command->element_id, anim_index, pose_id, command->model);
-}
-
-static void
-d3d9_batch_end(
-    struct ToriRS_D3D9* renderer,
-    const struct ToriRS_RenderCommand_Batch* command)
-{
-    struct D3D9StaticBatch* batch;
-    int slot;
     assert(renderer);
     assert(command);
-    slot = renderer->current_batch_slot;
-    if( slot < 0 || (uint32_t)slot >= renderer->static_batch_count )
-        return;
-    batch = &renderer->static_batches[slot];
-    if( !batch->building || batch->batch_id != command->batch_id )
-        return;
-    trspk_batch16_end(batch->cpu);
-    batch->building = false;
-    (void)d3d9_static_batch_commit(renderer, (uint32_t)slot);
-    renderer->current_batch_slot = -1;
-}
-
-static void
-d3d9_batch_clear(
-    struct ToriRS_D3D9* renderer,
-    int batch_id,
-    bool clear_all)
-{
-    uint32_t i;
-    assert(renderer);
     if( renderer->device )
         IDirect3DDevice9_SetStreamSource(renderer->device, 0u, NULL, 0u, 0u);
-    for( i = 0u; i < renderer->static_batch_count; i++ )
-    {
-        struct D3D9StaticBatch* batch = &renderer->static_batches[i];
-        uint32_t page;
-        if( !clear_all && batch->batch_id != batch_id )
-            continue;
-        d3d9_zbuffer_batch_dropped(renderer, batch->cpu);
-        for( page = 0u; page < batch->page_id_capacity; page++ )
-        {
-            uint32_t page_id = batch->page_ids[page];
-            if( page_id != UINT32_MAX && page_id < renderer->static_page_count )
-                renderer->static_pages[page_id].valid = false;
-        }
-        trspk_batch16_clear(batch->cpu);
-        batch->active = false;
-        batch->building = false;
-    }
-    d3d9_rebuild_batch_pose_table(renderer);
-    renderer->current_batch_slot = -1;
+    trspk_zone_world_clear(&renderer->bake, command->scene_reset);
+    trspk_pose_table_clear(&renderer->poses);
+    trspk_anim_track_forget_all(&renderer->anim_tracks);
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+        trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
+}
+
+/* ---- the bake's back end (core/trspk_bake.h) ------------------------ */
+
+static uint64_t
+d3d9_bake_now_us(void* ctx)
+{
+    (void)ctx;
+    return PlatformWindow_TicksUs();
 }
 
 static void
+d3d9_bake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
+{
+    (void)ctx;
+    TORI_TELEM_LINE(BAKE_PROFILE, "d3d9_world: %s %s\n", kind, json);
+}
+
+/*
+ * The zones' buffers (core/trspk_zone.h): one DEFAULT-pool vertex
+ * buffer a zone, written once, by one Lock of a buffer no frame in flight
+ * reads (the module's rule: a dropped zone's buffer is reused only
+ * TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps after its last draw). Named to the
+ * module by its slot + 1. None while the device is lost or owes a Reset: a
+ * DEFAULT-pool buffer alive then would make the Reset fail; the module keeps
+ * the zone queued and asks again on a later frame.
+ */
+static uint32_t
+d3d9_bake_buffer_create(
+    void* ctx,
+    uint32_t vertices,
+    bool zone)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    struct D3D9ZoneBuffer* zone_buffer;
+    uint32_t name;
+    HRESULT hr;
+    /* This lane's only pooled buffers are zones' (no static-group pages: it
+     * keeps its own buffer). */
+    assert(zone);
+    (void)zone;
+    assert(vertices > 0u);
+    if( !renderer->device || renderer->reset_pending )
+        return 0u;
+    name = trspk_slots_take(&renderer->zone_buffers);
+    zone_buffer = (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
+    hr = IDirect3DDevice9_CreateVertexBuffer(
+        renderer->device,
+        (UINT)((uint64_t)vertices * sizeof(struct TRSPK_VertexD3D9)),
+        D3DUSAGE_WRITEONLY,
+        0u,
+        D3DPOOL_DEFAULT,
+        &zone_buffer->vbo,
+        NULL);
+    if( FAILED(hr) )
+    {
+        d3d9_log_hr("CreateVertexBuffer(zone)", hr);
+        trspk_slots_put(&renderer->zone_buffers, name);
+        return 0u;
+    }
+    zone_buffer->vertices = vertices;
+    return name;
+}
+
+static void
+d3d9_bake_buffer_delete(
+    void* ctx,
+    uint32_t buffer)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    struct D3D9ZoneBuffer* zone_buffer = d3d9_zone_buffer(renderer, buffer);
+    /* Its buffer may have gone already, before a Reset that has not
+     * succeeded yet (d3d9_release_default_pool). */
+    if( zone_buffer->vbo )
+        IDirect3DVertexBuffer9_Release(zone_buffer->vbo);
+    trspk_triangles_free(&zone_buffer->triangles);
+    trspk_slots_put(&renderer->zone_buffers, buffer);
+}
+
+/* One record of a zone into the scratch, at its zone-local position, and
+ * classified for the depth path (a no-op for the painter). */
+static void
+d3d9_bake_zone_record(
+    void* ctx,
+    uint32_t part,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
+    (void)part;
+    if( d3d9_bake_pose_vertices(renderer, vbo, triangles, vertex_base, baking->model, &baking->position) )
+        d3d9_zbuffer_zone_pose_baked(renderer, record, baking->model);
+}
+
+/* The scratch's [first, end) into the zone's buffer, one copy a scratch page;
+ * and with the last piece each triangle's draw config beside it, for the draw
+ * ranges (a zone keeps no vertices on the CPU). False without a device
+ * to send to: the zone is baked again on a later frame. */
+static bool
+d3d9_bake_zone_upload(
+    void* ctx,
+    uint32_t buffer,
+    const struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t end)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    struct D3D9ZoneBuffer* zone_buffer = d3d9_zone_buffer(renderer, buffer);
+    struct TRSPK_Triangles const* scratch_triangles = &renderer->bake.zones->scratch_triangles;
+    uint32_t const triangle_count = end / 3u;
+    size_t const stride = sizeof(struct TRSPK_VertexD3D9);
+    uint8_t* locked = NULL;
+    assert(vbo);
+    assert(first < end);
+    assert(end <= zone_buffer->vertices);
+    assert(end <= vbo->vertex_count);
+    if( !renderer->device || renderer->reset_pending || !zone_buffer->vbo )
+        return false;
+    if( FAILED(IDirect3DVertexBuffer9_Lock(
+            zone_buffer->vbo, (UINT)((uint64_t)first * stride), (UINT)((uint64_t)(end - first) * stride),
+            (void**)&locked, 0u)) )
+        return false;
+    for( uint32_t at = first; at < end; )
+    {
+        uint32_t const run = trspk_vbo_run(vbo, at, end);
+        memcpy(locked + (size_t)(at - first) * stride, trspk_vbo_span(vbo, at, run), (size_t)run * stride);
+        at += run;
+    }
+    IDirect3DVertexBuffer9_Unlock(zone_buffer->vbo);
+    if( end < vbo->vertex_count )
+        return true;
+    trspk_triangles_ensure(&zone_buffer->triangles, triangle_count);
+    for( uint32_t first = 0u; first < triangle_count; )
+    {
+        uint32_t run = trspk_triangles_run(scratch_triangles, first, triangle_count);
+        uint32_t const own = trspk_triangles_run(&zone_buffer->triangles, first, triangle_count);
+        if( own < run )
+            run = own;
+        memcpy(trspk_triangles_span(&zone_buffer->triangles, first, run),
+            trspk_triangles_span(scratch_triangles, first, run),
+            (size_t)run * sizeof(int));
+        first += run;
+    }
+    zone_buffer->used = end;
+    return true;
+}
+
+/* The retained group's poses go; the tracks stay (core/trspk_zone.h THE
+ * ANCHOR). */
+static void
+d3d9_bake_poses_moved(void* ctx)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    trspk_pose_table_clear(&renderer->poses);
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
+        trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
+}
+
+static void
+d3d9_bake_zone_dropped(
+    void* ctx,
+    uint32_t zone)
+{
+    d3d9_zbuffer_zone_dropped((struct ToriPlatformWin32_Renderer_D3D9*)ctx, zone);
+}
+
+/* TORIRS_REBUILD_TIMING: one line a window presented ("present": its zones,
+ * those up, those sent for it, the uploads and bytes of those, frames from
+ * the first ZONE_BEGIN) and one when it is whole ("whole": the uploads after
+ * the present, frames from it). */
+static void
+d3d9_bake_zone_window(
+    void* ctx,
+    char const* what,
+    const struct TRSPK_ZoneWindowStats* stats)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    char line[512];
+    if( !renderer->rebuild_log )
+        return;
+    trspk_zone_window_text(
+        line, sizeof(line), stats, trspk_zone_gpu_bytes(renderer->bake.zones, renderer->bake.caps.vertex_bytes));
+    TORI_TELEM_LINE(REBUILD_TIMING, "d3d9_zone: %s %s\n", what, line);
+}
+
+/* The static world is zones (core/trspk_zone.h): a buffer each, baked
+ * zone-local, the window presented the only swap. No GPU cap
+ * (caps.gpu_world_cap_bytes 0). */
+static void
+d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = renderer;
+    backend.now_us = d3d9_bake_now_us;
+    backend.report = d3d9_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
+    backend.buffer_create = d3d9_bake_buffer_create;
+    backend.buffer_delete = d3d9_bake_buffer_delete;
+    backend.zone_bake = d3d9_bake_zone_record;
+    backend.zone_upload = d3d9_bake_zone_upload;
+    backend.zone_dropped = d3d9_bake_zone_dropped;
+    backend.poses_moved = d3d9_bake_poses_moved;
+    backend.zone_window = d3d9_bake_zone_window;
+    memset(&caps, 0, sizeof(caps));
+    caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);
+    caps.layout = "FVF XYZ DIFFUSE TEX1";
+    caps.zone_format = TRSPK_VERTEX_FORMAT_D3D9;
+    trspk_slots_init(&renderer->zone_buffers, sizeof(struct D3D9ZoneBuffer));
+    trspk_bake_init(&renderer->bake, &backend, caps);
+}
+
+/*
+ * TORIRSRC_WORLD_HOLD (when is render/viewport_blank.h's), on the
+ * viewport the pass's BEGIN_3D set: KEEP StretchRects it out of the render
+ * target into world_hold (made, or remade at a new size, in the target's
+ * format); DRAW StretchRects it back, or clears the viewport black when
+ * nothing is kept; DROP lets the surface go. A multisampled target is neither kept nor drawn into.
+ */
+static void
+d3d9_world_hold(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    enum ToriRS_WorldHoldOp op)
+{
+    IDirect3DSurface9* target = NULL;
+    D3DSURFACE_DESC desc;
+    D3DVIEWPORT9 vp;
+    RECT rect;
+    RECT whole;
+    HRESULT hr;
+
+    assert(renderer);
+    if( !renderer->device )
+        return;
+    if( op == TORIRS_WORLD_HOLD_DROP )
+    {
+        d3d9_world_hold_release(renderer);
+        return;
+    }
+    vp = renderer->world_viewport;
+    if( vp.Width == 0u || vp.Height == 0u )
+        return;
+    if( FAILED(IDirect3DDevice9_GetRenderTarget(renderer->device, 0u, &target)) )
+        return;
+    hr = IDirect3DSurface9_GetDesc(target, &desc);
+    assert(SUCCEEDED(hr));
+    rect.left = (LONG)vp.X;
+    rect.top = (LONG)vp.Y;
+    rect.right = (LONG)(vp.X + vp.Width);
+    rect.bottom = (LONG)(vp.Y + vp.Height);
+    if( desc.MultiSampleType != D3DMULTISAMPLE_NONE )
+        renderer->world_hold_valid = false;
+    else if( op == TORIRS_WORLD_HOLD_KEEP )
+    {
+        if( renderer->world_hold &&
+            (renderer->world_hold_w != (int)vp.Width || renderer->world_hold_h != (int)vp.Height) )
+        {
+            IDirect3DSurface9_Release(renderer->world_hold);
+            renderer->world_hold = NULL;
+        }
+        if( !renderer->world_hold )
+        {
+            hr = IDirect3DDevice9_CreateRenderTarget(
+                renderer->device, vp.Width, vp.Height, desc.Format, D3DMULTISAMPLE_NONE, 0u, FALSE,
+                &renderer->world_hold, NULL);
+            if( FAILED(hr) )
+            {
+                /* Out of video memory or a device being lost: no picture
+                 * this time, the black viewport if it is needed. */
+                renderer->world_hold = NULL;
+                renderer->world_hold_valid = false;
+                IDirect3DSurface9_Release(target);
+                return;
+            }
+            renderer->world_hold_w = (int)vp.Width;
+            renderer->world_hold_h = (int)vp.Height;
+        }
+        whole.left = 0;
+        whole.top = 0;
+        whole.right = (LONG)vp.Width;
+        whole.bottom = (LONG)vp.Height;
+        hr = IDirect3DDevice9_StretchRect(
+            renderer->device, target, &rect, renderer->world_hold, &whole, D3DTEXF_NONE);
+        renderer->world_hold_valid = SUCCEEDED(hr);
+    }
+    if( op == TORIRS_WORLD_HOLD_DRAW )
+    {
+        if( renderer->world_hold_valid )
+        {
+            whole.left = 0;
+            whole.top = 0;
+            whole.right = renderer->world_hold_w;
+            whole.bottom = renderer->world_hold_h;
+            hr = IDirect3DDevice9_StretchRect(
+                renderer->device, renderer->world_hold, &whole, target, &rect,
+                renderer->world_hold_w == (int)vp.Width && renderer->world_hold_h == (int)vp.Height
+                    ? D3DTEXF_NONE
+                    : D3DTEXF_LINEAR);
+            if( SUCCEEDED(hr) )
+            {
+                IDirect3DSurface9_Release(target);
+                return;
+            }
+        }
+        {
+            D3DRECT clear;
+            clear.x1 = rect.left;
+            clear.y1 = rect.top;
+            clear.x2 = rect.right;
+            clear.y2 = rect.bottom;
+            IDirect3DDevice9_Clear(renderer->device, 1u, &clear, D3DCLEAR_TARGET, D3DCOLOR_XRGB(0, 0, 0), 1.0f, 0u);
+        }
+    }
+    IDirect3DSurface9_Release(target);
+}
+
+/* One command, as the painter and the depth pass take it. The OSRS
+ * renderers take their world commands themselves and the rest through this. */
+void
 d3d9_dispatch(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand* command)
 {
     assert(renderer);
@@ -5605,7 +6779,10 @@ d3d9_dispatch(
         d3d9_begin_3d(renderer, &command->u.begin_3d);
         break;
     case TORIRSRC_END_3D:
-        d3d9_end_3d(renderer);
+        d3d9_end_3d(renderer, &command->u.end_3d);
+        break;
+    case TORIRSRC_WORLD_HOLD:
+        d3d9_world_hold(renderer, command->u.world_hold.op);
         break;
     case TORIRSRC_BEGIN_2D:
         d3d9_begin_2d(renderer, command);
@@ -5638,26 +6815,19 @@ d3d9_dispatch(
             command->u.anim_load.element_id,
             command->u.anim_load.anim_index);
         break;
-    case TORIRSRC_BATCH3D_BEGIN:
-        d3d9_batch_begin(renderer, &command->u.batch);
-        break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        d3d9_batch_add(renderer, &command->u.batch, false);
+        trspk_zone_add_batch(&renderer->bake, &command->u.batch, trspk_toridraw_face_count(command->u.batch.model));
         break;
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-        d3d9_batch_add(renderer, &command->u.batch, true);
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_UNBIND:
+    case TORIRSRC_ZONE_KEEP:
+    case TORIRSRC_WORLD_PRESENT:
+        trspk_zone_command(&renderer->bake, command);
         break;
-    case TORIRSRC_BATCH3D_END:
-        d3d9_batch_end(renderer, &command->u.batch);
-        break;
-    case TORIRSRC_BATCH3D_CLEAR:
-        d3d9_batch_clear(
-            renderer, command->u.batch.batch_id, command->u.batch.clear_all);
-        if( command->u.batch.clear_all )
-        {
-            trspk_pose_table_clear(&renderer->poses);
-            d3d9_reset_group(&renderer->groups[TRSPK_VBO_GROUP_STATIC]);
-        }
+    case TORIRSRC_WORLD_CLEAR:
+        d3d9_world_clear(renderer, &command->u.world_clear);
         break;
     case TORIRSRC_DRAW_MODEL:
         d3d9_draw_model(renderer, &command->u.model);
@@ -5726,6 +6896,24 @@ d3d9_dispatch(
         }
         break;
     }
+    case TORIRSRC_POLYGON_BEGIN:
+        renderer->polygon = command->u.polygon_begin;
+        renderer->polygon_count = 0;
+        renderer->polygon_open = 1;
+        break;
+    case TORIRSRC_POLYGON_POINT:
+        /* Points past the cap are dropped rather than growing the run, as in
+         * every other backend: the emitter never sends more than the cap. */
+        if( renderer->polygon_open && renderer->polygon_count < TORIRS_POLYGON_MAX_POINTS )
+        {
+            renderer->polygon_x[renderer->polygon_count] = command->u.polygon_point.x;
+            renderer->polygon_y[renderer->polygon_count] = command->u.polygon_point.y;
+            renderer->polygon_count++;
+        }
+        break;
+    case TORIRSRC_POLYGON_END:
+        d3d9_ui_polygon_end(renderer);
+        break;
     case TORIRSRC_NONE:
         break;
     }
@@ -5733,7 +6921,7 @@ d3d9_dispatch(
 
 static void
 d3d9_draw_solid_rect(
-    struct ToriRS_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int x,
     int y,
     int width,
@@ -5767,37 +6955,42 @@ d3d9_draw_solid_rect(
         renderer->device, D3DPT_TRIANGLESTRIP, 2u, quad, (UINT)sizeof(quad[0]));
 }
 
-struct ToriRS_D3D9*
-ToriRS_D3D9_New(int width, int height)
+struct ToriPlatformWin32_Renderer_D3D9*
+ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
 {
-    struct ToriRS_D3D9* renderer;
-    static uint8_t white_tile[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
+    struct ToriPlatformWin32_Renderer_D3D9* renderer;
+    uint8_t* white_tile;
+    bool white_ok;
     uint32_t group;
     int texture;
     if( width <= 0 || height <= 0 )
         return NULL;
-    renderer = (struct ToriRS_D3D9*)calloc(1u, sizeof(*renderer));
+    renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ToriMem_Calloc(
+        ToriMem_Renderer(), 1u, sizeof(*renderer));
     assert(renderer);
     renderer->width = width;
     renderer->height = height;
+    renderer->interface_scale_mode = 2;
     renderer->tex_slot_next = 1u;
-    renderer->current_batch_slot = -1;
     for( texture = 0; texture < TORIDRAW_TEXTURE_ID_CAPACITY; texture++ )
         renderer->tex_slot_of_id[texture] = -1;
     for( texture = 0; texture < D3D9_UI_FONT_CAP; texture++ )
         renderer->ui_fonts[texture].font_id = -1;
 
     trspk_pose_table_init(&renderer->poses);
-    trspk_pose_table_init(&renderer->batch_poses);
+    d3d9_bake_init(renderer);
+    {
+        /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
+    }
     renderer->ibo_chain = trspk_ibochain_create(TRSPK_INDEX_FORMAT_U16);
     renderer->draw_ranges = trspk_drawrangelist_create(D3D9_DRAWRANGE_CAP);
-    renderer->ui_batch.vertices = (struct D3D9OverlayVertex*)malloc(
-        D3D9_UI_BATCH_MAX_VERTS * sizeof(renderer->ui_batch.vertices[0]));
+    renderer->ui_batch.vertices = (struct D3D9OverlayVertex*)ToriMem_Alloc(
+        ToriMem_Renderer(), D3D9_UI_BATCH_MAX_VERTS * sizeof(renderer->ui_batch.vertices[0]));
     /* ::zbuffer stays NULL here, so a renderer that never reaches Init -- the
      * headless retained test API attaches a scene without one -- runs the
      * painter path, which needs no setup. */
     if( !renderer->ibo_chain || !renderer->draw_ranges ||
-        !renderer->ui_batch.vertices ||
         !trspk_atlas_init_grid(
             &renderer->atlas,
             D3D9_ATLAS_DIM,
@@ -5808,20 +7001,25 @@ ToriRS_D3D9_New(int width, int height)
         !trspk_atlas_init_binpack(
             &renderer->ui_sprite_atlas, D3D9_UI_ATLAS_DIM, D3D9_UI_ATLAS_DIM, 4u) )
     {
-        ToriRS_D3D9_Free(renderer);
+        ToriPlatformWin32_Renderer_D3D9_Free(renderer);
         return NULL;
     }
-    memset(white_tile, 0xff, sizeof(white_tile));
-    if( !trspk_atlas_grid_insert_at(
-            &renderer->atlas,
-            0u,
-            white_tile,
-            TRSPK_ATLAS_TILE * 4u,
-            TRSPK_ATLAS_TILE,
-            TRSPK_ATLAS_TILE,
-            NULL) )
+    /* Once per renderer start: made here, not a 64 KB static. */
+    white_tile = ToriMem_Alloc(ToriMem_Renderer(), TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    assert(white_tile);
+    memset(white_tile, 0xff, TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    white_ok = trspk_atlas_grid_insert_at(
+        &renderer->atlas,
+        0u,
+        white_tile,
+        TRSPK_ATLAS_TILE * 4u,
+        TRSPK_ATLAS_TILE,
+        TRSPK_ATLAS_TILE,
+        NULL);
+    ToriMem_Free(ToriMem_Renderer(), white_tile);
+    if( !white_ok )
     {
-        ToriRS_D3D9_Free(renderer);
+        ToriPlatformWin32_Renderer_D3D9_Free(renderer);
         return NULL;
     }
     renderer->tex_resident[0] = 1u;
@@ -5830,16 +7028,19 @@ ToriRS_D3D9_New(int width, int height)
     {
         struct D3D9ModelGroup* model_group = &renderer->groups[group];
         model_group->vbo_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_D3D9);
+        assert(model_group->vbo_cpu);
+        trspk_vbo_set_label(
+            model_group->vbo_cpu, group == TRSPK_VBO_GROUP_DYNAMIC ? "dynamic models" : "static models");
         if( !model_group->vbo_cpu )
         {
-            ToriRS_D3D9_Free(renderer);
+            ToriPlatformWin32_Renderer_D3D9_Free(renderer);
             return NULL;
         }
         model_group->arena = trspk_modelarena_create(
             model_group->vbo_cpu, &model_group->triangles, D3D9_VBO_PAGE, 64u);
         if( !model_group->arena )
         {
-            ToriRS_D3D9_Free(renderer);
+            ToriPlatformWin32_Renderer_D3D9_Free(renderer);
             return NULL;
         }
         model_group->reset_each_frame = group == TRSPK_VBO_GROUP_DYNAMIC;
@@ -5854,8 +7055,8 @@ _Static_assert(
     "retained test stats must cover every D3D9 model group");
 
 bool
-ToriRS_D3D9_AttachSceneHeadlessForTest(
-    struct ToriRS_D3D9* renderer,
+ToriPlatformWin32_Renderer_D3D9_AttachSceneHeadlessForTest(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct ToriDraw_Scene* scene)
 {
     assert(renderer);
@@ -5863,13 +7064,14 @@ ToriRS_D3D9_AttachSceneHeadlessForTest(
         return false;
     assert(scene);
     renderer->scene = scene;
+    renderer->kernel = ToriDraw_KernelGetGpu();
     return true;
 }
 
 bool
-ToriRS_D3D9_GetRetainedStats(
-    const struct ToriRS_D3D9* renderer,
-    struct ToriRS_D3D9RetainedStats* out_stats)
+ToriPlatformWin32_Renderer_D3D9_GetRetainedStats(
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ToriPlatformWin32_Renderer_D3D9_RetainedStats* out_stats)
 {
     uint32_t group_index;
     assert(renderer);
@@ -5878,7 +7080,7 @@ ToriRS_D3D9_GetRetainedStats(
     for( group_index = 0u; group_index < TRSPK_VBO_GROUP_COUNT; group_index++ )
     {
         const struct D3D9ModelGroup* group = &renderer->groups[group_index];
-        struct ToriRS_D3D9RetainedGroupStats* out =
+        struct ToriPlatformWin32_Renderer_D3D9_RetainedGroupStats* out =
             &out_stats->groups[group_index];
         uint32_t slot_index;
         if( group->arena )
@@ -5902,26 +7104,15 @@ ToriRS_D3D9_GetRetainedStats(
 }
 
 bool
-ToriRS_D3D9_GetPoseBase(
-    const struct ToriRS_D3D9* renderer,
+ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
+    const struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int element_id,
     int anim_index,
     int pose_id,
     uint32_t* out_vertex_base)
 {
-    uint32_t locator;
     assert(renderer);
     assert(out_vertex_base);
-    if( trspk_pose_table_get(
-            &renderer->batch_poses,
-            element_id,
-            anim_index,
-            pose_id,
-            &locator) )
-    {
-        *out_vertex_base = locator & D3D9_BATCH_POSE_BASE_MASK;
-        return true;
-    }
     return trspk_pose_table_get(
             &renderer->poses,
             element_id,
@@ -5931,14 +7122,140 @@ ToriRS_D3D9_GetPoseBase(
 }
 #endif
 
-void
-ToriRS_D3D9_Free(struct ToriRS_D3D9* renderer)
+static uint64_t
+d3d9_pose_table_bytes(const struct TRSPK_PoseTable* table)
 {
-    uint32_t batch;
+    uint64_t bytes = (uint64_t)table->element_cap * sizeof(struct TRSPK_PoseElement);
+    uint32_t element_index;
+    uint32_t track;
+    for( element_index = 0u; element_index < table->element_count; element_index++ )
+        for( track = 0u; track < TRSPK_POSE_TRACK_COUNT; track++ )
+            bytes += (uint64_t)table->elements[element_index]
+                         .tracks[track]
+                         .pose_cap *
+                sizeof(uint32_t);
+    return bytes;
+}
+
+static uint64_t
+d3d9_core_ibochain_bytes(const struct TRSPK_IBOChain* chain, uint32_t* out_nodes)
+{
+    uint64_t bytes = 0u;
+    uint32_t nodes = 0u;
+    const struct TRSPK_IBOChainNode* node;
+    assert(chain);
+    for( node = chain->head; node; node = node->next )
+    {
+        bytes += sizeof(*node) + (uint64_t)node->capacity * sizeof(uint16_t);
+        nodes++;
+    }
+    for( node = chain->free_head; node; node = node->next )
+    {
+        bytes += sizeof(*node) + (uint64_t)node->capacity * sizeof(uint16_t);
+        nodes++;
+    }
+    if( out_nodes )
+        *out_nodes = nodes;
+    return bytes;
+}
+
+/**
+ * One-shot shutdown attribution of every retained pool the renderer owns.
+ *
+ * MANAGED-pool resources are reported apart from the CPU pools because each
+ * one exists twice per process: the D3D9 runtime keeps a complete system
+ * memory mirror it restores the video copy from, so their bytes hit private
+ * working set even before the driver's own copy.
+ */
+static void
+d3d9_report_retained_memory(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    uint64_t group_vbo_cpu[TRSPK_VBO_GROUP_COUNT];
+    uint64_t group_tri_cpu[TRSPK_VBO_GROUP_COUNT];
+    uint64_t group_slots_cpu[TRSPK_VBO_GROUP_COUNT];
+    uint64_t group_vbo_gpu[TRSPK_VBO_GROUP_COUNT];
+    uint64_t chain_bytes = 0u;
+    uint32_t chain_nodes = 0u;
+    uint32_t group;
+    assert(renderer);
+    for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
+    {
+        const struct D3D9ModelGroup* g = &renderer->groups[group];
+        group_vbo_cpu[group] = g->vbo_cpu
+            ? (uint64_t)g->vbo_cpu->capacity * sizeof(struct TRSPK_VertexD3D9)
+            : 0u;
+        group_tri_cpu[group] = (uint64_t)g->triangles.cap * sizeof(int);
+        group_slots_cpu[group] = g->arena
+            ? (uint64_t)g->arena->slot_capacity * sizeof(struct TRSPK_ModelSlot)
+            : 0u;
+        group_vbo_gpu[group] =
+            (uint64_t)g->gpu_capacity * sizeof(struct TRSPK_VertexD3D9);
+    }
+    if( renderer->ibo_chain )
+        chain_bytes = d3d9_core_ibochain_bytes(renderer->ibo_chain, &chain_nodes);
+    TORIRS_LOG("d3d9_mem: === retained memory report ===\n"
+        "d3d9_mem: group_static_cpu      %10.2f MB (vbo) + %.2f MB (configs) + %.2f MB (slots)\n"
+        "d3d9_mem: group_static_default  %10.2f MB (DEFAULT pool, no mirror)\n"
+        "d3d9_mem: group_dynamic_cpu     %10.2f MB (vbo) + %.2f MB (configs)\n"
+        "d3d9_mem: group_dynamic_default %10.2f MB\n"
+        "d3d9_mem: ibo_default           %10.2f MB\n"
+        "d3d9_mem: ibo_chain_cpu         %10.2f MB (%u nodes)\n"
+        "d3d9_mem: draw_ranges_cpu       %10.2f MB\n"
+        "d3d9_mem: model_indices_cpu     %10.2f MB\n"
+        "d3d9_mem: atlas_cpu             %10.2f MB world + %.2f MB ui\n"
+        "d3d9_mem: pose_tables_cpu       %10.2f MB\n",
+        (double)group_vbo_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
+        (double)group_tri_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
+        (double)group_slots_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
+        (double)group_vbo_gpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
+        (double)group_vbo_cpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
+        (double)group_tri_cpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
+        (double)group_vbo_gpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
+        (double)renderer->gpu_ibo_capacity * sizeof(uint16_t) / 1048576.0,
+        (double)chain_bytes / 1048576.0,
+        chain_nodes,
+        renderer->draw_ranges
+            ? (double)renderer->draw_ranges->capacity *
+                sizeof(struct TRSPK_DrawRange) / 1048576.0
+            : 0.0,
+        (double)renderer->model_index_capacity * sizeof(uint16_t) / 1048576.0,
+        (double)renderer->atlas.stride * renderer->atlas.height / 1048576.0,
+        (double)renderer->ui_sprite_atlas.stride * renderer->ui_sprite_atlas.height /
+            1048576.0,
+        (double)d3d9_pose_table_bytes(&renderer->poses) / 1048576.0);
+    {
+        /* The static world's zones: their buffers (DEFAULT pool) and their
+         * triangles' draw configs, the only CPU side a zone keeps. */
+        uint64_t zone_gpu = 0u;
+        uint64_t zone_configs = 0u;
+        uint32_t zone_buffers = 0u;
+        for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
+        {
+            struct D3D9ZoneBuffer const* zone_buffer;
+            if( !trspk_slots_live(&renderer->zone_buffers, name) )
+                continue;
+            zone_buffer = (struct D3D9ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, name);
+            zone_buffers++;
+            zone_gpu += (uint64_t)zone_buffer->vertices * sizeof(struct TRSPK_VertexD3D9);
+            zone_configs += (uint64_t)zone_buffer->triangles.cap * sizeof(int);
+        }
+        TORIRS_LOG("d3d9_mem: zone_vbo_default      %10.2f MB (%u buffers; DEFAULT pool, no mirror)\n"
+                   "d3d9_mem: zone_configs_cpu      %10.2f MB\n",
+            (double)zone_gpu / 1048576.0,
+            zone_buffers,
+            (double)zone_configs / 1048576.0);
+    }
+    d3d9_zbuffer_report_memory(renderer);
+}
+
+void
+ToriPlatformWin32_Renderer_D3D9_Free(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
     uint32_t group;
     int texture;
     if( !renderer )
         return;
+    d3d9_report_retained_memory(renderer);
     if( renderer->scene_active )
         d3d9_end_frame_scene(renderer);
     d3d9_release_default_pool(renderer);
@@ -5958,8 +7275,6 @@ ToriRS_D3D9_Free(struct ToriRS_D3D9* renderer)
         if( renderer->groups[group].vbo_gpu )
             IDirect3DVertexBuffer9_Release(renderer->groups[group].vbo_gpu);
     }
-    if( renderer->static_batch_vbo )
-        IDirect3DVertexBuffer9_Release(renderer->static_batch_vbo);
     if( renderer->device )
         IDirect3DDevice9_Release(renderer->device);
     if( renderer->d3d )
@@ -5978,52 +7293,107 @@ ToriRS_D3D9_Free(struct ToriRS_D3D9* renderer)
     if( renderer->draw_ranges )
         trspk_drawrangelist_free(renderer->draw_ranges);
     trspk_pose_table_free(&renderer->poses);
-    trspk_pose_table_free(&renderer->batch_poses);
+    trspk_pose_pool_free(&renderer->pose_pool);
     d3d9_zbuffer_destroy(renderer);
-    for( batch = 0u; batch < renderer->static_batch_count; batch++ )
-    {
-        trspk_batch16_destroy(renderer->static_batches[batch].cpu);
-        free(renderer->static_batches[batch].page_ids);
-    }
+    d3d9_rev241_destroy(renderer);
+    trspk_bake_free(&renderer->bake);
+    /* The zones' buffers went with the DEFAULT pool above; their names and
+     * triangle configs now. */
+    d3d9_zone_buffers_forget(renderer);
+    trspk_slots_free(&renderer->zone_buffers);
+    trspk_anim_tracks_free(&renderer->anim_tracks);
     trspk_atlas_free(&renderer->atlas);
     trspk_atlas_free(&renderer->ui_sprite_atlas);
     for( texture = 0; texture < D3D9_UI_SPRITE_CAP; texture++ )
     {
-        free(renderer->ui_sprite_slots[texture].uvs);
-        free(renderer->ui_sprite_slots[texture].loaded);
+        ToriMem_Free(ToriMem_Renderer(), renderer->ui_sprite_slots[texture].uvs);
+        ToriMem_Free(ToriMem_Renderer(), renderer->ui_sprite_slots[texture].loaded);
+        ToriMem_Free(ToriMem_Renderer(), renderer->ui_sprite_slots[texture].tiles);
     }
-    free(renderer->ui_rotmasks);
-    free(renderer->ui_batch.vertices);
-    free(renderer->model_indices);
-    free(renderer->static_pages);
-    free(renderer->static_batches);
-    free(renderer);
+    ToriMem_Free(ToriMem_Renderer(), renderer->ui_rotmasks);
+    ToriMem_Free(ToriMem_Renderer(), renderer->ui_batch.vertices);
+    ToriMem_Free(ToriMem_Renderer(), renderer->model_indices);
+    ToriMem_Free(ToriMem_Renderer(), renderer);
 }
 
 bool
-ToriRS_D3D9_Init(
-    struct ToriRS_D3D9* renderer,
+ToriPlatformWin32_Renderer_D3D9_Init(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     void* native_window,
     struct ToriDraw_Scene* scene,
     bool z_buffer_enabled)
+{
+    assert(renderer);
+    if( renderer->device )
+        return false;
+    /* This is the one place the painter and the depth pass are chosen between.
+     * Creating the depth state selects d3d9_zbuffer_*; leaving it NULL selects
+     * d3d9_painter_*, which has nothing to allocate. */
+    d3d9_zbuffer_destroy(renderer);
+    if( z_buffer_enabled && !d3d9_zbuffer_create(renderer) )
+        return false;
+    return d3d9_init_device(
+        renderer, native_window, scene, z_buffer_enabled ? D3DFMT_D16 : D3DFMT_UNKNOWN);
+}
+
+/* The deepest depth format among `wanted` (best first) this adapter takes
+ * beside its display format; D3DFMT_D16, which every D3D9 device has, when
+ * none is. */
+D3DFORMAT
+d3d9_pick_depth_format(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const D3DFORMAT* wanted,
+    uint32_t wanted_count)
+{
+    D3DDISPLAYMODE mode;
+    IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
+    D3DFORMAT picked = D3DFMT_D16;
+    (void)renderer;
+    if( !d3d )
+        return picked;
+    if( SUCCEEDED(IDirect3D9_GetAdapterDisplayMode(d3d, D3DADAPTER_DEFAULT, &mode)) )
+    {
+        for( uint32_t i = 0u; i < wanted_count; i++ )
+        {
+            if( SUCCEEDED(IDirect3D9_CheckDeviceFormat(
+                    d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, mode.Format, D3DUSAGE_DEPTHSTENCIL,
+                    D3DRTYPE_SURFACE, wanted[i])) &&
+                SUCCEEDED(IDirect3D9_CheckDepthStencilMatch(
+                    d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, mode.Format, mode.Format,
+                    wanted[i])) )
+            {
+                picked = wanted[i];
+                break;
+            }
+        }
+    }
+    IDirect3D9_Release(d3d);
+    return picked;
+}
+
+/*
+ * The device on `native_window` and every resource the core draws with. A
+ * depth buffer of `depth_format`; D3DFMT_UNKNOWN means none (the painter).
+ * Each renderer's Init creates its world state first, then calls this.
+ */
+bool
+d3d9_init_device(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    void* native_window,
+    struct ToriDraw_Scene* scene,
+    D3DFORMAT depth_format)
 {
     DWORD behavior;
     HRESULT hr;
     int width;
     int height;
     assert(renderer);
-    if( renderer->device )
-        return false;
+    assert(!renderer->device);
     assert(native_window);
     assert(scene);
-    /* This is the one place the two world implementations are chosen between.
-     * Creating the depth state selects d3d9_zbuffer_*; leaving it NULL selects
-     * d3d9_painter_*, which has nothing to allocate. */
-    d3d9_zbuffer_destroy(renderer);
-    if( z_buffer_enabled && !d3d9_zbuffer_create(renderer) )
-        return false;
     renderer->hwnd = (HWND)native_window;
     renderer->scene = scene;
+    renderer->kernel = ToriDraw_KernelGetGpu();
     if( !d3d9_read_client_size(renderer, &width, &height) || width <= 0 || height <= 0 )
         return false;
     renderer->client_w = width;
@@ -6031,7 +7401,7 @@ ToriRS_D3D9_Init(
     renderer->d3d = Direct3DCreate9(D3D_SDK_VERSION);
     if( !renderer->d3d )
     {
-        fprintf(stderr, "D3D9: Direct3DCreate9 failed\n");
+        TORIRS_ERR("D3D9: Direct3DCreate9 failed\n");
         return false;
     }
     memset(&renderer->caps, 0, sizeof(renderer->caps));
@@ -6040,9 +7410,7 @@ ToriRS_D3D9_Init(
     if( renderer->caps.MaxTextureWidth < D3D9_ATLAS_DIM ||
         renderer->caps.MaxTextureHeight < D3D9_ATLAS_DIM )
     {
-        fprintf(
-            stderr,
-            "D3D9: adapter texture cap %lux%lu is below the required 2048x2048 atlas\n",
+        TORIRS_LOG("D3D9: adapter texture cap %lux%lu is below the required 2048x2048 atlas\n",
             (unsigned long)renderer->caps.MaxTextureWidth,
             (unsigned long)renderer->caps.MaxTextureHeight);
         return false;
@@ -6057,8 +7425,9 @@ ToriRS_D3D9_Init(
     renderer->present.SwapEffect = D3DSWAPEFFECT_DISCARD;
     renderer->present.hDeviceWindow = renderer->hwnd;
     renderer->present.Windowed = TRUE;
-    renderer->present.EnableAutoDepthStencil = z_buffer_enabled ? TRUE : FALSE;
-    renderer->present.AutoDepthStencilFormat = D3DFMT_D16;
+    renderer->present.EnableAutoDepthStencil = depth_format != D3DFMT_UNKNOWN ? TRUE : FALSE;
+    renderer->present.AutoDepthStencilFormat =
+        depth_format != D3DFMT_UNKNOWN ? depth_format : D3DFMT_D16;
     /* The client loop owns the 50 Hz deadline.  A second 60 Hz D3D wait
      * quantizes capped frames onto alternating refreshes (visible judder) and
      * makes --uncapped profiles advance game time while blocked in Present.
@@ -6098,29 +7467,19 @@ ToriRS_D3D9_Init(
         return false;
     }
     (void)IDirect3DDevice9_GetDeviceCaps(renderer->device, &renderer->caps);
+    d3d9_ui_layer_probe(renderer);
     d3d9_update_letterbox(renderer);
     d3d9_restore_after_reset(renderer);
     if( !d3d9_upload_atlas(renderer) )
         return false;
-    if( renderer->static_page_count > 0u )
-    {
-        bool recreated = false;
-        if( !d3d9_ensure_static_batch_vbo(
-                renderer, renderer->static_page_count, &recreated) )
-            return false;
-        if( recreated )
-            d3d9_mark_active_static_batches_dirty(renderer);
-        if( !d3d9_upload_dirty_static_batches(renderer) )
-            return false;
-    }
     return true;
 }
 
 void
-ToriRS_D3D9_SetViewport(struct ToriRS_D3D9* renderer, int width, int height)
+ToriPlatformWin32_Renderer_D3D9_SetViewport(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, int height)
 {
-    if( !renderer || width <= 0 || height <= 0 ||
-        (renderer->width == width && renderer->height == height) )
+    assert(renderer);
+    if( width <= 0 || height <= 0 || (renderer->width == width && renderer->height == height) )
         return;
     renderer->width = width;
     renderer->height = height;
@@ -6130,7 +7489,40 @@ ToriRS_D3D9_SetViewport(struct ToriRS_D3D9* renderer, int width, int height)
 }
 
 void
-ToriRS_D3D9_SetPick(struct ToriRS_D3D9* renderer, int mouse_x, int mouse_y)
+ToriPlatformWin32_Renderer_D3D9_SetInterfaceScaleMode(struct ToriPlatformWin32_Renderer_D3D9* renderer, int mode)
+{
+    assert(renderer);
+    if( mode < 0 )
+        mode = 0;
+    if( mode > 2 )
+        mode = 2;
+    /* Read at the next BEGIN_2D; no texture is refiltered. */
+    renderer->interface_scale_mode = mode;
+}
+
+void
+ToriPlatformWin32_Renderer_D3D9_SetClientScaling(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ClientScaleSettings const* settings)
+{
+    assert(renderer);
+    assert(settings);
+    renderer->client_scale = *settings;
+}
+
+bool
+ToriPlatformWin32_Renderer_D3D9_Ready(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    assert(renderer);
+    assert(!renderer->scene_active);
+    if( !d3d9_device_ready(renderer) )
+        return false;
+    trspk_bake_host_use(&renderer->bake);
+    return true;
+}
+
+void
+ToriPlatformWin32_Renderer_D3D9_SetPick(struct ToriPlatformWin32_Renderer_D3D9* renderer, int mouse_x, int mouse_y)
 {
     assert(renderer);
     renderer->pick_enabled = true;
@@ -6140,63 +7532,153 @@ ToriRS_D3D9_SetPick(struct ToriRS_D3D9* renderer, int mouse_x, int mouse_y)
 }
 
 struct ToriRS_PickHits const*
-ToriRS_D3D9_PickHits(struct ToriRS_D3D9 const* renderer)
+ToriPlatformWin32_Renderer_D3D9_PickHits(struct ToriPlatformWin32_Renderer_D3D9 const* renderer)
 {
     return renderer ? &renderer->pick_hits : NULL;
 }
 
 void
-ToriRS_D3D9_Execute(
-    struct ToriRS_D3D9* renderer,
+ToriPlatformWin32_Renderer_D3D9_Execute(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
     struct ToriRS_RenderCommand const* command)
 {
     d3d9_dispatch(renderer, command);
 }
 
-void
-ToriRS_D3D9_DrawBootBar(struct ToriRS_D3D9* renderer, int progress)
+/*
+ * The bar's caption, in the 2D pass the UI text path needs.
+ *
+ * The same two facts the software lane draws (App_BootBarCaption), through
+ * the same command struct the retained frame uses, so a boot sentence is one
+ * picture and not one per renderer. Baseline + centred: the reference draws it
+ * with centreString on the track's baseline, not into a widget box.
+ *
+ * The font id is a scene font id and d3d9_ui_ensure_font resolves it out of
+ * the scene -- no TORIRSRC_FONT_LOAD reaches this lane during a boot, because
+ * no frame is being walked to carry one.
+ */
+static void
+d3d9_draw_boot_caption(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int caption_font_id,
+    char const* caption)
 {
-    int bar_w;
-    int bar_h = 12;
-    int bar_x;
-    int bar_y;
-    int fill_w;
+    struct ToriRS_RenderCommand_Font font_command;
+
+    assert(renderer);
+    assert(caption);
+    assert(caption_font_id >= 0);
+
+    memset(&font_command, 0, sizeof(font_command));
+    font_command.font_id = caption_font_id;
+    font_command.x = BootBar_OriginX(renderer->width) + BOOT_BAR_W / 2;
+    font_command.y = BootBar_OriginY(renderer->height) + BOOT_BAR_TEXT_BASELINE;
+    font_command.color = 0xFFFFFF;
+    font_command.center = 1;
+    font_command.baseline = 1;
+    font_command.text = caption;
+    font_command.scissor_w = renderer->width;
+    font_command.scissor_h = renderer->height;
+
+    d3d9_begin_2d(renderer, NULL);
+    d3d9_ui_draw_font(renderer, &font_command);
+    d3d9_end_2d(renderer, NULL);
+}
+
+void
+ToriPlatformWin32_Renderer_D3D9_DrawBootBar(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int progress,
+    int caption_font_id,
+    char const* caption)
+{
     assert(renderer);
     if( !d3d9_begin_frame_scene(renderer) )
         return;
-    progress = d3d9_clampi(progress, 0, 100);
-    d3d9_set_full_viewport(renderer);
-    bar_w = renderer->width / 3;
-    bar_x = (renderer->width - bar_w) / 2;
-    bar_y = (renderer->height - bar_h) / 2;
-    fill_w = bar_w * progress / 100;
-    d3d9_draw_solid_rect(renderer, bar_x - 1, bar_y - 1, bar_w + 2, bar_h + 2, 0xff8b0000u);
-    if( fill_w > 0 )
-        d3d9_draw_solid_rect(renderer, bar_x, bar_y, fill_w, bar_h, 0xff8b0000u);
-    if( fill_w < bar_w )
+    /* progress < 0: clear only, no bar -- the post-login loading screen,
+     * which is a black screen and the sentence alone on every lane. */
+    if( progress >= 0 )
+    {
+        int bar_x;
+        int bar_y;
+        int fill_w;
+
+        progress = d3d9_clampi(progress, 0, 100);
+        d3d9_set_full_viewport(renderer);
+
+        /*
+         * The references' bar, not one of ours. @see engine/boot_bar.h -- the
+         * constants are shared with the software lane so the same boot does not
+         * draw two different pictures depending on which renderer came up.
+         *
+         * Three rects reach what BootBar_Draw reaches with four operations: a
+         * filled red track, a black inset one pixel in that leaves the red as a
+         * border and blacks the unfilled remainder, then the fill itself two
+         * pixels in. The black ring between border and fill is the deob's, and
+         * it is what makes the bar look recessed.
+         */
+        bar_x = renderer->width / 2 - BOOT_BAR_W / 2;
+        bar_y = renderer->height / 2 - BOOT_BAR_ABOVE_CENTRE;
+        fill_w = progress * BOOT_BAR_PX_PER_PERCENT;
         d3d9_draw_solid_rect(
-            renderer, bar_x + fill_w, bar_y, bar_w - fill_w, bar_h, 0xff000000u);
+            renderer, bar_x, bar_y, BOOT_BAR_W, BOOT_BAR_H, 0xff000000u | BOOT_BAR_COLOR);
+        d3d9_draw_solid_rect(
+            renderer, bar_x + 1, bar_y + 1, BOOT_BAR_W - 2, BOOT_BAR_H - 2, 0xff000000u);
+        if( fill_w > 0 )
+            d3d9_draw_solid_rect(renderer,
+                                 bar_x + BOOT_BAR_INSET,
+                                 bar_y + BOOT_BAR_INSET,
+                                 fill_w,
+                                 BOOT_BAR_FILL_H,
+                                 0xff000000u | BOOT_BAR_COLOR);
+    }
+    if( caption && caption[0] && caption_font_id >= 0 )
+        d3d9_draw_boot_caption(renderer, caption_font_id, caption);
     d3d9_end_frame_scene(renderer);
 }
 
 void
-ToriRS_D3D9_RenderFrame(struct ToriRS_D3D9* renderer, struct ToriRS_Frame* frame)
+ToriPlatformWin32_Renderer_D3D9_RenderFrame(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct ToriRS_Frame* frame)
 {
     struct ToriRS_RenderCommand command;
-    assert(renderer);
-    if( !d3d9_begin_frame_scene(renderer) )
+    uint64_t render_start_us;
+    if( !d3d9_frame_begin(renderer, frame, &render_start_us) )
         return;
-    assert(frame);
-    renderer->has_3d = false;
-    renderer->in3d = false;
-    renderer->in2d = false;
-    renderer->frame_clock += 1.0;
-    ToriRS_FrameBegin(frame);
     while( ToriRS_FrameNextCommand(frame, &command) )
         d3d9_dispatch(renderer, &command);
     ToriRS_FrameEnd(frame);
     if( renderer->in3d )
-        d3d9_end_3d(renderer);
+        d3d9_end_3d(renderer, NULL);
+    d3d9_frame_finish(renderer, render_start_us);
+}
+
+/* A frame up to its first command. False: the device cannot draw this frame. */
+bool
+d3d9_frame_begin(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ToriRS_Frame* frame,
+    uint64_t* out_render_start_us)
+{
+    assert(renderer);
+    assert(frame);
+    *out_render_start_us = PlatformWindow_TicksUs();
+    if( !d3d9_begin_frame_scene(renderer) )
+        return false;
+    d3d9_trim_static_group(renderer);
+    renderer->has_3d = false;
+    renderer->in3d = false;
+    renderer->in2d = false;
+    ToriRS_FrameBegin(frame);
+    return true;
+}
+
+/* A frame after its commands and its world pass: the 2D pass closed, the
+ * scene ended. */
+void
+d3d9_frame_finish(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    uint64_t render_start_us)
+{
     if( renderer->in2d )
     {
         struct ToriRS_RenderCommand end_command;
@@ -6205,18 +7687,201 @@ ToriRS_D3D9_RenderFrame(struct ToriRS_D3D9* renderer, struct ToriRS_Frame* frame
         d3d9_end_2d(renderer, &end_command);
     }
     d3d9_end_frame_scene(renderer);
+    /* The frame is drawn: the host's next step is this renderer's
+     * (trspk_bake_host_step). */
+    trspk_bake_drawn(&renderer->bake, render_start_us);
+}
+
+/*
+ * The finished frame, sampled back onto the canvas grid.
+ *
+ * The GL twin's shape (ToriPlatformSDL2_Renderer_GL3_ReadPixels), sharing its "read the finished
+ * frame before presenting it" rule, with one difference that is the API's and
+ * not a choice: no row flip. D3D9 surfaces are already top-down, where GL
+ * reports bottom-up. Flipping here "for symmetry" would invert every capture.
+ *
+ * GetRenderTargetData is the GPU->system-memory copy, and it refuses a
+ * multisampled source -- which is why this can use it directly: the present
+ * parameters are created with D3DMULTISAMPLE_NONE.
+ */
+bool
+ToriPlatformWin32_Renderer_D3D9_ReadPixels(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int* pixels,
+    int width,
+    int height)
+{
+    IDirect3DSurface9* target = NULL;
+    IDirect3DSurface9* readback = NULL;
+    D3DSURFACE_DESC desc;
+    D3DLOCKED_RECT locked;
+    HRESULT hr;
+    bool ok = false;
+
+    assert(renderer);
+    assert(pixels);
+    assert(width > 0);
+    assert(height > 0);
+
+    if( !d3d9_device_ready(renderer) )
+        return false;
+
+    /* A capped render was stretched onto the back buffer; read the render
+     * itself, whose whole surface is the frame (lb is 0,0,render). */
+    if( renderer->frame_in_offscreen )
+    {
+        assert(renderer->offscreen);
+        target = renderer->offscreen;
+        IDirect3DSurface9_AddRef(target);
+    }
+    else
+    {
+        hr = IDirect3DDevice9_GetRenderTarget(renderer->device, 0u, &target);
+        if( FAILED(hr) || !target )
+        {
+            d3d9_log_hr("GetRenderTarget(readback)", hr);
+            return false;
+        }
+    }
+    hr = IDirect3DSurface9_GetDesc(target, &desc);
+    if( FAILED(hr) )
+    {
+        d3d9_log_hr("GetDesc(readback)", hr);
+        IDirect3DSurface9_Release(target);
+        return false;
+    }
+
+    hr = IDirect3DDevice9_CreateOffscreenPlainSurface(
+        renderer->device, desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &readback, NULL);
+    if( FAILED(hr) || !readback )
+    {
+        d3d9_log_hr("CreateOffscreenPlainSurface(readback)", hr);
+        IDirect3DSurface9_Release(target);
+        return false;
+    }
+
+    hr = IDirect3DDevice9_GetRenderTargetData(renderer->device, target, readback);
+    if( SUCCEEDED(hr) )
+    {
+        hr = IDirect3DSurface9_LockRect(readback, &locked, NULL, D3DLOCK_READONLY);
+        if( SUCCEEDED(hr) )
+        {
+            uint8_t const* base = (uint8_t const*)locked.pBits;
+            int const box_x = renderer->frame_in_offscreen ? 0 : renderer->lb_x;
+            int const box_y = renderer->frame_in_offscreen ? 0 : renderer->lb_y;
+            int const box_w = renderer->frame_in_offscreen ? renderer->offscreen_w : renderer->lb_w;
+            int const box_h = renderer->frame_in_offscreen ? renderer->offscreen_h : renderer->lb_h;
+            float const sx = (float)box_w / (float)width;
+            float const sy = (float)box_h / (float)height;
+
+            for( int y = 0; y < height; y++ )
+            {
+                int src_y = box_y + (int)((float)y * sy);
+                uint32_t const* row;
+
+                if( src_y < 0 )
+                    src_y = 0;
+                if( src_y >= (int)desc.Height )
+                    src_y = (int)desc.Height - 1;
+                /* Pitch is bytes and is NOT width*4: the driver pads rows. */
+                row = (uint32_t const*)(base + (size_t)src_y * (size_t)locked.Pitch);
+
+                for( int x = 0; x < width; x++ )
+                {
+                    int src_x = box_x + (int)((float)x * sx);
+
+                    if( src_x < 0 )
+                        src_x = 0;
+                    if( src_x >= (int)desc.Width )
+                        src_x = (int)desc.Width - 1;
+                    pixels[y * width + x] = (int)row[src_x];
+                }
+            }
+            IDirect3DSurface9_UnlockRect(readback);
+            ok = true;
+        }
+        else
+            d3d9_log_hr("LockRect(readback)", hr);
+    }
+    else
+        d3d9_log_hr("GetRenderTargetData", hr);
+
+    IDirect3DSurface9_Release(readback);
+    IDirect3DSurface9_Release(target);
+    return ok;
 }
 
 void
-ToriRS_D3D9_Present(struct ToriRS_D3D9* renderer)
+ToriPlatformWin32_Renderer_D3D9_Present(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     HRESULT hr;
+    RECT destination;
     assert(renderer);
     if( renderer->scene_active || !d3d9_device_ready(renderer) )
         return;
-    hr = IDirect3DDevice9_Present(renderer->device, NULL, NULL, NULL, NULL);
+    destination.left = 0;
+    destination.top = 0;
+    /* During a resize drag the back buffer is the old size, stretched over
+     * the new client area (d3d9_device_ready). */
+    destination.right = renderer->deferred_w > 0 ? renderer->deferred_w : renderer->client_w;
+    destination.bottom = renderer->deferred_h > 0 ? renderer->deferred_h : renderer->client_h;
+    /* NULL would stretch the game-sized backbuffer across the container's
+     * whole client, underneath its child chrome.  An explicit, equally-sized
+     * destination keeps the one renderer inside the game region. */
+    hr = IDirect3DDevice9_Present(
+        renderer->device, NULL, &destination, NULL, NULL);
     if( hr == D3DERR_DEVICELOST || hr == D3DERR_DEVICENOTRESET )
         renderer->reset_pending = true;
     else if( FAILED(hr) )
         d3d9_log_hr("Present", hr);
 }
+
+#if TORIRS_CLIENT_MONITOR
+void
+ToriPlatformWin32_Renderer_D3D9_MonitorInfo(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes,
+    bool* out_lost)
+{
+    uint64_t bytes = 0;
+
+    assert(renderer);
+    assert(out_gpu);
+    assert(out_version);
+    assert(out_gpu_bytes);
+    assert(out_lost);
+    if( !renderer->monitor_gpu[0] && renderer->d3d )
+    {
+        D3DADAPTER_IDENTIFIER9 id;
+        memset(&id, 0, sizeof(id));
+        if( SUCCEEDED(IDirect3D9_GetAdapterIdentifier(renderer->d3d, D3DADAPTER_DEFAULT, 0, &id)) )
+        {
+            snprintf(renderer->monitor_gpu, sizeof(renderer->monitor_gpu), "%.63s", id.Description);
+            snprintf(renderer->monitor_version, sizeof(renderer->monitor_version), "%.40s %u.%u.%u.%u", id.Driver,
+                (unsigned)HIWORD(id.DriverVersion.HighPart), (unsigned)LOWORD(id.DriverVersion.HighPart),
+                (unsigned)HIWORD(id.DriverVersion.LowPart), (unsigned)LOWORD(id.DriverVersion.LowPart));
+        }
+    }
+    *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
+    *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
+
+    /* d3d9_report_retained_memory's GPU lines, summed: the two groups, the
+     * index buffer, the zones' buffers and the two atlases. */
+    for( uint32_t group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
+        bytes += (uint64_t)renderer->groups[group].gpu_capacity * sizeof(struct TRSPK_VertexD3D9);
+    bytes += (uint64_t)renderer->gpu_ibo_capacity * sizeof(uint16_t);
+    for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
+        if( trspk_slots_live(&renderer->zone_buffers, name) &&
+            ((struct D3D9ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, name))->vbo )
+            bytes += (uint64_t)((struct D3D9ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, name))->vertices *
+                     sizeof(struct TRSPK_VertexD3D9);
+    if( renderer->atlas_texture )
+        bytes += (uint64_t)renderer->atlas.stride * renderer->atlas.height;
+    if( renderer->ui_sprite_atlas_texture )
+        bytes += (uint64_t)renderer->ui_sprite_atlas.stride * renderer->ui_sprite_atlas.height;
+    *out_gpu_bytes = bytes;
+    *out_lost = renderer->reset_pending;
+}
+#endif /* TORIRS_CLIENT_MONITOR */

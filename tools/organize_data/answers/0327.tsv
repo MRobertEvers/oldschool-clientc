@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	26768	wilderness_gwd_agilityobstacle	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26770	wilderness_gwd_crevasse_1	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26771	wilderness_gwd_crevasse_2	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26772	wilderness_gwd_crevasse_3	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26773	wilderness_gwd_crevasse_4	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26774	wilderness_gwd_crevasse_5	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26775	wilderness_gwd_crevasse_6	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26776	wilderness_gwd_crevasse_7	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26777	wilderness_gwd_crevasse_8	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26778	wilderness_gwd_crevasse_9	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26779	wilderness_gwd_crevasse_10	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26780	wilderness_gwd_crevasse_11	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26781	wilderness_gwd_crevasse_12	areas/area_godwars	godwars.loc	high	stem gwd; placed godwars
+loc	26756	wilderness_killdeathratio_board	areas/area_wilderness	wilderness.loc	medium	stem wilderness; placed wilderness
+loc	14744	wilderness_manicals	areas/area_wilderness	wilderness.loc	medium	stem wilderness; placed wilderness
+loc	26300	wilderness_resource_furnace	areas/area_wilderness	wilderness.loc	medium	stem wilderness; placed wilderness
+loc	14384	wilderness_rocks_big_hard_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14385	wilderness_rocks_big_hard_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14386	wilderness_rocks_big_hard_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14461	wilderness_rocks_big_sharp_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14462	wilderness_rocks_big_sharp_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14463	wilderness_rocks_big_sharp_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14450	wilderness_rocks_big_soft_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14451	wilderness_rocks_big_soft_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14452	wilderness_rocks_big_soft_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14390	wilderness_rocks_floor_hard_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14391	wilderness_rocks_floor_hard_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14392	wilderness_rocks_floor_hard_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14393	wilderness_rocks_floor_hard_04	general	rocks.loc	medium	rocks placed in many areas
+loc	14394	wilderness_rocks_floor_hard_05	general	rocks.loc	medium	rocks placed in many areas
+loc	14467	wilderness_rocks_floor_sharp_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14468	wilderness_rocks_floor_sharp_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14469	wilderness_rocks_floor_sharp_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14470	wilderness_rocks_floor_sharp_04	general	rocks.loc	medium	rocks placed in many areas
+loc	14471	wilderness_rocks_floor_sharp_05	general	rocks.loc	medium	rocks placed in many areas
+loc	14456	wilderness_rocks_floor_soft_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14457	wilderness_rocks_floor_soft_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14458	wilderness_rocks_floor_soft_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14459	wilderness_rocks_floor_soft_04	general	rocks.loc	medium	rocks placed in many areas
+loc	14460	wilderness_rocks_floor_soft_05	general	rocks.loc	medium	rocks placed in many areas
+loc	14387	wilderness_rocks_small_hard_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14388	wilderness_rocks_small_hard_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14389	wilderness_rocks_small_hard_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14464	wilderness_rocks_small_sharp_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14465	wilderness_rocks_small_sharp_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14466	wilderness_rocks_small_sharp_03	general	rocks.loc	medium	rocks placed in many areas
+loc	14453	wilderness_rocks_small_soft_01	general	rocks.loc	medium	rocks placed in many areas
+loc	14454	wilderness_rocks_small_soft_02	general	rocks.loc	medium	rocks placed in many areas
+loc	14455	wilderness_rocks_small_soft_03	general	rocks.loc	medium	rocks placed in many areas
+loc	1380	wilderness_roots_1	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	1381	wilderness_roots_2	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	1382	wilderness_roots_3	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	14796	wilderness_tallpine_stage1	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	14797	wilderness_tallpine_stage2	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	14798	wilderness_tallpine_stage3	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	14799	wilderness_tallpine_stage4	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	14800	wilderness_tallpine_stage5	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	14801	wilderness_tallpine_stage6	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	26755	wilderness_volcanoforge	areas/area_wilderness	wilderness.loc	medium	stem wilderness; placed wilderness
+loc	1339	wildernessroot1	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	1340	wildernessroot2	areas/area_wilderness	wilderness.loc	medium	stem wilderness
+loc	39637	wildhub_death_entrance	areas/area_ferox_enclave	ferox_enclave.loc	medium	wildhub stem; placed 48_56
+loc	9472	wildoutlever_default	areas/area_wilderness	wilderness.loc	medium	wilderness lever stem
+loc	9738	wildoutlever_diary	areas/area_wilderness	wilderness.loc	medium	wilderness lever stem
+loc	46438	wildoutlever_diary_swapped	areas/area_wilderness	wilderness.loc	medium	wilderness lever stem
+loc	30401	wildwars_safezone_indicator	minigames/minigame_wildwars	wildwars.loc	medium	wildwars stem barriers
+loc	30396	wildwars_team1_barrier	minigames/minigame_wildwars	wildwars.loc	medium	wildwars stem barriers
+loc	30397	wildwars_team2_barrier	minigames/minigame_wildwars	wildwars.loc	medium	wildwars stem barriers
+loc	30398	wildwars_team3_barrier	minigames/minigame_wildwars	wildwars.loc	medium	wildwars stem barriers
+loc	30399	wildwars_team4_barrier	minigames/minigame_wildwars	wildwars.loc	medium	wildwars stem barriers
+loc	30400	wildwars_team5_barrier	minigames/minigame_wildwars	wildwars.loc	medium	wildwars stem barriers
+loc	53224	wildy_agility_pillar	skill_agility	agility.loc	medium	wilderness agility dispenser
+loc	39642	wildy_hub_altar	skill_prayer	prayer.loc	medium	altar goes to skill
+loc	39688	wildy_hub_backpack	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39690	wildy_hub_barrel_in_water	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39687	wildy_hub_bench	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39718	wildy_hub_broken_stool	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39716	wildy_hub_broken_table	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39680	wildy_hub_bush_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39681	wildy_hub_bush_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39682	wildy_hub_bush_03	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39713	wildy_hub_cave_ledge	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39714	wildy_hub_cave_steps_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39715	wildy_hub_cave_steps_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39719	wildy_hub_chasm	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39675	wildy_hub_corpse_entrance	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39689	wildy_hub_crate_in_water	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39685	wildy_hub_door_bars	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39686	wildy_hub_door_bars_m	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39654	wildy_hub_entrance_arch_l	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39655	wildy_hub_entrance_arch_r	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39656	wildy_hub_entrance_fx	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39717	wildy_hub_floor_falloff	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39697	wildy_hub_flowers_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39698	wildy_hub_flowers_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39699	wildy_hub_flowers_03	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39700	wildy_hub_flowers_04	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39649	wildy_hub_grotto_exit_inactive	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	43484	wildy_hub_loot_chest_closed	general	loot_chest.loc	medium	loot chest in many areas
+loc	43485	wildy_hub_loot_chest_open	general	loot_chest.loc	medium	loot chest in many areas
+loc	43468	wildy_hub_loot_chest_closed_shifted	general	loot_chest.loc	medium	loot chest in many areas
+loc	44780	wildy_hub_loot_chest_closed_small	general	loot_chest.loc	medium	loot chest in many areas
+loc	43486	wildy_hub_loot_chest_multi	general	loot_chest.loc	medium	loot chest in many areas
+loc	43470	wildy_hub_loot_chest_multi_shifted	general	loot_chest.loc	medium	loot chest in many areas
+loc	44783	wildy_hub_loot_chest_multi_small	general	loot_chest.loc	medium	loot chest in many areas
+loc	43469	wildy_hub_loot_chest_open_shifted	general	loot_chest.loc	medium	loot chest in many areas
+loc	44781	wildy_hub_loot_chest_open_small	general	loot_chest.loc	medium	loot chest in many areas
+loc	44782	wildy_hub_loot_chest_pvpw_bush1	general	loot_chest.loc	medium	loot chest in many areas
+loc	39705	wildy_hub_pier	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39708	wildy_hub_pier_broken	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39709	wildy_hub_pier_broken_mirror	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39706	wildy_hub_pier_half	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39707	wildy_hub_pier_half2	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39651	wildy_hub_pool	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39683	wildy_hub_roots_1	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39684	wildy_hub_roots_2	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39696	wildy_hub_sack	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39695	wildy_hub_sack_knife	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39694	wildy_hub_skulltorch	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39647	wildy_hub_stairs_cave	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39691	wildy_hub_stone_pile1	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39692	wildy_hub_stone_pile2	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39701	wildy_hub_stones_flat_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39702	wildy_hub_stones_flat_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39703	wildy_hub_stones_flat_03	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39704	wildy_hub_stones_flat_04	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39679	wildy_hub_tree_big	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39676	wildy_hub_tree_transition_a	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39677	wildy_hub_tree_transition_b	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39678	wildy_hub_tree_transition_c	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39661	wildy_hub_wall_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39662	wildy_hub_wall_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	47464	wildy_hub_wall_arch	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	47465	wildy_hub_wall_arch_mirror	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39673	wildy_hub_wall_bars	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39665	wildy_hub_wall_crumble_l	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39666	wildy_hub_wall_crumble_l_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39668	wildy_hub_wall_crumble_r	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39669	wildy_hub_wall_crumble_r_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39667	wildy_hub_wall_crumble_small_l	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39670	wildy_hub_wall_crumble_small_r	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	47466	wildy_hub_wall_hillfill_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	47468	wildy_hub_wall_hillfill_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	47467	wildy_hub_wall_hillfill_01_m	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	47469	wildy_hub_wall_hillfill_02_m	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39663	wildy_hub_wall_low_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39664	wildy_hub_wall_low_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39671	wildy_hub_wall_window_01	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39672	wildy_hub_wall_window_02	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39674	wildy_hub_warrior_statue	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	39693	wildy_hub_woodpile	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub; square 48_56
+loc	53222	wildy_pirate_boat_locker	areas/area_wilderness	wilderness.loc	medium	wildy stem; placed 52_56
+loc	10671	win05_reclaim_puppets_empty	areas/area_draynor	draynor.loc	medium	placed draynor 48_51
+loc	10672	win05_reclaim_puppets_full	areas/area_draynor	draynor.loc	medium	placed draynor 48_51
+loc	10670	win05_reclaim_puppets_multi	areas/area_draynor	draynor.loc	medium	placed draynor 48_51
+loc	10698	win05_trapdoor	areas/area_draynor	draynor.loc	medium	placed draynor 48_51
+loc	255	winch	general	winch.loc	medium	scripts in many quests
+loc	1821	window	general	window.loc	medium	scripts in many features
+loc	57682	window2	general	window.loc	medium	scripts in many features
+loc	33167	wine_trader_icon	areas/area_draynor	draynor.loc	medium	placement high draynor
+loc	29310	wint_anvil	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29287	wint_balcony_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29288	wint_balcony_b	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29290	wint_balcony_cap_l	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29291	wint_balcony_cap_r	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29292	wint_balcony_none	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29289	wint_balcony_pillar_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29300	wint_bonfire	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29284	wint_broken_edge	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29283	wint_broken_floor	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29301	wint_crate_empty	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29302	wint_crate_1	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29303	wint_crate_2	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29304	wint_crate_3	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29305	wint_crate_4	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29327	wint_deposit_box	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29323	wint_door_frame	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	55421	wint_dugupsoil_2	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	55422	wint_dugupsoil_3	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29280	wint_edge_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29281	wint_edge_corner	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29282	wint_edge_outer	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	15258	wint_floor_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	15451	wint_floor_b	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29134	wint_floor_c	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29135	wint_floor_d	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29722	wint_helix	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29285	wint_pillar_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29286	wint_pillar_b	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	55423	wint_reward_pile	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29265	wint_snow_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29266	wint_snow_b	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29278	wint_snow_c	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29306	wint_tent	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29307	wint_tent_diag	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29279	wint_top_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29293	wint_wall_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29294	wint_wall_b	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29297	wint_wall_bruma_root_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29295	wint_wall_c	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29298	wint_wall_herb_root_b	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	29296	wint_wall_pillar_a	minigames/minigame_wintertodt	wintertodt.loc	high	stem wint; placed wintertodt
+loc	7096	wise_old_man_floorchart1	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	7097	wise_old_man_floorchart2	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	7098	wise_old_man_floorchart3	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	7099	wise_old_man_scrolls	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	7093	wise_old_man_wallchart1	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	7094	wise_old_man_wallchart2	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	7095	wise_old_man_wallchart3	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	908	witcheswallchart	quests/quest_ball	ball.loc	medium	witch house; scripts quest_ball
+loc	2864	witchfountain	quests/quest_ball	ball.loc	medium	witch house; scripts quest_ball
+loc	17285	witchgrill_inactive	areas/area_monastery	monastery.loc	medium	placement high monastery
+loc	2861	witchhousedoor	quests/quest_ball	ball.loc	medium	witch house; scripts quest_ball
+loc	2867	witchpot	quests/quest_ball	ball.loc	medium	witch house; scripts quest_ball
+loc	1019	witchshelf1	general	shelf.loc	medium	shelf in many areas
+loc	1020	witchshelf2	general	shelf.loc	medium	shelf in many areas
+loc	1021	witchshelf3	general	shelf.loc	medium	shelf in many areas
+loc	43764	wizards_tower_ladder_noop	areas/area_wizard_tower	wizard_tower.loc	medium	name wizards tower
+loc	9149	wom_bathscreen_gold	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9151	wom_broken_wall	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9144	wom_candle_stand	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9152	wom_fixed_wall	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9145	wom_hanginglantern_gold	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9148	wom_ornatechair	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9153	wom_paintedbrickwall_1	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9154	wom_paintedbrickwall_2	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9155	wom_rich_globe_model	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	14908	wom_staffmulti	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9157	wom_suitofarmour_saradomin	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	10041	wom_tree	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	9150	wom_unbroken_wall	areas/area_draynor	draynor.loc	high	wise old man; placed draynor
+loc	1769	wood1	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	1770	wood2	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	1771	wood_wall_barricadel	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	1772	wood_wall_barricader	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	5537	woodchippings	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	10067	woodchippings_light	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	52390	wooden_fur_door_always_closed	areas/area_varlamore	varlamore.loc	medium	placed varlamore 23_46
+loc	52391	wooden_fur_door_always_open	areas/area_varlamore	varlamore.loc	medium	placed varlamore 23_46
+loc	52464	wooden_support_wall01	areas/area_varlamore	varlamore.loc	medium	placed varlamore 23_46
+loc	995	woodenrailing_hillskew	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	1606	woodenroof_redslate	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	1870	woodensupport1	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	62509	woodensupport2	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	1851	woodenwindow	general	wood_scenery.loc	medium	wood scenery in many areas
+loc	29720	woodland_stairs	stay	-	medium	no area known
+loc	50815	wotw_armour_stand_piscarilius	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50817	wotw_armour_stand_piscarilius_body	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50816	wotw_armour_stand_piscarilius_normal	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw
+loc	50789	wotw_bed_lands_end	quests/quest_writingsonthewall	writingsonthewall.loc	high	stem wotw

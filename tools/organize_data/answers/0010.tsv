@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	14749	kastori_child_m_1	areas/area_varlamore	varlamore.npc	medium	placed Kastori; stem kastori
+npc	14750	kastori_child_f_1	areas/area_varlamore	varlamore.npc	medium	placed Kastori; stem kastori
+npc	5210	katrine	areas/varrock	varrock.npc	high	lostcity varrock; placed Varrock
+npc	6636	kbd_pet	areas/area_wilderness	king_dragon.npc	medium	King Black Dragon pet
+npc	8596	kebos_farmer_1	areas/area_kebos	kebos.npc	medium	stem kebos; placed beside Kebos
+npc	8594	kebos_farming_guild_gazebo_cat_box	areas/area_kebos	kebos.npc	high	stem kebos; placed Kebos
+npc	5065	kennith	areas/area_fishing_platform	fishing_platform.npc	high	lostcity fishing platform; placed there
+npc	5063	kennith_platform	areas/area_fishing_platform	fishing_platform.npc	high	lostcity fishing platform; owner kennith
+npc	5074	kent	areas/area_fishing_platform	fishing_platform.npc	high	lostcity fishing platform; placed there
+npc	3090	kharidbanker1	areas/area_alkharid	alkharid.npc	medium	placed Al Kharid; stem kharid
+npc	3091	kharidbanker2	areas/area_alkharid	alkharid.npc	medium	placed Al Kharid; stem kharid
+npc	1214	khazard_barman	quests/quest_arena	quest_arena.npc	medium	lostcity quest_arena; script arena
+npc	2888	khazard_shopkeeper	areas/area_port_khazard	port_khazard.npc	high	placed Port Khazard; shop/port_khazard
+npc	4969	khazard_troop	quests/quest_tree	quest_tree.npc	medium	lostcity gnome battlefield; Khazard troops
+npc	4970	khazard_troop_spearmen	quests/quest_tree	quest_tree.npc	medium	lostcity gnome battlefield; Khazard troops
+npc	3531	king_arthur	areas/area_camelot	camelot.npc	high	lostcity camelot; placed Camelot
+npc	4963	king_bolren	areas/area_gnome	gnome.npc	medium	lostcity gnome; placed gnome
+npc	5215	king_roald	areas/varrock	varrock.npc	high	lostcity varrock; placed Varrock
+npc	9228	kinglathas	areas/area_ardougne_east	ardougne_east.npc	high	lostcity ardougne east; placed there
+npc	9005	kinglathas_vis	areas/area_ardougne_east	ardougne_east.npc	medium	owner kinglathas; lostcity ardougne east
+npc	3027	kingscorpion	npc	king_scorpion.npc	medium	generic scorpion in many areas
+npc	5591	kittenpet1	quests/quest_fluffs	quest_fluffs.npc	medium	lostcity fluffs; script quest_fluffs
+npc	5597	kittenpet_hell	npc	pet_cat.npc	low	generic pet cat family
+npc	3499	kittens_mew	quests/quest_fluffs	quest_fluffs.npc	medium	lostcity fluffs; script quest_fluffs
+npc	819	klarense	areas/port_sarim	port_sarim.npc	high	lostcity port sarim; placed there
+npc	6256	knight_of_ardougne_f_west	areas/area_ardougne_west	ardougne_west.npc	medium	sibling placed West Ardougne
+npc	4267	knight_of_ardougne_west	areas/area_ardougne_west	ardougne_west.npc	high	placed West Ardougne; stem
+npc	4273	knight_of_ardougne_west_noop	areas/area_ardougne_east	ardougne_east.npc	medium	placed East Ardougne castle
+npc	8855	knight_of_ardougne_west_noop_vis	areas/area_ardougne_east	ardougne_east.npc	medium	owner knight_of_ardougne_west_noop
+npc	1609	koldemon	areas/area_mage_arena	mage_arena.npc	high	lostcity mage arena; enum owner
+npc	1608	kolethereal	areas/area_mage_arena	mage_arena.npc	high	lostcity mage arena; enum owner
+npc	1605	kolhuman	areas/area_mage_arena	mage_arena.npc	high	lostcity mage arena; enum owner
+npc	1606	kologre	areas/area_mage_arena	mage_arena.npc	high	lostcity mage arena; enum owner
+npc	1607	kolspider	areas/area_mage_arena	mage_arena.npc	high	lostcity mage arena; enum owner
+npc	8683	kortan	areas/area_ardougne_east	ardougne_east.npc	high	lostcity ardougne east; placed there
+npc	7241	kourend_abyssal	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+obj	2183	unfinished_chocolate_bomb3	skill_cooking	gnome_cooking/gnome_products.obj	high	gnome bowl; lostcity skill_cooking
+npc	7257	kourend_ankou	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7242	kourend_black_demon_1	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7243	kourend_black_demon_2	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7275	kourend_black_dragon	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7273	kourend_blue_dragon	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7270	kourend_cyclops1	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7271	kourend_cyclops2	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	5894	kourend_entrance_bartender	areas/area_piscarilius	piscarilius.npc	low	stem kourend entrance; near Port Piscarilius
+npc	7251	kourend_firegiant1	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7252	kourend_firegiant2	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7263	kourend_ghost1	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7264	kourend_ghost2	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7244	kourend_greater_demon1	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7245	kourend_greater_demon2	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7246	kourend_greater_demon3	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	11101	kourend_guard_f1_big	areas/area_kingstown	kingstown.npc	medium	head guard family; Kourend castle
+npc	11103	kourend_guard_f2_big	areas/area_kingstown	kingstown.npc	medium	head guard family; placed Kingstown
+npc	11105	kourend_guard_f3_big	areas/area_kingstown	kingstown.npc	medium	head guard family; Kourend castle
+npc	11107	kourend_guard_f4_big	areas/area_kingstown	kingstown.npc	medium	head guard family; placed Kingstown
+npc	11093	kourend_guard_m1_big	areas/area_kingstown	kingstown.npc	medium	head guard family; Kourend castle
+npc	11095	kourend_guard_m2_big	areas/area_kingstown	kingstown.npc	medium	head guard family; Kourend castle
+npc	11097	kourend_guard_m3_big	areas/area_kingstown	kingstown.npc	medium	head guard family; placed Kingstown
+npc	7256	kourend_hellhound	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7261	kourend_hillgiant	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7247	kourend_lesser_demon1	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7248	kourend_lesser_demon2	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7269	kourend_magicaxe	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7278	kourend_nechryael	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	8186	kourend_protester_3	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	8187	kourend_protester_4	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	8506	kourend_protester_7	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	8580	kourend_protester_8	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	10714	kourend_protester_9	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	10899	kourend_protester_3_vis	areas/area_kingstown	kingstown.npc	medium	owner kourend_protester_3
+npc	10900	kourend_protester_4_vis	areas/area_kingstown	kingstown.npc	medium	owner kourend_protester_4
+npc	10903	kourend_protester_7_vis	areas/area_kingstown	kingstown.npc	medium	owner kourend_protester_7
+npc	10904	kourend_protester_8_vis	areas/area_kingstown	kingstown.npc	medium	owner kourend_protester_8
+npc	10905	kourend_protester_9_vis	areas/area_kingstown	kingstown.npc	medium	owner kourend_protester_9
+npc	7274	kourend_red_dragon	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+inv	8	clotheshop	shop/varrock	clotheshop.inv	medium	script shop/varrock; lostcity varrock
+npc	7267	kourend_rockcrab_inactive	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	8542	kourend_royal_guard_male	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	8543	kourend_royal_guard_female	areas/area_kingstown	kingstown.npc	medium	stem kourend; placed Kingstown
+npc	7265	kourend_skeleton	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7279	kourend_spectre	areas/area_kourend_underground	kourend_underground.npc	medium	stem kourend; placed catacombs
+npc	7485	kourend_zombie1	areas/area_shayzien	shayzien.npc	medium	stem kourend; placed Shayzien
+npc	7486	kourend_zombie2	areas/area_shayzien	shayzien.npc	medium	stem kourend; placed Shayzien
+npc	7487	kourend_zombie3	areas/area_shayzien	shayzien.npc	medium	stem kourend; placed Shayzien
+npc	7488	kourend_zombie4	areas/area_shayzien	shayzien.npc	medium	stem kourend; placed Shayzien
+npc	6637	kq_pet_flying	areas/area_kalphite	kalphite.npc	medium	Kalphite Queen pet
+npc	6638	kq_pet_walking	areas/area_kalphite	kalphite.npc	medium	Kalphite Queen pet
+npc	969	kr_anna_sinclair_cutscene	quests/quest_kingsransom	kingsransom.npc	medium	stem kr; lostcity says murder
+npc	5871	kr_arthur_restoration	quests/quest_kingsransom	kingsransom.npc	medium	stem kr; King Arthur restoration
+npc	4345	kr_cam_bedivere	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4348	kr_cam_gawain	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4351	kr_cam_gawain_jail	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; lostcity camelot
+npc	4349	kr_cam_kay	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4352	kr_cam_kay_jail	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; lostcity camelot
+npc	4344	kr_cam_lancelot	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4342	kr_cam_lucan	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4343	kr_cam_palomedes	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4347	kr_cam_pelleas	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4350	kr_cam_pelleas_jail	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; lostcity camelot
+npc	4346	kr_cam_tristram	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_cam; knights of round table
+npc	4335	kr_court_house_guard_01	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_court; placed Seers court house
+npc	4336	kr_court_house_guard_02	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_court; placed Seers court house
+npc	968	kr_david_sinclair	quests/quest_kingsransom	kingsransom.npc	medium	stem kr; lostcity says murder
+npc	4334	kr_jury_dummy	quests/quest_kingsransom	kingsransom.npc	medium	stem kr; trial jury
+npc	4332	kr_keep_guard_hair	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_keep
+npc	4321	kr_keep_knight	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_keep; placed 26_66
+npc	4354	kr_knight8	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4355	kr_knight7	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4356	kr_knight6	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4357	kr_knight5	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4358	kr_knight4	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4359	kr_knight3	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4360	kr_knight2	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4361	kr_knight1	quests/quest_kingsransom	kingsransom.npc	medium	stem kr_knight; round table
+npc	4320	kr_morgan_cutscene	quests/quest_kingsransom	kingsransom.npc	medium	stem kr; lostcity says arthur
+varp	6236	varp_recent_started_quests_b	quests	recent_quests.varp	high	recent started quests varbit owner
+npc	6640	kraken_pet	minigames/minigame_kraken	kraken.npc	medium	Kraken boss pet
+npc	7479	kw_butcher_lan	areas/area_hosidius	hosidius.npc	medium	stem kw; placed Hosidius
+npc	9195	kw_dog_floki	areas/area_hosidius	hosidius.npc	medium	stem kw family; Hosidius
+npc	7473	kw_duck_guy	areas/area_hosidius	hosidius.npc	medium	stem kw family; Hosidius
+npc	7478	kw_hugor	areas/area_hosidius	hosidius.npc	medium	stem kw; placed Hosidius
+npc	7474	kw_red_guy	areas/area_hosidius	hosidius.npc	medium	stem kw family; Hosidius
+npc	7475	kw_yellow_guy	areas/area_hosidius	hosidius.npc	medium	stem kw family; Hosidius
+npc	8137	laboratory_spider	npc	spider.npc	low	generic spider; lostcity mm and upass
+npc	8138	laboratory_spider_aggressive	npc	spider.npc	low	generic spider; lostcity mm and upass
+npc	9125	lady_hefin	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas
+npc	9121	lady_ithell	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas
+npc	11578	lady_keli_vis	areas/draynor	draynor.npc	medium	lostcity draynor
+npc	9124	lady_meilyr	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas
+npc	524	lady_pirate	npc	pirate.npc	medium	generic pirate with drop table
+npc	12029	lady_servil_vis	quests/quest_arena	quest_arena.npc	medium	lostcity quest_arena; Servil family
+npc	9715	lady_shadum	areas/area_darkmeyer	darkmeyer.npc	medium	placed Darkmeyer; vyre noble
+npc	9122	lady_trahaearn	areas/area_prifddinas	prifddinas.npc	medium	placed Prifddinas
+npc	3530	ladyofthelake	areas/area_taverly	taverly.npc	high	lostcity taverly; placed Taverley
+npc	1176	lamb1	areas/lumbridge	lumbridge.npc	medium	placed Lumbridge
+npc	1177	lamb2	areas/lumbridge	lumbridge.npc	medium	placed Lumbridge
+npc	9709	lasenna_rasputin	areas/area_darkmeyer	darkmeyer.npc	medium	vyre noble; beside Darkmeyer
+npc	1627	lazycat	npc	pet_cat.npc	medium	generic pet cat family
+npc	1629	lazycat_black	npc	pet_cat.npc	medium	generic pet cat family
+npc	1631	lazycat_bluegrey	npc	pet_cat.npc	medium	generic pet cat family
+npc	1628	lazycat_brown	npc	pet_cat.npc	medium	generic pet cat family
+npc	1630	lazycat_browngrey	npc	pet_cat.npc	medium	generic pet cat family
+npc	1632	lazycat_hell	npc	pet_cat.npc	medium	generic pet cat family
+npc	1626	lazycat_light	npc	pet_cat.npc	medium	generic pet cat family
+npc	15666	league6_greater_demon_guard_01	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15667	league6_greater_demon_guard_02	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15664	league6_greater_demon_study_01	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15665	league6_greater_demon_study_02	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15659	league6_imp_gridmaster_winner_01	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15660	league6_imp_gridmaster_winner_02	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15661	league6_imp_gridmaster_winner_03	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15656	league6_imp_jumping_1	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15657	league6_imp_jumping_2	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15658	league6_imp_jumping_3	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15653	league6_imp_reading_1	seasonal	leagues.npc	medium	stem league6; Leagues event
+obj	6474	supercompost_potion_2	skill_herblore	herblore.obj	medium	family supercompost_potion in herblore
+npc	15654	league6_imp_reading_2	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15655	league6_imp_reading_3	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15646	league6_imp_relic_carry_1	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15647	league6_imp_relic_carry_2	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15648	league6_imp_relic_carry_3	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15649	league6_imp_relic_carry_4	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15650	league6_imp_relic_tinker_1	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15651	league6_imp_relic_tinker_2	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15652	league6_imp_relic_tinker_3	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15668	league6_implimgs	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15663	league6_judge_of_yama	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15641	league6_sage_cage_2_debug	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15640	league6_sage_cage_debug	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15639	league6_sage_debug	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	15645	league6_yama_throne	seasonal	leagues.npc	medium	stem league6; Leagues event
+npc	11232	league_3_sage	seasonal	leagues.npc	medium	stem league_3; Leagues event
+npc	11235	league_3_sage_multi	seasonal	leagues.npc	medium	stem league_3; Leagues event
+npc	15612	league_6_cerberus	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15614	league_6_crystal_hunllef_death	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15613	league_6_crystal_hunllef_melee	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15619	league_6_dagcave_magic_boss	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15620	league_6_dagcave_melee_boss	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15618	league_6_dagcave_ranged_boss	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15662	league_6_exile_imp	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15623	league_6_gg_dawn_alive	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15635	league_6_gg_dawn_death	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15621	league_6_gg_dusk_alive	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15622	league_6_gg_dusk_death	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15615	league_6_hespori	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15617	league_6_kalphite_flyingqueen	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15616	league_6_kalphite_queen	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15610	league_6_kbd	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15608	league_6_yama_agil_fire_npc	seasonal	leagues.npc	medium	stem league_6; Leagues event
+npc	15636	league_butler	seasonal	leagues.npc	medium	stem league; Leagues demon butler
+npc	15637	league_butler_scenery	seasonal	leagues.npc	medium	stem league; Leagues demon butler
+npc	12589	league_guardian	seasonal	leagues.npc	medium	stem league; Leagues event
+npc	14144	league_sage	seasonal	leagues.npc	medium	stem league; Leagues sage
+npc	14143	league_sage_multi	seasonal	leagues.npc	medium	stem league; Leagues sage
+npc	12573	league_superior_abberant_spectre	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+loc	20506	lotr_ruins_door_13b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed Tarn Razorlor; stem lotr
+npc	12581	league_superior_abyssal_demon	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12540	league_superior_banshee	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12565	league_superior_basilisk	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12566	league_superior_basilisk_knight	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12568	league_superior_bloodveld	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12539	league_superior_cave_crawler	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12572	league_superior_cave_horror	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12562	league_superior_cockatrice	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12538	league_superior_crawling_hand	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12580	league_superior_dark_beast	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12586	league_superior_drake	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12587	league_superior_drake_death	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12575	league_superior_dustdevil	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12578	league_superior_gargoyle	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12579	league_superior_gargoyle_dead	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12588	league_superior_hydra	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12567	league_superior_infernal_mage	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12570	league_superior_jelly	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12542	league_superior_kourend_banshee	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12569	league_superior_kourend_bloodveld	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12571	league_superior_kourend_jelly	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12574	league_superior_kourend_spectre	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12576	league_superior_kurask	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12582	league_superior_nechryael	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12563	league_superior_pyrefiend	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12564	league_superior_pyrelord	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12561	league_superior_rockslug	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12577	league_superior_smoke_devil	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12583	league_superior_turoth	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12584	league_superior_wyrm_dark	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	12585	league_superior_wyrm_light	seasonal	leagues.npc	medium	stem league_superior; Leagues bloodthirsty
+npc	317	league_tutor	seasonal	leagues.npc	medium	stem league; Leagues tutor
+npc	4274	leela	areas/draynor	draynor.npc	high	lostcity draynor; placed Draynor
+npc	2006	lesser_demon2	npc	lesser_demon.npc	medium	generic lesser demon in many areas
+npc	2007	lesser_demon3	npc	lesser_demon.npc	medium	generic lesser demon in many areas
+npc	2008	lesser_demon4	npc	lesser_demon.npc	medium	generic lesser demon in many areas
+npc	2018	lesser_demon5	npc	lesser_demon.npc	medium	generic lesser demon in many areas
+npc	7656	lesser_demon_slayercave_1	npc	lesser_demon.npc	medium	generic lesser demon family
+npc	7657	lesser_demon_slayercave_2	npc	lesser_demon.npc	medium	generic lesser demon family
+loc	39760	herb_harralander_3	skill_farming	farming.loc	high	herb patch loc; family in farming
+npc	7664	lesser_demon_slayercave_3	npc	lesser_demon.npc	medium	generic lesser demon family
+npc	12214	leviathan	bosses/boss_dt2	dt2.npc	high	scripts boss_dt2 and deserttreasureii
+npc	12220	leviathan_buff_npc	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12221	leviathan_cutscene_fake	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12160	leviathan_pet	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss pet
+npc	12215	leviathan_quest	bosses/boss_dt2	dt2.npc	high	scripts boss_dt2 and deserttreasureii
+npc	12216	leviathan_tail_ring_1	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12217	leviathan_tail_ring_2	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12218	leviathan_tail_ring_3	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12436	leviathan_tail_ring_1_base	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12437	leviathan_tail_ring_2_base	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12438	leviathan_tail_ring_3_base	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12222	leviathan_tornado	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	12591	leviathan_transmog	bosses/boss_dt2	dt2.npc	medium	stem leviathan; DT2 boss
+npc	489	lightning_non_attacking	stay	-	medium	no stem or area evidence
+npc	479	little_frog	areas/lumbridge	lumbridge.npc	low	family little_frog; Lumbridge swamp
+npc	8702	little_frog_nodrops	areas/lumbridge	lumbridge.npc	medium	placed Lumbridge swamp
+npc	7742	lizardman_cave_guard	areas/area_kebos_underground	kebos_underground.npc	medium	placed Kebos underground
+npc	4978	localgnome	areas/area_gnome	gnome.npc	medium	lostcity gnome

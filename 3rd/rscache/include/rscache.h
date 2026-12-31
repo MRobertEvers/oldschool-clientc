@@ -9,18 +9,19 @@
  * Compile rscache_unity.c once to link the implementation.
  */
 
-/* `enum RSCache_Game` and `struct RSCache` now live in rscache_profile.h, which
- * is included below. The struct used to be declared here with two fields and no
- * users; it is now the cache-identity value every revision-sensitive codec takes.
- * See rscache_profile.h for what it carries and why. */
+/* `enum RSCache_Game` and `struct RSCache` live in rscache_profile.h, which is
+ * included below. The struct is the cache-identity value every revision-sensitive
+ * codec takes; see rscache_profile.h for what it carries and why. */
 
 // Unity
 // clang-format off
+#include "rscache_alloc.h"
 #include "rscache_profile.h"
 #include "rsbuffer.h"
 #include "checksum.h"
 #include "compression.h"
 #include "archive.h"
+#include "unpack.h"
 #include "reference_table.h"
 #include "xtea_config.h"
 #include "dat2disk.h"
@@ -46,6 +47,7 @@
 #include "datatypes/dat2_config_npc.h"
 #include "datatypes/dat2_entity_ops.h"
 #include "datatypes/dat2_config_bas.h"
+#include "datatypes/dat2_defaults.h"
 #include "datatypes/dat2_config_loc.h"
 #include "datatypes/dat2_config_flo.h"
 #include "datatypes/dat2_texture.h"
@@ -80,8 +82,14 @@
 #include "datatypes/dat2_font_metrics.h"
 #include "datatypes/dat1_config_component.h"
 #include "datatypes/dat1_version_list.h"
+/* Porcelain: load-and-decode conveniences over the datatypes (optional). */
+#include "porcelain/porcelain_model.h"
+#include "porcelain/porcelain_anim.h"
+#include "porcelain/porcelain_map.h"
 /* Above the datatypes: a revision module names the codecs it binds. */
 #include "revisions/revisions.h"
+/* Revision tables (struct RSCache_Rev) and their registry. */
+#include "rscache_revs.h"
 // clang-format on
 
 #endif

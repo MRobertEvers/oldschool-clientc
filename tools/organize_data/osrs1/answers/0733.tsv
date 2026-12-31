@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	18754	loc_18754	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18755	loc_18755	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18756	loc_18756	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18757	loc_18757	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18761	loc_18761	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18762	loc_18762	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18763	loc_18763	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18764	loc_18764	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18765	loc_18765	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18816	loc_18816	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18844	loc_18844	quests/quest_thefeud	thefeud.loc	low	anim camel_steam; near only
+loc	18857	loc_18857	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18858	loc_18858	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18859	loc_18859	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18860	loc_18860	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18861	loc_18861	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18862	loc_18862	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18863	loc_18863	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	low	near only; odd squares
+loc	18867	loc_18867	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18868	loc_18868	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	medium	placed trollheim; near myarm
+loc	18891	loc_18891	quests/quest_desertrescue	desertrescue.loc	low	near desertrescue; mixed squares
+loc	18896	loc_18896	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18897	loc_18897	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18901	loc_18901	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18905	loc_18905	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18906	loc_18906	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18908	loc_18908	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18909	loc_18909	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18910	loc_18910	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18911	loc_18911	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18912	loc_18912	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18913	loc_18913	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18914	loc_18914	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18915	loc_18915	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18916	loc_18916	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18917	loc_18917	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18925	loc_18925	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18926	loc_18926	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18927	loc_18927	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18928	loc_18928	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18929	loc_18929	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18930	loc_18930	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18931	loc_18931	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18932	loc_18932	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18933	loc_18933	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18934	loc_18934	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18936	loc_18936	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18937	loc_18937	areas/area_desert	desert.loc	low	placed desert 51_47; near mixed
+loc	18939	loc_18939	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18940	loc_18940	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18941	loc_18941	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18942	loc_18942	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18943	loc_18943	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18944	loc_18944	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18945	loc_18945	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18947	loc_18947	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18948	loc_18948	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18949	loc_18949	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18950	loc_18950	quests/quest_desertrescue	desertrescue.loc	low	square 51_147 desertrescue(low); near mixed
+loc	18963	loc_18963	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18964	loc_18964	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18965	loc_18965	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18966	loc_18966	quests/quest_desertrescue	desertrescue.loc	medium	near desertrescue; placed desert
+loc	18967	loc_18967	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18968	loc_18968	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18969	loc_18969	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18970	loc_18970	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18971	loc_18971	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18972	loc_18972	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18973	loc_18973	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18974	loc_18974	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18975	loc_18975	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18976	loc_18976	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18977	loc_18977	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18978	loc_18978	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18979	loc_18979	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18980	loc_18980	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18981	loc_18981	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18982	loc_18982	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18983	loc_18983	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18984	loc_18984	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18985	loc_18985	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18986	loc_18986	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18987	loc_18987	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18988	loc_18988	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18989	loc_18989	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18990	loc_18990	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18991	loc_18991	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18992	loc_18992	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18993	loc_18993	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18994	loc_18994	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18995	loc_18995	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18996	loc_18996	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18997	loc_18997	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18998	loc_18998	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	18999	loc_18999	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19000	loc_19000	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19001	loc_19001	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19002	loc_19002	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19012	loc_19012	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19013	loc_19013	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19014	loc_19014	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19018	loc_19018	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19019	loc_19019	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19020	loc_19020	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19024	loc_19024	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19025	loc_19025	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19026	loc_19026	skill_mining	mining.loc	medium	Rocks Mine/Prospect
+loc	19032	loc_19032	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19036	loc_19036	seasonal	seasonal.loc	low	event props; near seasonal
+loc	19037	loc_19037	seasonal	seasonal.loc	low	event props; near seasonal
+loc	19040	loc_19040	seasonal	seasonal.loc	low	event props; near seasonal
+loc	19041	loc_19041	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19042	loc_19042	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19043	loc_19043	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19044	loc_19044	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19045	loc_19045	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19046	loc_19046	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19047	loc_19047	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19049	loc_19049	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19050	loc_19050	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19051	loc_19051	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19053	loc_19053	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19054	loc_19054	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19056	loc_19056	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19057	loc_19057	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19058	loc_19058	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19059	loc_19059	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19061	loc_19061	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19062	loc_19062	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19063	loc_19063	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19064	loc_19064	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19065	loc_19065	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19066	loc_19066	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19067	loc_19067	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19068	loc_19068	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19069	loc_19069	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19070	loc_19070	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19071	loc_19071	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19072	loc_19072	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19073	loc_19073	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19074	loc_19074	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19075	loc_19075	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19076	loc_19076	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19077	loc_19077	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19078	loc_19078	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19079	loc_19079	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19080	loc_19080	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19081	loc_19081	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19082	loc_19082	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19083	loc_19083	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19084	loc_19084	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19085	loc_19085	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19086	loc_19086	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19087	loc_19087	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19088	loc_19088	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19089	loc_19089	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19090	loc_19090	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19091	loc_19091	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19092	loc_19092	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19095	loc_19095	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19096	loc_19096	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19097	loc_19097	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19098	loc_19098	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19099	loc_19099	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19100	loc_19100	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19101	loc_19101	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19102	loc_19102	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19103	loc_19103	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19104	loc_19104	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19105	loc_19105	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19107	loc_19107	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19108	loc_19108	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19109	loc_19109	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19110	loc_19110	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19111	loc_19111	seasonal	seasonal.loc	medium	event props; near seasonal
+loc	19112	loc_19112	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19113	loc_19113	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19114	loc_19114	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19115	loc_19115	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19116	loc_19116	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19117	loc_19117	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19118	loc_19118	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19119	loc_19119	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19120	loc_19120	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19121	loc_19121	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19122	loc_19122	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19123	loc_19123	seasonal	seasonal.loc	low	near seasonal/slug mix; odd squares
+loc	19130	loc_19130	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19133	loc_19133	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19134	loc_19134	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19135	loc_19135	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19136	loc_19136	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19137	loc_19137	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19138	loc_19138	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19139	loc_19139	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19140	loc_19140	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19141	loc_19141	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19142	loc_19142	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19143	loc_19143	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19144	loc_19144	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	zep_balloon anim; near ej
+loc	19146	loc_19146	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19147	loc_19147	quests/quest_enlightenedjourney	enlightenedjourney.loc	low	near ej only
+loc	19149	loc_19149	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19150	loc_19150	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19151	loc_19151	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19152	loc_19152	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19154	loc_19154	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19155	loc_19155	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19160	loc_19160	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19163	loc_19163	quests/quest_enlightenedjourney	enlightenedjourney.loc	medium	balloon sites; near ej
+loc	19168	loc_19168	quests/quest_enlightenedjourney	enlightenedjourney.loc	low	near ej only
+loc	19172	loc_19172	skill_hunter	hunter.loc	medium	raw bird/beast on spit; near hunter
+loc	19173	loc_19173	skill_hunter	hunter.loc	medium	raw bird/beast on spit; near hunter
+loc	19174	loc_19174	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19176	loc_19176	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19177	loc_19177	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19178	loc_19178	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19179	loc_19179	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19180	loc_19180	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19181	loc_19181	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19182	loc_19182	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19183	loc_19183	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19184	loc_19184	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19185	loc_19185	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19186	loc_19186	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19188	loc_19188	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19189	loc_19189	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19190	loc_19190	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19191	loc_19191	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19192	loc_19192	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19193	loc_19193	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19194	loc_19194	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19195	loc_19195	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19196	loc_19196	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19197	loc_19197	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19198	loc_19198	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19199	loc_19199	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19200	loc_19200	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19201	loc_19201	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19202	loc_19202	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19203	loc_19203	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19204	loc_19204	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19205	loc_19205	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19206	loc_19206	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19207	loc_19207	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19208	loc_19208	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19209	loc_19209	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19210	loc_19210	skill_hunter	hunter.loc	high	trap ops/anim; near hunter
+loc	19211	loc_19211	skill_hunter	hunter.loc	high	trap ops/anim; near hunter

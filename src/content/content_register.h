@@ -8,18 +8,18 @@
  * read by everything that loads symbols. Before this there were three tables,
  * in two languages, that agreed by accident:
  *
- *   mock230_content.c   k_namespaces[]        13 rows
+ *   torirs_server_content.c   k_namespaces[]        13 rows
  *   ssc_symbols.c       kind_for_pack()       21 filenames
  *   cachepack           cp_names_load         20 registered types
  *
- * `server/pack/category.pack` was loaded by the compiler and not by the runtime.
+ * The category table was loaded by the compiler and not by the runtime.
  * That was harmless — a category id is baked into bytecode at compile time, so
  * the runtime only needs the number off the obj record — but harmless by luck is
  * the problem: adding a namespace meant three edits in two languages, and
  * forgetting one produced a symbol that resolved in one tool and not the other.
  *
- * Three axes, which the old `server/pack/` split collapsed into one directory
- * name (docs/CONTENT_ARCHITECTURE.md §4):
+ * Three axes, which an old split into a server folder collapsed into one
+ * directory name (docs/archive/2026-07/CONTENT_ARCHITECTURE.md §4):
  *
  *   ids    who may choose the number   cache | server | protocol
  *   names  where layer 0 comes from    cache | authored | derived | imported
@@ -27,33 +27,17 @@
  * A tree with no `content.ini` gets the built-in defaults, so this is additive:
  * nothing has to ship the file before the loaders can use the register.
  *
- * ## One key this register deliberately does not carry
+ * ## No membership axis
  *
- * `content.ini` also states `membership = authored` on five namespaces — who
- * owns `pack/<ns>.client` and `pack/<ns>.server`, the files saying which
- * *entities* have a half on each side (docs/PACK_ENTITY_SPLIT_PLAN.md) and which
- * `cachepack pack` now *routes* on rather than merely reporting. Neither
- * the runtime nor the compiler opens those files: both load symbols, and
- * membership is not a symbol. cachepack does, has its own reader of the same
- * `content.ini` (`cp_register.h`, and the reason it is a second reader), and both
- * stores and validates the key there — so a typo is caught, by the only tool with
- * a reason to care.
- *
- * `mock230_pack` is the one thing on this side that reads a membership *file*,
- * and it reads it to check it: `server_base` lives in this register and cachepack
- * links nothing from `src/`, so the id half of the plan's §3.3 has to run here.
- * It uses cachepack's own parser rather than a second one (`cp_membership.c`
- * compiles into it) and it consults no key of this register but `server_base`.
- *
- * Carrying an unread copy here would be the `ids` mistake again: a fact stated
- * in two places, acted on in one. The field lands in `struct ContentNamespace`
- * when the runtime gains a reader for it, which the plan's §3.4 is where that
- * happens — not before.
+ * The register states no membership: whether a record of ours has a client half
+ * is whether its world's name table pins it (`pack/<world>/<ns>.pack`,
+ * rscache_nameids.h), and it states no id floor either -- ids of ours are
+ * numbered from the tables. A fact stated in two places is acted on in one.
  */
 
 #include <stddef.h>
 
-/** Where the *generated* names (`pack/<ns>.pack`) come from. */
+/** Where the *generated* names (`pack/<world>/<ns>.pack`) come from. */
 enum ContentNameAuthority
 {
     /** The cache's own gameval table; cachepack regenerates the file wholesale. */
@@ -73,13 +57,13 @@ struct ContentNamespace
      * `varp`, `npc`, `stat`, `0_animations`.
      *
      * A namespace whose pack lists the *archives* of a cache index carries that
-     * index in its name and lives in `pack/<name>.pack`, so `pack/` sorts into the
+     * index in its name and lives in `pack/<world>/<name>.pack`, so `pack/` sorts into the
      * shape the cache actually has and a reader never has to know that "animset"
      * means index 0 or that "base" means the framemaps.
      *
-     * A namespace that lists the *records inside* one archive is a member index and
-     * lives beside what it indexes, as `configs/all.<name>.compack`. See
-     * `cache_index`.
+     * A namespace that lists the *records inside* one archive is a member index: one
+     * table per world too, `pack/<world>/<name>.pack` (an interface's children are the
+     * exception, `interfaces/<name>.compack`). See `cache_index`.
      */
     char name[48];
     enum ContentNameAuthority names;
@@ -94,7 +78,7 @@ struct ContentNamespace
      * Stated in the register because it is the *evidence* for the `names`
      * column, and keeping the two apart is what let three namespaces claim
      * `names = cache` while having no archive to be generated from — which told
-     * cachepack it could rewrite `configs/all.param.compack`, and the save path then
+     * cachepack it could rewrite `pack/osrs243/param.pack`, and the save path then
      * deleted the 58-line header justifying every name in it.
      *
      * With both facts in one row the invariant is checkable without either side
@@ -103,38 +87,11 @@ struct ContentNamespace
      */
     int gameval_archive;
     /**
-     * The first id this tree may allocate in the namespace, or 0 for one where
-     * allocating is meaningless.
-     *
-     * Adding an npc or a model means picking a number the client's cache does not
-     * use. With the cache pinned to one revision (docs/CONTENT_PACK_PLAN.md §0,
-     * decision 1) the largest id it states is a *constant*, so this needs no
-     * headroom gate — only somewhere to start, written down where both the
-     * allocator and the boot check can see it.
-     *
-     * A round number above the cache's maximum rather than `max + 1`, so an id in
-     * a log reads as ours at a glance. `param` is the exception at 2634, which is
-     * exactly `max + 1`: those ids are already allocated and referenced by
-     * content, and renumbering them again would be a second migration for no gain.
-     *
-     * **Zero means do not allocate**, and three kinds of namespace mean it:
-     *
-     *   - the id is composed from something else, so a counter cannot produce a
-     *     valid one — `map` is `(x << 8) | z`, `component` is
-     *     `(interface << 16) | child`, a `dbrow` is addressed through its table;
-     *   - the wire fixes it (`stat`);
-     *   - nobody has stated a base yet, which is the safe default. Refusing to
-     *     allocate is recoverable; allocating on top of a real record is the
-     *     failure `configs/all.param.compack` shipped for a while, when nine server params
-     *     sat on ids the cache already defined.
-     */
-    int server_base;
-    /**
      * The cache index whose *archives* this namespace's pack file lists, or -1.
      *
      * Two levels of pack file exist and they were previously told apart only by
-     * knowing which was which. `pack/7_models.pack` names the archives of index 7;
-     * `configs/all.npc.compack` names records *inside* archive 9 of index 2. Both are
+     * knowing which was which. `pack/<world>/7_models.pack` names the archives of index 7;
+     * `pack/osrs243/npc.pack` names records *inside* archive 9 of index 2. Both are
      * `id=name` and neither said which it was.
      *
      * Stating the index does three things: it puts the number in the file name, it
@@ -226,7 +183,7 @@ ContentRegister_Find(
  * compiler's filename table.
  *
  * Both levels of index resolve: `7_models.pack` -> `7_models`, the archive index of
- * cache index 7, and `all.varp.compack` -> `varp`, the member index of one config
+ * cache index 7, and `pack/<world>/varp.pack` -> `varp`, the member index of one config
  * archive.
  */
 const struct ContentNamespace*

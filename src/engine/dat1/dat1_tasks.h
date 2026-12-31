@@ -9,15 +9,35 @@
  * jagfile rather than one file per id; the per-record shape is the same.
  */
 struct VarPManager;
+struct Dat1BuildCache;
+
+/** Make `archive` (RSCACHE_DAT1_CONFIG_*: the title's, the records', the 2D
+ *  media's, the version list's, the textures' or the sounds') resident in `bc`.
+ *  NULL: it is. It may not be after the task: the cache has none. */
+struct ToriRS_Task*
+CreateTask_Dat1JagfileLoad(
+    struct Dat1BuildCache* bc,
+    int archive);
+
+/** Load every varplayer type into `varps`, once, at boot and before the varbits:
+ *  the dat1 counterpart of CreateTask_Dat2VarpLoad, from `varp.dat` in the config
+ *  jagfile. It declares the ids a varp write may name. */
+struct ToriRS_Task*
+CreateTask_Dat1VarpLoad(
+    struct CacheProvider* provider,
+    struct VarPManager* varps);
+
 struct ToriRS_Task*
 CreateTask_Dat1VarbitLoad(
     struct CacheProvider* provider,
     struct VarPManager* varps);
 
-struct ToriRS_Task*
-CreateTask_Dat1ModelLoad(
+/* The provider's ComponentPackDecode (cache_provider.h): the conversion of
+ * Task_Dat1ComponentPackLoad, on the calling thread. */
+struct ToriRS_ComponentPack*
+Dat1_ComponentPackDecodeResident(
     struct CacheProvider* provider,
-    int model_id);
+    int iface_id);
 
 struct ToriRS_Task*
 CreateTask_Dat1ComponentPackLoad(
@@ -49,10 +69,20 @@ CreateTask_Dat1SoundLoad(
     struct CacheProvider* provider,
     int sound_id);
 
+/** The dat1 audio loads (the sound load: its render is a worker
+ *  conversation; dat1 has no music): what the game thread's owner installs
+ *  (CacheProvider_SetAudioLoads, cache_mounts.c). */
+struct CacheProviderAudioLoads const*
+Dat1_AudioLoadsThreaded(void);
+
 struct ToriRS_Task*
 CreateTask_Dat1IdkLoad(
     struct CacheProvider* provider,
     int idk_id);
+
+/** Every kit of the idk table in one task (Task_IdkTableLoad). */
+struct ToriRS_Task*
+CreateTask_Dat1IdkTableLoad(struct CacheProvider* provider);
 
 struct ToriRS_Task*
 CreateTask_Dat1SpriteLoad(
@@ -119,10 +149,42 @@ CreateTask_Dat1TextureLoad(
     struct CacheProvider* provider,
     int texture_id);
 
+struct Dat1BuildCache;
+struct ToriMem_Group;
+
+/** [memory] lowmem: bake every texture the archive holds, then free it. */
+void
+Dat1_TexturesBakeAllAndRelease(
+    struct Dat1BuildCache* bc,
+    struct ToriMem_Group* mem);
+
 struct ToriRS_Task*
 CreateTask_Dat1SequenceLoad(
     struct CacheProvider* provider,
     struct ToriDraw_Scene* scene,
     int seq_id);
+
+struct RS_PreloadTable;
+struct RS_LoginReplyTable;
+/**
+ * Fetch the jag archives the profile's [preload:] list names, showing the
+ * bar move as each is requested -- and, on a `source=ondemand` world, perform
+ * the list's kind=ondemand prefetch passes (anims, flagged models, map
+ * squares) the same way the reference does before its title screen. A disk
+ * world skips the ondemand steps: there is no wire to warm.
+ *
+ * The `interface` step also keeps the interfaces "data" file encoded and
+ * indexed (dat1_buildcache_set_interfaces_store): CreateTask_Dat1ComponentPackLoad
+ * asserts it, and the media jagfile, resident.
+ *
+ * NULL when the profile names none this client holds whole -- an absent
+ * list is a revision that does not preload, not an error.
+ */
+struct ToriRS_Task*
+CreateTask_Dat1Preload(
+    struct CacheProvider* provider,
+    struct RS_PreloadTable const* steps,
+    struct RS_LoginReplyTable const* strings,
+    int on_demand);
 
 #endif

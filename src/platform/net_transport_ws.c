@@ -1,4 +1,6 @@
 #include "net_transport.h"
+#include "mem/torirs_mem.h"
+#include "torirs_env.h"
 
 #include "cmd/cmdbus.h"
 #include "net/net.h"
@@ -9,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "log/torirs_log.h"
 
 /*
  * Minimal RFC 6455 WebSocket client transport (xrsps). Flow:
@@ -68,14 +71,14 @@ ws_debug(void)
 {
     static int cached = -1;
     if( cached < 0 )
-        cached = getenv("TORIRS_NET_DEBUG") ? 1 : 0;
+        cached = torirs_env_net_debug() ? 1 : 0;
     return cached;
 }
 #define WSLOG(...)                                                                                  \
     do                                                                                             \
     {                                                                                              \
         if( ws_debug() )                                                                           \
-            fprintf(stderr, __VA_ARGS__);                                                          \
+            TORIRS_LOG(__VA_ARGS__);                                                          \
     } while( 0 )
 
 static void
@@ -88,8 +91,7 @@ buf_append(struct ByteBuf* buf, uint8_t const* data, int len)
         int cap = buf->cap ? buf->cap : 1024;
         while( cap < buf->len + len )
             cap *= 2;
-        buf->data = realloc(buf->data, cap);
-        assert(buf->data);
+        buf->data = ToriMem_Realloc(ToriMem_Net(), buf->data, cap);
         buf->cap = cap;
     }
     memcpy(buf->data + buf->len, data, len);
@@ -113,7 +115,7 @@ buf_consume(struct ByteBuf* buf, int n)
 static void
 buf_free(struct ByteBuf* buf)
 {
-    free(buf->data);
+    ToriMem_Free(ToriMem_Net(), buf->data);
     buf->data = NULL;
     buf->len = buf->cap = 0;
 }
@@ -149,14 +151,13 @@ ws_queue_frame(struct NetTransportWs* self, int opcode, uint8_t const* payload, 
     uint8_t* framebuf = stackbuf;
     int cap = len + 14;
     if( cap > (int)sizeof(stackbuf) )
-        framebuf = malloc((size_t)cap);
-    assert(framebuf);
+        framebuf = ToriMem_Alloc(ToriMem_Net(), (size_t)cap);
 
     int n = ws_frame_encode(opcode, payload, len, k_mask, framebuf, cap);
     if( n > 0 )
         buf_append(&self->wire, framebuf, n);
     if( framebuf != stackbuf )
-        free(framebuf);
+        ToriMem_Free(ToriMem_Net(), framebuf);
 }
 
 static void
@@ -215,7 +216,7 @@ ws_close(struct NetTransportWs* self, struct ToriRS_CmdBus* bus, int status)
 {
     if( self->stream )
     {
-        sockstream_close(self->stream);
+        sockstream_free(self->stream); /* closes it; a bare close leaked it */
         self->stream = NULL;
     }
     self->state = WS_STATE_IDLE;
@@ -237,8 +238,8 @@ ws_drain_out(struct NetTransportWs* self, struct ToriRS_Network* net, struct Tor
         if( header.type == TORIRS_NET_OUT_CONNECT )
         {
             ws_parse_host(self, (char const*)payload, header.length);
-            if( self->stream )
-                sockstream_close(self->stream);
+            sockstream_free(self->stream); /* closes it; a bare close leaked it */
+            self->stream = NULL;
             self->wire.len = self->app.len = self->in.len = 0;
             self->app_msg_count = 0;
             self->stream = sockstream_new();
@@ -301,11 +302,12 @@ ws_read_socket(struct NetTransportWs* self, struct ToriRS_CmdBus* bus)
             if( n < (int)sizeof(chunk) )
                 break;
         }
-        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED )
+        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED || n == SOCKSTREAM_ERROR_INVALID_STREAM )
         {
-            /* Both, for the reason platform_socket.c's read loop spells out:
-             * sockstream_recv signals a dead connection with the code, never
-             * with a zero-length read. */
+            /* All three, for the reasons platform_socket.c's read loop spells
+             * out: sockstream_recv signals a dead connection with the code,
+             * never with a zero-length read, and a stream whose send failed
+             * reads as INVALID_STREAM from then on. */
             ws_close(self, bus, TORIRS_NET_STATUS_DISCONNECTED);
             return 0;
         }
@@ -349,7 +351,7 @@ ws_try_finish_handshake(struct NetTransportWs* self, struct ToriRS_CmdBus* bus)
     }
     if( !is_101 )
     {
-        fprintf(stderr, "ws: upgrade rejected (no 101 status)\n");
+        TORIRS_ERR("ws: upgrade rejected (no 101 status)\n");
         ws_close(self, bus, TORIRS_NET_STATUS_FAILED);
         return -1;
     }
@@ -402,7 +404,7 @@ ws_parse_frames(struct NetTransportWs* self, struct ToriRS_CmdBus* bus)
             break;
         if( st == WS_DECODE_ERROR )
         {
-            fprintf(stderr, "ws: malformed frame, closing\n");
+            TORIRS_LOG("ws: malformed frame, closing\n");
             ws_close(self, bus, TORIRS_NET_STATUS_FAILED);
             return;
         }
@@ -498,29 +500,37 @@ ws_poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus
         ws_parse_frames(self, bus);
 }
 
+static int
+ws_recv_waits(struct NetTransport* t)
+{
+    struct NetTransportWs* self = (struct NetTransportWs*)t;
+    return self->stream && self->state != WS_STATE_CONNECTING && sockstream_recv_waits(self->stream);
+}
+
 static void
 ws_free(struct NetTransport* t)
 {
     struct NetTransportWs* self = (struct NetTransportWs*)t;
-    if( self->stream )
-        sockstream_close(self->stream);
+    /* sockstream_free closes it too; a bare close leaked the stream. */
+    sockstream_free(self->stream);
     buf_free(&self->wire);
     buf_free(&self->app);
     buf_free(&self->in);
-    free(self);
+    ToriMem_Free(ToriMem_Net(), self);
 }
 
 static struct NetTransportVTable const k_ws_vtable = {
     .poll = ws_poll,
     .free_ = ws_free,
+    .recv_waits = ws_recv_waits,
+    .peer_remote = 1,
 };
 
 struct NetTransport*
 NetTransport_NewWs(int default_port)
 {
-    struct NetTransportWs* self = calloc(1, sizeof(*self));
-    assert(self);
-    self->base.vtable = &k_ws_vtable;
+    struct NetTransportWs* self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
+    NetTransport_Init(&self->base, &k_ws_vtable);
     self->default_port = default_port > 0 ? default_port : 43594;
     self->last_status = TORIRS_NET_STATUS_DISCONNECTED;
     return &self->base;

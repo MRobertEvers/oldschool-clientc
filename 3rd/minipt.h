@@ -22,7 +22,6 @@ struct pt
 // Return states for the protothread functions
 #define PT_WAITING 0
 #define PT_YIELDED 1
-#define PT_EXITED 2
 #define PT_ENDED 3
 
 // clang-format off
@@ -46,6 +45,7 @@ struct pt
 #define PT_WAIT_UNTIL(s, cond) \
     do { \
         (s)->lc = __LINE__; \
+        __attribute__((fallthrough)); \
         case __LINE__: \
         if (!(cond)) return PT_WAITING; \
     } while(0)
@@ -68,6 +68,16 @@ struct pt
     } while(0)
 
 /**
+ * Suspends once and says that it waits: who resumes it knows for what.
+ */
+#define PT_WAIT(s) \
+    do { \
+        (s)->lc = __LINE__; \
+        return PT_WAITING; \
+        case __LINE__:; \
+    } while(0)
+
+/**
  * Restarts the protothread from the beginning.
  */
 #define PT_RESTART(s) \
@@ -82,7 +92,7 @@ struct pt
 #define PT_EXIT(s) \
     do { \
         (s)->lc = 0; \
-        return PT_EXITED; \
+        return PT_ENDED; \
     } while(0)
 
 /**

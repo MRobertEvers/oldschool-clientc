@@ -1,0 +1,2 @@
+quests/quest_observatory	Observatory quest: about 120 qip_obs_* locs (walls, floors, dungeon, star charts) share one stem.
+quests/quest_shieldofarrav	Shield of Arrav quest: the five qip_soa_* locs (newspaper stand, cart, display cases, plaque) share one stem.

@@ -1,8 +1,11 @@
 #ifndef TRSPK_MATH_H
 #define TRSPK_MATH_H
 
+#include "trspk_color_simd.h"
+
 #include <math.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 
 #ifdef __cplusplus
@@ -63,7 +66,7 @@ trspk_compute_view_matrix(
  * The GPU spelling of the rasterizer's projection.
  *
  * ToriDraw projects `screen = coord * scale / z` (see
- * 3rd/toridraw/graphics/projection.h): a plain integer multiplier recomputed
+ * 3rd/toridraw/impl/projection/projection.scalar_reference.h): a plain integer multiplier recomputed
  * per layout from the world viewport height, not an angle. So this takes that
  * same scale, and the matrix is the identity translation of the formula —
  * divide the screen offset by half the viewport to reach NDC:
@@ -77,21 +80,40 @@ trspk_compute_view_matrix(
  * with `fov >> 1`, so only 320 of the 961 integer scales in [64,1024] are
  * reachable and the reference's own 191 is not among them — and a renderer that
  * takes an angle can only ever approximate the rasterizer it is meant to match.
- * Callers resolve `toridraw_proj_cot16(...) / 128.0f` and pass the result.
+ * Callers resolve `toridraw_projection_cot16(...) / 128.0f` and pass the result.
  */
 static inline void
 trspk_compute_projection_matrix(
     float out_matrix[16],
-    float proj_scale,
+    float projection_scale,
     float screen_width,
     float screen_height)
 {
     memset(out_matrix, 0, sizeof(float) * 16u);
-    out_matrix[0] = proj_scale / (screen_width * 0.5f);
-    out_matrix[5] = -proj_scale / (screen_height * 0.5f);
+    out_matrix[0] = projection_scale / (screen_width * 0.5f);
+    out_matrix[5] = -projection_scale / (screen_height * 0.5f);
     out_matrix[11] = 1.0f;
     out_matrix[14] = -1.0f;
     out_matrix[15] = 0.0f;
+}
+
+/**
+ * A painter pass's clip row: no depth is read, but the near plane still
+ * matters. trspk_compute_projection_matrix leaves clip z at -1, so the GPU
+ * clips only at view depth 1; a face between depth 1 and the rasterizer's
+ * near plane (camera.near_plane_z, 50) -- which ToriDraw clips at that plane
+ * -- went up whole and projected across the viewport: the flat grey band over
+ * Civitas on the WebGL2 and WebGL1 painters (logs/taskq/painter_nocopy/NOTES.md).
+ * With z_clip = z - 2 * near, -w <= z_clip <= w is exactly z >= near.
+ * Perspective only: the parallel matrix has its own depth row.
+ */
+static inline void
+trspk_projection_clip_near(
+    float out_matrix[16],
+    float near_z)
+{
+    out_matrix[10] = 1.0f;
+    out_matrix[14] = -2.0f * near_z;
 }
 
 /**
@@ -195,6 +217,28 @@ trspk_rect_intersect(
     *out_y = y0;
 }
 
+static inline int64_t
+trspk_floor_div64(
+    int64_t num,
+    int64_t den)
+{
+    int64_t quot = num / den;
+    if( (num % den) != 0 && ((num < 0) != (den < 0)) )
+        quot--;
+    return quot;
+}
+
+/*
+ * Logical (canvas, y down) -> framebuffer (y up), each EDGE scaled and rounded
+ * outward, the way the D3D9 and ES lanes do it.
+ *
+ * This used to truncate the origin and the size separately. At a fractional
+ * scale that loses up to a pixel off the far edges -- the top row and the right
+ * column of every clip. A healthbar's green half is the red half's sprite
+ * clipped to the fill, so its top row was scissored away and the red showed
+ * through as a line; a clipped interface column lost its right edge and left a
+ * one-pixel streak of whatever was behind it.
+ */
 static inline void
 trspk_logical_rect_to_framebuffer(
     int logical_x,
@@ -213,13 +257,18 @@ trspk_logical_rect_to_framebuffer(
     int* out_fb_w,
     int* out_fb_h)
 {
-    const float sx = (float)lb_w / (float)window_width;
-    const float sy = (float)lb_h / (float)window_height;
-    *out_fb_x = lb_x + (int)(logical_x * sx);
-    *out_fb_w = (int)(logical_w * sx);
-    *out_fb_h = (int)(logical_h * sy);
-    const int logical_bottom = logical_height - logical_y - logical_h;
-    *out_fb_y = lb_y + (int)(logical_bottom * sy);
+    const int64_t win_w = window_width;
+    const int64_t win_h = window_height;
+    const int64_t left = trspk_floor_div64((int64_t)logical_x * lb_w, win_w);
+    const int64_t right = -trspk_floor_div64(-(int64_t)(logical_x + logical_w) * lb_w, win_w);
+    /* Measured from the bottom, as GL counts rows. */
+    const int64_t bottom =
+        trspk_floor_div64((int64_t)(logical_height - logical_y - logical_h) * lb_h, win_h);
+    const int64_t top = -trspk_floor_div64(-(int64_t)(logical_height - logical_y) * lb_h, win_h);
+    *out_fb_x = lb_x + (int)left;
+    *out_fb_w = (int)(right - left);
+    *out_fb_y = lb_y + (int)bottom;
+    *out_fb_h = (int)(top - bottom);
 }
 
 static inline void
@@ -255,9 +304,8 @@ trspk_color_rgb_to_rgba(
     float alpha,
     float rgba[4])
 {
-    rgba[0] = (float)((color >> 16) & 0xFF) / 255.0f;
-    rgba[1] = (float)((color >> 8) & 0xFF) / 255.0f;
-    rgba[2] = (float)(color & 0xFF) / 255.0f;
+    trspk_color_unpack_argb((uint32_t)color, rgba);
+    /* The caller's alpha wins; the packed byte is not consulted. */
     rgba[3] = alpha;
 }
 
@@ -268,10 +316,7 @@ trspk_color_argb_to_rgba(
 {
     if( (argb & 0xFF000000u) == 0u )
         argb |= 0xFF000000u;
-    rgba[0] = (float)((argb >> 16) & 0xFF) / 255.0f;
-    rgba[1] = (float)((argb >> 8) & 0xFF) / 255.0f;
-    rgba[2] = (float)(argb & 0xFF) / 255.0f;
-    rgba[3] = (float)((argb >> 24) & 0xFF) / 255.0f;
+    trspk_color_unpack_argb((uint32_t)argb, rgba);
 }
 
 /*
@@ -279,7 +324,7 @@ trspk_color_argb_to_rgba(
  *
  * cam_* is the camera's world position (not pre-negated).
  *
- * proj_mode / proj_scale / fov_rpi2048 / parallel_zoom16 are the camera's
+ * projection_mode / projection_scale / fov_rpi2048 / parallel_zoom16 are the camera's
  * projection knobs, passed as ints so this header stays free of toridraw's —
  * the same reason graphics/projection.h takes ints. Resolution goes through
  * that header, so the GPU backends and the rasterizer cannot disagree about
@@ -296,8 +341,8 @@ trspk_compute_pass_matrices(
     float yaw_rad,
     int pass_w,
     int pass_h,
-    int proj_mode,
-    int proj_scale,
+    int projection_mode,
+    int projection_scale,
     int fov_rpi2048,
     int parallel_zoom16);
 

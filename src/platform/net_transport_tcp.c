@@ -1,4 +1,5 @@
 #include "net_transport.h"
+#include "mem/torirs_mem.h"
 
 #include "net/rev/gameproto_revisions.h" /* enum NetTransportKind */
 #include "platform_socket.h"
@@ -6,6 +7,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "log/torirs_log.h"
 
 struct NetTransport*
 NetTransport_NewWs(int default_port); /* net_transport_ws.c */
@@ -30,25 +32,33 @@ tcp_poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBu
     PlatformSocket_Poll(self->sock, net, bus);
 }
 
+static int
+tcp_recv_waits(struct NetTransport* t)
+{
+    struct NetTransportTcp* self = (struct NetTransportTcp*)t;
+    return PlatformSocket_RecvWaits(self->sock);
+}
+
 static void
 tcp_free(struct NetTransport* t)
 {
     struct NetTransportTcp* self = (struct NetTransportTcp*)t;
     PlatformSocket_Free(self->sock);
-    free(self);
+    ToriMem_Free(ToriMem_Net(), self);
 }
 
 static struct NetTransportVTable const k_tcp_vtable = {
     .poll = tcp_poll,
     .free_ = tcp_free,
+    .recv_waits = tcp_recv_waits,
+    .peer_remote = 1,
 };
 
 struct NetTransport*
 NetTransport_NewTcp(int default_port)
 {
-    struct NetTransportTcp* self = calloc(1, sizeof(*self));
-    assert(self);
-    self->base.vtable = &k_tcp_vtable;
+    struct NetTransportTcp* self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
+    NetTransport_Init(&self->base, &k_tcp_vtable);
     self->sock = PlatformSocket_New(default_port);
     assert(self->sock);
     return &self->base;
@@ -83,7 +93,7 @@ NetTransport_New(int kind, int default_port, char const* rev_name)
     case NET_TRANSPORT_WS:
         return NetTransport_NewWs(default_port);
     default:
-        fprintf(stderr, "NetTransport_New: unknown transport kind %d\n", kind);
+        TORIRS_ERR("NetTransport_New: unknown transport kind %d\n", kind);
         return NULL;
     }
 }

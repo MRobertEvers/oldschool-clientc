@@ -1,6 +1,9 @@
 #include "render/trspk_sprite.h"
 #include <assert.h>
 
+#include "mem/torirs_mem.h"
+
+#include "core/trspk_swizzle_simd.h"
 #include "toridraw_math.h"
 #include "toridraw_sprite.h"
 
@@ -13,15 +16,29 @@ trspk_sprite_argb_to_rgba(
     uint32_t* dst,
     size_t count)
 {
-    for( size_t i = 0; i < count; i++ )
-    {
-        uint32_t const pix = src[i];
-        uint8_t const a_hi = (uint8_t)((pix >> 24) & 0xFFu);
-        uint32_t const rgb = pix & 0x00FFFFFFu;
-        uint8_t const a = (a_hi != 0u) ? a_hi : (rgb != 0u ? 0xFFu : 0u);
-        dst[i] = (uint32_t)((pix >> 16) & 0xFFu) | ((uint32_t)((pix >> 8) & 0xFFu) << 8) |
-                 ((uint32_t)(pix & 0xFFu) << 16) | ((uint32_t)a << 24);
-    }
+    trspk_swizzle_argb_to_abgr(src, dst, count);
+}
+
+void
+trspk_sprite_argb_to_rgba_alpha(
+    uint32_t const* src,
+    uint32_t* dst,
+    size_t count)
+{
+    trspk_swizzle_argb_to_abgr_alpha(src, dst, count);
+}
+
+void
+trspk_sprite_argb_to_rgba_for(
+    int alpha_channel,
+    uint32_t const* src,
+    uint32_t* dst,
+    size_t count)
+{
+    if( alpha_channel )
+        trspk_swizzle_argb_to_abgr_alpha(src, dst, count);
+    else
+        trspk_swizzle_argb_to_abgr(src, dst, count);
 }
 
 uint32_t const*
@@ -36,13 +53,16 @@ trspk_sprite_rotmask_bake(
     struct ToriDraw_ViewPort vp = { 0 };
     size_t need;
     bool grew = false;
-    if( !bake || !cmd || !sp || !mask_sp || dst_w <= 0 || dst_h <= 0 )
+    if( dst_w <= 0 || dst_h <= 0 )
         return NULL;
+    assert(bake);
+    assert(cmd);
+    assert(sp);
+    assert(mask_sp);
     need = (size_t)dst_w * (size_t)dst_h;
     if( bake->capacity < need )
     {
-        uint32_t* grown = realloc(bake->pixels, need * sizeof(uint32_t));
-        assert(grown);
+        uint32_t* grown = ToriMem_Realloc(ToriMem_Renderer(), bake->pixels, need * sizeof(uint32_t));
         bake->pixels = grown;
         bake->capacity = need;
         grew = true;
@@ -86,7 +106,7 @@ trspk_sprite_rotmask_bake_release(struct TRSPK_RotmaskBake* bake)
 {
     if( !bake )
         return;
-    free(bake->pixels);
+    ToriMem_Free(ToriMem_Renderer(), bake->pixels);
     bake->pixels = NULL;
     bake->capacity = 0;
 }

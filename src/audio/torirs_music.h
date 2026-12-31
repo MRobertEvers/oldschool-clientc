@@ -76,11 +76,18 @@ struct ToriRS_MusicPlayer
     struct ToriRS_SoundBank bank;
     struct ToriRS_MidiSynth synth;
 
-    /** The Vorbis setup shared by every music sample (index 14 archive 0).
-     *  Loaded once and kept: it is a few kilobytes and every sample needs it. */
-    struct RSCache_VorbisSetup* vorbis_setup;
-    /** Rev-727 QBD tracks use a different setup copied to index 14:16000. */
-    struct RSCache_VorbisSetup* rs2012_vorbis_setup;
+    /**
+     * The backend's render exclusion, or a zeroed handle where the backend has
+     * no device thread.
+     *
+     * The player is a pull source: the mixer holds `music_source_render` with
+     * this player as its ctx, so on a callback backend the device thread is
+     * inside `synth` whenever a song is sounding. Every path here that tears
+     * the synth down or rewires it therefore holds this first. Set once, by
+     * ToriRS_Music_SetExclusion, before any song is installed.
+     */
+    struct ToriRS_AudioExclusion exclusion;
+
 
     enum ToriRS_MusicState state;
 
@@ -100,8 +107,10 @@ struct ToriRS_MusicPlayer
     bool request_loop;
     int request_fade_out_ms;
     int request_fade_in_ms;
-    /** Set while a load task owns the request, so it is not started twice. */
-    bool request_loading;
+    /** A stop with no fade-out, waiting for the tick to retire the song. A
+     *  stop request carries no song, so neither the fade path nor the
+     *  retire-before-load path would ever act on it. */
+    bool stop_pending;
 
     /** Song to return to when a jingle ends. -1 for none. */
     int resume_song;
@@ -128,6 +137,10 @@ struct ToriRS_MusicPlayer
     /** Stream id in the mixer, and whether it is open. */
     int stream_id;
     bool stream_open;
+    /** The stream was closed where there was no command queue (an install
+     *  from the load task): the next tick queues its ASSET_UNLOAD, before
+     *  anything opens it again. */
+    bool unload_pending;
     /** 0..TORIRS_AUDIO_VOLUME_MAX, the music setting. */
     int volume;
     /** Ticks left of a fade-out before the pending request starts. */
@@ -145,6 +158,31 @@ struct ToriRS_MusicPlayer
 
 void
 ToriRS_Music_Init(struct ToriRS_MusicPlayer* player);
+
+/**
+ * Hand the player the backend's render exclusion.
+ *
+ * Call once at startup with `PlatformAudio_Exclusion(audio)`. Without it the
+ * player keeps a zeroed handle, which is correct only for a backend that
+ * renders on the frame loop; on SDL2 or Android, leaving it unset races the
+ * device thread against every song change.
+ */
+void
+ToriRS_Music_SetExclusion(
+    struct ToriRS_MusicPlayer* player,
+    struct ToriRS_AudioExclusion exclusion);
+
+/**
+ * Size the synth's render scratch for a device block of `frames`.
+ *
+ * The synth is pulled from inside the backend's render, so on a callback
+ * backend growing it happens on the device thread. Call once at startup with
+ * the device's block size.
+ */
+void
+ToriRS_Music_Reserve(
+    struct ToriRS_MusicPlayer* player,
+    int frames);
 
 /** Free the bank, the synth, the song and the scratch. */
 void
@@ -203,7 +241,13 @@ ToriRS_Music_SetVolume(
     int volume,
     struct ToriRS_AudioQueue* out);
 
-/** True when a request is waiting for a loader to pick it up. */
+/**
+ * True when a request is due to load now: one is held, it names a song, and
+ * no fade-out is still running. Asked every tick; the caller wants the song
+ * through the assets table (ASSET_KIND_MUSIC), which holds the one loader of
+ * the kind -- a newer request replaces an older one whose loader runs, and
+ * the older's install is refused below.
+ */
 bool
 ToriRS_Music_TakeLoadRequest(
     struct ToriRS_MusicPlayer* player,
@@ -215,6 +259,10 @@ ToriRS_Music_TakeLoadRequest(
  *
  * Takes ownership of `song`. `patch_ids`/`patch_count` are what the loader
  * retained in the bank, so the player can release them when the song ends.
+ * A song that is no longer the one requested (a newer request came while it
+ * loaded) is not installed: it is freed and its patches released. `out` may
+ * be NULL (the load task has no queue): a stream that had to close then
+ * queues its ASSET_UNLOAD on the next tick.
  */
 void
 ToriRS_Music_Installed(

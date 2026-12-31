@@ -82,6 +82,16 @@ sockstream_recv(
     int size);
 
 /**
+ * Is there something for sockstream_recv to read: bytes, or the news that the
+ * connection is over? Takes nothing, and never blocks.
+ *
+ * @param stream The socket stream
+ * @return 1 if so; 0 if not, or if the stream is not connected
+ */
+int
+sockstream_recv_waits(struct SockStream* stream);
+
+/**
  * Check if the socket stream is valid and connected.
  *
  * @param stream The socket stream

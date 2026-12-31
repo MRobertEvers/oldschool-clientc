@@ -212,7 +212,7 @@ what the config references.
 ## `map_port`
 
 Transcode whole late-RS2 map squares into an isolated modern-OldSchool source
-lane. This is not a raw archive copy: RS2 has separately named `mX_Z` terrain and
+folder (a world's own `maps/<world>/`). This is not a raw archive copy: RS2 has separately named `mX_Z` terrain and
 XTEA-encrypted `lX_Z` scenery archives, one-byte floor opcodes, and source loc
 ids. OSRS 239 groups both streams under archive `(X << 8 | Z)`, uses two-byte
 floor opcodes, and needs the imported loc ids.
@@ -229,10 +229,10 @@ resulting ledger:
 ./map_port/map_port --rev rs727 --cache ../../../cache.rs727_preeoc \
   --squares 22_99,20_95,16_99,17_99,18_99,20_99,21_99,20_100,21_100,20_101,21_101,16_101,17_100,17_101,18_101,40_89,39_89,39_90,39_91,40_90 \
   --inventory ../../../build/rs2012_map_inventory.tsv \
-  --ledger ../../../OSRS-Content/osrs239-content/port/rs2012_qbd_td.map \
-  --material-ledger ../../../OSRS-Content/osrs239-content/port/rs2012_qbd_td.materials.tsv \
-  --out ../../../OSRS-Content/osrs239-content/ported/rs2012_qbd_td \
-  --base-tree ../../../OSRS-Content/osrs239-content --apply
+  --ledger ../../../OSRS-Content/osrs-content/port/rs2012_qbd_td.map \
+  --material-ledger ../../../OSRS-Content/osrs-content/port/rs2012_qbd_td.materials.tsv \
+  --out ../../../OSRS-Content/osrs-content/scripts/bosses/boss_queen_black_dragon/torirs_extras/port \
+  --base-tree ../../../OSRS-Content/osrs-content --apply
 ```
 
 The output is `.jm2`/`.jl2`, `mX_Z.filepack`, map pack rows, and the exact set of
@@ -255,8 +255,8 @@ authoritative: newly discovered floors append after their established ids
 rather than shifting every previously emitted terrain operand.
 
 Server-dynamic source placements whose loc-map archive is absent are declared
-in the lane's `BASE_PLACEMENTS.tsv`. `tools/stage_rs2012_overlay.py` merges them
-into a disposable copy of the destination square through the loc import ledger;
+in the torirs_extras world's `scripts/bosses/boss_queen_black_dragon/torirs_extras/port/BASE_PLACEMENTS.tsv`. They are
+merged into the destination square (`maps/torirs_extras/`) through the loc import ledger;
 the checked-in OSRS terrain, loc member, filepack and auxiliary members remain
 unchanged.
 
@@ -471,11 +471,18 @@ touched.
 ```sh
 make -C 3rd/rscache/tools cachepack
 
-cachepack unpack --cache DIR --rev NAME --src SRCDIR [--types a,b] [--binary[=1,2]]
-cachepack pack   --src SRCDIR --out DIR [--base DIR] [--rev NAME] [--types a,b] [--binary]
-cachepack verify --cache DIR --rev NAME --src SRCDIR [--types a,b]
+cachepack unpack --cache DIR --rev NAME --src SRCDIR [--types a,b] [--assets]
+cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b] [--assets] [--gamevals]
+cachepack pack   --revconfig FILE --output NAME --out DIR --exact
+cachepack exact  --cache DIR --revconfig FILE
+cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b]
 cachepack --list
 ```
+
+`--revconfig` is always a world's pack revconfig,
+`pack/<world>/pack_revconfig_<world>.ini`. Its folder holds the world's id tables
+(`<type>.pack`) and lists (`<kind>.packsources`); the build reads exactly the files
+the lists name. `cachepack` with no arguments prints every command.
 
 Every other tool here answers a question about a cache or moves one asset between
 two. This one turns a whole cache's configs into editable text and turns that text
@@ -483,13 +490,15 @@ back into a cache.
 
 ```sh
 cachepack unpack --cache cache.osrs230 --rev osrs230 --src /tmp/src230
-# -> /tmp/src230/configs/all.npc.compack      3028=goblin
-#    /tmp/src230/configs/all.npc    [goblin] name=Goblin  model1=24458 ...
-#    /tmp/src230/meta.ini           the identity, so `pack` needs no --rev
+# -> /tmp/src230/pack/osrs230/npc.pack                 3028=goblin
+#    /tmp/src230/scripts/_unpack/osrs230/all.npc       [goblin] name=Goblin  model1=24458 ...
+#    /tmp/src230/pack/osrs230/npc.packsources          the list naming that file
+#    /tmp/src230/pack/osrs230/pack_revconfig_osrs230.ini   the world: its rev and
+#                                   statements
 
-$EDITOR /tmp/src230/configs/all.npc
+$EDITOR /tmp/src230/scripts/_unpack/osrs230/all.npc
 
-cachepack pack --src /tmp/src230 --base cache.osrs230 --out /tmp/out230
+cachepack pack --revconfig /tmp/src230/pack/osrs230/pack_revconfig_osrs230.ini --base cache.osrs230 --out /tmp/out230
 ```
 
 ### The architecture is LostCity's
@@ -573,7 +582,7 @@ archive and flags.
 
 ```sh
 cachepack unpack --cache cache.osrs230 --rev osrs230 --src A
-cachepack pack   --src A --base cache.osrs230 --out OUT
+cachepack pack   --revconfig A/pack/osrs230/pack_revconfig_osrs230.ini --base cache.osrs230 --out OUT
 cachepack unpack --cache OUT --rev osrs230 --src B
 diff -r A B        # A == B is the bar
 ```
@@ -592,7 +601,7 @@ named file per asset, in a directory that says what it is:
 
 ```sh
 cachepack unpack --cache cache.osrs239 --rev osrs239 --src A --assets
-cachepack pack   --src A --base cache.osrs239 --out OUT --assets
+cachepack pack   --revconfig A/pack/osrs239/pack_revconfig_osrs239.ini --base cache.osrs239 --out OUT --assets
 ```
 
 ```
@@ -639,8 +648,9 @@ files inside really are separately addressed assets. The tree is 117,086 files.
 The round trip is exact at the **payload** level: unpack → pack → unpack over
 `cache.osrs239` returns the entire tree byte-identical, and the client's boot log
 against the repacked cache matches the original's line for line. The *container*
-bytes differ, because the payload is recompressed on the way in — use `--binary` if
-you need container-level byte-exactness.
+bytes are re-stated from the world's `<n>_<kind>.groups` statements, so a whole
+pack with no base is byte-exact too (`cachepack exact`, `make -C 3rd/rscache
+test-exact`).
 
 ### Readable forms for six of them
 
@@ -653,7 +663,7 @@ rest as their payload. `cachepack --list-assets` prints which is which.
 | `interfaces` | `.if`, one `[com_<id>]` block per component | all 968 |
 | `worldmap/areas` | `.wma` per area, `.wmc` per composite map | all 104 |
 | `textures` | `.texture`, a text record | all 210 |
-| `scripts` | `.cs2` source, via the library's own decompiler | 9,368 of 9,725 |
+| `clientscripts` | `.cs2` source, via the library's own decompiler | 9,368 of 9,725 |
 | `sprites` | `<name>/<n>.bmp` plus `pack.meta` | all 8,534 |
 
 Three of these needed encoders the library did not have, and all three are now in
@@ -664,7 +674,7 @@ and `RSCache_WorldMapAreaEncode` / `EncodeIcons` (**207 / 207 files byte-exact**
 
 **Declining is normal and nothing is lost.** A record the decoder cannot handle
 falls back to its raw payload under a different extension — 357 clientscripts do,
-which is why `scripts/` holds both `.cs2` and `.cs2b`. `--raw-assets` turns the
+which is why `clientscripts/` holds both `.cs2` and `.cs2b`. `--raw-assets` turns the
 decoders off entirely.
 
 "Cannot handle" now means both halves. The script codec **compiles its own
@@ -680,28 +690,31 @@ Verifying at export means every `.cs2` in the tree is one the compiler accepts,
 so editing it takes effect, and the 357 records that cannot promise that are
 `.cs2b` and visibly bytecode.
 
-**Pack the way you unpacked.** Verification uses whatever `CACHEPACK_CS2_NAMES`
-was set to at unpack time, and a source full of `coins_995` will not compile
-without those tables: packing the same tree with the variable unset declines
-2,921 records rather than 357. Coverage does not depend on the tables (see
-`--names` below) — only the spellings do — so unpacking without them is equally
-fine, as long as packing matches.
+**Every name comes from the tree.** `cachepack` reads no name corpus: the
+dialect's own words (`^iftype_graphic`, `^setsize_abs`, `true`) are built into
+the compiler, records are named by the tree's packs (`p12_full` from
+`pack/<world>/13_fonts.pack`, `"scrollbar_v2,1"` from the sprite pack's `hashname`,
+`worn` from `pack/osrs243/inv.pack`), and scripts by their headers. A name the
+tree does not state is spelled `<type>_<id>`.
 
-That figure was 4,991 until the script half of it stopped needing a corpus at
-all. A `~name` call is the one spelling the *tree* can resolve on its own:
-`scripts/<name>.cs2` opens with the `[trigger,name]` header the decompiler wrote
-and `pack/12_clientscripts.pack` maps that file to its id, so
-`cs2_seed_script_names` reads the two together and seeds the table after any
-TSVs — the tree's own headers are what the tree's own sources are calling. What
-is left is entity names (`coins_995`, `p12_full`, `interface_select1`), which
-name records rather than scripts and still come from the corpus.
+**Triggers are settled before decompiling.** A proc that returns nothing reads
+exactly like a clientscript from inside; only a caller tells them apart.
+`unpack` interprets the whole cache first (`RSCache_CS2_ScanCallTriggers`) and
+pins every gosub target `proc`; `<tree>/decompile.ini`'s `[trigger]` section
+pins what the cache's own callers cannot show. `pack` refuses a header that
+disagrees with that file.
 
-The rule matters because breaking it is quiet. A declined record keeps the base
-cache's bytes and only a counter says so, and if the tree holds a `.cs2b` beside
-the `.cs2` — which the export invariant above means it should never do, but a
-hand-placed one will — not even the counter moves. The Display panel's layout
-dropdown shipped inert for exactly this reason; see
-`docs/gameframe_layout_resize.md` §8.3 in the parent repo.
+**Unpack writes only what packs back.** A script is written as `.cs2` only when
+its source compiles to the *same* bytes, frame counts and fall-through defaults
+included (the `@rscache-*` comments); otherwise it stays `.cs2b` and the reason
+is printed. osrs239: every script but 0, which no decoder reads.
+
+**Pack fails rather than ship something else.** A `.cs2` that does not compile
+fails the pack — there is no keeping the base cache's bytes. After writing, every
+script in the output is interpreted against the output's own callees, and one
+that does not link (a gosub passing the wrong stack types) fails it too. And
+`--base` must be the build `meta.ini`'s `[source]` names: a base of another
+build would leave every record the tree does not restate from the wrong one.
 
 A few things worth knowing:
 
@@ -736,11 +749,12 @@ A few things worth knowing:
   the bytes they came from, and only a byte-exact match gets a `.jm2`. That one
   square falls back to `.map`, and the other 2,933 are guaranteed to pack back to
   what they were: **14,702 / 14,702 map files byte-identical.**
-- **A jm2's foreign sections belong to somebody else.** MAP and LOC are the cache's;
-  `==== NPC ====` and `==== OBJ ====` are a server's spawns living in the same file
-  (which is how LostCity keeps them). Unpacking over an existing `.jm2` preserves
-  every section it does not own, and packing skips them — so a content tree can hold
-  both halves of a square without either tool eating the other's work.
+- **A jm2 holds no spawns.** MAP and LOC are the cache's. LostCity keeps a square's
+  `==== NPC ====` and `==== OBJ ====` spawns in the same file; this tree keeps them in
+  `.spawn` files a world's spawn.packsources names, the server never opens a jm2, and packing
+  refuses a jm2 that still has a spawn section rather than skip a spawn nothing would
+  load. Any other section it does not own is preserved when unpacking over an
+  existing `.jm2` and skipped when packing.
 - **Sprite palettes are written out, not re-derived.** Two entries can hold the
   same colour, so RGB does not determine the index. Alpha rides in the BMP, which
   is 32-bit BGRA.
@@ -765,18 +779,8 @@ everything else.
 
 ### Raw containers
 
-`--binary` is the other half of the trade: the same tables as `binary/idx7/1234.bin`,
-never decompressed.
-
-```sh
-cachepack unpack --cache cache.osrs230 --rev osrs230 --src A --binary=7,8
-cachepack pack --src A --base cache.osrs230 --out OUT --binary
-```
-
-Byte-exact with no encoder to be wrong, XTEA-encrypted map archives pass through
-untouched, and the bzip2 encoder's known non-identity to Jagex's (EXCEPTIONS.md A1)
-never enters the picture — at the cost of being unreadable. It also reaches tables
-the asset register does not name, which `--assets` skips.
+There is no raw-table mode. `--assets` carries every table, and a whole pack
+re-states every container from the world's `.groups` statements, byte for byte.
 
 One thing worth knowing if you touch either importer: **the reference table's CRC
 covers the container minus its 2-byte version trailer.** Measured, not assumed —
