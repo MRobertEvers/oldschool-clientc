@@ -1731,21 +1731,21 @@ that layout. A lane on another format refuses the flag at parse time.
   is a copy into a queue, and pieces are fine there.
 - **Sources:** [`3rd/trspk/core/trspk_zone.h`](../3rd/trspk/core/trspk_zone.h) (THE RULES)
 
-### GPU-DECOR-001 - A wall decoration with faces in the wall's own plane is decided by rounding
+### GPU-DECOR-001 - A plain depth buffer lets rounding decide where a decoration lies in its wall
 
-- **Status:** Contract
-- **Applies to:** every renderer with a depth buffer
+- **Status:** Accepted: the depth-buffer renderers do nothing about it
+- **Applies to:** every renderer kind with a plain depth buffer
 - **Behavior or symptom:** 8 of the 59 faces of Lumbridge castle's black crosses lie
-  exactly in the wall. A painter draws them after the wall; a depth buffer lets
-  rounding decide for each pixel. So every wall decoration hangs one unit (1/128
-  tile) clear of its wall. That moves it for the software renderer too, which is no
-  longer exact there.
-- **Also:** a decoration through a diagonal wall has a model on each side. The depth
-  list has to keep the one on the camera's side, which the painter draws last.
-- **Verification:** `make -C src test-painters-terrain-levels`; pictures of v3's
-  OpenGL with `TORIRS_GL3_READBACK` (the window itself cannot be read back).
-- **Sources:** [`src/engine/world_builder/world_scenery.u.c`](../src/engine/world_builder/world_scenery.u.c),
-  [`src/painters/painters_bucket.u.c`](../src/painters/painters_bucket.u.c)
+  exactly in the wall's plane. A painter draws them after the wall; a depth buffer
+  decides each pixel by rounding, so parts of the black cross can be missing.
+- **Rule (the owner, 2026-12-31):** the z-buffer renderer is literally that. Nothing
+  is moved, biased or ordered for its sake. Adjustments of this kind belong to the RS
+  z-buffer renderer.
+- **Not the same:** a decoration through a diagonal wall has a model on each side, and
+  the depth list keeps the one on the camera's side. That says which model is drawn,
+  and moves nothing.
+- **Verification:** `make -C src test-painters-terrain-levels`.
+- **Source:** [`src/painters/painters_bucket.u.c`](../src/painters/painters_bucket.u.c)
 
 ### GPU-SPRITE-001 - A sprite goes up when it is first drawn, and the interface's scale layer makes that dear
 
