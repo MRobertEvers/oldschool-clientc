@@ -123,13 +123,4 @@ GameCore_StopAllSound(struct GameCore* core);
 void
 GameCore_StepSound(struct GameCore* core);
 
-/* loc_model_changes.c: the frame of a sequence after so many cycles. `over`: it plays all of it
- * again and again, as a graphic does; else, as a loc does, only its end; -1: it has none, and is
- * over. */
-int
-GameCore_CalculateSequenceFrame(
-    struct World_SeqInfo const* seq,
-    uint64_t cycles,
-    bool over);
-
 #endif

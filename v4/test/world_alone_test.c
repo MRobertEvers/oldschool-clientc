@@ -14,6 +14,7 @@
 #include "world/game_world.h"
 #include "world/pending_models.h"
 #include "world/routes.h"
+#include "world/sequence_timing.h"
 #include "world/world.h"
 
 #include <rscache.h>
@@ -322,6 +323,29 @@ test_hand_items(void)
 }
 
 static void
+test_sequence_timing(void)
+{
+    static int const k_delays[] = { 2, 3, 4 };
+    struct World_SeqInfo seq = { .frame_count = 3, .frame_step = 2, .frame_delays = k_delays };
+
+    CHECK(SequenceTiming_MeasureDuration(&seq) == 10); /* its first frame is a cycle longer */
+    CHECK(SequenceTiming_FindFrame(&seq, 0, false) == 0);
+    CHECK(SequenceTiming_FindFrame(&seq, 2, false) == 0);
+    CHECK(SequenceTiming_FindFrame(&seq, 3, false) == 1);
+    CHECK(SequenceTiming_FindFrame(&seq, 9, false) == 2);
+    CHECK(SequenceTiming_FindFrame(&seq, 10, false) == 1); /* the last two go round */
+    CHECK(SequenceTiming_FindFrame(&seq, 10, true) == 0);
+    seq.frame_step = 0;
+    CHECK(SequenceTiming_FindFrame(&seq, 9, false) == 2);
+    CHECK(SequenceTiming_FindFrame(&seq, 10, false) == -1);
+    seq.frame_delays = NULL; /* by bones: a frame for each cycle */
+    CHECK(SequenceTiming_MeasureDuration(&seq) == 3);
+    CHECK(SequenceTiming_FindFrame(&seq, 2, false) == 2);
+    CHECK(SequenceTiming_FindFrame(&seq, 3, false) == -1);
+    CHECK(SequenceTiming_FindFrame(&seq, 4, true) == 1);
+}
+
+static void
 test_pending_graphics(void)
 {
     struct PendingGraphic pending = { 5, 50, 51 };
@@ -364,6 +388,7 @@ main(void)
     test_pending_locs();
     test_hand_items();
     test_pending_graphics();
+    test_sequence_timing();
     test_ground();
     test_no_way();
     test_things();

@@ -4,7 +4,6 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/paint.h"
-#include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "painter/painter_map.h"
@@ -15,6 +14,7 @@
 #include "world/ground.h"
 #include "world/map/heightmap.h"
 #include "world/pending_models.h"
+#include "world/sequence_timing.h"
 #include "worldbuilder/region_build.h"
 #include "worldbuilder/zone_build.h"
 
@@ -355,50 +355,6 @@ GameCore_RemoveReplacedLocs(struct GameCore* core)
     }
 }
 
-int
-GameCore_CalculateSequenceFrame(
-    struct World_SeqInfo const* seq,
-    uint64_t cycles,
-    bool over)
-{
-    int const again = over ? 0
-                      : seq->frame_step > 0 && seq->frame_step <= seq->frame_count
-                          ? seq->frame_count - seq->frame_step
-                          : -1; /* from where on it goes round */
-    int length = 0;
-    int round = 0;
-    int left;
-    int frame = 0;
-
-    if( !seq->frame_delays )
-    {
-        if( cycles < (uint64_t)seq->frame_count )
-            return (int)cycles;
-        if( again < 0 )
-            return -1;
-        return again +
-               (int)((cycles - (uint64_t)seq->frame_count) % (uint64_t)(seq->frame_count - again));
-    }
-    for( int i = 0; i < seq->frame_count; i++ )
-    {
-        length += seq->frame_delays[i];
-        round += i >= again ? seq->frame_delays[i] : 0;
-    }
-    /* A frame ends when more than its time is over. */
-    if( cycles > (uint64_t)length )
-    {
-        if( again < 0 )
-            return -1;
-        frame = again;
-        left = (int)((cycles - (uint64_t)length - 1) % (uint64_t)round) + 1;
-    }
-    else
-        left = (int)cycles;
-    for( ; left > seq->frame_delays[frame]; frame++ )
-        left -= seq->frame_delays[frame];
-    return frame;
-}
-
 void
 GameCore_PoseLoc(
     struct GameCore* core,
@@ -418,7 +374,7 @@ GameCore_PoseLoc(
     *pose = (struct ScenePose){ .action_sequence = -1, .base_sequence = -1 };
     if( look->sequence >= 0 )
     {
-        pose->base_frame = GameCore_CalculateSequenceFrame(
+        pose->base_frame = SequenceTiming_FindFrame(
             &Configs_Seq(core->configs, look->sequence)->info,
             core->world->cycle - look->sequence_start,
             false);

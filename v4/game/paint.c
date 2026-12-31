@@ -11,7 +11,6 @@
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/scene_loads.h"
-#include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "painter/painter_map.h"
@@ -25,6 +24,7 @@
 #include "world/game_world.h"
 #include "world/ground.h"
 #include "world/map/heightmap.h"
+#include "world/sequence_timing.h"
 
 #include <assert.h>
 
@@ -221,7 +221,7 @@ make_spotanim_pose(
     return (struct ScenePose){
         .action_sequence = -1,
         .base_sequence = seq,
-        .base_frame = seq >= 0 ? GameCore_CalculateSequenceFrame(
+        .base_frame = seq >= 0 ? SequenceTiming_FindFrame(
                                      &Configs_Seq(core->configs, seq)->info,
                                      cycles > 0 ? (uint64_t)cycles : 0,
                                      true)

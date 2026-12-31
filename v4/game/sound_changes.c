@@ -18,6 +18,7 @@
 #include "world/effects.h"
 #include "world/entities.h"
 #include "world/game_world.h"
+#include "world/sequence_timing.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -236,7 +237,7 @@ GameCore_PlaySequenceSound(
         0);
 }
 
-/* `cycles` after it began (GameCore_CalculateSequenceFrame). */
+/* `cycles` after it began (SequenceTiming_FindFrame). */
 static void
 play_due_sequence_sound(
     struct GameCore* core,
@@ -254,8 +255,8 @@ play_due_sequence_sound(
     /* v3: not of one that moves by bones. */
     if( !info || info->sound_frame_count == 0 || !info->frame_delays )
         return;
-    frame = GameCore_CalculateSequenceFrame(info, (uint64_t)cycles, over);
-    if( frame >= 0 && frame != GameCore_CalculateSequenceFrame(info, (uint64_t)cycles - 1, over) )
+    frame = SequenceTiming_FindFrame(info, (uint64_t)cycles, over);
+    if( frame >= 0 && frame != SequenceTiming_FindFrame(info, (uint64_t)cycles - 1, over) )
         GameCore_PlaySequenceSound(core, seq, frame, view, x, z);
 }
 

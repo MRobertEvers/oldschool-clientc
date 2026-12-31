@@ -42,6 +42,7 @@
 #include "world/ground.h"
 #include "world/items.h"
 #include "world/map/heightmap.h"
+#include "world/sequence_timing.h"
 #include "worldbuilder/region_build.h"
 #include "worldbuilder/zone_build.h"
 
@@ -962,21 +963,15 @@ GameCore_CustomiseItem(
 
 /* ---- effects ---- */
 
-/* How long a graphic is there: as long as it moves, and its first frame is a cycle longer
- * (GameCore_CalculateSequenceFrame). */
+/* How long a graphic is there: as long as it moves. */
 static int
 measure_graphic_duration(
     struct GameCore* core,
     int spotanim)
 {
     int const seq = Configs_Spotanim(core->configs, spotanim)->seq;
-    struct World_SeqInfo const* const info =
-        seq >= 0 ? &Configs_Seq(core->configs, seq)->info : NULL;
-    int cycles = !info || info->frame_delays ? 1 : 0;
 
-    for( int i = 0; info && i < info->frame_count; i++ )
-        cycles += info->frame_delays ? info->frame_delays[i] : 1;
-    return cycles;
+    return seq >= 0 ? SequenceTiming_MeasureDuration(&Configs_Seq(core->configs, seq)->info) : 1;
 }
 
 void

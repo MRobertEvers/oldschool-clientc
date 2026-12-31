@@ -14,7 +14,6 @@
 #include "game/core.h"
 #include "game/paint.h"
 #include "game/plugin_changes.h"
-#include "game/sound_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "painter/world_painter.h"
@@ -26,6 +25,7 @@
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/ground.h"
+#include "world/sequence_timing.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -186,7 +186,7 @@ GameCore_PosePluginObject(
 
     if( sequence < 0 )
         return;
-    pose->base_frame = GameCore_CalculateSequenceFrame(
+    pose->base_frame = SequenceTiming_FindFrame(
         &Configs_Seq(core->configs, sequence)->info,
         (uint64_t)core->world->cycle - PluginObjects_GetSequenceStart(objects, handle),
         object->loop != 0);
