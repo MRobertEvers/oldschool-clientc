@@ -3,6 +3,8 @@
 
 /* PlayerData's own files alone. */
 #include "game/rs_player_stats.h"
+#include "game/rs_social.h"
+#include "game/rs_ui_slots.h"
 #include "inv/inv_manager.h"
 #include "playerdata/player_data.h"
 #include "playerdata/variables.h"
@@ -25,6 +27,8 @@ struct PlayerData
     struct VarCManager varcs;
     struct RS_PlayerStats stats;
     struct InvManager inventories;
+    struct RS_Social friends;
+    int chat_filters[RS_UI_CHAT_FILTER_COUNT];
 };
 
 void

@@ -11,6 +11,7 @@
 #include "interface/interface.h"
 #include "net/jbase37.h"
 #include "net/net_out.h"
+#include "playerdata/friends.h"
 #include "session/session.h"
 #include "ui/uitree_minimenu.h"
 #include "world/entities.h"
@@ -27,8 +28,6 @@ static char const k_name[] = "@whi@";
 enum
 {
     CODE_REPORTED = 600,
-    MAX_NAMES = 100, /* in a list */
-    FRIENDS_OF_A_MEMBER = 200,
     OP_DUEL = 1,
     OP_TRADE = 4
 };
@@ -63,19 +62,24 @@ add_friend(
     struct GameCore* core,
     char const* name)
 {
-    int const most = Session_Player(core->session).member ? FRIENDS_OF_A_MEMBER : MAX_NAMES;
-
-    if( core->friends.friend_count >= most )
+    switch( PlayerData_AddFriend2004(
+        core->player_data, name, core->chat.username, Session_Player(core->session).member) )
+    {
+    case NAME_ADDED:
+        SESSION_SEND(core->session, net_out_friendlist_add(OUT, (int64_t)strtobase37(name)));
+        break;
+    case NAME_LIST_IS_FULL:
         add_game_message(
             core, "Your friendlist is full. Max of 100 for free users, and 200 for members");
-    else if( RS_Social_IsFriend(&core->friends, name) )
+        break;
+    case NAME_IS_FRIEND:
         add_name_message(core, "", name, " is already on your friend list");
-    else if( RS_Social_IsIgnored(&core->friends, name) )
+        break;
+    case NAME_IS_IGNORED:
         add_name_message(core, "Please remove ", name, " from your ignore list first");
-    else if( !RS_Social_SameName(name, core->chat.username) )
-    {
-        RS_Social_AddFriend(&core->friends, name, 0);
-        SESSION_SEND(core->session, net_out_friendlist_add(OUT, (int64_t)strtobase37(name)));
+        break;
+    case NAME_IS_OWN:
+        break;
     }
 }
 
@@ -84,16 +88,22 @@ add_ignore(
     struct GameCore* core,
     char const* name)
 {
-    if( core->friends.ignore_count >= MAX_NAMES )
-        add_game_message(core, "Your ignore list is full. Max of 100 hit");
-    else if( RS_Social_IsIgnored(&core->friends, name) )
-        add_name_message(core, "", name, " is already on your ignore list");
-    else if( RS_Social_IsFriend(&core->friends, name) )
-        add_name_message(core, "Please remove ", name, " from your friend list first");
-    else
+    switch( PlayerData_AddIgnored2004(core->player_data, name) )
     {
-        RS_Social_AddIgnore(&core->friends, name);
+    case NAME_ADDED:
         SESSION_SEND(core->session, net_out_ignorelist_add(OUT, (int64_t)strtobase37(name)));
+        break;
+    case NAME_LIST_IS_FULL:
+        add_game_message(core, "Your ignore list is full. Max of 100 hit");
+        break;
+    case NAME_IS_IGNORED:
+        add_name_message(core, "", name, " is already on your ignore list");
+        break;
+    case NAME_IS_FRIEND:
+        add_name_message(core, "Please remove ", name, " from your friend list first");
+        break;
+    case NAME_IS_OWN: /* that is asked for a friend alone */
+        break;
     }
 }
 
@@ -114,14 +124,14 @@ GameCore_HandleNamePrompt(
         add_friend(core, name);
         break;
     case RS_CHAT_SOCIAL_DEL_FRIEND:
-        if( RS_Social_DelFriend(&core->friends, name) )
+        if( PlayerData_RemoveFriend(core->player_data, name) )
             SESSION_SEND(core->session, net_out_friendlist_del(OUT, (int64_t)strtobase37(name)));
         break;
     case RS_CHAT_SOCIAL_ADD_IGNORE:
         add_ignore(core, name);
         break;
     case RS_CHAT_SOCIAL_DEL_IGNORE:
-        if( RS_Social_DelIgnore(&core->friends, name) )
+        if( PlayerData_RemoveIgnored(core->player_data, name) )
             SESSION_SEND(core->session, net_out_ignorelist_del(OUT, (int64_t)strtobase37(name)));
         break;
     default:
@@ -137,10 +147,10 @@ open_message_prompt(
     struct GameCore* core,
     char const* name)
 {
-    int const friend = RS_Social_FriendIndex(&core->friends, name);
+    char const* const friend = PlayerData_FindOnlineFriend(core->player_data, name);
 
-    if( friend >= 0 && RS_Social_FriendWorld(&core->friends, friend) > 0 )
-        ChatBox_OpenMessagePrompt(&core->chat_box, &core->chat, core->friends.friend_name[friend]);
+    if( friend )
+        ChatBox_OpenMessagePrompt(&core->chat_box, &core->chat, friend);
 }
 
 /* ---- a player by his name ---- */

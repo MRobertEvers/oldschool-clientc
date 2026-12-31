@@ -49,7 +49,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 | Folder | What it does | What it does not |
 |---|---|---|
 | `platform/` | The main loop, the window and its input, files, sockets, sound devices, renderers, the one background thread. `web/` and `android/` have what those two do in another way, `es3/` what they share | Does not know the rules of the game |
-| `game/` | GameCore. The order of a frame, one function for each packet and each kind of change, the Tasks, and the answers to what modules, scripts and plugins ask for. It holds the player's chat and friends in v3's structs. It decides who controls the camera and whom it follows | Calls no function of the platform that does IO or can wait |
+| `game/` | GameCore. The order of a frame, one function for each packet and each kind of change, the Tasks, and the answers to what modules, scripts and plugins ask for. It holds the lines of the chat in v3's struct. It decides who controls the camera and whom it follows | Calls no function of the platform that does IO or can wait |
 
 ### Modules that ask several of the layer below
 
@@ -87,7 +87,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 | Folder | What it does | What it does not |
 |---|---|---|
 | `world/` | Owns the map and every player, npc, loc, item, projectile, graphic and boat, and says which model each shows | Has ids of models and no models; knows no types of the cache |
-| `playerdata/` | Owns what the server and the scripts have said of the player: varps, varbits and varcs, skills, inventories. Notes each varp that is written, also by a script | Informs nobody: GameCore takes the notes |
+| `playerdata/` | Owns what the server and the scripts have said of the player: varps, varbits and varcs, skills, inventories, friends and ignored, the chat's filters. Notes each varp that is written, also by a script | Informs nobody: GameCore takes the notes |
 | `scene/` | Owns every asset, under an id that is there before the asset is; writes commands for the renderer and the mixer | Loads nothing, and does not know who draws |
 | `scripts/` | Runs one client script (CS2), from its start to its end | Does not choose which one, or when |
 | `conditions/` | Works out the conditions of 2004's interfaces (CS1) | Does not look for changes: it is told of them |

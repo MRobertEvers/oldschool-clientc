@@ -41,6 +41,7 @@
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
 #include "net/torirs_control.h"
+#include "playerdata/friends.h"
 #include "playerdata/player_data.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
@@ -76,7 +77,7 @@ GameCore_InitScripts(struct GameCore* core)
     RS_CS2Host_MakeTables(host);
     RS_CS2Host_SetStats(host, player.stats);
     RS_CS2Host_SetChat(host, &core->chat);
-    RS_CS2Host_SetSocial(host, &core->friends, core->chat_filters, core->friends.node_id);
+    RS_CS2Host_SetSocial(host, player.friends, player.chat_filters, player.friends->node_id);
     host->loot = &core->loot;
     host->world_user = core;
     core->cs2 = host;
@@ -639,7 +640,7 @@ add_clan_message(
     char shown[RS_CHAT_TEXT_LEN];
     int type;
 
-    if( !channel || RS_Social_MessageSeen(&core->friends, key) )
+    if( !channel || PlayerData_HasSeenMessage(core->player_data, key) )
         return;
     if( system )
         snprintf(shown, sizeof(shown), "%s", text);
@@ -648,12 +649,12 @@ add_clan_message(
         int ignorable;
 
         (void)RS_Chat_CrownImage(p->crown, &ignorable);
-        if( ignorable && RS_Social_IsIgnored(&core->friends, p->sender) )
+        if( ignorable && PlayerData_IsIgnored(core->player_data, p->sender) )
             return;
         RS_ServerState_EscapeTags(text, shown, sizeof(shown));
         RS_Chat_CrownedName(p->crown, p->sender, name, sizeof(name));
     }
-    RS_Social_MessageRemember(&core->friends, key);
+    PlayerData_RememberMessage(core->player_data, key);
     if( system )
         type = own ? RS_CHAT_TYPE_CLAN_MESSAGE : RS_CHAT_TYPE_CLAN_GUEST_MESSAGE;
     else

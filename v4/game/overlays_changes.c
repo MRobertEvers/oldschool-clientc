@@ -19,6 +19,7 @@
 #include "interface/interface.h"
 #include "interface/layers.h"
 #include "painter/world_painter.h"
+#include "playerdata/friends.h"
 #include "playerdata/variables.h"
 #include "render/torirs_world_projection.h"
 #include "revconfig/revconfig_refs.h"
@@ -266,17 +267,6 @@ fill_icons_2004(
             a->icons[a->icon_count++] = get_overlay_sprite(core, icons, i);
 }
 
-/* He has turned off what others say, or has it of his friends alone. */
-static bool
-is_chat_allowed(
-    struct GameCore const* core,
-    char const* name)
-{
-    int const mode = core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC];
-
-    return mode == 0 || mode == 3 || (mode == 1 && RS_Social_IsFriend(&core->friends, name));
-}
-
 static void
 fill_speech(
     struct GameCore* core,
@@ -475,7 +465,6 @@ is_name_visible(
     struct RS_CS2Host* const host = core->cs2;
     struct RS_FriendsChat const* const chat = &host->tables->friends_chat;
     int const names = host->client.draw_player_names;
-    int friend;
 
     /* Of a pile only one stands there. */
     if( !names || player->hidden ||
@@ -485,8 +474,8 @@ is_name_visible(
         return (names & RS_CS2_DRAW_NAMES_SELF) != 0;
     if( names & RS_CS2_DRAW_NAMES_OTHERS )
         return true;
-    friend = names & RS_CS2_DRAW_NAMES_FRIENDS ? RS_Social_FriendIndex(&core->friends, name) : -1;
-    if( friend >= 0 && RS_Social_FriendWorld(&core->friends, friend) > 0 )
+    if( (names & RS_CS2_DRAW_NAMES_FRIENDS) &&
+        PlayerData_FindOnlineFriend(core->player_data, name) )
         return true;
     for( int i = 0; (names & RS_CS2_DRAW_NAMES_CLAN) && chat->in_channel && i < chat->member_count;
          i++ )
@@ -532,7 +521,7 @@ add_player_overlays(
 
         if( !is_actor_visible(core, &player->view_placement) )
             continue;
-        if( !old || is_chat_allowed(core, name) )
+        if( !old || PlayerData_IsSpeechShown(core->player_data, name) )
             fill_speech(core, &player->chat, &a);
         (old ? fill_combat_2004 : fill_combat)(core, &player->combat, &a);
         (old ? fill_icons_2004 : fill_player_icons)(core, player, &a);

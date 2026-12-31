@@ -17,6 +17,7 @@
 #include "net/net_out.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/friends.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
@@ -43,10 +44,10 @@ GameCore_GetChatFilters(struct GameCore const* core)
 {
     assert(core);
     return (struct RS_ChatFilters){
-        .public_mode = core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC],
-        .private_mode = core->chat_filters[RS_UI_CHAT_FILTER_PRIVATE],
-        .trade_mode = core->chat_filters[RS_UI_CHAT_FILTER_TRADE],
-        .social = &core->friends,
+        .public_mode = PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PUBLIC),
+        .private_mode = PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PRIVATE),
+        .trade_mode = PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_TRADE),
+        .social = PlayerData_GetFriends(core->player_data),
     };
 }
 
@@ -133,7 +134,8 @@ GameCore_AddFriendLoginNotices(struct GameCore* core)
 
     if( !Interface_HasGameframe(core->interface) )
         return;
-    while( RS_Social_TakeDueNotice(&core->friends, clock + NOTICE_WAITS, line, (int)sizeof(line)) )
+    while(
+        PlayerData_TakeFriendNotice(core->player_data, clock + NOTICE_WAITS, line, sizeof(line)) )
         RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_PRIVATE_SYSTEM, "", NULL, line, clock);
 }
 
@@ -159,14 +161,14 @@ GameCore_SetChatFilter(
     int filter,
     int mode)
 {
-    core->chat_filters[filter] = mode;
+    PlayerData_SetChatFilter(core->player_data, filter, mode);
     SESSION_SEND(
         core->session,
         net_out_chat_setmode(
             OUT,
-            core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC],
-            core->chat_filters[RS_UI_CHAT_FILTER_PRIVATE],
-            core->chat_filters[RS_UI_CHAT_FILTER_TRADE]));
+            PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PUBLIC),
+            PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PRIVATE),
+            PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_TRADE)));
     GameCore_InvalidateChatBox(core);
     UITree_HostInputsChanged(
         &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
@@ -177,17 +179,12 @@ GameCore_PressChatButton(
     struct GameCore* core,
     int button)
 {
-    static int const k_modes[RS_UI_CHAT_FILTER_COUNT] = { [RS_UI_CHAT_FILTER_PUBLIC] = 4,
-                                                          [RS_UI_CHAT_FILTER_PRIVATE] = 3,
-                                                          [RS_UI_CHAT_FILTER_TRADE] = 3 };
-
     assert(core);
-    assert(button >= 0);
-    assert(button < RS_UI_CHAT_FILTER_COUNT);
     if( button == RS_UI_CHAT_FILTER_REPORT )
         GameCore_OpenReport(core, "");
     else
-        GameCore_SetChatFilter(core, button, (core->chat_filters[button] + 1) % k_modes[button]);
+        GameCore_SetChatFilter(
+            core, button, PlayerData_GetNextChatFilter(core->player_data, button));
 }
 
 /* ---- what was typed ---- */
@@ -353,7 +350,7 @@ GameCore_AnswerTreeChatRequest(
         *answer = 1;
         return true;
     case UITREE_HOST_GET_CHAT_FILTER_MODE:
-        *answer = core->chat_filters[request->u.chat_filter.filter];
+        *answer = PlayerData_GetChatFilter(core->player_data, request->u.chat_filter.filter);
         return true;
     case UITREE_HOST_MEASURE_TEXT:
         *answer = measure_text(core, request->u.measure_text.font_id, request->u.measure_text.text);

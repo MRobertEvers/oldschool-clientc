@@ -26,6 +26,7 @@
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
+#include "playerdata/friends.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -303,7 +304,7 @@ make_actors_rules(struct GameCore* core)
 {
     return (struct ActorsRules){
         .rev = get_protocol(core),
-        .friends = &core->friends,
+        .friends = PlayerData_GetFriends(core->player_data),
         .staff_mod_level = Session_Player(core->session).staff_mod_level,
         .formats_display_names = core->interface && Interface_HasGameframe(core->interface),
     };

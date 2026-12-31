@@ -17,6 +17,7 @@
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
+#include "playerdata/friends.h"
 #include "playerdata/inventories.h"
 #include "playerdata/variables.h"
 #include "session/session.h"
@@ -61,7 +62,7 @@ handle_client_button(
     struct GameCore* core,
     int code)
 {
-    bool const has_friends = core->friends.server_status == RS_SOCIAL_SERVER_CONNECTED;
+    bool const has_friends = PlayerData_IsFriendListLoaded(core->player_data);
 
     if( code >= RS_CC_CHANGE_HEAD_L && code <= RS_CC_SWITCH_TO_FEMALE )
     {
@@ -356,7 +357,7 @@ GameCore_StepClientComponents(struct GameCore* core)
     bool const all =
         core->client_components_dirty || Interface_HasNewClientComponents(core->interface);
     struct ClientComponentValues const rows = {
-        .friends = &core->friends,
+        .friends = PlayerData_GetFriends(core->player_data),
         .welcome = &Session_GetServerInfo(core->session)->info.welcome,
         .report_name = core->report.name,
         .caret_visible = caret,

@@ -6,15 +6,6 @@
  * game/ alone. */
 #include <stdbool.h>
 
-/* As the server counts them. */
-enum ChatFilterMode
-{
-    CHAT_FILTER_ON,
-    CHAT_FILTER_FRIENDS,
-    CHAT_FILTER_OFF,
-    CHAT_FILTER_HIDE /* public chat alone: the player does not see it, and can still speak */
-};
-
 struct GameCore;
 struct ActorNote;
 struct RevPacket;

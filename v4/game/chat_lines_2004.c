@@ -18,6 +18,7 @@
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
 #include "net/wordpack.h"
+#include "playerdata/friends.h"
 #include "revision/revision.h"
 #include "revision/text_markup.h"
 #include "session/session.h"
@@ -218,7 +219,7 @@ is_muted(
     int rank)
 {
     return is_on_tutorial_island(core) ||
-           (rank < FIRST_RANK_NOT_IGNORABLE && RS_Social_IsIgnored(&core->friends, name));
+           (rank < FIRST_RANK_NOT_IGNORABLE && PlayerData_IsIgnored(core->player_data, name));
 }
 
 static void
@@ -299,9 +300,10 @@ add_private_message(
     char shown[RS_CHAT_TEXT_LEN];
 
     RS_Social_DisplayName(message->sender, name, (int)sizeof(name));
-    if( RS_Social_MessageSeen(&core->friends, message->message_id) || is_muted(core, name, rank) )
+    if( PlayerData_HasSeenMessage(core->player_data, message->message_id) ||
+        is_muted(core, name, rank) )
         return;
-    RS_Social_MessageRemember(&core->friends, message->message_id);
+    PlayerData_RememberMessage(core->player_data, message->message_id);
     write_sentence_and_censor(core, message->text, shown);
     write_crowned_name(core, rank, name, crowned);
     add_plain_line(core, type, crowned, name, shown);
@@ -392,7 +394,7 @@ GameCore_SendPublicChat(
     write_crowned_name(core, Session_Player(core->session).staff_mod_level, name, crowned);
     add_plain_line(core, RS_CHAT_TYPE_PUBLIC, crowned, name, shown);
     /* Who has it off turns it on by speaking, but still does not see the others. */
-    if( core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC] == CHAT_FILTER_OFF )
+    if( PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PUBLIC) == CHAT_FILTER_OFF )
         GameCore_SetChatFilter(core, RS_UI_CHAT_FILTER_PUBLIC, CHAT_FILTER_HIDE);
 }
 
@@ -409,6 +411,6 @@ GameCore_SendPrivateMessage(
         net_out_message_private(OUT, (int64_t)strtobase37(request->to), request->text));
     write_sent_text(core, request->text, shown);
     add_plain_line(core, RS_CHAT_TYPE_PRIVATE_TO, request->to, request->to, shown);
-    if( core->chat_filters[RS_UI_CHAT_FILTER_PRIVATE] == CHAT_FILTER_OFF )
+    if( PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PRIVATE) == CHAT_FILTER_OFF )
         GameCore_SetChatFilter(core, RS_UI_CHAT_FILTER_PRIVATE, CHAT_FILTER_FRIENDS);
 }

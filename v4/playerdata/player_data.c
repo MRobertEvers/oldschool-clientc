@@ -14,6 +14,7 @@ PlayerData_New(void)
     PlayerData_InitVariables(data);
     RS_PlayerStats_Init(&data->stats);
     InvManager_Init(&data->inventories);
+    RS_Social_Init(&data->friends);
     return data;
 }
 
@@ -34,5 +35,7 @@ PlayerData_GetV3Data(struct PlayerData* data)
     return (struct V3PlayerData){ .varps = &data->varps,
                                   .varcs = &data->varcs,
                                   .stats = &data->stats,
-                                  .inventories = &data->inventories };
+                                  .inventories = &data->inventories,
+                                  .friends = &data->friends,
+                                  .chat_filters = data->chat_filters };
 }

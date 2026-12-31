@@ -8,6 +8,7 @@
  */
 #include "game/combat_area_2004.h"
 #include "game/gameframe_changes.h"
+#include "game/rs_player_ops.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"

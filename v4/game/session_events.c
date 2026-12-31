@@ -10,6 +10,7 @@
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/pktnames.h"
+#include "playerdata/friends.h"
 #include "playerdata/inventories.h"
 #include "revision/revision.h"
 #include "session/session.h"
@@ -24,7 +25,7 @@ static void
 reset_player_data(struct GameCore* core)
 {
     GameCore_ResetVarps(core);
-    RS_Social_ResetForLogin(&core->friends);
+    PlayerData_ForgetFriends(core->player_data);
     AppearanceCache_Free(core->appearance_cache);
     core->appearance_cache = NULL;
     RS_Chat_Free(&core->chat);
@@ -108,7 +109,7 @@ handle_session_event(
         core->connection_lost = false;
         /* The servers of 225 to 245.2 never say that the list of friends is there: it always is. */
         if( core->protocol->packetin_wire(PKT_NAME_FRIENDLIST_LOADED) < 0 )
-            core->friends.server_status = RS_SOCIAL_SERVER_CONNECTED;
+            PlayerData_MarkFriendListLoaded(core->player_data);
         GameCore_CloseTitle(core);
         GameCore_CreateGameframe(core);
         core->logging_in = !core->config.frame_locked && Interface_TopGroup(core->interface) < 0;

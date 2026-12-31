@@ -3,8 +3,11 @@
  * script write, what is left of it, and what is told of it.
  */
 #include "game/rs_player_stats.h"
+#include "game/rs_social.h"
+#include "game/rs_ui_slots.h"
 #include "inv/inv_manager.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/friends.h"
 #include "playerdata/inventories.h"
 #include "playerdata/player_data.h"
 #include "playerdata/stats.h"
@@ -277,6 +280,75 @@ test_inventories(void)
     OK("some slots, one of them behind the end; emptied; forgotten");
 }
 
+/* ---- friends ---- */
+
+static void
+test_friends(void)
+{
+    struct PlayerData* const data = PlayerData_New();
+    struct RS_Social* const v3 = PlayerData_GetV3Data(data).friends;
+    char name[16];
+
+    PlayerData_ForgetFriends(data); /* a login */
+    CHECK(!PlayerData_IsFriendListLoaded(data));
+    PlayerData_MarkFriendListLoaded(data);
+    CHECK(PlayerData_IsFriendListLoaded(data));
+    CHECK(PlayerData_AddFriend2004(data, "Zezima", "Durial321", false) == NAME_ADDED);
+    CHECK(PlayerData_AddFriend2004(data, "zezima", "Durial321", false) == NAME_IS_FRIEND);
+    CHECK(PlayerData_AddFriend2004(data, "durial321", "Durial321", false) == NAME_IS_OWN);
+    CHECK(PlayerData_AddIgnored2004(data, "Zezima") == NAME_IS_FRIEND);
+    CHECK(PlayerData_AddIgnored2004(data, "Bug Abuser") == NAME_ADDED);
+    CHECK(PlayerData_AddIgnored2004(data, "bug_abuser") == NAME_IS_IGNORED);
+    CHECK(PlayerData_AddFriend2004(data, "Bug Abuser", "Durial321", false) == NAME_IS_IGNORED);
+    CHECK(PlayerData_IsIgnored(data, "bug abuser"));
+    OK("a name is on one of the two lists, however it is written");
+
+    CHECK(!PlayerData_FindOnlineFriend(data, "Zezima"));
+    RS_Social_SetFriendWorld(v3, 0, 11);
+    CHECK(strcmp(PlayerData_FindOnlineFriend(data, "ZEZIMA"), "Zezima") == 0);
+    CHECK(PlayerData_IsSpeechShown(data, "Anybody"));
+    PlayerData_SetChatFilter(data, RS_UI_CHAT_FILTER_PUBLIC, CHAT_FILTER_FRIENDS);
+    CHECK(PlayerData_IsSpeechShown(data, "Zezima"));
+    CHECK(!PlayerData_IsSpeechShown(data, "Anybody"));
+    CHECK(PlayerData_GetNextChatFilter(data, RS_UI_CHAT_FILTER_PUBLIC) == CHAT_FILTER_OFF);
+    PlayerData_SetChatFilter(data, RS_UI_CHAT_FILTER_PUBLIC, CHAT_FILTER_OFF);
+    CHECK(!PlayerData_IsSpeechShown(data, "Zezima"));
+    CHECK(PlayerData_GetNextChatFilter(data, RS_UI_CHAT_FILTER_PUBLIC) == CHAT_FILTER_HIDE);
+    PlayerData_SetChatFilter(data, RS_UI_CHAT_FILTER_TRADE, CHAT_FILTER_OFF);
+    CHECK(PlayerData_GetNextChatFilter(data, RS_UI_CHAT_FILTER_TRADE) == CHAT_FILTER_ON);
+    OK("who is online, whose words are shown over the head, and what a filter's button does next");
+
+    for( int i = 1; i < 100; i++ )
+    {
+        snprintf(name, sizeof(name), "Friend %d", i);
+        CHECK(PlayerData_AddFriend2004(data, name, "Durial321", false) == NAME_ADDED);
+    }
+    CHECK(PlayerData_AddFriend2004(data, "Lynx Titan", "Durial321", false) == NAME_LIST_IS_FULL);
+    CHECK(PlayerData_AddFriend2004(data, "Lynx Titan", "Durial321", true) == NAME_ADDED);
+    CHECK(PlayerData_RemoveFriend(data, "Friend 7"));
+    CHECK(!PlayerData_RemoveFriend(data, "Friend 7"));
+    CHECK(PlayerData_RemoveIgnored(data, "Bug Abuser"));
+    CHECK(!PlayerData_IsIgnored(data, "Bug Abuser"));
+    OK("100 friends for a free account, 200 for a member");
+
+    PlayerData_OrderFriendsByWorld(data, 10);
+    RS_Social_SetFriendWorld(v3, RS_Social_FriendIndex(v3, "Friend 50"), 12);
+    RS_Social_SetFriendWorld(v3, RS_Social_FriendIndex(v3, "Friend 60"), 10);
+    RS_Social_SortFriends(v3);
+    CHECK(PlayerData_GetFriends(data)->friend_world[0] > 0);
+    CHECK(PlayerData_GetFriends(data)->friend_world[2] > 0);
+    CHECK(PlayerData_GetFriends(data)->friend_world[3] == 0);
+    CHECK(!PlayerData_HasSeenMessage(data, 77));
+    PlayerData_RememberMessage(data, 77);
+    CHECK(PlayerData_HasSeenMessage(data, 77));
+    PlayerData_ForgetFriends(data);
+    CHECK(PlayerData_GetFriends(data)->friend_count == 0);
+    CHECK(!PlayerData_IsFriendListLoaded(data));
+    PlayerData_Free(data);
+    OK("who is in the game comes first; a message is known again; another player has other "
+       "friends");
+}
+
 int
 main(void)
 {
@@ -286,5 +358,6 @@ main(void)
     test_varcs();
     test_stats();
     test_inventories();
+    test_friends();
     return 0;
 }

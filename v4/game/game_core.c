@@ -103,7 +103,6 @@ GameCore_New(
     GameCore_InitLogin(core);
     core->player_data = PlayerData_New();
     RS_Chat_Init(&core->chat, config->user);
-    RS_Social_Init(&core->friends);
     LootStore_Init(&core->loot);
     RS_InteractionMode_Reset(&core->interaction_modes);
     MiniMap_Reset(&core->minimap);

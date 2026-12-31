@@ -12,6 +12,7 @@
 #include "game/rs_social.h"
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/friends.h"
 #include "playerdata/player_data.h"
 #include "revision/revision.h"
 #include "session/session.h"
@@ -54,16 +55,6 @@ set_login_checksums(struct Task_ReadDat1* self)
     Session_SetChecksums(self->core->session, sums);
 }
 
-/* Who is on this world comes first, then who is on another; else as they came. */
-static void
-init_friend_order(struct RS_Social* friends)
-{
-    friends->node_id = FIRST_WORLD;
-    RS_Social_SortReset(&friends->friend_sort);
-    RS_Social_SortAppend(&friends->friend_sort, RS_SOCIAL_SORT_ONLINE_WORLD, true);
-    RS_Social_SortAppend(&friends->friend_sort, RS_SOCIAL_SORT_ONLINE_STATUS, true);
-}
-
 static enum ToriRS_TaskStep
 startup_dat1_step(
     struct ToriRS_Task* task,
@@ -79,7 +70,7 @@ startup_dat1_step(
         &self->sums,
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, 0));
     set_login_checksums(self);
-    init_friend_order(&core->friends);
+    PlayerData_OrderFriendsByWorld(core->player_data, FIRST_WORLD);
     TASK_AWAIT_TASK(self, CreateTask_LoadWordFilter(core));
     /* Varps first: their types make the values anew. */
     TASK_AWAIT_TASK(

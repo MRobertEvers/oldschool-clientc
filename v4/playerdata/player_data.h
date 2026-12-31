@@ -3,7 +3,8 @@
 
 /*
  * PlayerData owns what the server and the scripts have said of the player: the variables
- * (playerdata/variables.h), the skills (stats.h) and the inventories (inventories.h).
+ * (playerdata/variables.h), the skills (stats.h), the inventories (inventories.h), and
+ * who is a friend and who is ignored (friends.h).
  *
  * It is told a change as plain values, makes it, and answers what is asked. It informs nobody: whom
  * a change concerns is GameCore's to know (game/changes.c).
@@ -12,6 +13,7 @@
 struct InvManager;
 struct PlayerData;
 struct RS_PlayerStats;
+struct RS_Social;
 struct VarCManager;
 struct VarPManager;
 
@@ -29,6 +31,8 @@ struct V3PlayerData
     struct VarCManager* varcs;
     struct RS_PlayerStats* stats;
     struct InvManager* inventories;
+    struct RS_Social* friends;
+    int* chat_filters; /* by enum RS_UIChatFilter */
 };
 struct V3PlayerData
 PlayerData_GetV3Data(struct PlayerData* data);

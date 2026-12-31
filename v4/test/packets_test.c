@@ -8,11 +8,13 @@
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/rs_player_stats.h"
+#include "game/rs_social.h"
 #include "game/world_changes.h"
 #include "inv/inv_manager.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/friends.h"
 #include "playerdata/inventories.h"
 #include "playerdata/player_data.h"
 #include "playerdata/stats.h"
@@ -21,6 +23,7 @@
 #include "session/packet_names.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
+#include "varp/varp_manager.h"
 #include <toridraw_model.h>
 
 #include <rscache.h>
@@ -294,11 +297,11 @@ test_each_kind(void)
 
     post_friend(r, "Zezima", 301);
     post_friend(r, "Zezima", 0);
-    CHECK(core->friends.friend_count == 1);
-    CHECK(RS_Social_IsFriend(&core->friends, "zezima"));
+    CHECK(PlayerData_GetFriends(core->player_data)->friend_count == 1);
+    CHECK(PlayerData_IsFriend(core->player_data, "zezima"));
     post_line(r, NULL, "Welcome.");
     CHECK(core->chat.message_count == lines + 1);
-    RS_Social_AddIgnore(&core->friends, "Nuisance");
+    PlayerData_AddIgnored2004(core->player_data, "Nuisance");
     post_line(r, "Nuisance", "Buy my things.");
     CHECK(core->chat.message_count == lines + 1);
     post(
@@ -306,9 +309,9 @@ test_each_kind(void)
         (struct RevPacket){
             .packet_type = PKT_NAME_CHAT_FILTER_SETTINGS, ._chat_filter_settings = { 2, -1, 1 }
     });
-    CHECK(core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC] == 2);
-    CHECK(core->chat_filters[RS_UI_CHAT_FILTER_PRIVATE] == 0);
-    CHECK(core->chat_filters[RS_UI_CHAT_FILTER_TRADE] == 1);
+    CHECK(PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PUBLIC) == 2);
+    CHECK(PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PRIVATE) == 0);
+    CHECK(PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_TRADE) == 1);
     OK("friends and chat: one entry a friend, no line of an ignored player, a filter not sent "
        "stays");
 
@@ -463,7 +466,8 @@ nothing_left(struct GameCore* core)
     for( int i = 0; i < v->varp_count; i++ )
         if( v->var[i] || v->var_serv[i] )
             return false;
-    return core->friends.friend_count == 0 && core->friends.ignore_count == 0 &&
+    return PlayerData_GetFriends(core->player_data)->friend_count == 0 &&
+           PlayerData_GetFriends(core->player_data)->ignore_count == 0 &&
            core->chat.message_count == 0 && !core->chat.newest && !core->player_ops.text[2][0] &&
            Session_GetServerInfo(core->session)->pid == -1;
 }
