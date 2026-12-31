@@ -21,6 +21,9 @@ struct ToriRS_Network;
 /* NULL: no cache, no window, no renderer; it has said which. `config` outlives it. */
 struct PlatformX*
 PlatformX_Open(struct PlatformConfig const* config);
+/* The renderer and the sound device end: before the game is gone, for they read what is Scene's. */
+void
+PlatformX_EndOutput(struct PlatformX* px);
 /* After the game is gone, which has the host to its end. */
 void
 PlatformX_Close(struct PlatformX* px); /* NULL is fine */
@@ -52,7 +55,8 @@ PlatformX_GiveUpRenderer(struct PlatformX* px);
 uint64_t
 PlatformX_NowUs(struct PlatformX const* px);
 
-/* Does what is in the queue (scheduler/io_queue.h), as far as it can now, and returns. */
+/* Does what is in the queue (scheduler/io_queue.h), as far as it can now, and returns: the files,
+ * and what goes onto the GPU. Before that, PlatformX_ReadCommands. */
 void
 PlatformX_PumpIO(
     struct PlatformX* px,
@@ -67,6 +71,18 @@ PlatformX_CollectInput(
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
     uint64_t cycle);
+
+/* What the game has written for the renderer and the mixer (scene/commands.h): after each of its
+ * steps. PlatformX_PumpIO and PlatformX_Present do it too. */
+void
+PlatformX_ReadCommands(struct PlatformX* px);
+/* What is shown now. False: there is nothing to read. */
+bool
+PlatformX_ReadPicture(
+    struct PlatformX const* px,
+    int* pixels,
+    int width,
+    int height);
 
 /* NULL: the last picture stands. */
 void

@@ -1,5 +1,6 @@
 #include "platform/renderer_run.h"
 
+#include "game/game_host.h"
 #include "game/rs_cs2_host.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -71,8 +72,7 @@ bring_up(
         return false;
     }
     run->renderer = renderer;
-    run->told = renderer->told;
-    run->told.user = run->self;
+    run->begin = 0;
     return true;
 }
 
@@ -104,6 +104,86 @@ fall_back(
     if( run->usual == failed )
         run->usual = &Renderer_Soft;
     return bring_up(run, &Renderer_Soft, width, height);
+}
+
+/* ---- what Scene says ---- */
+
+void
+RendererRun_ReadCommands(struct RendererRun* run)
+{
+    struct SceneCommand const* command;
+
+    assert(run);
+    if( !run->commands )
+        return;
+    while( (command = SceneCommands_Next(run->commands)) )
+    {
+        if( command->kind == SCENE_BEGIN )
+            run->begin = command->u.begin.number;
+        if( run->begin && run->renderer && run->renderer->handle )
+            run->renderer->handle(run->self, command);
+    }
+}
+
+bool
+RendererRun_KnowsScene(struct RendererRun const* run)
+{
+    assert(run);
+    assert(run->renderer);
+    return run->begin || !run->renderer->handle;
+}
+
+/* False: later. */
+static bool
+do_upload(
+    struct RendererRun* run,
+    struct SceneUploadPart const* part)
+{
+    struct SceneUpload* const upload = part->of;
+
+    if( !upload->id )
+        return true;
+    /* Asked for when another one ran. */
+    if( !run->renderer->upload ||
+        (upload->is_group && upload->vertex_maker != run->renderer->features.vertex_maker) )
+        return true;
+    if( !run->begin )
+        return false;
+    if( part->step == UPLOAD_OPEN || (!upload->is_group && part->part == 0) )
+        upload->begin = run->begin;
+    /* What it had went with another renderer, or with the GPU. */
+    if( upload->begin != run->begin )
+        return true;
+    return run->renderer->upload(run->self, part);
+}
+
+void
+RendererRun_DoUploads(
+    struct RendererRun* run,
+    struct IoQueue* io)
+{
+    struct ToriRS_IOItem* item = NULL;
+    bool zones_wait = false;
+
+    assert(run);
+    assert(run->renderer);
+    while( (item = IoQueue_Next(io, item)) )
+    {
+        struct SceneUploadPart const* const part = item->data;
+        bool is_zone;
+
+        if( (int)item->kind != IO_UPLOAD )
+            continue;
+        /* What was taken back says nothing more of itself. */
+        is_zone = part->of->id && part->of->is_group;
+        if( (is_zone && zones_wait) || !do_upload(run, part) )
+        {
+            item->pending = IO_NOT_YET;
+            zones_wait |= is_zone; /* its next parts come after this one */
+        }
+        else
+            item->pending = IO_DONE;
+    }
 }
 
 /* ---- at the start ---- */
@@ -157,7 +237,9 @@ RendererRun_Open(
 
     assert(run);
     assert(window);
-    *run = (struct RendererRun){ .window = window, .named = config->renderer != NULL };
+    *run = (struct RendererRun){ .window = window,
+                                 .named = config->renderer != NULL,
+                                 .commands = run->commands };
     first = first_one(run, config);
     if( config->renderer_failed && first->gl && !run->named )
     {

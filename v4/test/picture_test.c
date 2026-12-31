@@ -33,6 +33,7 @@
 #include "platform/platform_renderer_soft3d.h"
 #include "platform/platform_x_io.h"
 #include "platform/renderer.h"
+#include "platform/vertices.h"
 #include "render/torirs_viewport_projection.h"
 #include "revconfig/revconfig.h"
 #include "revision/revision.h"
@@ -405,6 +406,38 @@ struct Mine
     int copy_count;
 };
 
+/* The renderer that runs, as platform/renderer_run.c has it. */
+static struct Mine* g_drawn; /* NULL: none */
+static struct SceneCommands* g_commands;
+static uint32_t g_begin;
+
+static void
+read_commands(void)
+{
+    struct SceneCommand const* c;
+
+    while( g_drawn && (c = SceneCommands_Next(g_commands)) )
+    {
+        if( c->kind == SCENE_BEGIN )
+            g_begin = c->u.begin.number;
+        g_drawn->renderer->handle(g_drawn->drawn_by, c);
+    }
+}
+
+static bool
+do_upload(struct SceneUploadPart const* part)
+{
+    if( !part->of->id )
+        return true;
+    if( part->step == UPLOAD_OPEN || (!part->of->is_group && part->part == 0) )
+        part->of->begin = g_begin;
+    CHECK(part->of->begin == g_begin);
+    return g_drawn->renderer->upload(g_drawn->drawn_by, part);
+}
+
+static CommandReader g_reads_commands = read_commands;
+static UploadServer g_uploads = do_upload;
+
 static SceneId
 scene_id(
     struct Mine const* m,
@@ -526,8 +559,6 @@ mine_open(
     struct Renderer const* renderer,
     struct Scene* shelf)
 {
-    static struct SceneMixer const no_sound = { 0 };
-    struct SceneRenderer told = renderer->told;
     int places;
 
     memset(m, 0, sizeof(*m));
@@ -538,9 +569,15 @@ mine_open(
     ToriMem_PointTRSPK(ToriMem_Renderer());
     m->drawn_by = renderer->start(m->window, WIDTH, HEIGHT);
     CHECK(m->drawn_by);
-    told.user = m->drawn_by;
-    m->scene = Scene_New(Configs_Provider(r->configs), &told, &no_sound, 16384, 0);
-    renderer->use(m->drawn_by, Scene_ToriDraw(m->scene));
+    g_drawn = m;
+    g_commands = SceneCommands_New();
+    m->scene = Scene_New(
+        Configs_Provider(r->configs),
+        g_commands,
+        (struct SceneNeeds){ renderer->features.uploads, renderer->features.vertex_maker },
+        NULL,
+        16384,
+        0);
     m->moving = Scene_GroupBegin(m->scene, SCENE_MOVING, NULL);
     Scene_GroupEnd(m->scene, m->moving);
     Scene_GroupShow(m->scene, m->moving);
@@ -591,8 +628,10 @@ mine_close(struct Mine* m)
         if( m->zones[i] )
             TOLD(Scene_GroupDrop(m->scene, m->zones[i]));
     Looks_Free(&m->looks);
-    Scene_Free(m->scene);
     m->renderer->stop(m->drawn_by);
+    Scene_Free(m->scene);
+    SceneCommands_Free(g_commands);
+    g_drawn = NULL;
     ToriMem_PointTRSPK(ToriMem_LibTRSPK());
     ToriMem_RendererEnd();
     PlatformWindow_Free(m->window);
@@ -1161,6 +1200,7 @@ mine_draw(
     p->player_zone_x = p->zone_x + (v->paint.player_x >> 10);
     p->player_zone_z = p->zone_z + (v->paint.player_z >> 10);
     between = NOW;
+    read_commands();
     m->renderer->draw(m->drawn_by, p);
     took(t, from, between, NOW);
     if( pixels )
@@ -1436,10 +1476,8 @@ test_place(
 {
     static struct View views[VIEWS_MOST];
     static struct Mine mine;
-    static struct SceneRenderer const nobody = { 0 };
-    static struct SceneMixer const no_sound = { 0 };
     struct Scene* const shelf =
-        Scene_New(Configs_Provider(r->configs), &nobody, &no_sound, 16384, 0);
+        Scene_New(Configs_Provider(r->configs), NULL, (struct SceneNeeds){ 0 }, NULL, 16384, 0);
     struct V3Renderer v3 = { 0 };
     struct Side side;
     struct Gone gone;
@@ -1544,6 +1582,9 @@ main(void)
     ToriMem_Init();
     ToriMem_InstallAll();
     ToriDraw_Init();
+#ifndef NO_WINDOW
+    Vertices_SetMakers();
+#endif
     disk = RSCache_Dat2DiskNewFromDirectory("cache.osrs243");
     if( !disk )
     {

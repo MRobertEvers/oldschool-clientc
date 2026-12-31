@@ -96,6 +96,10 @@ RegionBuild_ZoneBegin(
     struct RegionBuild* b,
     int zone,
     struct TaskParcel* made);
+/* Of that zone: another one of the same place, made for another map, with the same number is the
+ * same, model by model (Scene_SetContent). */
+uint64_t
+RegionBuild_ZoneContent(struct RegionBuild const* b);
 /* The next few. What many locs share of their models is kept in the stores of `drawn`. 0 is some
  * that draw nothing; -1: that was all. */
 int

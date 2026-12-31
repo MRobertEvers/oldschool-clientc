@@ -51,6 +51,7 @@ RendererThings_Group(
     assert(corner);
     g->zone_x = corner->x >> 10;
     g->zone_z = corner->z >> 10;
+    g->tag = g->number;
     return g;
 }
 
@@ -65,7 +66,9 @@ RendererThings_Add(
     struct Told* const thing = place_for(t, id);
     uint32_t const number = RendererThings_Get(t, group)->number;
 
-    *thing = (struct Told){ .number = number, .group = group, .model = model, .place = *place };
+    *thing = (struct Told){
+        .number = number, .group = group, .model = model, .place = *place, .pose = ++t->poses
+    };
     return thing;
 }
 
@@ -102,7 +105,54 @@ void
 RendererThings_RemoveWithGroup(struct RendererThings* t)
 {
     assert(t);
-    memset(t->told, 0, (size_t)t->count * sizeof(*t->told));
+    if( t->told )
+        memset(t->told, 0, (size_t)t->count * sizeof(*t->told));
+}
+
+void
+RendererThings_Handle(
+    struct RendererThings* t,
+    struct SceneCommand const* command)
+{
+    SceneId const id = command->id;
+    struct Told* told;
+
+    switch( command->kind )
+    {
+    case SCENE_BEGIN:
+        RendererThings_RemoveWithGroup(t);
+        break;
+    case SCENE_GROUP:
+        (void)RendererThings_Group(t, id, command->u.group.kind, &command->u.group.corner);
+        for( int i = 0; i < command->u.group.thing_count; i++ )
+        {
+            struct SceneThing const* const thing = &command->u.group.things[i];
+
+            (void)RendererThings_Add(t, id, thing->id, thing->model, &thing->place);
+        }
+        break;
+    case SCENE_THING:
+        (void)RendererThings_Add(
+            t, command->u.thing.group, id, command->u.thing.model, &command->u.thing.place);
+        break;
+    case SCENE_POSE:
+        told = RendererThings_Get(t, id);
+        told->model = command->u.thing.model;
+        told->place = command->u.thing.place;
+        told->pose = ++t->poses;
+        break;
+    case SCENE_SHOW:
+        RendererThings_Get(t, id)->shown = true;
+        break;
+    case SCENE_DROP:
+    case SCENE_LET_GO:
+    case SCENE_REMOVE:
+        if( RendererThings_IsKnown(t, id) )
+            RendererThings_Remove(t, id);
+        break;
+    case SCENE_ADD:
+        break;
+    }
 }
 
 bool

@@ -15,10 +15,9 @@
 #include <stdint.h>
 
 struct PluginWindowDoor;
-struct SceneMixer;
+struct SceneCommands;
+struct MixerCommands;
 struct ToriPlatform_WorkerThread;
-struct SceneRenderer;
-struct ToriDraw_Scene;
 
 struct GameHost
 {
@@ -37,19 +36,14 @@ struct GameHost
     char const* cache_dir;
     Platform_IO* store;
 
-    /* What Scene tells the renderer (scene/scene_host.h). NULL: nobody draws, as in a test. */
-    struct SceneRenderer const* renderer;
-    /* `renderer_user` is the table's. Scene_ToriDraw, for the renderer, before it is told
-     * anything. */
-    void (*use_scene)(
-        void* renderer_user,
-        struct ToriDraw_Scene* scene);
+    /* What the renderer and the mixer have to know, written by Scene (scene/commands.h) and read by
+     * the platform when it has its turn. NULL: nobody draws, or nobody plays and no sound is
+     * loaded. */
+    struct SceneCommands* renderer_commands;
+    struct MixerCommands* mixer_commands;
 
     /* The window of the plugins (game/plugin_window.h). NULL: this run has none. */
     struct PluginWindowDoor const* plugin_window;
-
-    /* What plays the sounds (scene/scene_host.h). NULL: nobody, and none is loaded. */
-    struct SceneMixer const* mixer;
 };
 
 /* What of it is the scheduler's. */

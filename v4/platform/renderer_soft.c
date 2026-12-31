@@ -1,5 +1,5 @@
 /* v3's Soft3D, into the window's own pixels. It uploads nothing: textures, sprites and fonts it
- * reads from Scene as it draws, and of what is told it needs only which thing is where. */
+ * reads from Scene as it draws, and of the commands it needs only which thing is where. */
 #include "engine/boot_bar.h"
 #include "engine/torirs_debug_font_baked.h"
 #include "game/picture.h"
@@ -55,18 +55,6 @@ soft_stop(void* user)
 }
 
 static void
-soft_use(
-    void* user,
-    struct ToriDraw_Scene* scene)
-{
-    struct RendererSoft* const self = user;
-
-    assert(scene);
-    self->scene = scene;
-    self->scrolled = ToriDraw_SceneTexState(scene)->scroll_cycles;
-}
-
-static void
 soft_draw_together(
     void* user,
     struct ToriDraw_FrameWorkers const* workers)
@@ -74,74 +62,19 @@ soft_draw_together(
     ToriPlatform_Renderer_Soft3D_SetWorkers(((struct RendererSoft*)user)->soft, workers);
 }
 
-/* ---- told ---- */
-
 static void
-soft_group_begin(
+soft_handle(
     void* user,
-    SceneId group,
-    enum SceneGroup kind,
-    struct ToriDraw_Position const* corner)
+    struct SceneCommand const* command)
 {
-    (void)RendererThings_Group(&((struct RendererSoft*)user)->things, group, kind, corner);
-}
+    struct RendererSoft* const self = user;
 
-static void
-soft_group_add(
-    void* user,
-    SceneId group,
-    SceneId id,
-    struct ToriDraw_ModelHandle model,
-    struct ToriDraw_Position const* place)
-{
-    (void)RendererThings_Add(&((struct RendererSoft*)user)->things, group, id, model, place);
-}
-
-static void
-soft_group_show(
-    void* user,
-    SceneId group)
-{
-    RendererThings_Get(&((struct RendererSoft*)user)->things, group)->shown = true;
-}
-
-static void
-soft_group_drop(
-    void* user,
-    SceneId group)
-{
-    RendererThings_Remove(&((struct RendererSoft*)user)->things, group);
-}
-
-static void
-soft_posed(
-    void* user,
-    SceneId id,
-    struct ToriDraw_ModelHandle model,
-    struct ToriDraw_Position const* place)
-{
-    struct Told* const thing = RendererThings_Get(&((struct RendererSoft*)user)->things, id);
-
-    thing->model = model;
-    thing->place = *place;
-}
-
-/* Of assets it was told nothing that it kept. */
-static void
-soft_removed(
-    void* user,
-    SceneId id)
-{
-    struct RendererThings* const things = &((struct RendererSoft*)user)->things;
-
-    if( RendererThings_IsKnown(things, id) )
-        RendererThings_Remove(things, id);
-}
-
-static void
-soft_cleared(void* user)
-{
-    RendererThings_RemoveWithGroup(&((struct RendererSoft*)user)->things);
+    if( command->kind == SCENE_BEGIN )
+    {
+        self->scene = command->u.begin.drawn;
+        self->scrolled = ToriDraw_SceneTexState(self->scene)->scroll_cycles;
+    }
+    RendererThings_Handle(&self->things, command);
 }
 
 /* ---- draws ---- */
@@ -292,17 +225,8 @@ struct Renderer const Renderer_Soft = {
     .features = { .scrolls_textures = true },
     .start = soft_start,
     .stop = soft_stop,
-    .use = soft_use,
+    .handle = soft_handle,
     .draw = soft_draw,
     .read = soft_read,
     .draw_together = soft_draw_together,
-    .told = {
-        .group_begin = soft_group_begin,
-        .group_add = soft_group_add,
-        .group_show = soft_group_show,
-        .group_drop = soft_group_drop,
-        .posed = soft_posed,
-        .removed = soft_removed,
-        .cleared = soft_cleared,
-    },
 };

@@ -91,7 +91,6 @@ SoundDevice_Close(struct SoundDevice* d)
         d->late,
         d->mixer.stats.voices_started,
         d->mixer.stats.voices_stolen);
-    assert(ToriRS_Mixer_LiveAssetCount(&d->mixer) == 0); /* Scene has said removed() of each */
     ToriRS_Mixer_Free(&d->mixer);
     ToriMem_Free(ToriMem_Audio(), d);
 }

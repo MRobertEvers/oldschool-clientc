@@ -2134,8 +2134,7 @@ rig_open(void)
         TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     UITreeSceneBridge_Init(&R.bridge, R.v3, R.provider);
     v3_textures();
-    R.scene = Scene_New(
-        R.provider, &(struct SceneRenderer){ 0 }, &(struct SceneMixer){ 0 }, 8192, 32 * MB);
+    R.scene = Scene_New(R.provider, NULL, (struct SceneNeeds){ 0 }, NULL, 8192, 32 * MB);
     g_moving = moving_group();
 }
 

@@ -8,12 +8,17 @@
  *     static IoServer g_serves = its_function;      who does the requests
  *     run_frame(core, began, next);                 a frame without a picture that is drawn
  *     free_game(core);                              the end, with what is written then
+ *     static CommandReader g_reads_commands = ...;           a made-up renderer or mixer: it reads
+ *                                                            what
+ *                                                   Scene has written, in every turn
+ *     static UploadServer g_uploads = ...;          and does an upload. True: it is done
  *
  * V4_LATE_IO=1: as in a browser. No request is answered in the call that takes it, but one to three
  * rounds later, and not in their order. What a test checks has to hold then too, but for what it
  * says of when something is there.
  */
 #include "game/game_core.h"
+#include "scene/commands.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scheduler/io_queue.h"
 
@@ -30,6 +35,13 @@ static IoServer g_serves;
 /* Or: does the queue. */
 typedef void (*IoPump)(struct IoQueue* io);
 static IoPump g_pumps;
+typedef void (*CommandReader)(void);
+static CommandReader g_reads_commands;
+typedef bool (*UploadServer)(struct SceneUploadPart const* part);
+static UploadServer g_uploads;
+/* The renderer and the mixer end: before what they read is freed. */
+typedef void (*OutputEnd)(void);
+static OutputEnd g_ends_output;
 
 static struct IoQueue* g_io; /* made when it is first wanted, freed by free_queue */
 
@@ -86,7 +98,8 @@ pump_late(
     g_late_round++;
     while( (item = IoQueue_Next(io, item)) )
     {
-        if( item->pending == IO_NOT_YET )
+        /* What goes onto a GPU keeps its order. */
+        if( item->pending == IO_NOT_YET || (int)item->kind == IO_UPLOAD )
             continue;
         assert(g_late_answer_count < LATE_ANSWERS);
         item->pending = 1 + g_late_number++ % (IO_PLATFORM_NUMBERS - 1);
@@ -113,7 +126,26 @@ serve_own(struct ToriRS_IOItem* item)
     return IoQueue_IsOwn(item);
 }
 
-/* All that is in the queue, by g_serves. */
+/* V4_LATE_IO: not in the turn that sees them first. */
+static inline void
+do_uploads(struct IoQueue* io)
+{
+    struct ToriRS_IOItem* item = NULL;
+    bool waits = false;
+
+    while( (item = IoQueue_Next(io, item)) )
+    {
+        bool const is_new = item->pending != IO_NOT_YET;
+
+        if( (int)item->kind != IO_UPLOAD )
+            continue;
+        assert(g_uploads && "Scene asks only if the renderer wants it");
+        waits = waits || (answers_later() && is_new) || !g_uploads(item->data);
+        item->pending = waits ? IO_NOT_YET : IO_DONE;
+    }
+}
+
+/* All that is in the queue, by g_serves; and by g_uploads. */
 static inline void
 pump_by_server(struct IoQueue* io)
 {
@@ -121,10 +153,14 @@ pump_by_server(struct IoQueue* io)
     struct ToriRS_IOItem* item = NULL;
     int count;
 
+    if( g_reads_commands )
+        g_reads_commands();
     do
     {
         for( count = 0; count < 64 && (item = IoQueue_Next(io, item)); )
         {
+            if( (int)item->kind == IO_UPLOAD )
+                continue;
             if( item->pending != IO_NOT_YET )
                 item->pending = IO_DONE;
             if( !serve_own(item) )
@@ -133,6 +169,7 @@ pump_by_server(struct IoQueue* io)
         if( count > 0 )
             g_serves(NULL, &(struct ToriRS_IODoor){ .active = now, .active_count = count });
     } while( item );
+    do_uploads(io);
 }
 
 /* ---- the round ---- */
@@ -234,6 +271,8 @@ static inline void
 free_game(struct GameCore* core)
 {
     save_last_changes(core);
+    if( g_ends_output )
+        g_ends_output();
     GameCore_Free(core);
     free_queue();
 }

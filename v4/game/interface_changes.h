@@ -11,8 +11,8 @@
  * others must know of: opening, closing, and whatever has an id in Scene.
  */
 
+#include "scene/commands.h"
 #include "scene/recipe.h"
-#include "scene/scene_host.h"
 
 #include <stdbool.h>
 #include <stdint.h>

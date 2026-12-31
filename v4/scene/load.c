@@ -1,4 +1,4 @@
-/* The two Tasks: an asset from the cache to its id, and what is not on the GPU onto it. */
+/* The Load: an asset from the cache to its id. */
 #include "audio/torirs_music.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
@@ -251,18 +251,19 @@ keep_curves_listing(struct Task_SceneLoad* self)
     StoreRead_End(&self->read);
 }
 
+/* True: it is here now, and has to be uploaded. */
 static bool
 add(struct Task_SceneLoad* self)
 {
     union SceneData data;
-
+    bool filled;
     bool const has = self->is_body || self->kind == SCENE_SONG || self->kind == SCENE_JINGLE;
 
     if( has ? !self->is_made : !make(self->s, self->kind, self->cache_id, &data) )
         return false;
-    Scene_FillAsset(self->s, self->id, has ? &self->made : &data);
+    filled = Scene_FillAsset(self->s, self->id, has ? &self->made : &data);
     self->made.song = NULL;
-    return true;
+    return !filled;
 }
 
 static enum ToriRS_MusicSource
@@ -349,107 +350,4 @@ CreateTask_SceneLoad(
     self->is_body = slot->u.asset.recipe != NULL;
     PT_INIT(&self->pt);
     return &self->task;
-}
-
-/* ---- upload ---- */
-
-struct Task_SceneUpload
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct Scene* s;
-    SceneId id; /* 0: all, the textures in a first round */
-    SceneId at;
-    bool textures;
-    struct ToriRS_Unit piece;
-};
-
-/* The next one is its turn. False: there is none. */
-static bool
-next_upload(struct Task_SceneUpload* self)
-{
-    struct Scene const* const s = self->s;
-
-    if( self->id )
-        return self->at++ < self->id;
-    while( ++self->at < s->slot_count || self->textures )
-    {
-        struct SceneSlot const* slot;
-
-        if( self->at >= s->slot_count )
-        {
-            self->textures = false;
-            self->at = 0;
-            continue;
-        }
-        slot = SceneSlot_Get(s, self->at);
-        if( self->textures == (slot->use == SLOT_ASSET && slot->u.asset.kind == SCENE_TEXTURE) )
-            return true;
-    }
-    return false;
-}
-
-static enum ToriRS_TaskStep
-upload_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
-{
-    struct Task_SceneUpload* const self = (struct Task_SceneUpload*)task;
-
-    PT_BEGIN(&self->pt);
-    while( next_upload(self) )
-        for( ;; )
-        {
-            if( Scene_WaitsForTextures(self->s, self->at) )
-                TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &self->s->textures_here);
-            else if( !Scene_UploadNext(self->s, self->at, &self->piece) )
-                break;
-            else if( self->piece.kind == LEDGER_NO_KIND )
-                TASK_AWAIT_FRAME(self, TORIRS_RENDER_NONE, -1, "");
-            else
-                TASK_YIELD_BEFORE(self, self->piece.kind, self->piece.amount);
-        }
-    PT_END(&self->pt);
-}
-
-static void
-upload_free(struct ToriRS_Task* task)
-{
-    ToriMem_Free(ToriMem_Scene(), task);
-}
-
-static struct ToriRS_TaskVTable const k_upload = { .step = upload_step, .free = upload_free };
-
-static struct ToriRS_Task*
-new_upload(
-    struct Scene* s,
-    SceneId id)
-{
-    struct Task_SceneUpload* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
-
-    assert(self);
-    assert(s);
-    self->task.vtable = &k_upload;
-    strcpy(self->task.name, "SceneUpload");
-    self->s = s;
-    self->id = id;
-    self->at = id ? id - 1 : 0;
-    self->textures = !id;
-    PT_INIT(&self->pt);
-    return &self->task;
-}
-
-struct ToriRS_Task*
-CreateTask_SceneUploadAll(struct Scene* s)
-{
-    return new_upload(s, 0);
-}
-
-struct ToriRS_Task*
-CreateTask_SceneUpload(
-    struct Scene* s,
-    SceneId id)
-{
-    assert(id > 0);
-    return new_upload(s, id);
 }

@@ -76,8 +76,8 @@
 #ifndef NO_PLATFORM
 #include "platform/config.h"
 #include "platform/platform_x.h"
-#include "test/run_frame.h"
 #endif
+#include "test/run_frame.h"
 
 #define MANIFEST "manifests/manifest_osrs243_replay.ini"
 #define SIDE 104
@@ -111,7 +111,7 @@ serve(
 
 static IoServer g_serves = serve;
 
-/* ---- the renderer: what it was told ---- */
+/* ---- the made-up renderer: what it has read ---- */
 
 struct Thing
 {
@@ -120,90 +120,108 @@ struct Thing
     struct ToriDraw_Position place;
 };
 static struct Thing g_things[400000];
+static bool g_known[400000]; /* groups */
 static bool g_shown[400000];
 static int g_groups;
 static int g_begun;
-static struct ToriDraw_Position g_corner; /* of the zone that is told */
+static uint32_t g_begin;
+static struct SceneCommands* g_commands;
 
-static void
-group_begin(
-    void* u,
-    SceneId group,
-    enum SceneGroup kind,
-    struct ToriDraw_Position const* corner)
-{
-    if( corner )
-        g_corner = *corner;
-    g_shown[group] = false;
-    g_groups++;
-    g_begun++;
-}
-static void
-group_show(
-    void* u,
-    SceneId group)
-{
-    g_shown[group] = true;
-}
-static void
-group_drop(
-    void* u,
-    SceneId group)
-{
-    g_groups--;
-}
-static void
-removed(
-    void* u,
-    SceneId id)
-{
-    g_things[id].group = 0;
-}
-static void
-group_add(
-    void* u,
-    SceneId group,
-    SceneId id,
-    struct ToriDraw_ModelHandle model,
-    struct ToriDraw_Position const* place)
-{
-    g_things[id] = (struct Thing){ group, model, *place };
-}
 /* It came with vertices: they are those of the model that came, in its place in the zone. */
 static int g_baked;
 static void
-baked(
-    void* u,
-    SceneId id,
-    void const* vertices)
+check_vertices(
+    struct SceneThing const* thing,
+    struct ToriDraw_Position const* corner)
 {
     static Es3Vertex mine[TRSPK_POSE_MAX_VERTICES];
     struct VertexMaker const* const maker = VertexMaker_Get(VERTICES_ES3);
-    struct Thing const* const thing = &g_things[id];
     struct ToriDraw_Position place = thing->place;
     size_t const bytes = maker->bytes(thing->model);
 
-    CHECK(bytes > 0);
+    CHECK((bytes > 0) == (thing->vertices != NULL));
+    if( bytes == 0 )
+        return;
     CHECK(bytes <= sizeof(mine));
-    place.x -= g_corner.x;
-    place.z -= g_corner.z;
+    place.x -= corner->x;
+    place.z -= corner->z;
     maker->make(thing->model, &place, mine);
-    CHECK(memcmp(mine, vertices, bytes) == 0);
+    CHECK(memcmp(mine, thing->vertices, bytes) == 0);
     g_baked++;
 }
-static struct SceneRenderer const k_told = { .baked = baked,
-                                             .group_begin = group_begin,
-                                             .group_add = group_add,
-                                             .group_show = group_show,
-                                             .group_drop = group_drop,
-                                             .removed = removed };
-static void
-use_scene(
-    void* user,
-    struct ToriDraw_Scene* scene)
-{}
 
-static struct GameHost g_host = { .now_us = now_us, .renderer = &k_told, .use_scene = use_scene };
+static void
+begin_group(
+    SceneId group,
+    struct SceneThing const* things,
+    int count)
+{
+    CHECK(!g_known[group]);
+    g_known[group] = true;
+    g_shown[group] = false;
+    g_groups++;
+    g_begun++;
+    for( int i = 0; i < count; i++ )
+        if( things[i].id )
+            g_things[things[i].id] = (struct Thing){ group, things[i].model, things[i].place };
+}
+
+static void
+read_commands(void)
+{
+    struct SceneCommand const* c;
+
+    while( (c = SceneCommands_Next(g_commands)) )
+        if( c->kind == SCENE_BEGIN )
+        {
+            g_begin = c->u.begin.number;
+            g_groups = 0;
+            memset(g_known, 0, sizeof(g_known));
+        }
+        else if( c->kind == SCENE_GROUP )
+            begin_group(c->id, c->u.group.things, c->u.group.thing_count);
+        else if( c->kind == SCENE_THING )
+            g_things[c->id] =
+                (struct Thing){ c->u.thing.group, c->u.thing.model, c->u.thing.place };
+        else if( c->kind == SCENE_SHOW )
+            g_shown[c->id] = true;
+        else if( (c->kind == SCENE_DROP || c->kind == SCENE_LET_GO) && g_known[c->id] )
+        {
+            g_known[c->id] = false;
+            g_groups--;
+        }
+        else if( c->kind == SCENE_REMOVE )
+            g_things[c->id].group = 0;
+}
+
+/* It cuts no zone: all of it is one part, for which there is a buffer. */
+static bool
+do_upload(struct SceneUploadPart const* part)
+{
+    struct SceneUpload* const what = part->of;
+
+    if( !what->id )
+        return true;
+    what->begin = g_begin;
+    if( !what->is_group )
+        return true;
+    if( part->step == UPLOAD_OPEN )
+    {
+        begin_group(what->id, what->things, what->thing_count);
+        what->part_count = 1;
+        what->parts[0] = (struct SceneUploadSize){ .kb = 1, .has_buffer = true };
+        return true;
+    }
+    CHECK(part->step == UPLOAD_SEND);
+    for( int i = 0; i < what->thing_count; i++ )
+        if( what->things[i].id )
+            check_vertices(&what->things[i], &what->corner);
+    return true;
+}
+
+static CommandReader g_reads_commands = read_commands;
+static UploadServer g_uploads = do_upload;
+static struct GameHost g_host = { .now_us = now_us };
 
 /* ---- the game, with nobody to serve it ---- */
 
@@ -221,14 +239,18 @@ game_open(void)
 
     kept = config;
     g_groups = 0;
-    g_host.features = (struct PlatformFeatures){ .density_percent = 100 };
+    g_host.features = (struct PlatformFeatures){
+        .density_percent = 100,
+        .renderer = { .uploads = true, .vertex_maker = VERTICES_ES3 },
+    };
+    g_commands = SceneCommands_New();
+    g_host.renderer_commands = g_commands;
     if( g_dies_in > 0 )
     {
         (void)ToriMem_Assets();
         g_host.worker = ToriPlatform_WorkerThread_New();
         CHECK(ToriPlatform_WorkerThread_Start(g_host.worker));
         g_host.features.worker = (struct WorkerFeatures){ .mailbox = true, .heap_mb = 128 };
-        g_host.features.renderer.vertex_maker = VERTICES_ES3;
     }
     core = GameCore_New(&kept, &g_host);
     while( core->starting )
@@ -817,6 +839,7 @@ try_window(
     for( int i = 0; i < core->drawn[0]->side * core->drawn[0]->side; i++ )
         CHECK(
             core->drawn[0]->zones[i].group && core->maps.views[0].zones[i].shown == MAP_ZONE_SHOWN);
+    read_commands();
     /* Those of the map before are gone. And there is the group of what moves. */
     CHECK(g_groups == core->drawn[0]->side * core->drawn[0]->side + 1);
     say(name, &t, took, g_begun, (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
@@ -917,6 +940,7 @@ test_leaving(struct GameCore* core)
     GameCore_ClearWorld(core);
     settle(core);
     CHECK(!core->drawn[0]);
+    read_commands();
     CHECK(g_groups == 1); /* of what moves */
     printf(
         "ok   the world is left, and with it %.1f MB\n",
@@ -987,8 +1011,8 @@ play(
     px = PlatformX_Open(&config);
     CHECK(px);
     host = *PlatformX_GetHost(px);
-    host.renderer = &k_told;
-    host.use_scene = use_scene;
+    g_commands = SceneCommands_New();
+    host.renderer_commands = g_commands;
     core = GameCore_New(&config.game, &host);
     while( PlatformX_IsRunning(px) )
     {
@@ -1001,11 +1025,13 @@ play(
          * in this one has its zones in the next. */
         if( !core->drawn[0] || GameCoreScheduler_Count(core->scheduler) > 0 )
             continue;
+        read_commands();
         zones = count_zones(core);
         CHECK(g_groups == zones + 1);
     }
     CHECK(zones > 0);
     free_game(core);
+    SceneCommands_Free(g_commands);
     PlatformX_Close(px);
     PlatformConfig_Free(&config);
     CHECK(ToriMem_Scene()->live_bytes == bytes);
@@ -1160,10 +1186,11 @@ main(
     }
     rig_close(&rig);
     free_game(core);
+    SceneCommands_Free(g_commands);
     ToriPlatform_WorkerThread_Free(g_host.worker);
     PlatformX_IO_Free(g_px);
     CHECK(g_dies_in <= 1 || g_dead > 0);
-    CHECK(g_dies_in != 1 || g_baked > 1000);
+    CHECK(g_baked > 1000);
     CHECK(g_switches_in == 0 || g_switched_off > 2);
     printf("zones: ok\n");
     return 0;

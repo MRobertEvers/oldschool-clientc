@@ -107,6 +107,7 @@ run_steps_long_frame(struct FrameLoop* loop)
                 loop->next_us) )
             return;
         GameCore_StepLongFrame(core, next_step);
+        PlatformX_ReadCommands(loop->px);
     }
 }
 

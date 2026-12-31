@@ -354,16 +354,24 @@ frame_of(
 /* ---- */
 
 void
+ScenePosed_Free(
+    struct Scene* s,
+    SceneId body,
+    struct ToriDraw_Model* posed,
+    hsl16_t* colours)
+{
+    posed_free(posed, colours, body_model(s, body));
+    Scene_Unlock(s, body);
+}
+
+void
 SceneShown_Free(
     struct Scene* s,
     struct SceneShown* shown)
 {
     assert(shown);
     if( shown->body )
-    {
-        posed_free(shown->posed, shown->colours, body_model(s, shown->body));
-        Scene_Unlock(s, shown->body);
-    }
+        ScenePosed_Free(s, shown->body, shown->posed, shown->colours);
     for( int i = 0; i < 2; i++ )
         if( shown->animations[i] )
             Scene_Unlock(s, shown->animations[i]);
@@ -462,9 +470,7 @@ Scene_ShowBody(
     }
     (void)SceneThing_Show(s, *thing, model, place);
     if( old_body && old_body != body )
-    {
-        posed_free(old_posed, old_colours, body_model(s, old_body));
-        Scene_Unlock(s, old_body);
-    }
+        Scene_LetGo(
+            s, (struct SceneGone){ .body = old_body, .posed = old_posed, .colours = old_colours });
     return model;
 }

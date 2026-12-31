@@ -9,10 +9,14 @@
 #include "platform/platform_sdl2_renderer_gl3_internal.h"
 #include "platform/platform_sdl2_renderer_gl3zb.h"
 #include "platform/renderer_gpu.h"
+#include "platform/vertices.h"
 #include "render/torirs_renderer_kind.h"
+#include "render/trspk_toridraw.h"
+#include "telemetry/telemetry.h"
 #include "toridraw_scene.h"
 
 #include <assert.h>
+#include <string.h>
 
 struct RendererGL3
 {
@@ -22,6 +26,77 @@ struct RendererGL3
     /* It does not start without one. Empty; Scene's takes its place. */
     struct ToriDraw_Scene* empty;
 };
+
+/* ---- vertices that came with a zone ---- */
+
+/* v3 names its own renderer alone when it asks for them. */
+static struct RendererGL3* g_running;
+
+static void
+v3_bake(
+    void* driver,
+    uint32_t part,
+    int record,
+    struct TRSPK_VBO* vertices,
+    struct TRSPK_Triangles* triangles)
+{
+    gl3_zone_record_bake_os1(driver, part, record, vertices, triangles, 0);
+}
+
+/* What v3's gl3_bake_face reads from the texture: where it is on the atlas, whether it has holes,
+ * how it moves. */
+static void
+put_texture(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    Gl3Vertex face[3])
+{
+    int const name = (int)face[0].tex_id;
+    struct ToriDraw_Texture const* const texture =
+        ToriDraw_TextureMapGet(&ToriDraw_SceneTexState(gl3->scene)->texture_map, name);
+    float const slot = trspk_encode_vertex_tex_id(
+        (int)gl3_texture_cell(gl3, name) - 1, texture && !texture->opaque, (int)gl3->tex_cap);
+    float const mode =
+        texture ? trspk_pack_gpu_uv_mode(texture->animation_direction, texture->animation_speed)
+                : 0.0f;
+
+    for( int i = 0; i < 3; i++ )
+    {
+        face[i].tex_id = slot;
+        face[i].uv_mode = mode;
+    }
+}
+
+/* ToriPlatformSDL2_Renderer_GL3::zone_record_bake. */
+static void
+put_record(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    uint32_t part,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t base)
+{
+    struct RendererGpu* const gpu = &g_running->gpu;
+    struct TRSPK_ZoneRecord const* const at = trspk_zone_record(gl3->bake.zones, record);
+    uint32_t const count = at->vertex_count;
+    Gl3Vertex* const to = trspk_vbo_span(vbo, base, count);
+
+    memcpy(to, RendererGpu_FindVertices(gpu, at->element_id), (size_t)count * sizeof(*to));
+    for( uint32_t v = 0; v < count; v += 3 )
+    {
+        if( to[v].tex_id >= 0 )
+            put_texture(gl3, &to[v]);
+        trspk_triangles_set(
+            triangles, trspk_triangles_index_from_vertex(base + v), TRSPK_TRIANGLES_ATLAS);
+    }
+    trspk_vbo_mark_dirty_range(vbo, base, count);
+    gl3_world_record_count(gl3, at->model);
+    if( gpu->check )
+        RendererGpu_CheckRecord(
+            gpu, TRSPK_VERTEX_FORMAT_OPENGL3_OS1, v3_bake, part, record, to, count);
+}
+
+/* ---- */
 
 static void
 gl3_stop(void* user)
@@ -81,6 +156,9 @@ gl3_start(
         gl3_stop(self);
         return NULL;
     }
+    g_running = self;
+    self->gl3->zone_record_bake = put_record;
+    RendererGpu_StartCheck(&self->gpu);
     RendererGpu_LoadBarFont(&self->gpu);
     /* The zones are this one's. */
     ToriPlatformSDL2_Renderer_GL3_Ready(self->gl3);
@@ -88,15 +166,15 @@ gl3_start(
 }
 
 static void
-gl3_use(
+gl3_handle(
     void* user,
-    struct ToriDraw_Scene* scene)
+    struct SceneCommand const* command)
 {
     struct RendererGL3* const self = user;
 
-    assert(scene);
-    self->gl3->scene = scene;
-    RendererGpu_UseScene(&self->gpu, scene);
+    if( command->kind == SCENE_BEGIN )
+        self->gl3->scene = command->u.begin.drawn;
+    RendererGpu_Handle(&self->gpu, command);
 }
 
 static void
@@ -136,6 +214,13 @@ gl3_draw(
     PlatformWindow_PresentGL(self->window);
 }
 
+static void
+gl3_rest(void* user)
+{
+    (void)user;
+    RendererGpu_FreeUnusedZones();
+}
+
 static bool
 gl3_read(
     void* user,
@@ -151,11 +236,16 @@ struct Renderer const Renderer_GL3 = {
     .name = "gl3",
     .kind = TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
     .gl = true,
-    .features = { .tests_depth = true, .keeps_zones = true, .scrolls_textures = true },
+    .features = { .tests_depth = true,
+                 .keeps_zones = true,
+                 .scrolls_textures = true,
+                 .uploads = true,
+                 .vertex_maker = VERTICES_GL3 },
     .start = gl3_start,
     .stop = gl3_stop,
-    .use = gl3_use,
+    .handle = gl3_handle,
+    .upload = RendererGpu_Upload,
     .draw = gl3_draw,
+    .rest = gl3_rest,
     .read = gl3_read,
-    .told = RENDERER_GPU_TOLD,
 };

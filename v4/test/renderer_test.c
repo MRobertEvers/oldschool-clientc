@@ -1,7 +1,9 @@
 /* The renderer that runs (platform/renderer_run.c), in the real client with a hidden window: one
  * that does not start, one that is changed for another while the client runs, and one that loses
- * its GPU in the middle of a map. What is drawn after it is as before it. And after many maps the
- * GPU holds the zones of the last one alone. */
+ * its GPU in the middle of a map. What is drawn after it is as before it. After many maps the GPU
+ * holds no more than v3 allows (held_test.c). The vertices that Scene has made are v3's. The
+ * software one has none made for it, and nothing uploaded. And if nobody reads what Scene writes,
+ * little waits for him. */
 #include "client_run.h"
 #include "core/trspk_bake.h"
 #include "game/core.h"
@@ -12,13 +14,17 @@
 #include "mem/torirs_mem_libs.h"
 #include "platform/config.h"
 #include "platform/platform_x.h"
+#include "platform/renderer_gpu.h"
 #include "platform/renderer_run.h"
 #include "render/torirs_renderer_kind.h"
+#include "scene/scene.h"
+#include "telemetry/telemetry.h"
 
 #define RECORDING "idx4683.bin"
 
 /* ---- OpenGL 3, but for what is made to go wrong ---- */
 
+static struct RendererGpu* g_gpu; /* of the last one that has started */
 static bool g_starts;
 static bool g_lost;
 static int g_started;
@@ -33,7 +39,7 @@ fragile_start(
     if( !g_starts )
         return NULL;
     g_started++;
-    return Renderer_GL3.start(window, width, height);
+    return g_gpu = Renderer_GL3.start(window, width, height);
 }
 
 static bool
@@ -154,14 +160,14 @@ loses_its_gpu(int const* wanted)
     g_starts = true;
 }
 
-/* A walk through seven maps. A zone that was drawn goes after its last picture. If it stays, v3's
- * table is full after some sixty maps, and v3 ends the program. */
+/* A walk through seven maps. A zone that has left the map is held or goes. If it stayed bound,
+ * v3's table would be full after some sixty maps, and v3 would end the program. */
 static void
 gives_zones_back(void)
 {
     struct TRSPK_Bake const* bake;
     struct Run r;
-    int zones = 0;
+    int bound = 0;
     int shown = 0;
 
     open_run(&r);
@@ -169,19 +175,97 @@ gives_zones_back(void)
     bake = trspk_bake_host_active();
     for( uint32_t i = 0; i < bake->zones->high; i++ )
     {
-        zones += bake->zones->zones[i].state != TRSPK_ZONE_FREE;
+        bound += bake->zones->zones[i].state != TRSPK_ZONE_FREE && bake->zones->zones[i].bound;
         shown += bake->zones->zones[i].presented;
     }
     CHECK(
-        shown > 0 && zones == shown,
-        "after the walk the GPU has %d zones, of which the map has %d",
-        zones,
+        shown > 0 && bound == shown,
+        "after the walk %d zones may not go from the GPU, and the map has %d",
+        bound,
         shown);
     CHECK(
         !trspk_zone_over_budget(bake),
         "and %.0f MB for them, as v3 allows",
         (double)trspk_bake_pool_bytes(bake) / 1048576.0);
     close_client(&r);
+}
+
+/* TORIRS_BAKE_TRACE: as each thing of a zone goes up, v3 makes its vertices once more. */
+static void
+has_the_vertices_of_v3(void)
+{
+    uint32_t records = 0;
+    uint32_t different = 0;
+    struct Run r;
+
+    setenv("TORIRS_BAKE_TRACE", "1", 1);
+    ToriTelemetry_Init();
+    open_run(&r);
+    to_tick(&r, 100);
+    CHECK(RendererGpu_ReadCheck(g_gpu, &records, &different), "the check is on");
+    CHECK(
+        records > 50000 && different == 0,
+        "%u things of zones went up, %u of them with other vertices than v3's",
+        records,
+        different);
+    close_client(&r);
+    unsetenv("TORIRS_BAKE_TRACE");
+    ToriTelemetry_Init();
+}
+
+static void
+software_wants_nothing(void)
+{
+    struct SceneCounts counts;
+    struct Run r;
+
+    open_client(&r, RECORDING, &Renderer_Soft);
+    begin_client(&r);
+    to_tick(&r, 60);
+    counts = Scene_GetCounts(r.core->scene);
+    CHECK(
+        counts.bakes == 0 && counts.uploads == 0,
+        "the software one: %u bakes, %u uploads",
+        counts.bakes,
+        counts.uploads);
+    close_client(&r);
+}
+
+/* As when the app is behind another one, and the game goes on: a minute and a half with several
+ * maps. */
+static void
+is_not_read(void)
+{
+    struct SceneCommands* const unread = SceneCommands_New();
+    int most_unread = 0;
+    int most_waiting = 0;
+    struct Run r;
+
+    open_client(&r, RECORDING, &Renderer_Soft);
+    r.host.renderer_commands = unread;
+    begin_client(&r);
+    while( GameCore_ServerTickCount(r.core) < 150 && PlatformX_IsRunning(r.px) )
+    {
+        int waiting;
+        int written;
+
+        (void)frame(&r);
+        written = CommandBuffer_Unread(&unread->buffer);
+        waiting = r.core->scene ? Scene_GetCounts(r.core->scene).waiting : 0;
+        most_unread = written > most_unread ? written : most_unread;
+        most_waiting = waiting > most_waiting ? waiting : most_waiting;
+    }
+    CHECK(
+        most_unread <= SCENE_UNREAD_MOST && most_waiting < 20000,
+        "nobody reads for %d ticks: at most %d commands, and %d things that wait to be freed",
+        GameCore_ServerTickCount(r.core),
+        most_unread,
+        most_waiting);
+    CHECK(
+        CommandBuffer_Unread(&unread->buffer) == 1 && Scene_GetCounts(r.core->scene).waiting == 0,
+        "and at the end one, and none");
+    close_client(&r);
+    SceneCommands_Free(unread);
 }
 
 int
@@ -195,6 +279,9 @@ main(void)
     is_changed(wanted);
     loses_its_gpu(wanted);
     gives_zones_back();
+    has_the_vertices_of_v3();
+    software_wants_nothing();
+    is_not_read();
     ToriMem_Free(ToriMem_Process(), wanted);
     end_client_test();
     return 0;

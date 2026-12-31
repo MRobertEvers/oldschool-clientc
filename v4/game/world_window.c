@@ -46,7 +46,8 @@
 /* The region or a zone, that is being made. */
 struct SentParcel
 {
-    int zone; /* or WORLD_KIND_REGION */
+    int zone;         /* or WORLD_KIND_REGION */
+    int vertex_maker; /* of the vertices that come with it. 0: none do */
     struct ToriRS_Task* task;
     int join; /* 1 until it has come */
     struct SealedAnswer answer;
@@ -60,6 +61,7 @@ struct Task_WorldWindow
     int view;
     struct MapRequest request;           /* that is being done */
     int zone;                            /* that is being read */
+    int vertex_maker;                    /* of its vertices */
     uint64_t on_shelf;                   /* the shelf of what they are made of */
     struct SentParcel sent[ZONES_AHEAD]; /* a ring, for their Tasks write into them */
     int oldest;
@@ -100,7 +102,7 @@ let_go_step(
         if( self->drawn->zones[self->zone].group == 0 )
             continue;
         TASK_YIELD_BEFORE(self, LEDGER_FREE, ZONE_TILES);
-        Scene_GroupDrop(self->core->scene, self->drawn->zones[self->zone].group);
+        Scene_GroupLetGo(self->core->scene, self->drawn->zones[self->zone].group);
         self->drawn->zones[self->zone].group = 0;
     }
     PT_END(&self->pt);
@@ -270,7 +272,7 @@ send_parcel(
 
     assert(self->sent_count <= ZONES_AHEAD);
     TaskParcel_Write(parcel, at, &in, sizeof(in));
-    *sent = (struct SentParcel){ .zone = zone };
+    *sent = (struct SentParcel){ .zone = zone, .vertex_maker = in.vertex_maker };
     sent->task = CreateTask_Sealed(
         GameCoreScheduler_Workers(self->core->scheduler), KIND_WORLD, 0, parcel, &sent->answer);
     (void)Task_Spawn(&self->task, sent->task, &sent->join);
@@ -420,6 +422,8 @@ begin_zone(struct Task_WorldWindow* self)
     for( int i = 0; i < count; i++ )
         made->locs[i].name = RegionBuild_LocName(self->build, self->zone, i);
     RegionBuild_ZoneBegin(self->build, self->zone, take_answer(self));
+    if( self->view == WORLDVIEW_ROOT )
+        Scene_SetContent(self->core->scene, made->group, RegionBuild_ZoneContent(self->build));
 }
 
 /* A piece. False: there is no more of it. */
@@ -436,7 +440,7 @@ add_things(struct Task_WorldWindow* self)
             Scene_GroupAdd(self->core->scene, made->group, things[i].model, &things[i].place);
 
         if( things[i].baked )
-            Scene_SetVertices(self->core->scene, id, things[i].baked);
+            Scene_SetVertices(self->core->scene, id, self->vertex_maker, things[i].baked);
         if( things[i].loc >= 0 )
             made->locs[things[i].loc].id = id;
         else
@@ -462,8 +466,9 @@ show_zone(
         if( made->locs[i].id )
             DrawnMap_Put(drawn, RegionBuild_LocOf(self->build, at, i), made->locs[i].id);
     put_ground(world, drawn, at, made->tiles);
+    /* At another edge of a map it may be wanted again. */
     if( zone->group )
-        Scene_GroupDrop(core->scene, zone->group);
+        Scene_GroupLetGo(core->scene, zone->group);
     ToriMem_Free(ToriMem_Scene(), zone->locs);
     *zone = *made;
     ToriMem_Free(ToriMem_Scene(), made);
@@ -625,6 +630,7 @@ window_step(
             break;
         TASK_AWAIT_TASKS(self, sent_at(self, 0)->join);
         self->zone = sent_at(self, 0)->zone;
+        self->vertex_maker = sent_at(self, 0)->vertex_maker;
         if( self->zone == WORLD_KIND_REGION )
         {
             self->build = RegionBuild_New(take_answer(self));
@@ -664,7 +670,7 @@ free_made(
 {
     if( !made )
         return;
-    Scene_GroupDrop(core->scene, made->group);
+    Scene_GroupLetGo(core->scene, made->group);
     ToriMem_Free(ToriMem_Scene(), made->locs);
     ToriMem_Free(ToriMem_Scene(), made);
 }

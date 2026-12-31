@@ -48,6 +48,7 @@ struct MadeRegion
 struct MadeZone
 {
     struct WorldZoneFacts facts; /* what the zones that were made since lacked is in them */
+    uint64_t content;            /* the same number, the same models in the same places */
     TaskOffset bytes;
     int32_t bytes_size;
     /* Its models' vertices, in the order of the models in `bytes` (vertex_maker.h). Both 0: they

@@ -13,6 +13,9 @@ enum
 {
     /* The platform has its turn when no Task can go on, or when so many requests are asked for. */
     READS_TOGETHER = 32,
+    /* Or when the uploads among them are taken to last so long: else, while Tasks have work for all
+     * of the frame, it would have its turn once in it. */
+    UPLOADS_TOGETHER_US = 1000,
     /* What a piece is taken to cost while its kind has not been measured twice. */
     FIRST_US = 500,
     PRICE_READINGS = 16,
@@ -56,9 +59,15 @@ struct GameCoreScheduler
     struct ToriRS_Pass* pass;
     struct IoQueue* io; /* the main loop's; the pass's door is in it. NULL before the first frame */
     int asked_again;    /* of the queue: requests that the platform is to look at once more */
-    int reads_asked;    /* what it was called for last: so many reads, */
-    int others_asked;   /* and so many requests of other kinds */
-    uint64_t asked_us;  /* and when that was */
+    /* What it was called for last: how much of which kind (amount 0: nothing); LEDGER_NO_KIND, of
+     * several; and when that was. */
+    struct ToriRS_Unit asked;
+    uint64_t asked_us;
+    /* Of the requests that it has not seen yet so many are weighed, and the uploads among them are
+     * taken to cost so much; and those of further turns, which only fill spare time. */
+    int weighed;
+    uint64_t submitted_us;
+    uint64_t spare_us;
     struct TaskWorkers* workers; /* NULL after GameCoreScheduler_Clear */
     struct Strand* strands;
     bool may_use_worker; /* GameCoreScheduler_AllowWorker */
@@ -569,6 +578,53 @@ use_queue(
     ToriRS_Pass_ShareDoor(s->pass, io->requests);
 }
 
+static bool
+is_upload(struct ToriRS_IOItem const* item)
+{
+    return (int)item->kind == IO_UPLOAD;
+}
+
+/* An upload that a Task has just asked for is not done yet, but its time is gone: or a Task that
+ * asks for several, one a turn, would ask for more than fit. True: there was one. Then the turn
+ * says nothing of what that costs; the platform's turn will. */
+static bool
+weigh_uploads(
+    struct GameCoreScheduler* s,
+    bool first_turn)
+{
+    struct ToriRS_IODoor const* const door = s->pass->door;
+    bool found = false;
+
+    for( ; s->weighed < door->active_count; s->weighed++ )
+        if( is_upload(door->active[s->weighed]) )
+        {
+            struct ToriRS_Unit const unit = IoQueue_UnitOf(door->active[s->weighed]);
+            uint64_t const cost =
+                cost_us(s, &(struct Piece){ .kind = unit.kind, .amount = unit.amount });
+
+            s->submitted_us += cost;
+            s->spare_us += first_turn ? 0 : cost;
+            found = true;
+        }
+    return found;
+}
+
+static void
+add_asked(
+    struct GameCoreScheduler* s,
+    struct ToriRS_IOItem const* item)
+{
+    struct ToriRS_Unit const unit =
+        is_upload(item) ? IoQueue_UnitOf(item) : (struct ToriRS_Unit){ LEDGER_READ, 1 };
+
+    /* What the other requests of v4's own cost is not learned. */
+    if( s->asked.amount == 0 )
+        s->asked.kind = unit.kind;
+    if( s->asked.kind != unit.kind || (IoQueue_IsOwn(item) && !is_upload(item)) )
+        s->asked.kind = LEDGER_NO_KIND;
+    s->asked.amount += unit.amount;
+}
+
 /* What Tasks have asked for since the last time stands in the queue now, and the platform is to
  * have its turn. */
 static void
@@ -577,37 +633,39 @@ ask_platform(struct GameCoreScheduler* s)
     struct ToriRS_IODoor* const door = s->pass->door;
     bool const away = s->reads_away && s->may_use_worker;
 
-    s->reads_asked = s->asked_again;
-    s->others_asked = 0;
+    s->asked = (struct ToriRS_Unit){ LEDGER_READ, (uint32_t)s->asked_again };
     for( int i = 0; i < door->active_count; i++ )
     {
         door->active[i]->pending = away ? IO_DO_IF_FAST : IO_DO;
-        s->reads_asked += !IoQueue_IsOwn(door->active[i]);
-        s->others_asked += IoQueue_IsOwn(door->active[i]);
+        add_asked(s, door->active[i]);
     }
+    s->weighed = 0;
+    s->submitted_us = 0;
     s->asked_us = now_us(s);
     s->asked_again = 0;
     ToriRS_IO_Sent(door);
 }
 
-/* It was called for requests, and is back: that is a part of the visits of those who asked. What a
- * read costs is learned when it had nothing else to do. */
+/* It was called for requests, and is back: that is a part of the visits of those who asked, but for
+ * the uploads that only filled spare time. What a kind costs is learned when it had nothing else to
+ * do. */
 static void
 measure_platform(struct GameCoreScheduler* s)
 {
-    struct Piece const reads = { .kind = LEDGER_READ, .amount = (uint32_t)s->reads_asked };
-    bool const is_alone = s->reads_asked > 0 && s->others_asked == 0;
+    struct Piece const asked = { .kind = s->asked.kind, .amount = s->asked.amount };
     uint32_t us;
 
-    if( s->frame_locked || s->reads_asked + s->others_asked == 0 )
+    s->asked.amount = 0;
+    if( s->frame_locked || asked.amount == 0 )
         return;
     us = (uint32_t)(now_us(s) - s->asked_us);
-    s->reads_asked = s->others_asked = 0;
-    s->visits_us += us;
-    if( is_alone )
-        learn(s, &reads, us);
-    if( is_alone && TORI_TELEM_ON(PACER) )
-        tally(&s->prices[LEDGER_READ], "the platform", us);
+    s->visits_us += us > s->spare_us ? us - (uint32_t)s->spare_us : 0;
+    s->spare_us = 0;
+    if( asked.kind == LEDGER_NO_KIND )
+        return;
+    learn(s, &asked, us);
+    if( TORI_TELEM_ON(PACER) )
+        tally(&s->prices[asked.kind], "the platform", us);
 }
 
 /* Who waits for what the platform has answered since can go on. */
@@ -742,7 +800,8 @@ GameCoreScheduler_RunUntil(
         char name[sizeof(s->longest_name)];
         bool first;
 
-        if( s->pass->door->active_count + s->asked_again >= (piece.place ? READS_TOGETHER : 1) )
+        if( s->pass->door->active_count + s->asked_again >= (piece.place ? READS_TOGETHER : 1) ||
+            s->submitted_us >= UPLOADS_TOGETHER_US )
         {
             ask_platform(s);
             break;
@@ -759,7 +818,8 @@ GameCoreScheduler_RunUntil(
                                                       : TASKS_HAVE_NOTHING_TO_DO;
             break;
         }
-        if( !s->visit_to && !s->frame_locked && now + cost_us(s, &piece) > until_us )
+        if( !s->visit_to && !s->frame_locked &&
+            now + s->submitted_us + cost_us(s, &piece) > until_us )
         {
             refused |= 1u << piece.kind;
             continue;
@@ -773,10 +833,12 @@ GameCoreScheduler_RunUntil(
         if( !s->frame_locked )
         {
             uint64_t const began = now;
+            bool const asked = weigh_uploads(s, first);
 
             now = now_us(s);
-            learn(s, &piece, (uint32_t)(now - began));
-            if( TORI_TELEM_ON(PACER) )
+            if( !asked )
+                learn(s, &piece, (uint32_t)(now - began));
+            if( !asked && TORI_TELEM_ON(PACER) )
                 tally_turn(s, &piece, name, (uint32_t)(now - began));
             if( first )
                 s->visits_us += (uint32_t)(now - began);

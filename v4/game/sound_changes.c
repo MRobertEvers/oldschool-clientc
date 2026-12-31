@@ -23,7 +23,7 @@ GameCore_OpenSound(struct GameCore* core)
 {
     assert(core);
     assert(core->scene);
-    if( !core->host->mixer )
+    if( !core->host->mixer_commands )
         return;
     core->sound = Sound_New(Configs_Soundscapes(core->configs));
 }

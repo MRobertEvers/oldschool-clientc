@@ -60,13 +60,7 @@ serve(
 
 static IoServer g_serves = serve;
 
-static void
-use_scene(
-    void* user,
-    struct ToriDraw_Scene* scene)
-{}
-static struct SceneRenderer const k_nobody = { 0 };
-static struct GameHost g_host = { .now_us = now_us, .renderer = &k_nobody, .use_scene = use_scene };
+static struct GameHost g_host = { .now_us = now_us };
 
 static void
 frame(struct GameCore* core)

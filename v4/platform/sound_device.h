@@ -5,7 +5,7 @@
  * or WebAudio in a browser (not_desktop/sound_v3_device.c). Either mixes on its own thread, a block
  * at a time, with v3's mixer. */
 #include "audio/torirs_audio.h"
-#include "scene/scene_host.h"
+#include "scene/commands.h"
 
 struct SoundDevice;
 

@@ -132,7 +132,7 @@ pull(
 #define PlatformSound MadeSound
 #define PlatformSound_Open MadeSound_Open
 #define PlatformSound_Close MadeSound_Close
-#define PlatformSound_Table MadeSound_Table
+#define PlatformSound_ReadCommands MadeSound_ReadCommands
 #define PlatformSound_Frame MadeSound_Frame
 #define SoundDevice MadeDevice
 #define SoundDevice_Open MadeDevice_Open
@@ -159,7 +159,7 @@ pull(
 #undef PlatformSound
 #undef PlatformSound_Open
 #undef PlatformSound_Close
-#undef PlatformSound_Table
+#undef PlatformSound_ReadCommands
 #undef PlatformSound_Frame
 #undef SoundDevice
 
@@ -168,10 +168,10 @@ pull(
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer)
 #define NO_SDL 1
-#include "page_cache.c"
 #include "platform/config.c"
 #include "platform/fetch.c"
 #include "platform/io.c"
+#include "platform/page_cache.c"
 #define play play_recorded /* sound.c has one */
 #include "platform/net_replay.c"
 #undef play
@@ -190,11 +190,11 @@ Renderer_Find(char const* name)
 #ifndef NO_SDL
 #include "platform/sound.h" /* the real one */
 struct PlatformSound*
-PlatformSound_Open(void);
+PlatformSound_Open(struct MixerCommands* commands);
 void
 PlatformSound_Close(struct PlatformSound* sound);
-struct SceneMixer const*
-PlatformSound_Table(struct PlatformSound const* sound);
+void
+PlatformSound_ReadCommands(struct PlatformSound* sound);
 #endif
 
 /* ---- what is played, as a list ---- */
@@ -306,7 +306,8 @@ static struct Both
 {
     struct GameCore* core;
     struct MadeSound* made;
-    struct SceneMixer const* table; /* the made-up device's */
+    struct MixerCommands* written;   /* by Scene */
+    struct MixerCommands* passed_on; /* to the made-up device */
     int cycle;
     bool warm;
     struct List v4;
@@ -636,7 +637,7 @@ v3_cycle(void)
     ToriDraw_SceneFrameEnd(g.scene);
 }
 
-/* ---- the mixer's table of v4: written down, and on to the made-up device ---- */
+/* ---- what v4's mixer is to do: written down, and on to the made-up device ---- */
 
 static int
 cache_id_of(SceneId asset)
@@ -651,17 +652,16 @@ cache_id_of(SceneId asset)
 }
 
 static void
-told_play(
-    void* user,
-    int voice,
-    struct SceneHow const* how)
+note_play(struct MixerCommand const* c)
 {
+    struct SceneHow const* const how = &c->u.how;
+
     if( how->bus != TORIRS_AUDIO_BUS_MUSIC )
         list_add(
             &g.v4,
             (struct Line){ g.cycle,
                            'p',
-                           voice,
+                           c->voice,
                            cache_id_of(how->sound),
                            how->bus,
                            how->volume,
@@ -669,74 +669,40 @@ told_play(
                            how->loop_count });
     else
         g.songs++;
-    g.table->play(g.table->user, voice, how);
 }
 
 static void
-told_change(
-    void* user,
-    int voice,
-    struct SceneHow const* how)
+note_change(struct MixerCommand const* c)
 {
-    if( g.v4.last[voice].what )
+    struct SceneHow const* const how = &c->u.how;
+
+    if( g.v4.last[c->voice].what )
         list_add(
             &g.v4,
             (struct Line){
-                g.cycle, how->volume > 0 ? 'c' : 's', voice, 0, 0, how->volume, how->pan, 0 });
-    g.table->change(g.table->user, voice, how);
+                g.cycle, how->volume > 0 ? 'c' : 's', c->voice, 0, 0, how->volume, how->pan, 0 });
 }
 
 static void
-told_stop(
-    void* user,
-    int voice)
+read_game(void)
 {
-    g.table->stop(g.table->user, voice);
-}
+    struct MixerCommand const* c;
 
-/* The song is mixed, but not heard: its samples are compared in test_songs. */
-static void
-told_volume(
-    void* user,
-    enum ToriRS_AudioBus bus,
-    int volume)
-{
-    g.table->volume(g.table->user, bus, bus == TORIRS_AUDIO_BUS_MUSIC ? 0 : volume);
-}
+    while( (c = MixerCommands_Next(g.written)) )
+    {
+        struct MixerCommand next = *c;
 
-static void
-told_samples(
-    void* user,
-    SceneId id,
-    struct ToriDraw_Sound const* data)
-{
-    g.table->samples(g.table->user, id, data);
+        if( c->kind == MIXER_PLAY )
+            note_play(c);
+        else if( c->kind == MIXER_CHANGE )
+            note_change(c);
+        /* The song is mixed, but not heard: its samples are compared in test_songs. */
+        else if( c->kind == MIXER_VOLUME && c->u.volume.bus == TORIRS_AUDIO_BUS_MUSIC )
+            next.u.volume.level = 0;
+        (void)CommandBuffer_Put(&g.passed_on->buffer, &next);
+    }
+    MadeSound_ReadCommands(g.made);
 }
-
-static void
-told_song(
-    void* user,
-    SceneId id,
-    struct ToriRS_MusicPlayer* song)
-{
-    g.table->song(g.table->user, id, song);
-}
-
-static void
-told_removed(
-    void* user,
-    SceneId id)
-{
-    g.table->removed(g.table->user, id);
-}
-
-static struct SceneMixer const k_told = { .samples = told_samples,
-                                          .song = told_song,
-                                          .removed = told_removed,
-                                          .volume = told_volume,
-                                          .play = told_play,
-                                          .change = told_change,
-                                          .stop = told_stop };
 
 /* How late each effect is by its load, which is to play now: it was due as its delay went below
  * 0. */
@@ -814,6 +780,8 @@ static struct PlatformIo* g_platform_io;
 static void
 pump_platform(struct IoQueue* io)
 {
+    if( g_reads_commands )
+        g_reads_commands();
     PlatformIo_PumpIO(g_platform_io, io);
 }
 
@@ -829,6 +797,7 @@ frame(
         Wire_Poll(wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
     PlatformIo_PumpCacheDownload(io, 1000);
     run_frame(core, 1, 2);
+    g_reads_commands(); /* what the step has written, before the device mixes on */
 }
 
 /* All that the cold run has met is here before the first packet, and stays. */
@@ -864,6 +833,13 @@ warm_up(
     printf("     warm: %d of %d sounds that it may ask for are in the cache\n", here, count);
 }
 
+/* Before the game is gone: the device plays from what is Scene's. */
+static void
+close_made(void)
+{
+    MadeSound_Close(g.made);
+}
+
 static void
 play_recording(
     char const* path,
@@ -876,7 +852,7 @@ play_recording(
     struct PlatformIo* io;
     struct NetTransport* wire;
     struct GameCore* core;
-    struct GameHost host = { .now_us = now_us, .mixer = &k_told };
+    struct GameHost host = { .now_us = now_us };
     int bytes_most = 0;
 
     CHECK(PlatformConfig_Read(&config, 6, (char**)argv));
@@ -885,7 +861,12 @@ play_recording(
     g_platform_io = io;
     host.store = PlatformIo_Store(io);
     wire = Wire_New(&config);
+    g.written = MixerCommands_New();
+    g.passed_on = MixerCommands_New();
+    g.made = MadeSound_Open(g.passed_on);
+    host.mixer_commands = g.written;
     core = GameCore_New(&config.game, &host);
+    g_reads_commands = read_game;
 
     g.core = core;
     g.warm = warm;
@@ -895,8 +876,6 @@ play_recording(
     memset(g.late, 0, sizeof(g.late));
     list_reset(&g.v4);
     list_reset(&g.v3);
-    g.made = MadeSound_Open();
-    g.table = MadeSound_Table(g.made);
     RS_Audio_Init(&g.audio);
     ToriRS_AudioQueue_Reset(&g.queue);
     ToriRS_Mixer_Init(&g.mixer, TORIRS_AUDIO_SAMPLE_RATE);
@@ -951,8 +930,12 @@ play_recording(
         g.mix_ns / (double)g.blocks / 1000.0,
         g.mix_ns_most / 1000.0);
 
+    g_ends_output = close_made;
     free_game(core);
-    MadeSound_Close(g.made);
+    g_ends_output = NULL;
+    g_reads_commands = NULL;
+    MixerCommands_Free(g.written);
+    MixerCommands_Free(g.passed_on);
     NetTransport_Free(wire);
     PlatformIo_Free(io);
     PlatformConfig_Free(&config);
@@ -1301,7 +1284,6 @@ said(
 
 static void
 hold_song(
-    void* user,
     SceneId id,
     struct ToriRS_MusicPlayer* song)
 {
@@ -1313,9 +1295,7 @@ hold_song(
 }
 
 static void
-let_go(
-    void* user,
-    SceneId id)
+let_go(SceneId id)
 {
     said("removed", id);
     CHECK(id < 1024 && g_song[id]);
@@ -1324,7 +1304,21 @@ let_go(
     g_song[id] = NULL;
 }
 
-static struct SceneMixer const k_holds = { .song = hold_song, .removed = let_go };
+static struct MixerCommands* g_commands;
+static struct MadeSound* g_reader; /* NULL: the songs are held, and not played */
+
+static void
+read_rig(void)
+{
+    struct MixerCommand const* c;
+
+    MadeSound_ReadCommands(g_reader);
+    while( !g_reader && (c = MixerCommands_Next(g_commands)) )
+        if( c->kind == MIXER_SONG )
+            hold_song(c->id, c->u.song);
+        else if( c->kind == MIXER_REMOVE )
+            let_go(c->id);
+}
 
 static void
 expect(
@@ -1334,6 +1328,7 @@ expect(
 {
     char line[256];
 
+    read_rig();
     snprintf(line, sizeof(line), format, a, b);
     if( strcmp(line, g_said) != 0 )
     {
@@ -1343,20 +1338,35 @@ expect(
     g_said[0] = '\0';
 }
 
+/* With a mixer that holds what it is given (`plays`: that plays it), or with none. */
 static struct Scene*
 scene_open(
     struct Rig* r,
-    struct SceneMixer const* mixer,
+    bool plays,
     size_t keep)
 {
-    static struct SceneRenderer const nobody = { 0 };
-
+    g_commands = MixerCommands_New();
+    g_reader = plays ? MadeSound_Open(g_commands) : NULL;
+    g_reads_commands = read_rig;
     return Scene_New(
         Configs_Provider(r->configs),
-        &nobody,
-        mixer,
+        NULL,
+        (struct SceneNeeds){ 0 },
+        g_commands,
         r->revision->profile.memory.model_scratch,
         keep);
+}
+
+/* The mixer ends first, for it plays from what is Scene's. */
+static void
+scene_close(struct Scene* s)
+{
+    MadeSound_Close(g_reader);
+    Scene_Free(s);
+    MixerCommands_Free(g_commands);
+    memset(g_song, 0, sizeof(g_song));
+    g_reader = NULL;
+    g_reads_commands = NULL;
 }
 
 /* What scene_test.c asks of every other kind. */
@@ -1366,7 +1376,7 @@ test_song_asset(
     enum SceneKind kind,
     int cache_id)
 {
-    struct Scene* s = scene_open(r, &k_holds, 0);
+    struct Scene* s = scene_open(r, false, 0);
     struct ToriRS_Task* load;
     SceneId id;
     SceneId other;
@@ -1392,6 +1402,7 @@ test_song_asset(
     rig_settle(r, s);
     /* After it. */
     CHECK(Scene_Get(s, id));
+    read_rig();
     CHECK(Scene_Get(s, id)->song == g_song[id]);
     CHECK(Scene_Lock(s, kind, cache_id) == id);
     CHECK(!Scene_NextLoad(s));
@@ -1436,19 +1447,17 @@ test_song_asset(
     CHECK(Scene_Lock(s, kind, NO_SUCH_ID) == other);
     CHECK(!Scene_NextLoad(s));
     expect("", 0, 0);
-    Scene_Free(s);
-    expect("removed %d;", id, 0);
+    scene_close(s);
 
     /* Within the budget it stays, and is here at once. */
-    s = scene_open(r, &k_holds, 64u << 20);
+    s = scene_open(r, false, 64u << 20);
     id = Scene_Lock(s, kind, cache_id);
     rig_settle(r, s);
     Scene_Unlock(s, id);
     CHECK(Scene_Lock(s, kind, cache_id) == id);
     CHECK(Scene_Get(s, id));
     expect("song %d;", id, 0);
-    Scene_Free(s);
-    expect("removed %d;", id, 0);
+    scene_close(s);
 }
 
 /* Without what the process keeps for the next model or archive. */
@@ -1481,13 +1490,13 @@ test_song_dropped(void)
         struct Scene* s;
 
         rig_open(&other);
-        s = scene_open(&other, &k_holds, 0);
+        s = scene_open(&other, false, 0);
         Scene_Lock(s, SCENE_SONG, 76);
         Scene_Lock(s, SCENE_JINGLE, 77);
         for( int i = 0; i < turns; i++ )
             rig_frame(&other, s, 0);
         GameCoreScheduler_Clear(other.scheduler);
-        Scene_Free(s);
+        scene_close(s);
         rig_close(&other);
         g_platform_io = outer;
         g_said[0] = '\0';
@@ -1518,14 +1527,14 @@ device_thread(void* user)
     return NULL;
 }
 
-/* The table called as hard as can be while a thread mixes: songs and sounds come, play and go under
+/* As many commands as can be while a thread mixes: songs and sounds come, play and go under
  * it. And it allocates nothing: what the song's synth and the mixer had for a block before, they
  * have after. */
 static void
 test_thread(struct Rig* r)
 {
-    struct MadeSound* const made = MadeSound_Open();
-    struct Scene* const s = scene_open(r, MadeSound_Table(made), 0);
+    struct Scene* const s = scene_open(r, true, 0);
+    struct MadeSound* const made = g_reader;
     pthread_t thread;
     int64_t sum = 0;
     int32_t* const accumulator = made->device->mixer.accumulator;
@@ -1573,12 +1582,14 @@ test_thread(struct Rig* r)
             Scene_SetVolume(s, i % 3, 100 + i % 100);
             if( i % 4 == 0 )
                 Scene_StopVoice(s, voice);
+            read_rig();
             usleep(100);
         }
         CHECK(Scene_Get(s, song)->song->synth.accumulator == notes);
         began = now_us(NULL);
         Scene_Unlock(s, song); /* it plays still */
         Scene_Unlock(s, sound);
+        read_rig();
         longest = now_us(NULL) - began > longest ? now_us(NULL) - began : longest;
     }
     CHECK(
@@ -1597,8 +1608,7 @@ test_thread(struct Rig* r)
         made->device->blocks,
         (double)made->device->longest / 1000000.0,
         (double)longest / 1000.0);
-    Scene_Free(s);
-    MadeSound_Close(made);
+    scene_close(s);
 }
 
 /* SDL's own device, silent: its "dummy" driver takes the blocks at the pace of a real one. */
@@ -1606,15 +1616,22 @@ static void
 test_sdl(struct Rig* r)
 {
 #ifndef NO_SDL
+    struct MixerCommands* const commands = MixerCommands_New();
     struct PlatformSound* sound;
     struct Scene* s;
     SceneId song;
 
     CHECK(setenv("SDL_AUDIODRIVER", "dummy", 1) == 0);
-    sound = PlatformSound_Open();
+    sound = PlatformSound_Open(commands);
     CHECK(sound);
     CHECK(strcmp(SDL_GetCurrentAudioDriver(), "dummy") == 0);
-    s = scene_open(r, PlatformSound_Table(sound), 0);
+    s = Scene_New(
+        Configs_Provider(r->configs),
+        NULL,
+        (struct SceneNeeds){ 0 },
+        commands,
+        r->revision->profile.memory.model_scratch,
+        0);
     song = Scene_Lock(s, SCENE_SONG, 76);
     rig_settle(r, s);
     Scene_PlayVoice(
@@ -1634,10 +1651,12 @@ test_sdl(struct Rig* r)
             s,
             1,
             &(struct SceneHow){ .bus = TORIRS_AUDIO_BUS_MUSIC, .volume = 200 + i, .pan = 8192 });
+        PlatformSound_ReadCommands(sound);
     }
     CHECK(Scene_Get(s, song)->song->synth.stats.notes_started > 0);
-    Scene_Free(s);
     PlatformSound_Close(sound);
+    Scene_Free(s);
+    MixerCommands_Free(commands);
     printf("ok   SDL's device, with its dummy driver\n");
 #endif
 }
@@ -1756,8 +1775,7 @@ play_v4(
     struct Tape* t)
 {
     static struct RS_Soundscapes const none = { 0 };
-    struct MadeSound* const made = MadeSound_Open();
-    struct Scene* const scene = scene_open(r, MadeSound_Table(made), 64u << 20);
+    struct Scene* const scene = scene_open(r, true, 64u << 20);
     struct GameCore core = { .scene = scene, .configs = r->configs, .sound = Sound_New(&none) };
 
     for( int bus = 0; bus < TORIRS_AUDIO_BUS_COUNT; bus++ )
@@ -1800,12 +1818,12 @@ play_v4(
                     tape_begins(t, core.sound->clips[k].id);
             carry_out(&core, &orders[i]);
         }
+        read_rig();
         pull(t->samples + t->frames * 2, CYCLE_FRAMES);
         t->frames += CYCLE_FRAMES;
     }
     Sound_Free(core.sound);
-    Scene_Free(scene);
-    MadeSound_Close(made);
+    scene_close(scene);
 }
 
 /* The frame of the next request after this one's start, or its end. */
@@ -1960,7 +1978,7 @@ test_song_loads(void)
     int over = 0;
 
     rig_open(&rig);
-    s = scene_open(&rig, &(struct SceneMixer){ 0 }, 0);
+    s = scene_open(&rig, false, 0);
     for( size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++ )
     {
         SceneId const id = Scene_Lock(s, SCENE_SONG, ids[i]);
@@ -1998,7 +2016,7 @@ test_song_loads(void)
         longest / 1000.0,
         over,
         sizeof(ids) / sizeof(ids[0]));
-    Scene_Free(s);
+    scene_close(s);
     rig_close(&rig);
     free_queue();
 }

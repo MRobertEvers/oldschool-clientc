@@ -27,22 +27,29 @@
 /* An actor who is faded so far. */
 #define GONE 255
 
+struct SceneNeeds
+GameCore_SceneNeeds(struct GameCore const* core)
+{
+    struct RendererFeatures const* const renderer = &core->features.renderer;
+
+    return core->host->renderer_commands
+               ? (struct SceneNeeds){ renderer->uploads, renderer->vertex_maker }
+               : (struct SceneNeeds){ 0 };
+}
+
 void
 GameCore_OpenScene(struct GameCore* core)
 {
-    static struct SceneRenderer const nobody = { 0 };
-    static struct SceneMixer const silence = { 0 };
     struct GameHost const* const host = core->host;
 
     assert(!core->scene);
     core->scene = Scene_New(
         Configs_Provider(core->configs),
-        host->renderer ? host->renderer : &nobody,
-        host->mixer ? host->mixer : &silence,
+        host->renderer_commands,
+        GameCore_SceneNeeds(core),
+        host->mixer_commands,
         core->revision->profile.memory.model_scratch,
         SCENE_KEEPS);
-    if( host->renderer )
-        host->use_scene(host->renderer->user, Scene_ToriDraw(core->scene));
     core->movers = Scene_GroupBegin(core->scene, SCENE_MOVING, NULL);
     Scene_GroupEnd(core->scene, core->movers);
     Scene_GroupShow(core->scene, core->movers);

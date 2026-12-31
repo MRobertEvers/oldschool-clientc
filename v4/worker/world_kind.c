@@ -346,6 +346,44 @@ bake_zone(
     assert(b.count == head.models);
 }
 
+static uint64_t
+mix_wide(
+    uint64_t sum,
+    int value)
+{
+    sum = (sum ^ (uint32_t)value) * 0xff51afd7ed558ccdull;
+    return sum ^ sum >> 32;
+}
+
+/* v3's number (WorldZoneHead.content) is of the models alone. Where each stands is in the region,
+ * and it is in the vertices. The same models do stand at another height when a zone is no longer at
+ * the edge of its map, and the same water lies on other tiles. */
+static uint64_t
+content_of(
+    struct WorldBuilder const* builder,
+    int zone,
+    uint64_t of_models)
+{
+    struct WorldBuildZones const* const z = &builder->zones;
+    int const x0 = zone % z->size * 8;
+    int const z0 = zone / z->size * 8;
+    uint64_t sum = of_models;
+
+    for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
+    {
+        struct WorldBuildPlacement const* const p = &z->placements[z->members[m]];
+
+        sum = mix_wide(sum, p->pos_x - x0 * 128);
+        sum = mix_wide(sum, p->pos_y);
+        sum = mix_wide(sum, p->pos_z - z0 * 128);
+        sum = mix_wide(sum, p->yaw * 2 + p->binds_seq);
+    }
+    for( int i = 0; i < 4 * 8 * 8; i++ )
+        if( World_TerrainElementAt(builder->world, x0 + i % 8, z0 + i / 8 % 8, i / 64) >= 0 )
+            sum = mix_wide(sum, i);
+    return sum ? sum : 1;
+}
+
 static struct TaskParcel*
 made_zone(
     struct WorldMaker* maker,
@@ -364,6 +402,7 @@ made_zone(
     head.bytes_size = (int32_t)out->at;
     head.bytes = TaskLayout_Add(&layout, out->at);
     memcpy(&of, out->base, sizeof(of));
+    head.content = content_of(builder, zone, of.content);
     if( vertex_maker )
     {
         head.vertices_from = TaskLayout_Add(&layout, (size_t)(of.models + 1) * sizeof(int32_t));

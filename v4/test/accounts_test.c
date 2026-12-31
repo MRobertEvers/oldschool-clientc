@@ -249,12 +249,6 @@ service_io(
 
 static IoServer g_serves = service_io;
 
-static void
-use_scene(
-    void* user,
-    struct ToriDraw_Scene* scene)
-{}
-
 /* What the file has in it. */
 static char const*
 read_accounts_file(void)
@@ -294,8 +288,7 @@ start_client(
     char const* manifest,
     char const* user)
 {
-    static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
+    static struct GameHost host = { .now_us = now_us };
     struct GameConfig const config = { .manifest_path = manifest,
                                        .user = user,
                                        .password = PASSWORD,

@@ -38,8 +38,8 @@ picture is made, with what has come by then.
 
    A module may call those in a lower layer, never one beside or above it. It is one struct and plain
    functions, calls nobody back, is given no table of functions to call up with, and starts no
-   work. What it has to say it returns, or it is asked. (Scene tells the renderer and the mixer: the
-   one exception.) What concerns several modules is GameCore's to decide: no module coordinates.
+   work. What it has to say it returns, or it is asked. What concerns several modules is GameCore's
+   to decide: no module coordinates.
    **A module that needs something done asks for it with data:** GameCore takes its requests one by
    one (`Session_TakeEvent`, `Scene_NextLoad`, `MapLoading_NextRequest`, `Title_NextRequest`), does
    each, and hands the result back. A request has plain values in it, and ids that mean nothing to the
@@ -84,7 +84,12 @@ picture is made, with what has come by then.
 6. **A function's name says what it does:** a verb and what it acts on, in the words that everybody
    here uses (packet, Task, frame, map, model). `GameCore_RunUntilDeadline`, `handle_phone_events`; not
    "GoesOn", "be_a_phone". A question reads as one: `Scene_IsMissing`, `Session_IsInGame`.
-7. **`platform/` alone names an operating system, a window, a file, a socket or a renderer.**
+7. **`platform/` alone names an operating system, a window, a file, a socket or a renderer.** It alone
+   calls the GPU: in DrawFrame, and when it does what is in the queue. The game hands it data, and
+   there are two sorts (`scene/commands.h`). What a Task waits for is a request in the queue: "put
+   this onto the GPU", a piece at a time, with its vertices made. What nobody waits for is a command
+   in a buffer: a zone is shown or dropped, somebody has moved, a sound plays. The platform reads
+   those each time that it has its turn, whether it draws or not.
 8. **The game calls no function of the platform that does IO or can wait**, and `struct GameHost` hands it
    none (`tools/check_v4.py` refuses a new one). What the platform knows it tells (`PlatformFeatures`,
    `GameCore_SetMemoryUsed`); what the game wants of it is data that the platform takes: the queue, the

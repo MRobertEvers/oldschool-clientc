@@ -49,7 +49,6 @@ SoundDevice_Close(struct SoundDevice* d)
         stats.underruns,
         stats.voices_started,
         stats.voices_stolen);
-    assert(PlatformAudio_LiveAssetCount(d->audio) == 0); /* Scene has said removed() of each */
     PlatformAudio_Free(d->audio);
     ToriMem_Free(ToriMem_Audio(), d);
 }

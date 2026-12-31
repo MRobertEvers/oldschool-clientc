@@ -7,6 +7,8 @@
   telemetry   no print, getenv or clock of one's own: a source of src/telemetry
   layers      a module includes no other module (README rule 1)
   v3 app      nothing of src/app or src/main
+  callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
+              is data (AGREED_CALLS)
   format      the repository's .clang-format (v4/tools/format.py writes it)
 """
 import os, re, subprocess, sys
@@ -20,9 +22,6 @@ RAW_FILE = re.compile(r"(?<!\w)(fopen|freopen|opendir|mkdir|unlink|rename)\s*\("
 IO_CALL = re.compile(r"\(\s*\*\s*\w+\s*\)\s*\([^;{]*?\b(?:IoQueue|ToriRS_IO\w+|Platform\w*_IO)\b|(?<!\w)Platform\w*_IO_\w+\s*\(", re.S)
 # v3's readers that open files by their path. THE ONE EXCEPTION, revision/revision.c, is to go (README rule 8).
 PATH_READER = re.compile(r"(?<!\w)(BootManifest_LoadFile|\w+_LoadSources|revconfig_load_fields_from_ini(?:_prefixed)?)\s*\(")
-# The functions that the platform hands to the game: none of these does IO or waits. A new one is written here
-# with its reason, or it becomes data.
-HOST_CALLS = {"game/game_host.h": {"now_us", "use_scene"}, "scheduler/scheduler_host.h": {"now_us"}}
 INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 # What draws, and what a machine is, are the platform's alone. The core may have v3's plain data and rules
 # (left), but no graphics library, no vertex format, no window and no renderer.
@@ -31,6 +30,19 @@ PLAIN = ("platform/platform_worker_thread.h", "platform/platform_worker_io.h", "
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layers import MAY
 import boundaries
+
+# A module calls nobody back. The function pointers in the headers of all but the platform, whose own drivers are tables.
+# Besides these the game answers v3's scripts (HostExec) and v3's component tree (UITreeHost), with v3's own types.
+AGREED_CALLS = {
+    # Pure calculations that the platform hands in: a model's vertices, as its renderer sends them.
+    "worker/vertex_maker.h": {"bytes", "make"},
+    # The clock.
+    "scheduler/scheduler_host.h": {"now_us"},
+    "game/game_host.h": {"now_us"},
+    # TO GO: the plugins' window beside the game.
+    "game/plugin_window.h": {"show", "frame", "has_keys"},
+}
+CALL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w*)\s*\)\s*\(")
 
 SRC = os.path.join(os.path.dirname(V4), "src")
 defined = {}  # struct -> the header of v3 that has it
@@ -81,11 +93,15 @@ for d in sorted(os.listdir(V4)):
             # A usage error before the client exists is the command line's own.
             if RAW_SAY.search(code) and path != "platform/config.c":
                 bad.append((path, i, "telemetry", line.strip()))
+        if name.endswith(".h") and d != "platform":
+            calls = {m.group(1): text[: m.start()].count("\n") + 1 for m in CALL.finditer(text)}
+            for call, i in calls.items():
+                if call not in AGREED_CALLS.get(path, ()):
+                    bad.append((path, i, "callback", "a function pointer: %s" % (call or "without a name")))
+            for call in AGREED_CALLS.get(path, set()) - calls.keys():
+                bad.append(("tools/check_v4.py", 0, "mended", "take %s: %s out of AGREED_CALLS" % (path, call)))
         for m in IO_CALL.finditer(text) if d != "platform" else ():
             bad.append((path, text[: m.start()].count("\n") + 1, "io", " ".join(m.group(0).split())))
-        for call in re.findall(r"\(\s*\*\s*(\w+)\s*\)\s*\(", text) if path in HOST_CALLS else ():
-            if call not in HOST_CALLS[path]:
-                bad.append((path, text[: text.index(call)].count("\n") + 1, "io", "%s is a function of the platform: HOST_CALLS" % call))
         for inc in OUTSIDE.findall(text) if d != "platform" else ():
             if inc not in PLAIN and not os.path.exists(os.path.join(V4, inc)):
                 bad.append((path, text[: text.index(inc)].count("\n") + 1, "platform's", inc))

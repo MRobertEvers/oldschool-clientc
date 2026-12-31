@@ -4,7 +4,7 @@
 /* The sprites that the client itself draws with, and any other sprite or font of the cache that it
  * keeps. Included by game/ alone. */
 #include "engine/static_sprites.h"
-#include "scene/scene_host.h"
+#include "scene/commands.h"
 
 #include <stdbool.h>
 

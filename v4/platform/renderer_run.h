@@ -13,6 +13,7 @@
 
 #include <stdbool.h>
 
+struct IoQueue;
 struct PlatformConfig;
 
 struct RendererRun
@@ -20,9 +21,11 @@ struct RendererRun
     struct PlatformWindow* window;
     struct Renderer const* renderer; /* NULL: none runs */
     void* self;                      /* its own */
-    struct SceneRenderer told;       /* its table, with `self` in it: GameHost.renderer */
-    struct Renderer const* usual;    /* "Default" in the settings */
-    bool named;                      /* on the command line: a saved choice is not followed */
+    struct SceneCommands* commands;  /* GameHost.renderer_commands: Scene writes, this reads */
+    uint32_t begin; /* the last SCENE_BEGIN that it has read. 0: none yet, so whatever comes before
+                       one is not for it */
+    struct Renderer const* usual; /* "Default" in the settings */
+    bool named;                   /* on the command line: a saved choice is not followed */
     bool gives_up; /* it has failed, and is changed for the software renderer at the next switch */
     int refused; /* the choice that could not be had. It is not tried again until there is another.
                     0: none */
@@ -36,6 +39,19 @@ RendererRun_Open(
     struct PlatformConfig const* config);
 void
 RendererRun_Close(struct RendererRun* run); /* nothing runs: fine */
+
+/* Hands all of Scene's commands to the renderer. Each time that the platform has its turn, before
+ * uploads and before a picture, and also when nothing is drawn. */
+void
+RendererRun_ReadCommands(struct RendererRun* run);
+/* False: it knows nothing of the scene yet. Until then only a loading picture can be drawn. */
+bool
+RendererRun_KnowsScene(struct RendererRun const* run);
+/* Does the uploads that are in the queue. */
+void
+RendererRun_DoUploads(
+    struct RendererRun* run,
+    struct IoQueue* io);
 
 /* Between two frames: the player's choice (device option 36: 0, the usual one; else v3's
  * ToriRS_RendererKind + 1; -1, none yet), and one that has lost its GPU is started anew. True:

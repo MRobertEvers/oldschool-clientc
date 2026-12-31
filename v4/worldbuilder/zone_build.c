@@ -144,6 +144,14 @@ RegionBuild_ZoneBegin(
     (void)ToriDraw_WireTake(&b->in, (size_t)of.models * sizeof(int32_t));
 }
 
+uint64_t
+RegionBuild_ZoneContent(struct RegionBuild const* b)
+{
+    assert(b);
+    assert(b->zone_made);
+    return TASK_PARCEL_READ_ROOT(b->zone_made, struct MadeZone)->content;
+}
+
 /* Every model of the bytes is taken here. `vertices`: those that came with it, or NULL. */
 static struct ToriDraw_ModelHandle
 next_model(

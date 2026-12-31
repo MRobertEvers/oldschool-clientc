@@ -5,19 +5,19 @@
  * A renderer: one table of functions over one of v3's. Which one runs is chosen in config.c
  * and nowhere else. It draws and that is all.
  *
- * What there is to be drawn it hears from Scene, by Scene's own table (scene/scene_host.h); in
- * which order, from the picture (game/picture.h).
+ * What there is to be drawn it reads from Scene's commands and requests (scene/commands.h); in
+ * which order, from the picture (game/picture.h). It alone calls the GPU: when it is handed one of
+ * those, between two pictures, and when it draws.
  */
 #include "game/platform_features.h"
 #include "platform/platform_window.h"
-#include "scene/scene_host.h"
+#include "scene/commands.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
 struct Picture;
 struct ToriDraw_FrameWorkers;
-struct ToriDraw_Scene;
 
 struct Renderer
 {
@@ -33,15 +33,22 @@ struct Renderer
         int width,
         int height);
     void (*stop)(void* self);
-    /* Scene_ToriDraw, once there is a Scene and before it tells anything: textures, sprites and
-     * fonts are read there. It outlives every call but `stop`. */
-    void (*use)(
+    /* The first one is a SCENE_BEGIN. NULL: it cares for none. */
+    void (*handle)(
         void* self,
-        struct ToriDraw_Scene* scene);
+        struct SceneCommand const* command);
+    /* One request, all of it. For a renderer with RendererFeatures.uploads. False: there is nothing
+     * to send it to now; it is asked again. */
+    bool (*upload)(
+        void* self,
+        struct SceneUploadPart const* part);
     /* Draws and shows. */
     void (*draw)(
         void* self,
         struct Picture const* picture);
+    /* Instead of a picture, in a frame that has none (a page that is hidden, for hours): what the
+     * GPU needs no more is freed. NULL: there is nothing. */
+    void (*rest)(void* self);
     /* NULL: it always can. A phone's window is gone, or there again: without one nothing can be
      * sent to its GPU. False: it missed something meanwhile, and has to be told everything. */
     bool (*show)(
@@ -61,8 +68,6 @@ struct Renderer
     void (*draw_together)(
         void* self,
         struct ToriDraw_FrameWorkers const* workers);
-    /* For Scene_New, but for `user`, which is what `start` answered. */
-    struct SceneRenderer told;
 };
 
 extern struct Renderer const Renderer_Soft;

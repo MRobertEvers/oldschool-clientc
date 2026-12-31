@@ -12,7 +12,7 @@
  * Included by game/ alone.
  */
 #include "game/rs_sailing_hud.h"
-#include "scene/scene_host.h"
+#include "scene/commands.h"
 #include "world/worldview.h"
 
 #include <stdbool.h>

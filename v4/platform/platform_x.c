@@ -23,6 +23,7 @@
 #include "platform/touch.h"
 #include "platform/wire.h"
 #include "platform/worker.h"
+#include "scene/commands.h"
 #include "telemetry/telemetry.h"
 #include "ui/canvas_scale.h"
 
@@ -47,6 +48,7 @@ struct PlatformX
     bool loading;                             /* the last picture was the loading bar */
     struct ToriPlatform_WorkerThread* worker; /* NULL: it has none */
     struct PlatformSound* sound;              /* NULL: it is silent */
+    struct MixerCommands* mixer_commands;
     struct ToriRS_CmdBus* bus;
     int fixed_width; /* the window is held to the picture's size; 0: it is the user's */
     int fixed_height;
@@ -92,6 +94,7 @@ open_window(struct PlatformX* px)
     PlatformWindow_SetWantHighDPI(px->config->manifest->hidpi > 0);
     px->window = PlatformWindow_New();
     assert(px->window);
+    px->drawer.commands = SceneCommands_New();
     return RendererRun_Open(&px->drawer, px->window, px->config);
 }
 
@@ -102,7 +105,6 @@ use_renderer(struct PlatformX* px)
     struct RendererRun const* const drawer = &px->drawer;
 
     RendererRun_FillFeatures(drawer, &px->features.renderer);
-    px->host.use_scene = drawer->renderer->use;
     if( px->features.worker.signal )
         Worker_AttachRenderer(px->worker, drawer->renderer, drawer->self);
 }
@@ -144,7 +146,8 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->features = Features_OfThisBuild();
     px->late_wake_us = Features_OfThisMachine().late_wake_us;
     px->worker = Worker_Start(config, &px->features.worker);
-    px->sound = !config->silent ? PlatformSound_Open() : NULL;
+    px->mixer_commands = MixerCommands_New();
+    px->sound = !config->silent ? PlatformSound_Open(px->mixer_commands) : NULL;
     px->features.sound = px->sound != NULL;
     px->features.fetches = config->manifest->js5_enabled > 0;
     px->features.density_percent = PlatformWindow_DisplayDensityPercent(px->window);
@@ -162,8 +165,8 @@ PlatformX_Open(struct PlatformConfig const* config)
         .worker = px->worker,
         .cache_dir = config->manifest->cache_dir,
         .store = PlatformIo_Store(px->io),
-        .renderer = &px->drawer.told,
-        .mixer = px->sound ? PlatformSound_Table(px->sound) : NULL,
+        .renderer_commands = px->drawer.renderer->handle ? px->drawer.commands : NULL,
+        .mixer_commands = px->sound ? px->mixer_commands : NULL,
     };
     use_renderer(px);
     px->host.features = px->features;
@@ -176,15 +179,25 @@ PlatformX_Open(struct PlatformConfig const* config)
 }
 
 void
+PlatformX_EndOutput(struct PlatformX* px)
+{
+    assert(px);
+    if( px->drawer.renderer && px->config->bmp_path[0] && !px->config->bmp_frame )
+        write_bmp(px);
+    RendererRun_Close(&px->drawer);
+    PlatformSound_Close(px->sound);
+    px->sound = NULL;
+}
+
+void
 PlatformX_Close(struct PlatformX* px)
 {
     if( !px )
         return;
-    if( px->drawer.renderer && px->config->bmp_path[0] && !px->config->bmp_frame )
-        write_bmp(px);
-    RendererRun_Close(&px->drawer);
+    PlatformX_EndOutput(px);
+    SceneCommands_Free(px->drawer.commands);
+    MixerCommands_Free(px->mixer_commands);
     PluginWindow_Free(px->plugin_window);
-    PlatformSound_Close(px->sound);
     NetTransport_Free(px->wire);
     InputReplay_Close(px->played);
     Touch_Free(px->touch);
@@ -304,7 +317,17 @@ PlatformX_PumpIO(
     struct IoQueue* io)
 {
     assert(px);
+    PlatformX_ReadCommands(px);
     PlatformIo_PumpIO(px->io, io);
+    RendererRun_DoUploads(&px->drawer, io);
+}
+
+void
+PlatformX_ReadCommands(struct PlatformX* px)
+{
+    assert(px);
+    RendererRun_ReadCommands(&px->drawer);
+    PlatformSound_ReadCommands(px->sound);
 }
 
 /* A run that nobody watches opens nothing on somebody's screen. */
@@ -422,6 +445,18 @@ keep_shots(
     ToriMem_Free(ToriMem_Process(), pixels);
 }
 
+bool
+PlatformX_ReadPicture(
+    struct PlatformX const* px,
+    int* pixels,
+    int width,
+    int height)
+{
+    assert(px);
+    assert(pixels);
+    return px->drawer.renderer->read(px->drawer.self, pixels, width, height);
+}
+
 static void
 size_window(
     struct PlatformX* px,
@@ -455,14 +490,22 @@ has_window(struct PlatformX* px)
     return !away;
 }
 
+static bool
+is_loading_picture(struct Picture const* picture)
+{
+    return picture->loading_percent >= 0 || picture->loading_words;
+}
+
 void
 PlatformX_Present(
     struct PlatformX* px,
     struct Picture const* picture)
 {
     assert(px);
-    px->drew =
-        has_window(px) && picture != NULL && (!px->hurries || px->frame % HURRY_DRAWS_ONE_OF == 0);
+    PlatformX_ReadCommands(px);
+    px->drew = has_window(px) && picture != NULL &&
+               (is_loading_picture(picture) || RendererRun_KnowsScene(&px->drawer)) &&
+               (!px->hurries || px->frame % HURRY_DRAWS_ONE_OF == 0);
     if( px->drew )
     {
         size_window(px, picture);
@@ -479,6 +522,8 @@ PlatformX_Present(
             picture->view.kind == UITREE_EMIT_WORLD ? picture->view.w : 0,
             picture->view.h);
     }
+    else if( px->drawer.renderer->rest )
+        px->drawer.renderer->rest(px->drawer.self);
     if( picture )
         px->loading = picture->loading_percent >= 0;
     /* To a person's browser, never from a recording. */

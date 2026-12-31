@@ -3,14 +3,14 @@
 #include "audio/torirs_music.h"
 #include "mem/torirs_mem.h"
 #include "platform/sound_device.h"
-#include "scene/scene_host.h"
+#include "scene/commands.h"
 
 #include <assert.h>
 #include <rscache.h>
 
 struct PlatformSound
 {
-    struct SceneMixer table; /* `user`: this one */
+    struct MixerCommands* commands;
     struct SoundDevice* device;
 };
 
@@ -40,78 +40,18 @@ song_plays(
     return frames;
 }
 
-/* ---- Scene's table: the game's thread ---- */
-
-static void
-tell(
-    struct PlatformSound* sound,
-    struct ToriRS_AudioCommand const* command)
-{
-    SoundDevice_Submit(sound->device, command, 1);
-}
-
-static void
-samples(
-    void* user,
-    SceneId id,
-    struct ToriDraw_Sound const* data)
-{
-    SoundDevice_Samples(((struct PlatformSound*)user)->device, id, data);
-}
-
-static void
-song(
-    void* user,
-    SceneId id,
-    struct ToriRS_MusicPlayer* data)
-{
-    struct PlatformSound* const sound = user;
-    struct ToriRS_AudioCommand command;
-
-    ToriRS_Music_Reserve(data, SoundDevice_BlockFrames(sound->device));
-    ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_ASSET_LOAD);
-    command.asset_id = id;
-    command.source =
-        (struct ToriRS_AudioSource){ .start = song_begins, .render = song_plays, .ctx = data };
-    tell(sound, &command);
-}
-
-static void
-removed(
-    void* user,
-    SceneId id)
-{
-    struct ToriRS_AudioCommand command;
-
-    ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_ASSET_UNLOAD);
-    command.asset_id = id;
-    tell(user, &command);
-}
-
-static void
-volume(
-    void* user,
-    enum ToriRS_AudioBus bus,
-    int level)
-{
-    struct ToriRS_AudioCommand command;
-
-    ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_BUS_VOLUME);
-    command.target_bus = bus;
-    command.volume = level;
-    tell(user, &command);
-}
+/* ---- Scene's commands: the game's thread ---- */
 
 static struct ToriRS_AudioCommand
 command_of(
     enum ToriRS_AudioCommandKind kind,
-    int voice,
-    struct SceneHow const* how)
+    struct MixerCommand const* from)
 {
+    struct SceneHow const* const how = &from->u.how;
     struct ToriRS_AudioCommand command;
 
     ToriRS_AudioCommand_Init(&command, kind);
-    command.voice_id = voice;
+    command.voice_id = from->voice;
     command.asset_id = how->sound;
     command.bus = how->bus;
     command.volume = how->volume;
@@ -125,67 +65,92 @@ command_of(
 /* v3's mixer starts at once, so one that comes up is started at 0 and then raised, in one block. */
 static void
 play(
-    void* user,
-    int voice,
-    struct SceneHow const* how)
+    struct PlatformSound* sound,
+    struct MixerCommand const* from)
 {
     struct ToriRS_AudioCommand both[] = {
-        command_of(TORIRS_AUDIO_CMD_VOICE_START, voice, how),
-        command_of(TORIRS_AUDIO_CMD_VOICE_UPDATE, voice, how),
+        command_of(TORIRS_AUDIO_CMD_VOICE_START, from),
+        command_of(TORIRS_AUDIO_CMD_VOICE_UPDATE, from),
     };
+    bool const comes_up = from->u.how.fade_ms > 0;
 
-    if( how->fade_ms > 0 )
+    if( comes_up )
         both[0].volume = 0;
-    SoundDevice_Submit(((struct PlatformSound*)user)->device, both, how->fade_ms > 0 ? 2 : 1);
+    SoundDevice_Submit(sound->device, both, comes_up ? 2 : 1);
 }
 
 static void
-change(
-    void* user,
-    int voice,
-    struct SceneHow const* how)
-{
-    struct ToriRS_AudioCommand const command = command_of(
-        how->volume > 0 ? TORIRS_AUDIO_CMD_VOICE_UPDATE : TORIRS_AUDIO_CMD_VOICE_STOP, voice, how);
-
-    tell(user, &command);
-}
-
-static void
-stop(
-    void* user,
-    int voice)
+do_command(
+    struct PlatformSound* sound,
+    struct MixerCommand const* from)
 {
     struct ToriRS_AudioCommand command;
 
-    ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_VOICE_STOP);
-    command.voice_id = voice;
-    tell(user, &command);
+    switch( from->kind )
+    {
+    case MIXER_SAMPLES:
+        SoundDevice_Samples(sound->device, from->id, from->u.samples);
+        return;
+    case MIXER_PLAY:
+        play(sound, from);
+        return;
+    case MIXER_SONG:
+        ToriRS_Music_Reserve(from->u.song, SoundDevice_BlockFrames(sound->device));
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_ASSET_LOAD);
+        command.asset_id = from->id;
+        command.source = (struct ToriRS_AudioSource){ .start = song_begins,
+                                                      .render = song_plays,
+                                                      .ctx = from->u.song };
+        break;
+    case MIXER_REMOVE:
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_ASSET_UNLOAD);
+        command.asset_id = from->id;
+        break;
+    case MIXER_VOLUME:
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_BUS_VOLUME);
+        command.target_bus = from->u.volume.bus;
+        command.volume = from->u.volume.level;
+        break;
+    case MIXER_CHANGE:
+        command = command_of(
+            from->u.how.volume > 0 ? TORIRS_AUDIO_CMD_VOICE_UPDATE : TORIRS_AUDIO_CMD_VOICE_STOP,
+            from);
+        break;
+    case MIXER_STOP:
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_VOICE_STOP);
+        command.voice_id = from->voice;
+        break;
+    default:
+        assert(0 && "not a kind");
+        return;
+    }
+    SoundDevice_Submit(sound->device, &command, 1);
+}
+
+void
+PlatformSound_ReadCommands(struct PlatformSound* sound)
+{
+    struct MixerCommand const* command;
+
+    while( sound && (command = MixerCommands_Next(sound->commands)) )
+        do_command(sound, command);
 }
 
 /* ---- */
 
 struct PlatformSound*
-PlatformSound_Open(void)
+PlatformSound_Open(struct MixerCommands* commands)
 {
     struct SoundDevice* const device = SoundDevice_Open();
     struct PlatformSound* sound;
 
+    assert(commands);
     if( !device )
         return NULL;
     sound = ToriMem_Calloc(ToriMem_Audio(), 1, sizeof(*sound));
     assert(sound);
     sound->device = device;
-    sound->table = (struct SceneMixer){
-        .user = sound,
-        .samples = samples,
-        .song = song,
-        .removed = removed,
-        .volume = volume,
-        .play = play,
-        .change = change,
-        .stop = stop,
-    };
+    sound->commands = commands;
     return sound;
 }
 
@@ -196,13 +161,6 @@ PlatformSound_Close(struct PlatformSound* sound)
         return;
     SoundDevice_Close(sound->device);
     ToriMem_Free(ToriMem_Audio(), sound);
-}
-
-struct SceneMixer const*
-PlatformSound_Table(struct PlatformSound const* sound)
-{
-    assert(sound);
-    return &sound->table;
 }
 
 void

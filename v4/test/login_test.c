@@ -50,12 +50,6 @@ service_io(
 
 static IoServer g_serves = service_io;
 
-static void
-use_scene(
-    void* user,
-    struct ToriDraw_Scene* scene)
-{}
-
 /* ---- the server's side ---- */
 
 /* What the client has sent since the last time. */
@@ -686,8 +680,7 @@ start_client(struct Server* server)
     static struct GameConfig const config = { .manifest_path = MANIFEST,
                                               .canvas_width = 765,
                                               .canvas_height = 503 };
-    static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
+    static struct GameHost host = { .now_us = now_us };
     struct GameCore* core;
 
     host.store = g_px;

@@ -3,11 +3,16 @@
 
 /* GameCore's part for the picture (paint.c). Included by game/ alone. */
 
+#include "scene/scene.h"
+
 struct GameCore;
 struct ToriDraw_Model;
 struct WorldEntityFacet_Animation;
 struct WorldLook;
 
+/* What the renderer that runs wants of Scene. */
+struct SceneNeeds
+GameCore_SceneNeeds(struct GameCore const* core);
 /* Once Revision and Configs have started. */
 void
 GameCore_OpenScene(struct GameCore* core);

@@ -14,12 +14,6 @@ null_stop(void* self)
 {}
 
 static void
-null_use(
-    void* self,
-    struct ToriDraw_Scene* scene)
-{}
-
-static void
 null_draw(
     void* self,
     struct Picture const* picture)
@@ -40,7 +34,6 @@ struct Renderer const Renderer_Null = {
     .kind = -1,
     .start = null_start,
     .stop = null_stop,
-    .use = null_use,
     .draw = null_draw,
     .read = null_read,
 };

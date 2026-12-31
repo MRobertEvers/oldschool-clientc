@@ -12,7 +12,6 @@
 #include "platform/vertices.h"
 #include "render/torirs_renderer_kind.h"
 #include "render/trspk_toridraw.h"
-#include "telemetry/telemetry.h"
 #include "toridraw_scene.h"
 
 #include <assert.h>
@@ -39,22 +38,24 @@ struct RendererES3
 
 /* ---- vertices that came with a zone ---- */
 
-/* v3's bake of a record is told v3's renderer alone. */
+/* v3 names its own renderer alone when it asks for them. */
 static struct RendererES3* g_running;
-/* TORIRS_BAKE_CHECK=1: each is baked here too, and compared. */
-static struct
+
+static void
+v3_bake(
+    void* driver,
+    uint32_t part,
+    int record,
+    struct TRSPK_VBO* vertices,
+    struct TRSPK_Triangles* triangles)
 {
-    bool on;
-    struct TRSPK_VBO* vertices;
-    struct TRSPK_Triangles triangles;
-    uint32_t records;
-    uint32_t different;
-} g_check;
+    es3_zone_record_bake_os1(driver, part, record, vertices, triangles, 0);
+}
 
 /* But for where its texture is on the atlas, which only this renderer knows: v3's
  * es3_bake_face_atlas keeps a place for one that is still on its way. */
 static void
-put_baked(
+put_vertices(
     struct TRSPK_Renderer_ES3* es3,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -89,32 +90,7 @@ put_baked(
 }
 
 static void
-check_baked(
-    struct TRSPK_Renderer_ES3* es3,
-    uint32_t part,
-    int record,
-    Es3Vertex const* baked,
-    uint32_t count)
-{
-    if( !g_check.vertices )
-        g_check.vertices = trspk_vbo_create(0, TRSPK_VERTEX_FORMAT_GLES2_V16);
-    trspk_vbo_reset(g_check.vertices);
-    (void)trspk_vbo_place(g_check.vertices, 0, count);
-    trspk_triangles_ensure(&g_check.triangles, count / 3u + 1u);
-    es3_zone_record_bake_os1(es3, part, record, g_check.vertices, &g_check.triangles, 0);
-    g_check.records++;
-    g_check.different +=
-        memcmp(trspk_vbo_span(g_check.vertices, 0, count), baked, count * sizeof(*baked)) != 0;
-    if( g_check.records % 5000 == 0 )
-        TORI_TELEM_LINE(
-            PACER,
-            "bake check: %u records, %u of them different\n",
-            g_check.records,
-            g_check.different);
-}
-
-static void
-bake_record(
+put_record(
     struct TRSPK_Renderer_ES3* es3,
     uint32_t part,
     int record,
@@ -122,19 +98,21 @@ bake_record(
     struct TRSPK_Triangles* triangles,
     uint32_t base)
 {
+    struct RendererGpu* const gpu = &g_running->gpu;
     struct TRSPK_ZoneRecord const* const at = trspk_zone_record(es3->bake.zones, record);
-    Es3Vertex const* const baked = RendererGpu_FindVertices(&g_running->gpu, at->element_id);
+    uint32_t const count = at->vertex_count;
 
-    if( !baked )
-    {
-        es3_zbuffer_zone_record_bake(es3, part, record, vbo, triangles, base);
-        return;
-    }
-    put_baked(es3, vbo, triangles, base, baked, at->vertex_count);
+    put_vertices(es3, vbo, triangles, base, RendererGpu_FindVertices(gpu, at->element_id), count);
     es3_zbuffer_zone_pose_baked(es3, record, at->model);
-    if( g_check.on )
-        check_baked(
-            es3, part, record, trspk_vbo_span(vbo, base, at->vertex_count), at->vertex_count);
+    if( gpu->check )
+        RendererGpu_CheckRecord(
+            gpu,
+            TRSPK_VERTEX_FORMAT_GLES2_V16,
+            v3_bake,
+            part,
+            record,
+            trspk_vbo_span(vbo, base, count),
+            count);
 }
 
 static void
@@ -142,9 +120,6 @@ renderer_es3_stop(void* user)
 {
     struct RendererES3* const self = user;
 
-    trspk_vbo_free(g_check.vertices);
-    trspk_triangles_free(&g_check.triangles);
-    memset(&g_check, 0, sizeof(g_check));
     Es3Context_Free(self->context);
     TRSPK_Renderer_ES3_Free(self->es3);
     ToriDraw_SceneFree(self->empty);
@@ -218,9 +193,10 @@ renderer_es3_start(
         return NULL;
     }
     g_running = self;
-    g_check.on = ToriTelemetry_DebugEnv("TORIRS_BAKE_CHECK") != NULL;
-    es3_zone_set_bake(self->es3, bake_record, es3_zbuffer_zone_dropped);
-    /* v3 makes the buffers of a frame when it begins one; a sprite may have to be sent before. */
+    RendererGpu_StartCheck(&self->gpu);
+    es3_zone_set_bake(self->es3, put_record, es3_zbuffer_zone_dropped);
+    /* v3 makes the buffers for what is drawn in a frame when it draws the first one. But sprites
+     * are uploaded by a draw, and after a lost GPU they come before that. */
     es3_stream_sets_begin_frame(self->es3);
     RendererGpu_LoadBarFont(&self->gpu);
     /* The zones are this one's. */
@@ -230,15 +206,15 @@ renderer_es3_start(
 }
 
 static void
-renderer_es3_use(
+renderer_es3_handle(
     void* user,
-    struct ToriDraw_Scene* scene)
+    struct SceneCommand const* command)
 {
     struct RendererES3* const self = user;
 
-    assert(scene);
-    self->es3->scene = scene;
-    RendererGpu_UseScene(&self->gpu, scene);
+    if( command->kind == SCENE_BEGIN )
+        self->es3->scene = command->u.begin.drawn;
+    RendererGpu_Handle(&self->gpu, command);
 }
 
 static void
@@ -283,6 +259,15 @@ renderer_es3_draw(
     self->lost |= Es3Context_IsLost(self->context);
 }
 
+static void
+renderer_es3_rest(void* user)
+{
+    struct RendererES3 const* const self = user;
+
+    if( !self->lost && !self->gpu.away )
+        RendererGpu_FreeUnusedZones();
+}
+
 static bool
 renderer_es3_lost(void* user)
 {
@@ -323,13 +308,15 @@ struct Renderer const Renderer_ES3 = {
     .features = { .tests_depth = true,
                  .keeps_zones = true,
                  .scrolls_textures = true,
+                 .uploads = true,
                  .vertex_maker = VERTICES_ES3 },
     .start = renderer_es3_start,
     .stop = renderer_es3_stop,
-    .use = renderer_es3_use,
+    .handle = renderer_es3_handle,
+    .upload = RendererGpu_Upload,
     .draw = renderer_es3_draw,
     .show = renderer_es3_show,
     .lost = renderer_es3_lost,
     .read = renderer_es3_read,
-    .told = RENDERER_GPU_TOLD,
+    .rest = renderer_es3_rest,
 };

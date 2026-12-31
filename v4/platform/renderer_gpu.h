@@ -2,14 +2,21 @@
 #define V4_PLATFORM_RENDERER_GPU_H
 
 /*
- * What renderer_gl3.c and not_desktop/renderer_es3.c have in common: all that Scene tells a
- * renderer or asks of it (scene/scene_host.h), and the walk through the picture. The renderer of v3
- * below takes v3's commands.
+ * What renderer_gl3.c and not_desktop/renderer_es3.c have in common: Scene's commands and uploads
+ * (scene/commands.h), and the walk through the picture. The renderer of v3 below takes v3's
+ * commands.
+ *
+ * A ZONE'S VERTICES come finished, and v3 still cuts the zone into its parts: 3rd/trspk asks its
+ * renderer for the vertices of each thing (a "record") as a part goes up, and gets them from
+ * RendererGpu_FindVertices. What only the renderer knows it writes in there: where a texture is on
+ * the atlas.
  */
 #include "platform/renderer.h"
 #include "platform/renderer_things.h"
 
 struct Asset;
+struct BakeCheck;
+struct Found;
 struct Picture;
 struct ToriRS_Frame;
 struct ToriRS_RenderCommand;
@@ -32,39 +39,36 @@ struct RendererGpu
         void* driver,
         bool scale);
 
-    /* v3's scene, and the one element in it that is v4's: draw_moving. */
+    /* v3's scene, and the one element in it that is v4's: draw_moving. NULL before the first
+     * SCENE_BEGIN. */
     struct ToriDraw_Scene* scene;
     int element;
-    uint32_t poses; /* counted */
 
     struct RendererThings things;
     struct Asset* assets; /* by id */
     int asset_count;
+    struct Found* found; /* a ring of FOUND_MOST. NULL: none was let go yet */
+    uint32_t found_next;
     /* The map that its zones are drawn for. */
     int zone_x;
     int zone_z;
     int zones;
-    bool away; /* there is no window: nothing can be sent now */
+    bool away;               /* there is no window: nothing can be sent now */
+    struct BakeCheck* check; /* NULL: it is not asked for */
+    uint32_t parts;          /* uploaded so far */
 };
 
 void
 RendererGpu_Free(struct RendererGpu* gpu);
 
-/* v3's scene is this one from now on. */
-void
-RendererGpu_UseScene(
-    struct RendererGpu* gpu,
-    struct ToriDraw_Scene* scene);
-
-/* The vertices that this thing came with, while its zone is on its way to the GPU. NULL: there are
- * none, or it is baked again later. */
+/* The vertices of a thing whose zone is on its way to the GPU. */
 void const*
 RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing);
 
-/* Before each picture. What no picture on its way to the screen needs any more goes: the zones that
- * were dropped, and the buffers beyond what v3 keeps for the next ones. */
+/* Once in each frame, before its picture. What no picture on its way to the screen needs any more
+ * goes: the zones that were dropped, and of those that are held what is over v3's budget. */
 void
 RendererGpu_FreeUnusedZones(void);
 
@@ -90,94 +94,41 @@ enum
 void
 RendererGpu_LoadBarFont(struct RendererGpu* gpu);
 
-/* struct SceneRenderer's. */
+/* struct Renderer's. */
 void
-RendererGpu_GroupBegin(
+RendererGpu_Handle(
     void* user,
-    SceneId id,
-    enum SceneGroup kind,
-    struct ToriDraw_Position const* corner);
-void
-RendererGpu_GroupAdd(
-    void* user,
-    SceneId group,
-    SceneId id,
-    struct ToriDraw_ModelHandle model,
-    struct ToriDraw_Position const* place);
-void
-RendererGpu_Baked(
-    void* user,
-    SceneId id,
-    void const* vertices);
-void
-RendererGpu_GroupEnd(
-    void* user,
-    SceneId id);
-void
-RendererGpu_GroupShow(
-    void* user,
-    SceneId group);
-void
-RendererGpu_GroupDrop(
-    void* user,
-    SceneId id);
-void
-RendererGpu_Posed(
-    void* user,
-    SceneId id,
-    struct ToriDraw_ModelHandle model,
-    struct ToriDraw_Position const* place);
-void
-RendererGpu_Added(
-    void* user,
-    SceneId id,
-    enum SceneKind kind,
-    union SceneData const* data);
-void
-RendererGpu_Removed(
-    void* user,
-    SceneId id);
-void
-RendererGpu_Cleared(void* user);
-int
-RendererGpu_Parts(
-    void* user,
-    SceneId id,
-    struct ScenePart const** out_parts);
-void
-RendererGpu_Bake(
-    void* user,
-    SceneId id,
-    int part,
-    uint32_t from,
-    uint32_t count);
+    struct SceneCommand const* command);
 bool
-RendererGpu_Buffer(
+RendererGpu_Upload(
     void* user,
-    SceneId id,
-    int part);
-bool
-RendererGpu_Send(
-    void* user,
-    SceneId id,
-    int part);
+    struct SceneUploadPart const* part);
 
-#define RENDERER_GPU_TOLD                                                                          \
-    {                                                                                              \
-        .group_begin = RendererGpu_GroupBegin,                                                     \
-        .group_add = RendererGpu_GroupAdd,                                                         \
-        .baked = RendererGpu_Baked,                                                                \
-        .group_end = RendererGpu_GroupEnd,                                                         \
-        .group_show = RendererGpu_GroupShow,                                                       \
-        .group_drop = RendererGpu_GroupDrop,                                                       \
-        .posed = RendererGpu_Posed,                                                                \
-        .added = RendererGpu_Added,                                                                \
-        .removed = RendererGpu_Removed,                                                            \
-        .cleared = RendererGpu_Cleared,                                                            \
-        .parts = RendererGpu_Parts,                                                                \
-        .bake = RendererGpu_Bake,                                                                  \
-        .buffer = RendererGpu_Buffer,                                                              \
-        .send = RendererGpu_Send,                                                                  \
-    }
+/* TORIRS_BAKE_TRACE=1, asked at the start: `made`, a record's vertices as they go up, against v3's
+ * own bake of it. */
+void
+RendererGpu_StartCheck(struct RendererGpu* gpu);
+struct TRSPK_Triangles;
+struct TRSPK_VBO;
+void
+RendererGpu_CheckRecord(
+    struct RendererGpu* gpu,
+    int format, /* enum TRSPK_VertexFormat */
+    void (*bake)(
+        void* driver,
+        uint32_t part,
+        int record,
+        struct TRSPK_VBO* vertices,
+        struct TRSPK_Triangles* triangles),
+    uint32_t part,
+    int record,
+    void const* made,
+    uint32_t count);
+/* False: it is not asked for. */
+bool
+RendererGpu_ReadCheck(
+    struct RendererGpu const* gpu,
+    uint32_t* records,
+    uint32_t* different);
 
 #endif

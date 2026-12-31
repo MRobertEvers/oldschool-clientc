@@ -62,24 +62,36 @@ end_client_test(void)
     ToriMem_Shutdown();
 }
 
-/* `renderer` NULL: the usual one. The game is not made yet: Run.host may be changed first. */
+/* `renderer` NULL: the usual one. The game is not made yet: Run.host may be changed first.
+ * `locked`: without the clock, so that two runs are the same frame by frame. */
 static void
+open_client_as(
+    struct Run* r,
+    char const* name,
+    struct Renderer const* renderer,
+    bool locked)
+{
+    char recording[1024];
+    char* args[] = { "torirs4",  "--manifest", "manifests/manifest_osrs243_replay.ini",
+                     "--replay", recording,    "--unlocked",
+                     "--digest" };
+
+    snprintf(recording, sizeof(recording), "%s/.rsprox-index-cache/bin/%s", getenv("HOME"), name);
+    memset(r, 0, sizeof(*r));
+    CHECK(PlatformConfig_Read(&r->config, locked ? 7 : 6, args), "%s opens", name);
+    r->config.renderer = renderer;
+    r->px = PlatformX_Open(&r->config);
+    CHECK(r->px, "the client opens");
+    r->host = *PlatformX_GetHost(r->px);
+}
+
+static inline void
 open_client(
     struct Run* r,
     char const* name,
     struct Renderer const* renderer)
 {
-    char recording[1024];
-    char* args[] = { "torirs4",  "--manifest", "manifests/manifest_osrs243_replay.ini",
-                     "--replay", recording,    "--unlocked" };
-
-    snprintf(recording, sizeof(recording), "%s/.rsprox-index-cache/bin/%s", getenv("HOME"), name);
-    memset(r, 0, sizeof(*r));
-    CHECK(PlatformConfig_Read(&r->config, 6, args), "%s opens", name);
-    r->config.renderer = renderer;
-    r->px = PlatformX_Open(&r->config);
-    CHECK(r->px, "the client opens");
-    r->host = *PlatformX_GetHost(r->px);
+    open_client_as(r, name, renderer, false);
 }
 
 static struct PlatformX* g_run_px;
@@ -91,6 +103,14 @@ pump_client(struct IoQueue* io)
 }
 
 static IoPump g_pumps = pump_client;
+
+static void
+end_client_output(void)
+{
+    PlatformX_EndOutput(g_run_px);
+}
+
+static OutputEnd g_ends_output = end_client_output;
 
 static void
 begin_client(struct Run* r)
@@ -119,8 +139,6 @@ frame(struct Run* r)
 
     if( now )
         GameCore_SetFeatures(r->core, now);
-    r->host.renderer = PlatformX_GetHost(r->px)->renderer;
-    r->host.use_scene = PlatformX_GetHost(r->px)->use_scene;
     if( anew )
         GameCore_ResendToRenderer(r->core);
     run_step(r->core, began, next);
@@ -149,7 +167,7 @@ photograph(
     int* const pixels = ToriMem_Calloc(ToriMem_Process(), WIDTH * HEIGHT, sizeof(*pixels));
 
     CHECK(
-        renderer->read(r->host.renderer->user, pixels, WIDTH, HEIGHT),
+        PlatformX_ReadPicture(r->px, pixels, WIDTH, HEIGHT),
         "%s has a picture to read",
         renderer->name);
     return pixels;

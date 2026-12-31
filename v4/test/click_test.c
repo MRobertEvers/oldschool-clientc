@@ -48,12 +48,6 @@ service_io(
 static IoServer g_serves = service_io;
 
 static void
-use_scene(
-    void* user,
-    struct ToriDraw_Scene* scene)
-{}
-
-static void
 frame(
     struct GameCore* core,
     struct Server* server)
@@ -674,8 +668,7 @@ main(void)
                                               .password = "something",
                                               .canvas_width = 765,
                                               .canvas_height = 503 };
-    static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
+    static struct GameHost host = { .now_us = now_us };
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct Server server;

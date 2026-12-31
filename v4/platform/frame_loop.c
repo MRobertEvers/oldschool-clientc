@@ -50,6 +50,7 @@ void
 FrameLoop_Close(struct FrameLoop* loop)
 {
     assert(loop);
+    PlatformX_EndOutput(loop->px);
     GameCore_Free(loop->core);
     IoQueue_Free(loop->io);
 }

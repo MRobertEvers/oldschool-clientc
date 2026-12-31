@@ -39,7 +39,8 @@ FrameLoop_Open(
     struct FrameLoop* loop,
     struct PlatformX* px,
     struct PlatformConfig const* config);
-/* The game goes, and its queue. */
+/* The renderer and the mixer end, for they read what is the game's; then the game goes, and its
+ * queue. */
 void
 FrameLoop_Close(struct FrameLoop* loop);
 

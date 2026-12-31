@@ -7,6 +7,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/paint_part.h"
 #include "game/phone_part.h"
 #include "game/rs_cs2_host.h"
 #include "mem/torirs_mem.h"
@@ -35,6 +36,8 @@ GameCore_SetFeatures(
     core->features = *features;
     if( moved )
         GameCore_UpdateSafeArea(core);
+    if( core->scene )
+        Scene_SetNeeds(core->scene, GameCore_SceneNeeds(core));
     GameCore_TellScriptsRendererChoice(core);
     /* What it was at is done again here: the scheduler sees by itself that it has died. */
     if( had && !features->worker.mailbox )

@@ -25,15 +25,17 @@ struct RendererFeatures
     bool tests_depth;      /* what is seen is listed in no order */
     bool keeps_zones;      /* what stands still is baked once and stays with it */
     bool scrolls_textures; /* by itself: water and fire */
+    /* Sprites, fonts, textures and zones have to be brought onto a GPU. False: an asset is ready
+     * when it is in memory. */
+    bool uploads;
+    /* The maker of the vertices of what stands still (worker/vertex_maker.h). 0: it wants none. */
+    int vertex_maker;
     /* ---- which one, for the settings; enum ToriRS_RendererKind ---- */
     unsigned available; /* a bit for each kind. 0: there is none to choose */
     int kind;
     int usual;   /* "Default" */
     int refused; /* the choice that could not be had: its kind + 1. 0: none */
     bool named;  /* on the command line: a saved choice is not followed */
-    /* What stands still may come to it as vertices, made by this one (worker/vertex_maker.h). 0: it
-     * makes them itself. */
-    int vertex_maker;
 };
 
 struct PlatformFeatures

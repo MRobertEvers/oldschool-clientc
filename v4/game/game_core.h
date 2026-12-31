@@ -141,8 +141,8 @@ void
 GameCore_HandleSleep(
     struct GameCore* core,
     uint64_t ms);
-/* GameHost.renderer is another one now, or has lost all that was sent to it: it is told everything
- * again, in pieces. */
+/* The renderer is another one now (after GameCore_SetFeatures), or has lost all that was on its
+ * GPU: it is told everything again, in pieces. */
 void
 GameCore_ResendToRenderer(struct GameCore* core);
 /* The player's choice: 0, the usual one; else its kind + 1 (enum ToriRS_RendererKind); -1: his

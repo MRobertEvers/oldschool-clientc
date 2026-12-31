@@ -6,11 +6,13 @@
 #include "scene/scene.h"
 #include "task/asyncio.h"
 
+struct Task_SceneUpload;
+
 enum
 {
     SLOTS_A_PAGE = 1024,
     KEY_ROWS = 1024,
-    /* About 1 ms of baking on a slow phone. */
+    /* Vertices: about 1 ms on a slow phone. */
     BAKE_AT_MOST = 8192
 };
 
@@ -25,7 +27,8 @@ enum SlotUse
     SLOT_FREE,
     SLOT_ASSET,
     SLOT_GROUP,
-    SLOT_THING
+    SLOT_THING,
+    SLOT_GONE /* nobody's any more: it waits to be freed (struct SceneGone) */
 };
 
 enum LoadState
@@ -43,9 +46,9 @@ struct SceneSlot
     SceneId next;
     SceneId prev;
     /* An asset or a group. */
-    bool told;
-    bool up;  /* filled; of a group: may be shown */
-    int sent; /* parts */
+    bool told; /* the renderer or the mixer may know it: it has to hear when it goes */
+    bool up;   /* filled; of a group: may be shown */
+    struct Task_SceneUpload* sender; /* that is at it. NULL: none */
     union
     {
         struct
@@ -67,7 +70,9 @@ struct SceneSlot
             struct ToriDraw_Position corner; /* of a still one */
             struct SceneList things;
             bool ended;
-            bool shown; /* asked for */
+            bool shown;       /* asked for */
+            int vertex_maker; /* of the vertices that came with its things */
+            uint64_t content; /* 0: not known, or a thing of it is gone since */
         } group;
         struct
         {
@@ -76,7 +81,7 @@ struct SceneSlot
                 model; /* kind NONE: one that shows a body, and none is here yet */
             struct ToriDraw_Position place;
             struct SceneShown* shown; /* NULL: `model` is its own */
-            void const* baked;        /* until its group is up. NULL: the renderer bakes it */
+            void const* vertices;     /* that came with it, until its group is up. NULL: none */
         } thing;
     } u;
 };
@@ -95,11 +100,44 @@ struct SceneShown
     SceneId animations[2];
 };
 
+/* What a reader may still read: it is freed when he has gone past the command `after`. */
+struct SceneGone
+{
+    uint64_t after;
+    int models; /* about so many are freed with it: counted by gone.c */
+    SceneId id; /* a slot, with all that it has. 0: none */
+    enum SlotUse was;
+    struct ToriDraw_ModelHandle model; /* kind NONE: none */
+    void* block;                       /* NULL: none */
+    /* What a thing showed before: the body, which is locked, and how it was posed and coloured. */
+    SceneId body; /* 0: none */
+    struct ToriDraw_Model* posed;
+    hsl16_t* colours;
+};
+
+/* The oldest first. */
+struct SceneGoneList
+{
+    struct SceneGone* all;
+    int first;
+    int end;
+    int capacity;
+    int models; /* of all of them */
+};
+
 struct Scene
 {
     struct CacheProvider* provider;
-    struct SceneRenderer renderer;
-    struct SceneMixer mixer;
+    struct SceneCommands* to_renderer; /* NULL: nobody draws */
+    struct MixerCommands* to_mixer;    /* NULL: nobody plays */
+    struct SceneNeeds needs;
+    uint32_t begins; /* SCENE_BEGIN, counted */
+    /* The reader has stopped (commands.h): nothing is written until he has read SCENE_BEGIN. */
+    bool asleep;
+    struct SceneGoneList gone_drawn;
+    struct SceneGoneList gone_played;
+    bool frees; /* the Task that frees them is there */
+    struct SceneCounts counts;
     struct ToriDraw_Scene* drawn;
 
     struct SceneSlot** pages;
@@ -116,16 +154,6 @@ struct Scene
     struct SceneList unlocked; /* the longest first */
     size_t unlocked_bytes;
     size_t keep_bytes;
-
-    /* The part that is on its way to the GPU, whoever it is of; id 0: none. */
-    struct
-    {
-        SceneId id;
-        int at;
-        struct ScenePart size;
-        uint32_t baked;
-        bool has_buffer;
-    } part;
 
     bool names_texture[TORIDRAW_TEXTURE_ID_CAPACITY]; /* locked by Scene itself */
     /* How many are not up yet, and not known to be missing. The trigger is primed while there are
@@ -146,6 +174,13 @@ struct SceneSlot*
 SceneSlot_Get(
     struct Scene const* s,
     SceneId id);
+/* It goes onto a GPU, if there is one. (A model of the cache does not: the interface's are made
+ * into vertices with the picture.) */
+static inline bool
+SceneKind_GoesUp(enum SceneKind kind)
+{
+    return kind == SCENE_SPRITE || kind == SCENE_FONT || kind == SCENE_TEXTURE;
+}
 /* It is the mixer's, and no renderer hears of it. */
 static inline bool
 SceneKind_IsSound(enum SceneKind kind)
@@ -157,8 +192,8 @@ void
 SceneSong_Free(struct ToriRS_MusicPlayer* song); /* NULL is fine */
 size_t
 SceneSong_Bytes(struct ToriRS_MusicPlayer const* song);
-/* The Load's asset. Tells of it. */
-void
+/* The Load's asset. False: it is filled only by its CreateTask_SceneUpload. */
+bool
 Scene_FillAsset(
     struct Scene* s,
     SceneId id,
@@ -175,20 +210,66 @@ void
 Scene_LockTextures(
     struct Scene* s,
     struct ToriDraw_Model const* model);
-/* What a renderer bakes it reads from the textures too (how they move, where they have holes): so a
- * model or a still group is not begun before they are there. Then the Task waits for
+/* A renderer writes into a zone's vertices what it reads from the textures (where they are, how
+ * they move, whether they have holes): so a still group is not begun before they are there. And
+ * with a GPU a model of the cache is not filled before that. Then the Task waits for
  * `textures_here`. */
 bool
 Scene_WaitsForTextures(
     struct Scene const* s,
     SceneId id);
-/* Does `piece`, if that is what comes next, and says what does. False: nothing, all is up.
- * LEDGER_NO_KIND: not before the next frame. */
+/* It is filled, or on the GPU: and a group is shown, if it is to be. */
+void
+Scene_ComeUp(
+    struct Scene* s,
+    SceneId id);
+/* An ended group by a command, and it is up with that. */
+void
+Scene_TellGroup(
+    struct Scene* s,
+    SceneId id);
+/* Its things that have a model: the caller's, from ToriMem_Scene(). With the vertices that came
+ * with them, if they are of the maker that is wanted now. */
+struct SceneThing*
+Scene_ListThings(
+    struct Scene const* s,
+    SceneId group,
+    int* count);
+/* scene.c. Nobody has read for a long time (commands.h). */
+void
+Scene_FallAsleep(struct Scene* s);
+/* gone.c. Of `gone` all but `after` and `models` is said. It is freed when the renderer has gone
+ * past the last command that was written; or now, if he has. */
+void
+Scene_LetGo(
+    struct Scene* s,
+    struct SceneGone gone);
+/* The same of an asset of the mixer's. */
+void
+Scene_LetSoundGo(
+    struct Scene* s,
+    SceneId id);
 bool
-Scene_UploadNext(
+Scene_CanFree(struct Scene const* s);
+/* All of it, read or not. */
+void
+Scene_FreeAllGone(struct Scene* s);
+struct ToriRS_Task*
+CreateTask_SceneFree(struct Scene* s);
+/* scene.c, for gone.c: a slot and all that it has. */
+void
+SceneSlot_Free(
     struct Scene* s,
     SceneId id,
-    struct ToriRS_Unit* piece);
+    enum SlotUse was);
+/* upload.c. What it is at has gone. */
+void
+SceneUpload_TakeBack(struct Task_SceneUpload* sender);
+/* A thing of its group has. */
+void
+SceneUpload_StrikeOut(
+    struct Task_SceneUpload* sender,
+    SceneId thing);
 struct ToriRS_Task*
 CreateTask_SceneLoad(
     struct Scene* s,
@@ -216,7 +297,13 @@ SceneThing_Show(
     SceneId id,
     struct ToriDraw_Model const* model,
     struct ToriDraw_Position const* place);
-/* pose.c. After the renderer was told that it is gone. */
+/* pose.c. What a thing showed before: the body is unlocked. */
+void
+ScenePosed_Free(
+    struct Scene* s,
+    SceneId body,
+    struct ToriDraw_Model* posed,
+    hsl16_t* colours);
 void
 SceneShown_Free(
     struct Scene* s,

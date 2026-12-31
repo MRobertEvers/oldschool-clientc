@@ -24,6 +24,7 @@
  */
 #include "io/io_door.h"
 #include "mem/torirs_mem.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -61,7 +62,8 @@ enum IoOwnKind
 {
     IO_OWN_KINDS = 64,
     IO_CHECK_CACHE = IO_OWN_KINDS, /* struct IoCacheCheck */
-    IO_KEEP_MAP_KEYS               /* struct IoMapKeys */
+    IO_KEEP_MAP_KEYS,              /* struct IoMapKeys */
+    IO_UPLOAD                      /* struct SceneUploadPart (scene/commands.h): onto the GPU */
 };
 
 static inline bool
@@ -132,6 +134,29 @@ IoQueue_PutOwn(
     item->kind = (enum ToriRS_IOKind)kind;
     item->data = what;
     io_door_put(door, ask);
+}
+
+/* The same of IO_UPLOAD. `unit`: what the platform does for it, by which the scheduler learns its
+ * price. The Task has said TASK_YIELD_BEFORE with it. */
+static inline void
+IoQueue_PutUpload(
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
+    void* what,
+    struct ToriRS_Unit unit)
+{
+    assert(unit.amount > 0);
+    IoQueue_PutOwn(door, ask, IO_UPLOAD, what);
+    /* Nobody else writes these two of one of v4's own. */
+    ask->item.error_code = unit.kind;
+    ask->item.data_size = (int)unit.amount;
+}
+
+static inline struct ToriRS_Unit
+IoQueue_UnitOf(struct ToriRS_IOItem const* upload)
+{
+    assert((int)upload->kind == IO_UPLOAD);
+    return (struct ToriRS_Unit){ upload->error_code, (uint32_t)upload->data_size };
 }
 
 /* The one after `last` (NULL: the first) that the platform is to do now: IO_DO, IO_DO_IF_FAST or
