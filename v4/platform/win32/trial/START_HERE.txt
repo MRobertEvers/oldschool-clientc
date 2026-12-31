@@ -1,0 +1,52 @@
+ToriRS v4 on Windows: first trial
+=================================
+
+This client was made on a Mac and has never run on Windows. What we want to know: does it start, does it look
+right, and how much memory does it take. Windows XP SP3 or later. Nothing is installed; everything it writes stays
+in this folder.
+
+1. Copy this folder to the machine, to a place where you may write (not onto a CD or into Program Files).
+
+2. For the part with the game: open server.txt in Notepad and write in where the server is, as it says there. Ask
+   whoever runs the server for its address, its two ports, and a name and a password to log in with. Without a server
+   leave the file as it is: that part is left out.
+
+3. Double-click run_tests.bat. Windows 10 and 11 may say that the publisher is unknown ("More info", "Run anyway"),
+   and may ask whether the program may use the network: yes, for private networks.
+
+What you should see
+-------------------
+
+  Part 1, 20 seconds:  text in the black window, then "32-bit: passed" (and "64-bit: passed" on a 64-bit
+                       Windows). Small windows may flash in the task bar. Two copies of the test crash on purpose.
+  Part 2, 20 seconds:  a black window named ToriRS with a red bar in the middle, "Requesting config - 0%". It gets
+                       no further, for there is no server, and closes by itself. On a 64-bit Windows a second one.
+  Part 3, the game:    a loading bar, then the title with two fires that burn and two buttons. Choose "Existing User"
+                       and log in. The world must appear within some seconds.
+                       Then please try, for about five minutes:
+                         - walk by clicking the ground and the small map; turn the view with the arrow keys
+                         - open the inventory and the other tabs, type a line in the chat, right-click something
+                         - walk into another area or two (a town with many people takes the most memory)
+                         - minimize the window and bring it back; make it larger; click another program and
+                           come back
+                       Then close the window with its X. The memory is measured at that moment.
+  Part 4:              the same once more, in the low memory mode of 2004. If it says that your account is already
+                       logged in, wait a minute.
+
+At the end it says "Done".
+
+What to send back
+-----------------
+
+  - The file result.txt from this folder. In it: the version of Windows, the results, and lines like
+      memory: private bytes 12.34 MB at the most, 12.30 MB at the end; ...
+    The server's address is in it, but no name, no password, and nothing that was said in the chat. You can read it
+    in Notepad.
+  - In your own words, what was wrong: did a part not start (what did the message say, word for word), were
+    colours or places wrong, was it slow, did it stand still. A photograph of the screen helps.
+
+If a window "has stopped working" or "has encountered a problem" comes up, close it. The tests go on, and the
+reason is in result.txt.
+If nothing at all happens for two minutes, close the black window and send result.txt as it is.
+
+Known: while you drag the window, or hold its border, the game stands still. There is no sound.

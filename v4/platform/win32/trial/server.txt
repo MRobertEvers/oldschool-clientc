@@ -1,0 +1,4 @@
+; Where the 289 server is, for the last part of the tests: its address, its game port and its web port, with a space
+; between them, on a line of its own without the ; in front. Without such a line that part is left out.
+;
+; 192.0.2.1 43594 80

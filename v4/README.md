@@ -151,6 +151,9 @@ on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measure
 Beside the client it makes `machine_test.exe`, which tries on a Windows machine what can only be tried there. `MEMPROF=1`
 lists at the end who holds the memory.
 
+    v4/platform/win32/make_trial.sh FOLDER             a folder to be copied onto a Windows machine, with a page of steps
+
+
 **For Android** (needs the SDK and the NDK; `NDK=` names another one):
 
     make -C v4/platform/android -j8                      v4/build/android/ToriRS-v4.apk, both ABIs

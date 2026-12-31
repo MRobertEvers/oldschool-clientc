@@ -34,7 +34,9 @@ $(error LANE=$(LANE): win32 or win64)
 endif
 
 V3_CC := $(TRIPLE)-gcc
-OPT := $(if $(DEBUG),-O2 -g -fno-omit-frame-pointer,-O3 -g1 -fomit-frame-pointer -DNDEBUG)$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
+# The names of the source files are in the program (ToriMem, assert), and it is copied to other machines: without
+# where they lie on this one, which has its owner's name in it.
+OPT := -ffile-prefix-map=$(ROOT)/= $(if $(DEBUG),-O2 -g -fno-omit-frame-pointer,-O3 -g1 -fomit-frame-pointer -DNDEBUG)$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
 ifdef MEMPROF
 # As in v3's Makefile: each block has its place in the source, so ToriMem hands out blocks and no pages.
 OPT += -DTORIRS_MEMPROF=1 -DTORIMEM_ARENAS=0 -fno-builtin-malloc -fno-builtin-calloc -fno-builtin-realloc -fno-builtin-free
