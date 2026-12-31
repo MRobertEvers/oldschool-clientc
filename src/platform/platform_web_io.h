@@ -80,6 +80,14 @@ PlatformWeb_IO_InitScriptPath(struct PlatformWeb_IO* px, const char* script_path
 void
 PlatformWeb_IO_InitIoServer(struct PlatformWeb_IO* px, const char* host, int port);
 
+/* No op, as the one above: io_server knows the game server by the manifest
+ * (src/web/torirs_ondemand.js worldFile). */
+void
+PlatformWeb_IO_InitWorldServer(
+    struct PlatformWeb_IO* px,
+    const char* host,
+    int web_port);
+
 void
 PlatformWeb_IO_InitCacheId(
     struct PlatformWeb_IO* px,

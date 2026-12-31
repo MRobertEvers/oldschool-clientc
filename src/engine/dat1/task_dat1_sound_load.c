@@ -147,7 +147,7 @@ CreateTask_Dat1SoundLoad(
 
 static struct CacheProviderAudioLoads const k_dat1_audio_loads_threaded = {
     .Task_SoundLoad = CreateTask_Dat1SoundLoad,
-    .Task_MusicLoad = NULL,
+    .Task_MusicLoad = CreateTask_Dat1MusicLoad,
 };
 
 struct CacheProviderAudioLoads const*

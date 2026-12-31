@@ -536,6 +536,14 @@ gameproto_free(struct RevPacket* p)
         p->_update_ignorelist.entries = NULL;
         p->_update_ignorelist.count = 0;
         break;
+    case PKT_NAME_MIDI_SONG:
+        ToriMem_Free(ToriMem_Net(), p->_midi_song.name);
+        p->_midi_song.name = NULL;
+        break;
+    case PKT_NAME_MIDI_JINGLE:
+        ToriMem_Free(ToriMem_Net(), p->_midi_jingle.data);
+        p->_midi_jingle.data = NULL;
+        break;
     case PKT_NAME_SET_PLAYER_OP:
         ToriMem_Free(ToriMem_Net(), p->_set_player_op.text);
         p->_set_player_op.text = NULL;

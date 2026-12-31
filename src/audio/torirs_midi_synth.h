@@ -1,6 +1,7 @@
 #ifndef SRC_AUDIO_TORIRS_MIDI_SYNTH_H
 #define SRC_AUDIO_TORIRS_MIDI_SYNTH_H
 
+#include "audio/torirs_font_voice.h"
 #include "audio/torirs_midi_file.h"
 #include "audio/torirs_pcm.h"
 #include "audio/torirs_soundbank.h"
@@ -89,6 +90,17 @@ struct ToriRS_MidiNode
     int retrigger;
 
     struct ToriRS_PcmVoice voice;
+
+    /** Of an instrument of a SoundFont (ToriRS_SoundBankPatch::font) instead:
+     *  then a note is one node for each region it reaches, all of the same
+     *  `strike`, and of what is above only channel, patch, note, group (-1)
+     *  and release_time (-1 while the key is down) are used. */
+    struct ToriRS_FontVoice font;
+    int strike;
+    /** The song has begun again, and this one rings from the round before: its
+     *  channel is as it was then. */
+    bool of_last_round;
+    struct ToriRS_FontChannel last_round;
 };
 
 struct ToriRS_MidiChannel
@@ -142,7 +154,17 @@ struct ToriRS_MidiSynth
     struct ToriRS_SoundBank* bank; /* borrowed */
     struct ToriRS_MidiFile file;
     bool looping;
+    /** A song that does not loop begins again when it is over, this one time
+     *  (ToriRS_MidiSynth_OnceMore). */
+    bool once_more;
     bool playing;
+    /** The song is General MIDI, played on a SoundFont: a channel begins at
+     *  its full volume; at the end of the song its notes are let go rather than
+     *  cut; and one that begins again does it with its channels as at first,
+     *  not as it left them. */
+    bool general_midi;
+    /** Of the last note struck on a SoundFont's instrument. */
+    int strike;
 
     struct ToriRS_MidiChannel channels[TORIRS_MIDI_CHANNELS];
 
@@ -191,6 +213,14 @@ ToriRS_MidiSynth_Play(
     const uint8_t* midi,
     int midi_size,
     bool looping);
+
+/** The song that plays is played one more time when it is over, like one that
+ *  loops: what rings goes on ringing. */
+static inline void
+ToriRS_MidiSynth_OnceMore(struct ToriRS_MidiSynth* synth)
+{
+    synth->once_more = true;
+}
 
 /** Silence every note and forget the song. */
 void

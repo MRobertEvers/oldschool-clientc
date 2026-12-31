@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 struct RSCache_MusicPatch;
+struct ToriRS_FontPreset;
 
 /*
  * The soundfont the music synth plays: instrument patches and the samples they
@@ -36,6 +37,8 @@ struct RSCache_MusicPatch;
 
 #define TORIRS_SOUNDBANK_TABLE_EFFECTS 0
 #define TORIRS_SOUNDBANK_TABLE_MUSIC 1
+/** A SoundFont's (audio/torirs_sf2.h), by its number in that file. */
+#define TORIRS_SOUNDBANK_TABLE_FONT 2
 
 struct ToriRS_SoundBankSample
 {
@@ -51,6 +54,9 @@ struct ToriRS_SoundBankPatch
     int patch_id;
     int ref_count;
     struct RSCache_MusicPatch* patch; /* owned */
+    /** Or, where the instruments are a SoundFont's, one of those (`patch` is
+     *  NULL then, and `note_sample` not used: each region has its own). */
+    struct ToriRS_FontPreset* font; /* owned */
     /**
      * Resolved per note. Indices into `bank->samples`, or -1. Resolved once
      * when the patch's samples land rather than per note-on: a note-on is on
@@ -101,6 +107,13 @@ ToriRS_SoundBank_AddPatch(
     struct ToriRS_SoundBank* bank,
     int patch_id,
     struct RSCache_MusicPatch* patch);
+
+/** The same for an instrument of a SoundFont. */
+struct ToriRS_SoundBankPatch*
+ToriRS_SoundBank_AddFontPreset(
+    struct ToriRS_SoundBank* bank,
+    int patch_id,
+    struct ToriRS_FontPreset* font);
 
 struct ToriRS_SoundBankSample*
 ToriRS_SoundBank_FindSample(

@@ -12,7 +12,7 @@ One folder per revision, `revconfig/<rev>/`:
 
 | File | What it is | Named by |
 |---|---|---|
-| `client_revconfig_<rev>.ini` | **The entry.** The revision's bindings, `[features]`, `[camera]`, `[frame]`, `[memory]`, `[lowmem]`, and `[pack]`, the pack revconfig it expects | a manifest's `client_revconfig=`, once |
+| `client_revconfig_<rev>.ini` | **The entry.** The revision's bindings, `[features]`, `[camera]`, `[frame]`, `[memory]`, `[music]`, `[lowmem]`, and `[pack]`, the pack revconfig it expects | a manifest's `client_revconfig=`, once |
 | `client_revconfig_<rev>_ui.ini` | The layout half: panels, the title screen | a manifest's `client_revconfig_ui=`, when the world wants it (rs289lc boots rs245_2lc's) |
 | `client_revconfig_<rev>_roles.gen.ini` | Generated `[iface:]`/`[role:]` (tools/revconfig_roles_from_pack.py) | nobody: chained by name from the entry |
 
@@ -207,6 +207,28 @@ the box for nothing but an area change. A step under 10 frames a second is longe
 the cycles a frame can make up (`APP_MAX_CATCHUP_TICKS`): the world slows down in it.
 
 `TORIRS_WORK_SLICE_FPS`, for a test, is over every `work_slice_fps`.
+
+## [music]: songs without instruments (2004)
+
+The songs of a 2004 cache are General MIDI files, and it has no instruments: the
+player's own system had them. A profile with this section plays them on a SoundFont
+and by the rules of the 2004 clients (`struct RevConfigMusicItem`,
+`src/game/rs_old_music.h`); one without it plays the cache's own music (Old School).
+
+| key | what | 225 | 245.2, 254 | 289 |
+| --- | --- | --- | --- | --- |
+| `soundfont` | the file, as a path at the game server's web port. LostCity's server has one for its web client. Fetched once, when a song first needs it, and kept in parts beside the cache (`<cache dir>.derived`) | the same | the same | `/client/SCC1_Florestan.sf2` |
+| `soundfont_file` | one of this machine instead, when it is there; read whole for each song | | | |
+| `title_song` | the title's: an id, or a name where the server names its songs | `scape_main` | `0` | `0` |
+| `song_waits_for_jingle` | a song that the server names while a jingle plays: `0` ends it, `1` waits until its time is over (Client MIDI_SONG, `nextMusicDelay == 0`; from 254 on, which its manifest says) | `0` | `0`; `1` | `1` |
+| `songs_repeat` | a song that is over begins again. It follows the music tab's LOOP button: `1` for a build that has none, `0` for one that has (274 and later), where the server sends the song again when the player wants it | `1` | `1` | `0` |
+
+With a SoundFont the last two are required (`RevConfigProfile_RequireMusic`). No
+SoundFont to be had: one line in the log, and no music. Neither the file nor any song
+belongs in this repository.
+
+A world of this kind starts with its sound on: it has no master volume to raise, only
+the two settings that its server keeps (varp clientcodes 3 and 4).
 
 ## [lowmem]: what the low-memory mode does, per revision
 

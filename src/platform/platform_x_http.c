@@ -26,6 +26,11 @@
 
 #define HTTP_CONNECT_TIMEOUT_SEC 5
 #define HTTP_READ_TIMEOUT_SEC 10
+/* Of one that nobody waits for: to connect, and without a byte. */
+#define HTTP_FETCH_CONNECT_SEC 10
+#define HTTP_FETCH_SILENCE_SEC 30
+/* No file that is asked for is as large. */
+#define HTTP_FETCH_BYTES_MAX (64 << 20)
 
 /**
  * Sleep until the socket can be read (or written), or the timeout runs out.
@@ -203,6 +208,81 @@ http_framed_length(const char* buf, int header_size, int* out_chunked)
 }
 
 /*
+ * The body of a whole response, or NULL: it is none, it is cut short, or its
+ * status is not 200 (`any_status`: whatever it is). NET-allocated.
+ */
+static char*
+http_body(
+    char* buffer,
+    int length,
+    int any_status,
+    int* out_size,
+    int* out_status)
+{
+    char* body;
+    char* result;
+    int body_size;
+    int header_scan = 0;
+    int header_size;
+    int content_length;
+    int chunked = 0;
+
+    if( length < 12 || memcmp(buffer, "HTTP/1.", 7) != 0 )
+        return NULL;
+
+    /* The server answered something, whatever it was. Recorded before the 200
+     * test so a caller can tell a refusal from silence. */
+    if( out_status )
+        *out_status = (buffer[9] - '0') * 100 + (buffer[10] - '0') * 10 + (buffer[11] - '0');
+    if( !any_status && memcmp(buffer + 9, "200", 3) != 0 )
+        return NULL;
+
+    header_size = http_header_size(buffer, length, &header_scan);
+    if( header_size < 0 )
+        return NULL;
+    content_length = http_framed_length(buffer, header_size, &chunked);
+    body = buffer + header_size;
+    body_size = length - header_size;
+
+    if( chunked )
+    {
+        /* Decode in place: a chunk's data always starts further into the buffer
+         * than the byte it moves to, so the write cursor can never overtake the
+         * read cursor. */
+        char* read_at = body;
+        char* end = body + body_size;
+        int decoded = 0;
+        while( read_at < end )
+        {
+            long chunk_size = strtol(read_at, NULL, 16);
+            char* newline = memchr(read_at, '\n', (size_t)(end - read_at));
+            if( !newline )
+                return NULL;
+            read_at = newline + 1;
+            if( chunk_size <= 0 )
+                break;
+            if( chunk_size > end - read_at )
+                return NULL;
+            memmove(body + decoded, read_at, (size_t)chunk_size);
+            decoded += (int)chunk_size;
+            read_at += chunk_size + 2; /* trailing CRLF */
+        }
+        body_size = decoded;
+    }
+    else if( content_length >= 0 )
+    {
+        if( content_length > body_size )
+            return NULL;
+        body_size = content_length;
+    }
+
+    result = ToriMem_Alloc(ToriMem_Net(), (size_t)(body_size ? body_size : 1));
+    memcpy(result, body, (size_t)body_size);
+    *out_size = body_size;
+    return result;
+}
+
+/*
  * One request and its response's body. `head` is the whole request line and
  * headers; `payload` follows it. Only a 200's body is returned unless
  * `any_status`, for a caller (a POST) whose refusals carry a body worth reading.
@@ -224,10 +304,8 @@ http_exchange(
     char* buffer = NULL;
     int capacity = 0;
     int length = 0;
-    char* body = NULL;
     int header_size = -1;
     int header_scan = 0;
-    int body_size = 0;
     int content_length = -1;
     int chunked = 0;
     char* result = NULL;
@@ -301,67 +379,7 @@ http_exchange(
             break;
     }
 
-    if( length < 12 || memcmp(buffer, "HTTP/1.", 7) != 0 )
-        goto done;
-
-    /* The server answered something, whatever it was. Recorded before the 200
-     * test so a caller can tell a refusal from silence. */
-    if( out_status )
-        *out_status = (buffer[9] - '0') * 100 + (buffer[10] - '0') * 10 + (buffer[11] - '0');
-    if( !any_status && memcmp(buffer + 9, "200", 3) != 0 )
-        goto done;
-
-    /* Both may already be known -- the loop needs them to decide when to stop.
-     * A response that arrived in one recv, or one that never framed itself, is
-     * measured here instead. */
-    if( header_size < 0 )
-    {
-        header_scan = 0;
-        header_size = http_header_size(buffer, length, &header_scan);
-        if( header_size > 0 )
-            content_length = http_framed_length(buffer, header_size, &chunked);
-    }
-    if( header_size < 0 )
-        goto done;
-
-    body = buffer + header_size;
-    body_size = length - header_size;
-
-    if( chunked )
-    {
-        /* Decode in place: a chunk's data always starts further into the buffer
-         * than the byte it moves to, so the write cursor can never overtake the
-         * read cursor. */
-        char* read_at = body;
-        char* end = body + body_size;
-        int decoded = 0;
-        while( read_at < end )
-        {
-            long chunk_size = strtol(read_at, NULL, 16);
-            char* newline = memchr(read_at, '\n', (size_t)(end - read_at));
-            if( !newline )
-                goto done;
-            read_at = newline + 1;
-            if( chunk_size <= 0 )
-                break;
-            if( read_at + chunk_size > end )
-                goto done;
-            memmove(body + decoded, read_at, (size_t)chunk_size);
-            decoded += (int)chunk_size;
-            read_at += chunk_size + 2; /* trailing CRLF */
-        }
-        body_size = decoded;
-    }
-    else if( content_length >= 0 )
-    {
-        if( content_length > body_size )
-            goto done;
-        body_size = content_length;
-    }
-
-    result = ToriMem_Alloc(ToriMem_Net(), (size_t)(body_size ? body_size : 1));
-    memcpy(result, body, (size_t)body_size);
-    *out_size = body_size;
+    result = http_body(buffer, length, any_status, out_size, out_status);
 
 done:
     ToriMem_Free(ToriMem_Net(), buffer);
@@ -371,6 +389,25 @@ done:
         sockstream_free(stream);
     }
     return result;
+}
+
+/* Its length; no less than `capacity` when it does not fit. */
+static int
+http_get_request(
+    char* request,
+    size_t capacity,
+    const char* host,
+    int port,
+    const char* route)
+{
+    return snprintf(
+        request,
+        capacity,
+        "GET %s HTTP/1.0\r\nHost: %s:%d\r\nUser-Agent: torirs\r\nAccept: */*\r\n"
+        "Connection: close\r\n\r\n",
+        route,
+        host,
+        port);
 }
 
 char*
@@ -386,14 +423,7 @@ PlatformX_HttpGetTimed(
     char request[512];
 
     assert(route);
-    snprintf(
-        request,
-        sizeof(request),
-        "GET %s HTTP/1.0\r\nHost: %s:%d\r\nUser-Agent: torirs\r\nAccept: */*\r\n"
-        "Connection: close\r\n\r\n",
-        route,
-        host,
-        port);
+    http_get_request(request, sizeof(request), host, port, route);
     return http_exchange(host, port, request, NULL, 0, /* any_status */ 0, out_size,
                          out_status, connect_sec, read_sec);
 }
@@ -489,4 +519,180 @@ PlatformX_HttpGet(
     int* out_size)
 {
     return PlatformX_HttpGetStatus(host, port, route, out_size, NULL);
+}
+
+/* ---- one that never waits -------------------------------------------------- */
+
+struct PlatformXHttpGet
+{
+    struct SockStream* stream; /* NULL: it is over */
+    char request[512];
+    int request_size;
+    int sent;
+    int connected;
+    char* answer;
+    int size;
+    int capacity;
+    int header_size; /* -1: not all of it is here */
+    int header_scan;
+    int content_length;
+    int chunked;
+    /* It is given up then. */
+    time_t deadline;
+    char* body;
+    int body_size;
+};
+
+struct PlatformXHttpGet*
+PlatformX_HttpGetNew(
+    const char* host,
+    int port,
+    const char* route)
+{
+    struct PlatformXHttpGet* const get = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*get));
+
+    assert(get);
+    assert(host);
+    assert(route);
+    get->request_size = http_get_request(get->request, sizeof(get->request), host, port, route);
+    get->header_size = -1;
+    get->content_length = -1;
+    get->deadline = time(NULL) + HTTP_FETCH_CONNECT_SEC;
+    get->stream = sockstream_new();
+    if( get->stream && get->request_size < (int)sizeof(get->request) )
+        sockstream_connect(get->stream, host, port, HTTP_FETCH_CONNECT_SEC);
+    return get;
+}
+
+void
+PlatformX_HttpGetFree(struct PlatformXHttpGet* get)
+{
+    if( !get )
+        return;
+    if( get->stream )
+    {
+        sockstream_close(get->stream);
+        sockstream_free(get->stream);
+    }
+    ToriMem_Free(ToriMem_Net(), get->answer);
+    ToriMem_Free(ToriMem_Net(), get->body);
+    ToriMem_Free(ToriMem_Net(), get);
+}
+
+/* 1: more is to come. 0: the answer is whole, or the connection is over. */
+static int
+http_get_read(struct PlatformXHttpGet* get)
+{
+    for( ;; )
+    {
+        int got;
+
+        if( get->size == get->capacity )
+        {
+            get->capacity = get->capacity ? get->capacity * 2 : 1 << 16;
+            get->answer = ToriMem_Realloc(ToriMem_Net(), get->answer, (size_t)get->capacity);
+            assert(get->answer);
+        }
+        got = sockstream_recv(get->stream, get->answer + get->size, get->capacity - get->size);
+        if( got == SOCKSTREAM_ERROR_NODATA || got == SOCKSTREAM_ERROR_WOULDBLOCK )
+            return 1;
+        if( got <= 0 )
+            return 0;
+        get->size += got;
+        get->deadline = time(NULL) + HTTP_FETCH_SILENCE_SEC;
+        if( get->header_size < 0 )
+        {
+            get->header_size = http_header_size(get->answer, get->size, &get->header_scan);
+            if( get->header_size > 0 )
+                get->content_length =
+                    http_framed_length(get->answer, get->header_size, &get->chunked);
+            /* All of it at once, so that a large one is not here twice while it grows. */
+            if( get->content_length > get->capacity - get->header_size &&
+                get->content_length <= HTTP_FETCH_BYTES_MAX )
+            {
+                get->capacity = get->header_size + get->content_length;
+                get->answer = ToriMem_Realloc(ToriMem_Net(), get->answer, (size_t)get->capacity);
+                assert(get->answer);
+            }
+        }
+        if( get->size > HTTP_FETCH_BYTES_MAX )
+            return 0;
+        /* A server that keeps the connection open says how much there is. */
+        if( get->header_size > 0 && !get->chunked && get->content_length >= 0 &&
+            get->size - get->header_size >= get->content_length )
+            return 0;
+    }
+}
+
+/* 1: it goes on. */
+static int
+http_get_goes_on(struct PlatformXHttpGet* get)
+{
+    if( time(NULL) >= get->deadline )
+        return 0;
+    if( !get->connected )
+    {
+        int const state = sockstream_poll_connect(get->stream);
+
+        if( state == SOCKSTREAM_CONNECT_INFLIGHT )
+            return 1;
+        if( state != SOCKSTREAM_CONNECT_SUCCESS )
+            return 0;
+        get->connected = 1;
+        get->deadline = time(NULL) + HTTP_FETCH_SILENCE_SEC;
+    }
+    while( get->sent < get->request_size )
+    {
+        int const sent =
+            sockstream_send(get->stream, get->request + get->sent, get->request_size - get->sent);
+
+        if( sent == SOCKSTREAM_ERROR_NODATA || sent == SOCKSTREAM_ERROR_WOULDBLOCK )
+            return 1;
+        if( sent <= 0 )
+            return 0;
+        get->sent += sent;
+    }
+    return http_get_read(get);
+}
+
+int
+PlatformX_HttpGetStep(struct PlatformXHttpGet* get)
+{
+    assert(get);
+    if( !get->stream )
+        return 1;
+    if( get->request_size < (int)sizeof(get->request) && http_get_goes_on(get) )
+        return 0;
+    sockstream_close(get->stream);
+    sockstream_free(get->stream);
+    get->stream = NULL;
+    if( get->size > 12 && memcmp(get->answer + 9, "200", 3) == 0 && !get->chunked &&
+        get->content_length >= 0 && get->size - get->header_size >= get->content_length )
+    {
+        /* Where it lies: a large one is not copied. */
+        memmove(get->answer, get->answer + get->header_size, (size_t)get->content_length);
+        get->body = get->answer;
+        get->body_size = get->content_length;
+        get->answer = NULL;
+        return 1;
+    }
+    if( get->size > 0 )
+        get->body = http_body(get->answer, get->size, /* any_status */ 0, &get->body_size, NULL);
+    ToriMem_Free(ToriMem_Net(), get->answer);
+    get->answer = NULL;
+    return 1;
+}
+
+char*
+PlatformX_HttpGetTakeBody(
+    struct PlatformXHttpGet* get,
+    int* out_size)
+{
+    char* const body = get->body;
+
+    assert(!get->stream);
+    assert(out_size);
+    *out_size = body ? get->body_size : 0;
+    get->body = NULL;
+    return body;
 }

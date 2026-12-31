@@ -50,6 +50,9 @@ struct RevConfigProfile
      *  memory.lowmem is 1: RevConfigProfile_RequireLowmem says so.
      *  @see struct RevConfigLowmemItem */
     struct RevConfigLowmemItem lowmem;
+    /** `[music]`: for songs that are General MIDI (@see struct
+     *  RevConfigMusicItem). No `soundfont` and no `soundfont_file`: none are. */
+    struct RevConfigMusicItem music;
 
     /** `[pack] revconfig = <name>` of the client revconfig entry
      *  (`client_revconfig_<rev>.ini`): the file name of the pack revconfig whose
@@ -126,6 +129,10 @@ RevConfigProfile_RequireMemory(
     struct RevConfigProfile const* profile,
     char const* ui_ini,
     char const* cache_ini);
+
+/** Refuse to go on when `[music]` names a SoundFont and not both of its rules. */
+void
+RevConfigProfile_RequireMusic(struct RevConfigProfile const* profile);
 
 /**
  * Refuse to go on when a `[frame]` work_slice key was given what it does not take: the

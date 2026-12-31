@@ -1292,6 +1292,66 @@ tick_ambient_bed(
 /* --- music ---------------------------------------------------------------- */
 
 void
+RS_Audio_SetOldMusic(
+    struct RS_Audio* audio,
+    struct OldMusicRules const* rules)
+{
+    assert(audio);
+    assert(rules);
+    audio->old_music = true;
+    OldMusic_Init(&audio->old, rules);
+    ToriRS_Music_SetGeneralMidi(&audio->music);
+    /* Not muted as another client starts (RS_AUDIO_DEFAULT_VOLUME): there is no
+     * control here that would raise it. A 2004 player has two, for effects and for
+     * music, which the server keeps; the title's song comes before it says them. */
+    audio->master_volume = TORIRS_AUDIO_VOLUME_MAX;
+    RS_Audio_SetBusVolume(audio, TORIRS_AUDIO_BUS_MUSIC, TORIRS_AUDIO_VOLUME_MAX, NULL);
+}
+
+static void
+do_order(
+    struct RS_Audio* audio,
+    struct OldMusicOrder order)
+{
+    if( order.what == OLD_MUSIC_STOP )
+        ToriRS_Music_Stop(&audio->music, 0);
+    else if( order.what != OLD_MUSIC_NOTHING )
+        ToriRS_Music_RequestOld(
+            &audio->music,
+            order.id,
+            order.what == OLD_MUSIC_SONG ? TORIRS_MUSIC_SOURCE_TRACK : TORIRS_MUSIC_SOURCE_JINGLE,
+            order.repeats,
+            order.fade_db,
+            order.fade_ms);
+}
+
+void
+RS_Audio_TitleSong(
+    struct RS_Audio* audio,
+    int song_id)
+{
+    assert(audio);
+    assert(audio->old_music);
+    if( !audio->lowmem_no_music )
+        do_order(audio, OldMusic_Title(&audio->old, song_id));
+}
+
+void
+RS_Audio_SetMusicLevel(
+    struct RS_Audio* audio,
+    int level,
+    struct ToriRS_AudioQueue* out)
+{
+    assert(audio);
+    if( !audio->old_music || audio->lowmem_no_music )
+        return;
+    do_order(audio, OldMusic_SetLevel(&audio->old, level));
+    RS_Audio_SetBusVolume(
+        audio, TORIRS_AUDIO_BUS_MUSIC, OldMusic_Volume(&audio->old, TORIRS_AUDIO_VOLUME_MAX), out);
+    AUDIO_TRACE("rs_audio: music level=%d -> %d\n", level, audio->music_volume);
+}
+
+void
 RS_Audio_Song(
     struct RS_Audio* audio,
     int song_id,
@@ -1303,6 +1363,11 @@ RS_Audio_Song(
     /* Low memory: no music (RS_Audio::lowmem_no_music). */
     if( audio->lowmem_no_music )
         return;
+    if( audio->old_music )
+    {
+        do_order(audio, OldMusic_Song(&audio->old, song_id));
+        return;
+    }
     ToriRS_Music_Request(
         &audio->music, song_id, TORIRS_MUSIC_SOURCE_TRACK, loop, fade_out_ms, fade_in_ms);
 }
@@ -1353,10 +1418,16 @@ RS_Audio_Jingle(
     assert(audio);
     /* `length_ms` is the server's hint at how long the jingle runs. It is not
      * needed to play one -- the sequencer knows when the track ends -- so it is
-     * only traced. Trusting it would cut a jingle short on a slow load. */
+     * only traced. Trusting it would cut a jingle short on a slow load. Not so
+     * in 2004: there it is what brings the song back. */
     AUDIO_TRACE("rs_audio: jingle %d (server says %dms)\n", jingle_id, length_ms);
     if( audio->lowmem_no_music )
         return;
+    if( audio->old_music )
+    {
+        do_order(audio, OldMusic_Jingle(&audio->old, jingle_id, length_ms));
+        return;
+    }
     ToriRS_Music_Request(&audio->music, jingle_id, TORIRS_MUSIC_SOURCE_JINGLE, false, 0, 0);
 }
 
@@ -1422,6 +1493,8 @@ RS_Audio_Tick(
             camera_tile_z,
             camera_level,
             out);
+    if( audio->old_music )
+        do_order(audio, OldMusic_Cycle(&audio->old));
     ToriRS_Music_Tick(&audio->music, feedback, out);
 }
 
@@ -1541,6 +1614,8 @@ RS_Audio_StopAll(
     for( int i = 0; i < RS_AUDIO_MAX_AREA_VOICES; i++ )
         memset(&audio->area[i], 0, sizeof(audio->area[i]));
     audio->area_generation = -1;
+    if( audio->old_music )
+        (void)OldMusic_Logout(&audio->old);
     ToriRS_Music_Stop(&audio->music, 0);
     assert(out);
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_STOP_ALL);

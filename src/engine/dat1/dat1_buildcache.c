@@ -1,6 +1,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "engine/dat1/dat1_buildcache.h"
+#include "engine/dat1/dat1_music.h"
 
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/task_model_load.h"
@@ -287,6 +288,8 @@ dat1_buildcache_free(struct Dat1BuildCache* dat1_buildcache)
     }
     IfStore_Free(dat1_buildcache->interfaces_store);
     dat1_buildcache->interfaces_store = NULL;
+    Dat1_MusicFree(dat1_buildcache->music);
+    dat1_buildcache->music = NULL;
 
     dat1_buildcache_models_cleanup(dat1_buildcache);
     dat1_buildcache_objs_cleanup(dat1_buildcache);

@@ -322,6 +322,24 @@ ToriRS_IO_QueueFileRead(
     io_door_put(door, ask);
 }
 
+/** A file of the game server's web port (TORIRS_IOK_WORLD_FILE). */
+static inline void
+ToriRS_IO_QueueWorldFile(
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
+    const char* path)
+{
+    struct ToriRS_IOItem* item;
+
+    assert(door);
+    assert(path != NULL);
+    assert(path[0] == '/');
+    item = io_ask_to_fill(ask);
+    item->kind = TORIRS_IOK_WORLD_FILE;
+    snprintf(item->u.file.path, sizeof(item->u.file.path), "%s", path);
+    io_door_put(door, ask);
+}
+
 /**
  * Write `data` to `path`.
  *

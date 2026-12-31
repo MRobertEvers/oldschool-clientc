@@ -1271,6 +1271,8 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat1/task_dat1_component_pack_load.c engine/dat1/task_dat1_clientscript_load.c \
 	engine/dat1/task_dat1_obj_load.c engine/dat1/task_dat1_npc_load.c \
 	engine/dat1/task_dat1_spotanim_load.c engine/dat1/task_dat1_sound_load.c \
+	engine/dat1/dat1_music.c engine/dat1/dat1_soundfont.c engine/dat1/web_file.c \
+	engine/dat1/task_dat1_music_load.c game/rs_old_music.c \
 	engine/dat1/task_dat1_idk_load.c \
 	engine/dat1/task_dat1_component_load.c \
 	engine/dat1/task_dat1_sprite_load.c engine/dat1/task_dat1_font_load.c \
@@ -1336,6 +1338,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_title_accounts.c game/rs_title_music.c \
 	audio/torirs_pcm.c audio/torirs_mixer.c audio/torirs_midi_file.c \
 	audio/torirs_soundbank.c audio/torirs_midi_synth.c audio/torirs_music.c \
+	audio/torirs_font_voice.c audio/torirs_sf2.c audio/torirs_midi_song.c \
 	engine/dat2/task_dat2_music_load.c \
 	engine/uitree_anim.c engine/entity_model_build.c engine/uitree_role_load.c \
 	ui/uitree.c ui/uitree_hook.c ui/uitree_component_options.c engine/torirs_component_hook.c ui/uitree_layout.c ui/uitree_build.c ui/uitree_host.c ui/uitree_frame.c ui/uitree_role.c \
@@ -4923,7 +4926,8 @@ test-sound: $(OBJ_DIR) $(AUDIO_TEST_OBJS)
 # loops, fades, buses, streams) and a real song rendered out of a real cache.
 # Links only the audio units and rscache -- nothing here needs the client.
 AUDIO_ENGINE_SRCS = audio/torirs_pcm.c audio/torirs_mixer.c audio/torirs_midi_file.c \
-	audio/torirs_soundbank.c audio/torirs_midi_synth.c audio/torirs_music.c
+	audio/torirs_soundbank.c audio/torirs_midi_synth.c audio/torirs_music.c \
+	audio/torirs_font_voice.c audio/torirs_sf2.c audio/torirs_midi_song.c
 test-audio: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(OBJ_DIR)/bmp.o \
 		$(OBJ_DIR)/ini.o
@@ -4933,6 +4937,17 @@ test-audio: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(OBJ_DIR)/bmp.o $(OBJ_DIR)/ini.o \
 		$(LDFLAGS)
 	./$(OBJ_DIR)/audio_test ..
+
+# General MIDI on a SoundFont (audio/test/font_music_test.c): the reader, the notes, the
+# bank and the player's fade, on a font and songs the test makes itself.
+.PHONY: test-font-music
+test-font-music: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/font_music_test $(TORIMEM_SRCS) \
+		audio/test/font_music_test.c $(AUDIO_ENGINE_SRCS) \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/font_music_test
 
 # Native audio renders to the browser's bytes (audio/test/audio_bytes_test.c):
 # sound effects and music patch samples, against hashes the wasm build made.
@@ -8482,6 +8497,23 @@ test-dat1-sound-load: $(OBJ_DIR) $(OBJS)
 		engine/dat1/test/dat1_sound_load_split_test.c \
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/dat1_sound_load_split_test ..
+
+# A song of 2004 (engine/dat1/task_dat1_music_load.c): from the cache, by its name from the
+# server's web port, or in the jingle's packet; its SoundFont, fetched once. The server is a
+# thread of the test. POSIX sockets + pthreads.
+.PHONY: test-dat1-music-load
+test-dat1-music-load: $(OBJ_DIR) $(OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/dat1_music_load_test \
+		engine/dat1/test/dat1_music_load_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/dat1_music_load_test ..
+
+# When a song of the 2004 clients begins and ends (game/rs_old_music.c).
+.PHONY: test-old-music
+test-old-music: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_old_music_test \
+		game/test/rs_old_music_test.c game/rs_old_music.c -lm
+	./$(OBJ_DIR)/rs_old_music_test
 
 # The music install (app/app_tick.c, Task_MusicInstallContinuation): a
 # continuation that awaits the song; a newer song cancels the older task and loads after the

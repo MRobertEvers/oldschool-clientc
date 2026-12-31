@@ -72,6 +72,14 @@ PlatformX_IO_InitIoServer(
     const char* host,
     int port);
 
+/** The game server's web port, for TORIRS_IOK_WORLD_FILE. Without it such a
+ *  read is answered with "not there". */
+void
+PlatformX_IO_InitWorldServer(
+    struct PlatformX_IO* px,
+    const char* host,
+    int web_port);
+
 /**
  * Name the cache this client reads from: the identity a boot manifest states,
  * plus the directory it lives in.

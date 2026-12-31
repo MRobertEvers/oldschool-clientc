@@ -235,6 +235,7 @@ App_Init(
     /* ...and with lowmem=1, every rule of its [lowmem] row. */
     RevConfigProfile_RequireLowmem(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    RevConfigProfile_RequireMusic(&app->revconfig_profile);
     app_lowmem_resolve(&app->revconfig_profile, &app->lowmem);
     /* `plugins=none` (or TORIRS_PLUGINS=none), decided before anything of the
      * plugin layer is made: then the plugin window, its executor bridge and the
@@ -431,6 +432,13 @@ App_Init(
     /* After the script path, because it is the fallback FOR it: a stored file
      * is looked for under script_dir first and asked of this server second. */
     Platform_IO_InitIoServer(app->load_queue.px, cfg->io_host, cfg->io_port);
+    /* What a server of 2004 has beside its cache is on its web port. */
+    if( cfg->cache_kind == APP_CACHE_DAT1 )
+        Platform_IO_InitWorldServer(
+            app->load_queue.px,
+            cfg->net.connect_target && cfg->net.connect_target[0] ? cfg->net.connect_target
+                                                                  : "localhost",
+            cfg->web_port > 0 ? cfg->web_port : 80);
 
     /* Phase 2: asset pipeline (provider is a view over the build cache). */
     if( cfg->cache_kind == APP_CACHE_DAT1 )
@@ -692,6 +700,7 @@ App_Init(
     RS_Audio_Init(&app->audio);
     /* The low-memory mode's sound: none at all (2004), or mono (Old School). */
     RS_Audio_SetLowMem(&app->audio, &app->lowmem);
+    app_old_music_init(app);
     ToriRS_AudioQueue_Reset(&app->sound.out);
     UIInvDrag_Reset(&app->inv_drag);
     RS_SessionInfo_Reset(&app->session_info);
@@ -763,14 +772,18 @@ App_Init(
      * Setting the master pushes all three buses, each scaled by it, so this is
      * the whole boot state in one call. A saved volume lands a tick later, when
      * the boot task's preferences restore reaches the tick's snapshot.
+     *
+     * Not for a 2004 world (RS_Audio_SetOldMusic).
      */
-    RS_Audio_SetMasterVolume(
-        &app->audio,
-        (RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME) *
-             TORIRS_AUDIO_VOLUME_MAX +
-         50) /
-            100,
-        &app->sound.out);
+    if( !app->audio.old_music )
+        RS_Audio_SetMasterVolume(
+            &app->audio,
+            (RS_CS2Host_GetOption(
+                 &app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME) *
+                 TORIRS_AUDIO_VOLUME_MAX +
+             50) /
+                100,
+            &app->sound.out);
     /* Publish the boot canvas through the one setter so the host's viewport
      * copy starts out agreeing with the layout root. main.c may already have
      * moved the root (TORIRS_ROOT_SIZE, which must be applied before App_Init

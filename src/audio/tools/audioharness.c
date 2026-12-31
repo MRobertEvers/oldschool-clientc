@@ -19,6 +19,7 @@
  *   audioharness effect <cache> <rev> <id> [-o out.wav]
  *   audioharness sweep  <cache> <rev> [-n count] [-s seconds]
  *   audioharness stream <cache> <rev> <id> [-b frames]
+ *   audioharness gm     <font.sf2> <song.mid> [-o out.wav] [-s seconds]
  *   audioharness wav    <file.wav>
  *   audioharness diff   <a.wav> <b.wav>
  *
@@ -38,14 +39,17 @@
 #include <assert.h>
 #include "audio/tools/audio_songload.h"
 #include "audio/torirs_audio.h"
+#include "audio/torirs_midi_song.h"
 #include "audio/torirs_midi_synth.h"
 #include "audio/torirs_mixer.h"
+#include "audio/torirs_sf2.h"
 
 #include <rscache.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define HARNESS_RATE TORIRS_AUDIO_SAMPLE_RATE
 
@@ -77,6 +81,7 @@ usage(void)
         "  sweepjingles <cache> <rev>  the same across index 11\n"
         "  stream <cache> <rev> <id>   direct render vs the client's stream path\n"
         "  midi   <cache> <rev> <id>   dump a song's decoded MIDI as events\n"
+        "  gm     <font.sf2> <mid>     render a General MIDI file on a SoundFont, once\n"
         "  wav    <file.wav>           analyse a capture (TORIRS_AUDIO_WAV)\n"
         "  diff   <a.wav> <b.wav>      align two captures and report the residual\n"
         "\n"
@@ -896,6 +901,120 @@ cmd_diff(
     return worst == 0 ? 0 : 1;
 }
 
+static uint8_t*
+read_file(
+    const char* path,
+    int* out_size)
+{
+    FILE* file = fopen(path, "rb");
+    uint8_t* bytes;
+    long size;
+
+    if( !file )
+        return NULL;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    bytes = malloc((size_t)size + 1);
+    assert(bytes);
+    *out_size = (int)fread(bytes, 1, (size_t)size, file);
+    fclose(file);
+    return bytes;
+}
+
+/* A song of a 2004 cache as the client plays it: once, to its end and what rings after it. */
+static int
+cmd_gm(
+    const char* font_path,
+    const char* midi_path,
+    const struct options* opt)
+{
+    struct ToriRS_Sf2 font;
+    struct ToriRS_SoundBank bank;
+    struct ToriRS_MidiSynth synth;
+    struct RSCache_MusicSong* song;
+    int font_size = 0;
+    int midi_size = 0;
+    uint8_t* const font_bytes = read_file(font_path, &font_size);
+    uint8_t* const midi = read_file(midi_path, &midi_size);
+    int const most = (int)(opt->seconds * HARNESS_RATE);
+    int frames = 0;
+    int peak_notes = 0;
+    int regions = 0;
+    int16_t* pcm;
+    clock_t start;
+
+    if( !font_bytes || !midi || !ToriRS_Sf2_Open(&font, font_bytes, font_size) )
+    {
+        fprintf(stderr, "cannot read %s or %s\n", font_path, midi_path);
+        return 1;
+    }
+    song = ToriRS_MidiSong_New(midi, midi_size);
+    if( !song )
+    {
+        fprintf(stderr, "%s is no MIDI file\n", midi_path);
+        return 1;
+    }
+    ToriRS_SoundBank_Init(&bank);
+    start = clock();
+    for( int i = 0; i < song->patch_count; i++ )
+    {
+        int const preset = ToriRS_MidiSong_PresetOf(&font, song->patches[i].patch_id);
+
+        if( preset < 0 )
+            continue;
+        ToriRS_Sf2_AddPreset(
+            &font, preset, song->patches[i].notes, &bank, song->patches[i].patch_id);
+        ToriRS_Sf2_AddSamples(&font, &bank, song->patches[i].patch_id);
+        ToriRS_SoundBank_ResolvePatch(
+            &bank, ToriRS_SoundBank_FindPatch(&bank, song->patches[i].patch_id));
+        ToriRS_SoundBank_RetainPatch(&bank, song->patches[i].patch_id);
+        regions += ToriRS_SoundBank_FindPatch(&bank, song->patches[i].patch_id)->font->region_count;
+    }
+    printf(
+        "%s: %d instruments, %d regions, %d samples, %ld KB of PCM, read in %.2f ms\n",
+        midi_path,
+        song->patch_count,
+        regions,
+        bank.sample_count,
+        bank.sample_bytes / 1024,
+        (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC);
+    pcm = calloc((size_t)most * 2, sizeof(int16_t));
+    assert(pcm);
+    ToriRS_MidiSynth_Init(&synth, &bank, HARNESS_RATE);
+    synth.general_midi = true;
+    start = clock();
+    if( !ToriRS_MidiSynth_Play(&synth, song->midi, song->midi_size, false) )
+        return 1;
+    while( frames < most && !ToriRS_MidiSynth_Finished(&synth) )
+    {
+        int const n = most - frames < 441 ? most - frames : 441;
+
+        ToriRS_MidiSynth_Render(&synth, pcm + (size_t)frames * 2, n);
+        frames += n;
+        if( ToriRS_MidiSynth_LiveNoteCount(&synth) > peak_notes )
+            peak_notes = ToriRS_MidiSynth_LiveNoteCount(&synth);
+    }
+    printf(
+        "  %.2f s in %.1f ms; %d notes, %d dropped, %d at once, peak %.3f of full scale\n",
+        frames / (double)HARNESS_RATE,
+        (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC,
+        synth.stats.notes_started,
+        synth.stats.notes_dropped_no_patch + synth.stats.notes_dropped_no_sample +
+            synth.stats.notes_stolen,
+        peak_notes,
+        synth.stats.unclamped_peak / 32768.0);
+    if( opt->out_path )
+        AudioWriteWav(opt->out_path, pcm, frames, 2, HARNESS_RATE);
+    ToriRS_MidiSynth_Free(&synth);
+    ToriRS_SoundBank_Free(&bank);
+    RSCache_MusicSongFree(song);
+    free(pcm);
+    free(midi);
+    free(font_bytes);
+    return 0;
+}
+
 int
 main(
     int argc,
@@ -954,6 +1073,8 @@ main(
             &opt);
     if( strcmp(positional[0], "midi") == 0 && positional_count >= 4 )
         return cmd_midi(positional[1], positional[2], atoi(positional[3]), AUDIO_SONG_TRACK);
+    if( strcmp(positional[0], "gm") == 0 && positional_count >= 3 )
+        return cmd_gm(positional[1], positional[2], &opt);
     if( strcmp(positional[0], "wav") == 0 && positional_count >= 2 )
         return cmd_wav(positional[1]);
     if( strcmp(positional[0], "diff") == 0 && positional_count >= 3 )

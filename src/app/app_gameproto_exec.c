@@ -24,6 +24,7 @@
 
 #include "telemetry/telemetry.h"
 #include "app/app_internal.h"
+#include "engine/dat1/dat1_music.h"
 #include "engine/world_builder/world_builder.h"
 #include "app/app_gameproto_exec.h"
 #include "task/workers/task_workers.h"
@@ -3664,18 +3665,18 @@ exec_midi_song(
     struct AppGameProtoCtx const* ctx,
     struct PktMidiSong const* p)
 {
+    /* 225 names it; 65535 is no song at all (Client MIDI_SONG). */
+    int const id = p->name ? Dat1_MusicNamedSong(ctx->app->provider, p->name, p->crc, p->length)
+                   : p->id == 65535 ? -1
+                                    : p->id;
+
     /*
      * The V2 form the modern revisions send carries a fade envelope; the
      * older one does not and decodes to zeroes, which reads correctly as
      * "switch immediately". A track always loops -- it is background music,
      * and the server only ever replaces it.
      */
-    App_PlaySong(
-        ctx->app,
-        p->id,
-        true,
-        p->fade_out_ms,
-        p->fade_in_ms);
+    App_PlaySong(ctx->app, id, true, p->fade_out_ms, p->fade_in_ms);
 }
 
 static void
@@ -3683,7 +3684,11 @@ exec_midi_jingle(
     struct AppGameProtoCtx const* ctx,
     struct PktMidiJingle const* p)
 {
-    App_PlayJingle(ctx->app, p->id, p->delay);
+    App_PlayJingle(
+        ctx->app,
+        p->data ? Dat1_MusicSentJingle(ctx->app->provider, p->data, p->data_size, p->unpacked)
+                : p->id,
+        p->delay);
 }
 
 static void

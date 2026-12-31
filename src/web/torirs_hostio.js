@@ -410,6 +410,12 @@
         storedFiles.add(path);
       },
 
+      /* A file of the game server's web port, or null (torirs_ondemand.js). */
+      async readWorldFile(path) {
+        const producer = onDemand();
+        return producer ? await producer.worldFile(path) : null;
+      },
+
       /*
        * A record DERIVED from this cache (asyncio.h TORIRS_IOK_DERIVED_*):
        * today the CS2 jit pack. Its own database (ToriRS_IDB derivedGet /

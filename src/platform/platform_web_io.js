@@ -518,7 +518,7 @@ mergeInto(LibraryManager.library, {
         }
         return { kind: kind, path: inst.join(inst.scriptDir, path) };
       }
-      if (kind === K.FILE_READ) {
+      if (kind === K.FILE_READ || kind === K.WORLD_FILE) {
         return { kind: kind, path: this.itemPath(item, a.filePathOff) };
       }
       if (kind === K.FILE_WRITE) {
@@ -1026,6 +1026,12 @@ mergeInto(LibraryManager.library, {
          * host.readClientFile. */
         return await inst.host.readClientFile(req.path);
       }
+      if (req.kind === K.WORLD_FILE) {
+        /* A file of the game server's web port (io/io_item.h), which a page may
+         * not read itself: by the way the dat1 cache comes. */
+        return typeof inst.host.readWorldFile === 'function'
+          ? await inst.host.readWorldFile(req.path) : null;
+      }
       if (req.kind === K.FILE_WRITE) {
         await inst.host.writeClientFile(req.path, req.bytes);
         return null;
@@ -1341,7 +1347,7 @@ mergeInto(LibraryManager.library, {
         NONE: 0, CACHE: 1, CONFIG_FILE: 2, SCRIPT: 3,
         REFERENCE_TABLE: 4, FILE_READ: 5, FILE_WRITE: 6,
         CACHE_PREFETCH: 7, DERIVED_READ: 8, DERIVED_WRITE: 9,
-        CACHE_GATHER: 10, MAP_KEY: 11, MAP_KEY_REFUSE: 12,
+        CACHE_GATHER: 10, MAP_KEY: 11, MAP_KEY_REFUSE: 12, WORLD_FILE: 13,
       },
       join: function (base, path) {
         return base && base.length ? `${base}/${path}` : path;
@@ -1429,6 +1435,7 @@ mergeInto(LibraryManager.library, {
   /* The page is served by the file server and reads every stored file relative
    * to its own boot URL, so there is no other server to be named. */
   PlatformWeb_IO_InitIoServer: function (px, host, port) {},
+  PlatformWeb_IO_InitWorldServer: function (px, host, port) {},
 
   PlatformWeb_IO_InitConfigPath__deps: ['$TORIRS_WEB_IO'],
   PlatformWeb_IO_InitConfigPath: function (px, path) {

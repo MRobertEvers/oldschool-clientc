@@ -1426,12 +1426,23 @@ struct PktMidiSong
      */
     int fade_out_ms;
     int fade_in_ms;
+    /* 225 names its song instead (`id` is -1 then), with the checksum and the
+     * length of its file on the server's web port. NET, freed with the packet;
+     * NULL: it has an id. */
+    char* name;
+    uint32_t crc;
+    int length;
 };
 
 struct PktMidiJingle
 {
     int id;    /* g2 */
     int delay; /* g2 */
+    /* 225 sends the jingle itself (`id` is -1 then): bzip2 without its head, of
+     * `unpacked` bytes. NET, freed with the packet; NULL: it has an id. */
+    uint8_t* data;
+    int data_size;
+    int unpacked;
 };
 
 /**
