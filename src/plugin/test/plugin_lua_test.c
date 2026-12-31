@@ -997,14 +997,14 @@ test_bundled_scripts(struct ToriRS_PluginHost* host)
 
 /* --------------------------------------------------- the real porcelain lane */
 /*
- * Every other product-behaviour case runs the plugin against a stand-in
- * reconciler written in its own test file. A stand-in can only pin what its
- * author believed, and two things about the port are not the author's to
- * believe: whether the runtime installs the pump at all, and what the layer
- * actually spends in the steady state. This case runs the SHIPPED
- * performance_display.lua against the real layer over the Porcelain testbed,
- * dispatches its frames through the registered callback table -- lua_cb_frame,
- * the pump itself -- and lets the Lua side read the handle's own counters.
+ * Every product-behaviour case runs its plugin against a stand-in written in its
+ * own test file. A stand-in can only pin what its author believed, and two
+ * things are not the author's to believe: whether the runtime installs the pump
+ * at all, and what the layer actually spends in the steady state. This case
+ * runs five described rows (porcelain_pump_counters.lua) against the real layer
+ * over the Porcelain testbed, dispatches its frames through the registered
+ * callback table -- lua_cb_frame, the pump itself -- and lets the Lua side read
+ * the handle's own counters.
  */
 static int g_counter_logs;
 static char g_counter_log[4][192];
@@ -1022,74 +1022,18 @@ counters_log(struct ToriRS_Api* api, char const* format, ...)
     g_counter_logs++;
 }
 
-struct CountersConfigRow
-{
-    char const* key;
-    int number;
-    char const* text;
-};
-static struct CountersConfigRow COUNTERS_CONFIG[] = {
-    {"show_renderer", 1, NULL},
-    {"show_fps", 1, NULL},        {"show_frame_time", 1, NULL},
-    {"show_effective_fps", 1, NULL}, {"show_memory", 1, NULL},
-    /* Long enough that the refresh window never closes inside the run: a
-     * re-latched FPS or memory figure is a string that MOVED, which is a
-     * describe the steady-state case is not measuring. */
-    {"refresh_ms", 60000, NULL},  {"x", 10, NULL}, {"y", 25, NULL},
-    {"text_color", 0xffffff, NULL},
-};
+static bool g_counters_show_two;
 
-static struct CountersConfigRow*
-counters_config_row(char const* key)
-{
-    for( size_t i = 0; i < sizeof(COUNTERS_CONFIG) / sizeof(COUNTERS_CONFIG[0]); i++ )
-        if( strcmp(COUNTERS_CONFIG[i].key, key) == 0 )
-            return &COUNTERS_CONFIG[i];
-    return NULL;
-}
 static bool counters_config_has(struct ToriRS_Api* api, char const* key)
-{ (void)api; return counters_config_row(key) != NULL; }
+{
+    (void)api;
+    return strcmp(key, "show_two") == 0;
+}
 static bool counters_config_get_bool(struct ToriRS_Api* api, char const* key, bool* out)
 {
-    struct CountersConfigRow const* row = counters_config_row(key);
-    (void)api;
-    if( !row ) return false;
-    *out = row->number != 0;
-    return true;
-}
-static bool counters_config_get_int(struct ToriRS_Api* api, char const* key, int* out)
-{
-    struct CountersConfigRow const* row = counters_config_row(key);
-    (void)api;
-    if( !row ) return false;
-    *out = row->number;
-    return true;
-}
-static bool counters_config_get_color(struct ToriRS_Api* api, char const* key, uint32_t* out)
-{
-    struct CountersConfigRow const* row = counters_config_row(key);
-    (void)api;
-    if( !row ) return false;
-    *out = (uint32_t)row->number;
-    return true;
-}
-static uint64_t counters_work_us(struct ToriRS_Api* api)
-{ (void)api; return 4000; }
-static bool counters_memory_bytes(struct ToriRS_Api* api, uint64_t* out)
-{ (void)api; *out = (uint64_t)128u * 1024u * 1024u; return true; }
-/* The renderer drawing, and nothing else: the plugin asks for no other
- * display setting. */
-static bool counters_display_get(struct ToriRS_Api* api, int setting, int* value, int* min, int* max)
-{
-    (void)api;
-    assert(value);
-    assert(min);
-    assert(max);
-    if( setting != TORIRS_DISPLAY_RENDERER_ACTIVE )
+    if( !counters_config_has(api, key) )
         return false;
-    *value = TORIRS_RENDERER_OPENGL3;
-    *min = 0;
-    *max = TORIRS_RENDERER_COUNT - 1;
+    *out = g_counters_show_two;
     return true;
 }
 
@@ -1098,26 +1042,19 @@ test_real_porcelain_pump(struct ToriRS_PluginHost* host)
 {
     static struct ToriRS_Api api;
     static struct ToriRS_ClientApi client;
-    struct FakeInstance instance = {"performance-counters" };
-    int product_size = 0, tail_size = 0;
-    char* product = read_file("../script/plugins/performance_display.lua", &product_size);
-    char* tail = read_file("plugin/test/performance_display_counters.lua", &tail_size);
-    char* source;
-    size_t capacity;
+    struct FakeInstance instance = { "porcelain-pump" };
+    int size = 0;
+    char* source = read_file("plugin/test/porcelain_pump_counters.lua", &size);
     int index;
     int errors_before;
     int disables_before;
 
-    CHECK(product && tail, "real porcelain sources readable");
-    if( !product || !tail ) { free(product); free(tail); return; }
-    capacity = (size_t)product_size + (size_t)tail_size + 64;
-    source = malloc(capacity);
-    CHECK(source != NULL, "real porcelain source allocation");
-    if( !source ) { free(product); free(tail); return; }
+    CHECK(source != NULL, "real porcelain source readable");
+    if( !source )
+        return;
 
     Testbed_Reset();
-    /* The one element the four rows are placed inside. Parent-local 0,0 so a
-     * row's resolved box is the offset the plugin asked for. */
+    /* The one element the five rows are placed inside. */
     Testbed_DeclareElement("viewport", 0, 0, 512, 334);
     Testbed_BindElement("viewport");
 
@@ -1125,23 +1062,15 @@ test_real_porcelain_pump(struct ToriRS_PluginHost* host)
     api.instance = &instance;
     api.core.plugin_id = fake_plugin_id;
     api.core.log = counters_log;
-    /* Neither of these is on the porcelain testbed, because no Porcelain case
-     * needed them; the plugin reads both every frame. */
-    api.core.frame_work_us = counters_work_us;
     memset(&client, 0, sizeof(client));
     client.struct_size = sizeof(client);
-    client.memory_bytes = counters_memory_bytes;
-    client.display_get = counters_display_get;
     client.disable_self = fake_disable_self;
     api.client = &client;
     api.config.has = counters_config_has;
     api.config.get_bool = counters_config_get_bool;
-    api.config.get_int = counters_config_get_int;
-    api.config.get_color = counters_config_get_color;
 
-    snprintf(source, capacity, "local product=(function()\n%.*s\nend)()\n%.*s",
-        product_size, product, tail_size, tail);
-    index = PluginLua_AddScript(host, "performance-counters", source, (int)strlen(source), 0u);
+    g_counters_show_two = true;
+    index = PluginLua_AddScript(host, "porcelain-pump", source, size, 0u);
     CHECK(index >= 0, "real porcelain script registers");
     if( index >= 0 )
     {
@@ -1174,45 +1103,42 @@ test_real_porcelain_pump(struct ToriRS_PluginHost* host)
          * be read -- otherwise every assertion in the tail above is a line on
          * stderr and a green exit code. */
         if( g_disabled_self != disables_before )
-            fprintf(stderr, "performance-counters: %s\n", g_disable_reason);
-        CHECK(g_disabled_self == disables_before,
-            "the shipped plugin runs against the real layer without faulting");
+            fprintf(stderr, "porcelain-pump: %s\n", g_disable_reason);
+        CHECK(
+            g_disabled_self == disables_before,
+            "the plugin runs against the real layer without faulting");
         CHECK(g_reported_errors == errors_before,
             "and without a host error");
         CHECK(g_counter_logs == 2, "and reached the steady-state reading");
-        /* The pump, from the other side: four rows exist on the real engine
+        /* The pump, from the other side: five rows exist on the real engine
          * although nothing in the plugin or this file ever called fence. */
         CHECK(Testbed_LiveControls() == 5,
             "open() installed the pump: five rows are live with no fence anywhere "
             "in the plugin");
-        CHECK(Testbed_Control("performance_frame") != NULL,
-            "and they are the plugin's own keys");
-        CHECK(Testbed_Control("performance_renderer") != NULL &&
-                strcmp(Testbed_Control("performance_renderer")->text, "Renderer: OpenGL") == 0,
-            "the renderer row names the renderer the host reports as drawing");
+        CHECK(Testbed_Control("pump_three") != NULL, "and they are the plugin's own keys");
         /* The third handler the pump installs. Nothing in the registered table
-         * notes the config input any more -- performance_display recomposes
-         * its strings and nothing else -- so a row that empties can only mean
+         * notes the config input -- the plugin recomposes its strings and
+         * nothing else -- so a row that empties can only mean
          * the runtime noted it before calling the plugin's handler. */
         {
             struct ToriRS_FrameEvent later;
-            struct TestbedControl const* fps;
-            counters_config_row("show_fps")->number = 0;
-            g_defs[index]->callbacks.on_config_changed(&api, NULL, "show_fps");
+            struct TestbedControl const* two;
+            g_counters_show_two = false;
+            g_defs[index]->callbacks.on_config_changed(&api, NULL, "show_two");
             memset(&later, 0, sizeof(later));
             later.now_ms = 1000;
             later.drawn_frames = 40;
             g_defs[index]->callbacks.on_frame_start(&api, NULL, &later);
-            fps = Testbed_Control("performance_fps");
-            CHECK(fps != NULL && fps->text[0] == '\0',
+            two = Testbed_Control("pump_two");
+            CHECK(
+                two != NULL && two->text[0] == '\0',
                 "the pump notes the config input: a switched-off row empties although "
                 "the plugin never noted it");
-            counters_config_row("show_fps")->number = 1;
         }
         g_defs[index]->callbacks.on_stop(&api, NULL);
         CHECK(Testbed_LiveControls() == 0, "stopping drops them with the handle");
     }
-    free(source); free(product); free(tail);
+    free(source);
 }
 
 /*

@@ -1,7 +1,7 @@
 --
 -- Performance Display
 --
--- A small screen-space overlay for the numbers that answer most client
+-- A small floating panel for the numbers that answer most client
 -- performance questions: which renderer is drawing, rendered frames per
 -- second, how long a frame is actually taking, and the client's memory
 -- footprint.
@@ -32,20 +32,18 @@
 -- you have stopped looking for. Averaging FRAME_WINDOW frames is what keeps
 -- them readable.
 --
--- The picture is Porcelain's. This plugin owns no widget, no watch, no
--- geometry repair and no pump: it states the five rows it wants, and re-states
--- them only when a string or a setting moved. Everything that used to be
--- bookkeeping here -- create on BOUND, remove on UNBOUND, re-run the layout
--- after a config change, write four positions and four sizes that were already
--- right, fence and commit -- is the layer's, and the reconciler compares
--- before it writes. That is what keeps the layout calls at five for a bind.
+-- The panel is drawn in the canvas pass (on_draw_canvas): above every in-game
+-- interface, and below the right-click menu, the hover text and the click
+-- cross. It used to be five text widgets in the world viewport, which any
+-- interface opened over the viewport covered. Nothing here is a widget, so the
+-- panel takes no clicks and a number that moves costs no layout.
 --
 
 ---@type torirs.Plugin
 local plugin = {
     id = "performance-display",
     title = "FPS and Memory",
-    version = "3.1.0",
+    version = "4.0.0",
     config = {
         { key = "show_renderer", type = "bool", default = true, label = "Show renderer" },
         { key = "show_fps", type = "bool", default = true, label = "Show FPS" },
@@ -63,6 +61,7 @@ local plugin = {
         { key = "x", type = "int", default = "10", min = 0, max = 4096, label = "X position" },
         { key = "y", type = "int", default = "25", min = 0, max = 4096, label = "Y position" },
         { key = "text_color", type = "color", default = "#FFFFFF", label = "Text colour" },
+        { key = "background_alpha", type = "int", default = "160", min = 0, max = 255, label = "Panel opacity (0 = no panel)" },
     },
 }
 
@@ -123,9 +122,8 @@ local function format_memory(bytes)
     return string.format("%.0f KiB", bytes / 1024)
 end
 
--- The five rows, in the order they stack. A metric whose switch is off keeps
--- its row -- same key, empty string -- and yields its slot, so turning FPS off
--- moves Frame up to the top rather than leaving a hole.
+-- The five rows, in the order they stack. One whose switch is off gives up its
+-- place, so turning FPS off moves Frame up rather than leaving a hole.
 local METRICS = {
     { key = "renderer", visible = "show_renderer" },
     { key = "fps", visible = "show_fps" },
@@ -134,96 +132,66 @@ local METRICS = {
     { key = "memory", visible = "show_memory" },
 }
 
--- The box is stated, not measured: nothing in the api answers how wide a
--- string is in the widget's face, so a row that overruns is clipped at the
--- width and says nothing. Porcelain makes w,h mandatory on a text item for
--- exactly that reason. 200 holds the longest renderer name,
--- "Renderer: Direct3D 9 (depth buffer)".
-local ROW_WIDTH, ROW_HEIGHT, FIRST_ROW_TOP = 200, 15, 3
+local PADDING, ROW_GAP, BACKGROUND = 5, 2, 0x000000
+-- api.core.screen() in the game. The title screen has no readout.
+local SCREEN_GAME = 30
 
--- What each row says right now, keyed the way the controls are. This is the
--- whole of the description that moves between frames.
-local readout = {}
--- The describe callback is handed the builder and nothing else, so the api
--- table -- which is one table for the life of the script -- is held here.
-local host = nil
-local live = false
+-- Each row's last text and its width: a text is measured when it changes.
+local measured = {}
+-- The panel grows to its widest row and does not shrink again until a setting
+-- changes, or its edge would twitch with every digit.
+local panel_width = 0
 
--- Refresh `readout` from the current samples and settings. Answers whether any
--- row's string actually moved: a describe that would say what the applied
--- description already says is a describe not worth running.
-local function compose(api)
+local function row_text(key)
+    if key == "renderer" then return "Renderer: " .. (sampled_renderer or "unknown") end
+    if key == "fps" then return string.format("FPS: %.1f", sampled_fps) end
+    if key == "memory" then return "Memory: " .. format_memory(sampled_memory) end
     local work_us = recent_mean_us()
-    local wanted = {
-        renderer = "Renderer: " .. (sampled_renderer or "unknown"),
-        fps = string.format("FPS: %.1f", sampled_fps),
-        frame = string.format("Frame: %.2f ms", work_us / 1000),
-        effective = string.format("Effective FPS: %.1f", work_us > 0 and 1000000 / work_us or 0),
-        memory = "Memory: " .. format_memory(sampled_memory),
-    }
-    local moved = false
+    if key == "frame" then return string.format("Frame: %.2f ms", work_us / 1000) end
+    return string.format("Effective FPS: %.1f", work_us > 0 and 1000000 / work_us or 0)
+end
+
+function plugin.on_config_changed()
+    panel_width = 0
+end
+
+function plugin.on_draw_canvas(api, draw)
+    if api.core.screen() ~= SCREEN_GAME then return end
+    -- nil while the font is on its way; text would draw nothing either.
+    local line_height = draw.text_height()
+    if not line_height then return end
+
+    local config = api.config
+    local rows = {}
     for _, metric in ipairs(METRICS) do
-        local text = api.config[metric.visible] and wanted[metric.key] or ""
-        if readout[metric.key] ~= text then
-            readout[metric.key] = text
-            moved = true
+        if config[metric.visible] then
+            local text = row_text(metric.key)
+            local row = measured[metric.key]
+            if not row or row.text ~= text then
+                row = { text = text, width = draw.text_width(text) }
+                measured[metric.key] = row
+            end
+            if row.width + 2 * PADDING > panel_width then
+                panel_width = row.width + 2 * PADDING
+            end
+            rows[#rows + 1] = row
         end
     end
-    return moved
-end
+    if #rows == 0 then return end
 
--- Alignment 1 is CENTRE. Every row is a ROW_WIDTH box with its text centred in
--- it, which is what this readout has always looked like; left would be a
--- silent change of appearance.
-local function describe(build)
-    local config = host.config
-    local row = 0
-    for _, metric in ipairs(METRICS) do
-        build.text({
-            key = "performance_" .. metric.key,
-            text = readout[metric.key],
-            place = {
-                kind = "inside",
-                on = "viewport",
-                corner = "top_left",
-                dx = config.x,
-                dy = config.y + FIRST_ROW_TOP + row * ROW_HEIGHT,
-            },
-            w = ROW_WIDTH,
-            h = ROW_HEIGHT,
-            rgb = config.text_color,
-            align = 1,
-        })
-        if config[metric.visible] then row = row + 1 end
+    local step = line_height + ROW_GAP
+    if config.background_alpha > 0 then
+        draw.rect(config.x, config.y, panel_width, #rows * step - ROW_GAP + 2 * PADDING,
+            BACKGROUND, config.background_alpha)
     end
-end
-
-function plugin.on_start(api)
-    host = api
-    for _, metric in ipairs(METRICS) do readout[metric.key] = "" end
-    compose(api)
-    live = api.porcelain.open()
-    if not live then
-        -- Out loud: a client with no Porcelain has nowhere to put this, and a
-        -- blank corner reads exactly like a working readout of zero.
-        api.core.log("performance-display: no porcelain layer -- no readout")
-        return
+    for i, row in ipairs(rows) do
+        -- draw.text centres on x and takes the baseline as y.
+        draw.text(config.x + PADDING + row.width // 2,
+            config.y + PADDING + (i - 1) * step + line_height, row.text, config.text_color)
     end
-    api.porcelain.describe(describe)
-end
-
-function plugin.on_config_changed(api)
-    host = api
-    if not live then return end
-    -- The switches gate the strings as well as the rows, so the description has
-    -- to be recomposed; the config stamp itself is the pump's, noted before
-    -- this runs, and the next fence reads the recomposed `readout`.
-    compose(api)
 end
 
 function plugin.on_frame_start(api, ev)
-    host = api
-
     -- 0 means the host measured no frame -- a headless run reports nothing, and
     -- so does the first frame. Recording it would drag the mean toward a work
     -- time no frame took.
@@ -252,23 +220,10 @@ function plugin.on_frame_start(api, ev)
             sample_drawn_at_start = ev.drawn_frames
         end
     end
-
-    if not live then return end
-    -- Re-describe only for a string that moved. A frame that says nothing new
-    -- costs one hash compare per row inside the fence and no engine call at
-    -- all, which is the whole reason the description is retained.
-    -- open() installed the pump, so there is no fence and no commit here; this
-    -- handler runs between them and the NEXT fence consumes the invalidate.
-    if compose(api) then api.porcelain.invalidate() end
 end
 
-function plugin.on_stop(api)
-    -- Close drops the five controls with the handle; the ring, the window and
-    -- the latched values are cleared here so a re-enable starts from
-    -- "Frame: 0.00 ms" rather than from a stale mean.
-    if live then api.porcelain.close() end
-    live = false
-    host = nil
+function plugin.on_stop()
+    -- A re-enable starts from "Frame: 0.00 ms" rather than from a stale mean.
     sample_started_ms = nil
     sample_frames = 0
     sampled_fps = 0
@@ -277,6 +232,8 @@ function plugin.on_stop(api)
     recent = {}
     recent_written = 0
     recent_total = 0
+    measured = {}
+    panel_width = 0
 end
 
 return plugin

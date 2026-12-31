@@ -1,11 +1,10 @@
--- Appended to the shipped performance_display.lua by plugin_lua_test.c, and
--- run against the REAL Porcelain layer over the shared testbed engine -- not
--- against the stand-in reconciler in performance_display_behavior.lua.
+-- A small plugin that describes five text rows, run by plugin_lua_test.c against
+-- the REAL Porcelain layer over the shared testbed engine.
 --
 -- Three things only a file with the real layer under it can say.
 --
--- 1. The PUMP is installed. Nothing in the product and nothing in this file
---    calls fence or commit any more, and yet five rows exist on the engine.
+-- 1. The PUMP is installed. Nothing in this file calls fence or commit, and yet
+--    five rows exist on the engine.
 --
 -- 2. The fence is FIRST and the commit is LAST. `creates` read at the TOP of
 --    the first handler is already 5, which it could not be if the runtime
@@ -13,8 +12,7 @@
 --    the SECOND handler is already 1, which it could not be if nothing
 --    committed after the first.
 --
--- 3. The STEADY STATE, from the layer's own counters. The stand-in could only
---    pin what its author believed the layer does; these are what it did.
+-- 3. The STEADY STATE, from the layer's own counters.
 local FIRST = 1
 local SECOND = 2
 local RESET_AT = 16
@@ -29,23 +27,37 @@ local ticks = 0
 -- The driver sends exactly this many between the reset and the reading.
 local TICKS_SENT = 3
 
+local ROWS = { 'one', 'two', 'three', 'four', 'five' }
+local shown = {}
+
+local function compose(api)
+    for _, key in ipairs(ROWS) do shown[key] = key end
+    if not api.config.show_two then shown.two = '' end
+end
+
+local function describe(build)
+    for i, key in ipairs(ROWS) do
+        build.text({
+            key = 'pump_' .. key, text = shown[key], w = 200, h = 15,
+            place = { kind = 'inside', on = 'viewport', corner = 'top_left', dx = 10, dy = 15 * i },
+        })
+    end
+end
+
 return {
-    id = 'performance-counters',
-    -- The runtime resolves api.config.<key> against the REGISTERED table's own
-    -- declarations, and the registered table is this one. Borrowing the
-    -- product's list is what makes its settings readable here.
-    config = product.config,
+    id = 'porcelain-pump',
+    config = { { key = 'show_two', type = 'bool', default = true, label = 'Show two' } },
     on_start = function(api)
-        product.on_start(api)
+        compose(api)
+        assert(api.porcelain.open(), 'the layer is there')
+        api.porcelain.describe(describe)
         api.porcelain.every_server_tick(function() ticks = ticks + 1 end)
     end,
-    -- Forwarded, not noted. The product recomposes its strings here and says
-    -- nothing to the layer; the only thing that can make the next fence
+    -- Recomposed, not noted: the only thing that can make the next fence
     -- re-describe is the runtime's own note.
-    on_config_changed = function(api, key)
-        product.on_config_changed(api, key)
-    end,
-    on_frame_start = function(api, ev)
+    on_config_changed = function(api) compose(api) end,
+    on_stop = function(api) api.porcelain.close() end,
+    on_frame_start = function(api)
         local before = api.porcelain.counters_read()
         seen = seen + 1
         if seen == FIRST then
@@ -69,7 +81,6 @@ return {
                     'never came is a budget finding, not a silent frame')
             end
         end
-        product.on_frame_start(api, ev)
         if seen == RESET_AT then
             api.porcelain.counters_reset()
         elseif seen == READ_AT then
@@ -85,7 +96,7 @@ return {
             -- the whole property walk, which is the rule. A non-zero here with
             -- zero setters would mean every per-field compare merely happened
             -- to match, which is a second line of defence and not the rule.
-            assert(now.describe_runs == 0, 'a settled readout must not re-describe')
+            assert(now.describe_runs == 0, 'a settled description must not re-describe')
             assert(now.engine_calls == 0, 'and must make no engine call at all')
             assert(now.allocations == 0, 'and must allocate nothing')
             assert(now.setters == 0, 'and must write no setter')
@@ -98,7 +109,7 @@ return {
             assert(ticks == TICKS_SENT,
                 'the pump forwards the server tick: a timer fired although nothing ' ..
                 'declares on_server_tick')
-            api.core.log('performance counters verified')
+            api.core.log('porcelain pump counters verified')
         end
     end,
 }
