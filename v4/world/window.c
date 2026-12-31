@@ -7,6 +7,9 @@
 #include <assert.h>
 #include <string.h>
 
+/* The middle of a map: where v3 takes the player to be before he is here. */
+#define TILE_WITHOUT_PLAYER 52
+
 /* ---- which piece of the world a map has where ---- */
 
 /* As an instance's packet names its zones: level, x, z and how it is turned; 0: nothing is there.
@@ -141,6 +144,67 @@ GameWorld_FillSceneFrame(
         world->_base_tile_x,
         world->_base_tile_z,
         GameWorld_RequestedMap(w, view) && GameWorld_HasMap(w, view));
+}
+
+int
+GameWorld_FindDeckAtTile(
+    struct GameWorld const* w,
+    int x,
+    int z,
+    int* out_x,
+    int* out_z)
+{
+    assert(w);
+    return WorldviewRegistry_HomeViewForAbsTile(&w->views, x, z, out_x, out_z);
+}
+
+void
+GameWorld_SetNpcInfoOrigin(
+    struct GameWorld* w,
+    int x,
+    int z)
+{
+    assert(w);
+    w->has_npc_info_origin = true;
+    w->npc_info_origin_x = x;
+    w->npc_info_origin_z = z;
+}
+
+void
+GameWorld_GetNpcInfoOrigin(
+    struct GameWorld* w,
+    int view,
+    int* x,
+    int* z,
+    int* level)
+{
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(w);
+    struct RS_SceneFrame frame;
+    int const aboard = me ? me->view_placement.home_view : WORLDVIEW_ROOT;
+
+    GameWorld_FillSceneFrame(w, view, &frame);
+    *x = TILE_WITHOUT_PLAYER;
+    *z = TILE_WITHOUT_PLAYER;
+    *level = view != WORLDVIEW_ROOT ? GameWorld_DeckLevel(w, view)
+             : me                   ? me->grid_position.level
+                                    : 0;
+    if( view == WORLDVIEW_ROOT && aboard != WORLDVIEW_ROOT )
+        *level = w->boats.wevs[aboard].parent_level;
+    if( view != WORLDVIEW_ROOT || w->has_npc_info_origin )
+    {
+        *x = RS_SceneFrame_PlaceWireX(&frame, w->npc_info_origin_x);
+        *z = RS_SceneFrame_PlaceWireZ(&frame, w->npc_info_origin_z);
+    }
+    else if( me && me->view_placement.has_abs && aboard == WORLDVIEW_ROOT )
+    {
+        *x = RS_SceneFrame_AbsToDrawnX(&frame, me->view_placement.abs_x);
+        *z = RS_SceneFrame_AbsToDrawnZ(&frame, me->view_placement.abs_z);
+    }
+    else if( me )
+    {
+        *x = me->pathing.route_x[0];
+        *z = me->pathing.route_z[0];
+    }
 }
 
 /* ---- packets ---- */

@@ -73,7 +73,8 @@ take_out(
         of_map,
         tile->x,
         tile->z,
-        Ground_PaintLevelOfLoc(GameWorld_Map(core->world, view), tile->x, tile->z, tile->level));
+        Ground_GetLocPaintLevel(
+            GameWorld_GetMap(core->world, view), tile->x, tile->z, tile->level));
 }
 
 static void
@@ -101,7 +102,7 @@ GameCore_ReplaceLocModel(
     struct RS_LocChange const* c,
     struct PlacedLoc const* placed)
 {
-    struct World const* const map = GameWorld_Map(core->world, view);
+    struct World const* const map = GameWorld_GetMap(core->world, view);
     struct WorldEntityFacet_GridPosition const tile = { .x = c->x, .z = c->z, .level = c->level };
     struct Looks* const looks = &core->world->looks;
 
@@ -164,7 +165,7 @@ place_of_loc(
     struct World const* world,
     struct WorldEntity_Scenery const* loc)
 {
-    struct GroundPlace const at = Ground_PlaceOfLoc(world, loc);
+    struct GroundPosition const at = Ground_GetLocPosition(world, loc);
 
     return (struct ToriDraw_Position){
         .x = world->_base_tile_x * 128 + at.x,
@@ -182,7 +183,7 @@ GameCore_UpdateLocModel(
     int half,
     bool replaced)
 {
-    struct World const* const world = GameWorld_Map(core->world, view);
+    struct World const* const world = GameWorld_GetMap(core->world, view);
     struct WorldEntity_Scenery const* const loc = GameWorld_GetLoc(world, at);
     struct ToriDraw_Position const place = place_of_loc(world, loc);
 
@@ -199,7 +200,7 @@ play_sequence(
     int sequence,
     uint64_t since)
 {
-    struct World const* const world = GameWorld_Map(core->world, view);
+    struct World const* const world = GameWorld_GetMap(core->world, view);
     struct WorldEntity_Scenery const* const loc = GameWorld_GetLoc(world, index);
     struct WorldLook* look = Looks_Find(&core->world->looks, loc->element_id);
     struct ToriRS_Location type;
@@ -232,11 +233,11 @@ GameCore_AnimateLoc(
     int sequence,
     int age)
 {
-    struct World const* const world = GameWorld_Map(core->world, at.view);
+    struct World const* const world = GameWorld_GetMap(core->world, at.view);
     int const x = at.x - world->_base_tile_x;
     int const z = at.z - world->_base_tile_z;
-    int const level = Ground_LevelOfLoc(world, x, z, at.level);
-    int const index = GameWorld_PlaceOfLocAt(world, x, z, level, shape);
+    int const level = Ground_GetLocCacheLevel(world, x, z, at.level);
+    int const index = GameWorld_FindLocIndex(world, x, z, level, shape);
     struct WorldEntity_Scenery const* const loc =
         index >= 0 ? GameWorld_GetLoc(world, index) : NULL;
     struct WorldLook const* const look =
@@ -255,7 +256,7 @@ GameCore_TakePlayedLocs(
     int view,
     struct PlayedLoc** out)
 {
-    struct World const* const world = GameWorld_Map(core->world, view);
+    struct World const* const world = GameWorld_GetMap(core->world, view);
     struct Looks const* const looks = &core->world->looks;
     uint64_t const from = core->world->view[view]->wanted_since;
     int count = 0;
@@ -294,12 +295,12 @@ GameCore_PlayLocsAgain(
     for( int i = 0; i < count; i++ )
     {
         struct PlayedLoc const* const it = &played[i];
-        struct World const* const world = GameWorld_Map(core->world, it->at.view);
+        struct World const* const world = GameWorld_GetMap(core->world, it->at.view);
         int const x = it->at.x - world->_base_tile_x;
         int const z = it->at.z - world->_base_tile_z;
         int const index = x < 0 || z < 0 || x >= world->_scene_size || z >= world->_scene_size
                               ? -1
-                              : GameWorld_PlaceOfLocAt(world, x, z, it->at.level, it->shape);
+                              : GameWorld_FindLocIndex(world, x, z, it->at.level, it->shape);
 
         if( index >= 0 )
             play_sequence(core, it->at.view, index, it->sequence, it->since);
@@ -315,7 +316,7 @@ GameCore_ShowMovingLocs(
     int zone)
 {
     struct DrawnMap* const drawn = core->drawn[view];
-    struct World const* const map = GameWorld_Map(core->world, view);
+    struct World const* const map = GameWorld_GetMap(core->world, view);
 
     for( int i = 0; i < RegionBuild_LocCount(made, zone); i++ )
     {
@@ -425,7 +426,7 @@ GameCore_PoseLoc(
     struct ScenePose* pose,
     struct ToriDraw_Position* place)
 {
-    struct World const* const map = GameWorld_Map(core->world, look->view);
+    struct World const* const map = GameWorld_GetMap(core->world, look->view);
     struct WorldEntity_Scenery const* const loc = GameWorld_GetLoc(map, look->at);
     struct ToriRS_Location const* type = Configs_Loc(core->configs, loc->shown_loc_id);
     int16_t const* heights;

@@ -8,7 +8,7 @@
 #define ROUND 4
 
 int
-Ground_HeightAt(
+Ground_GetHeight(
     struct World const* map,
     int x,
     int z,
@@ -18,7 +18,7 @@ Ground_HeightAt(
 }
 
 int
-Ground_HeightUnder(
+Ground_GetHeightUnderSquare(
     struct World const* map,
     int x,
     int z,
@@ -53,7 +53,7 @@ Ground_HeightUnder(
 }
 
 int
-Ground_HighestRound(
+Ground_GetHighestAround(
     struct World const* map,
     int x,
     int z,
@@ -78,7 +78,7 @@ Ground_HighestRound(
 }
 
 int
-Ground_HeightOfItem(
+Ground_GetItemHeight(
     struct World const* map,
     struct WorldEntity_ObjStack const* item)
 {
@@ -90,8 +90,8 @@ Ground_HeightOfItem(
            World_ObjRaiseGet(map, x, z, level);
 }
 
-struct GroundPlace
-Ground_PlaceOfLoc(
+struct GroundPosition
+Ground_GetLocPosition(
     struct World const* map,
     struct WorldEntity_Scenery const* loc)
 {
@@ -100,7 +100,7 @@ Ground_PlaceOfLoc(
 
     heightmap_get_heights_sized(
         map->heightmap, at->x, at->z, at->level, loc->draw_size_x, loc->draw_size_z, &heights);
-    return (struct GroundPlace){
+    return (struct GroundPosition){
         .x = at->x * 128 + 64 * loc->draw_size_x,
         .y = heights.height_center,
         .z = at->z * 128 + 64 * loc->draw_size_z,
@@ -108,7 +108,7 @@ Ground_PlaceOfLoc(
 }
 
 int
-Ground_WalkedLevel(
+Ground_GetWalkedLevel(
     struct World const* map,
     int x,
     int z,
@@ -118,7 +118,7 @@ Ground_WalkedLevel(
 }
 
 int
-Ground_LevelOfLoc(
+Ground_GetLocCacheLevel(
     struct World const* map,
     int x,
     int z,
@@ -128,7 +128,7 @@ Ground_LevelOfLoc(
 }
 
 int
-Ground_PaintLevelOfLoc(
+Ground_GetLocPaintLevel(
     struct World const* map,
     int x,
     int z,

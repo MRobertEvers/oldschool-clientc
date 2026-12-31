@@ -33,7 +33,7 @@ lock_head(
     struct WorldEntity_NPC const* npc)
 {
     static struct SceneRecipe recipe;
-    struct WorldNpcOverride const* const custom = GameWorld_NpcHead(core->world, npc);
+    struct WorldNpcOverride const* const custom = GameWorld_GetNpcHeadOverride(core->world, npc);
 
     if( custom->active && custom->mirror )
         return GameCore_LockPlayerHead(core);
@@ -66,7 +66,7 @@ GameCore_ShowActiveNpcHead(
                                   .npc = slot,
                                   .spawn_serial = npc->spawn_serial,
                                   .name = lock_head(core, npc) };
-    if( head.name < 0 && !GameWorld_NpcHead(core->world, npc)->active )
+    if( head.name < 0 && !GameWorld_GetNpcHeadOverride(core->world, npc)->active )
         return; /* his type has none */
     Interface_SetModel(core->interface, node, head.name);
     for( int i = heads->count - 1; i >= 0; i-- )

@@ -41,6 +41,7 @@
 #include <stdint.h>
 
 struct RS_SceneFrame;
+struct ToriRS_FeatureTable;
 struct ToriRS_Location;
 
 /* What a zone packet is for: the south-west tile of its zone. */
@@ -52,6 +53,15 @@ struct GameWorldZone
     int level; /* as the server says it: the one that is walked */
 };
 
+/* A tile. The level is the one that is walked, unless it is said otherwise. */
+struct GameWorldTile
+{
+    int view;
+    int x;
+    int z;
+    int level;
+};
+
 /* How this game's world behaves. Whoever owns the world says it. */
 struct GameWorldRules
 {
@@ -59,6 +69,8 @@ struct GameWorldRules
     int near_ground;         /* where he goes who clicks on ground that cannot be reached: v3's enum
                                 ToriRS_NearestModel */
     int route_window;        /* as far a route is looked for, in tiles; 0: over all the map */
+    /* What v3's World asks the revision itself. The caller's: it is read as long as World is. */
+    struct ToriRS_FeatureTable const* features;
 };
 
 /* The map of a view, and what is on its way to it. */
@@ -102,11 +114,18 @@ struct GameWorld
     int* route; /* the last that was found (routes.h). NULL: none was looked for */
     uint64_t cycle;
     int last_id;
+    bool sound_events_enabled;
+    bool has_npc_info_origin;
+    int npc_info_origin_x;
+    int npc_info_origin_z;
+    /* How far GameWorld_NextEvent is. */
+    int events_read;
+    int graphics_left; /* -1: it is at the events */
 };
 
 struct GameWorld*
 GameWorld_New(void);
-/* From now on. (v3's World has rules of its own: World_SetFeatures, of each.) */
+/* From now on, and for every session. */
 void
 GameWorld_SetRules(
     struct GameWorld* w,
@@ -122,11 +141,47 @@ GameWorld_Step(struct GameWorld* w);
 /* For a new entity. */
 int
 GameWorld_NewId(struct GameWorld* w);
-/* The World_Events of `world` were read. Who has gone by them has no look any more. */
-void
-GameWorld_EventsRead(
+
+/* ---- what World needs, and what it has to tell ---- */
+
+enum GameWorldEventKind
+{
+    WORLD_NEEDS_SEQUENCE,    /* `id`: GameWorld_SetSequenceInfo. Until then it does not play */
+    WORLD_NEEDS_GRAPHIC,     /* `id`: GameWorld_SetGraphicSequence. The same; it is asked again */
+    WORLD_NPC_REMOVED,       /* `npc`: as he was */
+    WORLD_SEQUENCE_SOUND_DUE /* a frame of sequence `id` has begun that has one */
+};
+struct GameWorldEvent
+{
+    enum GameWorldEventKind kind;
+    int id;
+    struct WorldEntity_NPC const* npc;
+    int frame;
+    /* Where: fine units of the view's map. */
+    int view;
+    int x;
+    int z;
+};
+/* The next one, after a change or a step. All of them are read, one after another; what has gone by
+ * them has no look any more. False: there is no other. */
+bool
+GameWorld_NextEvent(
     struct GameWorld* w,
-    struct World* world);
+    struct GameWorldEvent* out);
+void
+GameWorld_SetSequenceInfo(
+    struct GameWorld* w,
+    int sequence,
+    struct World_SeqInfo const* info);
+/* `sequence` -1: it has none. */
+void
+GameWorld_SetGraphicSequence(
+    struct GameWorld* w,
+    int graphic,
+    int sequence);
+/* From now on, and for every session: somebody listens. */
+void
+GameWorld_EnableSoundEvents(struct GameWorld* w);
 
 /* ---- the map: window.c ---- */
 
@@ -188,6 +243,29 @@ GameWorld_ServerBase(
     int view,
     int* out_x,
     int* out_z);
+/* On whose deck this tile of the whole world is, and where on it; 0: on none. */
+int
+GameWorld_FindDeckAtTile(
+    struct GameWorld const* w,
+    int x,
+    int z,
+    int* out_x,
+    int* out_z);
+/* From where an NPC_INFO of this view counts: the tile that the server has named for it, or where
+ * the player walks to. Tiles of the map in use. */
+void
+GameWorld_GetNpcInfoOrigin(
+    struct GameWorld* w,
+    int view,
+    int* x,
+    int* z,
+    int* level);
+/* It names one: a tile of the map that it counts from. It holds until the session ends. */
+void
+GameWorld_SetNpcInfoOrigin(
+    struct GameWorld* w,
+    int x,
+    int z);
 /* For v3's rules of players and npcs. */
 void
 GameWorld_FillSceneFrame(

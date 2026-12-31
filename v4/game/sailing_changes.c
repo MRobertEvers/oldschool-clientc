@@ -23,7 +23,7 @@ GameCore_FindHeadingAtPoint(
     int* out_heading)
 {
     struct UITreeEmitDesc const* const view = &core->picture.view;
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldPictureCamera eye;
 
     if( view->kind != UITREE_EMIT_WORLD || !can_steer(core) )
@@ -63,7 +63,7 @@ put_arrow(
     struct WorldPainterView* view,
     struct SailingArrow const* arrow)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     int* const entity = &core->boats.arrows[arrow->which];
     struct WorldLook* look = *entity ? Looks_Find(&core->world->looks, *entity) : NULL;
 

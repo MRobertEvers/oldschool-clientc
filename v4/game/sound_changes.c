@@ -14,6 +14,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "sound/sound.h"
+#include "world/effects.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 
@@ -30,6 +31,7 @@ GameCore_OpenSound(struct GameCore* core)
     if( !core->host->mixer_commands )
         return;
     core->sound = Sound_New(Configs_Soundscapes(core->configs));
+    GameWorld_EnableSoundEvents(core->world);
     Sound_SetOneEffect(core->sound, core->rules.features.effects_monophonic != 0);
     GameCore_OpenOldMusic(core);
 }
@@ -260,7 +262,7 @@ sounds_of_graphics(
     struct GameCore* core,
     int view)
 {
-    struct World const* const map = GameWorld_Map(core->world, view);
+    struct World const* const map = GameWorld_GetMap(core->world, view);
     struct WorldEntity_Spotanim const* g;
 
     for( int at = -1; (g = GameWorld_NextGraphic(map, &at)); )
@@ -325,27 +327,28 @@ GameCore_SetLocSound(
     int angle,
     struct ToriRS_Location const* type)
 {
-    struct World* const map = core->world->root;
+    struct World_AreaSound sound;
 
-    (void)World_RemoveAreaSoundAt(map, x, z, level);
     if( !type || (type->ambient_sound_id < 0 && type->ambient_sound_id_count <= 0) )
+    {
+        GameWorld_SetLocAreaSound(core->world, x, z, level, NULL);
         return;
-    World_AddAreaSound(
-        map,
-        &(struct World_AreaSound){
-            .x = x,
-            .z = z,
-            .size_x = (angle & 1) ? type->size_z : type->size_x,
-            .size_z = (angle & 1) ? type->size_x : type->size_z,
-            .level = level,
-            .loc_id = type->id,
-            .sound_id = type->ambient_sound_id,
-            .sound_id_count = type->ambient_sound_id_count,
-            .ticks_min = type->ambient_sound_ticks_min,
-            .ticks_max = type->ambient_sound_ticks_max,
-            .distance = type->ambient_sound_distance,
-            .inner = type->ambient_sound_retain, /* v3's name for it is wrong */
-        });
+    }
+    sound = (struct World_AreaSound){
+        .x = x,
+        .z = z,
+        .size_x = (angle & 1) ? type->size_z : type->size_x,
+        .size_z = (angle & 1) ? type->size_x : type->size_z,
+        .level = level,
+        .loc_id = type->id,
+        .sound_id = type->ambient_sound_id,
+        .sound_id_count = type->ambient_sound_id_count,
+        .ticks_min = type->ambient_sound_ticks_min,
+        .ticks_max = type->ambient_sound_ticks_max,
+        .distance = type->ambient_sound_distance,
+        .inner = type->ambient_sound_retain, /* v3's name for it is wrong */
+    };
+    GameWorld_SetLocAreaSound(core->world, x, z, level, &sound);
 }
 
 /* `sound_ids` of World's list is the type's, which goes when a new map comes: so it is not read. */
@@ -515,7 +518,6 @@ GameCore_StepSound(struct GameCore* core)
     assert(core);
     if( !core->sound )
         return;
-    World_SetFrameSoundEvents(core->world->root, true); /* a World that is new after a login too */
     sounds_of_things(core);
     listen(core);
     settle_clips(core);

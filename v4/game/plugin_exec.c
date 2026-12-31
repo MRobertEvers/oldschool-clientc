@@ -58,7 +58,7 @@ screen(void* user)
 static int
 world_cycle(void* user)
 {
-    return GameWorld_BigMap(((struct GameCore*)user)->world)->cycle;
+    return GameWorld_GetRootMap(((struct GameCore*)user)->world)->cycle;
 }
 
 static uint64_t

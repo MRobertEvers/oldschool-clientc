@@ -5,8 +5,8 @@
  * A part of GameWorld: WHO AND WHAT IS THERE. To read: what changes one of them is a function of
  * World, too.
  *
- * All of a kind, in World's order (`map`: GameWorld_Map; players, npcs and projectiles are the big
- * map's):
+ * All of a kind, in World's order (`map`: GameWorld_GetMap; players, npcs and projectiles are the
+ * big map's):
  *
  *     for( int at = -1; (npc = GameWorld_NextNpc(w, &at)); )
  *
@@ -31,12 +31,12 @@ struct WorldNpcOverride;
 
 /* The map of a view, with what lies and stands on it. NULL: there is no such view. */
 struct World const*
-GameWorld_Map(
+GameWorld_GetMap(
     struct GameWorld const* w,
     int view);
 /* That of view 0. */
 struct World const*
-GameWorld_BigMap(struct GameWorld const* w);
+GameWorld_GetRootMap(struct GameWorld const* w);
 
 /* ---- by the server's number, -1: nobody ---- */
 
@@ -50,13 +50,20 @@ GameWorld_FindNpc(
     int slot);
 /* Their place; -1: he is not here. */
 int
-GameWorld_PlaceOfPlayer(
+GameWorld_FindPlayerIndex(
     struct GameWorld const* w,
     int pid);
 int
-GameWorld_PlaceOfNpc(
+GameWorld_FindNpcIndex(
     struct GameWorld const* w,
     int slot);
+/* The slot of the one whom the server's list of this view has there; -1: of nobody. A packet names
+ * those whom it has named before by that. */
+int
+GameWorld_GetTrackedNpcSlot(
+    struct GameWorld const* w,
+    int view,
+    int index);
 /* Somebody else than the local player. */
 struct WorldEntity_Player const*
 GameWorld_FindPlayerByName(
@@ -66,21 +73,21 @@ GameWorld_FindPlayerByName(
 /* ---- by EntityId. NULL: it is gone ---- */
 
 struct WorldEntity_Player const*
-GameWorld_PlayerById(
+GameWorld_FindPlayerByEntityId(
     struct GameWorld const* w,
     int entity);
 struct WorldEntity_NPC const*
-GameWorld_NpcById(
+GameWorld_FindNpcByEntityId(
     struct GameWorld const* w,
     int entity);
 /* On any map: `*view` says on which. */
 struct WorldEntity_ObjStack const*
-GameWorld_ItemById(
+GameWorld_FindItemByEntityId(
     struct GameWorld const* w,
     int entity,
     int* view);
 struct WorldEntity_Scenery const*
-GameWorld_LocById(
+GameWorld_FindLocByEntityId(
     struct GameWorld const* w,
     int entity,
     int* view);
@@ -116,14 +123,14 @@ GameWorld_GetLoc(
 /* The tiles that he stands on are so many each way: he is drawn as an npc of that size. From his
  * next step on. */
 void
-GameWorld_SetPlayerSize(
+GameWorld_SetPlayerFootprint(
     struct GameWorld* w,
     int entity,
     int tiles);
 /* v3's picking and its menu know a loc by its place, as if that were its EntityId. While they run
  * it has that name; whoever gives it one gives it its own back. The place may be empty now. */
 void
-GameWorld_RenameLoc(
+GameWorld_ReplaceLocEntityId(
     struct GameWorld* w,
     int view,
     int at,
@@ -161,32 +168,32 @@ GameWorld_NextGraphic(
 
 /* "": he has none yet. */
 char const*
-GameWorld_PlayerName(
+GameWorld_GetPlayerName(
     struct GameWorld const* w,
     struct WorldEntity_Player const* player);
 /* What he does as it is drawn: one who is frozen does not go on. */
 struct WorldEntityFacet_Animation const*
-GameWorld_DrawnAnimation(
+GameWorld_GetDrawnAnimation(
     struct WorldEntityFacet_Animation const* animation,
     struct WorldEntityFreeze const* freeze);
 /* How transparent he is in this cycle: 0 to 255, which is gone. World keeps it: the next fade
  * begins from there. */
 int
-GameWorld_Fade(
+GameWorld_UpdateTransparency(
     struct GameWorld* w,
     struct WorldEntityTransparency const* fade);
 /* What is over somebody's head. */
 char const*
-GameWorld_Speech(
+GameWorld_GetOverheadText(
     struct GameWorld const* w,
     struct WorldEntityFacet_Chat const* chat);
 /* How the server wants this one to look; not `active`: as its type. */
 struct WorldNpcOverride const*
-GameWorld_NpcBody(
+GameWorld_GetNpcBodyOverride(
     struct GameWorld const* w,
     struct WorldEntity_NPC const* npc);
 struct WorldNpcOverride const*
-GameWorld_NpcHead(
+GameWorld_GetNpcHeadOverride(
     struct GameWorld const* w,
     struct WorldEntity_NPC const* npc);
 
@@ -195,7 +202,7 @@ GameWorld_NpcHead(
 /* How many piles, and the one after `index` others. `*out` is left alone where there are not so
  * many. */
 int
-GameWorld_ItemsOnTile(
+GameWorld_CountItemsOnTile(
     struct World const* map,
     int x,
     int z,
@@ -204,7 +211,7 @@ GameWorld_ItemsOnTile(
     struct WorldEntity_ObjStack const** out);
 /* The place of the one in the layer of `shape`; -1: none is there. The level is the cache's. */
 int
-GameWorld_PlaceOfLocAt(
+GameWorld_FindLocIndex(
     struct World const* map,
     int x,
     int z,
@@ -212,7 +219,7 @@ GameWorld_PlaceOfLocAt(
     int shape);
 /* In whatever layer. NULL: there is none of that type. */
 struct WorldEntity_Scenery const*
-GameWorld_LocOfTypeOnTile(
+GameWorld_FindLocByTypeOnTile(
     struct World const* map,
     int x,
     int z,

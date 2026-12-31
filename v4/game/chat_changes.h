@@ -16,7 +16,7 @@ enum ChatFilterMode
 };
 
 struct GameCore;
-struct RS_EntityNote;
+struct ActorNote;
 struct RevPacket;
 struct UIInteractOut;
 struct UIMinimenuOption;
@@ -25,11 +25,11 @@ struct UITreeHostRequest;
 /* A line was said, or a filter or a list of names is another. */
 void
 GameCore_TellChatBox(struct GameCore* core);
-/* RS_ENTITY_NOTE_CHAT, of a newer server. For one of 2004: old_chat_lines.h. */
+/* PLAYER_CHAT_LINE, of a newer server. For one of 2004: old_chat_lines.h. */
 void
 GameCore_HearPlayer(
     struct GameCore* core,
-    struct RS_EntityNote const* n);
+    struct ActorNote const* n);
 /* What the player has chosen to see. */
 struct RS_ChatFilters
 GameCore_ChatFilters(struct GameCore const* core);
@@ -41,7 +41,7 @@ GameCore_SayWhoCame(struct GameCore* core);
 void
 GameCore_WritePlayerName(
     struct GameCore* core,
-    struct RS_EntityNote const* n);
+    struct ActorNote const* n);
 /* True: this frame's keys were its own. */
 bool
 GameCore_HandleChatBoxInput(

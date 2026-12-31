@@ -5,7 +5,7 @@
 #include <assert.h>
 
 struct World const*
-GameWorld_Map(
+GameWorld_GetMap(
     struct GameWorld const* w,
     int view)
 {
@@ -16,7 +16,7 @@ GameWorld_Map(
 }
 
 struct World const*
-GameWorld_BigMap(struct GameWorld const* w)
+GameWorld_GetRootMap(struct GameWorld const* w)
 {
     assert(w);
     return w->root;
@@ -25,7 +25,7 @@ GameWorld_BigMap(struct GameWorld const* w)
 /* ---- by the server's number ---- */
 
 int
-GameWorld_PlaceOfPlayer(
+GameWorld_FindPlayerIndex(
     struct GameWorld const* w,
     int pid)
 {
@@ -40,7 +40,7 @@ GameWorld_PlaceOfPlayer(
 }
 
 int
-GameWorld_PlaceOfNpc(
+GameWorld_FindNpcIndex(
     struct GameWorld const* w,
     int slot)
 {
@@ -59,7 +59,7 @@ GameWorld_FindPlayer(
     struct GameWorld const* w,
     int pid)
 {
-    int const at = GameWorld_PlaceOfPlayer(w, pid);
+    int const at = GameWorld_FindPlayerIndex(w, pid);
 
     return at >= 0 ? GameWorld_GetPlayer(w, at) : NULL;
 }
@@ -69,9 +69,25 @@ GameWorld_FindNpc(
     struct GameWorld const* w,
     int slot)
 {
-    int const at = GameWorld_PlaceOfNpc(w, slot);
+    int const at = GameWorld_FindNpcIndex(w, slot);
 
     return at >= 0 ? GameWorld_GetNpc(w, at) : NULL;
+}
+
+int
+GameWorld_GetTrackedNpcSlot(
+    struct GameWorld const* w,
+    int view,
+    int index)
+{
+    int* list;
+    int* count;
+    int most;
+
+    assert(w);
+    assert(index >= 0);
+    RS_EntitySync_NpcList((struct RS_EntitySync*)&w->sync, view, &list, &count, &most);
+    return index < *count ? list[index] : -1;
 }
 
 struct WorldEntity_Player const*
@@ -85,7 +101,7 @@ GameWorld_FindPlayerByName(
 /* ---- by EntityId ---- */
 
 struct WorldEntity_Player const*
-GameWorld_PlayerById(
+GameWorld_FindPlayerByEntityId(
     struct GameWorld const* w,
     int entity)
 {
@@ -94,7 +110,7 @@ GameWorld_PlayerById(
 }
 
 struct WorldEntity_NPC const*
-GameWorld_NpcById(
+GameWorld_FindNpcByEntityId(
     struct GameWorld const* w,
     int entity)
 {
@@ -103,7 +119,7 @@ GameWorld_NpcById(
 }
 
 struct WorldEntity_ObjStack const*
-GameWorld_ItemById(
+GameWorld_FindItemByEntityId(
     struct GameWorld const* w,
     int entity,
     int* view)
@@ -111,7 +127,7 @@ GameWorld_ItemById(
     assert(view);
     for( *view = 0; *view < WORLDVIEW_MAX; ++*view )
     {
-        struct World const* const map = GameWorld_Map(w, *view);
+        struct World const* const map = GameWorld_GetMap(w, *view);
         struct WorldEntity_ObjStack const* item;
 
         for( int at = -1; map && (item = GameWorld_NextItem(map, &at)); )
@@ -122,7 +138,7 @@ GameWorld_ItemById(
 }
 
 struct WorldEntity_Scenery const*
-GameWorld_LocById(
+GameWorld_FindLocByEntityId(
     struct GameWorld const* w,
     int entity,
     int* view)
@@ -130,7 +146,7 @@ GameWorld_LocById(
     assert(view);
     for( *view = 0; *view < WORLDVIEW_MAX; ++*view )
     {
-        struct World const* const map = GameWorld_Map(w, *view);
+        struct World const* const map = GameWorld_GetMap(w, *view);
         struct WorldEntity_Scenery const* loc;
 
         for( int at = -1; map && (loc = GameWorld_NextLoc(map, &at)); )
@@ -143,7 +159,7 @@ GameWorld_LocById(
 /* ---- by its place, and all of them ---- */
 
 static void const*
-next(
+next_entity(
     struct World_EntityPool const* pool,
     int* at)
 {
@@ -204,7 +220,7 @@ GameWorld_GetLoc(
 }
 
 void
-GameWorld_SetPlayerSize(
+GameWorld_SetPlayerFootprint(
     struct GameWorld* w,
     int entity,
     int tiles)
@@ -217,14 +233,14 @@ GameWorld_SetPlayerSize(
 }
 
 void
-GameWorld_RenameLoc(
+GameWorld_ReplaceLocEntityId(
     struct GameWorld* w,
     int view,
     int at,
     int entity,
     int name)
 {
-    struct World const* const map = GameWorld_Map(w, view);
+    struct World const* const map = GameWorld_GetMap(w, view);
     struct WorldEntity_Scenery* const loc =
         map ? (struct WorldEntity_Scenery*)GameWorld_GetLoc(map, at) : NULL;
 
@@ -237,7 +253,7 @@ GameWorld_NextPlayer(
     struct GameWorld const* w,
     int* at)
 {
-    return next(&w->root->entities.player, at);
+    return next_entity(&w->root->entities.player, at);
 }
 
 struct WorldEntity_NPC const*
@@ -245,7 +261,7 @@ GameWorld_NextNpc(
     struct GameWorld const* w,
     int* at)
 {
-    return next(&w->root->entities.npc, at);
+    return next_entity(&w->root->entities.npc, at);
 }
 
 struct WorldEntity_Projectile const*
@@ -253,7 +269,7 @@ GameWorld_NextProjectile(
     struct GameWorld const* w,
     int* at)
 {
-    return next(&w->root->entities.projectile, at);
+    return next_entity(&w->root->entities.projectile, at);
 }
 
 struct WorldEntity_Scenery const*
@@ -261,7 +277,7 @@ GameWorld_NextLoc(
     struct World const* map,
     int* at)
 {
-    return next(&map->entities.scenery, at);
+    return next_entity(&map->entities.scenery, at);
 }
 
 struct WorldEntity_ObjStack const*
@@ -269,7 +285,7 @@ GameWorld_NextItem(
     struct World const* map,
     int* at)
 {
-    return next(&map->entities.obj_stack, at);
+    return next_entity(&map->entities.obj_stack, at);
 }
 
 struct WorldEntity_Spotanim const*
@@ -277,13 +293,13 @@ GameWorld_NextGraphic(
     struct World const* map,
     int* at)
 {
-    return next(&map->entities.spotanim, at);
+    return next_entity(&map->entities.spotanim, at);
 }
 
 /* ---- what is said of them ---- */
 
 char const*
-GameWorld_PlayerName(
+GameWorld_GetPlayerName(
     struct GameWorld const* w,
     struct WorldEntity_Player const* player)
 {
@@ -291,7 +307,7 @@ GameWorld_PlayerName(
 }
 
 int
-GameWorld_Fade(
+GameWorld_UpdateTransparency(
     struct GameWorld* w,
     struct WorldEntityTransparency const* fade)
 {
@@ -299,7 +315,7 @@ GameWorld_Fade(
 }
 
 char const*
-GameWorld_Speech(
+GameWorld_GetOverheadText(
     struct GameWorld const* w,
     struct WorldEntityFacet_Chat const* chat)
 {
@@ -307,7 +323,7 @@ GameWorld_Speech(
 }
 
 struct WorldEntityFacet_Animation const*
-GameWorld_DrawnAnimation(
+GameWorld_GetDrawnAnimation(
     struct WorldEntityFacet_Animation const* animation,
     struct WorldEntityFreeze const* freeze)
 {
@@ -315,7 +331,7 @@ GameWorld_DrawnAnimation(
 }
 
 struct WorldNpcOverride const*
-GameWorld_NpcBody(
+GameWorld_GetNpcBodyOverride(
     struct GameWorld const* w,
     struct WorldEntity_NPC const* npc)
 {
@@ -323,7 +339,7 @@ GameWorld_NpcBody(
 }
 
 struct WorldNpcOverride const*
-GameWorld_NpcHead(
+GameWorld_GetNpcHeadOverride(
     struct GameWorld const* w,
     struct WorldEntity_NPC const* npc)
 {
@@ -333,7 +349,7 @@ GameWorld_NpcHead(
 /* ---- on a tile. v3's own look only, and would have World to write ---- */
 
 int
-GameWorld_ItemsOnTile(
+GameWorld_CountItemsOnTile(
     struct World const* map,
     int x,
     int z,
@@ -345,7 +361,7 @@ GameWorld_ItemsOnTile(
 }
 
 struct WorldEntity_Scenery const*
-GameWorld_LocOfTypeOnTile(
+GameWorld_FindLocByTypeOnTile(
     struct World const* map,
     int x,
     int z,
@@ -356,7 +372,7 @@ GameWorld_LocOfTypeOnTile(
 }
 
 int
-GameWorld_PlaceOfLocAt(
+GameWorld_FindLocIndex(
     struct World const* map,
     int x,
     int z,

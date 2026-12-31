@@ -104,7 +104,8 @@ project(
         core,
         x,
         z,
-        Ground_HeightAt(GameWorld_BigMap(core->world), x, z, GameWorld_PlayerFloor(core->world)) -
+        Ground_GetHeight(
+            GameWorld_GetRootMap(core->world), x, z, GameWorld_PlayerFloor(core->world)) -
             height,
         out_x,
         out_y);
@@ -540,7 +541,7 @@ draw_tile(
 {
     struct GameCore* const core = user;
     struct Plugins* const p = core->plugins;
-    struct World const* const root = GameWorld_BigMap(core->world);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
     int xs[4];
     int ys[4];
     int hull_x[4];
@@ -600,7 +601,7 @@ loc_by_id(
     struct GameCore* core,
     int entity)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Scenery const* loc;
     int* const known = &core->plugins->locs[entity & (PLUGIN_LOCS_KNOWN - 1)].entity;
     int* const at = &core->plugins->locs[entity & (PLUGIN_LOCS_KNOWN - 1)].at;
@@ -639,8 +640,8 @@ thing_of(
     if( thing <= 0 || (thing & WORLD_PAINTER_ENTITY) ||
         !Scene_FindThing(core->scene, thing, model, place) )
         return false;
-    place->x -= GameWorld_BigMap(core->world)->_base_tile_x * 128;
-    place->z -= GameWorld_BigMap(core->world)->_base_tile_z * 128;
+    place->x -= GameWorld_GetRootMap(core->world)->_base_tile_x * 128;
+    place->z -= GameWorld_GetRootMap(core->world)->_base_tile_z * 128;
     return true;
 }
 

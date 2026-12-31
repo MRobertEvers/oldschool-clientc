@@ -24,6 +24,7 @@ RevisionRules_World(struct ToriRS_FeatureTable const* features)
         .still_decor_blocks = features->ground_decor_blocks_inactive != 0,
         .near_ground = features->ground_click_nearest_model,
         .route_window = features->route_window_tiles,
+        .features = features,
     };
 }
 

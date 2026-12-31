@@ -157,7 +157,6 @@ GameCore_ApplyBoats(
         added = GameWorld_AddDeck(w, boat->id, boat->size_x_tiles, boat->size_z_tiles);
         if( added < 0 )
             continue;
-        World_SetFeatures(w->views.views[added].world, &core->rules.features);
         /* Its place counts from the corner of the map that the server speaks of. */
         GameWorld_ServerBase(w, view, &base_x, &base_z);
         Wevs_Spawn(
@@ -301,7 +300,7 @@ changed_locs(
     int view,
     int* out)
 {
-    struct World const* const deck = GameWorld_Map(core->world, view);
+    struct World const* const deck = GameWorld_GetMap(core->world, view);
     struct WorldEntity_Scenery const* loc;
     int count = 0;
 
@@ -346,7 +345,7 @@ make_patch(
     struct Wev const* boat)
 {
     int const view = boat->id;
-    struct World const* const deck = GameWorld_Map(core->world, view);
+    struct World const* const deck = GameWorld_GetMap(core->world, view);
     int const count = DrawnMap_ListIds(core->drawn[view], deck, NULL);
     int const changed = changed_locs(core, view, NULL);
     int* const things =
@@ -417,7 +416,7 @@ place_decks(
     for( int i = 0; i < Wevs_ViewListCount(&w->boats, view); i++ )
     {
         struct Wev const* const boat = Wevs_ViewListAt(&w->boats, view, i);
-        struct World const* const map = GameWorld_Map(w, boat->id);
+        struct World const* const map = GameWorld_GetMap(w, boat->id);
         struct PictureDeck* const deck = &core->picture.decks[boat->id];
         float const height = boat->flattened ? 0.01f : 1.0f;
         int const down = boat->flattened ? -1200 : 0;
@@ -447,7 +446,7 @@ place_decks(
 void
 GameCore_PlaceDecks(struct GameCore* core)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct PictureDeck const root = { .x = map->_base_tile_x * 128,
                                       .z = map->_base_tile_z * 128,
                                       .height = 1.0f };

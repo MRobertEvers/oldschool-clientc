@@ -2,7 +2,7 @@
 #define V4_WORLD_GROUND_H
 
 /*
- * A part of GameWorld: THE GROUND of one of its maps (GameWorld_Map). It has no state: heights,
+ * A part of GameWorld: THE GROUND of one of its maps (GameWorld_GetMap). It has no state: heights,
  * and what a level means.
  *
  * Tiles and fine units (128 to a tile) count from the map's corner. Up is less.
@@ -18,7 +18,7 @@ struct WorldEntity_ObjStack;
 struct WorldEntity_Scenery;
 
 int
-Ground_HeightAt(
+Ground_GetHeight(
     struct World const* map,
     int x,
     int z,
@@ -26,7 +26,7 @@ Ground_HeightAt(
 /* What an npc stands on who is `square` wide: the highest ground of its corners and of those of the
  * tiles in it. 0: as HeightAt. */
 int
-Ground_HeightUnder(
+Ground_GetHeightUnderSquare(
     struct World const* map,
     int x,
     int z,
@@ -35,44 +35,44 @@ Ground_HeightUnder(
 /* The highest in the 9 x 9 tiles round it; so near the map's edge that they are not all there: its
  * own. */
 int
-Ground_HighestRound(
+Ground_GetHighestAround(
     struct World const* map,
     int x,
     int z,
     int level);
 /* On a table, the table. */
 int
-Ground_HeightOfItem(
+Ground_GetItemHeight(
     struct World const* map,
     struct WorldEntity_ObjStack const* item);
 /* In the middle of all its tiles: fine units of the map. */
-struct GroundPlace
+struct GroundPosition
 {
     int x;
     int y;
     int z;
 };
-struct GroundPlace
-Ground_PlaceOfLoc(
+struct GroundPosition
+Ground_GetLocPosition(
     struct World const* map,
     struct WorldEntity_Scenery const* loc);
 
 /* The level that is walked, of the one that is seen. */
 int
-Ground_WalkedLevel(
+Ground_GetWalkedLevel(
     struct World const* map,
     int x,
     int z,
     int seen);
 /* The cache's level of a loc, of the one that is walked; and of that the one it is painted with. */
 int
-Ground_LevelOfLoc(
+Ground_GetLocCacheLevel(
     struct World const* map,
     int x,
     int z,
     int walked);
 int
-Ground_PaintLevelOfLoc(
+Ground_GetLocPaintLevel(
     struct World const* map,
     int x,
     int z,

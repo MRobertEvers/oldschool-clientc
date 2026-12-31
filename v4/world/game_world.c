@@ -34,6 +34,77 @@ GameWorld_EventsRead(
     World_EventsClear(world);
 }
 
+bool
+GameWorld_NextEvent(
+    struct GameWorld* w,
+    struct GameWorldEvent* out)
+{
+    struct World* const root = w->root;
+    int const* graphics;
+
+    assert(out);
+    while( w->graphics_left < 0 && w->events_read < World_EventsCount(root) )
+    {
+        struct World_Event const* const event = World_EventsPeek(root, w->events_read++);
+
+        if( event->kind == WorldEventKind_SeqWanted )
+            *out = (struct GameWorldEvent){ .kind = WORLD_NEEDS_SEQUENCE, .id = event->seq_id };
+        else if( event->kind == WorldEventKind_EntityRemoved && event->removed_npc )
+            *out = (struct GameWorldEvent){ .kind = WORLD_NPC_REMOVED, .npc = event->removed_npc };
+        else if( event->kind == WorldEventKind_AnimFrameSound )
+            *out = (struct GameWorldEvent){ .kind = WORLD_SEQUENCE_SOUND_DUE,
+                                            .id = event->seq_id,
+                                            .frame = event->frame,
+                                            .view = GameWorld_DeckOfActor(w, event->x, event->z),
+                                            .x = event->x,
+                                            .z = event->z };
+        else
+            continue;
+        return true;
+    }
+    if( w->graphics_left < 0 )
+    {
+        GameWorld_EventsRead(w, root);
+        w->events_read = 0;
+        w->graphics_left = World_SeqTableSpotanimPending(root, &graphics);
+    }
+    /* From the last: the answer takes it off the list. */
+    if( w->graphics_left > 0 )
+    {
+        (void)World_SeqTableSpotanimPending(root, &graphics);
+        *out = (struct GameWorldEvent){ .kind = WORLD_NEEDS_GRAPHIC,
+                                        .id = graphics[--w->graphics_left] };
+        return true;
+    }
+    w->graphics_left = -1;
+    return false;
+}
+
+void
+GameWorld_SetSequenceInfo(
+    struct GameWorld* w,
+    int sequence,
+    struct World_SeqInfo const* info)
+{
+    World_SeqTableSet(w->root, sequence, info);
+}
+
+void
+GameWorld_SetGraphicSequence(
+    struct GameWorld* w,
+    int graphic,
+    int sequence)
+{
+    World_SeqTableSetSpotanim(w->root, graphic, sequence >= 0 ? sequence : WORLD_SPOTANIM_SEQ_NONE);
+}
+
+void
+GameWorld_EnableSoundEvents(struct GameWorld* w)
+{
+    w->sound_events_enabled = true;
+    World_SetFrameSoundEvents(w->root, true);
+}
+
 void
 GameWorld_EndLocLooks(
     struct GameWorld* w,
@@ -66,6 +137,11 @@ begin(struct GameWorld* w)
     /* It says which sequences it needs, and GameCore gives them (World_SeqTableSet). */
     World_SeqTableAttach(w->root);
     World_SetSeqWantEvents(w->root, true);
+    World_SetFrameSoundEvents(w->root, w->sound_events_enabled);
+    World_SetFeatures(w->root, w->rules.features);
+    w->events_read = 0;
+    w->graphics_left = -1;
+    w->has_npc_info_origin = false;
 }
 
 void
@@ -122,6 +198,9 @@ GameWorld_SetRules(
 {
     assert(w);
     w->rules = rules;
+    for( int view = 0; view < WORLDVIEW_MAX; view++ )
+        if( w->views.views[view].world )
+            World_SetFeatures(w->views.views[view].world, rules.features);
 }
 
 void

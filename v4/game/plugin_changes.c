@@ -8,7 +8,6 @@
 #include "game/core.h"
 #include "game/game_host.h"
 #include "game/rs_cs2_host.h"
-#include "game/rs_entity_apply.h"
 #include "game/rs_game_events.h"
 #include "interface/nodes.h"
 #include "log/torirs_log.h"
@@ -197,7 +196,7 @@ GameCore_TellPluginsTick(struct GameCore* core)
 {
     GameCore_FindHighlighted(core);
     if( core->plugins )
-        PluginHost_ServerTick(core->plugins->host, GameWorld_BigMap(core->world)->cycle);
+        PluginHost_ServerTick(core->plugins->host, GameWorld_GetRootMap(core->world)->cycle);
 }
 
 static void
@@ -324,22 +323,16 @@ GameCore_TellPluginsInterfaceChanged(
 /* ---- the world ---- */
 
 void
-GameCore_TellPluginsNote(
+GameCore_TellPluginsNpcSpawned(
     struct GameCore* core,
-    struct RS_EntityNote const* note)
+    struct WorldEntity_NPC const* npc)
 {
-    struct ToriRS_NpcSnapshot npc;
+    struct ToriRS_NpcSnapshot snapshot;
 
     if( !core->plugins )
         return;
-    if( note->kind == RS_ENTITY_NOTE_CHAT )
-        GameCore_TellPluginsChatLine(
-            core, note->chat_type, note->sender_key ? note->sender_key : "Player", note->text);
-    else if( note->kind == RS_ENTITY_NOTE_NPC_ADDED )
-    {
-        GameCore_PluginNpc(core, GameWorld_GetNpc(core->world, note->idx), &npc);
-        PluginHost_NpcSpawn(core->plugins->host, &npc);
-    }
+    GameCore_PluginNpc(core, npc, &snapshot);
+    PluginHost_NpcSpawn(core->plugins->host, &snapshot);
 }
 
 void
@@ -371,7 +364,7 @@ GameCore_TellPluginsNpcRemoved(
 void
 GameCore_TellPluginsMapChanged(struct GameCore* core)
 {
-    struct World const* const root = GameWorld_BigMap(core->world);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
 
     core->marks_or_locs_changed = true;
     if( !core->plugins )
@@ -389,7 +382,7 @@ GameCore_TellPluginsLocChanged(
     struct PluginLoc old,
     struct PluginLoc now)
 {
-    struct World const* const root = GameWorld_BigMap(core->world);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
 
     core->marks_or_locs_changed = true;
     if( !core->plugins )
@@ -463,7 +456,7 @@ GameCore_TellPluginsItemAdded(
 void
 GameCore_SnapshotItemsForPlugins(struct GameCore* core)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_ObjStack const* item;
     int count = 0;
     struct Plugins* const p = core->plugins;
@@ -490,7 +483,7 @@ GameCore_TellPluginsItemsRemoved(struct GameCore* core)
     int view;
 
     for( int i = 0; p && i < p->item_count; i++ )
-        if( !GameWorld_ItemById(core->world, p->items[i].element_id, &view) )
+        if( !GameWorld_FindItemByEntityId(core->world, p->items[i].element_id, &view) )
             PluginHost_ObjDespawn(p->host, &p->items[i]);
 }
 

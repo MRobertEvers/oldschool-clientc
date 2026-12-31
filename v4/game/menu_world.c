@@ -58,7 +58,7 @@ send_walk_to_target(
     struct GameCore* core,
     struct WorldGoal const* goal)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldRoute way;
 
     if( !GameWorld_FindRoute(core->world, goal, &way) )
@@ -135,7 +135,7 @@ GameCore_ClickMiniMap(
     int x,
     int y)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct MiniMapClick click;
     struct WorldGoal goal;
     struct WorldRoute way;
@@ -328,7 +328,7 @@ GameCore_RunWorldMenuRow(
     int const op = row->action_index + 1;
     struct WorldClick click;
 
-    if( !GameWorld_Map(core->world, row->pick.view_id) )
+    if( !GameWorld_GetMap(core->world, row->pick.view_id) )
         return; /* the boat went while the menu was open */
     if( send_or_show_examine(core, row) )
         return;

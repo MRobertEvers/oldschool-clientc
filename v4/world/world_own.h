@@ -4,6 +4,11 @@
 /* world/ alone. */
 #include "world/game_world.h"
 
+/* The World_Events of `world` were read. Who has gone by them has no look any more. */
+void
+GameWorld_EventsRead(
+    struct GameWorld* w,
+    struct World* world);
 /* Its maps, wanted and in use, and what waits for one. */
 void
 GameWorld_EndView(

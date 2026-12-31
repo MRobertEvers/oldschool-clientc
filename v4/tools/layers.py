@@ -28,6 +28,7 @@ LAYERS = (
     ),
     (
         "interface",
+        "actors",
         "chat",
         "frame",
         "painter",

@@ -69,13 +69,13 @@ fill_player(
     struct WorldEntity_Player const* player,
     struct ToriRS_PlayerSnapshot* out)
 {
-    struct World const* const root = GameWorld_BigMap(core->world);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
     int const home = player->view_placement.home_view;
     struct Worldview const* const deck =
         home != WORLDVIEW_ROOT && WorldviewRegistry_IsLive(&core->world->views, home)
             ? &core->world->views.views[home]
             : NULL;
-    char const* const name = GameWorld_PlayerName(core->world, player);
+    char const* const name = GameWorld_GetPlayerName(core->world, player);
 
     *out = (struct ToriRS_PlayerSnapshot){
         .level = player->grid_position.level,
@@ -115,7 +115,7 @@ GameCore_PluginNpc(
     struct WorldEntity_NPC const* npc,
     struct ToriRS_NpcSnapshot* out)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     int const bar = npc->combat.healthbar_type;
 
     *out = (struct ToriRS_NpcSnapshot){
@@ -217,7 +217,7 @@ GameCore_PluginItem(
     struct WorldEntity_ObjStack const* item,
     struct ToriRS_GroundItemSnapshot* out)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
 
     *out = (struct ToriRS_GroundItemSnapshot){
         .obj_id = item->obj_id,
@@ -239,7 +239,7 @@ item_next(
 {
     struct GameCore* const core = user;
     struct WorldEntity_ObjStack const* const item =
-        GameWorld_NextItem(GameWorld_BigMap(core->world), &iterator);
+        GameWorld_NextItem(GameWorld_GetRootMap(core->world), &iterator);
 
     if( item )
         GameCore_PluginItem(core, item, out);
@@ -281,7 +281,7 @@ loc_next(
     int iterator,
     struct ToriRS_ScenerySnapshot* out)
 {
-    return loc_of(GameWorld_BigMap(((struct GameCore*)user)->world), iterator, out);
+    return loc_of(GameWorld_GetRootMap(((struct GameCore*)user)->world), iterator, out);
 }
 
 static int
@@ -311,8 +311,8 @@ scene_origin(
 
     if( !has_map(core) )
         return false;
-    *x = GameWorld_BigMap(core->world)->_base_tile_x;
-    *z = GameWorld_BigMap(core->world)->_base_tile_z;
+    *x = GameWorld_GetRootMap(core->world)->_base_tile_x;
+    *z = GameWorld_GetRootMap(core->world)->_base_tile_z;
     return true;
 }
 
@@ -393,8 +393,8 @@ boat_loc_next(
 {
     struct GameWorld* const w = ((struct GameCore*)user)->world;
 
-    return boat_of(w, view) && GameWorld_Map(w, view)
-               ? loc_of(GameWorld_Map(w, view), iterator, out)
+    return boat_of(w, view) && GameWorld_GetMap(w, view)
+               ? loc_of(GameWorld_GetMap(w, view), iterator, out)
                : -1;
 }
 
@@ -434,7 +434,7 @@ hover_tile(
     bool const deck =
         at->hover_view_valid && WorldviewRegistry_IsLive(&core->world->views, at->hover_view);
     struct World const* const world =
-        GameWorld_Map(core->world, deck ? at->hover_view : WORLDVIEW_ROOT);
+        GameWorld_GetMap(core->world, deck ? at->hover_view : WORLDVIEW_ROOT);
     int const x = deck ? at->hover_view_x : at->hover_tile_x;
     int const z = deck ? at->hover_view_z : at->hover_tile_z;
 
@@ -443,7 +443,7 @@ hover_tile(
     *out_x = world->_base_tile_x + x;
     *out_z = world->_base_tile_z + z;
     *out_level =
-        Ground_WalkedLevel(world, x, z, deck ? at->hover_view_level : at->hover_tile_level);
+        Ground_GetWalkedLevel(world, x, z, deck ? at->hover_view_level : at->hover_tile_level);
     return 1;
 }
 
@@ -471,7 +471,7 @@ hover_entity(
     struct ToriRS_HoverTarget* out)
 {
     struct GameCore* const core = user;
-    struct World const* const root = GameWorld_BigMap(core->world);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
 
     for( int i = 0; i < core->pointer.picked.set.count; i++ )
     {
@@ -486,7 +486,7 @@ hover_entity(
                 kind == TORIRS_HOVER_SCENERY ? core->pointer.picked.locs[i] : hit->element_id,
             .tile_x = root->_base_tile_x + hit->tile_x,
             .tile_z = root->_base_tile_z + hit->tile_z,
-            .level = Ground_WalkedLevel(root, hit->tile_x, hit->tile_z, hit->tile_level),
+            .level = Ground_GetWalkedLevel(root, hit->tile_x, hit->tile_z, hit->tile_level),
         };
         return 1;
     }

@@ -128,10 +128,11 @@ GameCore_TellPluginsInterfaceChanged(
     struct GameCore* core,
     int group,
     bool open);
+/* An npc stands there who was not there before. */
 void
-GameCore_TellPluginsNote(
+GameCore_TellPluginsNpcSpawned(
     struct GameCore* core,
-    struct RS_EntityNote const* note);
+    struct WorldEntity_NPC const* npc);
 void
 GameCore_TellPluginsNpcAdded(
     struct GameCore* core,

@@ -13,6 +13,8 @@ SHARED = r"""mem/ telemetry/ log/ toridraw rscache task/asyncio\.h torirs_viewpo
 engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
 
 OWN = {
+    # v3's rules of PLAYER_INFO and NPC_INFO, and what these ask of the look and the chat in it.
+    "actors": r"game/rs_entity_apply game/rs_server_state game/rs_social\.h net/rev/gameproto_revisions\.h net/rev/packets/pkt_player_appearance world/entity_npc",
     # v3's rules, which are functions in a header and know no window.
     "canvas": r"platform/client_scale\.h",
     # v3's host of them writes the results into the nodes.
@@ -51,7 +53,8 @@ OWN = {
     # Its form, and a tree of components of its own, which it is handed built.
     "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",
     "worker": r"task/",
-    "world": r"world/ engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
+    # v3's World asks the table of the revision's rules itself: it is handed on, and not read.
+    "world": r"world/ features/features\.h engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
     # What it builds is a World.
     "worldbuilder": r"engine/world_builder/ task/task_parcel world/ game/rs_loc_tasks",
     "worldmap": r"game/rs_worldmap_view ui/uitree_worldmap_tile",

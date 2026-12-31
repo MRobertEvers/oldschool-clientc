@@ -4,6 +4,7 @@
 /* What GameCore is made of, and what the parts of game/ tell it. Included by game/ alone; the
  * platform's side is game_core.h. */
 
+#include "actors/actors.h"
 #include "canvas/canvas.h"
 #include "chat/chat_box.h"
 #include "chat/report.h"
@@ -32,7 +33,6 @@
 #include "game/rs_idk_design.h"
 #include "game/rs_interaction_mode.h"
 #include "game/rs_loot_store.h"
-#include "game/rs_npc_update_origin.h"
 #include "game/rs_player_ops.h"
 #include "game/rs_player_stats.h"
 #include "game/rs_social.h"
@@ -151,6 +151,7 @@ struct GameCore
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
     struct ChatBox chat_box;
     struct WordFilter* word_filter; /* old_chat_lines.h. NULL: nothing is censored */
+    struct Actors* actors;
     struct OldPlayers* old_players; /* world/old_players.h. NULL: a newer server, or none */
     struct OldMaps old_maps;        /* of 225: which are here */
     struct Report report;
@@ -196,8 +197,7 @@ struct GameCore
     struct WorldZoneFacts* zone_facts[WORLDVIEW_MAX]; /* what its zones were made of */
     struct MapLoading maps; /* maploading/: what is next for a map that is wanted */
     /* What one packet leaves behind for reading the next. */
-    struct GameWorldZone zone; /* of a header: those behind it are for it */
-    struct RS_NpcUpdateOrigin npc_origin;
+    struct GameWorldZone zone;      /* of a header: those behind it are for it */
     struct LocToCome* locs_to_come; /* the map's own is drawn until this one's body is there */
     int locs_to_come_count;
     int locs_to_come_cap;

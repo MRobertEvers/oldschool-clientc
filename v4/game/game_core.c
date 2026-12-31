@@ -105,10 +105,9 @@ GameCore_New(
     Overlays_Init(&core->overlays);
     Device_Init(&core->device);
     core->world = GameWorld_New();
+    core->actors = Actors_New();
     GameWorld_SetRules(core->world, RevisionRules_World(&core->rules.features));
     MapLoading_Init(&core->maps, GameCore_WaitingPacketSize());
-    RS_NpcUpdateOrigin_Forget(&core->npc_origin);
-    World_SetFeatures(core->world->root, &core->rules.features);
 
     if( core->features.plugin_window ) /* before the platform has said anything of it */
         core->plugin_page = PluginPage_New();
@@ -204,6 +203,7 @@ GameCore_Free(struct GameCore* core)
     GameWorld_Free(core->world);
     OldPlayers_Free(core->old_players);
     WordFilter_Free(core->word_filter);
+    Actors_Free(core->actors);
     OldMaps_Free(&core->old_maps);
     SceneLoads_FreeScene(core->scene); /* the renderer lets go of all it was told */
     ToriDraw_NormalsPoolDrain();       /* that lighting left for the next model */

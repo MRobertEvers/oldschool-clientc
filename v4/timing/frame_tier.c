@@ -76,7 +76,7 @@ fits(
 
 /* The frames of the fastest tier that a frame of this one lasts. */
 static int
-length_of(
+measure_graphic_duration(
     struct FrameTierSettings const* settings,
     int tier)
 {
@@ -109,7 +109,7 @@ FrameTier_Next(
 
     assert(t);
     assert(settings);
-    length = length_of(settings, t->tier);
+    length = measure_graphic_duration(settings, t->tier);
     t->last_us[t->last_at] = own_us;
     t->last_at = (t->last_at + 1) % settings->window;
     t->last_count += t->last_count < settings->window;

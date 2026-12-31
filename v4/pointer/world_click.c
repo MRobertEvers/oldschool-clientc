@@ -19,7 +19,7 @@ read_npc(
     struct UIMinimenuPick const* pick,
     struct WorldClick* click)
 {
-    struct WorldEntity_NPC const* const npc = GameWorld_NpcById(world, pick->id);
+    struct WorldEntity_NPC const* const npc = GameWorld_FindNpcByEntityId(world, pick->id);
 
     if( !npc || npc->server_slot < 0 )
         return;
@@ -34,7 +34,7 @@ read_player(
     struct UIMinimenuPick const* pick,
     struct WorldClick* click)
 {
-    struct WorldEntity_Player const* const player = GameWorld_PlayerById(world, pick->id);
+    struct WorldEntity_Player const* const player = GameWorld_FindPlayerByEntityId(world, pick->id);
 
     if( !player || player->server_pid < 0 || player->server_pid == GameWorld_LocalPid(world) )
         return;
@@ -80,7 +80,7 @@ Pointer_ResolveWorldRow(
     struct UIMinimenuPick const* pick)
 {
     struct UITargetSelect const* const armed = &p->armed;
-    struct World const* const map = GameWorld_Map(world, pick->view_id);
+    struct World const* const map = GameWorld_GetMap(world, pick->view_id);
     struct WorldClick click = { .armed = armed->obj.active || armed->target.active,
                                 .is_on_deck = pick->view_id != WORLDVIEW_ROOT };
 
@@ -133,7 +133,7 @@ WorldClick_CanWalkTo(
     int x,
     int z)
 {
-    struct World const* const map = GameWorld_BigMap(world);
+    struct World const* const map = GameWorld_GetRootMap(world);
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(world);
     int const of_server_x = x - map->window_dx;
     int const of_server_z = z - map->window_dz;

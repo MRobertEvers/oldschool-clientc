@@ -220,7 +220,7 @@ GameCore_ApplyZonePacket(
                     .level = zone.level,
                     .shape = p->_loc_anim.info >> 2,
                     .seq_id = p->_loc_anim.seq_id,
-                    .cycle = GameWorld_BigMap(core->world)->cycle,
+                    .cycle = GameWorld_GetRootMap(core->world)->cycle,
                 });
         break;
     case PKT_NAME_SOUND_AREA:
@@ -830,8 +830,8 @@ GameCore_HandleWorldPacket(
         set_active_world(w, &packet->_set_active_world);
         return true;
     case PKT_NAME_SET_NPC_UPDATE_ORIGIN:
-        RS_NpcUpdateOrigin_Set(
-            &core->npc_origin, packet->_set_npc_update_origin.x, packet->_set_npc_update_origin.z);
+        GameWorld_SetNpcInfoOrigin(
+            w, packet->_set_npc_update_origin.x, packet->_set_npc_update_origin.z);
         return true;
     case PKT_NAME_SERVER_TICK_END:
         WorldviewRegistry_ResetActive(&w->views);

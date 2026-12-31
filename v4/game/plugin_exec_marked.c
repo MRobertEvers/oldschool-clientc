@@ -151,7 +151,7 @@ find_locs(
     struct GameCore* core,
     struct PluginMarked* onto)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Scenery const* loc;
 
     onto->count = 0;
@@ -178,7 +178,7 @@ find_npcs(
     struct GameCore* core,
     struct PluginMarked* onto)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_NPC const* npc;
 
     if( !may_be_marked(marks_of(core), RS_HIGHLIGHT_NPCTYPE, RS_HIGHLIGHT_NPC) )
@@ -209,7 +209,7 @@ find_items(
     struct GameCore* core,
     struct PluginMarked* onto)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_ObjStack const* it;
 
     if( !may_be_marked(marks_of(core), RS_HIGHLIGHT_OBJTYPE, RS_HIGHLIGHT_OBJ) )
@@ -234,14 +234,14 @@ find_players(
     struct PluginMarked* onto)
 {
     struct RS_HighlightState const* const marks = marks_of(core);
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Player const* player;
 
     if( !any_named(marks, RS_HIGHLIGHT_PLAYER) )
         return;
     for( int at = -1; (player = GameWorld_NextPlayer(core->world, &at)); )
     {
-        char const* const name = GameWorld_PlayerName(core->world, player);
+        char const* const name = GameWorld_GetPlayerName(core->world, player);
         struct ToriRS_HighlightItem item =
             item_at(map, TORIRS_HIGHLIGHT_PLAYER, player->element_id, &player->grid_position, name);
 
@@ -260,7 +260,7 @@ find_tiles(
     struct PluginMarked* onto)
 {
     struct RS_HighlightState const* const marks = marks_of(core);
-    struct World const* const root = GameWorld_BigMap(core->world);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
 
     for( int i = 0; i < marks->member_count[RS_HIGHLIGHT_TILE]; i++ )
     {
@@ -365,7 +365,7 @@ static bool
 any_loc_is_marked(struct GameCore* core)
 {
     struct RS_HighlightState const* const marks = marks_of(core);
-    struct World const* const map = GameWorld_BigMap(core->world);
+    struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Scenery const* loc;
     bool any = false;
 

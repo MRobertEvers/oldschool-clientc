@@ -139,14 +139,6 @@ GameCore_FreeZones(
 void
 GameCore_FreeDrawnMaps(struct GameCore* core); /* at the end: Scene frees the groups itself */
 
-struct GameWorldTile
-{
-    int view;
-    int x;
-    int z;
-    int level;
-};
-
 /* ---- how a loc looks ----
  * One of the map is a thing of its zone's group, but for one that plays a sequence. That one, and
  * any that was changed, is a body: it is put in the grid by its look, and posed for each picture in

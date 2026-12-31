@@ -39,7 +39,7 @@ enum
 static struct MiniMapGround
 ground_of(struct GameCore const* core)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
 
     return (struct MiniMapGround){ .lines = world->minimap,
                                    .flags = world->tile_flags,
@@ -55,7 +55,7 @@ draw_things(
     bool coming)
 {
     struct MiniMapGround const ground = ground_of(core);
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
 
     for( int i = 0; i < world->mapscene_count; i++ )
     {
@@ -210,7 +210,7 @@ GameCore_ShiftMiniMap(
     int tiles_x,
     int tiles_z)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
 
     MiniMap_Shift(&core->minimap, tiles_x, tiles_z, world->_scene_size);
     for( int i = 0; i < world->mapfunc_count; i++ )
@@ -295,7 +295,7 @@ GameCore_SetMapFlag(
     int z)
 {
     struct RS_CS2Host* const host = core->cs2;
-    struct World const* const world = GameWorld_Map(core->world, view);
+    struct World const* const world = GameWorld_GetMap(core->world, view);
     struct RS_ClientOpContext it = { .kind = RS_CLIENTOP_TILE,
                                      .script_id = -1,
                                      .uid = -1,
@@ -544,7 +544,7 @@ GameCore_PaintMiniMap(struct GameCore* core)
 {
     struct UITreeEmitDesc* const entry = core->entries.minimap;
     struct UITreeEmitDesc* const compass = core->entries.compass;
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Player const* const self = GameWorld_LocalPlayer(core->world);
     struct MiniMapMark mark;
     int x = self ? (int)self->draw_position.x : core->camera.eye.x;

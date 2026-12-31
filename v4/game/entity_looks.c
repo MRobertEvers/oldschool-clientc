@@ -11,6 +11,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "streams/rsprot_info.h"
+#include "world/actor_changes.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 
@@ -67,12 +68,12 @@ dressed(
 
 /* Npcs that the server made mirrors of the player. */
 static void
-look_mirrors(struct GameCore* core)
+request_mirror_npc_models(struct GameCore* core)
 {
     struct WorldEntity_NPC const* npc;
 
     for( int at = -1; (npc = GameWorld_NextNpc(core->world, &at)); )
-        if( GameWorld_NpcBody(core->world, npc)->mirror )
+        if( GameWorld_GetNpcBodyOverride(core->world, npc)->mirror )
             GameCore_UpdateNpcModel(core, npc);
 }
 
@@ -85,7 +86,7 @@ GameCore_UpdatePlayerModel(
     struct SceneRecipe recipe = { .count = 0 };
 
     assert(player);
-    GameWorld_SetPlayerSize(
+    GameWorld_SetPlayerFootprint(
         core->world,
         player->element_id,
         player->transmog_npc_id >= 0 &&
@@ -98,7 +99,7 @@ GameCore_UpdatePlayerModel(
         Recipe_Npc(&recipe, Configs_Npc(core->configs, npc), NULL, &core->rules.features, true);
     want(core, player->element_id, &recipe);
     if( player == GameWorld_LocalPlayer(core->world) )
-        look_mirrors(core);
+        request_mirror_npc_models(core);
 }
 
 /* ---- hands ---- */
@@ -200,7 +201,7 @@ GameCore_UpdateNpcModel(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
-    struct WorldNpcOverride const* const custom = GameWorld_NpcBody(core->world, npc);
+    struct WorldNpcOverride const* const custom = GameWorld_GetNpcBodyOverride(core->world, npc);
     struct SceneRecipe recipe = { .count = 0 };
 
     if( custom->active && custom->mirror )
@@ -220,38 +221,6 @@ GameCore_UpdateNpcModel(
             &core->rules.features,
             false);
     want(core, npc->element_id, &recipe);
-}
-
-void
-GameCore_UpdateChangedNpcModels(
-    struct GameCore* core,
-    int view,
-    struct RsprotInfoOp const* ops,
-    int count)
-{
-    struct RS_EntitySync* const sync = &core->world->sync;
-    int const* list;
-    int const* listed;
-    int most;
-    int at = -1;
-    int index;
-
-    RS_EntitySync_NpcList(sync, view, (int**)&list, (int**)&listed, &most);
-    for( int i = 0; i < count; i++ )
-        if( ops[i].kind == RSPROT_OP_SET_EXT )
-            at = (int)ops[i].value;
-        else if(
-            (ops[i].kind == RSPROT_OP_BODY_CUSTOM || ops[i].kind == RSPROT_OP_HEAD_CUSTOM) &&
-            at >= 0 && at < *listed && RS_EntitySync_FindNpc(sync, list[at], &index, NULL) )
-        {
-            struct WorldEntity_NPC const* const npc =
-                World_EntityPoolGet(&core->world->root->entities.npc, index);
-
-            if( ops[i].kind == RSPROT_OP_BODY_CUSTOM )
-                GameCore_UpdateNpcModel(core, npc);
-            else
-                GameCore_UpdateActiveNpcHeads(core, npc);
-        }
 }
 
 /* ---- items ---- */
@@ -385,25 +354,15 @@ GameCore_UpdateGraphicModel(
 void
 GameCore_UpdateActorGraphicModels(
     struct GameCore* core,
-    struct WorldEntityFacet_EntitySpotanims* worn)
+    bool npc,
+    int at)
 {
-    for( int i = 0; i < worn->count; i++ )
-    {
-        struct WorldEntityFacet_EntitySpotanim* const it = &worn->items[i];
+    int worn;
+    int graphic;
 
-        if( it->id == it->element_spotanim_id )
-            continue;
-        /* Another graphic is another entity: the old one is not to be seen until the new one is
-         * there. */
-        if( it->element_id > 0 )
-            Looks_Remove(&core->world->looks, it->element_id);
-        it->element_id = -1;
-        it->element_spotanim_id = it->id;
+    while( GameWorld_NextGraphicWithoutEntityId(core->world, npc, at, &worn, &graphic) )
         /* One without a sequence is not drawn. */
-        if( it->id < 0 || Configs_Spotanim(core->configs, it->id)->seq < 0 )
-            continue;
-        it->element_id = GameWorld_NewId(core->world);
-        look_graphic(core, it->element_id, it->id);
-        (void)World_SeqSpotanim(core->world->root, it->id); /* asked for now, not when it is due */
-    }
+        if( Configs_Spotanim(core->configs, graphic)->seq >= 0 )
+            look_graphic(
+                core, GameWorld_AssignGraphicEntityId(core->world, npc, at, worn), graphic);
 }

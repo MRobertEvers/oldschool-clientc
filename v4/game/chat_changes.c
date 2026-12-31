@@ -7,7 +7,6 @@
 #include "game/plugin_changes.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
-#include "game/rs_entity_apply.h"
 #include "game/rs_minimenu_build.h"
 #include "interface/frame.h"
 #include "interface/interface.h"
@@ -21,6 +20,7 @@
 #include "scene/scene.h"
 #include "session/session.h"
 #include "toridraw_font.h"
+#include "world/actor_changes.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -117,10 +117,11 @@ GameCore_TellChatBox(struct GameCore* core)
 void
 GameCore_HearPlayer(
     struct GameCore* core,
-    struct RS_EntityNote const* n)
+    struct ActorNote const* n)
 {
+    core->cs2->chat_transmit_dirty = 1;
     RS_Chat_AddMessage(
-        &core->chat, n->chat_type, n->sender, n->sender_key, n->text, core->cs2->client_clock);
+        &core->chat, n->chat_type, n->sender, n->sender_name, n->text, core->cs2->client_clock);
 }
 
 void
@@ -138,17 +139,13 @@ GameCore_SayWhoCame(struct GameCore* core)
 void
 GameCore_WritePlayerName(
     struct GameCore* core,
-    struct RS_EntityNote const* n)
+    struct ActorNote const* n)
 {
-    struct World* const world = core->world->root;
     char name[RS_SOCIAL_NAME_LEN];
 
-    if( !Interface_HasFrame(core->interface) || !n->appearance->name[0] )
+    if( !Interface_HasFrame(core->interface) || !n->text[0] )
         return;
-    RS_Social_DisplayName(n->appearance->name, name, (int)sizeof(name));
-    World_PlayerSetName(world, World_EntityPoolGet(&world->entities.player, n->idx), name);
-    if( n->pid != GameWorld_LocalPid(core->world) )
-        return;
+    RS_Social_DisplayName(n->text, name, (int)sizeof(name));
     snprintf(core->chat.username, sizeof(core->chat.username), "%s", name);
     GameCore_TellChatBox(core);
 }

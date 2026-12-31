@@ -16,11 +16,11 @@
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "scene/scene.h"
-#include "streams/rsprot_info.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_scene.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <rscache.h>
@@ -57,23 +57,18 @@ frame(void)
     run_frame(g_core, g_now, g_now + 20000);
 }
 
-/* What NPC_INFO's HEAD_CUSTOM does. NULL: as his type again. */
+/* What NPC_INFO's HEAD_CUSTOM does (that it is noted: actors_test.c). NULL: as his type again. */
 static void
 change_head(
     int slot,
     struct WorldNpcOverrideIn const* head)
 {
     struct RS_EntitySync* const sync = &g_core->world->sync;
-    struct RsprotInfoOp ops[2] = { { .kind = RSPROT_OP_SET_EXT },
-                                   { .kind = RSPROT_OP_HEAD_CUSTOM } };
     int index;
 
     CHECK(RS_EntitySync_FindNpc(sync, slot, &index, NULL));
     World_NpcSetHeadCustom(g_core->world->root, index, head);
-    for( int i = 0; i < sync->active_npc_count; i++ )
-        if( sync->active_npcs[i] == slot )
-            ops[0].value = (uint64_t)i;
-    GameCore_UpdateChangedNpcModels(g_core, WORLDVIEW_ROOT, ops, 2);
+    GameCore_UpdateActiveNpcHeads(g_core, GameWorld_FindNpc(g_core->world, slot));
 }
 
 /* It is written there, and here. */

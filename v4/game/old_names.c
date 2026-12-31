@@ -154,7 +154,7 @@ answer_player(
     for( int at = -1; (player = GameWorld_NextPlayer(core->world, &at)); )
     {
         if( player->server_pid >= 0 && player->server_pid != GameWorld_LocalPid(core->world) &&
-            RS_Social_SameName(GameWorld_PlayerName(core->world, player), name) )
+            RS_Social_SameName(GameWorld_GetPlayerName(core->world, player), name) )
         {
             GameCore_WalkToPlayer(core, player);
             SESSION_SEND(core->session, net_out_opplayer(OUT, op, player->server_pid));

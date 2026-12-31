@@ -82,7 +82,7 @@ list_people(
 {
     struct ToriRS_WorldMapArea const* const area = RS_WorldMap_Area(core->cs2->worldmap, area_id);
     struct World const* const world =
-        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? GameWorld_BigMap(core->world) : NULL;
+        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? GameWorld_GetRootMap(core->world) : NULL;
     struct HeatPoint* const people = ToriMem_Alloc(
         ToriMem_Ui(), (size_t)(world ? world->entities.player.count + 1 : 1) * sizeof(*people));
     struct WorldEntity_Player const* player;

@@ -7,12 +7,12 @@
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_cs2_host.h"
-#include "game/rs_entity_apply.h"
 #include "game/scripts_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "scripts/scripts.h"
+#include "world/effects.h"
 #include "world/entities.h"
 #include "world/ground.h"
 #include "world/wev.h"
@@ -65,10 +65,10 @@ about_player(
 {
     struct RS_ClientOpContext it = about(
         RS_CLIENTOP_PLAYER,
-        actor_coord(GameWorld_BigMap(w), player->grid_position, &player->view_placement));
+        actor_coord(GameWorld_GetRootMap(w), player->grid_position, &player->view_placement));
 
     it.uid = player->server_pid;
-    snprintf(it.name, sizeof(it.name), "%s", GameWorld_PlayerName(w, player));
+    snprintf(it.name, sizeof(it.name), "%s", GameWorld_GetPlayerName(w, player));
     return it;
 }
 
@@ -79,7 +79,7 @@ about_npc(
 {
     struct RS_ClientOpContext it = about(
         RS_CLIENTOP_NPC,
-        actor_coord(GameWorld_BigMap(w), npc->grid_position, &npc->view_placement));
+        actor_coord(GameWorld_GetRootMap(w), npc->grid_position, &npc->view_placement));
 
     it.uid = npc->server_slot; /* v3's uid of an npc */
     it.type = npc->npc_id;
@@ -112,22 +112,22 @@ GameCore_FindScriptSubject(
     int view = WORLDVIEW_ROOT;
 
     assert(entity > 0);
-    if( kind == RS_CLIENTOP_NPC && (it = GameWorld_NpcById(w, entity)) )
+    if( kind == RS_CLIENTOP_NPC && (it = GameWorld_FindNpcByEntityId(w, entity)) )
         *out = about_npc(w, it);
-    else if( kind == RS_CLIENTOP_PLAYER && (it = GameWorld_PlayerById(w, entity)) )
+    else if( kind == RS_CLIENTOP_PLAYER && (it = GameWorld_FindPlayerByEntityId(w, entity)) )
         *out = about_player(w, it);
-    else if( kind == RS_CLIENTOP_OBJ && (it = GameWorld_ItemById(w, entity, &view)) )
+    else if( kind == RS_CLIENTOP_OBJ && (it = GameWorld_FindItemByEntityId(w, entity, &view)) )
     {
         struct WorldEntity_ObjStack const* const item = it;
 
-        *out =
-            about(RS_CLIENTOP_OBJ, coord_at(GameWorld_Map(core->world, view), item->grid_position));
+        *out = about(
+            RS_CLIENTOP_OBJ, coord_at(GameWorld_GetMap(core->world, view), item->grid_position));
         out->type = item->obj_id;
         out->count = item->count;
         snprintf(out->name, sizeof(out->name), "%s", item->name);
     }
     else if( kind == RS_CLIENTOP_LOC && (it = GameCore_FindLoc(core, entity, &view)) )
-        *out = about_loc(GameWorld_Map(core->world, view), it);
+        *out = about_loc(GameWorld_GetMap(core->world, view), it);
     return it != NULL;
 }
 
@@ -136,7 +136,7 @@ GameCore_FindScriptSubject(
 static struct World const*
 map_of(void* core)
 {
-    return GameWorld_BigMap(((struct GameCore*)core)->world);
+    return GameWorld_GetRootMap(((struct GameCore*)core)->world);
 }
 
 static int
@@ -157,7 +157,7 @@ loc_at_coord(
 
     if( !Ground_FindTile(map_of(core), coord, &x, &z, &level) )
         return 0;
-    loc = GameWorld_LocOfTypeOnTile(map_of(core), x, z, level, type);
+    loc = GameWorld_FindLocByTypeOnTile(map_of(core), x, z, level, type);
     if( !loc )
         return 0;
     *out_layer = World_LocShapeToLayer(loc->shape);
@@ -194,7 +194,7 @@ objs_on_coord(
 
     if( !Ground_FindTile(map_of(core), coord, &x, &z, &level) )
         return 0;
-    count = GameWorld_ItemsOnTile(map_of(core), x, z, level, index, &item);
+    count = GameWorld_CountItemsOnTile(map_of(core), x, z, level, index, &item);
     if( item )
         *out = (struct RS_CS2GroundObj){
             .obj_id = item->obj_id,
@@ -216,7 +216,7 @@ player_route(
     int* out_coord)
 {
     struct GameCore* const core = c;
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Player const* const player = GameWorld_FindPlayer(core->world, pid);
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
 
@@ -301,7 +301,7 @@ GameCore_RefreshScriptInputs(struct GameCore* core)
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
 
     host->local_coord =
-        me ? actor_coord(GameWorld_BigMap(core->world), me->grid_position, &me->view_placement)
+        me ? actor_coord(GameWorld_GetRootMap(core->world), me->grid_position, &me->view_placement)
            : -1;
     host->local_pid = me ? me->server_pid : -1;
     host->viewport_w = core->config.canvas_width;
@@ -368,7 +368,7 @@ GameCore_TellScriptsMapChanged(
     struct GameCore* core,
     int view)
 {
-    struct World const* const world = GameWorld_Map(core->world, view);
+    struct World const* const world = GameWorld_GetMap(core->world, view);
     struct WorldEntity_Scenery const* loc;
     struct
     {
@@ -400,8 +400,8 @@ GameCore_TellScriptsMapChanged(
         GameCore_TellScriptsAllItemsChanged(core);
 }
 
-static void
-npc_came(
+void
+GameCore_TellScriptsNpcAdded(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -414,8 +414,8 @@ npc_came(
 }
 
 /* What scripts hung over it goes with it: nobody tells them. */
-static void
-npc_went(
+void
+GameCore_TellScriptsNpcRemoved(
     struct GameCore* core,
     int slot)
 {
@@ -431,32 +431,15 @@ npc_went(
 }
 
 void
-GameCore_TellScriptsNote(
+GameCore_SetScriptsPlayerName(
     struct GameCore* core,
-    struct RS_EntityNote const* n)
+    char const* name)
 {
-    if( n->kind == RS_ENTITY_NOTE_NPC_ADDED )
-        npc_came(core, GameWorld_GetNpc(core->world, n->idx));
-    else if( n->kind == RS_ENTITY_NOTE_NPC_GONE )
-        npc_went(core, n->slot);
-    else if( n->kind == RS_ENTITY_NOTE_CHAT )
-    {
-        GameCore_HearPlayer(core, n);
-        core->cs2->chat_transmit_dirty = 1;
-    }
-    else if(
-        n->kind == RS_ENTITY_NOTE_PLAYER_APPEARANCE && n->pid == GameWorld_LocalPid(core->world) &&
-        n->appearance->name[0] )
-    {
-        /* As v3: the chat box's line begins with it. */
-        struct RS_CS2Host* const host = core->cs2;
+    struct RS_CS2Host* const host = core->cs2;
 
-        snprintf(core->chat.username, sizeof(core->chat.username), "%s", n->appearance->name);
-        snprintf(
-            host->local_player_name, sizeof(host->local_player_name), "%s", n->appearance->name);
-    }
-    if( n->kind == RS_ENTITY_NOTE_PLAYER_APPEARANCE )
-        GameCore_WritePlayerName(core, n);
+    /* As v3: the chat box's line begins with it. */
+    snprintf(core->chat.username, sizeof(core->chat.username), "%s", name);
+    snprintf(host->local_player_name, sizeof(host->local_player_name), "%s", name);
 }
 
 /* His tile is marked, if he wants it so. */
@@ -511,7 +494,7 @@ void
 GameCore_RequestAllItems(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     struct WorldEntity_ObjStack const* pile;
 
     for( int i = -1; (pile = GameWorld_NextItem(world, &i)); )
@@ -541,18 +524,15 @@ GameCore_RequestAllItems(struct GameCore* core)
 void
 GameCore_UpdateScriptedPaths(struct GameCore* core)
 {
-    struct World* const world = core->world->root;
     struct World_ProjectileCurves curves;
 
-    for( int i = World_ProjectileCurvesNext(world, 1, WORLD_ENTITY_NIL, &curves);
-         i != WORLD_ENTITY_NIL;
-         i = World_ProjectileCurvesNext(world, 1, i, &curves) )
+    for( int at = -1; GameWorld_NextScriptedProjectile(core->world, &at, &curves); )
     {
         for( int k = 0; k < 3; k++ )
             curves.value[k] = Scripts_Compute(
                 &core->scripts,
                 CacheProvider_ClientScriptGet(Configs_Provider(core->configs), curves.script[k]),
                 curves.progress);
-        World_ProjectileCurvesGive(world, i, &curves);
+        GameWorld_SetProjectileCurves(core->world, at, &curves);
     }
 }

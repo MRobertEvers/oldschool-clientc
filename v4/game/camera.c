@@ -196,14 +196,14 @@ move_by_server(
     if( CamScript_MoveCyclesAt(&c->server, map->cycle, &x, &z, &up, &ignores_ground) )
     {
         c->eye = (struct ToriDraw_Position){
-            .x = x, .y = ignores_ground ? up : Ground_HeightAt(map, x, z, level) - up, .z = z
+            .x = x, .y = ignores_ground ? up : Ground_GetHeight(map, x, z, level) - up, .z = z
         };
         return;
     }
     CamScript_MoveTarget(&c->server, &x, &z, &up);
     x = tile_middle(x);
     z = tile_middle(z);
-    walk_toward(c, x, Ground_HeightAt(map, x, z, level) - up, z);
+    walk_toward(c, x, Ground_GetHeight(map, x, z, level) - up, z);
 }
 
 static void
@@ -233,7 +233,7 @@ turn_by_server(
         x = tile_middle(x);
         z = tile_middle(z);
     }
-    angles_to(c, limits, x, Ground_HeightAt(map, x, z, level) - up, z, true, &pitch, &yaw);
+    angles_to(c, limits, x, Ground_GetHeight(map, x, z, level) - up, z, true, &pitch, &yaw);
     turn_toward(c, pitch, yaw);
 }
 
@@ -292,7 +292,8 @@ follow(
     WorldCameraOrbit_EaseTerrainClamp(
         &c->player,
         limits,
-        (Ground_HeightAt(map, x, z, level) - Ground_HighestRound(map, x, z, level)) * 192 / 256);
+        (Ground_GetHeight(map, x, z, level) - Ground_GetHighestAround(map, x, z, level)) * 192 /
+            256);
     yaw = c->player.yaw & 0x7ff;
     pitch = WorldCameraOrbit_EffectivePitch(&c->player);
     if( pitch < CamScript_ShakePitchFloor(&c->server) )
@@ -513,11 +514,11 @@ GameCore_StepCamera(struct GameCore* core)
     core->seen_changed = true;
     apply_script_camera(core);
     limits = GameCore_CameraLimits(core);
-    follows = find_focus(core, GameWorld_BigMap(core->world), &focus);
+    follows = find_focus(core, GameWorld_GetRootMap(core->world), &focus);
     GameCamera_Step(
         &core->camera,
         &limits,
-        GameWorld_BigMap(core->world),
+        GameWorld_GetRootMap(core->world),
         GameWorld_PlayerFloor(core->world),
         follows ? &focus : NULL);
 }

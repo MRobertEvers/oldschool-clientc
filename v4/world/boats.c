@@ -30,6 +30,7 @@ GameWorld_AddDeck(
     row = WorldviewRegistry_Register(
         &w->views, view, id, World_New(), stand_in, 0, 0, size_x, size_z, parent);
     row->builder = NULL;
+    World_SetFeatures(row->world, w->rules.features);
     row->parent_level = w->views.views[parent].level;
     return view;
 }

@@ -47,7 +47,7 @@ GameCore_RunScriptMenuRow(
     enum RS_ClientOpKind const kind = RS_MINIMENU_CLIENTOP_KIND(row->action_index);
     struct RS_ClientOpSlot const* const op = RS_ClientOpGet(
         &core->cs2->tables->clientop, kind, RS_MINIMENU_CLIENTOP_SLOT(row->action_index));
-    struct World const* const world = GameWorld_Map(core->world, row->pick.view_id);
+    struct World const* const world = GameWorld_GetMap(core->world, row->pick.view_id);
     struct RS_ClientOpContext about = {
         .kind = RS_CLIENTOP_TILE, .uid = -1, .type = -1, .count = -1, .layer = -1
     };
@@ -112,7 +112,7 @@ GameCore_TellScriptsHoveredTile(
     bool over_world)
 {
     struct ToriRS_PickResult const* const at = &core->pointer.picked.tile;
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     int const script = core->cs2->script_highlight_hover_tile;
     struct RS_ClientOpContext tile = { .kind = RS_CLIENTOP_TILE,
                                        .script_id = script,
@@ -124,7 +124,8 @@ GameCore_TellScriptsHoveredTile(
 
     if( over_world && at->hover_tile_valid )
         tile.coord = RS_CLIENTOP_COORD(
-            Ground_WalkedLevel(world, at->hover_tile_x, at->hover_tile_z, at->hover_tile_level) & 3,
+            Ground_GetWalkedLevel(world, at->hover_tile_x, at->hover_tile_z, at->hover_tile_level) &
+                3,
             world->_base_tile_x + at->hover_tile_x,
             world->_base_tile_z + at->hover_tile_z);
     if( tile.coord == core->pointer.picked.told_coord )

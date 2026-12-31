@@ -21,6 +21,8 @@
 #include "revision/text_markup.h"
 #include "session/session.h"
 #include "task/asyncio.h"
+#include "world/actor_changes.h"
+#include "world/entities.h"
 #include "world/old_players.h"
 
 #include <assert.h>
@@ -200,7 +202,7 @@ add_plain_line(
 static bool
 is_on_tutorial_island(struct GameCore* core)
 {
-    struct World const* const world = core->world->root;
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(core->world);
 
     return player && RS_Chat_InTutorialArea(
@@ -221,7 +223,7 @@ is_muted(
 static void
 show_public_chat(
     struct GameCore* core,
-    int player_index,
+    int pid,
     char const* name,
     struct OldPlayerSpeech const* speech)
 {
@@ -236,7 +238,7 @@ show_public_chat(
     text = wordpack_unpack_bytes(speech->packed_text, speech->packed_size);
     write_sentence_and_censor(core, text, shown);
     ToriMem_Free(ToriMem_Net(), text);
-    World_PlayerSetChat(core->world->root, player_index, shown, speech->colour, speech->effect);
+    GameWorld_SetPlayerOverheadText(core->world, pid, shown, speech->colour, speech->effect);
     write_crowned_name(core, speech->rank, name, crowned);
     add_plain_line(core, type, crowned, name, shown);
     GameCore_TellPluginsChatLine(core, type, name, shown);
@@ -247,7 +249,7 @@ show_public_chat(
 static void
 show_forced_speech(
     struct GameCore* core,
-    int player_index,
+    int pid,
     bool is_local_player,
     char const* name,
     char const* text)
@@ -255,7 +257,7 @@ show_forced_speech(
     bool const is_for_chat = text[0] == '~';
 
     text += is_for_chat;
-    World_PlayerSetChat(core->world->root, player_index, text, 0, 0);
+    GameWorld_SetPlayerOverheadText(core->world, pid, text, 0, 0);
     if( is_for_chat || is_local_player )
         add_plain_line(core, RS_CHAT_TYPE_PUBLIC, name, name, text);
 }
@@ -268,19 +270,18 @@ GameCore_ShowPublicChat(struct GameCore* core)
 
     for( int i = 0; old && i < old->speech_count; i++ )
     {
-        struct World* const world = core->world->root;
         struct OldPlayerSpeech const* const speech = &old->speeches[i];
         int const pid = speech->player < 0 ? local_pid : speech->player;
+        struct WorldEntity_Player const* const player = GameWorld_FindPlayer(core->world, pid);
         char const* name;
-        int index;
 
-        if( !RS_EntitySync_FindPlayer(&core->world->sync, pid, &index, NULL) )
+        if( !player )
             continue;
-        name = World_PlayerName(world, World_EntityPoolGet(&world->entities.player, index));
+        name = GameWorld_GetPlayerName(core->world, player);
         if( speech->forced_text )
-            show_forced_speech(core, index, pid == local_pid, name, speech->forced_text);
+            show_forced_speech(core, pid, pid == local_pid, name, speech->forced_text);
         else
-            show_public_chat(core, index, name, speech);
+            show_public_chat(core, pid, name, speech);
     }
 }
 
@@ -376,19 +377,17 @@ GameCore_SendPublicChat(
     struct GameCore* core,
     struct ChatRequest const* request)
 {
-    struct GameWorld* const world = core->world;
     char const* const name = core->chat.username;
     char shown[RS_CHAT_TEXT_LEN];
     char crowned[RS_CHAT_SENDER_LEN];
-    int index;
 
     assert(request);
     SESSION_SEND(
         core->session,
         net_out_message_public(OUT, request->text, request->colour << 8 | request->effect));
     write_sent_text(core, request->text, shown);
-    if( RS_EntitySync_FindPlayer(&world->sync, GameWorld_LocalPid(world), &index, NULL) )
-        World_PlayerSetChat(world->root, index, shown, request->colour, request->effect);
+    GameWorld_SetPlayerOverheadText(
+        core->world, GameWorld_LocalPid(core->world), shown, request->colour, request->effect);
     write_crowned_name(core, Session_Player(core->session).staff_mod_level, name, crowned);
     add_plain_line(core, RS_CHAT_TYPE_PUBLIC, crowned, name, shown);
     /* Who has it off turns it on by speaking, but still does not see the others. */

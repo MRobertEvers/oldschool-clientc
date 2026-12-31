@@ -60,7 +60,7 @@ find_loc_at_place(
     int view,
     int at)
 {
-    struct World const* const map = GameWorld_Map(world, view);
+    struct World const* const map = GameWorld_GetMap(world, view);
 
     return map ? GameWorld_GetLoc(map, at) : NULL;
 }
@@ -211,7 +211,7 @@ Picked_FindLoc(
         *view = item->view_id;
         return loc && loc->element_id == entity ? loc : NULL;
     }
-    return GameWorld_LocById(world, entity, view);
+    return GameWorld_FindLocByEntityId(world, entity, view);
 }
 
 void
@@ -224,7 +224,7 @@ Picked_UseLocPlaces(
         struct World_Picked const* const item = &picked->set.items[i];
 
         if( item->type == WORLD_PICK_SCENERY )
-            GameWorld_RenameLoc(
+            GameWorld_ReplaceLocEntityId(
                 world,
                 item->view_id,
                 ToriDraw_ElementIndexOfRaw(item->element_id),
@@ -243,7 +243,7 @@ Picked_RestoreLocIds(
         struct World_Picked const* const item = &picked->set.items[i];
 
         if( item->type == WORLD_PICK_SCENERY )
-            GameWorld_RenameLoc(
+            GameWorld_ReplaceLocEntityId(
                 world,
                 item->view_id,
                 ToriDraw_ElementIndexOfRaw(item->element_id),
@@ -264,7 +264,7 @@ classify_hits(
 
     for( int i = 0; i < found->hits.count; i++ )
         if( found->locs[i] )
-            GameWorld_RenameLoc(
+            GameWorld_ReplaceLocEntityId(
                 world,
                 found->hits.items[i].view_id,
                 ToriDraw_ElementIndexOfRaw(found->hits.items[i].element_id),
@@ -286,7 +286,7 @@ classify_hits(
                 picked->locs[i] = found->locs[j];
     for( int i = 0; i < found->hits.count; i++ )
         if( found->locs[i] )
-            GameWorld_RenameLoc(
+            GameWorld_ReplaceLocEntityId(
                 world,
                 found->hits.items[i].view_id,
                 ToriDraw_ElementIndexOfRaw(found->hits.items[i].element_id),
@@ -302,7 +302,7 @@ add_items_without_model(
     struct GameWorld* world)
 {
     struct ToriRS_PickResult const* const tile = &picked->tile;
-    struct World const* const map = GameWorld_BigMap(world);
+    struct World const* const map = GameWorld_GetRootMap(world);
     struct WorldEntity_ObjStack const* item;
 
     if( !tile->hover_tile_valid )

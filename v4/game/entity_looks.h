@@ -41,13 +41,6 @@ void
 GameCore_UpdateNpcModel(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc);
-/* After an NPC_INFO: those whose body it changed. World does not say it. */
-void
-GameCore_UpdateChangedNpcModels(
-    struct GameCore* core,
-    int view,
-    struct RsprotInfoOp const* ops,
-    int count);
 
 /* New, or so many of it now, or changed by the server. */
 void
@@ -67,7 +60,8 @@ GameCore_UpdateGraphicModel(
 void
 GameCore_UpdateActorGraphicModels(
     struct GameCore* core,
-    struct WorldEntityFacet_EntitySpotanims* worn);
+    bool npc,
+    int at);
 /* World meets a graphic on an actor for the first time, and asks what sequence it plays. Its clock
  * runs from the answer on: so it has to wait until the graphic can be drawn, or a short one whose
  * files come late is over unseen (Ice Barrage that "fizzled": v3's 93ed346e3). False: not yet, and

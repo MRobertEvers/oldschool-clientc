@@ -172,7 +172,7 @@ look_at_combat(
     struct WorldEntityFacet_Combat const* combat,
     struct OverlayActor* a)
 {
-    int const cycle = GameWorld_BigMap(core->world)->cycle;
+    int const cycle = GameWorld_GetRootMap(core->world)->cycle;
     struct RS_Hitsplats const* const types = Configs_Hitsplats(core->configs);
 
     _Static_assert(WORLD_ENTITY_DAMAGE_SLOTS == OVERLAY_HITS, "as many places");
@@ -227,7 +227,7 @@ look_at_old_combat(
     struct WorldEntityFacet_Combat const* combat,
     struct OverlayActor* a)
 {
-    int const cycle = GameWorld_BigMap(core->world)->cycle;
+    int const cycle = GameWorld_GetRootMap(core->world)->cycle;
     SceneId const marks = GameCore_ClientSprite(core, STATIC_SPRITE_HITMARKS);
 
     if( combat->combat_cycle > cycle + OLD_BAR_REST )
@@ -280,9 +280,9 @@ look_at_speech(
 
     if( chat->timer <= 0 || chat->text == MOVER_TEXT_NONE )
         return;
-    a->said = GameWorld_Speech(core->world, chat);
-    a->said_colour =
-        RS_Chat_EffectColourArgb(chat->colour, chat->timer, GameWorld_BigMap(core->world)->cycle);
+    a->said = GameWorld_GetOverheadText(core->world, chat);
+    a->said_colour = RS_Chat_EffectColourArgb(
+        chat->colour, chat->timer, GameWorld_GetRootMap(core->world)->cycle);
     if( !Interface_HasFrame(core->interface) )
         return;
     effects = RevisionRules_OldChat(core->protocol->number);
@@ -306,9 +306,10 @@ place(
     struct GameWorld* const w = core->world;
     int x = (int)at->x;
     int z = (int)at->z;
-    int const ground = on->view_id != WORLDVIEW_ROOT
-                           ? GameWorld_GroundAt(w, on->view_id, x, z, level, true)
-                           : Ground_HeightUnder(w->root, x, z, GameWorld_PlayerFloor(w), square);
+    int const ground =
+        on->view_id != WORLDVIEW_ROOT
+            ? GameWorld_GroundAt(w, on->view_id, x, z, level, true)
+            : Ground_GetHeightUnderSquare(w->root, x, z, GameWorld_PlayerFloor(w), square);
 
     GameWorld_DeckToMap(w, on->view_id, &x, &z);
 
@@ -470,7 +471,7 @@ name_is_shown(
 
     /* Of a pile only one stands there. */
     if( !names || player->hidden ||
-        player->drawn_scene_cycle != GameWorld_BigMap(core->world)->scene_cycle )
+        player->drawn_scene_cycle != GameWorld_GetRootMap(core->world)->scene_cycle )
         return false;
     if( player->server_pid == GameWorld_LocalPid(core->world) )
         return (names & RS_CS2_DRAW_NAMES_SELF) != 0;
@@ -515,7 +516,7 @@ put_players(
 
     for( int i = -1; (player = GameWorld_NextPlayer(core->world, &i)); )
     {
-        char const* const name = GameWorld_PlayerName(core->world, player);
+        char const* const name = GameWorld_GetPlayerName(core->world, player);
         bool const hinted =
             hint->type == RS_HINT_ARROW_PLAYER && player->server_pid == hint->target;
         struct OverlayActor a = { .player = true, .hidden = player->hidden };
@@ -546,7 +547,7 @@ put_arrow(
     struct WorldPictureCamera const* eye,
     int player_lift)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     struct RS_HintArrow const* const hint = &core->overlays.hint;
     bool const old = is_of_2004(core);
     bool const at_player = hint->type == RS_HINT_ARROW_PLAYER;
@@ -565,7 +566,7 @@ put_arrow(
         return;
     if( hint->type == RS_HINT_ARROW_PLAYER )
     {
-        at = GameWorld_PlaceOfPlayer(core->world, hint->target);
+        at = GameWorld_FindPlayerIndex(core->world, hint->target);
         if( at < 0 )
             return;
         player = player_at(core, at);
@@ -582,7 +583,7 @@ put_arrow(
     {
         struct ToriRS_Npctype const* type;
 
-        at = GameWorld_PlaceOfNpc(core->world, hint->target);
+        at = GameWorld_FindNpcIndex(core->world, hint->target);
         if( at < 0 )
             return;
         npc = npc_at(core, at);
@@ -602,7 +603,7 @@ put_arrow(
                 eye,
                 x,
                 z,
-                Ground_HeightAt(world, x, z, GameWorld_PlayerFloor(core->world)),
+                Ground_GetHeight(world, x, z, GameWorld_PlayerFloor(core->world)),
                 hint->height * 2);
     }
     Overlays_AddArrow(&core->overlays, &a.over, &arrow, ARROW_LIFT);
@@ -655,7 +656,7 @@ GameCore_PaintOverlays(struct GameCore* core)
                                   .view_y = view->y,
                                   .view_width = view->w,
                                   .view_height = view->h,
-                                  .cycle = GameWorld_BigMap(core->world)->cycle,
+                                  .cycle = GameWorld_GetRootMap(core->world)->cycle,
                                   .plain_speech = core->client_varps.plain_speech,
                                   .small = font_of(core, "p11"),
                                   .bold = font_of(core, "b12") };
@@ -724,7 +725,7 @@ anchor_of(
     bool shows,
     struct Anchor* out)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
+    struct World const* const world = GameWorld_GetRootMap(core->world);
     int const floor = GameWorld_PlayerFloor(core->world);
     struct WorldEntity_NPC const* npc;
     struct WorldEntity_Player const* player;
@@ -738,13 +739,13 @@ anchor_of(
             return false;
         out->x = out->x * 128 + over->footprint_x * 64;
         out->z = out->z * 128 + over->footprint_z * 64;
-        out->ground = Ground_HeightAt(world, out->x, out->z, floor);
+        out->ground = Ground_GetHeight(world, out->x, out->z, floor);
         out->seen &= level == floor;
         return true;
     }
     if( over->anchor == RS_OVERLAY_ANCHOR_NPC )
     {
-        at = GameWorld_PlaceOfNpc(core->world, over->uid);
+        at = GameWorld_FindNpcIndex(core->world, over->uid);
         if( at < 0 )
             return false;
         npc = npc_at(core, at);
@@ -756,7 +757,7 @@ anchor_of(
             out->height = model_height(core, npc->element_id, LOOK_OF_NPC, at);
         return true;
     }
-    at = GameWorld_PlaceOfPlayer(core->world, over->uid);
+    at = GameWorld_FindPlayerIndex(core->world, over->uid);
     if( at < 0 )
         return false;
     player = player_at(core, at);

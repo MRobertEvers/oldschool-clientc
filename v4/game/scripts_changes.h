@@ -27,6 +27,7 @@ struct RS_ClientOpContext;
 struct ScriptsEvent;
 struct TorirsControlFrame;
 struct World;
+struct WorldEntity_NPC;
 struct WorldEntity_Scenery;
 
 /* At the end of startup: the types are in memory, and the tree is there. */
@@ -161,12 +162,20 @@ GameCore_SettleScripts(struct GameCore* core);
 
 /* ---- of the world: each told by who changes it ---- */
 
-/* What a PLAYER_INFO or NPC_INFO says: an npc came or went, a line that somebody said, the player's
- * name. */
+/* An npc stands there who was not there before; and one goes. */
 void
-GameCore_TellScriptsNote(
+GameCore_TellScriptsNpcAdded(
     struct GameCore* core,
-    struct RS_EntityNote const* note);
+    struct WorldEntity_NPC const* npc);
+void
+GameCore_TellScriptsNpcRemoved(
+    struct GameCore* core,
+    int slot);
+/* The player himself, as the server writes him. */
+void
+GameCore_SetScriptsPlayerName(
+    struct GameCore* core,
+    char const* name);
 /* The local player has another route or tile. */
 void
 GameCore_TellScriptsPlayerMoved(struct GameCore* core);
