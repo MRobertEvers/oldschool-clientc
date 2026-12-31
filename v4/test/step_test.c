@@ -235,9 +235,9 @@ test_between(void)
     CHECK(core->steps >= 248 && core->steps <= 250, "5 s: %d steps", (int)core->steps);
     CHECK(longest <= 20000, "never %d us without a look at the server", (int)longest);
     CHECK(
-        core->tally.long_frame_steps > 100,
+        core->timing.long_frame_steps > 100,
         "%u of them between two pictures",
-        core->tally.long_frame_steps);
+        core->timing.long_frame_steps);
     core->config.most_fps = 50;
     frame(core, at);
     CHECK(GameCore_NextStepUs(core) == UINT64_MAX, "50 pictures a second: each step has its own");
@@ -275,10 +275,10 @@ test_order(void)
     }
     CHECK(strcmp(g_log, "xx") == 0, "pieces of 30 ms have their turns: %s", g_log);
     CHECK(
-        core->tally.late == 2 && core->tally.longest_us == 30000,
+        core->timing.late == 2 && core->timing.longest_us == 30000,
         "and those frames are counted: %u late, %llu us",
-        core->tally.late,
-        (unsigned long long)core->tally.longest_us);
+        core->timing.late,
+        (unsigned long long)core->timing.longest_us);
     g_log[0] = '\0';
     GameCoreScheduler_Start(core->scheduler, says(core, 'y', 0, 0, 30000));
     frame(core, at); /* in which it says what its piece is */

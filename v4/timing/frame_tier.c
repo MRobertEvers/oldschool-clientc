@@ -1,4 +1,4 @@
-#include "scheduler/frame_tier.h"
+#include "timing/frame_tier.h"
 
 #include <assert.h>
 #include <string.h>
@@ -16,8 +16,6 @@ FrameTier_Defaults(void)
         .climb_after = 40,
         .climb_spare_percent = 20,
         .free_percent = 25,
-        .loading_box = true,
-        .near_ms = 1000,
     };
 }
 

@@ -136,8 +136,8 @@ GameCore_PluginsFrame(struct GameCore* core)
     if( core->plugins && PluginHost_Started(core->plugins->host) )
         PluginHost_FrameStart(
             core->plugins->host,
-            core->config.frame_locked ? core->steps * 20u : core->began_us / 1000u,
-            core->tally.frames);
+            core->config.frame_locked ? core->steps * 20u : core->timing.began_us / 1000u,
+            core->timing.frames);
 }
 
 void

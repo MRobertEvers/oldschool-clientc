@@ -1,18 +1,18 @@
-#ifndef V4_SCHEDULER_FRAME_TIER_H
-#define V4_SCHEDULER_FRAME_TIER_H
+#ifndef V4_TIMING_FRAME_TIER_H
+#define V4_TIMING_FRAME_TIER_H
 
 /*
  * How long a frame is: 50, 30 or 12 a second, by what this machine manages. One rule, all of it
  * settings; it reads no clock and touches nothing else.
  *
  * What a frame needs = its own work (game and picture), at `percentile` of the last `window`
- * frames, plus one visit to each Task (game_core_scheduler.h). And its own work has to leave
- * `free_percent` of the frame to the Tasks, or a map would come in a few ms at a time. Is that not
- * so in a frame of this tier for `drop_after` frames in a row, it goes to the first lower tier in
- * which it does. After `idle_after` frames in a row with no Task busy the frame is short again: not
- * after one, for Tasks that wait for a read are not busy, and it would go to and fro. Up one tier
- * after `climb_after` frames in which the tier above would have fitted with `climb_spare_percent`
- * to spare; twice as many after a climb that did not last.
+ * frames, plus one visit to each Task (scheduler/game_core_scheduler.h). And its own work has to
+ * leave `free_percent` of the frame to the Tasks, or a map would come in a few ms at a time. Is
+ * that not so in a frame of this tier for `drop_after` frames in a row, it goes to the first lower
+ * tier in which it does. After `idle_after` frames in a row with no Task busy the frame is short
+ * again: not after one, for Tasks that wait for a read are not busy, and it would go to and fro. Up
+ * one tier after `climb_after` frames in which the tier above would have fitted with
+ * `climb_spare_percent` to spare; twice as many after a climb that did not last.
  *
  * One late frame alone changes nothing.
  */
@@ -37,9 +37,6 @@ struct FrameTierSettings
     int climb_after;
     int climb_spare_percent;
     int free_percent; /* RevConfig: [frame] work_slice_free_percent */
-    /* For a new map: the loading box when what is near would take longer than `near_ms`. */
-    bool loading_box;
-    int near_ms;
 };
 
 struct FrameTier
@@ -57,7 +54,7 @@ struct FrameTier
 };
 
 struct FrameTierSettings
-FrameTier_Defaults(void); /* 50/30/12, 11, 50, 4, 10, 40, 20, 25, true, 1000 */
+FrameTier_Defaults(void); /* 50/30/12, 11, 50, 4, 10, 40, 20, 25 */
 void
 FrameTier_Init(
     struct FrameTier* t,

@@ -164,23 +164,21 @@ static void
 take_tiers(struct GameCore* core)
 {
     struct WorkSliceRule const* const rule = &core->revision->profile.frame.work_slice;
-    struct FrameTierSettings* const settings = &core->tier_settings;
+    struct FrameTierSettings tiers = FrameTier_Defaults();
 
     assert(rule->step_count <= FRAME_TIER_MAX);
-    settings->fps_count = rule->step_count;
+    tiers.fps_count = rule->step_count;
     for( int i = 0; i < rule->step_count; i++ )
-        settings->fps[i] = rule->step_fps[i];
-    settings->free_percent = rule->free_percent;
-    settings->loading_box = rule->loading_bar != 0;
-    settings->near_ms = rule->near_ms;
-    FrameTier_Init(&core->tier, settings);
+        tiers.fps[i] = rule->step_fps[i];
+    tiers.free_percent = rule->free_percent;
+    FrameTiming_SetTiers(&core->timing, &tiers);
 }
 
 static void
 finish(struct GameCore* core)
 {
     core->starting = false;
-    TORI_TELEM_LINE(PACER, "startup: it took %u frames\n", core->tally.frames);
+    TORI_TELEM_LINE(PACER, "startup: it took %u frames\n", core->timing.frames);
     GameCore_OpenLibrary(core);
     GameCore_ChooseClientType(core);
     GameCore_OpenScene(core);

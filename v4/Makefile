@@ -4,7 +4,7 @@
 #   make -C v4 -j8 B=mine             the same, in your own object directory
 #   make -C v4 -j8 B=mine test        every v4 unit test
 #   make -C v4 -j8 B=mine test-world  one (v4/test/world_test.c)
-#   make -C v4 -j8 B=mine MODS="scheduler" test-frame_tier    only those directories
+#   make -C v4 -j8 B=mine MODS="timing" test-frame_tier    only those directories
 #   make -C v4 check                  memory, telemetry and layering rules
 #   make -C v4 commands               compile_commands.json, for the editor's "go to definition"
 #   make -C v4 B=mine clean
@@ -35,7 +35,7 @@ LIBS := -L/opt/homebrew/lib -lSDL2 -framework OpenGL -framework Cocoa -framework
   -framework UniformTypeIdentifiers -framework Carbon -lpthread -lm -lz
 
 # MODS="scheduler" compiles only those directories: another's half-written file is not yours to wait for.
-MODS ?= device worker scheduler session configs revision world worldbuilder scene painter interface scripts sound minimap overlays title worldmap plugins compare game platform
+MODS ?= device worker scheduler timing session configs revision world worldbuilder scene painter interface scripts sound minimap overlays title worldmap plugins compare game platform
 GAME_SRCS := $(foreach d,$(filter-out platform,$(MODS)),$(wildcard $(ROOT)/v4/$(d)/*.c))
 PLATFORM_SRCS := $(if $(filter platform,$(MODS)),$(wildcard $(ROOT)/v4/platform/*.c))
 MAIN_SRC := $(ROOT)/v4/platform/main.c

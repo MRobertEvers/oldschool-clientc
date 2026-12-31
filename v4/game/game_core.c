@@ -43,8 +43,7 @@ GameCore_New(
     core->bus = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core->bus));
     assert(core->bus);
     CmdBus_Init(core->bus);
-    core->tier_settings = FrameTier_Defaults();
-    FrameTier_Init(&core->tier, &core->tier_settings);
+    FrameTiming_Init(&core->timing, config->frame_locked, config->steps_by_clock);
     core->loading_percent = -1;
     core->seen_changed = true;
 
@@ -83,11 +82,12 @@ GameCore_New(
 static void
 print_run_summary(struct GameCore const* core)
 {
-    struct RunTally const* const t = &core->tally;
+    struct FrameTiming const* const t = &core->timing;
+    uint32_t const turns = core->tally.turns;
 
     if( core->config.frame_locked )
         TORI_TELEM_LINE(
-            PACER, "run: %u frames without a clock, %u turns of Tasks\n", t->frames, t->turns);
+            PACER, "run: %u frames without a clock, %u turns of Tasks\n", t->frames, turns);
     else
         TORI_TELEM_LINE(
             PACER,
@@ -96,17 +96,17 @@ print_run_summary(struct GameCore const* core)
             t->frames,
             (double)t->longest_us / 1000.0,
             t->late,
-            t->turns,
+            turns,
             t->tier_changes,
             t->long_frame_steps,
-            core->tier_settings.fps[core->tier.tier]);
+            FrameTiming_TierFps(t));
     if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
         GameCoreScheduler_PrintPieces(core->scheduler);
     if( ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER) > 0 )
         TORI_TELEM_LINE(
             SCAN_METER,
             "scan_meter: %u frames in the world in which nothing of the interface changed\n",
-            t->steady);
+            core->tally.steady);
 }
 
 void
@@ -185,7 +185,7 @@ GameCore_WriteStatus(
         map ? map->_base_tile_z >> 3 : -1,
         core->world_windows[WORLDVIEW_ROOT] ? " and another on its way" : "",
         GameCoreScheduler_Count(core->scheduler),
-        core->tier_settings.fps[core->tier.tier],
+        FrameTiming_TierFps(&core->timing),
         (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
 }
 
@@ -220,13 +220,8 @@ GameCore_Picture(struct GameCore const* core)
 uint32_t
 GameCore_FrameDurationUs(struct GameCore const* core)
 {
-    uint32_t by_tier;
-    int most;
-
     assert(core);
-    by_tier = FrameTier_FrameDurationUs(&core->tier, &core->tier_settings);
-    most = GameCore_MaxFps(core);
-    return most > 0 && 1000000u / (uint32_t)most > by_tier ? 1000000u / (uint32_t)most : by_tier;
+    return FrameTiming_FrameDurationUs(&core->timing, GameCore_MaxFps(core));
 }
 
 void

@@ -68,13 +68,13 @@ frame_ms(void* user)
 {
     struct GameCore const* const core = user;
 
-    return core->config.frame_locked ? core->steps * 20u : core->began_us / 1000u;
+    return core->config.frame_locked ? core->steps * 20u : core->timing.began_us / 1000u;
 }
 
 static uint64_t
 frame_work_us(void* user)
 {
-    return ((struct GameCore*)user)->work_us;
+    return ((struct GameCore*)user)->timing.work_us;
 }
 
 static bool

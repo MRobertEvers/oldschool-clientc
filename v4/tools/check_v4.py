@@ -11,7 +11,7 @@ import os, re, subprocess, sys
 
 V4 = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # What a directory may include of v4 besides itself. game/ sees all; platform/ sees game/.
-MAY = {"title": (), "device": (), "worker": (), "scheduler": ("worker",), "session": (), "compare": (), "configs": (), "revision": (), "world": (), "worldbuilder": ("worker",), "scene": (), "interface": (), "scripts": (), "sound": (), "minimap": (), "overlays": (), "worldmap": (), "plugins": (), "painter": ("world", "scene"), "platform": ("game", "scene", "plugins", "worker")}
+MAY = {"title": (), "device": (), "worker": (), "scheduler": ("worker",), "timing": (), "session": (), "compare": (), "configs": (), "revision": (), "world": (), "worldbuilder": ("worker",), "scene": (), "interface": (), "scripts": (), "sound": (), "minimap": (), "overlays": (), "worldmap": (), "plugins": (), "painter": ("world", "scene"), "platform": ("game", "scene", "plugins", "worker")}
 RAW_MEM = re.compile(r"(?<![\w.>])(malloc|calloc|realloc|strdup|strndup|free)\s*\(")
 RAW_SAY = re.compile(r"(?<!\w)(printf|puts|perror|getenv|clock_gettime|gettimeofday)\s*\(|fprintf\s*\(\s*(stderr|stdout)|fputs\s*\([^;]*(stderr|stdout)")
 INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)

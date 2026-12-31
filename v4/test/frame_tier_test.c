@@ -1,6 +1,6 @@
 /* The tier rule, with made-up machines: `make -C v4 test-frame_tier`. A turn of Tasks takes 3
  * ms. */
-#include "scheduler/frame_tier.h"
+#include "timing/frame_tier.h"
 
 #include <stdio.h>
 

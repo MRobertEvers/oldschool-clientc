@@ -37,10 +37,9 @@
 #include "minimap/minimap.h"
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
-#include "perf/frame_clock.h"
 #include "scene/scene.h"
-#include "scheduler/frame_tier.h"
 #include "scripts/scripts.h"
+#include "timing/frame_timing.h"
 #include "title/title.h"
 #include "ui/inv_drag.h"
 #include "ui/target_select.h"
@@ -79,16 +78,11 @@ struct Strand;
 struct ToriRS_CmdBus;
 struct ToriRS_Task;
 
-/* For the one line at the end of a run. */
+/* For the lines at the end of a run, with what `timing` counts. */
 struct RunTally
 {
-    uint32_t frames;
-    uint32_t late; /* over after the next one was to begin */
-    uint32_t turns;
-    uint32_t tier_changes;
-    uint32_t long_frame_steps; /* done in a frame longer than 20 ms, before its next picture */
-    uint64_t longest_us;
-    uint32_t steady; /* in the world, and nothing of the interface changed (scan_meter.c) */
+    uint32_t turns;  /* of Tasks */
+    uint32_t steady; /* frames in the world in which nothing of the interface changed */
 };
 
 struct GameCore
@@ -221,9 +215,8 @@ struct GameCore
     bool marks;
     bool marks_or_locs_changed;
 
-    /* A step of the game is 20 ms. */
-    struct FrameClockStep clock;
-    uint64_t steps; /* since the start */
+    struct FrameTiming timing; /* timing/: how long a frame is, and what is due in it */
+    uint64_t steps;            /* since the start: 20 ms each */
     /* Of the step that is being done: step.c. */
     enum GameStepPart
     {
@@ -236,16 +229,6 @@ struct GameCore
      * "Loading - please wait." alone, as in the real client. */
     bool logging_in;
     int server_ticks; /* ended, since the start */
-
-    struct FrameTierSettings tier_settings;
-    struct FrameTier tier;
-    uint64_t frame_us;            /* how long this frame is to be */
-    uint64_t began_us;            /* this frame */
-    uint64_t long_frame_steps_us; /* what the steps since the last picture took */
-    uint64_t turn_us;  /* when GameCore_Step began; 0 in a frame-locked run, which reads no clock */
-    uint64_t work_us;  /* of the frame before: what is not Tasks' */
-    uint64_t slice_us; /* of it, what Tasks took before the picture */
-    uint64_t draw_us;  /* when it was over, and the renderer had its turn */
 
     bool starting;    /* the startup Task has not ended: the loading bar is its */
     int startup_rest; /* of what startup does after the configs and the interfaces, in percent */

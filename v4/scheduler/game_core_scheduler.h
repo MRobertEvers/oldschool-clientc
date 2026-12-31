@@ -26,7 +26,7 @@
  * longest waiting first; only then is what is left of the slice given out. So no Task ever waits
  * for another. The strands' rule stays: one that may not begin yet is not visited. The price: a
  * frame is as long as one piece of each together. So pieces are small, and the frame tier counts
- * the visits (frame_tier.h).
+ * the visits (timing/frame_tier.h).
  *
  * A frame:
  *     GameCoreScheduler_BeginFrame(s);
@@ -131,7 +131,7 @@ GameCoreScheduler_TakeResults(struct GameCoreScheduler* s);
 struct ToriRS_Trigger*
 GameCoreScheduler_NextFrame(struct GameCoreScheduler* s);
 
-/* ---- for the frame tier (frame_tier.h) ---- */
+/* ---- for the frame tier (timing/frame_tier.h) ---- */
 
 /* What this frame's visits took: the first turn of each Task in it. */
 uint32_t

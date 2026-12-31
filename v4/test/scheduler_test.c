@@ -5,11 +5,11 @@
  */
 #include "game/game_host.h"
 #include "platform/platform_x_io.h"
-#include "scheduler/frame_tier.h"
 #include "scheduler/game_core_scheduler.h"
 #include "task/kinds/task_archive_bytes.h"
 #include "task/kinds/task_archive_read.h"
 #include "task/workers/task_workers.h"
+#include "timing/frame_tier.h"
 #include <sys/wait.h>
 
 #include <rscache.h>

@@ -33,6 +33,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "painter/drawn_map.h"
+#include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "task/workers/task_workers.h"
@@ -642,9 +643,10 @@ bool
 GameCore_IsMapLoadingBoxNeeded(struct GameCore const* core)
 {
     struct Task_WorldWindow const* const self = window_of(core, WORLDVIEW_ROOT);
+    struct WorkSliceRule const* const rule = &core->revision->profile.frame.work_slice;
 
-    return self && core->tier_settings.loading_box && !self->near_was_up &&
-           (core->steps - self->wanted_at) * 20 > (uint64_t)core->tier_settings.near_ms &&
+    return self && rule->loading_bar && !self->near_was_up &&
+           (core->steps - self->wanted_at) * 20 > (uint64_t)rule->near_ms &&
            !are_nearby_zones_shown(self);
 }
 

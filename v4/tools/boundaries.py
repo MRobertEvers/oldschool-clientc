@@ -28,6 +28,7 @@ OWN = {
     # The bus: v3's network takes its bytes as the records of it (ToriRS_Network_HandleCmd), and sends into one.
     "session": r"net/ cmd/cmdbus game/rs_session_info game/rs_server_tick",
     "sound": r"audio/ game/rs_soundscape",
+    "timing": r"perf/frame_clock",
     # Its form, and a tree of components of its own, which it is handed built.
     "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",
     "worker": r"task/ io/ library/ engine/world_builder/ game/rs_loc_tasks platform/platform_worker_io",
