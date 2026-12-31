@@ -43,10 +43,6 @@ TO COME, for speed: the software renderer shows only what has changed
     PlatformWindow_SetPresentDamage PlatformWindow_SetPresentDamageRects ToriRS_DamageRegionAdd ToriRS_DamageRegionBox
     ToriRS_DamageRegionClamp ToriRS_DamageRegionRects ToriRS_DamageRegionReset
 
-TO COME: SET_HEATMAP_ENABLED, the world map's colours for where players are (game/worldmap_changes.h)
-    RS_WorldMapSurface_HeatmapBuilt RS_WorldMapSurface_HeatmapOff RS_WorldMapSurface_HeatmapOn
-    RS_WorldMapSurface_HeatmapStale RS_WorldMapSurface_SetHeatmap
-
 v3's times for the last picture of a world. Here it stands until the new one is there, and the box is game/loading_box.c's
     ViewportBlank_BoxDue ViewportBlank_Held
 
@@ -321,6 +317,8 @@ v3's way to a new map and a changed loc. Here: maploading/, game/world_window.c,
 
 v3's world map, and its map editor's. Here: worldmap/
     RS_WorldMap_LoadPercent UIWorldMapDrag_Tick RS_WorldMapRender_Clear RS_WorldMapRender_RegionIcons
-    RS_WorldMapRender_RegionSprite RS_WorldMapSurface_BoxContains RS_WorldMapSurface_Init RS_WorldMapSurface_LoadingBar
+    RS_WorldMapRender_RegionSprite RS_WorldMapSurface_BoxContains
+    RS_WorldMapSurface_HeatmapBuilt RS_WorldMapSurface_HeatmapOff RS_WorldMapSurface_HeatmapOn
+    RS_WorldMapSurface_HeatmapStale RS_WorldMapSurface_SetHeatmap RS_WorldMapSurface_Init RS_WorldMapSurface_LoadingBar
     RS_WorldMapSurface_ScreenToDisplay RS_WorldMapSurface_SetBox RS_WorldMapSurface_TakeRender RS_WorldMapTiles_Push
     RS_WorldMapTiles_Reset

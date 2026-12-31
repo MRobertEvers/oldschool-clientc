@@ -329,9 +329,17 @@ test_each_kind(void)
     OK("the account: pid, 10 ticks to an update that count down, a string, an option of another "
        "player's menu");
 
-    CHECK(core->packets_untaken[PKT_NAME_SET_HEATMAP_ENABLED] == 0);
+    CHECK(!core->world_map.heat.is_on);
+    post(
+        r,
+        (struct RevPacket){ .packet_type = PKT_NAME_SET_HEATMAP_ENABLED, ._int_value.value = 1 });
+    CHECK(core->world_map.heat.is_on);
     post(r, (struct RevPacket){ .packet_type = PKT_NAME_SET_HEATMAP_ENABLED });
-    CHECK(core->packets_untaken[PKT_NAME_SET_HEATMAP_ENABLED] == 1);
+    CHECK(!core->world_map.heat.is_on);
+
+    CHECK(core->packets_untaken[PKT_NAME_DATA_LAND] == 0);
+    post(r, (struct RevPacket){ .packet_type = PKT_NAME_DATA_LAND });
+    CHECK(core->packets_untaken[PKT_NAME_DATA_LAND] == 1);
     for( int name = 0; name < PKT_NAME_COUNT; name++ )
         CHECK(PacketName(name)[0]);
     OK("what nobody takes is counted; each of the %d packets has a name", PKT_NAME_COUNT - 1);

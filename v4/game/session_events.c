@@ -21,6 +21,7 @@ forget_player(struct GameCore* core)
     RS_Chat_Free(&core->chat);
     core->chat.message_count = 0;
     GameCore_ForgetPlayerOps(core);
+    WorldMap_SetHeat(&core->world_map, false);
     if( core->scene )
         GameCore_SetSky(core, -1); /* nobody says that there is none */
     RS_InteractionMode_Reset(&core->interaction_modes);

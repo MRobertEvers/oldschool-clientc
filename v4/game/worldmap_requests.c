@@ -19,6 +19,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "task/asyncio.h"
 #include "toridraw_sprite.h"
+#include "world/game_world.h"
 
 #include <assert.h>
 #include <string.h>
@@ -70,6 +71,41 @@ list_icons(
     }
     WorldMap_SetIcons(&core->world_map, icons, count);
     ToriMem_Free(ToriMem_Ui(), icons);
+}
+
+/* The players that this client knows, on the surface or wherever the map shows. */
+static void
+list_people(
+    struct GameCore* core,
+    int area_id)
+{
+    struct ToriRS_WorldMapArea const* const area = RS_WorldMap_Area(core->cs2->worldmap, area_id);
+    struct World const* const world =
+        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? core->world->root : NULL;
+    struct HeatPoint* const people = ToriMem_Alloc(
+        ToriMem_Ui(), (size_t)(world ? world->entities.player.count + 1 : 1) * sizeof(*people));
+    int count = 0;
+
+    assert(people);
+
+    for( int i = world ? World_EntityPoolHead(&world->entities.player) : WORLD_ENTITY_NIL;
+         i != WORLD_ENTITY_NIL;
+         i = World_EntityPoolNext(&world->entities.player, i) )
+    {
+        struct WorldEntity_Player const* const player =
+            World_EntityPoolGet(&world->entities.player, i);
+
+        if( player && ToriRS_WorldMapArea_Position(
+                          area,
+                          player->grid_position.level,
+                          world->_base_tile_x + ((int)player->draw_position.x >> 7),
+                          world->_base_tile_z + ((int)player->draw_position.z >> 7),
+                          &people[count].x,
+                          &people[count].y) )
+            count++;
+    }
+    WorldMap_SetPeople(&core->world_map, people, count);
+    ToriMem_Free(ToriMem_Ui(), people);
 }
 
 static void
@@ -154,6 +190,9 @@ answer(
         break;
     case WORLDMAP_LIST_ICONS:
         list_icons(core, asked->area);
+        break;
+    case WORLDMAP_LIST_PEOPLE:
+        list_people(core, asked->area);
         break;
     case WORLDMAP_UPDATE_ELEMENT:
         update_element(core, asked);

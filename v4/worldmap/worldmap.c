@@ -23,7 +23,8 @@ enum
 {
     OF_SQUARE,
     OF_OVERVIEW,
-    OF_DISC
+    OF_DISC,
+    OF_HEAT
 };
 
 /* ---- its sprites ---- */
@@ -173,6 +174,14 @@ missing_square(struct WorldMap const* m)
 
 /* ---- what it asks for ---- */
 
+static struct HeatPlace
+heat_place(struct WorldMap const* m)
+{
+    return (struct HeatPlace){
+        m->box.width, m->box.height, m->view.middle_x, m->view.middle_y, m->square_px
+    };
+}
+
 static bool
 wants_overview(struct WorldMap const* m)
 {
@@ -206,7 +215,13 @@ next_quick_request(
         request->y = m->coming.y;
         return true;
     }
-    if( m->drawn || wants_overview(m) || (m->disc_wanted && !m->disc) )
+    if( m->people_wanted )
+    {
+        request->kind = WORLDMAP_LIST_PEOPLE;
+        request->area = m->view.area;
+        return true;
+    }
+    if( m->drawn || wants_overview(m) || (m->disc_wanted && !m->disc) || m->heat.pixels )
     {
         request->kind = WORLDMAP_MAKE_SPRITE;
         if( m->drawn )
@@ -221,6 +236,13 @@ next_quick_request(
             request->pixels = m->view.overview;
             request->width = m->view.overview_width;
             request->height = m->view.overview_height;
+        }
+        else if( m->heat.pixels )
+        {
+            request->sprite = OF_HEAT;
+            request->pixels = m->heat.pixels;
+            request->width = m->heat.place.box_width;
+            request->height = m->heat.place.box_height;
         }
         else
         {
@@ -320,12 +342,41 @@ WorldMap_SetSprite(
         m->overview = sprite;
         m->overview_area = m->view.area;
     }
+    else if( asked->sprite == OF_HEAT )
+    {
+        free_later(m, m->heat.sprite);
+        m->heat.sprite = sprite;
+        Heat_FreePixels(&m->heat);
+    }
     else
     {
         m->disc = sprite;
         ToriMem_Free(ToriMem_Ui(), m->disc_pixels);
         m->disc_pixels = NULL;
     }
+}
+
+void
+WorldMap_SetPeople(
+    struct WorldMap* m,
+    struct HeatPoint const* people,
+    int count)
+{
+    struct HeatPlace const place = heat_place(m);
+
+    assert(m->people_wanted);
+    m->people_wanted = false;
+    Heat_Draw(&m->heat, &place, m->view.step, people, count);
+}
+
+void
+WorldMap_SetHeat(
+    struct WorldMap* m,
+    bool on)
+{
+    assert(m);
+    m->heat.is_on = on;
+    m->heat.is_drawn = false;
 }
 
 void
@@ -532,6 +583,8 @@ WorldMap_BeginPicture(
     struct WorldMap* m,
     struct WorldMapView const* view)
 {
+    struct HeatPlace place;
+
     assert(m);
     if( !m->has_area || !view || view->area != m->view.area )
         m->has_icons = false;
@@ -547,7 +600,7 @@ WorldMap_BeginPicture(
     m->visits->count = 0;
     m->updated = 0;
     m->to_update = m->has_box ? m->element_count : 0;
-    m->disc_wanted = false;
+    m->disc_wanted = m->people_wanted = false;
     if( m->overview && m->has_overview_box && (!view || view->area != m->overview_area) )
     {
         free_later(m, m->overview);
@@ -568,6 +621,9 @@ WorldMap_BeginPicture(
             view->middle_x, view->middle_y, m->box.width, m->box.height, m->square_px });
     find_squares(m);
     m->disc_wanted = is_hint_in_box(m);
+    place = heat_place(m);
+    m->people_wanted = m->heat.is_on && m->box.width > 0 && m->box.height > 0 &&
+                       Heat_IsStale(&m->heat, &place, view->step);
 }
 
 static void
@@ -676,6 +732,14 @@ WorldMap_EndPicture(struct WorldMap* m)
     for( int i = 0; i < m->visits->count; i++ )
         if( m->shown[i] >= 0 )
             add_square(m, &m->squares[m->shown[i]]);
+    if( m->heat.is_on && m->heat.sprite )
+        add_tile(
+            m,
+            &(struct UITreeWorldMapTile){ .scene_id = m->heat.sprite,
+                                          .x = m->box.x,
+                                          .y = m->box.y,
+                                          .w = m->box.width,
+                                          .h = m->box.height });
     for( int i = 0; i < m->visits->count; i++ )
     {
         struct WorldMapSquare const* const square =
@@ -708,6 +772,8 @@ WorldMap_Close(struct WorldMap* m)
         drop_square(m, m->square_count - 1);
     free_later(m, m->overview);
     free_later(m, m->disc);
+    free_later(m, m->heat.sprite);
+    Heat_FreePixels(&m->heat);
     ToriMem_Free(ToriMem_Ui(), m->squares);
     ToriMem_Free(ToriMem_Ui(), m->elements);
     ToriMem_Free(ToriMem_Ui(), m->element_ids);
@@ -724,6 +790,7 @@ WorldMap_Close(struct WorldMap* m)
                             .has_overview_box = m->has_overview_box,
                             .overview_box = m->overview_box,
                             .drag = m->drag,
+                            .heat.is_on = m->heat.is_on,
                             .unused = m->unused,
                             .unused_count = m->unused_count,
                             .unused_cap = m->unused_cap };

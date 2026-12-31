@@ -38,6 +38,7 @@ read_view(
         .overview_width = area->overview_width,
         .overview_height = area->overview_height,
     };
+    view->step = core->steps;
     RS_WorldMap_DisplayPosition(said, &view->middle_x, &view->middle_y);
     view->has_hint = hint->type == RS_HINT_ARROW_COORD &&
                      ToriRS_WorldMapArea_Position(

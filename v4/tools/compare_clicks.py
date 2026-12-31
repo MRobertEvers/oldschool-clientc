@@ -186,8 +186,9 @@ def play(client, scene, phase, renderer, taps=False):
                            cwd=ROOT, env=env, capture_output=True, text=True, errors="replace", timeout=100)
     except subprocess.TimeoutExpired:
         return [], 1, "it did not end in 100 s"
-    said = [l for l in r.stderr.split("\n") if "ssert" in l]
-    return sent(out), r.returncode, said[-1][:150] if said else ""
+    lines = [l for l in r.stderr.split("\n") if l.strip()]
+    said = [l for l in lines if "ssert" in l] or (["it ended with %d: %s" % (r.returncode, " / ".join(lines[-3:]))] if r.returncode else [])
+    return sent(out), r.returncode, said[-1][:400] if said else ""
 
 
 def side_by_side(want, got, differ):
@@ -254,9 +255,12 @@ def main():
     if missing:
         print("compare_clicks: v3 plays %s first" % " ".join(missing), flush=True)
         clicks_v3.record(missing)
-    clicks_v3.manifest(1, OUT + "/v4.ini")  # no server is asked
-    text = open(OUT + "/v4.ini").read()
-    open(OUT + "/v4.ini", "w").write(re.sub(r"(?m)^plugins=.*$", "plugins=none", text))
+    own = OUT + "/v4.%d.ini" % os.getpid()  # several of this program may run at once: nobody sees half a file
+    clicks_v3.manifest(1, own)  # no server is asked
+    text = open(own).read()
+    with open(own, "w") as f:
+        f.write(re.sub(r"(?m)^plugins=.*$", "plugins=none", text))
+    os.replace(own, OUT + "/v4.ini")
     if args.taps:
         dragged = [s for s in scenes if has_drag(s)]
         scenes = [s for s in scenes if s not in dragged]

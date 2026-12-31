@@ -25,6 +25,7 @@
  * dungeon) lie elsewhere on it than in the world.
  */
 #include "ui/uitree_worldmap_tile.h"
+#include "worldmap/heat.h"
 #include "worldmap/square.h"
 
 #include <stdbool.h>
@@ -45,6 +46,7 @@ enum WorldMapRequestKind
     WORLDMAP_FREE_TILES,     /* area, x, y: they are drawn. No answer */
     WORLDMAP_MAKE_SPRITE,    /* of a copy of these pixels: WorldMap_SetSprite */
     WORLDMAP_LIST_ICONS,     /* area: WorldMap_SetIcons */
+    WORLDMAP_LIST_PEOPLE,    /* area: WorldMap_SetPeople */
     WORLDMAP_UPDATE_ELEMENT, /* id, category, sprite; in every picture: WorldMap_UpdateElement */
     /* From here on something may have to be loaded first. */
     WORLDMAP_FIND_ELEMENT,  /* id: WorldMap_SetElement */
@@ -95,6 +97,12 @@ void
 WorldMap_SetIcons(
     struct WorldMap* m,
     struct WorldMapIcon const* icons,
+    int count);
+/* Where the players are on the map: for the colours in place of its ground. */
+void
+WorldMap_SetPeople(
+    struct WorldMap* m,
+    struct HeatPoint const* people,
     int count);
 /* What an icon is, by the number of its element. `category` -1: it has none. `sprite` 0: it is only
  * a word. */
@@ -163,6 +171,7 @@ struct WorldMapView
     uint32_t const* overview; /* the small picture of all of it. NULL: none */
     int overview_width;
     int overview_height;
+    uint64_t step; /* of the game, 20 ms: the colours of the players are made anew by it */
     bool has_hint; /* the hint arrow points there */
     int hint_x;
     int hint_y;
@@ -183,6 +192,11 @@ WorldMap_BeginPicture(
     struct WorldMapView const* view);
 void
 WorldMap_EndPicture(struct WorldMap* m);
+/* The server switches the colours of the players on, or off. */
+void
+WorldMap_SetHeat(
+    struct WorldMap* m,
+    bool on);
 /* Nobody sees it: it lets go of all that it has, and asks for its sprites to be freed. */
 void
 WorldMap_Close(struct WorldMap* m);
@@ -264,6 +278,8 @@ struct WorldMap
     int disc; /* behind an icon that flashes. 0: not yet */
     bool disc_wanted;
     uint32_t* disc_pixels;
+    struct Heat heat; /* where the players are */
+    bool people_wanted;
     int overview; /* 0: none */
     int overview_area;
     struct UITreeWorldMapTile overview_tile; /* its entry */

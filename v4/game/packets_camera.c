@@ -361,6 +361,9 @@ GameCore_HandleCameraPacket(
             UITree_HostInputsChanged(
                 &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_WORLD));
         return true;
+    case PKT_NAME_SET_HEATMAP_ENABLED:
+        WorldMap_SetHeat(&core->world_map, packet->_int_value.value != 0);
+        return true;
     case PKT_NAME_UNSET_MAP_FLAG:
         map_flag(core, &packet->_set_map_flag);
         return true;

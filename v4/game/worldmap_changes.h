@@ -6,8 +6,6 @@
  * and answers what it asks for (worldmap_requests.c). While a component shows it, its entry in the
  * interface's list is filled at Paint, for the map glides while the list stands. Closed, it holds
  * nothing. Included by game/ alone.
- *
- * To come: SET_HEATMAP_ENABLED, which nobody takes yet: where the players are, as colours over it.
  */
 #include <stdbool.h>
 

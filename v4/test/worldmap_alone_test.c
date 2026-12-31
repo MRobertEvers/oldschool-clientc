@@ -47,6 +47,10 @@ static int g_sprites; /* made and not freed */
 static int g_next_sprite = 100;
 static int g_asked[WORLDMAP_DRAW_PIECE + 1];
 static bool g_tiles_lent;
+static struct HeatPoint g_people[16];
+static int g_people_count;
+static uint32_t* g_heat; /* a copy of what is made a sprite of */
+static int g_heat_width;
 
 static void
 answer(struct WorldMapRequest const* asked)
@@ -71,10 +75,23 @@ answer(struct WorldMapRequest const* asked)
         CHECK(asked->width > 0);
         CHECK(asked->height > 0);
         g_sprites++;
+        if( asked->pixels == g_map.heat.pixels )
+        {
+            size_t const size = (size_t)(asked->width * asked->height) * sizeof(*g_heat);
+
+            g_heat_width = asked->width;
+            ToriMem_Free(ToriMem_Ui(), g_heat);
+            g_heat = ToriMem_Alloc(ToriMem_Ui(), size);
+            memcpy(g_heat, asked->pixels, size);
+        }
         WorldMap_SetSprite(&g_map, asked, g_next_sprite++);
         break;
     case WORLDMAP_LIST_ICONS:
         WorldMap_SetIcons(&g_map, k_icons, 1);
+        break;
+    case WORLDMAP_LIST_PEOPLE:
+        CHECK(asked->area == AREA);
+        WorldMap_SetPeople(&g_map, g_people, g_people_count);
         break;
     case WORLDMAP_UPDATE_ELEMENT:
         CHECK(asked->sprite == asked->id);
@@ -274,6 +291,64 @@ test_hint_and_overview(void)
     OK("the hint arrow's disc, and the small picture");
 }
 
+static uint32_t
+heat_at(
+    int x,
+    int y)
+{
+    return g_heat[y * g_heat_width + x];
+}
+
+/* Where the players are. The colours are the real client's: one alone is dark blue, sixteen on a
+ * tile are yellow. */
+static void
+test_heat(void)
+{
+    struct WorldMapView view = k_view;
+    int const width = g_map.box.width;
+    int const height = g_map.box.height;
+    int const middle_x = width / 2;
+    int const middle_y = height / 2;
+    int before;
+
+    g_asked[WORLDMAP_LIST_PEOPLE] = 0;
+    g_people[0] = (struct HeatPoint){ 3222, 3218 };
+    g_people_count = 1;
+    view.step = 1000;
+    picture(&view);
+    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 0);
+    WorldMap_SetHeat(&g_map, true);
+    picture(&view);
+    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 1);
+    before = g_map.heat.sprite;
+    CHECK(count_tiles(before) == 1);
+    for( int i = 1; i < g_map.tile_count; i++ ) /* over the ground, under the icons */
+        CHECK((g_map.tiles[i].scene_id == before) == (i == 1));
+    CHECK(g_map.tiles[1].w == width && g_map.tiles[1].h == height);
+    CHECK(heat_at(0, 0) == 0xFF000000u);
+    CHECK(heat_at(middle_x, middle_y) == 0xFF000026u);
+    view.step += 49;
+    picture(&view);
+    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 1);
+    for( g_people_count = 0; g_people_count < 16; g_people_count++ )
+        g_people[g_people_count] = (struct HeatPoint){ 3222 + 10, 3218 + 5 };
+    view.step++;
+    picture(&view);
+    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 2);
+    CHECK(count_tiles(before) == 0);
+    CHECK(heat_at(middle_x, middle_y) != heat_at(middle_x + 40, middle_y - 20));
+    CHECK((heat_at(middle_x + 40, middle_y - 20) & 0xFFF0F0F0u) == 0xFFF0F000u);
+    view.middle_x++;
+    picture(&view);
+    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 3);
+    WorldMap_SetHeat(&g_map, false);
+    picture(&view);
+    CHECK(count_tiles(g_map.heat.sprite) == 0);
+    ToriMem_Free(ToriMem_Ui(), g_heat);
+    g_heat = NULL;
+    OK("where the players are: once a second, and when the map moves; black where nobody is");
+}
+
 static void
 test_zoom(void)
 {
@@ -371,6 +446,7 @@ main(void)
     test_square();
     test_icons();
     test_hint_and_overview();
+    test_heat();
     test_zoom();
     test_mouse();
     test_close();
