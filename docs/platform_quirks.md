@@ -1061,7 +1061,14 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Crashes:** there are no signals but SIGABRT; the rest is `SetUnhandledExceptionFilter`. Without frame pointers XP
   can walk no stack, so a report lists each word of the stack that stands behind a call;
   `v4/platform/win32/name_crash.sh` gives the names.
+- **Verification:** `machine_test.exe` (`v4/test/win32/machine_test.c`, built beside the client) tries on the machine
+  itself what no Mac can: clock, locked files, two crashes, sockets, background thread, window and input.
 - **Sound:** none (WINDOWS-HOST-001). v4 has no silent device in its place: v3's mixes every block to throw it away.
+- **Minimized:** Windows gives a minimized window an area of 0 by 0. Nothing is drawn meanwhile, and the game goes
+  on. v3 drew into its buffer all the same.
+- **Private bytes:** at its end the client prints the most that it had, by `GetProcessMemoryInfo`
+  (`PeakPagefileUsage`), and how much of the heaps is free between blocks. The 64 MB of the 2004 client are private
+  bytes, so .data, .bss, stacks and what the driver takes count too.
 - **Limitation, v3's too:** while the player holds the window's title bar or border, or has pressed Alt or F10,
   Windows runs a loop of its own inside `DispatchMessage`, and the game stands still until they let go.
 - **Sources:** [`v4/platform/win32`](../v4/platform/win32/Makefile),

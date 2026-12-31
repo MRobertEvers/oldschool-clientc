@@ -241,6 +241,8 @@ read_visibility(
     config->no_screen =
         driver && (strcmp(driver, "dummy") == 0 || strcmp(driver, "offscreen") == 0);
     config->hidden = config->no_screen || (hidden && hidden[0] == '1');
+    if( config->hidden )
+        setenv("TORIRS_WIN32_HIDDEN", "1", 0); /* v3's window for Windows knows it by this name */
     config->silent = heard ? heard[0] != '1' : config->hidden || config->game.frame_locked;
 }
 
@@ -260,6 +262,13 @@ read_env_number(char const* variable)
     char const* const text = getenv(variable);
 
     return text ? atoi(text) : 0;
+}
+
+/* "C:/..." is Windows'. */
+static bool
+is_absolute_path(char const* path)
+{
+    return path[0] == '/' || path[0] == '\\' || (path[0] && path[1] == ':');
 }
 
 /* What v3 reads `plugins=none` as (APP_PLUGINS_NONE, app.h). */
@@ -299,8 +308,9 @@ choose_plugin_settings(
     if( !path )
         return;
     /* A browser's folder is "/", and its files have v3's names, without it. */
-    if( path[0] != '/' && (!getcwd(config->plugin_settings, sizeof(config->plugin_settings) / 2) ||
-                           strcmp(config->plugin_settings, "/") == 0) )
+    if( !is_absolute_path(path) &&
+        (!getcwd(config->plugin_settings, sizeof(config->plugin_settings) / 2) ||
+         strcmp(config->plugin_settings, "/") == 0) )
         config->plugin_settings[0] = '\0';
     length = strlen(config->plugin_settings);
     snprintf(

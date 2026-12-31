@@ -615,6 +615,18 @@ update_window_visibility(struct PlatformX* px)
     return !away;
 }
 
+/* False: the window is minimized, and Windows gives it no size meanwhile. Nothing is drawn for
+ * nobody; the game goes on. */
+static bool
+has_window_area(struct PlatformX* px)
+{
+    int width = 0;
+    int height = 0;
+
+    PlatformWindow_GameAreaPixels(px->window, &width, &height);
+    return width > 0 && height > 0;
+}
+
 static bool
 is_loading_screen(struct Picture const* picture)
 {
@@ -628,7 +640,7 @@ PlatformX_PresentPicture(
 {
     assert(px);
     PlatformX_ReadCommands(px);
-    px->has_drawn = update_window_visibility(px) && picture != NULL &&
+    px->has_drawn = update_window_visibility(px) && has_window_area(px) && picture != NULL &&
                     (is_loading_screen(picture) || RendererRun_HasScene(&px->renderer_run)) &&
                     (!px->fast_forward || px->frame_count % HURRY_DRAWS_ONE_OF == 0);
     if( px->has_drawn )

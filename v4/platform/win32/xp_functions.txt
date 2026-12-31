@@ -13,6 +13,8 @@ kernel32.dll: GetCurrentThreadId GetEnvironmentVariableW GetFileAttributesA GetF
 kernel32.dll: GetFileInformationByHandle GetFileSize GetFileTime GetFullPathNameA GetFullPathNameW GetLastError
 kernel32.dll: GetModuleFileNameA GetModuleFileNameW GetModuleHandleA GetProcAddress GetProcessAffinityMask
 kernel32.dll: GetProcessTimes GetSystemInfo GetSystemTimeAdjustment GetSystemTimeAsFileTime GetTempPathW
+kernel32.dll: CreateProcessA GetVersionExA SetErrorMode
+kernel32.dll: GetProcessHeaps HeapLock HeapUnlock HeapWalk
 kernel32.dll: GetThreadContext GetThreadPriority GetThreadTimes GetTickCount GlobalAlloc GlobalFree GlobalLock
 kernel32.dll: GlobalMemoryStatusEx GlobalUnlock InitializeCriticalSection LeaveCriticalSection LoadLibraryA
 kernel32.dll: MapViewOfFile MoveFileExA MoveFileExW MulDiv MultiByteToWideChar OpenProcess OutputDebugStringA
@@ -22,6 +24,7 @@ kernel32.dll: SetSystemTime SetThreadContext SetThreadPriority SetUnhandledExcep
 kernel32.dll: SuspendThread SwitchToThread TlsAlloc TlsGetValue TlsSetValue TryEnterCriticalSection
 kernel32.dll: UnmapViewOfFile VirtualProtect VirtualQuery WaitForMultipleObjects WaitForSingleObject
 kernel32.dll: WideCharToMultiByte WriteFile lstrcatW lstrcmpiW lstrcpyW lstrcpynW
+msvcrt.dll: _rmdir
 msvcrt.dll: __getmainargs __lc_codepage __p___initenv __p___mb_cur_max __p__commode __p__environ __p__fmode
 msvcrt.dll: __p__iob __set_app_type __setusermatherr _amsg_exit _assert _atoi64 _beginthreadex _cexit _close
 msvcrt.dll: _commode _endthreadex _errno _fdopen _filelengthi64 _fileno _findclose _findfirst _findnext _fmode
@@ -39,6 +42,7 @@ ole32.dll: StringFromGUID2
 oleaut32.dll: SysAllocString SysFreeString VariantClear VariantInit
 psapi.dll: GetProcessMemoryInfo
 shell32.dll: SHBrowseForFolderA SHGetPathFromIDListA ShellExecuteA
+user32.dll: PostMessageA
 user32.dll: AdjustWindowRect BeginPaint CloseClipboard CloseDesktop CreateIconIndirect CreateWindowExA
 user32.dll: DefWindowProcA DestroyWindow DispatchMessageA EmptyClipboard EndPaint FillRect GetClassNameA
 user32.dll: GetClientRect GetClipboardData GetCursorPos GetDC GetFocus GetForegroundWindow GetKeyState

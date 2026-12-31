@@ -7,6 +7,7 @@
 #include "platform/config.h"
 #include "platform/crash_report.h"
 #include "platform/frame_loop.h"
+#include "platform/memory_report.h"
 #include "platform/platform_window.h"
 #include "platform/platform_x.h"
 #include "platform/socket_start.h"
@@ -231,6 +232,7 @@ main(
         else
             run_game(&config, &loop, report);
         save_last_changes(&loop);
+        MemoryReport_PrintUsage();
         FrameLoop_Close(&loop);
     }
     PlatformX_Close(px);

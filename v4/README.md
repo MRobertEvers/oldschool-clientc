@@ -148,6 +148,8 @@ on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measure
     make -C v4/platform/win32 -j3 LANE=win64 check-image   64-bit, Windows 10 and later: v4/build/win64/torirs4.exe
 
 `check-image` says what of the file Windows would refuse. `DEBUG=1` is the one with asserts.
+Beside the client it makes `machine_test.exe`, which tries on a Windows machine what can only be tried there. `MEMPROF=1`
+lists at the end who holds the memory.
 
 **For Android** (needs the SDK and the NDK; `NDK=` names another one):
 
