@@ -788,21 +788,24 @@
     /*
      * RevConfig `[memory]`, merged as RevConfigProfile_LoadSources merges it:
      * the ui INI, the cache INI, then the manifest's own `[revconfig:memory]`,
-     * later keys winning. Numbers, in MB; null when a key is not stated (the
+     * later keys winning, and of each in low memory mode its
+     * `[memory@lowmemory]` after its `[memory]`. `isLowMemory`: the player's
+     * switch; `--low-memory`, in the manifest or in ?arg=, turns it on as well.
+     * Numbers, in MB; null when a key is not stated (the
      * caller refuses to boot then, as App_Init would abort). No `@mobile`
      * variant: the page reads this before it knows the platform.
      */
-    memory() {
+    memory(isLowMemory) {
       const merged = {};
-      if (this.sourceUi && this.files.get(this.sourceUi)) {
-        this.iniSection(this.files.get(this.sourceUi), 'memory', merged);
-      }
-      if (this.sourceCache && this.files.get(this.sourceCache)) {
-        this.iniSection(this.files.get(this.sourceCache), 'memory', merged);
-      }
-      if (this.manifestPath && this.files.get(this.manifestPath)) {
-        this.iniSection(this.files.get(this.manifestPath), 'revconfig:memory', merged);
-      }
+      const read = (path, section) => {
+        const bytes = path && this.files.get(path);
+        if (!bytes) { return; }
+        this.iniSection(bytes, section, merged);
+        if (isLowMemory || this.hasLowMemoryOption) { this.iniSection(bytes, `${section}@lowmemory`, merged); }
+      };
+      read(this.sourceUi, 'memory');
+      read(this.sourceCache, 'memory');
+      read(this.manifestPath, 'revconfig:memory');
       const out = {};
       ['heap_mb', 'heap_mb_webgl1', 'heap_mb_min', 'worker_heap_mb',
        'archive_resident_mb'].forEach(key => {
@@ -880,6 +883,7 @@
         for (let j = 0; j < argv.length; j++) {
           const flag = argv[j];
           const value = argv[j + 1];
+          if (flag === '--low-memory') { self.hasLowMemoryOption = true; }
           if ((flag === '--revconfig' || flag === '--revconfig-cache') &&
               j + 1 < argv.length) {
             if (flag === '--revconfig') { cliUi = value; } else { cliCache = value; }
@@ -1852,7 +1856,9 @@
       editorEarlyPing = fetch(`${window.torirsMapedProxyBase}/ping?port=${editorPort}`, { cache: 'no-store' });
       editorEarlyPing.catch(() => null);
     }
-    const memory = boot.memory();
+    /* As the client will have it: ?env= has the last word on the switch. */
+    const named = readEnv().filter(pair => pair[0] === 'TORIRS_LOW_MEMORY').pop();
+    const memory = boot.memory(named ? named[1].charAt(0) === '1' : lowMemory.on);
     heapReserve.memory = memory;
     const unstated = Object.keys(memory).filter(key => memory[key] === null);
     if (unstated.length) {

@@ -20,51 +20,46 @@
 #include <string.h>
 
 /*
- * [memory] lowmem and the revision's [lowmem] row, as the subsystems read
- * them (struct ToriRS_LowMem): every rule the row states, or nothing at all
- * when the mode is off. RevConfigProfile_RequireLowmem has already refused a
- * row with a key missing.
+ * [detail] as the subsystems read it (struct ToriRS_LowMem). With what it
+ * states for a client that leaves nothing out, every rule is off.
+ * RevConfigProfile_RequireDetail has already refused one with a key missing.
  */
 void
 app_lowmem_resolve(
     struct RevConfigProfile const* profile,
     struct ToriRS_LowMem* out)
 {
-    struct RevConfigLowmemItem const* row;
+    struct RevConfigDetailItem const* row;
 
     assert(profile);
     assert(out);
     memset(out, 0, sizeof(*out));
-    out->texture_size_max = 128;
-    if( !profile->memory.lowmem )
-        return;
-    row = &profile->lowmem;
+    row = &profile->detail;
     _Static_assert(
-        REVCONFIG_LOWMEM_GROUND_TABLE_MAX == TORIRS_LOWMEM_GROUND_TABLE_MAX,
+        REVCONFIG_DETAIL_GROUND_TABLE_MAX == TORIRS_LOWMEM_GROUND_TABLE_MAX,
         "the ground colour table travels whole");
     _Static_assert(
-        REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX == TORIRS_LOWMEM_FULL_BUILD_SQUARES_MAX,
+        REVCONFIG_DETAIL_FULL_BUILD_SQUARES_MAX == TORIRS_LOWMEM_FULL_BUILD_SQUARES_MAX,
         "the full-build squares travel whole");
-    out->on = 1;
     out->texture_size_max = (int16_t)row->texture_size;
     out->texture_anim_off = !row->texture_anim;
     out->ground_untextured = (uint8_t)row->ground_untextured;
-    out->ground_colour_from_table = row->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE;
+    out->ground_colour_from_table = row->ground_colour == REVCONFIG_DETAIL_GROUND_COLOUR_TABLE;
     out->ground_light_divisor = (uint16_t)row->ground_light_divisor;
     out->ground_colour_table_count = (uint8_t)row->ground_colour_table_count;
     memcpy(out->ground_colour_table, row->ground_colour_table, sizeof(out->ground_colour_table));
-    out->ground_decor_filter = (row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_ALL) == 0;
-    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_ACTIVE )
+    out->ground_decor_filter = (row->ground_decor_keep & REVCONFIG_DETAIL_DECOR_ALL) == 0;
+    if( row->ground_decor_keep & REVCONFIG_DETAIL_DECOR_ACTIVE )
         out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_ACTIVE;
-    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_FORCEDECOR )
+    if( row->ground_decor_keep & REVCONFIG_DETAIL_DECOR_FORCEDECOR )
         out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_FORCEDECOR;
-    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_BLOCKWALK )
+    if( row->ground_decor_keep & REVCONFIG_DETAIL_DECOR_BLOCKWALK )
         out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_BLOCKWALK;
-    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_HIDDEN_OVERLAY )
+    if( row->ground_decor_keep & REVCONFIG_DETAIL_DECOR_HIDDEN_OVERLAY )
         out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_HIDDEN_OVERLAY;
-    if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP )
+    if( row->floor_high_detail == REVCONFIG_DETAIL_FLOOR_SKIP )
         out->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP;
-    else if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE )
+    else if( row->floor_high_detail == REVCONFIG_DETAIL_FLOOR_SKIP_UNLESS_BRIDGE )
         out->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE;
     out->loc_high_detail_skip = (uint8_t)row->loc_high_detail_skip;
     out->loc_low_detail_models = (uint8_t)row->loc_low_detail_models;
@@ -75,7 +70,7 @@ app_lowmem_resolve(
     out->unload_models = (uint8_t)row->unload_models;
     out->unload_models_keep_use = (uint8_t)row->unload_models_keep_use;
     out->crowd_players = (uint16_t)row->crowd_players;
-    out->crowd_idle_static = !row->crowd_idle_anim;
+    out->crowd_idle_static = row->crowd_players > 0 && !row->crowd_idle_anim;
     out->no_sound = !row->sound;
     out->no_music = !row->music;
     out->mono = !row->stereo;

@@ -83,6 +83,16 @@ read_manifest(
     return is_own;
 }
 
+/* A manifest's [client:args] are v3's command line. This one of them turns low memory mode on in v4
+ * too, as config.c does for its own: before RevConfig is read, which has blocks for it. */
+static void
+apply_low_memory_option(struct BootManifest const* manifest)
+{
+    for( int i = 0; i < manifest->client_arg_count; i++ )
+        if( strcmp(manifest->client_args[i], "--low-memory") == 0 )
+            setenv("TORIRS_LOW_MEMORY", "1", 1);
+}
+
 int
 Revision_FindFont(
     struct Revision const* r,
@@ -92,43 +102,39 @@ Revision_FindFont(
     return RevConfigRefs_FontCacheId(&r->refs, name, r->cache.epoch == RSCACHE_EPOCH_DAT1);
 }
 
-/* [lowmem] says what the mode does on this revision; ToriRS_LowMem is what the parts that do it
- * read. */
+/* [detail] says how much of the world and its sound is made; ToriRS_LowMem is what those who leave
+ * something out read. */
 static void
-apply_lowmem_settings(struct Revision* r)
+apply_detail_settings(struct Revision* r)
 {
-    struct RevConfigLowmemItem const* const row = &r->profile.lowmem;
+    struct RevConfigDetailItem const* const row = &r->profile.detail;
     struct ToriRS_LowMem* const to = &r->lowmem;
     int const decor = row->ground_decor_keep;
 
-    to->texture_size_max = 128;
-    if( !r->profile.memory.lowmem )
-        return;
     _Static_assert(
         sizeof(to->ground_colour_table) == sizeof(row->ground_colour_table), "copied whole");
     _Static_assert(
         sizeof(to->full_build_squares) == sizeof(row->full_build_squares), "copied whole");
-    to->on = 1;
     to->texture_size_max = (int16_t)row->texture_size;
     to->texture_anim_off = !row->texture_anim;
     to->ground_untextured = (uint8_t)row->ground_untextured;
-    to->ground_colour_from_table = row->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE;
+    to->ground_colour_from_table = row->ground_colour == REVCONFIG_DETAIL_GROUND_COLOUR_TABLE;
     to->ground_light_divisor = (uint16_t)row->ground_light_divisor;
     to->ground_colour_table_count = (uint8_t)row->ground_colour_table_count;
     memcpy(to->ground_colour_table, row->ground_colour_table, sizeof(to->ground_colour_table));
-    to->ground_decor_filter = !(decor & REVCONFIG_LOWMEM_DECOR_ALL);
+    to->ground_decor_filter = !(decor & REVCONFIG_DETAIL_DECOR_ALL);
     to->ground_decor_keep =
-        (uint8_t)((decor & REVCONFIG_LOWMEM_DECOR_ACTIVE ? TORIRS_LOWMEM_DECOR_KEEP_ACTIVE : 0) |
-                  (decor & REVCONFIG_LOWMEM_DECOR_FORCEDECOR ? TORIRS_LOWMEM_DECOR_KEEP_FORCEDECOR
+        (uint8_t)((decor & REVCONFIG_DETAIL_DECOR_ACTIVE ? TORIRS_LOWMEM_DECOR_KEEP_ACTIVE : 0) |
+                  (decor & REVCONFIG_DETAIL_DECOR_FORCEDECOR ? TORIRS_LOWMEM_DECOR_KEEP_FORCEDECOR
                                                              : 0) |
-                  (decor & REVCONFIG_LOWMEM_DECOR_BLOCKWALK ? TORIRS_LOWMEM_DECOR_KEEP_BLOCKWALK
+                  (decor & REVCONFIG_DETAIL_DECOR_BLOCKWALK ? TORIRS_LOWMEM_DECOR_KEEP_BLOCKWALK
                                                             : 0) |
-                  (decor & REVCONFIG_LOWMEM_DECOR_HIDDEN_OVERLAY
+                  (decor & REVCONFIG_DETAIL_DECOR_HIDDEN_OVERLAY
                        ? TORIRS_LOWMEM_DECOR_KEEP_HIDDEN_OVERLAY
                        : 0));
-    if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP )
+    if( row->floor_high_detail == REVCONFIG_DETAIL_FLOOR_SKIP )
         to->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP;
-    else if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE )
+    else if( row->floor_high_detail == REVCONFIG_DETAIL_FLOOR_SKIP_UNLESS_BRIDGE )
         to->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE;
     to->loc_high_detail_skip = (uint8_t)row->loc_high_detail_skip;
     to->loc_low_detail_models = (uint8_t)row->loc_low_detail_models;
@@ -139,7 +145,7 @@ apply_lowmem_settings(struct Revision* r)
     to->unload_models = (uint8_t)row->unload_models;
     to->unload_models_keep_use = (uint8_t)row->unload_models_keep_use;
     to->crowd_players = (uint16_t)row->crowd_players;
-    to->crowd_idle_static = !row->crowd_idle_anim;
+    to->crowd_idle_static = row->crowd_players > 0 && !row->crowd_idle_anim;
     to->no_sound = !row->sound;
     to->no_music = !row->music;
     to->mono = !row->stereo;
@@ -156,7 +162,7 @@ check_profile(struct Revision* r)
         exit_with_error("a RevConfig section does not read the keys named above", cache);
     RevConfigProfile_RequireMemory(&r->profile, ui, cache);
     RevConfigProfile_RequireFeatures(&r->profile, ui, cache);
-    RevConfigProfile_RequireLowmem(&r->profile, ui, cache);
+    RevConfigProfile_RequireDetail(&r->profile, ui, cache);
     RevConfigProfile_RequireFrame(&r->profile);
     if( ToriRS_Features_ActorSpotanimsByName(r->profile.features.actor_spotanims) ==
         TORIRS_ACTOR_SPOTANIMS_UNSTATED )
@@ -349,11 +355,13 @@ Revision_Load(struct RevisionSource from)
     assert(r);
     assert(from.manifest_path);
     has_own_cache = read_manifest(r, &from);
+    apply_low_memory_option(&r->manifest);
+    r->low_memory = RevConfigLoad_IsLowMemory();
     read_revconfig(r);
     check_profile(r);
     if( has_own_cache ) /* another is Jagex's, and no pack is in it */
         apply_pack_format(r);
-    apply_lowmem_settings(r);
+    apply_detail_settings(r);
     choose_features(r);
     return r;
 }

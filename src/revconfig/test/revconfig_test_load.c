@@ -312,4 +312,23 @@ test_load(void)
                     "a misspelt [features], [component] and [memory] key are each counted");
         revconfig_buffer_free(unknown);
     }
+
+    /* So is a section whose tag there is not: it would be skipped on every
+     * machine, in every mode. */
+    {
+        static char const tagged_ini[] = "\n\n\n\n\n\n\n\n\n\n[camera@lowmem]\n"
+                                         "rest=700\n"
+                                         "[camera@desktop]\n"
+                                         "rest=600\n";
+        struct RevConfigBuffer* tagged = revconfig_buffer_new(16);
+        int const before = RevConfigLoad_UnknownKeys();
+
+        setenv("TORIRS_REVCONFIG_PLATFORM", "desktop", 1);
+        revconfig_load_fields_from_ini_bytes(
+            (const uint8_t*)tagged_ini, (uint32_t)(sizeof(tagged_ini) - 1), tagged);
+        unsetenv("TORIRS_REVCONFIG_PLATFORM");
+        TEST_ASSERT(RevConfigLoad_UnknownKeys() - before == 1, "an unknown tag is counted");
+        TEST_ASSERT(count_kind(tagged, RCFIELD_CAMERA_REST) == 1, "and its section skipped");
+        revconfig_buffer_free(tagged);
+    }
 }

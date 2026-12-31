@@ -400,11 +400,17 @@ async function gatherBeforeTheModule() {
     '',
     '; the manifest\'s own section wins over both files',
     '[revconfig:memory]',
-    'heap_mb_min=300'
+    'heap_mb_min=300',
+    '[revconfig:memory@lowmemory]',
+    'heap_mb_webgl1=120'
   ].join('\n');
   const ui = ['[memory]', 'heap_mb=100', 'worker_heap_mb=64'].join('\n');
   const cache = [
-    '# the cache half, read after the ui half',
+    '# the cache half, read after the ui half; its block counts in low memory mode, wherever it stands',
+    '[memory@lowmemory]',
+    'heap_mb=90',
+    'heap_mb_webgl1=91',
+    'heap_mb_min=80',
     '[memory]',
     'heap_mb=200',
     'heap_mb_webgl1=250',
@@ -432,6 +438,10 @@ async function gatherBeforeTheModule() {
     worker_heap_mb: 64,
     archive_resident_mb: 16
   });
+  /* Low memory mode: each file's block over that file; the manifest's plain
+   * heap_mb_min still over the cache half's block, as the client reads it. */
+  const low = { heap_mb: 90, heap_mb_webgl1: 120, heap_mb_min: 300, worker_heap_mb: 64, archive_resident_mb: 16 };
+  assert.deepStrictEqual(boot.memory(true), low);
 
   await boot.load();
   assert.strictEqual(text(Module.files.get(`/${manifestPath}`)), manifest);
@@ -442,6 +452,21 @@ async function gatherBeforeTheModule() {
   server.put('/boot/late.json', '{}', '"l"');
   await boot.fetch('late.json');
   assert.strictEqual(text(Module.files.get('/late.json')), '{}');
+}
+
+/* The option is the switch too: a manifest that asks for the mode, or ?arg=. */
+async function lowMemoryByOption() {
+  const manifest = '[ui:boot]\nclient_revconfig=c.ini\n';
+  const cache = '[memory]\nheap_mb=256\n[memory@lowmemory]\nheap_mb=64';
+  for (const [own, args, expected] of [['', [], 256], ['[client:args]\narg=--low-memory\n', [], 64],
+    ['', ['--low-memory'], 64]]) {
+    const server = makeServer();
+    server.put('/boot/m.ini', manifest + own, '"m"');
+    server.put('/boot/c.ini', cache, '"c"');
+    const { boot } = harness(server, makeIdb(), ['--manifest', 'm.ini', ...args], true);
+    await boot.gather();
+    assert.strictEqual(boot.memory(false).heap_mb, expected);
+  }
 }
 
 async function memoryUnstated() {
@@ -472,6 +497,7 @@ async function main() {
   await loadManifestAndRevconfigs();
   await gatherBeforeTheModule();
   await memoryUnstated();
+  await lowMemoryByOption();
   console.log('host boot files: ok');
 }
 

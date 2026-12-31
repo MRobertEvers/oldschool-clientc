@@ -50,7 +50,10 @@ struct Revision
     struct ToriRS_FeatureFacts facts;
     /* Camera limits, [frame], [memory]. */
     struct RevConfigProfile profile;
-    /* All off, unless [memory] lowmem=1. */
+    /* Low memory mode: the player's switch (TORIRS_LOW_MEMORY=1), --low-memory, or a manifest with
+     * that option. What it means here is in `profile` already: every [..@lowmemory] was read. */
+    bool low_memory;
+    /* What of the world and its sound is left out ([detail]). All off, but in that mode. */
     struct ToriRS_LowMem lowmem;
     /* The ids known by name: RevConfigRefs_Get. */
     struct RevConfigRefs refs;

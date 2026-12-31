@@ -7,10 +7,11 @@
  * THE REFERENCE CLIENT'S LOW-MEMORY MODE, as the parts of this client that act
  * on it read it.
  *
- * One switch, RevConfig `[memory] lowmem=1` (the reference's Client.setLowMem /
- * the deob's client.field831), and WHAT it switches on is the revision's:
- * RevConfig `[lowmem]` states each rule and its parameters (struct
- * RevConfigLowmemItem; revconfig/README.md has the table with its citations).
+ * One switch (the reference's Client.setLowMem / the deob's client.field831;
+ * this client's TORIRS_LOW_MEMORY), and WHAT it switches on is the revision's:
+ * RevConfig `[detail@lowmemory]` states each rule and its parameters over
+ * `[detail]`, where nothing is left out (struct RevConfigDetailItem;
+ * revconfig/README.md has the table with its citations).
  * The 2004 clients and the Old School one share some rules and differ on
  * others -- 2004 builds only the player's level and draws no music, Old
  * School builds every level and keeps its sound, mono -- so none of this is a
@@ -25,13 +26,13 @@
  * audio and the login read it.
  */
 
-/** [lowmem] ground_colour_table= holds at most this many entries (the 2004
+/** [detail] ground_colour_table= holds at most this many entries (the 2004
  *  clients' World.field330 / World3D.TEXTURE_HSL has 50). */
 #define TORIRS_LOWMEM_GROUND_TABLE_MAX 64
-/** [lowmem] full_build_squares= names at most this many map squares. */
+/** [detail] full_build_squares= names at most this many map squares. */
 #define TORIRS_LOWMEM_FULL_BUILD_SQUARES_MAX 8
 
-/** [lowmem] ground_decor_keep= -- which ground decorations (shape 22) are
+/** [detail] ground_decor_keep= -- which ground decorations (shape 22) are
  *  still placed. */
 enum ToriRS_LowMemDecorKeep
 {
@@ -47,7 +48,7 @@ enum ToriRS_LowMemDecorKeep
     TORIRS_LOWMEM_DECOR_KEEP_HIDDEN_OVERLAY = 1 << 3,
 };
 
-/** [lowmem] floor_high_detail= -- what becomes of a floor on a tile flagged
+/** [detail] floor_high_detail= -- what becomes of a floor on a tile flagged
  *  0x10 (RSCACHE_FLOFLAG_FORCE_HIGH_DETAIL). */
 enum ToriRS_LowMemHighDetailFloor
 {
@@ -61,9 +62,6 @@ enum ToriRS_LowMemHighDetailFloor
 
 struct ToriRS_LowMem
 {
-    /** [memory] lowmem=1. Nothing below is set when it is 0. */
-    uint8_t on;
-
     /** Textures wider than this are halved to it (Pix3D.unpackTextures).
      *  128 = none is (the mode off, or rev 239's TextureProvider, which is
      *  always 128). */

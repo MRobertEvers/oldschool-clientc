@@ -97,7 +97,7 @@ GameCore_HandleWorldEvents(struct GameCore* core);
 
 /* ---- the map ---- */
 
-/* False: in low memory mode, and for a revision with [memory] world_ahead_mb=0. Then the zones of
+/* False: [memory] world_ahead_mb=0, as in low memory mode. Then the zones of
  * the map in use are freed before those of the next one are made, one at a time. */
 bool
 GameCore_HasRoomForTwoMaps(struct GameCore const* core);

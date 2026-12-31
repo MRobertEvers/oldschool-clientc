@@ -248,7 +248,7 @@ get_actor_position(
     return place;
 }
 
-/* Where more players are in view than the revision's low memory mode allows ([lowmem]
+/* Where more players are in view than the revision's low memory mode allows ([detail]
  * crowd_players), another player who only stands there is drawn without graphics, and in 2004
  * without moving. */
 static bool

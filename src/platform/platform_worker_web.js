@@ -13,7 +13,7 @@
  * ArrayBuffer.
  *
  * The page may refuse: no Worker, one core, a device the device check calls
- * low on memory (navigator.deviceMemory < 2, or the check's lowMemory pick),
+ * low on memory (navigator.deviceMemory < 2),
  * or window.TORIRS_NO_WORKERS. Then the budget is 0 and all work runs on
  * the page.
  */
@@ -36,7 +36,6 @@ mergeInto(LibraryManager.library, {
       if (g.TORIRS_NO_WORKERS) { return 0; }
       if ((navigator.hardwareConcurrency || 1) < 2) { return 0; }
       if (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory < 2) { return 0; }
-      if (g.torirsDeviceChoice && g.torirsDeviceChoice.lowMemory) { return 0; }
       return 1;
     },
 

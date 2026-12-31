@@ -26,7 +26,7 @@ has_music_2004(struct GameCore const* core)
     struct RevConfigMusicItem const* const music = &core->revision->profile.music;
 
     return core->sound && core->revision->cache.epoch == RSCACHE_EPOCH_DAT1 &&
-           !core->revision->lowmem.on && (music->soundfont[0] || music->soundfont_file[0]);
+           !core->revision->lowmem.no_music && (music->soundfont[0] || music->soundfont_file[0]);
 }
 
 void

@@ -195,7 +195,7 @@ zone_facts_build(
     CacheProvider_LocationAdd(provider, 7003, zone_facts_loc(7003, 1, 7003, 0));
     CacheProvider_ModelAdd(provider, 7003, zone_facts_model(0));
     builder = WorldBuilder_New(world, provider, scene, &varp);
-    builder->lowmem.on = (uint8_t)lowmem_on;
+    builder->lowmem.ground_untextured = (uint8_t)lowmem_on;
     if( instance )
         WorldBuilder_BuildBeginInstance(builder, cx, 50, 104, instance);
     else

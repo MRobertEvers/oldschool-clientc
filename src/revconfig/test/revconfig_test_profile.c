@@ -1,6 +1,8 @@
+#include "revconfig_load.h"
 #include "revconfig_profile.h"
 #include "test_harness.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 /** Build the items one INI body describes and merge them into `profile`. */
@@ -140,7 +142,7 @@ test_profile(void)
             "cache_locs=512\n"
             "cache_skeletal_mb=8\n"
             "cache_npc_bodies_kb=300\n"
-            "lowmem=1\n"
+            "keep_texture_archive=0\n"
             "debug=1\n"
             "debug_widgets=256\n"
             "debug_prims=2048\n"
@@ -164,7 +166,7 @@ test_profile(void)
         TEST_ASSERT(
             RevConfigProfile_CacheNpcBodiesBytes(&profile) == 300 * 1024,
             "memory cache_npc_bodies_kb");
-        TEST_ASSERT(profile.memory.lowmem == 1, "memory lowmem");
+        TEST_ASSERT(!RevConfigProfile_KeepsTextureArchive(&profile), "memory keep_texture_archive");
         TEST_ASSERT(profile.memory.debug == 1, "memory debug");
         TEST_ASSERT(profile.memory.debug_widgets == 256, "memory debug_widgets");
         TEST_ASSERT(profile.memory.debug_prims == 2048, "memory debug_prims");
@@ -438,14 +440,14 @@ test_profile(void)
     }
 
     /*
-     * `[lowmem]`: each rule a key, per key later wins, no defaults.
+     * `[detail]`: each rule a key, per key later wins, no defaults.
      */
     {
         struct RevConfigProfile profile;
         RevConfigProfile_Init(&profile);
         merge_ini(
             &profile,
-            "[lowmem]\n"
+            "[detail]\n"
             "texture_size=64\n"
             "texture_anim=0\n"
             "ground_untextured=1\n"
@@ -468,52 +470,127 @@ test_profile(void)
             "music=0\n"
             "stereo=1\n"
             "login_flag=1\n");
-        TEST_ASSERT(profile.lowmem.texture_size == 64, "lowmem texture_size");
-        TEST_ASSERT(profile.lowmem.has_texture_anim && profile.lowmem.texture_anim == 0, "lowmem texture_anim=0 is stated");
-        TEST_ASSERT(profile.lowmem.ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE, "lowmem ground_colour");
-        TEST_ASSERT(profile.lowmem.ground_colour_table_count == 3, "lowmem ground_colour_table: each line appends");
-        TEST_ASSERT(profile.lowmem.ground_colour_table[1] == 39248, "lowmem ground_colour_table entry");
-        TEST_ASSERT(profile.lowmem.ground_light_divisor == 160, "lowmem ground_light_divisor");
+        TEST_ASSERT(profile.detail.texture_size == 64, "detail texture_size");
         TEST_ASSERT(
-            profile.lowmem.ground_decor_keep ==
-                (REVCONFIG_LOWMEM_DECOR_ACTIVE | REVCONFIG_LOWMEM_DECOR_FORCEDECOR),
-            "lowmem ground_decor_keep");
-        TEST_ASSERT(profile.lowmem.floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP, "lowmem floor_high_detail");
-        TEST_ASSERT(profile.lowmem.loc_high_detail_skip == 1, "lowmem loc_high_detail");
-        TEST_ASSERT(profile.lowmem.loc_low_detail_models == 1, "lowmem loc_low_detail_models");
-        TEST_ASSERT(profile.lowmem.build_current_level == 1, "lowmem build_level");
-        TEST_ASSERT(profile.lowmem.full_build_square_count == 2, "lowmem full_build_squares count");
-        TEST_ASSERT(profile.lowmem.full_build_squares[1] == ((33 << 8) | 72), "lowmem full_build_squares entry");
-        TEST_ASSERT(profile.lowmem.loc_change_other_level_ignored == 1, "lowmem loc_change_other_level");
-        TEST_ASSERT(profile.lowmem.unload_models_keep_use == 0x79, "lowmem unload_models_keep_use, hex");
-        TEST_ASSERT(profile.lowmem.crowd_players == 50, "lowmem crowd_players");
-        TEST_ASSERT(profile.lowmem.sound == 0 && profile.lowmem.has_sound, "lowmem sound");
+            profile.detail.has_texture_anim && profile.detail.texture_anim == 0,
+            "detail texture_anim=0 is stated");
+        TEST_ASSERT(
+            profile.detail.ground_colour == REVCONFIG_DETAIL_GROUND_COLOUR_TABLE,
+            "detail ground_colour");
+        TEST_ASSERT(
+            profile.detail.ground_colour_table_count == 3,
+            "detail ground_colour_table: each line appends");
+        TEST_ASSERT(
+            profile.detail.ground_colour_table[1] == 39248, "detail ground_colour_table entry");
+        TEST_ASSERT(profile.detail.ground_light_divisor == 160, "detail ground_light_divisor");
+        TEST_ASSERT(
+            profile.detail.ground_decor_keep ==
+                (REVCONFIG_DETAIL_DECOR_ACTIVE | REVCONFIG_DETAIL_DECOR_FORCEDECOR),
+            "detail ground_decor_keep");
+        TEST_ASSERT(
+            profile.detail.floor_high_detail == REVCONFIG_DETAIL_FLOOR_SKIP,
+            "detail floor_high_detail");
+        TEST_ASSERT(profile.detail.loc_high_detail_skip == 1, "detail loc_high_detail");
+        TEST_ASSERT(profile.detail.loc_low_detail_models == 1, "detail loc_low_detail_models");
+        TEST_ASSERT(profile.detail.build_current_level == 1, "detail build_level");
+        TEST_ASSERT(profile.detail.full_build_square_count == 2, "detail full_build_squares count");
+        TEST_ASSERT(
+            profile.detail.full_build_squares[1] == ((33 << 8) | 72),
+            "detail full_build_squares entry");
+        TEST_ASSERT(
+            profile.detail.loc_change_other_level_ignored == 1, "detail loc_change_other_level");
+        TEST_ASSERT(
+            profile.detail.unload_models_keep_use == 0x79, "detail unload_models_keep_use, hex");
+        TEST_ASSERT(profile.detail.crowd_players == 50, "detail crowd_players");
+        TEST_ASSERT(profile.detail.sound == 0 && profile.detail.has_sound, "detail sound");
         /* A later source moves one key and keeps the rest. */
-        merge_ini(&profile, "[lowmem]\nbuild_level=all\nground_decor_keep=all\n");
-        TEST_ASSERT(profile.lowmem.build_current_level == 0, "lowmem build_level, later wins");
-        TEST_ASSERT(profile.lowmem.ground_decor_keep == REVCONFIG_LOWMEM_DECOR_ALL, "lowmem ground_decor_keep=all");
-        TEST_ASSERT(profile.lowmem.texture_size == 64, "lowmem texture_size kept");
+        merge_ini(&profile, "[detail]\nbuild_level=all\nground_decor_keep=all\n");
+        TEST_ASSERT(profile.detail.build_current_level == 0, "detail build_level, later wins");
+        TEST_ASSERT(
+            profile.detail.ground_decor_keep == REVCONFIG_DETAIL_DECOR_ALL,
+            "detail ground_decor_keep=all");
+        TEST_ASSERT(profile.detail.texture_size == 64, "detail texture_size kept");
         /* A value that is not one is refused and leaves the key unstated. */
         {
             struct RevConfigProfile bad;
             RevConfigProfile_Init(&bad);
-            merge_ini(&bad, "[lowmem]\ntexture_size=96\nfloor_high_detail=maybe\nsound=yes\n");
-            TEST_ASSERT(!bad.lowmem.has_texture_size, "lowmem texture_size=96 refused");
-            TEST_ASSERT(!bad.lowmem.has_floor_high_detail, "lowmem floor_high_detail=maybe refused");
-            TEST_ASSERT(!bad.lowmem.has_sound, "lowmem sound=yes refused");
-            /* lowmem=0 asks nothing of the row, stated or not. */
-            RevConfigProfile_RequireLowmem(&bad, "ui.ini", "cache.ini");
+            merge_ini(&bad, "[detail]\ntexture_size=96\nfloor_high_detail=maybe\nsound=yes\n");
+            TEST_ASSERT(!bad.detail.has_texture_size, "detail texture_size=96 refused");
+            TEST_ASSERT(
+                !bad.detail.has_floor_high_detail, "detail floor_high_detail=maybe refused");
+            TEST_ASSERT(!bad.detail.has_sound, "detail sound=yes refused");
         }
-        /* With lowmem=1 every key stated: returns. */
-        merge_ini(&profile, "[memory]\nlowmem=1\n");
-        RevConfigProfile_RequireLowmem(&profile, "ui.ini", "cache.ini");
+        /* Every rule stated: returns. */
+        RevConfigProfile_RequireDetail(&profile, "ui.ini", "cache.ini");
     }
 
     /*
-     * Every revision profile states its whole [lowmem] row, and the era's
-     * rules: the 2004 clients build one level from the hard-coded colour
-     * table at 64 texels; Old School keeps 128 texels, every level and its
-     * sound, mono.
+     * `[section@lowmemory]`: skipped but in low memory mode, and then over the
+     * plain section and over `@mobile`, key by key, wherever it stands.
+     */
+    {
+        static char const ini[] = "[memory@lowmemory]\n"
+                                  "world_ahead_mb=0\n"
+                                  "cache_locs=5\n"
+                                  "[memory]\n"
+                                  "world_ahead_mb=8\n"
+                                  "cache_locs=4096\n"
+                                  "cache_models=1536\n"
+                                  "[memory@mobile]\n"
+                                  "cache_locs=512\n"
+                                  "cache_models=700\n";
+        struct RevConfigProfile normal;
+        struct RevConfigProfile low;
+
+        setenv("TORIRS_REVCONFIG_PLATFORM", "mobile", 1);
+        RevConfigProfile_Init(&normal);
+        merge_ini(&normal, ini);
+        setenv("TORIRS_LOW_MEMORY", "1", 1);
+        TEST_ASSERT(RevConfigLoad_IsLowMemory(), "low memory: the flag");
+        RevConfigProfile_Init(&low);
+        merge_ini(&low, ini);
+        TEST_ASSERT(
+            normal.memory.world_ahead_mb == 8, "low memory off: [memory@lowmemory] skipped");
+        TEST_ASSERT(
+            normal.memory.cache_locs == 512, "low memory off: [memory@mobile] over [memory]");
+        TEST_ASSERT(
+            low.memory.has_world_ahead_mb && low.memory.world_ahead_mb == 0,
+            "low memory on: over [memory], though it stands before it");
+        TEST_ASSERT(low.memory.cache_locs == 5, "low memory on: over [memory@mobile]");
+        TEST_ASSERT(
+            low.memory.cache_models == 700, "low memory on: a key it leaves out is as it was");
+
+        /* Between sources the later one wins as ever: a manifest's plain key
+         * (tools/check_lowmemory_blocks.py asks that it is meant), and its own
+         * `[revconfig:memory@lowmemory]`. */
+        merge_ini(
+            &low, "[memory]\nworld_ahead_mb=3\ncache_locs=6\n[memory@lowmemory]\ncache_locs=7\n");
+        TEST_ASSERT(low.memory.world_ahead_mb == 3, "low memory on: a later source's plain key");
+        TEST_ASSERT(low.memory.cache_locs == 7, "low memory on: a later source's own block");
+        {
+            static char const manifest[] = "[revconfig:memory@lowmemory]\ncache_locs=9\n"
+                                           "[memory@lowmemory]\ncache_locs=10\n";
+            struct RevConfigBuffer* fields = revconfig_buffer_new(16);
+            struct RevConfigItemBuffer* items = revconfig_item_buffer_new(4);
+
+            revconfig_load_fields_from_ini_bytes_prefixed(
+                (const uint8_t*)manifest, (uint32_t)(sizeof(manifest) - 1), "revconfig", fields);
+            revconfig_items_build(fields, items);
+            RevConfigProfile_AddItems(&low, items);
+            TEST_ASSERT(low.memory.cache_locs == 9, "low memory on: a manifest's block");
+            revconfig_item_buffer_free(items);
+            revconfig_buffer_free(fields);
+        }
+        unsetenv("TORIRS_LOW_MEMORY");
+        unsetenv("TORIRS_REVCONFIG_PLATFORM");
+        TEST_ASSERT(!RevConfigLoad_IsLowMemory(), "low memory: off again");
+    }
+
+    /*
+     * Every revision profile leaves nothing out in [detail], and in
+     * [detail@lowmemory] what its era does: the 2004 clients build one level
+     * from the hard-coded colour table at 64 texels, silent; Old School keeps
+     * 128 texels, every level and its sound, mono.
      */
     {
         static struct
@@ -534,19 +611,37 @@ test_profile(void)
         for( size_t i = 0; i < sizeof(k_rows) / sizeof(k_rows[0]); i++ )
         {
             struct RevConfigProfile profile;
-            struct RevConfigLowmemItem const* row = &profile.lowmem;
+            struct RevConfigDetailItem const* row = &profile.detail;
 
             RevConfigProfile_Init(&profile);
             RevConfigProfile_LoadSources(&profile, NULL, k_rows[i].path, NULL);
-            TEST_ASSERT(profile.memory.has_lowmem && profile.memory.lowmem == 0, k_rows[i].path);
-            profile.memory.lowmem = 1;
-            /* Aborts naming the gap if the row is incomplete. */
-            RevConfigProfile_RequireLowmem(&profile, NULL, k_rows[i].path);
+            /* Aborts naming the gap if a rule is missing. */
+            RevConfigProfile_RequireDetail(&profile, NULL, k_rows[i].path);
+            TEST_ASSERT(
+                row->texture_size == 128 && row->texture_anim && !row->ground_untextured &&
+                    row->ground_decor_keep == REVCONFIG_DETAIL_DECOR_ALL &&
+                    row->floor_high_detail == REVCONFIG_DETAIL_FLOOR_KEEP &&
+                    !row->loc_high_detail_skip && !row->loc_low_detail_models &&
+                    !row->build_current_level && !row->loc_change_other_level_ignored &&
+                    !row->unload_models && !row->crowd_players && row->sound && row->music &&
+                    row->stereo && !row->login_flag,
+                k_rows[i].path);
+            TEST_ASSERT(
+                RevConfigProfile_KeepsTextureArchive(&profile), "the texture archive is kept");
+            TEST_ASSERT(profile.memory.world_ahead_mb > 0, "room for a second map");
+            setenv("TORIRS_LOW_MEMORY", "1", 1);
+            RevConfigProfile_Init(&profile);
+            RevConfigProfile_LoadSources(&profile, NULL, k_rows[i].path, NULL);
+            unsetenv("TORIRS_LOW_MEMORY");
+            RevConfigProfile_RequireDetail(&profile, NULL, k_rows[i].path);
+            TEST_ASSERT(profile.memory.world_ahead_mb == 0, "low memory: one map");
             if( k_rows[i].era_2004 )
             {
                 TEST_ASSERT(row->texture_size == 64, "2004: textures halved to 64");
                 TEST_ASSERT(row->texture_anim == 0, "2004: no texture scrolls");
-                TEST_ASSERT(row->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE, "2004: table colour");
+                TEST_ASSERT(
+                    row->ground_colour == REVCONFIG_DETAIL_GROUND_COLOUR_TABLE,
+                    "2004: table colour");
                 TEST_ASSERT(row->ground_colour_table_count == 50, "2004: World.field330 has 50");
                 TEST_ASSERT(row->ground_colour_table[1] == 39248, "2004: water's colour");
                 TEST_ASSERT(row->ground_light_divisor == 160, "2004: World.method93 divides by 160");
@@ -560,15 +655,18 @@ test_profile(void)
             {
                 TEST_ASSERT(row->texture_size == 128, "OSRS: 128 texels whatever the mode");
                 TEST_ASSERT(row->texture_anim == 1, "OSRS: textures still scroll");
-                TEST_ASSERT(row->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TEXTURE, "OSRS: texture average");
+                TEST_ASSERT(
+                    row->ground_colour == REVCONFIG_DETAIL_GROUND_COLOUR_TEXTURE,
+                    "OSRS: texture average");
                 TEST_ASSERT(row->ground_light_divisor == 128, "OSRS: method3919 shifts by 7");
                 TEST_ASSERT(row->build_current_level == 0, "OSRS: every level");
                 TEST_ASSERT(
-                    row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE,
+                    row->floor_high_detail == REVCONFIG_DETAIL_FLOOR_SKIP_UNLESS_BRIDGE,
                     "OSRS: a bridge keeps its high-detail floor");
                 TEST_ASSERT(row->loc_high_detail_skip == 0, "OSRS: every loc placed");
                 TEST_ASSERT(
-                    row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_BLOCKWALK, "OSRS: blockwalk decor kept");
+                    row->ground_decor_keep & REVCONFIG_DETAIL_DECOR_BLOCKWALK,
+                    "OSRS: blockwalk decor kept");
                 TEST_ASSERT(row->sound == 1 && row->music == 1 && row->stereo == 0, "OSRS: sound, mono");
                 TEST_ASSERT(row->crowd_idle_anim == 1, "OSRS: idle crowd still animates");
             }

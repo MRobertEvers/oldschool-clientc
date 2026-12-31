@@ -1347,7 +1347,6 @@ test_old_music(void)
 
     /* Low memory: none, whatever asks for it. */
     memset(&lowmem, 0, sizeof(lowmem));
-    lowmem.on = 1;
     lowmem.no_music = 1;
     RS_Audio_Init(&audio);
     RS_Audio_SetLowMem(&audio, &lowmem);

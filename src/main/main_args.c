@@ -7,21 +7,26 @@ main_print_usage(char const* program)
 {
     TORIRS_ERR(
         "usage: %s [cache_dir] [interface_id] [--manifest <boot.ini>] "
-        "[--dat1|--dat2] [--revconfig <client_revconfig_<rev>_ui.ini>] [--revconfig-cache <client_revconfig_<rev>.ini>] "
+        "[--dat1|--dat2] [--revconfig <client_revconfig_<rev>_ui.ini>] [--revconfig-cache "
+        "<client_revconfig_<rev>.ini>] "
         "[--bmp] [--connect host[:port]] [--port N] [--offline] [--user U] "
         "[--pass P] [--rev lc254|lc245_2|lc289|osrs230|osrs239|osrs241|osrs242|osrs243] "
         "[--js5|--no-js5] [--js5-host H] [--js5-port N] "
         "[--js5-fallback-port N] [--js5-revision N] [--uncapped] [--unlocked] [--replay-speed X] "
-        "[--replay <rsprox.bin[.gz]>] [--replay-at <tick>[,<tick>...]] [--replay-from <tick>] [--replay-digest] "
+        "[--replay <rsprox.bin[.gz]>] [--replay-at <tick>[,<tick>...]] [--replay-from <tick>] "
+        "[--replay-digest] "
         "[--editor-view] [--maped tcp://host:port] [--maped-group N] "
         "[--camera x,z,level,yaw,pitch,zoom] "
         "[--pacer gameshell|deadline] "
         "[--windowmode fixed|resizable] [--window WxH] "
-        "[--agent-port N] [--agent-port-file <path>] [--renderer-check] "
-        "[--opengl3|--opengl3-zbuffer|--opengl3-os235sailing|--opengl3-os241tfa|--webgl1|--webgl1-zbuffer|"
-        "--webgl2|--webgl2-zbuffer|--webgl2-os235sailing|--webgl2-os241tfa|--gles2|--gles2-zbuffer|--gles3|--gles3-zbuffer|"
+        "[--agent-port N] [--agent-port-file <path>] [--renderer-check] [--low-memory] "
+        "[--opengl3|--opengl3-zbuffer|--opengl3-os235sailing|--opengl3-os241tfa|--webgl1|--webgl1-"
+        "zbuffer|"
+        "--webgl2|--webgl2-zbuffer|--webgl2-os235sailing|--webgl2-os241tfa|--gles2|--gles2-zbuffer|"
+        "--gles3|--gles3-zbuffer|"
         "--gles3-os235sailing|--gles3-os241tfa|"
-        "--d3d9|--d3d9-zbuffer|--d3d9-os235sailing|--d3d9-os241tfa|--soft3d|--soft3d-zbuffer|--soft3d-rszbuffer]\n",
+        "--d3d9|--d3d9-zbuffer|--d3d9-os235sailing|--d3d9-os241tfa|--soft3d|--soft3d-zbuffer|--"
+        "soft3d-rszbuffer]\n",
         program);
 }
 
@@ -652,6 +657,13 @@ MainArgs_ParseLayer(
             TORIRS_LOG("torirs: %s is not available in this build\n", argv[argi]);
             return 0;
 #endif
+        }
+        if( strcmp(argv[argi], "--low-memory") == 0 )
+        {
+            /* The page's and the app's switch, before a revconfig is read
+             * (RevConfigLoad_IsLowMemory) and a renderer is chosen. */
+            setenv("TORIRS_LOW_MEMORY", "1", 1);
+            continue;
         }
         if( strcmp(argv[argi], "--soft3d-rszbuffer") == 0 && !TORIPIXEL_IS_XRGB8888 )
         {

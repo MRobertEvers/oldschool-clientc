@@ -26,7 +26,7 @@ static char const k_usage[] =
     "PATH[@FRAME]]\n"
     "        [--digest] [--replay-from TICK] [--turn-camera]\n"
     "        [--worker 0|1] [--slower N] [--seconds N] [--zoom N] [--play INPUT [--sent FILE]]\n"
-    "        [--mobile WxH@D[,L,T,R,B]] [--fingers FILE] [--show]\n"
+    "        [--mobile WxH@D[,L,T,R,B]] [--fingers FILE] [--low-memory] [--show]\n"
     "        [--agent-port N [--agent-port-file FILE]]\n"
     "  --show           a recording, or a run that ends by itself, is neither seen nor heard "
     "without this\n"
@@ -37,6 +37,7 @@ static char const k_usage[] =
     "  --seconds        stop after N seconds by the clock\n"
     "  --zoom           how far back the camera sits (600; far out: 2160)\n"
     "  --worker         0: all is done on the game's own thread\n"
+    "  --low-memory     low memory mode, as the player's own switch (TORIRS_LOW_MEMORY=1)\n"
     "  --fps            at most so many pictures a second, whatever the settings say (50: no cap)\n"
     "  --slower         as on a machine that is N times slower: the client's clock runs N times "
     "faster\n"
@@ -395,6 +396,11 @@ PlatformConfig_ReadCommandLine(
             config->play_input_only = true;
             continue;
         }
+        if( strcmp(name, "--low-memory") == 0 )
+        {
+            setenv("TORIRS_LOW_MEMORY", "1", 1); /* v3's RevConfig reads it there */
+            continue;
+        }
         if( strcmp(name, "--show") == 0 )
         {
             show = true;
@@ -502,8 +508,7 @@ PlatformConfig_ReadCommandLine(
                   config->bmp_path[0]));
     config->game.strict_lookups = read_env_number("TORIRS_SCAN_METER_STRICT") == 1;
     config->renderer_failed = read_env_number("TORIRS_RENDERER_FAILED") == 1;
-    config->low_memory = config->revision->lowmem.on || read_env_number("TORIRS_LOW_MEMORY") == 1;
-    config->game.low_memory = config->low_memory;
+    config->low_memory = config->revision->low_memory;
     config->percent_of_points =
         config->revision->manifest.hidpi < 0 && read_env_number("TORIRS_HIDPI") != 1;
     config->report_to = find_report_address(&config->revision->manifest);

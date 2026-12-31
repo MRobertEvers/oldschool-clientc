@@ -43,6 +43,13 @@ revconfig_load_fields_from_ini_bytes_prefixed(
     const char* section_prefix,
     struct RevConfigBuffer* revconfig_buffer);
 
+/** Is low memory mode on (TORIRS_LOW_MEMORY=1), and with it every section
+ *  `[...@lowmemory]`? The one flag of it: the web page and the Android app set
+ *  it for the player, `--low-memory` sets it, and a manifest may hold that
+ *  option (`[client:args] arg=--low-memory`). Set before a revconfig is read. */
+int
+RevConfigLoad_IsLowMemory(void);
+
 /** True when `filename` holds at least one `[<section_prefix>:…]` section. */
 /**
  * Does `filename` contain a `[layout:<group>]` section?
@@ -63,8 +70,8 @@ revconfig_ini_has_prefixed_sections(
     const char* section_prefix);
 
 /** How many keys, since the process began, sat in a section that does not
- *  read them. Each was reported on stderr with its file and line as it was
- *  read; a boot or a check holds a non-zero count as a fault. */
+ *  read them, and how many sections had a tag that there is not. Each was reported on stderr with
+ * its file and line as it was read; a boot or a check holds a non-zero count as a fault. */
 int
 RevConfigLoad_UnknownKeys(void);
 

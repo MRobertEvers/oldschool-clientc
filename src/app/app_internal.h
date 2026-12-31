@@ -632,7 +632,7 @@ app_cs2jit_frame(struct App* app);
 
 /* ---- what this client behaves as (app/app_features.c) ------------------- */
 
-/** The low-memory rules of the revision's [lowmem] row; all off when the
+/** The low-memory rules, as [detail] states them; all off when the
  *  mode is. */
 void
 app_lowmem_resolve(

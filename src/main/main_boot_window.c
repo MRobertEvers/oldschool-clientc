@@ -33,8 +33,7 @@ touch_overlay_owns_point(
  * Is the native chrome what this client gets when nobody named a presentation?
  *
  * Everywhere but where a client keeps what it had:
- *   - low memory mode (the owner, 2026-12-28), the device's or the manifest's
- *     lowmem=1;
+ *   - low memory mode (the owner, 2026-12-28);
  *   - the map editor, whose window is its own panels' to the last point: the
  *     rail took 44 of them, and the editor saved the narrower window;
  *   - an Android app older than this library, which has no Java half to open a
@@ -44,9 +43,7 @@ touch_overlay_owns_point(
 static int
 main_native_chrome_default(struct App const* app, struct PlatformWindow* platform)
 {
-    char const* const low_memory = torirs_env_low_memory();
-
-    if( app->lowmem.on || (low_memory && atoi(low_memory) != 0) )
+    if( MainRenderer_LowMemory() )
         return 0;
     if( MapEditorConfig_IsEditorBoot(&app->cfg.map_editor) )
         return 0;

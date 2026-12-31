@@ -706,7 +706,7 @@ free_builder(struct Task_MapLoading* self)
 }
 
 /* The models of the cache that only the map was made from: every loc has its own by now. As v3 at
- * the end of every map. Then, where the revision's low memory mode says so ([lowmem]
+ * the end of every map. Then, where the revision's low memory mode says so ([detail]
  * unload_models), all but those of the uses that it keeps. False: that was all. */
 static bool
 begin_dropping_models(struct Task_MapLoading* self)

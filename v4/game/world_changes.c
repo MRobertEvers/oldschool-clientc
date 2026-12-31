@@ -569,7 +569,7 @@ GameCore_SetNpcHeadIcon(
 
 /* ---- locs ---- */
 
-/* The map in use has only the player's level ([lowmem] loc_change_other_level=ignore). */
+/* The map in use has only the player's level ([detail] loc_change_other_level=ignore). */
 static bool
 is_change_on_unloaded_level(
     struct GameCore const* core,
@@ -1137,7 +1137,7 @@ request_map_loading(
 bool
 GameCore_HasRoomForTwoMaps(struct GameCore const* core)
 {
-    return !core->config.low_memory && core->revision->profile.memory.world_ahead_mb > 0;
+    return core->revision->profile.memory.world_ahead_mb > 0;
 }
 
 void
@@ -1231,7 +1231,7 @@ GameCore_InstallMap(
 
 /* ---- the level, in low memory mode ---- */
 
-/* Some maps are made whole all the same ([lowmem] full_build_squares). */
+/* Some maps are made whole all the same ([detail] full_build_squares). */
 static bool
 has_full_build_square(
     struct ToriRS_LowMem const* low,

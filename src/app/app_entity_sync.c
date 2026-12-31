@@ -238,7 +238,7 @@ app_world_apply_entity_anim_tracks(
 }
 
 /*
- * The low-memory crowd ([lowmem] crowd_players; 289 Client 5164, 225 client
+ * The low-memory crowd ([detail] crowd_players; 289 Client 5164, 225 client
  * 2772, deob Statics 41399): with more players in the scene than the row
  * states, every other player standing idle is drawn plain this frame.
  * `playerCount` is the reference's list of the OTHER players, the local one

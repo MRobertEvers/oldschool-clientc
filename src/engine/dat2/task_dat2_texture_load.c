@@ -628,7 +628,7 @@ Task_Dat2TextureLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    /* 128, or 64 under [memory] lowmem=1 (the reference's low-memory mode; a
+    /* 128, or [detail] texture_size=64 (the reference's low-memory mode; a
      * 128 sprite is sampled down). */
     TASK_AWAIT_TASK(task,
         CreateTask_SealedNow(task->bc->base.task_workers, TASK_KIND_TEXTURE_DECODE, (uint64_t)task->texture_id + 1u,

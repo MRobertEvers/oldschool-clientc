@@ -320,10 +320,10 @@ profile_merge_memory(
         dst->cache_npc_bodies_kb = src->cache_npc_bodies_kb;
         dst->has_cache_npc_bodies_kb = 1;
     }
-    if( src->has_lowmem )
+    if( src->has_keep_texture_archive )
     {
-        dst->lowmem = src->lowmem;
-        dst->has_lowmem = 1;
+        dst->keep_texture_archive = src->keep_texture_archive;
+        dst->has_keep_texture_archive = 1;
     }
     if( src->has_debug )
     {
@@ -370,9 +370,9 @@ profile_merge_music(
 }
 
 static void
-profile_merge_lowmem(
-    struct RevConfigLowmemItem* dst,
-    struct RevConfigLowmemItem const* src)
+profile_merge_detail(
+    struct RevConfigDetailItem* dst,
+    struct RevConfigDetailItem const* src)
 {
     assert(dst);
     assert(src);
@@ -486,81 +486,81 @@ profile_merge_lowmem(
 }
 
 void
-RevConfigProfile_RequireLowmem(
+RevConfigProfile_RequireDetail(
     struct RevConfigProfile const* profile,
     char const* ui_ini,
     char const* cache_ini)
 {
-    struct RevConfigLowmemItem const* lowmem;
+    struct RevConfigDetailItem const* detail;
     char const* missing[24];
     int count = 0;
 
     assert(profile);
-    if( !profile->memory.lowmem )
-        return;
-    lowmem = &profile->lowmem;
-    if( !lowmem->has_texture_size )
+    detail = &profile->detail;
+    if( !detail->has_texture_size )
         missing[count++] = "texture_size";
-    if( !lowmem->has_texture_anim )
+    if( !detail->has_texture_anim )
         missing[count++] = "texture_anim";
-    if( !lowmem->has_ground_untextured )
+    if( !detail->has_ground_untextured )
         missing[count++] = "ground_untextured";
-    if( !lowmem->has_ground_colour )
-        missing[count++] = "ground_colour";
-    if( !lowmem->has_ground_light_divisor )
-        missing[count++] = "ground_light_divisor";
-    if( !lowmem->has_ground_decor_keep )
+    if( !detail->has_ground_decor_keep )
         missing[count++] = "ground_decor_keep";
-    if( !lowmem->has_floor_high_detail )
+    if( !detail->has_floor_high_detail )
         missing[count++] = "floor_high_detail";
-    if( !lowmem->has_loc_high_detail )
+    if( !detail->has_loc_high_detail )
         missing[count++] = "loc_high_detail";
-    if( !lowmem->has_loc_low_detail_models )
+    if( !detail->has_loc_low_detail_models )
         missing[count++] = "loc_low_detail_models";
-    if( !lowmem->has_build_level )
+    if( !detail->has_build_level )
         missing[count++] = "build_level";
-    if( !lowmem->has_loc_change_other_level )
+    if( !detail->has_loc_change_other_level )
         missing[count++] = "loc_change_other_level";
-    if( !lowmem->has_unload_models )
+    if( !detail->has_unload_models )
         missing[count++] = "unload_models";
-    if( !lowmem->has_unload_models_keep_use )
-        missing[count++] = "unload_models_keep_use";
-    if( !lowmem->has_crowd_players )
+    if( !detail->has_crowd_players )
         missing[count++] = "crowd_players";
-    if( !lowmem->has_crowd_idle_anim )
-        missing[count++] = "crowd_idle_anim";
-    if( !lowmem->has_sound )
+    if( !detail->has_sound )
         missing[count++] = "sound";
-    if( !lowmem->has_music )
+    if( !detail->has_music )
         missing[count++] = "music";
-    if( !lowmem->has_stereo )
+    if( !detail->has_stereo )
         missing[count++] = "stereo";
-    if( !lowmem->has_login_flag )
+    if( !detail->has_login_flag )
         missing[count++] = "login_flag";
-    if( !lowmem->has_ground_colour_table )
+    /* What says how a rule is done, where that rule is on. */
+    if( detail->ground_untextured && !detail->has_ground_colour )
+        missing[count++] = "ground_colour";
+    if( detail->ground_untextured && !detail->has_ground_light_divisor )
+        missing[count++] = "ground_light_divisor";
+    if( detail->ground_untextured &&
+        detail->ground_colour == REVCONFIG_DETAIL_GROUND_COLOUR_TABLE &&
+        detail->ground_colour_table_count == 0 )
         missing[count++] = "ground_colour_table";
-    if( !lowmem->has_full_build_squares )
+    if( detail->build_current_level && !detail->has_full_build_squares )
         missing[count++] = "full_build_squares";
+    if( detail->unload_models && !detail->has_unload_models_keep_use )
+        missing[count++] = "unload_models_keep_use";
+    if( detail->crowd_players > 0 && !detail->has_crowd_idle_anim )
+        missing[count++] = "crowd_idle_anim";
     if( count == 0 )
-    {
-        /* A table colour source with no table is a row that cannot be read. */
-        if( lowmem->ground_untextured &&
-            lowmem->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE &&
-            lowmem->ground_colour_table_count == 0 )
-        {
-            TORIRS_ERR("revconfig: [lowmem] ground_colour=table but ground_colour_table=none\n");
-            abort();
-        }
         return;
-    }
     for( int i = 0; i < count; i++ )
-        TORIRS_ERR("revconfig: [lowmem] %s= is not stated\n", missing[i]);
-    TORIRS_ERR("revconfig: [memory] lowmem=1 switches on what the revision's [lowmem] row states, "
-        "and every key is required (the cache INI, %s; the ui INI, %s; or the manifest's "
-        "[revconfig:lowmem]) -- see revconfig/README.md\n",
+        TORIRS_ERR("revconfig: [detail] %s= is not stated\n", missing[i]);
+    TORIRS_ERR(
+        "revconfig: every boot states what it shows and plays in [detail]%s (the cache "
+        "INI, %s; the ui INI, %s; or the manifest's [revconfig:detail]) -- see "
+        "revconfig/README.md\n",
+        RevConfigLoad_IsLowMemory() ? " and [detail@lowmemory]" : "",
         cache_ini && cache_ini[0] ? cache_ini : "(none)",
         ui_ini && ui_ini[0] ? ui_ini : "(none)");
     abort();
+}
+
+int
+RevConfigProfile_KeepsTextureArchive(struct RevConfigProfile const* profile)
+{
+    assert(profile);
+    return !profile->memory.has_keep_texture_archive || profile->memory.keep_texture_archive;
 }
 
 int
@@ -617,8 +617,6 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "cache_map_squares";
     if( !memory->has_cache_locs )
         missing[count++] = "cache_locs";
-    if( !memory->has_lowmem )
-        missing[count++] = "lowmem";
     if( !memory->has_debug )
         missing[count++] = "debug";
     if( !memory->has_debug_widgets )
@@ -766,8 +764,8 @@ RevConfigProfile_AddItems(
             profile_merge_camera(&profile->camera, &item->u.camera);
         else if( item->kind == RCITEM_MEMORY )
             profile_merge_memory(&profile->memory, &item->u.memory);
-        else if( item->kind == RCITEM_LOWMEM )
-            profile_merge_lowmem(&profile->lowmem, &item->u.lowmem);
+        else if( item->kind == RCITEM_DETAIL )
+            profile_merge_detail(&profile->detail, &item->u.detail);
         else if( item->kind == RCITEM_MUSIC )
             profile_merge_music(&profile->music, &item->u.music);
         else if( item->kind == RCITEM_FRAME )

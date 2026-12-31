@@ -512,7 +512,7 @@
       box.appendChild(el('p', { class: 'lock',
         text: `Suggested because ${lowmem.suggestion}.` }));
     }
-    box.appendChild(el('p', { class: 'why', text: 'Uses less memory. The game is drawn in software, whatever '
+    box.appendChild(el('p', { class: 'why', text: 'Uses less memory. The game is drawn in software and with less detail, whatever '
       + 'renderer is chosen above, and may pause for a moment when the scene changes. Applies from this load; '
       + 'the Account page can change it later.' }));
 

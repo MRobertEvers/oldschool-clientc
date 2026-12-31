@@ -66,8 +66,10 @@ test_243(void)
     CHECK(r->features.painter_draw_distance >= TORIRS_PAINTER_DRAW_DISTANCE_MIN);
     CHECK(r->profile.camera.zoom_closest < r->profile.camera.zoom_furthest);
     CHECK(r->profile.memory.cache_locs > 0);
-    CHECK(!r->lowmem.on);
+    CHECK(!r->low_memory);
     CHECK(r->lowmem.texture_size_max == 128);
+    CHECK(!r->lowmem.ground_untextured);
+    CHECK(r->profile.memory.world_ahead_mb > 0);
     CHECK(RevConfigRefs_Get(&r->refs, "seq", "human_readyanim") == 808);
     CHECK(RevConfigRefs_Get(&r->refs, "seq", "no such name") == -1);
     CHECK(RevConfigRefs_FontCacheId(&r->refs, "b12", 0) == 496);
@@ -115,7 +117,8 @@ test_289(void)
     CHECK(r->cache.revision == 289);
     CHECK(strcmp(r->features.name, "lostcity") == 0);
     CHECK(ToriRS_Features_PainterDrawDistance(&r->features) == 25);
-    CHECK(!r->lowmem.on);
+    CHECK(!r->low_memory);
+    CHECK(!r->lowmem.no_sound);
     CHECK(RevConfigRefs_FontCacheId(&r->refs, "b12", 1) == 2);
     CHECK(r->preload.count > 5);
     Revision_Free(r);
@@ -154,13 +157,34 @@ test_every_manifest(void)
     }
 }
 
-/* The 64 MB client: the same revision, whose manifest says low memory. */
+/* The player's switch. Of an Old School world: one map, the ground plain, the sound mono. */
+static void
+test_243_low_memory(void)
+{
+    struct Revision* r;
+
+    setenv("TORIRS_LOW_MEMORY", "1", 1);
+    r = load("manifests/manifest_osrs243_replay.ini");
+    unsetenv("TORIRS_LOW_MEMORY");
+    CHECK(r->low_memory);
+    CHECK(r->profile.memory.world_ahead_mb == 0);
+    CHECK(r->lowmem.texture_size_max == 128);
+    CHECK(r->lowmem.ground_untextured && !r->lowmem.ground_colour_from_table);
+    CHECK(!r->lowmem.build_current_level);
+    CHECK(!r->lowmem.no_sound && !r->lowmem.no_music && r->lowmem.mono);
+    Revision_Free(r);
+}
+
+/* The 64 MB client: the same revision as 289, whose manifest asks for low memory mode. */
 static void
 test_289_low_memory(void)
 {
     struct Revision* const r = load("manifests/manifest_rs289lc_64mb.ini");
 
-    CHECK(r->lowmem.on);
+    unsetenv("TORIRS_LOW_MEMORY"); /* it set that */
+    CHECK(r->low_memory);
+    CHECK(r->profile.memory.world_ahead_mb == 0);
+    CHECK(!RevConfigProfile_KeepsTextureArchive(&r->profile));
     CHECK(r->lowmem.texture_size_max == 64);
     CHECK(r->lowmem.build_current_level);
     CHECK(r->lowmem.no_music);
@@ -333,6 +357,7 @@ main(void)
     test_recorded();
     test_289();
     test_every_manifest();
+    test_243_low_memory();
     test_289_low_memory();
     test_packs();
     if( ToriMem_LiveTotal() != before )

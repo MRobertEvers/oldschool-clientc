@@ -16,10 +16,10 @@
  * attribute a caller on a phone that gives no call graphs.
  *
  * ONCE IS SAFE HERE, and not by luck: nothing in the tree calls `setenv` on
- * any of these names, Android's env.txt is applied before `main()`
- * (platform_android_jni.c), and every other host sets them in the shell that
- * launches the client. A knob that a running client could change would not
- * belong in this file.
+ * any of these names (but main(), for `--low-memory`, before any is read), Android's env.txt is
+ * applied before `main()` (platform_android_jni.c), and every other host sets them in the shell
+ * that launches the client. A knob that a running client could change would not belong in this
+ * file.
  *
  * Two threads racing the first call both read the environment and store the
  * same pointer, so the race is benign and the cache needs no atomics.
@@ -93,8 +93,9 @@ TORIRS_ENV_DEBUG_KNOB(torirs_env_loc_lane_trace, "TORIRS_LOC_LANE_TRACE")
 /* Where a rebuild's milliseconds go; the renderers read it here (the world
  * builder keeps its own reading, WorldBuilder_TimingOn). */
 TORIRS_ENV_KNOB(torirs_env_rebuild_timing, "TORIRS_REBUILD_TIMING")
-/* "1": low memory mode, the player's setting or the web page's
- * (src/web/torirs_host.js). A Soft3D renderer draws, whatever was picked, and
+/* "1": low memory mode, the player's setting, the web page's
+ * (src/web/torirs_host.js) or `--low-memory`. RevConfig's `@lowmemory` sections
+ * go by it (RevConfigLoad_IsLowMemory). A Soft3D renderer draws, whatever was picked, and
  * no GPU context is made (render/renderer_launch.h). */
 TORIRS_ENV_KNOB(torirs_env_low_memory, "TORIRS_LOW_MEMORY")
 /* A test's GPU memory, in MB: the WebGL2 and GLES3 renderers' zone pool refuses a buffer

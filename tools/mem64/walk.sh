@@ -1,10 +1,11 @@
 #!/bin/sh
-# walk.sh <client>: the 64 MB client (manifests/manifest_rs289lc_64mb.ini, with lowmem=0: the
-# owner's 64 MB are those) walked through eight areas with no server, over the rev-254 cache of
-# this repository, and the most memory it ever has from malloc held against PEAK_MB. About 20
-# seconds. The figure is a 64-bit one of a cache one revision older, so it is none of the 64 MB:
-# it says when a change takes more, the day it does (what 32-bit Windows shows is taller by its
-# image, its stacks and the holes in its heap). It is one client's, on one system: macOS.
+# walk.sh <client>: the 64 MB client (manifests/manifest_rs289lc_64mb.ini, but not in low
+# memory mode: the owner's 64 MB are without it) walked through eight areas with no server, over
+# the rev-254 cache of this repository, and the most memory it ever has from malloc held against
+# PEAK_MB. About 20 seconds. The figure is a 64-bit one of a cache one revision older, so it is
+# none of the 64 MB: it says when a change takes more, the day it does (what 32-bit Windows shows
+# is taller by its image, its stacks and the holes in its heap). It is one client's, on one
+# system: macOS.
 #
 # PEAK_MB is what the client takes today and half a megabyte. Lower it with every saving.
 set -eu
@@ -22,10 +23,10 @@ awk -v root="$ROOT" '
     drop { next }
     section == "[cache:boot]" && /^source=/ { print "dir=" root "/cache254.lostcity"; next }
     section == "[cache:boot]" && /^revision=/ { print "revision=254"; next }
+    /^arg=--low-memory$/ { next }
     /^client_revconfig=/ { print "client_revconfig=" root "/revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini"; next }
-    { sub(/=\.\.\//, "=" root "/"); sub(/^lowmem=1$/, "lowmem=0"); print }
+    { sub(/=\.\.\//, "=" root "/"); print }
 ' "$ROOT/manifests/manifest_rs289lc_64mb.ini" > "$OUT/mem64.ini"
-grep -q '^lowmem=0$' "$OUT/mem64.ini" || { echo "mem64: FAIL: the manifest does not say lowmem=1 any more"; exit 1; }
 
 if [ "$(uname)" = Darwin ]; then
     cc -O2 -dynamiclib -o "$OUT/shim" "$ROOT/tools/mem64/peak_shim.c"

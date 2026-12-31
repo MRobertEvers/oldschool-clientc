@@ -194,12 +194,15 @@ committed.
 A revision's profile says it, `[memory]` in its RevConfig (`revconfig/README.md` has every key). What v4 does
 with a key where v3 does something else, or less:
 
-- `world_ahead_mb=0`, and low memory mode whatever the key says: the zones of the map in use are freed before
+- `world_ahead_mb=0`: the zones of the map in use are freed before
   those of the next one are made, one at a time (`GameCore_HasRoomForTwoMaps`). Any other value: both maps.
 - `cache_npc_bodies_kb`: four times as much is what Scene keeps of all assets that nothing shows now, npcs'
   bodies among them: models, icons, sprites, animations, sounds (`RevisionRules_CacheLimits`).
-- `lowmem=1` turns on the revision's own `[lowmem]` rules, and those alone. The player's switch
-  (`TORIRS_LOW_MEMORY=1`) draws with the processor and holds one map, and changes no rule of the game.
+
+Low memory mode is the revision's `[..@lowmemory]` sections: `[memory@lowmemory]` (one map at a time, less kept) and
+`[detail@lowmemory]` (what the original client of the revision left out in its own). It is on by the player's switch
+(`TORIRS_LOW_MEMORY=1`), by `--low-memory`, or by a manifest with `[client:args] arg=--low-memory`. No key says that it
+draws with the processor: that is decided before RevConfig is read (`platform/renderer_run.c`).
 
 ## The rules
 

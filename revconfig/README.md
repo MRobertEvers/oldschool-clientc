@@ -12,7 +12,7 @@ One folder per revision, `revconfig/<rev>/`:
 
 | File | What it is | Named by |
 |---|---|---|
-| `client_revconfig_<rev>.ini` | **The entry.** The revision's bindings, `[features]`, `[camera]`, `[frame]`, `[memory]`, `[music]`, `[lowmem]`, and `[pack]`, the pack revconfig it expects | a manifest's `client_revconfig=`, once |
+| `client_revconfig_<rev>.ini` | **The entry.** The revision's bindings, `[features]`, `[camera]`, `[frame]`, `[memory]`, `[music]`, `[detail]`, and `[pack]`, the pack revconfig it expects | a manifest's `client_revconfig=`, once |
 | `client_revconfig_<rev>_ui.ini` | The layout half: panels, the title screen | a manifest's `client_revconfig_ui=`, when the world wants it (rs289lc boots rs245_2lc's) |
 | `client_revconfig_<rev>_roles.gen.ini` | Generated `[iface:]`/`[role:]` (tools/revconfig_roles_from_pack.py) | nobody: chained by name from the entry |
 
@@ -42,6 +42,61 @@ default: it is said with its file and line
 (`revconfig: <file>:<line>: [features] has no key 'paintr_draw_distance'`),
 the client refuses to boot after saying every one, and
 `make -C src check-client-revconfig` fails the manifest that reaches it.
+
+## `[section@tag]`: a section for some clients only
+
+Any section, in a revconfig or as `[revconfig:<section>@tag]` in a manifest, may have a
+variant beside its plain form. It is read when its tag fits and then lies over the plain
+one: a key it states replaces that key, all others stay. When it does not fit it is
+skipped whole.
+
+| tag | read |
+|---|---|
+| `mobile` | on a phone or a tablet: the Android app, and a phone's browser |
+| `desktop` | everywhere else |
+| `lowmemory` | in low memory mode, below |
+
+Another tag is a fault, as an unknown key is.
+
+The order in which keys win, the last one wins:
+
+1. the ui revconfig, 2. the client revconfig, 3. the manifest; and **within each file**
+its plain and `@mobile` sections as they stand (a variant goes below its plain section),
+then its `@lowmemory` sections, wherever they stand. So where both fit, low memory has
+the last word of the file.
+
+(Not all blocks of all files after all plain sections: then a world could not say, in its
+manifest, a number that its revision's block names too; and every reader, the web page
+among them, take one file after the other.)
+
+A key of a later file therefore beats a block of an earlier one: a manifest's plain
+`[revconfig:memory] world_ahead_mb=8` would switch a part of low memory mode off in that
+world. For `@lowmemory` that must be said, not happen: such a manifest states the key in
+a `[revconfig:memory@lowmemory]` of its own as well, and
+`tools/check_lowmemory_blocks.py` (in `make -C src check-client-revconfig`) refuses one
+that does not. For `@mobile` the same holds and nothing checks it: whoever writes a plain
+key into a manifest looks whether the revision has a `@mobile` one.
+
+## Low memory mode
+
+One switch, and what it does is the `[...@lowmemory]` sections of the revision:
+`[memory@lowmemory]` says how much is kept, `[detail@lowmemory]` what of the world and the
+sound is left out, as the original client of the revision left it out.
+
+The switch is on by any one of:
+
+- the player: the web page's setting (`src/web/torirs_host.js`, `lowMemoryDecide`; `?lowmem=1`
+  for one session) and the Android app's box. Both start the client with `TORIRS_LOW_MEMORY=1`;
+- `--low-memory` on the command line;
+- a manifest that has the option: `[client:args]` with `arg=--low-memory`
+  (`manifests/manifest_rs289lc_64mb.ini`).
+
+What it does that no key says, because it is decided before a revconfig is read:
+
+- a software renderer draws, whatever was picked, and no GPU context is made
+  (`src/render/renderer_launch.h`; v4 `platform/renderer_run.c`);
+- the plugin window is the in-canvas one (`src/main/main_boot_window.c`, v3 only);
+- whether the page turns it on at all.
 
 ## `[features] inv_component_mirror`: required, 0 or 1
 
@@ -154,9 +209,9 @@ cache_skeletal_mb=16    ; the matrices of skeletal sequences kept, most recently
                         ;   what is shown is kept besides. 16 when left out
 cache_npc_bodies_kb=4096 ; npc bodies kept put together and lit, 15-30 KB each: 3 MB are the
                         ;   types of five towns. 384 when left out (a 64 MB client)
-lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem;
-                        ;   the rev-239 deob's client.field831): what it switches on is
-                        ;   this revision's [lowmem] row, required when this is 1
+keep_texture_archive=1  ; 2004: textures are baked when first shown, and their archive (762 KB
+                        ;   on 289) is kept for that; 0 = all baked at the start, and it goes.
+                        ;   1 when left out; other revisions have none
 debug=1                 ; 0 = no developer chrome at all: no dev overlay (frame-time and loc
                         ;   editor panels, the map editor's panels, the settings pickers), no
                         ;   debug side-apps; its buffers below must then be 0
@@ -172,10 +227,20 @@ state, and a built-in number is a wrong answer on every revision but one. A boot
 that leaves a key out does not start -- the client aborts naming the missing keys
 (`RevConfigProfile_RequireMemory`), and the web page refuses to load the module
 (`torirs_host.js` `heapReserve`), because it reads this section itself, before
-the module exists, to size the heap. The page reads plain `[memory]` only, so the
-section takes no `@mobile` variant. A reservation is address space, not
+the module exists, to size the heap. The page reads `[memory]` and
+`[memory@lowmemory]`, so the section takes no `@mobile` variant. A reservation is address space, not
 footprint; growth past it stays allowed. Below 256 MB the web reservation cannot
 go: the module's memory import asks for its link-time 256 MB at least.
+
+`[memory@lowmemory]` as the revconfigs have it:
+
+| | 2004 (rs*lc) | Old School |
+|---|---|---|
+| `world_ahead_mb` | 0: one map at a time | 0 |
+| `heap_mb` | 256, the least there is | 384, its `heap_mb_min` |
+| `cache_models`, `cache_sprites`, `cache_map_squares`, `cache_locs`, `cache_npc_bodies_kb`, `archive_resident_mb` | 96, 256, 0, 0, 384, 8: what `manifest_rs289lc_64mb.ini` was measured with | as `[memory]` |
+| `keep_texture_archive` | 0 | |
+| `worker_heap_mb` | as `[memory]`: 0 for 225 and 289 | as `[memory]` |
 
 ## `[frame]` work_slice_*: how long a frame may be while there is work
 
@@ -230,41 +295,55 @@ belongs in this repository.
 A world of this kind starts with its sound on: it has no master volume to raise, only
 the two settings that its server keeps (varp clientcodes 3 and 4).
 
-## [lowmem]: what the low-memory mode does, per revision
+## [detail]: how much of the world and its sound is made, per revision
 
-`[memory] lowmem=1` is one switch; what it switches on is the revision's, so
-every rule is a key of `[lowmem]` and the client does exactly what the row
-says (`struct RevConfigLowmemItem`, resolved into `struct ToriRS_LowMem`,
-`src/engine/torirs_lowmem.h`). Required, every key, when `lowmem=1`
-(`RevConfigProfile_RequireLowmem` names the missing ones and aborts); every
-profile in this directory states it. `lowmem=0` is the default everywhere.
+The original clients have a low-memory mode of their own, and what it leaves out is
+the revision's. So every rule is a key: `[detail]` says what this client does as a
+rule, which is all of it on every revision, and `[detail@lowmemory]` what the original
+client of that revision does in its low-memory mode, those keys alone that differ. The
+client does exactly what they say (`struct RevConfigDetailItem`, resolved into `struct
+ToriRS_LowMem`, `src/engine/torirs_lowmem.h`).
 
-The rules, with the reference lines they come from (2004: the 289 Java client,
+`[detail]` is required, every rule, in the revconfig or in the manifest's own
+`[revconfig:detail]` (`RevConfigProfile_RequireDetail` names the missing keys and aborts).
+What says how a rule is done is required where that rule is on: `ground_colour`,
+`ground_light_divisor` and with `table` its `ground_colour_table` for
+`ground_untextured=1`; `full_build_squares` for `build_level=current`;
+`unload_models_keep_use` for `unload_models=1`; `crowd_idle_anim` for a `crowd_players`
+above 0. A revision whose original nobody has read has no `[detail@lowmemory]`
+(`manifest_rs634void.ini`).
+
+Each value is the original's, sound too (the owner, 2026-12-31: "If the og client plays
+sound in low memory, then we should"): the 2004 clients are silent, Old School plays,
+mono. A profile that is no client's own (`osrs_static`, `osrs_kronos`, `torirs`,
+`torirs_extras`) has those of the revision it comes from.
+
+The rules in low memory mode, with the reference lines they come from (2004: the 289 Java client,
 `jagex2/client/Client.java`, `ClientBuild.java`, `dash3d/World.java`,
 `dash3d/Pix3D.java`, and the 225 deob `deob/client.java`, `World.java`,
 `World3D.java`, `PlayerEntity.java`; Old School: the rev-239 deob,
 RuneLite 1.12.33, whose low-detail flag is `client.field831` with
 `class112.field1599` and `class393.field4926` its copies):
 
-| key | 2004 (rs225lc, rs245_2lc, rs289lc) | Old School (osrs*) | Old School launch (osrs1) |
+| key, and what `[detail]` says | 2004 (rs225lc, rs245_2lc, rs289lc) | Old School (osrs*) | Old School launch (osrs1) |
 |---|---|---|---|
-| `texture_size` | 64: a 128 texture halved (Pix3D.unpackTextures 2345; 225 Pix3D 197) | 128: the TextureProvider is built at 128 whatever the mode (Statics 32188) | 64: `TextureManager(..., lowMem ? 64 : 128)` (Client 1951) |
-| `texture_anim` | 0: Client.textureRunAnims returns (5626; 225 client 3381) | 1: no reader of the flag | 1: runAnims every frame (Client 4193) |
-| `ground_untextured` | 1: a textured floor draws gouraud (World 928/947/1841; World3D 1895/1916/1982) | 1: class155 (lines 52, 82, 139) | 1 |
+| `texture_size` 128 | 64: a 128 texture halved (Pix3D.unpackTextures 2345; 225 Pix3D 197) | 128: the TextureProvider is built at 128 whatever the mode (Statics 32188) | 64: `TextureManager(..., lowMem ? 64 : 128)` (Client 1951) |
+| `texture_anim` 1 | 0: Client.textureRunAnims returns (5626; 225 client 3381) | 1: no reader of the flag | 1: runAnims every frame (Client 4193) |
+| `ground_untextured` 0 | 1: a textured floor draws gouraud (World 928/947/1841; World3D 1895/1916/1982) | 1: class155 (lines 52, 82, 139) | 1 |
 | `ground_colour` | `table`: World.field330 / World3D.TEXTURE_HSL by texture id | `texture`: the texture definition's average (class117.method4328 -> class145.field2181) | `texture` |
 | `ground_light_divisor` | 160: World.method93 `(127 - c) * (hsl & 0x7F) / 160` | 128: class112.method3919 `(hsl & 0x7F) * c >> 7` | 128 |
-| `ground_decor_keep` | `active,forcedecor`: ClientBuild.addLoc 500, checkLocations 231 | adds `blockwalk` (interact type 1) and `hidden_overlay` (an untextured 0xFF00FF overlay): class454.method10145 86..96, Statics 24992 | `active,forcedecor,blockwalk` (ClientBuild.addLoc 481) |
-| `floor_high_detail` | `skip`: a 0x10 tile has no floor (ClientBuild 885) | `skip_unless_bridge`: kept when level 0 of the column is a bridge (rl4 664, Statics 31195) | `skip_unless_bridge` (ClientBuild 842) |
-| `loc_high_detail` | `skip`: ClientBuild.addLoc 480 | `keep`: class454 places every loc | `skip` (ClientBuild.addLoc 416) |
-| `loc_low_detail_models` | `1`: LocType opcodes 1/5 read a later model table only when `models == null \|\| lowMemory` (the 317-lineage decoder; not checked against the 289 source in this tree) | `1`: opcodes 6/7 skip a later table when `var4 != null && !field4926` (class393 438/454; rev 242 class406 536/562, `field4985`). A record with two tables lists its low-detail models second: Seers' Village's roofkit (25913) has slate roofs 15211..15228, then flat placeholders 27349..27374 |
-| `build_level` | `current`: only tiles whose getVisBelowLevel is minusedlevel (ClientBuild 480/885), World.fillBaseLevel(minusedlevel), and a level change rebuilds behind "Loading - please wait." (Client.checkMinimap 5838; 225 client 10857) | `all`: every level; the scene's minimum plane is the lowest built (rl4 450/665, class103.field1442), no rebuild on a level change | `current`: rebuild on a level change (Client 4903..4913) |
+| `ground_decor_keep` `all` | `active,forcedecor`: ClientBuild.addLoc 500, checkLocations 231 | adds `blockwalk` (interact type 1) and `hidden_overlay` (an untextured 0xFF00FF overlay): class454.method10145 86..96, Statics 24992 | `active,forcedecor,blockwalk` (ClientBuild.addLoc 481) |
+| `floor_high_detail` `keep` | `skip`: a 0x10 tile has no floor (ClientBuild 885) | `skip_unless_bridge`: kept when level 0 of the column is a bridge (rl4 664, Statics 31195) | `skip_unless_bridge` (ClientBuild 842) |
+| `loc_high_detail` `keep` | `skip`: ClientBuild.addLoc 480 | `keep`: class454 places every loc | `skip` (ClientBuild.addLoc 416) |
+| `loc_low_detail_models` 0 | `1`: LocType opcodes 1/5 read a later model table only when `models == null \|\| lowMemory` (the 317-lineage decoder; not checked against the 289 source in this tree) | `1`: opcodes 6/7 skip a later table when `var4 != null && !field4926` (class393 438/454; rev 242 class406 536/562, `field4985`). A record with two tables lists its low-detail models second: Seers' Village's roofkit (25913) has slate roofs 15211..15228, then flat placeholders 27349..27374 |
+| `build_level` `all` | `current`: only tiles whose getVisBelowLevel is minusedlevel (ClientBuild 480/885), World.fillBaseLevel(minusedlevel), and a level change rebuilds behind "Loading - please wait." (Client.checkMinimap 5838; 225 client 10857) | `all`: every level; the scene's minimum plane is the lowest built (rl4 450/665, class103.field1442), no rebuild on a level change | `current`: rebuild on a level change (Client 4903..4913) |
 | `full_build_squares` | `33_71,33_72,33_73`: their presence builds every level (Client.mapBuild 5913; 225 client 8949) | `none` | `none` |
-| `loc_change_other_level` | `ignore`: Client.locChangeUnchecked 7811; 225 client 7343 | `apply`: the test is there (Statics.method13799 32968) but the method clears the flag around it | `ignore` (Client 7602) |
-| `unload_models` / `unload_models_keep_use` | 289 and the on-demand profile: `1` / `0x79` -- after a build every model whose model_index use has none of the item and tutorial-island bits is unloaded (Client.mapBuild 5961); 225 (no on-demand index): `0` | `0` | `0` / `0` |
-| `crowd_players` / `crowd_idle_anim` | `50` / `0`: past 50 other players an idle one (secondaryAnim == readyanim, no loc riding) is drawn unanimated with no spotanim (Client 5164, ClientPlayer 196/343; 225 client 2772, PlayerEntity 172/291) | `50` / `1`: no spotanim and no loc model, still animated (Statics 41399, class60 670/733) | `50` / `0` (Client 4240; 200 when not low memory) |
-| `sound`, `music` | `0`, `0`: no JagFX unpack, no wave queued, no song requested (Client 1775/2021/4709/7205/7217/7230) | `1`, `1` | `1`, `1` |
-| `stereo` | `1` (the mode does not touch it) | `0`: the PCM player opens with `!client.field831` channels (Statics 31764) | `0`: `PcmPlayer.init(22050, !lowMem, 2)` (Client 1756) |
-| `login_flag` | `1`: `p1(lowMem ? 1 : 0)` (Client 2968; 225 client 7133) | `1`: bit 0 of the client-settings byte (client.java 1349) | `1` (Client 2143) |
+| `loc_change_other_level` `apply` | `ignore`: Client.locChangeUnchecked 7811; 225 client 7343 | `apply`: the test is there (Statics.method13799 32968) but the method clears the flag around it | `ignore` (Client 7602) |
+| `unload_models` 0 / `unload_models_keep_use` | 289 and the on-demand profile: `1` / `0x79` -- after a build every model whose model_index use has none of the item and tutorial-island bits is unloaded (Client.mapBuild 5961); 225 (no on-demand index): `0` | `0` | `0` / `0` |
+| `crowd_players` 0 / `crowd_idle_anim` | `50` / `0`: past 50 other players an idle one (secondaryAnim == readyanim, no loc riding) is drawn unanimated with no spotanim (Client 5164, ClientPlayer 196/343; 225 client 2772, PlayerEntity 172/291) | `50` / `1`: no spotanim and no loc model, still animated (Statics 41399, class60 670/733) | `50` / `0` (Client 4240; 200 when not low memory) |
+| `sound` 1, `music` 1 | `0`, `0`: no JagFX unpack, no wave queued, no song requested (289 Client 1775/2021/4709/7205/7217/7230; 245.2 Client 1715/7482/7496/7535; 254 Client 1670/7187/7200/7324; 225 client 6451/7716/10107/10319/10340) | `1`, `1` | `1`, `1` |
+| `stereo` 1 | `1` (the mode does not touch it) | `0`: the PCM player opens with `!client.field831` channels (Statics 31764) | `0`: `PcmPlayer.init(22050, !lowMem, 2)` (Client 1756) |
+| `login_flag` 0 | `1`: `p1(lowMem ? 1 : 0)` (Client 2968; 225 client 7133) | `1`: bit 0 of the client-settings byte (client.java 1349) | `1` (Client 2143) |
 
 Not rules of the mode, though they look like ones: the 225 title flames run in
 low memory too (client.drawFlames has no test of it), and Pix3D's texel pool
@@ -313,7 +392,7 @@ files inside it carry the same name, so a path names its own profile.
 | `rs225lc/` | LostCity's May-2004 build, 225 (dat1). Both halves: its 789x532 applet frame and 225-only loading list (UI), and its media names and interface ids (cache). |
 | `rs245_2lc/` | The Lost City 2004 gameframe (dat1). The UI half of every dat1 world in this tree from 245.2 on. |
 | `rs289lc/` | Cache bindings for Lost City's January-2005 build. Cache half only. |
-| `osrs1/` | OldSchool revision 1, the 16 February 2013 launch build (dat2, a 2007-era engine). Both halves: its title screen and login text (UI), and its fonts, client-owned sprites by name, ids, `[lowmem]`, feature era `osrs1` and the roles of its fixed toplevel 548 (cache). The gameframe is the cache's own 548; `manifests/manifest_osrs1_offline.ini` boots it. |
+| `osrs1/` | OldSchool revision 1, the 16 February 2013 launch build (dat2, a 2007-era engine). Both halves: its title screen and login text (UI), and its fonts, client-owned sprites by name, ids, `[detail]`, feature era `osrs1` and the roles of its fixed toplevel 548 (cache). The gameframe is the cache's own 548; `manifests/manifest_osrs1_offline.ini` boots it. |
 | `osrs217/` | OldSchool 217-era (dat2). |
 | `osrs239/` | OldSchool 239 (dat2). Cache half only — the gameframe is the cache's own IF3 tree, so there is no layout to state. |
 | `osrs_static/` | The generic OldSchool static gameframe, for the `--dat2` client-built path rather than a cache interface. |

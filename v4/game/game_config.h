@@ -33,9 +33,6 @@ struct GameConfig
     bool camera_turns_always; /* a key is held that turns it: for a measurement */
     enum GamePlugins plugins; /* which there may be */
     bool has_plugin_manifest; /* a file names plugins to be loaded (TORIRS_PLUGIN_MANIFEST) */
-    /* The player's switch, or the revision's [memory] lowmem=1. Wherever the game could hold two of
-     * something large for a smoother picture, it holds one (GameCore_HasRoomForTwoMaps). */
-    bool low_memory;
     char const* settings; /* of this machine: the file (settings_changes.h); NULL: none are kept */
     char const* accounts; /* of the players here: the file (accounts.h); NULL: likewise */
     char const* plugin_settings; /* the file; NULL: nothing is kept */

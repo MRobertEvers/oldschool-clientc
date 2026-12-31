@@ -106,7 +106,7 @@ final class LowMemorySetting
         box.addView(check);
 
         TextView note = new TextView(activity);
-        note.setText("Uses less memory. The game is drawn in software, whatever renderer you chose, "
+        note.setText("Uses less memory. The game is drawn in software and with less detail, whatever renderer you chose, "
                 + "and may pause for a moment when the scene changes. Your renderer is back when "
                 + "you turn this off. Takes effect the next time the game starts.");
         note.setTextColor(Color.rgb(130, 130, 130));

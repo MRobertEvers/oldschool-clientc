@@ -225,7 +225,7 @@ struct RS_Audio
      */
     bool device_present;
     /**
-     * The low-memory mode's sound rules (RevConfig [lowmem] sound=/music=,
+     * The low-memory mode's sound rules (RevConfig [detail] sound=/music=,
      * struct ToriRS_LowMem): the 2004 clients queue no effect and request no
      * song or jingle -- Client's `waveEnabled && !lowMem` and
      * `midiActive && !lowMem` -- so the sound bank is never decoded and no
@@ -234,7 +234,7 @@ struct RS_Audio
      */
     bool lowmem_no_sound;
     bool lowmem_no_music;
-    /** [lowmem] stereo=0: the output folds to mono (Old School's PCM player
+    /** [detail] stereo=0: the output folds to mono (Old School's PCM player
      *  opened with `!client.field831` channels); `lowmem_mono_sent` once its
      *  OUTPUT_CHANNELS command has gone out to the present device. */
     bool lowmem_mono;
@@ -354,7 +354,7 @@ RS_Audio_SetDevicePresent(struct RS_Audio* audio, bool present);
 struct ToriRS_LowMem;
 
 /** The low-memory mode's sound rules: no effects and/or no music
- *  (RS_Audio::lowmem_no_sound / lowmem_no_music), as the revision's [lowmem]
+ *  (RS_Audio::lowmem_no_sound / lowmem_no_music), as the revision's [detail]
  *  row states. Call once, at init. */
 void
 RS_Audio_SetLowMem(

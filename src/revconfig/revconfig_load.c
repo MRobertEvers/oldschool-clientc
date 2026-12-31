@@ -16,19 +16,24 @@
 /* Current [type:name] header `type` for keyval dispatch (component, layout, inv, sprite, …). */
 static char s_ini_item_type[64];
 
-/* ---- platform-suffixed sections -------------------------------------------
+/* ---- sections with a tag --------------------------------------------------
  *
  * A section name may carry an `@tag` suffix, and the section is loaded only
- * when the tag describes the machine this build is running on:
+ * when the tag describes the machine this build is running on, or how the
+ * player runs it:
  *
- *   [component:cross]           every platform
+ *   [component:cross]           always
  *   [component:cross@mobile]    touch devices only, and it OVERRIDES the above
+ *   [memory@lowmemory]          low memory mode only, and it overrides both
  *
  * The suffix is stripped before the name reaches the buffer, so the two
  * declarations are the SAME element -- the later one wins, which is what makes
  * this an override rather than a second component with a decorated name. Order
  * therefore matters exactly as it already does for two files declaring the same
- * element: the base goes first, the platform variant after it.
+ * element: the base goes first, the platform variant after it. The
+ * `@lowmemory` sections of a file are read after all of its others, wherever
+ * they stand: low memory mode has the last word of the file. Between files the
+ * order is as ever, the later one wins per key.
  *
  * A section whose tag does not match is skipped WHOLE, keys included. That is
  * the only behaviour that composes: a half-applied override would leave an
@@ -40,8 +45,6 @@ static char s_ini_item_type[64];
  * variant readable as a unit and keeps every key lookup in this file ignorant
  * of the mechanism.
  */
-#define REVCONFIG_PLATFORM_TAG_MAX 32
-
 /**
  * Does `tag` describe this build?
  *
@@ -63,9 +66,6 @@ revconfig_platform_tag_matches(char const* tag)
     char const* self;
 
     assert(tag);
-    if( !tag[0] )
-        return 1;
-
     self = getenv("TORIRS_REVCONFIG_PLATFORM");
     if( !self || !self[0] )
     {
@@ -85,6 +85,8 @@ static char s_ini_layout_group[32];
  * revconfig_load_fields_from_ini_prefixed. */
 static char s_ini_section_prefix[32];
 static int s_ini_section_skipped;
+/* The second reading of the file, for its `@lowmemory` sections alone. */
+static int s_ini_low_memory_pass;
 /* Where the key being read is, for the unknown-key report: the file the bytes
  * came from (NULL for bytes handed in directly) and the 1-based line. */
 static const char* s_ini_path;
@@ -92,14 +94,12 @@ static uint32_t s_ini_line;
 /* Every key no section knows, since the process began (RevConfigLoad_UnknownKeys). */
 static int s_ini_unknown_keys;
 
-/* A key the section it is in does not read. Said with its file and line, and
- * counted: a misspelt or misplaced key is a configuration fault, never a
- * setting silently left at its default (RevConfigLoad_UnknownKeys). */
-static void
-unknown_key(const char* key)
+/* Counts a fault at the line being read (RevConfigLoad_UnknownKeys). 0: it is
+ * counted already, for the same file is read by several loaders at boot (refs,
+ * profile, login replies, preload), and each place is said once. */
+static int
+count_fault_here(void)
 {
-    /* The same file is read by several loaders at boot (refs, profile, login
-     * replies, preload): each place is said and counted once. */
     static char seen[64][288];
     static int seen_count;
     char here[288];
@@ -107,10 +107,21 @@ unknown_key(const char* key)
     snprintf(here, sizeof(here), "%s:%u", s_ini_path ? s_ini_path : "(bytes)", s_ini_line);
     for( int i = 0; i < seen_count; i++ )
         if( strcmp(seen[i], here) == 0 )
-            return;
+            return 0;
     if( seen_count < (int)(sizeof(seen) / sizeof(seen[0])) )
         memcpy(seen[seen_count++], here, sizeof(here));
     s_ini_unknown_keys++;
+    return 1;
+}
+
+/* A key the section it is in does not read. Said with its file and line, and
+ * counted: a misspelt or misplaced key is a configuration fault, never a
+ * setting silently left at its default (RevConfigLoad_UnknownKeys). */
+static void
+unknown_key(const char* key)
+{
+    if( !count_fault_here() )
+        return;
     TORIRS_ERR("revconfig: %s:%u: [%s%s%s] has no key '%s'\n",
         s_ini_path ? s_ini_path : "(bytes)", s_ini_line,
         s_ini_section_prefix[0] ? s_ini_section_prefix : "",
@@ -121,6 +132,28 @@ int
 RevConfigLoad_UnknownKeys(void)
 {
     return s_ini_unknown_keys;
+}
+
+/* Is the section with this tag ("": it has none) read now? An unknown tag would
+ * leave its section out on every machine without a word: it is a fault, as an
+ * unknown key is. */
+static int
+tagged_section_is_read(char const* tag)
+{
+    assert(tag);
+    if( strcmp(tag, "lowmemory") == 0 )
+        return s_ini_low_memory_pass;
+    if( s_ini_low_memory_pass )
+        return 0;
+    if( !tag[0] )
+        return 1;
+    if( strcmp(tag, "mobile") != 0 && strcmp(tag, "desktop") != 0 && count_fault_here() )
+        TORIRS_ERR(
+            "revconfig: %s:%u: there is no tag '@%s' (mobile, desktop, lowmemory)\n",
+            s_ini_path ? s_ini_path : "(bytes)",
+            s_ini_line,
+            tag);
+    return revconfig_platform_tag_matches(tag);
 }
 
 static int
@@ -179,9 +212,9 @@ push_element_from_ini_header(
     }
 
     /*
-     * `name@tag` -- the tag decides whether this section is for this build, and
+     * `name@tag` -- the tag decides whether this section is read, and
      * is then removed so the element is stored under its BASE name and
-     * overrides the unsuffixed declaration. @see revconfig_platform_tag_matches.
+     * overrides the unsuffixed declaration. @see tagged_section_is_read.
      *
      * A nameless section carries the tag on its type instead: `[camera@mobile]`
      * is the same `[camera]`, applied on top of it on a touch build.
@@ -189,13 +222,11 @@ push_element_from_ini_header(
     {
         char* at = strchr(item_name[0] ? item_name : item_type, '@');
         if( at )
-        {
             *at = '\0';
-            if( !revconfig_platform_tag_matches(at + 1) )
-            {
-                s_ini_section_skipped = 1;
-                return;
-            }
+        if( !tagged_section_is_read(at ? at + 1 : "") )
+        {
+            s_ini_section_skipped = 1;
+            return;
         }
     }
 
@@ -451,8 +482,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_CACHE_SKELETAL_MB;
         else if( strcmp(key, "cache_npc_bodies_kb") == 0 )
             kind = RCFIELD_MEMORY_CACHE_NPC_BODIES_KB;
-        else if( strcmp(key, "lowmem") == 0 )
-            kind = RCFIELD_MEMORY_LOWMEM;
+        else if( strcmp(key, "keep_texture_archive") == 0 )
+            kind = RCFIELD_MEMORY_KEEP_TEXTURE_ARCHIVE;
         else if( strcmp(key, "debug") == 0 )
             kind = RCFIELD_MEMORY_DEBUG;
         else if( strcmp(key, "debug_widgets") == 0 )
@@ -485,39 +516,39 @@ push_field_from_ini_kv(
             unknown_key(key);
         return;
     }
-    if( strcmp(s_ini_item_type, "lowmem") == 0 )
+    if( strcmp(s_ini_item_type, "detail") == 0 )
     {
         static struct
         {
             char const* key;
             enum RevConfigFieldKind kind;
-        } const k_lowmem_keys[] = {
-            { "texture_size", RCFIELD_LOWMEM_TEXTURE_SIZE },
-            { "texture_anim", RCFIELD_LOWMEM_TEXTURE_ANIM },
-            { "ground_untextured", RCFIELD_LOWMEM_GROUND_UNTEXTURED },
-            { "ground_colour", RCFIELD_LOWMEM_GROUND_COLOUR },
-            { "ground_colour_table", RCFIELD_LOWMEM_GROUND_COLOUR_TABLE },
-            { "ground_light_divisor", RCFIELD_LOWMEM_GROUND_LIGHT_DIVISOR },
-            { "ground_decor_keep", RCFIELD_LOWMEM_GROUND_DECOR_KEEP },
-            { "floor_high_detail", RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL },
-            { "loc_high_detail", RCFIELD_LOWMEM_LOC_HIGH_DETAIL },
-            { "loc_low_detail_models", RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS },
-            { "build_level", RCFIELD_LOWMEM_BUILD_LEVEL },
-            { "full_build_squares", RCFIELD_LOWMEM_FULL_BUILD_SQUARES },
-            { "loc_change_other_level", RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL },
-            { "unload_models", RCFIELD_LOWMEM_UNLOAD_MODELS },
-            { "unload_models_keep_use", RCFIELD_LOWMEM_UNLOAD_MODELS_KEEP_USE },
-            { "crowd_players", RCFIELD_LOWMEM_CROWD_PLAYERS },
-            { "crowd_idle_anim", RCFIELD_LOWMEM_CROWD_IDLE_ANIM },
-            { "sound", RCFIELD_LOWMEM_SOUND },
-            { "music", RCFIELD_LOWMEM_MUSIC },
-            { "stereo", RCFIELD_LOWMEM_STEREO },
-            { "login_flag", RCFIELD_LOWMEM_LOGIN_FLAG },
+        } const k_detail_keys[] = {
+            { "texture_size",           RCFIELD_DETAIL_TEXTURE_SIZE           },
+            { "texture_anim",           RCFIELD_DETAIL_TEXTURE_ANIM           },
+            { "ground_untextured",      RCFIELD_DETAIL_GROUND_UNTEXTURED      },
+            { "ground_colour",          RCFIELD_DETAIL_GROUND_COLOUR          },
+            { "ground_colour_table",    RCFIELD_DETAIL_GROUND_COLOUR_TABLE    },
+            { "ground_light_divisor",   RCFIELD_DETAIL_GROUND_LIGHT_DIVISOR   },
+            { "ground_decor_keep",      RCFIELD_DETAIL_GROUND_DECOR_KEEP      },
+            { "floor_high_detail",      RCFIELD_DETAIL_FLOOR_HIGH_DETAIL      },
+            { "loc_high_detail",        RCFIELD_DETAIL_LOC_HIGH_DETAIL        },
+            { "loc_low_detail_models",  RCFIELD_DETAIL_LOC_LOW_DETAIL_MODELS  },
+            { "build_level",            RCFIELD_DETAIL_BUILD_LEVEL            },
+            { "full_build_squares",     RCFIELD_DETAIL_FULL_BUILD_SQUARES     },
+            { "loc_change_other_level", RCFIELD_DETAIL_LOC_CHANGE_OTHER_LEVEL },
+            { "unload_models",          RCFIELD_DETAIL_UNLOAD_MODELS          },
+            { "unload_models_keep_use", RCFIELD_DETAIL_UNLOAD_MODELS_KEEP_USE },
+            { "crowd_players",          RCFIELD_DETAIL_CROWD_PLAYERS          },
+            { "crowd_idle_anim",        RCFIELD_DETAIL_CROWD_IDLE_ANIM        },
+            { "sound",                  RCFIELD_DETAIL_SOUND                  },
+            { "music",                  RCFIELD_DETAIL_MUSIC                  },
+            { "stereo",                 RCFIELD_DETAIL_STEREO                 },
+            { "login_flag",             RCFIELD_DETAIL_LOGIN_FLAG             },
         };
-        for( size_t i = 0; i < sizeof(k_lowmem_keys) / sizeof(k_lowmem_keys[0]); i++ )
+        for( size_t i = 0; i < sizeof(k_detail_keys) / sizeof(k_detail_keys[0]); i++ )
         {
-            if( strcmp(key, k_lowmem_keys[i].key) == 0 )
-                kind = k_lowmem_keys[i].kind;
+            if( strcmp(key, k_detail_keys[i].key) == 0 )
+                kind = k_detail_keys[i].kind;
         }
         if( kind == RCFIELD_NONE )
             unknown_key(key);
@@ -868,27 +899,17 @@ push_field_from_ini_kv(
         unknown_key(key);
 }
 
-void
-revconfig_load_fields_from_ini_bytes_prefixed(
+/* One reading of the file: its `@lowmemory` sections, or all others. */
+static void
+push_fields_of_pass(
     const uint8_t* data,
     uint32_t size,
-    const char* section_prefix,
+    int low_memory_pass,
     struct RevConfigBuffer* revconfig_buffer)
 {
-    assert(revconfig_buffer);
-    if( size == 0 )
-        return;
-    assert(data);
-
+    s_ini_low_memory_pass = low_memory_pass;
     s_ini_item_type[0] = '\0';
-    s_ini_section_skipped = 0;
-    if( section_prefix && section_prefix[0] )
-    {
-        strncpy(s_ini_section_prefix, section_prefix, sizeof(s_ini_section_prefix) - 1);
-        s_ini_section_prefix[sizeof(s_ini_section_prefix) - 1] = '\0';
-    }
-    else
-        s_ini_section_prefix[0] = '\0';
+    s_ini_section_skipped = low_memory_pass; /* what stands before any section */
 
     struct INIReader reader = { 0 };
     ini_reader_init(&reader);
@@ -925,8 +946,8 @@ revconfig_load_fields_from_ini_bytes_prefixed(
         }
     }
 
-    push_field(revconfig_buffer, RCFIELD_ITEMDONE, "");
-    s_ini_section_prefix[0] = '\0';
+    push_field(revconfig_buffer, RCFIELD_ITEMDONE, ""); /* the file's last section */
+    s_ini_low_memory_pass = 0;
     s_ini_section_skipped = 0;
     if( parse_result != TORI_INI_ERR_NONE || reader.state != INI_READER_STATE_DONE )
     {
@@ -938,6 +959,40 @@ revconfig_load_fields_from_ini_bytes_prefixed(
             size);
     }
     assert(parse_result == TORI_INI_ERR_NONE && reader.state == INI_READER_STATE_DONE);
+}
+
+int
+RevConfigLoad_IsLowMemory(void)
+{
+    char const* const on = getenv("TORIRS_LOW_MEMORY");
+
+    return on && on[0] == '1';
+}
+
+void
+revconfig_load_fields_from_ini_bytes_prefixed(
+    const uint8_t* data,
+    uint32_t size,
+    const char* section_prefix,
+    struct RevConfigBuffer* revconfig_buffer)
+{
+    assert(revconfig_buffer);
+    if( size == 0 )
+        return;
+    assert(data);
+
+    if( section_prefix && section_prefix[0] )
+    {
+        strncpy(s_ini_section_prefix, section_prefix, sizeof(s_ini_section_prefix) - 1);
+        s_ini_section_prefix[sizeof(s_ini_section_prefix) - 1] = '\0';
+    }
+    else
+        s_ini_section_prefix[0] = '\0';
+
+    push_fields_of_pass(data, size, 0, revconfig_buffer);
+    if( RevConfigLoad_IsLowMemory() )
+        push_fields_of_pass(data, size, 1, revconfig_buffer);
+    s_ini_section_prefix[0] = '\0';
 }
 
 void

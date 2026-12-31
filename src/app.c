@@ -232,8 +232,8 @@ App_Init(
         fflush(stderr);
         abort();
     }
-    /* ...and with lowmem=1, every rule of its [lowmem] row. */
-    RevConfigProfile_RequireLowmem(
+    /* ...and what it shows and plays, every rule of [detail]. */
+    RevConfigProfile_RequireDetail(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
     RevConfigProfile_RequireMusic(&app->revconfig_profile);
     app_lowmem_resolve(&app->revconfig_profile, &app->lowmem);
@@ -464,7 +464,8 @@ App_Init(
         /* The low-memory mode's texture size (the 2004 clients halve a 128
          * texture to 64; rev 239 keeps 128) and its sound archive. */
         app->provider->texture_size_max = app->lowmem.texture_size_max;
-        app->provider->lowmem = app->lowmem.on;
+        app->provider->bake_all_textures =
+            !RevConfigProfile_KeepsTextureArchive(&app->revconfig_profile);
         app->provider->no_sound = app->lowmem.no_sound;
         app->provider->texture_anim_off = app->lowmem.texture_anim_off;
     }

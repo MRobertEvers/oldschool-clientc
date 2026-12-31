@@ -336,7 +336,7 @@ struct WorldBuilder
     /** Note each placed model's textures in the game thread's wants table
      *  (1, WorldBuilder_New's default); 0 in a world rebuild worker half. */
     int note_texture_wants;
-    /** The reference's low-memory build rules, as the revision's [lowmem]
+    /** The reference's low-memory build rules, as the revision's [detail]
      *  row states them (engine/torirs_lowmem.h; all zero places and builds
      *  everything, WorldBuilder_New's default):
      *    - ground_decor_filter: a ground decoration (shape 22) none of whose

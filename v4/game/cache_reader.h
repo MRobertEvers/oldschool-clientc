@@ -73,13 +73,14 @@ CacheReader_New(
     struct TaskWorkers* workers);
 void
 CacheReader_Free(struct CacheReader* reader); /* NULL is fine */
-/* What the revision's low memory mode says of textures: how large one is at the most, whether it
- * moves, and, for a cache of 2004, that all are unpacked at once and their archive is freed. Before
- * anything is loaded. */
+/* What RevConfig says of textures: how large one is at the most and whether it moves ([detail]),
+ * and, for a cache of 2004, that all are unpacked at once and their archive is freed ([memory]
+ * keep_texture_archive=0). Before anything is loaded. */
 void
-CacheReader_SetLowMemoryRules(
+CacheReader_SetTextureRules(
     struct CacheReader* reader,
-    struct ToriRS_LowMem const* rules);
+    struct ToriRS_LowMem const* detail,
+    bool keeps_archive);
 
 /* An interface as the cache has it: all of them are in memory since startup. NULL: there is none.
  * It is the caller's. */

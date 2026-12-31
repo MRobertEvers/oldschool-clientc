@@ -134,7 +134,7 @@ wb_env_tiledata(void)
 }
 
 /*
- * THE LOW-MEMORY BUILD (WorldBuilder::lowmem, the revision's [lowmem] row).
+ * THE LOW-MEMORY BUILD (WorldBuilder::lowmem, the revision's [detail] row).
  *
  * A tile's settings byte (the reference's mapl): the build's flag map while it
  * lives, the world's persisted copy after it (the terrain mesh runs after
@@ -168,8 +168,6 @@ WorldBuilder_LowmemSkips(
     assert(lowmem);
     assert(level >= 0);
     assert(level < WORLD_MAP_TERRAIN_LEVELS);
-    if( !lowmem->on )
-        return 0;
     if( (settings & RSCACHE_FLOFLAG_FORCE_HIGH_DETAIL) != 0 )
     {
         if( is_loc )
@@ -194,6 +192,15 @@ WorldBuilder_LowmemSkips(
     return 0;
 }
 
+/* Is any of the rules on by which a tile is skipped? Asked before its settings are
+ * read, three for every tile. */
+static int
+world_builder_lowmem_may_skip(struct WorldBuilder const* builder)
+{
+    return builder->lowmem.floor_high_detail || builder->lowmem.loc_high_detail_skip ||
+           builder->lowmem_level_only;
+}
+
 /*
  * Whether the floor at (x, z, level) is left unbuilt (WorldBuilder_LowmemSkips):
  *  - a 0x10 ("high detail") tile under floor_high_detail -- 2004 always
@@ -209,7 +216,7 @@ world_builder_lowmem_skips_floor(
     int z,
     int level)
 {
-    if( !builder->lowmem.on )
+    if( !world_builder_lowmem_may_skip(builder) )
         return 0;
     return WorldBuilder_LowmemSkips(
         &builder->lowmem,
@@ -236,7 +243,7 @@ world_builder_lowmem_skips_loc(
     int z,
     int level)
 {
-    if( !builder->lowmem.on || builder->scenery_runtime_spawn )
+    if( !world_builder_lowmem_may_skip(builder) || builder->scenery_runtime_spawn )
         return 0;
     return WorldBuilder_LowmemSkips(
         &builder->lowmem,
@@ -262,7 +269,7 @@ world_builder_lowmem_decide(struct WorldBuilder* builder)
     struct World* world = builder->world;
 
     builder->lowmem_level_only = 0;
-    if( !lm->on || !lm->build_current_level )
+    if( !lm->build_current_level )
         return;
     assert(builder->lowmem_level >= 0);
     assert(builder->lowmem_level < WORLD_MAP_TERRAIN_LEVELS);

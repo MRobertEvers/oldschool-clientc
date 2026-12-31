@@ -13,7 +13,8 @@
  * (RevConfigLoad_UnknownKeys). A profile (a file with a `[profile]`
  * section) is checked through the manifest its `world=` names, plus any
  * `client_revconfig*` key in its `[override:ui:boot]`, resolved against that
- * manifest's directory as the launcher does. Prints one line per file and
+ * manifest's directory as the launcher does. With TORIRS_LOW_MEMORY=1 all of it
+ * is read as in low memory mode, `[...@lowmemory]` sections too. Prints one line per file and
  * exits non-zero on the first class of fault it finds in any of them.
  */
 #include "bootmanifest/bootmanifest.h"
@@ -99,6 +100,9 @@ check_manifest(char const* label, char const* manifest, char const* ui_override,
         TORIRS_ACTOR_SPOTANIMS_UNSTATED )
         fail(label, "[features] actor_spotanims= is not merged, separate or separate_with_depth for",
             manifest);
+    /* These two abort, naming what is missing. */
+    RevConfigProfile_RequireMemory(&profile, ui, entry);
+    RevConfigProfile_RequireDetail(&profile, ui, entry);
     printf("%s: client_revconfig=%s client_revconfig_ui=%s pack=%s\n",
         label,
         entry[0] ? entry : "(none)",

@@ -79,15 +79,16 @@ CacheReader_Free(struct CacheReader* reader)
 }
 
 void
-CacheReader_SetLowMemoryRules(
+CacheReader_SetTextureRules(
     struct CacheReader* reader,
-    struct ToriRS_LowMem const* rules)
+    struct ToriRS_LowMem const* detail,
+    bool keeps_archive)
 {
     assert(reader);
-    assert(rules);
-    reader->provider->texture_size_max = rules->texture_size_max;
-    reader->provider->texture_anim_off = rules->texture_anim_off;
-    reader->provider->lowmem = rules->on;
+    assert(detail);
+    reader->provider->texture_size_max = detail->texture_size_max;
+    reader->provider->texture_anim_off = detail->texture_anim_off;
+    reader->provider->bake_all_textures = !keeps_archive;
 }
 
 static bool

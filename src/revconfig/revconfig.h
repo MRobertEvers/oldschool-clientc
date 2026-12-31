@@ -334,34 +334,34 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_CACHE_LOCS,
     RCFIELD_MEMORY_CACHE_SKELETAL_MB,
     RCFIELD_MEMORY_CACHE_NPC_BODIES_KB,
-    RCFIELD_MEMORY_LOWMEM,
+    RCFIELD_MEMORY_KEEP_TEXTURE_ARCHIVE,
     RCFIELD_MEMORY_DEBUG,
     RCFIELD_MEMORY_DEBUG_WIDGETS,
     RCFIELD_MEMORY_DEBUG_PRIMS,
     RCFIELD_MEMORY_MODEL_SCRATCH,
     RCFIELD_MEMORY_WORKING_MAP,
-    /* [lowmem] -- @see struct RevConfigLowmemItem. */
-    RCFIELD_LOWMEM_TEXTURE_SIZE,
-    RCFIELD_LOWMEM_TEXTURE_ANIM,
-    RCFIELD_LOWMEM_GROUND_UNTEXTURED,
-    RCFIELD_LOWMEM_GROUND_COLOUR,
-    RCFIELD_LOWMEM_GROUND_COLOUR_TABLE,
-    RCFIELD_LOWMEM_GROUND_LIGHT_DIVISOR,
-    RCFIELD_LOWMEM_GROUND_DECOR_KEEP,
-    RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL,
-    RCFIELD_LOWMEM_LOC_HIGH_DETAIL,
-    RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS,
-    RCFIELD_LOWMEM_BUILD_LEVEL,
-    RCFIELD_LOWMEM_FULL_BUILD_SQUARES,
-    RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL,
-    RCFIELD_LOWMEM_UNLOAD_MODELS,
-    RCFIELD_LOWMEM_UNLOAD_MODELS_KEEP_USE,
-    RCFIELD_LOWMEM_CROWD_PLAYERS,
-    RCFIELD_LOWMEM_CROWD_IDLE_ANIM,
-    RCFIELD_LOWMEM_SOUND,
-    RCFIELD_LOWMEM_MUSIC,
-    RCFIELD_LOWMEM_STEREO,
-    RCFIELD_LOWMEM_LOGIN_FLAG,
+    /* [detail] -- @see struct RevConfigDetailItem. */
+    RCFIELD_DETAIL_TEXTURE_SIZE,
+    RCFIELD_DETAIL_TEXTURE_ANIM,
+    RCFIELD_DETAIL_GROUND_UNTEXTURED,
+    RCFIELD_DETAIL_GROUND_COLOUR,
+    RCFIELD_DETAIL_GROUND_COLOUR_TABLE,
+    RCFIELD_DETAIL_GROUND_LIGHT_DIVISOR,
+    RCFIELD_DETAIL_GROUND_DECOR_KEEP,
+    RCFIELD_DETAIL_FLOOR_HIGH_DETAIL,
+    RCFIELD_DETAIL_LOC_HIGH_DETAIL,
+    RCFIELD_DETAIL_LOC_LOW_DETAIL_MODELS,
+    RCFIELD_DETAIL_BUILD_LEVEL,
+    RCFIELD_DETAIL_FULL_BUILD_SQUARES,
+    RCFIELD_DETAIL_LOC_CHANGE_OTHER_LEVEL,
+    RCFIELD_DETAIL_UNLOAD_MODELS,
+    RCFIELD_DETAIL_UNLOAD_MODELS_KEEP_USE,
+    RCFIELD_DETAIL_CROWD_PLAYERS,
+    RCFIELD_DETAIL_CROWD_IDLE_ANIM,
+    RCFIELD_DETAIL_SOUND,
+    RCFIELD_DETAIL_MUSIC,
+    RCFIELD_DETAIL_STEREO,
+    RCFIELD_DETAIL_LOGIN_FLAG,
     /* [music] -- @see struct RevConfigMusicItem. */
     RCFIELD_MUSIC_SOUNDFONT,
     RCFIELD_MUSIC_SOUNDFONT_FILE,
@@ -411,7 +411,7 @@ enum RevConfigItemKind
     RCITEM_PRELOAD,
     RCITEM_TABS,
     RCITEM_MEMORY,
-    RCITEM_LOWMEM,
+    RCITEM_DETAIL,
     RCITEM_MUSIC,
 };
 
@@ -1889,13 +1889,11 @@ struct RevConfigMemoryItem
      *  most recently spawned first (engine/torirs_model_inst_cache.h), 15 to 30 KB
      *  each. May be left out (REVCONFIG_CACHE_NPC_BODIES_KB). */
     int cache_npc_bodies_kb;
-    /** INI: lowmem= -- 0, or 1: the reference client's low-memory mode, the
-     *  one switch Client.setLowMem throws (applet param `lowmem=1`, CLI
-     *  `lowmem`; the rev-239 deob's client.field831). WHAT it switches on is
-     *  the revision's own `[lowmem]` row (struct RevConfigLowmemItem), which
-     *  this makes required; App_Init resolves the two into struct
-     *  ToriRS_LowMem (engine/torirs_lowmem.h). */
-    int lowmem;
+    /** INI: keep_texture_archive= -- 0, or 1: a 2004 cache's textures are baked as
+     *  they are first shown, out of their archive, which is kept for it (762 KB on
+     *  289). 0: all are baked at the start, and the archive is freed. May be left
+     *  out (1), as by every revision that has no such archive. */
+    int keep_texture_archive;
     /** INI: debug= -- 0, or 1: whether this client has the developer chrome at
      *  all (the dev overlay: the frame-time and loc-editor panels, the map
      *  editor's panels, the All Settings pickers). 0 makes none of it -- no
@@ -1935,7 +1933,7 @@ struct RevConfigMemoryItem
     uint8_t has_cache_locs;
     uint8_t has_cache_skeletal_mb;
     uint8_t has_cache_npc_bodies_kb;
-    uint8_t has_lowmem;
+    uint8_t has_keep_texture_archive;
     uint8_t has_debug;
     uint8_t has_debug_widgets;
     uint8_t has_debug_prims;
@@ -1944,9 +1942,11 @@ struct RevConfigMemoryItem
 };
 
 /*
- * `[lowmem]` -- WHAT `[memory] lowmem=1` switches on in this revision's client.
+ * `[detail]` -- how much of the world and its sound this client makes: all of it,
+ * and in `[detail@lowmemory]` what the original client of the revision left out
+ * in its own low-memory mode.
  *
- * The reference's low-memory mode is one switch, but the rules behind it are
+ * That mode is one switch, but the rules behind it are
  * the revision's: the 2004 clients (225 client.setLowMemory, 289
  * Client.setLowMem) build only the player's level, draw textured ground
  * gouraud from a hard-coded colour table, freeze the water and lava, and play
@@ -1954,58 +1954,57 @@ struct RevConfigMemoryItem
  * class112.field1599) builds every level but a "high detail" floor, colours
  * its gouraud ground from the texture's own average, keeps 128-texel
  * textures and its sound, and only opens the PCM player mono. So each rule is
- * a key, and the client does exactly what the row says.
+ * a key, and the client does exactly what the section says.
  *
- * REQUIRED when the merged profile says lowmem=1: every key, no defaults
- * (RevConfigProfile_RequireLowmem names the missing ones and aborts). A
- * revision whose [memory] says lowmem=0 may leave the section out; the nine
- * revision profiles in revconfig/ all state it. revconfig/README.md is the
- * table, with each rule's citation in the reference clients.
+ * REQUIRED, every rule, no defaults (RevConfigProfile_RequireDetail names the
+ * missing ones and aborts), and what says how a rule is done, marked * below,
+ * where that rule is on. revconfig/README.md is the table, with each rule's
+ * citation in the reference clients.
  *
  * Values (the INI spelling in quotes):
  *   texture_size        64 | 128   textures wider are halved to it
  *   texture_anim        0 | 1      textures still scroll
  *   ground_untextured   0 | 1      a textured floor draws gouraud
- *   ground_colour       "table" | "texture"
- *   ground_colour_table HSL16 list by texture id, or "none"; a field holds
+ *  *ground_colour       "table" | "texture"
+ *  *ground_colour_table HSL16 list by texture id, or "none"; a field holds
  *                       63 bytes, so the key repeats and each line appends
- *   ground_light_divisor 128 | 160
+ *  *ground_light_divisor 128 | 160
  *   ground_decor_keep   "all", or a comma list of active, forcedecor,
  *                       blockwalk, hidden_overlay
  *   floor_high_detail   "keep" | "skip" | "skip_unless_bridge"
  *   loc_high_detail     "keep" | "skip"
  *   loc_low_detail_models 0 | 1    a loc's later model table replaces its first
  *   build_level         "all" | "current"
- *   full_build_squares  "none", or a comma list of <x>_<z> map squares
+ *  *full_build_squares  "none", or a comma list of <x>_<z> map squares
  *   loc_change_other_level "apply" | "ignore"
  *   unload_models       0 | 1
- *   unload_models_keep_use 0..255 (decimal or 0x hex)
+ *  *unload_models_keep_use 0..255 (decimal or 0x hex)
  *   crowd_players       0 (off) | more than this many players
- *   crowd_idle_anim     0 | 1      an idle crowd player still animates
+ *  *crowd_idle_anim     0 | 1      an idle crowd player still animates
  *   sound, music, stereo 0 | 1     each still plays / opens stereo
  *   login_flag          0 | 1      the login block states the mode
  */
-#define REVCONFIG_LOWMEM_GROUND_TABLE_MAX 64
-#define REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX 8
+#define REVCONFIG_DETAIL_GROUND_TABLE_MAX 64
+#define REVCONFIG_DETAIL_FULL_BUILD_SQUARES_MAX 8
 
-enum RevConfigLowmemGroundColour
+enum RevConfigDetailGroundColour
 {
-    REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE = 1,
-    REVCONFIG_LOWMEM_GROUND_COLOUR_TEXTURE = 2,
+    REVCONFIG_DETAIL_GROUND_COLOUR_TABLE = 1,
+    REVCONFIG_DETAIL_GROUND_COLOUR_TEXTURE = 2,
 };
 
 /* ground_decor_keep bits; "all" is every one (the filter is off). */
-#define REVCONFIG_LOWMEM_DECOR_ACTIVE 0x1
-#define REVCONFIG_LOWMEM_DECOR_FORCEDECOR 0x2
-#define REVCONFIG_LOWMEM_DECOR_BLOCKWALK 0x4
-#define REVCONFIG_LOWMEM_DECOR_HIDDEN_OVERLAY 0x8
-#define REVCONFIG_LOWMEM_DECOR_ALL 0x100
+#define REVCONFIG_DETAIL_DECOR_ACTIVE 0x1
+#define REVCONFIG_DETAIL_DECOR_FORCEDECOR 0x2
+#define REVCONFIG_DETAIL_DECOR_BLOCKWALK 0x4
+#define REVCONFIG_DETAIL_DECOR_HIDDEN_OVERLAY 0x8
+#define REVCONFIG_DETAIL_DECOR_ALL 0x100
 
-enum RevConfigLowmemFloor
+enum RevConfigDetailFloor
 {
-    REVCONFIG_LOWMEM_FLOOR_KEEP = 0,
-    REVCONFIG_LOWMEM_FLOOR_SKIP = 1,
-    REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE = 2,
+    REVCONFIG_DETAIL_FLOOR_KEEP = 0,
+    REVCONFIG_DETAIL_FLOOR_SKIP = 1,
+    REVCONFIG_DETAIL_FLOOR_SKIP_UNLESS_BRIDGE = 2,
 };
 
 /**
@@ -2035,22 +2034,22 @@ struct RevConfigMusicItem
     int songs_repeat;
 };
 
-struct RevConfigLowmemItem
+struct RevConfigDetailItem
 {
     int texture_size;
     int texture_anim;
     int ground_untextured;
-    int ground_colour; /* enum RevConfigLowmemGroundColour */
+    int ground_colour; /* enum RevConfigDetailGroundColour */
     int ground_colour_table_count;
-    uint16_t ground_colour_table[REVCONFIG_LOWMEM_GROUND_TABLE_MAX];
+    uint16_t ground_colour_table[REVCONFIG_DETAIL_GROUND_TABLE_MAX];
     int ground_light_divisor;
-    int ground_decor_keep; /* REVCONFIG_LOWMEM_DECOR_* */
-    int floor_high_detail; /* enum RevConfigLowmemFloor */
+    int ground_decor_keep; /* REVCONFIG_DETAIL_DECOR_* */
+    int floor_high_detail; /* enum RevConfigDetailFloor */
     int loc_high_detail_skip;
     int loc_low_detail_models;
     int build_current_level;
     int full_build_square_count;
-    uint16_t full_build_squares[REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX]; /* (x << 8) | z */
+    uint16_t full_build_squares[REVCONFIG_DETAIL_FULL_BUILD_SQUARES_MAX]; /* (x << 8) | z */
     int loc_change_other_level_ignored;
     int unload_models;
     int unload_models_keep_use;
@@ -2160,7 +2159,7 @@ struct RevConfigItem
         struct RevConfigCameraItem camera;
         struct RevConfigFrameItem frame;
         struct RevConfigMemoryItem memory;
-        struct RevConfigLowmemItem lowmem;
+        struct RevConfigDetailItem detail;
         struct RevConfigMusicItem music;
         struct RevConfigRoleItem role;
         struct RevConfigStringItem string;
