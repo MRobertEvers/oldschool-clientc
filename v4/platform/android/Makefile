@@ -47,7 +47,7 @@ CPU := $(if $(filter armeabi-v7a,$(ABI)),-march=armv7-a -mfpu=neon -mfloat-abi=s
 CFLAGS := -std=c11 $(OPT) $(CPU) -fPIC -w -MMD -MP -DTORIRS_PLATFORM_ANDROID=1 -D_GNU_SOURCE -DTORIRS_HAVE_GLES3=1 \
   -DTORIRS_LOC_PROVENANCE=0 $(INC)
 # The platform's own: SDL's sound and OpenGL 3 have others here.
-PLATFORM_SRCS := $(filter-out %/sound_sdl.c %/renderer_gl3.c,$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(ROOT)/v4/platform/not_desktop/*.c) $(wildcard $(HERE)/*.c)
+PLATFORM_SRCS := $(filter-out %/sound_sdl.c %/renderer_gl3.c,$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(ROOT)/v4/platform/es3/*.c) $(wildcard $(HERE)/*.c)
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
 OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS))
 

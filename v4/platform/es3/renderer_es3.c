@@ -7,7 +7,7 @@
 #include "es3/trspk_es3.h"
 #include "game/picture.h"
 #include "mem/torirs_mem.h"
-#include "platform/not_desktop/es3_context.h"
+#include "platform/es3/es3_context.h"
 #include "platform/renderer_gpu.h"
 #include "platform/vertices.h"
 #include "render/torirs_renderer_kind.h"

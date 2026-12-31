@@ -37,7 +37,8 @@ LIBS := -L/opt/homebrew/lib -lSDL2 -framework OpenGL -framework Cocoa -framework
 # MODS="scheduler" compiles only those directories: another's half-written file is not yours to wait for.
 MODS ?= device worker scheduler timing session configs revision world worldbuilder scene painter interface scripts sound minimap overlays title worldmap maploading plugins compare game platform
 GAME_SRCS := $(foreach d,$(filter-out platform,$(MODS)),$(wildcard $(ROOT)/v4/$(d)/*.c))
-PLATFORM_SRCS := $(if $(filter platform,$(MODS)),$(wildcard $(ROOT)/v4/platform/*.c))
+# Without the sound of a phone and of a browser: SDL has another here.
+PLATFORM_SRCS := $(if $(filter platform,$(MODS)),$(filter-out %/sound_v3_device.c,$(wildcard $(ROOT)/v4/platform/*.c)))
 MAIN_SRC := $(ROOT)/v4/platform/main.c
 o = $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(1))
 

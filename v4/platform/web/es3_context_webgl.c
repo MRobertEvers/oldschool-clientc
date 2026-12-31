@@ -1,11 +1,11 @@
 /*
- * platform/not_desktop/es3_context.h in a browser, which may take the context away at any moment,
+ * platform/es3/es3_context.h in a browser, which may take the context away at any moment,
  * and says so by an event. v3's window has no surface from then on (PlatformWindow_CanPresent;
  * screen.js), until the browser gives a new one: that is another canvas, and a renderer that begins
  * anew.
  */
 #include "mem/torirs_mem.h"
-#include "platform/not_desktop/es3_context.h"
+#include "platform/es3/es3_context.h"
 
 #include <assert.h>
 

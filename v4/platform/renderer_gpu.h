@@ -2,7 +2,7 @@
 #define V4_PLATFORM_RENDERER_GPU_H
 
 /*
- * What renderer_gl3.c and not_desktop/renderer_es3.c have in common: Scene's commands and uploads
+ * What renderer_gl3.c and es3/renderer_es3.c have in common: Scene's commands and uploads
  * (scene/commands.h), and the walk through the picture. The renderer of v3 below takes v3's
  * commands.
  *

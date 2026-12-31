@@ -303,6 +303,7 @@ send_zone_part(
     int const count = trspk_host_zone_parts(group->zone_x, group->zone_z, group->tag, &parts);
 
     assert(part < count);
+    (void)count;
     trspk_host_zone_bake(group->zone_x, group->zone_z, group->tag, part, 0, parts[part].vertices);
     /* It has one: this only says so to v3. */
     return trspk_host_zone_buffer(group->zone_x, group->zone_z, group->tag, part) &&

@@ -1,7 +1,7 @@
-/* platform/not_desktop/es3_context.h over EGL. */
+/* platform/es3/es3_context.h over EGL. */
 #include "es3/es3_core.h"
 #include "mem/torirs_mem.h"
-#include "platform/not_desktop/es3_context.h"
+#include "platform/es3/es3_context.h"
 #include "platform/platform_gl_context.h"
 #include <EGL/egl.h>
 

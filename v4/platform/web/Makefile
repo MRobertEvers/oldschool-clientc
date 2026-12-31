@@ -34,7 +34,7 @@ CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatib
 # What a desktop has and a browser has not, or has in another way (here, in web/).
 NOT_HERE := main features io fetch page_cache account_server http_post crash_report sound_sdl renderer_gl3
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
-  $(wildcard $(ROOT)/v4/platform/not_desktop/*.c)
+  $(wildcard $(ROOT)/v4/platform/es3/*.c)
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
 OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS))
 
