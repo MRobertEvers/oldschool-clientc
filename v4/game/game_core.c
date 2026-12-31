@@ -74,12 +74,13 @@ GameCore_New(
     core->seen_changed = true;
 
     core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(host), config->frame_locked);
+    core->background = Background_New(core->scheduler, host->worker, config->frame_locked);
     core->main = Strand_New(core->scheduler, "main", STRAND_BEFORE_FRAME);
     core->startup = Strand_New(core->scheduler, "startup", STRAND_NO_GUARANTEE);
     core->saves = Strand_New(core->scheduler, "saves", STRAND_NO_GUARANTEE);
 
-    core->configs = Configs_New(
-        GameCoreScheduler_Queue(core->scheduler), GameCoreScheduler_Workers(core->scheduler));
+    core->configs =
+        Configs_New(GameCoreScheduler_Queue(core->scheduler), Background_Workers(core->background));
     server = RevisionRules_Server(core->revision);
     core->session = Session_New(&server);
     GameCore_OpenLogin(core);
@@ -131,7 +132,10 @@ print_run_summary(struct GameCore const* core)
             t->long_frame_steps,
             FrameTiming_TierFps(t));
     if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
+    {
         GameCoreScheduler_PrintPieces(core->scheduler);
+        Background_Print(core->background);
+    }
     if( ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER) > 0 )
         TORI_TELEM_LINE(
             SCAN_METER,
@@ -170,6 +174,7 @@ GameCore_Free(struct GameCore* core)
     PluginPage_Free(core->plugin_page);
     GameCore_CloseLibrary(core);
     GameCoreScheduler_Clear(core->scheduler); /* the Tasks first: they point into all the rest */
+    Background_Free(core->background);
     Strand_Free(core->saves);
     Strand_Free(core->startup);
     Strand_Free(core->main);

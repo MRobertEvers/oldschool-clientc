@@ -16,6 +16,7 @@
 #include "engine/dat2/dat2_group_cache.h"
 #include "engine/store_read.h"
 #include "engine/world_builder/world_builder.h"
+#include "game/background.h"
 #include "game/core.h"
 #include "game/world_changes.h"
 #include "log/torirs_log.h"
@@ -168,7 +169,7 @@ wait_step(
     TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     /* What was read before this is not used for what is asked for after it. */
-    TaskWorkers_CacheChanged(GameCoreScheduler_Workers(core->scheduler));
+    TaskWorkers_CacheChanged(Background_Workers(core->background));
     for( self->at = 0; self->at < self->count; self->at++ )
         if( is_kept_group(self->table, self->groups[self->at]) )
         {

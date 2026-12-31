@@ -62,6 +62,7 @@ rig_new(char const* manifest)
     r->session = Session_New(&server);
     r->core->session = r->session;
     r->core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
+    r->core->background = Background_New(r->core->scheduler, host.worker, true);
     GameCore_OpenLogin(r->core);
     server_start(&r->server, r->core);
     return r;
@@ -73,6 +74,8 @@ static void
 rig_free(struct Rig* r)
 {
     GameCoreScheduler_Clear(r->core->scheduler);
+    Background_Free(r->core->background);
+    r->core->background = NULL;
     GameCore_CloseLogin(r->core);
     GameCoreScheduler_Free(r->core->scheduler);
     free_queue();
@@ -113,7 +116,7 @@ note(
 static void
 run_tasks(struct Rig* r)
 {
-    run_frame_alone(r->core->scheduler, 0);
+    run_frame_alone(r->core->scheduler, r->core->background, 0);
 }
 
 static void

@@ -66,6 +66,7 @@ static struct Rig
 {
     struct PlatformX_IO* px;
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Revision* revision;
     struct Configs* configs;
     struct CacheProvider* provider;
@@ -151,16 +152,16 @@ rig_open(void)
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     R.scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    R.background = Background_New(R.scheduler, NULL, false);
     R.revision = load_revision(MANIFEST);
-    R.configs =
-        Configs_New(GameCoreScheduler_Queue(R.scheduler), GameCoreScheduler_Workers(R.scheduler));
+    R.configs = Configs_New(GameCoreScheduler_Queue(R.scheduler), Background_Workers(R.background));
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     PT_INIT(&task->pt);
     GameCoreScheduler_Start(R.scheduler, &task->task);
     do
     {
-        run_frame_alone(R.scheduler, now_us(NULL) + 1000000);
+        run_frame_alone(R.scheduler, R.background, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(R.scheduler) > 0 );
     R.provider = Configs_Provider(R.configs);
     R.v3_scene = ToriDraw_SceneNew(TORIDRAW_SCENE_SMALL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
@@ -172,6 +173,8 @@ static void
 rig_close(void)
 {
     GameCoreScheduler_Clear(R.scheduler);
+    Background_Free(R.background);
+    R.background = NULL;
     UITreeSceneBridge_Free(&R.bridge);
     ToriDraw_SceneFree(R.v3_scene);
     Configs_Free(R.configs);

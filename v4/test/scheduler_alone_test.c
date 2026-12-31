@@ -1,19 +1,13 @@
 /*
- * GameCoreScheduler with made-up Tasks and a clock that only they move: `make -C v4
- * test-scheduler`. The last tests use v3's own reads and unpacking, of cache.osrs243, when that is
- * there.
+ * GameCoreScheduler with made-up Tasks and a clock that only they move, linked with nothing but the
+ * scheduler and the frame tier, which reads its numbers: `make -C v4 test-scheduler_alone`. With
+ * v3's own reads and sealed tasks: background_test.c.
  */
-#include "game/game_host.h"
-#include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
-#include "task/kinds/task_archive_bytes.h"
-#include "task/kinds/task_archive_read.h"
-#include "task/workers/task_workers.h"
-#include "test/run_frame.h"
+#include "test/made_platform.h"
 #include "timing/frame_tier.h"
 #include <sys/wait.h>
 
-#include <rscache.h>
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
@@ -73,7 +67,7 @@ answer_reads(void)
     g_asked_count = 0;
 }
 
-static struct GameHost const k_host = { .now_us = fake_now };
+static struct SchedulerHost const k_host = { .now_us = fake_now };
 
 /* ---- the Tasks --------------------------------------------------------------------------- */
 
@@ -261,11 +255,65 @@ start_pieces(
     return made;
 }
 
+/* ---- sealed Tasks -------------------------------------------------------------------------- */
+
+/* Made up too: v3's list of them, and what GameCore does when one has its turn. */
+struct MadeSealed
+{
+    struct TaskReady ready; /* first */
+    char letter;
+    uint32_t us;
+    int units; /* -1: for ever */
+    int done;
+};
+static struct TaskReadyList g_sealed;
+static int g_sealed_turns;
+
+static void
+start_sealed(
+    struct MadeSealed* made,
+    int kind)
+{
+    GameCoreScheduler_Queue(g_s)->sealed = &g_sealed;
+    TaskReadyList_Give(&GameCoreScheduler_Queue(g_s)->ready, &made->ready);
+    TaskReadyList_Put(&g_sealed, &made->ready, 1 + kind);
+}
+
+static void
+give_sealed_turn(void)
+{
+    struct MadeSealed* const made = (struct MadeSealed*)GameCoreScheduler_SealedTurn(g_s);
+
+    g_sealed_turns++;
+    g_now += made->us;
+    made->done++;
+    if( made->letter )
+        say(made->letter);
+    if( made->done == made->units )
+        TaskReadyList_Take(&g_sealed, &made->ready);
+}
+
 /* ---- a frame ------------------------------------------------------------------------------- */
+
+/* Tasks, sealed ones and requests, until none can go on or it is `until_us`. How many turns. */
+static int
+run_made_tasks(uint64_t until_us)
+{
+    uint32_t const before = GameCoreScheduler_TurnCount(g_s);
+    enum TasksReturn why;
+
+    while( (why = GameCoreScheduler_RunUntil(g_s, the_queue(), until_us)) == TASKS_ASK_FOR_IO ||
+           why == TASKS_HAVE_SEALED_TURN )
+        if( why == TASKS_ASK_FOR_IO )
+            pump_io();
+        else
+            give_sealed_turn();
+    return (int)(GameCoreScheduler_TurnCount(g_s) - before);
+}
 
 static void
 open_with(
-    struct GameHost const* host,
+    struct SchedulerHost const* host,
     bool frame_locked)
 {
     g_now = 1000000;
@@ -275,7 +323,7 @@ open_with(
     g_disk_us = 0;
     g_clock_reads = 0;
     g_serves = host == &k_host ? fake_service : g_serves;
-    g_s = GameCoreScheduler_New(GameHost_ForScheduler(host), frame_locked);
+    g_s = GameCoreScheduler_New(*host, frame_locked);
 }
 
 /* Tasks and requests in turns. `last`: each that had no turn in this frame has one. How many. */
@@ -286,7 +334,7 @@ slice(
 {
     if( last )
         GameCoreScheduler_VisitAll(g_s);
-    return run_tasks_alone(g_s, until_us);
+    return run_made_tasks(until_us);
 }
 
 static void
@@ -989,7 +1037,6 @@ test_clear(void)
         CHECK(g_alive == 0);
         CHECK(GameCoreScheduler_Count(g_s) == 0);
         CHECK(Strand_Count(startup) == 0 && Strand_Count(g_strand) == 0);
-        CHECK(!GameCoreScheduler_Workers(g_s));
         CHECK(!GameCoreScheduler_HadWork(g_s));
         Strand_Free(startup);
         Strand_Free(g_strand);
@@ -1028,10 +1075,136 @@ test_frame_locked(void)
     CHECK(strlen(first) == 4 * (3 + 5 + 3));
 }
 
-/* ---- v3's own
- * ------------------------------------------------------------------------------------ */
+/* ---- sealed ones among the others
+ * ----------------------------------------------------------------------- */
 
-static struct PlatformX_IO* g_px;
+/* The scheduler returns for each turn of a sealed Task. The round is the same for all that: each
+ * that can go on has one turn in a frame, those that wait longest first, whatever the clock
+ * says. */
+static void
+test_sealed_turns(void)
+{
+    struct MadeSealed a = { .letter = 'a', .us = 5000, .units = -1 };
+    struct MadeSealed b = { .letter = 'b', .us = 7000, .units = -1 };
+
+    begin();
+    memset(&g_sealed, 0, sizeof(g_sealed));
+    teach(LEDGER_DECODE, 5000);
+    teach(LEDGER_CONFIG, 6000);
+    start_pieces('1', LEDGER_DECODE, 5000, -1);
+    start_sealed(&a, LEDGER_UNPACK);
+    start_pieces('2', LEDGER_CONFIG, 6000, -1);
+    start_sealed(&b, LEDGER_BUILD);
+    start_pieces('3', LEDGER_DECODE, 5000, -1);
+    g_sealed_turns = 0;
+    CHECK(frame(0) == 5);
+    CHECK(said("ab")); /* the others only said what their first piece is */
+    for( int i = 0; i < 100; i++ )
+    {
+        CHECK(frame(0) == 5);
+        CHECK(said("1a2b3"));
+        CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 28000);
+        /* No second visit, nor in one more slice. */
+        CHECK(slice(g_now, true) == 0);
+    }
+    CHECK(g_sealed_turns == 2 * 101);
+    /* What is left when all are visited goes to who waits longest. */
+    CHECK(frame(28000 + 5000) == 6);
+    CHECK(said("1a2b31"));
+    /* Two had theirs before the picture: the other three have it after it. */
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    CHECK(slice(g_now + 11000, false) == 2);
+    CHECK(slice(g_now, true) == 3);
+    CHECK(said("a2b31"));
+    end();
+}
+
+/* And no turn is begun that would not be over by then, before one was given or after it. */
+static void
+test_sealed_and_the_clock(void)
+{
+    struct MadeSealed a = { .us = 300, .units = -1 };
+    struct MadeSealed b = { .us = 700, .units = -1 };
+    int turns = 0;
+
+    begin();
+    memset(&g_sealed, 0, sizeof(g_sealed));
+    teach(LEDGER_DECODE, 400);
+    start_pieces(0, LEDGER_DECODE, 400, -1);
+    start_sealed(&a, LEDGER_UNPACK);
+    start_sealed(&b, LEDGER_BUILD);
+    frame(10000);
+    for( int i = 0; i < 1000; i++ )
+    {
+        uint64_t const until = g_now + 700 + (uint32_t)(i * 37 % 4000);
+
+        GameCoreScheduler_BeginFrame(g_s, the_queue());
+        turns += slice(until, false);
+        CHECK(g_now <= until);
+        CHECK(g_now + 300 > until); /* and no less than there is room for */
+    }
+    CHECK(turns > 4000);
+    /* One that ends does so in its turn. */
+    a.units = a.done + 1;
+    frame(3000);
+    CHECK(!a.ready.listed);
+    end();
+}
+
+/* A read that would wait for the disk: said to GameCore, and asked for again when it says so. All
+ * others have their turns meanwhile. */
+static struct ToriRS_IOItem* g_blocked;
+
+static void
+block_first(
+    void* user,
+    struct ToriRS_IODoor* door)
+{
+    for( int i = 0; i < door->active_count; i++ )
+    {
+        door->active[i]->error_code = -1;
+        if( g_blocked )
+            continue;
+        g_blocked = door->active[i];
+        g_blocked->pending = IO_WOULD_BLOCK;
+    }
+}
+
+static void
+test_slow_ones_go_away(void)
+{
+    struct SlowRead read;
+
+    begin();
+    g_serves = block_first;
+    g_blocked = NULL;
+    GameCoreScheduler_AskIfFast(g_s, true);
+    GameCoreScheduler_Start(g_s, &make(&k_reads, "Reads", 'A')->task);
+    start_pieces('p', LEDGER_DECODE, 100, -1);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    GameCoreScheduler_VisitAll(g_s);
+    CHECK(GameCoreScheduler_RunUntil(g_s, the_queue(), g_now) == TASKS_ASK_FOR_IO);
+    pump_io();
+    CHECK(GameCoreScheduler_NextSlowRead(g_s, &read));
+    CHECK(read.number > 0);
+    CHECK(!GameCoreScheduler_NextSlowRead(g_s, &read));
+    CHECK(said("A"));
+    for( int i = 0; i < 10; i++ )
+    {
+        CHECK(frame(0) == 1);
+        CHECK(said("p"));
+        CHECK(GameCoreScheduler_WaitsForPlatform(g_s));
+    }
+    GameCoreScheduler_AskAgain(g_s, read.number);
+    CHECK(frame(0) == 2);
+    CHECK(said("pa"));
+    CHECK(!GameCoreScheduler_WaitsForPlatform(g_s));
+    GameCoreScheduler_AskAgain(g_s, read.number); /* nobody wants it any more */
+    end();
+    g_serves = fake_service;
+}
+
+/* ---- what it costs ---- */
 
 static uint64_t
 real_now(void* user)
@@ -1042,133 +1215,7 @@ real_now(void* user)
     return (uint64_t)time.tv_sec * 1000000u + (uint64_t)time.tv_nsec / 1000u;
 }
 
-static void
-real_service(
-    void* user,
-    struct ToriRS_IODoor* door)
-{
-    PlatformX_IO_Process(g_px, door);
-}
-
-static struct GameHost const k_real = { .now_us = real_now };
-
-struct Unpacked
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    uint64_t key;
-    struct SealedAnswer answer;
-    int* size;
-};
-
-static enum ToriRS_TaskStep
-unpacked_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
-{
-    struct Unpacked* const self = (struct Unpacked*)task;
-
-    PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(
-        self,
-        CreateTask_Sealed(
-            GameCoreScheduler_Workers(g_s),
-            TASK_KIND_ARCHIVE_READ,
-            0,
-            TaskArchiveRead_In(&self->key, 1),
-            &self->answer));
-    *self->size = TASK_PARCEL_READ_ROOT(self->answer.part, struct TaskArchiveBytes)->size;
-    TaskParcel_Free(self->answer.part);
-    PT_END(&self->pt);
-}
-
-static void
-unpacked_free(struct ToriRS_Task* task)
-{
-    ToriMem_Free(ToriMem_Process(), task);
-}
-
-static struct ToriRS_TaskVTable const k_unpacked = { .step = unpacked_step, .free = unpacked_free };
-
-static void
-start_unpacked(
-    int table,
-    int archive,
-    int* size)
-{
-    struct Unpacked* const self = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*self));
-
-    assert(self);
-    self->task.vtable = &k_unpacked;
-    strcpy(self->task.name, "Unpacked");
-    self->key = TaskArchiveBytes_Key(table, archive);
-    self->size = size;
-    PT_INIT(&self->pt);
-    GameCoreScheduler_Start(g_s, &self->task);
-}
-
-static void
-test_v3_reads(void)
-{
-    struct RSCache_Dat2Disk* const disk = RSCache_Dat2DiskNewFromDirectory("cache.osrs243");
-    struct RSCache profile;
-    int sizes[3][2] = { 0 };
-
-    if( !disk )
-    {
-        printf("scheduler: no cache.osrs243, so v3's reads were not tried\n");
-        return;
-    }
-    if( !RSCache_ProfileByName("osrs243", &profile) )
-        abort();
-    RSCache_Dat2DiskSetProfile(disk, &profile);
-    g_px = PlatformX_IO_New();
-    PlatformX_IO_InitDat2Disk(g_px, disk);
-    g_serves = real_service;
-    /* 0: in slices; 1: frame-locked; 2: freed in the middle. */
-    for( int how = 0; how < 3; how++ )
-    {
-        uint64_t longest = 0;
-        int frames = 0;
-        int turns = 0;
-
-        open_with(&k_real, how == 1);
-        start_unpacked(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_LOCS, &sizes[how][0]);
-        start_unpacked(RSCACHE_DAT2_TABLE_SPRITES, 0, &sizes[how][1]);
-        while( GameCoreScheduler_Count(g_s) > 0 && frames < (how == 2 ? 3 : 10000) )
-        {
-            uint64_t const until = real_now(NULL) + 1000;
-            uint64_t now;
-
-            GameCoreScheduler_BeginFrame(g_s, the_queue());
-            turns += slice(until, true);
-            now = real_now(NULL);
-            if( now > until && now - until > longest )
-                longest = now - until;
-            frames++;
-        }
-        if( how == 0 )
-        {
-            printf(
-                "scheduler: 2 archives, %d bytes, in %d frames of 1 ms and %d turns; a slice was "
-                "at most %d us too long\n",
-                sizes[0][0] + sizes[0][1],
-                frames,
-                turns,
-                (int)longest);
-            CHECK(frames > 5);
-        }
-        if( how == 1 )
-            CHECK(frames == 1);
-        if( how == 2 )
-            CHECK(GameCoreScheduler_Count(g_s) > 0);
-        end();
-    }
-    CHECK(sizes[0][0] > 2000000);
-    CHECK(sizes[0][0] == sizes[1][0] && sizes[0][1] == sizes[1][1]);
-    PlatformX_IO_Free(g_px);
-    RSCache_Dat2DiskFree(disk);
-}
+static struct SchedulerHost const k_real = { .now_us = real_now };
 
 BODY(empty)
 {
@@ -1249,7 +1296,9 @@ main(void)
     test_startup_strand_woken();
     test_clear();
     test_frame_locked();
-    test_v3_reads();
+    test_sealed_turns();
+    test_sealed_and_the_clock();
+    test_slow_ones_go_away();
     print_costs();
     ToriMem_PagePoolRelease();
     CHECK(ToriMem_LiveTotal() == 0);

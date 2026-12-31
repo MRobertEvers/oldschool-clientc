@@ -43,6 +43,10 @@
  *     GameCoreScheduler_VisitAll(s);
  *     GameCoreScheduler_RunUntil(s, io, next_frame);       and the platform, in turns
  *
+ * SEALED TASKS (v3's task/task_sealed.h: decode this, given its bytes) have their turns here among
+ * all others, by how long they wait. What they do, and on which thread, is not known here: whose
+ * turn it is, is said to GameCore, which gives it (game/background.h).
+ *
  * One thread. From inside a Task only Start, Strand_Post and the TASK_* macros are called.
  */
 
@@ -55,7 +59,7 @@
 
 struct GameCoreScheduler;
 struct Strand;
-struct TaskWorkers;
+struct TaskReady;
 
 /* `frame_locked`: a replay or a test. No clock is read; Tasks run until none can go on. */
 struct GameCoreScheduler*
@@ -132,13 +136,45 @@ GameCoreScheduler_RunUntil(
     struct IoQueue* io,
     uint64_t until_us);
 
-/* Somebody else is at work for a Task: the platform, or the background thread. */
+/* TASKS_HAVE_SEALED_TURN: one unit of this one is to be done now, or if frame_locked all that it
+ * can. It may be gone then. */
+struct TaskReady*
+GameCoreScheduler_SealedTurn(struct GameCoreScheduler* s);
+
+/* A request of a Task is in the queue, and not answered yet. */
 bool
-GameCoreScheduler_HasOutsideWork(struct GameCoreScheduler const* s);
-/* What those have finished: who waited for it can go on. GameCoreScheduler_BeginFrame does it too,
- * and GameCoreScheduler_RunUntil for the platform alone. */
+GameCoreScheduler_WaitsForPlatform(struct GameCoreScheduler const* s);
+/* What the platform has answered: who waited for it can go on. GameCoreScheduler_BeginFrame and
+ * GameCoreScheduler_RunUntil do it too. */
 void
-GameCoreScheduler_TakeResults(struct GameCoreScheduler* s);
+GameCoreScheduler_TakeAnswers(struct GameCoreScheduler* s);
+
+/* ---- reads that would wait for the disk ---- */
+
+/* From here on the platform is asked to say so (IO_DO_IF_FAST), and not to wait. */
+void
+GameCoreScheduler_AskIfFast(
+    struct GameCoreScheduler* s,
+    bool on);
+/* One of which it has said so: these groups of the cache. Who asked for it waits until
+ * GameCoreScheduler_AskAgain. False: there is no more. Taken before GameCoreScheduler_RunUntil,
+ * _TakeAnswers and _BeginFrame. */
+struct SlowRead
+{
+    int number;
+    int table;
+    int first;
+    int count;
+};
+bool
+GameCoreScheduler_NextSlowRead(
+    struct GameCoreScheduler* s,
+    struct SlowRead* out);
+/* It waits for no disk now. It may be that nobody wants it any more. */
+void
+GameCoreScheduler_AskAgain(
+    struct GameCoreScheduler* s,
+    int number);
 
 /* In a Task: go on in the next frame. Startup yields for its loading bar with it. */
 #define TASK_AWAIT_NEXT_FRAME(self, scheduler)                                                     \
@@ -168,25 +204,10 @@ GameCoreScheduler_HadWork(struct GameCoreScheduler const* s);
 
 /* ---- for v3's loaders ---- */
 
-/* For v3's constructors that take a queue (Assets_New, CacheProvider_SetAssetQueue, ...). What is
- * put on it is as if started. */
+/* For v3's constructors that take a queue (Assets_New, TaskWorkers_New, ...). What is put on it is
+ * as if started. */
 struct ToriRS_TaskQueue*
 GameCoreScheduler_Queue(struct GameCoreScheduler* s);
-/* v3's sealed tasks (task/workers/task_workers.h), done on the background thread if there is one
- * (SchedulerHost.worker), else here in turns like any other. NULL after GameCoreScheduler_Clear. */
-struct TaskWorkers*
-GameCoreScheduler_Workers(struct GameCoreScheduler* s);
-/* The player lets the background thread be used, or not: from the next frame on. What it has at
- * that moment is begun again here, and what it says of it later is not heard. */
-void
-GameCoreScheduler_AllowWorker(
-    struct GameCoreScheduler* s,
-    bool allowed);
-/* From here on what the platform says of that it would wait for the disk (IO_WOULD_BLOCK) is
- * brought into memory by the background thread first: SHELF_CACHE is on the shelf
- * (worker/kinds.h). */
-void
-GameCoreScheduler_ReadOnWorker(struct GameCoreScheduler* s);
 
 /* ---- looking ---- */
 

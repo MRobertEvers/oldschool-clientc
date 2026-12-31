@@ -34,6 +34,7 @@
 enum TasksReturn
 {
     TASKS_ASK_FOR_IO,        /* there is something new in the queue */
+    TASKS_HAVE_SEALED_TURN,  /* a sealed one has its turn: GameCore gives it, and calls again */
     TASKS_WAIT_OUTSIDE,      /* for a read, the network or the background thread */
     TASKS_HAVE_NO_TIME,      /* what they would do next is not over by then */
     TASKS_HAVE_NOTHING_TO_DO /* until something happens, or the next frame begins */

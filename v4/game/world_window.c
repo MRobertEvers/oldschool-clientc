@@ -276,7 +276,7 @@ send_parcel(
     TaskParcel_Write(parcel, at, &in, sizeof(in));
     *sent = (struct SentParcel){ .zone = zone, .vertex_maker = in.vertex_maker };
     sent->task = CreateTask_Sealed(
-        GameCoreScheduler_Workers(self->core->scheduler), KIND_WORLD, 0, parcel, &sent->answer);
+        Background_Workers(self->core->background), KIND_WORLD, 0, parcel, &sent->answer);
     (void)Task_Spawn(&self->task, sent->task, &sent->join);
 }
 
@@ -595,7 +595,7 @@ make_region(struct Task_WorldWindow* self)
     make_room(self);
     self->on_shelf = SHELF_WINDOW(self->request.map);
     TaskWorkers_Shelve(
-        GameCoreScheduler_Workers(core->scheduler),
+        Background_Workers(core->background),
         self->on_shelf,
         WorldAsk_Parcel(GameWorld_RequestedMap(core->world, self->view), &core->cache));
     send_parcel(self, WORLD_KIND_REGION);
@@ -714,7 +714,7 @@ window_free(struct ToriRS_Task* task)
         TaskParcel_Free(sent->answer.part);
     }
     if( self->on_shelf )
-        TaskWorkers_Unshelve(GameCoreScheduler_Workers(scheduler), self->on_shelf);
+        TaskWorkers_Unshelve(Background_Workers(self->core->background), self->on_shelf);
     for( int i = 0; self->made && i < self->zones; i++ )
         free_made(self->core, self->made[i]);
     ToriMem_Free(ToriMem_Scene(), self->made);

@@ -99,9 +99,10 @@ $(OBJ)/.mods: FORCE
 FORCE:
 $(OBJ)/torirs4: $(call o,$(PLATFORM_SRCS)) $(LIBGAME) $(LIBV3)
 	$(CC) $(OPT) -o $@ $^ $(LIBS)
-# x_alone_test.c links the module x and what of v3 it needs, and nothing else.
+# x_alone_test.c links the module x and what of v3 it needs, and nothing else; but for the modules in WITH_x.
+WITH_scheduler := timing
 .SECONDEXPANSION:
-$(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(ROOT)/v4/$$*/*.c)) $(LIBV3)
+$(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(addsuffix /*.c,$$(addprefix $$(ROOT)/v4/,$$* $$(WITH_$$*))))) $(LIBV3)
 	@mkdir -p $(dir $@)
 	$(CC) $(OPT) -o $@ $^ -lm
 # A test links the game and v3, and the platform without its main().

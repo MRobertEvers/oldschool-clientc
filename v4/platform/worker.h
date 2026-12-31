@@ -3,7 +3,7 @@
 
 /*
  * THE BACKGROUND THREAD: whether this run has one is decided here and nowhere else, once, at the
- * start. All who may use it share it: the scheduler is given the door to it (GameHost.worker), and
+ * start. All who may use it share it: the game is given the door to it (GameHost.worker), and
  * the renderer is told if it may draw with it. Nobody else starts a thread. The sound device's own
  * is the device's.
  *
@@ -12,10 +12,10 @@
  * Task stays here as the one who says what is made, and in which order. One channel, for sealed
  * tasks (worker/kinds.h):
  *
- *     the scheduler starts a sealed task     its parcel is posted, and the Task that waits is
+ *     a Task starts a sealed one             its parcel is posted, and the Task that waits is
  *                                            parked
  *     the thread does it, a unit at a time   beside the others that it has
- *     the answer is posted back              GameCoreScheduler_BeginFrame, or a nap, takes it, and
+ *     the answer is posted back              the next frame, or a nap, takes it, and
  *                                            the Task goes on
  *
  * THE SIGNAL (Signal, Join; the same header) is for who needs help at once, in the middle of

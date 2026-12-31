@@ -46,8 +46,7 @@ struct GameHost
 static inline struct SchedulerHost
 GameHost_ForScheduler(struct GameHost const* host)
 {
-    return (
-        struct SchedulerHost){ .user = host->user, .now_us = host->now_us, .worker = host->worker };
+    return (struct SchedulerHost){ .user = host->user, .now_us = host->now_us };
 }
 
 #endif

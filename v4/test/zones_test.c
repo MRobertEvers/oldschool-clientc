@@ -366,13 +366,13 @@ turn_switch(struct GameCore* core)
     bool const off = RS_CS2Host_GetOption(
                          host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF) != 0;
 
-    if( !off && !TaskWorkers_Busy(GameCoreScheduler_Workers(core->scheduler)) )
+    if( !off && !TaskWorkers_Busy(Background_Workers(core->background)) )
         return;
     RS_CS2Host_SetOption(
         host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, off ? 0 : 1);
     run_step(core, now_us(NULL), now_us(NULL) + 1);
     if( !off )
-        CHECK(!TaskWorkers_Busy(GameCoreScheduler_Workers(core->scheduler)));
+        CHECK(!TaskWorkers_Busy(Background_Workers(core->background)));
     g_switched_off += !off;
 }
 
@@ -418,6 +418,7 @@ static struct GameHost const k_alone = { .now_us = now_us };
 struct Rig
 {
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Revision const* revision;
     struct CacheMounts mounts;
     struct CacheProvider* provider;
@@ -445,17 +446,18 @@ rig_open(
     r->revision = core->revision;
     g_kinds_are_v3s = true;
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_alone), false);
+    r->background = Background_New(r->scheduler, NULL, false);
     g_kinds_are_v3s = false;
     r->provider = CacheMounts_OpenDat2BuildCache(&r->mounts);
     CacheProvider_SetProfile(r->provider, &r->revision->cache);
     CacheProvider_SetAssetQueue(r->provider, GameCoreScheduler_Queue(r->scheduler));
-    CacheProvider_SetTaskWorkers(r->provider, GameCoreScheduler_Workers(r->scheduler));
+    CacheProvider_SetTaskWorkers(r->provider, Background_Workers(r->background));
     r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_Queue(r->scheduler)));
     Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)r->provider, r->assets);
     AssetCache_RegisterLoaders(r->assets, r->provider);
     r->library = CacheLibrary_NewClient(
         r->provider, g_px, &r->builds_in, GameCoreScheduler_Queue(r->scheduler));
-    TaskWorkers_SetLibrary(GameCoreScheduler_Workers(r->scheduler), r->library);
+    TaskWorkers_SetLibrary(Background_Workers(r->background), r->library);
 }
 
 static void
@@ -463,6 +465,8 @@ rig_close(struct Rig* r)
 {
     Assets_Close(r->assets);
     GameCoreScheduler_Clear(r->scheduler);
+    Background_Free(r->background);
+    r->background = NULL;
     CacheLibrary_Free(r->library);
     CacheMounts_CloseBuildCaches(&r->mounts);
     Assets_Free(r->assets);
@@ -504,7 +508,7 @@ side_open(
         r->scheduler, CreateTask_WorldWhole(r->provider, s->builder, &ask, &s->whole));
     do
     {
-        run_frame_alone(r->scheduler, now_us(NULL) + 1000000);
+        run_frame_alone(r->scheduler, r->background, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(r->scheduler) > 0 );
     CHECK(s->world->load_complete);
 }

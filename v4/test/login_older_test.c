@@ -116,6 +116,7 @@ open_rig(
     Session_SetChecksums(R.core->session, checksums);
     memcpy(R.table.jag_checksum, checksums, sizeof(checksums)); /* v3 is told the same */
     R.core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
+    R.core->background = Background_New(R.core->scheduler, host.worker, true);
     GameCore_OpenLogin(R.core);
     ToriRS_Network_SetSeedFn(Session_Network(R.core->session), make_seed, &R);
     ToriRS_Network_Init(&R.v3, &R.table, KEY_EXPONENT, KEY_MODULUS);
@@ -127,6 +128,8 @@ static void
 close_rig(void)
 {
     GameCoreScheduler_Clear(R.core->scheduler);
+    Background_Free(R.core->background);
+    R.core->background = NULL;
     GameCore_CloseLogin(R.core);
     GameCoreScheduler_Free(R.core->scheduler);
     free_queue();
@@ -160,7 +163,7 @@ frames(int count)
                 R.lost++;
                 R.last_lost = e;
             }
-        run_frame_alone(R.core->scheduler, 0);
+        run_frame_alone(R.core->scheduler, R.core->background, 0);
     }
 }
 

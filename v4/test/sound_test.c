@@ -609,6 +609,7 @@ static void
 v3_load_song(
     struct ToriRS_MusicPlayer* player,
     struct GameCoreScheduler* scheduler,
+    struct Background* background,
     struct CacheProvider* provider)
 {
     int song;
@@ -619,7 +620,7 @@ v3_load_song(
     GameCoreScheduler_Start(scheduler, CreateTask_MusicLoad(provider, player, song, (int)source));
     while( player->has_request && player->request_song == song )
     {
-        run_frame_alone(scheduler, now_us(NULL) + 1000000);
+        run_frame_alone(scheduler, background, now_us(NULL) + 1000000);
     }
 }
 
@@ -1347,6 +1348,7 @@ struct Rig
     struct PlatformIo* io;
     struct GameHost host;
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Revision const* revision; /* the config's */
     struct Configs* configs;
     uint32_t longest_us; /* one turn of all Tasks */
@@ -1396,7 +1398,7 @@ rig_frame(
     while( s && (load = Scene_NextLoad(s)) )
         GameCoreScheduler_Start(r->scheduler, load);
     PlatformIo_PumpCacheDownload(r->io, 1000);
-    run_frame_alone(r->scheduler, now_us(NULL) + us);
+    run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
 }
 
 static void
@@ -1423,9 +1425,10 @@ rig_open(struct Rig* r)
     g_platform_io = r->io;
     r->host = (struct GameHost){ .now_us = now_us };
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&r->host), false);
+    r->background = Background_New(r->scheduler, r->host.worker, false);
     r->revision = r->config.revision;
     r->configs =
-        Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
+        Configs_New(GameCoreScheduler_Queue(r->scheduler), Background_Workers(r->background));
     task->task.vtable = &k_rig_startup;
     task->rig = r;
     PT_INIT(&task->pt);
@@ -1437,6 +1440,8 @@ static void
 rig_close(struct Rig* r)
 {
     GameCoreScheduler_Clear(r->scheduler);
+    Background_Free(r->background);
+    r->background = NULL;
     Configs_Free(r->configs);
     GameCoreScheduler_Free(r->scheduler);
     PlatformIo_Free(r->io);
@@ -1672,6 +1677,8 @@ test_song_dropped(void)
         for( int i = 0; i < turns; i++ )
             rig_frame(&other, s, 0);
         GameCoreScheduler_Clear(other.scheduler);
+        Background_Free(other.background);
+        other.background = NULL;
         scene_close(s);
         rig_close(&other);
         g_platform_io = outer;
@@ -1930,7 +1937,7 @@ play_v3(
         }
         started += queue.count;
         ToriRS_AudioQueue_Reset(&queue);
-        v3_load_song(&audio.music, r->scheduler, Configs_Provider(r->configs));
+        v3_load_song(&audio.music, r->scheduler, r->background, Configs_Provider(r->configs));
         if( cycle < 0 )
             continue;
         ToriRS_Mixer_Render(&mixer, t->samples + t->frames * 2, CYCLE_FRAMES);

@@ -711,7 +711,7 @@ struct Run
 static int
 waiting(struct GameCore const* core)
 {
-    return GameCoreScheduler_HasOutsideWork(core->scheduler);
+    return Background_HasOutsideWork(core->background);
 }
 
 static struct PlatformIo* g_platform_io;

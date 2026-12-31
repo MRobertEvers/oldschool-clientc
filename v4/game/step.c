@@ -44,7 +44,7 @@ run_tasks(
     if( core->tasks_stopped != TASKS_ASK_FOR_IO )
         GameCore_StartLoads(core);
     do
-        core->tasks_stopped = GameCoreScheduler_RunUntil(core->scheduler, core->io, until_us);
+        core->tasks_stopped = Background_RunTasks(core->background, core->io, until_us);
     while( core->tasks_stopped != TASKS_ASK_FOR_IO &&
            now_us(core) < until_us + core->config.frame_locked && GameCore_StartLoads(core) > 0 );
     return core->tasks_stopped == TASKS_ASK_FOR_IO;
@@ -199,7 +199,7 @@ GameCore_StepLongFrame(
     assert(core);
     assert(!core->config.frame_locked);
     from = now_us(core);
-    GameCoreScheduler_TakeResults(core->scheduler);
+    Background_TakeResults(core->background);
     handle_network_commands(core);
     run_main_strand(core);
     run_steps(core, at_us);
@@ -248,6 +248,7 @@ begin_frame(
     FrameTiming_BeginFrame(&core->timing, began_us, next_frame_us, now_us(core));
 
     GameCore_CheckWorkerSetting(core);
+    Background_TakeResults(core->background);
     GameCoreScheduler_BeginFrame(core->scheduler, core->io);
     handle_commands(core);
     GameCore_PluginsFrame(core);
@@ -334,7 +335,7 @@ GameCore_RunUntilDeadline(
     assert(io);
     core->io = io;
     if( core->tasks_stopped != TASKS_ASK_FOR_IO )
-        GameCoreScheduler_TakeResults(core->scheduler);
+        Background_TakeResults(core->background);
     if( run_tasks(core, deadline_us) )
         return true;
     close_frame(core);

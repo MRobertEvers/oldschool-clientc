@@ -655,6 +655,7 @@ static CommandReader g_reads_commands = read_all;
 struct Rig
 {
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Revision* revision;
     struct Configs* configs;
 
@@ -705,7 +706,7 @@ frame(
 
     while( s && (load = Scene_NextLoad(s)) )
         GameCoreScheduler_Start(r->scheduler, load);
-    run_frame_alone(r->scheduler, now_us(NULL) + us);
+    run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
 }
 
 /* Until no Load is wanted and no Task is left. */
@@ -730,7 +731,7 @@ v3_open(struct Rig* r)
     r->v3 = CacheMounts_OpenDat2BuildCache(&r->v3_mounts);
     CacheProvider_SetProfile(r->v3, &r->revision->cache);
     CacheProvider_SetAssetQueue(r->v3, GameCoreScheduler_Queue(r->scheduler));
-    CacheProvider_SetTaskWorkers(r->v3, GameCoreScheduler_Workers(r->scheduler));
+    CacheProvider_SetTaskWorkers(r->v3, Background_Workers(r->background));
     r->v3_scene = ToriDraw_SceneNew(TORIDRAW_SCENE_SMALL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     UITreeSceneBridge_Init(&r->v3_bridge, r->v3_scene, r->v3);
 }
@@ -752,9 +753,10 @@ rig_open(struct Rig* r)
 
     memset(r, 0, sizeof(*r));
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    r->background = Background_New(r->scheduler, NULL, false);
     r->revision = load_revision(MANIFEST);
     r->configs =
-        Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
+        Configs_New(GameCoreScheduler_Queue(r->scheduler), Background_Workers(r->background));
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
@@ -769,6 +771,8 @@ static void
 rig_close(struct Rig* r)
 {
     GameCoreScheduler_Clear(r->scheduler);
+    Background_Free(r->background);
+    r->background = NULL;
     v3_close(r);
     Configs_Free(r->configs);
     Revision_Free(r->revision);
@@ -2400,6 +2404,8 @@ main(void)
             frame(&rig, s, 0);
         CHECK(GameCoreScheduler_Count(rig.scheduler) > 0);
         GameCoreScheduler_Clear(rig.scheduler);
+        Background_Free(rig.background);
+        rig.background = NULL;
         scene_close(s);
     }
     rig_close(&rig);

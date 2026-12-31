@@ -114,6 +114,7 @@ struct GameCore
     struct ToriRS_CmdBus* bus;
 
     struct GameCoreScheduler* scheduler;
+    struct Background* background; /* sealed tasks, and the thread for them */
     struct Strand* main;
     struct Strand* startup;
     struct Strand* saves; /* what is written of the player's: GameCore_HasSaved */

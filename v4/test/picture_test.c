@@ -192,6 +192,7 @@ window_open(bool gl)
 struct Rig
 {
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Revision* revision;
     struct Configs* configs;
     struct VarPManager varps;
@@ -249,7 +250,7 @@ settle(
         {
             while( s && (load = Scene_NextLoad(s)) )
                 GameCoreScheduler_Start(r->scheduler, load);
-            run_frame_alone(r->scheduler, now_us(NULL) + 1000000);
+            run_frame_alone(r->scheduler, r->background, now_us(NULL) + 1000000);
         } while( GameCoreScheduler_Count(r->scheduler) > 0 );
 }
 
@@ -262,10 +263,11 @@ rig_open(struct Rig* r)
     VarPManager_Init(&r->varps);
     g_kinds_are_v3s = true;
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    r->background = Background_New(r->scheduler, NULL, false);
     g_kinds_are_v3s = false;
     r->revision = load_revision(MANIFEST);
     r->configs =
-        Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
+        Configs_New(GameCoreScheduler_Queue(r->scheduler), Background_Workers(r->background));
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
@@ -276,13 +278,13 @@ rig_open(struct Rig* r)
     r->v3 = CacheMounts_OpenDat2BuildCache(&r->mounts);
     CacheProvider_SetProfile(r->v3, &r->revision->cache);
     CacheProvider_SetAssetQueue(r->v3, GameCoreScheduler_Queue(r->scheduler));
-    CacheProvider_SetTaskWorkers(r->v3, GameCoreScheduler_Workers(r->scheduler));
+    CacheProvider_SetTaskWorkers(r->v3, Background_Workers(r->background));
     r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_Queue(r->scheduler)));
     Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)r->v3, r->assets);
     AssetCache_RegisterLoaders(r->assets, r->v3);
     r->library =
         CacheLibrary_NewClient(r->v3, g_px, &r->builds_in, GameCoreScheduler_Queue(r->scheduler));
-    TaskWorkers_SetLibrary(GameCoreScheduler_Workers(r->scheduler), r->library);
+    TaskWorkers_SetLibrary(Background_Workers(r->background), r->library);
 }
 
 static void
@@ -290,6 +292,8 @@ rig_close(struct Rig* r)
 {
     Assets_Close(r->assets);
     GameCoreScheduler_Clear(r->scheduler);
+    Background_Free(r->background);
+    r->background = NULL;
     CacheLibrary_Free(r->library);
     CacheMounts_CloseBuildCaches(&r->mounts);
     Assets_Free(r->assets);

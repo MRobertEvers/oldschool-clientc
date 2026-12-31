@@ -102,6 +102,7 @@ static struct GameHost const k_host = { .now_us = now_us };
 struct Rig
 {
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Strand* strand;
     struct Revision* revision;
     struct Configs* configs;
@@ -150,10 +151,11 @@ rig_open(struct Rig* r)
     memset(r, 0, sizeof(*r));
     VarPManager_Init(&r->varps);
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    r->background = Background_New(r->scheduler, NULL, false);
     r->strand = Strand_New(r->scheduler, "startup", STRAND_NO_GUARANTEE);
     r->revision = load_revision(MANIFEST);
     r->configs =
-        Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
+        Configs_New(GameCoreScheduler_Queue(r->scheduler), Background_Workers(r->background));
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
@@ -165,6 +167,8 @@ static void
 rig_close(struct Rig* r)
 {
     GameCoreScheduler_Clear(r->scheduler);
+    Background_Free(r->background);
+    r->background = NULL;
     Strand_Free(r->strand);
     Configs_Free(r->configs);
     Revision_Free(r->revision);
@@ -178,7 +182,7 @@ frame(
     struct Rig* r,
     uint64_t us)
 {
-    run_frame_alone(r->scheduler, now_us(NULL) + us);
+    run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
 }
 
 /* Until the scheduler has nothing: for v3's loaders, which the test compares with. */
@@ -485,7 +489,7 @@ open_v3(
 
     CacheProvider_SetProfile(v3, &r->revision->cache);
     CacheProvider_SetAssetQueue(v3, GameCoreScheduler_Queue(r->scheduler));
-    CacheProvider_SetTaskWorkers(v3, GameCoreScheduler_Workers(r->scheduler));
+    CacheProvider_SetTaskWorkers(v3, Background_Workers(r->background));
     return v3;
 }
 

@@ -5,8 +5,8 @@
     v4/tools/dependencies.py build/mine [module]     and which of v3's files cost the most
 
 THE GOAL: a module has no dependency that matters. It is linked and tested with what is its own, and is handed the rest
-as plain values. A number that has grown is shown, and
-written into MOST with a reason by whoever made it grow; it is no fault. A call up through the layers is one.
+as plain values. The numbers go down, and none goes up again: one that has grown is a fault, and so is a call up through the
+layers. What grew it is named with [module]. Whoever cannot do without it says why over MOST, and asks first.
 """
 
 import collections
@@ -15,6 +15,8 @@ import subprocess
 import sys
 
 from layers import MAY
+
+V4 = pathlib.Path(__file__).resolve().parents[1]
 
 # v3's files, all that they pull in included, on 2026-12-30.
 # On 2026-12-31: revision and session two more (v3's older logins and their messages are two files each now), configs
@@ -39,7 +41,7 @@ MOST = {
     "plugins": 35,
     "revision": 85,
     "scene": 199,
-    "scheduler": 187,
+    "scheduler": 2,
     "scripts": 9,
     "session": 23,
     "sound": 3,
@@ -92,11 +94,16 @@ def main():
     needs = collections.defaultdict(set)
     module_of = {}
     for folder in sorted(p for p in (build / "v4").iterdir() if p.is_dir() and p.name != "test"):
-        for defined, needed in read_symbols(sorted(folder.rglob("*.o"))).values():
+        # An object whose source is gone, or is in another module now, is of an earlier build.
+        objects = [o for o in sorted(folder.rglob("*.o")) if (V4 / o.relative_to(build / "v4")).with_suffix(".c").exists()]
+        for defined, needed in read_symbols(objects).values():
             needs[folder.name] |= needed
             module_of.update((symbol, folder.name) for symbol in defined)
 
     faults = 0
+    for module in sorted(set(needs) & set(MAY) - set(MOST) - {"platform", "compare"}):
+        print(f"{module:13} FAULT: it is not in MOST")
+        faults += 1
     for module, most in MOST.items():
         if len(sys.argv) == 3 and sys.argv[2] != module:
             continue
@@ -108,10 +115,10 @@ def main():
         if wrong:
             note += "  FAULT: it may not call (tools/layers.py) " + " ".join(sorted(wrong))
         if count > most:
-            note += f"  (grown: {most} until now)"
+            note += f"  FAULT: grown, {most} until now"
         elif count < most:
             note += f"  (was {most}: write {count} into MOST)"
-        faults += bool(wrong)
+        faults += bool(wrong) or count > most
         print(f"{module:13}{count:4} of v3's files  {' '.join(sorted(others))}{note}")
         if len(sys.argv) == 3:
             saved = sorted(((count - len(close_over(direct, v3, home, f)), f) for f in direct), reverse=True)

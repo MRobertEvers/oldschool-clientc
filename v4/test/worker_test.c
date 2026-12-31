@@ -97,6 +97,7 @@ pump(struct IoQueue* io)
 static IoPump g_pumps = pump;
 static struct GameHost g_host = { .now_us = now_us, .cache_dir = CACHE };
 static struct GameCoreScheduler* g_s;
+static struct Background* g_b;
 
 static void
 start_thread(void)
@@ -112,11 +113,14 @@ open_all(bool thread)
     if( thread )
         start_thread();
     g_s = GameCoreScheduler_New(GameHost_ForScheduler(&g_host), false);
+    g_b = Background_New(g_s, g_host.worker, false);
 }
 
 static void
 close_all(void)
 {
+    GameCoreScheduler_Clear(g_s);
+    Background_Free(g_b);
     GameCoreScheduler_Free(g_s);
     free_queue();
     ToriPlatform_WorkerThread_Free(g_host.worker);
@@ -126,7 +130,7 @@ close_all(void)
 static void
 frame(void)
 {
-    run_frame_alone(g_s, now_us(NULL) + 2000);
+    run_frame_alone(g_s, g_b, now_us(NULL) + 2000);
 }
 
 /* ---- blocks ---- */
@@ -182,11 +186,7 @@ block_step(
     TASK_AWAIT_TASK(
         self,
         CreateTask_Sealed(
-            GameCoreScheduler_Workers(g_s),
-            TASK_KIND_ARCHIVE_UNPACK,
-            0,
-            stored(self),
-            &self->answer));
+            Background_Workers(g_b), TASK_KIND_ARCHIVE_UNPACK, 0, stored(self), &self->answer));
     CHECK(self->answer.part);
     CHECK(TASK_PARCEL_READ_ROOT(self->answer.part, struct TaskArchiveBytes)->size == self->size);
     for( int i = 0; i < self->size; i++ )
@@ -266,7 +266,7 @@ test_blocks(
                 continue;
             if( dice(2) )
                 frame();
-            if( g_alive == 0 || !TaskWorkers_Busy(GameCoreScheduler_Workers(g_s)) )
+            if( g_alive == 0 || !TaskWorkers_Busy(Background_Workers(g_b)) )
                 continue;
             for( struct ToriRS_Task* at = GameCoreScheduler_Queue(g_s)->tail; at; at = at->prev )
                 if( at == task )
@@ -279,7 +279,7 @@ test_blocks(
         if( kill_at > 0 && g_right >= kill_at &&
             ToriPlatform_WorkerThread_State(g_host.worker) != PLATFORM_WORKER_DEAD )
         {
-            CHECK(TaskWorkers_Busy(GameCoreScheduler_Workers(g_s)));
+            CHECK(TaskWorkers_Busy(Background_Workers(g_b)));
             ToriPlatform_WorkerThread_Kill(g_host.worker);
         }
         frame();
@@ -295,7 +295,7 @@ test_blocks(
     }
     CHECK(g_right == count - let_go);
     CHECK(count == 0 || g_right > 0);
-    stats = TaskWorkers_Stats(GameCoreScheduler_Workers(g_s));
+    stats = TaskWorkers_Stats(Background_Workers(g_b));
     /* It has 40 at the most in its hands; more are done here, for others wait for them. */
     CHECK(thread ? stats.worker > (kill_at > 0 ? 0 : count / 10) : stats.worker == 0);
     CHECK(kill_at == 0 || stats.run_again > 0);
@@ -457,8 +457,8 @@ shelve_cache(void)
 
     snprintf(cache.dir, sizeof(cache.dir), "%s", CACHE);
     TaskParcel_Write(parcel, at, &cache, sizeof(cache));
-    TaskWorkers_Shelve(GameCoreScheduler_Workers(g_s), SHELF_CACHE, parcel);
-    GameCoreScheduler_ReadOnWorker(g_s);
+    TaskWorkers_Shelve(Background_Workers(g_b), SHELF_CACHE, parcel);
+    Background_TakeSlowReads(g_b);
 }
 
 #define READS 400

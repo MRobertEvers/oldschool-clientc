@@ -105,6 +105,7 @@ static struct GameHost const k_host = { .now_us = now_us };
 static struct
 {
     struct GameCoreScheduler* scheduler;
+    struct Background* background;
     struct Revision* revision;
     struct Configs* configs;
     struct VarPManager varps;
@@ -137,7 +138,7 @@ frame(uint64_t us)
 
     while( R.scene && (load = Scene_NextLoad(R.scene)) )
         GameCoreScheduler_Start(R.scheduler, load);
-    run_frame_alone(R.scheduler, now_us(NULL) + us);
+    run_frame_alone(R.scheduler, R.background, now_us(NULL) + us);
     if( GameCoreScheduler_FirstTurnsUs(R.scheduler) > g_most_us )
         g_most_us = GameCoreScheduler_FirstTurnsUs(R.scheduler);
 }
@@ -2118,9 +2119,9 @@ rig_open(void)
 
     VarPManager_Init(&R.varps);
     R.scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    R.background = Background_New(R.scheduler, NULL, false);
     R.revision = load_revision(MANIFEST);
-    R.configs =
-        Configs_New(GameCoreScheduler_Queue(R.scheduler), GameCoreScheduler_Workers(R.scheduler));
+    R.configs = Configs_New(GameCoreScheduler_Queue(R.scheduler), Background_Workers(R.background));
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     PT_INIT(&task->pt);
@@ -2195,6 +2196,8 @@ main(
             g_poses.blended,
             g_poses.blended_skeletal);
     GameCoreScheduler_Clear(R.scheduler);
+    Background_Free(R.background);
+    R.background = NULL;
     Scene_Free(R.scene);
     UITreeSceneBridge_Free(&R.bridge);
     ToriDraw_SceneFree(R.v3);
