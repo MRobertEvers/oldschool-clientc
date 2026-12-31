@@ -1,5 +1,6 @@
 #include "input/torirs_input.h"
 #include "input/torirs_gesture.h"
+#include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -103,6 +104,18 @@ LibToriRS_Input_Free(struct LibToriRS_Input* input)
     ToriMem_Free(ToriMem_Process(), input);
 }
 
+static void
+take_waiting_keys(struct LibToriRS_Input* input)
+{
+    while( input->key_waiting_count > 0 && input->key_event_count < LIBTORIRS_KEY_EVENT_MAX )
+    {
+        input->key_events[input->key_event_count++] =
+            input->key_waiting[input->key_waiting_first];
+        input->key_waiting_first = (input->key_waiting_first + 1) % LIBTORIRS_KEY_WAITING_MAX;
+        input->key_waiting_count--;
+    }
+}
+
 void
 LibToriRS_Input_Begin(
     struct LibToriRS_Input* input,
@@ -119,6 +132,7 @@ LibToriRS_Input_Begin(
     clear_gesture_oneshots(input);
 
     input->key_event_count = 0;
+    take_waiting_keys(input);
     input->gesture_count = 0;
     input->gesture_dropped = 0;
     memset(input->osrs_key_pressed, 0, sizeof(input->osrs_key_pressed));
@@ -183,13 +197,27 @@ LibToriRS_Input_PushKeyEvent(
     int key_pressed,
     int is_repeat)
 {
+    struct LibToriRS_KeyEvent const event = { .key_typed = key_typed,
+                                              .key_pressed = key_pressed,
+                                              .is_repeat = is_repeat ? 1 : 0 };
+
     assert(input);
-    if( input->key_event_count >= LIBTORIRS_KEY_EVENT_MAX )
+    /* Never past those that wait: a text keeps its order. */
+    if( input->key_waiting_count == 0 && input->key_event_count < LIBTORIRS_KEY_EVENT_MAX )
+    {
+        input->key_events[input->key_event_count++] = event;
         return;
-    input->key_events[input->key_event_count].key_typed = key_typed;
-    input->key_events[input->key_event_count].key_pressed = key_pressed;
-    input->key_events[input->key_event_count].is_repeat = is_repeat ? 1 : 0;
-    input->key_event_count++;
+    }
+    if( input->key_waiting_count == LIBTORIRS_KEY_WAITING_MAX )
+    {
+        if( input->key_events_lost++ == 0 )
+            TORIRS_ERR("input: more than %d key events wait; the rest is lost\n",
+                LIBTORIRS_KEY_WAITING_MAX);
+        return;
+    }
+    input->key_waiting
+        [(input->key_waiting_first + input->key_waiting_count++) % LIBTORIRS_KEY_WAITING_MAX] =
+        event;
 }
 
 void
@@ -214,6 +242,7 @@ LibToriRS_Input_ClearKeys(struct LibToriRS_Input* input)
 {
     assert(input);
     input->key_event_count = 0;
+    input->key_waiting_count = 0;
     memset(input->key_held, 0, sizeof(input->key_held));
     memset(input->curr.key_down, 0, sizeof(input->curr.key_down));
     memset(input->curr.key_up, 0, sizeof(input->curr.key_up));

@@ -89,6 +89,42 @@ test_osrs_keymap(void)
     TEST_ASSERT(LibToriRS_OsrsKeyFromVk(999) == -1, "out-of-range vk -> -1");
 }
 
+/* A text that is pasted in one frame, longer than a frame's list: all of it comes, in
+ * order, and what is typed in a later frame comes after it. */
+static void
+test_long_text_is_whole(struct LibToriRS_Input* input)
+{
+    char const* const text = "a.long.address.of.somebody@a-long-name-of-a-mail-server.example.org";
+    char got[128] = { 0 };
+    int count = 0;
+    bool enter_last = false;
+
+    for( int frame = 0; frame < 8; frame++ )
+    {
+        LibToriRS_Input_Begin(input, 100 + frame * 20);
+        for( int i = 0; frame == 0 && text[i]; i++ )
+        {
+            LibToriRS_Input_PushKeyEvent(input, 48, 0, 0);
+            LibToriRS_Input_PushKeyEvent(input, -1, text[i], 0);
+        }
+        if( frame == 1 )
+            LibToriRS_Input_PushKeyEvent(input, 84, 0, 0);
+        if( frame == 2 )
+            LibToriRS_Input_Continue(input, 150); /* a frame that waits keeps its keys */
+        for( int e = 0; e < input->key_event_count; e++ )
+        {
+            enter_last = input->key_events[e].key_typed == 84;
+            if( input->key_events[e].key_typed == -1 )
+                got[count++] = (char)input->key_events[e].key_pressed;
+        }
+        TEST_ASSERT(
+            input->key_event_count <= LIBTORIRS_KEY_EVENT_MAX, "a frame has no more than its list");
+    }
+    TEST_ASSERT(strcmp(got, text) == 0, "the whole text comes, in order");
+    TEST_ASSERT(enter_last, "Enter comes after the text it was typed behind");
+    TEST_ASSERT(input->key_events_lost == 0, "none is lost");
+}
+
 /* The per-frame queue is cleared by Begin() but held state must survive it. */
 static void
 test_input_queue_lifecycle(void)
@@ -117,13 +153,14 @@ test_input_queue_lifecycle(void)
         input->osrs_key_held[84] == 0 && input->key_event_count == 0,
         "ClearKeys drops held state and the queue (focus loss)");
 
-    /* Overflow drops the tail without corrupting earlier entries. */
-    LibToriRS_Input_Begin(input, 40);
+    test_long_text_is_whole(input);
+
+    LibToriRS_Input_Begin(input, 60);
     for( int i = 0; i < LIBTORIRS_KEY_EVENT_MAX + 8; i++ )
-        LibToriRS_Input_PushKeyEvent(input, -1, 'a' + (i % 26), 0);
-    TEST_ASSERT(
-        input->key_event_count == LIBTORIRS_KEY_EVENT_MAX, "queue clamps at its cap");
-    TEST_ASSERT(input->key_events[0].key_pressed == 'a', "earliest event survives overflow");
+        LibToriRS_Input_PushKeyEvent(input, -1, 'a', 0);
+    LibToriRS_Input_ClearKeys(input);
+    LibToriRS_Input_Begin(input, 80);
+    TEST_ASSERT(input->key_event_count == 0, "ClearKeys drops the waiting keys too");
 }
 
 void

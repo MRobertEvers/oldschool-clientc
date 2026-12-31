@@ -120,7 +120,11 @@ enum LibToriRS_MouseEventType
     TORIRSEV_MOUSE_COUNT
 };
 
+/* One frame's, and those that wait for the frames after it. A character is two events
+ * (its key and its text), so the first is 16 characters: a pasted or filled-in text is
+ * longer. */
 #define LIBTORIRS_KEY_EVENT_MAX 32
+#define LIBTORIRS_KEY_WAITING_MAX 1024
 
 /**
  * The three gesture frames (TORIRS_CMD_GESTURE_PAN / _PINCH / _TWIST), as the
@@ -299,9 +303,15 @@ struct LibToriRS_Input
      * in LibToriRS_Input_State because Begin() does `prev = curr`, and an
      * ordered queue has no meaningful prev/curr edge semantics -- it is simply
      * cleared each frame, matching the reference's onFrameEnd. Unconsumed keys
-     * are dropped; overflow past the cap is dropped silently. */
+     * are dropped. */
     struct LibToriRS_KeyEvent key_events[LIBTORIRS_KEY_EVENT_MAX];
     int key_event_count;
+    /* What came when the frame's list was full, a ring in arrival order: Begin gives
+     * the next frame its first ones, before what comes in that frame. */
+    struct LibToriRS_KeyEvent key_waiting[LIBTORIRS_KEY_WAITING_MAX];
+    int key_waiting_first;
+    int key_waiting_count;
+    long key_events_lost; /* this one was full too, since Init */
 
     /* Gesture frames for this frame, in arrival order -- the same lifetime as
      * key_events above, for the same reason: cleared by Begin, kept by
@@ -411,8 +421,9 @@ LibToriRS_Input_PushKeyUp(
  *
  * Callers must honour the mutual-exclusion rule described on
  * struct LibToriRS_KeyEvent: either key_typed >= 0 with key_pressed == 0, or
- * key_typed == -1 with key_pressed >= 32. Drops silently once the queue is
- * full, mirroring how the rest of this module handles per-frame overflow.
+ * key_typed == -1 with key_pressed >= 32. What the frame has no room for waits
+ * for the next one, in order; only past LIBTORIRS_KEY_WAITING_MAX is one lost, and
+ * then a line says so.
  */
 void
 LibToriRS_Input_PushKeyEvent(
