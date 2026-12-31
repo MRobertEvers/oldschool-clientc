@@ -248,7 +248,7 @@ applied(
         .chat_filter_mode = core->chat_filters,
         .session_info = &Session_Records(core->session)->info,
         .player_ops = &core->player_ops,
-        .rev_number = core->revision->protocol->number,
+        .rev_number = core->protocol->number,
         .staff_mod_level = Session_Player(core->session).staff_mod_level,
         .if_texts = &not_written.if_texts,
         .if_hides = &not_written.if_hides,

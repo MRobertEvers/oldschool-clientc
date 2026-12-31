@@ -28,12 +28,14 @@ RevisionRules_World(struct ToriRS_FeatureTable const* features)
 }
 
 struct SessionServer
-RevisionRules_Server(struct Revision const* r)
+RevisionRules_Server(
+    struct Revision const* r,
+    struct GameProtoRevTable const* protocol)
 {
     struct BootManifest const* const said = &r->manifest;
 
     return (struct SessionServer){
-        .rev = r->protocol,
+        .rev = protocol,
         .pack = r->pack,
         .host = said->host,
         .port = said->port,

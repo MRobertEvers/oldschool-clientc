@@ -27,8 +27,6 @@
 
 #include <rscache.h>
 
-struct GameProtoRevTable;
-
 struct RevisionSource
 {
     char const* manifest_path;
@@ -40,10 +38,10 @@ struct RevisionSource
 struct Revision
 {
     struct BootManifest manifest;
-    /* The tables: how this cache's records and this server's packets are laid out. */
-    struct RSCache cache;
-    /* NULL: the manifest names no server. With the client's version that the manifest says. */
-    struct GameProtoRevTable const* protocol;
+    struct RSCache cache; /* the table: how this cache's records are laid out */
+    /* The name of how this server's packets are: "osrs243", "lc289". "": the manifest names no
+     * server. The table itself is GameCore's to find (game/protocol_table.h). */
+    char protocol[64];
     /* What the cache was built with, as the login says it to the server: the pack revconfig's name.
      * "": nothing, it is Jagex's. */
     char pack[RSCACHE_PACKSTAMP_NAME_MAX];

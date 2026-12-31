@@ -5,6 +5,7 @@
 #include "cmd/cmdbus.h"
 #include "game/core.h"
 #include "game/game_core.h"
+#include "game/protocol_table.h"
 #include "game/revision_rules.h"
 #include "input/torirs_input.h"
 #include "mem/torirs_mem.h"
@@ -294,7 +295,8 @@ main(void)
     core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core));
     revision = load_revision(MANIFEST);
     core->revision = revision;
-    server = RevisionRules_Server(revision);
+    core->protocol = GameCore_FindProtocolTable(revision);
+    server = RevisionRules_Server(revision, core->protocol);
     core->session = Session_New(&server);
     who_it_is(core, revision);
     keyboard(core);

@@ -74,6 +74,7 @@ struct Assets;
 struct Configs;
 struct DrawnMap;
 struct FilledHands;
+struct GameProtoRevTable;
 struct GameWorld;
 struct GameCoreScheduler;
 struct GameHost;
@@ -116,7 +117,8 @@ struct GameCore
     struct Strand* saves; /* what is written of the player's: GameCore_HasSaved */
 
     /* ---- the modules ---- */
-    struct Revision const* revision; /* the platform's */
+    struct Revision const* revision;          /* the platform's */
+    struct GameProtoRevTable const* protocol; /* how its server's packets are (protocol_table.h) */
     /* The two parts of it that a plugin may change while the game runs (plugin_exec_settings.c):
      * who wants to know them asks here. */
     struct

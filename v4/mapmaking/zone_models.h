@@ -1,5 +1,5 @@
-#ifndef V4_WORKER_ZONE_MODELS_H
-#define V4_WORKER_ZONE_MODELS_H
+#ifndef V4_MAPMAKING_ZONE_MODELS_H
+#define V4_MAPMAKING_ZONE_MODELS_H
 
 /*
  * The models of a zone that KIND_WORLD has made (world_kind.h), read from v3's bytes of it.

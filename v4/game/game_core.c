@@ -7,11 +7,13 @@
 #include "game/core.h"
 #include "game/game_host.h"
 #include "game/plugin_changes.h"
+#include "game/protocol_table.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
+#include "net/proto/proto_adapt.h"
 #include "painter/world_painter.h"
 #include "painters/painters.h"
 #include "pickers/pickers.h"
@@ -81,7 +83,8 @@ GameCore_New(
 
     core->configs =
         Configs_New(GameCoreScheduler_Queue(core->scheduler), Background_Workers(core->background));
-    server = RevisionRules_Server(core->revision);
+    core->protocol = GameCore_FindProtocolTable(core->revision);
+    server = RevisionRules_Server(core->revision, core->protocol);
     core->session = Session_New(&server);
     GameCore_OpenLogin(core);
     VarPManager_Init(&core->varps);
@@ -206,6 +209,7 @@ GameCore_Free(struct GameCore* core)
     VarPManager_Free(&core->varps);
     VarCManager_Free(&core->varcs);
     Session_Free(core->session);
+    ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
     Device_Free(&core->device);
     Configs_Free(core->configs);
 

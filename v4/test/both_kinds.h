@@ -11,7 +11,7 @@
 #define k_kinds k_v4_kinds
 #define TaskKinds V4Kinds
 #define TaskKinds_Prepare V4Kinds_Prepare
-#include "worker/kinds.c"
+#include "platform/worker_kinds.c"
 #undef k_kinds
 #undef TaskKinds
 #undef TaskKinds_Prepare

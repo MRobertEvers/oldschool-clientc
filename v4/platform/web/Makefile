@@ -63,7 +63,8 @@ LINK := -lm -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_SUPPORT
 # The background thread is a module of its own (worker/worker_module.c). The two carry one stamp, made
 # of both: a page never works with the other half of another build.
 WORKER_OBJS := $(OBJ)/v4/platform/web/worker/worker_module.o $(OBJ)/worker_main.o $(OBJ)/worker_none.o \
-  $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(wildcard $(ROOT)/v4/worker/*.c)) $(OBJ)/v4/platform/vertices.o
+  $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(wildcard $(ROOT)/v4/worker/*.c $(ROOT)/v4/mapmaking/*.c)) \
+  $(addprefix $(OBJ)/v4/platform/,worker_kinds.o read_kind.o vertices.o)
 WORKER_LINK := -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker -sMALLOC=dlmalloc \
   -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 -sMEMORY_GROWTH_LINEAR_STEP=4194304 \
   -sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \

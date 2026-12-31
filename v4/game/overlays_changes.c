@@ -285,7 +285,7 @@ look_at_speech(
         RS_Chat_EffectColourArgb(chat->colour, chat->timer, GameWorld_BigMap(core->world)->cycle);
     if( !Interface_HasFrame(core->interface) )
         return;
-    effects = RevisionRules_OldChat(core->revision->protocol->number);
+    effects = RevisionRules_OldChat(core->protocol->number);
     a->said_left = chat->timer;
     if( chat->effect > 0 && chat->effect <= effects->count )
         a->said_effect = effects->shown[chat->effect - 1];

@@ -542,15 +542,13 @@ test_left_another_world(struct Server* server)
     static uint8_t const before[17] = { 0 };
     static uint8_t const hop[2] = { 21, 2 };
     struct GameCore* const core = server->core;
-    struct Revision const* const own = core->revision;
     struct Session* const own_session = core->session;
-    struct Revision of_2004 = *own;
+    struct GameProtoRevTable const* const own_protocol = core->protocol;
     struct SessionServer its_server;
     char line[64];
 
-    of_2004.protocol = GameProtoRev_ByName("rs289");
-    its_server = RevisionRules_Server(&of_2004);
-    core->revision = &of_2004;
+    core->protocol = GameProtoRev_ByName("rs289");
+    its_server = RevisionRules_Server(core->revision, core->protocol);
     core->session = Session_New(&its_server);
     ToriRS_Network_SetSeedFn(GameCore_Network(core), seed_fn, server);
     GameCore_LogIn(core, NAME, PASSWORD);
@@ -581,7 +579,7 @@ test_left_another_world(struct Server* server)
     listen_to(server);
     Session_Free(core->session);
     core->session = own_session;
-    core->revision = own;
+    core->protocol = own_protocol;
     OK("just left another world (2004): the title counts the seconds, and it is dialled again");
 }
 

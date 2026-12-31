@@ -63,7 +63,7 @@ struct Rig
     int logins;
     int lost;
     enum SessionEvent last_lost;
-    struct Revision* loaded; /* but for its protocol, which is `table` */
+    struct Revision* loaded; /* all but the protocol, which is `table` */
 };
 
 static struct Rig R;
@@ -109,8 +109,8 @@ open_rig(
     server.rev = &R.table;
     R.core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*R.core));
     R.loaded = load_revision("manifests/manifest_rs289lc.ini");
-    R.loaded->protocol = &R.table;
     R.core->revision = R.loaded;
+    R.core->protocol = &R.table;
     R.core->session = Session_New(&server);
     /* They come after the session is there: a server of 2004 says them. */
     Session_SetChecksums(R.core->session, checksums);

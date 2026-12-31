@@ -1,11 +1,12 @@
-/* What the manifests of this repository make of a Revision: `make -C v4 test-revision`. */
+/* What the manifests of this repository make of a Revision: `make -C v4 test-revision_alone`. It is
+ * linked with revision/ alone and what that needs of v3. The protocol is a name here: its table is
+ * GameCore's (protocol_table_test.c). */
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
-#include "net/rev/gameproto_revisions.h"
 #include "revision/revision.h"
-#include "test/run_frame.h"
 #include <sys/wait.h>
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,7 +37,7 @@ static struct Revision*
 load(char const* name)
 {
     uint64_t const began = now_us();
-    struct Revision* const r = load_revision(name);
+    struct Revision* const r = Revision_Load((struct RevisionSource){ .manifest_path = name });
 
     printf("revision: %s in %.1f ms\n", name, (double)(now_us() - began) / 1000);
     return r;
@@ -60,8 +61,7 @@ test_243(void)
     CHECK(r->cache.epoch == RSCACHE_EPOCH_DAT2);
     CHECK(r->cache.revision == 243);
     CHECK(r->cache.rev);
-    CHECK(r->protocol);
-    CHECK(strcmp(r->protocol->name, "osrs243") == 0);
+    CHECK(strcmp(r->protocol, "osrs243") == 0);
     CHECK(strcmp(r->features.name, "osrs") == 0);
     CHECK(r->features.painter_draw_distance >= TORIRS_PAINTER_DRAW_DISTANCE_MIN);
     CHECK(r->profile.camera.zoom_closest < r->profile.camera.zoom_furthest);
@@ -91,7 +91,7 @@ test_recorded(void)
                                    .recorded_revision = 241 };
     struct Revision* r = Revision_Load(from);
 
-    CHECK(strcmp(r->protocol->name, "osrsm241") == 0);
+    CHECK(strcmp(r->protocol, "osrsm241") == 0);
     CHECK(r->cache.revision == 241);
     CHECK(r->manifest.cache_revision == 241);
     CHECK(ends_with(r->manifest.cache_dir, "/cache.osrs241"));
@@ -119,6 +119,39 @@ test_289(void)
     CHECK(RevConfigRefs_FontCacheId(&r->refs, "b12", 1) == 2);
     CHECK(r->preload.count > 5);
     Revision_Free(r);
+}
+
+/* Each of the clients that this one can be. */
+static void
+test_every_manifest(void)
+{
+    static struct
+    {
+        char const* manifest;
+        char const* protocol;
+        int revision;
+        bool is_old; /* a cache of 2004, and the frame round the game that it has not */
+    } const k_manifests[] = {
+        { "manifests/manifest_osrs242_replay.ini", "osrs242", 242, false },
+        { "manifests/manifest_osrs243_replay.ini", "osrs243", 243, false },
+        { "manifests/manifest_osrs1.ini",          "osrs1",   1,   false },
+        { "manifests/manifest_rs225lc.ini",        "rs225",   225, true  },
+        { "manifests/manifest_rs245_2lc.ini",      "lc245_2", 245, true  },
+        { "manifests/manifest_rs254lc.ini",        "lc254",   254, true  },
+        { "manifests/manifest_rs289lc.ini",        "lc289",   289, true  },
+    };
+
+    for( int i = 0; i < (int)(sizeof(k_manifests) / sizeof(k_manifests[0])); i++ )
+    {
+        struct Revision* const r = load(k_manifests[i].manifest);
+
+        CHECK(strcmp(r->protocol, k_manifests[i].protocol) == 0);
+        CHECK(r->cache.revision == k_manifests[i].revision);
+        CHECK((r->cache.epoch == RSCACHE_EPOCH_DAT1) == k_manifests[i].is_old);
+        CHECK((r->frame.op_count > 0) == k_manifests[i].is_old);
+        CHECK(r->title.op_count > 0);
+        Revision_Free(r);
+    }
 }
 
 /* The 64 MB client: the same revision, whose manifest says low memory. */
@@ -258,13 +291,13 @@ test_packs(void)
     make_world(dir, "none", "wide=");
     r = load(manifest);
     CHECK(strcmp(r->pack, "pack_revconfig_osrs243") == 0);
-    CHECK(strcmp(r->protocol->name, "osrs243") == 0);
+    CHECK(strcmp(r->protocol, "osrs243") == 0);
     Revision_Free(r);
 
     make_world(dir, "all", "wide=loc npc obj seq varp varbit");
     r = load(manifest);
-    CHECK(strcmp(r->protocol->name, "osrs243_loc_npc_obj_seq_varp_varbit") == 0);
-    CHECK(strcmp(r->cache.rev->name, r->protocol->name) == 0);
+    CHECK(strcmp(r->protocol, "osrs243_loc_npc_obj_seq_varp_varbit") == 0);
+    CHECK(strcmp(r->cache.rev->name, r->protocol) == 0);
     CHECK(r->cache.revision == 243);
     Revision_Free(r);
 
@@ -276,8 +309,7 @@ test_packs(void)
     write_text(
         dir,
         "manifest.ini",
-        "[cache:boot]\nepoch=dat2\ngame=oldschool\nrevision=243\nquirks=none\ndir=.\n"
-        "[net:boot]\nrev=osrs9999\n");
+        "[cache:boot]\nepoch=dat2\ngame=oldschool\nrevision=9999\nquirks=none\ndir=.\n");
     CHECK(is_refused(manifest));
     CHECK(is_refused("manifests/there_is_none.ini"));
 
@@ -300,6 +332,7 @@ main(void)
     test_243();
     test_recorded();
     test_289();
+    test_every_manifest();
     test_289_low_memory();
     test_packs();
     if( ToriMem_LiveTotal() != before )
@@ -308,6 +341,6 @@ main(void)
         printf("FAIL %ld bytes are left\n", (long)(ToriMem_LiveTotal() - before));
         return 1;
     }
-    printf("revision: PASS\n");
+    printf("revision_alone: PASS\n");
     return 0;
 }

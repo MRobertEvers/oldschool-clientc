@@ -48,7 +48,7 @@
 static struct GameProtoRevTable const*
 protocol(struct GameCore* core)
 {
-    return core->revision->protocol;
+    return core->protocol;
 }
 
 void
@@ -1536,7 +1536,7 @@ GameCore_DigestWorld(
     FILE* dump)
 {
     struct GameWorld const* const w = core->world;
-    struct GameProtoRevTable const* const rev = core->revision->protocol;
+    struct GameProtoRevTable const* const rev = core->protocol;
     struct WorldAsk const* const map = GameWorld_MapInUse(w, WORLDVIEW_ROOT);
     struct WorldAsk const* const newest = GameCore_NewestMap(core);
     /* v3's word for both. */

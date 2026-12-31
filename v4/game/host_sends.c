@@ -138,7 +138,7 @@ send_script_trigger(
     char const* strings[RS_CS2_SCRIPT_TRIGGER_ARGS_MAX];
 
     RS_CS2_OutTriggerStrings(record, strings);
-    if( core->revision->protocol->packetout_code(PKTOUT_NAME_IF_SCRIPT_TRIGGER) >= 0 )
+    if( core->protocol->packetout_code(PKTOUT_NAME_IF_SCRIPT_TRIGGER) >= 0 )
         SESSION_SEND(
             core->session,
             net_out_if_script_trigger(

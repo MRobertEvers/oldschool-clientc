@@ -886,19 +886,17 @@ no_tick_end(int name)
 static void
 test_ticks_without_end(struct GameCore* core)
 {
-    struct Revision const* const now = core->revision;
-    struct Revision of_2004 = *now;
-    struct GameProtoRevTable older = *now->protocol;
+    struct GameProtoRevTable const* const now = core->protocol;
+    struct GameProtoRevTable older = *now;
     struct RevPacket packet = { .packet_type = PKT_NAME_PLAYER_INFO };
     int const ticks = GameCore_ServerTickCount(core);
 
     CHECK(GameCore_HandleWorldPacket(core, &packet));
     CHECK(GameCore_ServerTickCount(core) == ticks);
     older.packetin_wire = no_tick_end;
-    of_2004.protocol = &older;
-    core->revision = &of_2004;
+    core->protocol = &older;
     CHECK(GameCore_HandleWorldPacket(core, &packet));
-    core->revision = now;
+    core->protocol = now;
     CHECK(GameCore_ServerTickCount(core) == ticks + 1);
     OK("a tick of a server that does not say its end");
 }

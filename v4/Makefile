@@ -45,6 +45,8 @@ o = $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(1))
 
 LIBV3 := $(OBJ)/libv3.a
 LIBGAME := $(OBJ)/libgame4.a
+# For tests: the platform without its main(), as an archive, so that a test may have one of its files itself.
+LIBPLATFORM := $(OBJ)/libplatform4.a
 TESTS := $(patsubst $(ROOT)/v4/test/%_test.c,test-%,$(wildcard $(ROOT)/v4/test/*_test.c))
 
 .PHONY: FORCE all check commands dependencies uncalled test clean v3 $(TESTS)
@@ -61,23 +63,26 @@ $(OBJ)/v4/%.o: $(ROOT)/v4/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 $(LIBGAME): $(call o,$(GAME_SRCS)) $(OBJ)/.mods
 	@rm -f $@ && ar rcs $@ $(filter %.o,$^)
+$(LIBPLATFORM): $(filter-out $(call o,$(MAIN_SRC)),$(call o,$(PLATFORM_SRCS))) $(OBJ)/.mods
+	@rm -f $@ && ar rcs $@ $(filter %.o,$^)
 # Relinked when MODS changes.
 $(OBJ)/.mods: FORCE
 	@mkdir -p $(OBJ); echo '$(MODS)' | cmp -s - $@ || echo '$(MODS)' > $@
 FORCE:
 $(OBJ)/torirs4: $(call o,$(PLATFORM_SRCS)) $(LIBGAME) $(LIBV3)
 	$(CC) $(OPT) -o $@ $^ $(LIBS)
-# x_alone_test.c links the module x and what of v3 it needs, and nothing else; but for the modules in WITH_x.
-WITH_scheduler := timing
+# x_alone_test.c links the module x and what of v3 it needs, and nothing else; but for the files in WITH_x.
+WITH_scheduler := timing/*.c
+WITH_worldbuilder := mapmaking/zone_models.c
 .SECONDEXPANSION:
-$(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(addsuffix /*.c,$$(addprefix $$(ROOT)/v4/,$$* $$(WITH_$$*))))) $(LIBV3)
+$(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(addprefix $$(ROOT)/v4/,$$*/*.c $$(WITH_$$*)))) $(LIBV3)
 	@mkdir -p $(dir $@)
 	$(CC) $(OPT) -o $@ $^ $(ALONE_LIBS) -lm
 # What is under it this one asks the interface, the painter, the world and the assets, and with them comes all.
 $(OBJ)/test/pointer_alone: $(LIBGAME)
 $(OBJ)/test/pointer_alone: ALONE_LIBS := $(LIBV3) $(LIBS)
 # A test links the game and v3, and the platform without its main().
-$(OBJ)/test/%: $(OBJ)/v4/test/%_test.o $(filter-out $(call o,$(MAIN_SRC)),$(call o,$(PLATFORM_SRCS))) $(LIBGAME) $(LIBV3)
+$(OBJ)/test/%: $(OBJ)/v4/test/%_test.o $(LIBPLATFORM) $(LIBGAME) $(LIBV3)
 	@mkdir -p $(dir $@)
 	$(CC) $(OPT) -o $@ $^ $(LIBS)
 $(TESTS): test-%: $(OBJ)/test/%

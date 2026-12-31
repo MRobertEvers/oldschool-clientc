@@ -813,7 +813,7 @@ GameCore_HandleWorldPacket(
         return true;
     case PKT_NAME_PLAYER_INFO:
         GameCore_ApplyPlayers(core, packet->_player_info.data, packet->_player_info.length);
-        if( core->revision->protocol->packetin_wire(PKT_NAME_SERVER_TICK_END) < 0 )
+        if( core->protocol->packetin_wire(PKT_NAME_SERVER_TICK_END) < 0 )
             GameCore_EndServerTick(core);
         return true;
     case PKT_NAME_NPC_INFO:

@@ -5,8 +5,6 @@
 #include "game/rs_title.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "net/proto/proto_adapt.h"
-#include "net/rev/gameproto_revisions.h"
 #include "revconfig/revconfig_load.h"
 
 #include <assert.h>
@@ -22,19 +20,6 @@ refuse(
 {
     TORIRS_ERR("revision: %s: %s\n", why, what);
     exit(1);
-}
-
-/* NULL: no table describes it. */
-static struct GameProtoRevTable const*
-find_protocol(
-    struct Revision const* r,
-    char const* name)
-{
-    struct GameProtoRevTable const* const table = GameProtoRev_ByName(name);
-
-    if( table && r->manifest.client_version > 0 )
-        GameProtoRev_SetClientVersion(table, r->manifest.client_version);
-    return table;
 }
 
 /* What was recorded names the types of its own revision's cache, which the manifest says where to
@@ -93,12 +78,7 @@ read_manifest(
         bm->cache_game, bm->cache_epoch, bm->cache_revision, bm->cache_quirks);
     if( !r->cache.rev )
         refuse("[cache:boot] names a revision that no table describes", from->manifest_path);
-    if( bm->rev_name[0] )
-    {
-        r->protocol = find_protocol(r, bm->rev_name);
-        if( !r->protocol )
-            refuse("[net:boot] rev names a protocol that no table describes", bm->rev_name);
-    }
+    snprintf(r->protocol, sizeof(r->protocol), "%s", bm->rev_name);
     return is_own;
 }
 
@@ -210,11 +190,11 @@ settle_packs(struct Revision* r)
     if( !wide )
         refuse("[features] wide_ids: this revision has no such form", said);
     r->cache = RSCache_ProfileFromRev(wide);
-    if( r->protocol && strcmp(r->manifest.rev_name, base->name) != 0 )
-        refuse("[features] wide_ids: this protocol has no such form", r->manifest.rev_name);
-    if( r->protocol )
-        r->protocol = find_protocol(r, wide->name);
-    assert(r->protocol || !r->manifest.rev_name[0]);
+    if( !r->protocol[0] )
+        return;
+    if( strcmp(r->protocol, base->name) != 0 )
+        refuse("[features] wide_ids: this protocol has no such form", r->protocol);
+    snprintf(r->protocol, sizeof(r->protocol), "%s", wide->name);
 }
 
 /* The era's table, then what RevConfig says of the revision, then what the manifest says of the one
@@ -360,6 +340,5 @@ Revision_Free(struct Revision* r)
     RS_Preload_Free(&r->preload);
     RS_LoginReplies_Free(&r->words);
     RevConfigRefs_Free(&r->refs);
-    ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
     ToriMem_Free(ToriMem_Process(), r);
 }

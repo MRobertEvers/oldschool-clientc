@@ -4,6 +4,7 @@
  */
 #include "game/game_config.h"
 #include "game/game_host.h"
+#include "game/protocol_table.h"
 #include "game/revision_rules.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -58,7 +59,8 @@ rig_new(char const* manifest)
     r->core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r->core));
     r->revision = load_revision(manifest);
     r->core->revision = r->revision;
-    server = RevisionRules_Server(r->revision);
+    r->core->protocol = GameCore_FindProtocolTable(r->revision);
+    server = RevisionRules_Server(r->revision, r->core->protocol);
     r->session = Session_New(&server);
     r->core->session = r->session;
     r->core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);

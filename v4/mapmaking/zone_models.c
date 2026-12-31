@@ -1,4 +1,4 @@
-#include "worker/zone_models.h"
+#include "mapmaking/zone_models.h"
 
 #include "toridraw_model.h"
 #include "toridraw_scene.h"

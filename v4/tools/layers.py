@@ -17,6 +17,7 @@ LAYERS = (
         "scheduler",
         "configs",
         "session",
+        "mapmaking",
     ),
     (
         "world",
@@ -49,4 +50,4 @@ LAYERS = (
 MAY = {}
 for i, layer in enumerate(LAYERS):
     MAY.update((module, tuple(sum(LAYERS[:i], ()))) for module in layer)
-MAY["platform"] = ("game", "scene", "plugins", "pluginpage", "worker", "revision")
+MAY["platform"] = ("game", "scene", "plugins", "pluginpage", "worker", "revision", "mapmaking")

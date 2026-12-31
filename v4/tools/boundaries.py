@@ -28,6 +28,8 @@ OWN = {
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",
     # Zones, ids and numbers.
     "maploading": r"",
+    # v3's builder of a world, which nobody else needs.
+    "mapmaking": r"engine/world_builder/ task/ world/ game/rs_loc_tasks",
     "minimap": r"ui/minimap_view render/minimap_bake game/rs_minimap_state world/map/minimap",
     "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
     # It reads the World while it paints: the one exception of rule 1.
@@ -47,13 +49,13 @@ OWN = {
     "scheduler": r"task/ platform/platform_worker_thread io/io_door io/io_item",
     "scripts": r"cs2vm2/ game/cs2_call",
     # v3's network, which takes its bytes as records of the bus (ToriRS_Network_HandleCmd), and the login's messages. Of
-    # the revisions only what a table is: the tables are Revision's, and one of them is handed over.
+    # the revisions only what a table is: GameCore finds it (game/protocol_table.h) and hands it over.
     "session": r"net/net\.h net/net_out\.h net/net_link_watch\.h net/session_end\.h net/isaac\.h net/login/login_osrs_messages\.h net/login/login_os1_messages\.h net/login/login_lc_messages\.h net/login/login_vtable\.h net/rev/gameproto_revisions\.h net/rev/revpacket\.h cmd/cmdbus\.h game/rs_session_info\.h game/rs_server_tick\.h",
     "sound": r"audio/ game/rs_soundscape game/rs_old_music",
     "timing": r"perf/frame_clock",
     # Its form, and a tree of components of its own, which it is handed built.
     "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",
-    "worker": r"task/ io/ library/ engine/world_builder/ game/rs_loc_tasks platform/platform_worker_io",
+    "worker": r"task/",
     "world": r"world/ engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
     # What it builds is a World.
     "worldbuilder": r"engine/world_builder/ task/task_parcel world/ game/rs_loc_tasks",

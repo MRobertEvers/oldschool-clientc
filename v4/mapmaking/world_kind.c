@@ -5,13 +5,13 @@
  * zones. What is answered is v4's, for v4 needs less of it and one thing that is otherwise: a loc
  * without a face stands there.
  */
-#include "worker/world_kind.h"
+#include "mapmaking/world_kind.h"
 
 #include "game/rs_loc_tasks.h"
+#include "mapmaking/zone_models.h"
 #include "task/kinds/task_world.c"
 #include "worker/kinds.h"
 #include "worker/vertex_maker.h"
-#include "worker/zone_models.h"
 
 /* On the game's thread the models of so many are made and lit in one piece. */
 #define LOCS_A_PIECE 8

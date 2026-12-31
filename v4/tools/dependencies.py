@@ -32,6 +32,7 @@ MOST = {
     "helm": 23,
     "interface": 18,
     "maploading": 1,
+    "mapmaking": 65,
     "minimap": 9,
     "overlays": 6,
     "painter": 20,
@@ -40,7 +41,7 @@ MOST = {
     "pluginpage": 38,
     "plugins": 35,
     "pointer": 36,
-    "revision": 85,
+    "revision": 32,
     "scene": 198,
     "scheduler": 2,
     "scripts": 9,
@@ -48,9 +49,9 @@ MOST = {
     "sound": 3,
     "timing": 1,
     "title": 15,
-    "worker": 89,
+    "worker": 0,
     "world": 27,
-    "worldbuilder": 61,
+    "worldbuilder": 17,
     "worldmap": 2,
 }
 

@@ -36,7 +36,7 @@ picture is made, with what has come by then.
         pointer
         interface chat frame painter worldbuilder sound minimap overlays worldmap helm maploading title pickers plugins pluginpage
         world scene scripts conditions
-        scheduler configs session
+        scheduler configs session mapmaking
         timing device canvas phone worker revision compare
 
    A module may call those in a lower layer, never one beside or above it. It is one struct and plain

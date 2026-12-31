@@ -1,7 +1,7 @@
 #include "engine/world_builder/world_wire_parts.h"
+#include "mapmaking/zone_models.h"
 #include "mem/torirs_mem.h"
 #include "toridraw_model.h"
-#include "worker/zone_models.h"
 #include "world/world.h"
 #include "worldbuilder/build_internal.h"
 
@@ -72,12 +72,11 @@ RegionBuild_IsLocAnimated(
 
 /* ---- the zones of the map before ---- */
 
-void
-RegionBuild_ZoneFacts(
-    struct RegionBuild const* b,
-    struct WorldZoneFacts* out)
+struct WorldZoneFacts const*
+RegionBuild_GetZoneFacts(struct RegionBuild const* b)
 {
-    *out = b->facts;
+    assert(b);
+    return &b->facts;
 }
 
 bool
@@ -85,15 +84,12 @@ RegionBuild_IsSameZone(
     struct RegionBuild const* b,
     struct WorldZoneFacts const* before,
     int x,
-    int z,
-    bool whole)
+    int z)
 {
     struct WorldZoneFacts const* const now = &b->facts;
     int const was = x - before->base_tile_x / 8 + (z - before->base_tile_z / 8) * before->size;
     int const is = x - now->base_tile_x / 8 + (z - now->base_tile_z / 8) * now->size;
 
-    if( whole )
-        return WorldZoneFacts_Same(before, now, x, z);
     if( before->kind != now->kind )
         return false;
     for( int level = 0; now->kind == WORLD_BUILD_INSTANCE && level < 4; level++ )

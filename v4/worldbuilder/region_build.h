@@ -4,8 +4,8 @@
 /*
  * The region of a WorldWindow: all that the game must know of a map (heights, what blocks, which
  * loc stands where), in a World that is nobody's yet. It touches nothing that is in use. It is made
- * on the background thread, or as if it were (worker/world_kind.h), and read here from its bytes, a
- * piece at a time. What is drawn of it is read afterwards, zone by zone (zone_build.h).
+ * on the background thread, or as if it were (mapmaking/world_kind.h), and read here from its
+ * bytes, a piece at a time. What is drawn of it is read afterwards, zone by zone (zone_build.h).
  *
  *     b = RegionBuild_New(made);
  *     while( !RegionBuild_Step(b) ) ... another turn

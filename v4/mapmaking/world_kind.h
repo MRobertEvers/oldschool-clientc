@@ -1,8 +1,10 @@
-#ifndef V4_WORKER_WORLD_KIND_H
-#define V4_WORKER_WORLD_KIND_H
+#ifndef V4_MAPMAKING_WORLD_KIND_H
+#define V4_MAPMAKING_WORLD_KIND_H
 
 /*
- * KIND_WORLD's answers, for whoever reads them (worldbuilder/), and its row of the table.
+ * MAKING A MAP: v3's builder of a world, as a kind of work for the background thread. This module
+ * is that and nothing else, so that nobody else needs v3's builder. Here are KIND_WORLD's answers,
+ * for whoever reads them (worldbuilder/), and its row of the table (platform/worker_kinds.c).
  *
  * THE REGION, one part: struct MadeRegion; the locs by zone and, for each zone and one further,
  * where its first is; the multilocs; and World's half and the grid's as v3 writes them

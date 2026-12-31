@@ -1,5 +1,6 @@
 #include "platform/wire.h"
 
+#include "game/protocol_table.h"
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rsprox_recording.h"
@@ -28,8 +29,7 @@ struct NetTransport*
 Wire_New(struct PlatformConfig const* config)
 {
     struct BootManifest const* const manifest = &config->revision->manifest;
-    struct GameProtoRevTable const* const protocol = config->revision->protocol;
-    int kind = protocol->transport_kind;
+    int kind = GameCore_FindTransportKind(config->revision);
 
     if( config->recording )
         return NetReplay_New(config->recording, RsproxRecording_Rev(config->recording));
@@ -40,7 +40,7 @@ Wire_New(struct PlatformConfig const* config)
     else if( strcmp(manifest->transport, "tcp") == 0 )
         kind = NET_TRANSPORT_TCP;
     return NetTransport_New(
-        kind, manifest->port > 0 ? manifest->port : DEFAULT_PORT, protocol->name);
+        kind, manifest->port > 0 ? manifest->port : DEFAULT_PORT, config->revision->protocol);
 }
 
 void

@@ -300,7 +300,7 @@ examine(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
-    if( core->revision->protocol->packetout_code(PKTOUT_NAME_OPLOC6) < 0 )
+    if( core->protocol->packetout_code(PKTOUT_NAME_OPLOC6) < 0 )
         return examine_here(core, row);
     if( row->action == REVCONFIG_MINIMENU_OPLOC6 )
         SESSION_SEND(core->session, net_out_oploc6(OUT, row->pick.secondary_id));

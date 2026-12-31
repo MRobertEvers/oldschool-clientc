@@ -80,7 +80,7 @@ end_box(struct GameCore* core)
 static struct OldChatRules const*
 chat_rules(struct GameCore const* core)
 {
-    return RevisionRules_OldChat(core->revision->protocol ? core->revision->protocol->number : 0);
+    return RevisionRules_OldChat(core->protocol ? core->protocol->number : 0);
 }
 
 static bool

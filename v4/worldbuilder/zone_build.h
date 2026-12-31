@@ -3,7 +3,7 @@
 
 /*
  * The zones of a region: the ground meshes and the models of the locs, bent and lit where they
- * stand. Each is made on the background thread, or as if it were (worker/world_kind.h), and read
+ * stand. Each is made on the background thread, or as if it were (mapmaking/world_kind.h), and read
  * here from its bytes, a few models at a time, in any order:
  *
  *     RegionBuild_ZoneBegin(b, zone, made);
@@ -72,21 +72,18 @@ RegionBuild_IsLocAnimated(
 
 /* ---- the zones of the map before ---- */
 
-/* Its facts are filled in here, and again when zones were made: what they lack is known only
+/* What its zones were made of. They change as zones are made: what those lack is known only
  * then. */
-void
-RegionBuild_ZoneFacts(
-    struct RegionBuild const* b,
-    struct WorldZoneFacts* out);
+struct WorldZoneFacts const*
+RegionBuild_GetZoneFacts(struct RegionBuild const* b);
 /* The zone (of the world) was made of the same squares by the same rules in the map with these
- * facts. `whole`: and nothing of it was missing. */
+ * facts. Whether nothing of it was missing then, v3's builder says (WorldZoneFacts_Same). */
 bool
 RegionBuild_IsSameZone(
     struct RegionBuild const* b,
     struct WorldZoneFacts const* before,
     int x,
-    int z,
-    bool whole);
+    int z);
 
 /* ---- made ---- */
 

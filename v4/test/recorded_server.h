@@ -217,7 +217,7 @@ send_packet(
     uint8_t const* payload,
     int length)
 {
-    struct GameProtoRevTable const* rev = r->core->revision->protocol;
+    struct GameProtoRevTable const* rev = r->core->protocol;
     int const size = rev->packetin_size(opcode);
     uint8_t head[4];
     int n = 0;
@@ -246,7 +246,7 @@ send_named(
     int first,
     int second)
 {
-    struct GameProtoRevTable const* rev = r->core->revision->protocol;
+    struct GameProtoRevTable const* rev = r->core->protocol;
     int const opcode = rev->packetin_wire(name);
     uint8_t payload[64] = { (uint8_t)first, (uint8_t)second };
 

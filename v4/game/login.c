@@ -86,7 +86,7 @@ create_login_task(
     struct GameCore* core,
     struct SessionAccount const* account)
 {
-    struct NetLoginVTable const* const kind = core->revision->protocol->login;
+    struct NetLoginVTable const* const kind = core->protocol->login;
 
     if( kind == &g_login_osrs_vtable )
         return CreateTask_LoginOsrs(core, account);

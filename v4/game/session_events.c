@@ -88,7 +88,7 @@ session_event(
             forget_player(core); /* what was open is opened anew */
         core->link_lost = false;
         /* The servers of 225 to 245.2 never say that the list of friends is there: it always is. */
-        if( core->revision->protocol->packetin_wire(PKT_NAME_FRIENDLIST_LOADED) < 0 )
+        if( core->protocol->packetin_wire(PKT_NAME_FRIENDLIST_LOADED) < 0 )
             core->friends.server_status = RS_SOCIAL_SERVER_CONNECTED;
         GameCore_CloseTitle(core);
         GameCore_OpenFrame(core);

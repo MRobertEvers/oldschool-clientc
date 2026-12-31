@@ -1,5 +1,6 @@
 #include "platform/config.h"
 
+#include "game/protocol_table.h"
 #include "game/rs_accounts.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_prefs.h"
@@ -317,9 +318,13 @@ load_revision(
     config->revision = Revision_Load(from);
     config->game.revision = config->revision;
     manifest = &config->revision->manifest;
-    if( !config->revision->protocol )
+    if( GameCore_FindTransportKind(config->revision) < 0 )
     {
-        fprintf(stderr, "torirs4: %s: [net:boot] rev names no protocol\n", from.manifest_path);
+        fprintf(
+            stderr,
+            "torirs4: %s: [net:boot] rev=%s is no protocol that this client has\n",
+            from.manifest_path,
+            config->revision->protocol);
         return false;
     }
     config->game.user = manifest->user;

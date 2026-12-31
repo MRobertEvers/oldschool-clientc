@@ -1,7 +1,7 @@
 /* KIND_READ: v3's executor for a worker reads each group, as it is stored, by handles of its own;
  * and the bytes are let go. They stay in the system's memory, from where the game's thread reads
  * them. So how a group is read is written once, and nothing large is sent. */
-#include "worker/read_kind.h"
+#include "platform/read_kind.h"
 
 #include "io/io_door.h"
 #include "library/cache_library_words.h"

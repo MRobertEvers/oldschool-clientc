@@ -1,7 +1,8 @@
-#ifndef V4_WORKER_READ_KIND_H
-#define V4_WORKER_READ_KIND_H
+#ifndef V4_PLATFORM_READ_KIND_H
+#define V4_PLATFORM_READ_KIND_H
 
-/* worker/ alone: a row of the table (kinds.c). */
+/* A row of the table (worker_kinds.c). It opens the files of the cache by itself, on the thread
+ * that may wait for the disk. */
 #include "task/task_sealed.h"
 
 struct ReadKindState

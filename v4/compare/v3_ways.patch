@@ -694,8 +694,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  Session_IsInGame(struct Session const* s);
  /* The game stream is a new session's: also after a lost link, if the server had forgotten the old
   * one. It says everything anew. While a login is on its way: it asks for no lost session. */
---- a/worker/world_kind.c
-+++ b/worker/world_kind.c
+--- a/mapmaking/world_kind.c
++++ b/mapmaking/world_kind.c
 @@ -32,7 +32,8 @@
      static struct ToriRS_Model seems = { .vertex_count = 1, .vertices_y = flat, .face_count = 1 };
      struct ToriRS_Model* const model = t_v3_reads->model(user, id);

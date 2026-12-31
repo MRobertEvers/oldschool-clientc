@@ -314,7 +314,7 @@ interaction_modes(
     /* From revision 237 on 0 is the big map; before, -1. */
     view = WorldviewRegistry_SlotForWire(
         &core->world->views,
-        world == 0 && core->revision->protocol->number >= 237 ? WORLDVIEW_WIRE_ROOT : world);
+        world == 0 && core->protocol->number >= 237 ? WORLDVIEW_WIRE_ROOT : world);
     if( view == WORLDVIEW_SLOT_NONE && reset )
         RS_InteractionMode_ForgetHeld(modes, world);
     else if( view == WORLDVIEW_SLOT_NONE )

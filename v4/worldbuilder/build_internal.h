@@ -2,9 +2,9 @@
 #define V4_WORLDBUILDER_BUILD_INTERNAL_H
 
 /* worldbuilder/ alone. */
+#include "mapmaking/world_kind.h"
 #include "task/task_parcel.h"
 #include "toridraw_wire.h"
-#include "worker/world_kind.h"
 #include "world/world_wire.h"
 #include "worldbuilder/region_build.h"
 #include "worldbuilder/zone_build.h"

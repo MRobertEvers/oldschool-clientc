@@ -11,6 +11,7 @@
 #include "world/game_world.h"
 
 struct RevConfigProfile;
+struct GameProtoRevTable;
 struct Revision;
 struct ToriRS_FeatureTable;
 
@@ -18,9 +19,11 @@ struct ConfigsKeep
 RevisionRules_ConfigsKeep(struct RevConfigProfile const* profile); /* [memory] */
 struct GameWorldRules
 RevisionRules_World(struct ToriRS_FeatureTable const* features);
-/* The manifest's. Its strings are the revision's. */
+/* The manifest's. Its strings are the revision's. `protocol`: as GameCore_FindProtocolTable. */
 struct SessionServer
-RevisionRules_Server(struct Revision const* r);
+RevisionRules_Server(
+    struct Revision const* r,
+    struct GameProtoRevTable const* protocol);
 
 /* What may stand before a line in 2004, and how the words over his head are shown then. The number
  * of each is its place, from 1 on. And behind which letters a sentence begins. */

@@ -132,7 +132,7 @@ report_failure(struct Task_LoginOsrs* self)
             TORIRS_ERR(
                 "login: refused, game updated: this client is %s/%s; the world's own log says "
                 "what it is\n",
-                revision->protocol->name,
+                self->core->protocol->name,
                 revision->pack[0] ? revision->pack : OSRS_LOGIN_PACK_NONE);
         break;
     case LOGIN_OSRS_ANSWER_NO_SESSION:

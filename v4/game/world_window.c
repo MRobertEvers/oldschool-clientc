@@ -7,10 +7,10 @@
  * It is on no strand, so nobody waits for it, and it changes nothing that is in use: the map that
  * has been made is put in by a Task on the main strand. Until then the old one is drawn.
  *
- * MADE BY SEALED TASKS (worker/world_kind.h), on the background thread if there is one: the region,
- * then the zones, each from a parcel that says which window is wanted, by which rules and varps. So
- * they read, decode, bend and light there; what comes back is read here, in pieces. A few zones are
- * asked for ahead, so that neither thread waits for the other.
+ * MADE BY SEALED TASKS (mapmaking/world_kind.h), on the background thread if there is one: the
+ * region, then the zones, each from a parcel that says which window is wanted, by which rules and
+ * varps. So they read, decode, bend and light there; what comes back is read here, in pieces. A few
+ * zones are asked for ahead, so that neither thread waits for the other.
  *
  * Another wish for the same view ends it at once (GameCore_DropWorldWindow), with what is being
  * made for it. What it has shown of its zones is the other one's to keep.
@@ -331,7 +331,7 @@ finish_region(struct Task_WorldWindow* self)
     give_sounds(self);
     self->facts = ToriMem_Alloc(ToriMem_Scene(), sizeof(*self->facts));
     assert(self->facts);
-    RegionBuild_ZoneFacts(self->build, self->facts);
+    *self->facts = *RegionBuild_GetZoneFacts(self->build);
     DrawnMap_Begin(self->drawn, made);
     self->zones = side * side;
     self->made = ToriMem_Calloc(ToriMem_Scene(), (size_t)self->zones, sizeof(*self->made));
@@ -373,9 +373,10 @@ compare_zone(
     int at = 0;
     bool same;
 
-    if( !was || !was->group || !RegionBuild_IsSameZone(self->build, of_old, x, z, false) )
+    if( !was || !was->group || !RegionBuild_IsSameZone(self->build, of_old, x, z) )
         return;
-    same = count == was->loc_count && RegionBuild_IsSameZone(self->build, of_old, x, z, true);
+    same = count == was->loc_count &&
+           WorldZoneFacts_Same(of_old, RegionBuild_GetZoneFacts(self->build), x, z);
     for( int i = 0; i < count; i++ )
     {
         uint32_t const name = RegionBuild_LocName(self->build, zone, i);
@@ -489,7 +490,7 @@ static void
 finish_zone(struct Task_WorldWindow* self)
 {
     MapLoading_SetZoneMade(&self->core->maps, self->view, self->zone);
-    RegionBuild_ZoneFacts(self->build, self->core->zone_facts[self->view]);
+    *self->core->zone_facts[self->view] = *RegionBuild_GetZoneFacts(self->build);
     GameCore_MarkDeckChanged(self->core, self->view);
     self->core->seen_changed = true;
 }

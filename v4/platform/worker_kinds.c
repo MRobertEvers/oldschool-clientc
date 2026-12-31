@@ -1,7 +1,8 @@
-/* v3's table (src/task/kinds/task_kinds.c) with v4's two kinds in it. This one is linked, for
- * v4's modules are looked through before v3's. */
-#include "worker/kinds.h"
-
+/* Who does which kind of work, on the background thread and beside it: v3's table
+ * (src/task/kinds/task_kinds.c) with v4's two kinds in it. This one is linked, for it is looked for
+ * here before it is in v3. Nobody else names all of them. */
+#include "mapmaking/world_kind.h"
+#include "platform/read_kind.h"
 #include "task/kinds/task_archive_read.h"
 #include "task/kinds/task_archive_unpack.h"
 #include "task/kinds/task_font_decode.h"
@@ -15,8 +16,7 @@
 #include "task/kinds/task_texture_decode.h"
 #include "task/kinds/task_worldmap_decode.h"
 #include "task/kinds/task_worldmap_region.h"
-#include "worker/read_kind.h"
-#include "worker/world_kind.h"
+#include "worker/kinds.h"
 
 static struct TaskSealedKind const k_kinds[TASK_KIND_COUNT] = {
     [TASK_KIND_SOUND_RENDER] = TASK_SOUND_RENDER_KIND,

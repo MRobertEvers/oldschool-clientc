@@ -240,10 +240,10 @@ CreateTask_LoginLostCity(
     snprintf(self->task.name, sizeof(self->task.name), "Login 2004");
     self->core = core;
     self->account = *account;
-    self->is_rs225 = core->revision->protocol->login == &g_login_lc225_vtable;
-    self->form = self->is_rs225                            ? ANSWER_OF_225
-                 : core->revision->protocol->number <= 245 ? ANSWER_OF_245
-                                                           : ANSWER_OF_254;
+    self->is_rs225 = core->protocol->login == &g_login_lc225_vtable;
+    self->form = self->is_rs225                  ? ANSWER_OF_225
+                 : core->protocol->number <= 245 ? ANSWER_OF_245
+                                                 : ANSWER_OF_254;
     PT_INIT(&self->pt);
     return &self->task;
 }

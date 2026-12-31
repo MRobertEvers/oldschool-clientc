@@ -107,7 +107,7 @@ has_packet(
     struct GameCore* core,
     int packet)
 {
-    struct GameProtoRevTable const* const rev = core->revision->protocol;
+    struct GameProtoRevTable const* const rev = core->protocol;
 
     return rev && rev->packetin_wire && rev->packetin_wire(packet) >= 0;
 }
