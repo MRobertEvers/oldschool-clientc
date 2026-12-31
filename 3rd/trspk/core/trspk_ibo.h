@@ -38,8 +38,7 @@ struct TRSPK_IBO
 
 struct TRSPK_IBOChainNode
 {
-    struct TRSPK_IBO ibo;
-    uint32_t capacity;
+    struct TRSPK_IBO ibo; /* its indices are a piece of the chain's `all` */
     uint32_t group;
     struct TRSPK_IBOChainNode* next;
 };
@@ -50,6 +49,12 @@ struct TRSPK_IBOChain
     struct TRSPK_IBOChainNode* tail;
     enum TRSPK_IndexFormat index_format;
     struct TRSPK_IBOChainNode* free_head;
+    /* The indices of every node, one node after the other: only the last node ever
+     * grows. So what is held is what the largest picture had. (Each node used to
+     * have an array of its own and keep the largest it ever needed; with the nodes
+     * at other places in every picture that grew for as long as one played.) */
+    struct TRSPK_IBO all;
+    uint32_t capacity; /* of `all` */
 };
 
 struct TRSPK_IBO*
