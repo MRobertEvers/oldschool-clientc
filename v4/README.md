@@ -181,6 +181,13 @@ cache beside the repository. `v4/tools/test_asan.sh "scheduler configs" schedule
 While you work, run the one test that is about your change, and `check`. Tests run hidden and silent with
 `TORIRS_WINDOW_HIDDEN=1 SDL_AUDIODRIVER=dummy`.
 
+    python3 v4/tools/play_through.py FOLDER --client v4/build/mine/torirs4
+
+plays the client against a server of its own, with the mouse and the keys, through quests, shops, fights, skills, settings
+and cities, and says pass or fail for each thing it tries. A picture of each is in the folder: look at them.
+`--only bank fight` plays those steps alone. It drives the client through `--agent-port N`, as you can with
+`v4/tools/play_hand.py`.
+
 ## Compare with v3
 
 v3 is the pattern for how the client behaves. Both are given the same input, and what they do is compared.

@@ -311,6 +311,18 @@ class Hand:
         """Into the chat box, as typed."""
         self.type(text + "\n", rest)
 
+    def chat_line_takes_letters(self):
+        """By typing one and taking it away again."""
+        def line():
+            return " ".join(c.get("text", "") for c in self.components(162) if c.get("text", "").endswith("*"))
+
+        before = line()
+        self.type("x", .3)
+        if line() == before:
+            return False
+        self.key("backspace", .2)
+        return True
+
     def look_down(self, seconds=1.2):
         """The camera as high as it goes: walls hide least then."""
         self.a.key("up", action="down")
@@ -386,9 +398,11 @@ class Hand:
 
     def _near(self, list_name, name, **more):
         here = self.tile()
+        # What lies on a bridge, and over water, is a level higher in the map than it is played on.
+        levels = (here[2], (here[2] or 0) + 1) if list_name == "locs" else (here[2],)
         found = [e for e in self.a.request(list_name, name=name, limit=6000, **more)[list_name]
-                 if e["level"] == here[2] and (list_name != "locs" or e["ops"])]
-        return sorted(found, key=lambda e: abs(e["x"] - (here[0] or 0)) + abs(e["z"] - (here[1] or 0)))
+                 if e["level"] in levels and (list_name != "locs" or e["ops"])]
+        return sorted(found, key=lambda e: (abs(e["x"] - (here[0] or 0)) + abs(e["z"] - (here[1] or 0)), e["level"]))
 
     def npcs(self, name=None):
         return self._near("npcs", name)
@@ -440,8 +454,20 @@ class Hand:
                 if spot.get("ok") and spot.get("visible"):
                     if self.choose(spot["x"], spot["y"], "Walk here", rest=.6):
                         break
+            else:  # it lies behind the chat box or out of the picture
+                self.walk_by_minimap(x - here[0], z - here[1])
             self.until(lambda: self.player().get("idle"), 8)
         return False
+
+    def walk_by_minimap(self, east, north):
+        """So many tiles, or as far as the minimap shows."""
+        for c in self.components(self.frame()):
+            if "Look North" in c["ops"] and self.game(chat_lines=0)["camera"][0] != 0:
+                self.click_component(c, rest=1.2)
+        x, y, w, h = next(c["rect"] for c in self.components() if c["kind"] == 2)
+        far = max(abs(east), abs(north), 1)
+        part = min(1, 14 / far)
+        self.click(x + w // 2 + round(east * part * 4), y + h // 2 - round(north * part * 4), rest=.8)
 
     def stand_still(self, seconds=20):
         self.rest(.7)

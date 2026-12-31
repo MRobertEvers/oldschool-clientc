@@ -817,6 +817,22 @@ place_script_layer(
         Interface_HideEntityLayer(core->interface, layer->node);
 }
 
+static void
+hide_script_layers(struct GameCore* core)
+{
+    for( int i = 0; i < RS_OVERLAY_MAX; i++ )
+    {
+        struct RS_Overlay const* const over = RS_OverlayGet(&core->cs2->tables->overlay, i);
+        struct EntityLayer layer;
+
+        if( !over )
+            continue;
+        layer = Interface_GetEntityLayer(core->interface, over->component_id);
+        if( layer.is_filled )
+            Interface_HideEntityLayer(core->interface, layer.node);
+    }
+}
+
 void
 GameCore_PlaceScriptLayers(struct GameCore* core)
 {
@@ -824,13 +840,13 @@ GameCore_PlaceScriptLayers(struct GameCore* core)
     struct RS_CS2Host* const host = core->cs2;
     struct WorldPictureCamera eye;
 
-    if( !core->interface || !host )
+    if( !core->interface || !host || !host->tables ) /* a revision before CS2 has no such layers */
         return;
-    /* No world is shown, as on the welcome screen: `view` is then the whole canvas, and in a box
-     * without a size nothing of them is seen. */
+    /* No world is shown, as on the welcome screen. To take the box's size would not do: v3 cuts
+     * nothing at a box without one. */
     if( view->kind != UITREE_EMIT_WORLD )
     {
-        (void)Interface_SetWorldLayerBox(core->interface, 0, 0, 0, 0);
+        hide_script_layers(core);
         return;
     }
     if( !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
