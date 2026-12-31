@@ -1045,12 +1045,17 @@ struct UITreeComponent
              * layout width".
              *
              * The typing cap: a keystroke that would push the line past this
-             * is dropped. `cc_input_setlinewidthlimit(1)` accompanies it at
+             * is dropped. `cc_input_setlinecountlimit(1)` accompanies it at
              * every type-12 call site in the cache and means one line, which is
              * the only mode implemented -- no field this client reaches is
              * multi-line.
              */
             int16_t input_wrap_width;
+            /** The most letters it takes; 0: as many as fit. */
+            int16_t input_letter_limit;
+            /** Which letters: 1 letters and digits, 2 letters, 3 digits, 4 digits
+             *  and k, m, b; anything else, all (deob class300.method6971). */
+            uint8_t input_accept_mode;
         } rs_text;
         struct UITreeArmRsGraphic
         {
@@ -3110,12 +3115,22 @@ bool UITree_SetButtonTypeAt(struct UITree* tree, int32_t idx, int button_type);
 
 enum UITreeNativeIntField
 {
-    UITREE_NATIVE_IF3, UITREE_NATIVE_HFLIP, UITREE_NATIVE_VFLIP,
-    UITREE_NATIVE_LINE_WIDTH, UITREE_NATIVE_LINE_DIRECTION,
-    UITREE_NATIVE_NO_CLICK_THROUGH, UITREE_NATIVE_DRAG_DEAD_ZONE,
-    UITREE_NATIVE_DRAG_DEAD_TIME, UITREE_NATIVE_DRAG_BEHAVIOR,
-    UITREE_NATIVE_MODEL_ORTHOG, UITREE_NATIVE_TRANS_BOTTOM,
-    UITREE_NATIVE_INPUT_WRAP_WIDTH, UITREE_NATIVE_FILL, UITREE_NATIVE_GRAPHIC_ACTIVE
+    UITREE_NATIVE_IF3,
+    UITREE_NATIVE_HFLIP,
+    UITREE_NATIVE_VFLIP,
+    UITREE_NATIVE_LINE_WIDTH,
+    UITREE_NATIVE_LINE_DIRECTION,
+    UITREE_NATIVE_NO_CLICK_THROUGH,
+    UITREE_NATIVE_DRAG_DEAD_ZONE,
+    UITREE_NATIVE_DRAG_DEAD_TIME,
+    UITREE_NATIVE_DRAG_BEHAVIOR,
+    UITREE_NATIVE_MODEL_ORTHOG,
+    UITREE_NATIVE_TRANS_BOTTOM,
+    UITREE_NATIVE_INPUT_WRAP_WIDTH,
+    UITREE_NATIVE_INPUT_LETTER_LIMIT,
+    UITREE_NATIVE_INPUT_ACCEPT_MODE,
+    UITREE_NATIVE_FILL,
+    UITREE_NATIVE_GRAPHIC_ACTIVE
 };
 bool UITree_SetNativeIntAt(struct UITree* tree, int32_t idx, enum UITreeNativeIntField field, int value);
 bool UITree_SetDragAreaAt(struct UITree* tree, int32_t idx, int enabled, int uid, int child);

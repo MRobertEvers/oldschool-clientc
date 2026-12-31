@@ -7538,6 +7538,18 @@ UITree_SetNativeIntAt(struct UITree* tree, int32_t idx, enum UITreeNativeIntFiel
     case UITREE_NATIVE_INPUT_WRAP_WIDTH:
         if( UITree_CompType(tree, c) != UIELEM_RS_TEXT ) return false;
         SET_NATIVE_ARM(RsText, input_wrap_width, value); break;
+    case UITREE_NATIVE_INPUT_LETTER_LIMIT:
+        if( UITree_CompType(tree, c) != UIELEM_RS_TEXT )
+            return false;
+        value = value < 0 ? 0 : value > INT16_MAX ? INT16_MAX : value;
+        SET_NATIVE_ARM(RsText, input_letter_limit, value);
+        break;
+    case UITREE_NATIVE_INPUT_ACCEPT_MODE:
+        if( UITree_CompType(tree, c) != UIELEM_RS_TEXT )
+            return false;
+        value = value < 0 || value > UINT8_MAX ? 0 : value;
+        SET_NATIVE_ARM(RsText, input_accept_mode, value);
+        break;
     case UITREE_NATIVE_FILL:
         if( UITree_CompType(tree, c) == UIELEM_RS_RECT ) { SET_NATIVE_ARM(RsRect, filled, value != 0); }
         else if( UITree_CompType(tree, c) == UIELEM_RS_ARC ) { SET_NATIVE_ARM(RsArc, filled, value != 0); }

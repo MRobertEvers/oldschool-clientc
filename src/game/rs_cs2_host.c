@@ -2074,6 +2074,33 @@ rs_cs2_input_fits(
     return rs_cs2_measure_span(font->draw_width, text, (int)strlen(text)) <= limit;
 }
 
+/* Whether the field takes this letter: its accept mode (deob class300
+ * .method6971) and its limit of letters. */
+static int
+rs_cs2_input_accepts(
+    struct UITree* tree,
+    int node,
+    int length,
+    int key)
+{
+    int const limit = UITree_CompRsText(tree, node)->input_letter_limit;
+    int const mode = UITree_CompRsText(tree, node)->input_accept_mode;
+    int const digit = key >= '0' && key <= '9';
+    int const letter = (key >= 'A' && key <= 'Z') || (key >= 'a' && key <= 'z');
+
+    if( limit > 0 && length >= limit )
+        return 0;
+    if( mode == 1 )
+        return digit || letter;
+    if( mode == 2 )
+        return letter;
+    if( mode == 3 )
+        return digit;
+    if( mode == 4 )
+        return digit || strchr("kKmMbB", key) != NULL;
+    return 1;
+}
+
 /* The focused field when eligible for keyboard input; logical focus is separate. */
 static int
 rs_cs2_input_focused_node(struct RS_CS2Host* host, struct UITreeHost const* ui_host)
@@ -2133,6 +2160,20 @@ RS_CS2_InputSetFocus(
     lost = UITree_InputSetFocusId(rs_cs2_tree(host), com_id);
     if( lost >= 0 )
         rs_cs2_input_dispatch(host, lost, UITREE_HOOK_ON_INPUT_FOCUS_CHANGED);
+}
+
+/* cc_input_setfocus and if_input_setfocus (deob Statics' op 1140): whatever
+ * field has the keys loses them, and its focus-changed hook runs; with 1 they
+ * go to this one. Its own hook does not run: the script that asked knows. */
+static void
+rs_cs2_script_sets_focus(
+    struct RS_CS2Host* host,
+    int com_id,
+    int value)
+{
+    RS_CS2_InputSetFocus(host, -1);
+    if( value == 1 )
+        (void)UITree_InputSetFocusId(rs_cs2_tree(host), com_id);
 }
 
 int
@@ -2213,7 +2254,8 @@ RS_CS2_InputKey(
     }
     else if( key_typed < 0 && key_pressed >= 32 && key_pressed < 127 )
     {
-        if( length + 1 >= (int)sizeof(edited) )
+        if( length + 1 >= (int)sizeof(edited) ||
+            !rs_cs2_input_accepts(tree, node, length, key_pressed) )
             return 1;
         memcpy(edited, text, (size_t)caret);
         edited[caret] = (char)key_pressed;
@@ -11016,8 +11058,8 @@ RS_CS2Host_Exec(
      * would push the line past it is refused -- which is what stops a name from
      * running out of the search box. The rest of this group is presentation
      * this client does not model: selection colours (no selection), cursor
-     * colour/size/offset (the caret is drawn as a glyph after the text), submit
-     * and accept modes, and the char filter. */
+     * colour/size/offset (the caret is drawn as a glyph after the text) and the
+     * submit mode. */
     case CS2VM_HOST_REQUEST_CC_INPUT_SETLINEWRAPPINGWIDTH:
         (void)UITree_SetNativeIntAt(tree,
             rs_cs2_find_node(host, request->u.CC_INPUT_SETLINEWRAPPINGWIDTH.component_id),
@@ -11026,9 +11068,19 @@ RS_CS2Host_Exec(
 
         RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETLINECOUNTLIMIT);
 
-        RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETLINEWIDTHLIMIT);
+    /* Named a width, it is a count of letters (deob class300.method6910). */
+    case CS2VM_HOST_REQUEST_CC_INPUT_SETLINEWIDTHLIMIT:
+        (void)UITree_SetNativeIntAt(
+            tree,
+            rs_cs2_find_node(host, request->u.CC_INPUT_SETLINEWIDTHLIMIT.component_id),
+            UITREE_NATIVE_INPUT_LETTER_LIMIT,
+            request->u.CC_INPUT_SETLINEWIDTHLIMIT.value);
+        return CS2VM_EXECNO_OK;
 
-        RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETFOCUS);
+    case CS2VM_HOST_REQUEST_CC_INPUT_SETFOCUS:
+        rs_cs2_script_sets_focus(
+            host, request->u.CC_INPUT_SETFOCUS.component_id, request->u.CC_INPUT_SETFOCUS.value);
+        return CS2VM_EXECNO_OK;
 
         RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETFOCUSABLE);
 
@@ -11040,7 +11092,13 @@ RS_CS2Host_Exec(
 
         RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETSUBMITMODE);
 
-        RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETACCEPTMODE);
+    case CS2VM_HOST_REQUEST_CC_INPUT_SETACCEPTMODE:
+        (void)UITree_SetNativeIntAt(
+            tree,
+            rs_cs2_find_node(host, request->u.CC_INPUT_SETACCEPTMODE.component_id),
+            UITREE_NATIVE_INPUT_ACCEPT_MODE,
+            request->u.CC_INPUT_SETACCEPTMODE.value);
+        return CS2VM_EXECNO_OK;
 
         RS_CS2_CC_SET_OBJECT_CASE(CC_SETOBJECT);
 
@@ -11483,7 +11541,10 @@ RS_CS2Host_Exec(
 
         RS_CS2_UNMODELED_INPUT_CASE(IF_INPUT_SETLINEWIDTHLIMIT);
 
-        RS_CS2_UNMODELED_INPUT_CASE(IF_INPUT_SETFOCUS);
+    case CS2VM_HOST_REQUEST_IF_INPUT_SETFOCUS:
+        rs_cs2_script_sets_focus(
+            host, request->u.IF_INPUT_SETFOCUS.component_id, request->u.IF_INPUT_SETFOCUS.value);
+        return CS2VM_EXECNO_OK;
 
         RS_CS2_UNMODELED_INPUT_CASE(IF_INPUT_SETFOCUSABLE);
 

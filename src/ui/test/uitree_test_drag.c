@@ -398,6 +398,7 @@ test_drag_scrollbar_137_geometry(void)
     UITree_CompSetDragRenderAreaUid(tree, thumb, UITree_CompComponentId(tree, track));
     UITree_CompSetDragRenderAreaChildIndex(tree, thumb, -1);
     UITree_HookWriteAt(tree, thumb, UITREE_HOOK_ON_DRAG, 35, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, thumb, UITREE_HOOK_ON_DRAG_COMPLETE, 36, NULL, 0, 0, NULL, 0);
 
     UITree_TestResolve(tree);
 
@@ -444,6 +445,32 @@ test_drag_scrollbar_137_geometry(void)
             break;
         }
         TEST_ASSERT(found, "on_drag at bottom");
+    }
+
+    /* Let go half-way up, in one frame with the move there: no on_drag has seen
+     * that place. The complete hook is told it -- it was told 0 (or whatever
+     * another hook's mouse had been), so a volume's knob jumped to nothing. */
+    LibToriRS_Input_Begin(input, 40);
+    LibToriRS_Input_PushMouseMove(input, press_x, 100 + 16 + travel / 2 + 1);
+    LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, press_x, 100 + 16 + travel / 2 + 1);
+    LibToriRS_Input_End(input);
+    {
+        struct UIInteractOut out;
+        int found = 0;
+
+        UITree_InteractFrame(&interact, tree, &host, input, 40, &out);
+        TEST_ASSERT(!interact.input_state.drag_active, "the drag is over");
+        for( int i = 0; i < out.intent_count; i++ )
+        {
+            if( !out.intents[i].has_hook || UIIntent_Hook(tree, &out.intents[i]).script_id != 36 )
+                continue;
+            found = 1;
+            TEST_ASSERT(out.intents[i].has_event_mouse, "on_drag_complete carries event mouse");
+            TEST_ASSERT(
+                out.intents[i].event_mouse_y == travel / 2 && out.intents[i].event_mouse_x == 0,
+                "and it is where the thumb was let go");
+        }
+        TEST_ASSERT(found, "on_drag_complete when it is let go");
     }
 
     UITree_Free(tree);

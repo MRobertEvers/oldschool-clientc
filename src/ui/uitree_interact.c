@@ -1183,6 +1183,56 @@ interact_wheel(
     }
 }
 
+/* The event mouse of a drag's hooks: where the dragged component is, in the
+ * space of its drag parent (the track of a scrollbar's thumb, of a volume's
+ * knob), or of its parent when it has none -- folded back into content space
+ * by that one's scroll. on_drag and on_drag_complete are told the same (deob
+ * class415.method9501, var19 and var20). Returns that parent's node. */
+static int32_t
+drag_event_mouse(
+    struct UITree* tree,
+    int src,
+    int* out_x,
+    int* out_y)
+{
+    int32_t parent_idx;
+    int parent_x = 0;
+    int parent_y = 0;
+    int scroll_x = 0;
+    int scroll_y = 0;
+
+    assert(tree);
+    assert(out_x);
+    assert(out_y);
+    parent_idx = UITree_CompParent(tree, src);
+    if( UITree_CompDragRenderAreaUid(tree, src) >= 0 )
+    {
+        int32_t area = UITree_ResolveDragRenderArea(tree, src);
+        /* Miss must not wipe the widget parent: absolute screen coords
+         * (parent_y=0) make event_mousey huge and pin scroll to max. */
+        if( area >= 0 )
+            parent_idx = area;
+    }
+    if( parent_idx >= 0 )
+    {
+        int offset_x = 0;
+        int offset_y = 0;
+
+        UITree_LayoutGetBounds(tree, parent_idx, &parent_x, &parent_y, NULL, NULL);
+        /* Screen-space origin of the coordinate space: the area may
+         * itself sit inside a scrolled layer (reference uses the
+         * render area's _absX/_absY). */
+        UITree_AccumScrollOffset(tree, parent_idx, &offset_x, &offset_y);
+        parent_x -= offset_x;
+        parent_y -= offset_y;
+        if( UITree_CompType(tree, parent_idx) == UIELEM_RS_LAYER )
+            UITree_ScrollGetClamped(tree, parent_idx, &scroll_x, &scroll_y);
+    }
+    *out_x = UITree_CompDragVisualX(tree, src) - parent_x + scroll_x;
+    *out_y = UITree_CompDragVisualY(tree, src) - parent_y + scroll_y;
+    return parent_idx;
+}
+
 /* Emit one on_drag intent for the current drag source. */
 static void
 interact_drag_push_ondrag(
@@ -1191,7 +1241,6 @@ interact_drag_push_ondrag(
     struct UIInteractOut* out)
 {
     int src;
-    int parent_x = 0, parent_y = 0, parent_w = 0, parent_h = 0;
     int32_t parent_idx;
     struct UIIntent intent;
 
@@ -1202,7 +1251,6 @@ interact_drag_push_ondrag(
     assert((uint32_t)st->drag_source_idx < tree->component_count);
 
     src = st->drag_source_idx;
-    parent_idx = UITree_CompParent(tree, src);
     intent = (struct UIIntent){
         .component_id = st->drag_source_id,
         .has_drag_target = 1,
@@ -1216,59 +1264,20 @@ interact_drag_push_ondrag(
         intent.drag_target_node_index = st->drag_target_idx;
         intent.drag_target_node_incarnation = st->drag_target_incarnation;
     }
-    if( UITree_CompDragRenderAreaUid(tree, src) >= 0 )
-    {
-        int32_t area = UITree_ResolveDragRenderArea(tree, src);
-        /* Miss must not wipe the widget parent: absolute screen coords
-         * (parent_y=0) make event_mousey huge and pin scroll to max. */
-        if( area >= 0 )
-            parent_idx = area;
-    }
-    if( parent_idx >= 0 )
-    {
-        int poffx = 0, poffy = 0;
-        UITree_LayoutGetBounds(
-            tree, parent_idx,
-            &parent_x,
-            &parent_y,
-            &parent_w,
-            &parent_h);
-        /* Screen-space origin of the coordinate space: the area may
-         * itself sit inside a scrolled layer (reference uses the
-         * render area's _absX/_absY). */
-        UITree_AccumScrollOffset(tree, parent_idx, &poffx, &poffy);
-        parent_x -= poffx;
-        parent_y -= poffy;
-    }
-    /* Script-space mouse: drag visual relative to the drag render
-     * area (the track for a scrollbar dragger), folded back into
-     * content space via the area's scroll. */
     intent.has_event_mouse = 1;
-    {
-        int parent_scroll_x = 0;
-        int parent_scroll_y = 0;
-        if( parent_idx >= 0 && UITree_CompType(tree, parent_idx) == UIELEM_RS_LAYER )
-            UITree_ScrollGetClamped(
-                tree, parent_idx, &parent_scroll_x, &parent_scroll_y);
-        intent.event_mouse_x = UITree_CompDragVisualX(tree, src) - parent_x + parent_scroll_x;
-        intent.event_mouse_y = UITree_CompDragVisualY(tree, src) - parent_y + parent_scroll_y;
-    }
+    parent_idx = drag_event_mouse(tree, src, &intent.event_mouse_x, &intent.event_mouse_y);
     if( torirs_trace_drag() )
-    {
-        TORIRS_LOG("TORIRS_TRACE_DRAG on_drag src=%d area=%d area_uid=%d area_xywh=%d,%d,%d,%d "
-            "visual_y=%d parent_y=%d event_y=%d hook=%d\n",
+        TORIRS_LOG(
+            "TORIRS_TRACE_DRAG on_drag src=%d area=%d area_uid=%d visual=%d,%d event=%d,%d "
+            "hook=%d\n",
             st->drag_source_id,
             parent_idx >= 0 ? UITree_CompComponentId(tree, parent_idx) : -1,
             UITree_CompDragRenderAreaUid(tree, src),
-            parent_x,
-            parent_y,
-            parent_w,
-            parent_h,
+            UITree_CompDragVisualX(tree, src),
             UITree_CompDragVisualY(tree, src),
-            parent_y,
+            intent.event_mouse_x,
             intent.event_mouse_y,
             intent.has_hook ? UIIntent_Hook(tree, &intent).script_id : -1);
-    }
     intent_push(tree, out, &intent);
     out->need_redraw = 1;
 }
@@ -1494,6 +1503,17 @@ interact_drag(
                 intent.has_node_identity = 1;
                 intent.node_index = ui_result->drag_source_idx;
                 intent.node_incarnation = ui_result->drag_source_incarnation;
+                if( (uint32_t)ui_result->drag_source_idx < tree->component_count &&
+                    UITree_CompIncarnation(tree, ui_result->drag_source_idx) ==
+                        ui_result->drag_source_incarnation )
+                {
+                    intent.has_event_mouse = 1;
+                    (void)drag_event_mouse(
+                        tree,
+                        ui_result->drag_source_idx,
+                        &intent.event_mouse_x,
+                        &intent.event_mouse_y);
+                }
             }
             if( ui_result->drag_target_idx >= 0 &&
                 ui_result->drag_target_incarnation != 0 )

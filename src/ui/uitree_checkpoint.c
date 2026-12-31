@@ -380,13 +380,18 @@ ckpt_union_equal(
     {
     case UIELEM_RS_TEXT:
         *field = "u.rs_text";
-        return a->u.rs_text.font_id == b->u.rs_text.font_id && a->u.rs_text.color == b->u.rs_text.color &&
-               a->u.rs_text.center == b->u.rs_text.center && a->u.rs_text.y_align == b->u.rs_text.y_align &&
+        return a->u.rs_text.font_id == b->u.rs_text.font_id &&
+               a->u.rs_text.color == b->u.rs_text.color &&
+               a->u.rs_text.center == b->u.rs_text.center &&
+               a->u.rs_text.y_align == b->u.rs_text.y_align &&
                a->u.rs_text.baseline == b->u.rs_text.baseline &&
                a->u.rs_text.line_height == b->u.rs_text.line_height &&
-               a->u.rs_text.shadowed == b->u.rs_text.shadowed && a->u.rs_text.input == b->u.rs_text.input &&
+               a->u.rs_text.shadowed == b->u.rs_text.shadowed &&
+               a->u.rs_text.input == b->u.rs_text.input &&
                a->u.rs_text.caret == b->u.rs_text.caret &&
                a->u.rs_text.input_wrap_width == b->u.rs_text.input_wrap_width &&
+               a->u.rs_text.input_letter_limit == b->u.rs_text.input_letter_limit &&
+               a->u.rs_text.input_accept_mode == b->u.rs_text.input_accept_mode &&
                Ckpt_StrEq(a->u.rs_text.text, b->u.rs_text.text) &&
                Ckpt_StrEq(a->u.rs_text.text_active, b->u.rs_text.text_active);
     case UIELEM_RS_MODEL:
