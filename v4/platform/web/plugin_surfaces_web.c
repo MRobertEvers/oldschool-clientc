@@ -14,6 +14,7 @@
 #include "ui/torirs_chrome_exec_native.h"
 #include "ui/torirs_chrome_icons.h"
 #include "ui/torirs_chrome_rail.h"
+#include "ui/uitree_debug_overlay.h"
 
 #include <assert.h>
 #include <emscripten.h>
@@ -117,4 +118,18 @@ PluginWindow_OpenSurfaces(struct PlatformWindow* window)
     ToriRSChromeExec_NativeShow();
     BrowserPage_PutFullscreenOnRail();
     return PluginWindow_New(&surfaces);
+}
+
+/* A page's client is closed with the page; this is for one that does not start. */
+void
+PluginWindow_CloseSurfaces(struct PluginWindow* w)
+{
+    if( !w )
+        return;
+    BrowserPage_TakeFullscreenOffRail();
+    PluginWindow_Free(w);
+    ToriRSChromeExec_NativeShutdown();
+    ToriRSChrome_AdvanceTablesFree();
+    ToriMem_Free(ToriMem_Process(), g_rail);
+    g_rail = NULL;
 }

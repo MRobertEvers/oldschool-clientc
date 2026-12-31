@@ -214,7 +214,7 @@ PlatformX_Close(struct PlatformX* px)
     PlatformX_StopRendererAndSound(px);
     SceneCommands_Free(px->renderer_run.commands);
     MixerCommands_Free(px->mixer_commands);
-    PluginWindow_Free(px->plugin_window);
+    PluginWindow_CloseSurfaces(px->plugin_window);
     NetTransport_Free(px->transport);
     InputReplay_Close(px->input_replay);
     Touch_Free(px->touch);

@@ -109,16 +109,13 @@ async function bringRecording(client) {
 }
 
 /* The player's own settings, as far as they are read before there is a game: which renderer, and
- * whether the background thread is wanted (platform/config.c). The game reads them itself. */
+ * whether the background thread is wanted (platform/config.c). The game reads them itself. They have
+ * v3's names in v3's store: who has played with v3 on this site keeps them. What the server gives out
+ * lies in the same store, in folders. */
 async function bringSettings(client) {
-  const names = (await ToriRS_IDB.fileKeysUnder('own/')).filter((name) => name.endsWith('.ini'));
+  const names = (await ToriRS_IDB.fileKeysUnder('')).filter((name) => /^[^/]+\.ini$/.test(name));
 
-  await Promise.all(names.map(async (name) => {
-    const path = name.slice('own/'.length);
-    const folder = path.slice(0, path.lastIndexOf('/'));
-    if (folder) client.FS.mkdirTree(folder);
-    client.FS.writeFile(path, await ToriRS_IDB.fileGet(name));
-  }));
+  await Promise.all(names.map(async (name) => client.FS.writeFile(name, await ToriRS_IDB.fileGet(name))));
 }
 
 async function startClient() {

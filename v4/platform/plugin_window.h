@@ -19,6 +19,9 @@ PluginWindow_New(struct ToriRSChromeExec const* surfaces);
 /* The one in this process, on surfaces of the client's own window. NULL: this build has none. */
 struct PluginWindow*
 PluginWindow_OpenSurfaces(struct PlatformWindow* window);
+/* That one, and its surfaces: before the client's window is freed. NULL is fine. */
+void
+PluginWindow_CloseSurfaces(struct PluginWindow* w);
 void
 PluginWindow_Free(struct PluginWindow* w); /* NULL is fine */
 

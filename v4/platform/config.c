@@ -298,14 +298,16 @@ choose_plugin_settings(
                             (window && window[0] ? strcmp(window, "native") == 0 : !recorded);
     if( !path )
         return;
-    if( path[0] != '/' && !getcwd(config->plugin_settings, sizeof(config->plugin_settings) / 2) )
+    /* A browser's folder is "/", and its files have v3's names, without it. */
+    if( path[0] != '/' && (!getcwd(config->plugin_settings, sizeof(config->plugin_settings) / 2) ||
+                           strcmp(config->plugin_settings, "/") == 0) )
         config->plugin_settings[0] = '\0';
     length = strlen(config->plugin_settings);
     snprintf(
         config->plugin_settings + length,
         sizeof(config->plugin_settings) - length,
         "%s%s",
-        length > 1 ? "/" : "", /* a browser's is "/" */
+        length ? "/" : "",
         path);
     config->game.plugin_settings = config->plugin_settings;
     text = read_text_file(config->plugin_settings, &size);

@@ -57,6 +57,11 @@ class Fullscreen {
     this.#showState();
   }
 
+  takeOffRail() {
+    this.#onRailState = null;
+    this.#showState();
+  }
+
   #showState() {
     this.#corner.hidden = !!this.#onRailState || !this.#offered || this.#isPhone;
     this.#corner.setAttribute('aria-pressed', String(this.#isOn));

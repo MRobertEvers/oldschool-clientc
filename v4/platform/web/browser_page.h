@@ -19,6 +19,9 @@ enum BrowserFullscreen
  * calls WebClient_SetFullscreen (plugin_surfaces_web.c), first in this call. */
 void
 BrowserPage_PutFullscreenOnRail(void);
+/* There is no rail any more: it is the page's again. */
+void
+BrowserPage_TakeFullscreenOffRail(void);
 void
 BrowserPage_ToggleFullscreen(void);
 

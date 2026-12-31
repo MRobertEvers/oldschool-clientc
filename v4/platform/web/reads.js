@@ -251,7 +251,7 @@ class Reads {
   startFile(number, kind, path) {
     const from = [
       () => this.#servedFile(path),
-      () => this.#store.fileGet(`own/${path}`),
+      () => this.#store.fileGet(path),
       () => this.#store.derivedGet(this.#cache, path),
       () => this.#worldFile(path),
     ];
@@ -261,13 +261,13 @@ class Reads {
   startWrite(number, kind, path, bytes) {
     const write = kind === 2
       ? this.#store.derivedPut(this.#cache, path, bytes)
-      : this.#store.filePut(`own/${path}`, bytes, null).then(() => true);
+      : this.#store.filePut(path, bytes, null).then(() => true);
     this.open++;
     write.then((ok) => this.#answer(number, { ok }), () => this.#answer(number, { ok: false }));
   }
 
   saveScreenshot(path, bytes) {
-    this.#store.filePut(`own/${path}`, bytes, null)
+    this.#store.filePut(path, bytes, null)
       .catch((error) => console.warn(`${path} was not kept: ${error.message}`));
   }
 

@@ -18,7 +18,7 @@ async function downloadScreenshots(store, folder, names) {
   const entries = [];
 
   for (const name of names) {
-    const bytes = await store.fileGet(`own/${folder}${name}`);
+    const bytes = await store.fileGet(`${folder}${name}`);
     if (bytes) entries.push({ name, bytes });
   }
   if (!entries.length) return 'error: there are no pictures to download yet\n';
@@ -31,15 +31,15 @@ async function answerScreenshotsRequest(store, verb, body) {
   const asked = Object.fromEntries(body.split('\n').filter((line) => line.includes('='))
     .map((line) => line.replace(/\r$/, '').split(/=(.*)/s)));
   const folder = asked.dir ? `${asked.dir.replace(/\/+$/, '')}/` : '';
-  const listPictures = async () => (folder ? await store.fileKeysUnder(`own/${folder}`) : [])
-    .filter((key) => /\.png$/i.test(key)).map((key) => key.slice(`own/${folder}`.length));
+  const listPictures = async () => (folder ? await store.fileKeysUnder(folder) : [])
+    .filter((key) => /\.png$/i.test(key)).map((key) => key.slice(folder.length));
 
   if (verb === 'list') return `ok\n${(await listPictures()).map((name) => `${name}\t0\t0\n`).join('')}`;
   if (verb === 'reveal' || verb === 'pick_folder')
     return 'unsupported: a browser keeps them in its own storage; download them\n';
   if (verb !== 'download') return `error: no files/${verb}\n`;
   if (!asked.path) return downloadScreenshots(store, folder, await listPictures());
-  const bytes = await store.fileGet(`own/${asked.path}`);
+  const bytes = await store.fileGet(asked.path);
   if (!bytes) return `error: ${asked.path} is not stored in this browser\n`;
   saveDownload(asked.path.slice(asked.path.lastIndexOf('/') + 1), bytes, 'image/png');
   return 'ok\n1\n';

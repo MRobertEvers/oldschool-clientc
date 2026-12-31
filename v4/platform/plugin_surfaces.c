@@ -4,7 +4,9 @@
 #include "platform/plugin_window.h"
 #include "ui/torirs_chrome_exec_native.h"
 #include "ui/torirs_chrome_scale_q.h"
+#include "ui/uitree_debug_overlay.h"
 
+#include <assert.h>
 #include <stddef.h>
 
 #if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
@@ -50,11 +52,27 @@ PluginWindow_OpenSurfaces(struct PlatformWindow* window)
     ToriRSChromeExec_NativeShow();
     return PluginWindow_New(&surfaces);
 }
+
+void
+PluginWindow_CloseSurfaces(struct PluginWindow* w)
+{
+    if( !w )
+        return;
+    PluginWindow_Free(w);
+    ToriRSChromeExec_NativeShutdown();
+    ToriRSChrome_AdvanceTablesFree(); /* the rail has measured its letters, too */
+}
 #else
 struct PluginWindow*
 PluginWindow_OpenSurfaces(struct PlatformWindow* window)
 {
     (void)window;
     return NULL;
+}
+
+void
+PluginWindow_CloseSurfaces(struct PluginWindow* w)
+{
+    assert(!w); /* there is none to open */
 }
 #endif

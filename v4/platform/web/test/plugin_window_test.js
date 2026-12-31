@@ -71,6 +71,8 @@ function testFullscreenOnDesktop() {
   assert.deepStrictEqual(t.asked, { in: 2, out: 1 });
   t.tap();
   assert.strictEqual(t.asked.in, 2, 'a click asks for nothing');
+  t.fullscreen.takeOffRail();
+  assert.strictEqual(t.corner.hidden, false, 'the page has it again');
 }
 
 function testFullscreenOnPhone() {
