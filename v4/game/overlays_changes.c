@@ -598,7 +598,7 @@ GameCore_PaintOverlays(struct GameCore* core)
     if( !entry )
         return;
     entry->entity_overlay_count = 0;
-    if( view->kind != UITREE_EMIT_WORLD || !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
+    if( view->kind != UITREE_EMIT_WORLD || !core->picture.world )
         return;
     eye = GameCore_PictureCamera(core);
     look = (struct OverlaysLook){ .view_y = view->y,

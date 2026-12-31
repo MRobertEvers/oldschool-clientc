@@ -33,16 +33,19 @@ TO COME with the caches of 2004 (their interfaces, tabs, held items, routes and 
     UIHoverText_Compose UIHoverText_Reset UIInk_Frame UIKeyboard_PrintableKeysTaken UIKeyboard_TextInputFocused
     UITree_ObjCellDynamicSwap collision_map_try_route_op
 
-TO COME, for speed and for a bad line: what a run has learned of the models is kept for the next; what failed to load is asked for again
-    Assets_BackoffNext Assets_SetClock CreateTask_Dat2ModelFacts
+TO COME, for speed: what a run has learned of the models is kept for the next
+    CreateTask_Dat2ModelFacts
+
+v3's second try of a load that failed. Here a read does not fail for the network's sake: platform/fetch.c and the browser's js5 ask again (fetch_test)
+    Assets_BackoffNext Assets_SetClock
 
 TO COME, for speed: the software renderer shows only what has changed
     PlatformWindow_SetPresentDamage PlatformWindow_SetPresentDamageRects ToriRS_DamageRegionAdd ToriRS_DamageRegionBox
     ToriRS_DamageRegionClamp ToriRS_DamageRegionRects ToriRS_DamageRegionReset
 
-TO COME: All Settings' two buttons that clear the highlighted tiles and npcs, and its choice of a colour and of a number
-    RS_CS2Host_QueueSettingsMirror RS_CS2Host_TakeSettingsAction RS_CS2Host_TakeSettingsColourRequest
-    RS_CS2Host_TakeSettingsNumberRequest RS_HighlightClear UISettingsPickers_ColourTick UISettingsPickers_Init
+TO COME: All Settings' choice of a colour and of a number
+    RS_CS2Host_QueueSettingsMirror RS_CS2Host_TakeSettingsColourRequest
+    RS_CS2Host_TakeSettingsNumberRequest UISettingsPickers_ColourTick UISettingsPickers_Init
     UISettingsPickers_NumberTick UISettingsPickers_OpenColour UISettingsPickers_OpenNumber
 
 TO COME: SET_HEATMAP_ENABLED, the world map's colours for where players are (game/worldmap_changes.h)
@@ -57,11 +60,8 @@ TO COME: interface scaling and stretching on a desktop (game/canvas.c)
     UICanvasScale_SetDensity UICanvasScale_SetFixedLayout UICanvasScale_SetHighDpiAuto UICanvasScale_SetPresent
     UICanvasScale_SetWindow UICanvasScale_TakeShownPercent
 
-TO COME: the last picture of the world stands until the nearest zones of the new map are there
-    ToriRS_FrameSetWorldHold ViewportBlank_BoxDue ViewportBlank_Held ViewportBlank_Owed ViewportBlank_Step
-
-TO COME: the title plays its song, and the button in its corner turns that off
-    RS_TitleMusic_SetSong RS_TitleMusic_Song RS_TitleMusic_Step
+v3's times for the last picture of a world. Here it stands until the new one is there, and the box is game/loading_box.c's
+    ViewportBlank_BoxDue ViewportBlank_Held
 
 for speed alone, and off in v4: scripts are interpreted
     CacheProvider_SetCS2Jit CS2JitCache_Free CS2JitCache_MemoryOnly CS2JitCache_New CS2JitCache_SetActive
@@ -133,7 +133,7 @@ v3's queues, and Tasks of its App. Here: scheduler/, scene/load.c, configs/
     EntityAssets_RegisterLoaders EntityAssets_WantPlayerHeldForPid Task_EntityInfoScratchFree CreateTask_GameProtoExec
     GameProtoExec_TaskPoolFree CreateTask_PluginAssetRead CreateTask_PluginFileRead CreateTask_PluginScriptRead
     ToriRS_Clock_Advance ToriRS_Clock_Init ToriRS_Clock_Retire ToriRS_TaskWaitName ToriRS_TaskWake ToriRS_TaskWakes
-    ToriRS_TriggerOwner_Name CreateTask_SealedBegun TaskWorkers_IsRead TaskWorkers_KeepHere TaskWorkers_WaitedFor
+    ToriRS_TriggerOwner_Name CreateTask_SealedBegun TaskWorkers_IsRead TaskWorkers_WaitedFor
 
 v3's scene elements, pictures and picks. Here: scene/, world/looks.c, painter/, overlays/, minimap/, game/paint.c, game/pick.c, game/click.c, game/phone.c
     ToriDraw_BonesFree ToriDraw_LightSetProfiles ToriDraw_ModelAnimayaFree ToriDraw_ModelMergeLit
@@ -145,7 +145,7 @@ v3's scene elements, pictures and picks. Here: scene/, world/looks.c, painter/, 
     ToriDraw_SceneSetWorldAwaited ToriDraw_SceneSkeletalTick ToriDraw_SceneUIAssetRevision ToriDraw_SceneZoneChange
     ToriDraw_SceneZoneChanged ToriDraw_SceneZoneFree ToriDraw_SceneZoneIsLive ToriDraw_SceneZoneLanded
     ToriDraw_SceneZonePair ToriDraw_SceneZoneShow ToriDraw_SceneZoneStandIn ToriDraw_SceneZoneTag trspk_host_losses
-    trspk_host_streams trspk_host_zone_claim trspk_host_zone_held EntitySpotanim_Clear EntitySpotanim_ForgetMerge
+    trspk_host_streams trspk_host_zone_held EntitySpotanim_Clear EntitySpotanim_ForgetMerge
     EntitySpotanim_NeedsMerge EntitySpotanim_NoteMerged EntitySpotanim_SlotWant EntitySpotanim_Slots
     EntitySpotanims_Claim EntitySpotanims_Find EntitySpotanims_Free EntitySpotanims_Init
     CreateTask_PlayerAppearanceLoad ToriDraw_ElementSetAnim ToriDraw_ModelTextureWantsTake

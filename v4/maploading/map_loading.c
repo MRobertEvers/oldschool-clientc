@@ -94,25 +94,25 @@ is_at_seam(
     return false;
 }
 
-/* The nine round the player, or round the middle. Until the new map is installed, those of the old
- * one: he will be in the middle of the new one. */
+/* The nine round the player, who is on the map in use, or round the middle. Until the new map is
+ * installed, those of the old one: round where he will be, which after a teleport is outside it. */
 static bool
 are_near_shown(
     struct MapView const* v,
     int view,
-    struct MapPlayer player)
+    struct MapPlayer player,
+    bool is_installed)
 {
-    bool const is_installed = v->stage == STAGE_ZONES;
     struct MapWindow const* const window = is_installed ? &v->window : &v->wanted;
     int x = window->middle_x;
     int z = window->middle_z;
 
     if( is_installed && player.view < 0 )
         return true;
-    if( is_installed && player.view == view )
+    if( player.view == view )
     {
-        x = window->base_x + (player.x >> 3);
-        z = window->base_z + (player.z >> 3);
+        x = v->window.base_x + (player.x >> 3);
+        z = v->window.base_z + (player.z >> 3);
     }
     for( int i = 0; i < 9; i++ )
     {
@@ -274,10 +274,10 @@ next_of_zones(
         v->asked++;
         return true;
     }
-    if( v->near_shown || !are_near_shown(v, view, player) )
+    if( v->near_shown || !are_near_shown(v, view, player, true) )
         return false;
     request->kind = MAP_NEAR_SHOWN;
-    v->near_shown = true;
+    v->near_shown = v->was_near = true;
     return true;
 }
 
@@ -367,6 +367,8 @@ MapLoading_SetInstalled(
     ToriMem_Free(ToriMem_Scene(), v->zones);
     v->zones = v->wanted_zones;
     v->window = v->wanted;
+    v->in_use = v->number;
+    v->was_near = false;
     v->wanted_zones = NULL;
     v->is_wanted = false;
     v->next = v->window.side * v->window.side; /* none is made yet */
@@ -412,6 +414,28 @@ MapLoading_IsZoneShown(
 }
 
 bool
+MapLoading_IsNearAwaited(
+    struct MapLoading const* m,
+    int view,
+    struct MapPlayer player)
+{
+    struct MapView const* const v = view_of(m, view);
+
+    return v->zones && !v->was_near && !are_near_shown(v, view, player, true);
+}
+
+bool
+MapLoading_WillAwaitNear(
+    struct MapLoading const* m,
+    int view,
+    struct MapPlayer player)
+{
+    struct MapView const* const v = view_of(m, view);
+
+    return v->is_wanted && !are_near_shown(v, view, player, false);
+}
+
+bool
 MapLoading_IsNearLate(
     struct MapLoading const* m,
     int view,
@@ -422,7 +446,8 @@ MapLoading_IsNearLate(
     struct MapView const* const v = view_of(m, view);
 
     return v->stage != STAGE_NONE && !v->near_shown &&
-           (step - v->wanted_at) * STEP_MS > (uint64_t)most_ms && !are_near_shown(v, view, player);
+           (step - v->wanted_at) * STEP_MS > (uint64_t)most_ms &&
+           !are_near_shown(v, view, player, v->stage == STAGE_ZONES);
 }
 
 bool

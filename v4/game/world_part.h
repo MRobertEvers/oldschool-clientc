@@ -112,6 +112,12 @@ struct ToriRS_Task*
 CreateTask_WorldWindow(
     struct GameCore* core,
     int view);
+/* There is a map, and nothing of it to be seen yet: the last picture of the one before stands. */
+bool
+GameCore_IsWorldAwaited(struct GameCore const* core);
+/* A map is wanted, and as the player stands now it would begin like that. */
+bool
+GameCore_WillWorldBeAwaited(struct GameCore const* core);
 /* The zones round the player are not shown yet, although the time is over that the revision gives
  * them ([frame] work_slice_near_ms). Then the loading box is shown. */
 bool

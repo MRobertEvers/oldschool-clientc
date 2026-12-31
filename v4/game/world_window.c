@@ -23,6 +23,7 @@
 #include "game/boats_part.h"
 #include "game/core.h"
 #include "game/game_host.h"
+#include "game/paint_part.h"
 #include "game/world_part.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -532,6 +533,18 @@ find_player(struct GameCore const* core)
 }
 
 bool
+GameCore_IsWorldAwaited(struct GameCore const* core)
+{
+    return MapLoading_IsNearAwaited(&core->maps, WORLDVIEW_ROOT, find_player(core));
+}
+
+bool
+GameCore_WillWorldBeAwaited(struct GameCore const* core)
+{
+    return MapLoading_WillAwaitNear(&core->maps, WORLDVIEW_ROOT, find_player(core));
+}
+
+bool
 GameCore_IsMapLoadingBoxNeeded(struct GameCore const* core)
 {
     struct WorkSliceRule const* const rule = &core->revision->profile.frame.work_slice;
@@ -620,6 +633,8 @@ window_step(
             }
             else if( self->request.kind == MAP_INSTALL )
             {
+                if( self->view == WORLDVIEW_ROOT && GameCore_IsLastPictureOwed(self->core) )
+                    TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
                 post_install(self);
                 while( self->install )
                     TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);

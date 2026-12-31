@@ -448,11 +448,66 @@ paint_world(
     picture->player_zone_z = picture->zone_z + (view.player_z >> 10);
 }
 
+static bool
+draws_world(struct GameCore const* core)
+{
+    return core->scene && core->drawn[WORLDVIEW_ROOT] &&
+           core->picture.view.kind == UITREE_EMIT_WORLD && !GameCore_IsWorldAwaited(core);
+}
+
+/* After a teleport nothing of the new map can be seen for some frames. The real client's last
+ * picture stands on the screen then, for as long as it takes. Here the interface goes on, so it is
+ * the world that is kept: v3's rule says when (render/viewport_blank.h), and the renderer does it.
+ * v3's is black after ten seconds, so it is told no time. An instance may have other zones at the
+ * same place, so it is kept for each. */
+static struct ViewportBlankFrame
+held_world_frame(struct GameCore const* core)
+{
+    struct WorldAsk const* const wanted = GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT);
+    struct WorldAsk const* const map = GameWorld_MapInUse(core->world, WORLDVIEW_ROOT);
+    bool const is_drawn = draws_world(core);
+
+    return (struct ViewportBlankFrame){
+        .viewport = core->picture.view.kind == UITREE_EMIT_WORLD,
+        .world = is_drawn,
+        .blanked = !is_drawn,
+        .ends = wanted && map &&
+                (wanted->kind == WORLD_BUILD_INSTANCE || map->kind == WORLD_BUILD_INSTANCE ||
+                 GameCore_WillWorldBeAwaited(core)),
+        .world_id = (uint32_t)core->maps.views[WORLDVIEW_ROOT].in_use + 1,
+    };
+}
+
+/* v3's keeps the first picture after the wish. Until the new map is put in the player may turn the
+ * camera for some frames more, so here each of them is kept over the one before. Without a world
+ * and with nothing kept, as in a login, its place is black: that is DRAW too. */
+static enum ToriRS_WorldHoldOp
+hold_world(
+    struct GameCore* core,
+    struct ViewportBlankFrame const* frame)
+{
+    enum ToriRS_WorldHoldOp const op = ViewportBlank_Step(&core->held_world, frame);
+
+    if( frame->world )
+        return frame->ends ? TORIRS_WORLD_HOLD_KEEP : op;
+    return frame->viewport ? TORIRS_WORLD_HOLD_DRAW : op;
+}
+
+bool
+GameCore_IsLastPictureOwed(struct GameCore const* core)
+{
+    struct ViewportBlankFrame const frame = held_world_frame(core);
+
+    /* Without a clock what is near is there in the same frame. */
+    return !core->config.frame_locked && ViewportBlank_Owed(&core->held_world, &frame);
+}
+
 void
 GameCore_Paint(struct GameCore* core)
 {
     struct Picture* const picture = &core->picture;
     bool const has_map = core->scene && core->drawn[WORLDVIEW_ROOT];
+    struct ViewportBlankFrame const held = held_world_frame(core);
 
     /* After a logout the last picture of the game stands until the title can be drawn, as in v3. */
     if( !core->starting && Title_IsOpen(&core->title) && !Title_IsShown(&core->title) )
@@ -460,7 +515,7 @@ GameCore_Paint(struct GameCore* core)
         core->painted = false;
         return;
     }
-    core->painted = core->seen_changed ||
+    core->painted = core->seen_changed || ViewportBlank_Owed(&core->held_world, &held) ||
                     core->entries.world_map || /* that glides and flashes by itself */
                     core->loading_box.shown != GameCore_IsLoadingBoxNeeded(core);
     core->seen_changed = false;
@@ -479,8 +534,9 @@ GameCore_Paint(struct GameCore* core)
         ToriRS_FrameSetEmitBuffer(&picture->frame, picture->interface);
     else if( has_map )
         ToriRS_FrameSetEmit(&picture->frame, &picture->view, 1);
-    if( has_map && picture->view.kind == UITREE_EMIT_WORLD )
+    if( held.world )
         paint_world(core, core->world->root);
+    ToriRS_FrameSetWorldHold(&picture->frame, hold_world(core, &held));
     if( core->scene )
     {
         GameCore_SetFontIcons(core);

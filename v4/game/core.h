@@ -40,6 +40,7 @@
 #include "minimap/minimap.h"
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
+#include "render/viewport_blank.h"
 #include "revconfig/revconfig_profile.h"
 #include "scene/scene.h"
 #include "scheduler/io_queue.h"
@@ -184,6 +185,7 @@ struct GameCore
 
     struct PhonePart phone; /* phone_part.h */
 
+    struct ViewportBlank held_world;   /* v3's: the last picture of a map that has gone (paint.c) */
     struct Title title;                /* title_changes.h */
     struct RS_TitleMusic title_music;  /* v3's: when its song begins and ends */
     struct RS_TitleAccounts* accounts; /* account_part.h. NULL: a password is one */

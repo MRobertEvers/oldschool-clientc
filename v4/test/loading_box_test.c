@@ -1,14 +1,21 @@
 /* The loading box (game/loading_box.c), in the real client and by the clock: a teleport on this
  * machine shows none, and on one that is thirty times slower it lies over the map before until
- * what is near is there. (Files that never come: fetch_test.c.) */
+ * what is near is there. (Files that never come: fetch_test.c.) The new map is in before anything
+ * of it can be seen: until then the last picture of the old world stands (hold_world in paint.c).
+ */
 #include "client_run.h"
+#include "game/world_part.h"
 
 #define RECORDING "idx4684.bin"
 
 enum
 {
     TELEPORT = 525, /* the server tick */
-    CORNER = 6
+    CORNER = 6,
+    /* of the world, where neither the box nor the interface lies over it */
+    OPEN_WIDTH = 370,
+    OPEN_TOP = 40,
+    OPEN_BOTTOM = 330
 };
 
 /* A black box with a white edge, and words in it. */
@@ -61,22 +68,66 @@ keep(
     fclose(file);
 }
 
-/* From a teleport to where nothing is on its way. Returns the boxes that there were: one for a map
- * at most, for he may walk on meanwhile, to what is not there yet either. */
+/* In percent of the world's place: how much is another colour. `b` NULL: how much is not black. */
+static int
+unlike_in_world(
+    int const* a,
+    int const* b)
+{
+    int count = 0;
+
+    for( int y = OPEN_TOP; y < OPEN_BOTTOM; y++ )
+        for( int x = 0; x < OPEN_WIDTH; x++ )
+            count += ((a[y * WIDTH + x] ^ (b ? b[y * WIDTH + x] : 0)) & 0xffffff) != 0;
+    return count * 100 / (OPEN_WIDTH * (OPEN_BOTTOM - OPEN_TOP));
+}
+
+/* `last`: of the old map. The renderer that keeps no picture shows none. */
+static void
+check_held(
+    struct Run const* r,
+    struct Renderer const* renderer,
+    int const* last,
+    int held)
+{
+    int* const pixels = photograph(r, renderer);
+    bool const keeps = renderer != &Renderer_Soft;
+    int const other = unlike_in_world(pixels, keeps ? last : NULL);
+
+    if( held == 0 )
+        keep(keeps ? "held" : "held_soft", pixels);
+    /* The interface over it goes on, and in the old world somebody has walked since it was kept. */
+    CHECK(
+        other < 10,
+        "%s: the new map is in, and nothing of it is there: %d %% of the view is %s",
+        renderer->name,
+        other,
+        keeps ? "not as it was" : "not black");
+    ToriMem_Free(ToriMem_Process(), pixels);
+}
+
+/* `turns`: the camera, all the time. From a teleport to where nothing is on its way. Returns the
+ * boxes that there were: one for a map at most, for he may walk on meanwhile, to what is not there
+ * yet either. */
 static int
 teleport(
     struct Renderer const* renderer,
-    int slower)
+    int slower,
+    bool turns)
 {
     struct Run r;
     bool was = false;
     bool asked = false;
     int boxes = 0;
+    int held = 0;
+    uint64_t held_map = 0;
+    int* last = NULL; /* picture of the old map */
     uint64_t maps = 0;
 
     open_client(&r, RECORDING, renderer);
     r.config.game.frame_locked = false;
     r.config.slower = slower;
+    r.config.game.turns_camera = turns;
     r.config.replay_from = TELEPORT - 3;
     begin_client(&r);
     while( PlatformX_IsRunning(r.px) && !(asked && !r.core->world_windows[WORLDVIEW_ROOT]) )
@@ -91,6 +142,20 @@ teleport(
             continue;
         }
         asked |= r.core->world_windows[WORLDVIEW_ROOT] != NULL;
+        if( GameCore_IsWorldAwaited(r.core) )
+        {
+            CHECK(!r.core->picture.world, "nothing of the new map is drawn");
+            /* The first one. Later a script may darken the world meanwhile. */
+            if( held == 0 )
+                held_map = r.core->maps.views[WORLDVIEW_ROOT].in_use;
+            if( held_map == r.core->maps.views[WORLDVIEW_ROOT].in_use )
+                check_held(&r, renderer, last, held++);
+        }
+        else if( GameWorld_RequestedMap(r.core->world, WORLDVIEW_ROOT) )
+        {
+            ToriMem_Free(ToriMem_Process(), last);
+            last = photograph(&r, renderer);
+        }
         is = r.core->loading_box.shown;
         if( is && !was )
         {
@@ -98,7 +163,7 @@ teleport(
 
             boxes++;
             keep(renderer->name, pixels);
-            CHECK(r.core->picture.world, "the map before is drawn");
+            CHECK(r.core->picture.world || held > 0, "the map before is seen");
             CHECK(is_there(&r, pixels), "%s: and the box over it", renderer->name);
             ToriMem_Free(ToriMem_Process(), pixels);
         }
@@ -108,6 +173,9 @@ teleport(
     CHECK(asked && maps > 0, "%d maps were wanted", (int)maps);
     CHECK(boxes <= (int)maps, "%d boxes", boxes);
     CHECK(!was, "and at its end there is no box");
+    /* This machine may have the new map's near part within one frame. */
+    CHECK(held > 0 || slower == 1, "the old world stood for %d pictures without one", held);
+    ToriMem_Free(ToriMem_Process(), last);
     close_client(&r);
     return boxes;
 }
@@ -116,9 +184,10 @@ int
 main(void)
 {
     begin_client_test();
-    CHECK(teleport(&Renderer_GL3, 1) == 0, "no box on this machine");
-    CHECK(teleport(&Renderer_GL3, 30) > 0, "one on a slow machine");
-    CHECK(teleport(&Renderer_Soft, 30) > 0, "and by the software renderer");
+    CHECK(teleport(&Renderer_GL3, 1, false) == 0, "no box on this machine");
+    CHECK(teleport(&Renderer_GL3, 30, false) > 0, "one on a slow machine");
+    CHECK(teleport(&Renderer_GL3, 30, true) > 0, "and while the camera is turned");
+    CHECK(teleport(&Renderer_Soft, 30, false) > 0, "and by the software renderer");
     end_client_test();
     printf("loading_box: PASS\n");
     return 0;

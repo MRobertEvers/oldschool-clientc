@@ -2,6 +2,7 @@
  * Configs over cache.osrs243: `make -C v4 test-configs`. Every record is compared with what v3's
  * own loaders make of it, and recordings of 243 are read with it. $V4_RECORDINGS names other files,
  * with ':' between them; one that does not begin with '/' is under $HOME.
+ * `<build>/test/configs npc loc`: the records of these kinds alone (npc obj loc spotanim idk seq).
  */
 #include "cfgstore/cfgstore.h"
 #include "configs/configs.h"
@@ -44,6 +45,7 @@
     ".rsprox-index-cache/bin/idx4694.bin"
 /* Past every table of the cache. */
 #define NO_SUCH_ID 999999
+#define LOADS_AT_ONCE 64
 
 #define CHECK(is)                                                                                  \
     do                                                                                             \
@@ -525,9 +527,13 @@ test_every_record(
     printf(" a later one %.0f ns%s", (now_ns() - began) / ids, used ? "\n" : "");
     CHECK(g_reads == reads);
 
-    for( int id = 0; id < ids; id++ )
-        GameCoreScheduler_Start(r->scheduler, v3_load(v3, kind, id));
-    settle(r);
+    /* Not all at once: v3's queue looks through what waits in it for each Task that goes on. */
+    for( int from = 0; from < ids; from += LOADS_AT_ONCE )
+    {
+        for( int id = from; id < ids && id < from + LOADS_AT_ONCE; id++ )
+            GameCoreScheduler_Start(r->scheduler, v3_load(v3, kind, id));
+        settle(r);
+    }
     for( int id = 0; id < ids; id++ )
     {
         bool is_here;
@@ -879,8 +885,41 @@ test_recordings(struct Rig* r)
     }
 }
 
+/* The name of a kind: is it one of the arguments? Without any all are. */
+static bool
+is_asked_for(
+    int argc,
+    char** argv,
+    char const* kind)
+{
+    for( int i = 1; i < argc; i++ )
+        if( strcmp(argv[i], kind) == 0 )
+            return true;
+    return argc == 1;
+}
+
+static void
+check_arguments(
+    int argc,
+    char** argv)
+{
+    for( int i = 1; i < argc; i++ )
+    {
+        bool known = strcmp(argv[i], "seq") == 0;
+
+        for( int kind = 0; kind < KINDS; kind++ )
+            known |= strcmp(argv[i], k_kinds[kind].name) == 0;
+        if( known )
+            continue;
+        printf("FAIL there is no kind '%s'\n", argv[i]);
+        exit(1);
+    }
+}
+
 int
-main(void)
+main(
+    int argc,
+    char** argv)
 {
     struct RSCache_Dat2Disk* disk;
     struct CacheMounts mounts = { 0 };
@@ -890,6 +929,7 @@ main(void)
     intptr_t before;
 
     setvbuf(stdout, NULL, _IOLBF, 0);
+    check_arguments(argc, argv);
     ToriMem_Init();
     ToriMem_InstallAll();
     ToriDraw_Init();
@@ -920,12 +960,16 @@ main(void)
     rig_open(&rig);
     test_startup(&rig);
     test_tables(&rig);
-    test_recordings(&rig);
+    if( argc == 1 )
+        test_recordings(&rig);
     v3 = open_v3(&rig, &mounts);
     for( int kind = 0; kind < KINDS; kind++ )
-        test_every_record(&rig, v3, (enum Kind)kind);
-    test_every_seq(&rig, v3);
-    test_store(&rig);
+        if( is_asked_for(argc, argv, k_kinds[kind].name) )
+            test_every_record(&rig, v3, (enum Kind)kind);
+    if( is_asked_for(argc, argv, "seq") )
+        test_every_seq(&rig, v3);
+    if( argc == 1 )
+        test_store(&rig);
     test_unknown_ids(&rig);
     CacheMounts_CloseBuildCaches(&mounts);
     rig_close(&rig);

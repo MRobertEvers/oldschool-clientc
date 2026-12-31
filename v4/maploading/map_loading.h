@@ -103,6 +103,9 @@ struct MapView
     /* The map in use. `zones` NULL: nothing of one is shown. */
     struct MapWindow window;
     struct MapZone* zones;
+    uint64_t in_use; /* its number */
+    bool was_near;   /* the zones round the player have been shown: from then on what is not there
+                        yet is empty */
     /* The one that is wanted. `is_wanted` until it is installed, whether it is being loaded or
      * not. */
     bool is_wanted;
@@ -216,6 +219,19 @@ MapLoading_IsZoneShown(
     struct MapLoading const* m,
     int view,
     int zone);
+/* There is nothing of the map in use to be seen yet: the zones round the player are not shown, and
+ * never were. */
+bool
+MapLoading_IsNearAwaited(
+    struct MapLoading const* m,
+    int view,
+    struct MapPlayer player);
+/* The wanted map would begin like that now: not all of what is round the player is shown. */
+bool
+MapLoading_WillAwaitNear(
+    struct MapLoading const* m,
+    int view,
+    struct MapPlayer player);
 /* A map is being loaded for more than `most_ms`, and the zones round the player have not been
  * shown since. */
 bool

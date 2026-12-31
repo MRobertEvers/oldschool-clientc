@@ -533,6 +533,54 @@ test_late(void)
     OK("a late map: the box until the zones round the player are shown, and one line in the log");
 }
 
+/* ---- nothing to be seen yet: the last picture of the old map stands ---- */
+
+static void
+test_awaited(void)
+{
+    struct MapWindow const window = window_round(300, 700, SIDE);
+    struct MapWindow const near = window_round(305, 700, SIDE);
+    struct MapWindow const far = window_round(500, 700, SIDE);
+    struct Loader l;
+
+    begin(&l, BIG_MAP, &window, 1000);
+    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, k_nobody));
+    make_region(&l);
+    l.player = (struct MapPlayer){ BIG_MAP, 52, 52 };
+    install(&l);
+    CHECK(MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    for( int i = 0; i < 9; i++ )
+        make_zone(&l);
+    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    /* He walks on to what is not there yet: he has seen the map, and it stays. */
+    l.player.x = 100;
+    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    finish(&l);
+    CHECK(!MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    /* The next map, on foot: what is round him goes along. */
+    l.player.x = 92;
+    begin(&l, BIG_MAP, &near, 1100);
+    l.player = (struct MapPlayer){ BIG_MAP, 88, 52 };
+    CHECK(!MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    /* The new one is late, and he is over the edge of the old one before it comes. */
+    l.player.x = 104;
+    CHECK(MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    make_region(&l);
+    CHECK(MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    install(&l);
+    l.player.x -= 5 * 8;
+    CHECK(MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    finish(&l);
+    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    /* A teleport. */
+    begin(&l, BIG_MAP, &far, 1200);
+    l.player = (struct MapPlayer){ BIG_MAP, 52 + (500 - 305) * 8, 52 };
+    CHECK(MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    MapLoading_StopLoading(&g_maps, BIG_MAP);
+    MapLoading_ForgetView(&g_maps, BIG_MAP);
+    OK("nothing of the new map is there: known before it is put in, by where the player is");
+}
+
 int
 main(void)
 {
@@ -550,6 +598,7 @@ main(void)
     test_two_maps();
     test_packets();
     test_late();
+    test_awaited();
     MapLoading_Clear(&g_maps);
     CHECK((long long)ToriMem_LiveTotal() == before);
     ToriMem_Shutdown();

@@ -45,5 +45,9 @@ GameCore_SequenceHeight(
 /* The picture, if anything that is seen has changed. */
 void
 GameCore_Paint(struct GameCore* core);
+/* The old map goes, nothing of the new one will be there at first, and no picture has been kept of
+ * it: one is to be painted before the new one is put in. */
+bool
+GameCore_IsLastPictureOwed(struct GameCore const* core);
 
 #endif
