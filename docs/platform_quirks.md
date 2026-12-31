@@ -183,8 +183,7 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Status:** Contract
 - **Applies to:** Android `--gles3` / `--gles3-zbuffer`
 - **Behavior:** The Android lane builds both ES cores and offers both
-  renderers. `--gles2` remains what the lane starts with; `--gles3` is opt-in
-  and selects the same core the browser runs as WebGL2, on an EGL context at
+  renderers. The lane started with `--gles2` until 2026-12-03; `--gles3` selects the same core the browser runs as WebGL2, on an EGL context at
   client version 3 from an `EGL_OPENGL_ES3_BIT` config.
 - **Why it is possible:** the phone this client targets is a Moto X gen 1
   (XT1060, Snapdragon S4 Pro MSM8960DT, **Adreno 320**, Android 5.1). The
@@ -198,10 +197,10 @@ that layout. A lane on another format refuses the flag at parse time.
   the two differ is `GL_TEXTURE_SWIZZLE_*`, which ES 3.0 has and WebGL2 does
   not; the core does without it (the UI fragment shader builds the font
   coverage instead), which costs Android nothing.
-- **NOT measured:** whether ES 3.0 is faster than ES 2.0 on a 2013 Adreno.
-  The 32-bit-index win assumes a driver that is not itself the bottleneck, and
-  nobody has run this on the device. `--gles3` must not become the lane's
-  default on anything but a measurement.
+- **Measured since:** the GLES3 z-buffer is Android's default from 2026-12-29
+  (`8e2bc36ad`, RENDER-DEFAULT-001): in a far view on the Moto X it goes about
+  100 times from zone to zone where the painter goes some 600 times. A device
+  without ES 3 keeps the ES 2 painter.
 - **Sources:** [`src/platform/platform_androidarmv7_renderer_opengles3.h`](../src/platform/platform_androidarmv7_renderer_opengles3.h),
   [`src/platform/platform_android_gl.c`](../src/platform/platform_android_gl.c),
   [`src/platform/platform.mk`](../src/platform/platform.mk)
@@ -1581,6 +1580,219 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/platform/platform_androidarmv7_renderer_opengles3_dualcore.c`](../src/platform/platform_androidarmv7_renderer_opengles3_dualcore.c),
   [`3rd/trspk/es3/es3_core.h`](../3rd/trspk/es3/es3_core.h) (`ES3ModelStageSource`),
   [`src/main/main_renderer_gles3.c`](../src/main/main_renderer_gles3.c) (`gles3_dualcore_follow`)
+
+### GPU-ATTRIB-001 - A constant vertex attribute costs memory for every vertex, at every draw (Adreno 320)
+
+- **Status:** Resolved guardrail (`5a40d8227`, 2026-12-29)
+- **Applies to:** every OpenGL ES renderer (Android and Web). Measured on the
+  Moto X gen 1 (XT1060, Adreno 320, Android 5.1). Desktop GL3's Post-TFA
+  renderer still has constant attributes; there it is not measured.
+- **Behavior or symptom:** Zoomed out, the phone drew 5 pictures a second with
+  one core at 99 %, three quarters of that in the kernel. The picture was right
+  and there was no GL error. Near views looked healthy, so tests at the usual
+  camera distance did not show it.
+- **Cause or reason:** A constant attribute is one whose array is not enabled
+  and whose value is set with `glVertexAttrib4f`. This driver writes that one
+  value out for EVERY vertex between the first and the last a draw names, at
+  EVERY draw, into memory it takes fresh from the kernel. Each world draw had
+  one, the zone's origin: 20,000 page faults a second, 115 ms of draw calls a
+  picture.
+- **Rule:** what is the same for a whole draw is a **uniform**. A shader
+  declares only the attributes its vertex has; two vertex layouts get two vertex
+  stages. Setting the constant less often does not help: the attribute must
+  leave the shader.
+- **Verification:** far view, camera turning, 20 fps cap, before and after, page
+  faults a second in brackets: ES 3 painter 5.5 (20,800) and 20 (310); ES 2
+  painter 5.5 (20,600) and 20 (190); z-buffer 19 (2,400) and 20 (280); Sailing
+  16 (4,800) and 20 (510); Post-TFA 14 (5,100) and 20 (450). Count the process's
+  minor faults (`/proc/<pid>/stat`): thousands a second in a still scene is this
+  fault or one like it.
+- **Not cures:** `glFlush` every 64 draws hid most of it, and costs a tile GPU
+  extra passes.
+- **Sources:** [`3rd/trspk/es3/es3_shaders.h`](../3rd/trspk/es3/es3_shaders.h)
+  (`ES3_WORLD_ZONE_ORIGIN`), [`3rd/trspk/es2/`](../3rd/trspk/es2/)
+
+### ANDROID-GPU-001 - A stray enabled attribute array drops the draw, silently (Adreno 320)
+
+- **Status:** Resolved guardrail
+- **Applies to:** Android GLES2 and GLES3
+- **Behavior or symptom:** The minimap's and the compass's rotated-mask draw
+  was missing. Only `glGetError` right after the draw told of it.
+- **Cause or reason:** An attribute array was enabled that the program in use
+  does not have.
+- **Rule:** the arrays that are enabled are those of the program. ANDROID-GLES2-003
+  is the same rule from the other side: the array it needs was disabled.
+- **Verification:** `TORIRS_ES3_DEBUG=1` / `TORIRS_GLES2_DEBUG=1` checks after
+  each such draw. Not in a release: the check drains the GPU's queue.
+- **Sources:** [`src/platform/platform_androidarmv7_renderer_opengles3_ui.c`](../src/platform/platform_androidarmv7_renderer_opengles3_ui.c),
+  [`src/platform/platform_androidarmv7_renderer_opengles2_core.c`](../src/platform/platform_androidarmv7_renderer_opengles2_core.c)
+
+### ANDROID-GPU-002 - A draw can miss the end of what glBufferSubData wrote last (Adreno 320)
+
+- **Status:** Limitation of the driver; the client avoids it
+- **Applies to:** Moto X gen 1. Seen in v4, 2026-12-30; not seen in v3
+- **Behavior or symptom:** Npcs that stand still (scorpions near Al Kharid)
+  lost a part, a tail or a claw, for one picture.
+- **Cause or reason:** v4 wrote npcs into buffers that last, many times a
+  second, with `glBufferSubData`, while pictures were being drawn from them. The
+  bytes arrive, but the next draw sometimes does not read the last of them. That
+  the driver is at fault is a conclusion from tests; nobody can look into it.
+- **Rule:** what changes often goes into the per-picture stream, never into a
+  lasting buffer that a picture in flight may read. Where that must be done,
+  write with `glMapBufferRange` and `GL_MAP_INVALIDATE_RANGE_BIT`.
+- **Verification:** the same walk, checksums over whole pictures: 27 of 316
+  pictures wrong with `glBufferSubData`, 0 of 315 with mapped writes, 0 of 503
+  once such npcs were no longer kept. v3's reference: 0 of 2,009. v3 writes a
+  lasting page when an animated loc first shows a pose; how often it did so in
+  those runs was not counted.
+
+### ANDROID-GPU-003 - Making or deleting a buffer sometimes waits for the GPU
+
+- **Status:** Limitation of the driver
+- **Applies to:** Moto X gen 1
+- **Behavior or symptom:** Making a buffer usually takes 0.5 to 0.6 ms, whatever
+  its size (16 KB 0.52 ms, 640 KB 0.76 ms), but now and then 7 to 22 ms. A
+  delete takes 0.16 to 0.19 ms, now and then 11 to 18.
+- **Cause or reason:** the fixed cost is the kernel taking pages, clearing them
+  and entering them for the GPU. The long ones fit a wait for the picture being
+  drawn: they are commonest for the first new buffer after a picture was handed
+  over, and rare once there was one long wait. Likely, not proven.
+- **Rule:** price a new buffer apart from the bytes that go into it (about
+  0.7 ms a MB). Reuse a free buffer of the right size before making one. Do not
+  orphan a store with `glBufferData(NULL)` to avoid a wait: that is this call.
+- **Tried and left:** one size of buffer for every zone part (zone-pages, 2026-12-29):
+  no fewer late pictures, about 80 MB more memory.
+- **Other prices on the same phone:** a piece of the texture atlas 0.2 to 0.3 ms,
+  the very first 35; the swap 1.5 to 2.2 ms, now and then 12 to 44; the first
+  draws after a new map up to 21 ms.
+
+### GPU-ZONES-001 - The main loop must step the renderer's zones once a picture
+
+- **Status:** Contract
+- **Applies to:** every GPU renderer that keeps zones, whoever drives it (v3's
+  loop, v4's, a tool's)
+- **Behavior or symptom when it is missed:** nothing looks wrong. No dropped
+  zone's buffer is ever freed or used again; v4 reached 1.8 GB and the limit of
+  zone parts after 65 maps (`2806c3787`).
+- **Cause or reason:** a buffer may go only when no picture in flight reads it,
+  and pictures are counted in `trspk_bake_host_step`. v3 calls that from
+  `main_frame.c` and `main_slice.c`, not from the renderer.
+- **The rest of the contract, for a new caller:** `trspk_host_player` when the
+  player's zone changes (the farthest zones are given up first);
+  `trspk_host_losses` after a lost context (every part is to be sent again);
+  `trspk_host_zone_claim` for a zone that comes back with the same content (what
+  the GPU still holds is neither baked nor sent again).
+- **How it came about:** the head of `trspk_zone.h` is the whole contract
+  (bound, held, dropped; the budget; reuse). The measurements behind it are in
+  the commits: kept by rules and not by a hash (`49f4a09dc`), parts of 128 KB
+  written once (`5cff656e1`), held zones (`769cedc71`), an anchor so that a moved
+  map bakes no pose again (`da7c592e1`), a part's models in the order they came,
+  283 draws to 128 on the Moto X (`31a2d9f93`), one baked frame for each
+  animated loc (`a6ee54f45`).
+- **Sources:** [`3rd/trspk/core/trspk_zone.h`](../3rd/trspk/core/trspk_zone.h),
+  [`3rd/trspk/core/trspk_bake.h`](../3rd/trspk/core/trspk_bake.h),
+  [`3rd/trspk/core/trspk_host.h`](../3rd/trspk/core/trspk_host.h),
+  [`src/app/app_world_stream.c`](../src/app/app_world_stream.c)
+
+### DESKTOP-GL-003 - A second write into one buffer waits for the first (Apple's OpenGL)
+
+- **Status:** Resolved guardrail (`922ea1df0`, 2026-12-27)
+- **Applies to:** macOS, OpenGL 3
+- **Behavior or symptom:** single upload calls of 50 to 500 ms on a busy
+  machine, and lost frames with the world on the screen.
+- **Cause or reason:** a second `glBufferSubData` into the same buffer waits
+  until the first has reached the GPU.
+- **Rule:** a zone's part goes up in one call, into a buffer that nothing has
+  been written to since it was last free.
+- **Verification:** time in the upload calls a GB: in pieces 540 ms, each zone in
+  one call 170. A flush after the pieces changed nothing. In a browser an upload
+  is a copy into a queue, and pieces are fine there.
+- **Sources:** [`3rd/trspk/core/trspk_zone.h`](../3rd/trspk/core/trspk_zone.h) (THE RULES)
+
+### GPU-SPRITE-001 - A sprite goes up when it is first drawn, and the interface's scale layer makes that dear
+
+- **Status:** Contract, with a workaround in v4 (`cb0a32887`)
+- **Applies to:** the ES3 renderer where the interface is drawn at another size
+  than the window's
+- **Behavior or symptom:** v4 sends a sprite ahead of time by drawing one unseen
+  pixel of it, as there is no call that only uploads. On the Moto X each cost
+  30 ms and then a wait of up to 0.5 s; the first map took 11.4 s.
+- **Cause or reason:** a 2D pass at a scale is drawn into a layer as large as
+  the picture, which is then laid over the whole of it: two full passes on a
+  tile GPU for one pixel.
+- **Workaround:** the scale is off for that pixel (0.3 ms) and on again after it.
+  The first map then took 2.2 s.
+- **Sources:** v4 `platform/renderer_gpu.c` (`send_sprite`)
+
+### ANDROID-GPU-004 - Take a config without multisampling by hand
+
+- **Status:** Contract
+- **Applies to:** Android, EGL
+- **Behavior or symptom:** `eglChooseConfig` may put a config with 4x
+  multisampling first though none was asked for.
+- **Cause or reason:** `EGL_SAMPLES` means "at least", so 0 matches 4.
+- **Workaround or required alternative:** walk the list and take the first
+  config with no sample buffers.
+- **Sources:** [`src/platform/platform_android_gl.c`](../src/platform/platform_android_gl.c)
+
+### ANDROID-GPU-005 - A 16-bit depth buffer cannot tell a banner from its wall
+
+- **Status:** Open question: what 24 bits cost on a tile GPU is not measured
+- **Applies to:** the GLES3 z-buffer renderer
+- **Behavior or symptom:** v3 asks for 16 bits. At 2,000 units, a phone's usual
+  camera distance, their smallest step is 1.2 units; some banners hang 1 unit
+  before their wall, and the two mix. v4 asks for 24 bits and falls back to 16.
+- **Sources:** v4 `platform/android/renderer_gles3.c` (`init`)
+
+### ANDROID-CPU-001 - The phone switches its second core off when the client is not busy enough
+
+- **Status:** Limitation; the cure for v4 (a higher priority for the game
+  thread) is measured, not landed
+- **Applies to:** Moto X gen 1 (two Krait cores, Motorola's 3.4 kernel)
+- **Behavior or symptom:** A client that does LESS can show MORE late pictures.
+  On the same walk v3 used 60 % of a core and had both cores on in 56 of 56
+  looks; v4 used 46 %, and had them in 27 of 56. Gaps of three or more screen
+  refreshes: v3 11, 16, 21; v4 28 to 37.
+- **Cause or reason:** with one core on, the game shares it with the system, the
+  driver's thread and the sound. 3 ms of useless work a picture brought v4 to 13
+  and 6, which shows the cause and is not a cure. A higher priority for the game
+  thread: 22, 14, 12. Which work of v3's keeps the core on is being looked for.
+- **Also:** `sched_setaffinity` returns 0 and does nothing on this kernel, so a
+  thread cannot be tied to a core. The kernel's cycle counter is lost, until a
+  restart, when the second core seems to go off during a measurement
+  (`unable to request IRQ26`).
+- **Verification:** `/sys/devices/system/cpu/online` through the run. Count gaps
+  in screen refreshes of 16.7 ms, not "over 50 ms".
+- **Sources:** [`src/platform/platform_androidarmv7_renderer_dualcore.c`](../src/platform/platform_androidarmv7_renderer_dualcore.c)
+  (`dualcore_pin_to_cpu`)
+
+### ANDROID-NET-001 - Android has no lookup for `.local` names
+
+- **Status:** Contract
+- **Applies to:** Android (measured on 5.1)
+- **Behavior or symptom:** `getaddrinfo` fails for `<machine>.local`, in 15 to
+  26 ms, where a Mac answers.
+- **Workaround or required alternative:** after the system's lookup failed, and
+  only for a `.local` name, the client asks by multicast itself.
+- **Sources:** [`src/platform/sockstream.c`](../src/platform/sockstream.c)
+
+### ANDROID-MEASURE-001 - What spoils a measurement on the phone
+
+- **Status:** Contract
+- **Applies to:** any run on the Moto X
+- The screen saver covers the game after three minutes without a touch, and the
+  run goes on without it: send `input keyevent 224` every 45 s and look at the
+  last picture.
+- The clock moves by itself between 918 and 1728 MHz: compare cycles, or throw
+  out the runs at another clock.
+- `adb shell` ends its lines with CR LF: a thread name taken from it matches
+  nothing until `tr -d '\r'`.
+- `rm` on the phone asks and waits for ever: `rm -rf ... </dev/null`.
+- `TORIRS_ORBIT_CAM` is cut to a zoom of 2160 unless the unlocked band applies,
+  so a rig may never see the owner's far view. Name the renderer and print the
+  camera's distance.
+- Keep the exact `libtorirs.so` of a profiled install, or its addresses can no
+  longer be read.
 
 ### ANDROID-AUDIO-001 - The device is OpenSL ES, and it stops with the activity
 
