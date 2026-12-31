@@ -1,0 +1,553 @@
+/* Each says what v3's own builder of the same thing does, in its order; they are named. */
+#include "game/recipes.h"
+
+#include "engine/entity_model_build.h"
+#include "engine/torirs_types.h"
+#include "engine/world_builder/world_builder.h"
+#include "features/features.h"
+#include "net/rev/packets/pkt_player_appearance.h"
+#include "toridraw_types.h"
+#include "world/entity_npc.h"
+#include "world/entity_objstack.h"
+#include "world/world.h"
+
+#include <assert.h>
+#include <rscache.h>
+#include <stdarg.h>
+#include <string.h>
+
+static void
+step(
+    struct SceneRecipe* r,
+    enum SceneStep what,
+    ...)
+{
+    va_list numbers;
+
+    assert(r->count + 1 + k_scene_step_numbers[what] <= SCENE_RECIPE_WORDS);
+    r->words[r->count++] = (int)what;
+    va_start(numbers, what);
+    for( int i = 0; i < k_scene_step_numbers[what]; i++ )
+        r->words[r->count++] = va_arg(numbers, int);
+    va_end(numbers);
+}
+
+static void
+begin(struct SceneRecipe* r)
+{
+    assert(r);
+    r->count = 0;
+}
+
+static void
+parts(
+    struct SceneRecipe* r,
+    int const* models,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+        if( models[i] >= 0 )
+            step(r, STEP_PART, models[i]);
+}
+
+static void
+size(
+    struct SceneRecipe* r,
+    enum SceneStep what,
+    int x,
+    int z,
+    int height)
+{
+    if( x != 128 || z != 128 || height != 128 )
+        step(r, what, x, z, height);
+}
+
+/* ---- npcs ---- */
+
+/* Index for index what the server said in the place of the type's; one colour goes before all. */
+static void
+npc_colours(
+    struct SceneRecipe* r,
+    struct ToriRS_Npctype const* type,
+    struct WorldNpcOverride const* custom)
+{
+    int const all = World_NpcRecolourAll(custom, type->has_recolor_all ? type->recolor_all : -1);
+
+    if( all >= 0 )
+        step(r, STEP_ONE_COLOUR, all);
+    for( int i = 0; all < 0 && i < type->recolor_count; i++ )
+        step(
+            r,
+            STEP_COLOUR,
+            type->recolors_from[i],
+            World_NpcOverrideRecolour(custom, i, type->recolors_to[i]));
+    for( int i = 0; i < type->retexture_count; i++ )
+        step(
+            r,
+            STEP_TEXTURE,
+            type->retextures_from[i],
+            World_NpcOverrideRetexture(custom, i, type->retextures_to[i]));
+}
+
+static struct WorldNpcOverride const k_no_override;
+
+/* app_world_build_npc_model, app_world_build_npc_override_model */
+void
+Recipe_Npc(
+    struct SceneRecipe* out,
+    struct ToriRS_Npctype const* type,
+    struct WorldNpcOverride const* custom,
+    struct ToriRS_FeatureTable const* features,
+    bool for_player)
+{
+    int flags = 0;
+
+    begin(out);
+    assert(type);
+    assert(features);
+    if( !custom )
+        custom = &k_no_override;
+    assert(!custom->player);
+    assert(!custom->mirror);
+    if( custom->models_sent )
+        parts(out, custom->models, custom->model_count);
+    else
+        parts(out, type->models, type->models_count);
+    if( out->count == 0 )
+        return;
+    step(out, STEP_JOIN, 0);
+    npc_colours(out, type, custom);
+    size(out, STEP_POSED_SIZE, type->width_scale, type->width_scale, type->height_scale);
+    if( features->npc_light_uses_type_ambient_contrast )
+        step(out, STEP_LIGHT, 1, type->contrast, type->ambient);
+    else
+        step(out, STEP_LIGHT, 1, 0, 0);
+    step(out, STEP_REST);
+    if( type->zbuffer_model )
+        flags |= TORIDRAW_MODEL_FLAG_ZBUFFER | TORIDRAW_MODEL_FLAG_NO_FACE_PRIORITY;
+    if( type->zbuf_off || for_player )
+        flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
+    if( flags )
+        step(out, STEP_FLAGS, flags);
+}
+
+/* UITreeSceneBridge_EnsureNpcHead, _EnsureNpcHeadCustom */
+void
+Recipe_NpcHead(
+    struct SceneRecipe* out,
+    struct ToriRS_Npctype const* type,
+    struct WorldNpcOverride const* custom)
+{
+    begin(out);
+    assert(type);
+    if( !custom )
+        custom = &k_no_override;
+    if( custom->models_sent )
+        parts(out, custom->models, custom->model_count);
+    else
+        parts(out, type->heads, type->heads_count);
+    if( out->count == 0 )
+        return;
+    step(out, STEP_JOIN, 1);
+    npc_colours(out, type, custom);
+    step(out, STEP_REST);
+    step(out, STEP_LIGHT, 0, 0, 0);
+}
+
+/* ---- players ---- */
+
+static void
+player(
+    struct SceneRecipe* r,
+    enum SceneStep what,
+    int const slots[12],
+    int const colours[5],
+    int gender)
+{
+    begin(r);
+    assert(slots);
+    assert(colours);
+    r->words[r->count++] = (int)what;
+    memcpy(r->words + r->count, slots, 12 * sizeof(int));
+    memcpy(r->words + r->count + 12, colours, 5 * sizeof(int));
+    r->words[r->count + 17] = gender;
+    r->count += k_scene_step_numbers[what];
+}
+
+void
+Recipe_Player(
+    struct SceneRecipe* out,
+    int const slots[12],
+    int const colours[5],
+    int gender)
+{
+    player(out, STEP_PLAYER, slots, colours, gender);
+    step(out, STEP_FLAGS, TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS);
+}
+
+/* UITreeSceneBridge_EnsurePlayerHead */
+void
+Recipe_PlayerHead(
+    struct SceneRecipe* out,
+    int const slots[12],
+    int const colours[5],
+    int gender,
+    struct ToriRS_FeatureTable const* features)
+{
+    player(out, STEP_PLAYER_HEAD, slots, colours, gender);
+    assert(features);
+    if( features->player_head_light_ambient )
+        step(out, STEP_LIGHT_HEAD, features->player_head_light_ambient);
+    else
+        step(out, STEP_LIGHT, 0, 0, 0);
+}
+
+/* app_world_build_npc_body. The list is of kits (id + 256) and worn objs (id + 2048). */
+void
+Recipe_NpcLook(
+    struct WorldNpcOverride const* custom,
+    int const kits[7],
+    int slots[12],
+    int colours[5])
+{
+    assert(custom);
+    assert(custom->player);
+    assert(kits);
+    assert(slots);
+    assert(colours);
+    memset(slots, 0, 12 * sizeof(*slots));
+    for( int i = 0; custom->models_sent && i < 12 && i < custom->model_count; i++ )
+    {
+        int const v = custom->models[i];
+
+        if( v >= 2048 && v - 2048 <= 0xffff )
+            slots[i] = Appearance_PackObj(v - 2048);
+        else if( v >= 256 && v < 2048 )
+            slots[i] = Appearance_PackKit(v - 256);
+    }
+    for( int part = 0; !custom->models_sent && part < 7; part++ )
+        if( kits[part] >= 0 )
+            slots[PlayerModel_DesignPartWearpos(part)] = Appearance_PackKit(kits[part]);
+    for( int i = 0; i < 5; i++ )
+        colours[i] = i < custom->recolour_count ? custom->recolours[i] : 0;
+}
+
+/* ---- locs: world_scenery.u.c ---- */
+
+/* scenery_loc_model_ids. A type without a list of shapes is a centrepiece and nothing else. */
+static void
+loc_parts(
+    struct SceneRecipe* r,
+    struct ToriRS_Location const* type,
+    int shape)
+{
+    int left = 10;
+
+    if( !type->models || (!type->shapes && shape != RSCACHE_LOC_SHAPE_SCENERY) )
+        return;
+    for( int i = 0; i < (type->shapes ? type->shapes_and_model_count : 1); i++ )
+        for( int j = 0;
+             (!type->shapes || type->shapes[i] == shape) && j < type->lengths[i] && left > 0;
+             j++, left-- )
+            step(r, STEP_PART, type->models[i][j]);
+}
+
+/* A pair of small numbers names two textures: the oldest caches have them in one list. */
+static void
+loc_colours(
+    struct SceneRecipe* r,
+    struct ToriRS_Location const* type)
+{
+    for( int i = 0; i < type->recolor_count; i++ )
+        step(
+            r,
+            type->recolors_from[i] <= 50 && type->recolors_to[i] <= 50 ? STEP_TEXTURE : STEP_COLOUR,
+            type->recolors_from[i],
+            type->recolors_to[i]);
+    for( int i = 0; i < type->retexture_count; i++ )
+        step(r, STEP_TEXTURE, type->retextures_from[i], type->retextures_to[i]);
+}
+
+struct LocShape
+{
+    int shape; /* that it has models for */
+    int turn;  /* quarters */
+    bool mirrored;
+    int yaw;
+};
+
+static struct LocShape
+loc_shape(
+    int shape,
+    int angle,
+    int half)
+{
+    struct LocShape s = { .shape = shape, .turn = angle & 3 };
+    /* Of a decoration: on the other side of the wall. */
+    bool const inside = shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_INSIDE ||
+                        (shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE && half == 1);
+
+    if( shape == RSCACHE_LOC_SHAPE_WALL_TWO_SIDES )
+    {
+        s.mirrored = half == 0;
+        s.turn += half;
+    }
+    else if(
+        shape >= RSCACHE_LOC_SHAPE_WALL_DECOR_INSIDE &&
+        shape <= RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE )
+    {
+        s.shape = RSCACHE_LOC_SHAPE_WALL_DECOR_INSIDE;
+        s.yaw = shape >= RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_OUTSIDE ? 256 : 0;
+        s.turn += inside ? 2 : 0;
+    }
+    else if( shape == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL )
+    {
+        s.shape = RSCACHE_LOC_SHAPE_SCENERY;
+        s.yaw = 256;
+    }
+    s.turn &= 3;
+    return s;
+}
+
+bool
+Recipe_Loc(
+    struct SceneRecipe* out,
+    struct ToriRS_Location const* type,
+    int shape,
+    int angle,
+    int half,
+    bool moves,
+    int* out_yaw)
+{
+    struct LocShape s = loc_shape(shape, angle, half);
+    int size_x;
+    int size_z;
+    int move_x;
+    int move_z;
+    int posed_turn = 0;
+
+    begin(out);
+    assert(type);
+    assert(out_yaw);
+    assert(
+        half == 0 || (half == 1 && (shape == RSCACHE_LOC_SHAPE_WALL_TWO_SIDES ||
+                                    shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE)));
+    loc_parts(out, type, s.shape);
+    if( out->count == 0 )
+        return false;
+    size_x = type->resize_x;
+    size_z = type->resize_z;
+    move_x = type->offset_x;
+    move_z = type->offset_z;
+    /* A roof does not play its sequence. */
+    if( shape >= RSCACHE_LOC_SHAPE_ROOF_SLOPED &&
+        shape <= RSCACHE_LOC_SHAPE_ROOF_SLOPED_OVERHANG_HARD_OUTER_CORNER )
+        moves = false;
+    /* Its frames are of the model as it was drawn: a centrepiece is turned after each pose, all
+     * else is placed turned, and then its size and place are given for a model that is not
+     * turned. */
+    if( moves && s.shape == RSCACHE_LOC_SHAPE_SCENERY )
+        posed_turn = s.turn;
+    else if( moves )
+    {
+        world_builder_prerotate_placement(s.turn, &size_x, &size_z, &move_x, &move_z);
+        s.yaw += 512 * s.turn;
+    }
+    if( moves )
+        s.turn = 0;
+
+    step(out, STEP_JOIN, 0);
+    loc_colours(out, type);
+    if( (type->mirrored != 0) != s.mirrored )
+        step(out, STEP_MIRROR);
+    if( s.turn )
+        step(out, STEP_TURN, s.turn);
+    size(out, STEP_SIZE, size_x, size_z, type->resize_height);
+    if( move_x || type->offset_y || move_z )
+        step(out, STEP_MOVE, move_x, type->offset_y, move_z);
+    if( posed_turn )
+        step(out, STEP_POSED_TURN, posed_turn);
+    if( moves )
+        step(out, STEP_REST);
+    step(out, STEP_LIGHT, 0, type->contrast, type->ambient);
+    *out_yaw = s.yaw;
+    return true;
+}
+
+/* ---- objs ---- */
+
+/* bridge_resolve_count_variant */
+int
+Recipe_CountedObj(
+    struct ToriRS_Objtype const* type,
+    int count)
+{
+    int pile = 0;
+
+    assert(type);
+    for( int i = 0; count > 1 && i < 10; i++ )
+        if( type->count_co[i] != 0 && count >= type->count_co[i] )
+            pile = type->count_obj[i];
+    return pile > 0 ? pile : type->id;
+}
+
+/* app_obj_stack_build_model, app_obj_stack_build_custom_model. It is as large as its model, and
+ * textures are only changed of one that the server changed: v3 has it so. */
+void
+Recipe_GroundObj(
+    struct SceneRecipe* out,
+    struct ToriRS_Objtype const* obj,
+    struct ToriRS_Objtype const* paper,
+    struct WorldEntity_ObjStack const* custom)
+{
+    struct ToriRS_Objtype const* const shape = paper ? paper : obj;
+    int const model =
+        custom && custom->custom_model > -1 ? custom->custom_model : shape->inventory_model_id;
+
+    begin(out);
+    assert(obj);
+    assert(!custom || custom->customised);
+    if( model <= 0 )
+        return;
+    step(out, STEP_PART, model);
+    if( custom && custom->custom_tint != -1 )
+        step(out, STEP_ONE_COLOUR, custom->custom_tint);
+    for( int i = 0; i < shape->recolor_count; i++ )
+    {
+        bool const said =
+            custom && i < WORLD_OBJSTACK_CUSTOM_SLOTS && custom->custom_recol_mask >> i & 1u;
+
+        step(
+            out,
+            STEP_COLOUR,
+            shape->recolors_from[i],
+            said ? custom->custom_recol[i] : shape->recolors_to[i]);
+    }
+    for( int i = 0; custom && i < shape->retexture_count; i++ )
+    {
+        bool const said = i < WORLD_OBJSTACK_CUSTOM_SLOTS && custom->custom_retex_mask >> i & 1u;
+
+        step(
+            out,
+            STEP_TEXTURE,
+            shape->retextures_from[i],
+            said ? custom->custom_retex[i] : shape->retextures_to[i]);
+    }
+    step(out, STEP_LIGHT, 0, obj->contrast, obj->ambient);
+}
+
+static void
+sized_obj(
+    struct SceneRecipe* r,
+    struct ToriRS_Objtype const* obj)
+{
+    step(r, STEP_PART, obj->inventory_model_id);
+    size(r, STEP_SIZE, obj->resize_x, obj->resize_z, obj->resize_y);
+    for( int i = 0; i < obj->recolor_count; i++ )
+        step(r, STEP_COLOUR, obj->recolors_from[i], obj->recolors_to[i]);
+}
+
+/* UITreeSceneBridge_EnsureObjModel */
+void
+Recipe_ShownObj(
+    struct SceneRecipe* out,
+    struct ToriRS_Objtype const* obj)
+{
+    begin(out);
+    assert(obj);
+    if( obj->inventory_model_id <= 0 )
+        return;
+    sized_obj(out, obj);
+    step(out, STEP_REST);
+    step(out, STEP_LIGHT, 0, obj->contrast, obj->ambient);
+}
+
+/* bridge_rasterize_obj_icon */
+static void
+icon(
+    struct SceneRecipe* r,
+    struct ToriRS_Objtype const* obj,
+    int zoom,
+    enum SceneIconBorder border)
+{
+    sized_obj(r, obj);
+    step(r, STEP_LIGHT, 0, obj->contrast, obj->ambient);
+    /* From further away, so that the white line has room. */
+    step(
+        r,
+        STEP_ICON,
+        border == SCENE_ICON_WHITE ? zoom * 104 / 100 : zoom,
+        obj->xan2d,
+        obj->yan2d,
+        obj->zan2d,
+        obj->offset_x2d,
+        obj->offset_y2d,
+        (int)border);
+}
+
+bool
+Recipe_ObjIcon(
+    struct SceneRecipe* out,
+    struct ToriRS_Objtype const* obj,
+    struct ToriRS_Objtype const* paper,
+    enum SceneIconBorder border)
+{
+    int zoom;
+
+    begin(out);
+    assert(obj);
+    if( obj->inventory_model_id <= 0 || (paper && paper->inventory_model_id <= 0) )
+        return false;
+    zoom = obj->zoom2d > 0 ? obj->zoom2d : 2000;
+    if( paper )
+    {
+        icon(out, obj, zoom * 3 / 2, SCENE_ICON_BLACK);
+        obj = paper;
+        zoom = obj->zoom2d > 0 ? obj->zoom2d : 2000;
+    }
+    icon(out, obj, zoom, border);
+    return true;
+}
+
+/* ---- graphics: app_world_build_spotanim_model ---- */
+
+void
+Recipe_Object(
+    struct SceneRecipe* out,
+    int model,
+    struct ToriRS_Spotanimtype const* type,
+    struct RecipeOwn const* own)
+{
+    begin(out);
+    assert(own);
+    model = type ? type->model : model;
+    if( model < 0 )
+        return;
+    step(out, STEP_PART, model);
+    for( int i = 0; type && i < type->recol_count; i++ )
+        step(out, STEP_COLOUR, type->recol_s[i], type->recol_d[i]);
+    for( int i = 0; type && i < type->retex_count; i++ )
+        step(out, STEP_TEXTURE, type->retex_s[i], type->retex_d[i]);
+    for( int i = 0; i < own->colours; i++ )
+        step(out, STEP_COLOUR, own->from[i], own->to[i]);
+    if( type )
+        size(out, STEP_POSED_SIZE, type->resizeh, type->resizeh, type->resizev);
+    if( type && type->angle )
+        step(out, STEP_POSED_TURN, type->angle / 90);
+    step(
+        out,
+        STEP_LIGHT,
+        1,
+        own->contrast + (type ? type->contrast : 0),
+        own->ambient + (type ? type->ambient : 0));
+    step(out, STEP_REST);
+}
+
+void
+Recipe_Spotanim(
+    struct SceneRecipe* out,
+    struct ToriRS_Spotanimtype const* type)
+{
+    assert(type);
+    Recipe_Object(out, -1, type, &(struct RecipeOwn){ 0 });
+}

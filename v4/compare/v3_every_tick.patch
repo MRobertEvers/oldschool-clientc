@@ -1,0 +1,196 @@
+--- a/src/app/app_canvas_layout.c
++++ b/src/app/app_canvas_layout.c
+@@ -115,6 +115,7 @@
+         UITree_LayoutResolve(app->tree, 0, 0, width, height);
+     }
+ 
++    TORIRS_REPORT("canvas: %d %d %d\n", app->host.client_clock, width, height); /* for v4/compare/v3_ways.patch */
+     RedrawRequest_Raise(&app->redraw_request);
+     /* TORIRS_REPORT, not TORIRS_LOG: the shipping lane compiles -DNDEBUG,
+      * which strips TORIRS_LOG -- and this is the one line that says whether a
+--- a/src/app/app_replay_control.c
++++ b/src/app/app_replay_control.c
+@@ -175,6 +175,8 @@
+     close.intv[1] = 1;
+     close.intv[2] = 0;
+     App_RunClientScript(app, &close);
++    /* Here, as the recorder's client did: held for the next tick's end it would stop the scripts' clock. */
++    App_FlushPendingClientScripts(app);
+ }
+ 
+ /*
+--- a/src/main/main_frame.c
++++ b/src/main/main_frame.c
+@@ -202,7 +202,9 @@
+              * over before the poll that may tick it. */
+             if( host->rsprox_replay.path )
+             {
+-                NetTransport_ReplayClock(host->sock, GameClock_WorldMs(&host->clock));
++                /* Not while the client is stopped for a digest: a step given then is lost at the hold. */
++                if( !GameClock_Held(&host->clock) )
++                    NetTransport_ReplayClock(host->sock, GameClock_WorldMs(&host->clock));
+                 if( App_TimeCounted(&host->app) )
+                     NetTransport_ReplayWaitClock(host->sock, App_CountedMs(&host->app));
+             }
+--- a/src/main/main_replay.c
++++ b/src/main/main_replay.c
+@@ -1,5 +1,6 @@
+ #include "main/main_internal.h"
+ #include "rscache_rev.h"
++#include "../../v4/compare/digest.c" /* v4's copy, checked against v3's own at every tick */
+ 
+ 
+ /*
+@@ -40,6 +41,133 @@
+ }
+ #endif
+ 
++int app_tick_hooks(struct App* app);
++void app_entity_overlay_layout(struct App* app);
++
++static void
++digest_every_tick_print(struct MainHost* host, int tick)
++{
++    static int dump_tick = -2;
++    struct App const* const app = &host->app;
++    struct GameProtoRevTable const* const rev = app->net->rev;
++    struct ReplayDigest v3;
++    struct Digest d;
++    FILE* dump = NULL;
++
++    memset(&d, 0, sizeof(d));
++    assert(app->world);
++    if( dump_tick == -2 )
++        dump_tick = getenv("TORIRS_DIGEST_DUMP_TICK") ? atoi(getenv("TORIRS_DIGEST_DUMP_TICK")) : -1;
++    if( tick == dump_tick && getenv("TORIRS_DIGEST_DUMP") )
++        dump = fopen(getenv("TORIRS_DIGEST_DUMP"), "w");
++    Digest_Set(&d, DIGEST_VARPS, Digest_Varps(&app->varps, dump));
++    Digest_Set(&d, DIGEST_VARPS_SERVER, Digest_VarpsServer(&app->varps, dump));
++    Digest_Set(&d, DIGEST_INVS, Digest_Invs(&app->invs, dump));
++    Digest_Set(&d, DIGEST_STATS, Digest_Stats(&app->stats, dump));
++    Digest_Set(&d, DIGEST_UI, Digest_Ui(app->tree, &d.v[DIGEST_UI_PLACE], dump));
++    d.has[DIGEST_UI_PLACE] = true;
++    Digest_Set(&d, DIGEST_CS2, Digest_Cs2(&app->varcs, dump));
++    Digest_Set(&d, DIGEST_PLAYERS, Digest_Players(app->world, &app->esync, dump));
++    if( rev->player_info_state_save )
++        Digest_Set(&d, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
++    Digest_Set(&d, DIGEST_NPCS, Digest_Npcs(app->world, &app->esync, dump));
++    Digest_Set(&d, DIGEST_ZONES, Digest_Zones(app->world, dump));
++    Digest_Set(&d, DIGEST_SCENE, Digest_Scene(app->world, &app->rebuild_region, WorldLoadState_Active(&app->world_load), dump));
++    if( dump )
++        fclose(dump);
++    ReplayDigest_Take(app, &v3);
++    d.client_clock = v3.client_clock;
++    d.logic_cycle = v3.logic_cycle;
++    for( int i = 0; i < REPLAY_DIGEST_COUNT; i++ )
++        if( v3.v[i] != d.v[i] || strcmp(ReplayDigest_DomainName(i), Digest_Name(i)) != 0 )
++        {
++            TORIRS_ERR("replay: tick %d: v4's copy of the digest '%s' is not v3's\n", tick, Digest_Name(i));
++            exit(3);
++        }
++    Digest_Print(&d, tick);
++}
++
++/* --replay-digest without --replay-at: a digest after every tick (v4/compare/digest.h, THE MOMENT). */
++static void
++digest_every_tick_frame(struct MainHost* host)
++{
++    struct App* const app = &host->app;
++    struct NetTransportReplayStatus st;
++    static int tick;
++    static int began;
++    static int frozen;
++    static int last_lag;
++    int lag;
++    int busy;
++    int here;
++    int map_open = 0;
++
++    /* The pointer is nowhere: at 0, 0 it would be over what stands there, the world map, and its script run. */
++    host->input->curr.mouse_x = host->input->curr.mouse_y = -1;
++    host->input->prev.mouse_x = host->input->prev.mouse_y = -1;
++    NetTransport_ReplayGetStatus(host->sock, &st);
++    if( strcmp(st.phase, "playing") != 0 )
++    {
++        /* Before the login; or the recorded session's connection has ended: compared up to there. */
++        if( began )
++            host->harness.max_frames = host->harness.frame_count;
++        return;
++    }
++    /* No frame is drawn, and only the drawing takes out the overlays of npcs that have left: their listeners would
++     * fill v3's table (512), and later ones be dropped. */
++    app_entity_overlay_layout(app);
++    lag = (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial) - app->host.client_clock;
++    if( !began )
++    {
++        began = 1;
++        tick = 1;
++        NetTransport_ReplayHoldAt(host->sock, tick);
++        last_lag = lag;
++    }
++    /* But while the world map (595) is open: only the drawing tells it its size, which scripts ask for. */
++    for( int i = 0; app->tree && i < app->tree->interface_parent_count; i++ )
++        map_open |= app->tree->interface_parents[i].group_id == 595;
++    App_RenderSkipHold(app, !map_open && !getenv("TORIRS_DIGEST_DRAW"));
++    here = (int)RS_ServerTick_Serial(&app->server_tick) >= tick;
++    busy = !App_WorldSettled(app) || TaskRunner_HadWork(&app->main_queue) || app->net->packets_head;
++    if( !busy && lag != last_lag )
++    {
++        /* The last cycle ran without its second half (app_tick_hooks: timers, the scripts' clock). A tick
++         * that is open for longer than a cycle does that, and it stays so; a load does it too, and then the
++         * half is made up for now, or the clock would depend on what this client had to load. */
++        last_lag = lag;
++        if( !RS_ServerTick_IsOpen(&app->server_tick) )
++        {
++            (void)app_tick_hooks(app);
++            last_lag--;
++            busy = 1;
++        }
++    }
++    if( here && !busy && App_FrameSettled(app) )
++    {
++        digest_every_tick_print(host, tick);
++        frozen = 0;
++        if( tick >= st.tick_count || (getenv("TORIRS_DIGEST_LAST_TICK") && tick >= atoi(getenv("TORIRS_DIGEST_LAST_TICK"))) )
++        {
++            host->harness.max_frames = host->harness.frame_count;
++            return;
++        }
++        NetTransport_ReplayHoldAt(host->sock, ++tick);
++        here = 0;
++    }
++    GameClock_Hold(&host->clock, here || busy);
++    if( frozen > 20000 )
++    {
++        TORIRS_ERR("replay: tick %d: stuck: executed %d, loading map %d job %d stream %d, main queue %d, packets %d, "
++                   "settled %d, tick open %d, scripts held %d\n",
++                   tick, here, WorldLoadState_Inflight(&app->world_load), App_WorldJobPending(app), App_WorldStreaming(app),
++                   TaskRunner_HadWork(&app->main_queue), app->net->packets_head != NULL, App_FrameSettled(app),
++                   RS_ServerTick_IsOpen(&app->server_tick), RS_ClientScriptQueue_Count(&app->pending_clientscripts));
++        exit(4);
++    }
++    frozen += here || busy;
++}
++
+ /* --replay-digest's frames (rsprox_replay.digest above). */
+ static void
+ main_rsprox_replay_digest_frame(struct MainHost* host, int seeking)
+@@ -259,6 +387,8 @@
+      * seek (replay/replay_checkpoint_play.h). */
+     ReplayCheckpointPlay_Frame(&host->app, host->sock);
+     main_rsprox_replay_seek_frame(host);
++    if( host->rsprox_replay.digest.on && !host->rsprox_replay.at && !host->rsprox_replay.digest.seek_issued )
++        digest_every_tick_frame(host);
+     /* The speed limit (NetTransport_ReplaySetSpeed): the client runs its
+      * cycles at that multiple of the wall clock, which the transport then
+      * plays the recording off. The speed moves WALL only: an unlocked or
+@@ -407,6 +537,9 @@
+                           mode == CS2VM_WINDOW_MODE_FIXED ? "fixed" : "resizable");
+         }
+     }
++    /* The client stops while it loads, so the recording need not. */
++    if( host->rsprox_replay.digest.on && !host->rsprox_replay.at )
++        setenv("TORIRS_REPLAY_MAP_WAIT", "0", 1);
+     host->cfg.net.connect_target = "replay";
+     if( !host->cfg.net.connect_user || !host->cfg.net.connect_user[0] )
+         host->cfg.net.connect_user = "replay";

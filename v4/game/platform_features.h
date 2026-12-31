@@ -1,0 +1,54 @@
+#ifndef V4_GAME_PLATFORM_FEATURES_H
+#define V4_GAME_PLATFORM_FEATURES_H
+
+/*
+ * What this platform has, and what it is good for: facts, no functions. Handed over with GameHost
+ * at the start, and again (GameCore_SetFeatures) when one of them has changed: the background
+ * thread runs from now on or has died, the renderer is another one, the display is.
+ *
+ * Only startup (platform/) and GameCore read it. GameCore tells each module what concerns it: no
+ * module asks for the platform, and none has an #ifdef.
+ */
+#include "cmd/cmdbus.h"
+
+#include <stdbool.h>
+
+struct WorkerFeatures
+{
+    bool mailbox; /* it takes sealed tasks: messages that change owner, nothing shared */
+    bool signal;  /* it comes at once and works in the game's own memory: for the renderer */
+    int heap_mb;  /* the most it may hold */
+};
+
+struct RendererFeatures
+{
+    bool tests_depth;      /* what is seen is listed in no order */
+    bool keeps_zones;      /* what stands still is baked once and stays with it */
+    bool scrolls_textures; /* by itself: water and fire */
+    /* ---- which one, for the settings; enum ToriRS_RendererKind ---- */
+    unsigned available; /* a bit for each kind. 0: there is none to choose */
+    int kind;
+    int usual;   /* "Default" */
+    int refused; /* the choice that could not be had: its kind + 1. 0: none */
+    bool named;  /* on the command line: a saved choice is not followed */
+    /* What stands still may come to it as vertices, made by this one (worker/vertex_maker.h). 0: it
+     * makes them itself. */
+    int vertex_maker;
+};
+
+struct PlatformFeatures
+{
+    struct WorkerFeatures worker; /* the one background thread. All 0: this run has none now */
+    struct RendererFeatures renderer;
+    bool sound;
+    bool fetches; /* what the cache has not can come over the network */
+
+    /* ---- what it is held and seen by ---- */
+    bool is_phone;        /* what this client is, unless a manifest or a recording says otherwise */
+    bool fingers;         /* the pointer is a finger, and no mouse */
+    bool screen_keyboard; /* it can raise one */
+    int density_percent;  /* of the display's pixels for one point: 100 on an ordinary one */
+    struct ToriRS_CmdSafeArea safe_area; /* all 0: every edge can be used */
+};
+
+#endif

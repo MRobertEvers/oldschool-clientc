@@ -1,0 +1,321 @@
+/* One frame of the game: before the picture (GameCore_Turn), and after it (GameCore_Drawn). */
+#include "cmd/cmdbus.h"
+#include "game/background_part.h"
+#include "game/core.h"
+#include "game/game_core.h"
+#include "game/game_host.h"
+#include "game/made_up_tasks.h"
+#include "game/paint_part.h"
+#include "game/plugin_part.h"
+#include "game/settings_part.h"
+#include "game/sound_part.h"
+#include "game/world_part.h"
+#include "ledger/ledger_kinds.h"
+#include "mem/torirs_mem.h"
+#include "net/rev/revpacket.h"
+#include "scheduler/game_core_scheduler.h"
+#include "session/session.h"
+#include "telemetry/telemetry.h"
+
+#include <assert.h>
+#include <math.h>
+#include <string.h>
+
+#define STEP_MS 20
+/* v3's. After a longer pause the rest is left out: the game does not race to catch up. */
+#define STEPS_MOST 5
+/* From so many steps in one frame on, Session's backstop would let go of a server tick that has
+ * only begun to arrive (session/session.h). */
+#define STEPS_NEVER 30
+_Static_assert(
+    STEPS_MOST < STEPS_NEVER,
+    "a frame has fewer steps than Session's backstop");
+/* v3's: of a frame, what Tasks may have before the picture. */
+#define SOON_PART 8
+
+/* A frame-locked run reads no clock. */
+static uint64_t
+now_us(struct GameCore const* core)
+{
+    return core->config.frame_locked ? 0 : core->host->now_us(core->host->user);
+}
+
+static int
+steps_due(
+    struct GameCore* core,
+    uint64_t at_us)
+{
+    int const due = core->config.frame_locked && !core->config.steps_by_clock
+                        ? FrameClockStep_PayLocked(&core->clock, 1, STEP_MS)
+                        : FrameClockStep_Pay(&core->clock, at_us / 1000u, STEP_MS, STEPS_MOST);
+
+    assert(due <= STEPS_MOST);
+    return due;
+}
+
+/* Loads that end make room for the next, in the same slice: there are only so many at once. */
+static void
+run_tasks(
+    struct GameCore* core,
+    uint64_t until_us,
+    bool last)
+{
+    GameCore_StartLoads(core);
+    core->tally.turns += (uint32_t)GameCoreScheduler_RunSlice(core->scheduler, until_us, last);
+    while( now_us(core) < until_us + core->config.frame_locked && GameCore_StartLoads(core) > 0 )
+        core->tally.turns += (uint32_t)GameCoreScheduler_RunSlice(core->scheduler, until_us, false);
+}
+
+static void
+small_slice(struct GameCore* core)
+{
+    uint64_t const from = now_us(core);
+
+    run_tasks(core, from + GameCore_FrameUs(core) / SOON_PART, false);
+    core->slice_us = now_us(core) - from;
+}
+
+/* What the server sent, and nothing else: no hand has moved since the Turn. */
+static void
+take_net(struct GameCore* core)
+{
+    struct ToriRS_CmdHeader header;
+    _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
+
+    while( CmdBus_Pop(core->bus, &header, payload) )
+    {
+        assert(
+            header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
+            header.type == TORIRS_CMD_NET_STATUS);
+        Session_NetCommand(core->session, (int)header.type, payload, header.length);
+    }
+}
+
+/* First in the Turn, or all that the server sends would be a frame late. */
+static void
+take_bus(struct GameCore* core)
+{
+    struct ToriRS_CmdHeader header;
+    _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
+
+    Device_Begin(&core->device, core->steps * STEP_MS);
+    while( CmdBus_Pop(core->bus, &header, payload) )
+        if( header.type == TORIRS_CMD_WINDOW_RESIZE )
+        {
+            struct ToriRS_CmdWindowResize size;
+
+            assert(header.length >= sizeof(size));
+            memcpy(&size, payload, sizeof(size));
+            GameCore_SetWindow(core, size.width, size.height);
+        }
+        else if( Device_Take(&core->device, &header, payload) )
+            continue;
+        else if(
+            header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
+            header.type == TORIRS_CMD_NET_STATUS )
+            Session_NetCommand(core->session, (int)header.type, payload, header.length);
+        else
+            (void)GameCore_PhoneCommand(core, (int)header.type, payload, header.length);
+    Device_End(&core->device);
+    GameCore_Pick(core);
+}
+
+/* The server's part of a step. Whole ticks: what is taken here is all done before the picture. */
+static void
+serve(struct GameCore* core)
+{
+    struct RevPacket packet;
+
+    Session_Cycle(core->session, core->steps);
+    GameCore_SessionEvents(core);
+    while( Session_NextPacket(core->session, &packet) )
+        Strand_Post(core->main, CreateTask_Packet(core, &packet));
+}
+
+/* Those that are due by then. */
+static void
+run_steps(
+    struct GameCore* core,
+    uint64_t at_us)
+{
+    for( int due = steps_due(core, at_us); due > 0; due-- )
+    {
+        core->steps++;
+        GameCore_PluginsStep(core); /* before the packets, as in v3 */
+        serve(core);
+        MadeUpTasks_Packets(core);
+        Strand_Run(core->main);
+        GameCore_StepScripts(core); /* the timers, and who listens to what the packets changed */
+        Strand_Run(core->main);
+        GameCore_StepInterface(core);
+        GameCore_StepWorld(core);
+        GameCore_StepSound(core);
+        core->camera.keys.left |= core->config.turns_camera;
+        if( core->config.zoom > 0 )
+            core->camera.zoom = core->config.zoom;
+        GameCore_StepCamera(core);
+        GameCore_StepInput(core);
+        GameCore_StepSettings(core);
+    }
+}
+
+uint64_t
+GameCore_NextStepUs(struct GameCore const* core)
+{
+    double const left_ms = STEP_MS - core->clock.accum_ms;
+
+    assert(core);
+    /* A picture for each step: then it is done with that. */
+    if( core->config.frame_locked || core->clock.last_ms == 0 || core->frame_us <= STEP_MS * 1000 )
+        return UINT64_MAX;
+    /* The steps count whole milliseconds. */
+    return (core->clock.last_ms + (uint64_t)ceil(left_ms)) * 1000u;
+}
+
+void
+GameCore_Between(
+    struct GameCore* core,
+    uint64_t at_us)
+{
+    uint64_t const from = now_us(core);
+
+    assert(core);
+    assert(!core->config.frame_locked);
+    GameCoreScheduler_TakeAnswers(core->scheduler);
+    take_net(core);
+    Strand_Run(core->main);
+    run_steps(core, at_us);
+    core->between_us += now_us(core) - from;
+    core->tally.between++;
+}
+
+void
+GameCore_Turn(
+    struct GameCore* core,
+    uint64_t began_us,
+    uint64_t next_frame_us)
+{
+    assert(core);
+    assert(next_frame_us > began_us);
+    ToriMem_FrameEnd();
+    core->began_us = began_us;
+    core->frame_us = next_frame_us - began_us;
+    core->turn_us = now_us(core);
+
+    GameCore_LookAtSwitch(core);
+    GameCoreScheduler_BeginFrame(core->scheduler);
+    take_bus(core);
+    GameCore_PluginsFrame(core);
+    Strand_Run(core->main);
+    run_steps(core, began_us);
+    GameCore_PluginWindowFrame(core);
+    GameCore_Input(core);
+    GameCore_FitCanvas(core);
+    GameCore_KeepFieldInSight(core);
+    GameCore_PluginsLayout(core);
+    GameCore_ListInterface(
+        core); /* so that what it shows for the first time can be filled in time */
+    small_slice(core);
+    Strand_Run(core->main); /* what that put on it is in this picture */
+    if( core->starting )
+        GameCore_ShowStartup(core);
+    GameCore_PlaceScriptLayers(core);
+    GameCore_ListInterface(core);
+    GameCore_TakeOutLocs(core);
+    GameCore_Paint(core);
+    core->draw_us = now_us(core);
+}
+
+static void
+next_tier(
+    struct GameCore* core,
+    uint64_t own_us)
+{
+    int const was = core->tier.tier;
+    int const now = FrameTier_Next(
+        &core->tier,
+        &core->tier_settings,
+        (uint32_t)own_us,
+        GameCoreScheduler_VisitsUs(core->scheduler),
+        GameCoreScheduler_Busy(core->scheduler));
+
+    if( now == was )
+        return;
+    core->tally.tier_changes++;
+    if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
+        TORI_TELEM_LINE(
+            PACER,
+            "tier: frame %u, %d to %d fps\n",
+            core->tally.frames,
+            core->tier_settings.fps[was],
+            core->tier_settings.fps[now]);
+}
+
+/* A frame that is over too late: what it was made of. */
+static void
+say_late(
+    struct GameCore const* core,
+    uint64_t drawn_us,
+    uint64_t end_us)
+{
+    struct SchedulerTurn const longest = GameCoreScheduler_Longest(core->scheduler);
+
+    TORI_TELEM_LINE(
+        PACER,
+        "late: frame %u, %.1f ms: before its Turn %.1f, Turn %.1f with %.1f of Tasks, draw %.1f, "
+        "Tasks %.1f; "
+        "the longest turn %.2f ms, %s, %s %u\n",
+        core->tally.frames,
+        (double)(end_us - core->began_us) / 1000.0,
+        (double)(core->turn_us - core->began_us) / 1000.0,
+        (double)(core->draw_us - core->turn_us) / 1000.0,
+        (double)core->slice_us / 1000.0,
+        (double)(drawn_us - core->draw_us) / 1000.0,
+        (double)(end_us - drawn_us) / 1000.0,
+        (double)longest.us / 1000.0,
+        longest.name,
+        LedgerKindId_Name(longest.kind),
+        longest.amount);
+}
+
+bool
+GameCore_GoesOn(
+    struct GameCore* core,
+    uint64_t next_frame_us)
+{
+    assert(core);
+    if( core->config.frame_locked )
+        return false;
+    GameCoreScheduler_TakeAnswers(core->scheduler);
+    run_tasks(core, next_frame_us, false);
+    return GameCoreScheduler_WaitsForOthers(core->scheduler);
+}
+
+void
+GameCore_Drawn(
+    struct GameCore* core,
+    uint64_t next_frame_us)
+{
+    uint64_t drawn_us;
+    uint64_t end_us;
+
+    assert(core);
+    drawn_us = now_us(core);
+    core->work_us = drawn_us - core->turn_us - core->slice_us + core->between_us;
+    core->between_us = 0;
+    run_tasks(
+        core,
+        GameCore_NextStepUs(core) < next_frame_us ? GameCore_NextStepUs(core) : next_frame_us,
+        true);
+    core->tally.frames++;
+    GameCore_CloseScanMeter(core);
+    if( core->config.frame_locked )
+        return;
+    end_us = now_us(core);
+    if( end_us > next_frame_us && ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
+        say_late(core, drawn_us, end_us);
+    core->tally.late += end_us > next_frame_us;
+    if( end_us - core->began_us > core->tally.longest_us )
+        core->tally.longest_us = end_us - core->began_us;
+    next_tier(core, core->work_us);
+}

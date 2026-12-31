@@ -98,3 +98,18 @@ If:
   PathMatch: test/(revconfig_load|ui_tree|ui_input|trspk_leak|model_render|datserver|trspk_batch16)/.*\.(c|h)$
 CompileFlags:
   CompilationDatabase: test/
+---
+# v4/ is built by v4/Makefile -- v4/compile_flags.txt repeats its INC and CFLAGS.
+If:
+  PathMatch: v4/.*\.(c|h)$
+CompileFlags:
+  CompilationDatabase: v4/
+---
+# v4's Android files are built by v4/platform/android/Makefile, with these on top.
+If:
+  PathMatch: v4/platform/android/.*\.(c|h)$
+CompileFlags:
+  Add:
+    - -DTORIRS_PLATFORM_ANDROID=1
+    - -D_GNU_SOURCE
+    - -DTORIRS_HAVE_GLES3=1

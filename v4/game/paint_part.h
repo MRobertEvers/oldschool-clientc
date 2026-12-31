@@ -1,0 +1,37 @@
+#ifndef V4_GAME_PAINT_PART_H
+#define V4_GAME_PAINT_PART_H
+
+/* GameCore's part for the picture (paint.c). Included by game/ alone. */
+
+struct GameCore;
+struct ToriDraw_Model;
+struct WorldEntityFacet_Animation;
+struct WorldLook;
+
+/* Once Revision and Configs have started. */
+void
+GameCore_OpenScene(struct GameCore* core);
+/* Before every slice: the assets that are wanted. What nothing shows any more is let go. */
+int
+GameCore_StartLoads(struct GameCore* core); /* how many */
+/* The model that is behind everything. -1: none. */
+void
+GameCore_SetSky(
+    struct GameCore* core,
+    int model);
+/* One that moves, where it was met last (WorldLook::at), as it stands and what it does now. NULL:
+ * there is nothing to be drawn of it yet. */
+struct ToriDraw_Model const*
+GameCore_PoseEntity(
+    struct GameCore* core,
+    struct WorldLook* look);
+/* How high its sequence lifts an actor. */
+int
+GameCore_LiftOf(
+    struct GameCore* core,
+    struct WorldEntityFacet_Animation const* anim);
+/* The picture, if anything that is seen has changed. */
+void
+GameCore_Paint(struct GameCore* core);
+
+#endif

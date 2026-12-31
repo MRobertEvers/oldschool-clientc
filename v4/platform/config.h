@@ -1,0 +1,77 @@
+#ifndef V4_PLATFORM_CONFIG_H
+#define V4_PLATFORM_CONFIG_H
+
+/* The boot manifest and the command line, read once, before anything is made. */
+#include "cmd/cmdbus.h"
+#include "game/game_config.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+
+struct BootManifest;
+struct GameProtoRevTable;
+struct Renderer;
+struct RsproxRecording;
+
+struct PlatformConfig
+{
+    bool plugin_window; /* the plugins' window stands beside the game */
+    char
+        plugin_settings[512]; /* GameConfig::plugin_settings, from the root: a plugin may show it */
+    struct GameConfig game;
+    struct BootManifest* manifest;
+    struct GameProtoRevTable const* rev;
+    /* --replay: the server is this recording. NULL: the manifest's. */
+    struct RsproxRecording* recording;
+    char const*
+        play_path;  /* --play: the session is this one, by platform/played.h. NULL: it is not */
+    int play_phase; /* --play-phase */
+    bool play_live; /* --live */
+    char const* sent_path;    /* --sent: what the client sends in it. NULL: nowhere */
+    char const* fingers_path; /* --fingers (platform/touch.h). NULL: none */
+    /* --mobile: this machine as a phone. density_percent 0: it is what it is. */
+    struct
+    {
+        int density_percent;
+        struct ToriRS_CmdSafeArea safe_area;
+    } mobile;
+    struct Renderer const* renderer; /* --renderer. NULL: not named */
+    bool no_screen;                  /* SDL has none: SDL_VIDEODRIVER=dummy */
+    bool hidden;                     /* nor is there a window to be seen: TORIRS_WINDOW_HIDDEN=1 */
+    bool silent; /* a hidden run, or one without a clock; but for a check of the sound itself:
+                    TORIRS_HEADLESS_AUDIO=1 */
+    char const* runs_dir;  /* for platform/last_run.h: logs/v4, or TORIRS_V4_RUNS. NULL: a hidden
+                              run leaves nothing */
+    char const* report_to; /* only what the manifest names. NULL: nobody */
+    uint64_t frames;       /* stop after so many; 0: when the window is closed */
+    int seconds;           /* stop after so many, by the clock and from --replay-from on; 0: not */
+    bool worker;           /* it may have a background thread (platform/worker.h) */
+    int slower; /* the clock runs so many times faster: as on a machine that is so much slower */
+    int replay_from; /* up to this server tick no wait between frames, and few pictures; 0: from the
+                        start */
+    char bmp_path[512]; /* "": none */
+    uint64_t bmp_frame; /* written once so many frames are over */
+
+    /* --digest: a line after every server tick (game/game_core.h, compare/digest.h). */
+    bool digest;
+    char const* dump_path; /* TORIRS_DIGEST_DUMP. NULL: none */
+    int dump_tick;         /* TORIRS_DIGEST_DUMP_TICK */
+    int last_tick; /* TORIRS_DIGEST_LAST_TICK: the run ends after it. 0: at the recording's end */
+};
+
+/* What the player chose of a device option (RS_CS2_DEVICEOPTION_*, game/rs_cs2_host.h) in the file
+ * of his settings, for what is decided before the game reads it. Without one, the option's
+ * default. */
+int
+PlatformConfig_SavedOption(int option);
+
+/* False: it said what is wrong. PlatformConfig_Free either way. */
+bool
+PlatformConfig_Read(
+    struct PlatformConfig* config,
+    int argc,
+    char** argv);
+void
+PlatformConfig_Free(struct PlatformConfig* config);
+
+#endif

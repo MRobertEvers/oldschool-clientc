@@ -1,0 +1,436 @@
+/* What packets and varps do to the locs of a map. */
+#include "engine/torirs_types.h"
+#include "mem/torirs_mem.h"
+#include "world/game_world.h"
+#include "world/world_parts.h"
+
+#include <assert.h>
+#include <rscache.h>
+#include <stdio.h>
+#include <string.h>
+
+static struct World*
+world_of(
+    struct GameWorld* w,
+    int view)
+{
+    struct World* const world = WorldviewRegistry_Get(&w->views, view)->world;
+
+    assert(GameWorld_HasMap(w, view));
+    return world;
+}
+
+/* ---- what it blocks ---- */
+
+/* As v3's builder does it (world_collision.u.c), so that what a change takes away is what was
+ * there. */
+static void
+block(
+    struct GameWorld* w,
+    struct World* world,
+    struct RS_LocChange const* at,
+    struct ToriRS_Location const* type,
+    bool add)
+{
+    enum CollisionLocAngle const angle = (enum CollisionLocAngle)(at->angle & 3);
+    int const far = type->blocks_projectiles ? 1 : 0;
+    /* A bridge's locs are on the level above that which is walked. */
+    bool const bridge =
+        (World_TileFlagGet(world, at->x, at->z, 1) & RSCACHE_FLOFLAG_LINK_BELOW) != 0;
+    int const level = bridge ? at->level - 1 : at->level;
+    struct CollisionMap* map;
+
+    if( type->blocks_walk == 0 || level < 0 )
+        return;
+    map = world->collision_maps[level];
+    if( at->shape == RSCACHE_LOC_SHAPE_FLOOR_DECORATION )
+    {
+        if( type->blocks_walk != 1 || (!type->is_interactive && !w->rules.still_decor_blocks) )
+            return;
+        (add ? collision_map_add_floor : collision_map_del_floor)(map, at->x, at->z);
+    }
+    else if( at->shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER )
+        (add ? collision_map_add_wall
+             : collision_map_del_wall)(map, at->x, at->z, at->shape, angle, far);
+    else if( at->shape >= RSCACHE_LOC_SHAPE_WALL_DIAGONAL )
+        (add ? collision_map_add_loc
+             : collision_map_del_loc)(map, at->x, at->z, type->size_x, type->size_z, angle, far);
+}
+
+/* ---- its record ---- */
+
+/* The placement's own options, over its type's. */
+static void
+set_ops(
+    struct World* world,
+    struct WorldEntity_Scenery* loc,
+    struct RS_LocChange const* c)
+{
+    struct WorldEntity_SceneryInfo info = *loc->info;
+    char const* text[5];
+    bool clickable = false;
+
+    for( int i = 0; i < 5; i++ )
+        text[i] = c->ops[i];
+    loc->placement_op_mask = (uint8_t)c->op_flags;
+    loc->placement_op_overrides =
+        WorldEntity_SceneryApplyPlacementOps(&info, (unsigned)c->op_flags, text, &clickable);
+    loc->info = World_SceneryInfoIntern(world, &info);
+    if( clickable )
+        loc->interactive = 1;
+}
+
+/* A place for one more. It is taken off v3's list of free ones here, for World_SceneryRegister,
+ * which fills the place it is told, does not; and World_EntityPoolAlloc would have every loc of the
+ * map listed anew. */
+static int
+free_place(struct World_EntityPool* locs)
+{
+    int const place = locs->free_head;
+
+    if( place == WORLD_ENTITY_NIL )
+        return locs->count;
+    locs->free_head = locs->nodes[place].next;
+    return place;
+}
+
+/* Returns its place, and how many halves the loc has. */
+static int
+record(
+    struct GameWorld* w,
+    struct World* world,
+    struct RS_LocChange const* c,
+    struct ToriRS_Location const* type,
+    int* out_halves)
+{
+    struct World_EntityPool* const locs = &world->entities.scenery;
+    int const angle = c->angle & 3;
+    bool const turned = angle & 1;
+    /* From which sides it can be reached, turned with it. */
+    int const sides = type->force_approach & 0xf;
+    char actions[5][32];
+    struct WorldEntity_Scenery* loc;
+    int slot;
+
+    for( int i = 0; i < 5; i++ )
+        snprintf(actions[i], sizeof(actions[i]), "%s", type->actions[i]);
+    World_SceneryInfoMemoInvalidate(world, c->loc_id);
+    slot = World_SceneryRegister(
+        world,
+        free_place(locs),
+        GameWorld_NewId(w),
+        c->loc_id,
+        c->x,
+        c->z,
+        c->level,
+        turned ? type->size_z : type->size_x,
+        turned ? type->size_x : type->size_z,
+        c->shape,
+        angle,
+        sides << angle | sides >> (4 - angle),
+        type->name,
+        actions,
+        type->is_interactive);
+    loc = World_EntityPoolGet(locs, slot);
+    loc->shown_loc_id = type->id;
+    loc->runtime_spawn = 1;
+    world->runtime_spawn_count++;
+    *out_halves = c->shape == RSCACHE_LOC_SHAPE_WALL_TWO_SIDES ||
+                          c->shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE
+                      ? 2
+                      : 1;
+    set_ops(world, loc, c);
+    return slot;
+}
+
+/* ---- those that varps choose ---- */
+
+static void
+note_multiloc(
+    struct GameWorldView* v,
+    struct RS_LocChange const* c,
+    bool turns)
+{
+    int const layer = World_LocShapeToLayer(c->shape);
+    int i = 0;
+
+    while( i < v->multiloc_count && (v->multilocs[i].x != c->x || v->multilocs[i].z != c->z ||
+                                     v->multilocs[i].level != c->level ||
+                                     World_LocShapeToLayer(v->multilocs[i].shape) != layer) )
+        i++;
+    if( !turns )
+    {
+        if( i < v->multiloc_count )
+            v->multilocs[i] = v->multilocs[--v->multiloc_count];
+        return;
+    }
+    if( i == v->multiloc_count )
+    {
+        v->multilocs = ToriMem_Realloc(
+            ToriMem_Scene(), v->multilocs, (size_t)++v->multiloc_count * sizeof(*v->multilocs));
+        assert(v->multilocs);
+    }
+    v->multilocs[i] = *c;
+}
+
+/* ---- a change ---- */
+
+/* A change there says what stands: it is not away any more. */
+static void
+forget_merge_at(
+    struct GameWorld* w,
+    int view,
+    struct RS_LocChange const* c)
+{
+    struct World const* const world = world_of(w, view);
+
+    for( int i = w->merge_count - 1; i >= 0; i-- )
+    {
+        struct LocMerge const* const m = &w->merges[i];
+
+        if( m->at.view == view && m->at.x == world->_base_tile_x + c->x &&
+            m->at.z == world->_base_tile_z + c->z && m->at.level == c->level &&
+            World_LocShapeToLayer(m->shape) == World_LocShapeToLayer(c->shape) )
+            w->merges[i] = w->merges[--w->merge_count];
+    }
+}
+
+struct WorldEntity_Scenery const*
+GameWorld_LocAt(
+    struct GameWorld* w,
+    int view,
+    int x,
+    int z,
+    int level,
+    int shape)
+{
+    struct World* const world = world_of(w, view);
+    int const slot = World_SceneryFindAt(world, x, z, level, shape);
+
+    return slot >= 0 ? World_EntityPoolGet(&world->entities.scenery, slot) : NULL;
+}
+
+void
+GameWorld_PlaceLoc(
+    struct GameWorld* w,
+    int view,
+    struct RS_LocChange const* c,
+    struct ToriRS_Location const* old_type,
+    struct ToriRS_Location const* type,
+    bool turns,
+    int until,
+    struct PlacedLoc* out)
+{
+    struct World* const world = world_of(w, view);
+    struct WorldEntity_Scenery const* const old =
+        GameWorld_LocAt(w, view, c->x, c->z, c->level, c->shape);
+    int halves = 1;
+    int slot;
+
+    assert(!old == !old_type);
+    assert(out);
+    *out = (struct PlacedLoc){ 0 };
+    if( until < 0 )
+        forget_merge_at(w, view, c);
+    World_LocChangePushOps(
+        world,
+        c->level,
+        World_LocShapeToLayer(c->shape),
+        c->x,
+        c->z,
+        old ? old->loc_id : -1,
+        old ? old->angle : 0,
+        old ? old->shape : -1,
+        c->loc_id,
+        c->angle,
+        c->shape,
+        world->cycle,
+        until,
+        c->op_flags,
+        c->ops);
+    if( old )
+    {
+        struct RS_LocChange was = *c;
+
+        was.shape = old->shape;
+        was.angle = old->angle;
+        block(w, world, &was, old_type, false);
+    }
+    while( (slot = World_SceneryFindAt(world, c->x, c->z, c->level, c->shape)) >= 0 )
+    {
+        struct WorldEntity_Scenery const* const loc =
+            World_EntityPoolGet(&world->entities.scenery, slot);
+
+        assert(out->gone_count < LOCS_ON_A_TILE);
+        out->gone[out->gone_count].at = slot;
+        out->gone[out->gone_count].entity = loc->element_id;
+        out->gone[out->gone_count++].of_map = !loc->runtime_spawn;
+        World_SceneryRemove(world, slot);
+    }
+    if( type )
+    {
+        while( out->count < halves )
+        {
+            out->at[out->count] = record(w, world, c, type, &halves);
+            out->count++;
+        }
+        block(w, world, c, type, true);
+    }
+    note_multiloc(w->view[view], c, turns);
+}
+
+/* ---- a zone as its map ---- */
+
+static void
+forget_merges_in(
+    struct GameWorld* w,
+    struct GameWorldZone zone,
+    bool whole_view)
+{
+    int count = 0;
+
+    for( int i = 0; i < w->merge_count; i++ )
+    {
+        struct LocMerge const m = w->merges[i];
+
+        if( m.at.view != zone.view ||
+            (!whole_view && ((m.at.x & ~7) != zone.x || (m.at.z & ~7) != zone.z)) )
+            w->merges[count++] = m;
+    }
+    w->merge_count = count;
+}
+
+void
+GameWorld_ForgetMerges(
+    struct GameWorld* w,
+    int view)
+{
+    forget_merges_in(w, (struct GameWorldZone){ .view = view }, true);
+}
+
+int
+GameWorld_ResetZone(
+    struct GameWorld* w,
+    struct GameWorldZone zone,
+    struct RS_LocChange out[RS_LOC_ZONE_KEYS])
+{
+    struct World* const world = world_of(w, zone.view);
+    int const x = zone.x - world->_base_tile_x;
+    int const z = zone.z - world->_base_tile_z;
+    int levels[8][8];
+    int item;
+
+    forget_merges_in(w, zone, false);
+    for( int dx = 0; dx < 8; dx++ )
+        for( int dz = 0; dz < 8; dz++ )
+        {
+            levels[dx][dz] = World_LocCacheLevel(world, x + dx, z + dz, zone.level);
+            while( (item = World_ObjStackFind(world, x + dx, z + dz, zone.level, -1)) >= 0 )
+                World_ObjStackDel(world, item);
+        }
+    return RS_LocZone_ResetRecords(world, x, z, levels, true, out);
+}
+
+/* ---- away for a time ---- */
+
+void
+GameWorld_Merge(
+    struct GameWorld* w,
+    int view,
+    int x,
+    int z,
+    int level,
+    int shape,
+    int from,
+    int until)
+{
+    struct World const* const world = world_of(w, view);
+
+    forget_merge_at(
+        w, view, &(struct RS_LocChange){ .x = x, .z = z, .level = level, .shape = shape });
+    if( w->merge_count == w->merge_cap )
+    {
+        w->merge_cap = w->merge_cap ? w->merge_cap * 2 : 16;
+        w->merges =
+            ToriMem_Realloc(ToriMem_Scene(), w->merges, (size_t)w->merge_cap * sizeof(*w->merges));
+        assert(w->merges);
+    }
+    /* A cycle later than said, as in the real client. */
+    w->merges[w->merge_count++] = (struct LocMerge){
+        .at = { view, world->_base_tile_x + x, world->_base_tile_z + z, level },
+        .shape = shape,
+        .hide_at = w->cycle + (uint64_t)from + 1,
+        .show_at = w->cycle + (uint64_t)until + 1,
+    };
+}
+
+/* What stood there before the first change. */
+static void
+what_was(
+    struct World const* world,
+    struct RS_LocChange* c)
+{
+    static char const none[5][32] = { { 0 } };
+
+    for( int i = 0; i < world->loc_change_count; i++ )
+    {
+        struct World_LocChange const* const r = &world->loc_changes[i];
+
+        if( r->level == c->level && r->x == c->x && r->z == c->z &&
+            r->layer == World_LocShapeToLayer(c->shape) )
+        {
+            RS_LocChange_Fill(
+                c,
+                c->x,
+                c->z,
+                c->level,
+                r->old_type,
+                r->old_shape >= 0 ? r->old_shape : c->shape,
+                r->old_angle,
+                0x1f,
+                none);
+            return;
+        }
+    }
+}
+
+bool
+GameWorld_NextMerge(
+    struct GameWorld* w,
+    int* out_view,
+    struct RS_LocChange* out,
+    int* out_until)
+{
+    static char const none[5][32] = { { 0 } };
+
+    for( int i = 0; i < w->merge_count; i++ )
+    {
+        struct LocMerge* const m = &w->merges[i];
+        struct World const* const world = world_of(w, m->at.view);
+
+        if( w->cycle < (m->hidden ? m->show_at : m->hide_at) )
+            continue;
+        *out_view = m->at.view;
+        RS_LocChange_Fill(
+            out,
+            m->at.x - world->_base_tile_x,
+            m->at.z - world->_base_tile_z,
+            m->at.level,
+            -1,
+            m->shape,
+            0,
+            0x1f,
+            none);
+        if( !m->hidden )
+        {
+            m->hidden = true;
+            *out_until = (int)(m->show_at - w->cycle);
+            return true;
+        }
+        what_was(world, out);
+        *out_until = -1;
+        *m = w->merges[--w->merge_count];
+        return true;
+    }
+    return false;
+}

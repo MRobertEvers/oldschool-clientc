@@ -1,0 +1,29 @@
+/* The APK alone: the library is made by ../Makefile, which calls this. */
+plugins {
+    id 'com.android.application' version '8.7.0'
+}
+
+def out = project.property('out')
+
+buildDir = "${out}/gradle"
+
+android {
+    namespace 'com.torirs.v4'
+    compileSdk 34
+    defaultConfig {
+        /* Never v3's com.torirs.client or com.torirs.client.live: installed beside them. */
+        applicationId 'com.torirs.v4'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '4'
+        ndk.abiFilters.addAll(project.property('abis').split(' '))
+    }
+    sourceSets.main.jniLibs.srcDirs = ["${out}/jniLibs"]
+    packagingOptions.jniLibs.keepDebugSymbols += ['**/*.so']
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint.abortOnError false
+}

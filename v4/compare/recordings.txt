@@ -1,0 +1,19 @@
+# What v4 is compared on (v4/tools/compare.py --recording all). A file name, and what it covers.
+# The files are in ~/.rsprox-index-cache/bin (idx<N>.bin, the index server's numbers) or in
+# ~/.rsprox/binary/archive (rsprox.net's numbers, nothing newer than revision 241). They are not in the
+# repository, and nothing that names their player may be.
+#
+# file         rev  ticks  what
+idx4737.bin    243     31  the login alone: 39 interfaces, the toplevel changes 6 times
+idx4683.bin    243    279  a short walk: 7 maps, 79 interfaces
+idx4708.bin    243   1097  a fight: one crab, hitsplats, health bars, thousands of spotanims
+idx4732.bin    243   1082  5 maps, 56 interfaces, a boat's deck
+idx4684.bin    243   1232  many teleports: 25 maps in 12 minutes, 204 interfaces, a boat's deck
+idx4752.bin    243   2265  the most interfaces: 596, 3 instances, dialogues
+idx4696.bin    243   2680  many teleports: 31 maps and 4 instances, 398 interfaces
+idx4348.bin    241    748  15 maps and 14 instances turn about, 645 interfaces
+idx4407.bin    241    779  a boat that sails: 4 decks, a world in the world. Of 1886 ticks, up to its RECONNECT
+idx4632.bin    242   2587  32 maps, 612 interfaces, prompts answered (Jagex's C++ client on a desktop, a fixed window)
+idx4578.bin    242   3745  a raid (Tombs of Amascut): 14 maps, 13 instances
+idx4397.bin    241   1044  a phone (Android): the mobile toplevel 601 from the first packet, Tutorial Island
+idx4398.bin    241     81  the same phone later: the welcome screen, Play, the world map opened and closed

@@ -1,0 +1,252 @@
+#include "platform/renderer_run.h"
+
+#include "game/rs_cs2_host.h"
+#include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
+#include "platform/config.h"
+#include "render/renderer_launch.h"
+
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+
+static struct Renderer const* const k_all[] = { &RENDERER_USUAL, &Renderer_Soft, &Renderer_Null };
+
+struct Renderer const*
+Renderer_Named(char const* name)
+{
+    assert(name);
+    for( size_t i = 0; i < sizeof(k_all) / sizeof(k_all[0]); i++ )
+        if( strcmp(name, k_all[i]->name) == 0 )
+            return k_all[i];
+    return NULL;
+}
+
+static struct Renderer const*
+of_kind(int kind)
+{
+    for( size_t i = 0; i < sizeof(k_all) / sizeof(k_all[0]); i++ )
+        if( k_all[i]->kind == kind )
+            return k_all[i];
+    return NULL;
+}
+
+static enum PlatformPresent
+present_of(struct Renderer const* renderer)
+{
+    return renderer->gl ? PLATFORM_PRESENT_GL : PLATFORM_PRESENT_SOFTWARE;
+}
+
+/* ---- one starts, one stops ---- */
+
+static bool
+bring_up(
+    struct RendererRun* run,
+    struct Renderer const* renderer,
+    int width,
+    int height)
+{
+    assert(!run->renderer);
+    if( !PlatformWindow_SetPresent(run->window, present_of(renderer)) )
+        return false;
+    /* All it allocates, trspk's too, is the renderer group's, whose end tests that it is back. */
+    ToriMem_RendererBegin();
+    ToriMem_PointTRSPK(ToriMem_Renderer());
+    run->self = renderer->start(run->window, width, height);
+    if( !run->self )
+    {
+        ToriMem_PointTRSPK(ToriMem_LibTRSPK());
+        ToriMem_RendererEnd();
+        return false;
+    }
+    run->renderer = renderer;
+    run->told = renderer->told;
+    run->told.user = run->self;
+    return true;
+}
+
+void
+RendererRun_Close(struct RendererRun* run)
+{
+    assert(run);
+    if( !run->renderer )
+        return;
+    run->renderer->stop(run->self);
+    run->renderer = NULL;
+    run->self = NULL;
+    ToriMem_PointTRSPK(ToriMem_LibTRSPK());
+    ToriMem_RendererEnd();
+}
+
+static bool
+fall_back(
+    struct RendererRun* run,
+    struct Renderer const* failed,
+    int width,
+    int height)
+{
+    if( failed == &Renderer_Soft )
+        return false;
+    TORIRS_ERR(
+        "renderer: %s would not start; falling back to %s\n", failed->name, Renderer_Soft.name);
+    /* The usual one is the one that can be had. */
+    if( run->usual == failed )
+        run->usual = &Renderer_Soft;
+    return bring_up(run, &Renderer_Soft, width, height);
+}
+
+/* ---- at the start ---- */
+
+static struct Renderer const*
+first_one(
+    struct RendererRun* run,
+    struct PlatformConfig const* config)
+{
+    struct ToriRS_RendererLaunchAsk ask = {
+        /* Where it has only OpenGL ES 3, it asks for that; one that has it not falls back. */
+        .lane = RENDERER_USUAL.kind == TORIRS_RENDERER_KIND_GLES3_DEPTH
+                    ? TORIRS_RENDERER_LANE_ANDROID
+                    : TORIRS_RENDERER_LANE_DESKTOP,
+        .gles3_offered = true,
+        .flag_kind = -1,
+        .built = TORIRS_RENDERER_KIND_BIT(RENDERER_USUAL.kind) |
+                 TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind),
+        .headless = config->no_screen,
+    };
+
+    if( config->renderer )
+        return run->usual = config->renderer;
+    ask.launchable = ask.built;
+    if( config->game.settings )
+        ask.saved_pick = PlatformConfig_SavedOption(RS_CS2_DEVICEOPTION_RENDERER);
+    run->usual = of_kind(ToriRS_RendererLaunchDefault(&ask));
+    return of_kind(ToriRS_RendererLaunchPick(&ask, NULL));
+}
+
+bool
+RendererRun_Open(
+    struct RendererRun* run,
+    struct PlatformWindow* window,
+    struct PlatformConfig const* config)
+{
+    int const width = config->game.canvas_width;
+    int const height = config->game.canvas_height;
+    struct Renderer const* first;
+
+    assert(run);
+    assert(window);
+    *run = (struct RendererRun){ .window = window, .named = config->renderer != NULL };
+    first = first_one(run, config);
+    if( first->gl )
+    {
+        if( PlatformWindow_InitForOpenGL3(window, width, height, "ToriRS") )
+            return bring_up(run, first, width, height) || fall_back(run, first, width, height);
+        /* No OpenGL here at all: another sort of window. */
+    }
+    if( !PlatformWindow_Init(window, width, height, "ToriRS") )
+        return false;
+    return first->gl ? fall_back(run, first, width, height) : bring_up(run, first, width, height);
+}
+
+/* ---- while the client runs ---- */
+
+/* The one that runs goes on, and this choice is not tried again, or it would be in every frame.
+ * There is no such mark for "Default": from now on it means the one that runs, as in v3. */
+static void
+refuse(
+    struct RendererRun* run,
+    int choice)
+{
+    if( choice <= RS_CS2_RENDERER_LAUNCH_DEFAULT )
+        run->usual = run->renderer;
+    else
+        run->refused = choice;
+}
+
+/* False: it stays as it is. */
+static bool
+can_be_had(
+    struct RendererRun* run,
+    struct Renderer const* wanted,
+    int choice)
+{
+    if( choice != RS_CS2_RENDERER_LAUNCH_DEFAULT && choice == run->refused )
+        return false;
+    if( !wanted )
+    {
+        TORIRS_REPORT("renderer: %d is not one of this client's\n", choice - 1);
+        refuse(run, choice);
+        return false;
+    }
+    /* Android's window, once drawn into by the processor, is never OpenGL's again. */
+    if( wanted->gl && !PlatformWindow_PresentAvailable(run->window, PLATFORM_PRESENT_GL) )
+    {
+        TORIRS_REPORT("renderer: %s needs a new window: from the next start on\n", wanted->name);
+        refuse(run, choice);
+        return false;
+    }
+    return true;
+}
+
+bool
+RendererRun_Follow(
+    struct RendererRun* run,
+    int choice,
+    int width,
+    int height)
+{
+    struct Renderer const* const before = run->renderer;
+    bool const lost = before->lost && before->lost(run->self);
+    struct Renderer const* wanted = choice < 0 ? before
+                                    : choice == RS_CS2_RENDERER_LAUNCH_DEFAULT
+                                        ? run->usual
+                                        : of_kind(choice - 1);
+
+    if( choice != run->refused )
+        run->refused = 0;
+    if( wanted == before || !can_be_had(run, wanted, choice) )
+    {
+        if( !lost )
+            return false;
+        TORIRS_REPORT("renderer: %s has lost its GPU and starts again\n", before->name);
+        wanted = before;
+    }
+    RendererRun_Close(run);
+    if( bring_up(run, wanted, width, height) )
+        TORIRS_REPORT("renderer: %s now\n", wanted->name);
+    else
+    {
+        bool const again = before != wanted && bring_up(run, before, width, height);
+        bool const drawn = again || fall_back(run, wanted, width, height);
+
+        if( again )
+            TORIRS_ERR("renderer: %s would not start; %s goes on\n", wanted->name, before->name);
+        if( !drawn )
+        {
+            TORIRS_ERR("renderer: not even the software one starts again\n");
+            fflush(stderr);
+            abort();
+        }
+        refuse(run, choice);
+    }
+    return true;
+}
+
+void
+RendererRun_Describe(
+    struct RendererRun const* run,
+    struct RendererFeatures* out)
+{
+    assert(run);
+    assert(run->renderer);
+    *out = run->renderer->features;
+    if( run->renderer->kind < 0 )
+        return;
+    out->kind = run->renderer->kind;
+    out->usual = run->usual->kind;
+    out->available = TORIRS_RENDERER_KIND_BIT(RENDERER_USUAL.kind) |
+                     TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind);
+    out->refused = run->refused;
+    out->named = run->named;
+}

@@ -1,0 +1,300 @@
+/*
+ * The settings of this machine: `make -C v4 test-settings`. The game as it is, up to the title,
+ * with a file of the test's own.
+ */
+#include "game/core.h"
+#include "game/game_core.h"
+#include "game/game_host.h"
+#include "game/rs_cs2_host.h"
+#include "game/rs_prefs.h"
+#include "game/settings_part.h"
+#include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
+#include "platform/platform_x_io.h"
+#include "scripts/scripts.h"
+#include <sys/stat.h>
+#include <sys/wait.h>
+
+#include <rscache.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#define MANIFEST "manifests/manifest_osrs243_replay.ini"
+#define CACHE "cache.osrs243"
+#define SETTLES APP_PREFS_SAVE_SETTLE_TICKS
+
+#define CHECK(is)                                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        if( !(is) )                                                                                \
+        {                                                                                          \
+            printf("FAIL line %d: %s\n", __LINE__, #is);                                           \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while( 0 )
+
+static struct PlatformX_IO* g_px;
+static struct GameCore* g_core;
+static char g_file[300];
+static int g_writes;
+static int g_frame;
+
+static void
+service_io(
+    void* user,
+    struct ToriRS_IODoor* door)
+{
+    for( int i = 0; i < door->active_count; i++ )
+        g_writes += door->active[i]->kind == TORIRS_IOK_FILE_WRITE;
+    PlatformX_IO_Process(g_px, door);
+}
+
+static uint64_t
+no_clock(void* user)
+{
+    CHECK(!"a frame-locked run reads no clock");
+    return 0;
+}
+
+static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+
+static void
+frames(int count)
+{
+    for( ; count > 0; count-- )
+    {
+        uint64_t const at = 1 + (uint64_t)g_frame++ * 20000;
+
+        GameCore_Turn(g_core, at, at + 20000);
+        GameCore_Drawn(g_core, at + 20000);
+    }
+}
+
+static struct RS_CS2Host*
+start(char const* recorded)
+{
+    struct GameConfig const config = {
+        .manifest_path = MANIFEST,
+        .canvas_width = 1066,
+        .canvas_height = 523,
+        .frame_locked = true,
+        .settings = g_file,
+        .recorded_protocol = recorded,
+    };
+
+    g_writes = 0;
+    g_core = GameCore_New(&config, &g_host);
+    for( int i = 0; i < 2000 && g_core->starting; i++ )
+        frames(1);
+    CHECK(!g_core->starting);
+    return g_core->cs2;
+}
+
+static void
+stop(void)
+{
+    GameCore_Free(g_core);
+    g_core = NULL;
+}
+
+/* The file as v3 reads it. False: there is none. */
+static bool
+read_file(struct RS_Prefs* out)
+{
+    static char text[65536];
+    FILE* const file = fopen(g_file, "rb");
+    size_t size;
+
+    if( !file )
+        return false;
+    size = fread(text, 1, sizeof(text), file);
+    fclose(file);
+    CHECK(RS_Prefs_Decode(out, text, (int)size));
+    return true;
+}
+
+static int
+music(struct RS_CS2Host const* host)
+{
+    return RS_CS2Host_GetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME);
+}
+
+static void
+set_music(
+    struct RS_CS2Host* host,
+    int volume)
+{
+    RS_CS2Host_SetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME, volume);
+}
+
+static void
+test_kept(void)
+{
+    static struct RS_Prefs is;
+    struct RS_CS2Host* host = start(NULL);
+
+    /* A client that is new has nothing to say. */
+    frames(SETTLES * 3);
+    CHECK(g_writes == 0);
+    CHECK(!read_file(&is));
+
+    /* A slider that is drawn. */
+    for( int i = 1; i <= 60; i++ )
+    {
+        set_music(host, i);
+        frames(1);
+    }
+    frames(SETTLES - 1);
+    CHECK(g_writes == 0);
+    frames(2);
+    CHECK(g_writes == 1);
+    CHECK(read_file(&is));
+    CHECK(is.options[RS_CS2_OPTION_GAME][RS_CS2_GAMEOPTION_MUSIC_VOLUME] == 60);
+    frames(SETTLES * 3);
+    CHECK(g_writes == 1);
+
+    /* What was set in the last moment. */
+    RS_CS2Host_SetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE, 77);
+    host->default_window_mode = 1; /* as SETDEFAULTWINDOWMODE does */
+    host->default_window_mode_from_script = true;
+    stop();
+    CHECK(g_writes == 2);
+
+    host = start(NULL);
+    CHECK(music(host) == 60);
+    CHECK(
+        RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE) == 77);
+    CHECK(host->window_mode == 1 && host->default_window_mode == 1);
+    /* The slider is where the volume is. */
+    CHECK(VarPManager_GetVarp(&g_core->varps, RS_CS2_VARP_MUSIC_VOLUME) == 60);
+    frames(SETTLES * 3);
+    stop();
+    CHECK(g_writes == 0);
+    printf("ok   settings: one write for a slider, one at the end; all there at the next start\n");
+}
+
+/* With what v4 has not yet. */
+static void
+test_of_v3(void)
+{
+    static struct RS_Prefs is;
+    FILE* const file = fopen(g_file, "w");
+    struct RS_CS2Host* host;
+
+    CHECK(file);
+    fprintf(
+        file,
+        "[preferences]\nversion=1\n\n[game_options]\n7=12\n\n[device_options]\n%d=150\n%d=22\n",
+        RS_CS2_DEVICEOPTION_UI_SCALE,
+        RS_CS2_DEVICEOPTION_RENDERER);
+    fclose(file);
+    host = start(NULL);
+    CHECK(music(host) == 12);
+    set_music(host, 13);
+    stop();
+    CHECK(read_file(&is));
+    CHECK(is.options[RS_CS2_OPTION_GAME][RS_CS2_GAMEOPTION_MUSIC_VOLUME] == 13);
+    CHECK(is.options[RS_CS2_OPTION_DEVICE][RS_CS2_DEVICEOPTION_UI_SCALE] == 150);
+    CHECK(is.options[RS_CS2_OPTION_DEVICE][RS_CS2_DEVICEOPTION_RENDERER] == 22);
+    printf("ok   v3's file: read, and written with what v4 does not use\n");
+}
+
+static void
+test_recording(void)
+{
+    struct RS_CS2Host* const host = start("osrs243");
+
+    CHECK(music(host) == 13);
+    set_music(host, 99);
+    frames(SETTLES * 3);
+    stop();
+    CHECK(g_writes == 0);
+    printf("ok   what a recording sets is not written\n");
+}
+
+/* Killed at any moment while it writes: the file is an old one or a new one, whole. */
+static void
+test_killed(void)
+{
+    enum
+    {
+        ROUNDS = 40
+    };
+    static struct RS_Prefs prefs;
+    static struct RS_Prefs is;
+    int seen[2] = { 0, 0 };
+
+    RS_Prefs_Defaults(&prefs);
+    for( int round = 0; round < ROUNDS; round++ )
+    {
+        pid_t const child = fork();
+
+        CHECK(child >= 0);
+        if( child == 0 )
+            for( int i = 0;; i++ )
+            {
+                struct ToriRS_IOItem item = { .kind = TORIRS_IOK_FILE_WRITE };
+                void* data;
+
+                /* All the options, or one: a file cut short would be another. */
+                for( int id = 0; id < RS_CS2_OPTION_MAX; id++ )
+                    prefs.options[RS_CS2_OPTION_DEVICE][id] = i % 2 ? 1234 : 0;
+                prefs.options[RS_CS2_OPTION_DEVICE][39] = 4321;
+                CHECK(RS_Prefs_Encode(&prefs, &data, &item.data_size));
+                item.data = data;
+                snprintf(item.u.file.path, sizeof(item.u.file.path), "%s", g_file);
+                CHECK(PlatformX_IO_LoadItem(g_px, &item) == 0);
+                ToriMem_Free(ToriMem_Process(), data);
+            }
+        usleep(2000 + round * 137);
+        CHECK(kill(child, SIGKILL) == 0);
+        CHECK(waitpid(child, NULL, 0) == child);
+        CHECK(read_file(&is));
+        if( round == 0 && is.options[RS_CS2_OPTION_DEVICE][39] != 4321 )
+            continue; /* it had not come to its first */
+        CHECK(is.options[RS_CS2_OPTION_DEVICE][39] == 4321);
+        CHECK(is.options[RS_CS2_OPTION_DEVICE][14] == is.options[RS_CS2_OPTION_DEVICE][3]);
+        seen[is.options[RS_CS2_OPTION_DEVICE][14] == 1234]++;
+    }
+    CHECK(seen[0] > 0 && seen[1] > 0);
+    printf("ok   killed %d times while it wrote: always a whole file\n", ROUNDS);
+}
+
+int
+main(void)
+{
+    struct RSCache const profile =
+        RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 243, 0);
+    struct RSCache_Dat2Disk* disk;
+    char temporary[310];
+
+    setvbuf(stdout, NULL, _IONBF, 0);
+    ToriMem_Init();
+    ToriMem_InstallAll();
+    disk = RSCache_Dat2DiskNewFromDirectoryLazyTables(CACHE);
+    CHECK(disk);
+    RSCache_Dat2DiskSetProfile(disk, &profile);
+    g_px = PlatformX_IO_New();
+    PlatformX_IO_InitDat2Disk(g_px, disk);
+    PlatformX_IO_InitConfigPath(g_px, "config");
+    PlatformX_IO_InitScriptPath(g_px, "script");
+    g_host.store = g_px;
+    snprintf(g_file, sizeof(g_file), "%s/v4_settings_%d.ini", getenv("TMPDIR"), (int)getpid());
+    snprintf(temporary, sizeof(temporary), "%s.tmp", g_file);
+    (void)unlink(g_file);
+
+    test_kept();
+    test_of_v3();
+    test_recording();
+    test_killed();
+
+    (void)unlink(temporary);
+    CHECK(unlink(g_file) == 0);
+    PlatformX_IO_Free(g_px);
+    RSCache_Dat2DiskFree(disk);
+    printf("settings_test: PASS\n");
+    return 0;
+}

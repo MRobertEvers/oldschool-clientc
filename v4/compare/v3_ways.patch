@@ -1,0 +1,661 @@
+v4 made to do what v3 does wrong, so that all the rest can be compared (v4/tools/compare_all.sh --v3-ways).
+Each says at its place "V3'S WAY", what v3 does, and where the real client (rev-239, deob) does as v4.
+It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4/build/v3_ways/v4, diff -ru.
+
+  interface_changes.c   IF_OPENTOP makes every open interface anew; the server's texts, hides and colours, and a
+                        script's model, are put on again when an interface opens; a move tells nobody of sizes
+  host_exec.c           only some ops unpack an interface that is not open
+  packets_interface.c   an animation, place, angle or scroll sent before the interface is opened is lost
+  scripts_changes.c     a new top's listeners run at once, and in its cycle before the timers; the clock stands
+                        while half a server tick is here; the recorder's own act waits for the timers;
+                        the order and the arguments of onSubChange
+  session.c             the login's tick is applied in halves
+  world_kind.c          a loc whose model has no face is left out
+  canvas.c              the canvas has v3's sizes
+
+--- a/game/canvas.c
++++ b/game/canvas.c
+@@ -19,6 +19,8 @@
+ #include "ui/uitree_canvas_floor.h"
+ 
+ #include <assert.h>
++#include <stdio.h>
++#include <stdlib.h>
+ 
+ /* A script chose the frame's layout. The server lays the interfaces out by it. */
+ static void
+@@ -41,6 +43,42 @@
+             core->config.canvas_height));
+ }
+ 
++/* V3'S WAY: 765x503 until some cycles behind the first top, and then what its window's many rules
++ * make of it (the phone's, wider than the window). That is the platform's, no fault of a script: so
++ * it is as v3's log says. */
++static void
++v3_canvas(
++    struct GameCore const* core,
++    int* width,
++    int* height)
++{
++    static int at[32][3];
++    static int count = -1;
++
++    if( count < 0 )
++    {
++        char line[512];
++        FILE* const log = fopen(getenv("TORIRS_V3_LOG"), "r");
++
++        assert(log);
++        for( count = 0; fgets(line, sizeof(line), log); )
++            count +=
++                sscanf(line, "canvas: %d %d %d", &at[count][0], &at[count][1], &at[count][2]) == 3;
++        assert(count > 0 && count < 32);
++        fclose(log);
++    }
++    *width = 765;
++    *height = 503;
++    /* The first in the cycle of the first top, the others behind their cycle; a phone's in it. */
++    for( int i = 0;
++         i < count && core->cs2 && at[i][0] + (i > 0 && !core->phone.mobile) <= core->cs2->client_clock;
++         i++ )
++    {
++        *width = at[i][1];
++        *height = at[i][2];
++    }
++}
++
+ void
+ GameCore_FitCanvas(struct GameCore* core)
+ {
+@@ -62,6 +100,7 @@
+         width = core->window_width > width ? core->window_width : width;
+         height = core->window_height > height ? core->window_height : height;
+     }
++    v3_canvas(core, &width, &height);
+     if( width != core->config.canvas_width || height != core->config.canvas_height )
+     {
+         core->config.canvas_width = width;
+--- a/game/host_exec.c
++++ b/game/host_exec.c
+@@ -31,6 +31,25 @@
+ static bool
+ names_component(enum CS2VM_HostRequestKind kind)
+ {
++    /* V3'S WAY: only these unpack an interface that is not there; what any other op sets there is
++     * lost, and what it asks is 0. The real client's one getter of a component loads its interface
++     * (rev-239 Statics.method7196). */
++    static short const unpacks[] = {
++#define K(name) CS2VM_HOST_REQUEST_##name,
++        K(CC_COPY) K(CC_CREATE) K(CC_CREATE_CHILD) K(CC_FIND) K(IF_FIND) K(IF_QUERY)
++            K(IF_SET2DANGLE) K(IF_SETALWAYSLEFTCLICK) K(IF_SETARC) K(IF_SETBLENDCOLOUR)
++                K(IF_SETBLENDMODE) K(IF_SETBLENDTRANS) K(IF_SETDRAGDEADTIME) K(IF_SETDRAGDEADZONE)
++                    K(IF_SETHFLIP) K(IF_SETLINEDIRECTION) K(IF_SETLINEWID) K(IF_SETMODELANGLE)
++                        K(IF_SETMODELANIM) K(IF_SETMODELORTHOG) K(IF_SETMODELTRANSPARENT)
++                            K(IF_SETNOCLICKTHROUGH) K(IF_SETNOSCROLLTHROUGH) K(IF_SETVFLIP)
++#undef K
++    };
++    size_t at = 0;
++
++    while( at < sizeof(unpacks) / sizeof(unpacks[0]) && unpacks[at] != (short)kind )
++        at++;
++    if( at == sizeof(unpacks) / sizeof(unpacks[0]) )
++        return false;
+     if( kind >= CS2VM_HOST_REQUEST_IF_SETPOSITION && kind <= CS2VM_HOST_REQUEST_IF_SCRIPT_TRIGGER )
+         return kind != CS2VM_HOST_REQUEST_IF_GETTOP;
+     switch( kind )
+@@ -93,6 +112,8 @@
+ {
+     int32_t const node = UITree_FindByComponentId(Interface_Tree(core->interface), component);
+ 
++    if( node < 0 && kind == CS2VM_MODEL_KIND_PLAIN )
++        GameCore_V3KeepModel(component, id); /* V3'S WAY */
+     if( node < 0 )
+         return;
+     switch( kind )
+--- a/game/interface_changes.c
++++ b/game/interface_changes.c
+@@ -1,6 +1,7 @@
+ /* What a packet and a script do to the interface: one function for each kind (interface_part.h). */
+ #include "configs/configs.h"
+ #include "engine/torirs_types.h"
++#include "engine/uitree_builder/task_interface_open.h"
+ #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
+ #include "game/core.h"
+ #include "game/interface_part.h"
+@@ -10,6 +11,9 @@
+ #include "mem/torirs_mem.h"
+ #include "scene/recipe.h"
+ #include "scene/scene.h"
++#include "scripts/scripts.h"
++#include "ui/uitree_if_store.h"
++#include "ui/uitree_kept_mounts.h"
+ #include "ui/uitree_layout.h"
+ 
+ #include <assert.h>
+@@ -19,6 +23,96 @@
+     LOC_SHAPE_SHOWN = 10 /* scenery: that a component can show of a loc */
+ };
+ 
++/*
++ * V3'S WAY: IF_OPENTOP throws every open interface away and makes it anew from the cache where it
++ * belongs, with its onLoads; what stays without a slot waits in a list. The real client changes the
++ * top alone (rev-239 class415.method9502), and IF_MOVESUB runs no onLoad (method9481). What the
++ * server had set v3 has in three stores beside the tree, which it puts on again
++ * (InterfaceOpen_ApplyStoredValues).
++ */
++static struct
++{
++    struct UITreeKeptMounts kept;
++    struct UIIfTextStore texts;
++    struct UIIfIntStore hides;
++    struct UIIfIntStore colours;
++    struct UIIfIntStore
++        models; /* a script's, for an interface that is not there: put on when it is opened */
++    bool changes_top;
++} V3;
++
++void
++GameCore_V3KeepModel(
++    int component,
++    int model)
++{
++    UIIfIntStore_Set(&V3.models, component, model);
++}
++
++/* A script's if_settext over it counts too. */
++static void
++v3_values_now(struct UITree const* tree)
++{
++    int32_t node;
++
++    for( int i = 0; i < V3.texts.count; i++ )
++        if( UITree_InterfaceParentIsMountedGroup(tree, V3.texts.entries[i].com_id >> 16) &&
++            (node = UITree_FindByComponentId(tree, V3.texts.entries[i].com_id)) >= 0 )
++            (void)UIIfTextStore_Update(
++                &V3.texts,
++                V3.texts.entries[i].com_id,
++                UITree_CompRsText(tree, node)->text ? UITree_CompRsText(tree, node)->text : "");
++    for( int i = 0; i < V3.hides.count; i++ )
++        if( UITree_InterfaceParentIsMountedGroup(tree, V3.hides.entries[i].com_id >> 16) &&
++            (node = UITree_FindByComponentId(tree, V3.hides.entries[i].com_id)) >= 0 )
++            V3.hides.entries[i].value = UITree_CompHide(tree, node);
++}
++
++static void
++tell_closed(
++    struct GameCore* core,
++    struct InterfaceClosed const* closed);
++
++static void
++v3_throw_all_away(struct GameCore* core)
++{
++    static struct UITreeInterfaceParent lost[UITREE_INTERFACE_PARENT_MAX];
++    struct UITree* const tree = Interface_Tree(core->interface);
++
++    v3_values_now(tree);
++    V3.changes_top = true;
++    UITreeKeptMounts_Detach(&V3.kept, tree->interface_parents, tree->interface_parent_count, lost);
++    while( tree->interface_parent_count > 0 )
++    {
++        struct InterfaceClosed closed = { .count = 0 };
++
++        (void)Interface_Close(core->interface, tree->interface_parents[0].container_uid, &closed);
++        tell_closed(core, &closed);
++    }
++    V3.changes_top = false;
++}
++
++static void
++v3_open_again(
++    struct GameCore* core,
++    int group)
++{
++    for( int i = 0; i < UITreeKeptMounts_Count(&V3.kept); )
++    {
++        struct UITreeInterfaceParent const at = *UITreeKeptMounts_At(&V3.kept, i);
++
++        if( at.container_uid >> 16 != group )
++        {
++            i++;
++            continue;
++        }
++        (void)UITreeKeptMounts_Take(&V3.kept, at.container_uid);
++        GameCore_OpenInterface(core, at.container_uid, at.group_id, at.type);
++        v3_open_again(core, at.group_id);
++        i = 0;
++    }
++}
++
+ /* ---- the ids of what it shows ---- */
+ 
+ int
+@@ -158,6 +252,12 @@
+         GameCore_ForgetFigures(core, closed->groups[i]);
+         GameCore_InterfaceClosed(core, closed->groups[i]);
+         GameCore_TellPluginsOfInterface(core, closed->groups[i], false);
++        if( !V3.changes_top )
++        {
++            UIIfTextStore_DropGroup(&V3.texts, closed->groups[i]);
++            UIIfIntStore_DropGroup(&V3.hides, closed->groups[i]);
++            UIIfIntStore_DropGroup(&V3.colours, closed->groups[i]);
++        }
+     }
+     core->shows.closed |= closed->count > 0;
+ }
+@@ -178,8 +278,26 @@
+         TORIRS_ERR("interface: the cache has no %d\n", group);
+         return;
+     }
++    if( slot < 0 )
++        v3_throw_all_away(core);
+     Interface_Open(core->interface, slot, group, type, &closed);
+     tell_closed(core, &closed);
++    InterfaceOpen_ApplyStoredValues(
++        Interface_Tree(core->interface),
++        core->cs2,
++        group,
++        &V3.texts,
++        &V3.hides,
++        &V3.colours);
++    for( int i = 0; i < V3.models.count; i++ )
++        if( V3.models.entries[i].com_id >> 16 == group )
++            GameCore_ShowOnComponent(
++                core,
++                UITree_FindByComponentId(
++                    Interface_Tree(core->interface), V3.models.entries[i].com_id),
++                COMPONENT_SHOWS_MODEL,
++                V3.models.entries[i].value);
++    UIIfIntStore_DropGroup(&V3.models, group);
+     Interface_Layout(core->interface);
+     GameCore_InterfaceOpened(core, group);
+     if( slot >= 0 )
+@@ -189,6 +307,11 @@
+     }
+     GameCore_StandFiguresStill(core);
+     Interface_Layout(core->interface);
++    if( slot < 0 )
++    {
++        GameCore_V3RunListeners(core);
++        v3_open_again(core, group);
++    }
+ }
+ 
+ static void
+@@ -209,6 +332,7 @@
+     struct InterfaceClosed closed = { .count = 0 };
+ 
+     assert(core);
++    (void)UITreeKeptMounts_Take(&V3.kept, slot);
+     if( Interface_Close(core->interface, slot, &closed) )
+         slots_changed(core, &closed);
+ }
+@@ -221,13 +345,18 @@
+ {
+     struct InterfaceClosed closed = { .count = 0 };
+     struct InterfaceResized resized;
++    struct UITreeInterfaceParent const kept = UITreeKeptMounts_Take(&V3.kept, from_slot);
+ 
+     assert(core);
++    if( kept.group_id > 0 )
++    {
++        GameCore_OpenInterface(core, to_slot, kept.group_id, kept.type);
++        v3_open_again(core, kept.group_id);
++        return;
++    }
+     if( !Interface_Move(core->interface, from_slot, to_slot, &closed, &resized) )
+         return;
+-    /* As the real client: a move is a layout that tells of new sizes, and an open is not (rev-239
+-     * class415, method9481 and method9507). */
+-    GameCore_ComponentsResized(core, resized.components, resized.count);
++    /* V3'S WAY: a move tells nobody of his new size. */
+     slots_changed(core, &closed);
+ }
+ 
+@@ -239,11 +368,13 @@
+     int component,
+     char const* text)
+ {
+-    int32_t const node = GameCore_Component(core, component);
++    int32_t const node =
++        UITree_FindByComponentId(Interface_Tree(core->interface), component); /* V3 */
+ 
+     assert(text);
+     if( node >= 0 )
+         (void)UITree_SetTextAt(Interface_Tree(core->interface), node, text);
++    UIIfTextStore_Set(&V3.texts, component, text);
+ }
+ 
+ void
+@@ -252,10 +383,12 @@
+     int component,
+     bool hide)
+ {
+-    int32_t const node = GameCore_Component(core, component);
++    int32_t const node =
++        UITree_FindByComponentId(Interface_Tree(core->interface), component); /* V3 */
+     struct UITree* const tree = Interface_Tree(core->interface);
+     bool shown;
+ 
++    UIIfIntStore_Set(&V3.hides, component, hide);
+     if( node < 0 )
+         return;
+     shown = UITree_CompHide(tree, node) && !hide;
+@@ -270,10 +403,12 @@
+     int component,
+     int rgb)
+ {
+-    int32_t const node = GameCore_Component(core, component);
++    int32_t const node =
++        UITree_FindByComponentId(Interface_Tree(core->interface), component); /* V3 */
+ 
+     if( node >= 0 )
+         (void)UITree_SetColourAt(Interface_Tree(core->interface), node, rgb);
++    UIIfIntStore_Set(&V3.colours, component, rgb);
+ }
+ 
+ void
+--- a/game/interface_part.h
++++ b/game/interface_part.h
+@@ -97,6 +97,12 @@
+     struct GameCore* core,
+     int slot);
+ void
++GameCore_V3RunListeners(struct GameCore* core); /* scripts_changes.c */
++void
++GameCore_V3KeepModel(
++    int component,
++    int model);
++void
+ GameCore_MoveInterface(
+     struct GameCore* core,
+     int from_slot,
+--- a/game/packet.c
++++ b/game/packet.c
+@@ -60,7 +60,10 @@
+         return true;
+     case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
+                            (platform/net_replay.h) */
+-        GameCore_RecordedAct(core, packet->_control);
++        if( core->server_ticks == 0 )
++            GameCore_RecordedAct(core, packet->_control);
++        else
++            GameCore_V3LateAct(packet->_control);
+         return true;
+     default:
+         return false;
+--- a/game/packets_interface.c
++++ b/game/packets_interface.c
+@@ -223,6 +223,33 @@
+             (int)(p->events[i].events1 | (p->events[i].events2 & 0x3ffu) << 1));
+ }
+ 
++/* V3'S WAY: what the server says of an interface before it opens it, v3 keeps for that moment, but
++ * not these (a quest scroll's picture, a chat picture's animation; it keeps a head's). The real
++ * client loads the file for the packet, and they write on its component: rev-239 client.java,
++ * Statics.method7196; IF_SETANIM writes field4108, IF_SETPOSITION field4061. */
++static bool
++v3_loses(
++    struct GameCore* core,
++    struct RevPacket const* packet)
++{
++    static int head;
++    struct UITree const* const tree = Interface_Tree(core->interface);
++    int const name = packet->packet_type;
++    int const component = packet->_if_setplayerhead.component_id;
++
++    if( name == PKT_NAME_IF_SETNPCHEAD || name == PKT_NAME_IF_SETPLAYERHEAD ||
++        name == PKT_NAME_IF_SETNPCHEAD_ACTIVE )
++        head = component;
++    if( !(name == PKT_NAME_IF_SETANIM && component != head) && name != PKT_NAME_IF_SETPOSITION &&
++        name != PKT_NAME_IF_SETSCROLLPOS && name != PKT_NAME_IF_SETROTATESPEED &&
++        name != PKT_NAME_IF_SETANGLE )
++        return false;
++    for( int i = 0; i < tree->interface_parent_count; i++ )
++        if( tree->interface_parents[i].group_id == component >> 16 )
++            return false;
++    return component >> 16 != Interface_Top(core->interface);
++}
++
+ bool
+ GameCore_InterfacePacket(
+     struct GameCore* core,
+@@ -230,6 +257,8 @@
+ {
+     assert(core);
+     assert(packet);
++    if( v3_loses(core, packet) )
++        return true;
+     if( set_packet(core, packet) || show_packet(core, packet) ||
+         GameCore_FigurePacket(core, packet) )
+         return true;
+--- a/game/scripts_changes.c
++++ b/game/scripts_changes.c
+@@ -181,6 +181,55 @@
+     run(core, call, NULL);
+ }
+ 
++/* V3'S WAYS with scripts, all of them because it loads, or takes a server tick as it comes. */
++static struct
++{
++    bool new_top;
++    struct TorirsControlFrame acts[8];
++    uint8_t bytes[8][64];
++    int act_count;
++} V3;
++
++static void
++settle(struct GameCore* core);
++
++/* A new top's listeners of inventories and varps run at once (UITreeBuild's fifth step). The real
++ * client's have their turn with all the others (rev-239 class415.method9505). */
++void
++GameCore_V3RunListeners(struct GameCore* core)
++{
++    struct RS_CS2Host* const h = core->cs2;
++    int* const others[] = { &h->widgets_loaded_dirty, &h->stat_transmit_dirty,
++                            &h->misc_transmit_dirty,  &h->friend_transmit_dirty,
++                            &h->chat_transmit_dirty,  &h->clan_transmit_dirty };
++    int was[6];
++    struct RS_CS2Call call;
++
++    V3.new_top = true;
++    for( int i = 0; i < 6; i++ )
++    {
++        was[i] = *others[i];
++        *others[i] = 0;
++    }
++    h->inv_transmit_dirty = h->var_transmit_dirty = 1;
++    (void)GameCore_Listen(core);
++    while( GameCore_NextDue(core, &call) )
++        run(core, &call, NULL);
++    for( int i = 0; i < 6; i++ )
++        *others[i] |= was[i];
++}
++
++void
++GameCore_V3LateAct(struct TorirsControlFrame const* frame)
++{
++    struct TorirsControlFrame* const act = &V3.acts[V3.act_count];
++
++    assert(V3.act_count < 8);
++    assert(frame->length <= 64);
++    *act = *frame;
++    act->payload = memcpy(V3.bytes[V3.act_count++], frame->payload, (size_t)frame->length);
++}
++
+ /* ---- the due ones ---- */
+ 
+ static void
+@@ -213,8 +262,23 @@
+     struct GameCore* const core = ((struct Task_Scripts*)task)->core;
+ 
+     (void)pass;
++    /* In the cycle of a new top it loads, so the listeners have run when its clock goes on. The
++     * real client runs the timers and then the listeners (class415.method9505). */
++    if( V3.new_top )
++        settle(core);
++    V3.new_top = false;
+     GameCore_CycleListeners(core);
+     settle(core);
++    GameCore_FitCanvas(core);
++    settle(core);
++    /* What the recorder did himself, behind a server tick, runs behind the timers: v3 takes one
++     * tick a cycle. */
++    for( int i = 0; i < V3.act_count; i++ )
++    {
++        GameCore_RecordedAct(core, &V3.acts[i]);
++        settle(core);
++    }
++    V3.act_count = 0;
+     return TORIRS_STEP_DONE;
+ }
+ 
+@@ -234,6 +298,11 @@
+     assert(core);
+     if( !core->cs2 )
+         return; /* startup */
++    /* V3'S WAY: the clock and the timers stand in a cycle that ends with half a server tick, for
++     * that half is applied already. The real client's clock never stands; v4 has applied nothing
++     * yet. */
++    if( Session_V3TickOpen(core->session) )
++        return;
+     if( core->all_piles )
+         GameCore_AskForPiles(core);
+     self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
+@@ -365,6 +434,51 @@
+     }
+ }
+ 
++/* V3'S WAY: in the order in which they began to listen, and with the arguments that all had before
++ * the first ran. The real client walks through the components and runs each at once, so one that an
++ * earlier script has set anew runs with the new ones (rev-239 class415.method9509,
++ * class108.method3748). */
++static void
++v3_run_noted(
++    struct GameCore* core,
++    struct UITreeNodeRef const* noted,
++    int count)
++{
++    struct UITree const* const tree = Interface_Tree(core->interface);
++    struct UITreeRuntimeScriptHook* const hooks =
++        ToriMem_Calloc(ToriMem_Script(), (size_t)count, sizeof(*hooks));
++
++    for( int i = 0; i < count; i++ )
++    {
++        struct UITreeRuntimeScriptHook const hook =
++            UITree_Hook(tree, noted[i].index, UITREE_HOOK_ON_SUB_CHANGE);
++
++        UITree_HookInitCopy(&hooks[i], &hook);
++    }
++    for( int i = 0; i < count; i++ )
++    {
++        int ints[UITREE_HOOK_ARG_MAX];
++        char const* strs[UITREE_HOOK_STR_ARG_MAX];
++        int32_t const node = UITree_ResolveRef(tree, noted[i]);
++
++        if( node >= 0 && hooks[i].script_id > 0 )
++        {
++            struct RS_CS2Call call =
++                RS_CS2_CallMake(hooks[i].script_id, UITree_CompComponentId(tree, node));
++
++            call.count = UITree_HookArgsCopy(&hooks[i], ints, UITREE_HOOK_ARG_MAX);
++            call.ints = ints;
++            call.str_mask = hooks[i].str_mask;
++            UITree_HookStrArgv(&hooks[i], strs, UITREE_HOOK_STR_ARG_MAX);
++            call.strs = strs;
++            call.str_count = hooks[i].str_argc;
++            GameCore_RunScript(core, &call);
++        }
++        UITree_HookClear(&hooks[i]);
++    }
++    ToriMem_Free(ToriMem_Script(), hooks);
++}
++
+ /* One walk through all that is open: it happens only when a slot has changed. Each runs with the
+  * arguments that it has when its turn comes, for the reference walks and runs at once
+  * (class108.method3748). */
+@@ -379,8 +493,11 @@
+         return;
+     noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
+     assert(noted);
+-    note_listeners(core, Interface_Top(core->interface), noted, &count);
+-    run_noted(core, noted, count, UITREE_HOOK_ON_SUB_CHANGE);
++    for( ; count < listening; count++ )
++        noted[count] = UITree_RefAt(
++            Interface_Tree(core->interface),
++            Interface_Tree(core->interface)->sub_change_hooks.slots[count]);
++    v3_run_noted(core, noted, count);
+     ToriMem_Free(ToriMem_Script(), noted);
+ }
+ 
+--- a/game/scripts_part.h
++++ b/game/scripts_part.h
+@@ -119,6 +119,9 @@
+ GameCore_RecordedAct(
+     struct GameCore* core,
+     struct TorirsControlFrame const* frame);
++/* V3'S WAYS, scripts_changes.c. */
++void
++GameCore_V3LateAct(struct TorirsControlFrame const* frame);
+ /* The session has ended. */
+ void
+ GameCore_ForgetScripts(struct GameCore* core);
+--- a/session/session.c
++++ b/session/session.c
+@@ -43,6 +43,7 @@
+     int ready;
+     bool ticks_have_ends;
+     bool tick_open;
++    bool v3_knows_ticks;
+     uint64_t tick_opened;
+     /* The last one seen ends the session. */
+     bool logout_seen;
+@@ -196,6 +197,14 @@
+         s->last_seen = item;
+         s->seen++;
+         s->logout_seen = ends_session(name);
++        /* V3'S WAY: until it has seen the end of a tick it knows of none, and applies each packet
++         * as it comes: the login's tick in two halves, if it comes so. */
++        s->v3_knows_ticks |= name == PKT_NAME_SERVER_TICK_END;
++        if( !s->v3_knows_ticks )
++        {
++            close_tick(s);
++            continue;
++        }
+         if( s->ticks_have_ends && !s->tick_open && gameproto_packet_latches(name) )
+         {
+             s->tick_open = true;
+@@ -436,4 +445,10 @@
+         watch_link(s);
+     if( s->logout_wait > 0 )
+         s->logout_wait--;
++}
++
++bool
++Session_V3TickOpen(struct Session const* s)
++{
++    return s->tick_open;
+ }
+--- a/session/session.h
++++ b/session/session.h
+@@ -97,6 +97,8 @@
+     struct Session* s,
+     struct RevPacket const* packet);
+ bool
++Session_V3TickOpen(struct Session const* s);
++bool
+ Session_InGame(struct Session const* s);
+ bool
+ Session_Reconnecting(struct Session const* s);
+--- a/worker/world_kind.c
++++ b/worker/world_kind.c
+@@ -30,7 +30,8 @@
+     static struct ToriRS_Model seems = { .vertex_count = 1, .vertices_y = flat, .face_count = 1 };
+     struct ToriRS_Model* const model = t_v3_reads->model(user, id);
+ 
+-    return model && (model->vertex_count == 0 || model->face_count == 0) ? &seems : model;
++    (void)seems; /* V3'S WAY: it leaves such a loc out. The reason is above. */
++    return model;
+ }
+ 
+ static void

@@ -1,0 +1,89 @@
+#ifndef V4_INTERFACE_CELLS_H
+#define V4_INTERFACE_CELLS_H
+
+/*
+ * A part of Interface: what is in it at a place, for whoever clicks there. Items in cells, and the
+ * rows of a menu.
+ *
+ * A MENU MAY STAY OPEN while scripts make its components anew: each row keeps the very node, and
+ * the events, that it was made with, and does nothing if they are another's by then.
+ */
+#include "ui/uitree_minimenu.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+
+struct Interface;
+struct UITreeEmitDesc;
+struct UITreeHost;
+struct UITreeObjCell;
+
+/* A component as the server knows it: a script's own node by its layer and its place in it. */
+struct InterfaceCell
+{
+    int component;
+    int sub; /* -1: none */
+    int obj; /* -1: none */
+};
+
+/* Of a range, as a menu asks; `sub` -1: of the component itself. */
+int
+Interface_EventsAt(
+    struct Interface const* ui,
+    int component,
+    int sub);
+struct InterfaceCell
+Interface_CellOf(
+    struct Interface const* ui,
+    int component);
+/* -1: there is none, or it is hidden. */
+int32_t
+Interface_ShownNode(
+    struct Interface* ui,
+    int component);
+/* Nothing of the interface is over the world there. `view`: the world's entry of the list. */
+bool
+Interface_LeavesWorld(
+    struct Interface* ui,
+    struct UITreeHost const* host,
+    struct UITreeEmitDesc const* view,
+    int x,
+    int y);
+
+/* ---- an item in a cell ---- */
+
+/* The server says what may be done with it. False: no item is there. */
+bool
+Interface_ItemAt(
+    struct Interface* ui,
+    struct UITreeHost const* host,
+    int x,
+    int y,
+    struct UITreeObjCell* out);
+/* Where it would be dropped; an empty cell is a place too. */
+bool
+Interface_DropAt(
+    struct Interface* ui,
+    struct UITreeHost const* host,
+    int x,
+    int y,
+    struct InterfaceCell* out,
+    int32_t* out_node);
+
+/* ---- the menu ---- */
+
+void
+Interface_StampRows(
+    struct Interface* ui,
+    struct UIMinimenu* menu);
+/* The node of an interface's row; -1: another kind of row, or it is gone. */
+int32_t
+Interface_RowNode(
+    struct Interface* ui,
+    struct UIMinimenuPick const* pick);
+bool
+Interface_RowStands(
+    struct Interface* ui,
+    struct UIMinimenuPick const* pick);
+
+#endif
