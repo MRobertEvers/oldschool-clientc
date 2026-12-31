@@ -1096,6 +1096,17 @@ that layout. A lane on another format refuses the flag at parse time.
   draws and reads a loading bar, before and after a resize; `TORIRS_BAKE_TRACE=1` compares each zone's vertices
   with v3's as they go up, and prints how many differ.
 
+### V4-WINDOWS-003 - The window of the plugins is counted in pixels on Windows, and in points on a Mac
+
+- **Status:** Contract; built and checked on a Mac, not yet run on Windows
+- **Applies to:** `v4/platform/win32/plugin_surfaces_win32.c`, `v4/platform/plugin_surfaces.c`
+- **Behavior:** the rail and the page are v3's child windows (`platform_win32_chrome.c`), on XP as on Windows 11;
+  neither WebView2 nor MSHTML is used. `PlatformWindow_ChromeRailWidth` and `_ChromePageWidth` answer in the
+  display's pixels there, and in window points on a Mac, where v4 has to scale them. Scaled on Windows as well,
+  they are right at 100 % alone: at 150 % each would be half as wide again.
+- **Verification:** `machine_test.exe` opens both, and prints their width and the display's density. It is worth a run
+  at 150 %.
+
 ## Web (Emscripten and WebGL1)
 
 ### WEB-IO-001 - The IO executor is JavaScript; a task's items complete before it resumes

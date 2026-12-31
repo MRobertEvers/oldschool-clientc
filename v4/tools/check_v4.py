@@ -20,6 +20,8 @@
   v3 app      nothing of src/app or src/main
   callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
               is data (AGREED_CALLS)
+  order       no call that fills a variable in one argument (f(&count)) and reads it in another: C does not say which
+              comes first, and GCC for 32-bit Windows begins with the last
   names       a function says what it does and to what: no verb alone, no `x_of`, `of_x` or `tell_of_x`, and
               no word that says nothing (REFUSED_WORDS), in the names of files and structs either
   format      the repository's .clang-format (v4/tools/format.py writes it)
@@ -86,6 +88,36 @@ suspend swap switch sync take tell test toggle track transform translate trim tr
 use validate visit wait walk want watch weigh wipe wrap write""".split())
 FUNCTION = re.compile(r"^[A-Za-z_][\w \*]*\n(\w+)\(", re.M)
 TAG = re.compile(r"^(?:struct|enum) (\w+)\n\{", re.M)
+
+
+FILLED = re.compile(r"\w\s*\([^()]*&\s*(\w+)\s*[,)]")
+
+
+def split_arguments(text, start):
+    """The arguments of the call whose bracket is open before `start`."""
+    arguments, depth, begin = [], 0, start
+    for i in range(start, min(len(text), start + 4000)):
+        if text[i] in "([{":
+            depth += 1
+        elif text[i] in ")]}" and depth == 0:
+            return arguments + [text[begin:i]]
+        elif text[i] in ")]}":
+            depth -= 1
+        elif text[i] == "," and depth == 0:
+            arguments.append(text[begin:i])
+            begin = i + 1
+    return arguments
+
+
+def find_unordered_arguments(text):
+    """(where, variable) of each call that fills a variable in one argument and reads it in another."""
+    for call in re.finditer(r"\b(\w+)\s*\(", text):
+        arguments = split_arguments(text, call.end()) if call.group(1) not in ("for", "while", "if", "switch") else ()
+        for i, argument in enumerate(arguments):
+            for filled in FILLED.finditer(argument):
+                reads = re.compile(r"(?<![&\w.>])%s\b(?!\s*[.(]|->)" % filled.group(1))
+                if any(reads.search(re.sub(r"&\s*\w+", "", other)) for other in arguments[:i] + arguments[i + 1 :]):
+                    yield call.start(), filled.group(1)
 
 
 def words_of_name(name):
@@ -235,6 +267,8 @@ for at, dirs, names in os.walk(V4):
             wrong = bad_name(m.group(1)) if m.group(1) not in theirs else None
             if wrong:
                 bad.append((path, text[: m.start(1)].count("\n") + 1, "name", "%s: %s" % (m.group(1), wrong)))
+        for at_call, variable in find_unordered_arguments(text):
+            bad.append((path, text[:at_call].count("\n") + 1, "order", "%s is filled in one argument and read in another" % variable))
         for m in TAG.finditer(text):
             if REFUSED_WORDS & set(words_of_name(m.group(1))):
                 bad.append((path, text[: m.start(1)].count("\n") + 1, "name", m.group(1)))

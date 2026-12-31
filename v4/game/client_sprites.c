@@ -47,11 +47,13 @@ install_minimap_loc_sprites(struct GameCore* core)
     int const graphic = core->client_sprites.cache_ids[STATIC_SPRITE_MAPSCENE];
     struct ToriRS_Sprite* const from =
         graphic >= 0 ? CacheProvider_SpriteGet(provider, graphic) : NULL;
-    int count;
+    struct ToriDraw_Sprite** drawings;
+    int count = 0;
 
     if( !from )
         return;
-    MiniMap_SetLocSprites(&core->minimap, ToriDraw_SpritesFromToriRS(from, &count), count);
+    drawings = ToriDraw_SpritesFromToriRS(from, &count);
+    MiniMap_SetLocSprites(&core->minimap, drawings, count);
     CacheProvider_SpriteRemove(provider, graphic); /* its pixels are gone from it */
 }
 

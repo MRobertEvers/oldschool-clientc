@@ -15,6 +15,7 @@
 #include "platform/memory_report.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
+#include "platform/plugin_window.h"
 #include "platform/renderer.h"
 #include "platform/run_file.h"
 #include "platform/socket_start.h"
@@ -218,7 +219,7 @@ test_crash(
     printf("---- its report\n%s----\n", kept);
     check(strstr(kept, reason) != NULL, reason);
     check(strstr(kept, "in the test") != NULL, "what it was doing");
-    check(strstr(kept, "machine_test.exe+0x") != NULL, "where it was");
+    check(strstr(kept, "where:\n  machine_test") != NULL, "where it was");
     CrashReport_End(next);
 }
 
@@ -388,6 +389,43 @@ test_window(void)
     ToriMem_Free(ToriMem_Process(), bus);
 }
 
+/* ---- the plugins' window ---- */
+
+static void
+test_plugin_window(void)
+{
+    struct ToriRS_CmdBus* const bus = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*bus));
+    struct PlatformWindow* const window = PlatformWindow_New();
+    struct PluginWindow* plugins;
+    int width = 0;
+    int height = 0;
+    int rail;
+
+    CmdBus_Init(bus);
+    check(PlatformWindow_Init(window, 400, 300, "machine_test"), "a window for plugins opens");
+    PlatformWindow_GameAreaPixels(window, &width, &height);
+    plugins = PluginWindow_OpenSurfaces(window);
+    PluginWindow_CollectInput(plugins, bus);
+    rail = PlatformWindow_ChromeRailWidth(window);
+    printf(
+        "     the rail: %d pixels, at a density of %d %%\n",
+        rail,
+        PlatformWindow_DisplayDensityPercent(window));
+    check(rail > 0, "the plugins' rail stands beside the game");
+    PlatformWindow_ChromeOpen(window, 300, 300, "machine_test");
+    check(PlatformWindow_ChromePageWidth(window) > 0, "and a page beside the rail");
+    {
+        int const before = width;
+
+        PlatformWindow_GameAreaPixels(window, &width, &height);
+        check(width == before, "the window grew for them, and the game's area is as it was");
+    }
+    PlatformWindow_ChromeClose(window);
+    PluginWindow_CloseSurfaces(plugins);
+    PlatformWindow_Free(window);
+    ToriMem_Free(ToriMem_Process(), bus);
+}
+
 /* ---- Direct3D 9 ---- */
 
 /* The colour in the middle of the loading bar, once it is drawn; -1: nothing can be read. */
@@ -472,6 +510,7 @@ main(
     test_background_thread();
     test_window();
     test_direct3d();
+    test_plugin_window();
     MemoryReport_PrintUsage();
     fflush(stderr);
     (void)_rmdir(FOLDER);

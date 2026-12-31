@@ -64,7 +64,7 @@ LINK := $(OPT) $(WRAPPED) -static -static-libgcc $(ABI_LINK) -lm -ld3d9 -lgdi32 
   -lws2_32 -lwinmm -lpsapi -lkernel32 $(LIBC)
 
 # What Windows has in another way (here), or not at all.
-NOT_HERE := features page_cache crash_signals run_file mouse_scale socket_start host_address memory_report \
+NOT_HERE := features page_cache crash_signals run_file mouse_scale socket_start host_address memory_report plugin_surfaces \
   sound_sdl sound_v3_device renderer_gl3
 # A name in it that no file has any more would let that file in again.
 $(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(error NOT_HERE names v4/platform/$(name).c, which is not there)))

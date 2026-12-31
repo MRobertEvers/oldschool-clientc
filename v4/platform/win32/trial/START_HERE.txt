@@ -32,6 +32,9 @@ What you should see
                        Then close the window with its X. The memory is measured at that moment.
   Part 4:              the same once more, in the low memory mode of 2004. If it says that your account is already
                        logged in, wait a minute.
+  Part 5:              the same once more, drawn by the graphics card. It should look the same, only smoother and with
+                       clean edges where things meet. Please make the window larger here too: the world may go
+                       for a moment and must come back.
 
 At the end it says "Done".
 
