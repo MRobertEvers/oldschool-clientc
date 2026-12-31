@@ -35,6 +35,9 @@ struct PlatformConfig
     } mobile;
     bool scales_points; /* PlatformFeatures: the manifest's hidpi=0, but not TORIRS_HIDPI=1 */
     struct Renderer const* renderer; /* --renderer. NULL: not named */
+    /* TORIRS_LOW_MEMORY=1, which is the player's switch, or the revision's [memory] lowmem=1: the
+     * software renderer draws, whatever was named or chosen, and there is no OpenGL at all. */
+    bool low_memory;
     bool renderer_failed; /* the GPU's, the last time: TORIRS_RENDERER_FAILED, which the page of a
                              browser says. The software renderer starts, until another is chosen */
     bool no_screen;       /* SDL has none: SDL_VIDEODRIVER=dummy */

@@ -477,6 +477,7 @@ PlatformConfig_Read(
                   config->bmp_path[0]));
     config->game.strict_lookups = number_from("TORIRS_SCAN_METER_STRICT") == 1;
     config->renderer_failed = number_from("TORIRS_RENDERER_FAILED") == 1;
+    config->low_memory = config->revision->lowmem.on || number_from("TORIRS_LOW_MEMORY") == 1;
     config->scales_points =
         config->revision->manifest.hidpi < 0 && number_from("TORIRS_HIDPI") != 1;
     config->report_to = report_to(&config->revision->manifest);

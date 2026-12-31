@@ -6,6 +6,10 @@
  * rule (render/renderer_launch.h: the command line, else his saved choice, else the system's own
  * with a depth buffer); after that by the player.
  *
+ * In low memory mode only the software one may draw, by the same rule: a window for OpenGL and its
+ * context alone are what the mode is there to save. The player's choice stays in his settings, and
+ * is followed again without it.
+ *
  * One that does not start ends nothing: the software renderer draws the same picture on any
  * machine. Each such step is said on one line.
  */
@@ -26,6 +30,7 @@ struct RendererRun
                        one is not for it */
     struct Renderer const* usual; /* "Default" in the settings */
     bool named;                   /* on the command line: a saved choice is not followed */
+    bool low_memory;              /* PlatformConfig */
     bool gives_up; /* it has failed, and is changed for the software renderer at the next switch */
     int refused; /* the choice that could not be had. It is not tried again until there is another.
                     0: none */

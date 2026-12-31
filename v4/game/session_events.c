@@ -47,9 +47,18 @@ show_title(
     struct GameCore* core,
     enum SessionEvent event)
 {
+    bool const was_open = Title_IsOpen(&core->title);
+
     if( core->config.is_recording || !core->cs2 )
         return;
     GameCore_ShowTitle(core);
+    /* Who came by --user has not seen the form, and most answers are lines on it: as if he had
+     * typed it, as in v3. */
+    if( event == SESSION_LOST_REFUSED && !was_open )
+    {
+        Title_SetFields(&core->title, core->config.user, core->config.password);
+        Title_Say(&core->title, RS_TITLE_LOGIN_FORM, NULL, NULL, NULL);
+    }
     GameCore_ShowLoginMessage(core, event);
 }
 

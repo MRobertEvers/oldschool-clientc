@@ -20,6 +20,8 @@
 #include "scene/scene.h"
 #include "telemetry/telemetry.h"
 
+#include <SDL.h>
+
 #define RECORDING "idx4683.bin"
 
 /* ---- OpenGL 3, but for what is made to go wrong ---- */
@@ -268,12 +270,49 @@ is_not_read(void)
     SceneCommands_Free(unread);
 }
 
+/* The player's switch: whatever was named or is chosen, no OpenGL. What he chose he has again
+ * without it. */
+static void
+low_memory_is_software(void)
+{
+    int const choice = TORIRS_RENDERER_KIND_OPENGL3_DEPTH + 1;
+    struct RendererFeatures const* is;
+    struct Run r;
+
+    setenv("TORIRS_LOW_MEMORY", "1", 1);
+    open_client(&r, RECORDING, &Renderer_GL3);
+    begin_client(&r);
+    is = &r.core->features.renderer;
+    (void)frame(&r);
+    CHECK(is->kind == TORIRS_RENDERER_KIND_SOFTWARE, "low memory: gl3 is named, soft draws");
+    CHECK(
+        is->available == TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_SOFTWARE),
+        "and is all that there is to choose");
+    CHECK(!SDL_GL_GetCurrentContext(), "there is no context");
+    r.choice = choice;
+    for( int i = 0; i < 100; i++ )
+        (void)frame(&r);
+    CHECK(
+        is->kind == TORIRS_RENDERER_KIND_SOFTWARE && is->refused == choice,
+        "gl3 is chosen: it stays soft, and says so");
+    close_client(&r);
+    unsetenv("TORIRS_LOW_MEMORY");
+
+    open_client(&r, RECORDING, &Renderer_GL3);
+    begin_client(&r);
+    is = &r.core->features.renderer;
+    (void)frame(&r);
+    CHECK(is->kind == TORIRS_RENDERER_KIND_OPENGL3_DEPTH, "without it gl3 draws");
+    close_client(&r);
+}
+
 int
 main(void)
 {
     int* wanted;
 
     begin_client_test();
+    low_memory_is_software();
     does_not_start();
     wanted = undisturbed(80);
     is_changed(wanted);

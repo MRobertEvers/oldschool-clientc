@@ -238,7 +238,7 @@ v3's start, window, cache and tree as its main and App used them. Here: platform
     PlatformX_IO_ArchiveReprimePendingHook PlatformX_IO_BudgetHeld PlatformX_IO_BudgetScope PlatformX_IO_BudgetStats
     PlatformX_IO_BudgetWindow PlatformX_IO_Expedite PlatformX_IO_HasDat2Disk PlatformX_IO_InitIoServer
     PlatformX_IO_SetFolderPicker PlatformX_IO_SetFrameSource PlatformX_IO_SetHoldFilter
-    PlatformX_IO_SetReprimeTickHook ToriRS_RendererKindAllowed ToriRS_RendererKindDrawsWorldOverlay
+    PlatformX_IO_SetReprimeTickHook ToriRS_RendererKindDrawsWorldOverlay
     ToriRS_RendererKindFlag ToriRS_RendererKindIsSoftware ToriRS_RendererKindTestsDepth ToriRS_RendererLaunchFallback
     revconfig_ini_has_layout_group RevConfigProfile_CacheNpcBodiesBytes RevConfigProfile_CacheSkeletalMb
     ToriRS_EnvChunkList ToriRS_EnvFovOverride ToriRS_EnvIdListHas ToriRS_EnvNamedArgOrEnv ToriRS_EnvScaleMode

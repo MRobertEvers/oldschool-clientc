@@ -683,10 +683,15 @@ test_v3(void)
 
 static struct Revision* g_revision;
 
+/* `user` NULL: up to the title. */
 static struct GameCore*
-start_client(struct Server* server)
+start_client_as(
+    struct Server* server,
+    char const* user)
 {
-    struct GameConfig config = { .canvas_width = 765, .canvas_height = 503 };
+    struct GameConfig config = {
+        .canvas_width = 765, .canvas_height = 503, .user = user, .password = PASSWORD
+    };
     static struct GameHost host = { .now_us = now_us };
     struct GameCore* core;
 
@@ -695,8 +700,15 @@ start_client(struct Server* server)
     config.revision = g_revision;
     core = GameCore_New(&config, &host);
     server_start(server, core);
-    wait_for_title(core);
+    if( !user )
+        wait_for_title(core);
     return core;
+}
+
+static struct GameCore*
+start_client(struct Server* server)
+{
+    return start_client_as(server, NULL);
 }
 
 static void
@@ -705,6 +717,28 @@ stop_client(struct Server* server)
     free_game(server->core);
     server_stop(server);
     Revision_Free(g_revision);
+}
+
+/* --user and --password, or the manifest's: he has seen no title until then. */
+static void
+test_refused_at_the_start(void)
+{
+    struct Server server;
+    struct GameCore* const core = start_client_as(&server, NAME);
+
+    for( int i = 0; i < 4000 && !GameCore_IsLoggingIn(core); i++ )
+        frames(core, 1);
+    link_status(&server, TORIRS_NET_STATUS_CONNECTED);
+    frames(core, 1);
+    answer(&server, k_session_id, 9);
+    frames(core, 1);
+    CHECK(!Title_IsOpen(&core->title));
+    answer(&server, (uint8_t const[1]){ 3 }, 1);
+    wait_for_title(core);
+    check_failed(core, 3);
+    CHECK(shows(core, NAME));
+    stop_client(&server);
+    OK("refused at the start: the form says why, with the name in it");
 }
 
 int
@@ -743,6 +777,8 @@ main(void)
     test_no_solution(&server);
     test_left_another_world(&server);
     stop_client(&server);
+
+    test_refused_at_the_start();
 
     /* The disk keeps some of what it has read. */
     (void)start_client(&server);

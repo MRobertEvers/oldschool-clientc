@@ -188,6 +188,15 @@ RendererRun_DoUploads(
 
 /* ---- at the start ---- */
 
+static bool
+is_allowed(
+    struct RendererRun const* run,
+    struct Renderer const* renderer)
+{
+    return renderer->kind < 0 ||
+           ToriRS_RendererKindAllowed((enum ToriRS_RendererKind)renderer->kind, run->low_memory);
+}
+
 static struct Renderer const*
 first_one(
     struct RendererRun* run,
@@ -201,9 +210,10 @@ first_one(
         .built = TORIRS_RENDERER_KIND_BIT(Features_OfThisMachine().renderer->kind) |
                  TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind),
         .headless = config->no_screen,
+        .low_memory = run->low_memory,
     };
 
-    if( config->renderer )
+    if( config->renderer && is_allowed(run, config->renderer) )
         return run->usual = config->renderer;
     ask.launchable = ask.built;
     if( config->game.settings )
@@ -239,6 +249,7 @@ RendererRun_Open(
     assert(window);
     *run = (struct RendererRun){ .window = window,
                                  .named = config->renderer != NULL,
+                                 .low_memory = config->low_memory,
                                  .commands = run->commands };
     first = first_one(run, config);
     if( config->renderer_failed && first->gl && !run->named )
@@ -275,6 +286,12 @@ can_be_had(
     if( !wanted )
     {
         TORIRS_REPORT("renderer: %d is not one of this client's\n", choice - 1);
+        refuse(run, choice);
+        return false;
+    }
+    if( !is_allowed(run, wanted) )
+    {
+        TORIRS_REPORT("renderer: low memory mode draws in software, not by %s\n", wanted->name);
         refuse(run, choice);
         return false;
     }
@@ -362,8 +379,9 @@ RendererRun_FillFeatures(
         return;
     out->kind = run->renderer->kind;
     out->usual = run->usual->kind;
-    out->available = TORIRS_RENDERER_KIND_BIT(Features_OfThisMachine().renderer->kind) |
-                     TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind);
+    out->available = TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind);
+    if( is_allowed(run, Features_OfThisMachine().renderer) )
+        out->available |= TORIRS_RENDERER_KIND_BIT(Features_OfThisMachine().renderer->kind);
     out->refused = run->refused;
     out->named = run->named;
 }
