@@ -45,8 +45,18 @@ struct BuiltRegion
     TaskOffset zone_first; /* int32_t, side * side + 1 */
     TaskOffset locs;       /* struct BuiltLoc */
     TaskOffset multilocs;  /* struct RS_LocChange: those that varps choose, hidden ones too */
-    TaskOffset bytes;
+    TaskOffset bytes;      /* 0: they are lent to the parcel, which so stays on its thread */
 };
+
+/* World's half and the grid's, `bytes_size` of them. */
+static inline uint8_t const*
+BuiltRegion_GetMapBytes(struct TaskParcel const* parcel)
+{
+    struct BuiltRegion const* const head = TASK_PARCEL_READ_ROOT(parcel, struct BuiltRegion);
+
+    return head->bytes ? TASK_PARCEL_READ_AT(parcel, head->bytes, uint8_t)
+                       : (uint8_t const*)parcel->lent.memory;
+}
 
 struct BuiltZone
 {

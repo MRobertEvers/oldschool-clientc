@@ -2,6 +2,7 @@
 
 #include "configs/configs.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/torirs_lowmem.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 
@@ -75,6 +76,18 @@ CacheReader_Free(struct CacheReader* reader)
     ToriMem_Free(ToriMem_Assets(), reader->dat1_loaders.names);
     ToriMem_Free(ToriMem_Assets(), reader->dat1_loaders.frame_files);
     ToriMem_Free(ToriMem_Assets(), reader);
+}
+
+void
+CacheReader_SetLowMemoryRules(
+    struct CacheReader* reader,
+    struct ToriRS_LowMem const* rules)
+{
+    assert(reader);
+    assert(rules);
+    reader->provider->texture_size_max = rules->texture_size_max;
+    reader->provider->texture_anim_off = rules->texture_anim_off;
+    reader->provider->lowmem = rules->on;
 }
 
 static bool

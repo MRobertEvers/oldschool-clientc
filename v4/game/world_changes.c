@@ -576,6 +576,19 @@ GameCore_SetNpcHeadIcon(
 
 /* ---- locs ---- */
 
+/* The map in use has only the player's level ([lowmem] loc_change_other_level=ignore). */
+static bool
+is_change_on_unloaded_level(
+    struct GameCore const* core,
+    int view,
+    int level)
+{
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
+
+    return core->revision->lowmem.loc_change_other_level_ignored && view == WORLDVIEW_ROOT && me &&
+           me->grid_position.level != level;
+}
+
 /* `c`: a tile of the map in use, and the cache's level. */
 static void
 replace_loc(
@@ -605,6 +618,11 @@ replace_loc(
 
     struct PluginLoc const old_loc = { old ? old->loc_id : -1, was.shape, was.angle };
 
+    if( is_change_on_unloaded_level(core, view, c->level) )
+    {
+        GameWorld_RecordLocChange(core->world, view, c, until);
+        return;
+    }
     GameWorld_PlaceLoc(core->world, view, c, was.type, now.type, turns, until, &placed);
     GameCore_ReplaceLocModel(core, view, c, &placed);
     for( int i = 0; i < placed.count; i++ )
@@ -1226,6 +1244,38 @@ GameCore_InstallMap(
     /* step 8: the menu closes */
 }
 
+/* ---- the level, in low memory mode ---- */
+
+/* Some maps are made whole all the same ([lowmem] full_build_squares). */
+static bool
+has_full_build_square(
+    struct ToriRS_LowMem const* low,
+    struct WorldAsk const* map)
+{
+    for( int i = 0; i < map->square_count; i++ )
+        for( int k = 0; k < low->full_build_square_count; k++ )
+            if( (map->squares[i * 2] << 8 | map->squares[i * 2 + 1]) == low->full_build_squares[k] )
+                return true;
+    return false;
+}
+
+/* Of the big map only the player's level is there. When they are on another one, the same map is
+ * loaded for that. (289's Client.checkMinimap.) */
+static void
+reload_map_for_level(struct GameCore* core)
+{
+    struct ToriRS_LowMem const* const low = &core->revision->lowmem;
+    struct WorldAsk const* const map = GameWorld_GetCurrentMap(core->world, WORLDVIEW_ROOT);
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
+    struct WorldAsk again = { 0 };
+
+    if( !low->build_current_level || !map || !me || core->map_tasks[WORLDVIEW_ROOT] ||
+        me->grid_position.level == map->lowmem_level || has_full_build_square(low, map) )
+        return;
+    WorldAsk_Again(&again, map);
+    GameCore_RequestMap(core, &again);
+}
+
 /* ---- time ---- */
 
 void
@@ -1238,6 +1288,7 @@ GameCore_StepWorld(struct GameCore* core)
     int until;
 
     GameCore_LogSlowMaps(core);
+    reload_map_for_level(core);
     GameCore_HandleWorldEvents(core); /* what it steps by is there */
     GameCore_UpdateScriptedProjectiles(core);
     steps_left = me ? me->pathing.route_length : 0;

@@ -91,6 +91,7 @@ GameCore_New(
         Background_Workers(core->background));
     core->cache_reader->has_worker_thread =
         Background_HasThread(core->background) && GameCore_HasRoomForTwoMaps(core);
+    CacheReader_SetLowMemoryRules(core->cache_reader, &core->revision->lowmem);
     core->configs = Configs_New(core->cache_reader->provider);
     core->protocol = GameCore_FindProtocolTable(core->revision);
     server = RevisionRules_MakeSessionServer(core->revision, core->protocol);

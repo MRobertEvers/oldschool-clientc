@@ -320,6 +320,14 @@ struct PlacedLoc
     int count;
     int pool_index[2];
 };
+/* The change is kept for the next map that has this place (GameWorld_TakeCarriedLocChange), and the
+ * current one stays as it is: in low memory mode it has only the player's level. */
+void
+GameWorld_RecordLocChange(
+    struct GameWorld* w,
+    int view,
+    struct RS_LocChange const* c,
+    int until);
 /* What there is instead of `old`, the loc that GameWorld_FindLoc says: `c`, whose loc_id is -1 for
  * nothing. `old_type`, `type`: as shown, with the size of the loc itself (RegionBuild does it so);
  * NULL: nothing is shown. `turns`: varps choose it. `until`: it is a merge's, which no other map

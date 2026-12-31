@@ -9,6 +9,7 @@
 
 #include "game/rs_loc_tasks.h"
 #include "mapmaking/zone_models.h"
+#include "mem/torirs_mem.h"
 #include "task/kinds/task_world.c"
 #include "worker/kinds.h"
 #include "worker/vertex_maker.h"
@@ -186,8 +187,18 @@ write_map(
     painter_wire_put(out, builder->paint->painter);
 }
 
+static void
+free_map_bytes(void* bytes)
+{
+    ToriMem_Free(ToriMem_Net(), bytes);
+}
+
+/* `stays_on_thread`: the map's bytes, some megabytes, are a block of their own size. In a parcel
+ * ToriMem would take 4 MB for them, whatever they are. */
 static struct TaskParcel*
-pack_region(struct WorldBuilder* builder)
+pack_region(
+    struct WorldBuilder* builder,
+    bool stays_on_thread)
 {
     struct WorldBuilderBuild const* const b = &builder->build;
     struct WorldBuildZones const* const z = &builder->zones;
@@ -203,6 +214,7 @@ pack_region(struct WorldBuilder* builder)
     TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct ToriDraw_WireOut out;
     struct TaskParcel* part;
+    uint8_t* bytes;
 
     World_SetLoadComplete(builder->world, true);
     /* Counted, then written where it stays: there is never a second one of it. */
@@ -213,13 +225,21 @@ pack_region(struct WorldBuilder* builder)
     head.locs = TaskLayout_Add(&layout, (size_t)head.loc_count * sizeof(struct BuiltLoc));
     head.multilocs =
         TaskLayout_Add(&layout, (size_t)head.multiloc_count * sizeof(struct RS_LocChange));
-    head.bytes = TaskLayout_Add(&layout, out.at);
+    head.bytes = stays_on_thread ? 0 : TaskLayout_Add(&layout, out.at);
     part = TaskParcel_New(&layout);
+    if( stays_on_thread )
+    {
+        bytes = ToriMem_Alloc(ToriMem_Net(), out.at);
+        assert(bytes);
+        TaskParcel_Lend(part, bytes, out.at, free_map_bytes);
+    }
+    else
+        bytes = TASK_PARCEL_AT(part, head.bytes, uint8_t);
     TaskParcel_Write(part, at, &head, sizeof(head));
     TaskParcel_Write(part, head.zone_first, z->member_first, firsts);
     write_locs(builder, TASK_PARCEL_AT(part, head.locs, struct BuiltLoc));
     (void)write_multilocs(builder, TASK_PARCEL_AT(part, head.multilocs, struct RS_LocChange));
-    ToriDraw_WireOutInto(&out, TASK_PARCEL_AT(part, head.bytes, uint8_t), (size_t)head.bytes_size);
+    ToriDraw_WireOutInto(&out, bytes, (size_t)head.bytes_size);
     write_map(builder, &out);
     assert(out.at == (size_t)head.bytes_size);
     WorldBuilder_RegionPutDone(builder);
@@ -471,7 +491,7 @@ WorldKind_Step(struct TaskSealed* self)
     }
     if( zone != WORLD_KIND_REGION )
         return build_zone_step(self, state, zone);
-    self->emit = pack_region(builder_of(self, to));
+    self->emit = pack_region(builder_of(self, to), !self->away);
     return TORIRS_STEP_DONE;
 }
 

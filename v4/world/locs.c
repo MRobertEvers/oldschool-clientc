@@ -216,6 +216,37 @@ GameWorld_FindLoc(
 }
 
 void
+GameWorld_RecordLocChange(
+    struct GameWorld* w,
+    int view,
+    struct RS_LocChange const* c,
+    int until)
+{
+    struct World* const world = find_view_world(w, view);
+    struct WorldEntity_Scenery const* const old =
+        GameWorld_FindLoc(w, view, c->x, c->z, c->level, c->shape);
+
+    if( until < 0 )
+        remove_hidden_loc_at(w, view, c);
+    World_LocChangePushOps(
+        world,
+        c->level,
+        World_LocShapeToLayer(c->shape),
+        c->x,
+        c->z,
+        old ? old->loc_id : -1,
+        old ? old->angle : 0,
+        old ? old->shape : -1,
+        c->loc_id,
+        c->angle,
+        c->shape,
+        world->cycle,
+        until,
+        c->op_flags,
+        c->ops);
+}
+
+void
 GameWorld_PlaceLoc(
     struct GameWorld* w,
     int view,
@@ -235,24 +266,7 @@ GameWorld_PlaceLoc(
     assert(!old == !old_type);
     assert(out);
     *out = (struct PlacedLoc){ 0 };
-    if( until < 0 )
-        remove_hidden_loc_at(w, view, c);
-    World_LocChangePushOps(
-        world,
-        c->level,
-        World_LocShapeToLayer(c->shape),
-        c->x,
-        c->z,
-        old ? old->loc_id : -1,
-        old ? old->angle : 0,
-        old ? old->shape : -1,
-        c->loc_id,
-        c->angle,
-        c->shape,
-        world->cycle,
-        until,
-        c->op_flags,
-        c->ops);
+    GameWorld_RecordLocChange(w, view, c, until);
     if( old )
     {
         struct RS_LocChange was = *c;

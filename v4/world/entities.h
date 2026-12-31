@@ -95,6 +95,9 @@ GameWorld_FindLocByEntityId(
 
 /* ---- by its place, where one is ---- */
 
+/* All that are in view, the local player too. */
+int
+GameWorld_CountPlayers(struct GameWorld const* w);
 struct WorldEntity_Player const*
 GameWorld_GetPlayer(
     struct GameWorld const* w,

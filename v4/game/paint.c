@@ -248,6 +248,25 @@ get_actor_position(
     return place;
 }
 
+/* Where more players are in view than the revision's low memory mode allows ([lowmem]
+ * crowd_players), another player who only stands there is drawn without graphics, and in 2004
+ * without moving. */
+static bool
+is_idle_in_crowd(
+    struct GameCore const* core,
+    struct WorldEntity_Player const* player)
+{
+    int const most = core->revision->lowmem.crowd_players;
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
+    int const cycle = (int)core->world->cycle;
+    bool const wears_loc = player->loc_merge_id >= 0 && cycle >= player->loc_start_cycle &&
+                           cycle < player->loc_stop_cycle;
+
+    return most > 0 && player != me && !wears_loc &&
+           GameWorld_CountPlayers(core->world) - (me ? 1 : 0) > most &&
+           player->animation.secondary.anim_id == (int)player->idle_animations.readyanim;
+}
+
 /* Where it stands and what it does now. False: whoever changes a loc poses it itself (it stands
  * still). */
 static bool
@@ -268,7 +287,8 @@ get_entity_pose(
         struct WorldEntityFacet_Animation const* const anim =
             GameWorld_GetDrawnAnimation(&p->animation, &p->freeze);
 
-        *pose = make_actor_pose(anim, &p->idle_animations);
+        if( !core->revision->lowmem.crowd_idle_static || !is_idle_in_crowd(core, p) )
+            *pose = make_actor_pose(anim, &p->idle_animations);
         add_tint_and_fade(core, pose, &p->tint, &p->transparency);
         *place = get_actor_position(
             core, where->view, &p->draw_position, p->orientation.yaw, p->grid_position.level, anim);
@@ -350,6 +370,9 @@ GameCore_PoseEntity(
 
     /* Nothing yet; or the renderer has lost everything, and is just told again. */
     if( !look->shown_asset || !Scene_GetAsset(core->scene, look->shown_asset) )
+        return NULL;
+    if( where->kind == ENTITY_MODEL_PLAYER && where->worn >= 0 &&
+        is_idle_in_crowd(core, GameWorld_GetPlayer(core->world, where->pool_index)) )
         return NULL;
     if( get_entity_pose(core, where, &pose, &place) )
     {

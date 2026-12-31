@@ -19,6 +19,7 @@
 struct Configs;
 struct Dat1SpriteName;
 struct TaskWorkers;
+struct ToriRS_LowMem;
 struct ToriRS_ComponentPack;
 
 /* How many of each stay in memory that nobody uses now. */
@@ -72,6 +73,13 @@ CacheReader_New(
     struct TaskWorkers* workers);
 void
 CacheReader_Free(struct CacheReader* reader); /* NULL is fine */
+/* What the revision's low memory mode says of textures: how large one is at the most, whether it
+ * moves, and, for a cache of 2004, that all are unpacked at once and their archive is freed. Before
+ * anything is loaded. */
+void
+CacheReader_SetLowMemoryRules(
+    struct CacheReader* reader,
+    struct ToriRS_LowMem const* rules);
 
 /* An interface as the cache has it: all of them are in memory since startup. NULL: there is none.
  * It is the caller's. */

@@ -29,7 +29,9 @@ GameCore_CreateSound(struct GameCore* core)
 {
     assert(core);
     assert(core->scene);
-    if( !core->host->mixer_commands )
+    /* The low memory mode of 2004 plays nothing: then there is no Sound at all. */
+    if( !core->host->mixer_commands ||
+        (core->revision->lowmem.no_sound && core->revision->lowmem.no_music) )
         return;
     core->sound = Sound_New(Configs_Soundscapes(core->configs));
     GameWorld_EnableSoundEvents(core->world);

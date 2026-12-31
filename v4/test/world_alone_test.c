@@ -4,7 +4,9 @@
  * expected was worked out by hand from Client.java, tryMove: the corners alone, the nearest to him
  * last.
  */
+#include "engine/world_builder/world_ask.h"
 #include "features/features.h"
+#include "game/rs_loc_tasks.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "toridraw_alloc.h"
@@ -218,6 +220,43 @@ test_local_pid(void)
     printf("ok   v3's World knows who the local player is, from UPDATE_PID on\n");
 }
 
+static void
+install_empty_map(void)
+{
+    int const squares[2] = { 50, 50 };
+    struct WorldAsk ask = { 0 };
+    struct World* const made = World_New();
+
+    WorldAsk_Centre(&ask, 402, 402, SIZE, squares, 1, NULL);
+    GameWorld_RequestMap(g_world, &ask);
+    World_ResetScene(made, 402, 402, SIZE);
+    World_SetLoadComplete(made, true);
+    GameWorld_InstallMap(g_world, WORLDVIEW_ROOT, made, NULL, 0);
+    World_Free(made);
+}
+
+/* In low memory mode the map has the player's level alone. A change on another one is made on no
+ * map now, and on the next one that has the place. */
+static void
+test_change_on_another_level(void)
+{
+    char const no_ops[5][32] = { 0 };
+    struct RS_LocChange door;
+    struct RS_LocChange kept;
+
+    install_empty_map();
+    CHECK(!GameWorld_TakeCarriedLocChange(g_world, WORLDVIEW_ROOT, &kept));
+    RS_LocChange_Fill(&door, 30, 31, 1, 1530, 0, 2, 0x1f, no_ops);
+    GameWorld_RecordLocChange(g_world, WORLDVIEW_ROOT, &door, -1);
+    CHECK(!GameWorld_FindLoc(g_world, WORLDVIEW_ROOT, 30, 31, 1, 0));
+    install_empty_map();
+    CHECK(GameWorld_TakeCarriedLocChange(g_world, WORLDVIEW_ROOT, &kept));
+    CHECK(kept.x == 30 && kept.z == 31 && kept.level == 1);
+    CHECK(kept.loc_id == 1530 && kept.angle == 2);
+    CHECK(!GameWorld_TakeCarriedLocChange(g_world, WORLDVIEW_ROOT, &kept));
+    printf("ok   a loc changes on a level that is not loaded: it is for the next map\n");
+}
+
 int
 main(void)
 {
@@ -247,6 +286,7 @@ main(void)
     test_things();
     test_nobody();
     test_local_pid();
+    test_change_on_another_level();
     GameWorld_Free(g_world);
     printf("world_alone: PASS\n");
     return 0;

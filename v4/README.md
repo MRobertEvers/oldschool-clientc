@@ -173,6 +173,18 @@ v3 is the pattern for how the client behaves. Both are given the same input, and
 The recordings are not in the repository. They hold names of players: neither they nor anything out of them may be
 committed.
 
+## Memory
+
+A revision's profile says it, `[memory]` in its RevConfig (`revconfig/README.md` has every key). What v4 does
+with a key where v3 does something else, or less:
+
+- `world_ahead_mb=0`, and low memory mode whatever the key says: the zones of the map in use are freed before
+  those of the next one are made, one at a time (`GameCore_HasRoomForTwoMaps`). Any other value: both maps.
+- `cache_npc_bodies_kb`: four times as much is what Scene keeps of all assets that nothing shows now, npcs'
+  bodies among them: models, icons, sprites, animations, sounds (`RevisionRules_CacheLimits`).
+- `lowmem=1` turns on the revision's own `[lowmem]` rules, and those alone. The player's switch
+  (`TORIRS_LOW_MEMORY=1`) draws with the processor and holds one map, and changes no rule of the game.
+
 ## The rules
 
 1. **The modules are in layers, and GameCore is the layer that coordinates them.** A module is one struct and plain

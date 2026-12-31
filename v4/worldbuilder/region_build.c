@@ -40,8 +40,7 @@ begin_reading(struct RegionBuild* b)
     struct ToriDraw_WireIn in;
 
     World_ResetScene(b->world, head->zone_x, head->zone_z, head->scene_size);
-    ToriDraw_WireIn(
-        &in, TASK_PARCEL_READ_AT(b->parcel, head->bytes, uint8_t), (size_t)head->bytes_size);
+    ToriDraw_WireIn(&in, BuiltRegion_GetMapBytes(b->parcel), (size_t)head->bytes_size);
     World_WireReader_Begin(&b->world_reader, &in);
     b->painter_grid = in;
     b->world_units_left = World_WireReader_Units(&b->world_reader);

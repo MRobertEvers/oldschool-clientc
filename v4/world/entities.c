@@ -167,6 +167,13 @@ next_entity(
     return *index != WORLD_ENTITY_NIL ? World_EntityPoolAt(pool, *index) : NULL;
 }
 
+int
+GameWorld_CountPlayers(struct GameWorld const* w)
+{
+    assert(w);
+    return w->root->entities.player.active_count;
+}
+
 struct WorldEntity_Player const*
 GameWorld_GetPlayer(
     struct GameWorld const* w,
