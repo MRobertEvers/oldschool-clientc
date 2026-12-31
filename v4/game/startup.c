@@ -4,6 +4,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_resident.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "game/account_part.h"
 #include "game/background_part.h"
 #include "game/core.h"
 #include "game/game_host.h"
@@ -192,7 +193,8 @@ finish(struct GameCore* core)
     GameCore_OpenWorldMap(core);
     GameCore_OpenPlugins(core);
     GameCore_SetLoading(core, -1);
-    if( core->config.user && core->config.user[0] )
+    GameCore_OpenAccounts(core);
+    if( core->config.user && core->config.user[0] && !core->accounts )
         Session_Login(core->session, core->config.user, core->config.password);
     else
         GameCore_ShowTitle(core);

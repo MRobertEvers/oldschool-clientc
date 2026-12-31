@@ -2,6 +2,7 @@
 
 #include "cmd/cmdbus.h"
 #include "configs/configs.h"
+#include "game/account_part.h"
 #include "game/background_part.h"
 #include "game/core.h"
 #include "game/game_host.h"
@@ -117,6 +118,7 @@ GameCore_Free(struct GameCore* core)
     TORI_TELEM_LINE(
         MEM, "run: %.1f MB held at its end\n", (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
     GameCore_CloseSettings(core);
+    GameCore_CloseAccounts(core);
     GameCore_ClosePlugins(core); /* they let go of what they hold, everywhere */
     GameCore_CloseLibrary(core);
     GameCoreScheduler_Clear(core->scheduler); /* the Tasks first: they point into all the rest */
@@ -151,6 +153,7 @@ GameCore_Free(struct GameCore* core)
 
     GameCoreScheduler_Free(core->scheduler);
     ToriMem_Free(ToriMem_Session(), core->hands);
+    ToriMem_Free(ToriMem_Process(), core->accounts);
     ToriMem_Free(ToriMem_Process(), core->bus);
     ToriMem_Free(ToriMem_Process(), core);
 }

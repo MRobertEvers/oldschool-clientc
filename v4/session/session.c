@@ -234,21 +234,40 @@ Session_NextPacket(
 
 /* ---- the login and the end of a session ---- */
 
+static void
+begin_session(
+    struct Session* s,
+    char const* user)
+{
+    assert(s);
+    assert(user);
+    assert(user[0]);
+    assert(s->net.state == TORIRS_NET_DISCONNECTED);
+    TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
+    NetLinkWatch_Reset(&s->link);
+    s->is_new = true;
+}
+
 void
 Session_Login(
     struct Session* s,
     char const* user,
     char const* password)
 {
-    assert(s);
-    assert(user);
-    assert(user[0]);
     assert(password);
-    assert(s->net.state == TORIRS_NET_DISCONNECTED);
-    TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
-    NetLinkWatch_Reset(&s->link);
-    s->is_new = true;
+    begin_session(s, user);
     ToriRS_Network_ConnectLogin(&s->net, s->host, user, password);
+}
+
+void
+Session_LoginWithToken(
+    struct Session* s,
+    char const* user,
+    char const* token)
+{
+    assert(token);
+    begin_session(s, user);
+    ToriRS_Network_ConnectLoginToken(&s->net, s->host, user, token);
 }
 
 /* The close goes into the send ring, behind what was sent before it. */

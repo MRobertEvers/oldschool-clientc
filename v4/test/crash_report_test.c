@@ -234,7 +234,7 @@ test_sent(void)
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
     }
     CHECK(
-        strncmp(got, "POST /telemetry HTTP/1.1\r\n", 26) == 0,
+        strncmp(got, "POST /telemetry HTTP/1.0\r\n", 26) == 0,
         "the next one sends it to the server that it was given");
     CHECK(
         strstr(got, "\"reason\":\"previous_unclean\"") && strstr(got, "\"k\":\"native_death\""),

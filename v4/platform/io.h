@@ -19,6 +19,12 @@ struct PlatformIo*
 PlatformIo_New(
     struct BootManifest const* manifest,
     bool waits);
+/* Of a world whose players sign in there (platform/account_server.h). Without it there is none. */
+void
+PlatformIo_SetAccountServer(
+    struct PlatformIo* io,
+    char const* url,
+    char const* ticket);
 void
 PlatformIo_Free(struct PlatformIo* io); /* NULL is fine */
 

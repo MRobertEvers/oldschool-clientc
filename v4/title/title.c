@@ -20,14 +20,53 @@
 
 #define NODES_AT_FIRST 128
 
+/* The nodes of the tree that are shown, moved or written, by what the revision calls them. */
+enum
+{
+    MENU_PAGE,
+    FORM_PAGE,
+    INFO_PAGE,
+    ACCOUNTS_PAGE,
+    CHARACTERS_PAGE,
+    LINK_PAGE,
+    PROGRESS_PAGE,
+    FORM_BUTTONS_NODE,
+    CHOSEN_NAME_NODE,
+    ACCOUNTS_ICON_NODE,
+    ACCOUNT_NODE,
+    ACCOUNT_NAME_NODE = ACCOUNT_NODE + TITLE_ACCOUNTS_MAX,
+    NODE_COUNT = ACCOUNT_NAME_NODE + TITLE_ACCOUNTS_MAX
+};
+static char const* const k_node_roles[NODE_COUNT] = {
+    [MENU_PAGE] = "title_menu_group",
+    [FORM_PAGE] = "title_form_group",
+    [INFO_PAGE] = "title_info_group",
+    [ACCOUNTS_PAGE] = "title_accounts_group",
+    [CHARACTERS_PAGE] = "title_characters_group",
+    [LINK_PAGE] = "title_link_group",
+    [PROGRESS_PAGE] = "title_progress_group",
+    [FORM_BUTTONS_NODE] = "title_form_buttons",
+    [CHOSEN_NAME_NODE] = "title_chosen_name",
+    [ACCOUNTS_ICON_NODE] = "title_form_accounts_icon",
+    [ACCOUNT_NODE] = "title_account_0",
+    "title_account_1",
+    "title_account_2",
+    "title_account_3",
+    [ACCOUNT_NAME_NODE] = "title_account_name_0",
+    "title_account_name_1",
+    "title_account_name_2",
+    "title_account_name_3",
+};
+
 struct Title
 {
     char const* enter_credentials;
     struct RS_Title form;
     struct UITree* tree;
     struct UITreeBuilder builder;
-    struct InvManager nothing;         /* the builder insists on one: the title shows no items */
-    struct UITreeRoleTable roles;      /* which node is which page */
+    struct InvManager nothing; /* the builder insists on one: the title shows no items */
+    struct UITreeRoleTable roles;
+    int32_t nodes[NODE_COUNT];         /* -1: the revision has none */
     struct UIBuilderManifest manifest; /* what the builder is to make */
     bool built;
     bool changed; /* the list is not what is to be seen any more */
@@ -38,6 +77,9 @@ struct Title
     bool caret;
     struct UIInteraction at;
     struct UITreeEmitBuffer list;
+    char account_names[TITLE_ACCOUNTS_MAX][64];
+    int account_count;
+    bool sign_out_requested;
     char line[RS_TITLE_FIELD_COUNT][RS_TITLE_FIELD_LEN + 64]; /* a field as it is drawn */
     uint64_t now_ms;
 };
@@ -216,6 +258,23 @@ Title_SetSprite(
     t->builder.sprites[at].atlas_index = 0;
 }
 
+static void
+find_nodes(struct Title* t)
+{
+    uint16_t roles[NODE_COUNT];
+
+    for( int i = 0; i < NODE_COUNT; i++ )
+    {
+        roles[i] = UITree_RoleFind(&t->roles, k_node_roles[i]);
+        t->nodes[i] = -1;
+    }
+    /* tree-walk-exempt: once, when the title is made; nothing is added to its tree later */
+    for( int32_t node = (int32_t)t->tree->component_count - 1; node >= 0; node-- )
+        for( int i = 0; i < NODE_COUNT && !UITree_CompFreed(t->tree, node); i++ )
+            if( roles[i] && UITree_CompRoleId(t->tree, node) == roles[i] )
+                t->nodes[i] = node;
+}
+
 void
 Title_Build(struct Title* t)
 {
@@ -223,6 +282,7 @@ Title_Build(struct Title* t)
     assert(!t->built);
     uitree_builder_bake(t->tree, &t->builder, &t->manifest, &t->nothing);
     UITree_LayoutInvalidate(t->tree);
+    find_nodes(t);
     t->built = t->changed = true;
 }
 
@@ -250,34 +310,93 @@ Title_Say(
     t->changed = true;
 }
 
+void
+Title_SetAccounts(
+    struct Title* t,
+    char const* const* names,
+    int count,
+    int chosen)
+{
+    assert(t);
+    assert(count >= 0);
+    assert(count <= TITLE_ACCOUNTS_MAX);
+    for( int i = 0; i < count; i++ )
+        snprintf(t->account_names[i], sizeof(t->account_names[i]), "%s", names[i]);
+    t->account_count = count;
+    if( chosen >= 0 )
+        t->form.chosen_account = chosen;
+    if( t->form.chosen_account >= count )
+        t->form.chosen_account = 0;
+    /* None to choose from. */
+    if( count == 0 && t->form.screen == RS_TITLE_CHARACTERS )
+        RS_Title_SetScreen(&t->form, RS_TITLE_ACCOUNTS);
+    RS_Title_SetHome(&t->form, count > 0 ? RS_TITLE_ACCOUNTS : RS_TITLE_MAIN_MENU);
+    t->changed = true;
+}
+
+void
+Title_SetFields(
+    struct Title* t,
+    char const* user,
+    char const* password)
+{
+    assert(t);
+    if( user )
+        RS_Title_SetFieldText(&t->form, RS_TITLE_FIELD_USERNAME, user);
+    RS_Title_SetFieldText(&t->form, RS_TITLE_FIELD_PASSWORD, password);
+    t->changed = true;
+}
+
 /* ---- the hands ---- */
 
-bool
-Title_Input(
+/* Each request is returned once. */
+static struct TitleRequest
+take_request(struct Title* t)
+{
+    struct RS_Title* const form = &t->form;
+    struct TitleRequest request = {
+        .is = t->sign_out_requested                     ? TITLE_REQUEST_SIGN_OUT
+              : form->play_requested >= 0               ? TITLE_REQUEST_PLAY_ACCOUNT
+              : form->link_choice == RS_TITLE_LINK_LINK ? TITLE_REQUEST_LINK_ACCOUNT
+              : form->link_choice != RS_TITLE_LINK_NONE ? TITLE_REQUEST_LOGIN_UNLINKED
+              : form->submit_requested                  ? TITLE_REQUEST_LOGIN
+                                                        : TITLE_REQUEST_NONE,
+        .user = RS_Title_FieldText(form, RS_TITLE_FIELD_USERNAME),
+        .password = RS_Title_FieldText(form, RS_TITLE_FIELD_PASSWORD),
+        .card = form->play_requested,
+    };
+
+    /* Back to the form, which still has both fields: what the server says is shown there. */
+    if( form->link_choice != RS_TITLE_LINK_NONE )
+        RS_Title_SetScreen(form, RS_TITLE_LOGIN_FORM);
+    if( request.is == TITLE_REQUEST_LOGIN && !request.user[0] )
+        request.is = TITLE_REQUEST_NONE;
+    t->sign_out_requested = false;
+    form->play_requested = -1;
+    form->link_choice = RS_TITLE_LINK_NONE;
+    form->submit_requested = 0;
+    return request;
+}
+
+struct TitleRequest
+Title_HandleInput(
     struct Title* t,
     struct UITreeHost const* host,
     struct LibToriRS_Input* input,
-    uint64_t now_ms,
-    char const** user,
-    char const** password)
+    uint64_t now_ms)
 {
     struct UIInteractOut out;
 
     assert(t);
     if( !t->built )
-        return false;
+        return (struct TitleRequest){ .is = TITLE_REQUEST_NONE };
     t->now_ms = now_ms;
     UITree_InteractFrame(&t->at, t->tree, host, input, now_ms, &out); /* Title_AnswerTree does it */
     for( int i = 0; i < input->key_event_count; i++ )
         (void)RS_Title_HandleKey(
             &t->form, input->key_events[i].key_typed, input->key_events[i].key_pressed);
     t->changed |= out.need_redraw || input->key_event_count > 0;
-    if( !t->form.submit_requested )
-        return false;
-    t->form.submit_requested = 0;
-    *user = RS_Title_FieldText(&t->form, RS_TITLE_FIELD_USERNAME);
-    *password = RS_Title_FieldText(&t->form, RS_TITLE_FIELD_PASSWORD);
-    return (*user)[0] != '\0';
+    return take_request(t);
 }
 
 bool
@@ -290,11 +409,29 @@ Title_HasFocusedField(struct Title const* t)
 static void
 act(
     struct Title* t,
-    enum RS_TitleAction action)
+    enum RS_TitleAction action,
+    int card)
 {
     t->changed = true;
-    if( RS_Title_HandleAction(&t->form, action) && action == RS_TITLE_ACTION_EXISTING_USER )
-        RS_Title_SetMessages(&t->form, t->enter_credentials, NULL, NULL);
+    switch( action )
+    {
+    case RS_TITLE_ACTION_PLAY_ACCOUNT:
+        (void)RS_Title_PlayAccount(&t->form, card);
+        break;
+    case RS_TITLE_ACTION_PLAY_CHOSEN:
+        (void)RS_Title_PlayAccount(&t->form, t->form.chosen_account);
+        break;
+    case RS_TITLE_ACTION_CHOOSE_ACCOUNT:
+        (void)RS_Title_ChooseAccount(&t->form, card);
+        break;
+    case RS_TITLE_ACTION_SIGN_OUT:
+        t->sign_out_requested = true;
+        break;
+    default:
+        if( RS_Title_HandleAction(&t->form, action) && action == RS_TITLE_ACTION_EXISTING_USER )
+            RS_Title_SetMessages(&t->form, t->enter_credentials, NULL, NULL);
+        break;
+    }
 }
 
 /* ---- the picture ---- */
@@ -371,12 +508,32 @@ Title_AnswerTree(
         *answer = 0;
         return true;
     case UITREE_HOST_TITLE_ACTION:
-        act(t, (enum RS_TitleAction)request->u.title_action.action);
+        act(t, (enum RS_TitleAction)request->u.title_action.action, request->u.title_action.index);
         *answer = 0;
         return true;
     default:
         return false;
     }
+}
+
+static void
+set_node_shown(
+    struct Title* t,
+    int node,
+    bool shown)
+{
+    if( t->nodes[node] >= 0 )
+        UITree_SetScreenHiddenAt(t->tree, t->nodes[node], !shown);
+}
+
+static void
+set_node_text(
+    struct Title* t,
+    int node,
+    char const* text)
+{
+    if( t->nodes[node] >= 0 )
+        UITree_SetTextAt(t->tree, t->nodes[node], text);
 }
 
 /* One page is shown. While a login is on its way the form stays, without its buttons. */
@@ -385,31 +542,58 @@ turn_to_page(
     struct Title* t,
     bool connecting)
 {
-    static struct
-    {
-        char const* role;
-        int screen;
-    } const pages[] = {
-        { "title_menu_group",       RS_TITLE_MAIN_MENU   },
-        { "title_form_group",       RS_TITLE_LOGIN_FORM  },
-        { "title_info_group",       RS_TITLE_INFO        },
-        { "title_accounts_group",   RS_TITLE_ACCOUNTS    },
-        { "title_characters_group", RS_TITLE_CHARACTERS  },
-        { "title_link_group",       RS_TITLE_LINK_PROMPT },
-        { "title_progress_group",   -1                   }, /* the loading bar has a picture of its own */
-        { "title_form_buttons",     RS_TITLE_LOGIN_FORM  },
+    static int const screens[] = {
+        [MENU_PAGE] = RS_TITLE_MAIN_MENU,
+        [FORM_PAGE] = RS_TITLE_LOGIN_FORM,
+        [INFO_PAGE] = RS_TITLE_INFO,
+        [ACCOUNTS_PAGE] = RS_TITLE_ACCOUNTS,
+        [CHARACTERS_PAGE] = RS_TITLE_CHARACTERS,
+        [LINK_PAGE] = RS_TITLE_LINK_PROMPT,
+        [PROGRESS_PAGE] = -1, /* the loading bar has a picture of its own */
+        [FORM_BUTTONS_NODE] = RS_TITLE_LOGIN_FORM,
     };
-    int const count = (int)(sizeof(pages) / sizeof(pages[0]));
 
-    for( int i = 0; i < count; i++ )
+    for( int i = MENU_PAGE; i <= FORM_BUTTONS_NODE; i++ )
+        set_node_shown(
+            t, i, screens[i] == (int)t->form.screen && !(connecting && i == FORM_BUTTONS_NODE));
+}
+
+/* v3's places (app_title_layout_accounts): one stands in the middle, two side by side, three or
+ * four in two rows. */
+static void
+layout_accounts(struct Title* t)
+{
+    enum
     {
-        int32_t const node = UITree_RoleNodeByName(t->tree, &t->roles, pages[i].role);
-        bool const shown =
-            pages[i].screen == (int)t->form.screen && !(connecting && i == count - 1);
+        LEFT = 229,
+        MIDDLE = 309,
+        RIGHT = 389,
+        ONLY_ROW = 236,
+        FIRST_ROW = 205,
+        SECOND_ROW = 267
+    };
+    int const count = t->account_count;
 
-        if( node >= 0 )
-            UITree_SetScreenHiddenAt(t->tree, node, !shown);
+    for( int i = 0; i < TITLE_ACCOUNTS_MAX; i++ )
+    {
+        bool const alone = i == count - 1 && i % 2 == 0;
+
+        set_node_shown(t, ACCOUNT_NODE + i, i < count);
+        if( i >= count || t->nodes[ACCOUNT_NODE + i] < 0 )
+            continue;
+        UITree_SetPositionAt(
+            t->tree,
+            t->nodes[ACCOUNT_NODE + i],
+            alone        ? MIDDLE
+            : i % 2 == 0 ? LEFT
+                         : RIGHT,
+            count <= 2 ? ONLY_ROW
+            : i < 2    ? FIRST_ROW
+                       : SECOND_ROW);
+        set_node_text(t, ACCOUNT_NAME_NODE + i, t->account_names[i]);
     }
+    set_node_text(t, CHOSEN_NAME_NODE, count > 0 ? t->account_names[t->form.chosen_account] : "");
+    set_node_shown(t, ACCOUNTS_ICON_NODE, count > 0);
 }
 
 struct UITreeEmitBuffer*
@@ -433,6 +617,7 @@ Title_ListDrawn(
     t->connecting = connecting;
     t->blinks = 0;
     turn_to_page(t, connecting);
+    layout_accounts(t);
     UITree_LayoutResolve(t->tree, 0, 0, width, height);
     t->list.count = 0;
     UITree_EmitWalk(t->tree, host, &t->list, -1);

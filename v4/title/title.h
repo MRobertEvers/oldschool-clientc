@@ -6,9 +6,12 @@
  * login's answer says. v3's form (game/rs_title.h) in a tree of its own, made of what the revision
  * says ([layout:title]). It is let go when a login is done, and made anew after a logout.
  *
- * It asks for nothing and logs nobody in: Title_Input says that the player wants to.
+ * It asks for nothing and logs nobody in: Title_HandleInput says what the player wants.
  *
- * Later: an account from a token instead of a password (v3: rs_title_accounts.h), and the fire.
+ * In a world with an account server it has two more pages: Play Now for one saved account, and the
+ * choice of another (Title_SetAccounts).
+ *
+ * Later: the fire.
  */
 #include "game/rs_title.h"
 #include "ui/uitree_interact.h"
@@ -70,15 +73,44 @@ Title_Say(
     char const* line1,
     char const* line2,
     char const* line3);
-/* A frame's keys and clicks. True: the player wants to log in, with these. */
-bool
-Title_Input(
+/* The accounts that need no password. If there is one, the title begins with their page, and Cancel
+ * goes back to it. `chosen`: whom Play Now is for; -1: no change. */
+#define TITLE_ACCOUNTS_MAX 4
+void
+Title_SetAccounts(
+    struct Title* t,
+    char const* const* names,
+    int count,
+    int chosen);
+/* The form's. `user` NULL: no change. `password` NULL: empty. */
+void
+Title_SetFields(
+    struct Title* t,
+    char const* user,
+    char const* password);
+
+struct TitleRequest
+{
+    enum
+    {
+        TITLE_REQUEST_NONE,
+        TITLE_REQUEST_LOGIN,          /* the form was sent */
+        TITLE_REQUEST_LINK_ACCOUNT,   /* and it is to be linked to the site's login */
+        TITLE_REQUEST_LOGIN_UNLINKED, /* and it is not: both answer RS_TITLE_LINK_PROMPT */
+        TITLE_REQUEST_PLAY_ACCOUNT,   /* `card` */
+        TITLE_REQUEST_SIGN_OUT        /* all saved accounts are to be forgotten */
+    } is;
+    char const* user;
+    char const* password;
+    int card;
+};
+/* A frame's keys and clicks. Returns what the player asked for with them. */
+struct TitleRequest
+Title_HandleInput(
     struct Title* t,
     struct UITreeHost const* host,
     struct LibToriRS_Input* input,
-    uint64_t now_ms,
-    char const** user,
-    char const** password);
+    uint64_t now_ms);
 /* A field has the keys: a phone shows its keyboard. */
 bool
 Title_HasFocusedField(struct Title const* t);

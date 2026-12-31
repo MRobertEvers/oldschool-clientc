@@ -4,6 +4,7 @@
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
 #include "engine/toridraw_sprite_from_torirs.h"
+#include "game/account_part.h"
 #include "game/core.h"
 #include "game/interface_part.h"
 #include "game/title_part.h"
@@ -107,6 +108,7 @@ title_step(
     TASK_AWAIT_TASK(self, CreateTask_TitleArt(self->core->title.title));
     take_pictures(self->core);
     Title_Build(self->core->title.title);
+    TASK_AWAIT_TASK_IF(self, CreateTask_LoadAccounts(self->core));
     PT_END(&self->pt);
 }
 
@@ -161,20 +163,17 @@ GameCore_CloseTitle(struct GameCore* core)
 void
 GameCore_TitleInput(struct GameCore* core)
 {
-    char const* user;
-    char const* password;
+    struct TitleRequest const request = Title_HandleInput(
+        core->title.title, &core->title.asks, core->device.input, core->device.now_ms);
 
-    if( !Title_Input(
-            core->title.title,
-            &core->title.asks,
-            core->device.input,
-            core->device.now_ms,
-            &user,
-            &password) ||
-        Session_Network(core->session)->state != TORIRS_NET_DISCONNECTED )
+    if( Session_Network(core->session)->state != TORIRS_NET_DISCONNECTED )
+        return;
+    if( core->accounts )
+        GameCore_HandleAccountRequest(core, &request);
+    if( core->accounts || request.is != TITLE_REQUEST_LOGIN )
         return;
     Title_Say(core->title.title, -1, NULL, words(core, "connecting"), NULL);
-    Session_Login(core->session, user, password);
+    Session_Login(core->session, request.user, request.password);
 }
 
 void
@@ -192,7 +191,8 @@ GameCore_ListTitle(struct GameCore* core)
         &core->title.asks,
         core->config.canvas_width,
         core->config.canvas_height,
-        Session_Network(core->session)->state != TORIRS_NET_DISCONNECTED,
+        GameCore_IsSigningIn(core) ||
+            Session_Network(core->session)->state != TORIRS_NET_DISCONNECTED,
         &made);
     picture->interface = list;
     if( !made )

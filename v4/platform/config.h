@@ -43,9 +43,12 @@ struct PlatformConfig
     char const* runs_dir; /* for platform/crash_report.h: logs/v4, or TORIRS_V4_RUNS. NULL: a hidden
                              run leaves nothing */
     char const* report_to; /* only what the manifest names. NULL: nobody */
-    uint64_t frames;       /* stop after so many; 0: when the window is closed */
-    int seconds;           /* stop after so many, by the clock and from --replay-from on; 0: not */
-    bool worker;           /* it may have a background thread (platform/worker.h) */
+    /* platform/account_server.h: TORIRS_AUTH_URL and TORIRS_GATE_COOKIE, as v3. */
+    char const* account_server;
+    char const* gate_ticket;
+    uint64_t frames; /* stop after so many; 0: when the window is closed */
+    int seconds;     /* stop after so many, by the clock and from --replay-from on; 0: not */
+    bool worker;     /* it may have a background thread (platform/worker.h) */
     int slower; /* the clock runs so many times faster: as on a machine that is so much slower */
     int replay_from; /* up to this server tick no wait between frames, and few pictures; 0: from the
                         start */

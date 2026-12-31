@@ -103,6 +103,13 @@ Session_Login(
     struct Session* s,
     char const* user,
     char const* password);
+/* With what the account server gave for this one login in the password's place. A lost link is
+ * taken up again without it; if the server has forgotten the session, no dial can succeed. */
+void
+Session_LoginWithToken(
+    struct Session* s,
+    char const* user,
+    char const* token);
 /* The player asks to leave; the button's own packet is sent already. The server's answer ends the
  * session, or a link lost within 5 seconds. */
 void

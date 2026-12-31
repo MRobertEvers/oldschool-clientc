@@ -5,6 +5,7 @@
 #include "game/game_host.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "platform/account_server.h"
 #include "platform/fetch.h"
 #include "platform/page_cache.h"
 #include "platform/platform_io.h"
@@ -22,6 +23,7 @@ struct PlatformIo
     struct PageCache* page_cache; /* NULL: nobody can say */
     struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
     bool waits;                   /* for it */
+    struct AccountServer* accounts;
 };
 
 /* An empty one, if there is none: all of it is to come. */
@@ -122,6 +124,7 @@ PlatformIo_New(
         PlatformIo_Free(io);
         return NULL;
     }
+    io->accounts = AccountServer_New(NULL, NULL);
     io->waits = waits && io->fetch;
     while( io->waits && Fetch_CheckedPercent(io->fetch) < 100 )
         sleep_briefly(io);
@@ -129,10 +132,22 @@ PlatformIo_New(
 }
 
 void
+PlatformIo_SetAccountServer(
+    struct PlatformIo* io,
+    char const* url,
+    char const* ticket)
+{
+    assert(io);
+    AccountServer_Free(io->accounts);
+    io->accounts = AccountServer_New(url, ticket);
+}
+
+void
 PlatformIo_Free(struct PlatformIo* io)
 {
     if( !io )
         return;
+    AccountServer_Free(io->accounts);
     Fetch_Free(io->fetch);
     PageCache_Free(io->page_cache);
     Platform_IO_Free(io->px);
@@ -173,13 +188,24 @@ PlatformIo_ServeRequests(
     struct ToriRS_IODoor* requests)
 {
     struct PlatformIo* const io = user;
+    struct ToriRS_IODoor rest = { .active = requests->active };
 
     assert(io);
     assert(requests);
+    /* To the front with what is not for the account server. */
+    for( int i = 0; i < requests->active_count; i++ )
+    {
+        struct ToriRS_IOItem* const item = requests->active[i];
+
+        if( AccountServer_HandleItem(io->accounts, item) )
+            continue;
+        requests->active[i] = requests->active[rest.active_count];
+        requests->active[rest.active_count++] = item;
+    }
     if( io->fetch )
-        serve_ready_reads(io, requests);
-    else if( requests->active_count > 0 )
-        Platform_IO_Process(io->px, requests);
+        serve_ready_reads(io, &rest);
+    else if( rest.active_count > 0 )
+        Platform_IO_Process(io->px, &rest);
 }
 
 bool

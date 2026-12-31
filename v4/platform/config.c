@@ -1,6 +1,7 @@
 #include "platform/config.h"
 
 #include "bootmanifest/bootmanifest.h"
+#include "game/rs_accounts.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_prefs.h"
 #include "mem/torirs_mem.h"
@@ -490,6 +491,9 @@ PlatformConfig_Read(
                   config->bmp_path[0]));
     config->game.strict_lookups = number_from("TORIRS_SCAN_METER_STRICT") == 1;
     config->report_to = report_to(config->manifest);
+    config->account_server = getenv("TORIRS_AUTH_URL");
+    config->gate_ticket = getenv("TORIRS_GATE_COOKIE");
+    config->game.accounts = RS_Accounts_Path();
     config->runs_dir = getenv("TORIRS_V4_RUNS");
     if( !config->runs_dir && !config->hidden )
         config->runs_dir = "logs/v4";

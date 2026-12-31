@@ -174,6 +174,8 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->config = config;
     px->loading = true;
     px->io = PlatformIo_New(config->manifest, config->game.frame_locked);
+    if( px->io )
+        PlatformIo_SetAccountServer(px->io, config->account_server, config->gate_ticket);
     if( config->play_path )
         px->played = InputReplay_Open(config->play_path, config->sent_path, config->play_phase);
     if( !config->play_path || config->play_live )

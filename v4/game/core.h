@@ -65,6 +65,7 @@ struct PktUpdateInvPartialEntry;
 struct Plugins;
 struct Revision;
 struct RS_Prefs;
+struct RS_TitleAccounts;
 struct RevPacket;
 struct Scene;
 struct Session;
@@ -165,8 +166,9 @@ struct GameCore
 
     struct PhonePart phone; /* phone_part.h */
 
-    struct TitlePart title; /* title_part.h */
-    bool link_lost;         /* and not taken up again yet */
+    struct TitlePart title;            /* title_part.h */
+    struct RS_TitleAccounts* accounts; /* account_part.h. NULL: a password is one */
+    bool link_lost;                    /* and not taken up again yet */
 
     /* interface_part.h */
     struct Interface* interface; /* NULL until Configs has started */

@@ -87,6 +87,7 @@ session_event(
     case SESSION_LOST_KICKED:
     case SESSION_LOST_UPDATING:
     case SESSION_LOST_GAVE_UP:
+        core->link_lost = false; /* nobody dials any more */
         forget_world(core);
         forget_player(core);
         GameCore_StopAllSound(core); /* after a lost link the song goes on, as in v3 */

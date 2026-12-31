@@ -321,7 +321,7 @@ send(
     put_text(&w, "\",\"end\":\"");
     put_quoted(&w, dead->end);
     put_text(&w, "\"}}]}}");
-    run->post = HttpPost_New(report_to, body);
+    run->post = HttpPost_New(report_to, "text/plain", NULL, body);
     ToriMem_Free(ToriMem_Process(), body);
 }
 
@@ -487,6 +487,11 @@ CrashReport_SendPending(struct CrashReport* run)
 {
     if( !run || !run->post || !HttpPost_Step(run->post) )
         return;
+    if( HttpPost_GetReply(run->post)[0] )
+        TORIRS_REPORT(
+            "torirs4: the report of that run was sent: %.*s\n",
+            (int)strcspn(HttpPost_GetReply(run->post), "\r\n"),
+            HttpPost_GetReply(run->post));
     HttpPost_Free(run->post);
     run->post = NULL;
 }
