@@ -12,6 +12,7 @@
 #include "game/rs_hitsplat.h"
 #include "game/world_part.h"
 #include "interface/interface.h"
+#include "interface/layers.h"
 #include "render/torirs_world_projection.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
@@ -622,19 +623,7 @@ GameCore_PaintOverlays(struct GameCore* core)
 void
 GameCore_OpenOverlays(struct GameCore* core)
 {
-    /* v3's: a root behind the gameframe. v3's walk draws it, with all that is in it, right over the
-     * world. */
-    int32_t const node = UITree_Push(
-        Interface_Tree(core->interface),
-        -1,
-        &(struct UITreeNodeSpec){
-            .type = UIELEM_BUILTIN_ENTITY_OVERLAY,
-            .component_id = -1,
-            .has_position = 1,
-            .position = { .kind = UIPOS_XY },
-        });
-
-    assert(node >= 0);
+    Interface_MakeWorldLayers(core->interface);
 }
 
 /* Fine units of the big map, and the ground there. */
@@ -726,42 +715,40 @@ place_layer(
     struct GameCore* core,
     struct WorldPictureCamera const* eye,
     struct RS_Overlay const* over,
-    int32_t node,
+    struct InterfaceLayer const* layer,
     struct Anchor const* on)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
     struct UITreeEmitDesc const* const view = &core->picture.view;
-    struct UITreeElemPosition const* const box = UITree_CompPosition(tree, node);
-    int const lift = UITree_WidgetProjectionHeight(tree, node);
+    int const width = layer->width;
+    int const height = layer->height;
     struct OverlayPoint const top =
-        point_at(core, eye, on->x, on->z, on->ground, on->height + lift);
+        point_at(core, eye, on->x, on->z, on->ground, on->height + layer->lift);
     struct OverlayPoint const middle =
-        point_at(core, eye, on->x, on->z, on->ground, on->height / 2 + lift);
+        point_at(core, eye, on->x, on->z, on->ground, on->height / 2 + layer->lift);
     struct OverlayPoint const foot =
-        point_at(core, eye, on->x, on->z, on->ground, lift - UNDER_FEET);
-    int left = middle.x - box->width / 2;
-    int up = middle.y - box->height / 2;
+        point_at(core, eye, on->x, on->z, on->ground, layer->lift - UNDER_FEET);
+    int left = middle.x - width / 2;
+    int up = middle.y - height / 2;
     bool on_canvas;
 
     if( over->band == RS_OVERLAY_BAND_ABOVE )
     {
-        left = top.x - box->width / 2;
-        up = top.y - box->height;
+        left = top.x - width / 2;
+        up = top.y - height;
     }
     else if( over->band == RS_OVERLAY_BAND_BELOW )
     {
-        left = foot.x - box->width / 2;
+        left = foot.x - width / 2;
         up = foot.y;
     }
     on_canvas = top.is && middle.is && foot.is &&
-                (box->width <= 0 || box->height <= 0 ||
-                 (left + box->width > 0 && up + box->height > 0 &&
-                  left < core->config.canvas_width && up < core->config.canvas_height));
-    (void)UITree_SetProjectionHiddenAt(tree, node, !on_canvas);
-    left -= view->x;
-    up -= view->y;
-    if( on_canvas && (box->x != left || box->y != up) )
-        (void)UITree_EntityOverlaySetLayerPosition(tree, node, left, up);
+                (width <= 0 || height <= 0 ||
+                 (left + width > 0 && up + height > 0 && left < core->config.canvas_width &&
+                  up < core->config.canvas_height));
+    if( on_canvas )
+        Interface_PlaceLayer(core->interface, layer->node, left - view->x, up - view->y);
+    else
+        Interface_HideLayer(core->interface, layer->node);
 }
 
 void
@@ -770,36 +757,27 @@ GameCore_PlaceScriptLayers(struct GameCore* core)
     struct UITreeEmitDesc const* const view = &core->picture.view;
     struct RS_CS2Host* const host = core->cs2;
     struct WorldPictureCamera eye;
-    struct UITree* tree;
-    struct UITreeElemPosition const* rect;
 
     if( !core->interface || !host || view->w <= 0 ||
         !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return;
-    tree = Interface_Tree(core->interface);
-    if( UITree_CompFirstChild(tree, tree->entity_overlay_index) < 0 )
+    if( !Interface_PlaceWorldLayers(core->interface, view->x, view->y, view->w, view->h) )
         return;
-    /* What is in them is cut at its edges, and placed from its corner. */
-    rect = UITree_CompPosition(tree, tree->entity_overlay_index);
-    if( rect->x != view->x || rect->y != view->y || rect->width != view->w ||
-        rect->height != view->h )
-        (void)UITree_SetXYBoxAt(
-            tree, tree->entity_overlay_index, view->x, view->y, view->w, view->h);
     eye = GameCore_PictureCamera(core);
     for( int i = 0; i < RS_OVERLAY_MAX; i++ )
     {
         struct RS_Overlay const* const over = RS_OverlayGet(&host->tables->overlay, i);
-        int32_t const node = over ? UITree_FindByComponentId(tree, over->component_id) : -1;
-        bool const shows = node >= 0 && UITree_CompFirstChild(tree, node) >= 0;
+        struct InterfaceLayer layer;
         struct Anchor on;
 
         if( !over )
             continue;
-        if( !anchor_of(core, over, shows, &on) )
+        layer = Interface_FindLayer(core->interface, over->component_id);
+        if( !anchor_of(core, over, layer.is_filled, &on) )
             RS_CS2Host_OverlayReap(host, i);
         else if( on.seen )
-            place_layer(core, &eye, over, node, &on);
-        else if( shows )
-            (void)UITree_SetProjectionHiddenAt(tree, node, 1);
+            place_layer(core, &eye, over, &layer, &on);
+        else if( layer.is_filled )
+            Interface_HideLayer(core->interface, layer.node);
     }
 }

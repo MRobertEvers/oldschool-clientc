@@ -8,25 +8,13 @@
 #include "game/recipes.h"
 #include "game/rs_server_state.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
+#include "interface/values.h"
 #include "log/torirs_log.h"
 #include "net/rev/revpacket.h"
-#include "ui/uitree.h"
 #include "world/game_world.h"
 
 #include <assert.h>
-
-/* No widget under it holds an obj now. */
-static void
-clear_objs(
-    struct UITree* tree,
-    int32_t node)
-{
-    (void)UITree_SetObjectAt(
-        tree, node, 0, 0, -1, 0, UITree_CompItemNumMode(tree, node)); /* v3's: obj 0 */
-    for( int32_t child = UITree_CompFirstChild(tree, node); child >= 0;
-         child = UITree_CompNextSibling(tree, child) )
-        clear_objs(tree, child);
-}
 
 /* The third number is a zoom on an old interface, a count on a new one. */
 static void
@@ -35,13 +23,12 @@ set_object(
     int32_t node,
     struct PktIfSetObject const* p)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
+    struct InterfaceNode const at = Interface_DescribeNode(core->interface, node);
     struct ToriRS_Objtype const* type;
-    int const num_mode = UITree_CompItemNumMode(tree, node);
 
-    if( UITree_CompIf3(tree, node) )
+    if( at.is_if3 )
     {
-        GameCore_SetComponentObj(core, node, p->obj_id, p->zoom, num_mode);
+        GameCore_SetComponentObj(core, node, p->obj_id, p->zoom, at.number_mode);
         GameCore_PoseComponentAsItem(
             core,
             node,
@@ -49,11 +36,11 @@ set_object(
         return;
     }
     type = Configs_Obj(core->configs, p->obj_id);
-    GameCore_SetComponentObj(core, node, p->obj_id, 1, num_mode);
+    GameCore_SetComponentObj(core, node, p->obj_id, 1, at.number_mode);
     if( p->zoom > 0 )
-        (void)UITree_ApplyModelAngle(
-            tree,
-            p->component_id,
+        Interface_TurnModel(
+            core->interface,
+            node,
             type->xan2d,
             type->yan2d,
             (type->zoom2d > 0 ? type->zoom2d : 2000) * 100 / p->zoom);
@@ -164,33 +151,44 @@ set_packet(
             packet->_if_setangle.zoom);
         return true;
     case PKT_NAME_IF_SETROTATESPEED:
-        if( GameCore_FindComponent(core, packet->_if_setrotatespeed.component_id) >= 0 )
-            (void)UITree_ApplyModelRotateSpeed(
-                Interface_Tree(core->interface),
-                packet->_if_setrotatespeed.component_id,
+        node = GameCore_FindComponent(core, packet->_if_setrotatespeed.component_id);
+        if( node >= 0 )
+            Interface_SetTurning(
+                core->interface,
+                node,
                 packet->_if_setrotatespeed.x_speed,
                 packet->_if_setrotatespeed.y_speed);
         return true;
     case PKT_NAME_IF_CLEARINV:
         node = GameCore_FindComponent(core, packet->_if_clearinv.component_id);
         if( node >= 0 )
-            clear_objs(Interface_Tree(core->interface), node);
+            Interface_ClearItems(core->interface, node);
         return true;
     default:
         return false;
     }
 }
 
-static bool
-is_said(
-    struct PktIfResync const* p,
-    struct UITreeInterfaceParent const* open)
+/* A slot in which something is that the server does not name. -1: there is none. */
+static int
+find_unsaid_slot(
+    struct GameCore const* core,
+    struct PktIfResync const* p)
 {
-    for( int i = 0; i < p->mount_count; i++ )
-        if( p->mounts[i].target_uid == open->container_uid &&
-            p->mounts[i].interface_id == open->group_id )
-            return true;
-    return false;
+    struct InterfaceSlots open;
+
+    Interface_ListSlots(core->interface, &open);
+    for( int i = 0; i < open.count; i++ )
+    {
+        bool is_said = false;
+
+        for( int k = 0; k < p->mount_count && !is_said; k++ )
+            is_said = p->mounts[k].target_uid == open.of[i].component &&
+                      p->mounts[k].interface_id == open.of[i].group;
+        if( !is_said )
+            return open.of[i].component;
+    }
+    return -1;
 }
 
 /* All that is open, as the server has it. What is open already stays as its scripts made it. */
@@ -199,7 +197,7 @@ resync(
     struct GameCore* core,
     struct PktIfResync const* p)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
+    int slot;
 
     if( p->root_interface_id > 0 )
         GameCore_OpenInterface(core, -1, p->root_interface_id, 0);
@@ -209,14 +207,8 @@ resync(
                 p->mounts[i].interface_id )
             GameCore_OpenInterface(
                 core, p->mounts[i].target_uid, p->mounts[i].interface_id, p->mounts[i].type);
-    for( int i = 0; i < tree->interface_parent_count; )
-        if( is_said(p, &tree->interface_parents[i]) )
-            i++;
-        else
-        {
-            GameCore_CloseInterface(core, tree->interface_parents[i].container_uid);
-            i = 0; /* others may have gone with it */
-        }
+    while( (slot = find_unsaid_slot(core, p)) >= 0 ) /* others may go with it */
+        GameCore_CloseInterface(core, slot);
     Interface_ForgetEvents(core->interface);
     for( int i = 0; i < p->event_count; i++ )
         GameCore_SetComponentEvents(

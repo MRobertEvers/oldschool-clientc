@@ -12,10 +12,11 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_worldmap.h"
 #include "game/scripts_part.h"
+#include "interface/cells.h"
+#include "interface/hooks.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
 #include "mem/torirs_mem.h"
-#include "ui/uitree.h"
-#include "ui/uitree_if_events.h"
 
 #include <assert.h>
 #include <string.h>
@@ -77,20 +78,17 @@ GameCore_FindHook(
     int kind,
     struct RS_CS2Call* out)
 {
-    struct UITree const* const tree = core->cs2->tree;
-    struct UITreeRuntimeScriptHook const hook = UITree_Hook(tree, node, (enum UITreeHookKind)kind);
-    int const component = UITree_CompComponentId(tree, node);
+    struct InterfaceHook hook;
 
     assert(out);
-    if( hook.script_id <= 0 || component < 0 )
+    if( !Interface_FindHook(core->interface, node, (enum UITreeHookKind)kind, &hook) )
         return false;
-    *out = RS_CS2_CallMake(hook.script_id, component);
-    out->count = UITree_HookArgsCopy(&hook, core->listeners->ints, RS_CS2_CALL_ARGS_MAX);
-    out->ints = core->listeners->ints;
-    out->str_mask = hook.str_mask;
-    UITree_HookStrArgv(&hook, core->listeners->strs, RS_CS2_CALL_STRS_MAX);
-    out->strs = core->listeners->strs;
-    out->str_count = hook.str_argc;
+    *out = RS_CS2_CallMake(hook.script, hook.component);
+    out->ints = hook.ints;
+    out->count = hook.count;
+    out->str_mask = hook.strings;
+    out->strs = hook.texts;
+    out->str_count = hook.text_count;
     return true;
 }
 
@@ -144,7 +142,7 @@ due_hook(
     for( int i = 0; i < call.str_count; i++ )
         strings += strlen(call.strs[i]) + 1;
     d = due(core, DUE_HOOK, 0, ints + strings);
-    d->node = UITree_RefAt(core->cs2->tree, node);
+    d->node = Interface_NodeRef(core->interface, node);
     d->call = call;
     at = (char*)(d + 1);
     memcpy(at, call.ints, ints);
@@ -168,27 +166,18 @@ take_hook(
 {
     char const* at = (char const*)(d + 1);
 
-    if( UITree_ResolveRef(core->cs2->tree, d->node) < 0 )
+    if( Interface_ResolveNode(core->interface, d->node) < 0 )
         return false;
     *out = d->call;
     out->ints = (int const*)(void const*)at;
     at += (size_t)out->count * sizeof(int);
+    out->strs = core->listeners->strs;
     for( int i = 0; i < out->str_count; i++ )
     {
         core->listeners->strs[i] = at;
         at += strlen(at) + 1;
     }
     return true;
-}
-
-static bool
-shown(
-    struct UITree const* tree,
-    int32_t node)
-{
-    int const component = UITree_CompComponentId(tree, node);
-
-    return component >= 0 && !UITree_ComponentOrAncestorHidden(tree, component);
 }
 
 /* ---- who is due ---- */
@@ -223,16 +212,13 @@ due_hooks(
     int* mark,
     enum UITreeHookKind kind)
 {
-    struct UITree* const tree = core->cs2->tree;
+    int32_t node = -1;
 
     if( !*mark )
         return;
     *mark = 0;
-    UITREE_SCAN_METER(tree);
-    for( int32_t i = 0; i < (int32_t)tree->component_count; i++ )
-        if( !UITree_CompFreed(tree, i) && UITree_Hook(tree, i, kind).script_id > 0 &&
-            shown(tree, i) )
-            due_hook(core, i, kind);
+    while( (node = Interface_NextListener(core->interface, kind, node)) >= 0 )
+        due_hook(core, node, kind);
 }
 
 /* `mark`: something changed. `unhidden`: components are shown again, and those that slept through a
@@ -259,8 +245,8 @@ due_resizes(struct GameCore* core)
 
     while( h->resizes.count > 0 )
     {
-        int32_t const node =
-            UITree_ResolveRef(h->tree, *(struct UITreeNodeRef*)RS_CS2Records_Head(&h->resizes));
+        int32_t const node = Interface_ResolveNode(
+            core->interface, *(struct UITreeNodeRef*)RS_CS2Records_Head(&h->resizes));
 
         if( node >= 0 )
             due_hook(core, node, UITREE_HOOK_ON_RESIZE);
@@ -308,17 +294,14 @@ GameCore_AddListener(struct GameCore* core)
 void
 GameCore_BeginListenerCycle(struct GameCore* core)
 {
-    struct UITree* const tree = core->cs2->tree;
-    int32_t const* nodes = NULL;
-    int count;
+    int32_t node;
+    int at = 0;
 
     assert(core);
     RS_CS2Host_Tick(core->cs2);
     (void)RS_WorldMap_Cycle(core->cs2->worldmap); /* it glides, and what is searched for flashes */
-    count = UITree_TimerWalkOrder(tree, &nodes);
-    for( int i = 0; i < count; i++ )
-        if( shown(tree, nodes[i]) )
-            due_hook(core, nodes[i], UITREE_HOOK_ON_TIMER);
+    while( (node = Interface_NextTimer(core->interface, &at)) >= 0 )
+        due_hook(core, node, UITREE_HOOK_ON_TIMER);
 }
 
 /* ---- one pass over a channel ---- */
@@ -440,7 +423,7 @@ listener_is_due(
             hook->last_seen_serial = table->serial;
         return false;
     }
-    if( UITree_ComponentOrAncestorHidden(core->cs2->tree, hook->component_id) )
+    if( Interface_IsHiddenByGame(core->interface, hook->component_id) )
     {
         if( !core->listeners->pass.unhidden )
         {
@@ -468,7 +451,7 @@ next_of_pass(
         struct RS_CS2TransmitHook* const hook = listener(&table, node, p->at);
 
         p->at++;
-        if( !hook || UITree_ResolveRef(core->cs2->tree, node) < 0 ||
+        if( !hook || Interface_ResolveNode(core->interface, node) < 0 ||
             !listener_is_due(core, &table, hook) )
             continue;
         /* Copied: its script may write to the table. */
@@ -539,8 +522,8 @@ GameCore_QueueOperation(
     struct PickedOp* const p = RS_CS2Records_Push(&core->listeners->picked, sizeof(*p));
 
     assert(node >= 0);
-    p->node = UITree_RefAt(core->cs2->tree, node);
-    p->obj = UITree_CompItemId(core->cs2->tree, node);
+    p->node = Interface_NodeRef(core->interface, node);
+    p->obj = Interface_DescribeNode(core->interface, node).obj;
     p->op = op;
 }
 
@@ -550,21 +533,22 @@ GameCore_TakeQueuedOperations(
     struct GameCore* core,
     struct ScriptsPicked* out)
 {
-    struct UITree const* const tree = core->cs2->tree;
-
     assert(out);
     while( core->listeners->picked.count > 0 )
     {
         struct PickedOp const p =
             *(struct PickedOp const*)RS_CS2Records_Head(&core->listeners->picked);
-        int32_t const node = UITree_ResolveRef(tree, p.node);
+        int32_t const node = Interface_ResolveNode(core->interface, p.node);
+        struct InterfaceCell on;
 
         RS_CS2Records_Drop(&core->listeners->picked);
         if( node < 0 )
             continue;
         memset(out, 0, sizeof(*out));
-        out->component = UITree_CompComponentId(tree, node);
-        UIIfEventTable_ButtonTarget(tree, out->component, &out->target, &out->sub);
+        out->component = Interface_DescribeNode(core->interface, node).component;
+        on = Interface_FindItemCell(core->interface, out->component);
+        out->target = on.component;
+        out->sub = on.sub;
         out->obj = p.obj;
         out->op = p.op;
         if( !GameCore_FindHook(core, node, UITREE_HOOK_ON_OP, &out->call) )

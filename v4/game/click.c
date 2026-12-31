@@ -14,12 +14,12 @@
 #include "game/rs_cs2_host.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
 #include "net/net_out.h"
 #include "render/world_camera_orbit.h"
 #include "revision/revision.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
-#include "ui/uitree_layout.h"
 #include "ui/uitree_obj_cell.h"
 
 #include <assert.h>
@@ -49,14 +49,13 @@ run_hook(
 }
 
 static bool
-is_same(
-    struct UITree const* tree,
+is_there(
+    struct GameCore const* core,
     int32_t node,
     uint64_t incarnation)
 {
-    return node >= 0 && (uint32_t)node < tree->component_count && !UITree_CompFreed(tree, node) &&
-           UITree_CompIncarnation(tree, node) == incarnation &&
-           !UITree_NodeOrAncestorDisplayHidden(tree, node);
+    return Interface_IsSameNode(core->interface, node, incarnation) &&
+           Interface_IsNodeShown(core->interface, node);
 }
 
 static bool
@@ -64,16 +63,15 @@ intent_stands(
     struct GameCore* core,
     struct UIIntent const* intent)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
-
     if( intent->has_node_identity
-            ? !is_same(tree, intent->node_index, intent->node_incarnation)
+            ? !is_there(core, intent->node_index, intent->node_incarnation)
             : Interface_FindShownNode(core->interface, intent->component_id) < 0 )
         return false;
     if( !intent->has_drag_target || intent->drag_target_id < 0 ) /* over nothing: that is one too */
         return true;
     return intent->has_drag_target_identity
-               ? is_same(tree, intent->drag_target_node_index, intent->drag_target_node_incarnation)
+               ? is_there(
+                     core, intent->drag_target_node_index, intent->drag_target_node_incarnation)
                : Interface_FindShownNode(core->interface, intent->drag_target_id) >= 0;
 }
 
@@ -105,7 +103,6 @@ run_intent(
     struct GameCore* core,
     struct UIIntent const* intent)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
     struct ScriptsEvent event = { .op = intent->op_index > 0 ? intent->op_index : 1,
                                   .key_code = -1,
                                   .drop_component = -1,
@@ -116,12 +113,12 @@ run_intent(
         (Interface_Events(core->interface, intent->drag_target_id) & UITREE_FLAG_DRAG_ON);
     struct InterfaceCell from = { .component = -1 };
     struct InterfaceCell to = { .component = -1 };
-    int32_t const node = UITree_FindByComponentId(tree, intent->component_id);
+    int32_t const node = Interface_FindNode(core->interface, intent->component_id);
 
     if( node >= 0 )
     {
         from = Interface_FindItemCell(core->interface, intent->component_id);
-        from.obj = UITree_CompItemId(tree, node);
+        from.obj = Interface_DescribeNode(core->interface, node).obj;
     }
     if( intent->has_event_mouse )
     {
@@ -131,7 +128,9 @@ run_intent(
     if( intent->has_drag_target && intent->drag_target_id >= 0 )
     {
         to = Interface_FindItemCell(core->interface, intent->drag_target_id);
-        to.obj = UITree_CompItemId(tree, UITree_FindByComponentId(tree, intent->drag_target_id));
+        to.obj = Interface_DescribeNode(
+                     core->interface, Interface_FindNode(core->interface, intent->drag_target_id))
+                     .obj;
         event.drop_component = to.component;
         event.drop_child = to.sub;
     }
@@ -169,8 +168,8 @@ begin_picked_up_drag(struct GameCore* core)
 
     if( !tree->pending_drag_pickup )
         return;
-    node = UITree_ResolveRef(tree, tree->pending_drag_pickup_ref);
-    if( node < 0 || UITree_NodeOrAncestorDisplayHidden(tree, node) )
+    node = Interface_ResolveNode(core->interface, tree->pending_drag_pickup_ref);
+    if( node < 0 || !Interface_IsNodeShown(core->interface, node) )
         tree->pending_drag_pickup = 0;
     else if(
         UITree_InteractConsumePendingDragPickup(
@@ -186,27 +185,20 @@ drop(
     int x,
     int y)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
     struct UIInvDrag const held = core->held;
-    int32_t const place = UITree_FindByComponentId(tree, held.component_id);
+    int32_t const place = Interface_FindNode(core->interface, held.component_id);
     struct InterfaceCell const from = { held.component_id, held.from_slot, held.obj_id };
-    struct ScriptsEvent event = { .op = 1, .key_code = -1 };
+    struct ScriptsEvent event = { .op = 1, .key_code = -1, .mouse_x = x, .mouse_y = y };
     struct InterfaceCell to;
     struct InterfaceCell target;
     int32_t node;
-    int box_x = 0;
-    int box_y = 0;
-    int scroll_x = 0;
-    int scroll_y = 0;
 
     if( !Interface_FindDropTarget(core->interface, &core->tree_asks, x, y, &to, &node) ||
         (to.component == from.component && to.sub == from.sub) )
         return;
-    UITree_LayoutGetBounds(tree, place, &box_x, &box_y, NULL, NULL);
-    UITree_AccumScrollOffset(tree, place, &scroll_x, &scroll_y);
-    event.mouse_x = x - (box_x - scroll_x);
-    event.mouse_y = y - (box_y - scroll_y);
-    target = Interface_FindItemCell(core->interface, UITree_CompComponentId(tree, node));
+    Interface_FindPlaceIn(core->interface, place, &event.mouse_x, &event.mouse_y);
+    target = Interface_FindItemCell(
+        core->interface, Interface_DescribeNode(core->interface, node).component);
     event.drop_component = target.component;
     event.drop_child = target.sub;
     if( !run_hook(core, held.node_index, UITREE_HOOK_ON_DRAG_COMPLETE, &event) )
@@ -268,7 +260,10 @@ click_field(
     lost = UITree_InputSetFocusId(tree, field);
     if( lost >= 0 && lost != field )
         (void)run_hook(
-            core, UITree_FindByComponentId(tree, lost), UITREE_HOOK_ON_INPUT_FOCUS_CHANGED, &event);
+            core,
+            Interface_FindNode(core->interface, lost),
+            UITREE_HOOK_ON_INPUT_FOCUS_CHANGED,
+            &event);
     return field >= 0;
 }
 
@@ -348,8 +343,7 @@ run_key(
                                             .key_code = code,
                                             .key_char = character };
 
-        if( (target->hooks & bit) &&
-            is_same(Interface_Tree(core->interface), target->node_index, target->node_incarnation) )
+        if( (target->hooks & bit) && is_there(core, target->node_index, target->node_incarnation) )
             (void)run_hook(core, target->node_index, kind, &event);
     }
 }
@@ -384,15 +378,18 @@ type_into_field(
         return true;
     if( UITree_InputFocusId(tree) == field )
         (void)run_hook(
-            core, UITree_FindByComponentId(tree, field), UITREE_HOOK_ON_INPUT_UPDATE, &event);
+            core, Interface_FindNode(core->interface, field), UITREE_HOOK_ON_INPUT_UPDATE, &event);
     else
     {
         if( enter )
             (void)run_hook(
-                core, UITree_FindByComponentId(tree, field), UITREE_HOOK_ON_INPUT_SUBMIT, &event);
+                core,
+                Interface_FindNode(core->interface, field),
+                UITREE_HOOK_ON_INPUT_SUBMIT,
+                &event);
         (void)run_hook(
             core,
-            UITree_FindByComponentId(tree, field),
+            Interface_FindNode(core->interface, field),
             UITREE_HOOK_ON_INPUT_FOCUS_CHANGED,
             &event);
     }

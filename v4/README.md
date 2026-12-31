@@ -35,6 +35,10 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    a second GameCore. The coordinating is written in `game/`, and the systems stand side by side
    (`game/camera.c`: the server's camera and the player's). A calculation without state may be
    called by anyone.
+   What a module has inside is its own. The interface's components are v3's tree, and GameCore asks and
+   changes them through `interface/*.h`, never by a `UITree_` function; only v3's own code that wants all
+   of the tree is handed it (`Interface_Tree`). (`game/click.c`, `menu.c` and `pointer_input.c` still name
+   some: they are to be a module.)
    Of v3 it names only the parts that are its own (`tools/boundaries.py`, checked): not by an
    include, not by a `struct X;`. What it needs of somebody else's, GameCore hands it as plain
    values or in a small struct in the module's own words (`struct CameraRules`).

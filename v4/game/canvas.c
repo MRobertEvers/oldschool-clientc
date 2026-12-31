@@ -14,7 +14,6 @@
 #include "net/net_out.h"
 #include "revision/revision.h"
 #include "session/session.h"
-#include "ui/uitree_canvas_floor.h"
 
 #include <assert.h>
 
@@ -52,7 +51,7 @@ GameCore_FitCanvas(struct GameCore* core)
     height = core->revision->profile.frame.canvas_h;
     core->picture.fixed = core->cs2->window_mode == CS2VM_WINDOW_MODE_FIXED;
     if( core->picture.fixed )
-        width += UITree_MeasureRightChromeStripWidth(Interface_Tree(core->interface));
+        width += Interface_MeasureRightStrip(core->interface);
     else if( core->phone.mobile )
         GameCore_ChoosePhoneCanvasSize(core, &width, &height);
     else

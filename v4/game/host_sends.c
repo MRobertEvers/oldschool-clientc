@@ -7,7 +7,8 @@
 #include "game/rs_cs2_host.h"
 #include "game/scripts_part.h"
 #include "game/sound_part.h"
-#include "interface/interface.h"
+#include "interface/cells.h"
+#include "interface/values.h"
 #include "net/isaac.h"
 #include "net/jbase37.h"
 #include "net/net_out.h"
@@ -15,8 +16,6 @@
 #include "net/torirs_control.h"
 #include "revision/revision.h"
 #include "session/session.h"
-#include "ui/uitree.h"
-#include "ui/uitree_if_events.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -161,13 +160,10 @@ send_continue(
     struct GameCore* core,
     int component)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
-    int target;
-    int sub;
+    struct InterfaceCell const on = Interface_FindItemCell(core->interface, component);
 
-    UIIfEventTable_ButtonTarget(tree, component, &target, &sub);
-    SESSION_SEND(core->session, net_out_resume_pausebutton(OUT, target, sub));
-    UITree_SetPausePending(tree, component);
+    SESSION_SEND(core->session, net_out_resume_pausebutton(OUT, on.component, on.sub));
+    Interface_SetWaiting(core->interface, component);
 }
 
 /* At the volume that the same script may just have set. Its times are cycles. */

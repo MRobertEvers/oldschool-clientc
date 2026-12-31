@@ -9,7 +9,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_apply.h"
 #include "game/rs_game_events.h"
-#include "interface/interface.h"
+#include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
@@ -620,8 +620,7 @@ script_hook(
     };
     if( !called && thread->active_component_id >= 0 )
         stack.widget = GameCore_PluginWidget(
-            core,
-            UITree_FindByComponentId(Interface_Tree(core->interface), thread->active_component_id));
+            core, Interface_FindNode(core->interface, thread->active_component_id));
     host->script_callback_running = true;
     PluginHost_ScriptHook(
         core->plugins->host, phase == CS2VM2_SCRIPT_HOOK_POST, script, called != 0, &stack);
@@ -660,8 +659,7 @@ script_callback(
         return;
     }
     stack.widget = GameCore_PluginWidget(
-        core,
-        UITree_FindByComponentId(Interface_Tree(core->interface), thread->active_component_id));
+        core, Interface_FindNode(core->interface, thread->active_component_id));
     PluginHost_ScriptCallback(core->plugins->host, name, script->script_id, &stack);
 }
 

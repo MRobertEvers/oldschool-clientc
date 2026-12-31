@@ -27,7 +27,9 @@
 #include "game/settings_part.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
+#include "interface/hooks.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/net_out.h"
@@ -37,7 +39,6 @@
 #include "scheduler/game_core_scheduler.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
-#include "ui/uitree.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -77,7 +78,7 @@ GameCore_OpenScripts(struct GameCore* core)
     assert(host);
     RS_CS2Host_Init(
         host,
-        Interface_Tree(core->interface),
+        Interface_Tree(core->interface), /* v3's op code works on it directly */
         Configs_Provider(core->configs),
         &core->invs,
         &core->varps,
@@ -131,16 +132,13 @@ stop_client(char const* why)
 static void
 close_modals(struct GameCore* core)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
-    int slots[UITREE_INTERFACE_PARENT_MAX];
-    int count = 0;
+    struct InterfaceSlots open;
 
     SESSION_SEND(core->session, net_out_close_modal(net->rev, net->random_out, buf, sizeof(buf)));
-    for( int i = 0; i < tree->interface_parent_count; i++ ) /* a close changes the list */
-        if( tree->interface_parents[i].type == 0 || tree->interface_parents[i].type == 3 )
-            slots[count++] = tree->interface_parents[i].container_uid;
-    for( int i = 0; i < count; i++ )
-        GameCore_CloseInterface(core, slots[i]);
+    Interface_ListSlots(core->interface, &open);
+    for( int i = 0; i < open.count; i++ )
+        if( open.of[i].type == 0 || open.of[i].type == 3 )
+            GameCore_CloseInterface(core, open.of[i].component);
 }
 
 /* The script of the frame's layout ends at once if it is of the same class as before; and the
@@ -162,22 +160,24 @@ note_layout(
  * and its place there, which is what scripts give to cc_find. */
 static void
 describe_component(
-    struct UITree const* tree,
+    struct Interface const* ui,
     struct RS_CS2Call const* call,
     int32_t node,
     struct ScriptsEvent* event)
 {
+    struct InterfaceNode of;
+
     event->component = call->component_id;
     event->child = -1;
     if( node < 0 )
         return;
     if( call->str_count > 0 )
-        event->option = UITree_MenuOption(tree, node).text;
-    if( !UITree_CompDynamic(tree, node) )
+        event->option = Interface_NodeOption(ui, node);
+    of = Interface_DescribeNode(ui, node);
+    if( of.child < 0 )
         return;
-    event->child = UITree_CompDynamicChildIndex(tree, node);
-    if( UITree_CompParent(tree, node) >= 0 )
-        event->component = UITree_CompComponentId(tree, UITree_CompParent(tree, node));
+    event->child = of.child;
+    event->component = of.parent;
 }
 
 /* Not for one whose component has gone. */
@@ -188,7 +188,7 @@ run_machine(
     struct ScriptsEvent event)
 {
     struct RS_CS2Host* const h = core->cs2;
-    int32_t const node = UITree_FindByComponentId(h->tree, call->component_id);
+    int32_t const node = Interface_FindNode(core->interface, call->component_id);
     struct ScriptsWindow const window = {
         h->viewport_w, h->viewport_h, h->window_mode, h->default_window_mode
     };
@@ -206,7 +206,7 @@ run_machine(
         TORIRS_ERR("the cache has no script %d\n", call->script_id);
         return;
     }
-    describe_component(h->tree, call, node, &event);
+    describe_component(core->interface, call, node, &event);
     h->script_running = true;
     h->close_at_end =
         false; /* as the reference: one by an operation's script is not the picker's */
@@ -405,114 +405,14 @@ run_noted(
     int count,
     enum UITreeHookKind kind)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
     struct RS_CS2Call call;
 
     for( int i = 0; i < count; i++ )
     {
-        int32_t const node = UITree_ResolveRef(tree, noted[i]);
+        int32_t const node = Interface_ResolveNode(core->interface, noted[i]);
 
         if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
             GameCore_RunScript(core, &call);
-    }
-}
-
-static void
-note(
-    struct UITree const* tree,
-    int32_t node,
-    struct UITreeNodeRef* noted,
-    int* count)
-{
-    if( UITree_Hook(tree, node, UITREE_HOOK_ON_SUB_CHANGE).script_id > 0 )
-        noted[(*count)++] = UITree_RefAt(tree, node);
-}
-
-/* What scripts made in it, each behind what they made in that. */
-static void
-note_made(
-    struct UITree const* tree,
-    int32_t node,
-    struct UITreeNodeRef* noted,
-    int* count)
-{
-    for( int32_t in = UITree_CompFirstChild(tree, node); in >= 0;
-         in = UITree_CompNextSibling(tree, in) )
-        if( UITree_CompDynamic(tree, in) )
-        {
-            note_made(tree, in, noted, count);
-            note(tree, in, noted, count);
-        }
-}
-
-/* The components of files that are slots, that listen, or in which a script made one that
- * listens. */
-static int
-list_components(
-    struct UITree const* tree,
-    int* components)
-{
-    int count = 0;
-
-    for( int i = 0; i < tree->interface_parent_count; i++ )
-        components[count++] = tree->interface_parents[i].container_uid;
-    for( int i = 0; i < tree->sub_change_hooks.count; i++ )
-    {
-        int32_t node = tree->sub_change_hooks.slots[i];
-
-        while( node >= 0 && UITree_CompDynamic(tree, node) )
-            node = UITree_CompParent(tree, node);
-        if( node >= 0 )
-            components[count++] = UITree_CompComponentId(tree, node);
-    }
-    return count;
-}
-
-static bool
-is_listed(
-    int const* components,
-    int count,
-    int component)
-{
-    for( int i = 0; i < count; i++ )
-        if( components[i] == component )
-            return true;
-    return false;
-}
-
-/* Who listens, in the reference's order (rev-239 class415.method9509): the components of an
- * interface as its file has them, and of each what scripts made in it, then what is open in it,
- * then itself. Of `listed` (list_components) alone: a look at every node took a phone 2 ms, and a
- * login changes thirty slots. */
-static void
-note_listeners(
-    struct GameCore* core,
-    int group,
-    int const* listed,
-    int listed_count,
-    struct UITreeNodeRef* noted,
-    int* count)
-{
-    struct UITree const* const tree = Interface_Tree(core->interface);
-    struct ToriRS_ComponentPack const* const file = GameCore_FindComponentPack(core, group);
-
-    assert(file);
-    for( int i = 0; i < file->component_count; i++ )
-    {
-        int const component = file->components[i].id;
-        int32_t node;
-        int inside;
-
-        if( !is_listed(listed, listed_count, component) )
-            continue;
-        node = UITree_FindByComponentId(tree, component);
-        inside = Interface_GroupInSlot(core->interface, component);
-        if( node < 0 )
-            continue;
-        note_made(tree, node, noted, count);
-        if( inside >= 0 )
-            note_listeners(core, inside, listed, listed_count, noted, count);
-        note(tree, node, noted, count);
     }
 }
 
@@ -522,24 +422,18 @@ note_listeners(
 void
 GameCore_RunSlotsChanged(struct GameCore* core)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
-    int const listening = tree->sub_change_hooks.count;
+    int const listening = Interface_CountSlotListeners(core->interface);
     struct UITreeNodeRef* noted;
-    int* listed;
-    int listed_count;
-    int count = 0;
 
-    if( Interface_TopGroup(core->interface) < 0 || listening == 0 )
+    if( listening == 0 )
         return;
     noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
     assert(noted);
-    listed = ToriMem_Alloc(
-        ToriMem_Script(), (size_t)(listening + tree->interface_parent_count) * sizeof(*listed));
-    assert(listed);
-    listed_count = list_components(tree, listed);
-    note_listeners(core, Interface_TopGroup(core->interface), listed, listed_count, noted, &count);
-    ToriMem_Free(ToriMem_Script(), listed);
-    run_noted(core, noted, count, UITREE_HOOK_ON_SUB_CHANGE);
+    run_noted(
+        core,
+        noted,
+        Interface_ListSlotListeners(core->interface, noted),
+        UITREE_HOOK_ON_SUB_CHANGE);
     ToriMem_Free(ToriMem_Script(), noted);
 }
 
@@ -547,16 +441,13 @@ GameCore_RunSlotsChanged(struct GameCore* core)
 static void
 dialog_abort(struct GameCore* core)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
     struct UITreeNodeRef noted[64];
+    int32_t node = -1;
     int count = 0;
 
-    UITREE_SCAN_METER(tree);
-    for( int32_t i = 0; i < (int32_t)tree->component_count && count < 64; i++ )
-        if( !UITree_CompFreed(tree, i) &&
-            UITree_Hook(tree, i, UITREE_HOOK_ON_DIALOG_ABORT).script_id > 0 &&
-            !UITree_ComponentOrAncestorHidden(tree, UITree_CompComponentId(tree, i)) )
-            noted[count++] = UITree_RefAt(tree, i);
+    while( count < 64 && (node = Interface_NextListener(
+                              core->interface, UITREE_HOOK_ON_DIALOG_ABORT, node)) >= 0 )
+        noted[count++] = Interface_NodeRef(core->interface, node);
     run_noted(core, noted, count, UITREE_HOOK_ON_DIALOG_ABORT);
 }
 
@@ -576,12 +467,12 @@ GameCore_RunComponentsResized(
     assert(core);
     for( int i = 0; i < count; i++ )
     {
-        int32_t const node = UITree_FindByComponentId(core->cs2->tree, components[i]);
+        int32_t const node = Interface_FindNode(core->interface, components[i]);
 
         if( node >= 0 )
             *(struct UITreeNodeRef*)RS_CS2Records_Push(
                 &core->cs2->resizes, sizeof(struct UITreeNodeRef)) =
-                UITree_RefAt(core->cs2->tree, node);
+                Interface_NodeRef(core->interface, node);
     }
 }
 

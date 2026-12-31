@@ -236,8 +236,8 @@ look_at(
     }
 }
 
-/* Those that no node has. The fonts stay: there are few. The last list, which may be drawn again,
- * has icons that the tree asked `host` for as it was made. */
+/* Those that no node has, nor hides under a plugin's. The fonts stay: there are few. The last list,
+ * which may be drawn again, has icons that the tree asked `host` for as it was made. */
 static void
 let_go_unseen(struct Interface* ui)
 {
@@ -252,6 +252,13 @@ let_go_unseen(struct Interface* ui)
     UITREE_SCAN_METER(tree);
     for( int32_t node = UITree_LiveFirst(tree); node >= 0; node = UITree_LiveNext(tree, node) )
         look_at(assets, tree, node);
+    ItemCovers_DropGone(ui);
+    for( int i = 0; i < ui->covers.count; i++ )
+        if( ui->covers.rows[i].node.incarnation )
+        {
+            seen(assets, ui->covers.rows[i].icon);
+            seen(assets, ui->covers.rows[i].game_icon);
+        }
     for( int i = 0; assets->listed && i < ui->list.count; i++ )
         seen(assets, ui->list.cmds[i].scene_id);
     for( int i = 0; assets->listed && i < assets->late_count; i++ )

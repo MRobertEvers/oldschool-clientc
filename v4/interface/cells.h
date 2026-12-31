@@ -41,6 +41,26 @@ int32_t
 Interface_FindShownNode(
     struct Interface* ui,
     int component);
+/* Where a point of the canvas is in it, by what it is scrolled. */
+void
+Interface_FindPlaceIn(
+    struct Interface const* ui,
+    int32_t node,
+    int* x,
+    int* y);
+/* What a spell may be used on, once it is armed. */
+struct InterfaceTarget
+{
+    int kinds;        /* TORIRS_TARGET_MASK_...: the cache's and the server's */
+    char const* verb; /* "Cast". Good until the tree is changed */
+    char const* name;
+};
+/* False: there is no such component. */
+bool
+Interface_FindTarget(
+    struct Interface const* ui,
+    int component,
+    struct InterfaceTarget* target);
 /* Nothing of the interface is over the world there. `view`: the world's entry of the list. */
 bool
 Interface_IsWorldUncovered(

@@ -23,7 +23,6 @@
 #include "plugin/torirs_plugin_host.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_entity_overlay.h"
-#include "ui/uitree_role.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -113,8 +112,7 @@ struct Plugins
     struct PluginBootConfig said; /* what the revision said of the features that plugins change */
     struct ToriTelemetrySnapshot* telemetry; /* when one asked last. NULL: none has */
     uint64_t telemetry_at_us;
-    uint64_t telemetry_asked;     /* so often */
-    struct UITreeRoleTable roles; /* the parts of the interface by name (game/plugin_roles.c) */
+    uint64_t telemetry_asked; /* so often */
 
     struct PluginMarked marked;
     struct PluginMarked marked_locs;

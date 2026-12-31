@@ -22,7 +22,7 @@ OWN = {
     "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
     # It reads the World while it paints: the one exception of rule 1.
     "painter": r"painters/ render/world_picture_camera game/sailing_paint_order world/world\.h world/map/heightmap engine/world_builder/world_paint",
-    "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay ui/uitree_role render/panel_overlay_stage render/torirs_polygon",
+    "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
     # contour_ground bends a model over heights that it is told, and knows no World.
     "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",
     # It runs the queue of reads.

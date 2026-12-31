@@ -6,9 +6,9 @@
  * functions for both. Each is done on return: the next packet, or the next line of the script, may
  * count on it. Included by game/ alone.
  *
- * A script writes its own nodes straight into v3's tree, Interface_Tree(core->interface): the tree
- * marks what is changed. Through here goes what others must know of: opening, closing, and whatever
- * has an id in Scene.
+ * v3's op code writes what a script says of a node straight into the interface's tree: it is given
+ * all of it (GameCore_OpenScripts), and the tree marks what is changed. Through here goes what
+ * others must know of: opening, closing, and whatever has an id in Scene.
  */
 
 #include "scene/recipe.h"
@@ -114,8 +114,8 @@ GameCore_SetComponentAngle(
 
 /* What to write into a node for an asset of the cache, which is locked: the picture comes when it
  * is here.
- *     UITree_SetGraphicAt(tree, node, GameCore_SpriteForComponent(core, graphic), 0)
- *     UITree_ApplyTextFont(tree, component, GameCore_FontForComponent(core, font))
+ *     Interface_SetSprite(core->interface, node, GameCore_SpriteForComponent(core, graphic))
+ *     Interface_SetFont(core->interface, node, GameCore_FontForComponent(core, font))
  * A negative one: none, -1. The answer is good until the next picture, and from then on if a node
  * has it. */
 int

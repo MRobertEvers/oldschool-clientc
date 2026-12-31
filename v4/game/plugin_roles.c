@@ -1,6 +1,6 @@
 /*
- * What plugins call a part of the interface: "minimap", "sidebar:3", "orb_run". The revision's
- * RevConfig has the names (core->revision->roles).
+ * What plugins call a part of the interface (interface/names.h). The revision's RevConfig has the
+ * names (core->revision->roles).
  *
  * The parts of the game's frame are named there by the frame 161. Any other frame says in its own
  * cache file which of its components stands for which of 161's: an enum that its first script is
@@ -13,8 +13,9 @@
 #include "game/core.h"
 #include "game/plugin_part.h"
 #include "interface/interface.h"
+#include "interface/names.h"
+#include "interface/nodes.h"
 #include "mem/torirs_mem.h"
-#include "plugins/plugins.h"
 #include "revision/revision.h"
 
 #include <assert.h>
@@ -140,14 +141,15 @@ on_this_frame(
     return found;
 }
 
-/* v3 remembers the answer until the tree is another one. */
+/* v3 remembers the answer until the tree is another one, which is the interface's. */
 static int32_t
 look_up(
     struct UITree const* tree,
     struct UITreeRoleTable const* roles,
     uint16_t role,
-    void* core)
+    void* user)
 {
+    struct GameCore* const core = user;
     struct UITreeRoleEntry const* entry;
     int component = -1;
 
@@ -170,87 +172,15 @@ look_up(
     }
     else
         return NOT_MINE;
-    return component < 0 ? NOWHERE : UITree_FindByComponentId(tree, component);
+    return component < 0 ? NOWHERE : Interface_FindNode(core->interface, component);
 }
 
 void
 GameCore_NameInterfaceParts(struct GameCore* core)
 {
-    /* Its rows are the revision's: only plugins ask by name. */
-    core->plugins->roles = core->revision->roles;
-    core->plugins->roles.fallback = look_up;
-    core->plugins->roles.fallback_user = core;
-}
+    struct UITreeRoleTable names = core->revision->roles;
 
-static int32_t
-named(
-    struct GameCore* core,
-    char const* name)
-{
-    return UITree_RoleNodeByName(Interface_Tree(core->interface), &core->plugins->roles, name);
-}
-
-int32_t
-GameCore_InterfacePartMember(
-    struct GameCore* core,
-    int slot,
-    int member)
-{
-    char name[UITREE_ROLE_NAME_MAX];
-
-    snprintf(name, sizeof(name), "frame_%s_%d", UITree_RoleSlotName(slot), member);
-    return named(core, name);
-}
-
-/* All tabs lie in one component: that is the sidebar. */
-static int32_t
-sidebar(struct GameCore* core)
-{
-    struct UITree const* const tree = Interface_Tree(core->interface);
-    int32_t all = -1;
-
-    for( int i = 0; i < UITREE_FRAME_SLOT_NODES_MAX; i++ )
-    {
-        int32_t const tab = GameCore_InterfacePartMember(core, UITREE_FRAME_SLOT_SIDEBAR, i);
-        int32_t const in = tab >= 0 ? UITree_CompParent(tree, tab) : -1;
-
-        if( in < 0 )
-            continue;
-        if( all >= 0 && all != in )
-            return -1;
-        all = in;
-    }
-    return all;
-}
-
-int32_t
-GameCore_InterfacePart(
-    struct GameCore* core,
-    char const* name)
-{
-    struct UITree* const tree = Interface_Tree(core->interface);
-    int const slot = UITree_RoleSlotFromName(name);
-    char const* const colon = strchr(name, ':');
-    char part[UITREE_ROLE_NAME_MAX];
-    int32_t node;
-
-    if( slot >= 0 )
-    {
-        if( slot == UITREE_FRAME_SLOT_SIDEBAR && (node = sidebar(core)) >= 0 )
-            return node;
-        snprintf(part, sizeof(part), "frame_%s", UITree_RoleSlotName(slot));
-        node = named(core, part);
-        return node >= 0 ? node : UITree_FrameSlotNode(tree, slot);
-    }
-    node = named(core, name);
-    if( node >= 0 || !colon || colon == name || (size_t)(colon - name) >= sizeof(part) )
-        return node;
-    /* "sidebar:3" */
-    snprintf(part, sizeof(part), "%.*s", (int)(colon - name), name);
-    if( UITree_RoleSlotFromName(part) < 0 )
-        return -1;
-    return GameCore_InterfacePartMember(
-        core,
-        UITree_RoleSlotFromName(part),
-        UITree_RoleSlotMemberFromName(UITree_RoleSlotFromName(part), colon + 1));
+    names.fallback = look_up;
+    names.fallback_user = core;
+    Interface_SetPartNames(core->interface, &names);
 }

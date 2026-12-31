@@ -5,6 +5,9 @@
  */
 #include "engine/torirs_types.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
+#include "interface/values.h"
+#include "interface/widgets.h"
 #include "mem/torirs_mem.h"
 #include "ui/uitree_host.h"
 
@@ -63,7 +66,7 @@ static struct Asset
     int name;
     int locks;
     bool filled;
-} g_assets[32];
+} g_assets[64];
 static int g_asset_count = 1;
 
 static int
@@ -75,7 +78,7 @@ lock(
 
     while( at < g_asset_count && (g_assets[at].what != what || g_assets[at].name != name) )
         at++;
-    CHECK(at < 32);
+    CHECK(at < 64);
     if( at == g_asset_count )
         g_assets[g_asset_count++] = (struct Asset){ .what = what, .name = name };
     g_assets[at].locks++;
@@ -437,6 +440,130 @@ test_lent(void)
     OK("one that is lent is never let go");
 }
 
+/* ---- items, and what plugins put over them ---- */
+
+static int
+give_icon(int name)
+{
+    int const icon = lock(INTERFACE_SPRITE, name);
+
+    g_assets[icon].filled = true;
+    if( !Interface_TakeSprite(g_ui, icon, true) )
+        g_assets[icon].locks--;
+    return icon;
+}
+
+static int
+cover(
+    uint64_t owner,
+    int32_t node,
+    int obj)
+{
+    int const icon = give_icon(1000 + obj);
+
+    CHECK(
+        Interface_ChangeWidget(
+            g_ui,
+            &(struct InterfaceWidgetChange){ .kind = WIDGET_SET_GAMES_ITEM,
+                                             .node = Interface_NodeRef(g_ui, node),
+                                             .owner = owner,
+                                             .a = obj,
+                                             .b = 1,
+                                             .c = icon,
+                                             .d = -1 }) == WIDGET_CHANGED);
+    return icon;
+}
+
+static void
+uncover(
+    uint64_t owner,
+    int32_t node)
+{
+    CHECK(
+        Interface_ChangeWidget(
+            g_ui,
+            &(struct InterfaceWidgetChange){ .kind = WIDGET_RESET,
+                                             .node = Interface_NodeRef(g_ui, node),
+                                             .owner = owner }) == WIDGET_CHANGED);
+}
+
+/* A picture, for what was in the last one stays; then something is closed, so it looks which ones
+ * no node shows. */
+static void
+look(void)
+{
+    (void)picture();
+    open(SLOT, NOTE);
+    close_slot(SLOT);
+    (void)picture();
+}
+
+static int
+obj_on(int32_t node)
+{
+    return Interface_DescribeNode(g_ui, node).obj;
+}
+
+static void
+test_covered_items(void)
+{
+    enum
+    {
+        HE = 7, /* two plugins */
+        SHE = 8
+    };
+    int32_t const node = Interface_FindNode(g_ui, PICTURE);
+    int const own = give_icon(1001);
+    int his;
+    int hers;
+
+    Interface_SetItem(g_ui, node, 1, 1, own, 0);
+    his = cover(HE, node, 2);
+    hers = cover(SHE, node, 3);
+    look();
+    CHECK(obj_on(node) == 3);
+    CHECK(g_assets[own].locks == 1 && g_assets[his].locks == 1 && g_assets[hers].locks == 1);
+    for( int obj = 4; obj < 14; obj++ )
+        hers = cover(SHE, node, obj);
+    look();
+    CHECK(locks_of(INTERFACE_SPRITE, 1003) == 0);
+    CHECK(locks_of(INTERFACE_SPRITE, 1012) == 0);
+    CHECK(g_assets[own].locks == 1 && g_assets[his].locks == 1 && g_assets[hers].locks == 1);
+    uncover(SHE, node);
+    look();
+    CHECK(obj_on(node) == 2);
+    CHECK(g_assets[own].locks == 1 && g_assets[his].locks == 1 && g_assets[hers].locks == 0);
+    Interface_ResetWidgetsOf(g_ui, HE);
+    look();
+    CHECK(obj_on(node) == 1);
+    CHECK(g_assets[own].locks == 1 && g_assets[his].locks == 0);
+    OK("a plugin's item over the game's: all that may be seen again are locked, and no other");
+
+    his = cover(HE, node, 2);
+    hers = give_icon(1005);
+    Interface_SetItem(g_ui, node, 5, 1, hers, 0);
+    look();
+    CHECK(g_assets[own].locks == 0 && g_assets[his].locks == 0 && g_assets[hers].locks == 1);
+    uncover(HE, node);
+    CHECK(obj_on(node) == 5);
+    his = cover(HE, node, 2);
+    look();
+    CHECK(g_assets[his].locks == 1 && g_assets[hers].locks == 1);
+    uncover(HE, node);
+    CHECK(obj_on(node) == 5);
+    Interface_ClearItems(g_ui, node);
+    look();
+    CHECK(g_assets[his].locks == 0 && g_assets[hers].locks == 0);
+    OK("the game writes there itself: the plugin's is gone, and another one is over that");
+
+    open(SLOT, BOOK);
+    (void)cover(HE, Interface_FindNode(g_ui, PAGE), 2);
+    close_slot(SLOT);
+    look();
+    CHECK(locks_of(INTERFACE_SPRITE, 1002) == 0);
+    OK("and nothing is left of one whose component has gone");
+}
+
 /* The renderer has lost everything. */
 static void
 test_lost(void)
@@ -487,6 +614,7 @@ main(void)
     test_late();
     test_model();
     test_lent();
+    test_covered_items();
     test_lost();
     test_end();
     Interface_Free(g_ui);

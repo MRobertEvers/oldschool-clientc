@@ -16,8 +16,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 
 --- a/game/canvas.c
 +++ b/game/canvas.c
-@@ -18,6 +18,8 @@
- #include "ui/uitree_canvas_floor.h"
+@@ -16,6 +16,8 @@
+ #include "session/session.h"
  
  #include <assert.h>
 +#include <stdio.h>
@@ -25,7 +25,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  
  /* A script chose the frame's layout. The server lays the interfaces out by it. */
  static void
-@@ -40,6 +42,42 @@
+@@ -38,6 +40,42 @@
              core->config.canvas_height));
  }
  
@@ -68,7 +68,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  void
  GameCore_FitCanvas(struct GameCore* core)
  {
-@@ -61,6 +99,7 @@
+@@ -59,6 +97,7 @@
          width = core->window_width > width ? core->window_width : width;
          height = core->window_height > height ? core->window_height : height;
      }
@@ -78,7 +78,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          core->config.canvas_width = width;
 --- a/game/host_exec.c
 +++ b/game/host_exec.c
-@@ -30,6 +30,25 @@
+@@ -31,6 +31,25 @@
  static bool
  names_component(enum CS2VM_HostRequestKind kind)
  {
@@ -104,9 +104,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( kind >= CS2VM_HOST_REQUEST_IF_SETPOSITION && kind <= CS2VM_HOST_REQUEST_IF_SCRIPT_TRIGGER )
          return kind != CS2VM_HOST_REQUEST_IF_GETTOP;
      switch( kind )
-@@ -92,6 +111,8 @@
+@@ -93,6 +112,8 @@
  {
-     int32_t const node = UITree_FindByComponentId(Interface_Tree(core->interface), component);
+     int32_t const node = Interface_FindNode(core->interface, component);
  
 +    if( node < 0 && kind == CS2VM_MODEL_KIND_PLAIN )
 +        GameCore_V3KeepModel(component, id); /* V3'S WAY */
@@ -123,17 +123,17 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
  #include "game/core.h"
  #include "game/recipes.h"
-@@ -12,6 +13,9 @@
+@@ -14,6 +15,9 @@
  #include "log/torirs_log.h"
  #include "mem/torirs_mem.h"
  #include "scene/scene.h"
 +#include "scripts/scripts.h"
 +#include "ui/uitree_if_store.h"
 +#include "ui/uitree_kept_mounts.h"
- #include "ui/uitree_layout.h"
  
  #include <assert.h>
-@@ -21,6 +25,96 @@
+ 
+@@ -22,6 +26,96 @@
      LOC_SHAPE_SHOWN = 10 /* scenery: that a component can show of a loc */
  };
  
@@ -312,67 +312,62 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      slots_changed(core, &closed);
  }
  
-@@ -150,11 +279,13 @@
+@@ -150,11 +279,12 @@
      int component,
      char const* text)
  {
 -    int32_t const node = GameCore_FindComponent(core, component);
-+    int32_t const node =
-+        UITree_FindByComponentId(Interface_Tree(core->interface), component); /* V3 */
++    int32_t const node = Interface_FindNode(core->interface, component); /* V3 */
  
      assert(text);
      if( node >= 0 )
-         (void)UITree_SetTextAt(Interface_Tree(core->interface), node, text);
+         Interface_SetText(core->interface, node, text);
 +    UIIfTextStore_Set(&V3.texts, component, text);
  }
  
  void
-@@ -163,10 +294,12 @@
+@@ -163,8 +293,9 @@
      int component,
      bool hide)
  {
 -    int32_t const node = GameCore_FindComponent(core, component);
-+    int32_t const node =
-+        UITree_FindByComponentId(Interface_Tree(core->interface), component); /* V3 */
-     struct UITree* const tree = Interface_Tree(core->interface);
-     bool shown;
++    int32_t const node = Interface_FindNode(core->interface, component); /* V3 */
  
 +    UIIfIntStore_Set(&V3.hides, component, hide);
-     if( node < 0 )
-         return;
-     shown = UITree_CompHide(tree, node) && !hide;
-@@ -181,10 +314,12 @@
+     if( node >= 0 && Interface_SetHidden(core->interface, node, hide) )
+         GameCore_RunComponentShown(core);
+ }
+@@ -175,10 +306,11 @@
      int component,
      int rgb)
  {
 -    int32_t const node = GameCore_FindComponent(core, component);
-+    int32_t const node =
-+        UITree_FindByComponentId(Interface_Tree(core->interface), component); /* V3 */
++    int32_t const node = Interface_FindNode(core->interface, component); /* V3 */
  
      if( node >= 0 )
-         (void)UITree_SetColourAt(Interface_Tree(core->interface), node, rgb);
+         Interface_SetColour(core->interface, node, rgb);
 +    UIIfIntStore_Set(&V3.colours, component, rgb);
  }
  
  void
 --- a/game/interface_changes.h
 +++ b/game/interface_changes.h
-@@ -57,6 +57,12 @@
- GameCore_CloseInterface(
+@@ -58,6 +58,12 @@
      struct GameCore* core,
      int slot);
-+void
+ void
 +GameCore_V3RunListeners(struct GameCore* core); /* scripts_changes.c */
 +void
 +GameCore_V3KeepModel(
 +    int component,
 +    int model);
- void
++void
  GameCore_MoveInterface(
      struct GameCore* core,
+     int from_slot,
 --- a/game/packet.c
 +++ b/game/packet.c
-@@ -62,7 +62,10 @@
+@@ -61,7 +61,10 @@
          return true;
      case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
                             (platform/net_replay.h) */
@@ -386,7 +381,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          return false;
 --- a/game/packets_interface.c
 +++ b/game/packets_interface.c
-@@ -227,6 +227,33 @@
+@@ -219,6 +219,33 @@
              (int)(p->events[i].events1 | (p->events[i].events2 & 0x3ffu) << 1));
  }
  
@@ -420,7 +415,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  bool
  GameCore_HandleInterfacePacket(
      struct GameCore* core,
-@@ -234,6 +261,8 @@
+@@ -226,6 +253,8 @@
  {
      assert(core);
      assert(packet);
@@ -431,12 +426,10 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          return true;
 --- a/game/scripts_changes.c
 +++ b/game/scripts_changes.c
-@@ -280,6 +280,55 @@
-     assert(call);
-     assert(event);
+@@ -281,6 +281,55 @@
      run(core, call, event);
-+}
-+
+ }
+ 
 +/* V3'S WAYS with scripts, all of them because it loads, or takes a server tick as it comes. */
 +static struct
 +{
@@ -484,10 +477,12 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +    assert(frame->length <= 64);
 +    *act = *frame;
 +    act->payload = memcpy(V3.bytes[V3.act_count++], frame->payload, (size_t)frame->length);
- }
- 
++}
++
  /* ---- the due ones ---- */
-@@ -294,35 +343,45 @@
+ 
+ /* The timers, and who listens. A step is one script. */
+@@ -293,35 +342,45 @@
      int rounds;
  };
  
@@ -552,7 +547,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
  
  static void
-@@ -341,6 +400,11 @@
+@@ -340,6 +399,11 @@
      assert(core);
      if( !core->cs2 )
          return; /* startup */
@@ -564,13 +559,10 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( core->all_piles )
          GameCore_RequestAllItems(core);
      self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
-@@ -514,7 +578,52 @@
-         if( inside >= 0 )
-             note_listeners(core, inside, listed, listed_count, noted, count);
-         note(tree, node, noted, count);
-+    }
-+}
-+
+@@ -416,6 +480,51 @@
+     }
+ }
+ 
 +/* V3'S WAY: in the order in which they began to listen, and with the arguments that all had before
 + * the first ran. The real client walks through the components and runs each at once, so one that an
 + * earlier script has set anew runs with the new ones (rev-239 class415.method9509,
@@ -612,33 +604,27 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +            GameCore_RunScript(core, &call);
 +        }
 +        UITree_HookClear(&hooks[i]);
-     }
++    }
 +    ToriMem_Free(ToriMem_Script(), hooks);
- }
- 
++}
++
  /* One walk through all that is open: it happens only when a slot has changed. Each runs with the
-@@ -526,21 +635,15 @@
-     struct UITree const* const tree = Interface_Tree(core->interface);
-     int const listening = tree->sub_change_hooks.count;
-     struct UITreeNodeRef* noted;
--    int* listed;
--    int listed_count;
-     int count = 0;
- 
-     if( Interface_TopGroup(core->interface) < 0 || listening == 0 )
+  * arguments that it has when its turn comes, for the reference walks and runs at once
+  * (class108.method3748). */
+@@ -429,11 +538,11 @@
          return;
      noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
      assert(noted);
--    listed = ToriMem_Alloc(
--        ToriMem_Script(), (size_t)(listening + tree->interface_parent_count) * sizeof(*listed));
--    assert(listed);
--    listed_count = list_components(tree, listed);
--    note_listeners(core, Interface_TopGroup(core->interface), listed, listed_count, noted, &count);
--    ToriMem_Free(ToriMem_Script(), listed);
--    run_noted(core, noted, count, UITREE_HOOK_ON_SUB_CHANGE);
-+    for( ; count < listening; count++ )
-+        noted[count] = UITree_RefAt(tree, tree->sub_change_hooks.slots[count]);
-+    v3_run_noted(core, noted, count);
+-    run_noted(
+-        core,
+-        noted,
+-        Interface_ListSlotListeners(core->interface, noted),
+-        UITREE_HOOK_ON_SUB_CHANGE);
++    for( int i = 0; i < listening; i++ )
++        noted[i] = UITree_RefAt(
++            Interface_Tree(core->interface),
++            Interface_Tree(core->interface)->sub_change_hooks.slots[i]);
++    v3_run_noted(core, noted, listening);
      ToriMem_Free(ToriMem_Script(), noted);
  }
  
@@ -656,7 +642,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  GameCore_ForgetScripts(struct GameCore* core);
 --- a/game/step.c
 +++ b/game/step.c
-@@ -116,6 +116,10 @@
+@@ -100,6 +100,10 @@
              GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
          else
              (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
@@ -677,7 +663,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      uint64_t tick_opened;
      /* The last one seen ends the session. */
      bool logout_seen;
-@@ -298,6 +299,14 @@
+@@ -345,6 +346,14 @@
          s->last_seen = item;
          s->seen++;
          s->logout_seen = ends_session(name);
@@ -692,19 +678,20 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          if( s->ticks_have_ends && !s->tick_open && gameproto_packet_latches(name) )
          {
              s->tick_open = true;
-@@ -687,3 +696,9 @@
+@@ -777,4 +786,10 @@
+         watch_link(s);
      if( s->logout_wait > 0 )
          s->logout_wait--;
- }
++}
 +
 +bool
 +Session_V3TickOpen(struct Session const* s)
 +{
 +    return s->tick_open;
-+}
+ }
 --- a/session/session.h
 +++ b/session/session.h
-@@ -170,6 +170,8 @@
+@@ -199,6 +199,8 @@
      struct Session* s,
      struct RevPacket const* packet);
  bool

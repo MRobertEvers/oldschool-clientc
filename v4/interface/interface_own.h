@@ -4,8 +4,10 @@
 /* Interface's own files alone. */
 #include "interface/interface.h"
 #include "ui/uitree_emit.h"
+#include "ui/uitree_hook.h"
 #include "ui/uitree_if_events.h"
 #include "ui/uitree_layout.h"
+#include "ui/uitree_role.h"
 
 /* The size of each that listens for another one, before a layout. */
 struct Sizes
@@ -64,6 +66,26 @@ struct ShownAssets
     int late_cap;
 };
 
+/* The items that plugins have put over the game's own (item_covers.c). v3's tree keeps the game's
+ * icon, and that of a plugin that another one has covered, where no look over the tree finds
+ * them. */
+struct ItemCovers
+{
+    struct ItemCover
+    {
+        struct UITreeNodeRef node; /* incarnation 0: this row is free */
+        uint64_t owner;
+        int icon;
+        int game_icon;
+        int next; /* of the same node, or free: its row + 1; 0: none */
+    }* rows;
+    int count;
+    int cap;
+    int free;   /* a row + 1 */
+    int* first; /* by the node's place: a row + 1 */
+    int first_cap;
+};
+
 /* An interface that is being unpacked (requests.c): first the sprites and fonts are asked for, in
  * the order in which v3's bake writes them into the nodes; then the models of the nodes. */
 struct Unpacking
@@ -98,11 +120,19 @@ struct Interface
     struct UITreeEmitRetainGate listed; /* the tree's marks when it was made */
     int world_entry;                    /* in it, where the world is seen. -1: nowhere */
     struct ShownAssets assets;
+    struct ItemCovers covers;
     struct Unpacking unpacking;
     struct InterfaceRequest* requests; /* those without an answer */
     int request_count;
     int request_cap;
     int requests_given;
+    struct UITreeRoleTable part_names; /* names.c */
+    /* Of the hook that was given out last (hooks.c). */
+    int hook_ints[UITREE_HOOK_ARG_MAX];
+    char const* hook_texts[UITREE_HOOK_STR_ARG_MAX];
+    /* The list that was given out last (widgets_read.c). */
+    struct InterfaceChild* children;
+    int child_cap;
 };
 
 /* Those nodes of the group that hang under none of its own go under `parent`; -1: nowhere, and
@@ -125,5 +155,28 @@ bool
 ShownAssets_FillLate(struct Interface* ui);
 void
 ShownAssets_Free(struct ShownAssets* assets);
+/* item_covers.c. v3's tree has taken it: `icon` is over what the node showed until now,
+ * `shown`. */
+void
+ItemCovers_Note(
+    struct Interface* ui,
+    int32_t node,
+    uint64_t owner,
+    int icon,
+    int shown);
+/* The game has written there itself: nobody's is left. */
+void
+ItemCovers_DropNode(
+    struct Interface* ui,
+    int32_t node);
+/* `node` -1: all of his. */
+void
+ItemCovers_DropOwner(
+    struct Interface* ui,
+    int32_t node,
+    uint64_t owner);
+/* Those whose node has gone. */
+void
+ItemCovers_DropGone(struct Interface* ui);
 
 #endif

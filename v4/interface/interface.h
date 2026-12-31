@@ -31,6 +31,17 @@
  *     Interface_SetFilled(ui, asset, true);      of all that Scene has filled since the last one
  *     Interface_BeginList(ui);                   then answer its requests
  *     Interface_List(ui, ...);                   the picture
+ *
+ * THE COMPONENTS ARE ITS OWN: nobody else reads or writes v3's tree, but v3's own code, which wants
+ * all of it (Interface_Tree). What there is to do with them is in files by topic:
+ *
+ *     nodes.h     which node a component is, and what a node is
+ *     values.h    what a packet or a script puts on one
+ *     hooks.h     which scripts they have, and who listens
+ *     cells.h     what is in it at a place, for whoever clicks there
+ *     widgets.h   what plugins make and change, and what they ask of a node
+ *     names.h     its parts by name
+ *     layers.h    the layers of scripts over the world
  */
 
 #include "ui/uitree.h"
@@ -117,6 +128,8 @@ Interface_Clear(struct Interface* ui); /* a logout: nothing is open, nothing is 
 void
 Interface_LetGoOfAll(struct Interface* ui);
 
+/* For v3's code, which takes the whole tree: the op code of scripts, the walk over what the pointer
+ * is on, the builder of the menu, the animation of models, the digest. */
 struct UITree*
 Interface_Tree(struct Interface* ui);
 
@@ -187,6 +200,21 @@ int
 Interface_GroupInSlot(
     struct Interface const* ui,
     int slot);
+/* Every slot that something is in. */
+struct InterfaceSlots
+{
+    struct
+    {
+        int component;
+        int group;
+        int type; /* 0: a modal, 1: an overlay, 3: a modal at the side */
+    } of[UITREE_INTERFACE_PARENT_MAX];
+    int count;
+};
+void
+Interface_ListSlots(
+    struct Interface const* ui,
+    struct InterfaceSlots* slots);
 /* Those that went, with what was open in them. */
 struct InterfaceClosed
 {
@@ -256,6 +284,26 @@ Interface_Resize(
     int width,
     int height,
     struct InterfaceResized* resized);
+
+/* Something that the layout asks for is another one: the edges that are not to be used. */
+void
+Interface_LayOutAnew(struct Interface* ui);
+/* How wide the strip is that scripts lay at the right edge, beside the frame. */
+int
+Interface_MeasureRightStrip(struct Interface const* ui);
+/* Where the text is that is typed into, from the upper edge of what is laid out. False: there is
+ * none, or it is not seen. */
+bool
+Interface_FindCaretRows(
+    struct Interface const* ui,
+    int* top,
+    int* bottom);
+/* v3's meter of the walks over all nodes: a frame has ended. True: too many of those in which
+ * nothing had changed walked. */
+bool
+Interface_EndMeterFrame(
+    struct Interface const* ui,
+    struct UITreeScanMeterReport* report);
 
 /* Looks for what no node shows any more, if that is worth it, and for models that are filled now.
  * Then answer the requests. */

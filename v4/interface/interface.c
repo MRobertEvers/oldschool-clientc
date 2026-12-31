@@ -5,9 +5,11 @@
 #include "interface/interface_own.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "ui/uitree_canvas_floor.h"
 #include "ui/uitree_host.h"
 #include "ui/uitree_if_events.h"
 #include "ui/uitree_layout.h"
+#include "ui/uitree_scroll.h"
 
 #include <assert.h>
 
@@ -67,6 +69,9 @@ Interface_Free(struct Interface* ui)
     UITree_EmitBufferFree(&ui->list);
     UITree_Free(ui->tree);
     ShownAssets_Free(&ui->assets);
+    ToriMem_Free(ToriMem_Ui(), ui->covers.rows);
+    ToriMem_Free(ToriMem_Ui(), ui->covers.first);
+    ToriMem_Free(ToriMem_Ui(), ui->children);
     ToriMem_Free(ToriMem_Ui(), ui->unpacking.wanted);
     ToriMem_Free(ToriMem_Ui(), ui->requests);
     ToriMem_Free(ToriMem_Ui(), ui);
@@ -141,6 +146,22 @@ Interface_GroupInSlot(
     assert(ui);
     at = UITree_InterfaceParentFind(ui->tree, slot);
     return at < 0 ? -1 : ui->tree->interface_parents[at].group_id;
+}
+
+void
+Interface_ListSlots(
+    struct Interface const* ui,
+    struct InterfaceSlots* slots)
+{
+    assert(ui);
+    assert(slots);
+    slots->count = ui->tree->interface_parent_count;
+    for( int i = 0; i < slots->count; i++ )
+    {
+        slots->of[i].component = ui->tree->interface_parents[i].container_uid;
+        slots->of[i].group = ui->tree->interface_parents[i].group_id;
+        slots->of[i].type = ui->tree->interface_parents[i].type;
+    }
 }
 
 static int
@@ -417,6 +438,49 @@ Interface_Layout(struct Interface* ui)
 {
     assert(ui);
     UITree_EnsureLayout(ui->tree);
+}
+
+void
+Interface_LayOutAnew(struct Interface* ui)
+{
+    assert(ui);
+    UITree_LayoutInvalidate(ui->tree);
+}
+
+int
+Interface_MeasureRightStrip(struct Interface const* ui)
+{
+    assert(ui);
+    return UITree_MeasureRightChromeStripWidth(ui->tree);
+}
+
+bool
+Interface_FindCaretRows(
+    struct Interface const* ui,
+    int* top,
+    int* bottom)
+{
+    struct UITree const* const tree = ui->tree;
+    int32_t const node = UITree_ResolveRef(tree, tree->caret_text);
+    int x;
+    int width;
+    int height;
+
+    if( node < 0 || UITree_NodeOrAncestorDisplayHidden(tree, node) ||
+        !UITree_NodeDrawnBounds(tree, node, &x, top, &width, &height) )
+        return false;
+    *top -= tree->layout_resolved_root_y;
+    *bottom = *top + height;
+    return true;
+}
+
+bool
+Interface_EndMeterFrame(
+    struct Interface const* ui,
+    struct UITreeScanMeterReport* report)
+{
+    assert(ui);
+    return UITree_ScanMeterEndFrame(ui->tree, report) != 0;
 }
 
 void

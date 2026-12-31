@@ -17,7 +17,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_game_events.h"
 #include "game/sound_part.h"
-#include "interface/interface.h"
+#include "interface/names.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
@@ -171,8 +171,7 @@ capability(
         return named(core, "iface", "toplevel_fixed") >= 0 &&
                named(core, "iface", "settings_side") >= 0;
     if( strcmp(name, "native_orbs") == 0 )
-        return UITree_RoleNodeByName(
-                   Interface_Tree(core->interface), &core->revision->roles, "orb_run") >= 0;
+        return Interface_FindPart(core->interface, "orb_run") >= 0;
     if( strcmp(name, "tab_select") == 0 )
         return named(core, "script", "sidebar_switch") > 0;
     if( strcmp(name, "server_tick.fenced") == 0 )

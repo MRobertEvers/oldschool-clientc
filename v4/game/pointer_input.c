@@ -10,6 +10,7 @@
 #include "game/interface_changes.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
 #include "revision/revision.h"
 #include "ui/uitree.h"
 #include "ui/uitree_obj_cell.h"
@@ -137,7 +138,7 @@ GameCore_PickUpItem(
     press = (struct UIInvDragPress){
         .component_id = cell.component_id,
         .node_index = cell.node_index,
-        .node_incarnation = UITree_CompIncarnation(tree, cell.node_index),
+        .node_incarnation = Interface_NodeRef(core->interface, cell.node_index).incarnation,
         .can_drag = cell.can_drag != 0,
         .slot = cell.slot,
         .inv_source_id = -1,
@@ -160,8 +161,8 @@ GameCore_StillHoldsItem(struct GameCore* core)
     return UITree_ObjCellDynamicAtSlot(
                tree, held->component_id, held->from_slot, &node, &obj, NULL) &&
            node == held->node_index &&
-           UITree_CompIncarnation(tree, node) == held->node_incarnation && obj == held->obj_id &&
-           !UITree_NodeOrAncestorDisplayHidden(tree, node);
+           Interface_IsSameNode(core->interface, node, held->node_incarnation) &&
+           obj == held->obj_id && Interface_IsNodeShown(core->interface, node);
 }
 
 void

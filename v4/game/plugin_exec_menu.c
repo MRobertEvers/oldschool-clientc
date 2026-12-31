@@ -3,7 +3,7 @@
 #include "game/input_part.h"
 #include "game/plugin_part.h"
 #include "game/rs_minimenu_build.h"
-#include "interface/interface.h"
+#include "interface/nodes.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
 #include "revconfig/revconfig.h"
@@ -102,18 +102,13 @@ fill_component_row(
     struct UIMinimenuOption const* option,
     struct ToriRS_MenuRow* row)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
     struct UIMinimenuPick const* const pick = &option->pick;
     bool const cell = pick->kind == UI_MINIMENU_PICK_INV_SLOT;
-    int32_t const node = pick->has_node_identity
-                             ? UITree_ResolveRef(
-                                   tree,
-                                   (struct UITreeNodeRef){ .tree_instance = tree->instance_id,
-                                                           .index = pick->node_index,
-                                                           .incarnation = pick->node_incarnation })
-                             : -1;
-    bool const made =
-        node >= 0 && UITree_CompDynamic(tree, node) && UITree_CompParent(tree, node) >= 0;
+    struct InterfaceNode const on =
+        pick->has_node_identity &&
+                Interface_IsSameNode(core->interface, pick->node_index, pick->node_incarnation)
+            ? Interface_DescribeNode(core->interface, pick->node_index)
+            : (struct InterfaceNode){ .child = -1, .is_if3 = true };
 
     row->component_id = pick->id;
     if( cell )
@@ -121,14 +116,13 @@ fill_component_row(
         row->slot = pick->secondary_id;
         row->target_id = pick->tertiary_id;
     }
-    row->type = runelite_type(core, row->action, node < 0 || UITree_CompIf3(tree, node));
+    row->type = runelite_type(core, row->action, on.is_if3);
     if( row->type == 57 || row->type == 24 )
         row->identifier = option->action_index >= 0 ? option->action_index + 1 : 0;
     else if( cell )
         row->identifier = row->target_id;
-    row->param0 = cell ? row->slot : made ? UITree_CompDynamicChildIndex(tree, node) : -1;
-    row->param1 =
-        made ? UITree_CompComponentId(tree, UITree_CompParent(tree, node)) : row->component_id;
+    row->param0 = cell ? row->slot : on.child;
+    row->param1 = on.child >= 0 ? on.parent : row->component_id;
 }
 
 static void
@@ -326,8 +320,9 @@ GameCore_GivePluginsMenuRow(
     int x,
     int y)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UIMinimenuPick const* const pick = &option->pick;
     struct ToriRS_MenuRow row;
+    struct InterfaceNode on;
 
     if( !core->plugins )
         return false;
@@ -338,18 +333,16 @@ GameCore_GivePluginsMenuRow(
     if( option->action != RS_MINIMENU_ACTION_PLUGIN_WIDGET )
         return false;
     /* A control that a plugin made, if it is still that one. */
-    if( option->pick.has_node_identity &&
-        UITree_ResolveRef(
-            tree,
-            (struct UITreeNodeRef){ .tree_instance = tree->instance_id,
-                                    .index = option->pick.node_index,
-                                    .incarnation = option->pick.node_incarnation }) >= 0 )
-        (void)PluginHost_WidgetOperation(
-            core->plugins->host,
-            UITree_CompPluginOwner(tree, option->pick.node_index),
-            GameCore_PluginWidget(core, option->pick.node_index),
-            UITree_CompPluginOpSerial(tree, option->pick.node_index),
-            option->action_index + 1);
+    if( !pick->has_node_identity ||
+        !Interface_IsSameNode(core->interface, pick->node_index, pick->node_incarnation) )
+        return true;
+    on = Interface_DescribeNode(core->interface, pick->node_index);
+    (void)PluginHost_WidgetOperation(
+        core->plugins->host,
+        on.owner,
+        GameCore_PluginWidget(core, pick->node_index),
+        on.operation,
+        option->action_index + 1);
     return true;
 }
 

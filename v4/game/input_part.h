@@ -112,6 +112,12 @@ GameCore_RunMenuRow(
     struct UIMinimenuOption const* row,
     int x,
     int y);
+/* The rows of one component, as the menu would have them. */
+void
+GameCore_BuildComponentMenu(
+    struct GameCore* core,
+    int32_t node,
+    struct UIMinimenu* menu);
 /* What a left click does. False: there is nothing to do there. */
 bool
 GameCore_RunDefaultRow(

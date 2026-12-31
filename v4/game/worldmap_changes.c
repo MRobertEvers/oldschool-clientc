@@ -6,7 +6,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_hint_arrow.h"
 #include "game/rs_worldmap.h"
-#include "interface/interface.h"
+#include "interface/nodes.h"
 #include "net/net_out.h"
 #include "session/session.h"
 
@@ -91,7 +91,7 @@ GameCore_BindWorldMapEntry(
         if( list->cmds[i].kind != UITREE_EMIT_WORLDMAP )
             continue;
         else if(
-            UITree_CompType(Interface_Tree(core->interface), list->cmds[i].node_index) ==
+            Interface_DescribeNode(core->interface, list->cmds[i].node_index).type ==
             UIELEM_BUILTIN_WORLDMAP_OVERVIEW )
             overview = &list->cmds[i];
         else

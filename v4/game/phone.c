@@ -7,6 +7,7 @@
 #include "game/game_host.h"
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
+#include "interface/hooks.h"
 #include "interface/interface.h"
 #include "platform/device_caps.h"
 #include "revision/revision.h"
@@ -15,7 +16,6 @@
 #include "toridraw_font.h"
 #include "ui/torirs_chrome_inkwell.h"
 #include "ui/uitree_layout.h"
-#include "ui/uitree_scroll.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -224,7 +224,7 @@ lay_out_anew(struct GameCore* core)
 {
     if( !core->interface )
         return;
-    UITree_LayoutInvalidate(Interface_Tree(core->interface));
+    Interface_LayOutAnew(core->interface);
     if( Title_IsOpen(&core->title) )
         Title_LayOutAnew(&core->title);
     core->seen_changed = true;
@@ -233,17 +233,14 @@ lay_out_anew(struct GameCore* core)
 void
 GameCore_UpdateSafeArea(struct GameCore* core)
 {
-    struct UITreeResizeHookSnapshot listeners[INTERFACE_LISTEN_MOST];
-    int count;
+    struct InterfaceResized listeners;
 
     if( !core->cs2 )
         return; /* they read it when they come */
     tell_scripts(core);
     /* No size changes; but whoever listens for one had asked where it ends. */
-    count = UITree_SnapshotResizeHooks(
-        Interface_Tree(core->interface), listeners, INTERFACE_LISTEN_MOST);
-    for( int i = 0; i < count; i++ )
-        GameCore_RunComponentsResized(core, &listeners[i].component_id, 1);
+    Interface_ListResizeListeners(core->interface, &listeners);
+    GameCore_RunComponentsResized(core, listeners.components, listeners.count);
     lay_out_anew(core);
 }
 
@@ -324,21 +321,9 @@ field_rows(
     int* top,
     int* bottom)
 {
-    struct UITree const* const tree = core->interface ? Interface_Tree(core->interface) : NULL;
-    int32_t field;
-    int x;
-    int width;
-    int height;
-
     if( Title_IsOpen(&core->title) )
         return Title_FindFocusedRows(&core->title, top, bottom);
-    field = tree ? UITree_ResolveRef(tree, tree->caret_text) : -1;
-    if( field < 0 || UITree_NodeOrAncestorDisplayHidden(tree, field) ||
-        !UITree_NodeDrawnBounds(tree, field, &x, top, &width, &height) )
-        return false;
-    *top -= tree->layout_resolved_root_y;
-    *bottom = *top + height;
-    return true;
+    return core->interface && Interface_FindCaretRows(core->interface, top, bottom);
 }
 
 void

@@ -20,7 +20,8 @@
 #include "game/scripts_part.h"
 #include "game/sound_part.h"
 #include "interface/interface.h"
-#include "ui/uitree.h"
+#include "interface/nodes.h"
+#include "interface/values.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -90,7 +91,7 @@ set_model(
     enum CS2VM_ModelKind kind,
     int id)
 {
-    int32_t const node = UITree_FindByComponentId(Interface_Tree(core->interface), component);
+    int32_t const node = Interface_FindNode(core->interface, component);
 
     if( node < 0 )
         return;
@@ -124,7 +125,7 @@ set_object(
     int count,
     int number)
 {
-    int32_t const node = UITree_FindByComponentId(Interface_Tree(core->interface), component);
+    int32_t const node = Interface_FindNode(core->interface, component);
 
     if( node >= 0 )
         GameCore_SetComponentObj(core, node, obj, count, number);
@@ -136,10 +137,36 @@ set_anim(
     int component,
     int sequence)
 {
-    int32_t const node = UITree_FindByComponentId(Interface_Tree(core->interface), component);
+    int32_t const node = Interface_FindNode(core->interface, component);
 
     if( node >= 0 )
         GameCore_SetComponentAnim(core, node, sequence);
+}
+
+static void
+set_sprite(
+    struct GameCore* core,
+    int component,
+    int graphic)
+{
+    int32_t const node = Interface_FindNode(core->interface, component);
+    int const sprite = GameCore_SpriteForComponent(core, graphic);
+
+    if( node >= 0 )
+        Interface_SetSprite(core->interface, node, sprite);
+}
+
+static void
+set_font(
+    struct GameCore* core,
+    int component,
+    int font)
+{
+    int32_t const node = Interface_FindNode(core->interface, component);
+    int const name = GameCore_FontForComponent(core, font);
+
+    if( node >= 0 )
+        Interface_SetFont(core->interface, node, name);
 }
 
 /* ---- an operation that a script picks ---- */
@@ -154,21 +181,6 @@ pick(
         return CS2VM_EXECNO_ERROR; /* as the reference: the script ends there */
     GameCore_QueueOperation(core, node, op);
     return CS2VM_EXECNO_OK;
-}
-
-static int
-pick_child(
-    struct GameCore* core,
-    int component,
-    int child,
-    int op)
-{
-    struct UITree const* const tree = Interface_Tree(core->interface);
-    int32_t node = UITree_FindByComponentId(tree, component);
-
-    if( node >= 0 && child != -1 )
-        node = UITree_FindDynamicChildBySubid(tree, node, child);
-    return pick(core, node, op);
 }
 
 /* ---- HostExec ---- */
@@ -203,7 +215,6 @@ GameCore_HostExec(
 {
     struct RS_CS2Host* const host = CS2VM_USER(thread);
     struct GameCore* const core = host->world_user;
-    struct UITree* const tree = host->tree;
     int answer;
 
     if( names_component(request->kind) )
@@ -230,18 +241,13 @@ GameCore_HostExec(
     {
     case CS2VM_HOST_REQUEST_CC_SETGRAPHIC:
     case CS2VM_HOST_REQUEST_IF_SETGRAPHIC:
-        (void)UITree_ApplyGraphic(
-            tree,
-            request->u.CC_SETGRAPHIC.component_id,
-            GameCore_SpriteForComponent(core, request->u.CC_SETGRAPHIC.graphic_id),
-            0); /* the IF_ form has the same fields */
+        /* The IF_ form has the same fields. */
+        set_sprite(
+            core, request->u.CC_SETGRAPHIC.component_id, request->u.CC_SETGRAPHIC.graphic_id);
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_CC_SETTEXTFONT:
     case CS2VM_HOST_REQUEST_IF_SETTEXTFONT:
-        (void)UITree_ApplyTextFont(
-            tree,
-            request->u.CC_SETTEXTFONT.component_id,
-            GameCore_FontForComponent(core, request->u.CC_SETTEXTFONT.font_id));
+        set_font(core, request->u.CC_SETTEXTFONT.component_id, request->u.CC_SETTEXTFONT.font_id);
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_CC_SETMODEL:
         set_model(
@@ -287,13 +293,15 @@ GameCore_HostExec(
     case CS2VM_HOST_REQUEST_CC_TRIGGEROP:
         return pick(
             core,
-            UITree_FindByComponentId(tree, request->u.CC_TRIGGEROP.component_id),
+            Interface_FindNode(core->interface, request->u.CC_TRIGGEROP.component_id),
             request->u.CC_TRIGGEROP.op_index);
     case CS2VM_HOST_REQUEST_IF_TRIGGEROP:
-        return pick_child(
+        return pick(
             core,
-            request->u.IF_TRIGGEROP.component_id,
-            request->u.IF_TRIGGEROP.sub_id,
+            Interface_FindChild(
+                core->interface,
+                request->u.IF_TRIGGEROP.component_id,
+                request->u.IF_TRIGGEROP.sub_id),
             request->u.IF_TRIGGEROP.op_index);
 
     case CS2VM_HOST_REQUEST_IF_GETTOP:

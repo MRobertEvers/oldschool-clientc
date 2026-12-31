@@ -13,7 +13,7 @@
  *   plugin_exec_objects.c   ... what a plugin puts into the world
  *   plugin_exec_widgets.c   ... of the interface
  *   plugin_exec_menu.c      ... of the menu
- *   plugin_roles.c              the parts of the interface by name
+ *   plugin_roles.c              where the cache says which component a part of the interface is
  *   plugin_exec_settings.c  ... the client's own settings, and what is measured of it
  *   plugin_exec_files.c     ... files, each by a Task
  *
@@ -261,19 +261,10 @@ int
 GameCore_PluginThingHeight(
     struct GameCore* core,
     int entity);
-/* The parts of the interface by name (plugin_roles.c). -1: there is none now. */
+/* The interface knows its parts by the revision's names from now on (plugin_roles.c). Before
+ * anybody asks by one: only plugins do. */
 void
 GameCore_NameInterfaceParts(struct GameCore* core);
-int32_t
-GameCore_InterfacePart(
-    struct GameCore* core,
-    char const* name);
-/* One of a part's members: tab 3 of the sidebar. `slot`: enum UITREE_FRAME_SLOT_... */
-int32_t
-GameCore_InterfacePartMember(
-    struct GameCore* core,
-    int slot,
-    int member);
 /* A node, as plugins name it. Less than 0: none. */
 struct ToriRS_WidgetRef
 GameCore_PluginWidget(

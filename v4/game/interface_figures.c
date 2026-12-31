@@ -10,6 +10,7 @@
 #include "game/interface_changes.h"
 #include "game/recipes.h"
 #include "interface/interface.h"
+#include "interface/values.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "net/rev/revpacket.h"
@@ -100,18 +101,6 @@ somebody(struct GameCore* core)
     return dressed(core, UITREE_SCENE_PLAYER_MODEL_ID, slots, look.colors, look.gender);
 }
 
-static bool
-is_own_figure(
-    struct UITree const* tree,
-    int32_t node)
-{
-    int const code = UITree_CompClientCode(tree, node);
-
-    return UITree_CompType(tree, node) == UIELEM_RS_MODEL &&
-           (code == UITREE_CLIENT_CODE_DESIGN_PREVIEW ||
-            code == UITREE_CLIENT_CODE_LOCAL_PLAYER_MODEL);
-}
-
 static void
 stand(
     struct GameCore* core,
@@ -119,7 +108,7 @@ stand(
     int sequence)
 {
     GameCore_LockComponentAnimation(core, sequence);
-    (void)UITree_SetModelAnimationAt(Interface_Tree(core->interface), node, sequence, 0, 0, 1);
+    Interface_HoldAnimation(core->interface, node, sequence, 0);
 }
 
 static int
@@ -133,38 +122,25 @@ GameCore_InitPlayerFigures(
     struct GameCore* core,
     int group)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
-    struct UITreeNodeSet const* const nodes = UITree_GroupNodes(tree, group);
+    struct InterfaceFigure figure;
 
-    for( int i = 0; nodes && i < nodes->count; i++ )
+    for( int at = 0; Interface_NextFigure(core->interface, &at, &figure); )
     {
-        int32_t const node = nodes->slots[i];
-
-        if( !is_own_figure(tree, node) || UITree_CompRsModel(tree, node)->gamecache_model_id >= 0 )
+        if( figure.group != group || figure.model >= 0 )
             continue;
-        (void)UITree_SetModelAt(tree, node, somebody(core));
-        stand(
-            core,
-            node,
-            UITree_CompRsModel(tree, node)->anim_seq_id < 0
-                ? standing(core)
-                : UITree_CompRsModel(tree, node)->anim_seq_id);
+        Interface_SetModel(core->interface, figure.node, somebody(core));
+        stand(core, figure.node, figure.animation < 0 ? standing(core) : figure.animation);
     }
 }
 
 void
 GameCore_ResetFigureAnimations(struct GameCore* core)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
+    struct InterfaceFigure figure;
 
-    for( int i = 0; i < tree->models.count; i++ )
-    {
-        int32_t const node = tree->models.slots[i];
-
-        if( is_own_figure(tree, node) &&
-            UITree_CompRsModel(tree, node)->gamecache_model_id == UITREE_SCENE_PLAYER_MODEL_ID )
-            stand(core, node, standing(core));
-    }
+    for( int at = 0; Interface_NextFigure(core->interface, &at, &figure); )
+        if( figure.model == UITREE_SCENE_PLAYER_MODEL_ID )
+            stand(core, figure.node, standing(core));
 }
 
 /* It wears what he wears, and moves as he does. Seen from a little above, and it swings to and
@@ -175,8 +151,6 @@ show_player(
     int32_t node,
     struct WorldEntity_Player const* player)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
-    struct UITreeArmRsModel const* const shown = UITree_CompRsModel(tree, node);
     struct WorldEntityFacet_AnimationStep const* const moves = &player->animation.secondary;
     bool const plays = moves->anim_id > 0;
     int const sequence = plays ? moves->anim_id : player->idle_animations.readyanim;
@@ -184,8 +158,8 @@ show_player(
         (int)(sin((double)(core->steps + 1) / 40.0) * 256.0) & 0x7ff; /* v3's clock is one ahead */
 
     GameCore_LockComponentAnimation(core, sequence);
-    (void)UITree_SetModelAt(
-        tree,
+    Interface_SetModel(
+        core->interface,
         node,
         dressed(
             core,
@@ -193,29 +167,24 @@ show_player(
             player->appearance.slots,
             player->appearance.colors,
             player->gender));
-    (void)UITree_SetModelPoseAt(tree, node, shown->x_offset, shown->y_offset, 150, yaw, 0, 0);
-    (void)UITree_SetModelAnimationAt(tree, node, sequence, plays ? moves->frame : 0, 0, 1);
+    Interface_FaceModel(core->interface, node, 150, yaw);
+    Interface_HoldAnimation(core->interface, node, sequence, plays ? moves->frame : 0);
 }
 
 void
 GameCore_StepInterface(struct GameCore* core)
 {
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(core->world);
-    struct UITree* tree;
+    struct InterfaceFigure figure;
 
     assert(core);
     if( !core->interface )
         return;
-    tree = Interface_Tree(core->interface);
-    for( int i = 0; player && i < tree->client_code.count; i++ )
-    {
-        int32_t const node = tree->client_code.slots[i];
-
-        if( UITree_CompType(tree, node) == UIELEM_RS_MODEL &&
-            UITree_CompClientCode(tree, node) == UITREE_CLIENT_CODE_LOCAL_PLAYER_MODEL )
-            show_player(core, node, player);
-    }
-    (void)UITreeAnim_Advance(tree, Scene_ToriDraw(core->scene), 1);
+    for( int at = 0; player && Interface_NextFigure(core->interface, &at, &figure); )
+        if( figure.is_dressed_anew )
+            show_player(core, figure.node, player);
+    /* v3's animation takes the tree and Scene's models together. */
+    (void)UITreeAnim_Advance(Interface_Tree(core->interface), Scene_ToriDraw(core->scene), 1);
 }
 
 /* ---- figures that the server dresses ---- */
@@ -357,8 +326,8 @@ GameCore_HandlePlayerModelPacket(
         set_body_type(core, figure, player, p->value);
     else if( name == PKT_NAME_IF_SETPLAYERMODEL_OBJ )
         wear(core, figure, p->value);
-    (void)UITree_SetModelAt(
-        Interface_Tree(core->interface),
+    Interface_SetModel(
+        core->interface,
         node,
         dressed(
             core,

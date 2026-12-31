@@ -4,6 +4,7 @@
 #include "interface/interface_own.h"
 #include "ui/uitree_input.h"
 #include "ui/uitree_obj_cell.h"
+#include "ui/uitree_scroll.h"
 
 #include <assert.h>
 
@@ -38,6 +39,51 @@ Interface_FindShownNode(
     int32_t const node = component < 0 ? -1 : UITree_FindByComponentId(ui->tree, component);
 
     return node < 0 || UITree_NodeOrAncestorDisplayHidden(ui->tree, node) ? -1 : node;
+}
+
+void
+Interface_FindPlaceIn(
+    struct Interface const* ui,
+    int32_t node,
+    int* x,
+    int* y)
+{
+    int box_x = 0;
+    int box_y = 0;
+    int scroll_x = 0;
+    int scroll_y = 0;
+
+    assert(ui);
+    assert(x);
+    assert(y);
+    UITree_LayoutGetBounds(ui->tree, node, &box_x, &box_y, NULL, NULL);
+    UITree_AccumScrollOffset(ui->tree, node, &scroll_x, &scroll_y);
+    *x -= box_x - scroll_x;
+    *y -= box_y - scroll_y;
+}
+
+bool
+Interface_FindTarget(
+    struct Interface const* ui,
+    int component,
+    struct InterfaceTarget* target)
+{
+    struct UITree const* const tree = ui->tree;
+    int32_t const node = UITree_FindByComponentId(tree, component);
+
+    assert(target);
+    if( node < 0 )
+        return false;
+    *target = (struct InterfaceTarget){
+        .kinds = (int)UITree_CompTargetMask(tree, node),
+        .verb = UITree_MenuTargetVerb(tree, node).text,
+        .name = UITree_MenuOption(tree, node).text,
+    };
+    /* One that a script made has its kinds of target from the server alone. */
+    if( UITree_CompIf3(tree, node) )
+        target->kinds |= (int)((Interface_Events(ui, component) >> TORIRS_TARGET_MASK_IF3_SHIFT) &
+                               TORIRS_TARGET_MASK_IF3_BITS);
+    return true;
 }
 
 static bool

@@ -8,10 +8,12 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/interface_changes.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_part.h"
 #include "interface/interface.h"
+#include "interface/interface_own.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "platform/plugin_window.h"
@@ -770,6 +772,141 @@ test_does(void)
     CHECK(g_api);
 }
 
+/* ---- an item that a plugin puts over the game's ---- */
+
+static struct ToriRS_WidgetRef g_cell;
+static int g_cover; /* -1: it takes its own away again */
+
+static void
+cover_cell(void)
+{
+    struct ToriRS_WidgetApi const* const w = &g_api->widgets;
+
+    CHECK(
+        (g_cover < 0 ? w->reset(w->context, g_cell)
+                     : w->set_item(w->context, g_cell, g_cover, 1, -1)) == TORIRS_CONTRACT_OK);
+}
+
+static void
+cover_with(int obj)
+{
+    g_cover = obj;
+    g_wish = cover_cell;
+    frames(1);
+}
+
+/* The picture has what is on this node. */
+static bool
+is_listed(int32_t node)
+{
+    struct UITreeEmitBuffer const* const list = g_core->picture.interface;
+
+    for( int i = 0; i < list->count; i++ )
+        if( list->cmds[i].kind == UITREE_EMIT_SPRITE && list->cmds[i].node_index == node &&
+            list->cmds[i].scene_id ==
+                UITree_CompItemSceneId(Interface_Tree(g_core->interface), node) )
+            return true;
+    return false;
+}
+
+/* A picture of the game's own becomes a cell with an item in it: one of a file, for scripts make
+ * theirs anew. */
+static int32_t
+make_cell(int obj)
+{
+    struct UITreeEmitBuffer const* const list = g_core->picture.interface;
+    struct UITree const* const tree = Interface_Tree(g_core->interface);
+
+    CHECK(list);
+    for( int i = 0; i < list->count; i++ )
+    {
+        int32_t const node = list->cmds[i].node_index;
+
+        if( list->cmds[i].kind != UITREE_EMIT_SPRITE || node < 0 ||
+            UITree_CompType(tree, node) != UIELEM_RS_GRAPHIC || UITree_CompDynamic(tree, node) ||
+            UITree_CompPluginOwner(tree, node) )
+            continue;
+        GameCore_SetComponentObj(g_core, node, obj, 1, 0);
+        frames(20);
+        CHECK(is_listed(node));
+        return node;
+    }
+    CHECK(!"no such component");
+    return -1;
+}
+
+static bool
+is_held(int icon)
+{
+    for( int asset = 0; (asset = Interface_NextAsset(g_core->interface, asset)); )
+        if( asset == icon )
+            return true;
+    return false;
+}
+
+/* As if something had been closed: what no node shows is let go. */
+static void
+look(void)
+{
+    g_core->interface->assets.closed = true;
+    frames(2);
+}
+
+static void
+test_items(void)
+{
+    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    int const own_obj = 1205;
+    int32_t const node = make_cell(own_obj);
+    int const own = UITree_CompItemSceneId(tree, node);
+    int held;
+    int last;
+
+    g_cell = GameCore_PluginWidget(g_core, node);
+    look();
+    held = g_core->interface->assets.held_count;
+    for( int i = 0; i < 100; i++ )
+        cover_with(1100 + i);
+    CHECK(UITree_CompItemId(tree, node) == 1199);
+    last = UITree_CompItemSceneId(tree, node);
+    CHECK(last > 0 && last != own);
+    look();
+    CHECK(is_held(own));
+    CHECK(is_held(last));
+    CHECK(g_core->interface->assets.held_count <= held + 1);
+    OK("a hundred items over the game's own: the last one is locked, and the game's");
+
+    cover_with(-1);
+    frames(2);
+    CHECK(UITree_CompItemId(tree, node) == own_obj);
+    CHECK(UITree_CompItemSceneId(tree, node) == own);
+    look();
+    CHECK(is_held(own));
+    CHECK(!is_held(last));
+    /* A script may have hidden it since. */
+    CHECK(is_listed(node) || UITree_NodeOrAncestorDisplayHidden(tree, node));
+    OK("it takes its own away: the game's is there again, and nothing else is locked");
+
+    /* The game puts another one there: the plugin's goes for good. */
+    cover_with(1100);
+    GameCore_SetComponentObj(g_core, node, own_obj, 1, 0);
+    look();
+    CHECK(UITree_CompItemId(tree, node) == own_obj);
+    cover_with(1101);
+    look();
+    CHECK(is_held(UITree_CompItemSceneId(tree, node)));
+    PluginHost_SetEnabled(
+        g_core->plugins->host, PluginHost_IndexOf(g_core->plugins->host, "book"), false);
+    look();
+    CHECK(UITree_CompItemId(tree, node) == own_obj);
+    CHECK(is_held(UITree_CompItemSceneId(tree, node)));
+    CHECK(g_core->interface->assets.held_count <= held + 1);
+    PluginHost_SetEnabled(
+        g_core->plugins->host, PluginHost_IndexOf(g_core->plugins->host, "book"), true);
+    frames(2);
+    OK("nor is anything of it left when the game writes there, or when the plugin ends");
+}
+
 static void
 test_kept(char const* settings)
 {
@@ -1249,6 +1386,7 @@ main(void)
         npcs_gone += g_book.npcs_went;
         items_gone += g_book.items_went;
         test_menu();
+        test_items();
         test_does();
         end();
         RsproxRecording_Free(&g_rec);

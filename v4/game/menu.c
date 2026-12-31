@@ -11,6 +11,8 @@
 #include "game/rs_minimenu_build.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
+#include "interface/values.h"
 #include "net/net_out.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -39,8 +41,7 @@ run_target_hook(
     struct GameCore* core,
     enum UITreeHookKind kind)
 {
-    int32_t const node =
-        UITree_FindByComponentId(Interface_Tree(core->interface), core->armed.target.component_id);
+    int32_t const node = Interface_FindNode(core->interface, core->armed.target.component_id);
     struct RS_CS2Call call;
 
     if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
@@ -80,24 +81,15 @@ arm_spell(
     struct GameCore* core,
     int component)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
     struct UITargetSelect* const armed = &core->armed;
-    int32_t const node = UITree_FindByComponentId(tree, component);
-    int mask;
+    struct InterfaceTarget spell;
 
     GameCore_ClearTarget(core);
-    if( node < 0 )
+    if( !Interface_FindTarget(core->interface, component, &spell) )
         return;
-    /* One that a script made has its kinds of target from the server alone. */
-    mask = (int)UITree_CompTargetMask(tree, node);
-    if( UITree_CompIf3(tree, node) )
-        mask |=
-            (int)((Interface_Events(core->interface, component) >> TORIRS_TARGET_MASK_IF3_SHIFT) &
-                  TORIRS_TARGET_MASK_IF3_BITS);
     UITargetSelect_ArmTarget(armed, component);
-    UITargetSelect_SetTargetMask(armed, mask);
-    UITargetSelect_SetTargetOpIf3(
-        armed, UITree_MenuTargetVerb(tree, node).text, UITree_MenuOption(tree, node).text);
+    UITargetSelect_SetTargetMask(armed, spell.kinds);
+    UITargetSelect_SetTargetOpIf3(armed, spell.verb, spell.name);
     menu_changed(core);
     run_target_hook(core, UITREE_HOOK_ON_TARGET_ENTER);
 }
@@ -225,6 +217,27 @@ build(
     Interface_StampMenuRows(core->interface, out);
 }
 
+void
+GameCore_BuildComponentMenu(
+    struct GameCore* core,
+    int32_t node,
+    struct UIMinimenu* menu)
+{
+    struct RS_MinimenuBuildCtx const ctx = {
+        .tree = Interface_Tree(core->interface),
+        .ui_host = &core->tree_asks,
+        .provider = Configs_Provider(core->configs),
+        .invs = &core->invs,
+        .events_for_component = events_for,
+        .events_user = core,
+    };
+
+    UIMinimenu_Reset(menu);
+    RS_Minimenu_AddWidgetRows(&ctx, node, menu);
+    UIMinimenu_SortPriorityActions(menu);
+    Interface_StampMenuRows(core->interface, menu);
+}
+
 bool
 GameCore_IsPointerOverWorld(
     struct GameCore* core,
@@ -299,8 +312,7 @@ run_click_hook(
     int component = -1;
     struct UITreeRuntimeScriptHook const hook =
         UITree_ResolveClickHook(Interface_Tree(core->interface), leaf, &component);
-    struct UITree const* const tree = Interface_Tree(core->interface);
-    int32_t const node = component < 0 ? -1 : UITree_FindByComponentId(tree, component);
+    int32_t const node = Interface_FindNode(core->interface, component);
     struct RS_CS2Call call;
 
     if( hook.script_id <= 0 || node < 0 )
@@ -395,9 +407,8 @@ run_component_row(
     int x,
     int y)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
     int const component = row->pick.id;
-    int32_t const node = UITree_FindByComponentId(tree, component);
+    int32_t const node = Interface_FindNode(core->interface, component);
     int const op = row->action_index + 1;
     struct ScriptsEvent const event = {
         .op = op >= 1 ? op : 1, .mouse_x = x, .mouse_y = y, .key_code = -1
@@ -417,13 +428,14 @@ run_component_row(
     if( sent )
         send_operation(core, op, &cell);
     if( run_click_hook(core, node, &event) || sent ||
-        row->action != REVCONFIG_MINIMENU_RESUME_PAUSEBUTTON || UITree_PausePendingActive(tree) )
+        row->action != REVCONFIG_MINIMENU_RESUME_PAUSEBUTTON ||
+        Interface_IsWaiting(core->interface) )
         return;
     SESSION_SEND(
         core->session,
         net_out_resume_pausebutton(
             net->rev, net->random_out, buf, sizeof(buf), cell.component, cell.sub));
-    UITree_SetPausePending(tree, component); /* "Please wait..." */
+    Interface_SetWaiting(core->interface, component);
 }
 
 /* An item says it itself; of a loc and an npc the server does. */

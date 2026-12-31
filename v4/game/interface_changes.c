@@ -9,10 +9,11 @@
 #include "game/recipes.h"
 #include "game/scripts_part.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
+#include "interface/values.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene.h"
-#include "ui/uitree_layout.h"
 
 #include <assert.h>
 
@@ -44,16 +45,15 @@ GameCore_FindComponent(
     struct GameCore* core,
     int component)
 {
-    struct UITree* tree;
     int32_t node;
 
     assert(core);
-    tree = Interface_Tree(core->interface);
     if( component < 0 )
         return -1;
-    node = UITree_FindByComponentId(tree, component);
-    return node < 0 && unpack(core, component >> 16) ? UITree_FindByComponentId(tree, component)
-                                                     : node;
+    node = Interface_FindNode(core->interface, component);
+    return node < 0 && unpack(core, component >> 16)
+               ? Interface_FindNode(core->interface, component)
+               : node;
 }
 
 /* ---- open and close ---- */
@@ -154,7 +154,7 @@ GameCore_SetComponentText(
 
     assert(text);
     if( node >= 0 )
-        (void)UITree_SetTextAt(Interface_Tree(core->interface), node, text);
+        Interface_SetText(core->interface, node, text);
 }
 
 void
@@ -164,14 +164,8 @@ GameCore_SetComponentHide(
     bool hide)
 {
     int32_t const node = GameCore_FindComponent(core, component);
-    struct UITree* const tree = Interface_Tree(core->interface);
-    bool shown;
 
-    if( node < 0 )
-        return;
-    shown = UITree_CompHide(tree, node) && !hide;
-    (void)UITree_SetHideAt(tree, node, hide);
-    if( shown )
+    if( node >= 0 && Interface_SetHidden(core->interface, node, hide) )
         GameCore_RunComponentShown(core);
 }
 
@@ -184,7 +178,7 @@ GameCore_SetComponentColour(
     int32_t const node = GameCore_FindComponent(core, component);
 
     if( node >= 0 )
-        (void)UITree_SetColourAt(Interface_Tree(core->interface), node, rgb);
+        Interface_SetColour(core->interface, node, rgb);
 }
 
 void
@@ -206,8 +200,10 @@ GameCore_SetComponentPosition(
     int x,
     int y)
 {
-    if( GameCore_FindComponent(core, component) >= 0 )
-        (void)UITree_ApplyPosition(Interface_Tree(core->interface), component, x, y);
+    int32_t const node = GameCore_FindComponent(core, component);
+
+    if( node >= 0 )
+        Interface_SetPosition(core->interface, node, x, y);
 }
 
 void
@@ -216,8 +212,10 @@ GameCore_SetComponentScroll(
     int component,
     int y)
 {
-    if( GameCore_FindComponent(core, component) >= 0 )
-        (void)UITree_ApplyScrollPos(Interface_Tree(core->interface), component, 0, y);
+    int32_t const node = GameCore_FindComponent(core, component);
+
+    if( node >= 0 )
+        Interface_SetScroll(core->interface, node, 0, y);
 }
 
 void
@@ -228,8 +226,10 @@ GameCore_SetComponentAngle(
     int yaw,
     int zoom)
 {
-    if( GameCore_FindComponent(core, component) >= 0 )
-        (void)UITree_ApplyModelAngle(Interface_Tree(core->interface), component, pitch, yaw, zoom);
+    int32_t const node = GameCore_FindComponent(core, component);
+
+    if( node >= 0 )
+        Interface_TurnModel(core->interface, node, pitch, yaw, zoom);
 }
 
 /* ---- an obj ---- */
@@ -285,32 +285,30 @@ GameCore_SetComponentObj(
     int count,
     int num_mode)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
     int shown;
     int name;
 
     assert(node >= 0);
     if( obj < 0 )
     {
-        (void)UITree_SetObjectAt(tree, node, UITREE_NO_OBJ, 0, -1, 0, 0);
+        Interface_SetItem(core->interface, node, UITREE_NO_OBJ, 0, -1, 0);
         return;
     }
-    if( UITree_CompType(tree, node) != UIELEM_RS_MODEL )
+    if( Interface_DescribeNode(core->interface, node).type != UIELEM_RS_MODEL )
     {
-        (void)UITree_SetObjectAt(
-            tree,
+        Interface_SetItem(
+            core->interface,
             node,
             obj,
             count,
             GameCore_LockItemIcon(core, obj, count, SCENE_ICON_SHADOW),
-            0,
             num_mode);
         return;
     }
     shown = Recipe_CountedObj(Configs_Obj(core->configs, obj), count);
     name = obj_in_hand(core, Configs_Obj(core->configs, shown), shown);
-    (void)UITree_SetObjectAt(tree, node, obj, count, -1, 0, num_mode);
-    (void)UITree_SetModelAt(tree, node, name);
+    Interface_SetItem(core->interface, node, obj, count, -1, num_mode);
+    Interface_SetModel(core->interface, node, name);
     GameCore_PoseComponentAsItem(core, node, obj);
 }
 
@@ -322,15 +320,15 @@ GameCore_PoseComponentAsItem(
 {
     struct ToriRS_Objtype const* const type = Configs_Obj(core->configs, obj);
 
-    (void)UITree_SetModelPoseAt(
-        Interface_Tree(core->interface),
+    Interface_SetPose(
+        core->interface,
         node,
-        type->offset_x2d,
-        type->offset_y2d,
-        type->xan2d,
-        type->yan2d,
-        type->zan2d,
-        type->zoom2d > 0 ? type->zoom2d : 2000);
+        &(struct InterfacePose){ .x = type->offset_x2d,
+                                 .y = type->offset_y2d,
+                                 .pitch = type->xan2d,
+                                 .yaw = type->yan2d,
+                                 .roll = type->zan2d,
+                                 .zoom = type->zoom2d > 0 ? type->zoom2d : 2000 });
 }
 
 /* ---- on a component of the kind "model" ---- */
@@ -417,7 +415,7 @@ GameCore_ShowModelOnComponent(
         if( name < 0 )
             return;
     }
-    (void)UITree_SetModelAt(Interface_Tree(core->interface), node, name);
+    Interface_SetModel(core->interface, node, name);
 }
 
 void
@@ -426,11 +424,9 @@ GameCore_SetComponentAnim(
     int32_t node,
     int sequence)
 {
-    struct UITree* const tree = Interface_Tree(core->interface);
-
     assert(node >= 0);
     GameCore_LockComponentAnimation(core, sequence);
-    (void)UITree_ApplyModelAnim(tree, UITree_CompComponentId(tree, node), sequence);
+    Interface_SetAnimation(core->interface, node, sequence);
 }
 
 /* ---- */
