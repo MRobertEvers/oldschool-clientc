@@ -70,16 +70,14 @@ RendererGpu_DrawPicture(
     struct Picture const* picture,
     struct ToriRS_Frame* frame);
 
-/* v3's baked font for the words on the loading bar, for the cache's own are not there yet. From
- * `start` on, until there is a Scene. */
+/* v3's baked font for the words of a loading picture: at startup the cache's own are not there yet.
+ * Once, at the start. */
 enum
 {
     RENDERER_BAR_FONT = 0 /* no SceneId */
 };
 void
-RendererGpu_LoadBarFont(
-    struct RendererGpu* gpu,
-    bool load);
+RendererGpu_LoadBarFont(struct RendererGpu* gpu);
 
 /* struct SceneRenderer's. */
 void

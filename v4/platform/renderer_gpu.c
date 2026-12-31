@@ -322,12 +322,9 @@ asset_command(
 }
 
 void
-RendererGpu_LoadBarFont(
-    struct RendererGpu* gpu,
-    bool load)
+RendererGpu_LoadBarFont(struct RendererGpu* gpu)
 {
-    struct ToriRS_RenderCommand command = { .kind =
-                                                load ? TORIRSRC_FONT_LOAD : TORIRSRC_FONT_UNLOAD };
+    struct ToriRS_RenderCommand command = { .kind = TORIRSRC_FONT_LOAD };
 
     command.u.font_load.font_id = RENDERER_BAR_FONT;
     command.u.font_load.font = ToriRSChromeFont_Menu();

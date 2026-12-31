@@ -284,35 +284,14 @@ GameCore_RunEvent(
 
 /* ---- the due ones ---- */
 
-static void
-settle(struct GameCore* core)
-{
-    int rounds = 0;
-
-    while( GameCore_AddListener(core) )
-    {
-        struct RS_CS2Call call;
-
-        if( ++rounds > ROUNDS_MOST )
-            stop_client("those above make each other due");
-        while( GameCore_NextDueListener(core, &call) )
-        {
-            if( rounds == ROUNDS_MOST )
-                TORIRS_ERR(
-                    "round %d: script %d for component 0x%x\n",
-                    rounds,
-                    call.script_id,
-                    (unsigned)call.component_id);
-            run(core, &call, NULL);
-        }
-        Interface_Layout(core->interface);
-    }
-}
-
+/* The timers, and who listens. A step is one script. */
 struct Task_Scripts
 {
     struct ToriRS_Task task;
+    struct pt pt;
     struct GameCore* core;
+    struct RS_CS2Call call;
+    int rounds;
 };
 
 static enum ToriRS_TaskStep
@@ -320,12 +299,30 @@ scripts_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
-    struct GameCore* const core = ((struct Task_Scripts*)task)->core;
+    struct Task_Scripts* const self = (struct Task_Scripts*)task;
+    struct GameCore* const core = self->core;
 
     (void)pass;
+    PT_BEGIN(&self->pt);
     GameCore_BeginListenerCycle(core);
-    settle(core);
-    return TORIRS_STEP_DONE;
+    while( GameCore_AddListener(core) )
+    {
+        if( ++self->rounds > ROUNDS_MOST )
+            stop_client("those above make each other due");
+        while( GameCore_NextDueListener(core, &self->call) )
+        {
+            if( self->rounds == ROUNDS_MOST )
+                TORIRS_ERR(
+                    "round %d: script %d for component 0x%x\n",
+                    self->rounds,
+                    self->call.script_id,
+                    (unsigned)self->call.component_id);
+            run(core, &self->call, NULL);
+            PT_YIELD(&self->pt);
+        }
+        Interface_Layout(core->interface);
+    }
+    PT_END(&self->pt);
 }
 
 static void
@@ -351,6 +348,7 @@ GameCore_StepScripts(struct GameCore* core)
     self->task.vtable = &k_scripts;
     snprintf(self->task.name, sizeof(self->task.name), "Scripts");
     self->core = core;
+    PT_INIT(&self->pt);
     Strand_Post(core->main, &self->task);
 }
 
@@ -448,13 +446,51 @@ note_made(
         }
 }
 
+/* The components of files that are slots, that listen, or in which a script made one that
+ * listens. */
+static int
+list_components(
+    struct UITree const* tree,
+    int* components)
+{
+    int count = 0;
+
+    for( int i = 0; i < tree->interface_parent_count; i++ )
+        components[count++] = tree->interface_parents[i].container_uid;
+    for( int i = 0; i < tree->sub_change_hooks.count; i++ )
+    {
+        int32_t node = tree->sub_change_hooks.slots[i];
+
+        while( node >= 0 && UITree_CompDynamic(tree, node) )
+            node = UITree_CompParent(tree, node);
+        if( node >= 0 )
+            components[count++] = UITree_CompComponentId(tree, node);
+    }
+    return count;
+}
+
+static bool
+is_listed(
+    int const* components,
+    int count,
+    int component)
+{
+    for( int i = 0; i < count; i++ )
+        if( components[i] == component )
+            return true;
+    return false;
+}
+
 /* Who listens, in the reference's order (rev-239 class415.method9509): the components of an
  * interface as its file has them, and of each what scripts made in it, then what is open in it,
- * then itself. */
+ * then itself. Of `listed` (list_components) alone: a look at every node took a phone 2 ms, and a
+ * login changes thirty slots. */
 static void
 note_listeners(
     struct GameCore* core,
     int group,
+    int const* listed,
+    int listed_count,
     struct UITreeNodeRef* noted,
     int* count)
 {
@@ -465,14 +501,18 @@ note_listeners(
     for( int i = 0; i < file->component_count; i++ )
     {
         int const component = file->components[i].id;
-        int32_t const node = UITree_FindByComponentId(tree, component);
-        int const inside = Interface_GroupInSlot(core->interface, component);
+        int32_t node;
+        int inside;
 
+        if( !is_listed(listed, listed_count, component) )
+            continue;
+        node = UITree_FindByComponentId(tree, component);
+        inside = Interface_GroupInSlot(core->interface, component);
         if( node < 0 )
             continue;
         note_made(tree, node, noted, count);
         if( inside >= 0 )
-            note_listeners(core, inside, noted, count);
+            note_listeners(core, inside, listed, listed_count, noted, count);
         note(tree, node, noted, count);
     }
 }
@@ -483,15 +523,23 @@ note_listeners(
 void
 GameCore_RunSlotsChanged(struct GameCore* core)
 {
-    int const listening = Interface_Tree(core->interface)->sub_change_hooks.count;
+    struct UITree const* const tree = Interface_Tree(core->interface);
+    int const listening = tree->sub_change_hooks.count;
     struct UITreeNodeRef* noted;
+    int* listed;
+    int listed_count;
     int count = 0;
 
     if( Interface_TopGroup(core->interface) < 0 || listening == 0 )
         return;
     noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
     assert(noted);
-    note_listeners(core, Interface_TopGroup(core->interface), noted, &count);
+    listed = ToriMem_Alloc(
+        ToriMem_Script(), (size_t)(listening + tree->interface_parent_count) * sizeof(*listed));
+    assert(listed);
+    listed_count = list_components(tree, listed);
+    note_listeners(core, Interface_TopGroup(core->interface), listed, listed_count, noted, &count);
+    ToriMem_Free(ToriMem_Script(), listed);
     run_noted(core, noted, count, UITREE_HOOK_ON_SUB_CHANGE);
     ToriMem_Free(ToriMem_Script(), noted);
 }

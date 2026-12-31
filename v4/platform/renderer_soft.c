@@ -247,9 +247,12 @@ soft_draw(
     PlatformWindow_Resize(self->window, width, height);
     pixels = PlatformWindow_Pixels(self->window);
     assert(pixels);
-    if( picture->loading_percent >= 0 )
+    if( picture->loading_percent >= 0 || picture->loading_words )
     {
-        BootBar_Draw((uint32_t*)pixels, width, height, picture->loading_percent);
+        if( picture->loading_percent >= 0 )
+            BootBar_Draw((uint32_t*)pixels, width, height, picture->loading_percent);
+        else
+            memset(pixels, 0, (size_t)width * (size_t)height * sizeof(*pixels));
         if( picture->loading_words )
             draw_words(picture, pixels);
     }

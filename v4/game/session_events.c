@@ -3,6 +3,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
+#include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "net/net.h"
 #include "session/session.h"
@@ -67,6 +68,9 @@ session_event(
             forget_player(core); /* what was open is opened anew */
         core->link_lost = false;
         GameCore_CloseTitle(core);
+        core->logging_in = !core->config.frame_locked && Interface_TopGroup(core->interface) < 0;
+        if( core->logging_in )
+            GameCore_ShowWords(core, "Loading - please wait.");
         core->cs2->staff_mod_level = Session_Network(core->session)->staff_mod_level;
         core->cs2->member = Session_Network(core->session)->member;
         break;

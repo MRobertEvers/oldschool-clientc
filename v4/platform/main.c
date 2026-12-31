@@ -94,31 +94,43 @@ handle_phone_events(
         PlatformX_ShowKeyboard(px, shown);
 }
 
-/* The time that is left: Tasks run in it, and the game's own steps when they are due. */
+/* The spare time of a frame. Tasks that wait for the disk, a download or the background thread go
+ * on as soon as the answer is here, and not only in the next frame. */
 static void
-run_until_next_frame(
+run_tasks_until(
+    struct PlatformX* px,
+    struct GameCore* core,
+    uint64_t deadline)
+{
+    while( GameCore_RunUntilDeadline(core, deadline) && PlatformX_SleepBriefly(px, deadline) )
+        ;
+}
+
+/* A frame that is longer than 20 ms (30 or 12 pictures a second, or a cap): the game still steps
+ * every 20 ms, with the packets that have come by then, and nothing is drawn. In a frame of 20 ms
+ * no step is due before the next picture. */
+static void
+run_steps_between_pictures(
     struct PlatformX* px,
     struct GameCore* core,
     uint64_t next_frame)
 {
-    bool step_is_due = true;
-
-    while( step_is_due )
+    for( ;; )
     {
         uint64_t const next_step = GameCore_NextStepUs(core);
-        uint64_t const deadline = next_step < next_frame ? next_step : next_frame;
 
-        while( GameCore_RunUntilDeadline(core, deadline) && PlatformX_SleepBriefly(px, deadline) )
-            ;
-        step_is_due = PlatformX_WaitForStep(
-            px,
-            GameCore_CommandBus(core),
-            GameCore_Network(core),
-            GameCore_Cycle(core),
-            next_step,
-            next_frame);
-        if( step_is_due )
-            GameCore_StepBetweenPictures(core, next_step);
+        if( next_step >= next_frame )
+            return;
+        run_tasks_until(px, core, next_step);
+        if( !PlatformX_WaitForStep(
+                px,
+                GameCore_CommandBus(core),
+                GameCore_Network(core),
+                GameCore_Cycle(core),
+                next_step,
+                next_frame) )
+            return;
+        GameCore_StepBetweenPictures(core, next_step);
     }
 }
 
@@ -181,7 +193,8 @@ run(
             PlatformX_SetFastForward(px, false); /* the last picture is to be seen */
         PlatformX_Present(px, GameCore_Picture(core));
         GameCore_EndFrame(core, next_frame);
-        run_until_next_frame(px, core, next_frame);
+        run_steps_between_pictures(px, core, next_frame);
+        run_tasks_until(px, core, next_frame);
         update_crash_report(report, core, frame++);
         PlatformX_WaitUntil(px, next_frame);
     }

@@ -54,14 +54,15 @@ struct PluginShot
     char path[512];
 };
 
+/* With a bar or words the list is not drawn. */
 struct Picture
 {
     int width;
     int height;
     bool fixed; /* the window is to be as large as the picture; else the picture followed the window
                  */
-    int loading_percent;       /* of the loading bar, 0..100. -1: none, the list is drawn */
-    char const* loading_words; /* on it. NULL: none yet */
+    int loading_percent;       /* of the loading bar, 0..100. -1: none */
+    char const* loading_words; /* on it, or alone on black. NULL: none */
 
     struct ToriRS_Frame frame;
     struct UITreeEmitBuffer const* interface; /* `frame`'s own list. NULL: nothing is open */

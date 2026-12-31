@@ -9,6 +9,7 @@
 #include "game/settings_part.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
+#include "interface/interface.h"
 #include "ledger/ledger_kinds.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
@@ -131,30 +132,71 @@ queue_packets(struct GameCore* core)
         Strand_Post(core->main, CreateTask_Packet(core, &packet));
 }
 
+static void
+begin_step(struct GameCore* core)
+{
+    core->steps++;
+    GameCore_PluginsStep(core); /* before the packets, as in v3 */
+    queue_packets(core);
+    core->step_part = STEP_PACKETS;
+}
+
+/* False: it is a login's, and goes on in the next frame. */
+static bool
+finish_step(struct GameCore* core)
+{
+    uint64_t const until_us =
+        core->logging_in ? now_us(core) + GameCore_FrameDurationUs(core) / 2 : UINT64_MAX;
+
+    if( core->step_part == STEP_PACKETS )
+    {
+        if( !Strand_RunUntil(core->main, until_us) )
+            return false;
+        GameCore_StepScripts(core); /* the timers, and who listens to what the packets changed */
+        core->step_part = STEP_SCRIPTS;
+    }
+    if( !Strand_RunUntil(core->main, until_us) )
+        return false;
+    GameCore_StepInterface(core);
+    GameCore_StepWorld(core);
+    GameCore_StepSound(core);
+    core->camera.keys.left |= core->config.turns_camera;
+    if( core->config.zoom > 0 )
+        core->camera.zoom = core->config.zoom;
+    GameCore_StepCamera(core);
+    GameCore_StepInput(core);
+    GameCore_StepSettings(core);
+    core->step_part = STEP_ENDED;
+    if( core->logging_in && Interface_TopGroup(core->interface) >= 0 )
+    {
+        core->logging_in = false;
+        GameCore_ShowWords(core, "");
+    }
+    return true;
+}
+
 /* Those that are due by then. */
 static void
 run_steps(
     struct GameCore* core,
     uint64_t at_us)
 {
+    if( core->step_part != STEP_ENDED && !finish_step(core) )
+        return;
     for( int due = steps_due(core, at_us); due > 0; due-- )
     {
-        core->steps++;
-        GameCore_PluginsStep(core); /* before the packets, as in v3 */
-        queue_packets(core);
-        Strand_Run(core->main);
-        GameCore_StepScripts(core); /* the timers, and who listens to what the packets changed */
-        Strand_Run(core->main);
-        GameCore_StepInterface(core);
-        GameCore_StepWorld(core);
-        GameCore_StepSound(core);
-        core->camera.keys.left |= core->config.turns_camera;
-        if( core->config.zoom > 0 )
-            core->camera.zoom = core->config.zoom;
-        GameCore_StepCamera(core);
-        GameCore_StepInput(core);
-        GameCore_StepSettings(core);
+        begin_step(core);
+        if( !finish_step(core) )
+            return;
     }
+}
+
+/* What came onto it between two steps. In the middle of one it is behind the packets. */
+static void
+run_main_strand(struct GameCore* core)
+{
+    if( core->step_part == STEP_ENDED )
+        Strand_Run(core->main);
 }
 
 uint64_t
@@ -164,10 +206,34 @@ GameCore_NextStepUs(struct GameCore const* core)
 
     assert(core);
     /* A picture for each step: then it is done with that. */
-    if( core->config.frame_locked || core->clock.last_ms == 0 || core->frame_us <= STEP_MS * 1000 )
+    if( core->config.frame_locked || core->clock.last_ms == 0 || core->frame_us <= STEP_MS * 1000 ||
+        core->step_part != STEP_ENDED )
         return UINT64_MAX;
     /* The steps count whole milliseconds. */
     return (core->clock.last_ms + (uint64_t)ceil(left_ms)) * 1000u;
+}
+
+/* A step between two pictures that ended after the next picture was due. */
+static void
+count_late_step(
+    struct GameCore* core,
+    uint64_t from_us,
+    uint64_t end_us)
+{
+    uint64_t const due_us = core->began_us + core->frame_us;
+
+    if( from_us > due_us || end_us <= due_us )
+        return;
+    core->tally.late++;
+    if( end_us - core->began_us > core->tally.longest_us )
+        core->tally.longest_us = end_us - core->began_us;
+    if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
+        TORI_TELEM_LINE(
+            PACER,
+            "late: after frame %u, %.1f ms: steps between two pictures %.1f\n",
+            core->tally.frames,
+            (double)(end_us - core->began_us) / 1000.0,
+            (double)(end_us - from_us) / 1000.0);
 }
 
 void
@@ -181,8 +247,9 @@ GameCore_StepBetweenPictures(
     assert(!core->config.frame_locked);
     GameCoreScheduler_TakeResults(core->scheduler);
     handle_network_commands(core);
-    Strand_Run(core->main);
+    run_main_strand(core);
     run_steps(core, at_us);
+    count_late_step(core, from, now_us(core));
     core->between_us += now_us(core) - from;
     core->tally.between++;
 }
@@ -206,7 +273,7 @@ GameCore_Turn(
     GameCore_PluginsFrame(core);
     /* The main strand is emptied, however long it takes: here of what Tasks have posted since the
      * last picture, such as "put the new map in". */
-    Strand_Run(core->main);
+    run_main_strand(core);
     run_steps(core, began_us);
     GameCore_PluginWindowFrame(core);
     GameCore_Input(core);
@@ -217,7 +284,7 @@ GameCore_Turn(
         core);             /* so that what it shows for the first time can be filled in time */
     run_short_slice(core); /* Tasks, for a limited time */
     /* What those Tasks have posted just now, so that it is in this picture and not in the next. */
-    Strand_Run(core->main);
+    run_main_strand(core);
     if( core->starting )
         GameCore_ShowStartup(core);
     GameCore_PlaceScriptLayers(core);

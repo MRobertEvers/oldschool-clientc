@@ -222,7 +222,7 @@ gles3_start(
     g_running = self;
     g_check.on = ToriTelemetry_DebugEnv("TORIRS_BAKE_CHECK") != NULL;
     es3_zone_set_bake(self->es3, bake_record, es3_zbuffer_zone_dropped);
-    RendererGpu_LoadBarFont(&self->gpu, true);
+    RendererGpu_LoadBarFont(&self->gpu);
     /* The zones are this one's. */
     TRSPK_Renderer_ES3_Ready(self->es3);
     self->display = eglGetCurrentDisplay();
@@ -239,8 +239,6 @@ gles3_use(
     struct RendererGLES3* const self = user;
 
     assert(scene);
-    if( self->es3->scene == self->empty )
-        RendererGpu_LoadBarFont(&self->gpu, false);
     self->es3->scene = scene;
     RendererGpu_UseScene(&self->gpu, scene);
 }
@@ -271,7 +269,7 @@ gles3_draw(
     struct RendererGLES3* const self = user;
 
     TRSPK_Renderer_ES3_SetViewport(self->es3, picture->width, picture->height);
-    if( picture->loading_percent >= 0 )
+    if( picture->loading_percent >= 0 || picture->loading_words )
         TRSPK_Renderer_ES3_ZBufferDrawBootBar(
             self->es3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_words);
     else

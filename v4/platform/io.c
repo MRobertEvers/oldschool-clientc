@@ -76,7 +76,7 @@ sleep_briefly(struct PlatformIo* io)
         ALL_US = 8000
     };
 
-    Fetch_PumpNetwork(io->fetch, ALL_US);
+    Fetch_PumpDownload(io->fetch, ALL_US);
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
 }
 
@@ -204,13 +204,13 @@ PlatformIo_WouldBlock(
 }
 
 void
-PlatformIo_PumpNetwork(
+PlatformIo_PumpCacheDownload(
     struct PlatformIo* io,
     uint32_t us)
 {
     assert(io);
     if( io->fetch )
-        Fetch_PumpNetwork(io->fetch, us);
+        Fetch_PumpDownload(io->fetch, us);
     Platform_IO_Pump(io->px);
 }
 

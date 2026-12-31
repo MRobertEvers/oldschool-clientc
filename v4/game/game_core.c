@@ -261,5 +261,18 @@ GameCore_SetLoading(
     assert(percent >= -1);
     assert(percent <= 100);
     core->loading_percent = percent;
+    if( percent < 0 )
+        core->loading_words[0] = '\0';
+    core->seen_changed = true;
+}
+
+void
+GameCore_ShowWords(
+    struct GameCore* core,
+    char const* words)
+{
+    assert(core);
+    assert(words);
+    snprintf(core->loading_words, sizeof(core->loading_words), "%s", words);
     core->seen_changed = true;
 }

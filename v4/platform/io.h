@@ -38,7 +38,7 @@ Platform_IO*
 PlatformIo_Store(struct PlatformIo* io);
 /* The network's turn, for about so long: what has come since goes onto the disk. */
 void
-PlatformIo_PumpNetwork(
+PlatformIo_PumpCacheDownload(
     struct PlatformIo* io,
     uint32_t us);
 /* GameHost.cache_percent, .cache_changed. */

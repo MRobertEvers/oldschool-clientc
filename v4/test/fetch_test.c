@@ -434,7 +434,7 @@ static void
 turn(struct Client* c)
 {
     serve();
-    Fetch_PumpNetwork(c->fetch, 1000);
+    Fetch_PumpDownload(c->fetch, 1000);
 }
 
 static void
@@ -811,7 +811,7 @@ until_quiet(
 
         CHECK(i < 20000);
         serve();
-        PlatformIo_PumpNetwork(io, 1000);
+        PlatformIo_PumpCacheDownload(io, 1000);
         GameCore_Turn(core, at, at + 20000);
         GameCore_EndFrame(core, at + 20000);
         made |= core->world_windows[0] != NULL;
@@ -921,7 +921,7 @@ play(bool from_network)
                 game.wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
         if( from_network )
             serve();
-        PlatformIo_PumpNetwork(game.host.user, 1000);
+        PlatformIo_PumpCacheDownload(game.host.user, 1000);
         GameCore_Turn(core, at, at + 20000);
         GameCore_EndFrame(core, at + 20000);
         took_us = PlatformWindow_TicksUs() - began_us;
@@ -1044,7 +1044,7 @@ test_late_maps(void)
         Wire_Poll(
             g.wire, GameCore_Network(g.core), GameCore_CommandBus(g.core), GameCore_Cycle(g.core));
         serve();
-        PlatformIo_PumpNetwork(g.host.user, 1000);
+        PlatformIo_PumpCacheDownload(g.host.user, 1000);
         GameCore_Turn(g.core, at, at + 20000);
         GameCore_EndFrame(g.core, at + 20000);
         if( g.core->starting || (!g_s.no_maps && waiting(g.core)) )

@@ -343,9 +343,9 @@ tell_of_mobile(
 
 /* A frame has other things to do than the network, but for those of the loading bar. */
 static void
-pump_network(struct PlatformX* px)
+pump_cache_download(struct PlatformX* px)
 {
-    PlatformIo_PumpNetwork(px->io, px->loading ? 8000 : 1000);
+    PlatformIo_PumpCacheDownload(px->io, px->loading ? 8000 : 1000);
 }
 
 uint64_t
@@ -365,7 +365,7 @@ PlatformX_CollectInput(
     if( px->played && !px->wire )
     {
         attach_network(px, network);
-        pump_network(px);
+        pump_cache_download(px);
         began_us =
             InputReplay_NextFrame(px->played, Touch_InputBus(px->touch, bus), network, px->loading);
         Touch_PushInput(px->touch, bus, began_us / 1000u, px->loading);
@@ -385,7 +385,7 @@ PlatformX_CollectInput(
         attach_network(px, network);
         Wire_Poll(px->wire, network, bus, cycle);
     }
-    pump_network(px);
+    pump_cache_download(px);
     return px->next_us > 0 && px->began_us < px->next_us + LATE_WAKE_US ? px->next_us
                                                                         : px->began_us;
 }
@@ -583,7 +583,7 @@ PlatformX_SleepBriefly(
     if( now_us(px) + 2000u * (uint64_t)px->config->slower >= when_us )
         return false;
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
-    pump_network(px);
+    pump_cache_download(px);
     return true;
 }
 

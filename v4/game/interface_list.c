@@ -503,7 +503,7 @@ GameCore_ListInterface(struct GameCore* core)
         GameCore_ListTitle(core);
         return;
     }
-    if( !core->interface || Interface_TopGroup(core->interface) < 0 )
+    if( core->logging_in || !core->interface || Interface_TopGroup(core->interface) < 0 )
     {
         picture->view = (struct UITreeEmitDesc){ .kind = UITREE_EMIT_WORLD,
                                                  .w = core->config.canvas_width,

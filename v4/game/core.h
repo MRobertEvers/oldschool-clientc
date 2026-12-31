@@ -204,7 +204,18 @@ struct GameCore
 
     /* A step of the game is 20 ms. */
     struct FrameClockStep clock;
-    uint64_t steps;   /* since the start */
+    uint64_t steps; /* since the start */
+    /* Of the step that is being done: turn.c. */
+    enum GameStepPart
+    {
+        STEP_ENDED,
+        STEP_PACKETS,
+        STEP_SCRIPTS
+    } step_part;
+    /* From a login to the end of the step that opened the interface: some thirty of them, which
+     * takes a phone half a second. So a step has a part of each frame, and the picture is
+     * "Loading - please wait." alone, as in the real client. */
+    bool logging_in;
     int server_ticks; /* ended, since the start */
 
     struct FrameTierSettings tier_settings;
@@ -220,7 +231,7 @@ struct GameCore
     bool starting;    /* the startup Task has not ended: the loading bar is its */
     int startup_rest; /* of what startup does after the configs and the interfaces, in percent */
     int loading_percent;
-    char loading_words[96]; /* on the bar; "": none */
+    char loading_words[96]; /* on the bar, or alone after a login; "": none */
     /* Set by whoever changes something that is seen; the next Paint clears it. */
     bool seen_changed;
     bool painted; /* by the last Turn */
@@ -241,6 +252,11 @@ void
 GameCore_SetLoading(
     struct GameCore* core,
     int percent);
+/* A picture of these words alone. "": the usual one again. */
+void
+GameCore_ShowWords(
+    struct GameCore* core,
+    char const* words);
 /* canvas.c. The game area of the window, in its pixels. */
 void
 GameCore_SetWindow(

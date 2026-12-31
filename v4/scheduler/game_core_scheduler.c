@@ -267,11 +267,17 @@ Strand_Post(
     ToriRS_TaskQueue_AddParallelPoolSubTask(strand->tasks, task, &strand->count);
 }
 
+static uint64_t
+now_us(struct GameCoreScheduler const* s)
+{
+    return s->frame_locked ? 0 : s->host->now_us(s->host->user);
+}
+
 /* Tasks that post each other, one after the other, would hold the picture back for ever. A login's
  * burst is some hundreds. */
 #define STRAND_MOST 100000
 
-/* `task` did not end in its first step. */
+/* `task` waits. */
 static void
 stop_client(
     struct Strand const* strand,
@@ -311,8 +317,10 @@ stop_flood(
     ToriRS_TaskFatal(line);
 }
 
-void
-Strand_Run(struct Strand* strand)
+bool
+Strand_RunUntil(
+    struct Strand* strand,
+    uint64_t until_us)
 {
     struct GameCoreScheduler* s;
     int ran = 0;
@@ -323,12 +331,25 @@ Strand_Run(struct Strand* strand)
     assert(!s->running && "a Task runs no strand");
     s->running = true;
     while( strand->tasks->head )
-        if( ToriRS_TaskQueue_RunTask(strand->tasks, s->pass, strand->tasks->head) !=
-            TORIRS_STEP_DONE )
+    {
+        enum ToriRS_TaskStep const step =
+            ToriRS_TaskQueue_RunTask(strand->tasks, s->pass, strand->tasks->head);
+
+        if( step == TORIRS_STEP_WAIT )
             stop_client(strand, strand->tasks->head);
-        else if( ++ran == STRAND_MOST && strand->tasks->head )
+        if( ++ran == STRAND_MOST && strand->tasks->head )
             stop_flood(strand, strand->tasks->head);
+        if( until_us != UINT64_MAX && now_us(s) >= until_us )
+            break;
+    }
     s->running = false;
+    return !strand->tasks->head;
+}
+
+void
+Strand_Run(struct Strand* strand)
+{
+    (void)Strand_RunUntil(strand, UINT64_MAX);
 }
 
 int
@@ -424,12 +445,6 @@ tally_turn(
 }
 
 /* ---- slices ------------------------------------------------------------------------------ */
-
-static uint64_t
-now_us(struct GameCoreScheduler const* s)
-{
-    return s->frame_locked ? 0 : s->host->now_us(s->host->user);
-}
 
 /* ---- reads that would wait for the disk ---- */
 

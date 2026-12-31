@@ -71,7 +71,7 @@ gl3_start(
         gl3_stop(self);
         return NULL;
     }
-    RendererGpu_LoadBarFont(&self->gpu, true);
+    RendererGpu_LoadBarFont(&self->gpu);
     /* The zones are this one's. */
     ToriPlatformSDL2_Renderer_GL3_Ready(self->gl3);
     return self;
@@ -85,8 +85,6 @@ gl3_use(
     struct RendererGL3* const self = user;
 
     assert(scene);
-    if( self->gl3->scene == self->empty )
-        RendererGpu_LoadBarFont(&self->gpu, false);
     self->gl3->scene = scene;
     RendererGpu_UseScene(&self->gpu, scene);
 }
@@ -115,7 +113,7 @@ gl3_draw(
     struct RendererGL3* const self = user;
 
     ToriPlatformSDL2_Renderer_GL3_SetViewport(self->gl3, picture->width, picture->height);
-    if( picture->loading_percent >= 0 )
+    if( picture->loading_percent >= 0 || picture->loading_words )
         ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
             self->gl3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_words);
     else

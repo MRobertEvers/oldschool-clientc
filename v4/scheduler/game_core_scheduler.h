@@ -8,8 +8,9 @@
  * A STRAND is a line of Tasks that begin in the order they were posted, never two at once.
  *
  *   STRAND_BEFORE_FRAME   the main strand: packets, scripts, "put the new map in". What is on it is
- *                         done before the picture. So a Task on it may not wait: it ends in its
- *                         first step, or the client stops and names it.
+ *                         done before the picture. So a Task on it may not wait, or the client
+ *                         stops and names it. It may have several steps (TORIRS_STEP_MORE): between
+ *                         two of them Strand_RunUntil may stop.
  *   STRAND_NO_GUARANTEE   startup. A Task on it may wait, and has its turns in the slices, as one
  *                         that is on no strand. While it waits, the next one on the strand may
  *                         begin.
@@ -94,6 +95,12 @@ Strand_Post(
 /* STRAND_BEFORE_FRAME only: all that is on it, and what is posted meanwhile, to the end. */
 void
 Strand_Run(struct Strand* strand);
+/* The same, but it stops when it is `until_us`, after one step at least. False: something is
+ * left. */
+bool
+Strand_RunUntil(
+    struct Strand* strand,
+    uint64_t until_us);
 int
 Strand_Count(struct Strand const* strand); /* not ended */
 

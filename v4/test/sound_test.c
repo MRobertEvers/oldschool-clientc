@@ -817,7 +817,7 @@ frame(
 {
     if( wire )
         Wire_Poll(wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
-    PlatformIo_PumpNetwork(io, 1000);
+    PlatformIo_PumpCacheDownload(io, 1000);
     GameCore_Turn(core, 1, 2);
     GameCore_EndFrame(core, 2);
 }
@@ -1227,7 +1227,7 @@ rig_frame(
 
     while( s && (load = Scene_NextLoad(s)) )
         GameCoreScheduler_Start(r->scheduler, load);
-    PlatformIo_PumpNetwork(r->io, 1000);
+    PlatformIo_PumpCacheDownload(r->io, 1000);
     GameCoreScheduler_BeginFrame(r->scheduler);
     GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + us, true);
 }
