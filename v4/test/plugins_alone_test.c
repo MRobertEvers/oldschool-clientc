@@ -6,6 +6,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "plugins/plugins.h"
+#include "render/torirs_render.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -140,19 +141,24 @@ test_notes(struct Plugins* p)
 }
 
 static void
-test_drawing(struct Plugins* p)
+test_mark_triangles(struct Plugins* p)
 {
-    static int const xs[4] = { 0, 10, 10, 0 };
-    static int const ys[4] = { 0, 0, 10, 10 };
-    struct PluginDrawing* const d = &p->drawn_over_all;
+    int first_line = -1;
 
-    CHECK(PluginDrawing_AddLine(d, 5, 9, 1, 2, 0x123456, 3) == 1);
-    CHECK(d->items[0].x == 1 && d->items[0].y == 2 && d->items[0].w == 4 && d->items[0].h == 7);
-    CHECK(PluginDrawing_AddRect(d, 1, 2, 3, 4, 0x123456, 200) == 1);
-    CHECK(PluginDrawing_AddRect(d, 1, 2, 3, 4, 0x123456, 0) == 4); /* its border: lines */
-    CHECK(PluginDrawing_AddPolygon(d, xs, ys, 4, 1, 255, 2, 1) == 6 + 4);
-    CHECK(d->count == 1 + 1 + 4 + 6 + 4);
-    printf("ok   lines, rectangles and polygons\n");
+    p->ground_mark_count = 0;
+    CHECK(Plugins_BuildMarkTriangles(p, 0, 0, &first_line) == 0 && !p->mark_triangles);
+    /* A mark with an inside, and one with a border alone. */
+    Plugins_AddGroundMark(
+        p, &(struct PluginGroundMark){ .x = 3222, .z = 3218, .y = -40, .fill_colour = 7 });
+    Plugins_AddGroundMark(
+        p, &(struct PluginGroundMark){ .x = 3223, .z = 3218, .line_colour = 9, .line_width = 2 });
+    CHECK(Plugins_BuildMarkTriangles(p, 3222 * 128, 3218 * 128, &first_line) == 6 + 4 * 6);
+    CHECK(first_line == 6);
+    CHECK(
+        p->mark_triangles[0].x == 3222 * 128 && p->mark_triangles[0].y == -43 &&
+        p->mark_triangles[0].argb == 7);
+    CHECK(p->mark_triangles[6].x == 3223 * 128 - 3 && p->mark_triangles[6].argb == 9);
+    printf("ok   marks as triangles\n");
 }
 
 int
@@ -171,7 +177,7 @@ main(void)
     test_plugin(p);
     test_save(p);
     test_notes(p);
-    test_drawing(p);
+    test_mark_triangles(p);
     Plugins_Free(p);
     CHECK(g_seen.stops == 2);
     CHECK(ToriMem_LiveTotal() == before);

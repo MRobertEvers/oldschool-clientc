@@ -12,6 +12,7 @@
 #include "net/rev/gameproto_revisions.h"
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
+#include "session/packet_names.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
 #include <toridraw_model.h>
@@ -341,7 +342,7 @@ test_each_kind(void)
     post(r, (struct RevPacket){ .packet_type = PKT_NAME_DATA_LAND });
     CHECK(core->unhandled_packets[PKT_NAME_DATA_LAND] == 1);
     for( int name = 0; name < PKT_NAME_COUNT; name++ )
-        CHECK(Packet_GetName(name)[0]);
+        CHECK(Session_GetPacketName(name)[0]);
     OK("what nobody takes is counted; each of the %d packets has a name", PKT_NAME_COUNT - 1);
     rig_free(r);
 }

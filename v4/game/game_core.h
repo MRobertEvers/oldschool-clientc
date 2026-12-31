@@ -130,9 +130,9 @@ GameCore_TakeKeyboardRequest(
  * the picture. NULL: none. */
 char const*
 GameCore_TakePageToOpen(struct GameCore* core);
-/* What is in the window of the plugins beside the game (pluginpage/plugin_window.h): once a frame,
- * after GameCore_Step; good until the next. NULL: this run has none. What is done in it comes over
- * the command bus. */
+/* What is in the window of the plugins beside the game (pluginwindow/plugin_window.h): once a
+ * frame, after GameCore_Step; good until the next. NULL: this run has none. What is done in it
+ * comes over the command bus. */
 struct PluginWindowContent const*
 GameCore_GetPluginWindowContent(struct GameCore* core);
 /* The interface, and not the world, is under this point. */

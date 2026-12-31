@@ -3,7 +3,7 @@
  * on what v3 calls an executor (ui/torirs_chrome_exec.h), a table that only it calls: this one
  * keeps what is drawn, and has what the platform has told.
  */
-#include "pluginpage/plugin_page.h"
+#include "pluginwindow/plugin_page.h"
 
 #include "input/torirs_input.h"
 #include "log/torirs_log.h"

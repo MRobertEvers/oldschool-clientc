@@ -6,6 +6,7 @@
  *
  * A script may take away what the next one was for: so each is looked at again before it runs.
  */
+#include "duelisteners/due_listeners.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
@@ -38,7 +39,7 @@ run_hook(
 {
     struct RS_CS2Call call;
 
-    if( node < 0 || !GameCore_FindHook(core, node, kind, &call) )
+    if( node < 0 || !DueListeners_FindHook(core->due_listeners, node, kind, &call) )
         return false;
     GameCore_RunScriptWithEvent(core, &call, event);
     return true;
@@ -99,10 +100,10 @@ run_intent(
         (Interface_GetEvents(core->interface, intent->component_id) & (1u << deed.op)) )
         GameCore_SendComponentOperation(
             core,
-            &(struct TriggeredOperation){ .reported_component = deed.from.component,
-                                          .sub = deed.from.sub,
-                                          .obj = deed.from.obj,
-                                          .op = deed.op });
+            &(struct DueOperation){ .target = deed.from.component,
+                                    .sub = deed.from.sub,
+                                    .obj = deed.from.obj,
+                                    .op = deed.op });
 }
 
 static void

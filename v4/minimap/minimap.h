@@ -290,6 +290,16 @@ MiniMap_AddHintArrow(
 void
 MiniMap_AddPlayerDot(struct MiniMap* m);
 
+/* Where on the canvas a point is that lies so far from the middle, in fine units. False: it is not
+ * on the round map, or that is not shown. */
+bool
+MiniMap_FindPoint(
+    struct MiniMap const* m,
+    int dx,
+    int dz,
+    int* canvas_x,
+    int* canvas_y);
+
 /* Fills in the draw list's entry of the minimap or the compass. */
 void
 MiniMap_FillDrawEntry(

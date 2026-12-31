@@ -1,0 +1,502 @@
+"""A hand for v4, or v3: it starts a server and clients of its own, and plays them over their agent ports
+(v4/platform/agent_port.h, docs/AGENT_API.md) as a person would: it looks for a thing, points at it, clicks.
+
+    from play_hand import World
+    world = World("/some/folder")            its server, saves, settings and pictures are all in there
+    p = world.client("anna", x=3222, z=3218)
+    p.login(); p.npc("Hans", "Talk-to"); p.shot("hans")
+
+play_through.py plays the long session with it. Nothing of the owner's is read or written: the server has saves of its
+own, and each client its own settings.
+"""
+import glob, os, re, socket, subprocess, sys, threading, time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "agent"))
+import torirs_agent
+
+EMPTY = 6512  # the obj that scripts put into an empty cell
+LINKED = ("OSRS-Content", "assets", "blobs", "cache.osrs243", "manifests", "revconfig", "src")
+
+
+def main_checkout():
+    """A worktree has no content of its own: links to that are made from the repository."""
+    common = subprocess.run(["git", "-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            capture_output=True, text=True).stdout.strip()
+    return os.path.dirname(common)
+
+
+class Proxy:
+    """Between a client and the server, so that the link can be pulled out."""
+
+    def __init__(self, port, to):
+        self.to, self.pairs, self.refuses = to, [], False
+        self.listener = socket.socket()
+        self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.listener.bind(("127.0.0.1", port))
+        self.listener.listen(8)
+        self.port = self.listener.getsockname()[1]
+        threading.Thread(target=self.accept, daemon=True).start()
+
+    def accept(self):
+        while True:
+            client, _ = self.listener.accept()
+            if self.refuses:
+                client.close()
+                continue
+            try:
+                server = socket.create_connection(("127.0.0.1", self.to))
+            except OSError:
+                client.close()
+                continue
+            self.pairs.append((client, server))
+            for a, b in ((client, server), (server, client)):
+                a.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                threading.Thread(target=self.copy, args=(a, b), daemon=True).start()
+
+    def copy(self, a, b):
+        try:
+            while True:
+                data = a.recv(65536)
+                if not data:
+                    break
+                b.sendall(data)
+        except OSError:
+            pass
+        for s in (a, b):
+            try:
+                s.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+    def cut(self):
+        """The cable is out: both ends see the link closed."""
+        for pair in self.pairs:
+            for s in pair:
+                try:
+                    s.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+        self.pairs = []
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+class World:
+    """A server of its own, and the clients that play on it."""
+
+    def __init__(self, folder, server=None, client=None, reference=None):
+        self.folder = os.path.abspath(folder)
+        self.main = main_checkout()
+        self.server_binary = server or self.main + "/src/build_opt/torirsserver"
+        self.v4 = client or ROOT + "/v4/build/dev/torirs4"
+        self.v3 = reference or self.main + "/build/v3_reference/src/torirs_ref"
+        self.port = free_port()
+        self.process, self.clients = None, []
+        os.makedirs(self.folder + "/saves", exist_ok=True)
+        os.makedirs(self.folder + "/shots", exist_ok=True)
+
+    def start(self, development=True):
+        """Not `development`: the server keeps a player whose link is lost, and logs one out who does nothing."""
+        here = self.folder + "/server"
+        os.makedirs(here, exist_ok=True)
+        for name in LINKED:
+            if not os.path.lexists(here + "/" + name):
+                os.symlink(self.main + "/" + name, here + "/" + name)
+        env = dict(os.environ, TORIRSSERVER_SAVES=self.folder + "/saves", TORIRSSERVER_STAFF_LEVEL="2",
+                   TORIRS_ACCOUNT_SERVER="127.0.0.1:%d" % free_port(),
+                   TORIRSSERVER_REVCONFIG="revconfig/osrs243/client_revconfig_osrs243.ini")
+        self.log = open(self.folder + "/server.log", "wb")
+        if not development:
+            del env["TORIRS_ACCOUNT_SERVER"]  # it is one itself, on its usual port
+        self.here, self.env = here, env
+        command = [self.server_binary, str(self.port), "--rev", "osrs243"] + (["--dev"] if development else [])
+        self.process = subprocess.Popen(command, cwd=here, env=env, stdin=subprocess.DEVNULL, stdout=self.log,
+                                        stderr=subprocess.STDOUT)
+        began = time.time()
+        while time.time() - began < 180:
+            if self.process.poll() is not None:
+                raise SystemExit("the server has ended: %s/server.log" % self.folder)
+            try:
+                socket.create_connection(("127.0.0.1", self.port), 1).close()
+                return round(time.time() - began, 1)
+            except OSError:
+                time.sleep(.3)
+        raise SystemExit("the server does not listen: %s/server.log" % self.folder)
+
+    def make_account(self, name, password="test1234"):
+        """For a server that checks passwords."""
+        return subprocess.run([self.server_binary, "--account", "create", name], cwd=self.here, env=self.env,
+                              input=password + "\n", capture_output=True, text=True)
+
+    def stop(self):
+        for one in self.clients:
+            one.end()
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(30)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+
+    def save(self, name, x=3222, z=3218, level=0, carries=(), stats=None):
+        """Somebody past the tutorial who has never played, at x, z."""
+        text = open(self.main + "/test/quests/fixtures/fresh_lumbridge.ini").read()
+        text = text.replace("name = fresh_lumbridge", "name = %s\ndisplay_name = %s" % (name, name))
+        text = text[:text.index("[inv]")] + "[inv]\n" + "".join("%d = %s\n" % i for i in enumerate(carries))
+        for key, value in (("x", x), ("z", z), ("level", level)):
+            text = re.sub(r"(?m)^%s = .*$" % key, "%s = %s" % (key, value), text)
+        with open(self.folder + "/saves/%s.ini" % name, "w") as f:
+            f.write(text)
+
+    def client(self, name, window="765x503", which="v4", plugins=False, autologin=False, extra=(), renderer="gl3"):
+        one = Client(self, name, window, which, plugins, autologin, extra, renderer)
+        self.clients.append(one)
+        return one
+
+
+class Fault(Exception):
+    pass
+
+
+class Client:
+    def __init__(self, world, name, window, which, plugins, autologin, extra, renderer):
+        self.world, self.name, self.which = world, name, which
+        self.own = "%s/%s_%s" % (world.folder, which, name)
+        os.makedirs(self.own, exist_ok=True)
+        self.proxy = Proxy(0, world.port)
+        self.arguments = (window, plugins, autologin, tuple(extra), renderer)
+        self.start()
+
+    def manifest(self):
+        text = open(self.world.main + "/manifests/manifest_osrs243.ini").read()
+        text = text.replace("port=43596", "port=%d" % self.proxy.port).replace("host=localhost", "host=127.0.0.1")
+        text = text.replace("dir=../cache.osrs243.sparse", "dir=%s/cache.osrs243" % self.world.main)
+        text = text.replace("=../revconfig", "=%s/revconfig" % self.world.main)
+        with open(self.own + "/manifest.ini", "w") as f:
+            f.write(text)
+        return self.own + "/manifest.ini"
+
+    def start(self):
+        window, plugins, autologin, extra, renderer = self.arguments
+        env = dict(os.environ, TORIRS_WINDOW_HIDDEN="1", SDL_AUDIODRIVER="dummy", TORIRS_HIDPI="0",
+                   TORIRS_PREFS=self.own + "/preferences.ini", TORIRS_PLUGIN_PREFS=self.own + "/plugins.ini",
+                   TORIRS_ACCOUNTS=self.own + "/accounts.ini", TORIRS_V4_RUNS=self.own + "/runs",
+                   TORIRS_MAPED_NO_EXTERNAL_EDITOR="1", TORIRS_HEADLESS_AUDIO="1")
+        if not plugins:
+            env["TORIRS_PLUGINS"] = "0"
+        # One for each start: a client that ends late takes its own away with it, and not the next one's.
+        for old in glob.glob(self.own + "/agent.*.port"):
+            os.unlink(old)
+        self.told = "%s/agent.%d.port" % (self.own, time.time() * 1000)
+        command = [self.world.v4 if self.which == "v4" else self.world.v3, "--manifest", self.manifest(),
+                   "--window", window, "--agent-port", "0", "--agent-port-file", self.told, *extra]
+        if self.which == "v4":
+            command += ["--renderer", renderer]
+        elif renderer == "soft":
+            command += ["--soft3d"]
+        if autologin:
+            command += ["--user", self.name, "--password" if self.which == "v4" else "--pass", "test"]
+        self.log = open(self.own + "/client.log", "ab")
+        self.process = subprocess.Popen(command, cwd=self.world.main if self.which == "v4" else
+                                        os.path.dirname(os.path.dirname(self.world.v3)), env=env,
+                                        stdin=subprocess.DEVNULL, stdout=self.log, stderr=subprocess.STDOUT)
+        began = time.time()
+        while not os.path.exists(self.told) or not open(self.told).read().strip():
+            if self.process.poll() is not None or time.time() - began > 60:
+                raise SystemExit("%s did not come up: %s/client.log" % (self.which, self.own))
+            time.sleep(.1)
+        self.agent = torirs_agent.Client(port_file=self.told)
+
+    def end(self):
+        """As by the window's close box."""
+        if self.process.poll() is not None:
+            return self.process.returncode
+        try:
+            self.agent.quit()
+            return self.process.wait(20)
+        except Exception:
+            self.process.kill()
+            return self.process.wait(10)
+
+
+class Hand:
+    """What a person does with one client. `attach` takes one that runs already."""
+
+    def __init__(self, port_file, shots):
+        self.a, self.shots = torirs_agent.Client(port_file=port_file), shots
+
+    # ---- time and pictures ----
+
+    def rest(self, seconds):
+        time.sleep(seconds)
+
+    def until(self, what, seconds=10, every=.1):
+        """What `what()` answers as soon as that is something; else None."""
+        end = time.time() + seconds
+        while True:
+            found = what()
+            if found:
+                return found
+            if time.time() > end:
+                return None
+            time.sleep(every)
+
+    def shot(self, name):
+        return self.a.shot("%s/%s.png" % (self.shots, name))["path"]
+
+    # ---- what is there ----
+
+    def game(self, **more):
+        return self.a.request("game", **more)
+
+    def player(self):
+        return self.game(chat_lines=0).get("player") or {}
+
+    def tile(self):
+        p = self.player()
+        return (p.get("x"), p.get("z"), p.get("level"))
+
+    def said(self, since=0, lines=60):
+        """The lines of the chat box after that serial."""
+        return [l["text"] for l in self.game(chat_lines=lines)["chat"] if l.get("serial", 0) > since]
+
+    def cursor(self):
+        return self.game(chat_lines=0)["chat_cursor"]
+
+    def components(self, group=None, text=None):
+        return self.a.request("components", group=group, text=text)["components"]
+
+    def component(self, group, component, child=None):
+        for c in self.components(group):
+            if c["component"] == component and (child is None or c["child"] == child):
+                return c
+        return None
+
+    # ---- the mouse and the keys ----
+
+    def click(self, x, y, button=None, mods=None, rest=.3):
+        self.a.mouse(x, y, action="move")
+        self.a.mouse(x, y, button=button, mods=mods)
+        self.rest(rest)
+
+    def click_component(self, c, **more):
+        x, y, w, h = c["rect"]
+        self.click(x + w // 2, y + h // 2, **more)
+
+    def key(self, chord, rest=.3, **more):
+        self.a.key(chord, **more)
+        self.rest(rest)
+
+    def type(self, text, rest=.3):
+        self.a.type(text)
+        self.rest(rest)
+
+    def say(self, text, rest=1.0):
+        """Into the chat box, as typed."""
+        self.type(text + "\n", rest)
+
+    def look_down(self, seconds=1.2):
+        """The camera as high as it goes: walls hide least then."""
+        self.a.key("up", action="down")
+        self.rest(seconds)
+        self.a.key("up", action="up")
+
+    def rows(self, x, y):
+        """The menu there."""
+        self.a.mouse(x, y, action="move")
+        self.a.wait(frames=2)
+        self.a.mouse(x, y, button="right")
+        self.a.wait(frames=2)
+        return self.game(chat_lines=0)["minimenu"].get("entries", [])
+
+    def close_menu(self):
+        if self.game(chat_lines=0)["minimenu"]["visible"]:
+            self.a.mouse(3, 3, action="move")
+            self.a.wait(frames=3)
+
+    def choose(self, x, y, *words, rest=.3):
+        """The first row of the menu there that begins with the first of the words and has them all. None: there is
+        none."""
+        for row in self.rows(x, y):
+            if row["text"].lower().startswith(words[0].lower()) and \
+                    all(re.search(r"(?<!\w)%s(?![\w-])" % re.escape(w), row["text"], re.I) for w in words):
+                self.click_component(row, rest=rest)
+                return row["text"]
+        self.close_menu()
+        return None
+
+    # ---- the side panel ----
+
+    def tab(self, name):
+        """By its stone: "Inventory", "Magic", "Settings" ..."""
+        for c in self.components(self.frame()):
+            if any(name.lower() in o.lower() for o in c["ops"]) and c["kind"] == 15:
+                self.click_component(c, rest=.5)
+                return True
+        return False
+
+    def frame(self):
+        """The gameframe that is open: 161 resizable classic, 164 modern, 548 fixed."""
+        for group in (161, 164, 548):
+            if self.components(group):
+                return group
+        return None
+
+    def carried(self, group=149):
+        """{slot: (obj, count)} of the inventory, which must be open."""
+        return {c["child"]: (c["obj"], c["count"]) for c in self.components(group)
+                if c.get("obj", -1) >= 0 and c["obj"] != EMPTY and c["child"] >= 0}
+
+    def slot(self, obj, group=149):
+        """The component of the first cell with that obj."""
+        for c in self.components(group):
+            if c.get("obj", -1) == obj:
+                return c
+        return None
+
+    def item_row(self, obj, *words, group=149, rest=.7):
+        """A row of the menu of an item that one carries."""
+        c = self.slot(obj, group)
+        if not c:
+            return None
+        x, y, w, h = c["rect"]
+        return self.choose(x + w // 2, y + h // 2, *words, rest=rest)
+
+    def use_item(self, obj):
+        """"Use ... with": the next click is for what it is used on."""
+        return self.item_row(obj, "Use", rest=.3)
+
+    # ---- the world ----
+
+    def _near(self, list_name, name, **more):
+        here = self.tile()
+        found = [e for e in self.a.request(list_name, name=name, limit=6000, **more)[list_name]
+                 if e["level"] == here[2] and (list_name != "locs" or e["ops"])]
+        return sorted(found, key=lambda e: abs(e["x"] - (here[0] or 0)) + abs(e["z"] - (here[1] or 0)))
+
+    def npcs(self, name=None):
+        return self._near("npcs", name)
+
+    def locs(self, name=None):
+        return self._near("locs", name)
+
+    def items(self, name=None):
+        return self._near("items", name)
+
+    def players(self, name=None):
+        return self._near("players", name)
+
+    def use(self, list_name, name, *words, tries=8, rest=1.0, where=None):
+        """A row of the menu of the nearest one that is in view. None: there was none."""
+        for _ in range(tries):
+            for e in self._near(list_name, name):
+                if not e["visible"] or (where and not where(e)):
+                    continue
+                x, y = e["screen"]
+                for dy in (0, 12, -14, 26):
+                    done = self.choose(x, y + dy, *words, rest=rest)
+                    if done:
+                        return done
+            self.rest(.4)
+        return None
+
+    def npc(self, name, *words, **more):
+        return self.use("npcs", name, *(words or ("Talk-to",)), name, **more)
+
+    def loc(self, name, *words, **more):
+        return self.use("locs", name, *words, **more)
+
+    def item(self, name, *words, **more):
+        return self.use("items", name, *(words or ("Take",)), **more)
+
+    def walk(self, x, z, seconds=25, near=1):
+        """On the ground, click after click, as far as each one shows. True: there."""
+        end = time.time() + seconds
+        while time.time() < end:
+            here = self.tile()
+            if here[0] is None:
+                return False
+            if max(abs(here[0] - x), abs(here[1] - z)) <= near:
+                return True
+            for part in (1, .75, .5, .33):
+                tx, tz = round(here[0] + (x - here[0]) * part), round(here[1] + (z - here[1]) * part)
+                spot = self.a.call("tile_to_screen", x=tx, z=tz)
+                if spot.get("ok") and spot.get("visible"):
+                    if self.choose(spot["x"], spot["y"], "Walk here", rest=.6):
+                        break
+            self.until(lambda: self.player().get("idle"), 8)
+        return False
+
+    def stand_still(self, seconds=20):
+        self.rest(.7)
+        return self.until(lambda: self.player().get("idle"), seconds)
+
+    # ---- dialogue ----
+
+    def dialogue(self):
+        now = self.game(chat_lines=0)
+        return now if now.get("page") or now.get("dialog") else None
+
+    def talk_through(self, *answers, most=40):
+        """Reads the pages with Space; at a choice takes the next of `answers` (a word of it, or its number). Returns
+        all that was said."""
+        heard, answers = [], list(answers)
+        for _ in range(most):
+            now = self.until(self.dialogue, 3)
+            if not now:
+                break
+            if now.get("dialog"):
+                options = now["dialog"]["options"]
+                want = answers.pop(0) if answers else len(options)  # the last one says goodbye
+                pick = want if isinstance(want, int) else \
+                    next((i + 1 for i, o in enumerate(options) if want.lower() in o.lower()), None)
+                heard.append("? " + " | ".join(options) + " -> %s" % (want,))
+                if not pick:
+                    break
+                self.key(str(pick), .7)
+            else:
+                heard.append("%s: %s" % (now["page"].get("speaker", now["page"]["kind"]), now["page"]["text"]))
+                self.key("space", .7)
+        return heard
+
+    # ---- login ----
+
+    def login(self, name, password="test", seconds=60):
+        """By typing on the title, up to the picture of the world. True: they are there."""
+        self.a.wait(until="ready", timeout_ms=90000)
+        if self.game(chat_lines=0)["screen"] == "title":
+            width = self.a.hello()["surface"]["w"]
+            self.click(width // 2 + 80, 292, rest=.5)
+            self.type(name)
+            self.key("tab")
+            self.type(password)
+            self.click(width // 2 - 80, 322)
+        return self.enter(seconds)
+
+    def enter(self, seconds=60):
+        """From the welcome screen into the world."""
+        if not self.until(lambda: self.game(chat_lines=0)["logged_in"], seconds):
+            return False
+        play = self.until(lambda: self.components(378, "CLICK HERE TO PLAY"), 5)
+        if play:
+            self.rest(.5)
+            self.click_component(play[0], rest=1)
+        return bool(self.until(lambda: self.player().get("x"), 10))
+
+
+def attach(folder, name, which="v4"):
+    end = time.time() + 30
+    while True:
+        told = sorted(glob.glob("%s/%s_%s/agent.*.port" % (folder, which, name)))
+        if told and open(told[-1]).read().strip():
+            return Hand(told[-1], folder + "/shots")
+        if time.time() > end:
+            raise SystemExit("%s %s is not running" % (which, name))
+        time.sleep(.1)

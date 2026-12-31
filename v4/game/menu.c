@@ -5,6 +5,7 @@
 #include "pointer/menu.h"
 
 #include "configs/configs.h"
+#include "duelisteners/due_listeners.h"
 #include "engine/torirs_types.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
@@ -64,7 +65,7 @@ run_target_hook(
         Interface_FindNode(core->interface, core->pointer.armed.target.component_id);
     struct RS_CS2Call call;
 
-    if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
+    if( node >= 0 && DueListeners_FindHook(core->due_listeners, node, kind, &call) )
         GameCore_RunScript(core, &call);
 }
 
@@ -334,8 +335,8 @@ run_click_hook(
 
     if( node < 0 )
         return false;
-    if( !GameCore_FindHook(core, node, UITREE_HOOK_ON_OP, &call) &&
-        !GameCore_FindHook(core, node, UITREE_HOOK_ON_CLICK, &call) )
+    if( !DueListeners_FindHook(core->due_listeners, node, UITREE_HOOK_ON_OP, &call) &&
+        !DueListeners_FindHook(core->due_listeners, node, UITREE_HOOK_ON_CLICK, &call) )
         return false;
     GameCore_RunScriptWithEvent(core, &call, event);
     return true;
@@ -349,8 +350,8 @@ send_operation(
 {
     GameCore_SendComponentOperation(
         core,
-        &(struct TriggeredOperation){
-            .op = op, .reported_component = on->component, .sub = on->sub, .obj = on->obj });
+        &(struct DueOperation){
+            .op = op, .target = on->component, .sub = on->sub, .obj = on->obj });
 }
 
 static void

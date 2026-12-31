@@ -5,6 +5,7 @@
  * (pointer/world_click.h).
  */
 #include "configs/configs.h"
+#include "duelisteners/due_listeners.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/rs_client_trigger.h"
@@ -280,7 +281,7 @@ queue_click_script(
     if( script < 0 || !GameCore_FindScriptSubject(core, kind, pick->id, &about) )
         return;
     about.script_id = script;
-    GameCore_QueueSubjectScript(core, script, &about);
+    DueListeners_AddScript(core->due_listeners, script, &about);
 }
 
 /* The cache of 2004 has the words for a loc and an npc, too. */

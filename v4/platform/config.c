@@ -28,6 +28,7 @@ static char const k_usage[] =
     "        [--digest] [--replay-from TICK] [--turn-camera]\n"
     "        [--worker 0|1] [--slower N] [--seconds N] [--zoom N] [--play INPUT [--sent FILE]]\n"
     "        [--mobile WxH@D[,L,T,R,B]] [--fingers FILE] [--show]\n"
+    "        [--agent-port N [--agent-port-file FILE]]\n"
     "  --show           a recording, or a run that ends by itself, is neither seen nor heard "
     "without this\n"
     "  --unlocked       one step of the game a frame, as fast as the machine goes\n"
@@ -50,6 +51,10 @@ static char const k_usage[] =
     "its\n"
     "                   edges are not to be used. The mouse is a finger\n"
     "  --fingers        made-up ones (platform/touch.h)\n"
+    "  --agent-port N   a program on this machine plays it over 127.0.0.1:N "
+    "(platform/agent_port.h). "
+    "0: any;\n"
+    "                   --agent-port-file gets the number\n"
     "  --turn-camera    all the time, as if its key were held\n"
     "  --digest         of a replay: the state after every server tick, for v4/tools/compare.py; "
     "--unlocked\n"
@@ -431,6 +436,10 @@ PlatformConfig_ReadCommandLine(
             config->touch_script_path = value;
         else if( strcmp(name, "--sent") == 0 )
             config->sent_path = value;
+        else if( strcmp(name, "--agent-port") == 0 )
+            config->agent_port = value;
+        else if( strcmp(name, "--agent-port-file") == 0 )
+            config->agent_port_file = value;
         else if( strcmp(name, "--present-bmp") == 0 )
             good = read_bmp(value, config);
         else

@@ -1,5 +1,6 @@
 /* What client scripts ask of the world, and what of it they are told. */
 #include "configs/configs.h"
+#include "duelisteners/due_listeners.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
@@ -335,7 +336,7 @@ queue_loc_added_script(
 {
     struct RS_ClientOpContext const it = make_loc_subject(world, loc);
 
-    GameCore_QueueSubjectScript(core, script, &it);
+    DueListeners_AddScript(core->due_listeners, script, &it);
 }
 
 static int
@@ -413,7 +414,7 @@ GameCore_NotifyScriptsNpcAdded(
     struct RS_ClientOpContext const it = make_npc_subject(core->world, npc);
 
     if( script > 0 )
-        GameCore_QueueSubjectScript(core, script, &it);
+        DueListeners_AddScript(core->due_listeners, script, &it);
 }
 
 /* What scripts hung over it goes with it: nobody tells them. */
@@ -456,7 +457,7 @@ GameCore_NotifyScriptsPlayerMoved(struct GameCore* core)
     {
         struct RS_ClientOpContext const it = make_player_subject(core->world, me);
 
-        GameCore_QueueSubjectScript(core, script, &it);
+        DueListeners_AddScript(core->due_listeners, script, &it);
     }
 }
 
@@ -483,7 +484,7 @@ GameCore_NotifyScriptsItemsChanged(
 
         RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_PLAYER, &player);
     }
-    GameCore_QueueSubjectScript(core, host->script_ground_items_overlay, &tile);
+    DueListeners_AddScript(core->due_listeners, host->script_ground_items_overlay, &tile);
 }
 
 void

@@ -4,6 +4,7 @@
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <string.h>
 
 /* v3's: white, in a yellow ring. */
@@ -376,6 +377,33 @@ WorldMap_SetPlayers(
     assert(m->players_requested);
     m->players_requested = false;
     Heatmap_Draw(&m->heatmap, &place, m->view.step, people, count);
+}
+
+bool
+WorldMap_FindPoint(
+    struct WorldMapBox const* map,
+    int scale_256,
+    int tiles_east,
+    int tiles_north,
+    int* canvas_x,
+    int* canvas_y)
+{
+    /* The pixels of a square of 64 tiles. */
+    int const pixels = 64 * (scale_256 > 0 ? scale_256 : 256) / 256;
+    int const square = pixels > 0 ? pixels : 1;
+    int64_t x;
+    int64_t y;
+
+    assert(map);
+    assert(canvas_x);
+    assert(canvas_y);
+    x = map->x + map->width / 2 + ((int64_t)tiles_east * 2 + 1) * square / 128;
+    y = map->y + map->height / 2 - ((int64_t)tiles_north * 2 + 1) * square / 128;
+    if( x < INT_MIN || x > INT_MAX || y < INT_MIN || y > INT_MAX )
+        return false;
+    *canvas_x = (int)x;
+    *canvas_y = (int)y;
+    return true;
 }
 
 void

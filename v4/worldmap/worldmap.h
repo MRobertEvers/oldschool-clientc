@@ -206,6 +206,18 @@ WorldMap_SetHeatmapOn(
 void
 WorldMap_Close(struct WorldMap* m);
 
+/* Where on the canvas the middle of a tile is that lies so many tiles east and north of the tile in
+ * the middle of `map`; it may be outside of that. `scale_256`: as WorldMapView's. False: it is too
+ * far away for a number. */
+bool
+WorldMap_FindPoint(
+    struct WorldMapBox const* map,
+    int scale_256,
+    int tiles_east,
+    int tiles_north,
+    int* canvas_x,
+    int* canvas_y);
+
 /* ---- the mouse on it ---- */
 
 struct WorldMapMouse

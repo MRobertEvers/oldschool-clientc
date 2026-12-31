@@ -434,7 +434,7 @@ paint_world(
     show_ready_models(core);
     view.deck_maps = core->painter_maps;
     GameCore_AddHelmArrows(core, &view);
-    GameCore_AddPluginObjects(core, &view);
+    GameCore_PlacePluginObjects(core, &view);
     GameCore_SelectVisibleBoats(core);
     WorldPainter_BuildPaintOrder(
         core->painter,

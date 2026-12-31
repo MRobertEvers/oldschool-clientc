@@ -1,5 +1,6 @@
-/* The packets' names, for whoever reads a report. */
-#include "game/core.h"
+#include "session/packet_names.h"
+
+#include "net/rev/revpacket.h"
 
 #include <assert.h>
 
@@ -184,10 +185,10 @@ static char const* const k_names[PKT_NAME_COUNT] = {
 };
 
 char const*
-Packet_GetName(int name)
+Session_GetPacketName(int packet)
 {
-    assert(name >= 0);
-    assert(name < PKT_NAME_COUNT);
-    assert(k_names[name]);
-    return k_names[name];
+    assert(packet >= 0);
+    assert(packet < PKT_NAME_COUNT);
+    assert(k_names[packet]);
+    return k_names[packet];
 }

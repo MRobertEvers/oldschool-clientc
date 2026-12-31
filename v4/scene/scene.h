@@ -89,6 +89,12 @@ SceneId
 Scene_AddLockedSprite(
     struct Scene* s,
     struct ToriDraw_Sprite* sprite);
+/* The same of one with several frames; the array stays the caller's. */
+SceneId
+Scene_LockMadeFrames(
+    struct Scene* s,
+    struct ToriDraw_Sprite* const* frames,
+    int count);
 /* The same for a model, which is lit and has its final size. */
 SceneId
 Scene_AddLockedModel(

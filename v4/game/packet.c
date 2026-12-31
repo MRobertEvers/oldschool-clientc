@@ -8,6 +8,7 @@
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
 #include "scheduler/game_core_scheduler.h"
+#include "session/packet_names.h"
 #include "session/session.h"
 #include "telemetry/telemetry.h"
 
@@ -91,7 +92,8 @@ packet_step(
         !GameCore_HandleGameframePacket(self->core, &self->packet) &&
         !GameCore_HandleScriptPacket(self->core, &self->packet) )
         if( self->core->unhandled_packets[self->packet.packet_type]++ == 0 )
-            TORIRS_ERR("packets: nobody takes %s\n", Packet_GetName(self->packet.packet_type));
+            TORIRS_ERR(
+                "packets: nobody takes %s\n", Session_GetPacketName(self->packet.packet_type));
     PT_END(&self->pt);
 }
 
@@ -117,7 +119,8 @@ CreateTask_Packet(
     assert(core);
     assert(packet);
     self->task.vtable = &k_packet;
-    snprintf(self->task.name, sizeof(self->task.name), "%s", Packet_GetName(packet->packet_type));
+    snprintf(
+        self->task.name, sizeof(self->task.name), "%s", Session_GetPacketName(packet->packet_type));
     self->core = core;
     self->packet = *packet;
     memset(packet, 0, sizeof(*packet));
@@ -135,5 +138,5 @@ GameCore_PrintUnhandledPackets(struct GameCore const* core)
                 EXIT_DUMP,
                 "packets: nobody took %u of %s\n",
                 core->unhandled_packets[name],
-                Packet_GetName(name));
+                Session_GetPacketName(name));
 }

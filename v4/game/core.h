@@ -49,6 +49,7 @@
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
 #include "phone/phone.h"
+#include "pluginsnapshots/highlight_snapshots.h"
 #include "pointer/pointer.h"
 #include "render/viewport_blank.h"
 #include "revconfig/revconfig_profile.h"
@@ -87,7 +88,7 @@ struct SettingsPickers;
 struct PktUpdateInvPartialEntry;
 struct PluginPage;
 struct Plugins;
-struct PluginWorldObjects;
+struct PluginObjects;
 struct Revision;
 struct RS_Prefs;
 struct RS_TitleAccounts;
@@ -173,7 +174,7 @@ struct GameCore
     struct RS_CS2Host* cs2; /* v3's: what scripts read and write. NULL until Configs has started */
     struct Scripts scripts; /* the machine */
     struct Conditions conditions; /* what an interface of 2004 has instead */
-    struct Listeners* listeners;
+    struct DueListeners* due_listeners;
     struct VarCManager varcs; /* the variables that only scripts have */
     int script_depth;         /* one presses the operation of another */
     bool ground_labels_dirty; /* every label of what lies on the ground is to be made anew */
@@ -271,14 +272,11 @@ struct GameCore
     SceneId chrome_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* client_sprites.h. 0: not asked for */
     struct Plugins* plugins;                               /* plugin_changes.h. NULL: none is on */
     /* What they have put into the world (plugin_exec_objects.c). NULL: nothing. */
-    struct PluginWorldObjects* plugin_objects;
+    struct PluginObjects* plugin_objects;
     struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */
     int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
-    /* A script marks something in the world, if it is there. Until there are plugins, which look by
-     * themselves, it is looked for once a tick, and among the locs only if the second is true. */
-    bool has_highlights;
-    bool highlights_dirty;
+    struct HighlightSnapshots highlights; /* what scripts highlight in the world */
 
     struct FrameTiming timing; /* timing/: how long a frame is, and what is due in it */
     uint64_t step_count;       /* since the start: 20 ms each */
@@ -452,8 +450,6 @@ struct ToriRS_Task*
 CreateTask_Packet(
     struct GameCore* core,
     struct RevPacket* packet);
-char const*
-Packet_GetName(int name);
 void
 GameCore_PrintUnhandledPackets(struct GameCore const* core);
 /* The families. False: not one of theirs. */

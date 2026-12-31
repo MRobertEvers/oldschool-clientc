@@ -33,10 +33,10 @@ picture is made, with what has come by then.
 
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
-        pluginsnapshots pointer
+        duelisteners pluginsnapshots pointer
         interface actors chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading
-        title settingspickers plugins pluginpage
-        world scene bodies scripts conditions
+        title settingspickers plugins pluginobjects pluginwindow
+        world scene bodies scripts conditions plugindrawing
         scheduler configs session mapmaking
         timing device canvas phone worker revision
 

@@ -50,7 +50,9 @@ struct PlatformConfig
     /* platform/account_server.h: TORIRS_AUTH_URL and TORIRS_GATE_COOKIE, as v3. */
     char const* account_server;
     char const* gate_ticket;
-    uint64_t frames;   /* stop after so many; 0: when the window is closed */
+    char const* agent_port;      /* --agent-port (platform/agent_port.h). NULL: there is none */
+    char const* agent_port_file; /* gets its number */
+    uint64_t frames;             /* stop after so many; 0: when the window is closed */
     int seconds;       /* stop after so many, by the clock and from --replay-from on; 0: not */
     bool worker;       /* it may have a background thread (platform/worker.h) */
     int clock_divisor; /* the clock runs so many times faster: as on a machine that is so much

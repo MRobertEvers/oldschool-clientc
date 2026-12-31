@@ -587,6 +587,33 @@ MiniMap_AddPlayerDot(struct MiniMap* m)
             (struct UITreeMinimapDot){ .dx = -1, .dy = -1, .w = 3, .h = 3, .color = 0xffffffffu };
 }
 
+bool
+MiniMap_FindPoint(
+    struct MiniMap const* m,
+    int dx,
+    int dz,
+    int* canvas_x,
+    int* canvas_y)
+{
+    struct MinimapView const* const box = &m->view;
+    struct MinimapRotation rotation;
+    int from_middle_x = 0;
+    int from_middle_y = 0;
+
+    assert(canvas_x);
+    assert(canvas_y);
+    if( !box->valid )
+        return false;
+    rotation = (struct MinimapRotation){ .sin = ToriDraw_Sin(MinimapView_Yaw(box)),
+                                         .cos = ToriDraw_Cos(MinimapView_Yaw(box)) };
+    if( !MinimapView_PlaceDot(&rotation, dx, dz, 0, 0, &from_middle_x, &from_middle_y) )
+        return false;
+    *canvas_x = box->x + box->w / 2 + from_middle_x;
+    *canvas_y = box->y + box->h / 2 + from_middle_y;
+    return *canvas_x >= box->x && *canvas_x < box->x + box->w && *canvas_y >= box->y &&
+           *canvas_y < box->y + box->h;
+}
+
 void
 MiniMap_FillDrawEntry(
     struct MiniMap* m,

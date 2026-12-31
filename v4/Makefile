@@ -73,7 +73,9 @@ FORCE:
 $(OBJ)/torirs4: $(call o,$(PLATFORM_SRCS)) $(LIBGAME) $(LIBV3)
 	$(CC) $(OPT) -o $@ $^ $(LIBS)
 # x_alone_test.c links the module x and what of v3 it needs, and nothing else; but for the files in WITH_x.
-WITH_pluginsnapshots := interface/*.c
+WITH_duelisteners := interface/*.c
+WITH_plugins := plugindrawing/drawing.c
+WITH_pluginsnapshots := interface/*.c world/*.c
 WITH_scene := worker/vertex_maker.c
 WITH_scheduler := timing/*.c
 WITH_worldbuilder := mapmaking/zone_models.c

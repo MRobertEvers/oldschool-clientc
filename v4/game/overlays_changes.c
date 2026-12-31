@@ -826,8 +826,16 @@ GameCore_PlaceScriptLayers(struct GameCore* core)
     struct RS_CS2Host* const host = core->cs2;
     struct WorldPictureCamera eye;
 
-    if( !core->interface || !host || view->w <= 0 ||
-        !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
+    if( !core->interface || !host )
+        return;
+    /* No world is shown, as on the welcome screen: `view` is then the whole canvas, and in a box
+     * without a size nothing of them is seen. */
+    if( view->kind != UITREE_EMIT_WORLD )
+    {
+        (void)Interface_SetWorldLayerBox(core->interface, 0, 0, 0, 0);
+        return;
+    }
+    if( !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return;
     if( !Interface_SetWorldLayerBox(core->interface, view->x, view->y, view->w, view->h) )
         return;

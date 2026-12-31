@@ -1,5 +1,5 @@
-#ifndef V4_PLUGINPAGE_PLUGIN_PAGE_H
-#define V4_PLUGINPAGE_PLUGIN_PAGE_H
+#ifndef V4_PLUGINWINDOW_PLUGIN_PAGE_H
+#define V4_PLUGINWINDOW_PLUGIN_PAGE_H
 
 /*
  * WHAT IS IN THE WINDOW OF THE PLUGINS: v3's panel, unchanged (plugin/torirs_plugin_panel.u.c),
@@ -14,7 +14,7 @@
  * While there are no plugins there is one button. Who presses it wants them: PluginPage_Update says
  * so, and as soon as they have started the page opens.
  */
-#include "pluginpage/plugin_window.h"
+#include "pluginwindow/plugin_window.h"
 
 #include <stdbool.h>
 #include <stdint.h>

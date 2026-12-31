@@ -14,6 +14,7 @@ struct IoQueue;
 struct Picture;
 struct PlatformConfig;
 struct PlatformFeatures;
+struct PlatformWindow;
 struct PlatformX;
 struct PluginWindowContent;
 struct ToriRS_CmdBus;
@@ -84,6 +85,17 @@ PlatformX_ReadPicture(
     int* pixels,
     int width,
     int height);
+
+/* That, as a PNG. False: there is nothing to read, or the file cannot be written. */
+bool
+PlatformX_SaveScreenshot(
+    struct PlatformX const* px,
+    char const* path,
+    int* width,
+    int* height);
+/* For who has a use for v3's window itself (platform/agent_port.h). */
+struct PlatformWindow*
+PlatformX_GetWindow(struct PlatformX const* px);
 
 /* Draws the picture. NULL: the last one stays on the screen. */
 void

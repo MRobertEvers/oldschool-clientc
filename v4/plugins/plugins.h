@@ -19,23 +19,11 @@
  */
 #include "game/rs_save_debounce.h"
 #include "plugin/torirs_plugin_host.h"
+#include "plugindrawing/drawing.h"
 #include "ui/uitree_emit.h"
-#include "ui/uitree_entity_overlay.h"
 
 #include <stdbool.h>
 #include <stdint.h>
-
-struct PanelOverlayStage;
-
-/* What plugins draw in one place, in order: v3's entries. */
-struct PluginDrawing
-{
-    struct UITreeEntityOverlay* items;
-    int count;
-    int cap;
-    struct PanelOverlayStage*
-        panel_stage; /* not NULL: all goes there. A page's has a box, and a scale */
-};
 
 /* The latest animations that the server gave locs, the oldest first: a plugin
  * may ask for them when it likes. */
@@ -61,15 +49,6 @@ struct PluginGroundMark
     int item_count;
 };
 
-/* What scripts have marked in the world, as it is to look
- * (game/plugin_exec_highlights.c). */
-struct PluginHighlights
-{
-    struct ToriRS_HighlightItem* items;
-    int count;
-    int cap;
-};
-
 struct Plugins
 {
     struct ToriRS_PluginHost* host;
@@ -93,11 +72,6 @@ struct Plugins
     struct ToriTelemetrySnapshot* telemetry; /* when one asked last. NULL: none has */
     uint64_t telemetry_at_us;
     uint64_t telemetry_requests; /* so often */
-
-    struct PluginHighlights highlights;
-    struct PluginHighlights highlighted_locs;
-    int highlighted_locs_version; /* the count of changes to the marks that these are of.
-                           -1: another loc is there now */
 
     struct PluginDrawing drawn_over_world; /* behind the interface */
     struct PluginDrawing drawn_over_all;   /* behind the menu alone */
@@ -159,49 +133,19 @@ Plugins_AddLocAnim(
     struct Plugins* p,
     struct ToriRS_LocAnimSnapshot const* anim);
 
-/* ---- drawing (drawing.c): pixels of the canvas, colours 0xRRGGBB. Each
- * returns how many entries it took ---- */
+/* ---- tiles that plugins mark as part of the ground ---- */
 
 void
 Plugins_AddGroundMark(
     struct Plugins* p,
     struct PluginGroundMark const* mark);
-
+/* Fills Plugins::mark_triangles from the marks: first their insides, then from `first_line` on
+ * their borders, that are wider the farther they are from the camera. Returns how many vertices. */
 int
-PluginDrawing_AddItem(
-    struct PluginDrawing* d,
-    struct UITreeEntityOverlay const* item);
-int
-PluginDrawing_AddLine(
-    struct PluginDrawing* d,
-    int x0,
-    int y0,
-    int x1,
-    int y1,
-    uint32_t rgb,
-    int width);
-/* A filled rectangle; with `alpha` 0 only its border. */
-int
-PluginDrawing_AddRect(
-    struct PluginDrawing* d,
-    int x,
-    int y,
-    int w,
-    int h,
-    uint32_t rgb,
-    int alpha);
-/* A polygon with a fill (even-odd rule) and a border, each if its number is not 0. */
-int
-PluginDrawing_AddPolygon(
-    struct PluginDrawing* d,
-    int const* xs,
-    int const* ys,
-    int count,
-    uint32_t fill_rgb,
-    int fill_alpha,
-    uint32_t outline_rgb,
-    int outline_width);
-void
-PluginDrawing_Free(struct PluginDrawing* d); /* its parts */
+Plugins_BuildMarkTriangles(
+    struct Plugins* p,
+    int camera_x,
+    int camera_z,
+    int* first_line);
 
 #endif

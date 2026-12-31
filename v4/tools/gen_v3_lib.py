@@ -15,7 +15,7 @@ import os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "v4", "v3_lib.mk")
-LEFT_OUT = re.compile(r"^src/(app/|app\.c|main/|main\.c|editor/|plugin/torirs_plugin_drive|torirsmaped/|torirsserver/|agent/|replay/)")
+LEFT_OUT = re.compile(r"^src/(app/|app\.c|main/|main\.c|editor/|plugin/torirs_plugin_drive|torirsmaped/|torirsserver/|agent/agent_verbs|replay/)")
 DROP = {"-O3", "-O2", "-DNDEBUG", "-flto=thin", "-fno-lto", "-fomit-frame-pointer", "-Wall", "-Wextra",
         "-MMD", "-MP", "-w", "-flto=auto"}
 

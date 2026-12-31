@@ -4,6 +4,7 @@
 #include "game/minimap_changes.h"
 
 #include "configs/configs.h"
+#include "duelisteners/due_listeners.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -323,7 +324,7 @@ GameCore_SetMapFlag(
     }
     host->dest_coord = x < 0 ? -1 : it.coord;
     if( it.coord >= 0 && host->script_highlight_dest_tile > 0 )
-        GameCore_QueueSubjectScript(core, host->script_highlight_dest_tile, &it);
+        DueListeners_AddScript(core->due_listeners, host->script_highlight_dest_tile, &it);
     core->picture_dirty = true;
 }
 

@@ -12,6 +12,7 @@
  * op, so in the script's own order.
  */
 #include "cs2vm2/cs2vm2.h"
+#include "duelisteners/due_listeners.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/cs2_outbox.h"
@@ -179,7 +180,7 @@ queue_component_operation(
 {
     if( node < 0 )
         return CS2VM_EXECNO_ERROR; /* as the reference: the script ends there */
-    GameCore_QueueOperation(core, node, op);
+    DueListeners_AddOperation(core->due_listeners, node, op);
     return CS2VM_EXECNO_OK;
 }
 
@@ -329,6 +330,6 @@ GameCore_HandleScriptRequest(
         GameCore_ApplyVolumeSettings(core);
     if( request->kind >= CS2VM_HOST_REQUEST_HIGHLIGHT_NPC_SETUP &&
         request->kind <= CS2VM_HOST_REQUEST_HIGHLIGHT_TILE_CLEAR )
-        GameCore_HandleHighlightChange(core);
+        GameCore_NoteHighlightChange(core);
     return answer;
 }

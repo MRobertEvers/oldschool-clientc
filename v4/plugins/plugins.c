@@ -44,7 +44,6 @@ Plugins_New(
     assert(answers->user);
     if( settings )
         snprintf(p->settings, sizeof(p->settings), "%s", settings);
-    p->highlighted_locs_version = -1;
     p->host = PluginHost_New(answers);
     PluginHost_SetPorcelain(ToriRS_PorcelainApiTable());
     return p;
@@ -66,8 +65,6 @@ Plugins_Free(struct Plugins* p)
     ToriMem_Free(ToriMem_Plugins(), p->telemetry);
     ToriMem_Free(ToriMem_Plugins(), p->ground_items);
     ToriMem_Free(ToriMem_Plugins(), p->screenshots);
-    ToriMem_Free(ToriMem_Plugins(), p->highlights.items);
-    ToriMem_Free(ToriMem_Plugins(), p->highlighted_locs.items);
     ToriMem_Free(ToriMem_Plugins(), p->mark_triangles);
     ToriMem_Free(ToriMem_Plugins(), p);
 }

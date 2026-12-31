@@ -37,11 +37,17 @@ OWN = {
     "phone": r"cmd/cmdbus\.h platform/text_input_gate\.h platform/device_caps\.h ui/uitree_ink\.h ui/torirs_chrome_inkwell\.h",
     # v3's two windows, which are handed what the scripts' host has written down of a row.
     "settingspickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
-    "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
+    # v3's host of the scripts: its tables of listeners, and its marks of what has changed.
+    "duelisteners": r"game/cs2_call\.h game/cs2_records game/cs2_transmit game/rs_clientop\.h game/rs_cs2_host\.h",
+    "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/torirs_render\.h",
+    # v3's entries of what is drawn over the interface, and its projection of a point.
+    "plugindrawing": r"ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon render/torirs_world_projection plugin/torirs_plugin_host\.h",
+    # v3's tables of what plugins have made.
+    "pluginobjects": r"plugin/plugin_geometry\.h engine/torirs_types\.h",
     # v3's panel, in which a page is made, and the chrome toolkit that it is made of.
-    "pluginpage": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
+    "pluginwindow": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
     # The contract with plugins, and v3's records that are copied into its words.
-    "pluginsnapshots": r"plugin/torirs_plugin_(host|types|contract|api)\.h ui/ engine/uitree_scene_bridge\.h engine/torirs_types\.h cfgstore/ world/world_seq_table game/rs_cs2_host\.h game/rs_entity_overlay\.h game/rs_loot_store\.h game/rs_player_stats\.h inv/inv_manager\.h",
+    "pluginsnapshots": r"plugin/torirs_plugin_(host|types|contract|api)\.h ui/ engine/uitree_scene_bridge\.h engine/torirs_types\.h cfgstore/ world/world_seq_table game/rs_cs2_host\.h game/rs_entity_overlay\.h game/rs_loot_store\.h game/rs_player_stats\.h inv/inv_manager\.h game/rs_hint_arrow\.h game/rs_highlight\.h net/jbase37\.h render/torirs_pick\.h world/",
     # v3's walk over the tree, and what it keeps of a hand: the interface hands over its tree for that.
     "pointer": r"ui/ input/torirs_input\.h game/rs_clientop\.h game/rs_minimenu_build\.h game/rs_cs2_host\.h revconfig/revconfig\.h render/torirs_pick\.h render/torirs_render\.h painters/painters\.h world/world_pickset\.h world/entity_scenery\.h world/world\.h world/wev\.h ui/minimap_view\.h game/rs_minimap_state\.h",
     # It runs the queue of reads.

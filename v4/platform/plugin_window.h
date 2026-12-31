@@ -3,8 +3,8 @@
 
 /*
  * The window of the plugins beside the game: where it stands, and how it is drawn. What is in it
- * the game says as data (pluginpage/plugin_window.h), and what is done in it goes onto the command
- * bus. Made only when one is wanted (PlatformConfig::plugin_window).
+ * the game says as data (pluginwindow/plugin_window.h), and what is done in it goes onto the
+ * command bus. Made only when one is wanted (PlatformConfig::plugin_window).
  */
 struct PlatformWindow;
 struct PluginWindow;

@@ -7,7 +7,6 @@
  *   scripts_changes.c   running one, the due ones, and the changes that packets make to what
  *                       scripts read
  *   scripts_world.c     what they ask of the world, and what of it they are told
- *   listeners.c         who listens to what, and who is due
  *   script_host.c         HostExec: what a running script asks for
  *   script_outbox.c        ... and what of that goes to the server
  *
@@ -20,6 +19,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+struct DueOperation; /* duelisteners/due_listeners.h */
 struct GameCore;
 struct RevPacket;
 struct RS_EntityNote;
@@ -49,80 +49,11 @@ GameCore_RunScriptWithEvent(
     struct RS_CS2Call const* call,
     struct ScriptsEvent const* event);
 
-/* ---- who is due: listeners.c ----
- * Who changes something says so to v3's host (core->cs2): RS_CS2Host_NotifyVarChanged and the like
- * mark it, and so do its `..._transmit_dirty`. That only marks. The due ones run at one place in
- * GameCore_Step: ten changes of a varp in one server tick are one run.
- *
- *     GameCore_BeginListenerCycle(core)             20 ms are over: the clock, the timers
- *     while( GameCore_CollectDueListeners(core) )            and who listens to what has changed,
- *                                                            behind
- *                                                    them
- *     {
- *         while( GameCore_NextDueListener(core, &call) )    the next one
- *             GameCore_RunScript(core, &call)
- *         the layout
- *     }
- * The timers first, then the listeners, as the reference (rev-239 class415.method9505: its lists
- * field5085 and field5084), and both are chosen before any of them runs. */
+/* ---- the due ones: duelisteners/due_listeners.h, which core->due_listeners is ---- */
 
-void
-GameCore_CreateListeners(struct GameCore* core);
-void
-GameCore_FreeListeners(struct GameCore* core);
-void
-GameCore_ClearDueListeners(struct GameCore* core); /* nobody is */
-
-/* Once a step: all timers of visible components, in the reference's order, for a timer reads
- * what those before it wrote. */
+/* 20 ms are over: the scripts' clock, and the timers are due. */
 void
 GameCore_BeginListenerCycle(struct GameCore* core);
-/* Turns v3's marks of what has changed into scripts that are due. False: none is. */
-bool
-GameCore_CollectDueListeners(struct GameCore* core);
-/* The next script that is due; it is not due any more then. False: none. */
-bool
-GameCore_NextDueListener(
-    struct GameCore* core,
-    struct RS_CS2Call* out);
-/* A script about an entity or a tile: an npc came into view, a tile is highlighted. */
-void
-GameCore_QueueSubjectScript(
-    struct GameCore* core,
-    int script,
-    struct RS_ClientOpContext const* subject);
-/* The call that a node's hook is, `kind` enum UITreeHookKind. False: it has none. The arguments are
- * good until the next GameCore_FindHook or GameCore_NextDueListener; the machine reads them before
- * the script begins. */
-bool
-GameCore_FindHook(
-    struct GameCore* core,
-    int32_t node,
-    int kind,
-    struct RS_CS2Call* out);
-
-/* Two things that a script asks for are done at its end, as in the reference: the operations that
- * it picked (cc_triggerop), in their order, and then the close. */
-struct TriggeredOperation
-{
-    int component;
-    int reported_component; /* whom the server is told: a script's own node by its layer and its
-                               place in it */
-    int sub;
-    int obj;
-    int op;
-    struct RS_CS2Call call; /* its onOp; script_id 0: none */
-};
-void
-GameCore_QueueOperation(
-    struct GameCore* core,
-    int32_t node,
-    int op); /* from inside a script */
-bool
-GameCore_TakeQueuedOperations(
-    struct GameCore* core,
-    struct TriggeredOperation* out);
-
 /* After a script: the operations that it triggered, each with its own scripts and its packet,
  * then its close of modals. */
 void
@@ -250,7 +181,7 @@ GameCore_QueuePageToOpen(struct GameCore* core);
 void
 GameCore_SendComponentOperation(
     struct GameCore* core,
-    struct TriggeredOperation const* picked);
+    struct DueOperation const* picked);
 /* v3's ops of the world ask through these fields of its host. */
 void
 GameCore_ConnectScriptsToWorld(struct GameCore* core);

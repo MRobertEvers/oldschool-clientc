@@ -515,6 +515,40 @@ PlatformX_ReadPicture(
     return px->renderer_run.renderer->read_pixels(px->renderer_run.self, pixels, width, height);
 }
 
+bool
+PlatformX_SaveScreenshot(
+    struct PlatformX const* px,
+    char const* path,
+    int* width,
+    int* height)
+{
+    size_t const count = (size_t)px->rendered_width * (size_t)px->rendered_height;
+    int* pixels;
+    bool saved;
+
+    assert(path);
+    assert(width);
+    assert(height);
+    if( count == 0 )
+        return false;
+    pixels = ToriMem_Calloc(ToriMem_Process(), count, sizeof(*pixels));
+    assert(pixels);
+    *width = px->rendered_width;
+    *height = px->rendered_height;
+    saved =
+        px->renderer_run.renderer->read_pixels(px->renderer_run.self, pixels, *width, *height) &&
+        Screenshot_WritePng(path, pixels, *width, *height);
+    ToriMem_Free(ToriMem_Process(), pixels);
+    return saved;
+}
+
+struct PlatformWindow*
+PlatformX_GetWindow(struct PlatformX const* px)
+{
+    assert(px);
+    return px->window;
+}
+
 /* As large as the picture wants it, as far as the display has room. */
 static void
 apply_window_size(

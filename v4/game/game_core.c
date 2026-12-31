@@ -18,7 +18,7 @@
 #include "net/proto/proto_adapt.h"
 #include "painter/world_painter.h"
 #include "painters/painters.h"
-#include "pluginpage/plugin_page.h"
+#include "pluginwindow/plugin_page.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -105,6 +105,7 @@ GameCore_New(
     RS_InteractionMode_Reset(&core->interaction_modes);
     MiniMap_Reset(&core->minimap);
     Overlays_Init(&core->overlays);
+    HighlightSnapshots_Init(&core->highlights);
     Device_Init(&core->device);
     core->world = GameWorld_New();
     core->actors = Actors_New();

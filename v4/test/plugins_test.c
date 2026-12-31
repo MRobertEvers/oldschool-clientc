@@ -19,9 +19,9 @@
 #include "platform/platform_x_io.h"
 #include "platform/plugin_window.h"
 #include "plugin/torirs_plugin_api.h"
-#include "pluginpage/plugin_page.h"
 #include "plugins/plugins.h"
 #include "pluginsnapshots/widget_snapshots.h"
+#include "pluginwindow/plugin_page.h"
 #include "scripts/scripts.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
@@ -1166,7 +1166,7 @@ test_off(void)
         send_tick(&g_server, tick);
         frames(FRAMES);
     }
-    CHECK(g_core->has_highlights); /* the game's own */
+    CHECK(g_core->highlights.has_active_group); /* the game's own */
     CHECK(nothing_of_them());
     item_falls(NEST + 100);
     GameCore_LoadPluginForHighlights(g_core);

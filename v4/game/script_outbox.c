@@ -1,4 +1,5 @@
 /* What v3's op code wrote down for the server, the sounds and the platform (game/cs2_outbox.h). */
+#include "duelisteners/due_listeners.h"
 #include "game/core.h"
 #include "game/cs2_outbox.h"
 #include "game/interface_changes.h"
@@ -202,17 +203,15 @@ GameCore_QueuePageToOpen(struct GameCore* core)
 void
 GameCore_SendComponentOperation(
     struct GameCore* core,
-    struct TriggeredOperation const* picked)
+    struct DueOperation const* picked)
 {
     if( picked->obj >= 0 )
         SESSION_SEND(
             core->session,
-            net_out_if_button_obj_op(
-                OUT, picked->op, picked->reported_component, picked->sub, picked->obj));
+            net_out_if_button_obj_op(OUT, picked->op, picked->target, picked->sub, picked->obj));
     else
         SESSION_SEND(
-            core->session,
-            net_out_if_button_op(OUT, picked->op, picked->reported_component, picked->sub));
+            core->session, net_out_if_button_op(OUT, picked->op, picked->target, picked->sub));
 }
 
 /* A change in the All Settings window: a server of ours keeps it, by a frame of its own that no

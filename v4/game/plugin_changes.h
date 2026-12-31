@@ -9,7 +9,6 @@
  *                           here and from the files below
  *   plugin_exec_world.c     ... of the world: who is there, what is under the pointer
  *   plugin_exec_draw.c      ... of the picture: marks, lines, words, pictures
- *   plugin_exec_highlights.c    ... what scripts have marked there
  *   plugin_exec_objects.c   ... what a plugin puts into the world
  *   plugin_exec_widgets.c   ... of the interface
  *   plugin_exec_menu.c      ... of the menu
@@ -60,7 +59,7 @@ GameCore_LoadBuiltInPlugins(struct GameCore* core);
 void
 GameCore_LoadAllPlugins(struct GameCore* core);
 
-/* Their window beside the game, if this platform has one (pluginpage/): in each GameCore_Step
+/* Their window beside the game, if this platform has one (pluginwindow/): in each GameCore_Step
  * before the game has the hands' input. */
 void
 GameCore_UpdatePluginWindow(struct GameCore* core);
@@ -189,7 +188,7 @@ GameCore_SnapshotItemsForPlugins(struct GameCore* core);
 void
 GameCore_NotifyPluginsItemsRemoved(struct GameCore* core);
 
-/* ---- asked, and one may say that it is his ---- */
+/* ---- asked, and one may say that it is theirs ---- */
 
 /* The keys of this frame. */
 bool
@@ -224,13 +223,8 @@ void
 GameCore_CollectPluginRequests(struct GameCore* core);
 /* What they have put into the world, for the Painter; and what such a thing plays. */
 struct WorldPainterView;
-/* After the plugins are stopped. */
 void
-GameCore_FreePluginObjects(struct GameCore* core);
-
-/* Adds the plugins' objects to this picture's painter view. */
-void
-GameCore_AddPluginObjects(
+GameCore_PlacePluginObjects(
     struct GameCore* core,
     struct WorldPainterView* view);
 struct ScenePose;
@@ -260,8 +254,6 @@ PluginExec_World(struct ToriRS_PluginEngine* table);
 void
 PluginExec_Draw(struct ToriRS_PluginEngine* table);
 void
-PluginExec_Highlights(struct ToriRS_PluginEngine* table);
-void
 PluginExec_Settings(struct ToriRS_PluginEngine* table);
 void
 PluginExec_Objects(struct ToriRS_PluginEngine* table);
@@ -274,12 +266,11 @@ PluginExec_Files(struct ToriRS_PluginEngine* table);
 struct ToriRS_PluginEngine
 PluginExec_Table(struct GameCore* core);
 
-/* A script has changed what it highlights. */
+/* A script has changed what it highlights in the world (pluginsnapshots/highlight_snapshots.h). */
 void
-GameCore_HandleHighlightChange(struct GameCore* core);
-
-/* Once a server tick, while no plugin runs: if something in the world is highlighted, the plugin
- * that draws highlights is started. */
+GameCore_NoteHighlightChange(struct GameCore* core);
+/* While there are no plugins: the one that draws highlights is loaded as soon as something is
+ * there that is highlighted. */
 void
 GameCore_LoadPluginForHighlights(struct GameCore* core);
 
@@ -301,12 +292,12 @@ GameCore_RemovePluginSprite(
     int image);
 
 void
-GameCore_FillNpcSnapshot(
+GameCore_FillPluginNpc(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc,
     struct ToriRS_NpcSnapshot* out);
 void
-GameCore_FillItemSnapshot(
+GameCore_FillPluginGroundItem(
     struct GameCore* core,
     struct WorldEntity_ObjStack const* item,
     struct ToriRS_GroundItemSnapshot* out);

@@ -34,7 +34,7 @@ CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatib
 # What a desktop has and a browser has not, or has in another way (here, in web/). Whoever calls one of
 # these all the same does not link.
 NOT_HERE := main features io fetch fetch_dat1 kept_dat1 http_get page_cache account_server http_post crash_report \
-  sound_sdl renderer_gl3
+  sound_sdl renderer_gl3 agent_port agent_port_game
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
   $(wildcard $(ROOT)/v4/platform/es3/*.c)
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))

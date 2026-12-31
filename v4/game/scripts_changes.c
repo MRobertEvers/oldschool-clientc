@@ -20,6 +20,7 @@
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "cs2vm2/cs2vm2_script.h"
+#include "duelisteners/due_listeners.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
 #include "game/component_buttons_2004.h"
@@ -27,6 +28,7 @@
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
+#include "game/rs_worldmap.h"
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
@@ -41,6 +43,7 @@
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scripts/scripts.h"
+#include "session/packet_names.h"
 #include "session/session.h"
 
 #include <assert.h>
@@ -107,7 +110,7 @@ GameCore_InitScripts(struct GameCore* core)
         &core->stats);
     core->scripts =
         (struct Scripts){ .vms = host->vms, .exec = GameCore_HandleScriptRequest, .user = host };
-    GameCore_CreateListeners(core);
+    core->due_listeners = DueListeners_New(core->interface, core->cs2);
     GameCore_ResetPlayerOps(core);
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
@@ -128,7 +131,8 @@ GameCore_FreeScripts(struct GameCore* core)
 {
     if( !core->cs2 )
         return;
-    GameCore_FreeListeners(core);
+    DueListeners_Free(core->due_listeners);
+    core->due_listeners = NULL;
     RS_CS2Host_Free(core->cs2);
     ToriMem_Free(ToriMem_Script(), core->cs2);
     core->cs2 = NULL;
@@ -256,9 +260,9 @@ run_script(
 void
 GameCore_RunScriptAftermath(struct GameCore* core)
 {
-    struct TriggeredOperation picked;
+    struct DueOperation picked;
 
-    while( GameCore_TakeQueuedOperations(core, &picked) )
+    while( DueListeners_TakeOperation(core->due_listeners, &picked) )
     {
         bool const allowed =
             picked.op >= 1 && picked.op <= 10 &&
@@ -322,14 +326,23 @@ count_round(
 }
 
 void
+GameCore_BeginListenerCycle(struct GameCore* core)
+{
+    assert(core);
+    RS_CS2Host_Tick(core->cs2);
+    (void)RS_WorldMap_Cycle(core->cs2->worldmap); /* it glides, and what is searched for flashes */
+    DueListeners_AddTimers(core->due_listeners);
+}
+
+void
 GameCore_RunDueScripts(struct GameCore* core)
 {
     struct RS_CS2Call call = { 0 };
 
     assert(core->step_phase == STEP_ENDED);
-    for( int round = 1; GameCore_CollectDueListeners(core); round++ )
+    for( int round = 1; DueListeners_AddChanged(core->due_listeners); round++ )
     {
-        while( GameCore_NextDueListener(core, &call) )
+        while( DueListeners_Take(core->due_listeners, &call) )
         {
             count_round(&call, round);
             run_script(core, &call, NULL);
@@ -359,10 +372,10 @@ scripts_step(
     (void)pass;
     PT_BEGIN(&self->pt);
     GameCore_BeginListenerCycle(core);
-    while( GameCore_CollectDueListeners(core) )
+    while( DueListeners_AddChanged(core->due_listeners) )
     {
         self->rounds++;
-        while( GameCore_NextDueListener(core, &self->call) )
+        while( DueListeners_Take(core->due_listeners, &self->call) )
         {
             count_round(&self->call, self->rounds);
             run_script(core, &self->call, NULL);
@@ -460,7 +473,7 @@ run_node_hooks(
     {
         int32_t const node = Interface_ResolveNode(core->interface, noted[i]);
 
-        if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
+        if( node >= 0 && DueListeners_FindHook(core->due_listeners, node, kind, &call) )
             GameCore_RunScript(core, &call);
     }
 }
@@ -561,7 +574,7 @@ handle_friends_chat_packet(
             : RS_FriendsChat_ApplySingleUser(chat, p->data, p->length, host->local_player_name);
 
     if( !read )
-        TORIRS_ERR("packet: %s was not understood\n", Packet_GetName(packet));
+        TORIRS_ERR("packet: %s was not understood\n", Session_GetPacketName(packet));
     RS_FriendsChat_Sort(chat, host->map_world);
     core->cs2->clan_transmit_dirty = 1;
 }
@@ -626,7 +639,7 @@ handle_clan_packet(
         break;
     }
     if( !read )
-        TORIRS_ERR("packet: %s was not understood\n", Packet_GetName(packet));
+        TORIRS_ERR("packet: %s was not understood\n", Session_GetPacketName(packet));
 }
 
 /* A line of a clan channel that this client is in. */
@@ -865,5 +878,5 @@ GameCore_ResetScripts(struct GameCore* core)
     RS_CS2Host_ResetSocialForLogin(core->cs2);
     RS_GroupStore_Free(&core->cs2->groups);
     core->cs2->tables->objunlock_present = false;
-    GameCore_ClearDueListeners(core);
+    DueListeners_Clear(core->due_listeners);
 }

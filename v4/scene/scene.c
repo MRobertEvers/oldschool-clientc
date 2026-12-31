@@ -1068,13 +1068,28 @@ Scene_AddLockedSprite(
     struct Scene* s,
     struct ToriDraw_Sprite* sprite)
 {
-    union SceneData data = { .sprite = { .count = 1 } };
+    return Scene_LockMadeFrames(s, &sprite, 1);
+}
+
+SceneId
+Scene_LockMadeFrames(
+    struct Scene* s,
+    struct ToriDraw_Sprite* const* frames,
+    int count)
+{
+    union SceneData data = { .sprite = { .count = count } };
 
     assert(s);
-    assert(sprite);
-    data.sprite.frames = TORIDRAW_MALLOC(sizeof(*data.sprite.frames)); /* v3's scene frees it */
+    assert(frames);
+    assert(count > 0);
+    data.sprite.frames =
+        TORIDRAW_MALLOC((size_t)count * sizeof(*data.sprite.frames)); /* v3's scene frees it */
     assert(data.sprite.frames);
-    data.sprite.frames[0] = sprite;
+    for( int i = 0; i < count; i++ )
+    {
+        assert(frames[i]);
+        data.sprite.frames[i] = frames[i];
+    }
     return add_locked_asset(s, SCENE_SPRITE, &data);
 }
 

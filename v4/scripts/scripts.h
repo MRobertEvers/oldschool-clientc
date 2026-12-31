@@ -3,7 +3,7 @@
 
 /*
  * The machine that runs a client script (CS2): its arguments, its run, and what it says when it
- * fails. Who is to run, and when, is GameCore's (game/listeners.c).
+ * fails. Which are to run, and in which order, says duelisteners/.
  *
  * A SCRIPT IS A PLAIN CALL that runs to its end. It never waits: what it computes with is in
  * memory, and what it shows is an id that is filled later. All that a script asks of the world

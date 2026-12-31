@@ -1,5 +1,6 @@
 /* What scripts have to do with the menu: their own rows, which rows they leave in, and what they
  * are told of it. */
+#include "duelisteners/due_listeners.h"
 #include "game/core.h"
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
@@ -62,7 +63,7 @@ GameCore_RunScriptMenuOption(
     else if( !GameCore_FindScriptSubject(core, kind, row->pick.id, &about) )
         return;
     about.script_id = op->script_id;
-    GameCore_QueueSubjectScript(core, op->script_id, &about);
+    DueListeners_AddScript(core->due_listeners, op->script_id, &about);
 }
 
 /* ---- which stay ---- */
@@ -132,7 +133,7 @@ GameCore_NotifyScriptsHoveredTile(
         return;
     core->pointer.picked.notified_coord = tile.coord;
     if( tile.coord >= 0 && script > 0 )
-        GameCore_QueueSubjectScript(core, script, &tile);
+        DueListeners_AddScript(core->due_listeners, script, &tile);
 }
 
 void

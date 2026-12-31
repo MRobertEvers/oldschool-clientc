@@ -1,17 +1,24 @@
 /*
  * What plugins read, without a game: `make -C v4 test-pluginsnapshots_alone`. Types of the cache,
- * the player's skills, containers and loot, in the words of v3's contract; and lists that are
- * longer than the plugin has room for. What is read of the interface is in plugins_test.c, on a
- * real one.
+ * the player's skills, containers and loot, a small world and what scripts highlight in it, in the
+ * words of v3's contract; and lists that are longer than the plugin has room for. What is read of
+ * the interface is in plugins_test.c, on a real one.
  */
 #include "engine/torirs_types.h"
+#include "game/rs_highlight.h"
 #include "game/rs_loot_store.h"
 #include "game/rs_player_stats.h"
 #include "inv/inv_manager.h"
 #include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
 #include "pluginsnapshots/definition_snapshots.h"
+#include "pluginsnapshots/highlight_snapshots.h"
 #include "pluginsnapshots/player_snapshots.h"
 #include "pluginsnapshots/widget_snapshots.h"
+#include "pluginsnapshots/world_snapshots.h"
+#include "world/entities.h"
+#include "world/game_world.h"
+#include "world/items.h"
 #include "world/world_seq_table.h"
 
 #include <stdio.h>
@@ -222,10 +229,152 @@ test_references(void)
     CHECK(PluginSnapshots_GetNodeRef(widget).incarnation == 5);
 }
 
+/* ---- in a small world: two items on the ground and a player ---- */
+
+enum
+{
+    WORLD_SIZE = 104,
+    BASE = 3200, /* the root map's corner */
+    MARK_OF_GRACE = 11849,
+    BONES = 526,
+    PLAYER = 1
+};
+
+static struct GameWorld* g_world;
+
+static void
+add_ground_item(
+    int obj,
+    int x,
+    int z)
+{
+    (void)GameWorld_AddItem(
+        g_world,
+        (struct GameWorldTile){ .x = BASE + x, .z = BASE + z },
+        &(struct GroundItem){ .obj = obj, .count = 1, .name = obj == BONES ? "Bones" : "Mark" });
+}
+
+static void
+make_world(void)
+{
+    struct WorldEntityFacet_IdleAnimations const none = { 0 };
+    int index;
+
+    g_world = GameWorld_New();
+    g_world->root->_scene_size = WORLD_SIZE;
+    g_world->root->_base_tile_x = g_world->root->_base_tile_z = BASE;
+    g_world->root->load_complete = true;
+    /* The root map is in use: of whatever sort, but one. */
+    g_world->view[0] = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*g_world->view[0]));
+    CHECK(g_world->view[0]);
+    g_world->view[0]->current_map.kind = WORLD_BUILD_NONE + 1;
+    g_world->sync.local_pid = PLAYER;
+    index = World_PlayerSpawn(g_world->root, 1, 0, 10, 10, none);
+    RS_EntitySync_RegisterPlayer(&g_world->sync, PLAYER, 1, index);
+    add_ground_item(BONES, 20, 21);
+    add_ground_item(MARK_OF_GRACE, 30, 31);
+}
+
+static void
+test_player(void)
+{
+    struct WalkTarget const target = { BASE + 40, BASE + 41 };
+    struct WorldEntity_Player* const player = GameWorld_LocalPlayer(g_world);
+    struct ToriRS_PlayerSnapshot out;
+
+    player->pathing.route_length = 0;
+    PluginSnapshots_FillPlayer(g_world, player, NULL, &out);
+    CHECK(out.true_x == BASE + player->grid_position.x);
+    CHECK(out.dest_x == out.true_x);
+    CHECK(out.flag_x == -1);
+    player->pathing.route_length = 1; /* a step that is still to be walked */
+    player->pathing.route_x[0] = 12;
+    player->pathing.route_z[0] = 13;
+    PluginSnapshots_FillPlayer(g_world, player, &target, &out);
+    CHECK(out.true_x == BASE + 12);
+    CHECK(out.true_z == BASE + 13);
+    CHECK(out.dest_x == BASE + 40);
+    CHECK(out.flag_z == BASE + 41);
+}
+
+static void
+test_ground_item(void)
+{
+    int at = -1;
+    struct WorldEntity_ObjStack const* const item =
+        GameWorld_NextItem(GameWorld_GetRootMap(g_world), &at);
+    struct ToriRS_GroundItemSnapshot out;
+
+    CHECK(item);
+    PluginSnapshots_FillGroundItem(g_world, item, 77, &out);
+    CHECK(out.cost == 77);
+    CHECK(out.tile_x == BASE + item->grid_position.x);
+    CHECK(out.obj_id == item->obj_id);
+}
+
+static void
+test_highlights(void)
+{
+    static struct RS_HighlightState highlights;
+    struct HighlightSnapshots h;
+    int const group = 2;
+
+    HighlightSnapshots_Init(&h);
+    HighlightSnapshots_Update(&h, &highlights, g_world);
+    CHECK(h.all.count == 0);
+    HighlightSnapshots_NoteScriptChange(&h, &highlights);
+    CHECK(!HighlightSnapshots_NeedsPlugin(&h, &highlights, g_world));
+
+    RS_HighlightSetup(&highlights, RS_HIGHLIGHT_OBJTYPE, group, 0x1ff8040, 1, 200, 1);
+    CHECK(RS_HighlightOn(&highlights, RS_HIGHLIGHT_OBJTYPE, group, 4000, 0, 0));
+    HighlightSnapshots_NoteScriptChange(&h, &highlights);
+    CHECK(h.has_active_group);
+    CHECK(!HighlightSnapshots_NeedsPlugin(&h, &highlights, g_world)); /* none lies there */
+    CHECK(RS_HighlightOn(&highlights, RS_HIGHLIGHT_OBJTYPE, group, MARK_OF_GRACE, 0, 0));
+    HighlightSnapshots_NoteScriptChange(&h, &highlights);
+    CHECK(HighlightSnapshots_NeedsPlugin(&h, &highlights, g_world));
+
+    RS_HighlightSetup(&highlights, RS_HIGHLIGHT_TILE, group, 0x123456, 1, 90, 1);
+    CHECK(RS_HighlightOn(
+        &highlights,
+        RS_HIGHLIGHT_TILE,
+        group,
+        RS_HIGHLIGHT_COORD(0, BASE + 5, BASE + 6),
+        RS_HIGHLIGHT_COORD(0, BASE + 5, BASE + 6),
+        0));
+    HighlightSnapshots_Update(&h, &highlights, g_world);
+    CHECK(h.all.count == 2);
+    CHECK(h.all.items[0].kind == TORIRS_HIGHLIGHT_TILE);
+    CHECK(h.all.items[0].tile_x == BASE + 5);
+    CHECK(h.all.items[0].rgb == 0x123456);
+    CHECK(h.all.items[1].kind == TORIRS_HIGHLIGHT_OBJ);
+    CHECK(h.all.items[1].tile_x == BASE + 30);
+    CHECK(h.all.items[1].rgb == 0xff8040);
+    CHECK(h.locs_revision == highlights.revision);
+    HighlightSnapshots_NoteLocChange(&h);
+    CHECK(h.locs_revision == -1);
+    HighlightSnapshots_Clear(&h);
+    CHECK(h.all.count == 0);
+}
+
+static void
+test_instance_zone(void)
+{
+    struct ToriRS_InstanceZone out;
+
+    CHECK(!PluginSnapshots_FillInstanceZone(0, &out));
+    CHECK(PluginSnapshots_FillInstanceZone(2 << 24 | 400 << 14 | 401 << 3 | 3 << 1, &out));
+    CHECK(out.template_tile_x == 3200);
+    CHECK(out.template_tile_z == 3208);
+    CHECK(out.template_level == 2);
+    CHECK(out.rotation == 3);
+}
+
 int
 main(void)
 {
     ToriMem_Init();
+    ToriMem_InstallAll();
     test_item();
     test_npc();
     test_sequence();
@@ -233,6 +382,12 @@ main(void)
     test_containers();
     test_loot();
     test_references();
+    test_instance_zone();
+    make_world();
+    test_player();
+    test_ground_item();
+    test_highlights();
+    GameWorld_Free(g_world);
     printf("pluginsnapshots_alone: PASS\n");
     return 0;
 }

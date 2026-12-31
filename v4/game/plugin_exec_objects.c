@@ -3,9 +3,9 @@
  * that it ships, or a mesh that it has made, on any tile, lit and coloured as
  * it likes.
  *
- * v3's PluginGeometry keeps what was asked. An object has an EntityId and a
- * look, like all that stands in the world; the Painter is given all of them for
- * each picture, so another map moves none.
+ * PluginObjects keeps what was asked. An object has an EntityId and a look, as everything that
+ * stands in the world has; the Painter is given all of them for each picture, so another map moves
+ * none.
  */
 #include "configs/configs.h"
 #include "engine/toridraw_model_from_torirs.h"
@@ -20,64 +20,29 @@
 #include "mem/torirs_mem.h"
 #include "painter/world_painter.h"
 #include "plugin/plugin_geometry.h"
+#include "pluginobjects/plugin_objects.h"
 #include "plugins/plugins.h"
 #include "scene/scene.h"
-#include "toridraw.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/ground.h"
 
 #include <assert.h>
 #include <rscache.h>
-#include <string.h>
 
-/* All that plugins have put into the world, by v3's handles. */
-struct PluginWorldObjects
+/* Large, so it is made when a plugin first asks for something. */
+static struct PluginObjects*
+get_objects(void* user)
 {
-    struct PluginGeometry geometry; /* an object's `element_id` is its EntityId; -1: none yet */
-    /* By the object: what of it is shown. */
-    struct
-    {
-        int asset;      /* Scene's id, that is locked by its look */
-        uint64_t since; /* World's cycle in which its sequence began */
-    } shown[PLUGIN_GEOMETRY_OBJECTS_MAX];
-    /* EntityIds to be removed from the world with the next picture: the last picture still names
-     * them, and the pointer is compared with that. */
-    int* removed_entities;
-    int removed_count;
-    int removed_capacity;
-};
+    struct GameCore* const core = user;
 
-/* Large, so it is made when a plugin first puts something into the world. */
-static struct PluginGeometry*
-get_plugin_geometry(void* core)
-{
-    struct PluginWorldObjects** const objects = &((struct GameCore*)core)->plugin_objects;
-
-    if( !*objects )
-        *objects = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(**objects));
-    assert(*objects);
-    return &(*objects)->geometry;
-}
-
-void
-GameCore_FreePluginObjects(struct GameCore* core)
-{
-    struct PluginWorldObjects* const objects = core->plugin_objects;
-
-    if( !objects )
-        return;
-    for( int i = 0; i < PLUGIN_GEOMETRY_MODELS_MAX; i++ )
-        ToriRS_ModelFree(objects->geometry.models[i].model);
-    for( int i = 0; i < PLUGIN_GEOMETRY_MESHES_MAX; i++ )
-        ToriRS_PluginMeshRelease(&objects->geometry.meshes[i]);
-    ToriMem_Free(ToriMem_Plugins(), objects->removed_entities);
-    ToriMem_Free(ToriMem_Plugins(), objects);
-    core->plugin_objects = NULL;
+    if( !core->plugin_objects )
+        core->plugin_objects = PluginObjects_New();
+    return core->plugin_objects;
 }
 
 static struct ToriRS_Spotanimtype const*
-get_object_spotanim(
+get_graphic(
     struct GameCore* core,
     struct PluginObject const* object)
 {
@@ -88,73 +53,54 @@ get_object_spotanim(
 
 /* -1: it plays none. */
 static int
-get_object_sequence(
+get_sequence(
     struct GameCore* core,
     struct PluginObject const* object)
 {
-    struct ToriRS_Spotanimtype const* const graphic = get_object_spotanim(core, object);
+    struct ToriRS_Spotanimtype const* const graphic = get_graphic(core, object);
 
     return object->seq_id >= 0 ? object->seq_id : graphic ? graphic->seq : -1;
 }
 
 /* ---- its look ---- */
 
-/* One that the plugin has made or shipped. NULL: it has no face yet. */
-static struct ToriDraw_Model*
-build_plugin_model(
-    struct PluginGeometry* all,
-    struct PluginObject const* object)
+/* One that the plugin has made or shipped. 0: it has no face yet. */
+static SceneId
+lock_own_model(
+    struct GameCore* core,
+    int handle)
 {
-    struct ToriRS_PluginMesh const* mesh;
-    struct PluginAssetModel const* shipped;
-    struct ToriDraw_Model* model;
+    struct PluginObjects const* const objects = core->plugin_objects;
+    struct ToriRS_Model const* const shipped = PluginObjects_FindShippedModel(objects, handle);
+    struct ToriDraw_Model* const model = shipped ? ToriDraw_ModelFromToriRSQuiet(shipped)
+                                                 : PluginObjects_BuildMeshModel(objects, handle);
 
-    if( object->source == TORIRS_HOST_MODEL_MESH )
-    {
-        mesh = PluginGeometry_Mesh(all, object->model_id);
-        model = mesh && mesh->face_count > 0 ? ToriRS_PluginMeshBuildModel(mesh) : NULL;
-    }
-    else
-    {
-        shipped = PluginGeometry_Model(all, object->model_id);
-        model = shipped && shipped->model ? ToriDraw_ModelFromToriRS(shipped->model) : NULL;
-    }
     if( !model )
-        return NULL;
-    for( int i = 0; i < object->recolor_count; i++ )
-        ToriDraw_ModelRecolor(model, object->recolor_from[i], object->recolor_to[i]);
-    ToriDraw_ModelNoteTextureWants(model);
-    ToriDraw_LightModelActor(
-        (struct ToriDraw_ModelHandle){ .kind = TORIDRAWMK_MODEL, .u.model.model = model },
-        object->contrast,
-        object->ambient);
-    ToriDraw_ModelCaptureOriginalVertices(model);
-    return model;
+        return 0;
+    PluginObjects_LightModel(objects, handle, model);
+    return Scene_AddLockedModel(core->scene, model);
 }
 
 /* 0: there is nothing to show. */
 static SceneId
-lock_object_asset(
+lock_asset(
     struct GameCore* core,
-    struct PluginObject const* object)
+    int handle)
 {
+    struct PluginObject const* const object = PluginObjects_Find(core->plugin_objects, handle);
     struct SceneRecipe* recipe;
-    struct ToriDraw_Model* model;
     SceneId id;
 
     if( object->model_id < 0 )
         return 0;
     if( object->source == TORIRS_HOST_MODEL_MESH || object->source == TORIRS_HOST_MODEL_ASSET )
-    {
-        model = build_plugin_model(get_plugin_geometry(core), object);
-        return model ? Scene_AddLockedModel(core->scene, model) : 0;
-    }
+        return lock_own_model(core, handle);
     recipe = ToriMem_Alloc(ToriMem_Plugins(), sizeof(*recipe)); /* too large for a stack */
     assert(recipe);
     Recipe_PluginObject(
         recipe,
         object->model_id,
-        get_object_spotanim(core, object),
+        get_graphic(core, object),
         &(struct RecipeColours){ .replaced_colours = object->recolor_from,
                                  .new_colours = object->recolor_to,
                                  .colour_count = object->recolor_count,
@@ -165,88 +111,61 @@ lock_object_asset(
     return id;
 }
 
-/* What it is made of is another. The old look stays until the new one is there.
- */
+/* What it is made of has changed. The last look stays until the new one is ready. */
 static void
-refresh_plugin_object(
+update_look(
     struct GameCore* core,
     int handle)
 {
-    struct PluginObject* const object = PluginGeometry_Object(get_plugin_geometry(core), handle);
-    SceneId const asset = lock_object_asset(core, object);
+    struct PluginObject const* const object = PluginObjects_Find(core->plugin_objects, handle);
+    SceneId const asset = lock_asset(core, handle);
+    int entity = object->element_id;
 
-    if( object->element_id <= 0 && !asset )
+    if( entity <= 0 && !asset )
         return;
-    if( object->element_id <= 0 )
-    {
-        object->element_id = GameWorld_NewEntityId(core->world);
-        core->plugin_objects->shown[handle].since = core->world->cycle;
-    }
-    GameCore_SetEntityModel(core, object->element_id, asset);
-    core->plugin_objects->shown[handle].asset = asset;
-    object->built_geometry_revision =
-        PluginGeometry_ObjectRevision(get_plugin_geometry(core), object);
+    if( entity <= 0 )
+        entity = GameWorld_NewEntityId(core->world);
+    GameCore_SetEntityModel(core, entity, asset);
+    PluginObjects_SetAsset(core->plugin_objects, handle, entity, asset, core->world->cycle);
     core->picture_dirty = true;
-}
-
-/* A mesh gets its points and faces one by one, and is looked at once before a
- * picture. */
-static void
-refresh_changed_meshes(struct GameCore* core)
-{
-    struct PluginGeometry* const all = get_plugin_geometry(core);
-
-    if( !PluginGeometry_TakeDirty(all) )
-        return;
-    for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
-    {
-        struct PluginObject const* const object = PluginGeometry_Object(all, i);
-
-        if( object &&
-            (object->source == TORIRS_HOST_MODEL_MESH ||
-             object->source == TORIRS_HOST_MODEL_ASSET) &&
-            object->built_geometry_revision != PluginGeometry_ObjectRevision(all, object) )
-            refresh_plugin_object(core, i);
-    }
 }
 
 /* Good for this picture. */
 void
-GameCore_AddPluginObjects(
+GameCore_PlacePluginObjects(
     struct GameCore* core,
     struct WorldPainterView* view)
 {
     static struct WorldPainterArrow placed[PLUGIN_GEOMETRY_OBJECTS_MAX];
     struct World const* const root = GameWorld_GetRootMap(core->world);
-    struct PluginGeometry* all;
+    struct PluginObjects* const objects = core->plugin_objects;
+    struct PluginObjectArea const area = { .x = root->_base_tile_x,
+                                           .z = root->_base_tile_z,
+                                           .size = root->_scene_size };
+    struct PluginObjectPlace place = { .handle = -1 };
+    int outdated = -1;
+    int entity;
 
-    if( !core->plugin_objects )
+    if( !objects )
         return;
-    all = get_plugin_geometry(core);
-    refresh_changed_meshes(core);
-    for( int i = 0; i < core->plugin_objects->removed_count; i++ )
-        EntityModels_RemoveModel(
-            &core->world->entity_models, core->plugin_objects->removed_entities[i]);
-    core->plugin_objects->removed_count = 0;
+    while( (outdated = PluginObjects_NextOutdated(objects, outdated)) >= 0 )
+        update_look(core, outdated);
+    while( PluginObjects_NextRemoved(objects, &entity) )
+        EntityModels_RemoveModel(&core->world->entity_models, entity);
     view->plugin_objects = placed;
-    for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
+    while( PluginObjects_NextPlace(objects, area, &place) )
     {
-        struct PluginObject const* const object = PluginGeometry_Object(all, i);
         struct EntityModel* const look =
-            object && object->active && object->element_id > 0
-                ? EntityModels_FindModel(&core->world->entity_models, object->element_id)
-                : NULL;
-        int const x = look ? (object->tile_x - root->_base_tile_x) * 128 + object->sub_x : -1;
-        int const z = look ? (object->tile_z - root->_base_tile_z) * 128 + object->sub_z : -1;
+            EntityModels_FindModel(&core->world->entity_models, place.entity);
 
-        if( x < 0 || z < 0 || x >= root->_scene_size * 128 || z >= root->_scene_size * 128 )
+        if( !look )
             continue;
-        look->x = x + root->_base_tile_x * 128;
-        look->z = z + root->_base_tile_z * 128;
-        look->y = Ground_GetHeight(root, x, z, object->level) - object->height;
-        look->yaw = object->yaw;
+        look->x = place.x + root->_base_tile_x * 128;
+        look->z = place.z + root->_base_tile_z * 128;
+        look->y = Ground_GetHeight(root, place.x, place.z, place.level) - place.height;
+        look->yaw = place.yaw;
         placed[view->plugin_object_count++] = (struct WorldPainterArrow){
-            .entity = object->element_id, .x = x, .z = z, .level = object->level
+            .entity = place.entity, .x = place.x, .z = place.z, .level = place.level
         };
     }
 }
@@ -257,25 +176,19 @@ GameCore_PosePluginObject(
     int entity,
     struct ScenePose* pose)
 {
-    struct PluginWorldObjects const* const objects = core->plugin_objects;
-    int sequence;
+    struct PluginObjects const* const objects = core->plugin_objects;
+    int const handle = objects ? PluginObjects_FindByEntity(objects, entity) : -1;
+    struct PluginObject const* const object =
+        handle >= 0 ? PluginObjects_Find(objects, handle) : NULL;
+    int const sequence = object ? get_sequence(core, object) : -1;
 
-    for( int i = 0; objects && i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
-    {
-        struct PluginObject const* const object = &objects->geometry.objects[i];
-
-        if( !object->in_use || object->element_id != entity )
-            continue;
-        sequence = get_object_sequence(core, object);
-        if( sequence < 0 )
-            return;
-        pose->base_frame = GameCore_CalculateSequenceFrame(
-            &Configs_Seq(core->configs, sequence)->info,
-            (uint64_t)core->world->cycle - objects->shown[i].since,
-            object->loop != 0);
-        pose->base_sequence = pose->base_frame >= 0 ? sequence : -1;
+    if( sequence < 0 )
         return;
-    }
+    pose->base_frame = GameCore_CalculateSequenceFrame(
+        &Configs_Seq(core->configs, sequence)->info,
+        (uint64_t)core->world->cycle - PluginObjects_GetSequenceStart(objects, handle),
+        object->loop != 0);
+    pose->base_sequence = pose->base_frame >= 0 ? sequence : -1;
 }
 
 /* ---- objects ---- */
@@ -283,53 +196,20 @@ GameCore_PosePluginObject(
 static int
 object_create(void* core)
 {
-    int const handle = PluginGeometry_ObjectClaim(get_plugin_geometry(core));
+    int const handle = PluginObjects_Create(get_objects(core));
 
     if( handle < 0 )
         TORIRS_ERR("plugins: there are %d objects in the world\n", PLUGIN_GEOMETRY_OBJECTS_MAX);
     return handle;
 }
 
-/* v3's rule: what is asked of one that is gone does nothing. */
-static struct PluginObject*
-get_object(
+static void
+object_destroy(
     void* core,
     int handle)
 {
-    return PluginGeometry_Object(get_plugin_geometry(core), handle);
-}
-
-static void
-remove_entity_with_next_picture(
-    struct PluginWorldObjects* objects,
-    int entity)
-{
-    if( objects->removed_count == objects->removed_capacity )
-    {
-        objects->removed_capacity = objects->removed_capacity ? objects->removed_capacity * 2 : 16;
-        objects->removed_entities = ToriMem_Realloc(
-            ToriMem_Plugins(),
-            objects->removed_entities,
-            (size_t)objects->removed_capacity * sizeof(*objects->removed_entities));
-        assert(objects->removed_entities);
-    }
-    objects->removed_entities[objects->removed_count++] = entity;
-}
-
-static void
-object_destroy(
-    void* user,
-    int handle)
-{
-    struct GameCore* const core = user;
-    struct PluginObject* const object = get_object(core, handle);
-
-    if( !object )
-        return;
-    if( object->element_id > 0 )
-        remove_entity_with_next_picture(core->plugin_objects, object->element_id);
-    PluginGeometry_ObjectRelease(get_plugin_geometry(core), handle);
-    core->picture_dirty = true;
+    if( PluginObjects_Destroy(get_objects(core), handle) )
+        ((struct GameCore*)core)->picture_dirty = true;
 }
 
 static void
@@ -339,13 +219,8 @@ object_set_model(
     int source,
     int id)
 {
-    struct PluginObject* const object = get_object(core, handle);
-
-    if( !object || (object->source == source && object->model_id == id) )
-        return;
-    object->source = source;
-    object->model_id = id;
-    refresh_plugin_object(core, handle);
+    if( PluginObjects_SetModel(get_objects(core), handle, source, id) )
+        update_look(core, handle);
 }
 
 static void
@@ -355,13 +230,8 @@ object_recolor(
     int from,
     int to)
 {
-    struct PluginObject* const object = get_object(core, handle);
-
-    if( !object || object->recolor_count >= TORIRS_PLUGIN_OBJECT_RECOLORS_MAX )
-        return;
-    object->recolor_from[object->recolor_count] = from;
-    object->recolor_to[object->recolor_count++] = to;
-    refresh_plugin_object(core, handle);
+    if( PluginObjects_AddRecolor(get_objects(core), handle, from, to) )
+        update_look(core, handle);
 }
 
 static void
@@ -369,12 +239,8 @@ object_clear_recolors(
     void* core,
     int handle)
 {
-    struct PluginObject* const object = get_object(core, handle);
-
-    if( !object || object->recolor_count == 0 )
-        return;
-    object->recolor_count = 0;
-    refresh_plugin_object(core, handle);
+    if( PluginObjects_ClearRecolors(get_objects(core), handle) )
+        update_look(core, handle);
 }
 
 static void
@@ -384,13 +250,8 @@ object_set_light(
     int ambient,
     int contrast)
 {
-    struct PluginObject* const object = get_object(core, handle);
-
-    if( !object || (object->ambient == ambient && object->contrast == contrast) )
-        return;
-    object->ambient = ambient;
-    object->contrast = contrast;
-    refresh_plugin_object(core, handle);
+    if( PluginObjects_SetLight(get_objects(core), handle, ambient, contrast) )
+        update_look(core, handle);
 }
 
 static void
@@ -401,14 +262,10 @@ object_set_anim(
     int loop)
 {
     struct GameCore* const core = user;
-    struct PluginObject* const object = get_object(core, handle);
 
-    if( !object || (object->seq_id == sequence && object->loop == (loop != 0)) )
-        return;
-    object->seq_id = sequence;
-    object->loop = loop != 0;
-    core->plugin_objects->shown[handle].since = core->world->cycle;
-    core->picture_dirty = true;
+    if( PluginObjects_SetSequence(
+            get_objects(core), handle, sequence, loop != 0, core->world->cycle) )
+        core->picture_dirty = true;
 }
 
 static void
@@ -421,18 +278,8 @@ object_set_fine_position(
     int height,
     int yaw)
 {
-    struct PluginObject* const object = get_object(user, handle);
-
-    if( !object )
-        return;
-    object->tile_x = x >> 7;
-    object->tile_z = z >> 7;
-    object->sub_x = x & 127;
-    object->sub_z = z & 127;
-    object->level = level;
-    object->height = height;
-    object->yaw = yaw;
-    ((struct GameCore*)user)->picture_dirty = true;
+    if( PluginObjects_SetPosition(get_objects(user), handle, x, z, level, height, yaw) )
+        ((struct GameCore*)user)->picture_dirty = true;
 }
 
 static void
@@ -455,12 +302,8 @@ object_set_active(
     int handle,
     int active)
 {
-    struct PluginObject* const object = get_object(user, handle);
-
-    if( !object )
-        return;
-    object->active = active != 0;
-    ((struct GameCore*)user)->picture_dirty = true;
+    if( PluginObjects_SetActive(get_objects(user), handle, active != 0) )
+        ((struct GameCore*)user)->picture_dirty = true;
 }
 
 static int
@@ -469,8 +312,8 @@ object_ready(
     int handle)
 {
     struct GameCore* const core = user;
-    struct PluginObject const* const object = get_object(core, handle);
-    SceneId const asset = object ? core->plugin_objects->shown[handle].asset : 0;
+    struct PluginObject const* const object = PluginObjects_Find(get_objects(core), handle);
+    SceneId const asset = object ? PluginObjects_GetAsset(core->plugin_objects, handle) : 0;
 
     return object && object->element_id > 0 && asset && Scene_GetAsset(core->scene, asset);
 }
@@ -480,7 +323,8 @@ object_element(
     void* core,
     int handle)
 {
-    return object_ready(core, handle) ? get_object(core, handle)->element_id : -1;
+    return object_ready(core, handle) ? PluginObjects_Find(get_objects(core), handle)->element_id
+                                      : -1;
 }
 
 static int
@@ -489,7 +333,7 @@ object_hit(
     int handle)
 {
     struct GameCore* const core = user;
-    struct PluginObject const* const object = get_object(core, handle);
+    struct PluginObject const* const object = PluginObjects_Find(get_objects(core), handle);
     struct World_PickSet const* const under = &core->pointer.picked.set;
 
     for( int i = 0; object && object->active && i < under->unclassified_count; i++ )
@@ -503,7 +347,7 @@ object_hit(
 static int
 mesh_create(void* core)
 {
-    int const handle = PluginGeometry_MeshClaim(get_plugin_geometry(core));
+    int const handle = PluginObjects_CreateMesh(get_objects(core));
 
     if( handle < 0 )
         TORIRS_ERR("plugins: there are %d meshes\n", PLUGIN_GEOMETRY_MESHES_MAX);
@@ -515,12 +359,7 @@ mesh_destroy(
     void* core,
     int handle)
 {
-    struct ToriRS_PluginMesh* const mesh = PluginGeometry_Mesh(get_plugin_geometry(core), handle);
-
-    if( !mesh )
-        return;
-    ToriRS_PluginMeshRelease(mesh);
-    PluginGeometry_MarkDirty(get_plugin_geometry(core));
+    PluginObjects_DestroyMesh(get_objects(core), handle);
 }
 
 static int
@@ -531,23 +370,7 @@ mesh_vertex(
     int y,
     int z)
 {
-    struct ToriRS_PluginMesh* const mesh = PluginGeometry_Mesh(get_plugin_geometry(core), handle);
-    int at;
-
-    if( !mesh || mesh->vertex_count >= TORIRS_PLUGIN_MESH_VERTICES_MAX )
-        return -1;
-    assert(x >= INT16_MIN && x <= INT16_MAX);
-    assert(y >= INT16_MIN && y <= INT16_MAX);
-    assert(z >= INT16_MIN && z <= INT16_MAX);
-    at = mesh->vertex_count;
-    ToriRS_PluginMeshGrow(mesh, 0, at + 1);
-    mesh->vertices_x[at] = (int16_t)x;
-    mesh->vertices_y[at] = (int16_t)y;
-    mesh->vertices_z[at] = (int16_t)z;
-    mesh->vertex_count++;
-    mesh->revision++;
-    PluginGeometry_MarkDirty(get_plugin_geometry(core));
-    return at;
+    return PluginObjects_AddVertex(get_objects(core), handle, x, y, z);
 }
 
 static int
@@ -560,25 +383,7 @@ mesh_face(
     int hsl,
     int alpha)
 {
-    struct ToriRS_PluginMesh* const mesh = PluginGeometry_Mesh(get_plugin_geometry(core), handle);
-    int at;
-
-    if( !mesh || mesh->face_count >= TORIRS_PLUGIN_MESH_FACES_MAX )
-        return -1;
-    assert(a >= 0 && a < mesh->vertex_count);
-    assert(b >= 0 && b < mesh->vertex_count);
-    assert(c >= 0 && c < mesh->vertex_count);
-    at = mesh->face_count;
-    ToriRS_PluginMeshGrow(mesh, 1, at + 1);
-    mesh->face_a[at] = (int16_t)a;
-    mesh->face_b[at] = (int16_t)b;
-    mesh->face_c[at] = (int16_t)c;
-    mesh->face_color[at] = (uint16_t)hsl;
-    mesh->face_alpha[at] = (uint8_t)alpha;
-    mesh->face_count++;
-    mesh->revision++;
-    PluginGeometry_MarkDirty(get_plugin_geometry(core));
-    return at;
+    return PluginObjects_AddFace(get_objects(core), handle, a, b, c, hsl, alpha);
 }
 
 static void
@@ -586,14 +391,7 @@ model_release(
     void* core,
     int handle)
 {
-    struct PluginAssetModel const* const shipped =
-        PluginGeometry_Model(get_plugin_geometry(core), handle);
-
-    if( !shipped )
-        return;
-    if( shipped->model )
-        ToriRS_ModelFree(shipped->model);
-    PluginGeometry_ModelRelease(get_plugin_geometry(core), handle);
+    PluginObjects_RemoveShippedModel(get_objects(core), handle);
 }
 
 /* The plugin has named the file: that it is no model is an answer. */
@@ -604,14 +402,13 @@ model_publish(
     void const* data,
     int size)
 {
-    struct RSCache_Model* const read =
+    struct RSCache_Model* const decoded =
         size > 0 ? RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, data, size, NULL) : NULL;
 
-    if( !read )
+    if( !decoded )
         return 0;
-    model_release(core, handle);
-    PluginGeometry_ModelPublish(get_plugin_geometry(core), handle, ToriRS_ModelFromRSCache(read));
-    RSCache_ModelFree(read);
+    PluginObjects_SetShippedModel(get_objects(core), handle, ToriRS_ModelFromRSCache(decoded));
+    RSCache_ModelFree(decoded);
     return 1;
 }
 

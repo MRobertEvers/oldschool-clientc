@@ -3,7 +3,7 @@
 #include "cmd/cmdbus.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_clipboard.h"
-#include "pluginpage/plugin_window.h"
+#include "pluginwindow/plugin_window.h"
 #include "ui/torirs_chrome_exec.h"
 #include "ui/torirs_chrome_exec_native.h"
 

@@ -3,6 +3,7 @@
 #include "game/game_host.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "platform/agent_port.h"
 #include "platform/config.h"
 #include "platform/crash_report.h"
 #include "platform/frame_loop.h"
@@ -143,16 +144,22 @@ finish_frame(
 /* With a server that is there. */
 static void
 run_game(
+    struct PlatformConfig const* config,
     struct FrameLoop* loop,
     struct CrashReport* report)
 {
+    struct AgentPort* const agent = AgentPort_Open(config);
+    bool goes_on = true;
+
     PlatformX_SetFastForward(loop->px, false); /* --seconds counts from here */
-    while( PlatformX_IsRunning(loop->px) )
+    while( goes_on && PlatformX_IsRunning(loop->px) )
     {
         FrameLoop_BeginFrame(loop);
+        goes_on = AgentPort_Serve(agent, loop);
         FrameLoop_RunStep(loop);
         finish_frame(loop, report);
     }
+    AgentPort_Close(agent, loop);
 }
 
 /* A recording is the server (--replay). Up to --replay-from it goes as fast as it can, with few
@@ -222,7 +229,7 @@ main(
         if( config.recording )
             run_replay(&config, &loop, report);
         else
-            run_game(&loop, report);
+            run_game(&config, &loop, report);
         save_last_changes(&loop);
         FrameLoop_Close(&loop);
     }

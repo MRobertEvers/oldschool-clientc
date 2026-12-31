@@ -153,6 +153,28 @@ create_sprite_load(
     return CreateTask_SpriteLoadByName(provider, wanted->archive);
 }
 
+/* `from`'s frame alone, or all of them where the revision names none: then a component says which
+ * ("title_mute[1]"). */
+static SceneId
+lock_frames(
+    struct GameCore* core,
+    struct ToriRS_Sprite* from,
+    int frame)
+{
+    int const first = frame > 0 ? frame : 0;
+    int const count = frame > 0 ? 1 : from->frame_count;
+    struct ToriDraw_Sprite** const frames =
+        ToriMem_Calloc(ToriMem_Ui(), (size_t)count, sizeof(*frames));
+    SceneId picture;
+
+    assert(frames);
+    for( int i = 0; i < count; i++ )
+        frames[i] = ToriDraw_SpriteFromToriRSFrame(&from->frames[first + i]);
+    picture = Scene_LockMadeFrames(core->scene, frames, count);
+    ToriMem_Free(ToriMem_Ui(), frames);
+    return picture;
+}
+
 /* What was loaded is Scene's from here on, and the builder is told its number there. A picture is
  * known by the name of its section, or of its archive. */
 static void
@@ -174,8 +196,7 @@ register_sprite(
     from = id >= 0 && is_title_sprite(wanted) ? CacheProvider_SpriteGet(provider, id) : NULL;
     if( from && frame < from->frame_count )
     {
-        picture = Scene_AddLockedSprite(
-            core->scene, ToriDraw_SpriteFromToriRSFrame(&from->frames[frame]));
+        picture = lock_frames(core, from, frame);
         b->components.sprites[b->components.sprite_count++] = picture;
         CacheProvider_SpriteRemove(provider, id);
         CacheProvider_SpriteNameMapRemove(provider, wanted->name);

@@ -17,9 +17,11 @@
 #include "plugin/native_script_hooks.gen.h"
 #include "plugin/task_plugin_io.h"
 #include "plugin/torirs_plugin_registry.h"
-#include "pluginpage/plugin_page.h"
+#include "pluginobjects/plugin_objects.h"
 #include "plugins/plugins.h"
+#include "pluginsnapshots/highlight_snapshots.h"
 #include "pluginsnapshots/widget_snapshots.h"
+#include "pluginwindow/plugin_page.h"
 #include "render/panel_overlay_stage.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
@@ -167,7 +169,9 @@ GameCore_FreePlugins(struct GameCore* core)
     /* Each plugin stops first, and removes its objects from the world. */
     Plugins_Free(core->plugins);
     core->plugins = NULL;
-    GameCore_FreePluginObjects(core);
+    HighlightSnapshots_Clear(&core->highlights);
+    PluginObjects_Free(core->plugin_objects);
+    core->plugin_objects = NULL;
 }
 
 void
@@ -348,7 +352,7 @@ GameCore_NotifyPluginsNpcSpawned(
 
     if( !core->plugins )
         return;
-    GameCore_FillNpcSnapshot(core, npc, &snapshot);
+    GameCore_FillPluginNpc(core, npc, &snapshot);
     PluginHost_NpcSpawn(core->plugins->host, &snapshot);
 }
 
@@ -361,7 +365,7 @@ GameCore_NotifyPluginsNpcAdded(
 
     if( !core->plugins )
         return;
-    GameCore_FillNpcSnapshot(core, npc, &snapshot);
+    GameCore_FillPluginNpc(core, npc, &snapshot);
     PluginHost_NpcRetype(core->plugins->host, &snapshot);
 }
 
@@ -374,7 +378,7 @@ GameCore_NotifyPluginsNpcRemoved(
 
     if( !core->plugins )
         return;
-    GameCore_FillNpcSnapshot(core, npc, &snapshot);
+    GameCore_FillPluginNpc(core, npc, &snapshot);
     PluginHost_NpcDespawn(core->plugins->host, &snapshot);
 }
 
@@ -383,10 +387,9 @@ GameCore_NotifyPluginsMapChanged(struct GameCore* core)
 {
     struct World const* const root = GameWorld_GetRootMap(core->world);
 
-    core->highlights_dirty = true;
+    HighlightSnapshots_NoteLocChange(&core->highlights);
     if( !core->plugins )
         return;
-    core->plugins->highlighted_locs_version = -1;
     PluginHost_WorldLoaded(core->plugins->host, root->_base_tile_x, root->_base_tile_z);
 }
 
@@ -401,10 +404,9 @@ GameCore_NotifyPluginsLocChanged(
 {
     struct World const* const root = GameWorld_GetRootMap(core->world);
 
-    core->highlights_dirty = true;
+    HighlightSnapshots_NoteLocChange(&core->highlights);
     if( !core->plugins )
         return;
-    core->plugins->highlighted_locs_version = -1;
     PluginHost_LocChanged(
         core->plugins->host,
         &(struct ToriRS_LocChangedEvent){
@@ -461,7 +463,7 @@ GameCore_NotifyPluginsItemChanged(
         GameCore_LoadBuiltInPlugins(core);
     if( !core->plugins )
         return;
-    GameCore_FillItemSnapshot(core, item, &snapshot);
+    GameCore_FillPluginGroundItem(core, item, &snapshot);
     if( change == PLUGIN_ITEM_ADDED )
         PluginHost_ObjSpawn(core->plugins->host, &snapshot);
     else if( change == PLUGIN_ITEM_COUNT_CHANGED )
@@ -490,7 +492,7 @@ GameCore_SnapshotItemsForPlugins(struct GameCore* core)
     p->ground_items = ToriMem_Alloc(ToriMem_Plugins(), (size_t)count * sizeof(*p->ground_items));
     assert(p->ground_items);
     for( int at = -1; (item = GameWorld_NextItem(map, &at)); )
-        GameCore_FillItemSnapshot(core, item, &p->ground_items[p->ground_item_count++]);
+        GameCore_FillPluginGroundItem(core, item, &p->ground_items[p->ground_item_count++]);
 }
 
 void

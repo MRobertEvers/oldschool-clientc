@@ -25,6 +25,7 @@ LAYERS = (
         "bodies",
         "scripts",
         "conditions",
+        "plugindrawing",
     ),
     (
         "interface",
@@ -42,11 +43,13 @@ LAYERS = (
         "title",
         "settingspickers",
         "plugins",
-        "pluginpage",
+        "pluginobjects",
+        "pluginwindow",
     ),
     # These ask several of the layer below: what is under the pointer, the interface and the painter; what a plugin reads,
     # the interface and the world.
     (
+        "duelisteners",
         "pluginsnapshots",
         "pointer",
     ),
@@ -54,4 +57,4 @@ LAYERS = (
 MAY = {}
 for i, layer in enumerate(LAYERS):
     MAY.update((module, tuple(sum(LAYERS[:i], ()))) for module in layer)
-MAY["platform"] = ("game", "scene", "plugins", "pluginpage", "worker", "revision", "mapmaking")
+MAY["platform"] = ("game", "scene", "plugins", "pluginwindow", "worker", "revision", "mapmaking")
