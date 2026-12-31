@@ -160,6 +160,7 @@ async function startClient() {
     reads,
     rendererMemory: memory,
     fullscreen,
+    torirsCredentialForm: (form) => loginFields.update(form), /* v3's window calls it so */
     websocket: server ? { url: server } : undefined, /* for emscripten, whose sockets these are */
     print: (line) => console.log(line),
     printErr: (line) => console.log(line),

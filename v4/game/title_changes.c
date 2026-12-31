@@ -1,16 +1,22 @@
 /* The title screen in the game: when it comes and goes, the login that the player asks for, its
  * list, and what it says of a login. */
+#include "cmd/cmdbus.h"
 #include "game/accounts.h"
+#include "game/client_sprites.h"
 #include "game/core.h"
+#include "game/game_core.h"
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/title_fire.h"
+#include "platform/platform_credential_form.h"
 #include "revision/revision.h"
 #include "session/session.h"
 #include "settings/settings.h"
+#include "toridraw_font.h"
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 /* By the revision's name for them. NULL: it has none. */
 static char const*
@@ -56,7 +62,7 @@ GameCore_CloseTitle(struct GameCore* core)
     if( !Title_IsOpen(&core->title) )
         return;
     core->picture.interface_list = NULL; /* its list */
-    core->picture_dirty = true;
+    core->picture_dirty = core->login_form_moved = true;
     GameCore_FreeTitleFire(core);
     Title_Close(&core->title);
     GameCore_HandleTitleRequests(core);
@@ -148,6 +154,101 @@ GameCore_BuildTitleList(struct GameCore* core)
         if( list->cmds[i].kind == UITREE_EMIT_TEXT && list->cmds[i].font_id >= 0 )
             list->cmds[i].font_id = GameCore_LoadFont(core, list->cmds[i].font_id);
 }
+
+/* ---- fields of the platform over the form ---- */
+
+/* False: its font is not here yet. */
+static bool
+find_field_boxes(
+    struct GameCore* core,
+    struct PlatformCredentialForm* form)
+{
+    struct TitleFieldLine line;
+
+    for( int i = 0; i < RS_TITLE_FIELD_COUNT; i++ )
+    {
+        union SceneData const* data;
+
+        if( !Title_FindFieldLine(&core->title, (enum RS_TitleField)i, &line) )
+            return true;
+        data = Scene_GetAsset(core->scene, GameCore_LoadFont(core, line.font));
+        if( !data )
+            return false;
+        form->x[i] = line.x;
+        form->y[i] = line.baseline - data->font->line_height;
+        form->w[i] = line.width;
+        form->h[i] = ToriDraw_FontLineBoxHeight(data->font);
+    }
+    form->showing = 1;
+    return true;
+}
+
+bool
+GameCore_TakeLoginForm(
+    struct GameCore* core,
+    struct PlatformCredentialForm* form)
+{
+    struct RS_Title const* const typed = &core->title.form;
+    bool const changed = Title_TakeFormChange(&core->title);
+
+    assert(form);
+    if( !changed && !core->login_form_moved )
+        return false;
+    memset(form, 0, sizeof(*form));
+    core->login_form_moved = false;
+    if( !Title_IsOpen(&core->title) )
+    {
+        form->in_game = Session_IsInGame(core->session);
+        return true;
+    }
+    if( Title_IsShown(&core->title) )
+        core->login_form_moved = !find_field_boxes(core, form); /* then in the next frame again */
+    form->connecting = core->title.connecting;
+    form->focus = typed->focus;
+    form->password_len = (int)strlen(RS_Title_FieldText(typed, RS_TITLE_FIELD_PASSWORD));
+    snprintf(
+        form->username,
+        sizeof(form->username),
+        "%s",
+        RS_Title_FieldText(typed, RS_TITLE_FIELD_USERNAME));
+    return true;
+}
+
+bool
+GameCore_HandleLoginFieldCommand(
+    struct GameCore* core,
+    int type,
+    void const* payload,
+    int length)
+{
+    enum RS_TitleField const field = length > 0 ? ((uint8_t const*)payload)[0] : 0;
+    char text[TORIRS_CMD_MAX_PAYLOAD];
+
+    if( type != TORIRS_CMD_INPUT_CREDENTIAL_TEXT && type != TORIRS_CMD_INPUT_CREDENTIAL_FOCUS &&
+        type != TORIRS_CMD_INPUT_CREDENTIAL_SUBMIT )
+        return false;
+    /* What was said of a form that has gone since. */
+    if( !Title_HasFocusedField(&core->title) )
+        return true;
+    if( type == TORIRS_CMD_INPUT_CREDENTIAL_SUBMIT )
+    {
+        Title_SubmitForm(&core->title);
+        return true;
+    }
+    assert(length > 0);
+    assert(field < RS_TITLE_FIELD_COUNT);
+    if( type == TORIRS_CMD_INPUT_CREDENTIAL_FOCUS )
+    {
+        Title_FocusField(&core->title, field);
+        return true;
+    }
+    memcpy(text, (char const*)payload + 1, (size_t)length - 1);
+    text[length - 1] = '\0';
+    Title_SetFieldText(&core->title, field, text);
+    return true;
+}
+
+/* ---- what it says ---- */
 
 void
 GameCore_ShowLoginMessage(

@@ -88,7 +88,7 @@ set_picture_canvas(
     picture->window_width = canvas->window_width;
     picture->window_height = canvas->window_height;
     picture->interface_filter = interface_filter;
-    core->picture_dirty = true;
+    core->picture_dirty = core->login_form_moved = true;
 }
 
 void
@@ -134,6 +134,7 @@ GameCore_SetWindowSize(
     assert(height > 0);
     core->window_width = width;
     core->window_height = height;
+    core->login_form_moved = true;
     if( !core->interface ) /* the loading bar */
     {
         struct Canvas canvas = { .width = width, .height = height };

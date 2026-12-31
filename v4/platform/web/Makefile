@@ -101,6 +101,7 @@ test: $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js
 	node $(HERE)/test/old_server_test.js
 	node $(HERE)/test/screenshots_test.js $(PAGE)
 	node $(HERE)/test/plugin_window_test.js
+	node $(HERE)/test/login_fields_test.js
 	node $(HERE)/test/reads_test.js
 page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js $(PAGE_FILES)
 	@cp $(PAGE_FILES) $(PAGE)/

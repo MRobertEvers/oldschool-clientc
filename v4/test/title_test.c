@@ -10,6 +10,7 @@
 #include "game/rs_login_replies.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem_libs.h"
+#include "platform/platform_credential_form.h"
 #include "platform/platform_x_io.h"
 #include "recorded_server.h"
 #include "revision/revision.h"
@@ -88,6 +89,63 @@ log_in(struct GameCore* core)
     CHECK(shows(core, RS_LoginReplies_String(&core->revision->texts, "connecting")));
 }
 
+/* What the platform is told of the form in the frame that has just been. False: nothing. */
+static bool
+take_form(
+    struct GameCore* core,
+    struct PlatformCredentialForm* form)
+{
+    bool const told = GameCore_TakeLoginForm(core, form);
+    struct PlatformCredentialForm again;
+
+    CHECK(!GameCore_TakeLoginForm(core, &again)); /* once */
+    return told;
+}
+
+/* A browser has fields of its own over the form: it is told where the drawn ones are, and what is
+ * put into its own comes over the bus. The form is open and empty. */
+static void
+log_in_with_fields_of_platform(struct GameCore* core)
+{
+    struct ToriRS_CmdBus* const bus = GameCore_CommandBus(core);
+    struct PlatformCredentialForm form;
+    int x;
+    int y;
+
+    Title_InvalidateLayout(&core->title);
+    frames(core, 1);
+    CHECK(take_form(core, &form));
+    CHECK(form.showing && !form.connecting && !form.in_game);
+    CHECK(form.focus == 0 && form.password_len == 0 && !form.username[0]);
+    for( int i = 0; i < 80; i++ )
+    {
+        frames(core, 1);
+        CHECK(!take_form(core, &form)); /* the caret goes on and off */
+    }
+    CmdBus_PushCredentialText(bus, 0, NAME);
+    CmdBus_PushCredentialText(bus, 1, PASSWORD);
+    CmdBus_PushCredentialFocus(bus, 1);
+    frames(core, 1);
+    CHECK(take_form(core, &form));
+    CHECK(strcmp(form.username, NAME) == 0);
+    CHECK(form.password_len == (int)strlen(PASSWORD) && form.focus == 1);
+    place_of(core, "Login: " NAME, &x, &y);
+    CHECK(x > form.x[0] && x < form.x[0] + form.w[0]);
+    CHECK(y > form.y[0] && y <= form.y[0] + form.h[0]); /* the letters stand in the box */
+    CHECK(form.y[1] > form.y[0] && form.y[1] < form.y[0] + 2 * form.h[0]);
+    CmdBus_PushCredentialSubmit(bus);
+    frames(core, 1);
+    CHECK(strcmp(GameCore_GetNetwork(core)->username, NAME) == 0);
+    CHECK(strcmp(GameCore_GetNetwork(core)->password, PASSWORD) == 0);
+    CHECK(take_form(core, &form));
+    CHECK(form.showing && form.connecting);
+    OK("fields of the platform over the form, at %d,%d and %d,%d: filled in and sent",
+       form.x[0],
+       form.y[0],
+       form.x[1],
+       form.y[1]);
+}
+
 static void
 test_refused(
     struct GameCore* core,
@@ -124,6 +182,7 @@ test_login_and_logout(
     struct GameCore* core,
     struct Server* server)
 {
+    struct PlatformCredentialForm form;
     int waited = 0;
 
     /* After that answer the revision may show another page than the form. */
@@ -138,7 +197,7 @@ test_login_and_logout(
     }
     CHECK(!shows(core, NAME));
     press(core, TORIRS_OSRSKEY_TAB); /* from the password, where the caret was, to the name */
-    log_in(core);
+    log_in_with_fields_of_platform(core);
     for( int i = 0; i < 20 && Title_IsOpen(&core->title); i++ )
     {
         serve(server);
@@ -148,6 +207,8 @@ test_login_and_logout(
     CHECK(!Title_IsOpen(&core->title)); /* it is let go */
     CHECK(!core->title_music.playing);  /* the title's affair no more, but nobody stops it */
     CHECK(Session_IsInGame(core->session));
+    CHECK(take_form(core, &form));
+    CHECK(form.in_game && !form.showing && !form.password_len);
     OK("a login: the title is let go");
 
     send_tick(server, 0);
@@ -166,6 +227,10 @@ test_login_and_logout(
         waited++;
     }
     CHECK(waited > 1);
+    CHECK(take_form(core, &form));
+    CHECK(!form.in_game && !form.showing);
+    CmdBus_PushCredentialText(GameCore_CommandBus(core), 0, NAME); /* of a form that has gone */
+    frames(core, 1);
     CHECK(shows(core, "Existing User"));
     CHECK(!shows(core, NAME));
     click(core, "Existing User");

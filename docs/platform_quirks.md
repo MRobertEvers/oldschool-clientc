@@ -2294,6 +2294,20 @@ that layout. A lane on another format refuses the flag at parse time.
   goes on without drawing.
 - **Source:** v4 `platform/web/frames.js`
 
+### WEB-LOGIN-001 - A password manager sees only a real form
+
+- **Status:** Contract; tried in Chrome with a login that a script fills in, not with a real password manager,
+  not in Safari and not on a phone
+- **Applies to:** v4's web build (v3 has its own: `src/web/torirs_credentials.js`)
+- **Behavior:** A browser offers, fills in and saves a login only in `<input>`s that are seen and have
+  `autocomplete="username"` and `"current-password"`, in a `<form>` that is submitted and then is gone. So a transparent
+  one lies over the form that the game draws. It stays while a login is on its way: one that disappears at once would have
+  a wrong password offered to be saved.
+- **Specifics:** iOS zooms into a field with letters smaller than 16 px. iOS shows its keyboard only for a focus that is
+  given inside a tap. Chrome may fill in a password and keep it from the page until the player presses something, and it
+  gives the only saved login without asking, until the page has said `preventSilentAccess()`.
+- **Sources:** v4 `platform/web/login_fields.js`, `index.html`; `GameCore_TakeLoginForm`
+
 ### WEB-TEST-001 - The first click of a test in Playwright's Chrome looks lost
 
 - **Status:** Contract

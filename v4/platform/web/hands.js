@@ -6,6 +6,9 @@
 
 torirsPageKeyboard(document.getElementById('torirs-keyboard'));
 
+/* A field of the page's: the hidden one, or one over the login form. What is typed and pasted into it is its own. */
+const isPageInput = (element) => element.tagName === 'INPUT';
+
 /*
  * The clipboard. What is pasted is typed, for the game; into the hidden field it is typed already. The
  * plugins' window asks for it instead (clipboard_web.c), in the frame after its Ctrl+V.
@@ -26,7 +29,7 @@ const clipboard = {
   },
 };
 document.addEventListener('paste', (event) => {
-  if (event.target.id === 'torirs-keyboard' || !window.torirs4) return; /* no client yet */
+  if (isPageInput(event.target) || !window.torirs4) return; /* no client yet */
   const text = event.clipboardData.getData('text/plain').replace(/[\r\n]+/g, ' ');
   clipboard.pasted = text;
   clipboard.pastedAt = performance.now();
@@ -53,7 +56,7 @@ const chordKeys = {
     const isDown = event.type === 'keydown';
     const letter = event.key.toLowerCase();
 
-    if (event.target.id === 'torirs-keyboard' || !window.torirs4) return;
+    if (isPageInput(event.target) || !window.torirs4) return;
     if (this.isMac && event.key === 'Meta') {
       if (!isDown) this.releaseLetters();
       if (!event.repeat) Module._torirs_web_chord_key(0, isDown);

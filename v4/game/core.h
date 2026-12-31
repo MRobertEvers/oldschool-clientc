@@ -180,9 +180,10 @@ struct GameCore
     struct Phone phone; /* phone_changes.h */
 
     struct ViewportBlank
-        last_world_picture;            /* v3's: the last picture of a map that has gone (paint.c) */
-    struct Title title;                /* title_changes.h */
-    struct RS_TitleMusic title_music;  /* v3's: when its song begins and ends */
+        last_world_picture;           /* v3's: the last picture of a map that has gone (paint.c) */
+    struct Title title;               /* title_changes.h */
+    bool login_form_moved;            /* for GameCore_TakeLoginForm: in the window, or it is gone */
+    struct RS_TitleMusic title_music; /* v3's: when its song begins and ends */
     struct RS_TitleAccounts* accounts; /* accounts.h. NULL: a password is one */
     bool connection_lost;              /* and not taken up again yet */
 

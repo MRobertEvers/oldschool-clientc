@@ -15,6 +15,7 @@
  * A recording goes quickly up to --replay-from: until then a turn is a frame too, and the next one
  * is due at once, or when what was asked for is here.
  */
+#include "cmd/cmdbus.h"
 #include "core/trspk_vbo.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
@@ -27,6 +28,7 @@
 #include "platform/platform_x.h"
 #include "platform/web/browser_page.h"
 #include "platform/web/client_bus.h"
+#include "platform/web/login_fields_web.h"
 #include "scheduler/io_queue.h"
 #include "telemetry/telemetry.h"
 
@@ -53,13 +55,26 @@ static struct
 {
     struct PlatformConfig config;
     struct FrameLoop loop;
+    struct ToriRS_CmdBus* page_bus; /* client_bus.h */
 } g_client;
 
 struct ToriRS_CmdBus*
-WebClient_GetCommandBus(void)
+WebClient_GetPageBus(void)
 {
-    assert(g_client.loop.core);
-    return GameCore_CommandBus(g_client.loop.core);
+    assert(g_client.page_bus);
+    return g_client.page_bus;
+}
+
+/* To the game, as a frame begins. */
+static void
+move_page_commands_to_game(void)
+{
+    struct ToriRS_CmdBus* const game = GameCore_CommandBus(g_client.loop.core);
+    struct ToriRS_CmdHeader header;
+    _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
+
+    while( CmdBus_Pop(g_client.page_bus, &header, payload) )
+        (void)CmdBus_Push(game, header.type, payload, header.length);
 }
 
 /* A recording, before --replay-from. */
@@ -81,6 +96,9 @@ main(
     ToriTelemetry_SetClock(PlatformWindow_TicksUs);
     ToriMem_Init();
     ToriMem_InstallAll();
+    g_client.page_bus = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*g_client.page_bus));
+    assert(g_client.page_bus);
+    CmdBus_Init(g_client.page_bus);
     if( PlatformConfig_ReadCommandLine(&g_client.config, argc, argv) )
         px = PlatformX_Open(&g_client.config);
     if( !px )
@@ -165,12 +183,14 @@ run_frame(bool is_seen)
 
     if( !PlatformX_IsRunning(loop->px) )
         return CLIENT_ENDED;
+    move_page_commands_to_game();
     FrameLoop_BeginFrame(loop);
     PlatformX_SetFastForward(loop->px, hurries);
     if( loop->changed_features )
         BrowserPage_TellRenderer(loop->changed_features->renderer.keeps_static_vertices);
     WebClient_Step();
     WebClient_DrawFrame(is_seen);
+    LoginFields_PlaceOverForm(loop->px, loop->core);
     if( hurries ) /* the rest of the frame is left out: its Tasks have their time before */
     {
         PlatformX_PumpIO(loop->px, loop->io);

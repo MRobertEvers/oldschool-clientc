@@ -563,6 +563,8 @@ Title_BuildDrawList(
             (t->caret_blink_steps > 0 && is_caret_visible(t) != t->caret_visible);
     if( !*made )
         return &t->list;
+    t->form_changed |=
+        t->changed || width != t->width || height != t->height || connecting != t->connecting;
     t->changed = false;
     t->width = width;
     t->height = height;
@@ -574,6 +576,63 @@ Title_BuildDrawList(
     t->list.count = 0;
     UITree_EmitWalk(t->components.tree, &host, &t->list, -1);
     return &t->list;
+}
+
+/* ---- the form, for a platform with fields of its own ---- */
+
+bool
+Title_TakeFormChange(struct Title* t)
+{
+    assert(t);
+    return test_and_clear(&t->form_changed);
+}
+
+bool
+Title_FindFieldLine(
+    struct Title const* t,
+    enum RS_TitleField field,
+    struct TitleFieldLine* line)
+{
+    struct UITree const* const tree = t->components.tree;
+    int32_t const node = t->components.nodes[TITLE_NODE_FIELD + field];
+    int height;
+
+    assert(line);
+    if( !Title_HasFocusedField(t) || node < 0 )
+        return false;
+    line->font = UITree_LoginInput(tree, node)->font_id;
+    /* Its y is where the letters stand. */
+    UITree_LayoutGetBounds(tree, node, &line->x, &line->baseline, &line->width, &height);
+    return true;
+}
+
+void
+Title_SetFieldText(
+    struct Title* t,
+    enum RS_TitleField field,
+    char const* text)
+{
+    assert(Title_HasFocusedField(t));
+    assert(text);
+    RS_Title_SetFieldText(&t->form, field, text);
+    t->changed = true;
+}
+
+void
+Title_FocusField(
+    struct Title* t,
+    enum RS_TitleField field)
+{
+    assert(Title_HasFocusedField(t));
+    t->changed |= t->form.focus != (int)field;
+    t->form.focus = field;
+}
+
+void
+Title_SubmitForm(struct Title* t)
+{
+    assert(Title_HasFocusedField(t));
+    t->form.submit_requested = 1;
 }
 
 void

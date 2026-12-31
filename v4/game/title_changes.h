@@ -6,6 +6,8 @@
  * login. What it asks for is answered in title_requests.c. Included by game/ alone.
  */
 
+#include <stdbool.h>
+
 struct GameCore;
 struct TitleRequest;
 
@@ -17,6 +19,14 @@ GameCore_CloseTitle(struct GameCore* core); /* before Scene */
 /* A frame's keys and clicks: a login may begin. */
 void
 GameCore_HandleTitleInput(struct GameCore* core);
+/* A player typed into the fields that the platform lays over the form (GameCore_TakeLoginForm).
+ * False: it is another command. */
+bool
+GameCore_HandleLoginFieldCommand(
+    struct GameCore* core,
+    int type,
+    void const* payload,
+    int length);
 /* Every 20 ms: its song. */
 void
 GameCore_StepTitle(struct GameCore* core);

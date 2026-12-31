@@ -42,6 +42,15 @@
   #fullscreen-hint button { float: right; font: inherit; }
   #safe-area { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right)
                env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  /* The game draws the letters and the caret; these are where the clicks and keys land, and what a password manager
+     sees. 16px: else iOS zooms. A browser gives a field that it has filled a colour of its own: that comes in a day. */
+  #login-fields[hidden] { display: none; }
+  #login-fields input { position: fixed; z-index: 5; box-sizing: border-box; margin: 0; padding: 0; border: 0;
+                        outline: none; background: transparent; box-shadow: none; font: 16px sans-serif; cursor: text;
+                        color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent; }
+  #login-fields input::selection { background: transparent; }
+  #login-fields input:-webkit-autofill { -webkit-text-fill-color: transparent; transition: background-color 86400s; }
+  #login-fields button { position: fixed; left: -100px; width: 1px; height: 1px; padding: 0; }
   /* It has the focus while something is typed on a phone, and is never seen. 16px: else iOS zooms. */
   #torirs-keyboard { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0;
                      padding: 0; font-size: 16px; pointer-events: none; }
@@ -61,10 +70,19 @@ Screen</b>, and open the game from there. It downloads its data once more the fi
 <div id="words"></div>
 <div id="notice" hidden></div>
 <div id="safe-area"></div>
+<!-- Over the login form that the game draws (login_fields.js). "post": were it ever sent, no address would have it. -->
+<form id="login-fields" method="post" autocomplete="on" hidden>
+<input id="login-name" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off"
+       spellcheck="false" enterkeyhint="next" aria-label="Username">
+<input id="login-password" name="password" type="password" autocomplete="current-password" enterkeyhint="go"
+       aria-label="Password">
+<button type="submit" tabindex="-1">Log in</button>
+</form>
 <input id="torirs-keyboard" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off"
        spellcheck="false" tabindex="-1" aria-hidden="true">
 <script src="torirs_pagecore.js"></script>
 <script src="hands.js"></script>
+<script src="login_fields.js"></script>
 <script src="fullscreen.js"></script>
 <script src="torirs_idb.js"></script>
 <script src="torirs_js5.js"></script>

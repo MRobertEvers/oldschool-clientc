@@ -91,8 +91,9 @@ handle_commands(struct GameCore* core)
             header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
             header.type == TORIRS_CMD_NET_STATUS )
             GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
-        else if( !GameCore_HandlePluginWindowCommand(
-                     core, (int)header.type, payload, header.length) )
+        else if(
+            !GameCore_HandlePluginWindowCommand(core, (int)header.type, payload, header.length) &&
+            !GameCore_HandleLoginFieldCommand(core, (int)header.type, payload, header.length) )
             (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
     Device_EndFrame(&core->device);
     GameCore_HandleSettingsPickersInput(core);

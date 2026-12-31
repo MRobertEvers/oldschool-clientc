@@ -29,7 +29,7 @@ torirs_web_text_input(char const* text)
         else if( *at >= 0x80 )
             continue;
         if( character >= 32 && character <= 255 )
-            (void)CmdBus_PushKeyEvent(WebClient_GetCommandBus(), -1, character, 0);
+            (void)CmdBus_PushKeyEvent(WebClient_GetPageBus(), -1, character, 0);
     }
 }
 
@@ -37,7 +37,7 @@ torirs_web_text_input(char const* text)
 EMSCRIPTEN_KEEPALIVE void
 torirs_web_key(int which)
 {
-    struct ToriRS_CmdBus* const bus = WebClient_GetCommandBus();
+    struct ToriRS_CmdBus* const bus = WebClient_GetPageBus();
     uint8_t const key = which == 1 ? TORIRSK_RETURN : TORIRSK_BACKSPACE;
     int const code = LibToriRS_OsrsKeyFromVk(which == 1 ? TORIRS_VK_ENTER : TORIRS_VK_BACKSPACE);
 
@@ -62,7 +62,5 @@ torirs_web_chord_key(
                                                        : TORIRSK_V;
 
     (void)CmdBus_PushKey(
-        WebClient_GetCommandBus(),
-        is_down ? TORIRS_CMD_INPUT_KEY_DOWN : TORIRS_CMD_INPUT_KEY_UP,
-        key);
+        WebClient_GetPageBus(), is_down ? TORIRS_CMD_INPUT_KEY_DOWN : TORIRS_CMD_INPUT_KEY_UP, key);
 }

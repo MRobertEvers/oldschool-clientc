@@ -44,6 +44,7 @@ struct GameConfig;
 struct GameCore;
 struct GameHost;
 struct Picture;
+struct PlatformCredentialForm;
 struct PlatformFeatures;
 struct PluginWindowContent;
 struct ToriRS_CmdBus;
@@ -130,6 +131,15 @@ GameCore_TakeKeyboardRequest(
  * the picture. NULL: none. */
 char const*
 GameCore_TakePageToOpen(struct GameCore* core);
+/* The login form on the title screen, for a platform that lays fields of its own over it: a
+ * browser's password manager fills in and saves only real ones. Asked once a frame, after the
+ * picture. False: nothing of it has changed. `showing` is true as well while a login is on its way,
+ * for the form stays. What is typed into those fields comes over the command bus
+ * (TORIRS_CMD_INPUT_CREDENTIAL_TEXT, _FOCUS and _SUBMIT). */
+bool
+GameCore_TakeLoginForm(
+    struct GameCore* core,
+    struct PlatformCredentialForm* form);
 /* What is in the window of the plugins beside the game (pluginwindow/plugin_window.h): once a
  * frame, after GameCore_Step; good until the next. NULL: this run has none. What is done in it
  * comes over the command bus. */

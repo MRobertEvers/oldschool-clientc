@@ -196,6 +196,40 @@ Title_InvalidateLayout(struct Title* t);
 /* A text field has the focus, so a phone shows its keyboard. */
 bool
 Title_HasFocusedField(struct Title const* t);
+
+/* ---- the form, for a platform that lays fields of its own over it (GameCore_TakeLoginForm)
+ * ---- */
+
+/* True, once: since the last call the form was made anew, so what is in its fields, which of them
+ * has the focus or where they are may be another. The caret alone is no change. */
+bool
+Title_TakeFormChange(struct Title* t);
+struct TitleFieldLine
+{
+    int x; /* on the canvas */
+    int baseline;
+    int width;
+    int font; /* the cache's number */
+};
+/* The line of text of this field, where it is drawn. False: the form is not shown. */
+bool
+Title_FindFieldLine(
+    struct Title const* t,
+    enum RS_TitleField field,
+    struct TitleFieldLine* line);
+/* These three need the form to be shown (Title_HasFocusedField). */
+void
+Title_SetFieldText(
+    struct Title* t,
+    enum RS_TitleField field,
+    char const* text);
+void
+Title_FocusField(
+    struct Title* t,
+    enum RS_TitleField field);
+void
+Title_SubmitForm(struct Title* t); /* as Enter in the password */
+
 /* First and last canvas row of the focused text field, before anything is moved for the
  * keyboard. False: none has the focus. */
 bool
@@ -246,8 +280,9 @@ struct Title
     struct TitleRequest player_request; /* what for */
 
     /* ---- the last picture ---- */
-    bool changed; /* it is not what is to be seen any more */
-    int width;    /* of its canvas */
+    bool changed;      /* it is not what is to be seen any more */
+    bool form_changed; /* Title_TakeFormChange */
+    int width;         /* of its canvas */
     int height;
     bool connecting;
     int caret_blink_steps; /* steps of 20 ms from one caret to the next. 0: there is none in the

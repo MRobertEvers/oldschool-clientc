@@ -4,9 +4,6 @@
 # under "MISSING". A reason says where v4 does it, in words that a player would use: a row for "v3's network" hid that a
 # page which is loaded again lost its session. All were read against v3's callers on 2026-12-31.
 
-MISSING, and being built apart: the login form for the browser's password manager
-    RS_Title_TakeCredentialForm PlatformWindow_SetCredentialForm
-
 MISSING, and being built apart: a page that is loaded again comes back into its session
     ToriRS_Network_ArmResume ToriRS_Network_TakeResumeRefused RS_TitleSession_ArmResume RS_TitleSession_ResumeRefused
 
@@ -98,6 +95,9 @@ sets a struct to zeros and nothing else. Here: GameCore_CreateInterface fills it
 
 v3's songs of 2004. Here: sound/song_2004.c, game/music_2004.c
     RS_Audio_SetMusicLevel RS_Audio_SetOldMusic RS_Audio_TitleSong
+
+The login form for a browser's password manager. The page takes it with GameCore_TakeLoginForm, which knows that it has changed and compares nothing; the second is called in the browser alone, by platform/web/login_fields_web.c
+    RS_Title_TakeCredentialForm PlatformWindow_SetCredentialForm
 
 v3's list of buttons beside the plugins' window, of which there are two, in a browser: fullscreen, which is platform/web/fullscreen.js here, and "full canvas", which hides the rest of v3's page: this page has nothing but the canvas
     ToriRSChromeItems_New
