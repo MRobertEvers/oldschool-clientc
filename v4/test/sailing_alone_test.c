@@ -4,13 +4,13 @@
  * is drawn.
  */
 #include "mem/torirs_mem.h"
+#include "picture/deck_place.h"
 #include "sailing/boats.h"
 #include "sailing/helm.h"
 #include "toridraw.h"
 #include "toridraw_animation.h"
 #include "varp/varp_manager.h"
 #include "world/boats.h"
-#include "world/deck_place.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/wev.h"

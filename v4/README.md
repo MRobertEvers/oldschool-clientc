@@ -36,12 +36,13 @@ The game never calls the platform for a file, a socket or the GPU, and never wai
       worldbuilder actors recipes sound plugins pluginobjects pluginwindow
     world playerdata scene scripts conditions modelbuilder plugindrawing
     scheduler configs session mapmaking
-    timing camera device canvas phone revision worker compare
+    timing camera device canvas picture phone revision worker compare
     v3's libraries
 
 A module may call those in a lower layer, never one beside or above it. GameCore is over all modules and is the only one
 that coordinates them. `tools/layers.py` has the list, and `make -C v4 check` and `make -C v4 dependencies` refuse what
-breaks it. What a module may use of v3 is written in `tools/boundaries.py`.
+breaks it. The platform sees a few headers of v4 only, those where it is the other side: GameCore's, the queues, the
+picture, the kinds of background work. They are listed there too. What a module may use of v3 is written in `tools/boundaries.py`.
 
 ### Between the platform and the modules
 
@@ -110,6 +111,7 @@ breaks it. What a module may use of v3 is written in `tools/boundaries.py`.
 | `camera/` | The arithmetic of the camera: where the eye is and where it looks, a step at a time | Does not know the world, or who controls it |
 | `device/` | Keys, buttons and pointer, and what of them changed in this frame | Does not say what they mean |
 | `canvas/` | Calculates the size of the canvas and its place in the window | Keeps nothing |
+| `picture/` | Moves what stands on a boat's deck to where that deck is drawn: a calculation, for who draws and for who looks what is under the pointer | Does not know the boats: it is given where each deck is |
 | `phone/` | What differs on a phone: the client's type, the canvas, the on-screen keyboard, the mark of a tap | Calls no phone |
 | `revision/` | Has what the manifest and RevConfig say this client is | Is not changed after it was loaded |
 | `worker/` | The numbers of the kinds of background work and what each is given; the makers of vertices | Starts no thread, and does none of the work |

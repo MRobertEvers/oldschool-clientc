@@ -10,7 +10,6 @@
 #include "platform/renderer_run.h"
 #include "plugin/plugin_boot_config.h"
 #include "plugin/task_plugin_io.h"
-#include "plugins/plugins.h"
 #include "revision/revision.h"
 #include "ui/canvas_scale.h"
 
@@ -82,6 +81,8 @@ read_text_file(
     *size = (int)fread(text, 1, MOST, file);
     text[*size] = '\0';
     fclose(file);
+    text = ToriMem_Realloc(ToriMem_Process(), text, (size_t)*size + 1); /* the plugins' stays */
+    assert(text);
     return text;
 }
 
@@ -282,7 +283,6 @@ choose_plugin_settings(
     char const* const window = getenv("TORIRS_CHROME_EXECUTOR");
     size_t length;
     int size;
-    char* text;
 
     PluginBootConfig_Decide(
         &decided, said == MANIFEST_NO_PLUGINS, said >= 0, recorded && !asked ? "0" : asked, 0);
@@ -291,7 +291,7 @@ choose_plugin_settings(
     config->game.plugins = decided.none           ? GAME_PLUGINS_NONE
                            : decided.user_plugins ? GAME_PLUGINS_ALL
                                                   : GAME_PLUGINS_CLIENT_ONLY;
-    config->game.plugins_are_on = getenv("TORIRS_PLUGIN_MANIFEST") != NULL;
+    config->game.has_plugin_manifest = getenv("TORIRS_PLUGIN_MANIFEST") != NULL;
     /* As in v3: another than "native" is none. What is played again keeps the canvas that it had.
      */
     config->plugin_window = config->game.plugins == GAME_PLUGINS_ALL &&
@@ -310,9 +310,8 @@ choose_plugin_settings(
         length ? "/" : "",
         path);
     config->game.plugin_settings = config->plugin_settings;
-    text = read_text_file(config->plugin_settings, &size);
-    config->game.plugins_are_on |= text && Plugins_HasSavedSettings(text);
-    ToriMem_Free(ToriMem_Process(), text);
+    config->plugin_settings_text = read_text_file(config->plugin_settings, &size);
+    config->game.plugin_settings_text = config->plugin_settings_text;
 }
 
 static bool
@@ -517,8 +516,10 @@ PlatformConfig_Free(struct PlatformConfig* config)
     if( config->recording )
         RsproxRecording_Free(config->recording);
     ToriMem_Free(ToriMem_Process(), config->recording);
+    ToriMem_Free(ToriMem_Process(), config->plugin_settings_text);
     Revision_Free(config->revision);
     config->recording = NULL;
+    config->plugin_settings_text = NULL;
     config->revision = NULL;
     config->game.revision = NULL;
 }

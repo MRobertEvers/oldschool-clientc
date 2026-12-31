@@ -55,9 +55,10 @@ class Reads {
   #old = null; /* the server, if it is one of 2004: old_server.js */
   #queues = [{ asked: 0, waiting: [] }, { asked: 0, waiting: [] }]; /* the second: what is waited for */
   #versions = new Map(); /* table -> how often its list has changed since */
-  #newLists = new Set(); /* tables whose list has come from the server */
+  #newLists = new Map(); /* table -> its list, which has come from the server */
   #told = false;
   sumOf = () => 0; /* (table, group): the client's to say, for whom has only asked by name */
+  manifestFolder = ''; /* with its '/' */
   delayMs = 0; /* a test's: as if the server were so far away */
   open = 0; /* started and not answered */
   answers = [];
@@ -87,10 +88,12 @@ class Reads {
       });
   }
 
-  openCache(name, url, revision) {
-    this.#cache = name;
+  /* `folder`: which cache this is, as the manifest names it, from its own folder on. That is v3's name for it in
+   * the store (torirs_host.js, readBootIdentity): what v3 has downloaded on this site is not downloaded again. */
+  openCache(folder, url, revision) {
+    this.#cache = folder.startsWith(this.manifestFolder) ? folder.slice(this.manifestFolder.length) : folder;
     /* For the background thread, which reads the same store by itself. */
-    this.onCache({ idb: this.#store.databaseName(), cacheKey: name });
+    this.onCache({ idb: this.#store.databaseName(), cacheKey: this.#cache });
     this.#js5 = window.ToriRS_CreateJs5(null, 0, revision, url);
     this.#js5.delayMs = this.delayMs;
   }
@@ -159,6 +162,8 @@ class Reads {
 
   async #groupOf(table, group, crc, many, isWaitedFor) {
     const version = this.#versions.get(table);
+    const newList = table === LISTS && this.#newLists.get(group);
+    if (newList && crcOf(newList) === crc) return newList;
     if (crc !== 0 && (await this.#groupsPresent(table)).has(group)) {
       const kept = await this.#keptGroup(table, group, many);
       if (kept && crcOf(kept) === crc) {
@@ -176,9 +181,8 @@ class Reads {
       if (crcOf(bytes) === crc) {
         /* Not over the one of a newer list, which has come meanwhile. */
         if (this.#versions.get(table) !== version) return bytes;
-        this.#store.groupPut(this.#cache, table, group, 0, bytes);
-        (await this.#groupsPresent(table)).add(group);
-        if (table === LISTS) this.#newLists.add(group);
+        if (table === LISTS && !this.#old) this.#newLists.set(group, bytes); /* stored by #renewGroups */
+        else await this.#storeGroup(table, group, bytes);
         return bytes;
       }
       console.warn(`group ${table}/${group} came with another checksum than its list has`);
@@ -194,10 +198,22 @@ class Reads {
       (await this.#groupOf(table, group, crc, false, false)) !== null;
   }
 
-  /* What is here of the table, and has another checksum now, comes anew. */
-  async #renewGroup(table, group, crc) {
-    return (await this.#groupsPresent(table)).has(group) &&
-      (await this.#groupOf(table, group, crc, true, false)) !== null;
+  async #storeGroup(table, group, bytes) {
+    this.#store.groupPut(this.#cache, table, group, 0, bytes);
+    (await this.#groupsPresent(table)).add(group);
+  }
+
+  /* What is here of the table, and has another checksum now, comes anew. The list is stored after that,
+   * and only if all came: whoever finds a list in the store takes the groups beside it for those that it
+   * describes, v3's page and the background thread alike. How many are here. */
+  async #renewGroups(table, groups, crcs) {
+    const list = this.#newLists.get(table);
+    const present = await this.#groupsPresent(table);
+    const renewed = await Promise.all(Array.from(groups, (group, i) =>
+      (present.has(group) ? this.#groupOf(table, group, crcs[i], true, false) : undefined)));
+    /* Not if there is a newer one meanwhile, which renews them once more. */
+    if (list && list === this.#newLists.get(table) && !renewed.includes(null)) await this.#storeGroup(LISTS, table, list);
+    return renewed.filter((bytes) => bytes).length;
   }
 
   /* `how`: enum BrowserGroups. */
@@ -215,8 +231,11 @@ class Reads {
     }
     if (how === 2) this.#versions.set(table, (this.#versions.get(table) || 0) + 1);
     this.open++;
-    all((group, crc) => (how === 1 ? this.#bringGroup(table, group, crc) : this.#renewGroup(table, group, crc)))
-      .then((here) => here.filter((is) => is).length, (error) => {
+    const count = how === 2
+      ? this.#renewGroups(table, groups, crcs)
+      : all((group, crc) => this.#bringGroup(table, group, crc)).then((here) => here.filter((is) => is).length);
+    count
+      .catch((error) => {
         console.warn(`read ${number}: ${error.message}`);
         return 0;
       })

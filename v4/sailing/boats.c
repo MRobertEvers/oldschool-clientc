@@ -1,9 +1,9 @@
 #include "sailing/boats.h"
 
+#include "picture/deck_place.h"
 #include "toridraw_animation.h"
 #include "toridraw_math.h"
 #include "world/boats.h"
-#include "world/deck_place.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 

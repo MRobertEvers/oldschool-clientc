@@ -14,10 +14,10 @@
  * v3's frame has the world in it as well; but it looks each element up in v3's scene, and poses it
  * there.
  */
+#include "picture/deck_place.h"
 #include "platform/client_scale.h"
 #include "render/torirs_frame.h"
 #include "ui/uitree_emit.h"
-#include "world/deck_place.h"
 #include "world/worldview.h"
 
 #include <stdbool.h>

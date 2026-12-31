@@ -17,6 +17,7 @@ struct PlatformConfig
     bool plugin_window; /* the plugins' window stands beside the game */
     char
         plugin_settings[512]; /* GameConfig::plugin_settings, from the root: a plugin may show it */
+    char* plugin_settings_text; /* GameConfig's */
     struct GameConfig game;
     struct Revision* revision; /* the manifest is in it. GameConfig has it to read */
     /* --replay: the server is this recording. NULL: the manifest's. */

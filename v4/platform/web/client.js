@@ -137,6 +137,7 @@ async function startClient() {
   const server = page.asked.get('ws');
   const cache = page.asked.get('js5') || server;
 
+  reads.manifestFolder = manifest ? manifest.slice(0, manifest.lastIndexOf('/') + 1) : '';
   reads.delayMs = Number(page.asked.get('js5_delay')) || 0;
   if (!manifest) throw new Error('no ?manifest=');
   if (cache) environment.push(['TORIRS_JS5_URL', cache]);

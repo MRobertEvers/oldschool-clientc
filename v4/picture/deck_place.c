@@ -1,4 +1,4 @@
-#include "world/deck_place.h"
+#include "picture/deck_place.h"
 
 #include "toridraw.h"
 

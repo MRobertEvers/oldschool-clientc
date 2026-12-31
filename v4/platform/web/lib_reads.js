@@ -1,8 +1,8 @@
 /* The bodies of browser_reads.h. Each hands plain values to the page's reads (reads.js) and copies
  * what lies in the heap at once: the heap may grow, and move, before the answer is here. */
 addToLibrary({
-  BrowserReads_OpenCache: (name, url, revision) =>
-    Module.reads.openCache(UTF8ToString(name), UTF8ToString(url), revision),
+  BrowserReads_OpenCache: (folder, url, revision) =>
+    Module.reads.openCache(UTF8ToString(folder), UTF8ToString(url), revision),
 
   BrowserReads_OpenOldCache: (name, url) => Module.reads.openOldCache(UTF8ToString(name), UTF8ToString(url)),
 

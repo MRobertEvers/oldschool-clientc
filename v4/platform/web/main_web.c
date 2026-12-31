@@ -18,6 +18,7 @@
 #include "core/trspk_vbo.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/config.h"
@@ -86,7 +87,7 @@ main(
         return 1;
     if( g_client.config.digest )
     {
-        fputs("torirs4: --digest: not in a browser\n", stderr);
+        TORIRS_ERR("torirs4: --digest: not in a browser\n");
         return 1;
     }
     FrameLoop_Open(&g_client.loop, px, &g_client.config);

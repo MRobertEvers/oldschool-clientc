@@ -8,7 +8,8 @@
               platform: Revision_Load is called in platform/ (and by tests)
   rules       the game reads what a plugin can change from GameCore.rules, not from the Revision
   telemetry   no print, getenv or clock of one's own: a source of src/telemetry
-  layers      a module includes no other module (README rule 1)
+  layers      a module includes none beside or above it, and the platform only the headers that
+              tools/layers.py lists for it (README rule 1)
   past game   the platform names no plugin host, no panel and no world of v3's: what it wants of them GameCore says
   read only   painter/ writes nothing of World (tools/boundaries.py, READ_ONLY)
   world       only World calls v3's functions of the world, and reads what it has inside (boundaries.py, WORLD_CALLERS)
@@ -25,6 +26,11 @@ V4 = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # What a directory may include of v4 besides itself. game/ sees all; platform/ sees game/.
 RAW_MEM = re.compile(r"(?<![\w.>])(malloc|calloc|realloc|strdup|strndup|free)\s*\(")
 RAW_SAY = re.compile(r"(?<!\w)(printf|puts|perror|getenv|clock_gettime|gettimeofday)\s*\(|fprintf\s*\(\s*(stderr|stdout)|fputs\s*\([^;]*(stderr|stdout)")
+# These may: before there is a client.
+SAYS_AND_ASKS = {
+    "platform/config.c": "the command line: a usage error, and the variables that go with it",
+    "platform/web/io_web.c": "the page says in a variable where the cache comes from",
+}
 RAW_FILE = re.compile(r"(?<!\w)(fopen|freopen|opendir|mkdir|unlink|rename)\s*\(")
 # A pointer to a function that is given requests, and v3's executor called by its name.
 IO_CALL = re.compile(r"\(\s*\*\s*\w+\s*\)\s*\([^;{]*?\b(?:IoQueue|ToriRS_IO\w+|Platform\w*_IO)\b|(?<!\w)Platform\w*_IO_\w+\s*\(", re.S)
@@ -42,7 +48,7 @@ PLAIN = ("platform/client_scale.h", "platform/platform_worker_thread.h", "platfo
 # What GameCore owns, and the platform is told of by GameCore alone.
 PAST_GAME = re.compile(r"(plugin/(torirs_plugin_(host|panel|api)|plugin_panel)|world/(game_world|world)\.h|ui/uitree\.h|cs2vm2/)")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from layers import MAY
+from layers import MAY, PLATFORM_HEADERS
 import boundaries
 
 # A module calls nobody back. The function pointers in the headers of all but the platform, whose own drivers are tables.
@@ -134,10 +140,11 @@ def strip(text):
 for d in sorted(os.listdir(V4)):
     if d in ("build", "tools", "test") or not os.path.isdir(os.path.join(V4, d)):
         continue
-    for name in sorted(os.listdir(os.path.join(V4, d))):
+    # Folders in it too: platform/web and the like.
+    for path in sorted(os.path.relpath(os.path.join(at, name), V4) for at, _, names in os.walk(os.path.join(V4, d)) for name in names):
+        name = os.path.basename(path)
         if not name.endswith((".c", ".h")):
             continue
-        path = "%s/%s" % (d, name)
         text = strip(open(os.path.join(V4, path), encoding="utf-8").read())
         for i, line in enumerate(text.split("\n"), 1):
             code = re.sub(r'"(\\.|[^"\\])*"', '""', line)
@@ -159,8 +166,7 @@ for d in sorted(os.listdir(V4)):
                     bad.append((path, i, "world", "GameWorld.%s is World's own" % m.group(1)))
                 if "GameWorld_GetV3World" in code and path not in boundaries.V3_WORLD_USERS:
                     bad.append((path, i, "world", "GameWorld_GetV3World is for v3's own functions (V3_WORLD_USERS)"))
-            # A usage error before the client exists is the command line's own.
-            if RAW_SAY.search(code) and path != "platform/config.c":
+            if RAW_SAY.search(code) and path not in SAYS_AND_ASKS:
                 bad.append((path, i, "telemetry", line.strip()))
         if name.endswith(".h") and d != "platform":
             calls = {m.group(1): text[: m.start()].count("\n") + 1 for m in CALL.finditer(text)}
@@ -188,7 +194,7 @@ for d in sorted(os.listdir(V4)):
                 bad.append((path, i, "v3 app", inc))
             if not os.path.exists(os.path.join(V4, inc)) or top == d:
                 continue
-            if d == "game" or top in MAY.get(d, ()):
+            if d == "game" or (inc in PLATFORM_HEADERS if d == "platform" else top in MAY.get(d, ())):
                 continue
             bad.append((path, i, "layers", inc))
 for at, dirs, names in os.walk(V4):

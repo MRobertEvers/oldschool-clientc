@@ -466,8 +466,8 @@ start(
         .canvas_height = 523,
         .frame_locked = true,
         .plugins = plugins,
-        .plugins_are_on = on,
         .plugin_settings = settings,
+        .plugin_settings_text = on ? "[plugin:any]\nenabled=1\n" : "[plugin:any]\nenabled=0\n",
     };
     int waited = 0;
 

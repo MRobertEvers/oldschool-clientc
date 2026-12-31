@@ -711,8 +711,8 @@ PlatformIo_PumpIO(
 
 /* ---- */
 
-/* The cache is kept by its revision and its server: two worlds in one browser do not take turns at
- * changing each other's groups. */
+/* This cache is kept by its revision and its server: v3 numbers the files of 2004 in another way,
+ * and reads nothing of it. */
 static bool
 open_dat1(
     struct PlatformIo* io,
@@ -768,7 +768,7 @@ PlatformIo_New(
         return NULL;
     }
     BrowserReads_OpenCache(
-        name,
+        manifest->cache_dir[0] ? manifest->cache_dir : name,
         url ? url : made,
         manifest->js5_revision_set ? manifest->js5_revision : manifest->cache_revision);
     request_table_list(io);

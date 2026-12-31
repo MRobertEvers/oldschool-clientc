@@ -134,7 +134,10 @@ GameCore_InitPlugins(struct GameCore* core)
     assert(!core->starting);
     core->cannon_varp = RevConfigRefs_Get(&core->revision->refs, "varp", "varp3551_cannon_coord");
     core->raid_group = RevConfigRefs_Get(&core->revision->refs, "iface", "raids_overlay");
-    if( config->plugins == GAME_PLUGINS_ALL && config->plugins_are_on )
+    /* The player's are only made if one of them is on. */
+    if( config->plugins == GAME_PLUGINS_ALL &&
+        (config->has_plugin_manifest ||
+         (config->plugin_settings_text && Plugins_HasSavedSettings(config->plugin_settings_text))) )
         GameCore_LoadAllPlugins(core);
 }
 

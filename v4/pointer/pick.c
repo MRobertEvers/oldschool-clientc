@@ -2,13 +2,13 @@
 
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
+#include "picture/deck_place.h"
 #include "render/torirs_render.h"
 #include "scene/scene.h"
 #include "toridraw_raster_kernel.h"
 #include "toridraw_scene.h"
 #include "ui/uitree_minimenu.h"
 #include "world/boats.h"
-#include "world/deck_place.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 

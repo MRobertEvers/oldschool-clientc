@@ -1,5 +1,5 @@
-#ifndef V4_WORLD_DECK_PLACE_H
-#define V4_WORLD_DECK_PLACE_H
+#ifndef V4_PICTURE_DECK_PLACE_H
+#define V4_PICTURE_DECK_PLACE_H
 
 /* Where a boat's deck is drawn. A thing on it has its place in the world like any other, on the
  * deck's own map, which lies far away; from there it is brought to the boat. A calculation, for who

@@ -20,10 +20,11 @@ enum BrowserFile
                                  instruments of its songs there */
 };
 
-/* The cache: `name` is what it is kept under; `url` its JS5 server's WebSocket. */
+/* The cache: it is kept under `folder`, the manifest's folder for it, as v3 keeps it; `url`: its
+ * JS5 server's WebSocket. */
 void
 BrowserReads_OpenCache(
-    char const* name,
+    char const* folder,
     char const* url,
     int revision);
 /* Or that of a server of 2004: its tables are dat1's, and table 0 its archives. */
