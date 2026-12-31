@@ -10638,7 +10638,10 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
+	cd $(REPO_ROOT) && TORIRS_LOW_MEMORY=1 $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini
 	cd $(REPO_ROOT) && python3 tools/check_client_revconfig_twins.py
+	cd $(REPO_ROOT) && python3 tools/check_lowmemory_blocks.py
+	cd $(REPO_ROOT) && python3 tools/test_check_lowmemory_blocks.py
 
 # Every game agent verb called with no arguments on a client in a world: an
 # absent optional argument is the verb's case to answer, never a NULL handed to

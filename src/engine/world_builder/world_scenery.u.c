@@ -3292,7 +3292,7 @@ world_builder_minimap_add_chunk_walls(
 }
 
 /*
- * Low memory ([lowmem] ground_decor_keep): does this ground decoration still
+ * Low memory ([detail] ground_decor_keep): does this ground decoration still
  * get placed? Any one of the row's reasons keeps it -- active (op 19 or its
  * derived default), forcedecor (op 73), a blocks-walk-only loc (interact type
  * 1, op 27), or a tile whose overlay is the untextured 0xFF00FF flo that

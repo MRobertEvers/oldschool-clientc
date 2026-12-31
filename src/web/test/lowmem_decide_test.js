@@ -50,6 +50,16 @@ const kept = over => v2({ death: death(over) });
 
 let d;
 
+/* ---- ?env=TORIRS_LOW_MEMORY= ----------------------------------------------- */
+
+/* What the client will read, so it is before the player's choice and ?lowmem=,
+ * and it leaves what is kept alone. */
+d = decide({ env: '1', stored: v2({ user: 'off' }), forced: '0' });
+assert.strictEqual(d.on, true); assert.strictEqual(d.source, 'url'); assert.strictEqual(d.store, undefined);
+d = decide({ env: '0', stored: kept() });
+assert.strictEqual(d.on, false); assert.strictEqual(d.source, 'url'); assert.strictEqual(d.store, undefined);
+assert.strictEqual(decide({ env: null, stored: v2({ user: 'on' }) }).source, 'user_on');
+
 /* ---- the default ---------------------------------------------------------- */
 
 /* Nothing stored, nothing died: off, whatever the device. The page no longer

@@ -716,9 +716,9 @@ struct App
      */
     struct RevConfigProfile revconfig_profile;
 
-    /** The reference's low-memory mode as this revision states it: [memory]
-     *  lowmem and the [lowmem] row, resolved once in App_Init (all zero but
-     *  texture_size_max=128 when the mode is off). Each subsystem is handed
+    /** What the reference's low-memory mode leaves out, as RevConfig [detail]
+     *  states it, resolved once in App_Init (all zero but
+     *  texture_size_max=128 when that leaves nothing out). Each subsystem is handed
      *  its copy; the game layer reads the rest here. */
     struct ToriRS_LowMem lowmem;
 
@@ -3121,7 +3121,7 @@ App_WorldAskRules(
  * After a scene build has landed, a part at a time: what the reference client drops
  * from its caches at the end of Client.mapBuild. Every mode: the source
  * models only the build read (`LocType.mc1.clear()`;
- * CacheProvider_DropBuildOnlyModels). Under [lowmem] unload_models: every
+ * CacheProvider_DropBuildOnlyModels). Under [detail] unload_models: every
  * model whose model_index use shares no bit with unload_models_keep_use
  * (`(getModelUse & 0x79) == 0` -> Model.unload;
  * CacheProvider_CleanupSceneModels). At most `most` models of it go, from `*at` on
@@ -3135,7 +3135,7 @@ App_WorldBuildCachesStep(
 
 /**
  * The low-memory mode's level change (Client.checkMinimap 5838; 225 client
- * 10857): with [lowmem] build_level=current, when the player's level is no
+ * 10857): with [detail] build_level=current, when the player's level is no
  * longer the one the scene was built for, say "Loading - please wait." and
  * build the same region again at the new level. Returns 1 when it started
  * that rebuild. Asked once a frame.

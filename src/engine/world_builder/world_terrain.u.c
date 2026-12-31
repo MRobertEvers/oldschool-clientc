@@ -580,7 +580,7 @@ world_terrain_overlay_resolve(
 
 /*
  * The colour a textured floor draws in under the low-memory mode
- * ([lowmem] ground_colour): the 2004 clients' table by texture id
+ * ([detail] ground_colour): the 2004 clients' table by texture id
  * (World.field330; a 2004 cache has no texture past its 50 entries, and a
  * row shorter than the cache answers the table's filler, 41), or the
  * texture's own average (the deob's class145.field2181, read from the

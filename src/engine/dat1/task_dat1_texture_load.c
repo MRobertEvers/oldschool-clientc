@@ -119,12 +119,12 @@ task_dat1_texture_decode(
     /* The canvas, not the trimmed image, is the texture: 64px textures stay 64
      * and 128px stay 128 (the renderer picks its u/v shift per texture). */
     dest_size = pix8->crop_width == 64 ? 64 : 128;
-    /* [lowmem] texture_size=64: the reference halves a 128 texture in
+    /* [detail] texture_size=64: the reference halves a 128 texture in
      * low-memory mode (Pix3D.unpackTextures, halveSize). */
     if( bc->base.texture_size_max == 64 )
         dest_size = 64;
     dat1_texture_anim_params(texture_id, &animation_direction, &animation_speed);
-    /* [lowmem] texture_anim=0: Client.textureRunAnims returns at once under
+    /* [detail] texture_anim=0: Client.textureRunAnims returns at once under
      * lowMem, so water (24) and lava (17) stand still. Baked with no scroll,
      * every renderer draws them still -- the shader lanes read the speed too. */
     if( bc->base.texture_anim_off )
@@ -163,7 +163,7 @@ task_dat1_texture_decode(
 }
 
 /*
- * [memory] lowmem=1: the archive is 762 KB decoded on LostCity 289 and its
+ * [memory] keep_texture_archive=0: the archive is 762 KB decoded on LostCity 289 and its
  * every texture baked at 64x64 is 200 KB, and nothing evicts a baked texture
  * before the provider is torn down. So bake them all once and drop the archive
  * rather than keep both. Ids are dense from 0 (Pix3D.unpackTextures walks
@@ -203,7 +203,7 @@ Dat1_TexturesBakeAllAndRelease(
     }
 
     if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
-        TORIRS_LOG("dat1_tex: lowmem baked %d, archive released\n", baked);
+        TORIRS_LOG("dat1_tex: baked all %d, archive released\n", baked);
     dat1_buildcache_set_textures_jagfile(bc, NULL);
 }
 
@@ -225,9 +225,9 @@ Task_Dat1TextureLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    /* Low memory: the preload normally did this already; a cache whose
+    /* The preload normally did this already; a cache whose
      * preload skipped the archive lands here instead. */
-    if( task->bc->base.lowmem )
+    if( task->bc->base.bake_all_textures )
     {
         Dat1_TexturesBakeAllAndRelease(task->bc, ToriRS_TaskMem(&task->task));
         PT_EXIT(&task->pt);

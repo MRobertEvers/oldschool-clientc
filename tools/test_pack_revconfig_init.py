@@ -443,7 +443,7 @@ class Tree(unittest.TestCase):
         cache_ini = os.path.join(self.root, "rc", "client_revconfig_osrs243.ini")
         put(self.root, "rc/client_revconfig_osrs243.ini",
             "[features]\nx=1\n[logout]\n; a comment\nno_connection_ticks=500 ; five minutes\n"
-            "no_response_ticks = 420\n[lowmem]\nlogin_flag=1\n")
+            "no_response_ticks = 420\n[detail]\nlogin_flag=1\n")
         init.generate(self.root, "osrs243", None, client_revconfig=cache_ini)
         out = os.path.join(self.root, "pack/osrs243")
         self.assertEqual(body(read(out, "server_revconfig_osrs243.ini")),

@@ -460,18 +460,17 @@ struct CacheProvider
     /** The largest texture a load bakes, in texels a side: 128, or 64 for the
      *  reference's low-memory mode (Pix3D.lowMemory: every texture at 64x64,
      *  a quarter of the bytes; a 128 texture is sampled down, and the renderer
-     *  takes its u/v shift per texture). 64 only under RevConfig [memory]
-     *  lowmem=1; 0 = 128. */
+     *  takes its u/v shift per texture). RevConfig [detail] texture_size;
+     *  0 = 128. */
     int texture_size_max;
-    /** RevConfig [memory] lowmem: the reference's low-memory mode. Under it
-     *  the dat1 preload bakes the whole textures archive and releases it
-     *  (Dat1_TexturesBakeAllAndRelease). */
-    int lowmem;
-    /** [lowmem] sound=0 (ToriRS_LowMem::no_sound): the dat1 preload discards
+    /** RevConfig [memory] keep_texture_archive=0: the dat1 preload bakes the
+     *  whole textures archive and releases it (Dat1_TexturesBakeAllAndRelease). */
+    int bake_all_textures;
+    /** [detail] sound=0 (ToriRS_LowMem::no_sound): the dat1 preload discards
      *  the sound-effect archive (Client.load skips JagFX.init) -- nothing
      *  will play an effect (RS_Audio::lowmem_no_sound). */
     int no_sound;
-    /** [lowmem] texture_anim=0 (ToriRS_LowMem::texture_anim_off): a dat1
+    /** [detail] texture_anim=0 (ToriRS_LowMem::texture_anim_off): a dat1
      *  texture is baked with no scroll (Client.textureRunAnims returns). */
     int texture_anim_off;
     /** derived_clock at the last CacheProvider_BudgetMark: an entry whose

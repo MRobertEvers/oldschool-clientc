@@ -827,17 +827,15 @@ test_lowmem_tile_rule(void)
     memset(&off, 0, sizeof(off));
     off.texture_size_max = 128;
     memset(&rs2, 0, sizeof(rs2));
-    rs2.on = 1;
     rs2.floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP;
     rs2.loc_high_detail_skip = 1;
     rs2.build_current_level = 1;
     memset(&osrs, 0, sizeof(osrs));
-    osrs.on = 1;
     osrs.floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE;
 
     /* Off: nothing skipped, whatever the flags. */
-    TEST_ASSERT(!WorldBuilder_LowmemSkips(&off, 1, 0, 2, 0x10, 0, 0, 0), "off: floor built");
-    TEST_ASSERT(!WorldBuilder_LowmemSkips(&off, 1, 0, 2, 0x10, 0, 0, 1), "off: loc placed");
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&off, 0, 0, 2, 0x10, 0, 0, 0), "off: floor built");
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&off, 0, 0, 2, 0x10, 0, 0, 1), "off: loc placed");
 
     /* 2004 on level 0. */
     TEST_ASSERT(!WorldBuilder_LowmemSkips(&rs2, 1, 0, 0, 0, 0, 0, 0), "2004: ground floor built");

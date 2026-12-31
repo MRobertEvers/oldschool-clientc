@@ -162,7 +162,7 @@ Each world has three files. For osrs243:
 |---|---|---|
 | `pack_revconfig_osrs243.ini` | cachepack and sscompile (to build), the server and the client (to check) | what the client cache and the server cache contain, index by index, and which pack files each index is built from |
 | `server_revconfig_osrs243.ini` | the game server | which pack revconfig it serves; the outbound wire format; server rules that today sit in the client's revconfig (`[logout]` clocks) |
-| `client_revconfig_osrs243.ini` | the client | the client's profile (frame, camera, features, memory, lowmem, the cache bindings), with its layout half `client_revconfig_osrs243_ui.ini` and generated `client_revconfig_osrs243_roles.gen.ini` beside it; `[pack] revconfig` names the pack revconfig whose client cache it expects |
+| `client_revconfig_osrs243.ini` | the client | the client's profile (frame, camera, features, memory, detail, the cache bindings), with its layout half `client_revconfig_osrs243_ui.ini` and generated `client_revconfig_osrs243_roles.gen.ini` beside it; `[pack] revconfig` names the pack revconfig whose client cache it expects |
 
 The pack revconfig and the server revconfig live with the content, in the world's folder, `<content>/pack/osrs243/`. The client revconfig stays in this repository's
 `revconfig/` tree for now, under its new name.

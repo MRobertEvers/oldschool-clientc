@@ -169,7 +169,8 @@ by default. On, `ClientActivity` starts the native client with
 `TORIRS_LOW_MEMORY=1` (`LowMemorySetting.java`). A software renderer
 then draws, whatever renderer was picked, and no GPU context is made
 (`src/render/renderer_launch.h`); the pick stays stored and is back when the mode
-is off. Client Settings says so.
+is off. Client Settings says so. What else the mode does is what the revision says in its
+`[...@lowmemory]` sections (`revconfig/README.md`, "Low memory mode").
 The client reads it once per process, so the prod launcher restarts the
 process when it changed after the client already ran. A `TORIRS_LOW_MEMORY=` line in `env.txt` still wins.
 

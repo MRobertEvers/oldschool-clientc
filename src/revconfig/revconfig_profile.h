@@ -40,16 +40,16 @@ struct RevConfigProfile
      *  profile says otherwise. @see struct RevConfigFrameItem */
     struct RevConfigFrameItem frame;
 
-    /** `[memory]`, merged per key (later wins). No defaults: every key but
-     *  cache_skeletal_mb is required, and RevConfigProfile_RequireMemory is what
-     *  says so.
+    /** `[memory]`, merged per key (later wins). No defaults: every key is required
+     *  but the three with a function below, and RevConfigProfile_RequireMemory is
+     *  what says so.
      *  @see struct RevConfigMemoryItem */
     struct RevConfigMemoryItem memory;
 
-    /** `[lowmem]`, merged per key (later wins). Required, every key, when
-     *  memory.lowmem is 1: RevConfigProfile_RequireLowmem says so.
-     *  @see struct RevConfigLowmemItem */
-    struct RevConfigLowmemItem lowmem;
+    /** `[detail]`, merged per key (later wins). Required, every rule:
+     *  RevConfigProfile_RequireDetail says so.
+     *  @see struct RevConfigDetailItem */
+    struct RevConfigDetailItem detail;
     /** `[music]`: for songs that are General MIDI (@see struct
      *  RevConfigMusicItem). No `soundfont` and no `soundfont_file`: none are. */
     struct RevConfigMusicItem music;
@@ -116,6 +116,10 @@ RevConfigProfile_CacheSkeletalMb(struct RevConfigProfile const* profile);
 size_t
 RevConfigProfile_CacheNpcBodiesBytes(struct RevConfigProfile const* profile);
 
+/** `[memory] keep_texture_archive`; 1 when left out. */
+int
+RevConfigProfile_KeepsTextureArchive(struct RevConfigProfile const* profile);
+
 /**
  * Refuse to go on unless the merged profile states every `[memory]` key.
  *
@@ -155,13 +159,13 @@ RevConfigProfile_RequireFeatures(
     char const* cache_ini);
 
 /**
- * When the merged profile says `[memory] lowmem=1`, refuse to go on unless it
- * also states every `[lowmem]` key: the mode does exactly what the revision's
- * row says, and a missing rule has no default to fall back on. Names each
- * missing key, then aborts, in every build. With lowmem=0 it checks nothing.
+ * Refuse to go on unless the merged profile states every `[detail]` rule, and how
+ * each that is on is done (ground_colour with ground_untextured=1, say): the
+ * client does exactly what the section says, and a missing rule has no default to
+ * fall back on. Names each missing key, then aborts, in every build.
  */
 void
-RevConfigProfile_RequireLowmem(
+RevConfigProfile_RequireDetail(
     struct RevConfigProfile const* profile,
     char const* ui_ini,
     char const* cache_ini);

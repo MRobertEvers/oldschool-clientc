@@ -788,21 +788,24 @@
     /*
      * RevConfig `[memory]`, merged as RevConfigProfile_LoadSources merges it:
      * the ui INI, the cache INI, then the manifest's own `[revconfig:memory]`,
-     * later keys winning. Numbers, in MB; null when a key is not stated (the
+     * later keys winning, and of each in low memory mode its
+     * `[memory@lowmemory]` after its `[memory]`. `isLowMemory`: the player's
+     * switch; `--low-memory`, in the manifest or in ?arg=, turns it on as well.
+     * Numbers, in MB; null when a key is not stated (the
      * caller refuses to boot then, as App_Init would abort). No `@mobile`
      * variant: the page reads this before it knows the platform.
      */
-    memory() {
+    memory(isLowMemory) {
       const merged = {};
-      if (this.sourceUi && this.files.get(this.sourceUi)) {
-        this.iniSection(this.files.get(this.sourceUi), 'memory', merged);
-      }
-      if (this.sourceCache && this.files.get(this.sourceCache)) {
-        this.iniSection(this.files.get(this.sourceCache), 'memory', merged);
-      }
-      if (this.manifestPath && this.files.get(this.manifestPath)) {
-        this.iniSection(this.files.get(this.manifestPath), 'revconfig:memory', merged);
-      }
+      const read = (path, section) => {
+        const bytes = path && this.files.get(path);
+        if (!bytes) { return; }
+        this.iniSection(bytes, section, merged);
+        if (isLowMemory || this.hasLowMemoryOption) { this.iniSection(bytes, `${section}@lowmemory`, merged); }
+      };
+      read(this.sourceUi, 'memory');
+      read(this.sourceCache, 'memory');
+      read(this.manifestPath, 'revconfig:memory');
       const out = {};
       ['heap_mb', 'heap_mb_webgl1', 'heap_mb_min', 'worker_heap_mb',
        'archive_resident_mb'].forEach(key => {
@@ -880,6 +883,7 @@
         for (let j = 0; j < argv.length; j++) {
           const flag = argv[j];
           const value = argv[j + 1];
+          if (flag === '--low-memory') { self.hasLowMemoryOption = true; }
           if ((flag === '--revconfig' || flag === '--revconfig-cache') &&
               j + 1 < argv.length) {
             if (flag === '--revconfig') { cliUi = value; } else { cliCache = value; }
@@ -1394,7 +1398,8 @@
    *
    * Returns { on, why, source, store, sticky (the death kept), user, suggested };
    * `source` is mem_class's: url, user_on, user_off, declined, previous_death,
-   * default.
+   * default (and `option`: --low-memory, known only when the manifest is read,
+   * applied where the heap is made).
    */
   function lowMemoryDecide(inp) {
     const LOWMEM_CLEAN_SESSIONS = 3;
@@ -1424,6 +1429,10 @@
       }
       return { on, why, source, store, sticky: death, user, suggested };
     };
+
+    /* ?env=TORIRS_LOW_MEMORY= has the last word, because the client reads the
+     * variable itself. Nothing kept is touched. */
+    if (typeof inp.env === 'string') { return result(inp.env.charAt(0) === '1', `?env=TORIRS_LOW_MEMORY=${inp.env}`, 'url'); }
 
     /* The URL wins for this session. ?lowmem=0 also forgets a death kept, as
      * it always has; the player's own choice stays theirs. */
@@ -1502,8 +1511,8 @@
    *      owner's 32 GB Mac low-memory for good
    *      (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT);
    *   4. otherwise off ('default').
-   * An explicit ?env=TORIRS_LOW_MEMORY=0 still wins: readEnv is applied after
-   * this.
+   * ?env=TORIRS_LOW_MEMORY=0 or =1 is before all of these, and --low-memory
+   * (?arg=, or the manifest's [client:args]) turns the mode on whatever they say.
    */
   const lowMemory = (() => {
     const STICKY_KEY = 'torirs.lowmem';
@@ -1511,6 +1520,7 @@
     let stored = null;
     try { stored = window.localStorage.getItem(STICKY_KEY); } catch (err) { /* private mode */ }
     const decided = lowMemoryDecide({
+      env: (readEnv().filter(pair => pair[0] === 'TORIRS_LOW_MEMORY').pop() || [])[1],
       forced: params.get('lowmem'),
       deviceMemory: window.navigator.deviceMemory || null,
       death: tel ? tel.previousDeathDetail : null,
@@ -1679,6 +1689,7 @@
       }
     }
 
+    const isSoftwareFlagged = flagged === 0 || flagged === 13 || flagged === 14;
     let boot;
     let why;
     if (fallback) {
@@ -1698,7 +1709,7 @@
         fallback.applied_sid = telemetry.sid;
         write(FALLBACK_KEY, JSON.stringify(fallback));
       }
-    } else if (lowMemory.on && !(flagged === 0 || flagged === 13 || flagged === 14)) {
+    } else if (lowMemory.on && !isSoftwareFlagged) {
       /* The client's own rule (render/renderer_launch.h): said here because the
        * heap is made for the renderer before the client exists. No flag for it. */
       boot = 0;
@@ -1721,6 +1732,12 @@
       isGpu: kind => !!GPU[kind],
       name: kind => GPU[kind] || (kind === null ? 'unknown' : 'software'),
       active: () => active,
+      /** --low-memory was found after this was decided: software, as with lowMemory.on above. */
+      applyLowMemoryOption() {
+        if (self.fallback || isSoftwareFlagged) { return; }
+        self.boot = 0;
+        self.why = 'software: low memory mode';
+      },
       /** main/main_renderer.c MainRenderer_Publish. */
       report(kind, picked) {
         if (kind === active && !picked) { return; }
@@ -1852,7 +1869,14 @@
       editorEarlyPing = fetch(`${window.torirsMapedProxyBase}/ping?port=${editorPort}`, { cache: 'no-store' });
       editorEarlyPing.catch(() => null);
     }
-    const memory = boot.memory();
+    /* The option turns the mode on in the client whatever the player chose
+     * (main_args.c), so the page has to know it as on too: for the heap, and so
+     * that the software renderer is not kept as the player's (report above). */
+    if (boot.hasLowMemoryOption && !lowMemory.on) {
+      Object.assign(lowMemory, { on: true, why: '--low-memory', source: 'option' });
+      rendererMemory.applyLowMemoryOption();
+    }
+    const memory = boot.memory(lowMemory.on);
     heapReserve.memory = memory;
     const unstated = Object.keys(memory).filter(key => memory[key] === null);
     if (unstated.length) {
@@ -1948,7 +1972,7 @@
   if (telemetry) heapReady.then(() => {
     /* `source`: why it is on or off, as one word (lowMemoryDecide): url,
      * user_on, user_off, declined (the device check suggested it, the player
-     * said no), previous_death, default. */
+     * said no), previous_death, option (--low-memory), default. */
     telemetry.record('mem_class', { low_memory: lowMemory.on, why: lowMemory.why,
       source: lowMemory.source, user: lowMemory.user, user_suggested: lowMemory.suggested,
       device_memory_gb: window.navigator.deviceMemory || null,
