@@ -12,6 +12,7 @@
 #include "engine/torirs_model_from_rscache.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
+#include "game/paint_part.h"
 #include "game/plugin_part.h"
 #include "game/recipes.h"
 #include "game/sound_part.h"
@@ -145,7 +146,7 @@ refresh_plugin_object(
         object->element_id = GameWorld_NewId(core->world);
         core->plugins->shapes->shown[handle].since = core->world->cycle;
     }
-    Looks_SetWanted(&core->world->looks, object->element_id, asset);
+    GameCore_SetLook(core, object->element_id, asset);
     core->plugins->shapes->shown[handle].asset = asset;
     object->built_geometry_revision = PluginGeometry_ObjectRevision(shapes(core), object);
     core->seen_changed = true;

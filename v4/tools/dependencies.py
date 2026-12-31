@@ -20,9 +20,9 @@ MOST = {
     "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 37,
 }
 
-# Other modules of v4. painter -> scene (Scene_Get) is to go; the Painter reads the World by rule 1.
+# Other modules of v4: the Painter reads the World by rule 1.
 MODULES = {
-    "painter": {"scene", "world"},
+    "painter": {"world"},
     "worker": {"platform"},
     "worldbuilder": {"worker"},
 }

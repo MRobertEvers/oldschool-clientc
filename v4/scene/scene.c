@@ -357,6 +357,7 @@ Scene_Free(struct Scene* s)
 {
     if( !s )
         return;
+    ToriMem_Free(ToriMem_Scene(), s->filled);
     if( s->renderer.cleared )
         s->renderer.cleared(s->renderer.user);
     s->renderer = (struct SceneRenderer){ 0 };
@@ -566,6 +567,39 @@ Scene_NextLoad(struct Scene* s)
 
 /* ---- filled ---- */
 
+static void
+note_filled(
+    struct Scene* s,
+    SceneId id)
+{
+    if( SceneSlot_Get(s, id)->u.asset.kind != SCENE_MODEL )
+        return;
+    if( s->filled_count == s->filled_cap )
+    {
+        s->filled_cap = s->filled_cap ? s->filled_cap * 2 : 64;
+        s->filled =
+            ToriMem_Realloc(ToriMem_Scene(), s->filled, (size_t)s->filled_cap * sizeof(*s->filled));
+        assert(s->filled);
+    }
+    s->filled[s->filled_count++] = id;
+}
+
+SceneId
+Scene_NextFilledModel(struct Scene* s)
+{
+    assert(s);
+    while( s->filled_count > 0 )
+    {
+        SceneId const id = s->filled[--s->filled_count];
+        struct SceneSlot const* const slot = SceneSlot_Get(s, id);
+
+        /* It may have gone since then, and its id be something else's. */
+        if( slot->use == SLOT_ASSET && slot->up && slot->u.asset.kind == SCENE_MODEL )
+            return id;
+    }
+    return 0;
+}
+
 void
 Scene_LockTexture(
     struct Scene* s,
@@ -617,7 +651,7 @@ bytes_of(
     return bytes; /* a texture's pixels are the provider's, for good */
 }
 
-/* What the Painter asks of a model: how it covers what is behind it. */
+/* Of a model: how it covers what is behind it. */
 static void
 measure(union SceneData* data)
 {
@@ -760,6 +794,7 @@ lock_made(
     Scene_FillAsset(s, id, data);
     slot->u.asset.load = LOAD_ENDED;
     slot->up = true; /* neither needs an upload */
+    note_filled(s, id);
     return id;
 }
 
@@ -802,7 +837,10 @@ came_up(
 
     slot->up = true;
     if( slot->use == SLOT_ASSET )
+    {
         texture_came(s, slot);
+        note_filled(s, id);
+    }
     for( SceneId at = slot->use == SLOT_GROUP ? slot->u.group.things.first : 0; at;
          at = SceneSlot_Get(s, at)->next )
         SceneSlot_Get(s, at)->u.thing.baked = NULL;

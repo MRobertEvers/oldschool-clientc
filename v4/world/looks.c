@@ -14,6 +14,7 @@ Looks_Free(struct Looks* l)
     ToriMem_Free(ToriMem_Scene(), l->rows);
     ToriMem_Free(ToriMem_Scene(), l->entities);
     ToriMem_Free(ToriMem_Scene(), l->unused);
+    ToriMem_Free(ToriMem_Scene(), l->waiting);
     memset(l, 0, sizeof(*l));
 }
 
@@ -132,6 +133,24 @@ hand_back(
     l->unused[l->unused_count++] = (struct LookUnused){ id, thing };
 }
 
+static void
+wait_for_wanted(
+    struct Looks* l,
+    struct WorldLook* look)
+{
+    if( look->waits || !look->wanted || look->wanted == look->shown )
+        return;
+    if( l->waiting_count == l->waiting_cap )
+    {
+        l->waiting_cap = l->waiting_cap ? l->waiting_cap * 2 : 64;
+        l->waiting = ToriMem_Realloc(
+            ToriMem_Scene(), l->waiting, (size_t)l->waiting_cap * sizeof(*l->waiting));
+        assert(l->waiting);
+    }
+    look->waits = true;
+    l->waiting[l->waiting_count++] = look->entity;
+}
+
 void
 Looks_SetWanted(
     struct Looks* l,
@@ -158,22 +177,38 @@ Looks_SetWanted(
     look->wanted = asset;
     if( asset == look->shown )
         hand_back(l, asset, false); /* it is locked twice now */
+    wait_for_wanted(l, look);
 }
 
 void
-Looks_SetShown(
+Looks_ShowFilled(
     struct Looks* l,
-    struct WorldLook* look,
+    int asset,
     int height,
     int reach)
 {
+    int count = 0;
+
     assert(l);
-    assert(look);
-    assert(look->wanted != look->shown);
-    hand_back(l, look->shown, false);
-    look->shown = look->wanted;
-    look->height = height;
-    look->reach = reach;
+    assert(asset > 0);
+    for( int i = 0; i < l->waiting_count; i++ )
+    {
+        struct WorldLook* const look = Looks_Find(l, l->waiting[i]);
+
+        if( !look )
+            continue;
+        if( look->wanted == asset && look->shown != asset )
+        {
+            hand_back(l, look->shown, false);
+            look->shown = asset;
+            look->height = height;
+            look->reach = reach;
+        }
+        look->waits = look->wanted && look->wanted != look->shown;
+        if( look->waits )
+            l->waiting[count++] = look->entity;
+    }
+    l->waiting_count = count;
 }
 
 /* Whoever stands behind it because it was here moves up. */
@@ -211,9 +246,11 @@ Looks_Replace(
     was = *look;
     free_row(l, look);
     was.entity = to;
+    was.waits = false; /* it was `from` that did */
     l->entities[was.number] = to;
     *find(l, to) = was;
     l->used++;
+    wait_for_wanted(l, find(l, to));
 }
 
 void

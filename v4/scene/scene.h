@@ -4,8 +4,9 @@
 /*
  * Every asset under an id, which is there before the asset is.
  *
- * To show something, lock it and keep the id. A Load fills it later and nobody is told: the next
- * picture finds it with Scene_Get. Until then the old one is drawn, or nothing.
+ * To show something, lock it and keep the id. A Load fills it later, and the next picture finds it
+ * with Scene_Get; of models Scene says which ones are filled now (Scene_NextFilledModel). Until
+ * then the old one is drawn, or nothing.
  *
  *     lock      an empty id, and a Load is wanted for it. Again: the same id.
  *     load      Scene_NextLoad gives the Task, GameCore starts it: the bytes, decode, tell the
@@ -82,6 +83,9 @@ union SceneData const*
 Scene_Get(
     struct Scene const* s,
     SceneId id);
+/* A model or a body that has been filled since the last call; 0: no more. */
+SceneId
+Scene_NextFilledModel(struct Scene* s);
 /* It stays empty for good: the cache has it not. So nothing is to be drawn, not even an old one. */
 bool
 Scene_IsMissing(

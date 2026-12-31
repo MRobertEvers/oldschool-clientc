@@ -6,7 +6,6 @@
 #include "engine/world_builder/world_paint.h"
 #include "painter/painter_internal.h"
 #include "painter/world_painter.h"
-#include "scene/scene.h"
 #include "world/looks.h"
 #include "world/world.h"
 
@@ -30,12 +29,9 @@ look_of(
     int worn)
 {
     struct WorldLook* const look = entity > 0 ? Looks_Find(p->looks, entity) : NULL;
-    union SceneData const* filled;
 
     if( !look || !look->wanted )
         return NULL;
-    if( look->wanted != look->shown && (filled = Scene_Get(p->scene, look->wanted)) )
-        Looks_SetShown(p->looks, look, filled->body.height, filled->body.reach);
     look->of = of;
     look->at = at;
     look->worn = worn;

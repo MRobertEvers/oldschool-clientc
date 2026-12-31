@@ -345,8 +345,7 @@ standing(
     *waits |= look->wanted && !body && !Scene_IsMissing(core->scene, look->wanted);
     if( !body )
         return 0;
-    if( look->wanted != look->shown )
-        Looks_SetShown(&core->world->looks, look, body->body.height, body->body.reach);
+    assert(look->shown == look->wanted);
     (void)Scene_ShowBody(core->scene, core->movers, &look->thing, look->shown, &still, &place);
     return look->thing;
 }

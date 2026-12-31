@@ -69,6 +69,40 @@ GameCore_StartLoads(struct GameCore* core)
     return count;
 }
 
+/* ---- how entities look ---- */
+
+static void
+show_filled(
+    struct GameCore* core,
+    SceneId asset)
+{
+    union SceneData const* const filled = Scene_Get(core->scene, asset);
+
+    if( filled )
+        Looks_ShowFilled(&core->world->looks, asset, filled->body.height, filled->body.reach);
+}
+
+void
+GameCore_SetLook(
+    struct GameCore* core,
+    int entity,
+    int asset)
+{
+    Looks_SetWanted(&core->world->looks, entity, asset);
+    if( asset )
+        show_filled(core, asset);
+}
+
+/* What Scene has filled since the last picture. */
+static void
+show_all_filled(struct GameCore* core)
+{
+    SceneId asset;
+
+    while( (asset = Scene_NextFilledModel(core->scene)) )
+        show_filled(core, asset);
+}
+
 /* ---- the world in the picture ---- */
 
 /* How far one sees: a setting, which scripts write too; before that, the revision's. */
@@ -335,15 +369,10 @@ pose_listed(struct GameCore* core)
     {
         int32_t* const id = &core->listed->commands[i]._element_id;
         struct WorldLook* look;
-        union SceneData const* filled;
 
         if( *id < 0 || !(*id & WORLD_PAINTER_ENTITY) )
             continue;
         look = Looks_ByNumber(&core->world->looks, *id & ~WORLD_PAINTER_ENTITY);
-        /* One that is in the grid itself (a flag of the map): the Painter has not looked whether it
-         * is filled. */
-        if( look->wanted != look->shown && (filled = Scene_Get(core->scene, look->wanted)) )
-            Looks_SetShown(&core->world->looks, look, filled->body.height, filled->body.reach);
         *id = GameCore_PoseEntity(core, look) ? look->thing
                                               : 0; /* its first sequence may not be here yet */
     }
@@ -391,17 +420,13 @@ paint_world(
     struct WorldPainterView view = view_of(core);
     struct WorldPictureCamera const* const eye = &view.eye;
 
+    show_all_filled(core);
     view.drawn = core->drawn;
     GameCore_PutArrows(core, &view);
     GameCore_PutPluginObjects(core, &view);
     GameCore_SelectVisibleBoats(core);
     WorldPainter_Paint(
-        map,
-        core->drawn[WORLDVIEW_ROOT]->grid,
-        &core->world->looks,
-        core->scene,
-        &view,
-        core->listed);
+        map, core->drawn[WORLDVIEW_ROOT]->grid, &core->world->looks, &view, core->listed);
     pose_listed(core);
     GameCore_PlaceDecks(core);
     ToriRS_FrameSetWorld(

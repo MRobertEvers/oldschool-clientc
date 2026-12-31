@@ -1128,7 +1128,13 @@ mine_draw(
     uint64_t const from = NOW;
     uint64_t between;
 
-    WorldPainter_Paint(world, m->side.builder->paint, &m->looks, m->scene, &v->paint, m->side.list);
+    for( SceneId id; (id = Scene_NextFilledModel(m->scene)); )
+        Looks_ShowFilled(
+            &m->looks,
+            id,
+            Scene_Get(m->scene, id)->body.height,
+            Scene_Get(m->scene, id)->body.reach);
+    WorldPainter_Paint(world, m->side.builder->paint, &m->looks, &v->paint, m->side.list);
     pose_seen(m, place, &g_posed);
     p->width = WIDTH;
     p->height = HEIGHT;

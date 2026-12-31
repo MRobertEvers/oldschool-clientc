@@ -6,9 +6,8 @@
  * knows no more of them than the numbers. An entity without a row is not drawn.
  *
  * THE OLD LOOK STAYS UNTIL THE NEW ONE IS THERE. Whoever changes a look says which asset is wanted
- * (Looks_SetWanted), and goes on. At Paint, when an entity is looked at anyway, a wanted one that
- * is filled becomes the one that is shown (Looks_SetShown). What is not needed any more is handed
- * back (Looks_NextUnused).
+ * (Looks_SetWanted), and goes on. When an asset is filled, all who wait for it show it from then on
+ * (Looks_ShowFilled). What is not needed any more is handed back (Looks_NextUnused).
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -54,6 +53,7 @@ struct WorldLook
     int sequence;
     uint64_t since;
     bool replaced; /* a loc: another one gave way to it then */
+    bool waits;    /* it is in Looks::waiting */
 };
 
 struct Looks
@@ -64,6 +64,9 @@ struct Looks
     int* entities; /* by number; of a free one: the next free one, less than 0, or 0 */
     int number_count;
     int free_number; /* 0: none */
+    int* waiting;    /* entities whose wanted asset is not filled yet; some of them gone since */
+    int waiting_count;
+    int waiting_cap;
     struct LookUnused
     {
         int id;
@@ -87,17 +90,17 @@ struct WorldLook*
 Looks_ByNumber(
     struct Looks const* l,
     int number);
-/* Takes the lock of `asset` (0: none). */
+/* Takes the lock of `asset` (0: none). If it is filled already, Looks_ShowFilled is due. */
 void
 Looks_SetWanted(
     struct Looks* l,
     int entity,
     int asset);
-/* The wanted one is filled. */
+/* `asset` is filled: whoever waits for it shows it from now on. */
 void
-Looks_SetShown(
+Looks_ShowFilled(
     struct Looks* l,
-    struct WorldLook* look,
+    int asset,
     int height,
     int reach);
 /* `to` stands where `from` stood, and looks like it until its own look is there. `from` has none

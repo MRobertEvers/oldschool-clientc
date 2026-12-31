@@ -1,6 +1,7 @@
 /* The helm (boats_part.h): v3's rules, app_wev.c. */
 #include "game/boats_part.h"
 #include "game/core.h"
+#include "game/paint_part.h"
 #include "game/sailing_navigation.h"
 #include "net/net.h"
 #include "net/net_out.h"
@@ -170,7 +171,7 @@ put_arrow(
     if( !look )
     {
         *entity = GameWorld_NewId(core->world);
-        Looks_SetWanted(&core->world->looks, *entity, Scene_Lock(core->scene, SCENE_MODEL, model));
+        GameCore_SetLook(core, *entity, Scene_Lock(core->scene, SCENE_MODEL, model));
         look = Looks_Find(&core->world->looks, *entity);
     }
     look->x = x;

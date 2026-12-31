@@ -14,6 +14,13 @@ GameCore_OpenScene(struct GameCore* core);
 /* Before every slice: the assets that are wanted. What nothing shows any more is let go. */
 int
 GameCore_StartLoads(struct GameCore* core); /* how many */
+/* `entity` is to look like `asset`, of which it takes the lock (0: like nothing). It does as soon
+ * as that is filled. */
+void
+GameCore_SetLook(
+    struct GameCore* core,
+    int entity,
+    int asset);
 /* The model that is behind everything. -1: none. */
 void
 GameCore_SetSky(

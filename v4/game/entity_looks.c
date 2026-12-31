@@ -4,6 +4,7 @@
 #include "engine/player_appearance.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
+#include "game/paint_part.h"
 #include "game/recipes.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"
@@ -21,7 +22,7 @@ want(
     int entity,
     struct SceneRecipe const* recipe)
 {
-    Looks_SetWanted(&core->world->looks, entity, Scene_LockBody(core->scene, recipe));
+    GameCore_SetLook(core, entity, Scene_LockBody(core->scene, recipe));
 }
 
 /* ---- players ---- */

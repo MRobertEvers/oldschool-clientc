@@ -840,6 +840,10 @@ test_lock(struct Rig* r)
     CHECK(Scene_Lock(s, SCENE_MODEL, 1000) == id);
     settle(r, s);
     CHECK(Scene_Get(s, id));
+    /* Of the models that came, it is the only one that is still there, and it is told once. */
+    CHECK(Scene_NextFilledModel(s) == id);
+    while( (other = Scene_NextFilledModel(s)) )
+        CHECK(other == id);
     Scene_Free(s);
     CHECK(g_gpu.cleared == 1);
 }

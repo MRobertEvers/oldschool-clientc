@@ -7,7 +7,6 @@ struct GameWorld;
 struct Looks;
 struct Painter;
 struct PaintersBuffer;
-struct Scene;
 struct World;
 struct WorldPainterView;
 
@@ -17,7 +16,6 @@ struct Put
     struct World* actors; /* who has all players, npcs and projectiles: the big map */
     struct Painter* grid;
     struct Looks* looks;
-    struct Scene const* scene;
     int view;
     int level;      /* of the big map: the one that the player is on. On a deck each has his own */
     int deck_level; /* that of a deck's npcs */

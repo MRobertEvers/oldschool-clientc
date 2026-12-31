@@ -96,7 +96,6 @@ WorldPainter_Paint(
     struct World* world,
     struct WorldPaint* on,
     struct Looks* looks,
-    struct Scene const* scene,
     struct WorldPainterView const* view,
     struct PaintersBuffer* list)
 {
@@ -111,13 +110,11 @@ WorldPainter_Paint(
         .actors = world,
         .grid = grid,
         .looks = looks,
-        .scene = scene,
         .level = view->has_player ? view->player_level : 0,
         .picture = view,
     };
 
     assert(looks);
-    assert(scene);
     assert(list);
     WorldPainter_PutEntities(&put);
     if( view->boats )

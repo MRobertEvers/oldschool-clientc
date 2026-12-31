@@ -23,7 +23,6 @@
 struct GameWorld;
 struct DrawnMap;
 struct Looks;
-struct Scene;
 struct World;
 
 /* As a kind of v3's element ids (toridraw_element_id.h), which its painter leaves alone. */
@@ -66,14 +65,12 @@ struct WorldPainterView
     bool depth;
 };
 
-/* `looks`, `scene`: World's entities as they look. A wanted look that is filled is shown from here
- * on. */
+/* `looks`: how World's entities look, and in it where each one was met. */
 void
 WorldPainter_Paint(
     struct World* world,
     struct WorldPaint* on, /* the grid of this map */
     struct Looks* looks,
-    struct Scene const* scene,
     struct WorldPainterView const* view,
     struct PaintersBuffer* list);
 /* A loc that is not of the map as it was made: how it is put in the grid, as v3's builder puts one

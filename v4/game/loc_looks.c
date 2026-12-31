@@ -3,6 +3,7 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
+#include "game/paint_part.h"
 #include "game/recipes.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
@@ -147,8 +148,7 @@ request_loc_model(
     bool const drawn =
         Recipe_Loc(&recipe, type, loc->shape, loc->angle, half, type->seq_id >= 0, &yaw);
 
-    Looks_SetWanted(
-        &core->world->looks, loc->element_id, drawn ? Scene_LockBody(core->scene, &recipe) : 0);
+    GameCore_SetLook(core, loc->element_id, drawn ? Scene_LockBody(core->scene, &recipe) : 0);
     look = Looks_Find(&core->world->looks, loc->element_id);
     look->of = LOOK_OF_LOC;
     look->at = at;
