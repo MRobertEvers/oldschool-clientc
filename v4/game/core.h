@@ -11,7 +11,6 @@
 #include "conditions/conditions.h"
 #include "device/device.h"
 #include "features/features.h"
-#include "game/boats.h"
 #include "game/camera.h"
 #include "game/chat_changes.h"
 #include "game/client_sprites.h"

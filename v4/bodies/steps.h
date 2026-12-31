@@ -2,7 +2,7 @@
 #define V4_BODIES_STEPS_H
 
 /* The steps by which a body is built: a list of ints, each step its enum BodyStep and then its
- * arguments. GameCore writes the list (game/recipes.h), bodies/body.c follows it; everybody else
+ * arguments. GameCore writes the list (recipes/recipes.h), bodies/body.c follows it; everybody else
  * just passes it on. */
 
 enum SceneIconBorder

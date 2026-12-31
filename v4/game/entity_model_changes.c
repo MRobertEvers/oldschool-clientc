@@ -1,13 +1,14 @@
 #include "game/entity_model_changes.h"
 
 #include "configs/configs.h"
+#include "engine/entity_model_build.h"
 #include "engine/player_appearance.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/paint.h"
-#include "game/recipes.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"
+#include "recipes/recipes.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "streams/rsprot_info.h"
@@ -53,6 +54,15 @@ apply_sequence_items(
         slots[5] = Appearance_FromCacheValue(sequence->held_left);
 }
 
+void
+GameCore_GetDesignColourCounts(
+    struct GameCore const* core,
+    int counts[5])
+{
+    for( int part = 0; part < 5; part++ )
+        counts[part] = PlayerModel_DesignColourCount(Configs_Provider(core->configs), part);
+}
+
 static void
 make_player_recipe(
     struct GameCore* core,
@@ -60,10 +70,12 @@ make_player_recipe(
     struct SceneRecipe* recipe)
 {
     int slots[12];
+    int counts[5];
 
+    GameCore_GetDesignColourCounts(core, counts);
     memcpy(slots, player->appearance.slots, sizeof(slots));
     apply_sequence_items(core, player, slots);
-    Recipe_Player(recipe, core->configs, slots, player->appearance.colors, player->gender);
+    Recipe_Player(recipe, core->configs, counts, slots, player->appearance.colors, player->gender);
 }
 
 /* Npcs that the server made mirrors of the player. */
@@ -194,10 +206,12 @@ make_npc_player_recipe(
     int kits[PLAYER_APPEARANCE_PARTS];
     int slots[12];
     int colours[5];
+    int counts[5];
 
+    GameCore_GetDesignColourCounts(core, counts);
     find_default_kits(core, custom->body_type, kits);
     Recipe_ResolveNpcAppearance(custom, kits, slots, colours);
-    Recipe_Player(recipe, core->configs, slots, colours, custom->body_type);
+    Recipe_Player(recipe, core->configs, counts, slots, colours, custom->body_type);
 }
 
 void

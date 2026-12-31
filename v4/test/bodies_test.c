@@ -25,7 +25,6 @@
 #include "game/entity_info_scratch.h"
 #include "game/game_config.h"
 #include "game/game_host.h"
-#include "game/recipes.h"
 #include "game/revision_rules.h"
 #include "game/scene_loads.h"
 #include "mem/torirs_mem.h"
@@ -36,6 +35,7 @@
 #include "net/rev/revpacket.h"
 #include "net/rsprox_recording.h"
 #include "platform/platform_x_io.h"
+#include "recipes/recipes.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -112,6 +112,7 @@ static struct
     struct Configs* configs;
     struct VarPManager varps;
     struct CacheProvider* provider;
+    int colour_counts[5];
     struct ToriRS_FeatureTable const* features;
     struct Scene* scene;
     struct ToriDraw_Scene* v3;
@@ -1404,7 +1405,8 @@ player_head(
     struct ToriDraw_Model* v3;
     SceneId body;
 
-    Recipe_PlayerHead(&recipe, R.configs, a->slots, a->colors, a->gender, R.features);
+    Recipe_PlayerHead(
+        &recipe, R.configs, R.colour_counts, a->slots, a->colors, a->gender, R.features);
     body = Scene_LockRecipe(R.scene, &recipe);
     settle();
     v3 = PlayerHeadModel_BuildFromAppearance(R.provider, a->slots, a->colors, a->gender);
@@ -1448,7 +1450,7 @@ test_design_colours(void)
                             Appearance_PackKit(kits[gender][i]);
                     }
                 a.colors[part] = colour;
-                Recipe_Player(&recipe, R.configs, a.slots, a.colors, gender);
+                Recipe_Player(&recipe, R.configs, R.colour_counts, a.slots, a.colors, gender);
                 body = Scene_LockRecipe(R.scene, &recipe);
                 settle();
                 v3 = PlayerModel_BuildFromAppearance(R.provider, a.slots, a.colors, gender);
@@ -1480,9 +1482,9 @@ test_recipe_limits(void)
             most = Configs_Obj(R.configs, id)->recolor_count;
     CHECK(16 * (2 + 3 * most) + 40 <= SCENE_RECIPE_WORDS);
     printf("bodies: a worn obj changes at most %d colours\n", most);
-    Recipe_PlayerHead(&recipe, R.configs, nothing, colours, 0, R.features);
+    Recipe_PlayerHead(&recipe, R.configs, R.colour_counts, nothing, colours, 0, R.features);
     CHECK(recipe.count == 0);
-    Recipe_Player(&recipe, R.configs, nothing, colours, 0);
+    Recipe_Player(&recipe, R.configs, R.colour_counts, nothing, colours, 0);
     CHECK(recipe.count == 0);
     body = Scene_LockRecipe(R.scene, &recipe);
     settle();
@@ -1518,7 +1520,7 @@ test_players(void)
             as_npcs++;
             continue;
         }
-        Recipe_Player(&recipe, R.configs, a->slots, a->colors, a->gender);
+        Recipe_Player(&recipe, R.configs, R.colour_counts, a->slots, a->colors, a->gender);
         body = timed(&recipe, i, &longest);
         v3 = PlayerModel_BuildFromAppearance(R.provider, a->slots, a->colors, a->gender);
         if( v3 )
@@ -2062,7 +2064,7 @@ gather(struct Crowd* c)
         do
             a = &g_dressed[player++];
         while( a->npc_id >= 0 );
-        Recipe_Player(&recipe, R.configs, a->slots, a->colors, a->gender);
+        Recipe_Player(&recipe, R.configs, R.colour_counts, a->slots, a->colors, a->gender);
         c->bodies[i] = Scene_LockRecipe(R.scene, &recipe);
         c->poses[i] = (struct ScenePose){ .action_sequence = -1,
                                           .base_sequence = i % 2 ? a->walkanim : a->readyanim };
@@ -2216,6 +2218,8 @@ rig_open(void)
     PT_INIT(&task->pt);
     run(&task->task);
     R.provider = Configs_Provider(R.configs);
+    for( int part = 0; part < 5; part++ )
+        R.colour_counts[part] = PlayerModel_DesignColourCount(R.provider, part);
     R.features = &R.revision->features;
     R.v3 = ToriDraw_SceneNew(
         TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,

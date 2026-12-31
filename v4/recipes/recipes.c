@@ -1,17 +1,14 @@
 /* Each says what v3's own builder of the same thing does, in its order; they are named. */
-#include "game/recipes.h"
+#include "recipes/recipes.h"
 
 #include "configs/configs.h"
-#include "engine/entity_model_build.h"
 #include "engine/torirs_types.h"
-#include "engine/world_builder/world_builder.h"
 #include "features/features.h"
-#include "game/design_colours.h"
 #include "net/rev/packets/pkt_player_appearance.h"
+#include "recipes/design_colours.h"
 #include "toridraw_types.h"
 #include "world/entity_npc.h"
 #include "world/entity_objstack.h"
-#include "world/world.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -68,6 +65,18 @@ add_scale(
 
 /* ---- npcs ---- */
 
+/* The one colour of all faces: what the server said, of which 65535 is none, or else the type's
+ * (rev-242 deob class454.method10217). -1: none. */
+static int
+get_colour_of_all(
+    struct ToriRS_Npctype const* type,
+    struct WorldNpcOverride const* custom)
+{
+    if( !custom->active || !custom->has_recolour_all )
+        return type->has_recolor_all ? type->recolor_all : -1;
+    return (custom->recolour_all & 0xffff) == 0xffff ? -1 : custom->recolour_all & 0xffff;
+}
+
 /* Index for index what the server said in the place of the type's; one colour goes before all. */
 static void
 add_npc_colours(
@@ -75,7 +84,9 @@ add_npc_colours(
     struct ToriRS_Npctype const* type,
     struct WorldNpcOverride const* custom)
 {
-    int const all = World_NpcRecolourAll(custom, type->has_recolor_all ? type->recolor_all : -1);
+    int const all = get_colour_of_all(type, custom);
+    int const recolours = custom->active ? custom->recolour_count : 0;
+    int const retextures = custom->active ? custom->retexture_count : 0;
 
     if( all >= 0 )
         add_step(r, STEP_SET_COLOUR, all);
@@ -84,13 +95,13 @@ add_npc_colours(
             r,
             STEP_REPLACE_COLOUR,
             type->recolors_from[i],
-            World_NpcOverrideRecolour(custom, i, type->recolors_to[i]));
+            i < recolours ? custom->recolours[i] : type->recolors_to[i]);
     for( int i = 0; i < type->retexture_count; i++ )
         add_step(
             r,
             STEP_REPLACE_TEXTURE,
             type->retextures_from[i],
-            World_NpcOverrideRetexture(custom, i, type->retextures_to[i]));
+            i < retextures ? custom->retextures[i] : type->retextures_to[i]);
 }
 
 static struct WorldNpcOverride const k_no_override;
@@ -243,18 +254,19 @@ static bool
 add_player_models(
     struct SceneRecipe* r,
     struct Configs* configs,
+    int const colour_counts[DESIGN_PARTS],
     int const slots[12],
     int const colours[DESIGN_PARTS],
     int gender,
     bool only_head)
 {
     struct DesignRecolour recolours[DESIGN_RECOLOURS_MAX];
-    int counts[DESIGN_PARTS];
     int count;
     int model_count = 0;
 
     begin_recipe(r);
     assert(configs);
+    assert(colour_counts);
     assert(slots);
     assert(colours);
     for( int i = 0; i < 12; i++ )
@@ -263,9 +275,7 @@ add_player_models(
     if( model_count == 0 )
         return false;
     add_step(r, STEP_MERGE, 1);
-    for( int i = 0; i < DESIGN_PARTS; i++ )
-        counts[i] = PlayerModel_DesignColourCount(Configs_Provider(configs), i);
-    count = DesignColours_ListRecolours(counts, colours, recolours);
+    count = DesignColours_ListRecolours(colour_counts, colours, recolours);
     for( int i = 0; i < count; i++ )
         add_step(r, STEP_REPLACE_COLOUR, recolours[i].from, recolours[i].to);
     return true;
@@ -275,11 +285,12 @@ void
 Recipe_Player(
     struct SceneRecipe* out,
     struct Configs* configs,
+    int const colour_counts[5],
     int const slots[12],
     int const colours[5],
     int gender)
 {
-    if( !add_player_models(out, configs, slots, colours, gender, false) )
+    if( !add_player_models(out, configs, colour_counts, slots, colours, gender, false) )
         return;
     add_step(out, STEP_LIGHT, 1, 0, 0);
     add_step(out, STEP_SET_REST_POSE);
@@ -291,13 +302,14 @@ void
 Recipe_PlayerHead(
     struct SceneRecipe* out,
     struct Configs* configs,
+    int const colour_counts[5],
     int const slots[12],
     int const colours[5],
     int gender,
     struct ToriRS_FeatureTable const* features)
 {
     assert(features);
-    if( !add_player_models(out, configs, slots, colours, gender, true) )
+    if( !add_player_models(out, configs, colour_counts, slots, colours, gender, true) )
         return;
     add_step(out, STEP_SET_REST_POSE);
     if( features->player_head_light_ambient )
@@ -305,6 +317,9 @@ Recipe_PlayerHead(
     else
         add_step(out, STEP_LIGHT, 0, 0, 0);
 }
+
+/* Where each body part of a design is worn (Statics.method8884, class389.field4882). */
+static int const k_slot_of_kit[7] = { 8, 11, 4, 6, 9, 7, 10 };
 
 /* app_world_build_npc_body. The list is of kits (id + 256) and worn objs (id + 2048). */
 void
@@ -331,7 +346,7 @@ Recipe_ResolveNpcAppearance(
     }
     for( int part = 0; !custom->models_sent && part < 7; part++ )
         if( kits[part] >= 0 )
-            slots[PlayerModel_DesignPartWearpos(part)] = Appearance_PackKit(kits[part]);
+            slots[k_slot_of_kit[part]] = Appearance_PackKit(kits[part]);
     for( int i = 0; i < 5; i++ )
         colours[i] = i < custom->recolour_count ? custom->recolours[i] : 0;
 }
@@ -414,6 +429,28 @@ resolve_loc_shape(
     return s;
 }
 
+/* A turn is x' = z, z' = -x: the size and the place that, turned so often, are these (v3's
+ * world_builder_prerotate_placement). */
+static void
+turn_placement_back(
+    int turns,
+    int* size_x,
+    int* size_z,
+    int* move_x,
+    int* move_z)
+{
+    for( int i = 0; i < (turns & 3); i++ )
+    {
+        int const x = -*move_z;
+        int const size = *size_z;
+
+        *move_z = *move_x;
+        *move_x = x;
+        *size_z = *size_x;
+        *size_x = size;
+    }
+}
+
 bool
 Recipe_Loc(
     struct SceneRecipe* out,
@@ -455,7 +492,7 @@ Recipe_Loc(
         posed_turn = s.turn;
     else if( moves )
     {
-        world_builder_prerotate_placement(s.turn, &size_x, &size_z, &move_x, &move_z);
+        turn_placement_back(s.turn, &size_x, &size_z, &move_x, &move_z);
         s.yaw += 512 * s.turn;
     }
     if( moves )

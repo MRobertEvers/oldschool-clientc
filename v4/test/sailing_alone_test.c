@@ -1,11 +1,18 @@
 /*
- * The helm without a game: `make -C v4 test-sailing_alone`. Who may say where a boat goes, which
- * way a point of the picture is from it, and the arrows round it.
+ * Boats without a game: `make -C v4 test-sailing_alone`. Who may say where one goes, which way a
+ * point of the picture is from it, the arrows round it, how the waves lift it, and where its deck
+ * is drawn.
  */
 #include "mem/torirs_mem.h"
+#include "sailing/boats.h"
 #include "sailing/helm.h"
 #include "toridraw.h"
+#include "toridraw_animation.h"
 #include "varp/varp_manager.h"
+#include "world/boats.h"
+#include "world/deck_place.h"
+#include "world/entities.h"
+#include "world/game_world.h"
 #include "world/wev.h"
 #include "world/worldview.h"
 
@@ -206,6 +213,100 @@ test_arrows(void)
         0);
 }
 
+/* ---- how a boat looks on the water ---- */
+
+enum
+{
+    FRAMES = 3
+};
+/* A skeleton of one bone, which is 0, 10 and 20 high in its three frames. */
+static float g_matrices[FRAMES * 16];
+static uint32_t g_first_matrix;
+static uint16_t g_matrix_of_frame[FRAMES] = { 0, 1, 2 };
+static struct ToriDraw_SkeletalAnim g_skeletal = {
+    .bone_count = 1,
+    .frame_count = FRAMES,
+    .palette = { .frame_count = FRAMES,
+                .bone_count = 1,
+                .pool_count = FRAMES,
+                .bone_base = &g_first_matrix,
+                .index = g_matrix_of_frame,
+                .pool = g_matrices },
+};
+static struct ToriDraw_Animation const g_waves = { .is_skeletal = true,
+                                                   .frame_count = FRAMES,
+                                                   .skeletal = &g_skeletal };
+
+static void
+test_waves(void)
+{
+    struct Wev boat = { .seq_id = -1, .anim_start_cycle = 100 };
+    int height = -1;
+
+    for( int i = 0; i < FRAMES; i++ )
+        g_matrices[i * 16 + 13] = -10.0f * (float)i;
+    CHECK(SailingBoat_CalculateBob(&boat, 101, NULL, NULL, &height) && height == 0);
+    CHECK(SailingBoat_CalculateBob(&boat, 101, NULL, &g_waves, &height) && height == 10);
+    CHECK(SailingBoat_CalculateBob(&boat, 105, NULL, &g_waves, &height) && height == 20);
+    /* The server's sequence, from cycle 110 on: until then the boat's own. */
+    boat.seq_id = 7;
+    boat.seq_start_cycle = 110;
+    CHECK(SailingBoat_CalculateBob(&boat, 104, &g_waves, &g_waves, &height) && height == 10);
+    CHECK(SailingBoat_CalculateBob(&boat, 112, &g_waves, NULL, &height) && height == 20);
+    CHECK(SailingBoat_CalculateBob(&boat, 112, NULL, &g_waves, &height) && height == 0);
+    CHECK(!SailingBoat_CalculateBob(&boat, 113, &g_waves, &g_waves, &height)); /* its end */
+    printf("ok   the waves lift it\n");
+}
+
+/* Catherby's bay. */
+enum
+{
+    BASE_X = 2752,
+    BASE_Z = 3392,
+    DECK = 8 /* tiles, in both directions */
+};
+
+static void
+test_deck_positions(void)
+{
+    static struct WevConfig const type = { .anim_id = -1 };
+    struct GameWorld* const world = GameWorld_New();
+    struct PictureDeck decks[WORLDVIEW_MAX] = { 0 };
+    int view;
+
+    world->view[0] = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*world->view[0]));
+    CHECK(world->view[0]);
+    world->view[0]->current_map.kind = WORLD_BUILD_NONE + 1;
+    world->root->_scene_size = 104;
+    world->root->_base_tile_x = BASE_X;
+    world->root->_base_tile_z = BASE_Z;
+    view = GameWorld_AddBoat(
+        world,
+        &(struct NewBoat){
+            .id = 1, .size_x = DECK, .size_z = DECK, .type = &type, .x = 6400, .z = 3200 });
+    CHECK(view > WORLDVIEW_ROOT);
+
+    SailingBoat_CalculateDeckPositions(world, decks);
+    CHECK(decks[view].height_scale == 0.0f); /* its deck has no map yet */
+
+    if( !world->view[view] )
+        world->view[view] = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*world->view[view]));
+    CHECK(world->view[view]);
+    world->view[view]->current_map.kind = WORLD_BUILD_NONE + 1;
+    SailingBoat_CalculateDeckPositions(world, decks);
+    CHECK(decks[view].parent == WORLDVIEW_ROOT && decks[view].height_scale == 1.0f);
+    CHECK(decks[view].y == 0 && decks[view].yaw == 0);
+    CHECK(decks[view].x == GameWorld_GetBoat(world, view)->x - DECK * 64);
+    CHECK(decks[view].z == GameWorld_GetBoat(world, view)->z - DECK * 64);
+    CHECK(SailingBoat_ListChangedLocs(world, view, NULL) == 0);
+
+    GameWorld_SetBoatBob(world, view, 30);
+    SailingBoat_CalculateDeckPositions(world, decks);
+    CHECK(decks[view].y == 30);
+    GameWorld_Free(world);
+    printf("ok   where its deck is drawn\n");
+}
+
 int
 main(void)
 {
@@ -215,6 +316,8 @@ main(void)
     test_who();
     test_heading();
     test_arrows();
+    test_waves();
+    test_deck_positions();
     VarPManager_Free(&g_varps);
     printf("sailing_alone: PASS\n");
     return 0;

@@ -8,11 +8,11 @@
 #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
 #include "game/core.h"
 #include "game/interface_changes.h"
-#include "game/recipes.h"
 #include "interface/component_values.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "mem/torirs_mem.h"
+#include "recipes/recipes.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 

@@ -35,7 +35,7 @@ picture is made, with what has come by then.
         game/          GameCore: owns every module, and says who does what, and when
         duelisteners pluginsnapshots pointer
         interface actors chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading
-        title settingspickers plugins pluginobjects pluginwindow
+        title settingspickers recipes plugins pluginobjects pluginwindow
         world scene bodies scripts conditions plugindrawing
         scheduler configs session mapmaking
         timing device canvas phone worker revision

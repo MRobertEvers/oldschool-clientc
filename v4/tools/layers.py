@@ -42,6 +42,7 @@ LAYERS = (
         "maploading",
         "title",
         "settingspickers",
+        "recipes",
         "plugins",
         "pluginobjects",
         "pluginwindow",

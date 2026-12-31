@@ -7,8 +7,8 @@
 #include "engine/uitree_anim.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/core.h"
+#include "game/entity_model_changes.h"
 #include "game/interface_changes.h"
-#include "game/recipes.h"
 #include "interface/component_values.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
@@ -16,6 +16,7 @@
 #include "net/net_out.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "net/rev/revpacket.h"
+#include "recipes/recipes.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -46,8 +47,10 @@ lock_player_model(
     int gender)
 {
     static struct SceneRecipe recipe;
+    int counts[5];
 
-    Recipe_Player(&recipe, core->configs, slots, colours, gender);
+    GameCore_GetDesignColourCounts(core, counts);
+    Recipe_Player(&recipe, core->configs, counts, slots, colours, gender);
     return GameCore_LockComponentRecipe(core, name, &recipe);
 }
 
@@ -56,14 +59,17 @@ GameCore_LockPlayerHeadModel(struct GameCore* core)
 {
     static struct SceneRecipe recipe;
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(core->world);
+    int counts[5];
 
     if( !player )
         return -1;
     if( player->transmog_npc_id >= 0 )
         return GameCore_LockNpcHeadModel(core, player->transmog_npc_id);
+    GameCore_GetDesignColourCounts(core, counts);
     Recipe_PlayerHead(
         &recipe,
         core->configs,
+        counts,
         player->appearance.slots,
         player->appearance.colors,
         player->gender,

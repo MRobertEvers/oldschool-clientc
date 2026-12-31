@@ -5,13 +5,13 @@
 #include "game/core.h"
 #include "game/interface_changes.h"
 #include "game/plugin_changes.h"
-#include "game/recipes.h"
 #include "game/rs_server_state.h"
 #include "interface/component_values.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "net/rev/revpacket.h"
+#include "recipes/recipes.h"
 #include "world/game_world.h"
 
 #include <assert.h>

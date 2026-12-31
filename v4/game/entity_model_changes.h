@@ -3,9 +3,9 @@
 
 /*
  * What each entity looks like: its type and what the server said of it make a recipe
- * (game/recipes.h), Scene has an id for that, and World's Looks keep it. Whoever changes something
- * that is seen of an entity calls its function here, there and then. (A loc's look goes with its
- * place: world_changes.c.) Included by game/ alone.
+ * (recipes/recipes.h), Scene has an id for that, and World's Looks keep it. Whoever changes
+ * something that is seen of an entity calls its function here, there and then. (A loc's look goes
+ * with its place: world_changes.c.) Included by game/ alone.
  */
 
 #include <stdbool.h>
@@ -44,6 +44,12 @@ void
 GameCore_UpdateNpcModel(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc);
+
+/* How many colours this revision offers for hair, torso, legs, feet and skin. */
+void
+GameCore_GetDesignColourCounts(
+    struct GameCore const* core,
+    int counts[5]);
 
 /* New, or so many of it now, or changed by the server. */
 void

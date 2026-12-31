@@ -33,8 +33,10 @@ CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatib
 
 # What a desktop has and a browser has not, or has in another way (here, in web/). Whoever calls one of
 # these all the same does not link.
-NOT_HERE := main features io fetch fetch_dat1 kept_dat1 http_get page_cache account_server http_post crash_report \
+NOT_HERE := main features io cache_download cache_download_dat1 file_store_dat1 http_get page_cache account_server http_post crash_report \
   sound_sdl renderer_gl3 agent_port agent_port_game
+# A name in it that no file has any more would let that file in again.
+$(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(error NOT_HERE names v4/platform/$(name).c, which is not there)))
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
   $(wildcard $(ROOT)/v4/platform/es3/*.c)
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
@@ -64,7 +66,7 @@ LINK := -lm -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_SUPPORT
 # of both: a page never works with the other half of another build.
 WORKER_OBJS := $(OBJ)/v4/platform/web/worker/worker_module.o $(OBJ)/worker_main.o $(OBJ)/worker_none.o \
   $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(wildcard $(ROOT)/v4/worker/*.c $(ROOT)/v4/mapmaking/*.c)) \
-  $(addprefix $(OBJ)/v4/platform/,worker_kinds.o read_kind.o vertices.o)
+  $(addprefix $(OBJ)/v4/platform/,worker_kinds.o read_kind.o vertex_makers.o)
 WORKER_LINK := -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker -sMALLOC=dlmalloc \
   -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 -sMEMORY_GROWTH_LINEAR_STEP=4194304 \
   -sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \

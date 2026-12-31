@@ -58,6 +58,8 @@ OWN = {
     "session": r"net/net\.h net/net_out\.h net/net_link_watch\.h net/session_end\.h net/isaac\.h net/login/login_osrs_messages\.h net/login/login_os1_messages\.h net/login/login_lc_messages\.h net/login/login_vtable\.h net/rev/gameproto_revisions\.h net/rev/revpacket\.h cmd/cmdbus\.h game/rs_session_info\.h game/rs_server_tick\.h",
     "sound": r"audio/ game/rs_soundscape game/rs_old_music",
     "timing": r"perf/frame_clock",
+    # The types of the cache, and what the server said of an npc, a player or an item.
+    "recipes": r"engine/torirs_types\.h features/features\.h net/rev/packets/pkt_player_appearance\.h world/entity_npc\.h world/entity_objstack\.h",
     # Its form, and a tree of components of its own, which it is handed built.
     "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",
     "worker": r"task/",

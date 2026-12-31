@@ -229,7 +229,7 @@ GameCore_PoseLoc(
     struct ScenePose* pose,
     struct ToriDraw_Position* place);
 
-/* ---- players, npcs (boats: boats.h) ---- */
+/* ---- players, npcs (boats: sailing_changes.h) ---- */
 
 void
 GameCore_ApplyPlayerInfo(

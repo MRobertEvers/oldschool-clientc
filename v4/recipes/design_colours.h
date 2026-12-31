@@ -1,8 +1,8 @@
-#ifndef V4_GAME_DESIGN_COLOURS_H
-#define V4_GAME_DESIGN_COLOURS_H
+#ifndef V4_RECIPES_DESIGN_COLOURS_H
+#define V4_RECIPES_DESIGN_COLOURS_H
 
-/* The colours that a player may choose for hair, torso, legs, feet and skin. Included by game/
- * alone. */
+/* The colours that a player may choose for hair, torso, legs, feet and skin. A part of the
+ * module: recipes.c alone includes it. */
 
 enum
 {
@@ -18,7 +18,7 @@ struct DesignRecolour
 
 /* The recolours that the chosen `colours` mean for a merged player model, in the order in which
  * they are to be applied. Returns how many. `counts`: how many colours this revision offers for
- * each part (PlayerModel_DesignColourCount); a colour outside of that recolours nothing. */
+ * each part (v3: PlayerModel_DesignColourCount); a colour outside of that recolours nothing. */
 int
 DesignColours_ListRecolours(
     int const counts[DESIGN_PARTS],

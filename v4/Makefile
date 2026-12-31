@@ -76,6 +76,8 @@ $(OBJ)/torirs4: $(call o,$(PLATFORM_SRCS)) $(LIBGAME) $(LIBV3)
 WITH_duelisteners := interface/*.c
 WITH_plugins := plugindrawing/drawing.c
 WITH_pluginsnapshots := interface/*.c world/*.c
+WITH_recipes := bodies/body.c
+WITH_sailing := world/*.c
 WITH_scene := worker/vertex_maker.c
 WITH_scheduler := timing/*.c
 WITH_worldbuilder := mapmaking/zone_models.c

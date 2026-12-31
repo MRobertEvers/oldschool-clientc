@@ -16,6 +16,7 @@
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
 #include "revision/revision.h"
+#include "sailing/boats.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "toridraw_scene.h"
@@ -444,7 +445,7 @@ paint_world(
         &view,
         core->world_paint_order);
     pose_visible_entities(core);
-    GameCore_UpdateDeckPositions(core);
+    SailingBoat_CalculateDeckPositions(core->world, core->picture.decks);
     ToriRS_FrameSetWorld(
         &picture->v3_frame, NULL, NULL, &eye->camera, eye->pos.x, eye->pos.y, eye->pos.z);
     update_sky(core);

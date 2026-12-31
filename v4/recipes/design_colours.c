@@ -1,7 +1,7 @@
 /* A COPY: v3 has these tables as statics in src/engine/entity_model_build.c (k_recol_hair, _torso,
  * _legs, _feet, _skin, k_recol2d_hair and _torso), and what is changed there has to be changed
  * here. test/bodies_test.c compares every colour with what v3's builder makes. */
-#include "game/design_colours.h"
+#include "recipes/design_colours.h"
 
 #include <assert.h>
 

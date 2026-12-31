@@ -6,7 +6,6 @@
 #include "engine/torirs_types.h"
 #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
 #include "game/core.h"
-#include "game/recipes.h"
 #include "game/scripts_changes.h"
 #include "interface/component_values.h"
 #include "interface/gameframe.h"
@@ -14,6 +13,7 @@
 #include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "recipes/recipes.h"
 #include "revision/text_markup.h"
 #include "scene/scene.h"
 

@@ -1,10 +1,11 @@
-#ifndef V4_GAME_RECIPES_H
-#define V4_GAME_RECIPES_H
+#ifndef V4_RECIPES_RECIPES_H
+#define V4_RECIPES_RECIPES_H
 
 /*
  * The makers of recipes (scene/recipe.h): how something looks by its type in the cache and by what
  * the server said of it, in the steps of bodies/steps.h. A type is one of v3's, as Configs answers
- * it. Which npc or loc a varp makes of another is looked up before. Included by game/ alone.
+ * it. Which npc or loc a varp makes of another is looked up before. It asks Configs for
+ * the kits and items that a player wears, which must be loaded; all else is handed to it.
  */
 #include "bodies/steps.h"
 #include "scene/recipe.h"
@@ -38,12 +39,14 @@ Recipe_NpcHead(
     struct ToriRS_Npctype const* type,
     struct WorldNpcOverride const* custom);
 
-/* `slots` and `colours` as in struct PktPlayerAppearance, with what a sequence puts in his hands
- * already in them. */
+/* `colour_counts`: how many colours this revision offers for hair, torso, legs, feet and skin. A
+ * colour past that changes nothing. `slots` and `colours` as in struct PktPlayerAppearance, with
+ * what a sequence puts in his hands already in them. */
 void
 Recipe_Player(
     struct SceneRecipe* out,
     struct Configs* configs,
+    int const colour_counts[5],
     int const slots[12],
     int const colours[5],
     int gender);
@@ -51,6 +54,7 @@ void
 Recipe_PlayerHead(
     struct SceneRecipe* out,
     struct Configs* configs,
+    int const colour_counts[5],
     int const slots[12],
     int const colours[5],
     int gender,
