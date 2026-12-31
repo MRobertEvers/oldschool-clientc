@@ -170,3 +170,13 @@ PlatformSound_Update(struct PlatformSound* sound)
     if( sound )
         SoundDevice_Update(sound->device);
 }
+
+void
+PlatformSound_CountVoices(
+    struct PlatformSound* sound,
+    struct SoundVoiceCounts* out)
+{
+    assert(sound);
+    assert(out);
+    SoundDevice_CountVoices(sound->device, out);
+}

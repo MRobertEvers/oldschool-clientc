@@ -6,6 +6,7 @@
  */
 #include "mem/torirs_mem.h"
 #include "platform/es3/es3_context.h"
+#include "platform/web/browser_page.h"
 
 #include <assert.h>
 
@@ -50,4 +51,12 @@ Es3Context_IsLost(struct Es3Context* c)
 {
     assert(c);
     return c->lost;
+}
+
+bool
+Es3Context_ReadGpuName(
+    char* out,
+    size_t size)
+{
+    return BrowserPage_ReadGpuName(out, (int)size) != 0;
 }

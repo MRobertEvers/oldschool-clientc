@@ -56,6 +56,8 @@ PLAIN = ("platform/client_scale.h", "platform/platform_worker_thread.h", "platfo
          "platform/platform_credential_form.h")
 # What GameCore owns, and the platform is told of by GameCore alone.
 PAST_GAME = re.compile(r"(plugin/(torirs_plugin_(host|panel|api)|plugin_panel)|world/(game_world|world)\.h|ui/uitree\.h|cs2vm2/)")
+# But for a struct that v3's part of the platform fills in, in the plugins' words: GameCore is handed it as data.
+FILLS_FOR_GAME = {("platform/status_report.c", "plugin/torirs_plugin_api.h")}  # perf/client_monitor.h, ToriRS_ClientMonitor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layers import MAY, PLATFORM_HEADERS
 import boundaries
@@ -259,7 +261,7 @@ for d in sorted(os.listdir(V4)):
             top = inc.split("/")[0]
             if not os.path.exists(os.path.join(V4, inc)) and os.path.exists(os.path.join(SRC, inc)):
                 names_v3(path, i, d, inc, inc)
-            if d == "platform" and PAST_GAME.match(inc):
+            if d == "platform" and PAST_GAME.match(inc) and (path, inc) not in FILLS_FOR_GAME:
                 bad.append((path, i, "past game", inc))
             if re.match(r"(app/|main/|app\.h)", inc):
                 bad.append((path, i, "v3 app", inc))

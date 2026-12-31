@@ -83,3 +83,11 @@ Es3Context_IsLost(struct Es3Context* c)
     c->lost |= eglGetError() == EGL_CONTEXT_LOST;
     return c->lost;
 }
+
+bool
+Es3Context_ReadGpuName(
+    char* out,
+    size_t size)
+{
+    return false;
+}

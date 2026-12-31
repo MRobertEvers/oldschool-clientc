@@ -97,6 +97,15 @@ enum
 void
 RendererGpu_LoadLoadingFont(struct RendererGpu* gpu);
 
+/* Copies what the driver says of the GPU into `out`, cut to fit. NULL: that is not said. What is
+ * there already stays: a browser may have told the GPU's own name before (es3/es3_context.h). */
+struct GpuDescription;
+void
+RendererGpu_CopyDescription(
+    struct GpuDescription* out,
+    char const* name,
+    char const* driver);
+
 /* struct Renderer's. */
 void
 RendererGpu_HandleCommand(

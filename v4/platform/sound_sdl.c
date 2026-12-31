@@ -151,3 +151,20 @@ SoundDevice_AddSamples(
 void
 SoundDevice_Update(struct SoundDevice* d)
 {}
+
+void
+SoundDevice_CountVoices(
+    struct SoundDevice* d,
+    struct SoundVoiceCounts* out)
+{
+    struct ToriRS_MixerStats stats;
+
+    assert(d);
+    assert(out);
+    SDL_LockAudioDevice(d->device);
+    stats = ToriRS_Mixer_Stats(&d->mixer);
+    SDL_UnlockAudioDevice(d->device);
+    *out = (struct SoundVoiceCounts){ .playing = stats.voices_live,
+                                      .stolen = stats.voices_stolen,
+                                      .dropped_frames = stats.stream_dropped_frames };
+}

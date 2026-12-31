@@ -7,6 +7,11 @@
  * (renderer_memory.js). */
 void
 BrowserPage_TellRenderer(int uses_gpu);
+/* The GPU behind the WebGL context, cut to fit. 0: this browser does not say it. */
+int
+BrowserPage_ReadGpuName(
+    char* out,
+    int size);
 
 /* ---- fullscreen (fullscreen.js) ---- */
 

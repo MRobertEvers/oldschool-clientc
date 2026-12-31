@@ -5,6 +5,7 @@
  */
 #include "game/picture.h"
 #include "mem/torirs_mem.h"
+#include "perf/client_monitor.h"
 #include "platform/platform_sdl2_renderer_gl3.h"
 #include "platform/platform_sdl2_renderer_gl3_internal.h"
 #include "platform/platform_sdl2_renderer_gl3zb.h"
@@ -237,6 +238,25 @@ gl3_read_pixels(
         ((struct RendererGL3*)user)->gl3, pixels, width, height);
 }
 
+/* v3 has it only in a build that measures. */
+#if TORIRS_CLIENT_MONITOR
+static void
+gl3_describe_gpu(
+    void* user,
+    struct GpuDescription* out)
+{
+    char const* name;
+    char const* driver;
+
+    ToriPlatformSDL2_Renderer_GL3_MonitorInfo(
+        ((struct RendererGL3*)user)->gl3, &name, &driver, &out->bytes);
+    RendererGpu_CopyDescription(out, name, driver);
+}
+#define DESCRIBE_GPU gl3_describe_gpu
+#else
+#define DESCRIBE_GPU NULL
+#endif
+
 struct Renderer const Renderer_GL3 = {
     .name = "gl3",
     .kind = TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
@@ -253,4 +273,5 @@ struct Renderer const Renderer_GL3 = {
     .draw = gl3_draw,
     .skip_frame = gl3_skip_frame,
     .read_pixels = gl3_read_pixels,
+    .describe_gpu = DESCRIBE_GPU,
 };

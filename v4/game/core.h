@@ -66,6 +66,7 @@
 
 struct Assets;
 struct CacheReader;
+struct ClientStatus;
 struct Configs;
 struct PainterMap;
 struct GameProtoRevTable;
@@ -231,6 +232,7 @@ struct GameCore
     /* What they have put into the world (plugin_exec_objects.c). NULL: nothing. */
     struct PluginObjects* plugin_objects;
     struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */
+    struct ClientStatus* status;    /* plugin_exec_status.c. NULL: no page shows it */
     int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
     struct HighlightSnapshots highlights; /* what scripts highlight in the world */

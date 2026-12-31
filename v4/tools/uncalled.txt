@@ -10,10 +10,6 @@ MISSING, and being built apart: a page that is loaded again comes back into its 
 MISSING, and being built apart: the check of the device before the start, with the renderer of flat colours, and --renderer-check, which times the software renderers for ./launch perfcheck and for the button on Android
     ToriDraw_RasterSetCompat ToriPlatform_Soft3D_Check
 
-MISSING, and being built apart: "Status" in Client Settings, a page of the plugins' window
-    ClientMonitor_Arm ClientMonitor_Install ClientMonitor_Sample FrameHistory_Copy PlatformAudio_Stats
-    ToriPlatformSDL2_Renderer_GL3_MonitorInfo
-
 A manifest that states a light of its own. None does; the light of a revision is ToriDraw's, and what the types say of it is in recipes/
     ToriDraw_LightSetProfiles
 
@@ -154,7 +150,7 @@ v3's clocks, pacer and frame. Here: timing/, platform/frame_loop.c, session/ (wh
     ToriRS_Pacer_LoopWaitName ToriRS_Pacer_NextRead ToriRS_Pacer_NoteFrame ToriRS_Pacer_SetCapFps
     ToriRS_Pacer_WaitDeadline BootPumpStats_BootFrames BootPumpStats_Moved BootPumpStats_NoteBootSteps
     BootPumpStats_NoteFrame BootPumpStats_PassBegin BootPumpStats_Pending BootPumpStats_Runnable BootPumpStats_SetMoved
-    BootPumpStats_SetPending BootPumpStats_SetRunnable FrameClockFps_Fps FrameClockFps_NoteDrawn
+    BootPumpStats_SetPending BootPumpStats_SetRunnable FrameClockFps_Fps
     FrameClockSerial_NoteFrameAt FrameClockSerial_NoteLogicCycle FrameClockSerial_NoteRunOnce FrameClockStep_FrameMs
     FrameClockStep_PayHeld FrameClockStep_Skip FrameHistory_NewestUs UITreeRefresh_Pending UITreeRefresh_Raise
     UITreeRefresh_Take
@@ -277,7 +273,8 @@ Sounds and songs. Here: sound/ decides, game/sound_changes.c tells it what happe
     RS_Audio_SetMasterVolume RS_Audio_SetSoundscapes RS_Audio_SetVolumeLevel RS_Audio_Shutdown RS_Audio_Song
     RS_Audio_SongStop RS_Audio_SongSwap RS_Audio_SongWithSecondary RS_Audio_StopAll RS_Audio_Synth RS_Audio_SynthAt
     RS_Audio_TakeSceneEvents RS_Audio_Tick PlatformAudio_BlockFrames PlatformAudio_Exclusion PlatformAudio_Feedback
-    PlatformAudio_Free PlatformAudio_Init PlatformAudio_New PlatformAudio_SubmitAll PlatformAudio_Update
+    PlatformAudio_Free PlatformAudio_Init PlatformAudio_New PlatformAudio_Stats PlatformAudio_SubmitAll
+    PlatformAudio_Update
     ToriRS_Music_SetExclusion ToriRS_Music_TakeLoadRequest
 
 Items on the ground whose labels are to be written again, the tile that is marked, and loot. Here: GameCore_InvalidateGroundLabels and whoever calls it, game/menu_scripts.c, scripts_world.c, minimap_changes.c; playerdata/loot.c

@@ -140,6 +140,7 @@ async function startClient() {
    * the canvas with WebGL; with this it does without. */
   const environment = [
     ...(lowMemory.on ? [['TORIRS_LOW_MEMORY', '1'], ['SDL_RENDER_DRIVER', 'software']] : []),
+    ['TORIRS_LOW_MEMORY_WHY', lowMemory.why.slice(0, 48)], /* for the page "Status"; v3's name, and its length */
     ...page.asked.getAll('env').map((pair) => pair.split(/=(.*)/s)),
   ];
   const server = page.asked.get('ws');

@@ -18,6 +18,7 @@
  */
 struct PlatformSound;
 struct MixerCommands;
+struct SoundVoiceCounts;
 
 /* NULL: there is no sound device; nothing is played or loaded. `commands` has to outlive it. */
 struct PlatformSound*
@@ -31,5 +32,10 @@ PlatformSound_ReadCommands(struct PlatformSound* sound);
 /* Once a frame: a phone is silent while the app is in the background. NULL is allowed. */
 void
 PlatformSound_Update(struct PlatformSound* sound);
+/* For who shows it (sound_device.h). */
+void
+PlatformSound_CountVoices(
+    struct PlatformSound* sound,
+    struct SoundVoiceCounts* out);
 
 #endif

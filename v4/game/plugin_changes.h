@@ -13,7 +13,8 @@
  *   plugin_exec_widgets.c   ... of the interface
  *   plugin_exec_menu.c      ... of the menu
  *   gameframe_roles.c              where the cache says which component a part of the interface is
- *   plugin_exec_settings.c  ... the client's own settings, and what is measured of it
+ *   plugin_exec_settings.c  ... the client's own settings, and its telemetry
+ *   plugin_exec_status.c    ... what is measured of the client while a page shows it
  *   plugin_exec_files.c     ... files, each by a Task
  *
  * An event goes GameCore -> v3's host -> the plugins that listen for it. A wish comes back through
@@ -258,6 +259,8 @@ void
 PluginExec_Drawing(struct ToriRS_PluginEngine* table);
 void
 PluginExec_Settings(struct ToriRS_PluginEngine* table);
+void
+PluginExec_Status(struct ToriRS_PluginEngine* table);
 void
 PluginExec_Objects(struct ToriRS_PluginEngine* table);
 void

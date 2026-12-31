@@ -20,6 +20,7 @@
 #include "platform/renderer_run.h"
 #include "platform/screenshot.h"
 #include "platform/sound.h"
+#include "platform/status_report.h"
 #include "platform/touch.h"
 #include "platform/transport.h"
 #include "platform/worker.h"
@@ -50,6 +51,7 @@ struct PlatformX
     struct ToriPlatform_WorkerThread* worker; /* NULL: it has none */
     struct PlatformSound* sound;              /* NULL: it is silent */
     struct MixerCommands* mixer_commands;
+    struct StatusReport* status_report; /* NULL: no page shows it */
     struct ToriRS_CmdBus* bus;
     int fixed_width; /* the window is held to the picture's size; 0: it is the user's */
     int fixed_height;
@@ -200,6 +202,8 @@ PlatformX_StopRendererAndSound(struct PlatformX* px)
     assert(px);
     if( px->renderer_run.renderer && px->config->bmp_path[0] && !px->config->bmp_frame )
         write_final_bmp(px);
+    StatusReport_Stop(px->status_report); /* it asks both */
+    px->status_report = NULL;
     RendererRun_Close(&px->renderer_run);
     PlatformSound_Close(px->sound);
     px->sound = NULL;
@@ -394,6 +398,30 @@ PlatformX_OpenPage(
     TORIRS_LOG("page: %s\n", url);
     if( !px->config->hidden && !px->config->game.frame_locked )
         (void)PlatformWindow_OpenUrl(px->window, url);
+}
+
+struct StatusReport*
+PlatformX_RecordStatus(
+    struct PlatformX* px,
+    bool is_shown)
+{
+    assert(px);
+    if( !is_shown )
+    {
+        if( px->status_report )
+            StatusReport_Stop(px->status_report);
+        return px->status_report = NULL;
+    }
+    if( !px->status_report )
+        px->status_report = StatusReport_Start(&(struct StatusSources){
+            .transport = px->transport,
+            .worker = px->worker,
+            .sound = px->sound,
+            .is_silent = px->config->silent,
+            .renderer_run = &px->renderer_run,
+        });
+    StatusReport_AddFrame(px->status_report, px->began_us, now_us(px), px->has_drawn);
+    return px->status_report;
 }
 
 uint64_t

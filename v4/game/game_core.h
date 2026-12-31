@@ -40,6 +40,7 @@
 #include <stdio.h>
 
 struct Digest;
+struct FrameHistory;
 struct GameConfig;
 struct GameCore;
 struct GameHost;
@@ -47,6 +48,7 @@ struct Picture;
 struct PlatformCredentialForm;
 struct PlatformFeatures;
 struct PluginWindowContent;
+struct ToriRS_ClientMonitor;
 struct ToriRS_CmdBus;
 struct ToriRS_Network;
 
@@ -77,6 +79,25 @@ void
 GameCore_SetMemoryUsed(
     struct GameCore* core,
     uint64_t bytes);
+
+/* ---- the page "Status" of the client's settings (plugin_exec_status.c) ---- */
+
+enum StatusRequest
+{
+    STATUS_NOT_SHOWN, /* nothing is to be measured, and nothing kept for it */
+    STATUS_SHOWN,     /* the frames are to be noted */
+    STATUS_DUE        /* and a measurement is wanted now: GameCore_SetClientStatus */
+};
+/* Once a frame, after the picture. */
+enum StatusRequest
+GameCore_GetStatusRequest(struct GameCore const* core);
+/* What the platform has measured, in v3's words for it (plugin/torirs_plugin_api.h), and the last
+ * frames. Both are copied. */
+void
+GameCore_SetClientStatus(
+    struct GameCore* core,
+    struct ToriRS_ClientMonitor const* measured,
+    struct FrameHistory const* frames);
 
 struct ToriRS_CmdBus*
 GameCore_CommandBus(struct GameCore* core);

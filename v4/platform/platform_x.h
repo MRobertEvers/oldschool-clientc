@@ -17,6 +17,7 @@ struct PlatformFeatures;
 struct PlatformWindow;
 struct PlatformX;
 struct PluginWindowContent;
+struct StatusReport;
 struct ToriRS_CmdBus;
 struct ToriRS_Network;
 
@@ -123,6 +124,13 @@ void
 PlatformX_OpenPage(
     struct PlatformX* px,
     char const* url);
+/* Once a frame, after the picture: `is_shown` while the page "Status" is open. Then this frame's
+ * times are noted, and what is returned can be measured with (platform/status_report.h). Else
+ * NULL, and nothing of it is kept. */
+struct StatusReport*
+PlatformX_RecordStatus(
+    struct PlatformX* px,
+    bool is_shown);
 /* Bytes that this process uses. 0: unknown. */
 uint64_t
 PlatformX_MeasureMemory(void);

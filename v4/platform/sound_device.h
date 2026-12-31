@@ -9,6 +9,13 @@
 
 struct SoundDevice;
 
+struct SoundVoiceCounts
+{
+    int playing;
+    int stolen;         /* since the start: stopped for another, for want of room */
+    int dropped_frames; /* since the start: of music, that came when the device had enough */
+};
+
 /* NULL: there is none. */
 struct SoundDevice*
 SoundDevice_Open(void);
@@ -33,5 +40,9 @@ SoundDevice_AddSamples(
 /* Once a frame: a phone's is silent while the app is away. */
 void
 SoundDevice_Update(struct SoundDevice* device);
+void
+SoundDevice_CountVoices(
+    struct SoundDevice* device,
+    struct SoundVoiceCounts* out);
 
 #endif

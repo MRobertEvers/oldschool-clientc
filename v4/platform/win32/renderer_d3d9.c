@@ -12,6 +12,7 @@
  */
 #include "game/picture.h"
 #include "mem/torirs_mem.h"
+#include "perf/client_monitor.h"
 #include "platform/platform_win32_renderer_d3d9_core.h"
 #include "platform/renderer_gpu.h"
 #include "platform/vertex_makers.h"
@@ -458,6 +459,26 @@ d3d9_read_pixels(
     return true;
 }
 
+/* v3 has it only in a build that measures. */
+#if TORIRS_CLIENT_MONITOR
+static void
+d3d9_describe_gpu(
+    void* user,
+    struct GpuDescription* out)
+{
+    char const* name;
+    char const* driver;
+    bool is_lost; /* it comes back by itself (d3d9_take_needs_resend) */
+
+    ToriPlatformWin32_Renderer_D3D9_MonitorInfo(
+        ((struct RendererD3D9*)user)->d3d9, &name, &driver, &out->bytes, &is_lost);
+    RendererGpu_CopyDescription(out, name, driver);
+}
+#define DESCRIBE_GPU d3d9_describe_gpu
+#else
+#define DESCRIBE_GPU NULL
+#endif
+
 struct Renderer const Renderer_D3D9 = {
     .name = "d3d9",
     .kind = TORIRS_RENDERER_KIND_D3D9_DEPTH,
@@ -476,4 +497,5 @@ struct Renderer const Renderer_D3D9 = {
     .take_needs_resend = d3d9_take_needs_resend,
     .keep_next_picture = d3d9_keep_next_picture,
     .read_pixels = d3d9_read_pixels,
+    .describe_gpu = DESCRIBE_GPU,
 };

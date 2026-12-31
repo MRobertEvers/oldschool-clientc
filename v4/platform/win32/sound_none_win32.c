@@ -51,3 +51,11 @@ SoundDevice_Update(struct SoundDevice* device)
 {
     assert(device);
 }
+
+void
+SoundDevice_CountVoices(
+    struct SoundDevice* device,
+    struct SoundVoiceCounts* out)
+{
+    assert(device);
+}

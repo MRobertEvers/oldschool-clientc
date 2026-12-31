@@ -92,3 +92,16 @@ SoundDevice_Update(struct SoundDevice* d)
 {
     PlatformAudio_Update(d->audio);
 }
+
+void
+SoundDevice_CountVoices(
+    struct SoundDevice* d,
+    struct SoundVoiceCounts* out)
+{
+    struct PlatformAudioStats const stats = PlatformAudio_Stats(d->audio);
+
+    assert(out);
+    *out = (struct SoundVoiceCounts){ .playing = stats.voices_live,
+                                      .stolen = stats.voices_stolen,
+                                      .dropped_frames = stats.stream_dropped_frames };
+}

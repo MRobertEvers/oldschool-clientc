@@ -19,6 +19,14 @@
 struct Picture;
 struct ToriDraw_FrameWorkers;
 
+/* For who shows it: the page "Status" of the client's settings. */
+struct GpuDescription
+{
+    char name[64]; /* "": it is not known yet */
+    char driver[64];
+    uint64_t bytes; /* of the buffers and textures that this renderer has on it */
+};
+
 struct Renderer
 {
     char const* name; /* --renderer */
@@ -75,6 +83,12 @@ struct Renderer
     void (*set_workers)(
         void* self,
         struct ToriDraw_FrameWorkers const* workers);
+    /* NULL: it draws without a GPU, or this build measures nothing (TELEMETRY=0). Twice a second
+     * while somebody looks, with the same `out` as long as this renderer runs: what does not change
+     * is asked of the driver once. */
+    void (*describe_gpu)(
+        void* self,
+        struct GpuDescription* out);
 };
 
 extern struct Renderer const Renderer_Soft;

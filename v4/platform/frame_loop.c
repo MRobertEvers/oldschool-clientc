@@ -4,6 +4,7 @@
 #include "game/game_host.h"
 #include "platform/config.h"
 #include "platform/platform_x.h"
+#include "platform/status_report.h"
 
 #include <assert.h>
 
@@ -95,6 +96,21 @@ FrameLoop_RunStep(struct FrameLoop* loop)
         PlatformX_PumpIO(loop->px, loop->io);
 }
 
+/* The page "Status" of the client's settings. As a rule nobody looks at it. */
+static void
+report_status(struct FrameLoop* loop)
+{
+    enum StatusRequest const wanted = GameCore_GetStatusRequest(loop->core);
+    struct StatusReport* const report =
+        PlatformX_RecordStatus(loop->px, wanted != STATUS_NOT_SHOWN);
+
+    if( wanted == STATUS_DUE )
+        GameCore_SetClientStatus(
+            loop->core,
+            StatusReport_MeasureClient(report, PlatformX_NowUs(loop->px)),
+            StatusReport_GetFrames(report));
+}
+
 void
 FrameLoop_DrawFrame(
     struct FrameLoop* loop,
@@ -107,6 +123,7 @@ FrameLoop_DrawFrame(
     GameCore_EndFrame(loop->core, loop->next_frame_us);
     if( (page = GameCore_TakePageToOpen(loop->core)) )
         PlatformX_OpenPage(loop->px, page);
+    report_status(loop);
 }
 
 void

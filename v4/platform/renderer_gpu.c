@@ -704,3 +704,16 @@ RendererGpu_DrawPicture(
         gpu->execute(gpu->driver, &command);
     }
 }
+
+void
+RendererGpu_CopyDescription(
+    struct GpuDescription* out,
+    char const* name,
+    char const* driver)
+{
+    assert(out);
+    if( name && !out->name[0] )
+        snprintf(out->name, sizeof(out->name), "%s", name);
+    if( driver && !out->driver[0] )
+        snprintf(out->driver, sizeof(out->driver), "%s", driver);
+}

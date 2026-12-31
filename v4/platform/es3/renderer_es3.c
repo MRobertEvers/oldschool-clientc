@@ -7,6 +7,7 @@
 #include "es3/trspk_es3.h"
 #include "game/picture.h"
 #include "mem/torirs_mem.h"
+#include "perf/client_monitor.h"
 #include "platform/es3/es3_context.h"
 #include "platform/renderer_gpu.h"
 #include "platform/vertex_makers.h"
@@ -302,6 +303,26 @@ renderer_es3_read_pixels(
     return TRSPK_Renderer_ES3_ReadPixels(((struct RendererES3*)user)->es3, pixels, width, height);
 }
 
+/* v3 has it only in a build that measures. */
+#if TORIRS_CLIENT_MONITOR
+static void
+renderer_es3_describe_gpu(
+    void* user,
+    struct GpuDescription* out)
+{
+    char const* name;
+    char const* driver;
+
+    TRSPK_Renderer_ES3_MonitorInfo(((struct RendererES3*)user)->es3, &name, &driver, &out->bytes);
+    if( !out->name[0] ) /* before OpenGL's: a browser's says less */
+        (void)Es3Context_ReadGpuName(out->name, sizeof(out->name));
+    RendererGpu_CopyDescription(out, name, driver);
+}
+#define DESCRIBE_GPU renderer_es3_describe_gpu
+#else
+#define DESCRIBE_GPU NULL
+#endif
+
 struct Renderer const Renderer_ES3 = {
     .name = RENDERER_ES3_NAME,
     .kind = RENDERER_ES3_KIND,
@@ -319,5 +340,6 @@ struct Renderer const Renderer_ES3 = {
     .set_window_available = renderer_es3_set_window_available,
     .is_lost = renderer_es3_is_lost,
     .read_pixels = renderer_es3_read_pixels,
+    .describe_gpu = DESCRIBE_GPU,
     .skip_frame = renderer_es3_skip_frame,
 };

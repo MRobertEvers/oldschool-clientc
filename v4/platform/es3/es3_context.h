@@ -6,6 +6,7 @@
  * (android/es3_context_egl.c), a browser's whenever the browser wants (web/es3_context_webgl.c).
  */
 #include <stdbool.h>
+#include <stddef.h>
 
 struct Es3Context;
 struct TRSPK_Renderer_ES3;
@@ -26,5 +27,12 @@ Es3Context_AttachWindow(struct Es3Context* context);
 /* After a picture. True from then on: everything on the GPU is gone. */
 bool
 Es3Context_IsLost(struct Es3Context* context);
+
+/* What the GPU is called, where OpenGL does not say it itself: a browser answers only "WebKit
+ * WebGL" there. False: OpenGL's own name is the one. */
+bool
+Es3Context_ReadGpuName(
+    char* out,
+    size_t size);
 
 #endif

@@ -134,6 +134,7 @@ pull(
 #define PlatformSound_Close MadeSound_Close
 #define PlatformSound_ReadCommands MadeSound_ReadCommands
 #define PlatformSound_Update MadeSound_Frame
+#define PlatformSound_CountVoices MadeSound_CountVoices
 #define SoundDevice MadeDevice
 #define SoundDevice_Open MadeDevice_Open
 #define SoundDevice_Close MadeDevice_Close
@@ -141,6 +142,7 @@ pull(
 #define SoundDevice_SubmitCommands MadeDevice_Submit
 #define SoundDevice_AddSamples MadeDevice_Samples
 #define SoundDevice_Update MadeDevice_Frame
+#define SoundDevice_CountVoices MadeDevice_CountVoices
 #define SDL_InitSubSystem(what) 0
 #define SDL_OpenAudioDevice(name, capture, want, have, changes) made_open(want, have)
 #define SDL_CloseAudioDevice(device) ((void)(device))
@@ -149,6 +151,7 @@ pull(
 #define SDL_UnlockAudioDevice(device) device_unlock()
 #define ToriRS_Mixer_Apply(mixer, command) ToriRS_Mixer_Apply(held(mixer), command)
 #define ToriRS_Mixer_Render(mixer, out, frames) ToriRS_Mixer_Render(held(mixer), out, frames)
+#define ToriRS_Mixer_Stats(mixer) ToriRS_Mixer_Stats(held(mixer))
 #define SDL_GetError() ""
 #define SDL_GetPerformanceCounter() clock_gettime_nsec_np(CLOCK_MONOTONIC)
 #define SDL_GetPerformanceFrequency() 1000000000u
@@ -156,11 +159,13 @@ pull(
 #include "platform/sound_sdl.c"
 #undef ToriRS_Mixer_Apply
 #undef ToriRS_Mixer_Render
+#undef ToriRS_Mixer_Stats
 #undef PlatformSound
 #undef PlatformSound_Open
 #undef PlatformSound_Close
 #undef PlatformSound_ReadCommands
 #undef PlatformSound_Update
+#undef PlatformSound_CountVoices
 #undef SoundDevice
 
 /* ---- under the sanitizers nothing links SDL, so the platform is compiled here without it ---- */
@@ -1761,6 +1766,8 @@ test_thread(struct Rig* r)
     int16_t* const scratch = made->device->mixer.source_scratch;
     int voice = 0;
     uint64_t longest = 0;
+    struct SoundVoiceCounts counts;
+    int most_playing = 0;
 
     CHECK(accumulator && scratch);
     g_threaded = true;
@@ -1803,6 +1810,8 @@ test_thread(struct Rig* r)
             if( i % 4 == 0 )
                 Scene_StopVoice(s, voice);
             read_rig();
+            MadeSound_CountVoices(made, &counts); /* for the page "Status": under the lock too */
+            most_playing = counts.playing > most_playing ? counts.playing : most_playing;
             usleep(100);
         }
         CHECK(Scene_GetAsset(s, song)->song->synth.accumulator == notes);
@@ -1819,6 +1828,10 @@ test_thread(struct Rig* r)
     pthread_join(thread, NULL);
     g_threaded = false;
     CHECK(g_touches > 2000);
+    MadeSound_CountVoices(made, &counts);
+    CHECK(counts.playing == ToriRS_Mixer_LiveVoiceCount(&made->device->mixer));
+    CHECK(counts.stolen == made->device->mixer.stats.voices_stolen);
+    CHECK(most_playing > 1 && most_playing <= TORIRS_MIXER_MAX_VOICES);
     CHECK(sum > 0);
     CHECK(made->device->block_count > 100);
     printf(

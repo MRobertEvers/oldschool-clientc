@@ -5,6 +5,7 @@
  * is right. Then what it draws, puts into the world and onto the interface, and
  * that all of it is gone with it. All of v3's plugins run beside it.
  */
+#include "game/background_tasks.h"
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
@@ -16,6 +17,7 @@
 #include "interface/interface.h"
 #include "interface/interface_internal.h"
 #include "mem/torirs_mem_libs.h"
+#include "perf/frame_history.h"
 #include "platform/platform_x_io.h"
 #include "platform/plugin_window.h"
 #include "playerdata/variables.h"
@@ -23,7 +25,10 @@
 #include "plugins/plugins.h"
 #include "pluginsnapshots/widget_snapshots.h"
 #include "pluginwindow/plugin_page.h"
+#include "render/torirs_renderer_kind.h"
 #include "scripts/scripts.h"
+#include "task/workers/task_workers.h"
+#include "telemetry/telemetry.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
 #include "ui/torirs_chrome_exec.h"
@@ -32,6 +37,7 @@
 #include <sys/stat.h>
 
 #include <rscache.h>
+#include <stddef.h>
 #include <unistd.h>
 
 #define TOP 161
@@ -433,6 +439,62 @@ static struct GameHost g_host = { .now_us = no_clock };
 
 static struct Revision* g_revision; /* of all the games here */
 
+/* The platform's half of the page "Status": what it would have measured, and how often it was
+ * asked. */
+static int g_measurements;
+
+static void
+answer_status_request(void)
+{
+    struct ToriRS_ClientMonitor const measured = {
+        .struct_size = sizeof(measured),
+        .sample_serial = (uint64_t)g_measurements + 1,
+        .fps = 42,
+        .frames = 3,
+        .work_mean_us = 4100,
+        .work_p99_us = 9200,
+        .work_max_us = 31300,
+        .renderer = TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
+        .context = TORIRS_MONITOR_CONTEXT_LIVE,
+        .gpu_state = TORIRS_MONITOR_KNOWN,
+        .gpu = "A GPU",
+        .gpu_version = "Its driver",
+        .gpu_bytes_state = TORIRS_MONITOR_KNOWN,
+        .gpu_bytes = 77ull << 20,
+        .busy_state = TORIRS_MONITOR_KNOWN,
+        .busy_permille = 250,
+        .cpu_state = TORIRS_MONITOR_NOT_ON_PLATFORM,
+        .heap_in_use_bytes = 120ull << 20,
+        .heap_size_state = TORIRS_MONITOR_KNOWN,
+        .heap_size_bytes = 240ull << 20,
+        .group_count = 2,
+        .groups = { { "assets", 80ull << 20 }, { "scene", 40ull << 20 } },
+        .process_state = TORIRS_MONITOR_KNOWN,
+        .process_bytes = 333ull << 20,
+        .net_state = TORIRS_MONITOR_KNOWN,
+        .net_in_bytes_per_s = 700,
+        .net_out_bytes_per_s = 2048,
+        .audio_state = TORIRS_MONITOR_KNOWN,
+        .audio_voices = 6,
+        .audio_dropped_frames = 7,
+        .audio_stolen_voices = 8,
+        .worker_state = TORIRS_MONITOR_WORKER_LOST, /* before it said a word of itself */
+        .worker_jobs_state = TORIRS_MONITOR_NOT_YET,
+        .worker_busy_state = TORIRS_MONITOR_NOT_YET,
+        .worker_cpu_state = TORIRS_MONITOR_NOT_YET,
+        .worker_heap_state = TORIRS_MONITOR_NOT_YET,
+        .worker_store_state = TORIRS_MONITOR_NOT_YET,
+    };
+    struct FrameHistory frames_done = { 0 };
+
+    if( GameCore_GetStatusRequest(g_core) != STATUS_DUE )
+        return;
+    for( int i = 0; i < 4; i++ )
+        FrameHistory_Push(&frames_done, 4100, (uint64_t)i * 20000);
+    GameCore_SetClientStatus(g_core, &measured, &frames_done);
+    g_measurements++;
+}
+
 static void
 frames(int count)
 {
@@ -449,6 +511,7 @@ frames(int count)
             PluginWindow_DrawContent(
                 g_window, GameCore_CommandBus(g_core), GameCore_GetPluginWindowContent(g_core));
         end_frame(g_core, at + 20000);
+        answer_status_request();
     }
 }
 
@@ -1261,6 +1324,7 @@ static struct
     int click_x; /* 0: none */
     int click_y;
     char const* typed; /* NULL: nothing */
+    int height;        /* 0: 900 */
     bool rail_lost;
     bool page_lost;
     int rails; /* so often was each drawn */
@@ -1340,7 +1404,7 @@ surface_size(
     int* height)
 {
     *width = 300;
-    *height = 900;
+    *height = g_surface.height ? g_surface.height : 900;
     return 1;
 }
 
@@ -1543,6 +1607,86 @@ test_field(int plugin)
     OK("a field of the page takes letters and what is pasted, and gives what is copied");
 }
 
+/* A plugin of an older day knows less of the struct, and gets no more than it knows. */
+static void
+test_older_status_reader(void)
+{
+    struct ToriRS_PluginEngine const table = PluginExec_Table(g_core);
+    struct ToriRS_ClientMonitor out;
+
+    memset(&out, 0x5a, sizeof(out));
+    out.struct_size = offsetof(struct ToriRS_ClientMonitor, renderer);
+    table.client_monitor(g_core, &out);
+    CHECK(out.fps == 42 && out.budget_us == 20000);
+    CHECK(out.renderer == 0x5a5a5a5a);
+    CHECK(out.struct_size == offsetof(struct ToriRS_ClientMonitor, renderer));
+}
+
+/* The page of the client's own settings: "Status" is at its end. */
+static void
+test_status(void)
+{
+    char tasks[64];
+    int const before = g_measurements;
+    struct TaskWorkersStats sealed;
+
+    CHECK(!g_core->status);
+    CHECK(GameCore_GetStatusRequest(g_core) == STATUS_NOT_SHOWN);
+    g_surface.height = 2400;            /* all of it is seen */
+    click_beside("Client Settings", 0); /* it is always on */
+    frames(3);
+    CHECK(is_on_page("Off: telemetry is off"));
+    CHECK(!g_core->status);
+    OK("without telemetry the page says so, and nothing is measured");
+    click_beside("Back to plugins", 0);
+    frames(2);
+    ToriTelemetry_Init(); /* as the client does: it is on */
+    click_beside("Client Settings", 0);
+    frames(3); /* one opens it, one draws it with dashes, and one with what was measured */
+    CHECK(g_core->status);
+    CHECK(is_on_page("Frame rate"));
+    CHECK(!is_on_page("not available") && !is_on_page("not compiled"));
+    CHECK(g_measurements == before + 1);
+    CHECK(is_on_page("42 fps"));
+    CHECK(is_on_page("4.1 avg, 9.2 p99, 31.3 max ms"));
+    CHECK(is_on_page("A GPU") && is_on_page("Its driver") && is_on_page("77 MB"));
+    CHECK(is_on_page("25%, CPU n/a on this platform"));
+    CHECK(is_on_page("120 of 240 MB"));
+    CHECK(is_on_page("assets 80, scene 40 MB"));
+    CHECK(is_on_page("333 MB resident"));
+    CHECK(is_on_page("in 700 B/s, out 2.0 KB/s"));
+    CHECK(is_on_page("6 voices, 7 dropped, 8 stolen"));
+    CHECK(is_on_page("lost"));
+    sealed = TaskWorkers_Stats(Background_Workers(g_core->background));
+    CHECK(sealed.here > 0);
+    snprintf(tasks, sizeof(tasks), "%d thread, %d inline", sealed.worker, sealed.here);
+    CHECK(is_on_page(tasks)); /* the game's own */
+    test_older_status_reader();
+    OK("the page \"Status\" shows what the platform has measured, and what the game knows");
+
+    frames(250);
+    CHECK(g_measurements - before >= 11 && g_measurements - before <= 13);
+    OK("in 5.5 seconds it was measured %d times", g_measurements - before);
+
+    click_beside("Back to plugins", 0);
+    frames(3);
+    CHECK(!g_core->status);
+    CHECK(GameCore_GetStatusRequest(g_core) == STATUS_NOT_SHOWN);
+    CHECK(g_measurements - before <= 13);
+    click_beside("Client Settings", 0);
+    frames(2);
+    CHECK(g_core->status);
+    g_surface.selects = TORIRS_CHROME_SHELL_PAGE_MANAGE; /* the window closes with it */
+    frames(3);
+    CHECK(!GameCore_GetPluginWindowContent(g_core)->open);
+    CHECK(!g_core->status);
+    OK("another page, or none: nothing is asked for and nothing is held");
+    g_surface.height = 0;
+    g_surface.selects = TORIRS_CHROME_SHELL_PAGE_MANAGE;
+    frames(3);
+    ToriTelemetry_SetMaster(0);
+}
+
 static void
 test_window(void)
 {
@@ -1590,6 +1734,7 @@ test_window(void)
     CHECK(is_on_page(PluginHost_Title(host, of)));
     OK("pressed once more it closes, and then it is there again");
     test_menu_row();
+    test_status();
     test_field(of);
 
     end();
