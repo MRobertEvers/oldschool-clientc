@@ -21,8 +21,8 @@ OWN = {
     # What is said, and v3's view of it, which v3's walk over the tree draws.
     "chat": r"game/rs_chat\.h input/torirs_input\.h input/torirs_keymap\.h",
     "device": r"input/ cmd/ perf/frame_clock",
-    # v3's builder, which makes nodes of what RevConfig says.
-    "frame": r"engine/uitree_builder/ engine/uitree_from_component inv/inv_manager\.h ui/",
+    # What RevConfig says of the nodes, and v3's tree, into which they go.
+    "frame": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",
     # The boats are World's, the varps the server's.
     "helm": r"game/rs_sailing_hud game/sailing_navigation render/torirs_world_projection revconfig/revconfig_refs\.h varp/varp_manager\.h world/wev\.h world/worldview\.h",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",

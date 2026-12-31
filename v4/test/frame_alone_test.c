@@ -3,7 +3,6 @@
  * frame/ alone and what that needs of v3. This test has the description that Revision reads, for
  * each of the revisions that there are, and gives a number for each picture; there is no cache.
  */
-#include "engine/cache_provider.h"
 #include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "frame/frame_build.h"
 #include "mem/torirs_mem.h"
@@ -28,15 +27,9 @@ enum
 {
     TABS = 14,
     FIRST_PICTURE = 1000,
+    FIRST_FONT = 2000,
     TYPES = 64
 };
-
-/* v3's App has it, and game/v3_trace.c. */
-int
-app_tex_trace_enabled(void)
-{
-    return 0;
-}
 
 static struct UIBuilderManifest
 read_says(
@@ -77,6 +70,27 @@ push(struct UITree* tree)
 }
 
 static void
+check_font(
+    struct UIBuilderManifest const* says,
+    int font,
+    char const* name)
+{
+    CHECK(font >= FIRST_FONT && font < FIRST_FONT + says->font_count);
+    CHECK(strcmp(says->fonts[font - FIRST_FONT].name, name) == 0);
+}
+
+/* RevConfig may describe a node after what is under it: here the one that all is under. */
+static void
+describe_last(struct UIBuilderManifest* says)
+{
+    struct UIBuilderTreeOp const first = says->ops[0];
+
+    CHECK(first.name[0] && strcmp(says->ops[1].parent_name, first.name) == 0);
+    memmove(says->ops, says->ops + 1, (size_t)(says->op_count - 1) * sizeof(*says->ops));
+    says->ops[says->op_count - 1] = first;
+}
+
+static void
 test_frame(
     char const* layout,
     char const* cache)
@@ -85,8 +99,8 @@ test_frame(
     size_t const ops_size = (size_t)says.op_count * sizeof(*says.ops);
     struct UIBuilderTreeOp* const ops_before = malloc(ops_size);
     int* const pictures = calloc((size_t)says.sprite_count, sizeof(*pictures));
-    struct UITreeRoleTable const names = { 0 };
-    struct CacheProvider nothing = { 0 }; /* v3's builder wants one: it is asked for nothing */
+    int* const fonts = calloc((size_t)says.font_count, sizeof(*fonts));
+    struct UITreeRoleTable names = { 0 };
     struct UITree* const tree = UITree_New(64);
     int32_t const before = push(tree);
     int32_t const parent = push(tree);
@@ -95,16 +109,22 @@ test_frame(
     bool tabs[TABS] = { 0 };
     bool stones[TABS] = { 0 };
     int shown = 0;
+    int roles = 0;
 
+    describe_last(&says);
+    for( int i = 0; i < ops; i++ )
+        (void)UITree_RoleIntern(&names, says.ops[i].role);
     memcpy(ops_before, says.ops, ops_size);
     /* The last one the cache has not. */
     for( int i = 0; i + 1 < says.sprite_count; i++ )
         pictures[i] = FIRST_PICTURE + i;
+    for( int i = 0; i < says.font_count; i++ )
+        fonts[i] = FIRST_FONT + i;
     Frame_Build(
         tree,
         parent,
         &(struct FrameBuildFrom){
-            .says = &says, .provider = &nothing, .names = &names, .pictures = pictures });
+            .says = &says, .names = &names, .pictures = pictures, .fonts = fonts });
 
     /* It is there for the next session as it was. */
     CHECK(says.op_count == ops);
@@ -139,7 +159,17 @@ test_frame(
             CHECK(UITree_CompSprite(tree, node)->scene_id < FIRST_PICTURE + says.sprite_count);
             shown++;
         }
+        if( type == UIELEM_BUILTIN_HOVERTEXT )
+            check_font(&says, UITree_CompHovertext(tree, node)->font_id, "b12");
+        if( type == UIELEM_BUILTIN_CHAT )
+            check_font(&says, UITree_Chat(tree, node)->font_id, "p12");
+        roles += UITree_CompRoleId(tree, node) != 0;
+        CHECK(UITree_CompPosition(tree, node)->kind == UIPOS_XY);
     }
+    CHECK(roles > TABS);
+    CHECK(tree->hotkey_count > TABS); /* two tabs have several */
+    for( int i = 0; i < tree->hotkey_count; i++ )
+        CHECK(UITree_CompType(tree, tree->hotkeys[i].node_index) == UIELEM_BUILTIN_TAB_ICONS);
     CHECK(types[UIELEM_BUILTIN_SIDEBAR] == TABS);
     CHECK(types[UIELEM_BUILTIN_REDSTONE_TAB] == TABS);
     CHECK(types[UIELEM_BUILTIN_WORLD] == 1);
@@ -155,6 +185,8 @@ test_frame(
     CHECK(types[UIELEM_BUILTIN_ENTITY_OVERLAY] == 0);
     CHECK(types[UIELEM_BUILTIN_DEBUG_OVERLAY] == 0);
     UITree_Free(tree);
+    UITree_RoleTableFree(&names);
+    free(fonts);
     uibuilder_manifest_free(&says);
     free(pictures);
     free(ops_before);

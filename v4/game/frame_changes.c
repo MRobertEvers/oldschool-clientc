@@ -38,11 +38,14 @@ GameCore_OpenFrame(struct GameCore* core)
 {
     struct UIBuilderManifest const* const says = &core->revision->frame;
     int* pictures;
+    int* fonts;
 
     if( !GameCore_HasOldInterfaces(core) || Interface_HasFrame(core->interface) )
         return;
     pictures = ToriMem_Calloc(ToriMem_Ui(), (size_t)says->sprite_count + 1, sizeof(*pictures));
+    fonts = ToriMem_Calloc(ToriMem_Ui(), (size_t)says->font_count + 1, sizeof(*fonts));
     assert(pictures);
+    assert(fonts);
     for( int i = 0; i < says->sprite_count; i++ )
     {
         pictures[i] = GameCore_LoadGraphic(
@@ -52,15 +55,16 @@ GameCore_OpenFrame(struct GameCore* core)
             GameCore_LendPicture(core, pictures[i], true);
     }
     for( int i = 0; i < says->font_count; i++ )
-        (void)GameCore_FontForComponent(
-            core, Revision_FindFont(core->revision, says->fonts[i].name));
+    {
+        fonts[i] = Revision_FindFont(core->revision, says->fonts[i].name);
+        (void)GameCore_FontForComponent(core, fonts[i]); /* it is wanted from now on */
+    }
     Frame_Build(
         Interface_Tree(core->interface),
         Interface_PlaceOfTop(core->interface),
-        &(struct FrameBuildFrom){ .says = says,
-                                  .provider = Configs_Provider(core->configs),
-                                  .names = &core->revision->roles,
-                                  .pictures = pictures });
+        &(struct FrameBuildFrom){
+            .says = says, .names = &core->revision->roles, .pictures = pictures, .fonts = fonts });
+    ToriMem_Free(ToriMem_Ui(), fonts);
     ToriMem_Free(ToriMem_Ui(), pictures);
     GameCore_BeginClientVarps(core);
     Interface_OpenFrame(core->interface);

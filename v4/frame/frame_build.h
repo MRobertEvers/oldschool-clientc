@@ -3,12 +3,15 @@
 
 /*
  * THE FRAME ROUND THE GAME of a client of 2004, made of what the revision says ([component:] and
- * [layout:fixed]) with v3's builder. Its cache has none: the stones, the side icons, the chat box
- * and the map were the client's own.
+ * [layout:fixed]). Its cache has none: the stones, the side icons, the chat box and the map were
+ * the client's own.
  *
  * It only makes the nodes. What they do afterwards is Interface's (interface/frame.h).
+ *
+ * v3's builder (engine/uitree_builder/uitree_builder_bake.c) makes the title screen and the
+ * interfaces of a cache as well, so it needs v3's host of the scripts and a Scene. This one knows
+ * the types of node that these frames have, and refuses another.
  */
-struct CacheProvider;
 struct UIBuilderManifest;
 struct UITree;
 struct UITreeRoleTable;
@@ -16,10 +19,11 @@ struct UITreeRoleTable;
 struct FrameBuildFrom
 {
     struct UIBuilderManifest const* says;
-    struct CacheProvider* provider;
-    struct UITreeRoleTable const* names; /* of nodes */
+    /* Of nodes: every `role=` is in it (engine/uitree_role_load.h). */
+    struct UITreeRoleTable const* names;
     /* What stands for each of its pictures, says->sprites, in the tree. 0: there is none. */
     int const* pictures;
+    int const* fonts; /* and for says->fonts. -1: there is none */
 };
 
 /* Everything comes under `parent`. */

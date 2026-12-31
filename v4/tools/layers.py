@@ -2,11 +2,45 @@
 
 # The layers, from below. A module may call those in a lower layer, and none beside or above it. GameCore (game/) is over
 # all of them and coordinates; the platform is over GameCore.
+# One a line: several people change this list at once.
 LAYERS = (
-    ("timing", "device", "canvas", "phone", "worker", "revision", "compare"),
-    ("scheduler", "configs", "session"),
-    ("world", "scene", "scripts", "conditions"),
-    ("interface", "chat", "frame", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "helm", "maploading", "title", "pickers", "plugins", "pluginpage"),
+    (
+        "timing",
+        "device",
+        "canvas",
+        "phone",
+        "worker",
+        "revision",
+        "compare",
+    ),
+    (
+        "scheduler",
+        "configs",
+        "session",
+    ),
+    (
+        "world",
+        "scene",
+        "scripts",
+        "conditions",
+    ),
+    (
+        "interface",
+        "chat",
+        "frame",
+        "painter",
+        "worldbuilder",
+        "sound",
+        "minimap",
+        "overlays",
+        "worldmap",
+        "helm",
+        "maploading",
+        "title",
+        "pickers",
+        "plugins",
+        "pluginpage",
+    ),
 )
 MAY = {}
 for i, layer in enumerate(LAYERS):

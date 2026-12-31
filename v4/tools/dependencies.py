@@ -19,10 +19,36 @@ from layers import MAY
 # v3's files, all that they pull in included, on 2026-12-30.
 # On 2026-12-31: revision and session two more (v3's older logins and their messages are two files each now), configs
 # seven (the 2004 songs and their SoundFont hang on the loaders of the old cache), scene one (the zones that are held).
+# One a line: several people change this list at once.
 MOST = {
-    "canvas": 0, "chat": 15, "conditions": 17, "configs": 237, "device": 4, "frame": 98, "helm": 23, "interface": 18, "maploading": 1, "minimap": 9, "overlays": 6, "painter": 20,
-    "phone": 3, "pickers": 15, "pluginpage": 38, "plugins": 35, "revision": 85, "scene": 199, "scheduler": 187, "scripts": 9, "session": 23, "sound": 3, "timing": 1,
-    "title": 15, "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 2,
+    "canvas": 0,
+    "chat": 15,
+    "conditions": 17,
+    "configs": 237,
+    "device": 4,
+    "frame": 13,
+    "helm": 23,
+    "interface": 18,
+    "maploading": 1,
+    "minimap": 9,
+    "overlays": 6,
+    "painter": 20,
+    "phone": 3,
+    "pickers": 15,
+    "pluginpage": 38,
+    "plugins": 35,
+    "revision": 85,
+    "scene": 199,
+    "scheduler": 187,
+    "scripts": 9,
+    "session": 23,
+    "sound": 3,
+    "timing": 1,
+    "title": 15,
+    "worker": 89,
+    "world": 27,
+    "worldbuilder": 61,
+    "worldmap": 2,
 }
 
 
