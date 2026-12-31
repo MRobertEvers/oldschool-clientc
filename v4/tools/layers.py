@@ -6,7 +6,7 @@ LAYERS = (
     ("timing", "device", "canvas", "phone", "worker", "revision", "compare"),
     ("scheduler", "configs", "session"),
     ("world", "scene", "scripts", "conditions"),
-    ("interface", "chat", "frame", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "maploading", "title", "pickers", "plugins", "pluginpage"),
+    ("interface", "chat", "frame", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "helm", "maploading", "title", "pickers", "plugins", "pluginpage"),
 )
 MAY = {}
 for i, layer in enumerate(LAYERS):

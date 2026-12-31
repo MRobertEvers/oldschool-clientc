@@ -117,7 +117,7 @@ finish(struct GameCore* core)
     GameCore_ChooseClientType(core);
     GameCore_OpenScene(core);
     GameCore_OpenSound(core);
-    GameCore_OpenSailing(core);
+    Helm_Reset(&core->helm, &core->revision->refs);
     GameCore_StartInterface(core);
     GameCore_OpenOverlays(core);
     GameCore_InitPointerInput(core);

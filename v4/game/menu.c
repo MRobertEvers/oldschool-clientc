@@ -139,8 +139,10 @@ note_helm(
     int y,
     struct RS_MinimenuBuildCtx* ctx)
 {
-    ctx->sailing_navigating = GameCore_CanSteer(core);
-    for( int i = 0; !GameCore_IsAtHelm(core) && i < core->picked.set.count; i++ )
+    bool const is_held = Helm_IsHeld(&core->helm, &core->varps);
+
+    ctx->sailing_navigating = Helm_CanSteer(&core->helm, &core->varps, &core->world->boats);
+    for( int i = 0; !is_held && i < core->picked.set.count; i++ )
         if( core->picked.set.items[i].type == WORLD_PICK_TERRAIN &&
             core->picked.set.items[i].view_id == Wevs_AboardView(&core->world->boats) )
             ctx->sailing_navigating = false;
@@ -281,10 +283,7 @@ point_arrow(
         menu && menu->option_count > 0 ? &menu->options[menu->option_count - 1].pick : NULL;
     int const heading = pick && pick->kind == UI_MINIMENU_PICK_HEADING ? pick->id : -1;
 
-    if( heading == core->boats.pointed_heading )
-        return;
-    core->boats.pointed_heading = heading;
-    core->seen_changed = true;
+    core->seen_changed |= Helm_PointAt(&core->helm, heading);
 }
 
 /* v3 writes it in the corner of the world. */

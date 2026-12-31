@@ -17,6 +17,7 @@
 #include "game/entity_info_scratch.h"
 #include "game/frame_changes.h"
 #include "game/game_config.h"
+#include "game/helm_changes.h"
 #include "game/interface_changes.h"
 #include "game/loading_box.h"
 #include "game/login.h"
@@ -41,6 +42,7 @@
 #include "game/scripts_changes.h"
 #include "game/title_changes.h"
 #include "game/worldmap_changes.h"
+#include "helm/helm.h"
 #include "inv/inv_manager.h"
 #include "library/cache_library.h"
 #include "maploading/map_loading.h"
@@ -204,6 +206,7 @@ struct GameCore
     int late_graphic_count;
     int late_graphic_cap;
     struct Boats boats;
+    struct Helm helm;                    /* helm_changes.h */
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */
     struct EntityInfoScratch info_lists; /* what a PLAYER_INFO and an NPC_INFO are read into */
 
