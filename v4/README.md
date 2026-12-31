@@ -143,6 +143,11 @@ on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measure
     make -C v4/platform/web test                the tests of its JavaScript (Node)
     python3 v4/platform/web/serve.py --port 8470     serves the page, on 127.0.0.1 alone
 
+Before the client starts the page measures the device and asks for the renderer, the frame rate and low memory mode, once
+a tab (`platform/web/device_check.js`; `?devicecheck=0` does not ask, `=1` always does). What a player answered on v3's page
+holds here. A machine that is too slow for the game is offered flat colours: `TORIRS_COMPAT=1`, on a desktop too, draws every
+face in one colour by the software renderer, and has no plugins.
+
 **For Windows**, made on a Mac or on Linux (needs MinGW: `brew install mingw-w64`):
 
     make -C v4/platform/win32 -j3 check-image              32-bit, Windows XP and later: v4/build/win32/torirs4.exe

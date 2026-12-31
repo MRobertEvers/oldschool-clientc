@@ -312,6 +312,19 @@ Scene_ShowPosedModel(
     SceneId body,
     struct ScenePose const* pose,
     struct ToriDraw_Position const* place);
+/* For who draws from back to front: an actor and the graphics around them are one model, whose
+ * faces are sorted together. Else each graphic would be drawn wholly over the actor.
+ *
+ * Instances of Scene_ShowPosedModel: `body`, and `others`, which stand where it stands and may only
+ * be higher. Returns the instance that shows them all as they are posed now; it is the same one at
+ * each call, and its model is only made anew after one of them was posed anew. It is removed with
+ * `body`, or by a call with a count of 0, which returns `body`. */
+SceneId
+Scene_MergePosedInstances(
+    struct Scene* s,
+    SceneId body,
+    SceneId const* others,
+    int count);
 
 /* Of an ended still group, once the textures that are on their way are there: makes the vertices
  * that it lacks, asks for the upload of its parts, a few at a time, and ends when it is on the GPU.
@@ -339,6 +352,7 @@ struct SceneCounts
     uint32_t uploads;      /* requests */
     uint32_t
         cached_groups;  /* groups that the renderer had still: nothing was made or sent for them */
+    uint32_t merges;    /* models that Scene_MergePosedInstances has made */
     int deferred_frees; /* now: what is freed when the reader has gone past it */
 };
 struct SceneCounts

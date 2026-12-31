@@ -48,6 +48,8 @@ struct Revision
     /* What a client of this revision does. `profile.features` is only what was said of it. */
     struct ToriRS_FeatureTable features;
     struct ToriRS_FeatureFacts facts;
+    /* How the graphics that an actor wears are drawn ([features] actor_spotanims). */
+    enum ToriRS_ActorSpotanims actor_spotanims;
     /* Camera limits, [frame], [memory]. */
     struct RevConfigProfile profile;
     /* Low memory mode: the player's switch (TORIRS_LOW_MEMORY=1), --low-memory, or a manifest with

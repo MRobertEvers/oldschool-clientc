@@ -1790,6 +1790,91 @@ test_moving(struct Rig* r)
     scene_close(s);
 }
 
+/* An actor and two graphics as one model: made anew only when one of them is another, or posed
+ * anew, and gone with the actor. */
+static void
+test_merged(struct Rig* r)
+{
+    struct Scene* const s = scene_open(r, BY_SOFTWARE, 0);
+    SceneId const group = Scene_BeginGroup(s, SCENE_GROUP_DYNAMIC, NULL);
+    struct ScenePose pose = { .action_sequence = -1, .base_sequence = -1 };
+    struct ToriDraw_Position place = a_place(0);
+    struct ToriDraw_Position const higher = { place.x, place.y - 70, place.z, .yaw = place.yaw };
+    struct ToriDraw_ModelHandle merged;
+    struct ToriDraw_Position at;
+    struct ToriDraw_Model const* models[3];
+    SceneId bodies[3];
+    SceneId things[3] = { 0 };
+    SceneId id;
+    int vertices;
+
+    Scene_EndGroup(s, group);
+    Scene_ShowGroup(s, group);
+    for( int i = 0; i < 3; i++ )
+        bodies[i] = Scene_LockAsset(s, SCENE_MODEL, i);
+    settle(r, s);
+    for( int i = 0; i < 3; i++ )
+        models[i] =
+            Scene_ShowPosedModel(s, group, &things[i], bodies[i], &pose, i == 2 ? &higher : &place);
+    id = Scene_MergePosedInstances(s, things[0], &things[1], 2);
+    CHECK(id != things[0]);
+    CHECK(Scene_FindInstance(s, id, &merged, &at));
+    CHECK(at.y == place.y);
+    vertices = models[0]->vertex_count + models[1]->vertex_count;
+    CHECK(ToriDraw_ModelRead(merged)->vertex_count == vertices + models[2]->vertex_count);
+    CHECK(
+        ToriDraw_ModelRead(merged)->face_count ==
+        models[0]->face_count + models[1]->face_count + models[2]->face_count);
+    CHECK(ToriDraw_ModelRead(merged)->vertices_y[0] == models[0]->vertices_y[0]);
+    CHECK(ToriDraw_ModelRead(merged)->vertices_y[vertices] == models[2]->vertices_y[0] - 70);
+
+    /* They go somewhere else together. */
+    place.x += 128;
+    for( int i = 0; i < 3; i++ )
+        (void)Scene_ShowPosedModel(
+            s,
+            group,
+            &things[i],
+            bodies[i],
+            &pose,
+            &(struct ToriDraw_Position){
+                place.x, i == 2 ? higher.y : place.y, place.z, .yaw = place.yaw });
+    CHECK(Scene_MergePosedInstances(s, things[0], &things[1], 2) == id);
+    CHECK(Scene_GetCounts(s).merges == 1);
+    CHECK(Scene_FindInstance(s, id, &merged, &at));
+    CHECK(at.x == place.x);
+
+    /* One is posed anew; one is not there any more. */
+    pose.fade = 100;
+    (void)Scene_ShowPosedModel(s, group, &things[1], bodies[1], &pose, &place);
+    CHECK(Scene_MergePosedInstances(s, things[0], &things[1], 2) == id);
+    CHECK(Scene_GetCounts(s).merges == 2);
+    CHECK(Scene_FindInstance(s, id, &merged, &at));
+    CHECK(ToriDraw_ModelRead(merged)->face_alphas[models[0]->face_count] > 0);
+    CHECK(Scene_MergePosedInstances(s, things[0], &things[1], 1) == id);
+    CHECK(Scene_GetCounts(s).merges == 3);
+    CHECK(Scene_FindInstance(s, id, &merged, &at));
+    CHECK(ToriDraw_ModelRead(merged)->vertex_count == vertices);
+    read_all();
+    CHECK(g_gpu.in_order_count == 4);
+
+    /* None is left; and the actor goes. */
+    CHECK(Scene_MergePosedInstances(s, things[0], NULL, 0) == things[0]);
+    CHECK(!Scene_FindInstance(s, id, &merged, &at));
+    CHECK(Scene_MergePosedInstances(s, things[0], &things[1], 2) != things[0]);
+    Scene_RemoveInstance(s, things[0]);
+    read_all();
+    CHECK(g_gpu.in_order_count == 2);
+    /* A group goes with a merged one in it. */
+    CHECK(Scene_MergePosedInstances(s, things[1], &things[1], 0) == things[1]);
+    (void)Scene_ShowPosedModel(s, group, &things[2], bodies[2], &pose, &place);
+    CHECK(Scene_MergePosedInstances(s, things[1], &things[2], 1) != things[1]);
+    Scene_RemoveGroup(s, group);
+    for( int i = 0; i < 3; i++ )
+        Scene_UnlockAsset(s, bodies[i]);
+    scene_close(s);
+}
+
 /* What two things cover of the ground, as one patch: every face of theirs is on it, unless it
  * stands on its edge, it goes no further than a cell, and lies as low as the lower one. (That it is
  * v3's: the pictures of a harbour with its boats laid flat.) */
@@ -2386,6 +2471,7 @@ main(void)
     test_taken_back(&rig);
     test_vertices(&rig);
     test_moving(&rig);
+    test_merged(&rig);
     test_patch(&rig);
     test_textures(&rig);
     test_textures_first(&rig);

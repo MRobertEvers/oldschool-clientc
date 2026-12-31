@@ -164,8 +164,8 @@ check_profile(struct Revision* r)
     RevConfigProfile_RequireFeatures(&r->profile, ui, cache);
     RevConfigProfile_RequireDetail(&r->profile, ui, cache);
     RevConfigProfile_RequireFrame(&r->profile);
-    if( ToriRS_Features_ActorSpotanimsByName(r->profile.features.actor_spotanims) ==
-        TORIRS_ACTOR_SPOTANIMS_UNSTATED )
+    r->actor_spotanims = ToriRS_Features_ActorSpotanimsByName(r->profile.features.actor_spotanims);
+    if( r->actor_spotanims == TORIRS_ACTOR_SPOTANIMS_UNSTATED )
         exit_with_error(
             "[features] actor_spotanims is none that there is",
             r->profile.features.actor_spotanims);

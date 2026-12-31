@@ -137,6 +137,11 @@ Settings_IsPercentOfPoints(
 /* 0: no limit. */
 int
 Settings_GetMaxFps(struct Settings const* settings);
+/* 999: no limit. */
+void
+Settings_SetMaxFps(
+    struct Settings* settings,
+    int fps);
 /* On a phone the frame rate is limited until the player chooses another, for the battery's sake. */
 void
 Settings_LimitFpsOnPhone(struct Settings* settings);

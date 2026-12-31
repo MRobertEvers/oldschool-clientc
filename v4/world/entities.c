@@ -337,6 +337,15 @@ GameWorld_IsActionPlaying(struct WorldEntityFacet_Animation const* animation)
     return animation->primary.anim_id > 0 && animation->primary.delay == 0;
 }
 
+bool
+GameWorld_IsWornGraphicPlaying(
+    struct WorldEntityFacet_EntitySpotanim const* graphic,
+    int cycle)
+{
+    assert(graphic);
+    return graphic->id >= 0 && graphic->frame >= 0 && cycle >= graphic->last_cycle;
+}
+
 struct WorldEntityFacet_Animation const*
 GameWorld_GetDrawnAnimation(
     struct WorldEntityFacet_Animation const* animation,

@@ -375,6 +375,7 @@ ModelInstancePose_Free(
     for( int i = 0; i < 2; i++ )
         if( shown->animations[i] )
             Scene_UnlockAsset(s, shown->animations[i]);
+    ToriMem_Free(ToriMem_Scene(), shown->merged);
     ToriMem_Free(ToriMem_Scene(), shown);
 }
 
@@ -453,6 +454,7 @@ Scene_ShowPosedModel(
         shown->colours = NULL;
     }
     shown->pose = as;
+    shown->pose_number = ++s->pose_count;
     if( action || move || pose->ground || as.fade > 0 || as.tint.weight > 0 )
     {
         struct ToriDraw_Model* const posed = shown->posed ? shown->posed : new_posed_model(model);

@@ -27,7 +27,7 @@ class LowMemory {
       env: told,
       forced,
       deviceMemory: navigator.deviceMemory || null,
-      death: LowMemory.#deathOf(last),
+      death: LowMemory.findDeath(last),
       previousClean: !!last && last.end === 'clean' && last.played,
       previousBuild: last ? last.build : null,
       stored: storage.get(LowMemory.#KEY),
@@ -45,9 +45,9 @@ class LowMemory {
     return OOM_WHAT.test(why);
   }
 
-  /* As v3's black box tells it (torirs_telemetry.js, previousDeathDetail). null: it ended well, or
+  /* How the session `last` died, as v3's black box tells it (torirs_telemetry.js, previousDeathDetail). null: it ended well, or
    * in the background, where a browser ends what it likes. */
-  static #deathOf(last) {
+  static findDeath(last) {
     if (!last || last.end === 'clean') return null;
     if (last.end) {
       const memory = LowMemory.isOutOfMemory(last.end);

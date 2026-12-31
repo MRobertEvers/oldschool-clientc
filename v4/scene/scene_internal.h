@@ -100,6 +100,21 @@ struct ModelInstancePose
     /* The sequences that were asked for last, and are locked: the action's, the move's. */
     int sequences[2];
     SceneId animations[2];
+    uint32_t pose_number; /* of all poses that there ever were: a new one with each change */
+    struct MergedPosedModel* merged; /* NULL: it is not drawn as one with others */
+};
+
+/* An instance that shows several others as one model (Scene_MergePosedInstances). The first of them
+ * has this. */
+struct MergedPosedModel
+{
+    SceneId id;
+    int count;
+    struct MergedModelSource
+    {
+        uint32_t pose_number;
+        int height; /* above the first one */
+    } sources[];
 };
 
 /* What a reader may still read: it is freed when he has gone past the command `after`. */
@@ -145,6 +160,7 @@ struct Scene
         int cap;
     } unused_songs; /* until they are taken */
     struct SceneCounts counts;
+    uint32_t pose_count; /* poses that were made since the start */
     struct ToriDraw_Scene* toridraw_scene;
 
     struct SceneSlot** pages;
@@ -289,6 +305,13 @@ ScenePosedModel_Free(
     SceneId body,
     struct ToriDraw_Model* posed,
     hsl16_t* colours);
+
+/* merged_instance.c. The instance is not drawn as one with others any more. Does nothing if it was
+ * not. */
+void
+ModelInstance_RemoveMerged(
+    struct Scene* s,
+    SceneId id);
 
 /* Frees the pose of an instance that is removed. */
 void

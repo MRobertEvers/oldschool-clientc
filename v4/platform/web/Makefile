@@ -95,15 +95,23 @@ $(PAGE)/screenshot_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(ROOT)/src/web
 	@mkdir -p $(PAGE)
 	python3 $(HERE)/from_v3.py $(addprefix $(ROOT)/src/web/torirs_hostio.js:,saveDownload zipStored) > $@ || { rm -f $@; exit 1; }
 
+CHECK_RULES := LOW_SCORE CPU_REFERENCE_UNITS_PER_MS COMPAT FRAME_RATES LOWMEM_SUGGEST_GB SOFTWARE_GL rendererByKind probeWasm glName \
+  compile drawTest probeGl probeCpu lowMemorySuggestion recommendFps el panel hide showChecking showChoice
+$(PAGE)/device_check_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(ROOT)/src/web/torirs_devicecheck.js
+	@mkdir -p $(PAGE)
+	python3 $(HERE)/from_v3.py $(CHECK_RULES:%=$(ROOT)/src/web/torirs_devicecheck.js:%) > $@ || { rm -f $@; exit 1; }
+
+RULE_FILES := $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js $(PAGE)/device_check_rules.js
 .PHONY: page test clean
-test: $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js
+test: $(RULE_FILES)
 	node $(HERE)/test/low_memory_test.js $(PAGE)
 	node $(HERE)/test/old_server_test.js
 	node $(HERE)/test/screenshots_test.js $(PAGE)
 	node $(HERE)/test/plugin_window_test.js
 	node $(HERE)/test/login_fields_test.js
+	node $(HERE)/test/device_check_test.js $(PAGE)
 	node $(HERE)/test/reads_test.js
-page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js $(PAGE_FILES)
+page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(RULE_FILES) $(PAGE_FILES)
 	@cp $(PAGE_FILES) $(PAGE)/
 	@ls -l $(PAGE)/torirs4.wasm
 $(OBJ)/v4/%.o: $(ROOT)/v4/%.c

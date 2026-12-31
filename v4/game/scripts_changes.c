@@ -114,6 +114,7 @@ GameCore_InitScripts(struct GameCore* core)
         TORIRS_IDLE_LOGOUT_CYCLE_MS;
     GameCore_ConnectScriptsToWorld(core);
     GameCore_StartSavingSettings(core);
+    GameCore_ApplyDeviceCheck(core);
 }
 
 void

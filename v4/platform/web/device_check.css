@@ -1,0 +1,23 @@
+/* The panel of the device check, before there is a game (device_check.js). v3's, from its index.html. */
+#device-check { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-start; justify-content: center;
+                overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 2.5rem) 1rem 2rem; background: #14100cf7;
+                font-family: ui-monospace, Menlo, Consolas, monospace; }
+.device-check-box { width: min(30rem, 100%); box-sizing: border-box; padding: 1rem 1.1rem; border: 1px solid #6b5426;
+                    background: #0d0a07; color: #e0d5b8; font-size: 13px; line-height: 1.45; }
+.device-check-box h2 { margin: 0 0 0.6rem; font-size: 15px; font-weight: 600; }
+.device-check-box p { margin: 0 0 0.6rem; }
+.device-check-box p.why { margin-top: -0.2rem; color: #8f8367; }
+.device-check-box p.lock { color: #d0a24a; }
+.device-check-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.8rem; margin: 0 0 0.9rem; }
+.device-check-box dt { color: #8f8367; }
+.device-check-box dd { margin: 0; overflow-wrap: anywhere; }
+.device-check-box label { display: flex; gap: 0.6rem; align-items: center; margin: 0 0 0.4rem; }
+.device-check-box label > span:first-child { min-width: 8.5rem; }
+/* 16px: else iOS zooms into a list that is opened. */
+.device-check-box select, .device-check-box button { padding: 0.25rem 0.5rem; border: 1px solid #3a2f22; background: #241c14;
+                                                     color: #e0d5b8; font: inherit; font-size: 16px; min-width: 0; }
+.device-check-box input[type="checkbox"] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
+.device-check-box .actions { display: flex; justify-content: flex-end; margin-top: 0.8rem; }
+.device-check-box button { min-width: 6rem; padding: 0.4rem 1rem; cursor: pointer; }
+.device-check-box button:hover { background: #32271b; }
+@media (max-width: 30rem) { .device-check-box label:not(.check) { flex-direction: column; align-items: stretch; gap: 0.2rem; } }

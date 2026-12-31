@@ -3,7 +3,7 @@
 
 /*
  * A game of 2004 for the tests, with a cache on this machine (test/cache_2004.h) and no server. It
- * needs CHECK of the test that includes it.
+ * needs CHECK of the test that includes it. Who wants pictures defines GAME_2004_RENDERER before.
  */
 #include "game/core.h"
 #include "game/game_core.h"
@@ -12,6 +12,10 @@
 #include "platform/platform_x.h"
 #include "test/cache_2004.h"
 #include "test/run_frame.h"
+
+#ifndef GAME_2004_RENDERER
+#define GAME_2004_RENDERER "null"
+#endif
 
 static struct PlatformX* g_px;
 static struct PlatformConfig g_config;
@@ -31,7 +35,7 @@ start_game(void)
     char both[1200]; /* a manifest has the one line, or the other */
     char here[1024];
     char const* const lines[] = { both, dir, "user=", "pass=" };
-    char* argv[] = { "old_game", "--manifest", path, "--renderer", "null" };
+    char* argv[] = { "old_game", "--manifest", path, "--renderer", GAME_2004_RENDERER };
     uint64_t const until = PlatformWindow_Ticks64() + 60000;
     int const file = mkstemp(path);
 

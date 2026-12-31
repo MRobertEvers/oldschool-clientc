@@ -226,17 +226,20 @@ Settings_GetMaxFps(struct Settings const* settings)
 
 /* Both are set by one row, and scripts read them back. */
 void
+Settings_SetMaxFps(
+    struct Settings* settings,
+    int fps)
+{
+    assert(fps > 0);
+    Settings_SetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP, fps);
+    Settings_SetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP_BACKGROUND, fps);
+}
+
+void
 Settings_LimitFpsOnPhone(struct Settings* settings)
 {
-    if( Settings_GetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP) > 0 )
-        return;
-    Settings_SetOption(
-        settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP, RS_CS2_MOBILE_DEFAULT_FPS_CAP);
-    Settings_SetOption(
-        settings,
-        RS_CS2_OPTION_DEVICE,
-        RS_CS2_DEVICEOPTION_FPS_CAP_BACKGROUND,
-        RS_CS2_MOBILE_DEFAULT_FPS_CAP);
+    if( Settings_GetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP) <= 0 )
+        Settings_SetMaxFps(settings, RS_CS2_MOBILE_DEFAULT_FPS_CAP);
 }
 
 int

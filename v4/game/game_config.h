@@ -38,6 +38,11 @@ struct GameConfig
     char const* plugin_settings; /* the file; NULL: nothing is kept */
     /* What is in that file at the start. NULL: it is not there. */
     char const* plugin_settings_text;
+    /* The player chose these before the client started, and they are kept like a choice in the
+     * settings: the most frames a second (RS_CS2_DEVICEOPTION_FPS_CAP; 999: no limit), and the
+     * renderer (Settings_GetRendererChoice). 0: nothing was chosen. */
+    int chosen_max_fps;
+    int chosen_renderer;
     int max_fps;         /* a second, whatever the settings say; 0: as they say */
     bool strict_lookups; /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */
     int camera_distance; /* and how far back it sits; 0: as the game has it */

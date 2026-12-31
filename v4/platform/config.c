@@ -325,6 +325,28 @@ choose_plugin_settings(
     config->game.plugin_settings_text = config->plugin_settings_text;
 }
 
+/* A browser's page asks the player before the client starts (platform/web/device_check.js) and says
+ * in v3's variables what they chose. */
+static void
+read_device_check(struct PlatformConfig* config)
+{
+    int const fps = read_env_number("TORIRS_DEVICE_CHECK_FPS");
+    int const renderer = read_env_number("TORIRS_DEVICE_CHECK_RENDERER");
+
+    config->has_flat_colours = read_env_number("TORIRS_COMPAT") == 1;
+    if( config->has_flat_colours )
+    {
+        config->game.plugins = GAME_PLUGINS_NONE;
+        config->plugin_window = false;
+        if( !config->renderer )
+            config->renderer = &Renderer_Soft;
+    }
+    if( fps > 0 )
+        config->game.chosen_max_fps = fps;
+    if( renderer > 0 && renderer <= RS_CS2_RENDERER_MAX && !config->renderer ) /* it wins */
+        config->game.chosen_renderer = renderer;
+}
+
 static bool
 load_revision(
     struct PlatformConfig* config,
@@ -483,6 +505,7 @@ PlatformConfig_ReadCommandLine(
     if( (replay && !open_recording(config, replay, &from)) || !load_revision(config, from) )
         return false;
     choose_plugin_settings(config, replay != NULL || config->play_path != NULL);
+    read_device_check(config);
     if( user )
         config->game.user = user;
     if( password )

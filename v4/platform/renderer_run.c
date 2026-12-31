@@ -8,6 +8,7 @@
 #include "platform/config.h"
 #include "platform/features.h"
 #include "render/renderer_launch.h"
+#include "toridraw.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -219,7 +220,9 @@ choose_first_renderer(
     if( config->renderer && is_allowed(run, config->renderer) )
         return run->default_renderer = config->renderer;
     ask.launchable = ask.built;
-    if( config->game.settings )
+    if( config->game.chosen_renderer )
+        ask.saved_pick = config->game.chosen_renderer;
+    else if( config->game.settings )
         ask.saved_pick = PlatformConfig_ReadSavedOption(RS_CS2_DEVICEOPTION_RENDERER);
     run->default_renderer = find_renderer_of_kind(ToriRS_RendererLaunchDefault(&ask));
     return find_renderer_of_kind(ToriRS_RendererLaunchPick(&ask, NULL));
@@ -254,6 +257,7 @@ RendererRun_Open(
                                  .is_forced = config->renderer != NULL,
                                  .low_memory = config->low_memory,
                                  .commands = run->commands };
+    ToriDraw_RasterSetCompat(config->has_flat_colours); /* before a renderer takes its functions */
     first = choose_first_renderer(run, config);
     if( config->renderer_failed && uses_gpu(first) && !run->is_forced )
     {

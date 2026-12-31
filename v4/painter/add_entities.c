@@ -6,6 +6,7 @@
 #include "engine/world_builder/world_paint.h"
 #include "painter/painter_internal.h"
 #include "painter/world_painter.h"
+#include "world/entities.h"
 #include "world/entity_models.h"
 #include "world/world.h"
 
@@ -116,6 +117,29 @@ is_hidden_in_stack(
     return false;
 }
 
+/* How high the actor is with the graphics that are drawn as one model with them. */
+static int
+measure_height_with_graphics(
+    struct PainterPass const* p,
+    struct EntityModel const* actor,
+    struct WorldEntityFacet_EntitySpotanims const* graphics)
+{
+    int height = actor->height;
+
+    for( int i = 0; i < graphics->count; i++ )
+    {
+        struct WorldEntityFacet_EntitySpotanim const* const worn = &graphics->items[i];
+        struct EntityModel const* const model =
+            worn->element_id > 0 && GameWorld_IsWornGraphicPlaying(worn, p->actors->cycle)
+                ? EntityModels_FindModel(p->entity_models, worn->element_id)
+                : NULL;
+
+        if( model && model->shown_asset && model->height + worn->height > height )
+            height = model->height + worn->height;
+    }
+    return height;
+}
+
 /* `look` NULL: nothing is to be seen but what he wears. */
 static void
 add_actor(
@@ -132,17 +156,25 @@ add_actor(
     bool stretches)
 {
     int const pad = WORLDPAINT_MOVER_PADDING + (size - 1) * 64;
+    struct EntityModel merged;
 
+    if( look && p->view_settings->merges_worn_graphics )
+    {
+        merged = *look;
+        merged.height = measure_height_with_graphics(p, look, graphics);
+        add_between_tiles(p, &merged, x, z, level, pad, yaw, stretches);
+        return;
+    }
     if( look )
         add_between_tiles(p, look, x, z, level, pad, yaw, stretches);
     /* On his tiles, so that they are drawn over him. */
     for( int i = 0; i < graphics->count; i++ )
     {
         struct WorldEntityFacet_EntitySpotanim const* const it = &graphics->items[i];
-        /* It has begun, and has not ended. */
-        bool const plays = it->id >= 0 && it->frame >= 0 && p->actors->cycle >= it->last_cycle;
         struct EntityModel const* const graphic =
-            plays ? find_shown_model(p, it->element_id, of, at, i) : NULL;
+            GameWorld_IsWornGraphicPlaying(it, p->actors->cycle)
+                ? find_shown_model(p, it->element_id, of, at, i)
+                : NULL;
 
         if( graphic )
             add_between_tiles(p, graphic, x, z, level, pad, yaw, stretches);

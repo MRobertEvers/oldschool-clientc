@@ -187,6 +187,9 @@ test_picture(void)
     CHECK(Settings_GetMaxFps(settings) == 0);
     Settings_LimitFpsOnPhone(settings);
     CHECK(Settings_GetMaxFps(settings) == 20);
+    Settings_SetMaxFps(settings, 30);
+    Settings_LimitFpsOnPhone(settings);
+    CHECK(Settings_GetMaxFps(settings) == 30);
     set_as_script(settings, host, RS_CS2_DEVICEOPTION_FPS_CAP, 999); /* "Unlimited" */
     Settings_LimitFpsOnPhone(settings);
     CHECK(Settings_GetMaxFps(settings) == 0);

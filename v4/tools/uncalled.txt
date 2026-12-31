@@ -7,8 +7,8 @@
 MISSING, and being built apart: a page that is loaded again comes back into its session
     ToriRS_Network_ArmResume ToriRS_Network_TakeResumeRefused RS_TitleSession_ArmResume RS_TitleSession_ResumeRefused
 
-MISSING, and being built apart: the check of the device before the start, with the renderer of flat colours, and --renderer-check, which times the software renderers for ./launch perfcheck and for the button on Android
-    ToriDraw_RasterSetCompat ToriPlatform_Soft3D_Check
+MISSING, and being built apart: --renderer-check, which times the software renderers for ./launch perfcheck and for the button on Android
+    ToriPlatform_Soft3D_Check
 
 A manifest that states a light of its own. None does; the light of a revision is ToriDraw's, and what the types say of it is in recipes/
     ToriDraw_LightSetProfiles
@@ -179,10 +179,10 @@ v3's queues, and Tasks of its App. Here: scheduler/, game/scene_loads.c, configs
     ToriRS_Clock_Advance ToriRS_Clock_Init ToriRS_Clock_Retire ToriRS_TaskWaitName ToriRS_TaskWake ToriRS_TaskWakes
     ToriRS_TriggerOwner_Name CreateTask_SealedBegun TaskWorkers_IsRead TaskWorkers_WaitedFor
 
-MISSING, and being built apart: the graphics that an actor wears are sorted with their body as one model, where RevConfig says actor_spotanims=merged. Here each is beside it always (GameCore_UpdateActorSpotanimModels, painter/add_entities.c), as it is right from 239 on
+v3's table of the graphics that are merged with an actor, by the elements of its scene. Here: scene/merged_instance.c, which merges the posed models
     EntitySpotanim_Clear EntitySpotanim_ForgetMerge EntitySpotanim_NeedsMerge EntitySpotanim_NoteMerged
     EntitySpotanim_SlotWant EntitySpotanim_Slots EntitySpotanims_Claim EntitySpotanims_Find EntitySpotanims_Free
-    EntitySpotanims_Init ToriDraw_ModelMergeLit
+    EntitySpotanims_Init
 
 v3's zones in its scene, and which of them are on the GPU. Here: scene/, maploading/, game/map_loading_task.c, and platform/renderer_models.c for the renderers
     ToriDraw_SceneZoneChange ToriDraw_SceneZoneChanged ToriDraw_SceneZoneFree ToriDraw_SceneZoneIsLive

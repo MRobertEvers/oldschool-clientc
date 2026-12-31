@@ -119,6 +119,15 @@ GameCore_StartSavingSettings(struct GameCore* core)
     Settings_StartSaving(core->settings);
 }
 
+void
+GameCore_ApplyDeviceCheck(struct GameCore* core)
+{
+    if( core->config.chosen_max_fps > 0 )
+        Settings_SetMaxFps(core->settings, core->config.chosen_max_fps);
+    if( core->config.chosen_renderer > 0 )
+        Settings_ChooseRenderer(core->settings, core->config.chosen_renderer);
+}
+
 /* What a recording sets is its player's. */
 static bool
 is_saving_settings(struct GameCore const* core)

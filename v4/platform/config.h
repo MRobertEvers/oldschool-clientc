@@ -39,6 +39,9 @@ struct PlatformConfig
     /* Low memory mode (Revision::low_memory): the
      * software renderer draws, whatever was named or chosen, and there is no OpenGL at all. */
     bool low_memory;
+    /* TORIRS_COMPAT=1: every face in one colour, without textures, by the software renderer unless
+     * another is named, and no plugins: for a machine that is too slow for the game as it is. */
+    bool has_flat_colours;
     bool renderer_failed; /* the GPU's, the last time: TORIRS_RENDERER_FAILED, which the page of a
                              browser says. The software renderer starts, until another is chosen */
     bool no_screen;       /* SDL has none: SDL_VIDEODRIVER=dummy */

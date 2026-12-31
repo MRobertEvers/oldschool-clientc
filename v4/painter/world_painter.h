@@ -64,13 +64,16 @@ struct WorldPainterView
     int arrow_count;
     struct WorldPainterArrow const* plugin_objects; /* what plugins have put there: the same */
     int plugin_object_count;
+    /* The graphics that an actor wears are drawn as one model with the actor: they are not in the
+     * list. Those of an actor who has no model yet are. */
+    bool merges_worn_graphics;
     /* The renderer tests depth: what is seen, in no order. Else from back to front. */
     bool has_depth_test;
 };
 
 /* An entity that was painted: World's pool of this kind, its index there, and the view on whose map
  * it stands. A graphic that an actor wears is painted with them: `worn` is which of his it is, and
- * -1 for all others. */
+ * -1 for all others, and for the actor. */
 struct PaintedEntity
 {
     enum EntityModelKind kind;

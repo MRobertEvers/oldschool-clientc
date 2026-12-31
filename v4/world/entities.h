@@ -20,6 +20,7 @@ struct GameWorld;
 struct World;
 struct WorldEntityFacet_Animation;
 struct WorldEntityFacet_Chat;
+struct WorldEntityFacet_EntitySpotanim;
 struct WorldEntityFreeze;
 struct WorldEntityTransparency;
 struct WorldEntity_NPC;
@@ -180,6 +181,11 @@ GameWorld_GetPlayerName(
  * delay. */
 bool
 GameWorld_IsActionPlaying(struct WorldEntityFacet_Animation const* animation);
+/* A graphic that an actor wears has begun by this cycle, and has not ended. */
+bool
+GameWorld_IsWornGraphicPlaying(
+    struct WorldEntityFacet_EntitySpotanim const* graphic,
+    int cycle);
 /* The animation to draw now: a frozen actor stays at its frame. */
 struct WorldEntityFacet_Animation const*
 GameWorld_GetDrawnAnimation(

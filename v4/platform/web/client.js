@@ -6,6 +6,7 @@
  *                                   comes from there too, or from &js5=...
  *     &arg=--renderer&arg=soft      the command line, and &env=NAME=VALUE; both may repeat
  *     &lowmem=1 or 0                low_memory.js
+ *     &devicecheck=1 or 0, &compat=1 or 0      device_check.js
  */
 'use strict';
 
@@ -127,19 +128,26 @@ function findToldLowMemory() {
 }
 
 async function startClient() {
-  const fullscreen = new Fullscreen(
-    document.getElementById('fullscreen'), document.getElementById('fullscreen-hint'), torirsMobileDevice);
   const manifest = page.asked.get('manifest');
   const reads = new Reads();
   const notes = new SessionNotes();
   await notes.begin();
-  const lowMemory = new LowMemory(notes.ended.at(-1), page.asked.get('lowmem'), findToldLowMemory());
+  const last = notes.ended.at(-1);
   const memory = new RendererMemory(notes);
+  const chosen = await deviceCheck.ask(memory, LowMemory.findDeath(last));
+  const lowMemory = new LowMemory(last, page.asked.get('lowmem'), findToldLowMemory()); /* it reads the answer */
+  /* After the question: on a phone every tap asks for it. */
+  const fullscreen = new Fullscreen(
+    document.getElementById('fullscreen'), document.getElementById('fullscreen-hint'), torirsMobileDevice);
   const screen = new Screen(document.getElementById('canvas'), memory);
   /* What is asked for comes last, and wins. SDL would bring even the software renderer's picture to
    * the canvas with WebGL; with this it does without. */
   const environment = [
-    ...(lowMemory.on ? [['TORIRS_LOW_MEMORY', '1'], ['SDL_RENDER_DRIVER', 'software']] : []),
+    ...(lowMemory.on ? [['TORIRS_LOW_MEMORY', '1']] : []),
+    ...(chosen.flat ? [['TORIRS_COMPAT', '1']] : []),
+    ...(lowMemory.on || chosen.flat ? [['SDL_RENDER_DRIVER', 'software']] : []),
+    ...(chosen.fps ? [['TORIRS_DEVICE_CHECK_FPS', chosen.fps]] : []),
+    ...(chosen.renderer !== null ? [['TORIRS_DEVICE_CHECK_RENDERER', chosen.renderer + 1]] : []),
     ['TORIRS_LOW_MEMORY_WHY', lowMemory.why.slice(0, 48)], /* for the page "Status"; v3's name, and its length */
     ...page.asked.getAll('env').map((pair) => pair.split(/=(.*)/s)),
   ];
@@ -157,7 +165,8 @@ async function startClient() {
   if (memory.why) environment.push(['TORIRS_RENDERER_FAILED', '1']);
   const client = await ToriRS4({
     canvas: screen.canvas,
-    wasmMemory: makeHeap(lowMemory.on || memory.why || page.asked.getAll('arg').includes('soft'), notes),
+    wasmMemory: makeHeap(
+      lowMemory.on || chosen.flat || chosen.renderer === SOFTWARE || memory.why || page.asked.getAll('arg').includes('soft'), notes),
     reads,
     rendererMemory: memory,
     fullscreen,
@@ -212,7 +221,7 @@ async function startClient() {
   frames.start();
 }
 
-startClient().catch((error) => {
+if (deviceCheck.canRun) startClient().catch((error) => {
   console.error(error);
   if (!page.words.querySelector('button')) page.say(error.message); /* or it has been said */
 });

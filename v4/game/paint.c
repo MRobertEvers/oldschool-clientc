@@ -120,6 +120,16 @@ show_ready_models(struct GameCore* core)
 
 /* ---- the world in the picture ---- */
 
+/* What the revision says of the graphics that actors wear (revconfig/README.md, actor_spotanims):
+ * is each of them one model with the actor? */
+static bool
+are_worn_graphics_merged(struct GameCore const* core)
+{
+    return core->revision->actor_spotanims == TORIRS_ACTOR_SPOTANIMS_MERGED ||
+           (core->revision->actor_spotanims == TORIRS_ACTOR_SPOTANIMS_SEPARATE_WITH_DEPTH &&
+            !core->features.renderer.has_depth_test);
+}
+
 /* How far one sees: a setting, which scripts write too; before that, the revision's. */
 static int
 get_draw_distance(struct GameCore* core)
@@ -145,6 +155,7 @@ make_painter_view(struct GameCore* core)
         .hides_roofs = Settings_AreRoofsHidden(core->settings),
         .boats = core->world,
         .boat_footprints = core->boats.footprints,
+        .merges_worn_graphics = are_worn_graphics_merged(core),
         .has_depth_test = core->features.renderer.has_depth_test,
         .has_player = player != NULL,
     };
@@ -391,11 +402,44 @@ GameCore_PoseEntity(
         core->scene, core->dynamic_group, &look->instance, look->shown_asset, &pose, &place);
 }
 
+/* Poses the graphics that this actor wears, who is posed already, and makes one model of them all.
+ * Returns the instance that shows it. */
+static SceneId
+merge_worn_graphics(
+    struct GameCore* core,
+    SceneId actor,
+    struct PaintedEntity const* where)
+{
+    struct WorldEntityFacet_EntitySpotanims const* const graphics =
+        where->kind == ENTITY_MODEL_PLAYER
+            ? &GameWorld_GetPlayer(core->world, where->pool_index)->spotanims
+            : &GameWorld_GetNpc(core->world, where->pool_index)->spotanims;
+    int const cycle = GameWorld_GetRootMap(core->world)->cycle;
+    SceneId posed[WORLD_SPOTANIM_SLOT_MAX];
+    int count = 0;
+
+    for( int i = 0; i < graphics->count; i++ )
+    {
+        struct WorldEntityFacet_EntitySpotanim const* const graphic = &graphics->items[i];
+        struct PaintedEntity const worn = { where->kind, where->pool_index, i, where->view };
+        struct EntityModel* const look =
+            graphic->element_id > 0 && GameWorld_IsWornGraphicPlaying(graphic, cycle)
+                ? EntityModels_FindModel(&core->world->entity_models, graphic->element_id)
+                : NULL;
+
+        if( look && GameCore_PoseEntity(core, look, &worn) )
+            posed[count++] = look->instance;
+    }
+    return Scene_MergePosedInstances(core->scene, actor, posed, count);
+}
+
 /* Those of the list that move: each is posed only now, for it is seen; and it goes by its SceneId
  * from here on. */
 static void
 pose_visible_entities(struct GameCore* core)
 {
+    bool const merges = are_worn_graphics_merged(core);
+
     for( int i = 0; i < core->world_paint_order->command_count; i++ )
     {
         int32_t* const id = &core->world_paint_order->commands[i]._element_id;
@@ -409,6 +453,9 @@ pose_visible_entities(struct GameCore* core)
         *id = GameCore_PoseEntity(core, look, &where)
                   ? look->instance
                   : 0; /* its first sequence may not be here yet */
+        if( merges && *id && where.worn < 0 &&
+            (where.kind == ENTITY_MODEL_PLAYER || where.kind == ENTITY_MODEL_NPC) )
+            *id = merge_worn_graphics(core, *id, &where);
     }
 }
 

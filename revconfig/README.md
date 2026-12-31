@@ -133,7 +133,7 @@ The rev-239 client has a depth buffer, so a graphic that wraps round a body is
 cut by it there. A painter renderer (`--soft3d`, `--opengl3`, ...) has none: with
 `separate` it draws such a graphic wholly over the body. `separate_with_depth`
 keeps the wrap on those renderers. The code reads this, never a revision number
-(`src/app/app_entity_sync.c`).
+(`src/app/app_entity_sync.c`; in v4 `v4/game/paint.c`).
 
 ## `[pack]`: the pack revconfig this client expects
 

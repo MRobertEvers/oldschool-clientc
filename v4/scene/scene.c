@@ -1378,6 +1378,8 @@ Scene_RemoveInstance(
     struct SceneSlot* const slot = get_slot_in_use(s, id, SLOT_INSTANCE);
     struct SceneSlot* const group = SceneSlot_GetById(s, slot->u.instance.group);
 
+    if( slot->u.instance.is_shown )
+        ModelInstance_RemoveMerged(s, id);
     group->u.group.content_hash = 0;
     if( group->upload_task )
         SceneUpload_RemoveInstance(group->upload_task, id);

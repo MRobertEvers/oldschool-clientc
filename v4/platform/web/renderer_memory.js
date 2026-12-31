@@ -34,6 +34,7 @@ class RendererMemory {
     this.#isGpu = isGpu;
     this.#notes.put({ gpu: isGpu });
     if (isGpu && this.why) this.forget();
+    if (isGpu) storage.set('torirs.compat', null); /* flat colours are the software renderer's (device_check.js) */
   }
 
   /* `goesOn`: the client can change to the other one by itself. */

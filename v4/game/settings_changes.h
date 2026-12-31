@@ -36,6 +36,10 @@ GameCore_ApplySavedSettings(struct GameCore* core);
 /* The sliders are where the volumes are; and from now on a change is one. */
 void
 GameCore_StartSavingSettings(struct GameCore* core);
+/* What the player chose before the client started (GameConfig::chosen_max_fps, chosen_renderer).
+ * Behind the last one: so it is a change, which is saved. */
+void
+GameCore_ApplyDeviceCheck(struct GameCore* core);
 void
 GameCore_StepSettings(struct GameCore* core);
 /* What was not written yet. */

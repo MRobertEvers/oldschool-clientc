@@ -12,8 +12,8 @@ import os, re, sys
 def take(path, name):
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    # A function ends at the first brace that stands as far in as it began; a constant with its line.
-    found = re.findall(r"^( *)(function %s\(.*?\n\1\}|const %s = [^\n]*;)$" % (name, name), text, re.M | re.S)
+    # A function ends at the first brace that stands as far in as it began; so does a list; a constant with its line.
+    found = re.findall(r"^( *)(function %s\(.*?\n\1\}|const %s = (?:[^\n]*;|\[\n.*?\n\1\];))$" % (name, name), text, re.M | re.S)
     if len(found) != 1:
         sys.exit("from_v3.py: %d of %s in %s" % (len(found), name, path))
     indent, body = found[0]
