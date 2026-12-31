@@ -268,7 +268,7 @@ v3's tools: editor, developers' panels, test driver, measurements, replays that 
     NetTransport_ReplayClientFrameLocked NetTransport_ReplayClientTicks NetTransport_ReplayHold
     NetTransport_ReplayHoldAt NetTransport_ReplayRun NetTransport_ReplaySeek NetTransport_ReplaySeekTimes
     NetTransport_ReplaySeeking NetTransport_ReplaySpeed NetTransport_ReplayUnlocked PlatformMacDialog_PickFolder
-    PlatformWindow_SetWindowSize PlatformX_IO_SetLaunchAnswer PluginFrameBinding_Invalidate CreateTask_PluginLaunch
+    PlatformX_IO_SetLaunchAnswer PluginFrameBinding_Invalidate CreateTask_PluginLaunch
     PluginHost_IsRunning RenderSkip_CatchUp RenderSkip_Enabled RenderSkip_Frame RenderSkip_FramesCaughtUp
     RenderSkip_FramesDrawn RenderSkip_FramesSkipped RenderSkip_Held RenderSkip_Hold RenderSkip_NoteCaughtUp
     RenderSkip_NoteEmit RenderSkip_NoteStateLost RenderSkip_NoteTree RenderSkip_RequestDraw RenderSkip_RequestPick

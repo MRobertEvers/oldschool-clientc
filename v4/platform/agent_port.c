@@ -7,6 +7,7 @@
 #include "platform/agent_port_verbs.h"
 #include "platform/config.h"
 #include "platform/frame_loop.h"
+#include "platform/platform_window.h"
 #include "platform/platform_x.h"
 
 #include <assert.h>
@@ -538,6 +539,47 @@ answer_shot(struct AgentCtx* ctx)
     return AGENT_VERB_PENDING;
 }
 
+/* ---- the window ---- */
+
+static int
+step_resize(
+    struct AgentCtx* ctx,
+    struct AgentOp* op)
+{
+    struct SnapshotQuestion const question = AgentVerbs_EmptyQuestion();
+    struct GameSnapshot now;
+    struct AgentJsonWriter* out;
+
+    if( ctx->frame < op->until_frame )
+        return 0;
+    GameCore_TakeSnapshot(ctx->app->core, &question, &now);
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KInt(out, "w", now.width);
+    AgentJsonW_KInt(out, "h", now.height);
+    Agent_ReplyEnd(ctx);
+    GameSnapshot_Free(&now);
+    return 1;
+}
+
+/* As if the user had dragged its corner. The answer is the canvas that came of it. */
+static enum AgentVerbResult
+answer_resize(struct AgentCtx* ctx)
+{
+    int width;
+    int height;
+
+    if( !Agent_NeedInt(ctx, "w", &width) || !Agent_NeedInt(ctx, "h", &height) )
+        return AGENT_VERB_DONE;
+    if( width <= 0 || height <= 0 )
+    {
+        Agent_ReplyError(ctx, "\"w\" and \"h\" are the size of the game's part of the window");
+        return AGENT_VERB_DONE;
+    }
+    PlatformWindow_SetWindowSize(PlatformX_GetWindow(ctx->app->px), width, height);
+    Agent_OpArm(ctx, step_resize, 0)->until_frame = ctx->frame + 4;
+    return AGENT_VERB_PENDING;
+}
+
 struct AgentVerb const g_agent_verbs_core[] = {
     { "hello", "", 0, answer_hello, "Which client this is, and how large its canvas." },
     { "help", "", 0, answer_help, "Every verb with the arguments it takes." },
@@ -554,6 +596,9 @@ struct AgentVerb const g_agent_verbs_core[] = {
     { "key", "chord action hold", AGENT_VERB_INPUT, push_key, "\"ctrl+a\": tap, down or up." },
     { "type", "text", AGENT_VERB_INPUT, push_text, "To whoever has the keys." },
     { "shot", "path", 0, answer_shot, "The next picture as a PNG." },
+    { "resize",
+     "w h", AGENT_VERB_INPUT,
+     answer_resize, "The window, as if its corner was dragged." },
     { "quit", "discard", 0, answer_quit, "As if the window was closed." },
     { 0 },
 };

@@ -31,6 +31,7 @@ class Proxy:
 
     def __init__(self, port, to):
         self.to, self.pairs, self.refuses = to, [], False
+        self.kept = None  # a list gets the first bytes that the server sends, of every link
         self.listener = socket.socket()
         self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.listener.bind(("127.0.0.1", port))
@@ -60,6 +61,8 @@ class Proxy:
                 data = a.recv(65536)
                 if not data:
                     break
+                if self.kept is not None and len(self.kept) < 40 and any(a is pair[1] for pair in self.pairs):
+                    self.kept.append((round(time.time() % 1000, 3), len(data), data[:60].hex()))
                 b.sendall(data)
         except OSError:
             pass
@@ -250,6 +253,12 @@ class Hand:
 
     def shot(self, name):
         return self.a.shot("%s/%s.png" % (self.shots, name))["path"]
+
+    def resize(self, width, height):
+        """The window, as if its corner was dragged; the canvas that came of it."""
+        r = self.a.request("resize", w=width, h=height)
+        self.rest(1.0)
+        return r["w"], r["h"]
 
     # ---- what is there ----
 
