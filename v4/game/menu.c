@@ -576,6 +576,16 @@ GameCore_OpenMenu(
 }
 
 void
+GameCore_CloseStaleMenu(struct GameCore* core)
+{
+    struct UIMinimenu const* const menu = &core->pointer.minimenu;
+
+    for( int i = 0; menu->visible && i < menu->option_count; i++ )
+        if( !Interface_IsMenuRowValid(core->interface, &menu->options[i].pick) )
+            GameCore_CloseMenu(core);
+}
+
+void
 GameCore_RunShownMenuRow(
     struct GameCore* core,
     int row,

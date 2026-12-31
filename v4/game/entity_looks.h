@@ -8,6 +8,8 @@
  * place: world_changes.c.) Included by game/ alone.
  */
 
+#include <stdbool.h>
+
 struct GameCore;
 struct RsprotInfoOp;
 struct WorldEntityFacet_EntitySpotanims;
@@ -66,5 +68,17 @@ void
 GameCore_UpdateActorGraphicModels(
     struct GameCore* core,
     struct WorldEntityFacet_EntitySpotanims* worn);
+/* World meets a graphic on an actor for the first time, and asks what sequence it plays. Its clock
+ * runs from the answer on: so it has to wait until the graphic can be drawn, or a short one whose
+ * files come late is over unseen (Ice Barrage that "fizzled": v3's 93ed346e3). False: not yet, and
+ * its files are asked for. `*sequence` -1: nothing will ever be seen of it. */
+bool
+GameCore_FindWornSequence(
+    struct GameCore* core,
+    int graphic,
+    int* sequence);
+/* The world that asked is gone. */
+void
+GameCore_ForgetLateGraphics(struct GameCore* core);
 
 #endif

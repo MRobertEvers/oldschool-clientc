@@ -177,6 +177,7 @@ GameCore_Free(struct GameCore* core)
 
     GameCoreScheduler_Free(core->scheduler);
     ToriMem_Free(ToriMem_Session(), core->hands);
+    ToriMem_Free(ToriMem_Session(), core->late_graphics);
     ToriMem_Free(ToriMem_Process(), core->accounts);
     ToriMem_Free(ToriMem_Process(), core->settings);
     ToriMem_Free(ToriMem_Process(), core->bus);

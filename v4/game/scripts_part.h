@@ -153,6 +153,11 @@ GameCore_RunComponentsResized(
 /* The timers, and whoever is due, until nobody is and the layout stands. Onto the main strand. */
 void
 GameCore_StepScripts(struct GameCore* core);
+/* Behind what the player did, in the same frame: whoever listens to what his scripts changed, until
+ * nobody is due. Without it a tab that he opens is in one picture with what it showed before. Not
+ * in the middle of a step. */
+void
+GameCore_SettleScripts(struct GameCore* core);
 
 /* ---- of the world: each told by who changes it ---- */
 

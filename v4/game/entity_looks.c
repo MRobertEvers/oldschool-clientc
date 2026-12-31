@@ -304,6 +304,81 @@ look_graphic(
     want(core, entity, &recipe);
 }
 
+/* Both are locked until World has its answer. */
+struct LateGraphic
+{
+    int graphic;
+    SceneId body;
+    SceneId sequence;
+};
+
+static struct LateGraphic*
+late_graphic(
+    struct GameCore* core,
+    int graphic,
+    int sequence)
+{
+    struct LateGraphic* late;
+    struct SceneRecipe recipe;
+
+    for( int i = 0; i < core->late_graphic_count; i++ )
+        if( core->late_graphics[i].graphic == graphic )
+            return &core->late_graphics[i];
+    if( core->late_graphic_count == core->late_graphic_cap )
+    {
+        core->late_graphic_cap = core->late_graphic_cap ? core->late_graphic_cap * 2 : 8;
+        core->late_graphics = ToriMem_Realloc(
+            ToriMem_Session(),
+            core->late_graphics,
+            (size_t)core->late_graphic_cap * sizeof(*core->late_graphics));
+        assert(core->late_graphics);
+    }
+    Recipe_Spotanim(&recipe, Configs_Spotanim(core->configs, graphic));
+    late = &core->late_graphics[core->late_graphic_count++];
+    *late = (struct LateGraphic){ .graphic = graphic,
+                                  .body = Scene_LockBody(core->scene, &recipe),
+                                  .sequence = Scene_Lock(core->scene, SCENE_ANIMATION, sequence) };
+    return late;
+}
+
+bool
+GameCore_FindWornSequence(
+    struct GameCore* core,
+    int graphic,
+    int* sequence)
+{
+    int const plays = Configs_Spotanim(core->configs, graphic)->seq;
+    struct LateGraphic* late;
+    bool is_missing;
+
+    *sequence = -1;
+    if( plays < 0 )
+        return true;
+    late = late_graphic(core, graphic, plays);
+    is_missing =
+        Scene_IsMissing(core->scene, late->body) || Scene_IsMissing(core->scene, late->sequence);
+    if( !is_missing &&
+        !(Scene_Get(core->scene, late->body) && Scene_Get(core->scene, late->sequence)) )
+        return false;
+    Scene_Unlock(core->scene, late->body);
+    Scene_Unlock(core->scene, late->sequence);
+    *late = core->late_graphics[--core->late_graphic_count];
+    *sequence = is_missing ? -1 : plays;
+    return true;
+}
+
+void
+GameCore_ForgetLateGraphics(struct GameCore* core)
+{
+    while( core->late_graphic_count > 0 )
+    {
+        struct LateGraphic const* const late = &core->late_graphics[--core->late_graphic_count];
+
+        Scene_Unlock(core->scene, late->body);
+        Scene_Unlock(core->scene, late->sequence);
+    }
+}
+
 void
 GameCore_UpdateProjectileModel(
     struct GameCore* core,
@@ -342,5 +417,6 @@ GameCore_UpdateActorGraphicModels(
             continue;
         it->element_id = GameWorld_NewId(core->world);
         look_graphic(core, it->element_id, it->id);
+        (void)World_SeqSpotanim(core->world->root, it->id); /* asked for now, not when it is due */
     }
 }

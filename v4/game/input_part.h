@@ -99,6 +99,9 @@ GameCore_OpenMenu(
     int y);
 void
 GameCore_CloseMenu(struct GameCore* core);
+/* If a row of it is about a component or an item that is gone, or may not do that any more. */
+void
+GameCore_CloseStaleMenu(struct GameCore* core);
 void
 GameCore_RunShownMenuRow(
     struct GameCore* core,

@@ -224,18 +224,22 @@ hold(
         &core->tree_asks,
         UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER) |
             UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
+    /* It was used up or taken, or its interface is gone: else what comes into the cell next would
+     * hang on the pointer. */
+    if( !GameCore_StillHoldsItem(core) )
+    {
+        GameCore_DropHeldItem(core);
+        return;
+    }
     if( !in->curr.mouse_button_up[TORIRSM_LEFT] && LibToriRS_Input_IsMouseHeld(in, TORIRSM_LEFT) )
     {
         (void)UIInvDrag_Hold(&core->held, in->curr.mouse_x, in->curr.mouse_y);
         return;
     }
-    if( GameCore_StillHoldsItem(core) )
-    {
-        if( UIInvDrag_Promoted(&core->held) )
-            drop(core, in->curr.mouse_x, in->curr.mouse_y);
-        else
-            (void)GameCore_RunDefaultRow(core, core->held.grab_x, core->held.grab_y, false);
-    }
+    if( UIInvDrag_Promoted(&core->held) )
+        drop(core, in->curr.mouse_x, in->curr.mouse_y);
+    else
+        (void)GameCore_RunDefaultRow(core, core->held.grab_x, core->held.grab_y, false);
     GameCore_DropHeldItem(core);
 }
 
@@ -492,9 +496,25 @@ GameCore_StepInput(struct GameCore* core)
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }
 
+/* The scripts that he ran just now have made others due, and one may have taken hold of its
+ * component: a press beside the thumb of a scrollbar brings it under the pointer in this
+ * picture. */
+static void
+settle(
+    struct GameCore* core,
+    uint64_t runs)
+{
+    if( core->scripts.runs == runs || core->step_part != STEP_ENDED )
+        return;
+    GameCore_SettleScripts(core);
+    begin_picked_up_drag(core);
+    GameCore_SettleScripts(core);
+}
+
 static void
 play(struct GameCore* core)
 {
+    uint64_t const runs = core->scripts.runs;
     struct LibToriRS_Input* const in = core->device.input;
     struct RS_CS2Host* const host = core->cs2;
     int const x = in->curr.mouse_x;
@@ -503,6 +523,7 @@ play(struct GameCore* core)
     bool points;
 
     assert(core->interface);
+    GameCore_CloseStaleMenu(core);
     RS_CS2_SyncKeyState(host, in);
     RS_CS2_SyncMouseState(host, in);
     begin_picked_up_drag(core);
@@ -524,6 +545,7 @@ play(struct GameCore* core)
     route_clicks(core, &out);
     run_intents(core, &out);
     route_keys(core, &out);
+    settle(core, runs);
     turn_camera(
         core,
         points && !core->pointer.minimenu.visible && GameCore_IsPointerOverWorld(core, x, y),

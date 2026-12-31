@@ -426,7 +426,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          return true;
 --- a/game/scripts_changes.c
 +++ b/game/scripts_changes.c
-@@ -281,6 +281,55 @@
+@@ -282,6 +282,55 @@
      run(core, call, event);
  }
  
@@ -481,8 +481,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +
  /* ---- the due ones ---- */
  
- /* The timers, and who listens. A step is one script. */
-@@ -293,35 +342,45 @@
+ static void
+@@ -326,29 +375,45 @@
      int rounds;
  };
  
@@ -524,16 +524,10 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +     * tick a cycle. */
 +    for( int i = 0; i < V3.act_count; i++ )
      {
--        if( ++self->rounds > ROUNDS_MOST )
--            stop_client("those above make each other due");
+-        self->rounds++;
 -        while( GameCore_NextDueListener(core, &self->call) )
 -        {
--            if( self->rounds == ROUNDS_MOST )
--                TORIRS_ERR(
--                    "round %d: script %d for component 0x%x\n",
--                    self->rounds,
--                    self->call.script_id,
--                    (unsigned)self->call.component_id);
+-            count_round(&self->call, self->rounds);
 -            run(core, &self->call, NULL);
 -            PT_YIELD(&self->pt);
 -        }
@@ -547,7 +541,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
  
  static void
-@@ -340,6 +399,11 @@
+@@ -367,6 +432,11 @@
      assert(core);
      if( !core->cs2 )
          return; /* startup */
@@ -559,7 +553,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( core->all_piles )
          GameCore_RequestAllItems(core);
      self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
-@@ -416,6 +480,51 @@
+@@ -443,6 +513,51 @@
      }
  }
  
@@ -611,7 +605,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  /* One walk through all that is open: it happens only when a slot has changed. Each runs with the
   * arguments that it has when its turn comes, for the reference walks and runs at once
   * (class108.method3748). */
-@@ -429,11 +538,11 @@
+@@ -456,11 +571,11 @@
          return;
      noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
      assert(noted);
@@ -630,7 +624,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  
 --- a/game/scripts_part.h
 +++ b/game/scripts_part.h
-@@ -210,6 +210,9 @@
+@@ -215,6 +215,9 @@
  GameCore_ReplayPlayerAction(
      struct GameCore* core,
      struct TorirsControlFrame const* frame);
@@ -642,7 +636,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  GameCore_ForgetScripts(struct GameCore* core);
 --- a/game/step.c
 +++ b/game/step.c
-@@ -100,6 +100,10 @@
+@@ -91,6 +91,10 @@
              GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
          else
              (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
@@ -655,7 +649,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
 --- a/session/session.c
 +++ b/session/session.c
-@@ -45,6 +45,7 @@
+@@ -47,6 +47,7 @@
      int ready;
      bool ticks_have_ends;
      bool tick_open;
@@ -663,7 +657,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      uint64_t tick_opened;
      /* The last one seen ends the session. */
      bool logout_seen;
-@@ -345,6 +346,14 @@
+@@ -347,6 +348,14 @@
          s->last_seen = item;
          s->seen++;
          s->logout_seen = ends_session(name);
@@ -678,7 +672,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          if( s->ticks_have_ends && !s->tick_open && gameproto_packet_latches(name) )
          {
              s->tick_open = true;
-@@ -777,4 +786,10 @@
+@@ -839,4 +848,10 @@
          watch_link(s);
      if( s->logout_wait > 0 )
          s->logout_wait--;
@@ -691,7 +685,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
 --- a/session/session.h
 +++ b/session/session.h
-@@ -199,6 +199,8 @@
+@@ -224,6 +224,8 @@
      struct Session* s,
      struct RevPacket const* packet);
  bool
@@ -699,7 +693,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +bool
  Session_IsInGame(struct Session const* s);
  /* The game stream is a new session's: also after a lost link, if the server had forgotten the old
-  * one. It says everything anew. */
+  * one. It says everything anew. While a login is on its way: it asks for no lost session. */
 --- a/worker/world_kind.c
 +++ b/worker/world_kind.c
 @@ -32,7 +32,8 @@

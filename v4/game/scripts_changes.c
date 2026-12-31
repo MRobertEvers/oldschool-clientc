@@ -93,6 +93,7 @@ GameCore_OpenScripts(struct GameCore* core)
     core->cs2 = host;
     core->scripts = (struct Scripts){ .vms = host->vms, .exec = GameCore_HostExec, .user = host };
     GameCore_OpenListeners(core);
+    GameCore_ForgetPlayerOps(core);
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
     GameCore_ApplySettings(core);
@@ -283,6 +284,38 @@ GameCore_RunEvent(
 
 /* ---- the due ones ---- */
 
+static void
+count_round(
+    struct RS_CS2Call const* call,
+    int round)
+{
+    if( round == ROUNDS_MOST )
+        TORIRS_ERR(
+            "round %d: script %d for component 0x%x\n",
+            round,
+            call->script_id,
+            (unsigned)call->component_id);
+    if( round > ROUNDS_MOST )
+        stop_client("those above make each other due");
+}
+
+void
+GameCore_SettleScripts(struct GameCore* core)
+{
+    struct RS_CS2Call call = { 0 };
+
+    assert(core->step_part == STEP_ENDED);
+    for( int round = 1; GameCore_AddListener(core); round++ )
+    {
+        while( GameCore_NextDueListener(core, &call) )
+        {
+            count_round(&call, round);
+            run(core, &call, NULL);
+        }
+        Interface_Layout(core->interface);
+    }
+}
+
 /* The timers, and who listens. A step is one script. */
 struct Task_Scripts
 {
@@ -306,16 +339,10 @@ scripts_step(
     GameCore_BeginListenerCycle(core);
     while( GameCore_AddListener(core) )
     {
-        if( ++self->rounds > ROUNDS_MOST )
-            stop_client("those above make each other due");
+        self->rounds++;
         while( GameCore_NextDueListener(core, &self->call) )
         {
-            if( self->rounds == ROUNDS_MOST )
-                TORIRS_ERR(
-                    "round %d: script %d for component 0x%x\n",
-                    self->rounds,
-                    self->call.script_id,
-                    (unsigned)self->call.component_id);
+            count_round(&self->call, self->rounds);
             run(core, &self->call, NULL);
             PT_YIELD(&self->pt);
         }

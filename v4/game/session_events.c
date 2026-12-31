@@ -19,7 +19,7 @@ forget_player(struct GameCore* core)
     RS_Social_ResetForLogin(&core->friends);
     RS_Chat_Free(&core->chat);
     core->chat.message_count = 0;
-    memset(&core->player_ops, 0, sizeof(core->player_ops));
+    GameCore_ForgetPlayerOps(core);
     RS_InteractionMode_Reset(&core->interaction_modes);
     memset(&core->hidden_ops, 0, sizeof(core->hidden_ops));
     GameCore_ForgetInterface(core);

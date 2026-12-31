@@ -65,6 +65,7 @@ struct GameWorld;
 struct GameCoreScheduler;
 struct GameHost;
 struct Interface;
+struct LateGraphic;
 struct LocToCome;
 struct PaintersBuffer;
 struct PktUpdateInvPartialEntry;
@@ -153,6 +154,9 @@ struct GameCore
     struct FilledHands* hands; /* entity_looks.h */
     int hands_count;
     int hands_cap;
+    struct LateGraphic* late_graphics; /* entity_looks.h */
+    int late_graphic_count;
+    int late_graphic_cap;
     struct BoatsPart boats;
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */
     struct EntityInfoScratch info_lists; /* what a PLAYER_INFO and an NPC_INFO are read into */
@@ -294,6 +298,9 @@ GameCore_ShowStartup(struct GameCore* core);
 /* ---- what can change (changes.c) ----
  * One function for each kind. It writes the module and tells whom that concerns. */
 
+/* What the server has said of the player's menu rows: as before its first word. */
+void
+GameCore_ForgetPlayerOps(struct GameCore* core);
 /* The server's value. (A script's own write is one that the server has not confirmed: v3's op does
  * it, and varp_written in scripts_changes.c tells.) */
 void

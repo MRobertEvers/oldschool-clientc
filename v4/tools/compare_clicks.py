@@ -5,6 +5,11 @@ with what in them.
 
     python3 v4/tools/compare_clicks.py v4/build/mine/torirs4 all          22 scenes
     python3 v4/tools/compare_clicks.py v4/build/mine/torirs4 bank use --renderer gl3 [--show]
+    python3 v4/tools/compare_clicks.py v4/build/mine/torirs4 all --taps   as a finger; every scene without a drag
+
+--taps: each left click becomes the shortest tap there is. The finger comes, presses, lifts and is gone in ONE frame, and
+nothing pointed at the place before. v4 has to send for it what v4 sends for the mouse. (v3 keeps such a tap until a
+frame has picked at its place, src/input/torirs_world_tap.c; v4 picks before it runs the click: GameCore_Pick.)
 
 Two things are not in a recording, so three numbers may differ a little, and it is said where they do:
   how far v3's clock was into a step (0..19 ms) when its first frame began: that is tried, in steps of 2 ms;
@@ -120,22 +125,75 @@ def near(a, b):
     return None
 
 
-def play(client, scene, phase, renderer):
+FRAME, PRESS, LIFT, MOVE, LEAVE, LEFT = 1, 20, 21, 22, 25, 1  # src/cmd/cmdbus.h; the button is the first byte
+HOVERED = 6  # frames: a mouse is there so long before it presses
+
+
+def records(data):
+    """(its frame, type, what is in it) of each."""
+    at, frame = 10, 0
+    while at < len(data):
+        kind, size = struct.unpack_from("<IH", data, at)
+        frame += kind == FRAME
+        yield frame, kind, data[at + 6:at + 6 + size]
+        at += 6 + size
+
+
+def has_drag(scene):
+    """The mouse moves while its left button is down."""
+    held = False
+    for _, kind, what in records(open(OUT + "/%s.trscmd" % scene, "rb").read()):
+        if kind in (PRESS, LIFT) and what[0] == LEFT:
+            held = kind == PRESS
+        elif kind == MOVE and held:
+            return True
+    return False
+
+
+def as_taps(scene):
+    """Writes the scene anew, and returns how many taps are in it. The moves that stay close a menu of the right button."""
+    data = open(OUT + "/%s.trscmd" % scene, "rb").read()
+    presses = [frame for frame, kind, what in records(data) if kind == PRESS and what[0] == LEFT]
+    out = bytearray(data[:10])
+
+    def put(kind, what=b""):
+        out.extend(struct.pack("<IH", kind, len(what)) + what)
+    for frame, kind, what in records(data):
+        if kind == PRESS and what[0] == LEFT:
+            put(MOVE, what[1:5])
+            put(PRESS, what)
+            put(LIFT, what)
+            put(LEAVE)
+        elif not (kind == LIFT and what[0] == LEFT or
+                  kind == MOVE and any(0 <= press - frame <= HOVERED for press in presses)):
+            put(kind, what)
+    open(OUT + "/%s.taps.trscmd" % scene, "wb").write(out)
+    return len(presses)
+
+
+def play(client, scene, phase, renderer, taps=False):
     """v4's packets, how it ended, and what it said when that was badly."""
-    out = OUT + "/%s.v4.%d" % (scene, phase)
+    name = scene + ".taps" * taps
+    out = OUT + "/%s.v4.%d" % (name, phase)
     if os.path.exists(out):
         os.unlink(out)
     env = dict(os.environ, DYLD_INSERT_LIBRARIES=clicks_v3.shim(), TORIRS_WINDOW_HIDDEN="1", SDL_AUDIODRIVER="dummy",
                TORIRS_PREFS=OUT + "/v4_preferences.ini")
     try:
         r = subprocess.run([client, "--manifest", OUT + "/v4.ini", "--renderer", renderer, "--window", "765x503",
-                            "--play", OUT + "/%s.trscmd" % scene, "--sent", out, "--play-phase", str(phase),
+                            "--play", OUT + "/%s.trscmd" % name, "--sent", out, "--play-phase", str(phase),
                             "--user", clicks_v3.who(scene), "--password", "test"],
                            cwd=ROOT, env=env, capture_output=True, text=True, errors="replace", timeout=100)
     except subprocess.TimeoutExpired:
         return [], 1, "it did not end in 100 s"
     said = [l for l in r.stderr.split("\n") if "ssert" in l]
     return sent(out), r.returncode, said[-1][:150] if said else ""
+
+
+def side_by_side(want, got, differ):
+    for i in range(max(len(want), len(got))):
+        one = lambda l: "%s %s" % (l[i][0], l[i][1].hex()[:44]) if i < len(l) else "-"
+        print("   %s %-64s %s" % (" " if i < len(differ) and differ[i] == "" else "*", one(want), one(got)))
 
 
 def compare(client, scene, renderer, show):
@@ -156,9 +214,26 @@ def compare(client, scene, renderer, show):
         scene, "EQUAL" if equal else "DIFFERS", len(want), len(got),
         "; " + ", ".join(sorted(set(filter(None, differ)))) if little else "", "; " + said if said else ""), flush=True)
     if show or not equal:
-        for i in range(max(len(want), len(got))):
-            one = lambda l: "%s %s" % (l[i][0], l[i][1].hex()[:44]) if i < len(l) else "-"
-            print("   %s %-64s %s" % (" " if i < len(differ) and differ[i] == "" else "*", one(want), one(got)))
+        side_by_side(want, got, differ)
+    return equal
+
+
+def compare_taps(client, scene, renderer, show):
+    """Both are v4's, by one clock; but the mouse lifts a frame after it pressed, and a player who walks is further on by
+    then. EVENT_* tell of the pointer itself, which a finger has not."""
+    count = as_taps(scene)
+    with ThreadPoolExecutor(2) as pool:
+        runs = list(pool.map(lambda taps: play(client, scene, 0, renderer, taps), (False, True)))
+    want, got = [[p for p in run[0] if not p[0].startswith("EVENT_")] for run in runs]
+    said = " ".join(filter(None, (run[2] for run in runs)))
+    differ = [near(a, b) for a, b in zip(want, got)]
+    equal = (None not in differ and len(want) == len(got) and len(want) > 3 and count > 0
+             and not any(run[1] for run in runs))
+    print("%-9s %-9s %2d packets by mouse, %2d by %d taps%s%s" % (
+        scene, "EQUAL" if equal else "DIFFERS", len(want), len(got), count,
+        "; " + ", ".join(sorted(set(filter(None, differ)))) if any(differ) else "", "; " + said if said else ""), flush=True)
+    if show or not equal:
+        side_by_side(want, got, differ)
     return equal
 
 
@@ -168,6 +243,7 @@ def main():
     p.add_argument("scenes", nargs="+")
     p.add_argument("--renderer", default="soft")
     p.add_argument("--show", action="store_true", help="every packet of both, not only where they differ")
+    p.add_argument("--taps", action="store_true", help="the left clicks as taps of a finger, against v4's own by mouse")
     args = p.parse_args()
     known = [s.__name__ for s in clicks_v3.ALL]
     scenes = known if args.scenes == ["all"] else args.scenes
@@ -181,6 +257,14 @@ def main():
     clicks_v3.manifest(1, OUT + "/v4.ini")  # no server is asked
     text = open(OUT + "/v4.ini").read()
     open(OUT + "/v4.ini", "w").write(re.sub(r"(?m)^plugins=.*$", "plugins=none", text))
+    if args.taps:
+        dragged = [s for s in scenes if has_drag(s)]
+        scenes = [s for s in scenes if s not in dragged]
+        if dragged:
+            print("no taps, for something is dragged in them: %s" % " ".join(dragged), flush=True)
+        equal = sum([compare_taps(os.path.abspath(args.client), s, args.renderer, args.show) for s in scenes])
+        print("%d of %d scenes equal" % (equal, len(scenes)))
+        sys.exit(equal != len(scenes) or not scenes)
     equal = sum([compare(os.path.abspath(args.client), s, args.renderer, args.show) for s in scenes])
     print("%d of %d scenes equal" % (equal, len(scenes)))
     sys.exit(equal != len(scenes))

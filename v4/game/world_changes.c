@@ -76,14 +76,17 @@ GameCore_HandleWorldEvents(struct GameCore* core)
     }
     GameWorld_EventsRead(core->world, root);
     /* step 5: Scene: is given back what Looks_NextUnused says */
-    while( (count = World_SeqTableSpotanimPending(root, &graphics)) > 0 )
+    count = World_SeqTableSpotanimPending(root, &graphics);
+    for( int i = count - 1; i >= 0; i-- ) /* the answer takes it off the list */
     {
-        int const seq = Configs_Spotanim(core->configs, graphics[count - 1])->seq;
+        int seq;
 
+        if( !GameCore_FindWornSequence(core, graphics[i], &seq) )
+            continue;
         if( seq >= 0 )
             World_SeqTableSet(root, seq, &Configs_Seq(core->configs, seq)->info);
-        World_SeqTableSetSpotanim(
-            root, graphics[count - 1], seq >= 0 ? seq : WORLD_SPOTANIM_SEQ_NONE);
+        World_SeqTableSetSpotanim(root, graphics[i], seq >= 0 ? seq : WORLD_SPOTANIM_SEQ_NONE);
+        (void)World_SeqTableSpotanimPending(root, &graphics);
     }
 }
 
@@ -1455,6 +1458,7 @@ GameCore_ClearWorld(struct GameCore* core)
     core->picture.world = NULL; /* what it lists has gone, and nobody points at it any more */
     core->locs_to_come_count = 0;
     core->hands_count = 0;
+    GameCore_ForgetLateGraphics(core);
     core->with_depth = false;
     GameCore_ForgetBoats(core);
     MapLoading_Clear(&core->maps);

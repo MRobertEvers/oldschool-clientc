@@ -243,8 +243,8 @@ Interface_IsMenuRowValid(
         return pick->id < 0;
     node = Interface_MenuRowNode(ui, pick);
     if( node < 0 || node != pick->node_index || !UITree_MenuPickCurrent(ui->tree, pick) ||
-        UITree_NodeOrAncestorDisplayHidden(ui->tree, node) ||
-        row_events(ui, pick) != pick->native_events )
+        UITree_NodeOrAncestorDisplayHiddenEx(ui->tree, node, pick->allow_plugin_hidden) ||
+        (pick->has_native_events && row_events(ui, pick) != pick->native_events) )
         return false;
     if( pick->kind == UI_MINIMENU_PICK_UI || pick->tertiary_id < 0 )
         return true;

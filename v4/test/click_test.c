@@ -7,8 +7,12 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/rs_attack_option.h"
+#include "game/rs_cs2_host.h"
 #include "game/world_part.h"
+#include "interface/cells.h"
 #include "interface/interface.h"
+#include "interface/nodes.h"
 #include "mem/torirs_mem_libs.h"
 #include "painters/painters.h"
 #include "platform/platform_x_io.h"
@@ -17,6 +21,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "test/run_frame.h"
 #include "toridraw.h"
+#include "ui/uitree_obj_cell.h"
 #include "world/game_world.h"
 
 #include <time.h>
@@ -380,6 +385,287 @@ test_unseen_item(
     OK("an item whose picture is not here yet can be taken");
 }
 
+/* All of the interface but what moves by itself. */
+static unsigned long long
+sum_of_interface(struct GameCore* core)
+{
+    struct UITreeEmitBuffer const* const list = core->picture.interface;
+    unsigned long long sum = 14695981039346656037ull;
+
+    CHECK(list);
+    for( int i = 0; i < list->count; i++ )
+    {
+        struct UITreeEmitDesc const* const it = &list->cmds[i];
+        int const numbers[] = { it->kind, it->x, it->y, it->w, it->h, it->scene_id, it->color };
+
+        if( it->kind == UITREE_EMIT_WORLD || it->kind == UITREE_EMIT_ENTITY_OVERLAY ||
+            it->kind == UITREE_EMIT_MINIMAP )
+            continue;
+        for( int k = 0; k < (int)(sizeof(numbers) / sizeof(numbers[0])); k++ )
+            sum = (sum ^ (unsigned)numbers[k]) * 1099511628211ull;
+        for( char const* c = it->kind == UITREE_EMIT_TEXT ? it->text : NULL; c && *c; c++ )
+            sum = (sum ^ (unsigned char)*c) * 1099511628211ull;
+    }
+    return sum;
+}
+
+/* The first picture of a tab has what its listeners put there, not what it showed when it was open
+ * last. */
+static void
+test_tabs(
+    struct GameCore* core,
+    struct Server* server)
+{
+    static int const tabs[][2] = {
+        { 711, 484 }, /* emotes */
+        { 578, 186 }, /* skills */
+        { 645, 484 }, /* logout */
+        { 645, 186 }, /* the inventory */
+    };
+
+    for( int i = 0; i < 4; i++ )
+    {
+        unsigned long long before;
+        unsigned long long first;
+
+        (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), tabs[i][0], tabs[i][1]);
+        for( int k = 0; k < 5; k++ )
+            frame(core, server);
+        before = sum_of_interface(core);
+        (void)CmdBus_PushMouseButton(
+            GameCore_CommandBus(core),
+            TORIRS_CMD_INPUT_MOUSE_DOWN,
+            TORIRSM_LEFT,
+            tabs[i][0],
+            tabs[i][1]);
+        frame(core, server);
+        first = sum_of_interface(core);
+        CHECK(first != before);
+        frame(core, server);
+        CHECK(sum_of_interface(core) == first);
+        (void)CmdBus_PushMouseButton(
+            GameCore_CommandBus(core),
+            TORIRS_CMD_INPUT_MOUSE_UP,
+            TORIRSM_LEFT,
+            tabs[i][0],
+            tabs[i][1]);
+        frame(core, server);
+    }
+    OK("a tab that is opened is whole in its first picture");
+}
+
+/* The varp that the client reads as one of its settings. */
+static int
+varp_with_code(
+    struct GameCore* core,
+    int code)
+{
+    for( int id = 0; id < 10000; id++ )
+        if( VarPManager_GetClientcode(&core->varps, id) == code )
+            return id;
+    CHECK(!"the cache has it");
+    return -1;
+}
+
+/* Settings, Controls: "NPC 'Attack' options" and the player's. Without the server's word there is
+ * no row, as in the real client (game/rs_attack_option.h). */
+static void
+test_attack_options(struct GameCore* core)
+{
+    static char const* const attack[5] = { "", "Attack", "", "", "" };
+    struct World* const world = core->world->root;
+    struct UITreeEmitDesc const view = core->picture.view;
+    struct UIMinimenu const* const menu = &core->left_click;
+    int const of_npcs = varp_with_code(core, 22);
+    int const of_players = varp_with_code(core, 18);
+    int entity = -1;
+    int x;
+    int y;
+
+    for( y = view.y + 1; y < view.y + view.h && entity < 0; y += 4 )
+        for( x = view.x + 1; x < view.x + view.w && entity < 0; x += 4 )
+        {
+            point_at(core, x, y);
+            for( int i = 0; i < core->picked.set.count; i++ )
+                if( core->picked.set.items[i].type == WORLD_PICK_NPC )
+                    entity = core->picked.set.items[i].element_id;
+        }
+    CHECK(entity > 0);
+    x -= 4;
+    y -= 4;
+    World_NpcSetTypeLabels(world, World_NpcGetByElementId(world, entity, NULL), "Rat", attack);
+    for( int option = RS_ATTACK_OPTION_DEPENDS; option <= RS_ATTACK_OPTION_HIDDEN; option++ )
+    {
+        int attack_at = -1;
+        int walk_at = -1;
+
+        GameCore_SetVarp(core, of_npcs, option);
+        GameCore_SetVarp(core, of_players, option);
+        CHECK(core->player_ops.player_attack_option == option);
+        point_at(core, x, y);
+        GameCore_BuildHoverText(core, x, y, true);
+        for( int i = 0; i < menu->option_count; i++ )
+        {
+            attack_at = strncmp(menu->options[i].text, "Attack", 6) == 0 ? i : attack_at;
+            walk_at = strncmp(menu->options[i].text, "Walk", 4) == 0 ? i : walk_at;
+        }
+        CHECK(walk_at > 0);
+        CHECK((attack_at >= 0) == (option != RS_ATTACK_OPTION_HIDDEN));
+        /* A row that is no left click is behind "Walk here". */
+        CHECK(
+            (attack_at > walk_at) ==
+            (option == RS_ATTACK_OPTION_LEFTCLICK || option == RS_ATTACK_OPTION_DEPENDS));
+    }
+    GameCore_ForgetPlayerOps(core);
+    CHECK(core->player_ops.npc_attack_option == RS_ATTACK_OPTION_HIDDEN);
+    GameCore_SetVarp(core, of_npcs, 3);
+    GameCore_SetVarp(core, of_npcs, 0);
+    CHECK(core->player_ops.npc_attack_option == RS_ATTACK_OPTION_DEPENDS);
+    OK("the attack options: a left click, a row of the menu, or no row");
+}
+
+/* A plugin clicks a component by its number (if_click): there was no menu, so no row says what the
+ * server let one do when it was opened. */
+static void
+test_click_by_number(
+    struct GameCore* core,
+    struct Server* server)
+{
+    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UIMinimenuOption row = {
+        .action = REVCONFIG_MINIMENU_IF_BUTTON,
+        .pick = { .kind = UI_MINIMENU_PICK_UI, .has_node_identity = 1, .allow_plugin_hidden = 1 }
+    };
+    int32_t node = -1;
+    int sent;
+
+    for( int32_t i = 0; i < (int32_t)tree->component_count && node < 0; i++ )
+        if( !UITree_CompFreed(tree, i) && UITree_CompComponentId(tree, i) >= 0 &&
+            !UITree_CompDynamic(tree, i) && Interface_IsNodeShown(core->interface, i) &&
+            (Interface_Events(core->interface, UITree_CompComponentId(tree, i)) & (1u << 1)) )
+            node = i;
+    CHECK(node >= 0);
+    row.pick.id = UITree_CompComponentId(tree, node);
+    row.pick.node_index = node;
+    row.pick.node_incarnation = Interface_NodeRef(core->interface, node).incarnation;
+    CHECK(Interface_IsMenuRowValid(core->interface, &row.pick));
+    frame(core, server);
+    sent = server->sent_in_game;
+    GameCore_RunMenuRow(core, &row, 0, 0);
+    frame(core, server);
+    CHECK(server->sent_in_game - sent >= 9); /* IF_BUTTONX */
+    row.pick.has_native_events = 1;          /* a menu that was opened when he might do nothing */
+    CHECK(!Interface_IsMenuRowValid(core->interface, &row.pick));
+    OK("a component that is clicked by its number");
+}
+
+/* An item in a cell that is shown. The server lets him move it. */
+static int32_t
+find_item(struct GameCore* core)
+{
+    struct UITree const* const tree = Interface_Tree(core->interface);
+
+    for( int32_t i = 0; i < (int32_t)tree->component_count; i++ )
+    {
+        struct UITreeObjCell cell;
+        int x;
+        int y;
+        int width;
+        int height;
+
+        if( !UITree_CompFreed(tree, i) && UITree_CompDynamic(tree, i) &&
+            UITree_CompItemId(tree, i) > 0 && Interface_IsNodeShown(core->interface, i) &&
+            UITree_NodeDrawnBounds(tree, i, &x, &y, &width, &height) &&
+            Interface_FindItemAt(
+                core->interface, &core->tree_asks, x + width / 2, y + height / 2, &cell) &&
+            cell.node_index == i )
+        {
+            GameCore_SetComponentEvents(
+                core,
+                cell.component_id,
+                cell.slot,
+                cell.slot,
+                1 << UITREE_FLAG_DRAG_DEPTH_SHIFT | UITREE_FLAG_DRAG_ON);
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* What the menu is about goes while it is open: it closes, or he would choose a row that does
+ * nothing. */
+static void
+test_stale_menu(
+    struct GameCore* core,
+    struct Server* server)
+{
+    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UIMinimenu const* const menu = &core->pointer.minimenu;
+    int32_t const node = find_item(core);
+    int obj;
+    int x;
+    int y;
+    int width;
+    int height;
+
+    CHECK(node >= 0);
+    obj = UITree_CompItemId(tree, node);
+    CHECK(UITree_NodeDrawnBounds(tree, node, &x, &y, &width, &height));
+    button(core, server, TORIRSM_RIGHT, x + width / 2, y + height / 2);
+    CHECK(menu->visible);
+    CHECK(menu->option_count > 1);
+    for( int i = 0; i < 20; i++ )
+        frame(core, server);
+    CHECK(menu->visible);
+    GameCore_SetComponentObj(core, node, obj == 995 ? 526 : 995, 1, 0);
+    frame(core, server);
+    CHECK(!menu->visible);
+    GameCore_SetComponentObj(core, node, obj, 1, 0);
+    OK("a menu about an item that is gone closes");
+}
+
+/* The server takes the item that is held, and gives another one into the same cell. */
+static void
+test_held_item_goes(
+    struct GameCore* core,
+    struct Server* server)
+{
+    struct UITree const* const tree = Interface_Tree(core->interface);
+    int32_t const node = find_item(core);
+    int obj;
+    int x;
+    int y;
+    int width;
+    int height;
+
+    CHECK(node >= 0);
+    obj = UITree_CompItemId(tree, node);
+    CHECK(UITree_NodeDrawnBounds(tree, node, &x, &y, &width, &height));
+    x += width / 2;
+    y += height / 2;
+    (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), x, y);
+    frame(core, server);
+    (void)CmdBus_PushMouseButton(
+        GameCore_CommandBus(core), TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, x, y);
+    for( int i = 0; i < 10; i++ )
+    {
+        (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), x + 2 * i, y);
+        frame(core, server);
+    }
+    CHECK(UIInvDrag_Promoted(&core->held));
+    CHECK(core->held.dx != 0);
+    GameCore_SetComponentObj(core, node, obj == 995 ? 526 : 995, 1, 0);
+    frame(core, server);
+    CHECK(!UIInvDrag_Armed(&core->held));
+    GameCore_SetComponentObj(core, node, obj, 1, 0);
+    frame(core, server);
+    CHECK(!UIInvDrag_Armed(&core->held)); /* although the button is down still */
+    (void)CmdBus_PushMouseButton(
+        GameCore_CommandBus(core), TORIRS_CMD_INPUT_MOUSE_UP, TORIRSM_LEFT, x + 20, y);
+    frame(core, server);
+    OK("an item that goes while it is held is held no more");
+}
+
 int
 main(void)
 {
@@ -428,6 +714,11 @@ main(void)
     test_no_order(core);
     test_clicks(core, &server);
     test_unseen_item(core, &server);
+    test_attack_options(core);
+    test_tabs(core, &server);
+    test_stale_menu(core, &server);
+    test_held_item_goes(core, &server);
+    test_click_by_number(core, &server);
     free_game(core);
     server_stop(&server);
     RsproxRecording_Free(&g_rec);

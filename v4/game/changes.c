@@ -1,5 +1,6 @@
 /* What can change of the player's data: one function for each kind (core.h). */
 #include "game/core.h"
+#include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_sync.h"
 #include "game/rs_hint_arrow.h"
@@ -20,12 +21,44 @@
 
 /* ---- varps ---- */
 
+void
+GameCore_ForgetPlayerOps(struct GameCore* core)
+{
+    int const option =
+        core->revision->features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS
+            ? RS_ATTACK_OPTION_DEFAULT
+            : RS_ATTACK_OPTION_DEPENDS;
+
+    core->player_ops =
+        (struct RS_PlayerOps){ .player_attack_option = option, .npc_attack_option = option };
+}
+
+/* Whether "Attack" is a left click, a row of the menu, or not there: two settings, which only the
+ * server says. (A script that sets one tells the server, and that says it back.) */
+static void
+set_attack_option(
+    struct GameCore* core,
+    int varp)
+{
+    int const code = VarPManager_GetClientcode(&core->varps, varp);
+    int const option = RS_AttackOption_FromVarp(VarPManager_GetVarp(&core->varps, varp));
+
+    if( core->revision->features.attack_option_model != TORIRS_ATTACK_OPTION_MODEL_SETTINGS )
+        return;
+    if( code == RS_ATTACK_OPTION_CLIENTCODE_PLAYER )
+        RS_PlayerOps_SetPlayerAttackOption(&core->player_ops, option);
+    else if( code == RS_ATTACK_OPTION_CLIENTCODE_NPC )
+        RS_PlayerOps_SetNpcAttackOption(&core->player_ops, option);
+}
+
 /* `id` -1: any of them. */
 static void
 varp_told(
     void* core,
     int id)
 {
+    if( id >= 0 )
+        set_attack_option(core, id);
     /* World is told by the write itself (scripts_changes.c, varp_written): a script's writes,
      * too. */
     RS_CS2Host_NotifyVarChanged(((struct GameCore*)core)->cs2, id);
