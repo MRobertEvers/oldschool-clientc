@@ -15,6 +15,10 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    plain functions. It includes no other module, calls nobody above it, is given no table of
    functions to call up with, and starts no work. What it has to say it returns, or it is asked.
    (Two exceptions: the Painter reads the World; Scene tells the renderer and the mixer.)
+   **A module that needs something done asks for it with data:** GameCore takes its requests one by
+   one (`Session_TakeEvent`, `Scene_NextLoad`, `WorldMap_NextIcon`), does each, and hands the result
+   back. A request has plain values in it, and ids that mean nothing to the module. So every call
+   goes from GameCore to a module, and the order of things is read in one place.
    What has state of its own is a module; a module that holds several of those and coordinates them is
    a second GameCore. The coordinating is written in `game/`, and the systems stand side by side
    (`game/camera.c`: the server's camera and the player's). A calculation without state may be

@@ -207,7 +207,7 @@ struct GameCore
     /* A step of the game is 20 ms. */
     struct FrameClockStep clock;
     uint64_t steps; /* since the start */
-    /* Of the step that is being done: turn.c. */
+    /* Of the step that is being done: step.c. */
     enum GameStepPart
     {
         STEP_ENDED,

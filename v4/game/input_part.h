@@ -7,7 +7,7 @@
  *   click.c        a frame's clicks and keys: Interface is asked first, and if it was not for it,
  *                  the world. It stops where it is taken.
  *   pick.c         what is under the pointer in the world
- *   hands.c        what the hands are at
+ *   pointer_input.c  the pointer over the interface, and the item that is held
  *   menu.c         the menu: its rows, and what a row of the interface does
  *   menu_rules.c   what scripts and settings make of its rows, and what they are told of them
  *   menu_world.c   what a row of the world does

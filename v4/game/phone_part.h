@@ -53,7 +53,7 @@ GameCore_ChoosePhoneCanvasSize(
 int
 GameCore_MaxFps(struct GameCore const* core);
 
-/* ---- what the platform tells (turn.c) ---- */
+/* ---- what the platform tells (step.c) ---- */
 
 /* False: not of these. */
 bool

@@ -29,7 +29,7 @@
 /* v3's, as the mouse's middle button turns the camera. */
 #define YAW_A_PIXEL 4
 #define PITCH_A_PIXEL 2
-/* A step of the game (turn.c). */
+/* A step of the game (step.c). */
 #define STEP_MS 20
 
 /* ---- hooks ---- */

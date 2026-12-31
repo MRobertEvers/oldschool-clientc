@@ -1,7 +1,7 @@
 /*
- * What the hands are at: the pointer over the interface with the menu that is open, what is armed
- * ("Use ... with", a spell), the item that is held, and the mark of a click (core.h). Which hook
- * runs and what is sent is in click.c and menu.c.
+ * The pointer, a mouse or a finger, over the interface: the menu that is open, what is armed ("Use
+ * ... with", a spell), the item that is held, and the mark of a click (core.h). Which hook runs and
+ * what is sent is in click.c and menu.c.
  *
  * AN ITEM IN A CELL is held from the press on. The release says what it was: moved far and long
  * enough, it is dropped on another cell; else it is a click on the cell that was pressed.

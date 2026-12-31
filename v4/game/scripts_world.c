@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* A step of the game (turn.c). */
+/* A step of the game (step.c). */
 #define STEP_MS 20
 
 static int

@@ -1,4 +1,4 @@
-/* A frame of the game (game/turn.c): a clock of this file's own, the real cache, and nobody logs
+/* A frame of the game (game/step.c): a clock of this file's own, the real cache, and nobody logs
  * in. */
 #include "cmd/cmdbus.h"
 #include "game/core.h"
@@ -430,6 +430,6 @@ main(void)
     RSCache_Dat2DiskFree(disk);
     ToriMem_Shutdown();
     CHECK(left == 0, "every byte is given back (%lld left)", left);
-    printf("turn: PASS\n");
+    printf("step: PASS\n");
     return 0;
 }
