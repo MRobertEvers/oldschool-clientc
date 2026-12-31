@@ -1594,6 +1594,49 @@ font_draw_style_rules(
             x, underline_y, advance, style->underline, cl, ct, cr, cb, stride, pixel_buffer);
 }
 
+/* The same into a scaled buffer, as the letters beside it: every buffer pixel
+ * samples the texel it came from. The clip is in buffer pixels. */
+static int
+font_draw_icon_pixels_scaled(
+    struct ToriDraw_FontIcon const* icon,
+    int x,
+    int y,
+    int cl,
+    int ct,
+    int cr,
+    int cb,
+    int stride,
+    toripixel_t* pixel_buffer)
+{
+    int const bw = g_font_scale.buf_w;
+    int const lw = g_font_scale.layout_w;
+    int const bh = g_font_scale.buf_h;
+    int const lh = g_font_scale.layout_h;
+    int x0 = font_scale_floor(x, bw, lw);
+    int x1 = font_scale_floor(x + icon->width, bw, lw);
+    int y0 = font_scale_floor(y, bh, lh);
+    int y1 = font_scale_floor(y + icon->height, bh, lh);
+    int written = 0;
+
+    x0 = x0 < cl ? cl : x0;
+    x1 = x1 > cr ? cr : x1;
+    y0 = y0 < ct ? ct : y0;
+    y1 = y1 > cb ? cb : y1;
+    for( int py = y0; py < y1; py++ )
+    {
+        uint32_t const* const row = icon->pixels + (font_scale_owner(py, bh, lh) - y) * icon->width;
+        for( int px = x0; px < x1; px++ )
+        {
+            uint32_t const argb = row[font_scale_owner(px, bw, lw) - x];
+            if( (argb >> 24) == 0 )
+                continue;
+            pixel_buffer[py * stride + px] = toripixel_pack_argb8888(0xFF000000u | argb);
+            written++;
+        }
+    }
+    return written;
+}
+
 /* An icon's ARGB pixels at (x, y), clipped; alpha 0 is transparent. */
 static int
 font_draw_icon_pixels(
@@ -1612,6 +1655,8 @@ font_draw_icon_pixels(
     assert(icon);
     if( !icon->pixels )
         return 0;
+    if( g_font_scale.on )
+        return font_draw_icon_pixels_scaled(icon, x, y, cl, ct, cr, cb, stride, pixel_buffer);
     for( int row = 0; row < icon->height; row++ )
     {
         int const py = y + row;
