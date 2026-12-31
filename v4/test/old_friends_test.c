@@ -9,13 +9,17 @@
  */
 #include "chat/chat_box.h"
 #include "configs/configs.h"
+#include "game/chat_changes.h"
 #include "game/frame_changes.h"
 #include "game/interface_changes.h"
+#include "game/old_names.h"
 #include "game/rs_clientcode.h"
 #include "interface/frame.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "net/jbase37.h"
+#include "net/net.h"
 #include "net/rev/revpacket.h"
 #include "ui/uitree.h"
 
@@ -193,6 +197,18 @@ test_window(void)
     printf("ok   in a window of any size the canvas is 765x503\n");
 }
 
+static bool
+chat_box_shows(char const* text)
+{
+    struct UIChatView const* const view = &g_core->chat_box.view;
+
+    for( int i = 0; i < view->line_count; i++ )
+        for( int j = 0; j < view->lines[i].span_count; j++ )
+            if( strcmp(view->lines[i].spans[j].text, text) == 0 )
+                return true;
+    return false;
+}
+
 static void
 test_letter(void)
 {
@@ -206,7 +222,58 @@ test_letter(void)
     GameCore_AddChat(g_core, &packet);
     CHECK(last_line_is(RS_CHAT_TYPE_PRIVATE_FROM, "Bob Smith", "Hello there. Is it you"));
     CHECK(strcmp(text, "HELLO there. is it YOU") == 0);
+    packet._message_private.staff_mod = 3;
+    packet._message_private.message_id = 6;
+    GameCore_AddChat(g_core, &packet);
+    CHECK(
+        last_line_is(RS_CHAT_TYPE_PRIVATE_FROM_MOD, "<img=1>Bob Smith", "Hello there. Is it you"));
+    /* Split: they stand over the world, and not in the chat box. */
+    g_core->client_varps.split_letters = true;
+    GameCore_TellChatBox(g_core);
+    GameCore_ListChatBox(g_core);
+    CHECK(!chat_box_shows("Hello there. Is it you"));
+    CHECK(
+        last_line_is(RS_CHAT_TYPE_PRIVATE_FROM_MOD, "<img=1>Bob Smith", "Hello there. Is it you"));
+    g_core->client_varps.split_letters = false;
+    GameCore_TellChatBox(g_core);
+    GameCore_ListChatBox(g_core);
+    CHECK(chat_box_shows("Hello there. Is it you"));
     printf("ok   a private message has the name and the sentences as they were shown\n");
+}
+
+/* What the server of 2004 reads: the name as a number, the rule, whether he is silenced. */
+static void
+test_report(void)
+{
+    struct ToriRS_Network* const net = GameCore_Network(g_core);
+    static uint8_t sent[TORIRS_CMD_MAX_PAYLOAD];
+    struct ToriRS_CmdHeader about;
+    int64_t name = 0;
+
+    net->state = TORIRS_NET_GAME;
+    while( ToriRS_Network_PopOut(net, &about, sent) )
+        continue;
+    GameCore_OpenReport(g_core, "Bad Man");
+    CHECK(GameCore_IsReporting(g_core));
+    GameCore_SendReport(g_core, 3);
+    CHECK(!GameCore_IsReporting(g_core));
+    do
+        CHECK(ToriRS_Network_PopOut(net, &about, sent));
+    while( about.length != 11 );
+    for( int i = 1; i <= 8; i++ )
+        name = name << 8 | sent[i];
+    CHECK(name == (int64_t)strtobase37("bad_man"));
+    CHECK(sent[9] == 3);
+    CHECK(sent[10] == 0);
+    /* Of nobody there is no report. */
+    GameCore_OpenReport(g_core, "");
+    while( ToriRS_Network_PopOut(net, &about, sent) )
+        continue;
+    GameCore_SendReport(g_core, 3);
+    while( ToriRS_Network_PopOut(net, &about, sent) )
+        CHECK(about.length != 11);
+    net->state = TORIRS_NET_DISCONNECTED;
+    printf("ok   a report goes to the server\n");
 }
 
 int
@@ -227,6 +294,7 @@ main(void)
     test_who_came();
     test_letter();
     test_window();
+    test_report();
     end_game();
     printf("old_friends: PASS\n");
     return 0;

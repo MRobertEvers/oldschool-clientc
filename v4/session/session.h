@@ -24,6 +24,7 @@
  */
 
 #include "game/rs_session_info.h"
+#include "session/map_files.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -260,6 +261,12 @@ struct SessionWriter
 };
 struct SessionWriter const*
 Session_Writer(struct Session const* s);
+/* A map that came with the packets of 225: whole ones, once each. False: there is none. The bytes
+ * are the caller's then, ToriMem_Net's. */
+bool
+Session_NextMapFile(
+    struct Session* s,
+    struct MapFile* file);
 /* In the game. */
 void
 Session_SendPacket(

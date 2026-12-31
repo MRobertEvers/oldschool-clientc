@@ -43,20 +43,22 @@ RevisionRules_Server(struct Revision const* r)
 }
 
 /* 225 to 254 have two; 289 and 377 have five. Of those between them nothing is known here. */
-struct OldChatEffects const*
-RevisionRules_OldChatEffects(int revision)
+struct OldChatRules const*
+RevisionRules_OldChat(int revision)
 {
-    static struct OldChatEffects const k_two = {
+    static struct OldChatRules const k_two = {
         .words = { "wave:",       "scroll:"       },
         .shown = { OVERLAY_WAVES, OVERLAY_SCROLLS },
         .count = 2,
+        .sentence_ends = ".!",
     };
-    static struct OldChatEffects const k_five = {
+    static struct OldChatRules const k_five = {
         .words = { "wave:",       "wave2:", "shake:",       "scroll:", "slide:"       },
         .shown = { OVERLAY_WAVES,
                   OVERLAY_WAVES_BOTH_WAYS,  OVERLAY_SHAKES,
                   OVERLAY_SCROLLS,                                     OVERLAY_SLIDES },
         .count = 5,
+        .sentence_ends = ".!?",
     };
 
     return revision <= 254 ? &k_two : &k_five;

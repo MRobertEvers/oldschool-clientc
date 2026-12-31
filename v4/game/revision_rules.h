@@ -23,14 +23,15 @@ struct SessionServer
 RevisionRules_Server(struct Revision const* r);
 
 /* What may stand before a line in 2004, and how the words over his head are shown then. The number
- * of each is its place, from 1 on. */
-struct OldChatEffects
+ * of each is its place, from 1 on. And behind which letters a sentence begins. */
+struct OldChatRules
 {
     char const* words[5];
     enum OverlayEffect shown[5];
     int count;
+    char const* sentence_ends;
 };
-struct OldChatEffects const*
-RevisionRules_OldChatEffects(int revision);
+struct OldChatRules const*
+RevisionRules_OldChat(int revision);
 
 #endif

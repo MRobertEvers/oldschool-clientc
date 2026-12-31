@@ -175,6 +175,39 @@ GameCore_ClientSprite(
     return GameCore_LoadGraphic(core, core->client_sprites.graphics[slot]);
 }
 
+/* A picture of 2004 has no alpha: what is black there is clear. The fonts want one. */
+static void
+make_solid(
+    struct GameCore* core,
+    struct ToriDraw_FontIcon* icons,
+    int count)
+{
+    size_t total = 0;
+    uint32_t* to;
+
+    for( int i = 0; i < count; i++ )
+        total += (size_t)icons[i].width * (size_t)icons[i].height;
+    for( int i = 0; i < count; i++ )
+        for( int at = 0; at < icons[i].width * icons[i].height; at++ )
+            if( icons[i].pixels[at] >> 24 )
+                return; /* a newer one */
+    if( total == 0 )
+        return;
+    to = ToriMem_Alloc(ToriMem_Ui(), total * sizeof(*to));
+    assert(to);
+    core->client_sprites.solid_icons = to;
+    for( int i = 0; i < count; i++ )
+    {
+        uint32_t const* const from = icons[i].pixels;
+        int const size = icons[i].width * icons[i].height;
+
+        for( int at = 0; at < size; at++ )
+            to[at] = from[at] ? from[at] | 0xff000000u : 0;
+        icons[i].pixels = to;
+        to += size;
+    }
+}
+
 /* `<img=N>` in any text is the N-th of these. */
 void
 GameCore_SetFontIcons(struct GameCore* core)
@@ -194,6 +227,7 @@ GameCore_SetFontIcons(struct GameCore* core)
                                                .pixels = data->sprite.frames[i]->pixels_argb,
                                                .scene_id = id,
                                                .frame = i };
+    make_solid(core, icons, count);
     ToriDraw_FontSetIcons(icons, count);
     core->client_sprites.has_font_icons = count > 0;
 }
@@ -203,4 +237,5 @@ GameCore_FreeClientSprites(struct GameCore* core)
 {
     ToriDraw_FontSetIcons(NULL, 0);
     ToriMem_Free(ToriMem_Ui(), core->client_sprites.kept);
+    ToriMem_Free(ToriMem_Ui(), core->client_sprites.solid_icons);
 }

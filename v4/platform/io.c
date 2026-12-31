@@ -209,10 +209,12 @@ is_ready(
     struct PlatformIo* io,
     struct ToriRS_IOItem* item)
 {
-    bool const ready = item->kind != TORIRS_IOK_CACHE || !io->fetch_dat1
-                           ? !io->fetch || Fetch_Has(io->fetch, item)
-                           : FetchDat1_AnswerItem(io->fetch_dat1, item);
+    bool ready = true;
 
+    if( io->fetch )
+        ready = Fetch_Has(io->fetch, item);
+    else if( io->fetch_dat1 && item->kind == TORIRS_IOK_CACHE )
+        ready = FetchDat1_AnswerItem(io->fetch_dat1, item);
     item->pending = ready ? IO_DONE : IO_NOT_YET;
     return ready;
 }
@@ -308,6 +310,14 @@ do_own(
         for( int i = 0; i < keys->count; i++ )
             (void)Platform_IO_MapKeyPut(
                 io->px, keys->squares[i].map_x, keys->squares[i].map_z, keys->squares[i].key);
+        item->pending = IO_DONE;
+    }
+    else if( (int)item->kind == IO_GIVE_MAP )
+    {
+        struct IoGivenMap const* const map = item->data;
+
+        if( io->fetch_dat1 ) /* a cache on the disk has its maps */
+            FetchDat1_GiveMap(io->fetch_dat1, map->square, map->locs, map->bytes, map->size);
         item->pending = IO_DONE;
     }
 }

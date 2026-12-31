@@ -22,6 +22,15 @@ void
 GameCore_HearPlayer(
     struct GameCore* core,
     struct RS_EntityNote const* n);
+/* What the player has chosen to see. */
+struct RS_ChatFilters
+GameCore_ChatFilters(struct GameCore const* core);
+/* The server of 2004 makes him say it. `player`: his number; -1: he himself. */
+void
+GameCore_MakePlayerSay(
+    struct GameCore* core,
+    int player,
+    char const* text);
 /* The same packet; a private message has its name and its `text` as they are shown. */
 struct RevPacket
 GameCore_WriteLetter(

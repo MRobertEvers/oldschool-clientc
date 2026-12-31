@@ -31,6 +31,7 @@
 #include "session/session.h"
 #include "streams/rsprot_info.h"
 #include "world/map/heightmap.h"
+#include "world/old_players.h"
 #include "worldbuilder/region_build.h"
 #include "worldbuilder/zone_build.h"
 
@@ -330,9 +331,18 @@ player_new(
     struct GameWorld* const w = ((struct GameCore*)c)->world;
     int const index = World_PlayerSpawn(
         w->root, GameWorld_NewId(w), level, x, z, RS_EntityApply_PlayerSpawnIdle());
+    struct WorldEntity_Player* const player = World_EntityPoolGet(&w->root->entities.player, index);
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(w);
 
-    ((struct WorldEntity_Player*)World_EntityPoolGet(&w->root->entities.player, index))
-        ->server_pid = -1;
+    player->server_pid = -1;
+    /* A server of 2004 says how far from him the newcomer is, and no more. While his map loads
+     * that is needed as a tile of the whole world, for in the old map there may be none. */
+    if( me && me->view_placement.has_abs && me->view_placement.home_view == WORLDVIEW_ROOT )
+    {
+        player->view_placement.abs_x = me->view_placement.abs_x;
+        player->view_placement.abs_z = me->view_placement.abs_z;
+        player->view_placement.has_abs = 1;
+    }
     return index;
 }
 
@@ -466,14 +476,30 @@ GameCore_ApplyPlayers(
     struct RsprotInfoList list = { 0 };
     struct RS_EntityApplyHost host;
     struct RS_EntityApplyIn in;
+    struct RsprotInfoOp* ops;
     int count;
 
     if( length <= 0 || !has_tile(core) )
         return;
     EntityInfoScratch_Borrow(&core->info_lists.player, &list);
     count = EntityInfoScratch_Read(&core->info_lists.player, &list, &reader, info, length);
+    ops = list.ops;
+    if( !rev->player_info_state_size ) /* the stream of 2004 */
+    {
+        if( !core->old_players )
+            core->old_players = OldPlayers_New();
+        count = OldPlayers_Read(
+            core->old_players,
+            core->world->sync.active_players,
+            core->world->sync.active_player_count,
+            &ops,
+            count);
+    }
     in = apply_in(core, &host);
-    RS_EntityApply_PlayerInfo(&in, list.ops, count);
+    RS_EntityApply_PlayerInfo(&in, ops, count);
+    for( int i = 0; core->old_players && i < core->old_players->said_count; i++ )
+        GameCore_MakePlayerSay(
+            core, core->old_players->said[i].player, core->old_players->said[i].text);
     EntityInfoScratch_Release(&core->info_lists.player, &list);
     GameCore_TellScriptsPlayerMoved(core);
     GameCore_HandleWorldEvents(core);

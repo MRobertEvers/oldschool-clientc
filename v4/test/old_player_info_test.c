@@ -1,0 +1,142 @@
+/*
+ * What the server of 2004 said of a player's old, when he comes back into sight:
+ * `make -C v4 test-old_player_info`.
+ */
+#include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
+#include "streams/rsprot_info.h"
+#include "world/old_players.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(is)                                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        if( !(is) )                                                                                \
+        {                                                                                          \
+            printf("FAIL line %d: %s\n", __LINE__, #is);                                           \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while( 0 )
+
+#define OP(what, number)                                                                           \
+    (struct RsprotInfoOp)                                                                          \
+    {                                                                                              \
+        .kind = (what), .who = -1, .value = (number)                                               \
+    }
+#define LOOKS(text)                                                                                \
+    (struct RsprotInfoOp)                                                                          \
+    {                                                                                              \
+        .kind = RSPROT_OP_APPEARANCE, .who = -1, .appearance = {                                   \
+            .appearance = (uint8_t const*)(text),                                                  \
+            .len = (int)strlen(text)                                                               \
+        }                                                                                          \
+    }
+#define SAYS(words)                                                                                \
+    (struct RsprotInfoOp)                                                                          \
+    {                                                                                              \
+        .kind = RSPROT_OP_SAY, .who = -1, .say = {.text = (words) }                                \
+    }
+
+static bool
+is_look(
+    struct RsprotInfoOp const* op,
+    char const* text)
+{
+    return op->kind == RSPROT_OP_APPEARANCE && op->appearance.len == (int)strlen(text) &&
+           memcmp(op->appearance.appearance, text, strlen(text)) == 0;
+}
+
+int
+main(void)
+{
+    struct OldPlayers* old;
+    struct RsprotInfoOp* ops;
+    int const none[1] = { -1 };
+    int const both[2] = { 5, 9 };
+    int const one[1] = { 5 };
+    /* Two come; of the second it is said how he old, and of himself. */
+    struct RsprotInfoOp come[] = {
+        OP(RSPROT_OP_SET_LOCAL_PLAYER, 0), OP(RSPROT_OP_COUNT_RESET, 0),
+        OP(RSPROT_OP_ADD_NEW, 5),          OP(RSPROT_OP_ADD_NEW, 9),
+        OP(RSPROT_OP_SET_LOCAL_PLAYER, 0), LOOKS("himself"),
+        OP(RSPROT_OP_SET_EXT, 1),          LOOKS("a hat"),
+    };
+    /* He goes, and the other one has news. */
+    struct RsprotInfoOp go[] = {
+        OP(RSPROT_OP_COUNT_RESET, 2), OP(RSPROT_OP_ADD_OLD, 0), OP(RSPROT_OP_CLEAR_OLD, 1),
+        OP(RSPROT_OP_SET_EXT, 0),     LOOKS("shoes"),
+    };
+    struct RsprotInfoOp back[] = {
+        OP(RSPROT_OP_COUNT_RESET, 1),
+        OP(RSPROT_OP_ADD_OLD, 0),
+        OP(RSPROT_OP_ADD_NEW, 9),
+        OP(RSPROT_OP_DELTA_XZ, 0),
+    };
+    struct RsprotInfoOp back_in_another[] = {
+        OP(RSPROT_OP_COUNT_RESET, 0),
+        OP(RSPROT_OP_ADD_NEW, 9),
+        OP(RSPROT_OP_SET_EXT, 0),
+        LOOKS("a crown"),
+    };
+    struct RsprotInfoOp speak[] = {
+        OP(RSPROT_OP_COUNT_RESET, 2),
+        OP(RSPROT_OP_SET_LOCAL_PLAYER, 0),
+        SAYS("One"),
+        OP(RSPROT_OP_ADD_OLD, 0),
+        OP(RSPROT_OP_ADD_OLD, 1),
+        OP(RSPROT_OP_SET_EXT, 1),
+        SAYS("Two"),
+    };
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ToriMem_Init();
+    ToriMem_InstallAll();
+    old = OldPlayers_New();
+    ops = come;
+    CHECK(OldPlayers_Read(old, none, 0, &ops, 8) == 8);
+    CHECK(ops == come);
+    ops = go;
+    CHECK(OldPlayers_Read(old, both, 2, &ops, 5) == 5);
+    CHECK(ops == go);
+
+    ops = back;
+    CHECK(OldPlayers_Read(old, one, 1, &ops, 4) == 5);
+    CHECK(ops[2].kind == RSPROT_OP_ADD_NEW && ops[2].value == 9);
+    CHECK(is_look(&ops[3], "a hat"));
+    CHECK(ops[4].kind == RSPROT_OP_DELTA_XZ);
+    printf("ok   he looks as he did when he was last in sight\n");
+
+    ops = back_in_another;
+    CHECK(OldPlayers_Read(old, none, 0, &ops, 4) == 5);
+    CHECK(is_look(&ops[2], "a crown"));
+    CHECK(is_look(&ops[4], "a crown"));
+    ops = &back[2];
+    CHECK(OldPlayers_Read(old, none, 0, &ops, 1) == 2);
+    CHECK(is_look(&ops[1], "a crown"));
+    ops = &come[2];
+    CHECK(OldPlayers_Read(old, none, 0, &ops, 1) == 2);
+    CHECK(is_look(&ops[1], "shoes"));
+    printf("ok   the newest is kept\n");
+
+    ops = speak;
+    CHECK(OldPlayers_Read(old, both, 2, &ops, 7) == 7);
+    CHECK(old->said_count == 2);
+    CHECK(old->said[0].player == -1 && strcmp(old->said[0].text, "One") == 0);
+    CHECK(old->said[1].player == 9 && strcmp(old->said[1].text, "Two") == 0);
+    CHECK(ops[2].kind == RSPROT_OP_NONE && ops[6].kind == RSPROT_OP_NONE);
+    ops = &back[3];
+    CHECK(OldPlayers_Read(old, both, 2, &ops, 1) == 1);
+    CHECK(old->said_count == 0);
+    printf("ok   what is said, by whom, and once\n");
+
+    OldPlayers_Free(old);
+    old = OldPlayers_New();
+    ops = &back[2];
+    CHECK(OldPlayers_Read(old, none, 0, &ops, 1) == 1);
+    OldPlayers_Free(old);
+    printf("old_player_info: PASS\n");
+    return 0;
+}

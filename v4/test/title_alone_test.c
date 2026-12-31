@@ -122,6 +122,8 @@ push_field(
     spec.u.login_input.caret_blink = 40;
     strcpy(spec.u.login_input.prefix, field == RS_TITLE_FIELD_PASSWORD ? "Password: " : "Login: ");
     strcpy(spec.u.login_input.caret, "|");
+    spec.u.login_input.maxlen = field == RS_TITLE_FIELD_PASSWORD ? 20 : 12;
+    strcpy(spec.u.login_input.charset, field == RS_TITLE_FIELD_PASSWORD ? "pw7" : "");
     strcpy(spec.u.login_input.mask, field == RS_TITLE_FIELD_PASSWORD ? "*" : "");
     return push(tree, page, spec, 200, y, 300, 15);
 }
@@ -406,6 +408,14 @@ test_form(void)
     frame();
     CHECK(g_asked[TITLE_LOG_IN] == 0);
     OK("Enter: the login is asked for, once, with both");
+    for( int i = 0; i < 9; i++ )
+        type("7?p"); /* `?` is none of its letters */
+    press(TORIRS_OSRSKEY_ENTER);
+    CHECK(player_asked(TITLE_LOG_IN));
+    CHECK(strcmp(g_password, "pw77p7p7p7p7p7p7p7p7") == 0);
+    OK("a field takes as many letters as the RevConfig says, and only those");
+    for( int i = 0; i < 17; i++ )
+        press(TORIRS_OSRSKEY_BACKSPACE);
 }
 
 static void

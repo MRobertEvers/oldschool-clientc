@@ -595,8 +595,8 @@ name_squares(
     int side,
     int32_t const* copied)
 {
-    int const west = ask->zone_x * 8 - side / 2;
-    int const south = ask->zone_z * 8 - side / 2;
+    int const west = (ask->zone_x - side / 16) * 8; /* a map begins with a zone */
+    int const south = (ask->zone_z - side / 16) * 8;
 
     for( int i = 0; copied && i < PKT_MAP_REBUILD_ZONES; i++ )
         if( copied[i] != 0 )
@@ -724,6 +724,8 @@ rebuild(
     keep_keys(core, p);
     if( !p->zones && last && last->zone_x == p->zonex && last->zone_z == p->zonez )
         return;
+    if( p->map_square_count > 0 )
+        GameCore_AskForOldMaps(core, p);
     want(
         core,
         WORLDVIEW_ROOT,

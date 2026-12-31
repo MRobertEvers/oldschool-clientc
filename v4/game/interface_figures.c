@@ -146,7 +146,8 @@ GameCore_InitPlayerFigures(
 
     for( int at = 0; Interface_NextFigure(core->interface, &at, &figure); )
     {
-        if( figure.group != group || figure.model >= 0 )
+        /* In 2004 it is the player, whatever the cache has there (Client.java, clientCode 327). */
+        if( figure.group != group || (figure.model >= 0 && !Interface_HasFrame(core->interface)) )
             continue;
         Interface_SetModel(
             core->interface,

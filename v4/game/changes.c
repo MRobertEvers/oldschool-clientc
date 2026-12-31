@@ -1,6 +1,5 @@
 /* What can change of the player's data: one function for each kind (core.h). */
 #include "game/core.h"
-#include "game/old_buttons.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_sync.h"

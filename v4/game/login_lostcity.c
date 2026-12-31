@@ -20,8 +20,13 @@ struct Task_LoginLostCity
     struct pt pt;
     struct GameCore* core;
     struct SessionAccount account; /* no user: a session that was lost is dialled again */
-    /* rs225 is older: nobody says hello, and its answer to the request is another one. */
-    bool is_rs225;
+    bool is_rs225;                 /* nobody says hello */
+    enum AnswerForm
+    {
+        ANSWER_OF_225,
+        ANSWER_OF_245, /* one byte, with his rank in it */
+        ANSWER_OF_254  /* and since then */
+    } form;
     /* The last one. LOGIN_LC_ANSWER_NEEDS_MORE: the link was closed before it was all here. */
     struct LoginLcAnswer answer;
     bool dials_again;
@@ -62,16 +67,46 @@ read_server_seed(struct Task_LoginLostCity* self)
     return take_answer(self, login_lc_read_server_seed(bytes, count));
 }
 
+/* Client.java of 244 and 245.2, login(). */
+static struct LoginLcAnswer
+read_answer_of_245(
+    uint8_t const* bytes,
+    int count)
+{
+    enum
+    {
+        OK = 2,
+        OK_MODERATOR = 18,
+        OK_STAFF = 19
+    };
+    int const code = count > 0 ? bytes[0] : -1;
+
+    if( code != OK && code != OK_MODERATOR && code != OK_STAFF )
+        return login_lc_read_answer(bytes, count); /* the others are the same since */
+    return (struct LoginLcAnswer){
+        .kind = LOGIN_LC_ANSWER_OK,
+        .used = 1,
+        .code = code,
+        .staff_mod_level = code == OK ? 0 : code - OK_MODERATOR + 1,
+    };
+}
+
 static bool
 read_answer(struct Task_LoginLostCity* self)
 {
     int count;
     uint8_t const* const bytes = Session_LoginBytes(self->core->session, &count);
 
-    return take_answer(
-        self,
-        self->is_rs225 ? login_lc225_read_answer(bytes, count)
-                       : login_lc_read_answer(bytes, count));
+    switch( self->form )
+    {
+    case ANSWER_OF_225:
+        return take_answer(self, login_lc225_read_answer(bytes, count));
+    case ANSWER_OF_245:
+        return take_answer(self, read_answer_of_245(bytes, count));
+    case ANSWER_OF_254:
+        break;
+    }
+    return take_answer(self, login_lc_read_answer(bytes, count));
 }
 
 /* The server may want the client to come again after a while. False: how long is not here yet, and
@@ -206,6 +241,9 @@ CreateTask_LoginLostCity(
     self->core = core;
     self->account = *account;
     self->is_rs225 = core->revision->protocol->login == &g_login_lc225_vtable;
+    self->form = self->is_rs225                            ? ANSWER_OF_225
+                 : core->revision->protocol->number <= 245 ? ANSWER_OF_245
+                                                           : ANSWER_OF_254;
     PT_INIT(&self->pt);
     return &self->task;
 }

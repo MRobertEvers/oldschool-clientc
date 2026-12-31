@@ -35,6 +35,7 @@ static char const* const k_revisions[] = { "rs225", "rs245_2", "rs254", "rs289",
 enum
 {
     RS225,
+    RS245_2,
     OSRS1 = 4,
     REVISIONS
 };
@@ -278,6 +279,11 @@ ok_answer(uint8_t* out)
     if( R.revision == RS225 )
     {
         out[0] = 18; /* the staff's */
+        return 1;
+    }
+    if( R.revision == RS245_2 )
+    {
+        out[0] = 19; /* his rank is in it; v3 waits for two bytes more, and takes them for that */
         return 1;
     }
     out[1] = 2; /* a moderator */
@@ -570,7 +576,7 @@ test_accepted(void)
         uint8_t bytes[64];
         int count;
 
-        R.v3_follows = true;
+        R.v3_follows = R.revision != RS245_2;
         dial();
         check_dialled();
         tell_link(TORIRS_NET_STATUS_CONNECTED);
@@ -584,15 +590,14 @@ test_accepted(void)
         frames(1);
         CHECK(!GameCore_IsLoggingIn(R.core));
         CHECK(R.logins == 1);
-        CHECK(R.v3.state == TORIRS_NET_GAME);
+        CHECK(!R.v3_follows || R.v3.state == TORIRS_NET_GAME);
         CHECK(Session_IsInGame(R.core->session));
         CHECK(Session_IsNewLogin(R.core->session));
         check_player();
-        for( int name = 0; name >= 0; )
-        {
-            name = next_packet(&R.v3);
-            CHECK(next_packet(NULL) == name);
-        }
+        for( int k = 0; R.v3_follows && k < 4; k++ )
+            CHECK(next_packet(NULL) == next_packet(&R.v3));
+        for( int k = 0; !R.v3_follows && k < 4; k++ )
+            CHECK((next_packet(NULL) >= 0) == (k < 3));
         check_ciphers();
         listen();
         leave_game();
@@ -611,7 +616,8 @@ is_pause(int code)
 static bool
 is_yes(int code)
 {
-    return code == 2 || (R.revision == RS225 && code == 18);
+    return code == 2 || (R.revision <= RS245_2 && code == 18) ||
+           (R.revision == RS245_2 && code == 19);
 }
 
 static void
@@ -761,7 +767,7 @@ test_closed_everywhere(void)
     for( int stage = 0; stage < PAUSED; stage++ )
         for( int failed = 0; failed < 2; failed++ )
         {
-            if( R.revision == RS225 && stage == HALF_AN_ANSWER )
+            if( R.revision <= RS245_2 && stage == HALF_AN_ANSWER )
                 continue; /* it is one byte */
             bring_to(stage);
             tell_link(failed ? TORIRS_NET_STATUS_FAILED : TORIRS_NET_STATUS_DISCONNECTED);
@@ -814,14 +820,14 @@ enter_and_lose(void)
 {
     uint8_t bytes[32];
 
-    R.v3_follows = true;
+    R.v3_follows = R.revision != RS245_2;
     bring_to(REQUEST_SENT);
     give(bytes, ok_answer(bytes), 0);
     frames(1);
     CHECK(Session_IsInGame(R.core->session));
     /* osrs1's answer names the player's slot, and the network says that as a packet. */
     CHECK(next_packet(NULL) == (R.revision == OSRS1 ? PKT_NAME_UPDATE_PID : -1));
-    CHECK(next_packet(&R.v3) == (R.revision == OSRS1 ? PKT_NAME_UPDATE_PID : -1));
+    CHECK(!R.v3_follows || next_packet(&R.v3) == (R.revision == OSRS1 ? PKT_NAME_UPDATE_PID : -1));
     tell_link(TORIRS_NET_STATUS_DISCONNECTED);
     for( int i = 0; i < 5 && R.lost == 0; i++ )
         frames(1);
@@ -843,7 +849,7 @@ test_lost_link(void)
     enter_and_lose();
     wait_for_dial();
     answer_hello(18, 0);
-    R.v3_follows = true;
+    R.v3_follows = R.revision != RS245_2; /* it was not let in, above */
     give(yes, 1, 0);
     frames(2);
     CHECK(R.logins == 1);
@@ -893,7 +899,7 @@ test_no_reconnect(void)
     for( int i = 0; i < 1000 && !GameCore_IsLoggingIn(R.core); i++ )
         frames(1);
     frames(1);
-    CHECK(ToriRS_Network_Reconnect(&R.v3));
+    CHECK(!R.v3_follows || ToriRS_Network_Reconnect(&R.v3));
     check_dialled();
     CHECK(Session_IsNewLogin(R.core->session));
     tell_link(TORIRS_NET_STATUS_CONNECTED);

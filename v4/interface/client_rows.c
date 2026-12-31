@@ -260,8 +260,8 @@ write_silences(
         tree,
         node,
         !rows->is_staff  ? ""
-        : rows->silences ? "Moderator option: Mute player for 48 hours: <ON>"
-                         : "Moderator option: Mute player for 48 hours: <OFF>");
+        : rows->silences ? "Moderator option: Mute player for 48 hours: <lt>ON>"
+                         : "Moderator option: Mute player for 48 hours: <lt>OFF>");
 }
 
 /* Both buttons have the same two pictures: the second is of the one that is chosen. */

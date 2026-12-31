@@ -126,6 +126,10 @@ Interface_IsWorldUncovered(
     if( view->kind != UITREE_EMIT_WORLD || !is_in(x, y, view->x, view->y, view->w, view->h) ||
         !is_in(x, y, view->clip.x, view->clip.y, view->clip.w, view->clip.h) )
         return false;
+    /* In 2004 an overlay takes no clicks; and a modal covers the world wherever it is drawn, which
+     * the caller asks (Client.java: mainModalId). */
+    if( ui->frame.made )
+        return true;
     UITree_PointQuery(ui->tree, host, x, y, &blocks, &hit);
     return !blocks && hit < 0;
 }

@@ -113,6 +113,27 @@ Title_NextRequest(
     return true;
 }
 
+/* How long a name and a password may be, and of which letters: the RevConfig says it. */
+static void
+set_limits(struct Title* t)
+{
+    for( int i = 0; i < RS_TITLE_FIELD_COUNT; i++ )
+    {
+        int32_t const node = t->components.nodes[TITLE_NODE_FIELD + i];
+        struct UITreeLoginInputConfig const* look;
+
+        if( node < 0 )
+            continue;
+        look = UITree_CompLoginInputPtr(t->components.tree, node);
+        t->form.field_cfg[i].maxlen = look->maxlen;
+        snprintf(
+            t->form.field_cfg[i].charset,
+            sizeof(t->form.field_cfg[i].charset),
+            "%s",
+            look->charset);
+    }
+}
+
 void
 Title_SetComponents(
     struct Title* t,
@@ -124,7 +145,10 @@ Title_SetComponents(
     t->components = *components;
     t->changed = true;
     if( t->open )
+    {
+        set_limits(t);
         return;
+    }
     /* It was closed meanwhile. */
     UITree_Free(t->components.tree);
     t->components.tree = NULL;

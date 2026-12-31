@@ -9,7 +9,7 @@ TO COME with low memory: models, scripts and bodies are let go of sooner, and a 
     TorirsModelInstCache_Init TorirsModelInstCache_Put WorldBuilder_LowmemLevelBuilt
 
 TO COME with revision 225, whose maps come in the game's own packets
-    ToriRS_Network_SetMapDataSink PlatformXIO_Dat1JagEnable PlatformXIO_Dat1JagMapChunk PlatformXIO_Dat1JagMapDone
+    PlatformXIO_Dat1JagEnable PlatformXIO_Dat1JagMapChunk PlatformXIO_Dat1JagMapDone
 
 TO COME, or needed by nobody: not looked at one by one yet
     RS_PlayerOps_SetAttackOptions RS_MouseoverReport_Changed RS_MouseoverReport_Reset UIKeyboard_PrintableKeysTaken

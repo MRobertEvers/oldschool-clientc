@@ -15,7 +15,7 @@
  *     those of others.
  *
  * A build from before that second way (225) has the models and the animations in one more archive,
- * and its maps come with the game's own packets: those are not asked for here.
+ * and its maps come with the game's own packets: those are given to it (given_maps.h).
  *
  *     a read                          is answered, or left waiting and asked for, once
  *     FetchDat1_PumpDownload          what came is kept until it is read
@@ -56,6 +56,14 @@ bool
 FetchDat1_AnswerItem(
     struct FetchDat1* f,
     struct ToriRS_IOItem* item);
+/* Of 225: the ground of a square, or its locs. The bytes are copied. */
+void
+FetchDat1_GiveMap(
+    struct FetchDat1* f,
+    int square,
+    bool locs,
+    void const* bytes,
+    int size);
 void
 FetchDat1_PumpDownload(struct FetchDat1* f);
 

@@ -63,6 +63,7 @@ enum IoOwnKind
     IO_OWN_KINDS = 64,
     IO_CHECK_CACHE = IO_OWN_KINDS, /* struct IoCacheCheck */
     IO_KEEP_MAP_KEYS,              /* struct IoMapKeys */
+    IO_GIVE_MAP,                   /* struct IoGivenMap */
     IO_UPLOAD                      /* struct SceneUploadPart (scene/commands.h): onto the GPU */
 };
 
@@ -78,6 +79,16 @@ struct IoCacheCheck
 {
     int changed_table; /* the server has made this one anew. -1: none */
     int percent;       /* so far; written by the platform */
+};
+
+/* A map that did not come from a cache: a server of 225 sends it with the game's packets. From then
+ * on it is read like any other, and whoever has read it before then waits for it. */
+struct IoGivenMap
+{
+    int square; /* x << 8 | z */
+    bool locs;  /* or its ground */
+    void const* bytes;
+    int size; /* 0: there is none */
 };
 
 /* The server's keys for the locs of map squares: to be kept for the reads of those. */

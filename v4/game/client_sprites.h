@@ -26,6 +26,7 @@ struct ClientSprites
     int kept_count;
     int kept_cap;
     bool has_font_icons;
+    uint32_t* solid_icons; /* of a cache of 2004: its pictures with an alpha. NULL: none */
 };
 
 /* In startup: which they are. */

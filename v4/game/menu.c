@@ -8,6 +8,7 @@
 #include "game/frame_changes.h"
 #include "game/interface_changes.h"
 #include "game/old_buttons.h"
+#include "game/old_names.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
@@ -563,6 +564,18 @@ GameCore_RunMenuRow(
     GameCore_ClearTarget(core); /* whatever was chosen, what was armed has had its click */
 }
 
+/* In 2004 a click opens the menu if a friend would be added, and wherever there is a choice for him
+ * who has a mouse with one button. */
+static bool
+opens_instead(
+    struct GameCore const* core,
+    struct UIMinimenu const* menu)
+{
+    return Interface_HasFrame(core->interface) && menu->option_count > 2 &&
+           (core->client_varps.one_button ||
+            menu->options[menu->option_count - 1].action == REVCONFIG_MINIMENU_FRIENDLIST_ADD);
+}
+
 bool
 GameCore_RunDefaultRow(
     struct GameCore* core,
@@ -575,6 +588,11 @@ GameCore_RunDefaultRow(
 
     build(core, x, y, in_world, false, menu);
     GameCore_PluginsBuildMenu(core, menu, false);
+    if( opens_instead(core, menu) )
+    {
+        GameCore_OpenMenu(core, x, y);
+        return true;
+    }
     row = RS_Minimenu_DefaultOptionIndex(menu);
     if( row < 0 )
     {

@@ -49,37 +49,6 @@ GameCore_AnswerTreeOld(
     struct UITreeHostRequest* request,
     int* answer);
 
-/* ---- what is said, as rows of the menu ---- */
-
-/* Of who said the line of the chat box there. */
-void
-GameCore_AddChatRows(
-    struct GameCore* core,
-    int x,
-    int y,
-    struct UIMinimenu* menu);
-/* A row that names a player: of a line of the chat, or of the lists of friends. False: it is
- * another. */
-bool
-GameCore_RunNameRow(
-    struct GameCore* core,
-    struct UIMinimenuOption const* row);
-/* `name`: "" to type it. */
-void
-GameCore_OpenReport(
-    struct GameCore* core,
-    char const* name);
-
-/* The screen of it is open. */
-bool
-GameCore_IsReporting(struct GameCore const* core);
-/* `name_for`: enum RS_ChatSocialInput. */
-void
-GameCore_ChangeNames(
-    struct GameCore* core,
-    int name_for,
-    char const* text);
-
 /* What the client writes into interfaces itself, when it is another (interface/client_rows.h). */
 void
 GameCore_StepClientRows(struct GameCore* core);

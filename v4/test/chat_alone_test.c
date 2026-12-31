@@ -325,9 +325,29 @@ test_sentences(void)
 
     for( size_t i = 0; i < sizeof(k_lines) / sizeof(k_lines[0]); i++ )
     {
-        Chat_WriteSentence(k_lines[i][0], shown, sizeof(shown));
+        Chat_WriteSentence(k_lines[i][0], ".!", shown, sizeof(shown));
         CHECK(strcmp(shown, k_lines[i][1]) == 0);
     }
+    Chat_WriteSentence("a? b", ".!?", shown, sizeof(shown)); /* 289 */
+    CHECK(strcmp(shown, "A? B") == 0);
+}
+
+/* `<` begins a tag for the drawing: of "<OFF>" it would show nothing. */
+static void
+test_plain(void)
+{
+    char shown[64];
+
+    Chat_WritePlain("a <b> <3", shown, sizeof(shown));
+    CHECK(strcmp(shown, "a <lt>b> <lt>3") == 0);
+    Chat_WritePlain("abc<", shown, 7); /* a tag is there whole, or it is not */
+    CHECK(strcmp(shown, "abc") == 0);
+    (void)key(TORIRS_OSRSKEY_ENTER);
+    (void)type("<3 u");
+    ChatBox_Changed(&g_box);
+    CHECK(strcmp(view()->input_line.spans[1].text, "<lt>3 u*") == 0);
+    (void)key(TORIRS_OSRSKEY_ENTER);
+    CHECK(strcmp(said().text, "<3 u") == 0);
 }
 
 static void
@@ -363,6 +383,7 @@ main(void)
     test_covered();
     test_who_said_it();
     test_sentences();
+    test_plain();
     test_report();
     printf("chat_alone: PASS\n");
     return 0;

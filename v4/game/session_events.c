@@ -6,7 +6,11 @@
 #include "game/world_changes.h"
 #include "interface/interface.h"
 #include "log/torirs_log.h"
+#include "net/rev/gameproto_revisions.h"
+#include "net/rev/pktnames.h"
+#include "revision/revision.h"
 #include "session/session.h"
+#include "world/old_players.h"
 
 #include <assert.h>
 #include <string.h>
@@ -18,6 +22,8 @@ forget_player(struct GameCore* core)
 {
     GameCore_ResetVarps(core);
     RS_Social_ResetForLogin(&core->friends);
+    OldPlayers_Free(core->old_players);
+    core->old_players = NULL;
     RS_Chat_Free(&core->chat);
     core->chat.message_count = 0;
     GameCore_ForgetPlayerOps(core);
@@ -81,6 +87,9 @@ session_event(
         if( core->link_lost && Session_IsNewLogin(core->session) )
             forget_player(core); /* what was open is opened anew */
         core->link_lost = false;
+        /* The servers of 225 to 245.2 never say that the list of friends is there: it always is. */
+        if( core->revision->protocol->packetin_wire(PKT_NAME_FRIENDLIST_LOADED) < 0 )
+            core->friends.server_status = RS_SOCIAL_SERVER_CONNECTED;
         GameCore_CloseTitle(core);
         GameCore_OpenFrame(core);
         core->logging_in = !core->config.frame_locked && Interface_TopGroup(core->interface) < 0;

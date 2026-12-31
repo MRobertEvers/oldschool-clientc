@@ -4,6 +4,7 @@
 #include "log/torirs_log.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
+#include "platform/given_maps.h"
 #include "platform/http_get.h"
 #include "platform/kept_dat1.h"
 #include "platform/platform_window.h"
@@ -98,6 +99,7 @@ struct FetchDat1
     int file_sum_count[TABLES];
     struct KeptDat1* kept;         /* NULL: nothing is */
     struct PlatformXIOJag* models; /* 225's archive, unpacked */
+    struct GivenMaps given;        /* and its maps */
 
     /* ---- the connection for files ---- */
     struct SockStream* stream; /* NULL: there is none */
@@ -173,6 +175,7 @@ FetchDat1_Free(struct FetchDat1* f)
     ToriMem_Free(ToriMem_Net(), f->files);
     RSCache_MapSquaresFree(f->maps);
     PlatformXIOJag_Free(f->models);
+    GivenMaps_Free(&f->given);
     for( int i = 0; i < TABLES; i++ )
         ToriMem_Free(ToriMem_Net(), f->file_sum[i]);
     KeptDat1_Free(f->kept);
@@ -882,6 +885,36 @@ file_of_map(
     return -1;
 }
 
+/* Of 225: the game is sent them. */
+static bool
+answer_given_map(
+    struct FetchDat1* f,
+    struct ToriRS_IOItem* item)
+{
+    struct RSCache_Dat1DiskArchive* map;
+
+    if( !GivenMaps_Read(
+            &f->given,
+            item->u.cache.archive_id,
+            item->u.cache.flags == TORIRS_IO_CACHE_DAT1_MAP_SCENERY,
+            &map) )
+        return false;
+    set_answer(item, map);
+    return true;
+}
+
+void
+FetchDat1_GiveMap(
+    struct FetchDat1* f,
+    int square,
+    bool locs,
+    void const* bytes,
+    int size)
+{
+    assert(f);
+    GivenMaps_Put(&f->given, square, locs, bytes, size);
+}
+
 /* Of 225. */
 static bool
 answer_from_models(
@@ -915,6 +948,8 @@ FetchDat1_AnswerItem(
     assert(f);
     if( table == RSCACHE_DAT1_DISK_TABLE_CONFIGS )
         return number == 0 ? answer_sums(f, item) : answer_archive(f, item, number);
+    if( f->models_in_archive && table == RSCACHE_DAT1_DISK_TABLE_MAPS )
+        return answer_given_map(f, item);
     if( f->models_in_archive )
         return answer_from_models(f, item, table, number);
     if( how == TORIRS_IO_CACHE_DAT1_MAP_TERRAIN || how == TORIRS_IO_CACHE_DAT1_MAP_SCENERY )

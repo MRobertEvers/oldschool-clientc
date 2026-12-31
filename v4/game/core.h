@@ -21,6 +21,7 @@
 #include "game/loading_box.h"
 #include "game/login.h"
 #include "game/minimap_changes.h"
+#include "game/old_maps.h"
 #include "game/overlays_changes.h"
 #include "game/phone.h"
 #include "game/picture.h"
@@ -143,6 +144,8 @@ struct GameCore
     /* A client of 2004 writes these itself (chat_changes.h, old_buttons.h). */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
     struct ChatBox chat_box;
+    struct OldPlayers* old_players; /* world/old_players.h. NULL: a newer server, or none */
+    struct OldMaps old_maps;        /* of 225: which are here */
     struct Report report;
     int report_group; /* the interface of a report. 0: none was ever opened */
     struct RS_IdkDesign design;
@@ -151,7 +154,9 @@ struct GameCore
         int music; /* 0, the loudest, to 4 */
         int sounds;
         bool bank_inserts;
-        bool plain_speech; /* no colours and no effects */
+        bool plain_speech;  /* no colours and no effects */
+        bool one_button;    /* a click opens the menu, where there is a choice */
+        bool split_letters; /* private messages stand over the world, not in the chat box */
     } client_varps;
     struct UIHoverText hover_text;
     bool client_rows_told; /* a name, or what else is in its rows, is another */

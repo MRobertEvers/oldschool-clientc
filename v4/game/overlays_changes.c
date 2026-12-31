@@ -4,6 +4,7 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
+#include "game/old_letters.h"
 #include "game/paint.h"
 #include "game/revision_rules.h"
 #include "game/rs_chat.h"
@@ -310,7 +311,7 @@ look_at_speech(
     struct WorldEntityFacet_Chat const* chat,
     struct OverlayActor* a)
 {
-    struct OldChatEffects const* effects;
+    struct OldChatRules const* effects;
 
     if( chat->timer <= 0 || chat->text == MOVER_TEXT_NONE )
         return;
@@ -318,7 +319,7 @@ look_at_speech(
     a->said_colour = RS_Chat_EffectColourArgb(chat->colour, chat->timer, core->world->root->cycle);
     if( !Interface_HasFrame(core->interface) )
         return;
-    effects = RevisionRules_OldChatEffects(core->revision->protocol->number);
+    effects = RevisionRules_OldChat(core->revision->protocol->number);
     a->said_left = chat->timer;
     if( chat->effect > 0 && chat->effect <= effects->count )
         a->said_effect = effects->shown[chat->effect - 1];
@@ -701,6 +702,7 @@ GameCore_PaintOverlays(struct GameCore* core)
     put_npcs(core, &eye);
     put_arrow(core, &eye, put_players(core, &eye));
     Overlays_End(&core->overlays);
+    GameCore_PaintLetters(core);
     GameCore_PluginsPaintWorld(core);
     GameCore_DrawTapText(core);
     entry->entity_overlays = core->overlays.items;

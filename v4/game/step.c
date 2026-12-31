@@ -104,6 +104,7 @@ queue_packets(struct GameCore* core)
 
     Session_StepCycles(core->session, core->steps);
     GameCore_SessionEvents(core);
+    GameCore_GiveOldMaps(core);
     while( Session_NextPacket(core->session, &packet) )
         Strand_Post(core->main, CreateTask_Packet(core, &packet));
 }

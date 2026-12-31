@@ -22,6 +22,7 @@
 #include "sound/sound.h"
 #include "telemetry/telemetry.h"
 #include "toridraw_model.h"
+#include "world/old_players.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -183,6 +184,8 @@ GameCore_Free(struct GameCore* core)
     Overlays_Free(&core->overlays);
     GameCore_FreeDrawnMaps(core);
     GameWorld_Free(core->world);
+    OldPlayers_Free(core->old_players);
+    OldMaps_Free(&core->old_maps);
     Scene_Free(core->scene);     /* the renderer lets go of all it was told */
     ToriDraw_NormalsPoolDrain(); /* that lighting left for the next model */
     painter_buffer_free(core->listed);

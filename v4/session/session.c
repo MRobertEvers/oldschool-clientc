@@ -51,6 +51,8 @@ struct Session
     /* The last one seen ends the session. */
     bool logout_seen;
 
+    struct MapFiles map_files; /* in 225 */
+
     /* Of a login: what has come and is not read. */
     uint8_t* login_bytes;
     int login_count;
@@ -162,6 +164,32 @@ forget_records(struct Session* s)
     s->records.pid = -1;
 }
 
+/* v3's network hands these over as it reads them, and frees them. */
+static void
+take_map_piece(
+    void* user,
+    struct RevPacket const* packet)
+{
+    struct Session* const s = user;
+    struct PktMapData const* const p = &packet->_map_data;
+    int const square = p->map_x << 8 | p->map_z;
+
+    if( packet->packet_type == PKT_NAME_DATA_LAND || packet->packet_type == PKT_NAME_DATA_LOC )
+        MapFiles_AddPiece(
+            &s->map_files, square, p->kind == 1, p->offset, p->total, p->data, p->data_length);
+    else
+        MapFiles_EndFile(&s->map_files, square, p->kind == 1);
+}
+
+bool
+Session_NextMapFile(
+    struct Session* s,
+    struct MapFile* file)
+{
+    assert(s);
+    return MapFiles_Next(&s->map_files, file);
+}
+
 struct Session*
 Session_New(struct SessionServer const* server)
 {
@@ -185,6 +213,7 @@ Session_New(struct SessionServer const* server)
     /* Asked of the table, not learned from the first end: the login's tick is a tick too. */
     s->ticks_have_ends = s->table.packetin_wire(PKT_NAME_SERVER_TICK_END) >= 0;
     ToriRS_Network_SetPackRevconfig(&s->net, server->pack[0] ? server->pack : OSRS_LOGIN_PACK_NONE);
+    ToriRS_Network_SetMapDataSink(&s->net, take_map_piece, s);
     NetLinkWatch_Reset(&s->link);
     forget_records(s);
     return s;
@@ -220,6 +249,7 @@ Session_Free(struct Session* s)
         return;
     ToriRS_Network_Free(&s->net);
     ToriMem_Free(ToriMem_Net(), s->login_bytes);
+    MapFiles_Clear(&s->map_files);
     ToriMem_Free(ToriMem_Net(), s);
 }
 
@@ -430,6 +460,7 @@ begin_login(struct Session* s)
     TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
     s->login_count = 0;
     s->key_shown = false;
+    MapFiles_Clear(&s->map_files);
     s->is_new = !asks_for_lost_session(s);
     s->net.conn_status = TORIRS_NET_STATUS_CONNECTING; /* what it was is the last link's */
 }
