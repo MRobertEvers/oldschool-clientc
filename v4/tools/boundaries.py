@@ -30,6 +30,8 @@ OWN = {
     "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
     # It reads the World while it paints: the one exception of rule 1.
     "painter": r"painters/ render/world_picture_camera game/sailing_paint_order world/world\.h world/map/heightmap engine/world_builder/world_paint",
+    # Its rules of a touch screen, which are plain data.
+    "phone": r"cmd/cmdbus\.h platform/text_input_gate\.h platform/device_caps\.h ui/uitree_ink\.h ui/torirs_chrome_inkwell\.h",
     # v3's two windows, which are handed what the scripts' host has written down of a row.
     "pickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",

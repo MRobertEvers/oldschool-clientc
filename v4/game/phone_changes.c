@@ -1,5 +1,6 @@
-/* All that is another on a phone, but for the menu's and the swipe's single lines in menu.c and
- * click.c (phone.h). The numbers are v3's, which has them of the real mobile client. */
+/* GameCore's side of the module phone/: whom each thing concerns (phone_changes.h). */
+#include "game/phone_changes.h"
+
 #include "cmd/cmdbus.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "game/core.h"
@@ -10,12 +11,10 @@
 #include "game/rs_cs2_host.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
-#include "platform/device_caps.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
 #include "toridraw_font.h"
-#include "ui/torirs_chrome_inkwell.h"
 #include "ui/uitree_layout.h"
 
 #include <assert.h>
@@ -24,25 +23,7 @@
 
 enum
 {
-    CLIENT_TYPE_PHONE = 7,
-    CLIENT_TYPE_IPHONE = 8,
-    CLIENT_TYPE_DESKTOP = 10,
-    PLATFORM_ANDROID = 2, /* in the login block */
-    PLATFORM_APPLE = 3,
-    CYCLE_MS = 20,
-
-    /* The mobile toplevel (601) puts a window beside its side panel. In fewer columns than PANEL it
-     * has no room for that; a tablet gets as many as Jagex's app has on a phone. */
-    COLUMNS_PANEL = 859,
-    COLUMNS_FULL = 1092,
-    TABLET_POINTS = 600, /* so high on its side, a device is no phone */
-
-    FIELD_MARGIN = 8, /* between what is typed into and the keyboard */
-
-    TAP_TEXT_CYCLES = 40,
-    TAP_TEXT_FADES_AT = 20,
-    TAP_TEXT_HEIGHT = 18,
-    TAP_TEXT_BASELINE = 13
+    STEP_MS = 20
 };
 
 /* The platform told it once, perhaps before there were scripts. */
@@ -87,35 +68,25 @@ GameCore_ChooseClientType(struct GameCore* core)
     struct GameConfig const* const c = &core->config;
     struct BootManifest const* const manifest = &core->revision->manifest;
     struct RevConfigFeaturesItem const* const features = &core->revision->profile.features;
+    struct ClientFacts const facts = {
+        .is_phone = core->features.is_phone,
+        .fingers = core->features.fingers,
+        .revision_type = features->clienttype,
+        .revision_mobile = features->on_mobile,
+        .manifest_type = manifest->clienttype,
+        .manifest_mobile = manifest->on_mobile,
+        .recorded_type = c->recorded_client_type,
+        .recorded_mobile = c->recorded_on_mobile,
+    };
     struct SessionClient client;
-    bool mobile = core->features.is_phone;
-    int type = mobile ? CLIENT_TYPE_PHONE : CLIENT_TYPE_DESKTOP;
 
-    if( features->clienttype >= 0 )
-        type = features->clienttype;
-    if( features->on_mobile >= 0 )
-        mobile = features->on_mobile;
-    if( manifest->clienttype > 0 )
-        type = manifest->clienttype;
-    if( manifest->on_mobile )
-        mobile = manifest->on_mobile > 0;
-    if( c->recorded_client_type )
-        type = c->recorded_client_type;
-    if( c->recorded_on_mobile )
-        mobile = c->recorded_on_mobile > 0;
-
-    core->phone.client_type = type;
+    Phone_ChooseClient(&core->phone, &facts);
     client = (struct SessionClient){
-        .type = type,
-        .platform = !mobile                      ? 0
-                    : type == CLIENT_TYPE_IPHONE ? PLATFORM_APPLE
-                                                 : PLATFORM_ANDROID,
+        .type = core->phone.client_type,
+        .platform = Phone_LoginPlatform(&core->phone),
         .low_memory = core->revision->lowmem.login_flag,
     };
     Session_SetClient(core->session, &client);
-    core->phone.mobile = mobile;
-    core->phone.fingers = DeviceCaps_TouchUiRule(type, mobile, core->features.fingers, NULL) != 0;
-    TextInputGate_Reset(&core->phone.keyboard);
 }
 
 void
@@ -187,40 +158,6 @@ GameCore_IsPointOnInterface(
            !GameCore_IsPointerOverWorld(core, x, y);
 }
 
-/* ---- the canvas ---- */
-
-/* As many rows as the toplevel is made for, over the whole height of the glass, however fine that
- * is; and as many columns as that leaves, but never too few for its panel. (v3 adds a strip at the
- * right edge, if there is one when a script sets the scale: which at a login is a column of the
- * welcome screen, and all is smaller by it from then on.) */
-void
-GameCore_ChoosePhoneCanvasSize(
-    struct GameCore const* core,
-    int* width,
-    int* height)
-{
-    int const rows = core->revision->profile.frame.canvas_h;
-    int const w = core->window_width;
-    int const h = core->window_height;
-    int columns = COLUMNS_FULL;
-    int percent;
-
-    assert(core->features.density_percent > 0);
-    if( h * 100 / core->features.density_percent < TABLET_POINTS )
-        columns = w * rows / h;
-    if( columns > COLUMNS_FULL )
-        columns = COLUMNS_FULL;
-    if( columns < COLUMNS_PANEL )
-        columns = COLUMNS_PANEL;
-    percent = w * 100 / columns;
-    if( h * 100 / rows < percent )
-        percent = h * 100 / rows;
-    if( percent < 1 )
-        percent = 1;
-    *width = w * 100 / percent > columns ? w * 100 / percent : columns;
-    *height = h * 100 / percent > rows ? h * 100 / percent : rows;
-}
-
 /* ---- what the platform tells ---- */
 
 static void
@@ -263,7 +200,7 @@ GameCore_HandlePhoneCommand(
     {
         assert(length >= (int)sizeof(covered));
         memcpy(&covered, payload, sizeof(covered));
-        if( !TextInputGate_SetKeyboardInset(&core->phone.keyboard, covered.bottom) )
+        if( !Phone_SetKeyboardHeight(phone, covered.bottom) )
             return true;
         UITree_LayoutSetSafeBottomInset(covered.bottom);
         lay_out_anew(core);
@@ -282,40 +219,14 @@ GameCore_HandlePhoneCommand(
 
 /* ---- the on-screen keyboard ---- */
 
-void
-GameCore_RequestKeyboard(
-    struct GameCore* core,
-    bool shown)
-{
-    TextInputGate_SetScriptRequest(&core->phone.keyboard, shown);
-    GameCore_RepeatKeyboardRequest(core);
-}
-
-void
-GameCore_RepeatKeyboardRequest(struct GameCore* core)
-{
-    TextInputGate_Invalidate(&core->phone.keyboard);
-}
-
 bool
 GameCore_TakeKeyboardRequest(
     struct GameCore* core,
     bool* shown)
 {
-    int on = 0;
-    bool taken;
-
     assert(core);
-    assert(shown);
-    if( !core->features.screen_keyboard )
-        return false;
-    taken = TextInputGate_Take(
-                &core->phone.keyboard,
-                TextInputGate_Wanted(&core->phone.keyboard, Title_HasFocusedField(&core->title)),
-                &on) != 0;
-    if( taken )
-        *shown = on != 0;
-    return taken;
+    return core->features.screen_keyboard &&
+           Phone_TakeKeyboardRequest(&core->phone, Title_HasFocusedField(&core->title), shown);
 }
 
 /* Where what is typed into is, without the lift that it has now. */
@@ -337,12 +248,8 @@ GameCore_KeepFieldInSight(struct GameCore* core)
     int top;
     int bottom;
 
-    if( TextInputGate_KeyboardInset(&core->phone.keyboard) > 0 && field_rows(core, &top, &bottom) )
-    {
-        lift = bottom + FIELD_MARGIN - UITree_LayoutSafeBottomEdge();
-        lift = lift > top ? top : lift; /* but not over the upper edge */
-        lift = lift < 0 ? 0 : lift;
-    }
+    if( Phone_IsKeyboardUp(&core->phone) && field_rows(core, &top, &bottom) )
+        lift = Phone_LiftFor(top, bottom, UITree_LayoutSafeBottomEdge());
     if( UITree_LayoutSetPanY(lift) )
         lay_out_anew(core);
 }
@@ -350,108 +257,89 @@ GameCore_KeepFieldInSight(struct GameCore* core)
 /* ---- the mark of a tap ---- */
 
 void
-GameCore_ShowTapFeedback(
-    struct GameCore* core,
-    char const* words,
-    int x,
-    int y)
-{
-    assert(words);
-    UIInk_Show(
-        &core->phone.ink,
-        words[0] ? TORIRS_INKWELL_RED : TORIRS_INKWELL_YELLOW,
-        core->phone.fingers,
-        x,
-        y);
-    UIInk_SetText(&core->phone.ink, words);
-}
-
-void
 GameCore_StepPhone(struct GameCore* core)
 {
     struct UIMinimenu* const menu = core->interface ? &core->pointer.minimenu : NULL;
     bool const fades = menu && UIMinimenu_AfterimageActive(menu);
 
-    if( !UIInk_IsActive(&core->phone.ink) && !fades )
+    if( !Phone_StepTap(&core->phone) && !fades )
         return;
-    UIInk_Tick(&core->phone.ink, CYCLE_MS);
     if( fades )
-        UIMinimenu_AfterimageTick(menu, CYCLE_MS);
+        UIMinimenu_AfterimageTick(menu, STEP_MS);
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
     core->seen_changed = true;
 }
 
-/* A yellow run of pictures, then a red one of the same length: two cycles each, a tap's one. Which
- * sprite it is the cache's own script says, by the toplevel. */
+/* Which sprite it is the cache's own script says, by the toplevel. NULL: it is not here, or there
+ * is none. */
+static union SceneData const*
+tap_sprite(
+    struct GameCore* core,
+    SceneId* id)
+{
+    *id = GameCore_LoadGraphic(core, core->cs2->client.feedback_sprite);
+    return *id ? Scene_Get(core->scene, *id) : NULL;
+}
+
 int
 GameCore_AnswerTreeTap(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
     struct RS_CS2ClientState const* const client = &core->cs2->client;
-    struct UIInk const* const ink = &core->phone.ink;
-    SceneId const sprite = GameCore_LoadGraphic(core, client->feedback_sprite);
-    union SceneData const* const data = sprite ? Scene_Get(core->scene, sprite) : NULL;
-    int run;
-    int life_ms;
+    SceneId id;
+    union SceneData const* const data = tap_sprite(core, &id);
+    struct PhoneTapPicture tap;
 
-    if( !UIInk_IsActive(ink) || !client->show_mouse_cross || !data || data->sprite.count < 2 )
+    if( !client->show_mouse_cross || !data ||
+        !Phone_TapPicture(&core->phone, data->sprite.count, client->feedback_fade, &tap) )
         return 0;
-    run = data->sprite.count / 2;
-    life_ms = (run * 2 > 20 ? run * 2 : 20) * CYCLE_MS / (ink->halve ? 2 : 1);
-    if( ink->cycle >= life_ms )
-        return 0;
-    *request->u.get_inkwell.out_x = ink->x;
-    *request->u.get_inkwell.out_y = ink->y;
-    *request->u.get_inkwell.out_atlas_index =
-        (ink->colour == TORIRS_INKWELL_RED ? run : 0) + ink->cycle * run / life_ms;
-    *request->u.get_inkwell.out_scene_id = sprite;
+    *request->u.get_inkwell.out_x = tap.x;
+    *request->u.get_inkwell.out_y = tap.y;
+    *request->u.get_inkwell.out_atlas_index = tap.frame;
+    *request->u.get_inkwell.out_scene_id = id;
     *request->u.get_inkwell.out_size = data->sprite.frames[0]->width;
-    *request->u.get_inkwell.out_trans = client->feedback_fade ? 255 * ink->cycle / life_ms : 0;
+    *request->u.get_inkwell.out_trans = tap.trans;
     return 1;
 }
 
-/* Beside the tap, on the side where there is room: what it did, in the menu's colours. */
+/* In the menu's colours. */
 void
 GameCore_DrawTapText(struct GameCore* core)
 {
     static int const edges[3] = { 0x5d5447, 0x000000, 0x5d5447 };
     struct RS_CS2ClientState const* const client = &core->cs2->client;
-    struct UIInk const* const ink = &core->phone.ink;
-    int const cycle = ink->cycle / CYCLE_MS;
-    int const name = Revision_FindFont(core->revision, "b12");
-    SceneId const id = GameCore_LoadFont(core, name);
+    SceneId const id = GameCore_LoadFont(core, Revision_FindFont(core->revision, "b12"));
     union SceneData const* const font = Scene_Get(core->scene, id);
-    union SceneData const* const sprite =
-        client->feedback_sprite < 0
-            ? NULL
-            : Scene_Get(core->scene, GameCore_LoadGraphic(core, client->feedback_sprite));
+    SceneId sprite_id;
+    union SceneData const* const data = tap_sprite(core, &sprite_id);
     struct UITreeEntityOverlay words = { .kind = UITREE_ENTITY_OVERLAY_TEXT,
                                          .font_id = id,
                                          .color = 0xffffffffu };
-    int const half = sprite ? sprite->sprite.frames[0]->width / 2 : 0;
-    int width;
-    int left;
+    char const* const text = Phone_TapText(&core->phone);
+    struct PhoneTapWords at;
 
-    if( !UIInk_IsActive(ink) || !ink->text[0] || cycle >= TAP_TEXT_CYCLES || !font ||
-        !client->show_mouse_cross || !client->feedback_popup_text )
+    if( !text || !font || !client->show_mouse_cross || !client->feedback_popup_text )
         return;
-    if( client->feedback_fade && cycle > TAP_TEXT_FADES_AT )
-        words.trans = 255 * (cycle - TAP_TEXT_FADES_AT) / (TAP_TEXT_CYCLES - TAP_TEXT_FADES_AT);
-    width = ToriDraw2D_MeasureString(font->font, ink->text) + 6;
-    left = ink->x <= core->config.canvas_width / 2 ? ink->x + half : ink->x - half - width;
+    at = Phone_PlaceTapText(
+        &core->phone,
+        ToriDraw2D_MeasureString(font->font, text),
+        data ? data->sprite.frames[0]->width : 0,
+        core->config.canvas_width,
+        client->feedback_fade);
     for( int i = 0; i < 3; i++ )
         Overlays_AddOnTop(
             &core->overlays,
             &(struct UITreeEntityOverlay){ .kind = UITREE_ENTITY_OVERLAY_RECT,
-                                           .x = left + i,
-                                           .y = ink->y + i,
-                                           .w = width - 2 * i,
-                                           .h = TAP_TEXT_HEIGHT - 2 * i,
+                                           .x = at.x + i,
+                                           .y = at.y + i,
+                                           .w = at.width - 2 * i,
+                                           .h = at.height - 2 * i,
                                            .color = 0xff000000u | (uint32_t)edges[i],
-                                           .trans = words.trans });
-    words.x = left + width / 2;
-    words.y = ink->y + TAP_TEXT_BASELINE;
-    snprintf(words.text, sizeof(words.text), "%s", ink->text);
+                                           .trans = at.trans });
+    words.x = at.text_x;
+    words.y = at.text_y;
+    words.trans = at.trans;
+    snprintf(words.text, sizeof(words.text), "%s", text);
     Overlays_AddOnTop(&core->overlays, &words);
 }

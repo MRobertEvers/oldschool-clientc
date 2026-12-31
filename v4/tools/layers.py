@@ -3,7 +3,7 @@
 # The layers, from below. A module may call those in a lower layer, and none beside or above it. GameCore (game/) is over
 # all of them and coordinates; the platform is over GameCore.
 LAYERS = (
-    ("timing", "device", "canvas", "worker", "revision", "compare"),
+    ("timing", "device", "canvas", "phone", "worker", "revision", "compare"),
     ("scheduler", "configs", "session"),
     ("world", "scene", "scripts", "conditions"),
     ("interface", "chat", "frame", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "maploading", "title", "pickers", "plugins", "pluginpage"),

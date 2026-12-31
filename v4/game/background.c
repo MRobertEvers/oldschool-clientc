@@ -9,7 +9,7 @@
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/paint.h"
-#include "game/phone.h"
+#include "game/phone_changes.h"
 #include "game/rs_cs2_host.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"

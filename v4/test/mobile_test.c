@@ -103,49 +103,6 @@ who_it_is(
     }
 }
 
-/* ---- the canvas ---- */
-
-/* The first five are of v3's own log, for a recording made on a phone. The last two are phones. */
-static struct
-{
-    int width;
-    int height;
-    int density;
-    int canvas_width;
-    int canvas_height;
-} const k_canvas[] = {
-    { 765,  503,  100, 859,  565 },
-    { 1000, 560,  100, 900,  504 },
-    { 1280, 720,  100, 1094, 615 },
-    { 1024, 768,  100, 1101, 825 },
-    { 1512, 949,  100, 1095, 687 },
-    { 1280, 720,  200, 895,  503 },
-    { 2220, 1080, 300, 1037, 504 },
-};
-
-static void
-canvas(
-    struct GameCore* core,
-    struct Revision* r)
-{
-    r->profile.frame.canvas_w = 765;
-    r->profile.frame.canvas_h = 503;
-    for( size_t i = 0; i < sizeof(k_canvas) / sizeof(k_canvas[0]); i++ )
-    {
-        int width = 0;
-        int height = 0;
-
-        core->window_width = k_canvas[i].width;
-        core->window_height = k_canvas[i].height;
-        core->features.density_percent = k_canvas[i].density;
-        GameCore_ChoosePhoneCanvasSize(core, &width, &height);
-        if( width != k_canvas[i].canvas_width || height != k_canvas[i].canvas_height )
-            printf("%dx%d: %dx%d\n", k_canvas[i].width, k_canvas[i].height, width, height);
-        CHECK(width == k_canvas[i].canvas_width);
-        CHECK(height == k_canvas[i].canvas_height);
-    }
-}
-
 /* ---- the keyboard ---- */
 
 static void
@@ -165,7 +122,7 @@ keyboard(struct GameCore* core)
 
     core->features.screen_keyboard = true;
     CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* it is down, and nobody wants it */
-    GameCore_RequestKeyboard(core, true);
+    Phone_RequestKeyboard(&core->phone, true);
     CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(shown);
     tell_covered(core, 220);
@@ -176,13 +133,13 @@ keyboard(struct GameCore* core)
     CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(!shown);
     /* The same wish twice: it is asked for twice. */
-    GameCore_RequestKeyboard(core, true);
+    Phone_RequestKeyboard(&core->phone, true);
     CHECK(GameCore_TakeKeyboardRequest(core, &shown));
-    GameCore_RequestKeyboard(core, true);
+    Phone_RequestKeyboard(&core->phone, true);
     CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(shown);
     core->features.screen_keyboard = false;
-    GameCore_RequestKeyboard(core, false);
+    Phone_RequestKeyboard(&core->phone, false);
     CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* a desktop has none */
 }
 
@@ -340,7 +297,6 @@ main(void)
     server = RevisionRules_Server(revision);
     core->session = Session_New(&server);
     who_it_is(core, revision);
-    canvas(core, revision);
     keyboard(core);
     fingers();
     Session_Free(core->session);

@@ -1,7 +1,7 @@
 /*
  * How large the canvas is: all that is laid out and drawn is counted in its pixels. On a desktop
  * and in a browser canvas/ says it, by the window and the player's settings; on a phone it has the
- * rows that the mobile toplevel is made for, over the whole glass (phone.c).
+ * rows that the mobile toplevel is made for, over the whole glass (phone/).
  */
 #include "canvas/canvas.h"
 
@@ -114,7 +114,13 @@ GameCore_FitCanvas(struct GameCore* core)
         return;
     core->picture.fixed = core->cs2->window_mode == CS2VM_WINDOW_MODE_FIXED;
     if( core->phone.mobile && !core->picture.fixed )
-        GameCore_ChoosePhoneCanvasSize(core, &canvas.width, &canvas.height);
+        Phone_FitCanvas(
+            core->window_width,
+            core->window_height,
+            core->features.density_percent,
+            core->revision->profile.frame.canvas_h,
+            &canvas.width,
+            &canvas.height);
     else
         canvas = fit_window(core);
     show_canvas(core, &canvas, RS_CS2Host_UiScaleMode(core->cs2));

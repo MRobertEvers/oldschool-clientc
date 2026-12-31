@@ -21,7 +21,7 @@ from layers import MAY
 # seven (the 2004 songs and their SoundFont hang on the loaders of the old cache), scene one (the zones that are held).
 MOST = {
     "canvas": 0, "chat": 15, "conditions": 17, "configs": 237, "device": 4, "frame": 98, "interface": 18, "maploading": 1, "minimap": 9, "overlays": 6, "painter": 20,
-    "pickers": 15, "pluginpage": 38, "plugins": 35, "revision": 85, "scene": 199, "scheduler": 187, "scripts": 9, "session": 23, "sound": 3, "timing": 1,
+    "phone": 3, "pickers": 15, "pluginpage": 38, "plugins": 35, "revision": 85, "scene": 199, "scheduler": 187, "scripts": 9, "session": 23, "sound": 3, "timing": 1,
     "title": 15, "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 2,
 }
 

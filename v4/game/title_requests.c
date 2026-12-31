@@ -40,7 +40,7 @@ answer(
         Scene_Unlock(core->scene, asked->sprite);
         break;
     case TITLE_REPEAT_KEYBOARD:
-        GameCore_RepeatKeyboardRequest(core);
+        Phone_RepeatKeyboardRequest(&core->phone);
         break;
     case TITLE_CANCEL_LOGIN:
         if( !GameCore_IsLoggingIn(core) )

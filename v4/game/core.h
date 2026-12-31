@@ -23,7 +23,7 @@
 #include "game/minimap_changes.h"
 #include "game/old_maps.h"
 #include "game/overlays_changes.h"
-#include "game/phone.h"
+#include "game/phone_changes.h"
 #include "game/picture.h"
 #include "game/platform_features.h"
 #include "game/player_input.h"
@@ -47,6 +47,7 @@
 #include "minimap/minimap.h"
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
+#include "phone/phone.h"
 #include "render/viewport_blank.h"
 #include "revconfig/revconfig_profile.h"
 #include "scene/scene.h"
@@ -216,7 +217,7 @@ struct GameCore
     struct UICross click_mark;
     struct UIMinimenu left_click; /* what one runs: the default row of the same menu, unseen */
 
-    struct Phone phone; /* phone.h */
+    struct Phone phone; /* phone_changes.h */
 
     struct ViewportBlank held_world;   /* v3's: the last picture of a map that has gone (paint.c) */
     struct Title title;                /* title_changes.h */

@@ -44,7 +44,7 @@ mark(
     int x,
     int y)
 {
-    GameCore_ShowTapFeedback(core, words, x, y);
+    Phone_ShowTap(&core->phone, words, x, y);
     UICross_Show(&core->click_mark, mode, x, y);
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }

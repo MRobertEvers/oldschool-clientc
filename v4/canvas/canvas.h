@@ -3,7 +3,7 @@
 
 /*
  * HOW LARGE THE CANVAS IS on a desktop and in a browser, and how its picture is put into the
- * window. (A phone's is game/phone.c's.) A calculation, by v3's rules, which are written down at
+ * window. (A phone's is phone/'s.) A calculation, by v3's rules, which are written down at
  * the top of platform/client_scale.h:
  *
  *     the canvas    what is laid out, clicked and drawn in 2D is counted in its pixels. In a window

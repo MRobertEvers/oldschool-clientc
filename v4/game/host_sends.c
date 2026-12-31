@@ -271,8 +271,8 @@ GameCore_ApplyScriptRequest(struct GameCore* core)
             play(core, RS_CS2_OutPayload(record, RS_CS2_OUT_SOUND));
             break;
         case RS_CS2_OUT_KEYBOARD:
-            GameCore_RequestKeyboard(
-                core, *(int const*)RS_CS2_OutPayload(record, RS_CS2_OUT_KEYBOARD) != 0);
+            Phone_RequestKeyboard(
+                &core->phone, *(int const*)RS_CS2_OutPayload(record, RS_CS2_OUT_KEYBOARD) != 0);
             break;
         case RS_CS2_OUT_SETTINGS_VAR:
             send_setting(core, RS_CS2_OutPayload(record, RS_CS2_OUT_SETTINGS_VAR));
