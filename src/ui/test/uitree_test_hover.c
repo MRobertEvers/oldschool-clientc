@@ -114,6 +114,17 @@ test_pointer_owner_blocks_tree(void)
     TEST_ASSERT(out.right_click, "the same press unowned does ask for one");
     TEST_ASSERT(out.hover_com_id == 700, "and the component hovers again");
 
+    /* The pointer goes on in the frame of the press: the menu is of the press. */
+    LibToriRS_Input_Begin(input, 60);
+    LibToriRS_Input_PushMouseDown(input, TORIRSM_RIGHT, 160, 47);
+    LibToriRS_Input_PushMouseMove(input, 400, 300);
+    LibToriRS_Input_End(input);
+    UITree_InteractFrameWithPointerOwner(&interact, tree, &host, input, 60, 0, 0, &out);
+    TEST_ASSERT(out.right_click, "a right press on the move asks for a menu");
+    TEST_ASSERT(
+        out.right_click_x == 160 && out.right_click_y == 47,
+        "and it opens where the button went down");
+
     UITree_Free(tree);
 }
 

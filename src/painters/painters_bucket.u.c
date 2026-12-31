@@ -2161,7 +2161,10 @@ painter_collect_visible_depth(
                         if( element->_wall_decor._bf_side == WALL_CORNER_SOUTHEAST ||
                             element->_wall_decor._bf_side == WALL_CORNER_SOUTHWEST )
                             z_near = -z_near;
-                        if( z_near >= x_near )
+                        /* The decoration on the camera's side of the wall:
+                         * the one that the painter draws last (its near pass).
+                         * The other one is behind the wall. */
+                        if( z_near < x_near )
                         {
                             decor_index = tile_held->wall_decor_b;
                             element = &painter->elements[decor_index];

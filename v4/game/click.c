@@ -308,8 +308,7 @@ route_clicks(
     if( out->minimenu_select >= 0 )
         GameCore_RunShownMenuRow(core, out->minimenu_select, in->curr.mouse_x, in->curr.mouse_y);
     if( out->right_click )
-        GameCore_OpenMenu( /* v3's right_click_x is where the mouse is by now: pick.c */
-            core, in->press_origin_x[TORIRSM_RIGHT], in->press_origin_y[TORIRSM_RIGHT]);
+        GameCore_OpenMenu(core, out->right_click_x, out->right_click_y);
     if( out->minimap_click && menu_free )
     {
         GameCore_ClickMiniMap(core, out->minimap_click_x, out->minimap_click_y);

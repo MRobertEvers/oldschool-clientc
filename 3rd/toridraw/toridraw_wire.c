@@ -435,3 +435,46 @@ ToriDraw_WireModelGetPrivate(struct ToriDraw_WireIn* in)
 {
     return td_wire_model_get(in, 0);
 }
+
+uint64_t
+ToriDraw_WireContent(
+    uint64_t sum,
+    void const* bytes,
+    size_t size)
+{
+    uint8_t const* const at = bytes;
+
+    assert(bytes || size == 0);
+    sum ^= size;
+    for( size_t i = 0; i < size; i += sizeof(uint64_t) )
+    {
+        uint64_t word = 0;
+
+        memcpy(&word, at + i, size - i < sizeof(word) ? size - i : sizeof(word));
+        sum = (sum ^ word) * 0xff51afd7ed558ccdull;
+        sum ^= sum >> 32;
+    }
+    return sum;
+}
+
+uint64_t
+ToriDraw_WireModelContent(
+    uint64_t sum,
+    struct ToriDraw_Model const* m)
+{
+    int32_t counts[4];
+
+    assert(m);
+    counts[0] = m->vertex_count;
+    counts[1] = m->face_count;
+    counts[2] = m->textured_face_count;
+    counts[3] = m->model_priority;
+    sum = ToriDraw_WireContent(sum, counts, sizeof(counts));
+#define TD_WIRE_CONTENT(field, bytes, face)                                                        \
+    sum = ToriDraw_WireContent(sum, m->field, m->field ? (size_t)(bytes) : 0);
+    TD_WIRE_ARRAYS(TD_WIRE_CONTENT, m)
+#undef TD_WIRE_CONTENT
+    for( int i = 0; m->face_infos.words && i < m->face_count; i++ )
+        sum = sum * 31u + (uint64_t)ToriDraw_FaceInfosType(m->face_infos, i);
+    return sum;
+}

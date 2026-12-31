@@ -194,6 +194,25 @@ read_commands(void)
             g_things[c->id].group = 0;
 }
 
+/* The number of what is drawn of a zone (WorldZoneHead.content), by its place in the world. */
+struct Numbered
+{
+    int x;
+    int z;
+    uint64_t content;
+};
+static struct Numbered g_numbered[4096];
+static int g_numbered_count;
+
+static void
+note_number(struct SceneUpload const* zone)
+{
+    CHECK(zone->content);
+    CHECK(g_numbered_count < 4096);
+    g_numbered[g_numbered_count++] =
+        (struct Numbered){ zone->corner.x >> 10, zone->corner.z >> 10, zone->content };
+}
+
 /* It cuts no zone: all of it is one part, for which there is a buffer. */
 static bool
 do_upload(struct SceneUploadPart const* part)
@@ -208,6 +227,7 @@ do_upload(struct SceneUploadPart const* part)
     if( part->step == UPLOAD_OPEN )
     {
         begin_group(what->id, what->things, what->thing_count);
+        note_number(what);
         what->part_count = 1;
         what->parts[0] = (struct SceneUploadSize){ .kb = 1, .has_buffer = true };
         return true;
@@ -834,6 +854,7 @@ try_window(
 
     g_longest_turn = 0;
     g_begun = 0;
+    g_numbered_count = 0;
     want(core, ask);
     settle(core);
     took = now_us(NULL) - began;
@@ -845,6 +866,81 @@ try_window(
     /* Those of the map before are gone. And there is the group of what moves. */
     CHECK(g_groups == core->drawn[0]->side * core->drawn[0]->side + 1);
     say(name, &t, took, g_begun, (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
+}
+
+/* ---- the same zone, made again ---- */
+
+/* From nothing: what the map before had of it is far away. Those zones that were made more than
+ * once on the way are at the edge first: the last one counts. */
+static int
+number_zones(
+    struct GameCore* core,
+    struct WorldAsk const* ask,
+    struct Numbered out[SIDE / 8 * (SIDE / 8)])
+{
+    struct WorldAsk const far = ask_for(3494, 3483);
+    int count = 0;
+
+    g_numbered_count = 0;
+    want(core, &far);
+    settle(core);
+    g_numbered_count = 0;
+    want(core, ask);
+    settle(core);
+    for( int i = 0; i < g_numbered_count; i++ )
+    {
+        int at = 0;
+
+        while( at < count && (out[at].x != g_numbered[i].x || out[at].z != g_numbered[i].z) )
+            at++;
+        CHECK(at < SIDE / 8 * (SIDE / 8));
+        out[at] = g_numbered[i];
+        count += at == count;
+    }
+    return count;
+}
+
+/* It has the same number, whatever was made before it, and by whichever thread: so a renderer that
+ * holds it knows it again. */
+static void
+test_same_number(struct GameCore* core)
+{
+    enum
+    {
+        ROUNDS = 6
+    };
+    static struct Numbered first[SIDE / 8 * (SIDE / 8)];
+    static struct Numbered now[SIDE / 8 * (SIDE / 8)];
+    struct WorldAsk const ask = ask_for(3280, 3400); /* the east of Varrock */
+    struct WorldAsk const near = ask_for(3280 + 8, 3400);
+    int const count = number_zones(core, &ask, first);
+    int other = 0;
+
+    CHECK(count == SIDE / 8 * (SIDE / 8));
+    for( int round = 1; round < ROUNDS; round++ )
+    {
+        /* What the builder has in its stores is another thing each time. */
+        want(core, round % 2 ? &near : &ask);
+        settle(core);
+        /* And in the end it is made here. */
+        if( g_dies_in == 1 && round == ROUNDS / 2 )
+            turn_switch(core);
+        CHECK(number_zones(core, &ask, now) == count);
+        for( int i = 0; i < count; i++ )
+            for( int k = 0; k < count; k++ )
+                other += first[i].x == now[k].x && first[i].z == now[k].z &&
+                         first[i].content != now[k].content;
+    }
+    if( g_dies_in == 1 )
+        turn_switch(core);
+    printf(
+        "%s %d zones made %d times%s: %d have another number\n",
+        other ? "FAIL" : "ok  ",
+        count,
+        ROUNDS,
+        g_dies_in == 1 ? ", on either thread" : "",
+        other);
+    CHECK(other == 0);
 }
 
 /* ---- a loc that is changed ---- */
@@ -1307,6 +1403,7 @@ main(
     CHECK(g_seam_pictures > 0);
     printf(
         "ok   %d pictures with an old edge in them, and nothing new beside it\n", g_seam_pictures);
+    test_same_number(core);
     test_changes(core);
     test_played_locs(core);
     test_leaving(core);

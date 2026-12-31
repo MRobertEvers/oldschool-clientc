@@ -452,8 +452,12 @@ login_lc225_poll(void* handle)
             h->state = LOGIN_LC225_DONE;
             return LOGINPROTO_SUCCESS;
         }
-        /* A RECONNECT_OK is refused here too, as it always was. The 225 client
-         * goes on with it (client.login, `== 15`); v4's login does. */
+        /* The session goes on (client.login, `== 15`): nothing is restated. */
+        if( answer.kind == LOGIN_LC_ANSWER_RECONNECT_OK )
+        {
+            h->state = LOGIN_LC225_DONE;
+            return LOGINPROTO_SUCCESS;
+        }
         TORIRS_ERR("loginproto: login rejected, reply=%d\n", answer.code);
         h->reply_code = answer.code;
         h->state = LOGIN_LC225_ERR;

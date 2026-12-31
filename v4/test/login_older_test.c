@@ -628,9 +628,9 @@ test_refused(void)
         give(bytes, 1, 0);
         if( code == 15 && R.revision != OSRS1 )
         {
-            /* The character is in the world. v3 says so too, but not in rs225. */
+            /* The character is in the world. */
             CHECK(Session_IsInGame(R.core->session));
-            CHECK((R.v3.state == TORIRS_NET_GAME) == (R.revision != RS225));
+            CHECK(R.v3.state == TORIRS_NET_GAME);
             frames(1);
             leave_game();
             continue;
@@ -843,8 +843,7 @@ test_lost_link(void)
     enter_and_lose();
     wait_for_dial();
     answer_hello(18, 0);
-    /* rs225's own client goes on with a 15; v3 does not. */
-    R.v3_follows = R.revision != RS225;
+    R.v3_follows = true;
     give(yes, 1, 0);
     frames(2);
     CHECK(R.logins == 1);

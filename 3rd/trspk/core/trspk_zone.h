@@ -217,6 +217,12 @@
  * player's toggle, TRSPK_BakeCaps::low_memory). */
 #define TRSPK_ZONE_AHEAD_BYTES (16u << 20)
 #define TRSPK_ZONE_AHEAD_BYTES_LOW (10u << 20)
+/* What GL3 and Android's GLES3 say. Either is two million vertices, 48 and 16 bytes
+ * each: east of Varrock, 8 tiles out and back, 16 MiB of the desktop's vertices found
+ * 3 of the zones again, 48 found 13, 64 found 34, and from 96 on the way back sent
+ * nothing (2026-12-31). */
+#define TRSPK_ZONE_AHEAD_BYTES_DESKTOP (96u << 20)
+#define TRSPK_ZONE_AHEAD_BYTES_PHONE (32u << 20)
 /* A part with no free buffer of its class takes one of a class at most this
  * many classes larger (at most 1.25 x its class: a quarter spare on top of
  * the class's own fifth) before a new buffer is made. */
