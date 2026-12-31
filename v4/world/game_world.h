@@ -30,6 +30,7 @@
 
 #include "engine/world_builder/world_ask.h"
 #include "game/rs_entity_sync.h"
+#include "game/rs_instance_grid.h"
 #include "game/rs_loc_tasks.h"
 #include "world/entity_models.h"
 #include "world/wev.h"
@@ -234,6 +235,12 @@ GameWorld_FindInstanceSource(
     int zone_x,
     int zone_z,
     int level);
+/* All of them, for v3's functions that find a tile's source and the source's copies. Without cells:
+ * it is no instance, or there is no map. The cells are good until the next map. */
+struct RS_InstanceGrid
+GameWorld_GetInstanceGrid(
+    struct GameWorld const* w,
+    int view);
 /* Since which cycle the map in use is not the server's any more. A map was wanted for this view. */
 uint64_t
 GameWorld_GetMapRequestCycle(

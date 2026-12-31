@@ -1,6 +1,7 @@
 #include "pluginsnapshots/highlight_snapshots.h"
 
 #include "game/rs_highlight.h"
+#include "game/rs_instance_grid.h"
 #include "mem/torirs_mem.h"
 #include "world/entities.h"
 #include "world/game_world.h"
@@ -265,14 +266,22 @@ search_players(struct Search const* search)
 }
 
 static void
-add_tiles(struct Search const* search)
+add_tiles(
+    struct Search const* search,
+    struct RS_ShownTiles* tiles)
 {
-    struct RS_HighlightState const* const highlights = search->highlights;
+    struct RS_InstanceGrid const grid = GameWorld_GetInstanceGrid(search->world, WORLDVIEW_ROOT);
 
-    for( int i = 0; i < highlights->member_count[RS_HIGHLIGHT_TILE]; i++ )
+    RS_ShownTiles_Update(
+        tiles,
+        search->highlights,
+        &grid,
+        search->map->_base_tile_x,
+        search->map->_base_tile_z,
+        search->map->_scene_size);
+    for( int i = 0; i < tiles->count; i++ )
     {
-        struct RS_HighlightMember const* const member = &highlights->member[RS_HIGHLIGHT_TILE][i];
-        int const coord = member->coord;
+        int const coord = tiles->tiles[i].coord;
         struct WorldEntityFacet_GridPosition const tile = {
             .x = (int16_t)(RS_HIGHLIGHT_COORD_X(coord) - search->map->_base_tile_x),
             .z = (int16_t)(RS_HIGHLIGHT_COORD_Z(coord) - search->map->_base_tile_z),
@@ -281,7 +290,7 @@ add_tiles(struct Search const* search)
         struct ToriRS_HighlightItem const item =
             make_item(search->map, TORIRS_HIGHLIGHT_TILE, -1, &tile, "");
 
-        add_item(search, &item, RS_HIGHLIGHT_TILE, member->group, member->flags);
+        add_item(search, &item, RS_HIGHLIGHT_TILE, tiles->tiles[i].group, 0);
     }
 }
 
@@ -326,6 +335,7 @@ HighlightSnapshots_Clear(struct HighlightSnapshots* h)
     assert(h);
     ToriMem_Free(ToriMem_Plugins(), h->all.items);
     ToriMem_Free(ToriMem_Plugins(), h->locs.items);
+    RS_ShownTiles_Cleanup(&h->tiles);
     h->all = h->locs = (struct HighlightList){ 0 };
     h->locs_revision = -1;
 }
@@ -336,6 +346,13 @@ HighlightSnapshots_NoteLocChange(struct HighlightSnapshots* h)
     assert(h);
     h->locs_revision = -1;
     h->needs_loc_search = true;
+}
+
+void
+HighlightSnapshots_NoteMapChange(struct HighlightSnapshots* h)
+{
+    HighlightSnapshots_NoteLocChange(h);
+    RS_ShownTiles_NoteSceneChange(&h->tiles);
 }
 
 void
@@ -354,7 +371,7 @@ HighlightSnapshots_Update(
     if( !GameWorld_HasMap(world, WORLDVIEW_ROOT) )
         return;
     search = make_search(highlights, world, &h->all);
-    add_tiles(&search);
+    add_tiles(&search, &h->tiles);
     search_npcs(&search);
     search_players(&search);
     if( h->locs_revision != highlights->revision )
@@ -435,13 +452,14 @@ has_highlighted_loc(
 
 static bool
 has_highlighted_tile_or_entity(
+    struct HighlightSnapshots* h,
     struct RS_HighlightState const* highlights,
     struct GameWorld* world)
 {
     struct HighlightList found = { 0 };
     struct Search const search = make_search(highlights, world, &found);
 
-    add_tiles(&search);
+    add_tiles(&search, &h->tiles);
     search_npcs(&search);
     search_players(&search);
     search_ground_items(&search);
@@ -467,5 +485,5 @@ HighlightSnapshots_NeedsPlugin(
     /* A group by names may be of anything, and is reason enough without a search. */
     return has_active_group(highlights, RS_HIGHLIGHT_OPGROUP) ||
            (searches_locs && has_highlighted_loc(highlights, GameWorld_GetRootMap(world))) ||
-           has_highlighted_tile_or_entity(highlights, world);
+           has_highlighted_tile_or_entity(h, highlights, world);
 }

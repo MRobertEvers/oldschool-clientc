@@ -31,6 +31,8 @@
 #include "game/pointer_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_idk_design.h"
+#include "game/rs_instance_grid.h"
+#include "game/rs_marked_tiles.h"
 #include "game/rs_title_music.h"
 #include "game/rs_ui_slots.h"
 #include "game/sailing_changes.h"
@@ -238,6 +240,8 @@ struct GameCore
     int cannon_varp;       /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
     struct HighlightSnapshots highlights; /* what scripts highlight in the world */
+    struct RS_MarkedTiles marked_tiles;   /* the player's own of it, and their file */
+    struct RS_InstanceGrid script_grid;   /* the root map's, for the scripts that mark one */
 
     struct FrameTiming timing; /* timing/: how long a frame is, and what is due in it */
     uint64_t step_count;       /* since the start: 20 ms each */

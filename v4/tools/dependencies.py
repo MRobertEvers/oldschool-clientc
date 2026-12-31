@@ -28,6 +28,8 @@ V4 = pathlib.Path(__file__).resolve().parents[1]
 # GameCore did until then.
 # On 2026-12-31, overlays: one more, which needs nothing itself but fonts: where a wave puts each letter of what is said, and
 # which colour it has (game/rs_overhead_speech.c).
+# On 2026-12-31, pluginsnapshots: two more. The player's marked tiles are kept from run to run, so v3 has a file that says which
+# of them the map has (game/rs_shown_tiles.c), and one for an instance's copies (game/rs_instance_grid.c). They need nothing.
 MOST = {
     "actors": 28,
     "camera": 8,
@@ -51,7 +53,7 @@ MOST = {
     "plugindrawing": 8,
     "pluginobjects": 10,
     "plugins": 8,
-    "pluginsnapshots": 7,
+    "pluginsnapshots": 9,
     "pluginwindow": 38,
     "pointer": 36,
     "recipes": 0,

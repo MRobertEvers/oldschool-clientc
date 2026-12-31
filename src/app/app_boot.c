@@ -947,6 +947,14 @@ Task_AppBoot_Step(
         TASK_AWAIT_TASK_IF(self, CreateTask_PrefsLoad(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( !RS_BootState_ConfigReady(&app->boot) )
         RS_Prefs_ApplyToHost(&app->prefs, &app->host);
+    /* The marked tiles go into the highlights before a script can mark another: a save
+     * writes what is in there. Only a CS2 revision has highlights. */
+    if( !RS_BootState_ConfigReady(&app->boot) && app->host.tables )
+    {
+        RS_MarkedTiles_SetFile(&app->marked_tiles, RS_Prefs_File(&app->prefs));
+        TASK_AWAIT_TASK_IF(self, CreateTask_MarkedTilesLoad(&app->marked_tiles));
+        RS_MarkedTiles_Restore(&app->marked_tiles, &app->host.tables->highlight);
+    }
     /* The telemetry master as the player left it (the Client Settings
      * toggle), unless the environment set it for this run, which wins and is
      * not written back. @see RS_CS2_DEVICEOPTION_TELEMETRY_OFF. */

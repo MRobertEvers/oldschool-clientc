@@ -357,6 +357,49 @@ test_highlights(void)
     CHECK(h.all.count == 0);
 }
 
+/* "Mark tile" in an instance: the mark is of the place that is copied, and shows in each copy of
+ * it. */
+static void
+test_marked_tile_in_instance(void)
+{
+    enum
+    {
+        GROUP = RS_HIGHLIGHT_GROUP_TILE_MARKERS
+    };
+    static struct RS_HighlightState highlights;
+    struct WorldAsk* const map = &g_world->view[0]->current_map;
+    struct WorldAsk const before = *map;
+    int32_t const square = (3212 / 8) << 14 | (3424 / 8) << 3; /* the zone, of Varrock's square */
+    struct HighlightSnapshots h;
+
+    HighlightSnapshots_Init(&h);
+    RS_HighlightReset(&highlights);
+    RS_HighlightSetup(&highlights, RS_HIGHLIGHT_TILE, GROUP, 0x00ff00, 2, 50, 90);
+    CHECK(RS_HighlightOn(
+        &highlights, RS_HIGHLIGHT_TILE, GROUP, -1, RS_HIGHLIGHT_COORD(0, 3212, 3424), 1));
+    HighlightSnapshots_NoteScriptChange(&h, &highlights);
+    CHECK(!HighlightSnapshots_NeedsPlugin(&h, &highlights, g_world)); /* it is elsewhere */
+
+    map->kind = WORLD_BUILD_INSTANCE;
+    map->scene_size = WORLD_SIZE;
+    map->zone_x = BASE / 8 + 6;
+    map->zone_z = BASE / 8 + 6;
+    map->templates[(0 * 13 + 1) * 13 + 2] = square;
+    map->templates[(0 * 13 + 4) * 13 + 5] = square | 1 << 1; /* turned by a quarter */
+    HighlightSnapshots_NoteMapChange(&h);
+    CHECK(HighlightSnapshots_NeedsPlugin(&h, &highlights, g_world));
+    HighlightSnapshots_Update(&h, &highlights, g_world);
+    CHECK(h.all.count == 2);
+    CHECK(h.all.items[0].tile_x == BASE + 1 * 8 + 4 && h.all.items[0].tile_z == BASE + 2 * 8);
+    CHECK(h.all.items[1].tile_x == BASE + 4 * 8 && h.all.items[1].tile_z == BASE + 5 * 8 + 3);
+
+    *map = before;
+    HighlightSnapshots_NoteMapChange(&h);
+    HighlightSnapshots_Update(&h, &highlights, g_world);
+    CHECK(h.all.count == 0);
+    HighlightSnapshots_Clear(&h);
+}
+
 static void
 test_instance_zone(void)
 {
@@ -387,6 +430,7 @@ main(void)
     test_player();
     test_ground_item();
     test_highlights();
+    test_marked_tile_in_instance();
     GameWorld_Free(g_world);
     printf("pluginsnapshots_alone: PASS\n");
     return 0;

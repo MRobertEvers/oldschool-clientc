@@ -390,7 +390,7 @@ GameCore_NotifyPluginsMapChanged(struct GameCore* core)
 {
     struct World const* const root = GameWorld_GetRootMap(core->world);
 
-    HighlightSnapshots_NoteLocChange(&core->highlights);
+    HighlightSnapshots_NoteMapChange(&core->highlights);
     if( !core->plugins )
         return;
     PluginHost_WorldLoaded(core->plugins->host, root->_base_tile_x, root->_base_tile_z);

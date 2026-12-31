@@ -35,11 +35,13 @@
  * beyond 0 meaning none. The caller says when each half changes.
  */
 
+#include "game/rs_instance_grid.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 
 /** Template cells in a kept grid: 4 levels of 13x13 zones. */
-#define RS_REBUILD_REGION_ZONES (4 * 13 * 13)
+#define RS_REBUILD_REGION_ZONES RS_INSTANCE_GRID_CELLS
 
 struct RS_RebuildRegion
 {
@@ -51,6 +53,8 @@ struct RS_RebuildRegion
     int instance_zone_x;
     int instance_zone_z;
     bool instance_active;
+    /** The same for game/rs_instance_grid.h: `instance_zones`, or no cells. */
+    struct RS_InstanceGrid shown_grid;
     /** The next REBUILD is honoured even for the same zone. */
     bool force_next;
 };
@@ -101,6 +105,11 @@ RS_RebuildRegion_KeepInstance(
 
 bool
 RS_RebuildRegion_InstanceActive(struct RS_RebuildRegion const* region);
+
+/** The shown scene's grid, without cells when it is no instance. The pointer is good for
+ *  the region's life and follows its scene. */
+struct RS_InstanceGrid const*
+RS_RebuildRegion_ShownGrid(struct RS_RebuildRegion const* region);
 
 /** The kept cells, RS_REBUILD_REGION_ZONES of them. Meaningful only while the
  *  grid is active. */

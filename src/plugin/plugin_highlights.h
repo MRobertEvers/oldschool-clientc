@@ -26,6 +26,7 @@
  * overhead height) after the push.
  */
 
+#include "game/rs_shown_tiles.h"
 #include "plugin/torirs_plugin_types.h"
 
 #include <stdbool.h>
@@ -54,6 +55,8 @@ struct PluginHighlights
     int loc_count;
     int loc_revision;
     bool loc_valid;
+    /* The highlighted tiles that the scene has. */
+    struct RS_ShownTiles tiles;
 };
 
 /* ---- the walked list ---- */

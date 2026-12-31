@@ -140,6 +140,24 @@ GameWorld_FindInstanceSource(
     return source > 0 ? source : 0;
 }
 
+struct RS_InstanceGrid
+GameWorld_GetInstanceGrid(
+    struct GameWorld const* w,
+    int view)
+{
+    struct WorldAsk const* const map = GameWorld_GetCurrentMap(w, view);
+    struct WorldStreamWindow at;
+
+    if( !map || map->kind != WORLD_BUILD_INSTANCE )
+        return (struct RS_InstanceGrid){ 0 };
+    at = WorldAsk_Window(map);
+    return (struct RS_InstanceGrid){
+        .cells = map->templates,
+        .zone_x = at.base_x,
+        .zone_z = at.base_z,
+    };
+}
+
 void
 GameWorld_GetServerBase(
     struct GameWorld const* w,

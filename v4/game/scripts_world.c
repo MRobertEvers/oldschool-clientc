@@ -315,6 +315,8 @@ GameCore_RefreshScriptInputs(struct GameCore* core)
                  GameWorld_GetRootMap(core->world), me->grid_position, &me->view_placement)
            : -1;
     host->local_pid = me ? me->server_pid : -1;
+    core->script_grid = GameWorld_GetInstanceGrid(core->world, WORLDVIEW_ROOT);
+    host->instance_grid = &core->script_grid;
     host->viewport_w = core->config.canvas_width;
     host->viewport_h = core->config.canvas_height;
     host->client.now_ms = (int64_t)core->step_count * STEP_MS;

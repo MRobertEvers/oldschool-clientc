@@ -151,6 +151,7 @@ startup_step(
     TASK_AWAIT_TASK(
         self, is_dat1_cache(core) ? CreateTask_ReadDat1(core) : CreateTask_ReadDat2(core));
     TASK_AWAIT_TASK_IF(self, GameCore_CreateSettingsLoadTask(core));
+    TASK_AWAIT_TASK_IF(self, GameCore_CreateMarkedTilesLoadTask(core));
     core->final_startup_percent = STARTUP_MAP_LOADED;
     TASK_AWAIT_TASK(self, CreateTask_ClientSprites(core));
     finish_startup(core);

@@ -30,6 +30,14 @@ GameCore_ApplyVolumeVarp(
 /* NULL: there is no file. */
 struct ToriRS_Task*
 GameCore_CreateSettingsLoadTask(struct GameCore* core);
+/* The tiles that the player has marked: their file is beside that of the settings, is read at the
+ * startup and is written by the same two (GameCore_StepSettings, GameCore_SavePendingSettings).
+ * NULL: there is no file. */
+struct ToriRS_Task*
+GameCore_CreateMarkedTilesLoadTask(struct GameCore* core);
+/* They are marked again. Before a script can mark another. */
+void
+GameCore_RestoreMarkedTiles(struct GameCore* core);
 /* Before GameCore_InitScriptsClientType, which knows better for a phone. */
 void
 GameCore_ApplySavedSettings(struct GameCore* core);

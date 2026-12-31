@@ -13,7 +13,7 @@
  *   set of the camera
  *   tables->highlight, ->clientop, ->overlay, worldmap: what scripts mark and put over the world
  * These are copies, made before each script (GameCore_RefreshScriptInputs): local_coord, local_pid,
- * cam_angle_*, viewport_w, viewport_h (the canvas), client.now_ms.
+ * instance_grid, cam_angle_*, viewport_w, viewport_h (the canvas), client.now_ms.
  */
 #include "game/scripts_changes.h"
 
@@ -107,6 +107,7 @@ GameCore_InitScripts(struct GameCore* core)
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
     GameCore_ApplySavedSettings(core);
+    GameCore_RestoreMarkedTiles(core);
     GameCore_InitScriptsClientType(core);
     /* What idletimer_get counts down from (click.c). */
     host->client.last_input_ms = (int64_t)core->step_count * 20;

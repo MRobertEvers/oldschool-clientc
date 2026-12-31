@@ -7,6 +7,7 @@
 
 #include "game/cs2_call.h"
 #include "game/rs_chat.h"
+#include "game/rs_instance_grid.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_loot_store.h"
 #include "game/rs_player_stats.h"
@@ -894,6 +895,7 @@ RS_CS2Host_Init(
     host->local_coord = 0;
     host->dest_coord = -1;
     host->hover_coord = -1;
+    host->instance_grid = NULL;
     RS_CS2ClientState_Init(&host->client);
     host->client.last_input_ms = -1;
     host->client.idle_timeout_ms =
@@ -9430,6 +9432,26 @@ exec_chat(
     }
 }
 
+/*
+ * HIGHLIGHT_TILE_ON, _OFF and _GET with their boolean set are about a place of the world
+ * map: in an instance, the place that the tile is copied from. The reference does it
+ * first in all three (HighlightManager::AddTileHighlight, WorldCoordToSourceCoord).
+ */
+static int
+find_highlighted_tile(
+    struct RS_CS2Host const* host,
+    int opcode,
+    int const args[CS2VM_HIGHLIGHT_ARG_MAX])
+{
+    bool const names_a_tile = opcode == CS2_OP_HIGHLIGHT_TILE_ON ||
+                              opcode == CS2_OP_HIGHLIGHT_TILE_OFF ||
+                              opcode == CS2_OP_HIGHLIGHT_TILE_GET;
+
+    if( !names_a_tile || args[2] == 0 || args[0] < 0 || !host->instance_grid )
+        return args[0];
+    return RS_InstanceGrid_FindSource(host->instance_grid, args[0]);
+}
+
 static int
 exec_highlight_request(
     struct RS_CS2Host* host,
@@ -9448,6 +9470,10 @@ exec_highlight_request(
      * never sees an unwritten value. */
     enum RS_HighlightKind kind = RS_HIGHLIGHT_KIND_COUNT;
     bool const known = RS_HighlightOpcodeKind(opcode, &kind);
+    int of_map[CS2VM_HIGHLIGHT_ARG_MAX];
+
+    memcpy(of_map, args, sizeof(of_map));
+    of_map[0] = find_highlighted_tile(host, opcode, args);
 
     if( debug )
     {
@@ -9461,7 +9487,7 @@ exec_highlight_request(
     }
 
     handled = RS_HighlightApply(
-        &host->tables->highlight, opcode, args, arg_count, name, &answer);
+        &host->tables->highlight, opcode, of_map, arg_count, name, &answer);
     if( debug )
     {
         if( known )

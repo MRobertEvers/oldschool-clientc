@@ -61,6 +61,13 @@
 #define RS_HIGHLIGHT_MEMBERS_MAX 512
 
 /**
+ * Tiles that are kept in the player's file, across all groups. They come back with
+ * every launch and pile up, so they may not take all of the list: the hovered tile,
+ * the route and the clue helper's tiles are in it as well.
+ */
+#define RS_HIGHLIGHT_SAVED_TILES_MAX 448
+
+/**
  * Bytes of a name-keyed subject. A player display name, so the same 32 the
  * world's own player entities carry.
  */
@@ -140,9 +147,13 @@ enum RS_HighlightKind
  * The rest are read from how they pair up in the real call sites. A TILE group
  * is always 2 and 8 together (`_7035(5, c, 0, 70, 10)`), an entity group
  * always 1, or 1 and 4 together (`_7010(11, 65280, 1, 30, 5)`) -- so 1/4 are
- * the model's outline and wash and 2/8 are the tile's. 64 appears only on the
- * tile-marker group (`_7035(6, c, 2, 50, 90)`), the one feature whose marks
- * also show on the minimap.
+ * the model's outline and wash and 2/8 are the tile's.
+ *
+ * 64 is the reference's EntityHighlight::SaveToFileEnable: what such a group holds
+ * outlives the client. The cache sets it for the tile markers alone, also while
+ * they are not shown (`_7035(6, c, 2, 50, 90)`, `_7035(6, -1, 0, 0, 64)`). Which of
+ * them are kept is RS_HighlightMember::is_saved, and the file is
+ * game/rs_marked_tiles.h.
  *
  * 32 and 128 are named for completeness and are not acted on: only the
  * developer script sets them, and what it means by "snap to grid" is not
@@ -168,7 +179,7 @@ enum RS_HighlightKind
 #define RS_HIGHLIGHT_FLAG_TILE_FILL 8
 #define RS_HIGHLIGHT_FLAG_ALWAYS_ON_TOP 16
 #define RS_HIGHLIGHT_FLAG_UNKNOWN_32 32
-#define RS_HIGHLIGHT_FLAG_MINIMAP 64
+#define RS_HIGHLIGHT_FLAG_SAVED 64
 #define RS_HIGHLIGHT_FLAG_SNAP_TO_GRID 128
 #define RS_HIGHLIGHT_FLAG_MOUSEOVER 512
 
@@ -231,8 +242,15 @@ struct RS_HighlightMember
     int coord;
     /** The per-subject flag word the LOC/OBJ/TILE forms carry, or 0. Separate
      *  from the group's: a script may put one loc in a group with flags of its
-     *  own. */
+     *  own.
+     *
+     *  For a TILE it is no flag word but the reference's boolean "to source": the
+     *  tile is a place of the world map, and in an instance each copy of that place
+     *  is highlighted (game/rs_instance_grid.h). 0: it is the tile of the scene. */
     int flags;
+    /** A TILE that is kept in the player's file: put into a group with
+     *  RS_HIGHLIGHT_FLAG_SAVED as a place of the world map. */
+    bool is_saved;
 };
 
 /**
@@ -268,6 +286,8 @@ struct RS_HighlightState
     /** Bumped by every change, so a consumer can skip a frame's work when
      *  nothing has been said since the last one. */
     int revision;
+    /** Bumped when a tile that is_saved comes or goes, for whoever keeps the file. */
+    int saved_tiles_revision;
     /** Set once, when an add was refused for want of room. Read by whoever
      *  wants to say so; the refusal itself is already logged. */
     bool overflowed;
@@ -296,6 +316,13 @@ bool RS_HighlightOn(
     int key,
     int coord,
     int flags);
+
+/** One tile of the player's file, back in its group. The group need not be set up yet:
+ *  its script runs at the login. False when there is no room. */
+bool RS_HighlightRestoreTile(
+    struct RS_HighlightState* state,
+    int group,
+    int coord);
 
 /** Removing something that is not there is not an error -- the cache's
  *  toggles call OFF unconditionally on the way to a rebuild. */

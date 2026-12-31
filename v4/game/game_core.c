@@ -198,6 +198,7 @@ GameCore_Free(struct GameCore* core)
     GameCore_FreeMapLibrary(core);
 
     GameCore_FreeScripts(core);
+    RS_MarkedTiles_Cleanup(&core->marked_tiles);
     GameCore_CloseTitle(core);
     SettingsPickers_Free(core->settings_pickers);
     GameCore_FreeInterface(core);

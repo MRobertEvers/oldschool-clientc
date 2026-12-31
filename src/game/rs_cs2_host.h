@@ -1077,6 +1077,9 @@ struct RS_CS2Host
      * ("Highlight hovered tile") reads it with no client op in sight.
      */
     int hover_coord;
+    /** The shown scene's instance, for the tile highlights that name a place of the
+     *  world map (exec_highlight_request). Borrowed; NULL: there is no scene yet. */
+    struct RS_InstanceGrid const* instance_grid;
 
     /**
      * The three tile-highlight TRIGGER scripts, by cache id.

@@ -1429,6 +1429,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
 	render/torirs_polygon.c render/torirs_arc.c \
 	game/rs_highlight.c game/rs_clientop.c game/rs_entity_overlay.c \
+	game/rs_marked_tiles.c game/task_marked_tiles_io.c game/rs_instance_grid.c game/rs_shown_tiles.c \
 	game/rs_client_trigger.c \
 	plugin/torirs_plugin_host.c \
 	$(PORCELAIN_SRCS) \
@@ -5296,8 +5297,17 @@ EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 # reading the wrong one gives a plausible group number every time.
 test-highlight: $(OBJ_DIR) game/rs_highlight.c game/test/rs_highlight_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_highlight_test \
-		game/rs_highlight.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
+		game/rs_highlight.c game/rs_instance_grid.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_highlight_test
+
+# The tiles that the player marked: the file from one launch to the next, the tasks that
+# carry it, the tile that an instance's tile is copied from, and what of it a scene shows.
+test-marked-tiles: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_marked_tiles_test \
+		game/test/rs_marked_tiles_test.c game/rs_marked_tiles.c game/rs_shown_tiles.c \
+		game/rs_instance_grid.c game/rs_highlight.c game/rs_save_debounce.c cs2vm2/cs2_opcode_meta.c ../3rd/ini/ini.c \
+		$(TORIMEM_SRCS) $(LDFLAGS)
+	./$(OBJ_DIR)/rs_marked_tiles_test
 
 # The cache's CLIENTOP_* registry and its context getters. Pure data. Every
 # registration in it is a real one lifted out of a decompiled clientscript,

@@ -211,6 +211,14 @@ app_tick_trace(void)
         s_main_queue_longest);
 }
 
+/* Not what a replay's own scripts mark, or a jump in it brings back. */
+bool
+app_saves_marked_tiles(struct App const* app)
+{
+    assert(app);
+    return app->host.tables && !(app->net && ToriRS_Network_IsReplay(app->net));
+}
+
 void
 App_SavePending(struct App* app)
 {
@@ -218,6 +226,10 @@ App_SavePending(struct App* app)
     if( RS_Prefs_File(&app->prefs) &&
         RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
         App_WorkLaterSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+    if( app_saves_marked_tiles(app) &&
+        RS_MarkedTiles_TakeUnsaved(&app->marked_tiles, &app->host.tables->highlight) )
+        App_WorkLaterSave(
+            app, CreateTask_MarkedTilesSave(&app->marked_tiles, &app->host.tables->highlight));
     if( app->plugins && PluginBootConfig_PrefsPath(&app->plugin_boot) &&
         RS_SaveDebounce_Take(&app->plugin_boot.prefs_save, PluginHost_ConfigDirty(app->plugins)) )
     {
@@ -934,6 +946,14 @@ app_tick_hooks(struct App* app)
             RS_SaveDebounce_Clear(&app->prefs.save);
         }
     }
+
+    if( app_saves_marked_tiles(app) &&
+        RS_MarkedTiles_IsSaveDue(
+            &app->marked_tiles,
+            &app->host.tables->highlight,
+            FrameClockSerial_LogicCycle(&app->frame_clock.serial)) )
+        App_WorkLaterSave(
+            app, CreateTask_MarkedTilesSave(&app->marked_tiles, &app->host.tables->highlight));
 
     /* Plugin settings, on the same settle delay and for the same reason: a
      * script writing state every tick (a tag list being edited, a counter)

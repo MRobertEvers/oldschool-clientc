@@ -774,6 +774,8 @@ app_world_job_commit(
         region->ask.kind == WORLD_BUILD_INSTANCE ? region->ask.templates : NULL,
         region->ask.zone_x,
         region->ask.zone_z);
+    if( app->resolved_highlights )
+        RS_ShownTiles_NoteSceneChange(&app->resolved_highlights->tiles);
     /* The C2 drain rule (World_ResetSceneAlloc asserts the queue is empty,
      * and so does the swap). The old scene went on simulating while the job
      * ran, and what it removed since the packet is drained here. */

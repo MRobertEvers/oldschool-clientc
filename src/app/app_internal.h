@@ -3160,6 +3160,9 @@ App_TexturePublishPending(
 /* ---- app_tick.c ---- */
 /* Their own wasm functions: the two halves of a logic tick (app/app_turn.c),
  * which binaryen folds into App_RunOnce otherwise. */
+/** Whether the tiles that are marked now are the player's own, to be kept. */
+bool
+app_saves_marked_tiles(struct App const* app);
 APP_WASM_OWN_FUNCTION(app_tick_clock) int
 app_tick_clock(struct App* app);
 

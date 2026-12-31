@@ -377,6 +377,71 @@ test_device_check(void)
     printf("ok   a machine that is too slow: the fixed window, until the server says otherwise\n");
 }
 
+/* As the row "Mark tile" does, clientscript 4762, of a tile of Lumbridge's yard. */
+static struct RS_HighlightState*
+get_highlights(void)
+{
+    return &g_core->cs2->tables->highlight;
+}
+
+static bool
+is_yard_marked(void)
+{
+    return RS_HighlightGet(
+        get_highlights(),
+        RS_HIGHLIGHT_TILE,
+        RS_HIGHLIGHT_GROUP_TILE_MARKERS,
+        -1,
+        RS_HIGHLIGHT_COORD(0, 3222, 3218));
+}
+
+static void
+set_yard_marked(bool is_marked)
+{
+    int const group = RS_HIGHLIGHT_GROUP_TILE_MARKERS;
+    int const yard = RS_HIGHLIGHT_COORD(0, 3222, 3218);
+
+    RS_HighlightSetup(get_highlights(), RS_HIGHLIGHT_TILE, group, 0x00ff00, 2, 50, 90);
+    if( is_marked )
+        CHECK(RS_HighlightOn(get_highlights(), RS_HIGHLIGHT_TILE, group, -1, yard, 1));
+    else
+        RS_HighlightOff(get_highlights(), RS_HIGHLIGHT_TILE, group, -1, yard);
+}
+
+static void
+test_marked_tiles(void)
+{
+    g_device_score_tenths = 0;
+    (void)unlink(g_file);
+    start(NULL);
+    CHECK(!is_yard_marked());
+    set_yard_marked(true);
+    frames(SETTLES / 2);
+    CHECK(g_writes == 0);
+    frames(SETTLES);
+    CHECK(g_writes == 1);
+    stop();
+    CHECK(g_writes == 1);
+
+    start(NULL);
+    CHECK(is_yard_marked());
+    frames(SETTLES * 3);
+    CHECK(g_writes == 0);
+    set_yard_marked(false); /* in the last moment */
+    stop();
+    CHECK(g_writes == 1);
+
+    start("osrs243"); /* what a recording's player marks is not this one's */
+    CHECK(!is_yard_marked());
+    set_yard_marked(true);
+    stop();
+    CHECK(g_writes == 0);
+    start(NULL);
+    CHECK(!is_yard_marked());
+    stop();
+    printf("ok   a marked tile is there at the next start, one that is unmarked is not\n");
+}
+
 int
 main(void)
 {
@@ -384,6 +449,7 @@ main(void)
         RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 243, 0);
     struct RSCache_Dat2Disk* disk;
     char temporary[310];
+    char folder[250];
 
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
@@ -395,7 +461,9 @@ main(void)
     PlatformX_IO_InitDat2Disk(g_px, disk);
     PlatformX_IO_InitConfigPath(g_px, "config");
     PlatformX_IO_InitScriptPath(g_px, "script");
-    snprintf(g_file, sizeof(g_file), "%s/v4_settings_%d.ini", getenv("TMPDIR"), (int)getpid());
+    snprintf(folder, sizeof(folder), "%s/v4_settings_%d", getenv("TMPDIR"), (int)getpid());
+    CHECK(mkdir(folder, 0700) == 0);
+    snprintf(g_file, sizeof(g_file), "%s/preferences.ini", folder);
     snprintf(temporary, sizeof(temporary), "%s.tmp", g_file);
     (void)unlink(g_file);
 
@@ -405,9 +473,13 @@ main(void)
     test_recording();
     test_killed();
     test_device_check();
+    test_marked_tiles();
 
     (void)unlink(temporary);
-    CHECK(unlink(g_file) == 0);
+    (void)unlink(g_file);
+    snprintf(temporary, sizeof(temporary), "%s/marked_tiles.ini", folder);
+    CHECK(unlink(temporary) == 0);
+    CHECK(rmdir(folder) == 0);
     PlatformX_IO_Free(g_px);
     RSCache_Dat2DiskFree(disk);
     printf("settings_test: PASS\n");

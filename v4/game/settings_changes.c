@@ -6,6 +6,7 @@
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
+#include "game/rs_marked_tiles.h"
 #include "game/rs_prefs.h"
 #include "game/sound_changes.h"
 #include "playerdata/variables.h"
@@ -82,6 +83,19 @@ GameCore_CreateSettingsLoadTask(struct GameCore* core)
     return CreateTask_PrefsLoad(Settings_GetSavedRows(core->settings), core->config.settings);
 }
 
+struct ToriRS_Task*
+GameCore_CreateMarkedTilesLoadTask(struct GameCore* core)
+{
+    RS_MarkedTiles_SetFile(&core->marked_tiles, core->config.settings);
+    return CreateTask_MarkedTilesLoad(&core->marked_tiles);
+}
+
+void
+GameCore_RestoreMarkedTiles(struct GameCore* core)
+{
+    RS_MarkedTiles_Restore(&core->marked_tiles, &core->cs2->tables->highlight);
+}
+
 void
 GameCore_ApplySavedSettings(struct GameCore* core)
 {
@@ -143,11 +157,22 @@ post_settings_save(struct GameCore* core)
         CreateTask_PrefsSave(Settings_GetSavedRows(core->settings), core->config.settings));
 }
 
+static void
+post_marked_tiles_save(struct GameCore* core)
+{
+    Strand_PostTask(
+        core->save_strand,
+        CreateTask_MarkedTilesSave(&core->marked_tiles, &core->cs2->tables->highlight));
+}
+
 void
 GameCore_SavePendingSettings(struct GameCore* core)
 {
     if( is_saving_settings(core) && Settings_TakeUnsavedChange(core->settings) )
         post_settings_save(core);
+    if( is_saving_settings(core) &&
+        RS_MarkedTiles_TakeUnsaved(&core->marked_tiles, &core->cs2->tables->highlight) )
+        post_marked_tiles_save(core);
 }
 
 /* ---- a step ---- */
@@ -180,4 +205,8 @@ GameCore_StepSettings(struct GameCore* core)
     handle_clear_buttons(core);
     if( is_saving_settings(core) && Settings_IsSaveDue(core->settings, core->step_count) )
         post_settings_save(core);
+    if( is_saving_settings(core) &&
+        RS_MarkedTiles_IsSaveDue(
+            &core->marked_tiles, &core->cs2->tables->highlight, core->step_count) )
+        post_marked_tiles_save(core);
 }

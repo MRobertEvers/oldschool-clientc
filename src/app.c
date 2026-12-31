@@ -734,6 +734,7 @@ App_Init(
      * Freed by RS_CS2Host_Free. */
     if( App_UiLogic(app) == APP_UI_LOGIC_CS2 )
         RS_CS2Host_MakeTables(&app->host);
+    app->host.instance_grid = RS_RebuildRegion_ShownGrid(&app->rebuild_region);
     app_plugin_script_hook_install(app);
     /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
     app->host.main_queue = &app->main_queue;
@@ -1020,6 +1021,17 @@ app_prefs_flush(struct App* app)
     TaskRunner_RunAlone(app->load_queue.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
 }
 
+/* The same for a tile that was marked less than half a second ago. */
+static void
+app_marked_tiles_flush(struct App* app)
+{
+    if( app_saves_marked_tiles(app) &&
+        RS_MarkedTiles_TakeUnsaved(&app->marked_tiles, &app->host.tables->highlight) )
+        TaskRunner_RunAlone(
+            app->load_queue.px,
+            CreateTask_MarkedTilesSave(&app->marked_tiles, &app->host.tables->highlight));
+}
+
 void
 App_Shutdown(struct App* app)
 {
@@ -1034,6 +1046,7 @@ App_Shutdown(struct App* app)
     App_PendingTrace(app, "at exit");
     app_tick_trace();
     app_prefs_flush(app);
+    app_marked_tiles_flush(app);
     /* Before the editor and the plugins go: a save they detached reads them. */
     App_WorkLaterSavesFinish(app);
     app_render_skip_shutdown(app);
@@ -1075,6 +1088,7 @@ App_Shutdown(struct App* app)
     CS2VM2_Release(app->curves.vm);
     app->curves.vm = NULL;
     RS_CS2Host_Free(&app->host);
+    RS_MarkedTiles_Cleanup(&app->marked_tiles);
     painter_buffer_free(app->painter_buffer);
     app->painter_buffer = NULL;
     RS_Audio_Shutdown(&app->audio);
@@ -1168,6 +1182,8 @@ App_Shutdown(struct App* app)
     app->drive_events = NULL;
     ToriMem_Free(ToriMem_Plugins(), app->plugin_geometry);
     app->plugin_geometry = NULL;
+    if( app->resolved_highlights )
+        RS_ShownTiles_Cleanup(&app->resolved_highlights->tiles);
     ToriMem_Free(ToriMem_Plugins(), app->resolved_highlights);
     app->resolved_highlights = NULL;
     ToriMem_Free(ToriMem_Plugins(), app->tile_marks);

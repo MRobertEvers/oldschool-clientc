@@ -57,7 +57,7 @@ OWN = {
     # v3's panel, in which a page is made, and the chrome toolkit that it is made of.
     "pluginwindow": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
     # The contract with plugins, and v3's records that are copied into its words.
-    "pluginsnapshots": r"plugin/torirs_plugin_(host|types|contract|api)\.h ui/ engine/uitree_scene_bridge\.h engine/torirs_types\.h cfgstore/ world/world_seq_table game/rs_cs2_host\.h game/rs_entity_overlay\.h game/rs_loot_store\.h game/rs_player_stats\.h inv/inv_manager\.h game/rs_hint_arrow\.h game/rs_highlight\.h net/jbase37\.h render/torirs_pick\.h world/",
+    "pluginsnapshots": r"plugin/torirs_plugin_(host|types|contract|api)\.h ui/ engine/uitree_scene_bridge\.h engine/torirs_types\.h cfgstore/ world/world_seq_table game/rs_cs2_host\.h game/rs_entity_overlay\.h game/rs_loot_store\.h game/rs_player_stats\.h inv/inv_manager\.h game/rs_hint_arrow\.h game/rs_highlight\.h game/rs_instance_grid\.h game/rs_shown_tiles\.h net/jbase37\.h render/torirs_pick\.h world/",
     # v3's walk over the tree, and what it keeps of a hand: the interface hands over its tree for that.
     "pointer": r"ui/ input/torirs_input\.h game/rs_clientop\.h game/rs_minimenu_build\.h game/rs_cs2_host\.h revconfig/revconfig\.h render/torirs_pick\.h render/torirs_render\.h painters/painters\.h world/world_pickset\.h world/entity_scenery\.h world/world\.h world/wev\.h ui/minimap_view\.h game/rs_minimap_state\.h",
     # It runs the queue of reads.
@@ -74,7 +74,7 @@ OWN = {
     "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout ui/uitree_role",
     "worker": r"task/",
     # v3's World asks the table of the revision's rules itself: it is handed on, and not read.
-    "world": r"world/ features/features\.h engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
+    "world": r"world/ features/features\.h engine/world_builder/world_ask game/rs_entity_sync game/rs_instance_grid\.h game/rs_loc_tasks game/rs_scene_frame",
     # What it builds is a World.
     "worldbuilder": r"engine/world_builder/ task/task_parcel world/ game/rs_loc_tasks",
     "worldmap": r"game/rs_worldmap_view ui/uitree_worldmap_tile",
