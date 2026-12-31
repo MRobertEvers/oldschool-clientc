@@ -7,10 +7,27 @@
  * of it is startup's to say: platform_x.c.
  */
 #include "game/platform_features.h"
+#include "render/renderer_launch.h"
+
+#include <stdint.h>
+
+struct Renderer;
 
 /* This build's row. Not in it, for they are this machine's or this run's: the thread that runs, the
  * renderer, the sound, the display. */
 struct PlatformFeatures
 Features_OfThisBuild(void);
+
+/* What the platform alone asks of it. */
+struct PlatformMachine
+{
+    struct Renderer const* renderer; /* of its OpenGL: the usual one */
+    enum ToriRS_RendererLane lane;   /* v3's name for this system, where a renderer is chosen */
+    /* Woken up so late, a frame counts from when it was to begin: else each would push all later
+     * ones back, and 50 a second would be 48. */
+    uint32_t late_wake_us;
+};
+struct PlatformMachine
+Features_OfThisMachine(void);
 
 #endif

@@ -1,0 +1,223 @@
+/*
+ * Where the client's reads are answered: this browser's own store first, then the network.
+ *
+ * C starts a read with a number (browser_reads.h). Its answer is put into `answers`, and `onAnswer`
+ * is told once for all that came together; C takes them when it has its turn.
+ *
+ * v3's store (torirs_idb.js) reads everything that is asked for in one turn in one transaction, and
+ * v3's JS5 client (torirs_js5.js) reconnects by itself and asks again.
+ */
+'use strict';
+
+const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+  return n;
+});
+
+function crcOf(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 255] ^ (crc >>> 8);
+  return ~crc >>> 0;
+}
+
+/* The table that the lists of the others are the groups of. */
+const LISTS = 255;
+/* So many groups in one request, and not less than this part of what is here: somebody reads the
+ * whole table. Of the models, of which there may be a hundred megabytes, nobody does. */
+const MANY = 64;
+const WHOLE_IN = 40;
+
+/* `count` sizes, then the containers. */
+function packGroups(parts) {
+  const sizes = Uint32Array.from(parts, (part) => (part ? part.length : 0));
+  const all = new Uint8Array(4 * parts.length + sizes.reduce((sum, size) => sum + size, 0));
+  let at = 4 * parts.length;
+
+  all.set(new Uint8Array(sizes.buffer));
+  parts.forEach((part) => {
+    if (!part) return;
+    all.set(part, at);
+    at += part.length;
+  });
+  return all;
+}
+
+class Reads {
+  #store = window.ToriRS_IDB;
+  #js5 = null;
+  #cache = '';
+  #present = new Map(); /* table -> which groups the store has: a miss costs no transaction */
+  #whole = new Map(); /* table -> all of its groups, while many of them are asked for */
+  #versions = new Map(); /* table -> how often its list has changed since */
+  #newLists = new Set(); /* tables whose list has come from the server */
+  #told = false;
+  delayMs = 0; /* a test's: as if the server were so far away */
+  open = 0; /* started and not answered */
+  answers = [];
+  onAnswer = () => {};
+  onCache = () => {};
+  counts = { store: 0, network: 0, wrong: 0, bytes: 0 };
+
+  #answer(number, answer) {
+    this.open--;
+    this.answers.push({ number, ...answer });
+    if (this.#told) return;
+    this.#told = true;
+    queueMicrotask(() => {
+      this.#told = false;
+      this.onAnswer();
+    });
+  }
+
+  /* `work` answers with bytes, or with null: there is no such thing. */
+  #start(number, work, value = () => 0) {
+    this.open++;
+    work.then(
+      (bytes) => this.#answer(number, bytes ? { ok: true, bytes, value: value() } : { ok: false }),
+      (error) => {
+        console.warn(`read ${number}: ${error.message}`);
+        this.#answer(number, { ok: false });
+      });
+  }
+
+  openCache(name, url, revision) {
+    this.#cache = name;
+    /* For the background thread, which reads the same store by itself. */
+    this.onCache({ idb: this.#store.databaseName(), cacheKey: name });
+    this.#js5 = window.ToriRS_CreateJs5(null, 0, revision, url);
+    this.#js5.delayMs = this.delayMs;
+  }
+
+  /* ---- groups of the cache ---- */
+
+  #groupsPresent(table) {
+    if (!this.#present.has(table))
+      this.#present.set(table, this.#store.groupIdsPresent(this.#cache, table, 0));
+    return this.#present.get(table);
+  }
+
+  /* A table that is read from end to end comes out of the store at once: thousands of reads of one
+   * group each take a second, this takes a moment. It is let go of when nobody has asked for a while. */
+  #wholeTable(table) {
+    const entry = this.#whole.get(table) || { groups: this.#store.groupGetAll(this.#cache, table, 0) };
+
+    clearTimeout(entry.end);
+    entry.end = setTimeout(() => this.#whole.delete(table), 1000);
+    this.#whole.set(table, entry);
+    return entry.groups;
+  }
+
+  async #keptGroup(table, group, many) {
+    const kept = many && (await this.#wholeTable(table)).get(group);
+
+    return kept || this.#store.groupGet(this.#cache, table, group, 0);
+  }
+
+  async #groupOf(table, group, crc, many) {
+    const version = this.#versions.get(table);
+    if (crc !== 0 && (await this.#groupsPresent(table)).has(group)) {
+      const kept = await this.#keptGroup(table, group, many);
+      if (kept && crcOf(kept) === crc) {
+        this.counts.store++;
+        return kept;
+      }
+      this.counts.wrong++;
+    }
+    for (let tries = 0; tries < 3; tries++) {
+      const bytes = await this.#js5.group(table, group);
+      if (!bytes) return null;
+      this.counts.network++;
+      this.counts.bytes += bytes.length;
+      if (crc === 0) return bytes;
+      if (crcOf(bytes) === crc) {
+        /* Not over the one of a newer list, which has come meanwhile. */
+        if (this.#versions.get(table) !== version) return bytes;
+        this.#store.groupPut(this.#cache, table, group, 0, bytes);
+        (await this.#groupsPresent(table)).add(group);
+        if (table === LISTS) this.#newLists.add(group);
+        return bytes;
+      }
+      console.warn(`group ${table}/${group} came with another checksum than its list has`);
+    }
+    return null;
+  }
+
+  /* Brought here from the server, if it is not: what is here is tested by who reads it. */
+  async #bringGroup(table, group, crc) {
+    return (await this.#groupsPresent(table)).has(group) || (await this.#groupOf(table, group, crc, false)) !== null;
+  }
+
+  /* What is here of the table, and has another checksum now, comes anew. */
+  async #renewGroup(table, group, crc) {
+    return (await this.#groupsPresent(table)).has(group) && (await this.#groupOf(table, group, crc, true)) !== null;
+  }
+
+  /* `how`: enum BrowserGroups. */
+  startGroups(number, table, groups, crcs, how) {
+    const all = (work) => Promise.all(Array.from(groups, (group, i) => work(group, crcs[i])));
+
+    if (how === 0) {
+      const read = async () => {
+        const many = groups.length >= MANY && groups.length * WHOLE_IN >= (await this.#groupsPresent(table)).size;
+        return packGroups(await all((group, crc) => this.#groupOf(table, group, crc, many)));
+      };
+      this.#start(number, read(),
+        () => (table === LISTS && this.#newLists.has(groups[0]) ? 1 : 0));
+      return;
+    }
+    if (how === 2) this.#versions.set(table, (this.#versions.get(table) || 0) + 1);
+    this.open++;
+    all((group, crc) => (how === 1 ? this.#bringGroup(table, group, crc) : this.#renewGroup(table, group, crc)))
+      .then((here) => here.filter((is) => is).length, (error) => {
+        console.warn(`read ${number}: ${error.message}`);
+        return 0;
+      })
+      .then((value) => this.#answer(number, { ok: true, value }));
+  }
+
+  /* ---- files ---- */
+
+  async #servedFile(path) {
+    const kept = await this.#store.fileEntry(path);
+    const headers = kept && kept.etag ? { 'If-None-Match': kept.etag } : {};
+    let response;
+
+    try {
+      response = await fetch(`files/${path}`, { cache: 'no-store', headers });
+    } catch (error) {
+      return kept && kept.bytes; /* no server: what is here */
+    }
+    if (response.status === 304) return kept.bytes;
+    if (!response.ok) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    this.#store.filePut(path, bytes, response.headers.get('ETag') || 'served');
+    return bytes;
+  }
+
+  startFile(number, kind, path) {
+    const from = [
+      () => this.#servedFile(path),
+      () => this.#store.fileGet(`own/${path}`),
+      () => this.#store.derivedGet(this.#cache, path),
+    ];
+    this.#start(number, from[kind]());
+  }
+
+  startWrite(number, kind, path, bytes) {
+    const write = kind === 2
+      ? this.#store.derivedPut(this.#cache, path, bytes)
+      : this.#store.filePut(`own/${path}`, bytes, null).then(() => true);
+    this.open++;
+    write.then((ok) => this.#answer(number, { ok }), () => this.#answer(number, { ok: false }));
+  }
+
+  startPost(number, url, form) {
+    const post = fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      credentials: 'include',
+      body: form,
+    });
+    this.#start(number, post.then(async (reply) => new Uint8Array(await reply.arrayBuffer())));
+  }
+}

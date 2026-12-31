@@ -2,8 +2,8 @@
 #define V4_PLATFORM_SOUND_DEVICE_H
 
 /* The device under platform/sound.c: SDL's on a desktop (sound_sdl.c), v3's OpenSL ES on Android
- * (android/sound_opensles.c). Either mixes on its own thread, a block at a time, with v3's
- * mixer. */
+ * or WebAudio in a browser (not_desktop/sound_v3_device.c). Either mixes on its own thread, a block
+ * at a time, with v3's mixer. */
 #include "audio/torirs_audio.h"
 #include "scene/scene_host.h"
 

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ToriRS</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #canvas { display: block; width: 100vw; height: 100dvh; outline: none; touch-action: none; }
+  #words { position: fixed; inset: 0; display: grid; place-content: center; color: #ddd;
+           font: 16px sans-serif; text-align: center; pointer-events: none; }
+  #words button { margin: 16px auto 0; padding: 8px 16px; font: inherit; pointer-events: auto; }
+  #words:has(button) { background: #000c; }
+  #words[hidden] { display: none; }
+  #notice { position: fixed; top: 0; left: 0; right: 0; padding: 6px; background: #000c; color: #ddd;
+            font: 14px sans-serif; text-align: center; }
+  #notice[hidden] { display: none; }
+  #notice button { margin-left: 8px; font: inherit; }
+  #safe-area { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  /* It has the focus while something is typed on a phone, and is never seen. 16px: else iOS zooms. */
+  #torirs-keyboard { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0;
+                     padding: 0; font-size: 16px; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="words"></div>
+<div id="notice" hidden></div>
+<div id="safe-area"></div>
+<input id="torirs-keyboard" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off"
+       spellcheck="false" tabindex="-1" aria-hidden="true">
+<script src="torirs_pagecore.js"></script>
+<script src="hands.js"></script>
+<script src="torirs_idb.js"></script>
+<script src="torirs_js5.js"></script>
+<script src="reads.js"></script>
+<script src="frames.js"></script>
+<script src="renderer_memory.js"></script>
+<script src="screen.js"></script>
+<script src="torirs4.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

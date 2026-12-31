@@ -2,9 +2,9 @@
 #define V4_PLATFORM_RENDERER_GPU_H
 
 /*
- * What renderer_gl3.c and renderer_gles3.c have in common: all that Scene tells a renderer or asks
- * of it (scene/scene_host.h), and the walk through the picture. The renderer of v3 below takes v3's
- * commands.
+ * What renderer_gl3.c and not_desktop/renderer_es3.c have in common: all that Scene tells a
+ * renderer or asks of it (scene/scene_host.h), and the walk through the picture. The renderer of v3
+ * below takes v3's commands.
  */
 #include "platform/renderer.h"
 #include "platform/renderer_things.h"

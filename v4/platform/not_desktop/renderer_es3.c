@@ -1,30 +1,37 @@
 /*
  * v3's OpenGL ES 3 renderer with a depth buffer, as renderer_gl3.c is its OpenGL 3 one: its frame
- * is made of its own calls, for its own walk finds the world in v3's scene.
+ * is made of its own calls, for its own walk finds the world in v3's scene. Android's and the
+ * browser's (WebGL 2) are the same but for their context (es3_context.h).
  */
 #include "es3/es3_core.h"
 #include "es3/trspk_es3.h"
 #include "game/picture.h"
 #include "mem/torirs_mem.h"
+#include "platform/not_desktop/es3_context.h"
 #include "platform/renderer_gpu.h"
 #include "platform/vertices.h"
 #include "render/torirs_renderer_kind.h"
 #include "render/trspk_toridraw.h"
 #include "telemetry/telemetry.h"
 #include "toridraw_scene.h"
-#include <EGL/egl.h>
 
 #include <assert.h>
 #include <string.h>
 
-struct RendererGLES3
+#if defined(TORIRS_PLATFORM_WEB)
+#define RENDERER_ES3_NAME "webgl2"
+#define RENDERER_ES3_KIND TORIRS_RENDERER_KIND_WEBGL2_DEPTH
+#else
+#define RENDERER_ES3_NAME "gles3"
+#define RENDERER_ES3_KIND TORIRS_RENDERER_KIND_GLES3_DEPTH
+#endif
+
+struct RendererES3
 {
     struct RendererGpu gpu;
     struct PlatformWindow* window;
     struct TRSPK_Renderer_ES3* es3;
-    EGLDisplay display;
-    EGLContext context;
-    EGLSurface pixel; /* of no window; EGL_NO_SURFACE: the driver has none */
+    struct Es3Context* context;
     /* It does not start without one. Empty; Scene's takes its place. */
     struct ToriDraw_Scene* empty;
     bool lost;
@@ -33,7 +40,7 @@ struct RendererGLES3
 /* ---- vertices that came with a zone ---- */
 
 /* v3's bake of a record is told v3's renderer alone. */
-static struct RendererGLES3* g_running;
+static struct RendererES3* g_running;
 /* TORIRS_BAKE_CHECK=1: each is baked here too, and compared. */
 static struct
 {
@@ -131,15 +138,14 @@ bake_record(
 }
 
 static void
-gles3_stop(void* user)
+renderer_es3_stop(void* user)
 {
-    struct RendererGLES3* const self = user;
+    struct RendererES3* const self = user;
 
     trspk_vbo_free(g_check.vertices);
     trspk_triangles_free(&g_check.triangles);
     memset(&g_check, 0, sizeof(g_check));
-    if( self->pixel != EGL_NO_SURFACE )
-        eglDestroySurface(self->display, self->pixel);
+    Es3Context_Free(self->context);
     TRSPK_Renderer_ES3_Free(self->es3);
     ToriDraw_SceneFree(self->empty);
     RendererGpu_Free(&self->gpu);
@@ -147,7 +153,7 @@ gles3_stop(void* user)
 }
 
 static void
-gles3_execute(
+renderer_es3_execute(
     void* driver,
     struct ToriRS_RenderCommand const* command)
 {
@@ -155,7 +161,7 @@ gles3_execute(
 }
 
 static void
-gles3_forget(
+renderer_es3_forget(
     void* driver,
     SceneId thing)
 {
@@ -163,7 +169,7 @@ gles3_forget(
 }
 
 static void
-gles3_scale_interface(
+renderer_es3_scale_interface(
     void* driver,
     bool scale)
 {
@@ -175,7 +181,7 @@ gles3_scale_interface(
  * wall. */
 static bool
 init(
-    struct RendererGLES3* self,
+    struct RendererES3* self,
     int depth_bits)
 {
     es3_zbuffer_destroy(self->es3);
@@ -190,62 +196,45 @@ init(
         "depth-buffered");
 }
 
-/* What the context is bound to while there is no window. */
-static EGLSurface
-one_pixel(
-    EGLDisplay display,
-    EGLContext context)
-{
-    EGLint const size[] = { EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE };
-    EGLint wanted[] = { EGL_CONFIG_ID, 0, EGL_NONE };
-    EGLConfig config;
-    EGLint count = 0;
-
-    eglQueryContext(display, context, EGL_CONFIG_ID, &wanted[1]);
-    if( !eglChooseConfig(display, wanted, &config, 1, &count) || count == 0 )
-        return EGL_NO_SURFACE;
-    return eglCreatePbufferSurface(display, config, size);
-}
-
 static void*
-gles3_start(
+renderer_es3_start(
     struct PlatformWindow* window,
     int width,
     int height)
 {
-    struct RendererGLES3* const self = ToriMem_Calloc(ToriMem_Renderer(), 1, sizeof(*self));
+    struct RendererES3* const self = ToriMem_Calloc(ToriMem_Renderer(), 1, sizeof(*self));
 
     assert(self);
     self->window = window;
     self->empty = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
-    self->es3 = TRSPK_Renderer_ES3_New(width, height, "GLES3");
+    self->es3 = TRSPK_Renderer_ES3_New(width, height, RENDERER_ES3_NAME);
     self->gpu.driver = self->es3;
-    self->gpu.execute = gles3_execute;
-    self->gpu.forget = gles3_forget;
-    self->gpu.scale_interface = gles3_scale_interface;
+    self->gpu.execute = renderer_es3_execute;
+    self->gpu.forget = renderer_es3_forget;
+    self->gpu.scale_interface = renderer_es3_scale_interface;
     if( !init(self, 24) && !init(self, 16) )
     {
-        gles3_stop(self);
+        renderer_es3_stop(self);
         return NULL;
     }
     g_running = self;
     g_check.on = ToriTelemetry_DebugEnv("TORIRS_BAKE_CHECK") != NULL;
     es3_zone_set_bake(self->es3, bake_record, es3_zbuffer_zone_dropped);
+    /* v3 makes the buffers of a frame when it begins one; a sprite may have to be sent before. */
+    es3_stream_sets_begin_frame(self->es3);
     RendererGpu_LoadBarFont(&self->gpu);
     /* The zones are this one's. */
     TRSPK_Renderer_ES3_Ready(self->es3);
-    self->display = eglGetCurrentDisplay();
-    self->context = eglGetCurrentContext();
-    self->pixel = one_pixel(self->display, self->context);
+    self->context = Es3Context_New(self->es3);
     return self;
 }
 
 static void
-gles3_use(
+renderer_es3_use(
     void* user,
     struct ToriDraw_Scene* scene)
 {
-    struct RendererGLES3* const self = user;
+    struct RendererES3* const self = user;
 
     assert(scene);
     self->es3->scene = scene;
@@ -254,7 +243,7 @@ gles3_use(
 
 static void
 draw_list(
-    struct RendererGLES3* self,
+    struct RendererES3* self,
     struct Picture const* picture)
 {
     struct ToriRS_Frame frame = picture->frame; /* a walk moves its cursors */
@@ -271,12 +260,14 @@ draw_list(
 }
 
 static void
-gles3_draw(
+renderer_es3_draw(
     void* user,
     struct Picture const* picture)
 {
-    struct RendererGLES3* const self = user;
+    struct RendererES3* const self = user;
 
+    if( self->lost )
+        return; /* the next frame begins with another */
     RendererGpu_FreeUnusedZones();
     TRSPK_Renderer_ES3_SetViewport(self->es3, picture->width, picture->height);
     if( picture->loading_percent >= 0 || picture->loading_words )
@@ -289,62 +280,56 @@ gles3_draw(
         draw_list(self, picture);
     }
     PlatformWindow_PresentGL(self->window);
-    self->lost |= eglGetError() == EGL_CONTEXT_LOST;
+    self->lost |= Es3Context_IsLost(self->context);
 }
 
 static bool
-gles3_lost(void* user)
+renderer_es3_lost(void* user)
 {
-    return ((struct RendererGLES3*)user)->lost;
+    return ((struct RendererES3*)user)->lost;
 }
 
 static bool
-gles3_show(
+renderer_es3_show(
     void* user,
     bool can)
 {
-    struct RendererGLES3* const self = user;
-
+    struct RendererES3* const self = user;
     bool const missed = self->gpu.away;
 
-    /* v3 keeps the context when the window goes, and its buffers and textures with it. But then it
-     * is bound to nothing, and what the renderer is told of meanwhile would be lost. So it is bound
-     * to one pixel of its own. */
-    self->gpu.away =
-        !can && !eglMakeCurrent(self->display, self->pixel, self->pixel, self->context);
+    self->gpu.away = !can && !Es3Context_Leave(self->context);
     if( !can )
         return true;
-    /* v3 binds it to the new window only when it draws; it is told of things before that. */
-    self->lost |=
-        ToriPlatform_GLContext_MakeCurrent(self->es3->window, self->es3->gl_context) != 0 &&
-        eglGetError() == EGL_CONTEXT_LOST;
+    /* It is told of things before it draws. */
+    Es3Context_Return(self->context);
+    self->lost |= Es3Context_IsLost(self->context);
     return !missed;
 }
 
 static bool
-gles3_read(
+renderer_es3_read(
     void* user,
     int* pixels,
     int width,
     int height)
 {
-    return TRSPK_Renderer_ES3_ReadPixels(((struct RendererGLES3*)user)->es3, pixels, width, height);
+    return TRSPK_Renderer_ES3_ReadPixels(((struct RendererES3*)user)->es3, pixels, width, height);
 }
 
-struct Renderer const Renderer_GLES3 = {
-    .name = "gles3",
-    .kind = TORIRS_RENDERER_KIND_GLES3_DEPTH,
+struct Renderer const Renderer_ES3 = {
+    .name = RENDERER_ES3_NAME,
+    .kind = RENDERER_ES3_KIND,
     .gl = true,
     .features = { .tests_depth = true,
                  .keeps_zones = true,
                  .scrolls_textures = true,
                  .vertex_maker = VERTICES_ES3 },
-    .start = gles3_start,
-    .stop = gles3_stop,
-    .use = gles3_use,
-    .draw = gles3_draw,
-    .show = gles3_show,
-    .lost = gles3_lost,
-    .read = gles3_read,
+    .start = renderer_es3_start,
+    .stop = renderer_es3_stop,
+    .use = renderer_es3_use,
+    .draw = renderer_es3_draw,
+    .show = renderer_es3_show,
+    .lost = renderer_es3_lost,
+    .read = renderer_es3_read,
     .told = RENDERER_GPU_TOLD,
 };

@@ -1,0 +1,202 @@
+/*
+ * The client in a browser. The main loop is the desktop's (platform/main.c), but nothing here ever
+ * waits: main() makes the client and returns, and the page calls what follows (frames.js).
+ *
+ *     WebClient_Frame     from requestAnimationFrame:
+ *                             while( GameCore_Step(io) )
+ *                                 PumpIO(io);
+ *                             DrawFrame();
+ *                         and the first round of Tasks, a short one
+ *     WebClient_Turn      from a message, until the next frame: a pump, and a round of Tasks
+ *
+ * Each answers when the client wants its next turn: at once, later, or not at all, for then it is
+ * an answer that comes in which has the page call it. Standing still there is no message.
+ */
+#include "core/trspk_vbo.h"
+#include "game/game_core.h"
+#include "game/game_host.h"
+#include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
+#include "platform/config.h"
+#include "platform/frame_loop.h"
+#include "platform/platform_window.h"
+#include "platform/platform_x.h"
+#include "platform/web/browser_page.h"
+#include "platform/web/client_bus.h"
+#include "scheduler/io_queue.h"
+#include "telemetry/telemetry.h"
+
+#include <assert.h>
+#include <emscripten.h>
+#include <malloc.h>
+#include <stdio.h>
+
+enum
+{
+    /* A frame is due if it is so shortly before its time: the next refresh is 16 ms away. */
+    EARLY_US = 2000,
+    /* Of the round before the picture is on its way to the screen: a turn for each Task. */
+    FIRST_ROUND_US = 1000,
+
+    /* Above 0: in so many milliseconds. */
+    TURN_NOW = 0,
+    TURN_WHEN_CALLED = -1,
+    NO_FRAME = -2, /* none is due yet */
+    CLIENT_ENDED = -3
+};
+
+static struct
+{
+    struct PlatformConfig config;
+    struct FrameLoop loop;
+} g_client;
+
+struct ToriRS_CmdBus*
+WebClient_Bus(void)
+{
+    assert(g_client.loop.core);
+    return GameCore_CommandBus(g_client.loop.core);
+}
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    struct PlatformX* px = NULL;
+
+    ToriTelemetry_Init();
+    ToriTelemetry_SetClock(PlatformWindow_TicksUs);
+    ToriMem_Init();
+    ToriMem_InstallAll();
+    if( PlatformConfig_Read(&g_client.config, argc, argv) )
+        px = PlatformX_Open(&g_client.config);
+    if( !px )
+        return 1;
+    FrameLoop_Open(&g_client.loop, px, &g_client.config);
+    PlatformX_SetFastForward(px, false);
+    BrowserPage_TellRenderer(PlatformX_GetHost(px)->features.renderer.keeps_zones);
+    return 0;
+}
+
+/* In a frame that is longer than 20 ms the game steps between two pictures. When the next step is
+ * due, or the frame ends. */
+static uint64_t
+do_due_step(uint64_t now)
+{
+    struct FrameLoop* const loop = &g_client.loop;
+    struct GameCore* const core = loop->core;
+    uint64_t const step = GameCore_NextStepUs(core);
+
+    if( step >= loop->next_us )
+        return loop->next_us;
+    if( step > now )
+        return step;
+    if( PlatformX_WaitForStep( /* it is due: there is nothing to wait for */
+            loop->px,
+            GameCore_CommandBus(core),
+            GameCore_Network(core),
+            GameCore_Cycle(core),
+            step,
+            loop->next_us) )
+        GameCore_StepLongFrame(core, step);
+    return loop->next_us;
+}
+
+/* A pump and a round of Tasks, until then at most. */
+static int
+run_round(uint64_t most_us)
+{
+    struct FrameLoop* const loop = &g_client.loop;
+    uint64_t const now = PlatformX_NowUs(loop->px);
+    uint64_t until;
+    bool is_short;
+
+    if( now >= loop->next_us )
+        return TURN_WHEN_CALLED; /* a frame is due */
+    until = do_due_step(now);
+    is_short = most_us < until - now;
+    PlatformX_PumpIO(loop->px, loop->io);
+    FrameLoop_RunTasks(loop, is_short ? now + most_us : until);
+    /* What did not fit into a short one has the rest of the frame. */
+    if( is_short && GameCore_WhyTasksStopped(loop->core) != TASKS_HAVE_NOTHING_TO_DO )
+        return TURN_NOW;
+    return until < loop->next_us ? (int)((until - now) / 1000u) + 1 : TURN_WHEN_CALLED;
+}
+
+EMSCRIPTEN_KEEPALIVE int
+WebClient_Turn(void)
+{
+    return run_round(UINT64_MAX);
+}
+
+/* The two halves of a frame are the module's own functions, though no page calls them: else all
+ * that is called once is folded into WebClient_Frame, and Safari never optimizes a function of more
+ * than 100,000 bytes (docs/platform_quirks.md, WEB-WASM-001; the link tests it). */
+EMSCRIPTEN_KEEPALIVE void
+WebClient_Step(void)
+{
+    FrameLoop_Step(&g_client.loop);
+}
+
+/* `is_seen`: false for a hidden page. */
+EMSCRIPTEN_KEEPALIVE void
+WebClient_Draw(bool is_seen)
+{
+    FrameLoop_Draw(&g_client.loop, is_seen);
+}
+
+EMSCRIPTEN_KEEPALIVE int
+WebClient_Frame(bool is_seen)
+{
+    struct FrameLoop* const loop = &g_client.loop;
+
+    if( PlatformX_NowUs(loop->px) + EARLY_US < loop->next_us )
+        return NO_FRAME;
+    if( !PlatformX_IsRunning(loop->px) )
+        return CLIENT_ENDED;
+    FrameLoop_Begin(loop);
+    if( loop->changed )
+        BrowserPage_TellRenderer(loop->changed->renderer.keeps_zones);
+    WebClient_Step();
+    WebClient_Draw(is_seen);
+    PlatformX_EndFrame(loop->px, loop->next_us);
+    return run_round(FIRST_ROUND_US);
+}
+
+/* The page has found out that its GPU is not to be trusted. */
+EMSCRIPTEN_KEEPALIVE void
+WebClient_GiveUpRenderer(void)
+{
+    PlatformX_GiveUpRenderer(g_client.loop.px);
+}
+
+/* Bytes that are in use of the heap, which itself never shrinks. */
+EMSCRIPTEN_KEEPALIVE double
+WebClient_HeapInUse(void)
+{
+    return (double)mallinfo().uordblks;
+}
+
+/* The most that it has ever taken of the heap, for all of them at once. */
+EMSCRIPTEN_KEEPALIVE double
+WebClient_HeapPeak(void)
+{
+    return (double)mallinfo().usmblks;
+}
+
+/* Whose they are, as JSON. The page frees it. */
+EMSCRIPTEN_KEEPALIVE char*
+WebClient_MemoryTree(void)
+{
+    return ToriMem_TreeJson(3, 256 * 1024);
+}
+
+/* The page may be gone in the next moment: what the player has set last is on its way before this
+ * returns. The game goes on, if the page does. */
+EMSCRIPTEN_KEEPALIVE void
+WebClient_Save(void)
+{
+    GameCore_SaveLastChanges(g_client.loop.core);
+    FrameLoop_RunTasks(&g_client.loop, 0);
+}

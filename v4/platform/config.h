@@ -36,8 +36,10 @@ struct PlatformConfig
         struct ToriRS_CmdSafeArea safe_area;
     } mobile;
     struct Renderer const* renderer; /* --renderer. NULL: not named */
-    bool no_screen;                  /* SDL has none: SDL_VIDEODRIVER=dummy */
-    bool hidden;                     /* nor is there a window to be seen: TORIRS_WINDOW_HIDDEN=1 */
+    bool renderer_failed; /* the GPU's, the last time: TORIRS_RENDERER_FAILED, which the page of a
+                             browser says. The software renderer starts, until another is chosen */
+    bool no_screen;       /* SDL has none: SDL_VIDEODRIVER=dummy */
+    bool hidden;          /* nor is there a window to be seen: TORIRS_WINDOW_HIDDEN=1 */
     bool silent; /* a hidden run, or one without a clock; but for a check of the sound itself:
                     TORIRS_HEADLESS_AUDIO=1 */
     char const* runs_dir; /* for platform/crash_report.h: logs/v4, or TORIRS_V4_RUNS. NULL: a hidden

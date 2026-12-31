@@ -29,9 +29,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-/* Woken up to so late, a frame counts from when it was to begin: else each would push all later
- * ones back, and 50 a second would be 48. */
-#define LATE_WAKE_US 5000u
 /* A step that is due so shortly before the next picture is done with it. */
 #define STEP_BEFORE_PICTURE_US 3000u
 /* While it hurries, of so many pictures one is drawn. */
@@ -65,9 +62,10 @@ struct PlatformX
     struct RendererRun drawer; /* the renderer that runs now */
     bool new_features;         /* that the game has not been told yet */
 
-    uint64_t frame;    /* over so far */
-    uint64_t began_us; /* this frame */
-    uint64_t next_us;  /* when the next one is to begin. 0: at once */
+    uint64_t frame;        /* over so far */
+    uint64_t began_us;     /* this frame */
+    uint32_t late_wake_us; /* platform/features.h */
+    uint64_t next_us;      /* when the next one is to begin. 0: at once */
     bool hurries;
     uint64_t since_us;   /* by the clock */
     uint64_t hurried_us; /* waits that were left out: the clock went on without them */
@@ -144,6 +142,7 @@ PlatformX_Open(struct PlatformConfig const* config)
     }
     px->slept_ms = PlatformWindow_AsleepMs();
     px->features = Features_OfThisBuild();
+    px->late_wake_us = Features_OfThisMachine().late_wake_us;
     px->worker = Worker_Start(config, &px->features.worker);
     px->sound = !config->silent ? PlatformSound_Open() : NULL;
     px->features.sound = px->sound != NULL;
@@ -227,6 +226,13 @@ PlatformX_SwitchRenderer(
         RendererRun_FillFeatures(drawer, &px->features.renderer);
     px->new_features |= another || drawer->refused != refused;
     return another;
+}
+
+void
+PlatformX_GiveUpRenderer(struct PlatformX* px)
+{
+    assert(px);
+    RendererRun_GiveUp(&px->drawer);
 }
 
 struct GameHost const*
@@ -367,8 +373,8 @@ PlatformX_CollectInput(
         Wire_Poll(px->wire, network, bus, cycle);
     }
     pump_cache_download(px);
-    return px->next_us > 0 && px->began_us < px->next_us + LATE_WAKE_US ? px->next_us
-                                                                        : px->began_us;
+    return px->next_us > 0 && px->began_us < px->next_us + px->late_wake_us ? px->next_us
+                                                                            : px->began_us;
 }
 
 static void
@@ -590,9 +596,9 @@ PlatformX_WaitForStep(
 }
 
 void
-PlatformX_WaitUntil(
+PlatformX_EndFrame(
     struct PlatformX* px,
-    uint64_t when_us)
+    uint64_t next_us)
 {
     uint64_t const end_us = now_us(px);
 
@@ -604,8 +610,17 @@ PlatformX_WaitUntil(
     PlatformSound_Frame(px->sound);
     if( px->config->game.frame_locked )
         return;
-    px->next_us = when_us;
-    if( px->hurries && end_us < when_us )
-        px->hurried_us += when_us - end_us;
-    sleep_until(px, when_us);
+    px->next_us = next_us;
+    if( px->hurries && end_us < next_us )
+        px->hurried_us += next_us - end_us;
+}
+
+void
+PlatformX_WaitUntil(
+    struct PlatformX* px,
+    uint64_t when_us)
+{
+    PlatformX_EndFrame(px, when_us);
+    if( !px->config->game.frame_locked )
+        sleep_until(px, when_us);
 }

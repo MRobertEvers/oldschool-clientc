@@ -509,6 +509,7 @@ PlatformConfig_Read(
         !show && (replay || config->play_path || config->frames || config->seconds ||
                   config->bmp_path[0]));
     config->game.strict_lookups = number_from("TORIRS_SCAN_METER_STRICT") == 1;
+    config->renderer_failed = number_from("TORIRS_RENDERER_FAILED") == 1;
     config->report_to = report_to(config->manifest);
     config->account_server = getenv("TORIRS_AUTH_URL");
     config->gate_ticket = getenv("TORIRS_GATE_COOKIE");

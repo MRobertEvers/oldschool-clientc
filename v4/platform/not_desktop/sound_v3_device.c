@@ -1,6 +1,7 @@
-/* v3's device for Android as it is (src/platform/platform_audio_opensles.c, ANDROID-AUDIO-001):
- * OpenSL ES, four blocks of 20 ms on its own thread. It copies samples, and nothing else is another
- * way here. */
+/* v3's device for this platform as it is, behind platform/sound_device.h. On Android
+ * (platform_audio_opensles.c, ANDROID-AUDIO-001) OpenSL ES, four blocks of 20 ms on its own thread;
+ * in a browser (platform_audio_wasm.c, WEB-AUDIO-001 to 004) WebAudio, mixed ahead once a frame.
+ * Either copies the samples. */
 #include "mem/torirs_mem.h"
 #include "platform/platform_audio.h"
 #include "platform/sound_device.h"

@@ -43,6 +43,11 @@ PlatformX_SwitchRenderer(
     struct PlatformX* px,
     int choice);
 
+/* The renderer that runs has failed: from the next frame on the software renderer draws, until the
+ * player chooses another. */
+void
+PlatformX_GiveUpRenderer(struct PlatformX* px);
+
 /* The clock of its deadlines. */
 uint64_t
 PlatformX_NowUs(struct PlatformX const* px);
@@ -125,7 +130,12 @@ PlatformX_WaitForStep(
     uint64_t when_us,
     uint64_t next_us);
 
-/* Not in a frame-locked run, which goes straight on. */
+/* Its work is over, and the next one is to begin then. */
+void
+PlatformX_EndFrame(
+    struct PlatformX* px,
+    uint64_t next_us);
+/* That, and sleep. Not in a frame-locked run, which goes straight on. */
 void
 PlatformX_WaitUntil(
     struct PlatformX* px,

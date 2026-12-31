@@ -1,0 +1,117 @@
+#include "platform/frame_loop.h"
+
+#include "game/game_core.h"
+#include "game/game_host.h"
+#include "platform/config.h"
+#include "platform/platform_x.h"
+
+#include <assert.h>
+
+static int
+is_touch_on_interface(
+    void* core,
+    int x,
+    int y)
+{
+    return GameCore_IsPointOnInterface(core, x, y);
+}
+
+/* What only a phone does. */
+static void
+handle_phone_events(
+    struct PlatformX* px,
+    struct GameCore* core)
+{
+    uint64_t const slept_ms = PlatformX_TakeSleptMs(px);
+    bool shown;
+
+    if( slept_ms > 0 )
+        GameCore_HandleSleep(core, slept_ms);
+    if( PlatformX_TakeResumed(px) )
+        GameCore_ResendToRenderer(core);
+    if( GameCore_TakeKeyboardRequest(core, &shown) )
+        PlatformX_ShowKeyboard(px, shown);
+}
+
+void
+FrameLoop_Open(
+    struct FrameLoop* loop,
+    struct PlatformX* px,
+    struct PlatformConfig const* config)
+{
+    assert(loop);
+    assert(px);
+    *loop = (struct FrameLoop){ .px = px, .io = IoQueue_New() };
+    loop->core = GameCore_New(&config->game, PlatformX_GetHost(px));
+    PlatformX_SetTouchHitTest(px, is_touch_on_interface, loop->core);
+}
+
+void
+FrameLoop_Close(struct FrameLoop* loop)
+{
+    assert(loop);
+    GameCore_Free(loop->core);
+    IoQueue_Free(loop->io);
+}
+
+/* What has changed since the last frame: facts of the platform, and the player's choice of
+ * renderer. */
+static void
+apply_platform_changes(struct FrameLoop* loop)
+{
+    struct PlatformX* const px = loop->px;
+    struct GameCore* const core = loop->core;
+    bool const renderer_is_new = PlatformX_SwitchRenderer(px, GameCore_ChosenRenderer(core));
+
+    loop->changed = PlatformX_TakeChangedFeatures(px);
+    if( loop->changed )
+        GameCore_SetFeatures(core, loop->changed);
+    if( renderer_is_new )
+        GameCore_ResendToRenderer(core);
+    handle_phone_events(px, core);
+}
+
+void
+FrameLoop_Begin(struct FrameLoop* loop)
+{
+    struct PlatformX* const px = loop->px;
+    struct GameCore* const core = loop->core;
+
+    loop->began_us = PlatformX_CollectInput(
+        px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+    PlatformX_PumpIO(px, loop->io); /* what has come since the last frame */
+    loop->next_us = loop->began_us + GameCore_FrameDurationUs(core);
+    apply_platform_changes(loop);
+    if( loop->number++ % 25 == 0 ) /* twice a second: Android has it in a file */
+        GameCore_SetMemoryUsed(core, PlatformX_MemoryUsed());
+}
+
+/* The game never calls the platform for IO, and never waits: it returns, and is called again. */
+void
+FrameLoop_Step(struct FrameLoop* loop)
+{
+    while( GameCore_Step(loop->core, loop->io, loop->began_us, loop->next_us) )
+        PlatformX_PumpIO(loop->px, loop->io);
+}
+
+void
+FrameLoop_Draw(
+    struct FrameLoop* loop,
+    bool is_seen)
+{
+    char const* page;
+
+    PlatformX_Present(loop->px, is_seen ? GameCore_Picture(loop->core) : NULL);
+    GameCore_EndFrame(loop->core, loop->next_us);
+    if( (page = GameCore_TakePageToOpen(loop->core)) )
+        PlatformX_OpenPage(loop->px, page);
+}
+
+void
+FrameLoop_RunTasks(
+    struct FrameLoop* loop,
+    uint64_t until_us)
+{
+    while( GameCore_RunUntilDeadline(loop->core, loop->io, until_us) )
+        PlatformX_PumpIO(loop->px, loop->io);
+}

@@ -1,5 +1,7 @@
 #include "platform/features.h"
 
+#include "platform/renderer.h"
+
 enum
 {
     DESKTOP,
@@ -24,4 +26,19 @@ Features_OfThisBuild(void)
 #else
     return k_chart[DESKTOP];
 #endif
+}
+
+struct PlatformMachine
+Features_OfThisMachine(void)
+{
+    return (struct PlatformMachine){
+#if defined(TORIRS_PLATFORM_ANDROID)
+        .renderer = &Renderer_ES3,
+        .lane = TORIRS_RENDERER_LANE_ANDROID,
+#else
+        .renderer = &Renderer_GL3,
+        .lane = TORIRS_RENDERER_LANE_DESKTOP,
+#endif
+        .late_wake_us = 5000,
+    };
 }

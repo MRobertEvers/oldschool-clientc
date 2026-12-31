@@ -9,6 +9,7 @@ module that still needs one of those is a link error in v4.
 
   python3 v4/tools/gen_v3_lib.py                  (from the repository; run after v3 moves a source)
   python3 v4/tools/gen_v3_lib.py ABI OUT.mk       the same for Android (v4/platform/android/Makefile runs it)
+  python3 v4/tools/gen_v3_lib.py web OUT.mk       and for a browser (v4/platform/web/Makefile)
 """
 import os, re, subprocess, sys
 
@@ -20,8 +21,9 @@ DROP = {"-O3", "-O2", "-DNDEBUG", "-flto=thin", "-fno-lto", "-fomit-frame-pointe
 
 
 def main(abi=None, out=OUT):
-    android = ["PLATFORM=android", "ANDROID_ABI=" + abi] if abi else []
-    dry = subprocess.run(["make", "-C", "src", "-n", "OPT=1", *android, "PLATFORM_OBJ_BASE=build_v4dry",
+    platform = ["PLATFORM=web", "WEB_LTO=0", "PGO=0"] if abi == "web" else \
+        ["PLATFORM=android", "ANDROID_ABI=" + abi] if abi else []
+    dry = subprocess.run(["make", "-C", "src", "-n", "OPT=1", *platform, "PLATFORM_OBJ_BASE=build_v4dry",
                           "PLATFORM_TARGET=torirs_v4dry", "all"], cwd=ROOT, capture_output=True, text=True)
     seen, rows = {}, []
     for line in dry.stdout.splitlines():

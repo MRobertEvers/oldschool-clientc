@@ -66,14 +66,9 @@ struct Renderer
 };
 
 extern struct Renderer const Renderer_Soft;
-/* The one of this system's OpenGL. */
-#if defined(TORIRS_PLATFORM_ANDROID)
-extern struct Renderer const Renderer_GLES3;
-#define RENDERER_USUAL Renderer_GLES3
-#else
-extern struct Renderer const Renderer_GL3;
-#define RENDERER_USUAL Renderer_GL3
-#endif
+/* Of this system's OpenGL there is one, which platform/features.h names. */
+extern struct Renderer const Renderer_GL3; /* a desktop's */
+extern struct Renderer const Renderer_ES3; /* a phone's, and a browser's */
 /* Draws nothing: the game's own time alone. */
 extern struct Renderer const Renderer_Null;
 

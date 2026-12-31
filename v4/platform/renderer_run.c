@@ -5,30 +5,40 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/config.h"
+#include "platform/features.h"
 #include "render/renderer_launch.h"
 
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
-static struct Renderer const* const k_all[] = { &RENDERER_USUAL, &Renderer_Soft, &Renderer_Null };
+enum
+{
+    RENDERERS = 3
+};
+
+static struct Renderer const*
+renderer_at(int i)
+{
+    return i == 0 ? Features_OfThisMachine().renderer : i == 1 ? &Renderer_Soft : &Renderer_Null;
+}
 
 struct Renderer const*
 Renderer_Find(char const* name)
 {
     assert(name);
-    for( size_t i = 0; i < sizeof(k_all) / sizeof(k_all[0]); i++ )
-        if( strcmp(name, k_all[i]->name) == 0 )
-            return k_all[i];
+    for( int i = 0; i < RENDERERS; i++ )
+        if( strcmp(name, renderer_at(i)->name) == 0 )
+            return renderer_at(i);
     return NULL;
 }
 
 static struct Renderer const*
 of_kind(int kind)
 {
-    for( size_t i = 0; i < sizeof(k_all) / sizeof(k_all[0]); i++ )
-        if( k_all[i]->kind == kind )
-            return k_all[i];
+    for( int i = 0; i < RENDERERS; i++ )
+        if( renderer_at(i)->kind == kind )
+            return renderer_at(i);
     return NULL;
 }
 
@@ -105,12 +115,10 @@ first_one(
 {
     struct ToriRS_RendererLaunchAsk ask = {
         /* Where it has only OpenGL ES 3, it asks for that; one that has it not falls back. */
-        .lane = RENDERER_USUAL.kind == TORIRS_RENDERER_KIND_GLES3_DEPTH
-                    ? TORIRS_RENDERER_LANE_ANDROID
-                    : TORIRS_RENDERER_LANE_DESKTOP,
+        .lane = Features_OfThisMachine().lane,
         .gles3_offered = true,
         .flag_kind = -1,
-        .built = TORIRS_RENDERER_KIND_BIT(RENDERER_USUAL.kind) |
+        .built = TORIRS_RENDERER_KIND_BIT(Features_OfThisMachine().renderer->kind) |
                  TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind),
         .headless = config->no_screen,
     };
@@ -122,6 +130,19 @@ first_one(
         ask.saved_pick = PlatformConfig_SavedOption(RS_CS2_DEVICEOPTION_RENDERER);
     run->usual = of_kind(ToriRS_RendererLaunchDefault(&ask));
     return of_kind(ToriRS_RendererLaunchPick(&ask, NULL));
+}
+
+/* The one that runs goes on, and this choice is not tried again, or it would be in every frame.
+ * There is no such mark for "Default": from now on it means the one that runs, as in v3. */
+static void
+refuse(
+    struct RendererRun* run,
+    int choice)
+{
+    if( choice <= RS_CS2_RENDERER_LAUNCH_DEFAULT )
+        run->usual = run->renderer;
+    else
+        run->refused = choice;
 }
 
 bool
@@ -138,6 +159,15 @@ RendererRun_Open(
     assert(window);
     *run = (struct RendererRun){ .window = window, .named = config->renderer != NULL };
     first = first_one(run, config);
+    if( config->renderer_failed && first->gl && !run->named )
+    {
+        TORIRS_REPORT("renderer: %s has failed on this machine before\n", first->name);
+        if( !PlatformWindow_Init(window, width, height, "ToriRS") ||
+            !bring_up(run, &Renderer_Soft, width, height) )
+            return false;
+        refuse(run, PlatformConfig_SavedOption(RS_CS2_DEVICEOPTION_RENDERER));
+        return true;
+    }
     if( first->gl )
     {
         if( PlatformWindow_InitForOpenGL3(window, width, height, "ToriRS") )
@@ -150,19 +180,6 @@ RendererRun_Open(
 }
 
 /* ---- while the client runs ---- */
-
-/* The one that runs goes on, and this choice is not tried again, or it would be in every frame.
- * There is no such mark for "Default": from now on it means the one that runs, as in v3. */
-static void
-refuse(
-    struct RendererRun* run,
-    int choice)
-{
-    if( choice <= RS_CS2_RENDERER_LAUNCH_DEFAULT )
-        run->usual = run->renderer;
-    else
-        run->refused = choice;
-}
 
 /* False: it stays as it is. */
 static bool
@@ -203,6 +220,17 @@ RendererRun_Switch(
                                         ? run->usual
                                         : of_kind(choice - 1);
 
+    if( run->gives_up )
+    {
+        run->gives_up = false;
+        if( before == &Renderer_Soft )
+            return false;
+        RendererRun_Close(run);
+        if( !fall_back(run, before, width, height) )
+            abort(); /* it has said so */
+        refuse(run, choice);
+        return true;
+    }
     if( choice != run->refused )
         run->refused = 0;
     if( wanted == before || !can_be_had(run, wanted, choice) )
@@ -234,6 +262,13 @@ RendererRun_Switch(
 }
 
 void
+RendererRun_GiveUp(struct RendererRun* run)
+{
+    assert(run);
+    run->gives_up = true;
+}
+
+void
 RendererRun_FillFeatures(
     struct RendererRun const* run,
     struct RendererFeatures* out)
@@ -245,7 +280,7 @@ RendererRun_FillFeatures(
         return;
     out->kind = run->renderer->kind;
     out->usual = run->usual->kind;
-    out->available = TORIRS_RENDERER_KIND_BIT(RENDERER_USUAL.kind) |
+    out->available = TORIRS_RENDERER_KIND_BIT(Features_OfThisMachine().renderer->kind) |
                      TORIRS_RENDERER_KIND_BIT(Renderer_Soft.kind);
     out->refused = run->refused;
     out->named = run->named;

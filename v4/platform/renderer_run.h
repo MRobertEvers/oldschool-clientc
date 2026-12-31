@@ -23,6 +23,7 @@ struct RendererRun
     struct SceneRenderer told;       /* its table, with `self` in it: GameHost.renderer */
     struct Renderer const* usual;    /* "Default" in the settings */
     bool named;                      /* on the command line: a saved choice is not followed */
+    bool gives_up; /* it has failed, and is changed for the software renderer at the next switch */
     int refused; /* the choice that could not be had. It is not tried again until there is another.
                     0: none */
 };
@@ -45,6 +46,10 @@ RendererRun_Switch(
     int choice,
     int width,
     int height);
+/* The one that runs has failed, though it may not know: the software renderer takes its place at
+ * the next RendererRun_Switch, as if the choice could not be had. */
+void
+RendererRun_GiveUp(struct RendererRun* run);
 /* What the game has to know of it. */
 void
 RendererRun_FillFeatures(
