@@ -126,6 +126,10 @@ void
 Interface_Free(struct Interface* ui);
 void
 Interface_Clear(struct Interface* ui); /* a logout: nothing is open, nothing is kept */
+/* Frees what the tree has allocated for more components than are open now. It moves them, so until
+ * the next Interface_BuildDrawList nobody may read the last list. */
+void
+Interface_FreeUnusedMemory(struct Interface* ui);
 /* Of all that it shows, by requests. */
 void
 Interface_ReleaseAllAssets(struct Interface* ui);

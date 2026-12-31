@@ -133,6 +133,7 @@ struct Interface
     struct UIIfEventTable events;
     struct UITreeEmitBuffer list;
     struct UITreeEmitRetainGate list_stamp; /* the tree's marks when it was made */
+    bool list_is_stale;                     /* the components that it points into have moved */
     int world_entry;                        /* in it, where the world is seen. -1: nowhere */
     struct ShownAssets assets;
     struct ItemCovers item_covers;

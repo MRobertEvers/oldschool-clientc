@@ -60,9 +60,41 @@ RendererModels_Free(struct RendererModels* m)
     assert(m);
     clear_records(m);
     for( int page = 0; page < m->page_count; page++ )
+    {
         ToriMem_Free(ToriMem_Renderer(), m->pages[page]);
+        ToriMem_Free(ToriMem_Renderer(), m->upload_pages[page]);
+    }
     ToriMem_Free(ToriMem_Renderer(), m->pages);
+    ToriMem_Free(ToriMem_Renderer(), m->upload_pages);
     memset(m, 0, sizeof(*m));
+}
+
+static void
+add_page(
+    struct RendererModels* m,
+    int page)
+{
+    if( page >= m->page_count )
+    {
+        size_t const count = (size_t)page + 1;
+        size_t const added = count - (size_t)m->page_count;
+
+        m->pages = ToriMem_Realloc(ToriMem_Renderer(), m->pages, count * sizeof(*m->pages));
+        assert(m->pages);
+        memset(m->pages + m->page_count, 0, added * sizeof(*m->pages));
+        m->upload_pages =
+            ToriMem_Realloc(ToriMem_Renderer(), m->upload_pages, count * sizeof(*m->upload_pages));
+        assert(m->upload_pages);
+        memset(m->upload_pages + m->page_count, 0, added * sizeof(*m->upload_pages));
+        m->page_count = page + 1;
+    }
+    m->pages[page] = ToriMem_Calloc(ToriMem_Renderer(), IDS_A_PAGE, sizeof(**m->pages));
+    assert(m->pages[page]);
+    if( !m->has_gpu )
+        return;
+    m->upload_pages[page] =
+        ToriMem_Calloc(ToriMem_Renderer(), IDS_A_PAGE, sizeof(**m->upload_pages));
+    assert(m->upload_pages[page]);
 }
 
 /* The record of an id that is new or used again, empty. */
@@ -75,22 +107,40 @@ make_record(
     struct RendererRecord* record;
 
     assert(id > 0);
-    if( page >= m->page_count )
-    {
-        m->pages =
-            ToriMem_Realloc(ToriMem_Renderer(), m->pages, (size_t)(page + 1) * sizeof(*m->pages));
-        assert(m->pages);
-        memset(m->pages + m->page_count, 0, (size_t)(page + 1 - m->page_count) * sizeof(*m->pages));
-        m->page_count = page + 1;
-    }
-    if( !m->pages[page] )
-    {
-        m->pages[page] = ToriMem_Calloc(ToriMem_Renderer(), IDS_A_PAGE, sizeof(**m->pages));
-        assert(m->pages[page]);
-    }
+    if( page >= m->page_count || !m->pages[page] )
+        add_page(m, page);
     record = &m->pages[page][id % IDS_A_PAGE];
     clear_record(record);
     return record;
+}
+
+static struct RendererModelUpload*
+find_upload(
+    struct RendererModels const* m,
+    SceneId id)
+{
+    assert(m->has_gpu);
+    assert(id / IDS_A_PAGE < m->page_count);
+    return &m->upload_pages[id / IDS_A_PAGE][id % IDS_A_PAGE];
+}
+
+static void
+set_pose(
+    struct RendererModels* m,
+    SceneId id,
+    struct RendererModel* record,
+    struct ToriDraw_ModelHandle model,
+    struct ToriDraw_Position const* place)
+{
+    record->model = model;
+    record->x = place->x;
+    record->y = place->y;
+    record->z = place->z;
+    record->pitch = (int16_t)place->pitch;
+    record->yaw = (int16_t)place->yaw;
+    record->roll = (int16_t)place->roll;
+    if( m->has_gpu )
+        find_upload(m, id)->pose = ++m->poses;
 }
 
 struct RendererGroup*
@@ -131,7 +181,9 @@ RendererModels_AddModel(
     assert(of);
     record->group_number = of->number;
     record->group = group;
-    record->u.model = (struct RendererModel){ .model = model, .place = *place, .pose = ++m->poses };
+    if( m->has_gpu )
+        find_upload(m, id)->vertices = NULL;
+    set_pose(m, id, &record->u.model, model, place);
     return &record->u.model;
 }
 
@@ -182,6 +234,15 @@ RendererModels_GetModel(
     return model;
 }
 
+struct RendererModelUpload*
+RendererModels_GetUpload(
+    struct RendererModels const* m,
+    SceneId id)
+{
+    (void)RendererModels_GetModel(m, id); /* it is known */
+    return find_upload(m, id);
+}
+
 void
 RendererModels_RemoveRecord(
     struct RendererModels* m,
@@ -223,9 +284,7 @@ RendererModels_ApplyCommand(
         break;
     case SCENE_UPDATE_INSTANCE:
         model = RendererModels_GetModel(m, id);
-        model->model = command->u.instance.model;
-        model->place = command->u.instance.place;
-        model->pose = ++m->poses;
+        set_pose(m, id, model, command->u.instance.model, &command->u.instance.place);
         break;
     case SCENE_SHOW_GROUP:
         assert(RendererModels_FindGroup(m, id));
@@ -268,8 +327,16 @@ RendererModels_MakeDrawCommand(
     model = find_model(m, id, &group);
     if( !model || !group->shown )
         return false;
-    place =
-        *deck ? PictureDeck_TransformPosition(&picture->decks[*deck], &model->place) : model->place;
+    place = (struct ToriDraw_Position){
+        .x = model->x,
+        .y = model->y,
+        .z = model->z,
+        .pitch = model->pitch,
+        .yaw = model->yaw,
+        .roll = model->roll,
+    };
+    if( *deck )
+        place = PictureDeck_TransformPosition(&picture->decks[*deck], &place);
     place.x -= picture->zone_x * 1024;
     place.z -= picture->zone_z * 1024;
     out->kind = TORIRSRC_DRAW_MODEL;

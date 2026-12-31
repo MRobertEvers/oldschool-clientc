@@ -286,7 +286,7 @@ store_instance_vertices(
 
         if( !thing->id )
             continue;
-        RendererModels_GetModel(&gpu->models, thing->id)->vertices = thing->vertices;
+        RendererModels_GetUpload(&gpu->models, thing->id)->vertices = thing->vertices;
         assert(RendererModels_GetModel(&gpu->models, thing->id)->drawn_loose == !thing->vertices);
     }
 }
@@ -335,7 +335,7 @@ RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing)
 {
-    void const* const vertices = RendererModels_GetModel(&gpu->models, thing)->vertices;
+    void const* const vertices = RendererModels_GetUpload(&gpu->models, thing)->vertices;
 
     assert(vertices && "Scene has made them");
     return vertices;
@@ -571,6 +571,7 @@ reset_renderer(
                                                 .u.world_clear.scene_reset = true };
 
     assert(scene);
+    gpu->models.has_gpu = true;
     if( gpu->scene )
     {
         for( SceneId id = 1; id < gpu->asset_count; id++ )
@@ -696,7 +697,7 @@ RendererGpu_DrawPicture(
                         draw_dynamic_model(
                             gpu,
                             &model,
-                            RendererModels_GetModel(&gpu->models, model.u.model.element_id)->pose);
+                            RendererModels_GetUpload(&gpu->models, model.u.model.element_id)->pose);
                     else
                         gpu->execute(gpu->driver, &model);
                 }

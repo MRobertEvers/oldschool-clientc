@@ -80,6 +80,14 @@ Interface_Free(struct Interface* ui)
 }
 
 void
+Interface_FreeUnusedMemory(struct Interface* ui)
+{
+    assert(ui);
+    UITree_Trim(ui->tree);
+    ui->list_is_stale = true;
+}
+
+void
 Interface_Clear(struct Interface* ui)
 {
     assert(ui);
@@ -564,12 +572,14 @@ Interface_BuildDrawList(
     assert(ui->requests_taken == ui->request_count);
     Interface_UpdateLayout(ui);
     made =
-        Interface_TakeGameframeChanged(ui) || ui->list.volatile_unrefreshable ||
+        Interface_TakeGameframeChanged(ui) || ui->list_is_stale ||
+        ui->list.volatile_unrefreshable ||
         !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->list_stamp) ||
         !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->list_stamp);
     if( made )
     {
         ui->list.count = 0;
+        ui->list_is_stale = false;
         UITree_EmitWalk(ui->tree, host, &ui->list, hovered);
     }
     UITree_EmitRetainGateCapture(ui->tree, &ui->list, hovered, &ui->list_stamp);

@@ -19,6 +19,7 @@
 #include "game/sailing_changes.h"
 #include "game/sound_changes.h"
 #include "interface/gameframe.h"
+#include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/net_out.h"
@@ -1227,6 +1228,8 @@ GameCore_InstallMap(
     GameCore_ApplyDeferredPackets(core, view);
     GameCore_HandleWorldEvents(core);
     core->picture_dirty = true;
+    if( view == WORLDVIEW_ROOT && core->interface )
+        Interface_FreeUnusedMemory(core->interface);
     if( view == WORLDVIEW_ROOT )
         SESSION_SEND(
             core->session,

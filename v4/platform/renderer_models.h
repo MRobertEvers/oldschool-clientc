@@ -31,19 +31,33 @@ struct RendererGroup
 struct RendererModel
 {
     struct ToriDraw_ModelHandle model;
-    struct ToriDraw_Position place;
+    int x;
+    int y;
+    int z;
+    /* 2048 is once round. */
+    int16_t pitch;
+    int16_t yaw;
+    int16_t roll;
+    /* It is sent with each picture, though its group stands still. */
+    bool drawn_loose;
+};
+
+/* Of a model, for a renderer that has a GPU. */
+struct RendererModelUpload
+{
     /* While its group is uploaded: Scene's. NULL: none. */
     void const* vertices;
-    uint32_t pose : 31; /* which one of all poses that there ever were */
-    /* It is sent with each picture, though its group stands still. */
-    bool drawn_loose : 1;
+    uint32_t pose; /* which one of all poses that there ever were */
 };
 
 struct RendererRecord;
 
 struct RendererModels
 {
-    struct RendererRecord** pages; /* by id. NULL: no id of it is known */
+    bool
+        has_gpu; /* then every page of records has one of uploads beside it. Set before the first */
+    struct RendererRecord** pages;             /* by id. NULL: no id of it is known */
+    struct RendererModelUpload** upload_pages; /* the same */
     int page_count;
     uint32_t group_numbers; /* given so far */
     uint32_t poses;
@@ -87,6 +101,11 @@ RendererModels_FindGroup(
 /* The id is a known model's. */
 struct RendererModel*
 RendererModels_GetModel(
+    struct RendererModels const* m,
+    SceneId id);
+/* Of the same, if `has_gpu`. */
+struct RendererModelUpload*
+RendererModels_GetUpload(
     struct RendererModels const* m,
     SceneId id);
 /* A known id. With a group its models go too. */
