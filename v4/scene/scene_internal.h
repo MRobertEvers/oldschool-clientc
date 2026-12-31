@@ -38,39 +38,41 @@ enum LoadState
     LOAD_ENDED /* without data: the cache has it not */
 };
 
-/* What an id stands for. It stays where it is. */
+/* What an id stands for. It stays where it is. A map has some 26,000 of them, most of them
+ * instances: so the small fields are a byte each, and the union is no larger than `instance`. */
 struct SceneSlot
 {
-    enum SlotUse use;
-    /* In the one list it can be in: the free, the wanted, the unlocked, or its group's things. */
-    SceneId next;
-    SceneId prev;
+    enum SlotUse use : 8;
     /* An asset or a group. */
     bool is_sent;  /* the renderer or the mixer may know it: it has to hear when it goes */
     bool is_ready; /* filled; of a group: may be shown */
+    /* In the one list it can be in: the free, the wanted, the unlocked, or its group's things. */
+    SceneId next;
+    SceneId prev;
     struct Task_SceneUpload* upload_task; /* that is at it. NULL: none */
     union
     {
         struct
         {
-            enum SceneKind kind;
+            enum SceneKind kind : 8;
+            enum LoadState load : 8;
+            bool is_loaded;             /* `data` */
+            bool texture_pending;       /* a texture that is counted in Scene::textures_pending */
             int cache_id;               /* of a body: a number made of its recipe */
             struct SceneRecipe* recipe; /* a body's own copy, only its words; else NULL */
             SceneId next_in_row;        /* of its key */
             int locks;
-            enum LoadState load;
-            bool is_loaded;       /* `data` */
-            bool texture_pending; /* a texture that is counted in Scene::textures_pending */
             size_t bytes;
             union SceneData data;
         } asset;
         struct
         {
-            enum SceneGroup kind;
-            struct ToriDraw_Position corner; /* of a still one */
-            struct SceneList instances;
+            enum SceneGroup kind : 8;
             bool is_complete;
-            bool is_shown;         /* asked for */
+            bool is_shown; /* asked for */
+            int corner_x;  /* of a still one */
+            int corner_z;
+            struct SceneList instances;
             int vertex_maker;      /* of the vertices that came with its things */
             uint64_t content_hash; /* 0: not known, or a thing of it is gone since */
         } group;

@@ -34,9 +34,9 @@ struct RendererModel
     struct ToriDraw_Position place;
     /* While its group is uploaded: Scene's. NULL: none. */
     void const* vertices;
-    uint32_t pose; /* which one of all poses that there ever were */
+    uint32_t pose : 31; /* which one of all poses that there ever were */
     /* It is sent with each picture, though its group stands still. */
-    bool drawn_loose;
+    bool drawn_loose : 1;
 };
 
 struct RendererRecord;

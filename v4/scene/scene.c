@@ -938,7 +938,8 @@ Scene_SendGroup(
         struct SceneCommand command = {
             .kind = SCENE_ADD_GROUP,
             .id = id,
-            .u.group = { .kind = slot->u.group.kind, .corner = slot->u.group.corner }
+            .u.group = { .kind = slot->u.group.kind,
+                        .corner = { .x = slot->u.group.corner_x, .z = slot->u.group.corner_z } }
         };
         struct ModelInstance* const things =
             Scene_ListInstances(s, id, &command.u.group.instance_count);
@@ -1176,7 +1177,10 @@ Scene_BeginGroup(
     id = allocate_slot(s, SLOT_GROUP);
     SceneSlot_GetById(s, id)->u.group.kind = kind;
     if( kind == SCENE_GROUP_STATIC )
-        SceneSlot_GetById(s, id)->u.group.corner = *corner;
+    {
+        SceneSlot_GetById(s, id)->u.group.corner_x = corner->x;
+        SceneSlot_GetById(s, id)->u.group.corner_z = corner->z;
+    }
     return id;
 }
 

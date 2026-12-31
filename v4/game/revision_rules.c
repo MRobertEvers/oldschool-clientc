@@ -4,6 +4,10 @@
 #include "revconfig/revconfig_profile.h"
 #include "revision/revision.h"
 
+/* v3 keeps npcs' bodies in a cache of their own, and that is what the key says. Scene has one bound
+ * for all that it keeps: bodies, icons, sprites, animations, sounds. */
+#define SCENE_BYTES_PER_NPC_BYTE 4
+
 struct CacheLimits
 RevisionRules_CacheLimits(struct RevConfigProfile const* profile)
 {
@@ -14,6 +18,7 @@ RevisionRules_CacheLimits(struct RevConfigProfile const* profile)
         .sprites = said->cache_sprites,
         .map_squares = said->cache_map_squares,
         .locs = said->cache_locs,
+        .scene_bytes = (size_t)said->cache_npc_bodies_kb * 1024 * SCENE_BYTES_PER_NPC_BYTE,
     };
 }
 

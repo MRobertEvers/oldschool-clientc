@@ -27,7 +27,8 @@ struct CacheLimits
     int models;
     int sprites;
     int map_squares;
-    int locs; /* their types */
+    int locs;           /* their types */
+    size_t scene_bytes; /* of what Scene has loaded and nothing shows */
 };
 
 /* Replaces the provider's table of loaders for a cache of 2004, whose files do not say all that

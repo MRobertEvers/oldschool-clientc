@@ -123,7 +123,8 @@ claim_slot(
         self->upload.data = slot->u.asset.data;
     }
     else
-        self->upload.corner = slot->u.group.corner;
+        self->upload.corner =
+            (struct ToriDraw_Position){ .x = slot->u.group.corner_x, .z = slot->u.group.corner_z };
     restart_chunks(self);
     return true;
 }

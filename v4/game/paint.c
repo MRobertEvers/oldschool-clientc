@@ -8,6 +8,7 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/game_host.h"
+#include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/scene_loads.h"
 #include "game/sound_changes.h"
@@ -27,8 +28,6 @@
 
 #include <assert.h>
 
-/* Of assets that nothing shows, so many bytes stay for the next one who asks. */
-#define SCENE_KEEPS (16u << 20)
 /* An actor who is faded so far. */
 #define GONE 255
 
@@ -53,7 +52,7 @@ GameCore_CreateScene(struct GameCore* core)
         GameCore_GetSceneNeeds(core),
         host->mixer_commands,
         core->revision->profile.memory.model_scratch,
-        SCENE_KEEPS);
+        RevisionRules_CacheLimits(&core->revision->profile).scene_bytes);
     core->dynamic_group = Scene_BeginGroup(core->scene, SCENE_GROUP_DYNAMIC, NULL);
     Scene_EndGroup(core->scene, core->dynamic_group);
     Scene_ShowGroup(core->scene, core->dynamic_group);

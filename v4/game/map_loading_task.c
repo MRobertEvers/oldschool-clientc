@@ -334,6 +334,15 @@ trim_caches(struct Task_MapLoading const* self)
         CacheProvider_TrimDerivedCaches(Configs_Provider(self->core->configs));
 }
 
+/* The decoded map squares, and the models over the revision's limit. A zone that still needs one
+ * has it read again. */
+static void
+trim_build_inputs(struct Task_MapLoading const* self)
+{
+    if( !is_other_map_loading(self) )
+        CacheProvider_TrimBuildInputs(Configs_Provider(self->core->configs));
+}
+
 /* ToriMem keeps the pages of a build for the next one, some six seconds. That is memory too. */
 static void
 free_unused_pages(struct GameCore const* core)
@@ -768,6 +777,8 @@ map_loading_step(
                 while( self->install )
                     TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
                 RegionBuild_FreePreviousMap(self->build);
+                if( !GameCore_HasRoomForTwoMaps(self->core) )
+                    trim_build_inputs(self);
                 log_map_time(self, "walkable");
             }
             else if( self->request.kind == MAP_BUILD_ZONE )
@@ -814,8 +825,7 @@ map_loading_step(
     }
     log_map_time(self, "whole");
     free_builder(self);
-    if( !is_other_map_loading(self) )
-        CacheProvider_TrimBuildInputs(Configs_Provider(self->core->configs));
+    trim_build_inputs(self);
     while( begin_dropping_models(self) )
         do
             TASK_YIELD_BEFORE(self, LEDGER_FREE, MODELS_DROPPED_AT_ONCE);
