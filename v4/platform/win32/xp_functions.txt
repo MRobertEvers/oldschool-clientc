@@ -1,0 +1,54 @@
+# What the 32-bit client may import, by library (check_image.py): each is in Windows XP SP3. A new one is added by hand,
+# when somebody has looked up that XP has it. The first list was read through by name on 2026-12-31, with no XP to
+# try it on.
+advapi32.dll: CryptAcquireContextA CryptGenRandom
+d3d9.dll: Direct3DCreate9
+gdi32.dll: BitBlt CreateBitmap CreateCompatibleDC CreateDIBSection DeleteDC DeleteObject GdiFlush
+gdi32.dll: GetStockObject SelectObject SetBrushOrgEx SetDIBitsToDevice SetStretchBltMode StretchBlt
+kernel32.dll: CloseHandle CopyFileW CreateDirectoryW CreateEventA CreateFileA CreateFileMappingA CreateFileW
+kernel32.dll: CreateSemaphoreA DeleteCriticalSection DeleteFileA DeleteFileW DuplicateHandle EnterCriticalSection
+kernel32.dll: FileTimeToSystemTime FindClose FindFirstFileA FindFirstFileW FindNextFileA FindNextFileW
+kernel32.dll: FormatMessageA FreeLibrary GetCPInfo GetCurrentProcess GetCurrentProcessId GetCurrentThread
+kernel32.dll: GetCurrentThreadId GetEnvironmentVariableW GetFileAttributesA GetFileAttributesW
+kernel32.dll: GetFileInformationByHandle GetFileSize GetFileTime GetFullPathNameA GetFullPathNameW GetLastError
+kernel32.dll: GetModuleFileNameA GetModuleFileNameW GetModuleHandleA GetProcAddress GetProcessAffinityMask
+kernel32.dll: GetProcessTimes GetSystemInfo GetSystemTimeAdjustment GetSystemTimeAsFileTime GetTempPathW
+kernel32.dll: GetThreadContext GetThreadPriority GetThreadTimes GetTickCount GlobalAlloc GlobalFree GlobalLock
+kernel32.dll: GlobalMemoryStatusEx GlobalUnlock InitializeCriticalSection LeaveCriticalSection LoadLibraryA
+kernel32.dll: MapViewOfFile MoveFileExA MoveFileExW MulDiv MultiByteToWideChar OpenProcess OutputDebugStringA
+kernel32.dll: QueryPerformanceCounter QueryPerformanceFrequency RaiseException ReleaseSemaphore RemoveDirectoryW
+kernel32.dll: ResetEvent ResumeThread SetEvent SetFileAttributesW SetLastError SetProcessAffinityMask
+kernel32.dll: SetSystemTime SetThreadContext SetThreadPriority SetUnhandledExceptionFilter SetWaitableTimer Sleep
+kernel32.dll: SuspendThread SwitchToThread TlsAlloc TlsGetValue TlsSetValue TryEnterCriticalSection
+kernel32.dll: UnmapViewOfFile VirtualProtect VirtualQuery WaitForMultipleObjects WaitForSingleObject
+kernel32.dll: WideCharToMultiByte WriteFile lstrcatW lstrcmpiW lstrcpyW lstrcpynW
+msvcrt.dll: __getmainargs __lc_codepage __p___initenv __p___mb_cur_max __p__commode __p__environ __p__fmode
+msvcrt.dll: __p__iob __set_app_type __setusermatherr _amsg_exit _assert _atoi64 _beginthreadex _cexit _close
+msvcrt.dll: _commode _endthreadex _errno _fdopen _filelengthi64 _fileno _findclose _findfirst _findnext _fmode
+msvcrt.dll: _fpreset _fstat _fullpath _get_osfhandle _getcwd _getpid _hypot _initterm _lock _mkdir
+msvcrt.dll: _open_osfhandle _putenv _setjmp3 _setmode _snwprintf _stati64 _strdup _stricmp _strnicmp _unlock
+msvcrt.dll: _utime _vsnprintf _wcsicmp _wcsnicmp abort acos asin atan atexit atoi atol bsearch calloc clock exit
+msvcrt.dll: fclose feof ferror fflush fgetc fgetpos fgets fopen fprintf fputc fputs fread free freopen fseek
+msvcrt.dll: fsetpos ftell fwrite getc getenv isalnum isalpha iscntrl isdigit isgraph islower ispunct isspace
+msvcrt.dll: isupper isxdigit localeconv localtime log10 longjmp malloc memchr memcmp memcpy memmove memset
+msvcrt.dll: mktime putchar puts qsort rand realloc remove rename rewind setvbuf signal strcat strchr strcmp
+msvcrt.dll: strcoll strcpy strcspn strerror strftime strlen strncat strncmp strncpy strpbrk strrchr strspn
+msvcrt.dll: strstr strtok strtol strtoul tan time tolower toupper ungetc vfprintf wcscmp wcslen wcsrchr
+ole32.dll: CoCreateGuid CoCreateInstance CoInitializeEx CoTaskMemFree CoUninitialize OleSetContainedObject
+ole32.dll: StringFromGUID2
+oleaut32.dll: SysAllocString SysFreeString VariantClear VariantInit
+psapi.dll: GetProcessMemoryInfo
+shell32.dll: SHBrowseForFolderA SHGetPathFromIDListA ShellExecuteA
+user32.dll: AdjustWindowRect BeginPaint CloseClipboard CloseDesktop CreateIconIndirect CreateWindowExA
+user32.dll: DefWindowProcA DestroyWindow DispatchMessageA EmptyClipboard EndPaint FillRect GetClassNameA
+user32.dll: GetClientRect GetClipboardData GetCursorPos GetDC GetFocus GetForegroundWindow GetKeyState
+user32.dll: GetMessageTime GetWindow GetWindowLongA GetWindowRect InvalidateRect IsChild
+user32.dll: IsClipboardFormatAvailable IsIconic IsWindowVisible IsZoomed LoadCursorA MapWindowPoints OffsetRect
+user32.dll: OpenClipboard OpenInputDesktop PeekMessageA PrintWindow PtInRect RegisterClassA ReleaseCapture
+user32.dll: ReleaseDC ScreenToClient SendMessageA SetCapture SetClipboardData SetCursor SetFocus SetWindowLongA
+user32.dll: SetWindowPos SetWindowTextA ShowWindow SwitchDesktop TrackMouseEvent TranslateMessage UpdateWindow
+user32.dll: WindowFromPoint
+winmm.dll: timeBeginPeriod timeEndPeriod timeGetDevCaps
+ws2_32.dll: WSACleanup WSAGetLastError WSAStartup WSAStringToAddressA __WSAFDIsSet accept bind closesocket
+ws2_32.dll: connect freeaddrinfo getaddrinfo getnameinfo getsockname getsockopt htonl htons inet_addr
+ws2_32.dll: ioctlsocket listen ntohs recv recvfrom select send sendto setsockopt socket

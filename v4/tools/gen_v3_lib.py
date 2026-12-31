@@ -10,18 +10,24 @@ module that still needs one of those is a link error in v4.
   python3 v4/tools/gen_v3_lib.py                  (from the repository; run after v3 moves a source)
   python3 v4/tools/gen_v3_lib.py ABI OUT.mk       the same for Android (v4/platform/android/Makefile runs it)
   python3 v4/tools/gen_v3_lib.py web OUT.mk       and for a browser (v4/platform/web/Makefile)
+  python3 v4/tools/gen_v3_lib.py win32 OUT.mk     and for Windows, win32 or win64 (v4/platform/win32/Makefile)
 """
 import os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "v4", "v3_lib.mk")
 LEFT_OUT = re.compile(r"^src/(app/|app\.c|main/|main\.c|editor/|plugin/torirs_plugin_drive|torirsmaped/|torirsserver/|agent/agent_verbs|replay/)")
-DROP = {"-O3", "-O2", "-DNDEBUG", "-flto=thin", "-fno-lto", "-fomit-frame-pointer", "-Wall", "-Wextra",
-        "-MMD", "-MP", "-w", "-flto=auto"}
+DROP = {"-O3", "-O2", "-DNDEBUG", "-fno-lto", "-fomit-frame-pointer", "-Wall", "-Wextra",
+        "-MMD", "-MP", "-w"}
+
+
+# v3's lanes for Windows, and the compilers for them on a Mac (src/makefile, check-win32-build).
+WINDOWS_CC = {"win32": "i686-w64-mingw32-gcc", "win64": "x86_64-w64-mingw32-gcc"}
 
 
 def main(abi=None, out=OUT):
     platform = ["PLATFORM=web", "WEB_LTO=0", "PGO=0"] if abi == "web" else \
+        ["PLATFORM=" + abi, "CC=" + WINDOWS_CC[abi], "OS=Windows_NT"] if abi in WINDOWS_CC else \
         ["PLATFORM=android", "ANDROID_ABI=" + abi] if abi else []
     dry = subprocess.run(["make", "-C", "src", "-n", "OPT=1", *platform, "PLATFORM_OBJ_BASE=build_v4dry",
                           "PLATFORM_TARGET=torirs_v4dry", "all"], cwd=ROOT, capture_output=True, text=True)
@@ -35,7 +41,8 @@ def main(abi=None, out=OUT):
         if LEFT_OUT.match(src) or src in seen:
             continue
         seen[src] = 1
-        flags = [f.replace(ROOT, "$(ROOT)") for f in line.split(" -c ")[0].split()[1:] if f not in DROP]
+        flags = [f.replace(ROOT, "$(ROOT)") for f in line.split(" -c ")[0].split()[1:]
+                 if f not in DROP and not f.startswith("-flto=")]
         rows.append((src, " ".join(flags)))
     if len(rows) < 300:
         sys.exit("gen_v3_lib: the dry run named %d sources:\n%s" % (len(rows), dry.stderr[-800:]))

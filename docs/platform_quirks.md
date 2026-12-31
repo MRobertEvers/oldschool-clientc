@@ -1044,6 +1044,29 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/platform/platform_renderer_soft3d.c`](../src/platform/platform_renderer_soft3d.c),
   [`test/toridraw_2d/toridraw_2d_blit_test.c`](../test/toridraw_2d/toridraw_2d_blit_test.c)
 
+### V4-WINDOWS-001 - v4 on Windows is v3's window under v4's loop, made on a Mac
+
+- **Status:** Contract; built and checked on a Mac, not yet run on Windows
+- **Applies to:** `v4/platform/win32`, Windows XP SP3 (32-bit) and Windows 10 and 11 (64-bit)
+- **Behavior:** `make -C v4/platform/win32 [LANE=win64]` cross-compiles with MinGW-w64 (WINXP-ABI-001 and
+  WIN64-ABI-001 hold; v3's sources and flags are read from v3's Makefile). `check-image` refuses a library that
+  XP has not, and any imported function that is not in `xp_functions.txt`: MinGW's headers hide later functions from
+  C, but not what MinGW's own libraries import. The files of `v4/platform` that need another body on Windows are
+  in `v4/platform/win32`, under the same headers.
+- **Files:** no `mincore`: `PageCache_New` returns NULL, and what is read is read at once, as in v3. An open file can
+  neither be deleted nor opened by another process that shares nothing: the file of a run (`run_file.h`) is locked
+  by that, and closed before it is deleted.
+- **Sockets:** none before `WSAStartup`. The client may ask a server for its cache before it has a game connection, so
+  `main` starts Winsock (`socket_start.h`). XP has `getaddrinfo` and `getnameinfo`, and no `inet_ntop`.
+- **Crashes:** there are no signals but SIGABRT; the rest is `SetUnhandledExceptionFilter`. Without frame pointers XP
+  can walk no stack, so a report lists each word of the stack that stands behind a call;
+  `v4/platform/win32/name_crash.sh` gives the names.
+- **Sound:** none (WINDOWS-HOST-001). v4 has no silent device in its place: v3's mixes every block to throw it away.
+- **Limitation, v3's too:** while the player holds the window's title bar or border, or has pressed Alt or F10,
+  Windows runs a loop of its own inside `DispatchMessage`, and the game stands still until they let go.
+- **Sources:** [`v4/platform/win32`](../v4/platform/win32/Makefile),
+  [`platform_win32gdi.c`](../src/platform/platform_win32gdi.c)
+
 ## Web (Emscripten and WebGL1)
 
 ### WEB-IO-001 - The IO executor is JavaScript; a task's items complete before it resumes

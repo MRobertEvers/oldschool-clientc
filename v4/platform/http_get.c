@@ -1,6 +1,7 @@
 #include "platform/http_get.h"
 
 #include "mem/torirs_mem.h"
+#include "platform/http_reply.h"
 #include "platform/platform_window.h"
 #include "platform/sockstream.h"
 
@@ -9,7 +10,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <strings.h>
 
 enum
 {
@@ -72,26 +72,6 @@ HttpGet_Free(struct HttpGet* get)
     ToriMem_Free(ToriMem_Process(), get);
 }
 
-/* Where it begins, and its size. False: it is not here whole. */
-static bool
-find_body(
-    struct HttpGet const* get,
-    char** body,
-    int* size)
-{
-    char* const end = strstr(get->reply, "\r\n\r\n");
-    char const* const length = strcasestr(get->reply, "\r\nContent-Length:");
-    bool const has_length = length && length < end;
-    int received;
-
-    if( strncmp(get->reply, "HTTP/1.", 7) != 0 || !end )
-        return false;
-    *body = end + 4;
-    received = get->got - (int)(*body - get->reply);
-    *size = has_length ? atoi(length + strlen("\r\nContent-Length:")) : received;
-    return *size >= 0 && *size <= received && (has_length || get->closed);
-}
-
 static bool
 is_socket_error(int count)
 {
@@ -104,7 +84,6 @@ receive_reply(
     struct HttpGet* get,
     uint64_t now)
 {
-    char* body;
     int size;
     int count;
 
@@ -125,7 +104,8 @@ receive_reply(
         }
     } while( count > 0 );
     get->closed = count == SOCKSTREAM_ERROR_CLOSED;
-    return find_body(get, &body, &size) || is_socket_error(count);
+    return HttpReply_FindBody(get->reply, get->got, get->closed, &size) != NULL ||
+           is_socket_error(count);
 }
 
 bool
@@ -163,12 +143,15 @@ HttpGet_TakeBody(
     int* size)
 {
     char const* const code = strchr(get->reply, ' ');
-    char* body;
+    char const* body;
     char* taken;
 
     assert(get);
     assert(size);
-    if( !code || atoi(code) != 200 || !find_body(get, &body, size) || *size == 0 )
+    if( !code || atoi(code) != 200 )
+        return NULL;
+    body = HttpReply_FindBody(get->reply, get->got, get->closed, size);
+    if( !body || *size == 0 )
         return NULL;
     taken = ToriMem_Alloc(ToriMem_Process(), (size_t)*size);
     assert(taken);

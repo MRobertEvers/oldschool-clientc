@@ -5,13 +5,12 @@
 #include "js5/js5_rscache.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "platform/host_address.h"
 #include "platform/platform_window.h"
 #include "platform/sockstream.h"
 #include "telemetry/telemetry.h"
-#include <arpa/inet.h>
 
 #include <assert.h>
-#include <netdb.h>
 #include <rscache.h>
 #include <stdio.h>
 #include <string.h>
@@ -205,24 +204,6 @@ static struct Js5StorageOps const k_storage = {
 
 /* ---- the network ---- */
 
-static void
-resolve_host(struct CacheDownload* f)
-{
-    struct addrinfo const hints = { .ai_family = AF_INET, .ai_socktype = SOCK_STREAM };
-    struct addrinfo* found = NULL;
-
-    if( f->is_address )
-        return;
-    if( getaddrinfo(f->host, NULL, &hints, &found) == 0 && found )
-        f->is_address = inet_ntop(
-                            AF_INET,
-                            &((struct sockaddr_in*)found->ai_addr)->sin_addr,
-                            f->host,
-                            sizeof(f->host)) != NULL;
-    if( found )
-        freeaddrinfo(found);
-}
-
 static void*
 open_connection(
     void* user,
@@ -233,7 +214,8 @@ open_connection(
     struct CacheDownload* const f = user;
     struct SockStream* const stream = sockstream_new();
 
-    resolve_host(f);
+    if( !f->is_address )
+        f->is_address = HostAddress_ResolveName(f->host, sizeof(f->host));
     sockstream_connect(stream, f->host, port, timeout_ms / 1000);
     return stream;
 }

@@ -48,7 +48,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 
 | Folder | What it does | What it does not |
 |---|---|---|
-| `platform/` | The main loop, the window and its input, files, sockets, sound devices, renderers, the one background thread. `web/` and `android/` have what those two do in another way, `es3/` what they share | Does not know the rules of the game |
+| `platform/` | The main loop, the window and its input, files, sockets, sound devices, renderers, the one background thread. `web/`, `android/` and `win32/` have what those do in another way, `es3/` what the first two share | Does not know the rules of the game |
 | `game/` | GameCore. The order of a frame, one function for each packet and each kind of change, the Tasks, and the answers to what modules, scripts and plugins ask for. It decides who controls the camera and whom it follows | Calls no function of the platform that does IO or can wait |
 
 ### Modules that ask several of the layer below
@@ -141,6 +141,13 @@ on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measure
     make -C v4/platform/web -j3 DEBUG=1         with asserts and names, in v4/build/web_debug
     make -C v4/platform/web test                the tests of its JavaScript (Node)
     python3 v4/platform/web/serve.py --port 8470     serves the page, on 127.0.0.1 alone
+
+**For Windows**, made on a Mac or on Linux (needs MinGW: `brew install mingw-w64`):
+
+    make -C v4/platform/win32 -j3 check-image              32-bit, Windows XP and later: v4/build/win32/torirs4.exe
+    make -C v4/platform/win32 -j3 LANE=win64 check-image   64-bit, Windows 10 and later: v4/build/win64/torirs4.exe
+
+`check-image` says what of the file Windows would refuse. `DEBUG=1` is the one with asserts.
 
 **For Android** (needs the SDK and the NDK; `NDK=` names another one):
 

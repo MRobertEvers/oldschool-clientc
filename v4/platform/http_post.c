@@ -2,6 +2,7 @@
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "platform/http_reply.h"
 #include "platform/platform_window.h"
 #include "platform/sockstream.h"
 
@@ -10,7 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <strings.h>
 
 enum
 {
@@ -93,19 +93,8 @@ HttpPost_GetBody(
     struct HttpPost const* post,
     int* size)
 {
-    char const* const end = strstr(post->reply, "\r\n\r\n");
-    char const* const length = strcasestr(post->reply, "\r\nContent-Length:");
-    bool const has_length = length && length < end;
-    int received;
-
-    assert(size);
-    if( strncmp(post->reply, "HTTP/1.", 7) != 0 || !end )
-        return NULL;
-    received = post->got - (int)(end + 4 - post->reply);
-    *size = has_length ? atoi(length + strlen("\r\nContent-Length:")) : received;
-    if( *size < 0 || *size > received || (!has_length && !post->closed) )
-        return NULL;
-    return end + 4;
+    assert(post);
+    return HttpReply_FindBody(post->reply, post->got, post->closed, size);
 }
 
 static bool

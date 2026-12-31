@@ -9,10 +9,10 @@
 #include "platform/frame_loop.h"
 #include "platform/platform_window.h"
 #include "platform/platform_x.h"
+#include "platform/socket_start.h"
 #include "telemetry/telemetry.h"
 
 #include <assert.h>
-#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -35,7 +35,6 @@ log_storage_growth(
 static void
 init_process(void)
 {
-    signal(SIGPIPE, SIG_IGN); /* a peer that is gone fails the write instead */
     CrashReport_BufferStderr();
     ToriTelemetry_Init();
     ToriTelemetry_SetClock(PlatformWindow_TicksUs);
@@ -43,6 +42,7 @@ init_process(void)
     ToriMem_SetStatsDump(ToriTelemetry_Level(TORI_TELEM_SRC_MEM) > 0);
     ToriMem_InstallAll();
     TRSPK_SetStorageHook(log_storage_growth);
+    Sockets_StartLibrary();
 }
 
 /* After GameCore_Step in which a server tick ended (compare/digest.h: THE MOMENT). False: it was
