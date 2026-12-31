@@ -57,7 +57,7 @@ Interface_New(
     UITree_EmitBufferInit(&ui->list);
     ui->world_entry = -1;
     add_top_layer(ui);
-    Gameframe_Reset(ui);
+    Interface_ResetGameframe(ui);
     return ui;
 }
 
@@ -66,7 +66,7 @@ Interface_Free(struct Interface* ui)
 {
     if( !ui )
         return;
-    Gameframe_Reset(ui);
+    Interface_ResetGameframe(ui);
     UIIfEventTable_Free(&ui->events);
     UITree_EmitBufferFree(&ui->list);
     UITree_Free(ui->tree);
@@ -88,7 +88,7 @@ Interface_Clear(struct Interface* ui)
     UIIfEventTable_Clear(&ui->events);
     ui->assets.scan_is_due = true;
     ui->unpacking.group = 0;
-    Gameframe_Reset(ui);
+    Interface_ResetGameframe(ui);
     add_top_layer(ui);
 }
 
@@ -216,7 +216,7 @@ empty_slot(
         Interface_AttachGroup(ui, group, -1);
     else if( group != incoming )
         unload_group(ui, group, closed);
-    Gameframe_UpdateChatSlots(ui, slot);
+    Interface_UpdateChatSlots(ui, slot);
     return true;
 }
 
@@ -274,7 +274,7 @@ fill_slot(
     (void)UITree_InterfaceParentSet(tree, slot, group, type);
     Interface_AttachGroup(ui, group, UITree_FindByComponentId(tree, slot));
     attach_inner_groups(ui, group);
-    Gameframe_UpdateChatSlots(ui, slot);
+    Interface_UpdateChatSlots(ui, slot);
 }
 
 /* ---- sizes ---- */
@@ -564,7 +564,7 @@ Interface_BuildDrawList(
     assert(ui->requests_taken == ui->request_count);
     Interface_UpdateLayout(ui);
     made =
-        Gameframe_TakeChanged(ui) || ui->list.volatile_unrefreshable ||
+        Interface_TakeGameframeChanged(ui) || ui->list.volatile_unrefreshable ||
         !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->list_stamp) ||
         !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->list_stamp);
     if( made )

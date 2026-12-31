@@ -159,15 +159,15 @@ Interface_AttachGroup(
     int32_t parent);
 /* gameframe.c */
 void
-Gameframe_Reset(struct Interface* ui);
+Interface_ResetGameframe(struct Interface* ui);
 /* A slot was filled or emptied: decides again what the chat box shows. */
 void
-Gameframe_UpdateChatSlots(
+Interface_UpdateChatSlots(
     struct Interface* ui,
     int slot);
 /* True once after a change: the draw list has to be made again. */
 bool
-Gameframe_TakeChanged(struct Interface* ui);
+Interface_TakeGameframeChanged(struct Interface* ui);
 /* unpack.c */
 void
 Interface_AddRequest(

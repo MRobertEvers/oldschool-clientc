@@ -26,7 +26,7 @@ Interface_GetGameframeSlotId(int slot)
 /* ---- made ---- */
 
 void
-Gameframe_Reset(struct Interface* ui)
+Interface_ResetGameframe(struct Interface* ui)
 {
     ui->gameframe = (struct InterfaceGameframe){ .selected_tab = FIRST_TAB,
                                                  .flashing_tab = NO_TAB,
@@ -154,7 +154,7 @@ update_chat_slots(struct Interface* ui)
 }
 
 void
-Gameframe_UpdateChatSlots(
+Interface_UpdateChatSlots(
     struct Interface* ui,
     int slot)
 {
@@ -170,7 +170,7 @@ mark_changed(struct Interface* ui)
 }
 
 bool
-Gameframe_TakeChanged(struct Interface* ui)
+Interface_TakeGameframeChanged(struct Interface* ui)
 {
     bool const was = ui->gameframe.changed;
 
