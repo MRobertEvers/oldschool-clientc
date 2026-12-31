@@ -45,7 +45,7 @@ LIBV3 := $(OBJ)/libv3.a
 LIBGAME := $(OBJ)/libgame4.a
 TESTS := $(patsubst $(ROOT)/v4/test/%_test.c,test-%,$(wildcard $(ROOT)/v4/test/*_test.c))
 
-.PHONY: FORCE all check commands test clean v3 $(TESTS)
+.PHONY: FORCE all check commands dependencies test clean v3 $(TESTS)
 all: $(OBJ)/torirs4
 v3: $(LIBV3)
 
@@ -71,7 +71,10 @@ $(OBJ)/test/%: $(OBJ)/v4/test/%_test.o $(filter-out $(call o,$(MAIN_SRC)),$(call
 	$(CC) $(OPT) -o $@ $^ $(LIBS)
 $(TESTS): test-%: $(OBJ)/test/%
 	cd $(ROOT) && $<
-test: check $(TESTS)
+test: check dependencies $(TESTS)
+# What each module needs to be linked by itself.
+dependencies: $(OBJ)/torirs4
+	@python3 $(ROOT)/v4/tools/dependencies.py $(OBJ)
 check:
 	@python3 $(ROOT)/v4/tools/check_v4.py
 commands:

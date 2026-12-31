@@ -19,6 +19,9 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    one (`Session_TakeEvent`, `Scene_NextLoad`, `WorldMap_NextIcon`), does each, and hands the result
    back. A request has plain values in it, and ids that mean nothing to the module. So every call
    goes from GameCore to a module, and the order of things is read in one place.
+   **A module has no dependency that matters:** it is linked and tested with what is its own. It does
+   not look things up in the cache and starts no loading: it asks, and is handed the answer.
+   `make -C v4 dependencies` counts what each one needs, and the number only goes down.
    What has state of its own is a module; a module that holds several of those and coordinates them is
    a second GameCore. The coordinating is written in `game/`, and the systems stand side by side
    (`game/camera.c`: the server's camera and the player's). A calculation without state may be

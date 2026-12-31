@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""What each module needs to be linked by itself: which other modules of v4, and how many of v3's files.
+
+    make -C v4 dependencies B=mine        after a build of B=mine
+    v4/tools/dependencies.py build/mine [module]     and which of v3's files cost the most
+
+THE GOAL: a module has no dependency that matters. It is linked and tested with what is its own, and is handed the rest
+as plain values. So a number here goes down, never up: who makes one smaller writes the new one into MOST.
+"""
+
+import collections
+import pathlib
+import subprocess
+import sys
+
+# v3's files, all that they pull in included, on 2026-12-30.
+MOST = {
+    "configs": 230, "device": 4, "interface": 39, "minimap": 9, "overlays": 6, "painter": 20, "plugins": 35,
+    "revision": 82, "scene": 198, "scheduler": 187, "scripts": 9, "session": 65, "sound": 2, "title": 258,
+    "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 37,
+}
+
+# Other modules of v4. painter -> scene (Scene_Get) is to go; the Painter reads the World by rule 1.
+MODULES = {
+    "painter": {"scene", "world"},
+    "worker": {"platform"},
+    "worldbuilder": {"worker"},
+}
+
+
+def read_symbols(files):
+    """By file: what it defines, and what it needs."""
+    found = {str(f): (set(), set()) for f in files}
+    names = list(found)
+    for at in range(0, len(names), 200):
+        run = subprocess.run(["nm", "-gA", *names[at : at + 200]], capture_output=True, text=True)
+        for line in run.stdout.splitlines():
+            name, _, rest = line.partition(": ")
+            words = rest.split()
+            if len(words) >= 2 and name in found:
+                found[name][1 if words[-2] == "U" else 0].add(words[-1])
+    return found
+
+
+def close_over(start, v3, home, without=None):
+    seen = set(start) - {without}
+    left = list(seen)
+    while left:
+        for symbol in v3[left.pop()][1]:
+            file = home.get(symbol)
+            if file and file != without and file not in seen:
+                seen.add(file)
+                left.append(file)
+    return seen
+
+
+def main():
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    build = pathlib.Path(sys.argv[1])
+    v3 = read_symbols(sorted((build / "v3").glob("*.o")))
+    assert v3, f"nothing is built in {build}"
+    home = {}
+    for file, (defined, _) in v3.items():
+        for symbol in defined:
+            home.setdefault(symbol, file)
+    needs = collections.defaultdict(set)
+    module_of = {}
+    for folder in sorted(p for p in (build / "v4").iterdir() if p.is_dir() and p.name != "test"):
+        for defined, needed in read_symbols(sorted(folder.rglob("*.o"))).values():
+            needs[folder.name] |= needed
+            module_of.update((symbol, folder.name) for symbol in defined)
+
+    faults = 0
+    for module, most in MOST.items():
+        if len(sys.argv) == 3 and sys.argv[2] != module:
+            continue
+        direct = {home[s] for s in needs[module] if s in home and s not in module_of}
+        count = len(close_over(direct, v3, home))
+        others = {module_of[s] for s in needs[module] if s in module_of} - {module}
+        wrong = others - MODULES.get(module, set())
+        note = ""
+        if wrong:
+            note += "  FAULT: it may not call " + " ".join(sorted(wrong))
+        if count > most:
+            note += f"  FAULT: {most} until now"
+        elif count < most:
+            note += f"  (was {most}: write {count} into MOST)"
+        faults += bool(wrong) + (count > most)
+        print(f"{module:13}{count:4} of v3's files  {' '.join(sorted(others))}{note}")
+        if len(sys.argv) == 3:
+            saved = sorted(((count - len(close_over(direct, v3, home, f)), f) for f in direct), reverse=True)
+            for less, file in saved[:8]:
+                print(f"    {less:4} fewer without {pathlib.Path(file).stem.replace('__', '/')}")
+    print("dependencies: " + ("FAIL" if faults else "PASS"))
+    return bool(faults)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
