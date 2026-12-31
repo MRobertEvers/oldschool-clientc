@@ -257,6 +257,19 @@ test_key_dispatch(void)
     TEST_ASSERT(key_target_index(&out, 11) < 0, "self-hidden handler pruned");
     UITree_CompSetHide(tree, left, 0);
 
+    /* --- an open Choose Option menu has the pointer, not the keys ------- */
+    interact.minimenu.visible = true;
+    interact.minimenu.x = 180;
+    interact.minimenu.y = 140;
+    interact.minimenu.width = 100;
+    interact.minimenu.height = 60;
+    LibToriRS_Input_Begin(input, 30);
+    LibToriRS_Input_PushKeyEvent(input, 84, 0, 0);
+    run_frame(&interact, tree, &host, input, &out);
+    TEST_ASSERT(out.key_event_count == 1, "a key typed while a menu is open is forwarded");
+    TEST_ASSERT(key_target_index(&out, 11) >= 0, "to the handlers, as without the menu");
+    interact.minimenu.visible = false;
+
     /* --- empty queue is a no-op ----------------------------------------- */
     LibToriRS_Input_Begin(input, 40);
     run_frame(&interact, tree, &host, input, &out);

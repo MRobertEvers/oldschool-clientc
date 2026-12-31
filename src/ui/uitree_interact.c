@@ -1879,8 +1879,10 @@ interact_minimenu(
         if( !pointer_owned && LibToriRS_Input_IsMouseDown(input, TORIRSM_RIGHT) )
         {
             out->right_click = 1;
-            out->right_click_x = input->curr.mouse_x;
-            out->right_click_y = input->curr.mouse_y;
+            /* Where the button went down, not where the pointer is by the end of the
+             * frame (class497.mousePressed keeps it, client.method1893 opens there). */
+            out->right_click_x = input->press_origin_x[TORIRSM_RIGHT];
+            out->right_click_y = input->press_origin_y[TORIRSM_RIGHT];
         }
         return 0;
     }
@@ -1925,8 +1927,8 @@ interact_minimenu(
                 if( right_down )
                 {
                     out->right_click = 1;
-                    out->right_click_x = mx;
-                    out->right_click_y = my;
+                    out->right_click_x = input->press_origin_x[TORIRSM_RIGHT];
+                    out->right_click_y = input->press_origin_y[TORIRSM_RIGHT];
                 }
             }
             /* hit == -1: chrome / close margin — swallow the press. */
@@ -2357,7 +2359,12 @@ UITree_InteractFrameWithPointerOwner(
     /* An open minimenu owns the whole pointer: no scrollbars, drags, hover, or
      * clicks reach the tree until it closes (reference choose-option). */
     if( interact_minimenu(interact, input, pointer_owned, out) )
+    {
+        /* The pointer alone: a chat line is typed on (class415, where class74.method2590 clears only
+         * what is said of the mouse; the op keys at :433 and onKey at :1096 ask for no menu). */
+        interact_keys(tree, input, out);
         return;
+    }
 
     /*
      * An overlay drawn above the tree owns this pointer position outright --
