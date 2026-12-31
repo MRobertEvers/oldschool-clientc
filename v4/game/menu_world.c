@@ -9,7 +9,6 @@
 #include "game/rs_minimap_state.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "revision/revision.h"
 #include "session/session.h"

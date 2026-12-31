@@ -327,7 +327,7 @@ stop_client(struct Run* r)
 static struct ToriRS_Network*
 get_network(struct Run* r)
 {
-    return Session_Network(r->core->session);
+    return GameCore_Network(r->core);
 }
 
 /* With what was given last. */

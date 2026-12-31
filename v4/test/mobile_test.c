@@ -96,8 +96,8 @@ who_it_is(struct GameCore* core)
         CHECK(core->phone.client_type == w->type);
         CHECK(core->phone.mobile == w->mobile);
         CHECK(core->phone.fingers == w->fingers);
-        CHECK(Session_Network(core->session)->client_type == w->type);
-        CHECK(Session_Network(core->session)->platform_type == w->in_login);
+        CHECK(GameCore_Network(core)->client_type == w->type);
+        CHECK(GameCore_Network(core)->platform_type == w->in_login);
     }
 }
 

@@ -30,7 +30,6 @@
 #include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
 #include "net/torirs_control.h"

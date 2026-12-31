@@ -8,7 +8,6 @@
 #include "game/interface_part.h"
 #include "game/rs_cs2_host.h"
 #include "interface/interface.h"
-#include "net/net.h"
 #include "platform/device_caps.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -87,7 +86,7 @@ GameCore_ChooseClientType(struct GameCore* core)
     struct GameConfig const* const c = &core->config;
     struct BootManifest const* const manifest = &core->revision->manifest;
     struct RevConfigFeaturesItem const* const features = &core->revision->profile.features;
-    struct ToriRS_Network* const net = Session_Network(core->session);
+    struct SessionClient client;
     bool mobile = core->features.is_phone;
     int type = mobile ? CLIENT_TYPE_PHONE : CLIENT_TYPE_DESKTOP;
 
@@ -105,12 +104,14 @@ GameCore_ChooseClientType(struct GameCore* core)
         mobile = c->recorded_on_mobile > 0;
 
     core->phone.client_type = type;
-    /* The server opens the toplevel by it. */
-    net->client_type = type;
-    net->platform_type = !mobile                      ? 0
-                         : type == CLIENT_TYPE_IPHONE ? PLATFORM_APPLE
-                                                      : PLATFORM_ANDROID;
-    net->lowmem = core->revision->lowmem.login_flag;
+    client = (struct SessionClient){
+        .type = type,
+        .platform = !mobile                      ? 0
+                    : type == CLIENT_TYPE_IPHONE ? PLATFORM_APPLE
+                                                 : PLATFORM_ANDROID,
+        .low_memory = core->revision->lowmem.login_flag,
+    };
+    Session_SetClient(core->session, &client);
     core->phone.mobile = mobile;
     core->phone.fingers = DeviceCaps_TouchUiRule(type, mobile, core->features.fingers, NULL) != 0;
     TextInputGate_Reset(&core->phone.keyboard);

@@ -483,8 +483,7 @@ test_logout(void)
     varps = core->varps.varp_count;
     /* A tick that says goodbye, and one more behind it. */
     send_named(&r->server, PKT_NAME_UPDATE_RUNENERGY, 0x12, 0x34);
-    send_packet(
-        &r->server, Session_Network(core->session)->rev->packetin_wire(PKT_NAME_LOGOUT), NULL, 0);
+    send_packet(&r->server, core->revision->protocol->packetin_wire(PKT_NAME_LOGOUT), NULL, 0);
     send_named(&r->server, PKT_NAME_UPDATE_RUNENERGY, 0x56, 0x78);
     frame(r);
     CHECK(!Session_IsInGame(core->session));
@@ -527,7 +526,7 @@ test_hop(void)
     fill(r);
     send_packet(
         &r->server,
-        Session_Network(core->session)->rev->packetin_wire(PKT_NAME_LOGOUT_TRANSFER),
+        core->revision->protocol->packetin_wire(PKT_NAME_LOGOUT_TRANSFER),
         world,
         (int)sizeof(world));
     frame(r);

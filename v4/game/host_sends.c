@@ -10,10 +10,10 @@
 #include "interface/interface.h"
 #include "net/isaac.h"
 #include "net/jbase37.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "net/rev/pktnames.h"
 #include "net/torirs_control.h"
+#include "revision/revision.h"
 #include "session/session.h"
 #include "ui/uitree.h"
 #include "ui/uitree_if_events.h"
@@ -139,7 +139,7 @@ send_script_trigger(
     char const* strings[RS_CS2_SCRIPT_TRIGGER_ARGS_MAX];
 
     RS_CS2_OutTriggerStrings(record, strings);
-    if( Session_Network(core->session)->rev->packetout_code(PKTOUT_NAME_IF_SCRIPT_TRIGGER) >= 0 )
+    if( core->revision->protocol->packetout_code(PKTOUT_NAME_IF_SCRIPT_TRIGGER) >= 0 )
         SESSION_SEND(
             core->session,
             net_out_if_script_trigger(
@@ -224,13 +224,13 @@ send_setting(
     struct GameCore* core,
     struct RS_CS2SettingsVar const* setting)
 {
-    struct ToriRS_Network* const net = Session_Network(core->session);
+    struct SessionWriter const* const net = Session_Writer(core->session);
     uint8_t payload[TORIRS_CONTROL_SETTINGS_VAR_BYTES];
     uint8_t frame[1 + TORIRS_CONTROL_HEADER_BYTES + TORIRS_CONTROL_CLIENT_PAYLOAD_MAX];
     int length;
 
-    if( net->state != TORIRS_NET_GAME || !net->rev->opcode_smart2 || net->rev->opcode_plaintext ||
-        core->config.recorded_protocol )
+    if( !Session_IsInGame(core->session) || !net->rev->opcode_smart2 ||
+        net->rev->opcode_plaintext || core->config.recorded_protocol )
         return;
     torirs_control_put_u32(
         payload,
@@ -244,7 +244,7 @@ send_setting(
         payload,
         (int)sizeof(payload),
         frame);
-    ToriRS_Network_SendRaw(net, frame, length);
+    Session_SendPacket(core->session, frame, length);
 }
 
 void

@@ -20,7 +20,6 @@
 #include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "net/net.h"
 #include "net/rev/revpacket.h"
 #include "plugins/plugins.h"
 #include "revision/revision.h"
@@ -53,8 +52,7 @@ screen(void* user)
         return TORIRS_SCREEN_BOOT;
     if( Session_IsInGame(core->session) )
         return TORIRS_SCREEN_GAME;
-    return Session_Network(core->session)->state == TORIRS_NET_LOGIN ? TORIRS_SCREEN_CONNECTING
-                                                                     : TORIRS_SCREEN_TITLE;
+    return Session_IsLoggingIn(core->session) ? TORIRS_SCREEN_CONNECTING : TORIRS_SCREEN_TITLE;
 }
 
 static int
@@ -110,7 +108,7 @@ has_packet(
     struct GameCore* core,
     int packet)
 {
-    struct GameProtoRevTable const* const rev = Session_Network(core->session)->rev;
+    struct GameProtoRevTable const* const rev = core->revision->protocol;
 
     return rev && rev->packetin_wire && rev->packetin_wire(packet) >= 0;
 }

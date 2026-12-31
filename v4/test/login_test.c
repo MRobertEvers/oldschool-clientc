@@ -73,7 +73,7 @@ listen_to(struct Server* server)
     struct ToriRS_CmdHeader header;
 
     g_heard.dialled = g_heard.closed = g_heard.messages = g_heard.count = 0;
-    while( ToriRS_Network_PopOut(Session_Network(server->core->session), &header, payload) )
+    while( ToriRS_Network_PopOut(GameCore_Network(server->core), &header, payload) )
     {
         g_heard.dialled += header.type == TORIRS_NET_OUT_CONNECT;
         g_heard.closed += header.type == TORIRS_NET_OUT_DISCONNECT;
@@ -244,8 +244,8 @@ check_failed(
 
     frames(core, 2);
     CHECK(!GameCore_IsLoggingIn(core));
-    CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
-    CHECK(Session_Network(core->session)->login_reply == reply);
+    CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
+    CHECK(Session_LoginReply(core->session) == reply);
     CHECK(Title_IsOpen(&core->title));
     if( !words )
     {
@@ -272,13 +272,13 @@ static void
 check_in_game(struct Server* server)
 {
     struct GameCore* const core = server->core;
-    struct ToriRS_Network const* const net = Session_Network(core->session);
+    struct SessionPlayer const player = Session_Player(core->session);
 
     CHECK(!GameCore_IsLoggingIn(core));
     CHECK(Session_IsInGame(core->session));
-    CHECK(net->local_index == g_rec.local_player_index);
-    CHECK(net->staff_mod_level == 2);
-    CHECK(net->member == 1);
+    CHECK(player.slot == g_rec.local_player_index);
+    CHECK(player.staff_mod_level == 2);
+    CHECK(player.member);
     frames(core, 2);
     CHECK(!Title_IsOpen(&core->title));
 }
@@ -471,7 +471,7 @@ test_given_up_everywhere(struct Server* server)
 
     for( int stage = 0; stage < STAGES; stage++ )
     {
-        Session_Network(core->session)->login_reply = 0;
+        GameCore_Network(core)->login_reply = 0;
         bring_to(server, stage);
         CHECK(GameCoreScheduler_Count(core->scheduler) == tasks + 1);
         press(core, TORIRS_OSRSKEY_ESCAPE);
@@ -484,8 +484,8 @@ test_given_up_everywhere(struct Server* server)
         server_give(server, 100);
         link_status(server, TORIRS_NET_STATUS_DISCONNECTED);
         frames(core, 3);
-        CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
-        CHECK(Session_Network(core->session)->login_reply == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED);
+        CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
+        CHECK(Session_LoginReply(core->session) == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED);
         CHECK(!shows(core, "rror connecting"));
         CHECK(Title_IsOpen(&core->title));
     }
@@ -529,8 +529,8 @@ test_taken_up_again(struct Server* server)
     CHECK(Session_IsInGame(core->session));
     CHECK(!Session_IsNewLogin(core->session));
     CHECK(!Session_Reconnecting(core->session));
-    CHECK(Session_Network(core->session)->local_index == g_rec.local_player_index);
-    CHECK(Session_Network(core->session)->staff_mod_level == 2);
+    CHECK(Session_Player(core->session).slot == g_rec.local_player_index);
+    CHECK(Session_Player(core->session).staff_mod_level == 2);
     log_out(server);
     OK("a lost link: the old seed, and RECONNECT_OK with a table of players and a tick behind it");
 }

@@ -82,11 +82,11 @@ log_in(struct GameCore* core)
     type(core, PASSWORD);
     CHECK(!shows(core, PASSWORD)); /* stars */
     CHECK(shows(core, "*******"));
-    CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
+    CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
     press(core, TORIRS_OSRSKEY_ENTER);
-    CHECK(Session_Network(core->session)->state == TORIRS_NET_LOGIN);
-    CHECK(strcmp(Session_Network(core->session)->username, NAME) == 0);
-    CHECK(strcmp(Session_Network(core->session)->password, PASSWORD) == 0);
+    CHECK(GameCore_Network(core)->state == TORIRS_NET_LOGIN);
+    CHECK(strcmp(GameCore_Network(core)->username, NAME) == 0);
+    CHECK(strcmp(GameCore_Network(core)->password, PASSWORD) == 0);
     CHECK(shows(core, RS_LoginReplies_String(&core->revision->words, "connecting")));
 }
 
@@ -107,7 +107,7 @@ test_refused(
     serve(server); /* the link, and the first word */
     server_give(server, 1000);
     frames(core, 1);
-    while( ToriRS_Network_PopOut(Session_Network(core->session), &header, payload) )
+    while( ToriRS_Network_PopOut(GameCore_Network(core), &header, payload) )
         continue; /* the block, to which there is another answer than serve()'s */
     send_bytes(server, &reply, 1);
     server_give(server, 1000);
@@ -117,7 +117,7 @@ test_refused(
     for( int i = 0; i < 3; i++ )
         CHECK(!words->line[i][0] || shows(core, words->line[i]));
     CHECK(Title_IsOpen(&core->title));
-    CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
+    CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
     OK("a wrong password: \"%s\"", words->line[0][0] ? words->line[0] : words->line[1]);
 }
 

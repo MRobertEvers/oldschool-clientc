@@ -8,7 +8,6 @@
 #include "net/net.h"
 #include "net/net_link_watch.h"
 #include "net/net_out.h"
-#include "net/proto/proto_adapt.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
@@ -33,6 +32,7 @@ struct Session
     struct ToriRS_Network net;
     /* The revision's table, but for its login: that is k_login. */
     struct GameProtoRevTable table;
+    struct SessionWriter writer;
     struct NetLinkWatch link;
     struct SessionRecords records;
     char host[160];
@@ -53,6 +53,7 @@ struct Session
     uint8_t* login_bytes;
     int login_count;
     int login_capacity;
+    int32_t seed[4];                        /* that the last request said */
     struct LoginOsrsAnswer const* accepted; /* while Session_EnterGame runs */
 
     /* Not told yet, in this order: a session is dialled again only after it was lost. */
@@ -165,8 +166,6 @@ Session_New(struct SessionServer const* server)
 
     assert(s);
     assert(server->rev);
-    if( server->client_version > 0 )
-        GameProtoRev_SetClientVersion(server->rev, server->client_version);
     ToriRS_Network_Init(&s->net, server->rev, server->key_exponent, server->key_modulus);
     assert(s->net.rsa_ready);
     /* The network takes an empty host for "never logged in". */
@@ -175,8 +174,9 @@ Session_New(struct SessionServer const* server)
     else
         snprintf(s->host, sizeof(s->host), "%s", server->host[0] ? server->host : "replay");
     ToriRS_Network_Enable(&s->net);
+    s->writer = (struct SessionWriter){ .rev = &s->table, .random_out = s->net.random_out };
     /* Asked of the table, not learned from the first end: the login's tick is a tick too. */
-    Session_SetRevision(s, server->rev, 0, "");
+    Session_SetRevision(s, server->rev, "");
     NetLinkWatch_Reset(&s->link);
     forget_records(s);
     return s;
@@ -186,15 +186,12 @@ void
 Session_SetRevision(
     struct Session* s,
     struct GameProtoRevTable const* rev,
-    int client_version,
     char const* pack)
 {
     assert(s);
     assert(rev);
     assert(pack);
     assert(s->net.state == TORIRS_NET_DISCONNECTED);
-    if( client_version > 0 && strcmp(rev->name, s->net.rev->name) != 0 )
-        GameProtoRev_SetClientVersion(rev, client_version);
     s->table = *rev;
     s->table.login = &k_login;
     s->net.rev = &s->table;
@@ -203,12 +200,23 @@ Session_SetRevision(
 }
 
 void
+Session_SetClient(
+    struct Session* s,
+    struct SessionClient const* client)
+{
+    assert(s);
+    assert(client);
+    s->net.client_type = client->type;
+    s->net.platform_type = client->platform;
+    s->net.lowmem = client->low_memory;
+}
+
+void
 Session_Free(struct Session* s)
 {
     if( !s )
         return;
     ToriRS_Network_Free(&s->net);
-    ProtoAdapt_FreePools();
     ToriMem_Free(ToriMem_Net(), s->login_bytes);
     ToriMem_Free(ToriMem_Net(), s);
 }
@@ -218,6 +226,44 @@ Session_Network(struct Session* s)
 {
     assert(s);
     return &s->net;
+}
+
+int
+Session_LoginReply(struct Session const* s)
+{
+    assert(s);
+    return s->net.login_reply;
+}
+
+struct SessionPlayer
+Session_Player(struct Session const* s)
+{
+    assert(s);
+    return (struct SessionPlayer){
+        .slot = s->net.local_index,
+        .staff_mod_level = s->net.staff_mod_level,
+        .member = s->net.member != 0,
+    };
+}
+
+struct SessionWriter const*
+Session_Writer(struct Session const* s)
+{
+    assert(s);
+    return &s->writer;
+}
+
+void
+Session_SendPacket(
+    struct Session* s,
+    uint8_t const* bytes,
+    int count)
+{
+    assert(s);
+    assert(bytes);
+    assert(count > 0);
+    assert(Session_IsInGame(s));
+    ToriRS_Network_SendRaw(&s->net, bytes, count);
 }
 
 struct SessionRecords*
@@ -446,19 +492,38 @@ Session_SendLoginBytes(
 }
 
 void
+Session_SendLoginRequest(
+    struct Session* s,
+    uint64_t session_id)
+{
+    struct LoginOsrsRequest request;
+    uint8_t bytes[LOGIN_OSRS_WRITTEN_MAX];
+    int count;
+
+    assert(s);
+    login_osrs_make_seed(&s->net, s->seed);
+    request = login_osrs_request_from(&s->net);
+    request.seed = s->seed;
+    request.session_id = session_id;
+    if( login_osrs_can_present_seed(&s->net) )
+        request.prev_seed = s->net.prev_seed;
+    count = login_osrs_write_request(&request, bytes);
+    assert(count > 0 && "the world's RSA key encrypts");
+    Session_SendLoginBytes(s, bytes, count);
+}
+
+void
 Session_EnterGame(
     struct Session* s,
-    int32_t const seed[4],
     struct LoginOsrsAnswer const* answer)
 {
     struct ToriRS_Network* const net = &s->net;
 
     assert(s);
-    assert(seed);
     assert(answer);
     assert(answer->kind == LOGIN_OSRS_ANSWER_OK || answer->kind == LOGIN_OSRS_ANSWER_RECONNECT_OK);
     assert(Session_IsLoggingIn(s));
-    memcpy(net->prev_seed, seed, sizeof(net->prev_seed));
+    memcpy(net->prev_seed, s->seed, sizeof(net->prev_seed));
     net->has_prev_seed = 1;
     if( answer->kind == LOGIN_OSRS_ANSWER_OK )
     {
@@ -466,7 +531,7 @@ Session_EnterGame(
         net->staff_mod_level = answer->staff_mod_level;
         net->member = answer->member;
     }
-    login_osrs_seed_ciphers(seed, net->random_out, net->random_in);
+    login_osrs_seed_ciphers(s->seed, net->random_out, net->random_in);
     s->accepted = answer;
     ToriRS_Network_HandleCmd(net, TORIRS_CMD_NET_RECV, s->login_bytes, s->login_count);
     s->accepted = NULL;
@@ -474,6 +539,10 @@ Session_EnterGame(
     assert(Session_IsInGame(s));
     take_network_changes(s);
 }
+
+_Static_assert(
+    SESSION_REPLY_NO_CONNECTION == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED,
+    "v3's own");
 
 /* The network, told that the link is closed, forgets the seed that was presented, if one was: the
  * next one is a new login (login_failed in net/net.c). */
@@ -628,7 +697,7 @@ watch_link(struct Session* s)
         .now_ms = (s->cycle + 1) * CYCLE_MS, /* 0 is the watch's "never" */
         .asleep_total_ms = s->slept_ms,
         .in_game = Session_IsInGame(s),
-        .logging_in = s->net.state == TORIRS_NET_LOGIN,
+        .logging_in = Session_IsLoggingIn(s),
         /* What came before the close is taken first. */
         .socket_closed = s->net.state == TORIRS_NET_DISCONNECTED && s->ready == 0 &&
                          (s->net.conn_status == TORIRS_NET_STATUS_DISCONNECTED ||

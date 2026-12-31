@@ -53,16 +53,14 @@ rig_new(char const* manifest)
     struct Rig* r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
     struct GameConfig const config = { .manifest_path = manifest, .frame_locked = true };
     struct SessionServer server;
-    struct Revision* revision;
 
-    revision = Revision_New(&config);
-    server = RevisionRules_Server(revision);
-    r->session = Session_New(&server);
     r->core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r->core));
+    r->core->revision = Revision_New(&config);
+    server = RevisionRules_Server(r->core->revision);
+    r->session = Session_New(&server);
     r->core->session = r->session;
     r->core->scheduler = GameCoreScheduler_New(&host, true);
     GameCore_OpenLogin(r->core);
-    Revision_Free(revision);
     server_start(&r->server, r->core);
     return r;
 }
@@ -74,6 +72,7 @@ rig_free(struct Rig* r)
     GameCore_CloseLogin(r->core);
     GameCoreScheduler_Free(r->core->scheduler);
     Session_Free(r->session);
+    Revision_Free(r->core->revision);
     ToriMem_Free(ToriMem_Process(), r->core);
     server_stop(&r->server);
     ToriMem_Free(ToriMem_Process(), r->names);
@@ -241,7 +240,7 @@ test_login(void)
     CHECK(r->server.logged_in_as == 16);
     CHECK(r->lost_count == 0);
     CHECK(Session_IsInGame(r->session));
-    CHECK(Session_Network(r->session)->local_index == g_rec.local_player_index);
+    CHECK(Session_Player(r->session).slot == g_rec.local_player_index);
     rig_free(r);
 
     /* The login's answer and the first tick in one read. */
@@ -272,13 +271,13 @@ test_refused(void)
     take(r);
     CHECK(r->lost_count == 1);
     CHECK(r->lost[0] == SESSION_LOST_REFUSED);
-    CHECK(Session_Network(r->session)->login_reply == 3);
+    CHECK(Session_LoginReply(r->session) == 3);
     log_in(r);
     link_status(&r->server, TORIRS_NET_STATUS_FAILED);
     frames(r, 1000);
     CHECK(r->lost_count == 2);
     CHECK(r->lost[1] == SESSION_LOST_REFUSED);
-    CHECK(Session_Network(r->session)->login_reply == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED);
+    CHECK(Session_LoginReply(r->session) == SESSION_REPLY_NO_CONNECTION);
     CHECK(r->logins == 0);
     rig_free(r);
     OK("a refused login, and one that nobody answers: told once each, and not dialled again");
@@ -531,7 +530,7 @@ test_no_tick_ends(void)
 {
     struct Rig* r = rig_new("manifests/manifest_rs289lc.ini");
     struct SessionAccount const account = { "replay", "replay", false };
-    static int32_t const seed[4] = { 1, 2, 3, 4 };
+    static int32_t const seed[4] = { 0 }; /* no request was sent */
     struct LoginOsrsAnswer const accepted = { .kind = LOGIN_OSRS_ANSWER_OK, .used = 1 };
     uint8_t const ok = 2;
 
@@ -543,7 +542,7 @@ test_no_tick_ends(void)
     start_ciphers(&r->server);
     send_bytes(&r->server, &ok, 1);
     server_give(&r->server, 1);
-    Session_EnterGame(r->session, seed, &accepted);
+    Session_EnterGame(r->session, &accepted);
     take(r);
     CHECK(r->logins == 1);
     r->count = 0;

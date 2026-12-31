@@ -14,7 +14,6 @@
 #include "game/rs_cs2_host.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "render/world_camera_orbit.h"
 #include "revision/revision.h"

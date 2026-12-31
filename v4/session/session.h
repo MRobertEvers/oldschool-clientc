@@ -10,7 +10,8 @@
  *     Session_NextPacket       until false
  *
  * THE LOGIN is not done here: it takes long, so it is a Task of GameCore's (game/login.c). Between
- * Session_Dial and Session_EnterGame what the server sends is not read, but kept for that Task.
+ * Session_Dial and Session_EnterGame what the server sends is not read, but kept for that Task. The
+ * seeds and the keys stay here, and from Session_Dial on the account too.
  *
  * WHOLE TICKS. The bytes of one server tick can come over several frames. A tick opens with the
  * first packet that a script or the interface can see (LATCH in v3's table, net/rev/revpacket.c).
@@ -18,6 +19,8 @@
  * one frame. So no picture shows half a tick, and a script runs where it stands. What comes between
  * two ticks (a sound, a loc) can be taken at once. A revision that sends no SERVER_TICK_END has no
  * ticks to keep.
+ *
+ * Inside is v3's network (net/net.h). Of the revisions it knows the one whose table it is given.
  */
 
 #include "game/rs_session_info.h"
@@ -26,6 +29,7 @@
 #include <stdint.h>
 
 struct GameProtoRevTable;
+struct Isaac;
 struct LoginOsrsAnswer;
 struct RevPacket;
 struct Session;
@@ -38,8 +42,7 @@ enum SessionEvent
     SESSION_LOGGED_IN,
     /* The lost link, or the other world of a hop, is to be dialled now (Session_DialAgain). */
     SESSION_DIAL_AGAIN,
-    SESSION_LOST_REFUSED, /* the login failed: Session_Network()->login_reply says why. The title
-                             screen */
+    SESSION_LOST_REFUSED, /* the login failed: Session_LoginReply says why. The title screen */
     SESSION_LOST_LINK,    /* SESSION_DIAL_AGAIN follows. The world and the actors go; the interface
                            * stays,       with "Connection lost" over it (Session_Reconnecting) */
     SESSION_LOST_HOP,     /* moves to another world: as LINK, and the varps go too */
@@ -58,18 +61,32 @@ struct SessionRecords
     int pid;                    /* UPDATE_PID; -1: not said */
 };
 
+/* What the last login's answer said of the player. A lost session that is taken up again says
+ * nothing of it, and an end of the session leaves it. */
+struct SessionPlayer
+{
+    int slot;            /* -1: nobody has logged in */
+    int staff_mod_level; /* 2: a moderator */
+    bool member;
+};
+
+/* What a login says of this client. */
+struct SessionClient
+{
+    int type;     /* 10: a desktop; 7, 8: a phone. The server opens the toplevel by it */
+    int platform; /* 0: none; 2: Android; 3: Apple */
+    bool low_memory;
+};
+
 /* The server that it is for, and what it is spoken to in. */
 struct SessionServer
 {
-    struct GameProtoRevTable const* rev;
-    int client_version;       /* that the login says; 0: the table's own */
-    char const* host;         /* "": none, a recording is played */
-    int port;                 /* 0: the platform's */
-    char const* key_exponent; /* the login's */
+    struct GameProtoRevTable const* rev; /* the client's version, which the login says, is in it */
+    char const* host;                    /* "": none, a recording is played */
+    int port;                            /* 0: the platform's */
+    char const* key_exponent;            /* the login's */
     char const* key_modulus;
 };
-/* What the login block says of this client is set on Session_Network() before the login:
- * ToriRS_Network_SetArchiveCrcs, client_type; and by the platform peer_remote. */
 struct Session*
 Session_New(struct SessionServer const* server); /* read here and now */
 /* When it is known which it is: a world of ours may have a protocol derived from Jagex's. `pack`:
@@ -78,8 +95,12 @@ void
 Session_SetRevision(
     struct Session* s,
     struct GameProtoRevTable const* rev,
-    int client_version,
     char const* pack);
+/* Before the login. */
+void
+Session_SetClient(
+    struct Session* s,
+    struct SessionClient const* client);
 void
 Session_Free(struct Session* s); /* NULL is fine */
 
@@ -140,15 +161,23 @@ Session_SendLoginBytes(
     struct Session* s,
     uint8_t const* bytes,
     int count);
+/* The account and this client, with a new seed for the ciphers; `session_id`: the server's. A lost
+ * session shows its old seed in place of the password. With the RSA step in it, 0.7 ms on a Moto X.
+ */
+void
+Session_SendLoginRequest(
+    struct Session* s,
+    uint64_t session_id);
 /* `answer`, an OK or a RECONNECT_OK, is the first of the bytes that were not dropped. What is
  * behind it is the beginning of the game stream. SESSION_LOGGED_IN follows. */
 void
 Session_EnterGame(
     struct Session* s,
-    int32_t const seed[4],
     struct LoginOsrsAnswer const* answer);
-/* `reply`: the server's code, or TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED. SESSION_LOST_REFUSED
- * follows; but if it was a lost link that was dialled, that is dialled again after a while. */
+/* There was no connection, or it was closed: no code of a server's. */
+#define SESSION_REPLY_NO_CONNECTION (-100)
+/* `reply`: the server's code, or SESSION_REPLY_NO_CONNECTION. SESSION_LOST_REFUSED follows; but if
+ * it was a lost link that was dialled, that is dialled again after a while. */
 void
 Session_FailLogin(
     struct Session* s,
@@ -183,24 +212,49 @@ Session_CheckAfterSleep(
     struct Session* s,
     uint64_t ms);
 
-struct ToriRS_Network*
-Session_Network(struct Session* s);
+/* Why the last login failed. */
+int
+Session_LoginReply(struct Session const* s);
+struct SessionPlayer
+Session_Player(struct Session const* s);
 struct SessionRecords*
 Session_Records(struct Session* s);
 
+/* v3's network, for its other end alone: v3's sockets, which take it as it is, and what stands in
+ * for a server (GameCore_Network). Nobody in game/ reads it. */
+struct ToriRS_Network*
+Session_Network(struct Session* s);
+
+/* ---- packets to the server ---- */
+
+/* What one is written with (net/net_out.h). */
+struct SessionWriter
+{
+    struct GameProtoRevTable const* rev;
+    struct Isaac* random_out; /* each opcode takes a step of it */
+};
+struct SessionWriter const*
+Session_Writer(struct Session const* s);
+/* In the game. */
+void
+Session_SendPacket(
+    struct Session* s,
+    uint8_t const* bytes,
+    int count);
+
 /* Build a packet with net_out.h and send it, if there is a game stream; the cipher moves only for
- * what is sent. Needs net/net.h and net/net_out.h:
+ * what is sent. Needs net/net_out.h:
  *     SESSION_SEND(session, net_out_close_modal(net->rev, net->random_out, buf, sizeof(buf))); */
 #define SESSION_SEND(session, build)                                                               \
     do                                                                                             \
     {                                                                                              \
-        struct ToriRS_Network* net = Session_Network(session);                                     \
-        if( net->state == TORIRS_NET_GAME )                                                        \
+        if( Session_IsInGame(session) )                                                            \
         {                                                                                          \
+            struct SessionWriter const* const net = Session_Writer(session);                       \
             uint8_t buf[1100];                                                                     \
             int const len_ = (build);                                                              \
             if( len_ > 0 )                                                                         \
-                ToriRS_Network_SendRaw(net, buf, len_);                                            \
+                Session_SendPacket(session, buf, len_);                                            \
         }                                                                                          \
     } while( 0 )
 

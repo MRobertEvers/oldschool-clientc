@@ -11,7 +11,6 @@
 #include "game/rs_minimenu_build.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "revision/revision.h"
 #include "scene/scene.h"

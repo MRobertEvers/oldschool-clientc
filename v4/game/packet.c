@@ -5,7 +5,6 @@
 #include "game/world_part.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
 #include "scheduler/game_core_scheduler.h"

@@ -18,7 +18,6 @@
 #include "game/world_part.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/packets/pkt_player_appearance.h"
@@ -46,7 +45,7 @@
 static struct GameProtoRevTable const*
 protocol(struct GameCore* core)
 {
-    return Session_Network(core->session)->rev;
+    return core->revision->protocol;
 }
 
 void
@@ -309,7 +308,7 @@ is_event_wanted(
 
     struct RS_ServerState const state = { .social = &core->friends,
                                           .staff_mod_level =
-                                              Session_Network(core->session)->staff_mod_level,
+                                              Session_Player(core->session).staff_mod_level,
                                           .world = core->world->root,
                                           .esync = &core->world->sync };
 
@@ -1464,7 +1463,7 @@ GameCore_DigestWorld(
     FILE* dump)
 {
     struct GameWorld const* const w = core->world;
-    struct GameProtoRevTable const* const rev = Session_Network(core->session)->rev;
+    struct GameProtoRevTable const* const rev = core->revision->protocol;
 
     Digest_Set(digest, DIGEST_PLAYERS, Digest_Players(w->root, &w->sync, dump));
     if( rev->player_info_state_save )

@@ -4,8 +4,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/login/login_osrs.h"
-#include "net/net.h"
 #include "net/pow_sha256.h"
+#include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
 
@@ -26,7 +26,6 @@ struct Task_Login
     struct pt pt;
     struct GameCore* core;
     struct SessionAccount account; /* no user: a session that was lost is dialled again */
-    int32_t seed[4];
     uint64_t session_id;
     /* The last one. LOGIN_OSRS_ANSWER_NEEDS_MORE: the link was closed before it was all here. */
     struct LoginOsrsAnswer answer;
@@ -71,25 +70,6 @@ read_session_id(struct Task_Login* self)
     self->session_id = self->answer.session_id;
     Session_DropLoginBytes(session, self->answer.used);
     return true;
-}
-
-/* With the RSA step, 0.7 ms on a Moto X. */
-static void
-send_request(struct Task_Login* self)
-{
-    struct ToriRS_Network* const net = Session_Network(self->core->session);
-    struct LoginOsrsRequest request = login_osrs_request_from(net);
-    uint8_t bytes[LOGIN_OSRS_WRITTEN_MAX];
-    int count;
-
-    login_osrs_make_seed(net, self->seed);
-    request.seed = self->seed;
-    request.session_id = self->session_id;
-    if( login_osrs_can_present_seed(net) )
-        request.prev_seed = net->prev_seed;
-    count = login_osrs_write_request(&request, bytes);
-    assert(count > 0 && "the world's RSA key encrypts");
-    Session_SendLoginBytes(self->core->session, bytes, count);
 }
 
 /* As read_session_id. A search begins here, for its salt is among the bytes. */
@@ -151,9 +131,9 @@ static void
 report_failure(struct Task_Login* self)
 {
     struct LoginOsrsAnswer const* const answer = &self->answer;
-    struct ToriRS_Network const* const net = Session_Network(self->core->session);
+    struct Revision const* const revision = self->core->revision;
     bool const closed = !Session_IsLoggingIn(self->core->session);
-    int reply = TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED;
+    int reply = SESSION_REPLY_NO_CONNECTION;
 
     switch( closed && answer->kind != LOGIN_OSRS_ANSWER_REFUSED ? LOGIN_OSRS_ANSWER_NEEDS_MORE
                                                                 : answer->kind )
@@ -164,8 +144,8 @@ report_failure(struct Task_Login* self)
             TORIRS_ERR(
                 "login: refused, game updated: this client is %s/%s; the world's own log says "
                 "what it is\n",
-                net->rev->name,
-                net->pack_revconfig);
+                revision->protocol->name,
+                revision->pack[0] ? revision->pack : OSRS_LOGIN_PACK_NONE);
         break;
     case LOGIN_OSRS_ANSWER_NO_SESSION:
         TORIRS_ERR("login: the server takes no login, status %d\n", answer->code);
@@ -198,9 +178,9 @@ finish_login(struct Task_Login* self)
     if( !accepted )
         report_failure(self);
     else if( Session_IsLoggingIn(session) )
-        Session_EnterGame(session, self->seed, &self->answer);
+        Session_EnterGame(session, &self->answer);
     else /* and closed at once */
-        Session_FailLogin(session, TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED);
+        Session_FailLogin(session, SESSION_REPLY_NO_CONNECTION);
 }
 
 #define AWAIT_LINK_EVENT(self)                                                                     \
@@ -221,7 +201,7 @@ login_step(
     if( self->answer.kind == LOGIN_OSRS_ANSWER_SESSION_ID )
     {
         TASK_YIELD_IF_SPENT(self);
-        send_request(self);
+        Session_SendLoginRequest(self->core->session, self->session_id);
         while( !read_answer(self) )
             AWAIT_LINK_EVENT(self);
     }
@@ -259,13 +239,12 @@ start_login(
     struct SessionAccount const* account)
 {
     static struct ToriRS_TaskVTable const k_login = { .step = login_step, .free = login_free };
-    char const* const revision = Session_Network(core->session)->rev->name;
     struct Task_Login* const self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
 
     assert(self);
     assert(!core->login.task);
     assert(!Session_IsInGame(core->session));
-    assert(GameProtoRev_ByName(revision)->login == &g_login_osrs_vtable && "no other is spoken");
+    assert(core->revision->protocol->login == &g_login_osrs_vtable && "no other is spoken");
     self->task.vtable = &k_login;
     snprintf(self->task.name, sizeof(self->task.name), "Login");
     self->core = core;

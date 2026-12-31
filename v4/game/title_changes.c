@@ -2,7 +2,6 @@
  * list, and what it says of a login. */
 #include "game/account_part.h"
 #include "game/core.h"
-#include "net/net.h"
 #include "revision/revision.h"
 #include "session/session.h"
 
@@ -127,7 +126,7 @@ GameCore_ShowLoginMessage(
     switch( (enum SessionEvent)event )
     {
     case SESSION_LOST_REFUSED:
-        say_reply(core, Session_Network(core->session)->login_reply);
+        say_reply(core, Session_LoginReply(core->session));
         break;
     case SESSION_LOST_KICKED:
     case SESSION_LOST_UPDATING:

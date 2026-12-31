@@ -210,11 +210,7 @@ startup_step(
     take_tiers(core);
     GameWorld_SetRules(core->world, RevisionRules_World(&core->revision->features));
     if( core->revision->protocol )
-        Session_SetRevision(
-            core->session,
-            core->revision->protocol,
-            core->revision->manifest.client_version,
-            core->revision->pack);
+        Session_SetRevision(core->session, core->revision->protocol, core->revision->pack);
     /* Nothing is read of a cache that is out of date. */
     while( cache_percent(core) < 100 )
         TASK_AWAIT_NEXT_FRAME(self, core->scheduler);

@@ -7,7 +7,6 @@
 #include "game/rs_hint_arrow.h"
 #include "game/rs_worldmap.h"
 #include "interface/interface.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "session/session.h"
 

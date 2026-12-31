@@ -8,9 +8,9 @@
 #include "game/rs_server_state.h"
 #include "game/rs_server_tick.h"
 #include "game/world_part.h"
-#include "net/net.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
+#include "revision/revision.h"
 #include "session/session.h"
 #include "ui/uitree_if_events.h"
 #include "ui/uitree_if_store.h"
@@ -186,7 +186,6 @@ applied(
 {
     struct NotWritten not_written = { 0 };
     int const clock = core->cs2->client_clock;
-    struct ToriRS_Network const* const net = Session_Network(core->session);
     struct RS_ServerState const state = {
         .varps = &core->varps,
         .stats = &core->stats,
@@ -197,8 +196,8 @@ applied(
         .chat_filter_mode = core->chat_filters,
         .session_info = &Session_Records(core->session)->info,
         .player_ops = &core->player_ops,
-        .rev_number = net->rev->number,
-        .staff_mod_level = net->staff_mod_level,
+        .rev_number = core->revision->protocol->number,
+        .staff_mod_level = Session_Player(core->session).staff_mod_level,
         .if_texts = &not_written.if_texts,
         .if_hides = &not_written.if_hides,
         .if_colours = &not_written.if_colours,

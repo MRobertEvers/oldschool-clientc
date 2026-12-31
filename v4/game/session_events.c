@@ -5,7 +5,6 @@
 #include "game/world_part.h"
 #include "interface/interface.h"
 #include "log/torirs_log.h"
-#include "net/net.h"
 #include "session/session.h"
 
 #include <assert.h>
@@ -71,14 +70,14 @@ session_event(
         core->logging_in = !core->config.frame_locked && Interface_TopGroup(core->interface) < 0;
         if( core->logging_in )
             GameCore_ShowTextScreen(core, "Loading - please wait.");
-        core->cs2->staff_mod_level = Session_Network(core->session)->staff_mod_level;
-        core->cs2->member = Session_Network(core->session)->member;
+        core->cs2->staff_mod_level = Session_Player(core->session).staff_mod_level;
+        core->cs2->member = Session_Player(core->session).member;
         break;
     case SESSION_DIAL_AGAIN:
         GameCore_LogInAgain(core);
         break;
     case SESSION_LOST_REFUSED:
-        TORIRS_LOG("login: refused, reply %d\n", Session_Network(core->session)->login_reply);
+        TORIRS_LOG("login: refused, reply %d\n", Session_LoginReply(core->session));
         show_title(core, event);
         break;
     case SESSION_LOST_LINK:

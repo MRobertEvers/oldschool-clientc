@@ -3,7 +3,6 @@
 #include "game/core.h"
 #include "game/paint_part.h"
 #include "game/sailing_navigation.h"
-#include "net/net.h"
 #include "net/net_out.h"
 #include "painter/world_painter.h"
 #include "render/torirs_world_projection.h"

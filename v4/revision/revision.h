@@ -35,7 +35,8 @@ struct Revision
     struct BootManifest manifest;
     /* The tables: how this cache's records and this server's packets are laid out. */
     struct RSCache cache;
-    struct GameProtoRevTable const* protocol; /* NULL: the manifest names no server */
+    /* NULL: the manifest names no server. With the client's version that the manifest says. */
+    struct GameProtoRevTable const* protocol;
     /* What the cache was built with, as the login says it to the server: the pack revconfig's name.
      * "": nothing, it is Jagex's. */
     char pack[RSCACHE_PACKSTAMP_NAME_MAX];
