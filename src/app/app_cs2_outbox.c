@@ -99,13 +99,13 @@ app_out_send(
     case RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC:
         APP_NET_SEND(
             app,
-            net_out_message_public(
+            net_out_chat_line(
                 app->net->rev,
                 app->net->random_out,
                 _nsbuf,
                 sizeof(_nsbuf),
                 send->text,
-                send->colour_effect));
+                send->chat_type));
         break;
     case RS_CS2_SOCIAL_SEND_CHEAT:
         /* The chatbox's own "::" line: the plugins hear it first

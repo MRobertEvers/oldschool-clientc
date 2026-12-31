@@ -411,6 +411,9 @@ enum
      */
     TORIRSSERVER_LOOT_CREDIT_DROP_MAX = 256,
 
+    /** Kills whose source a player's loot tracker is remembered to have been told. */
+    TORIRSSERVER_LOOT_EVENTS_TOLD = 8,
+
     /*
      * Container ids, interface ids and component uids are NOT here. They are
      * the cache's numbers, not this server's, so they come from the content
@@ -1309,6 +1312,8 @@ enum
 /* RESUME_P_STRINGDIALOG text kept for `last_string` (player->resume_string):
  * the client's string box holds 80 characters. */
 #define TORIRSSERVER_RESUME_STRING_MAX 81
+/** The colours of a public line in a pattern (MESSAGE_PUBLIC colours 13-20). */
+#define TORIRSSERVER_CHAT_PATTERN_MAX 8
 
 /* The immunity after a freeze ends, in ticks: wiki_Freeze.wikitext:9 "The
  * immunity window for most freezes (with the exception of Grasp spells) is 5
@@ -4213,6 +4218,11 @@ struct ToriRSServerPlayer
     /** Per positional tracked slot, last explicit hull teleport sent. */
     int wev_teleport_stamps[TORIRSSERVER_WEV_VIEW_MAX];
 
+    /** The last kills (`loot_credit_event_id`, never 0) whose clientscript 7191
+     *  this client got: it goes out once for a kill, before the first item. */
+    int loot_events_told[TORIRSSERVER_LOOT_EVENTS_TOLD];
+    int loot_events_told_at;
+
     /*
      * Observation coordinates: where this player is to be SEEN, which is not
      * where they stand (docs/archive/2026-08/SAILING_PLAN.md S2.4).
@@ -4916,6 +4926,9 @@ struct ToriRSServerPlayer
     int hitpoints;
     int max_hitpoints;
     int chat_colour_effect;
+    /** Of a line in a pattern of the speaker's own colours ("pattern04a:"),
+     *  colour 12 + n: its n colours, as the client numbers them. */
+    uint8_t chat_pattern[TORIRSSERVER_CHAT_PATTERN_MAX];
     int chat_type;
     /** The line the server read, packed again by it: at most
      *  CHAT_HUFFMAN_TEXT_MAX characters, every one of which may take a 22-bit

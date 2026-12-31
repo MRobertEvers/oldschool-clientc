@@ -259,6 +259,49 @@ one_revision(void)
     n = roundtrip(&server, &ext, NULL, 0, ops, 64);
     op = find_nth(ops, n, RSPROT_OP_MOVE_SPEED, 0);
     CHECK(op && op->value == 1, "move speed on its own (%d)", op ? (int)op->value : -1);
+    /* A line in a pattern of three colours: their bytes are behind the text,
+     * and what follows it is still read from its own place. */
+    fprintf(stderr, "osrs%d player info: a patterned line, and blocks after it\n", g_rev);
+    {
+        static uint8_t const pattern[] = { 0, 9, 35 };
+        struct RsprotInfoOp more[64];
+        int count;
+
+        memset(&ext, 0, sizeof(ext));
+        ext.has_chat = 1;
+        ext.chat_colour_effect = 15 << 8 | 1;
+        ext.chat_pattern = pattern;
+        ext.chat_data = chat;
+        ext.chat_len = (int)sizeof(chat);
+        ext.has_face = 1;
+        rsprot_face_init(&ext.face);
+        ext.face.kind = RSPROT_FACE_KIND_ANGLE;
+        ext.face.angle = 512;
+        ext.has_seq = 1;
+        ext.seq_id = 1234;
+        ext.has_move_speed = 1;
+        ext.move_speed = 2;
+        ext.has_spotanim = 1;
+        ext.spotanim_count = 1;
+        ext.spotanims[0].id = 1500;
+        count = roundtrip(&server, &ext, appearance, (int)sizeof(appearance), more, 64);
+        op = find_nth(more, count, RSPROT_OP_CHAT, 0);
+        CHECK(
+            op && op->chat.colour_effect == (15 << 8 | 1) && op->chat.length == sizeof(chat) &&
+                memcmp(op->chat.data, chat, sizeof(chat)) == 0 && op->chat.pattern_count == 3 &&
+                memcmp(op->chat.pattern, pattern, sizeof(pattern)) == 0,
+            "the line and its pattern");
+        op = find_nth(more, count, RSPROT_OP_FACE_ANGLE, 0);
+        CHECK(op && op->face_angle.angle == 512, "face angle beside it");
+        op = find_nth(more, count, RSPROT_OP_SEQUENCE, 0);
+        CHECK(op && op->sequence.sequence_id == 1234, "sequence beside it");
+        op = find_nth(more, count, RSPROT_OP_MOVE_SPEED, 0);
+        CHECK(op && op->value == 2, "move speed beside it");
+        op = find_nth(more, count, RSPROT_OP_SPOTANIM, 0);
+        CHECK(op && op->spotanim.spotanim_id == 1500, "spot anim beside it");
+        op = find_nth(more, count, RSPROT_OP_APPEARANCE, 0);
+        CHECK(op && op->appearance.len == (int)sizeof(appearance), "appearance beside it");
+    }
     /* ...and a stationary player with extended info did not move: the
      * reference clears its moved flag and queues nothing (class109.method3799).
      * A placement here snapped a player still drawing its last step onto the

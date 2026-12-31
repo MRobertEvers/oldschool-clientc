@@ -27,6 +27,7 @@
 #include "engine/uitree_scene_bridge.h"
 #include "game/rs_entity_sync.h"
 #include "game/rs_hint_arrow.h"
+#include "game/rs_overhead_speech.h"
 #include "game/rs_social.h"
 #include "mem/torirs_mem.h"
 #include "render/overlay_stage.h"
@@ -37,6 +38,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int g_failures;
@@ -48,6 +50,8 @@ enum
     SCENE_PK = 93,
     SCENE_HINT = 94,
     SCENE_NAME_FONT = 95,
+    SCENE_SPEECH_FONT = 96,
+    LETTER_WIDTH = 8,
 };
 
 struct Fixture
@@ -450,6 +454,138 @@ test_a_named_player_overhead(void)
     fixture_free(&fx);
 }
 
+/* The line as it is drawn: each piece's black shadow, then itself. */
+static int
+speak(
+    struct Fixture* fx,
+    char const* text,
+    int colour,
+    int effect,
+    int timer)
+{
+    struct WorldEntity_Player* const me = fx->local;
+    struct AppOverhead over;
+
+    OverlayStage_Reset(&fx->app.overlays);
+    World_PlayerSetChat(
+        fx->app.world, World_EntityPoolHead(&fx->app.world->entities.player), text, colour, effect);
+    me->chat.timer = (int16_t)timer;
+    over = app_overhead_of_player(me);
+    app_overlay_build_chat(&fx->app, &over, &me->chat, SCENE_SPEECH_FONT);
+    TEST_ASSERT(fx->app.overlays.world_count % 2 == 0, "each piece has its shadow");
+    for( int i = 0; i < fx->app.overlays.world_count; i += 2 )
+    {
+        struct UITreeEntityOverlay const* under = &fx->app.overlays.world[i];
+
+        TEST_ASSERT(
+            under->color == 0xff000000u && under->y == under[1].y + 1 && under->x == under[1].x &&
+                strcmp(under->text, under[1].text) == 0,
+            "black, a pixel below");
+    }
+    return fx->app.overlays.world_count / 2;
+}
+
+/* What the chat packet's colour and effect make of a line over a head (deob
+ * Statics.method6278). Until 2026-12-31 every line was drawn still. */
+static void
+test_a_line_with_an_effect(void)
+{
+    struct Fixture fx;
+    struct ToriDraw_Font* font = calloc(1, sizeof(*font));
+    struct GameProtoRevTable const* const osrs = GameProtoRev_Osrs(243);
+    struct ToriRS_Network net = { .rev = osrs };
+    struct VarPType types[2] = { { 0 }, { .clientcode = APP_VARP_CLIENTCODE_PLAIN_SPEECH } };
+    struct UITreeEntityOverlay const* items;
+    static uint8_t const k_pattern[] = { 1, 4 };
+    int middle_x;
+    int base_y;
+    int moved = 0;
+
+    fixture_init(&fx);
+    assert(font);
+    ToriDraw_FontInitCharcodeset(font);
+    for( int i = 0; i < TORIDRAW_FONT_GLYPH_COUNT; i++ )
+        font->advance[i] = LETTER_WIDTH;
+    for( int i = 0; i < 256; i++ )
+        font->draw_width[i] = LETTER_WIDTH;
+    font->advance[TORIDRAW_FONT_GLYPH_COUNT] = LETTER_WIDTH;
+    font->line_height = 12;
+    ToriDraw_SceneFontAdd(fx.app.scene, SCENE_SPEECH_FONT, font);
+    fx.app.net = &net;
+    (void)VarPManager_SetVarpTypes(&fx.app.varps, types, 2);
+    fx.app.plain_speech_varp =
+        VarPManager_FindClientcode(&fx.app.varps, APP_VARP_CLIENTCODE_PLAIN_SPEECH);
+    TEST_ASSERT(fx.app.plain_speech_varp == 1, "the setting's varp is found by its clientcode");
+    items = fx.app.overlays.world;
+
+    TEST_ASSERT(speak(&fx, "Good day", 2, 0, 150) == 1, "a green line is one piece");
+    TEST_ASSERT(items[1].color == 0xff00ff00u, "and green");
+    middle_x = items[1].x;
+    base_y = items[1].y;
+
+    for( fx.app.world->cycle = 1000; fx.app.world->cycle < 1040; fx.app.world->cycle++ )
+    {
+        TEST_ASSERT(
+            speak(&fx, "ab<lt> d", 0, RS_SPEECH_EFFECT_WAVE, 150) == 4,
+            "a wave has its letters by themselves");
+        for( int i = 0; i < 4; i++ )
+        {
+            int const letter = i < 3 ? i : 4;
+
+            TEST_ASSERT(
+                items[2 * i + 1].x ==
+                    middle_x - 5 * LETTER_WIDTH / 2 + letter * LETTER_WIDTH + LETTER_WIDTH / 2,
+                "each in its place");
+            TEST_ASSERT(abs(items[2 * i + 1].y - base_y) <= 5, "five pixels up or down of it");
+            moved |= items[2 * i + 1].y != base_y;
+        }
+        TEST_ASSERT(strcmp(items[5].text, "<lt>") == 0, "a '<' is one letter");
+    }
+    TEST_ASSERT(moved, "and it waves");
+
+    TEST_ASSERT(
+        speak(&fx, "scroll", 0, RS_SPEECH_EFFECT_SCROLL, 150) == 1, "a scroll is one piece");
+    TEST_ASSERT(
+        items[1].x - 6 * LETTER_WIDTH / 2 == middle_x + 50 && items[1].clip_x == middle_x - 50 &&
+            items[1].clip_w == 100,
+        "about to come in from the right of a window of 100 pixels");
+    (void)speak(&fx, "scroll", 0, RS_SPEECH_EFFECT_SCROLL, 1);
+    TEST_ASSERT(items[1].x + 6 * LETTER_WIDTH / 2 <= middle_x - 48, "and going out on the left");
+
+    TEST_ASSERT(
+        speak(&fx, "slide", 0, RS_SPEECH_EFFECT_SLIDE, 150) == 1 && items[1].y == base_y - 25 &&
+            items[1].clip_y == base_y - 13 && items[1].clip_h == 18,
+        "a slide comes from above");
+    TEST_ASSERT(
+        speak(&fx, "slide", 0, RS_SPEECH_EFFECT_SLIDE, 75) == 1 && items[1].y == base_y, "stands");
+
+    (void)speak(&fx, "four", 14, 0, 150);
+    TEST_ASSERT(
+        fx.app.overlays.world_count == 2 && items[1].color == 0xffffff00u,
+        "a pattern that did not come is yellow");
+    World_PlayerSetChatPattern(
+        fx.app.world, World_EntityPoolHead(&fx.app.world->entities.player), k_pattern, 2);
+    {
+        struct AppOverhead over = app_overhead_of_player(fx.local);
+
+        OverlayStage_Reset(&fx.app.overlays);
+        app_overlay_build_chat(&fx.app, &over, &fx.local->chat, SCENE_SPEECH_FONT);
+        TEST_ASSERT(
+            fx.app.overlays.world_count == 8 && items[1].color == items[3].color &&
+                items[5].color == items[7].color && items[3].color != items[5].color &&
+                items[1].y == base_y,
+            "one of two colours: half the letters in each, standing still");
+    }
+
+    (void)VarPManager_SetVarpOptimistic(&fx.app.varps, 1, 1);
+    TEST_ASSERT(
+        speak(&fx, "plain", 1, RS_SPEECH_EFFECT_WAVE, 150) == 1 && items[1].color == 0xffffff00u &&
+            items[1].y == base_y,
+        "with \"Chat effects\" off a red wave is yellow and still");
+    fx.app.net = NULL;
+    fixture_free(&fx);
+}
+
 int
 main(void)
 {
@@ -460,6 +596,7 @@ main(void)
     test_who_has_a_name();
     test_the_name_lift();
     test_a_named_player_overhead();
+    test_a_line_with_an_effect();
     if( g_failures )
     {
         fprintf(stderr, "%d failure(s)\n", g_failures);

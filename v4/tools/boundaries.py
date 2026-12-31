@@ -34,7 +34,7 @@ OWN = {
     # v3's builder of a world, which nobody else needs.
     "mapmaking": r"engine/world_builder/ task/ world/ game/rs_loc_tasks",
     "minimap": r"ui/minimap_view render/minimap_bake game/rs_minimap_state world/map/minimap",
-    "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
+    "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar game/rs_overhead_speech",
     # It reads the World while it paints: the one exception of rule 1.
     "painter": r"painters/ render/world_picture_camera game/sailing_paint_order world/world\.h world/map/heightmap engine/world_builder/world_paint",
     # Its rules of a touch screen, which are plain data.

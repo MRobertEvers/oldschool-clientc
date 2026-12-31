@@ -194,6 +194,8 @@ player_info_osrs239_write_extended(struct RsprotBuf* buf, const uint8_t* appeara
             rsprot_p1_neg(buf, ext->chat_len);
             for( int i = ext->chat_len - 1; i >= 0; i-- )
                 rsprot_p1(buf, ext->chat_data[i]);
+            for( int i = 0; i < rsprot_player_chat_patterns(ext); i++ )
+                rsprot_p1_neg(buf, ext->chat_pattern[i]);
         }
         if( has_tint )
         {

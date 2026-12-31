@@ -12023,7 +12023,6 @@ CS2VM2_Op_Chat(
     int line = 0;
     int uid = 0;
     int timestamps = 0;
-    int colour_effect = 0;
     struct CS2VM2_Str* name = NULL;
     struct CS2VM2_Str* text = NULL;
 
@@ -12105,16 +12104,18 @@ CS2VM2_Op_Chat(
             return CS2VM_EXECNO_ERROR;
         break;
     case CS2_OP_CHAT_SENDPUBLIC_V1:
-        /* chat_sendpublic(mes) of the launch client: no colour/effect int --
-         * the client reads the colour and effect prefixes out of the text,
-         * and a "::" line is a cheat (Client.doCheat). */
+        /* chat_sendpublic(mes) of the launch client: no chat type (the host
+         * gets 0), and a "::" line is a cheat (Client.doCheat). */
         if( CS2VM2_PopStr(vm, &text) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         break;
     case CS2_OP_CHAT_SENDPUBLIC_V2:
         /*
-         * chat_sendpublic(string mes, int colour_effect) — the decompiler's
-         * prototype (cs2_command.gen.h arg pool: STRING then INT).
+         * chat_sendpublic(string mes, int chat_type): where the line goes --
+         * 0 said aloud, 2 to the friends chat (deob Statics.method11780, op
+         * 5008, which hands it to method13580 as the packet's type byte). Not
+         * a colour: the colour and effect are typed before the line ("wave:")
+         * and are read off it where the packet is built (net_out_chat_line).
          *
          * One of each, which is the asymmetry with chat_sendprivate above,
          * whose two arguments are both strings. The ints and the strings are
@@ -12124,7 +12125,7 @@ CS2VM2_Op_Chat(
          * strings — pops a string that was never pushed and aborts the submit
          * with the message still in the box.
          */
-        if( CS2VM2_PopInt(vm, &colour_effect) != CS2VM_EXECNO_OK )
+        if( CS2VM2_PopInt(vm, &type) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         if( CS2VM2_PopStr(vm, &text) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
@@ -12152,7 +12153,6 @@ CS2VM2_Op_Chat(
         request.u.request_name.line = line;                                                        \
         request.u.request_name.uid = uid;                                                          \
         request.u.request_name.timestamps = timestamps;                                            \
-        request.u.request_name.colour_effect = colour_effect;                                      \
         request.u.request_name.name = name;                                                        \
         request.u.request_name.text = text;                                                        \
         break

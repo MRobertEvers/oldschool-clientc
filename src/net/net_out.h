@@ -500,10 +500,24 @@ net_out_opplayeru(
     int use_component_id);
 
 /* -- chat / social ------------------------------------------------------ */
-/** `colour_effect` is the pair the wire carries as two bytes and every other
- *  surface carries as one int: high byte the chat colour, low byte the effect
- *  (the same packing PLAYER_INFO's inbound chat block uses). 0 is plain
- *  yellow, which is what a client with no chat-style selector always sends. */
+/** A public line as it was typed: "wave:hello", "green:shake:hello". On an
+ *  OldSchool revision the colour's and the effect's name are taken off it and
+ *  sent as numbers, as the reference does where it builds this packet (deob
+ *  Statics.method13580); a name that is none of them stays in the text. Of a
+ *  LostCity revision the line goes as it is, in plain yellow.
+ *  `chat_type`: 0 said aloud, 2 to the friends chat. */
+int
+net_out_chat_line(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    char const* text,
+    int chat_type);
+/** The same with the colour and effect known already. `colour_effect` is the pair the wire carries
+ * as two bytes and every other surface carries as one int: high byte the chat colour, low byte the
+ * effect (the same packing PLAYER_INFO's inbound chat block uses). 0 is plain yellow, which is what
+ * a client with no chat-style selector always sends. */
 int
 net_out_message_public(
     struct GameProtoRevTable const* rev,

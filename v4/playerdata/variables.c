@@ -131,6 +131,15 @@ PlayerData_GetVarpClientCode(
     return VarPManager_GetClientcode(&data->varps, varp);
 }
 
+int
+PlayerData_FindVarpByClientCode(
+    struct PlayerData const* data,
+    int client_code)
+{
+    assert(data);
+    return VarPManager_FindClientcode(&data->varps, client_code);
+}
+
 struct VarPManager const*
 PlayerData_GetVarps(struct PlayerData const* data)
 {

@@ -290,12 +290,12 @@ test_npc_and_arrow(
         o->items[0].y ==
         Y - look->view_y + (look->view_y - art->trim_height - 2) * 2 - art->trim_height - 4);
     CHECK(o->items[1].x == X - 12 && o->items[1].y == Y - 28);
-    /* More than there was room for; what is said stays last. */
+    /* More than there was room for. What is said stays last, and is that of the first 50. */
     a.speech = "x";
     for( int i = 0; i < 500; i++ )
         (void)Overlays_AddActor(o, &a);
     Overlays_EndFrame(o);
-    CHECK(o->count == 2 + 500 * 3 && o->items[501].kind == UITREE_ENTITY_OVERLAY_SPRITE);
+    CHECK(o->count == 2 + 500 + 50 * 2 && o->items[501].kind == UITREE_ENTITY_OVERLAY_SPRITE);
     for( int i = 502; i < o->count; i++ )
         CHECK(o->items[i].kind == UITREE_ENTITY_OVERLAY_TEXT);
     printf("ok   an npc's icons by their places, the arrow, and 1502 pieces\n");

@@ -26,7 +26,7 @@ struct RS_HealthbarType;
 struct ToriDraw_Font;
 struct ToriDraw_Sprite;
 
-/* How the words over a head of 2004 are shown. */
+/* How the words over a head are shown. */
 enum OverlayEffect
 {
     OVERLAY_EFFECT_NONE,
@@ -39,19 +39,32 @@ enum OverlayEffect
 
 enum
 {
-    MAX_SPEECH_2004 = 50 /* one more is not shown */
+    MAX_SPEECH_LINES = 50,  /* one more is not shown */
+    MAX_SPEECH_COLOURS = 8, /* of a line in a pattern of colours */
+    MAX_SPEECH_BYTES = 4 * UITREE_ENTITY_OVERLAY_TEXT_LEN + 1
 };
 
-struct Speech2004
+/* The colours of the letters of a line, where they are not all the same
+ * (game/rs_overhead_speech.h). */
+struct SpeechColours
+{
+    int colour; /* the server's number of it */
+    int pattern_length;
+    uint8_t pattern[MAX_SPEECH_COLOURS];
+};
+
+struct SpeechLine
 {
     int x; /* its middle, and what it stands on */
     int y;
-    int half_width; /* the room that others leave it */
+    bool avoids_others; /* it goes up until it lies over none of those before it */
+    int half_width;     /* the room that others leave it */
     int height;
     uint32_t colour;
+    struct SpeechColours letter_colours;
     enum OverlayEffect effect;
-    int cycles_shown; /* cycles since it was said */
-    char text[UITREE_ENTITY_OVERLAY_TEXT_LEN];
+    int cycles_shown;            /* cycles since it was said */
+    char text[MAX_SPEECH_BYTES]; /* with <lt> for a '<' */
 };
 
 struct Overlays
@@ -60,11 +73,8 @@ struct Overlays
     struct UITreeEntityOverlay* items; /* never NULL after Overlays_Init */
     int count;
     int cap;
-    struct UITreeEntityOverlay* speech; /* it comes behind them at the end */
-    int speech_item_count;
-    int speech_capacity;
-    struct Speech2004 speech_2004[MAX_SPEECH_2004];
-    int speech_2004_count;
+    struct SpeechLine speech_lines[MAX_SPEECH_LINES]; /* drawn over them at the end */
+    int speech_line_count;
     struct OverlaysSettings const* settings; /* from Begin to End */
 };
 
@@ -83,7 +93,7 @@ struct OverlaysSettings
     int view_width;
     int view_height;
     int cycle;                /* the world's: words that move */
-    bool plain_speech;        /* the player's setting in 2004: all of it yellow and still */
+    bool plain_speech;        /* the player's setting: all of it yellow and still */
     struct OverlayFont small; /* damage */
     struct OverlayFont names;
     struct OverlayFont bold; /* what is said */
@@ -141,8 +151,9 @@ struct OverlayActor
     } hits[OVERLAY_HITS];
     char const* speech; /* NULL: nothing */
     uint32_t speech_colour;
-    enum OverlayEffect speech_effect; /* 2004 */
-    int speech_cycles_left;           /* cycles that it is still shown */
+    struct SpeechColours speech_letter_colours;
+    enum OverlayEffect speech_effect;
+    int speech_cycles_left; /* cycles that it is still shown */
     bool is_player;
     bool is_hidden_staff; /* staff: only his bar and what he says */
     char const* name;     /* NULL: it is not shown */

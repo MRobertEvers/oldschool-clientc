@@ -1044,6 +1044,9 @@ struct App
      * tap's popup text and the watcher's aids on the canvas list).
      */
     struct OverlayStage overlays;
+    /** The setting that shows every line over a head in plain yellow, without
+     *  effects (clientcode 6): its varp, -1 when the cache has none. */
+    int plain_speech_varp;
     /**
      * Retained custom-page drawing, isolated from all three game lists.
      *

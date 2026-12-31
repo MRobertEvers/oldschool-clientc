@@ -29,11 +29,9 @@ Overlays_Init(struct Overlays* o)
 {
     assert(o);
     memset(o, 0, sizeof(*o));
-    o->cap = o->speech_capacity = INITIAL_ITEMS;
+    o->cap = INITIAL_ITEMS;
     o->items = ToriMem_Alloc(ToriMem_Ui(), (size_t)o->cap * sizeof(*o->items));
     assert(o->items);
-    o->speech = ToriMem_Alloc(ToriMem_Ui(), (size_t)o->speech_capacity * sizeof(*o->speech));
-    assert(o->speech);
 }
 
 void
@@ -42,24 +40,7 @@ Overlays_Free(struct Overlays* o)
     if( !o )
         return;
     ToriMem_Free(ToriMem_Ui(), o->items);
-    ToriMem_Free(ToriMem_Ui(), o->speech);
     memset(o, 0, sizeof(*o));
-}
-
-static void
-append_item(
-    struct UITreeEntityOverlay** items,
-    int* count,
-    int* cap,
-    struct UITreeEntityOverlay const* item)
-{
-    if( *count == *cap )
-    {
-        *cap *= 2;
-        *items = ToriMem_Realloc(ToriMem_Ui(), *items, (size_t)*cap * sizeof(**items));
-        assert(*items);
-    }
-    (*items)[(*count)++] = *item;
 }
 
 static void
@@ -67,7 +48,13 @@ add_item(
     struct Overlays* o,
     struct UITreeEntityOverlay item)
 {
-    append_item(&o->items, &o->count, &o->cap, &item);
+    if( o->count == o->cap )
+    {
+        o->cap *= 2;
+        o->items = ToriMem_Realloc(ToriMem_Ui(), o->items, (size_t)o->cap * sizeof(*o->items));
+        assert(o->items);
+    }
+    o->items[o->count++] = item;
 }
 
 void
@@ -285,22 +272,6 @@ add_npc_icons(
 
 /* ---- all of one ---- */
 
-void
-Overlays_AddSpeech(
-    struct Overlays* o,
-    struct OverlayActor const* a)
-{
-    struct OverlayFont const* const font = &o->settings->bold;
-    struct UITreeEntityOverlay item;
-
-    if( !a->speech || !font->font || !a->head.is_visible )
-        return;
-    item = make_text_item(a->head.x, a->head.y + 1, font, BLACK, a->speech);
-    append_item(&o->speech, &o->speech_item_count, &o->speech_capacity, &item);
-    item = make_text_item(a->head.x, a->head.y, font, a->speech_colour, a->speech);
-    append_item(&o->speech, &o->speech_item_count, &o->speech_capacity, &item);
-}
-
 int
 Overlays_AddActor(
     struct Overlays* o,
@@ -365,7 +336,7 @@ Overlays_BeginFrame(
     assert(o->items);
     assert(look);
     o->count = 0;
-    o->speech_item_count = 0;
+    o->speech_line_count = 0;
     o->settings = look;
 }
 
@@ -373,9 +344,7 @@ void
 Overlays_EndFrame(struct Overlays* o)
 {
     assert(o);
-    Overlays_PlaceSpeech2004(o);
-    for( int i = 0; i < o->speech_item_count; i++ )
-        append_item(&o->items, &o->count, &o->cap, &o->speech[i]);
+    Overlays_DrawSpeechLines(o);
     o->settings = NULL;
 }
 

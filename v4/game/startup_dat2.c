@@ -9,6 +9,7 @@
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
 #include "playerdata/player_data.h"
+#include "playerdata/variables.h"
 #include "task/asyncio.h"
 #include "telemetry/telemetry.h"
 
@@ -82,6 +83,8 @@ startup_dat2_step(
         self,
         CreateTask_Dat2VarpLoad(
             Configs_Provider(core->configs), PlayerData_GetV3Data(core->player_data).varps));
+    core->plain_speech_varp =
+        PlayerData_FindVarpByClientCode(core->player_data, CLIENT_CODE_PLAIN_SPEECH);
     TASK_AWAIT_TASK(
         self,
         CreateTask_Dat2VarbitLoad(

@@ -497,8 +497,10 @@ check_protocol_adapters(void)
     static const uint8_t public_plain_classic[] = { 0x00, 0x02, 0x01, 0x02, 0xaa, 0xbb };
     static const uint8_t public_clan[] = { 0x03, 0x00, 0x00, 0x02, 0xaa, 0xbb, 0x01 };
     static const uint8_t public_clan_classic[] = { 0x03, 0x00, 0x00, 0x02, 0xaa, 0xbb };
-    /* Colour 13 carries one pattern byte this server could not pass on. */
-    static const uint8_t public_pattern[] = { 0x00, 0x0d, 0x00, 0x07, 0x02, 0xaa, 0xbb };
+    /* Colour 14 carries two pattern bytes, before the text both ways. */
+    static const uint8_t public_pattern[] = { 0x00, 0x0e, 0x01, 0x07, 0x23, 0x02, 0xaa, 0xbb };
+    static const uint8_t public_no_text[] = { 0x00, 0x0e, 0x01, 0x07, 0x23 };
+    static const uint8_t public_no_colour[] = { 0x00, 0x15, 0x00, 0x02, 0xaa, 0xbb };
     /* FRIENDCHAT_JOIN_LEAVE "Z-Kris" (RSProx index 753 [7]) passes through. */
     static const uint8_t fc_join[] = { 'Z', '-', 'K', 'r', 'i', 's', 0x00 };
     /* OpLocT: ctrl, selectedSub, id, selectedCombinedId, z, x, selectedObj. */
@@ -547,14 +549,36 @@ check_protocol_adapters(void)
         "MESSAGE_PUBLIC clan line, its clan type dropped", 0, PKTOUT_NAME_MESSAGE_PUBLIC,
         public_clan, PKTOUT_NAME_MESSAGE_PUBLIC, public_clan_classic);
     CHECK_ADAPTER(
+        "MESSAGE_PUBLIC in a pattern of two colours",
+        0,
+        PKTOUT_NAME_MESSAGE_PUBLIC,
+        public_pattern,
+        PKTOUT_NAME_MESSAGE_PUBLIC,
+        public_pattern);
+    CHECK_ADAPTER(
         "FRIENDCHAT_JOIN_LEAVE named channel", 0, PKTOUT_NAME_FRIENDCHAT_JOIN_LEAVE, fc_join,
         PKTOUT_NAME_FRIENDCHAT_JOIN_LEAVE, fc_join);
 #undef CHECK_ADAPTER
     CHECK(
         osrs239_inbound_translate(
-            0, PKTOUT_NAME_MESSAGE_PUBLIC, public_pattern, sizeof(public_pattern), translated,
-            sizeof(translated), &translated_len) == PKTOUT_NAME_NONE,
-        "MESSAGE_PUBLIC in a patterned colour is dropped");
+            0,
+            PKTOUT_NAME_MESSAGE_PUBLIC,
+            public_no_text,
+            sizeof(public_no_text),
+            translated,
+            sizeof(translated),
+            &translated_len) == PKTOUT_NAME_NONE,
+        "MESSAGE_PUBLIC that ends with its pattern is dropped");
+    CHECK(
+        osrs239_inbound_translate(
+            0,
+            PKTOUT_NAME_MESSAGE_PUBLIC,
+            public_no_colour,
+            sizeof(public_no_colour),
+            translated,
+            sizeof(translated),
+            &translated_len) == PKTOUT_NAME_NONE,
+        "MESSAGE_PUBLIC in a colour past the last pattern (20) is dropped");
 }
 
 int

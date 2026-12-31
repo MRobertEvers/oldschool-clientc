@@ -26,6 +26,8 @@ V4 = pathlib.Path(__file__).resolve().parents[1]
 # closed line and its names of keys, which need nothing themselves (ui/chat_line.c, input/torirs_keymap.c).
 # On 2026-12-31, title: one more, v3's table of names (ui/uitree_role.c). It finds its components by their names itself, which
 # GameCore did until then.
+# On 2026-12-31, overlays: one more, which needs nothing itself but fonts: where a wave puts each letter of what is said, and
+# which colour it has (game/rs_overhead_speech.c).
 MOST = {
     "actors": 28,
     "camera": 8,
@@ -41,7 +43,7 @@ MOST = {
     "mapmaking": 65,
     "minimap": 9,
     "modelbuilder": 7,
-    "overlays": 6,
+    "overlays": 7,
     "painter": 20,
     "phone": 3,
     "picture": 5,

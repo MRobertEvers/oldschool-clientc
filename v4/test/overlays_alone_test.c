@@ -1,5 +1,5 @@
 /*
- * What is said over the heads in 2004 (overlays/speech_2004.c): `make -C v4 test-overlays_alone`.
+ * What is said over the heads (overlays/speech.c): `make -C v4 test-overlays_alone`.
  * The module by itself, with a font whose every letter is 8 pixels wide. What is expected was
  * worked out by hand from Client.java, entityOverlays, and PixFont.java.
  */
@@ -7,6 +7,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "overlays/overlays.h"
 #include "toridraw_font.h"
+#include "toridraw_hsl16.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +39,6 @@ static struct OverlaysSettings g_look = {
 static void
 begin(void)
 {
-    g_o.count = g_o.speech_item_count = 0;
     Overlays_BeginFrame(&g_o, &g_look);
 }
 
@@ -184,11 +184,83 @@ test_plain(void)
     CHECK(text_at(0)->color == 0xffffff00);
     g_look.plain_speech = false;
     begin();
-    for( int i = 0; i < MAX_SPEECH_2004 + 5; i++ )
+    for( int i = 0; i < MAX_SPEECH_LINES + 5; i++ )
         speak(200, 3000, "many", OVERLAY_EFFECT_NONE, 150);
     Overlays_EndFrame(&g_o);
-    CHECK(g_o.count == 2 * MAX_SPEECH_2004);
-    printf("ok   the player's setting: yellow and still; and no more than %d\n", MAX_SPEECH_2004);
+    CHECK(g_o.count == 2 * MAX_SPEECH_LINES);
+    printf("ok   the player's setting: yellow and still; and no more than %d\n", MAX_SPEECH_LINES);
+}
+
+/* The same by today's client: it has no markup to escape, stays where it is, and may have a colour
+ * for each letter. */
+static void
+speak_today(
+    char const* text,
+    enum OverlayEffect effect,
+    struct SpeechColours colours,
+    int left)
+{
+    struct OverlayActor const a = {
+        .head = { true, 200, 100 },
+        .speech = text,
+        .speech_colour = RED,
+        .speech_effect = effect,
+        .speech_letter_colours = colours,
+        .speech_cycles_left = left,
+    };
+
+    (void)Overlays_AddActor(&g_o, &a);
+}
+
+static void
+test_today(void)
+{
+    static struct SpeechColours const k_none = { 0 };
+    static struct SpeechColours const k_two = {
+        .colour = 14, .pattern_length = 2, .pattern = { 1, 4 }
+    };
+    static struct SpeechColours const k_rainbow = { .colour = 12 };
+    bool moved = false;
+
+    for( g_look.cycle = 0; g_look.cycle < 60; g_look.cycle++ )
+    {
+        begin();
+        speak_today("a<lt>b", OVERLAY_EFFECT_WAVE, k_none, 150);
+        speak_today("still", OVERLAY_EFFECT_NONE, k_none, 150);
+        Overlays_EndFrame(&g_o);
+        CHECK(g_o.count == 2 * 4);
+        CHECK(strcmp(text_at(1)->text, "<lt>") == 0);
+        for( int k = 0; k < 3; k++ )
+        {
+            CHECK(text_at(k)->x == 200 - 3 * LETTER / 2 + k * LETTER + LETTER / 2);
+            CHECK(abs(text_at(k)->y - 100) <= 5);
+            CHECK(text_at(k)->color == RED);
+            moved |= text_at(k)->y != 100;
+        }
+        CHECK(text_at(3)->y == 100); /* over the other */
+    }
+    CHECK(moved);
+    begin();
+    speak_today("four", OVERLAY_EFFECT_NONE, k_two, 150);
+    speak_today("four", OVERLAY_EFFECT_SCROLL, k_rainbow, 75);
+    Overlays_EndFrame(&g_o);
+    CHECK(g_o.count == 2 * 8);
+    CHECK(text_at(0)->color == text_at(1)->color && text_at(2)->color == text_at(3)->color);
+    CHECK(text_at(1)->color != text_at(2)->color);
+    CHECK(text_at(0)->y == 100);
+    for( int k = 4; k < 8; k++ )
+    {
+        CHECK(text_at(k)->clip_x == 150 && text_at(k)->clip_w == 100);
+        CHECK(k == 4 || text_at(k)->color != text_at(k - 1)->color);
+    }
+    g_look.plain_speech = true;
+    begin();
+    speak_today("four", OVERLAY_EFFECT_WAVE, k_rainbow, 75);
+    Overlays_EndFrame(&g_o);
+    CHECK(g_o.count == 2 && text_at(0)->color == 0xffffff00);
+    g_look.plain_speech = false;
+    g_look.cycle = 0;
+    printf("ok   today's: waves, patterns and the rainbow, letter by letter\n");
 }
 
 int
@@ -201,11 +273,13 @@ main(void)
         g_font.draw_width[i] = LETTER;
     for( int i = 0; i <= TORIDRAW_FONT_GLYPH_COUNT; i++ )
         g_font.advance[i] = LETTER;
+    ToriDraw_InitHsl16();
     Overlays_Init(&g_o);
     test_room();
     test_letters();
     test_windows();
     test_plain();
+    test_today();
     Overlays_Free(&g_o);
     printf("overlays_alone: PASS\n");
     return 0;

@@ -445,6 +445,8 @@ struct WorldEntityFacet_Appearance
  * (World_ChatText) while it shows: `text` is its handle, MOVER_TEXT_NONE when
  * there is none. */
 #define WORLD_ENTITY_CHAT_MAXLEN 100
+/** The colours of a line in a pattern of the speaker's own ("pattern04a:"). */
+#define WORLD_ENTITY_CHAT_PATTERN_MAX 8
 
 struct WorldEntityFacet_Chat
 {
@@ -452,6 +454,10 @@ struct WorldEntityFacet_Chat
     int16_t timer;
     uint8_t colour;
     uint8_t effect;
+    /** Numbers into the client's table of pattern colours
+     *  (game/rs_overhead_speech.h); 0 of them: `colour` says it all. */
+    uint8_t pattern_length;
+    uint8_t pattern[WORLD_ENTITY_CHAT_PATTERN_MAX];
 };
 
 #endif

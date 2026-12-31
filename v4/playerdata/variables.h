@@ -54,11 +54,21 @@ int
 PlayerData_FindVarpOfVarbit(
     struct PlayerData const* data,
     int varbit);
+enum
+{
+    CLIENT_CODE_PLAIN_SPEECH = 6 /* what is said over the heads: no colours, no effects */
+};
 /* What it means to the client itself, by the cache. 0: nothing. */
 int
 PlayerData_GetVarpClientCode(
     struct PlayerData const* data,
     int varp);
+/* The varp that means this to the client. -1: there is none. It reads the types of all: once, when
+ * they are here. */
+int
+PlayerData_FindVarpByClientCode(
+    struct PlayerData const* data,
+    int client_code);
 /* To read many of them, or for v3's functions that read them. */
 struct VarPManager const*
 PlayerData_GetVarps(struct PlayerData const* data);

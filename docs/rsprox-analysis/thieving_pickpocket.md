@@ -96,9 +96,11 @@ tests pass (`varrock_guard` now expects the guard's pouch).
 ## Open
 
 - The Ardougne diary's 56/84/140 pouch limits; the diaries' success bonus.
-- `script7192` (the loot tracker clientscript) after a pick: its second
-  argument counts picks (3649, 3650 ... 3880 in 4536/4541), so it is not the
-  constant `^loot_kind_pickpocket` = 350 Twilight's Promise sends. Not sent here.
+- The loot tracker clientscripts after a pick are sent since 2026-12-31
+  (`~loot_tracker_npc_source`, `~loot_tracker_npc_item`): 7192's second argument
+  is an event number, another for every pick (3649, 3650 ... 3880 in 4536/4541);
+  ours is the tick. 7191 goes before it as for a kill in 4397 and 4632; those are
+  the only recordings of clients that have the tracker, and neither picks a pocket.
 - Pirate: the wiki's pirate page says "Coins 20, 170/200" while its pouch table
   says a pirate pouch holds 72; `coin_pouch.rs2` pays 72.
 - The Ardougne-cloak 100% levels the wiki prints are one level under what the

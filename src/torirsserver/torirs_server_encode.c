@@ -5393,6 +5393,16 @@ exact_move_yaw(int direction)
     return k_yaw[direction & 3];
 }
 
+/* A public line's colour and effect for a client that has no patterns: one of
+ * those is yellow there. */
+static int
+chat_colour_effect_unpatterned(struct ToriRSServerPlayer const* player)
+{
+    assert(player);
+    return player->chat_colour_effect >> 8 > 12 ? player->chat_colour_effect & 0xff
+                                                : player->chat_colour_effect;
+}
+
 static void
 put_player_extended(
     struct RsprotBuf* buf,
@@ -5475,7 +5485,7 @@ put_player_extended(
     }
     if( mask & TORIRSSERVER_PMASK_CHAT )
     {
-        rsprot_p2_12(buf, player->chat_colour_effect);
+        rsprot_p2_12(buf, chat_colour_effect_unpatterned(player));
         rsprot_p1(buf, player->chat_type);
         rsprot_p1(buf, player->chat_len);
         rsprot_pdata(buf, player->chat_data, (size_t)player->chat_len);
@@ -5694,7 +5704,7 @@ put_player_extended_os1(
 
     if( wire & 0x4 )
     {
-        rsprot_p2_12(buf, player->chat_colour_effect);
+        rsprot_p2_12(buf, chat_colour_effect_unpatterned(player));
         rsprot_p1(buf, player->chat_type);
         rsprot_p1(buf, player->chat_len);
         rsprot_pdata(buf, player->chat_data, (size_t)player->chat_len);
@@ -6605,6 +6615,7 @@ player_extended_v5(struct ToriRSServer* srv, struct ToriRSServerPlayer* viewer,
                  * one is that it emits them back to front. */
                 ext.has_chat = 1;
                 ext.chat_colour_effect = subject->chat_colour_effect;
+                ext.chat_pattern = subject->chat_pattern;
                 ext.chat_type = subject->chat_type;
                 ext.chat_data = subject->chat_data;
                 ext.chat_len = subject->chat_len;

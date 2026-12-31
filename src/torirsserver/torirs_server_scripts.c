@@ -6760,10 +6760,38 @@ npc_base_stat(
 }
 
 /*
+ * True once for each player and kill: the first drop of that kill. A death script
+ * may park between two of its drops, and another npc may die meanwhile, so more
+ * than the last kill is remembered.
+ */
+static int
+loot_event_is_new_to_player(
+    struct ToriRSServerPlayer* player,
+    int event_id)
+{
+    assert(player);
+    assert(event_id > 0);
+    for( int i = 0; i < TORIRSSERVER_LOOT_EVENTS_TOLD; i++ )
+        if( player->loot_events_told[i] == event_id )
+            return 0;
+    player->loot_events_told[player->loot_events_told_at] = event_id;
+    player->loot_events_told_at =
+        (player->loot_events_told_at + 1) % TORIRSSERVER_LOOT_EVENTS_TOLD;
+    return 1;
+}
+
+/*
  * Feed one combat drop into the official client loot tracker. Public drops are
  * credited to every player captured on the dead npc; private drops are visible
  * only to their owner, so notifying anybody else would invent loot they cannot
  * pick up.
+ *
+ * Two clientscripts, as RSProx records them for a client that has the tracker
+ * (index 4397 [602], 4632 [26204], [49677]): 7191 (npc, event, category, level)
+ * once for the kill, then 7192 (npc, event, obj, count) for each item. While the
+ * Loot Tracker is open, 7191 alone makes the row of a source, moves it to the top
+ * and counts "Goblin x 5" and the total; 7192 only adds to the items of a row that
+ * is there.
  */
 static void
 ToriRSServer_LootTrackerAddGroundObj(
@@ -6774,9 +6802,14 @@ ToriRSServer_LootTrackerAddGroundObj(
 {
     enum
     {
-        TORIRSSERVER_SCRIPT_LOOTTRACKER_ADD_LOOT = 7192
+        TORIRSSERVER_SCRIPT_LOOTTRACKER_ADD_SOURCE = 7191,
+        TORIRSSERVER_SCRIPT_LOOTTRACKER_ADD_LOOT = 7192,
+        /* What the recordings send for a kill. */
+        LOOT_CATEGORY_NPC = 1,
+        LOOT_LEVEL_NONE = -1
     };
     int args[4];
+    int source_args[4];
 
     assert(srv);
     if( !srv->loot_credit_armed )
@@ -6786,6 +6819,10 @@ ToriRSServer_LootTrackerAddGroundObj(
     args[1] = srv->loot_credit_event_id;
     args[2] = obj;
     args[3] = count;
+    source_args[0] = srv->loot_credit_npc_type;
+    source_args[1] = srv->loot_credit_event_id;
+    source_args[2] = LOOT_CATEGORY_NPC;
+    source_args[3] = LOOT_LEVEL_NONE;
     for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
     {
         struct ToriRSServerPlayer* player = &srv->players[i];
@@ -6793,6 +6830,9 @@ ToriRSServer_LootTrackerAddGroundObj(
             continue;
         if( private_owner && player != private_owner )
             continue;
+        if( loot_event_is_new_to_player(player, srv->loot_credit_event_id) )
+            ToriRSServer_SendRunClientscript(
+                player, TORIRSSERVER_SCRIPT_LOOTTRACKER_ADD_SOURCE, source_args, 4);
         ToriRSServer_SendRunClientscript(
             player, TORIRSSERVER_SCRIPT_LOOTTRACKER_ADD_LOOT, args, 4);
     }

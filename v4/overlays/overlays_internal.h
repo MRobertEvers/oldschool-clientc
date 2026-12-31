@@ -31,21 +31,21 @@ Overlays_AddShadowedText(
     int y,
     struct OverlayFont const* font,
     char const* text);
-/* ---- speech_2004.c: the same for 2004 ---- */
+/* ---- speech.c ---- */
 
-/* What the actor says, with its effect; placed by Overlays_PlaceSpeech2004. */
-void
-Overlays_AddSpeech2004(
-    struct Overlays* o,
-    struct OverlayActor const* a);
-/* Once all actors are added: moves overlapping lines up and draws them. */
-void
-Overlays_PlaceSpeech2004(struct Overlays* o);
-
-/* What the actor says; drawn over everything else. */
+/* What the actor says, with its effect; drawn by Overlays_DrawSpeechLines. */
 void
 Overlays_AddSpeech(
     struct Overlays* o,
     struct OverlayActor const* a);
+/* The same by the client of 2004: its text has no markup, and lines that would overlap are moved
+ * apart. */
+void
+Overlays_AddSpeech2004(
+    struct Overlays* o,
+    struct OverlayActor const* a);
+/* Once all actors are added: over everything else. */
+void
+Overlays_DrawSpeechLines(struct Overlays* o);
 
 #endif

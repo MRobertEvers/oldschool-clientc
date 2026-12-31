@@ -68,7 +68,7 @@ send_social_message(
         send_private(core, s, name);
         break;
     case RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC: /* comes back in PLAYER_INFO */
-        SESSION_SEND(to, net_out_message_public(OUT, s->text, s->colour_effect));
+        SESSION_SEND(to, net_out_chat_line(OUT, s->text, s->chat_type));
         break;
     case RS_CS2_SOCIAL_SEND_CHEAT:
         if( GameCore_SendCommandToPlugins(core, s->text) )

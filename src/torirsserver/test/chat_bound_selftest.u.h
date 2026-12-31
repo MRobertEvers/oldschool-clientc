@@ -131,6 +131,29 @@ selftest_chat_bound(struct ToriRSServer* srv)
         fc_selftest_ticks(srv, 1);
     }
 
+    /* "pattern07:wave:Hi" of the client: colour 14 and its two bytes, effect 1.
+     * All of it is what the speaker's player-info block then carries. */
+    {
+        uint8_t body[5 + CB_SELFTEST_PACKED] = { 0, 14, 1, 0, 7 };
+        int const packed = chat_huffman_pack(body + 5, (int)sizeof(body) - 5, "Hi");
+        char* text;
+
+        selftest_handle(guest, PKTOUT_NAME_MESSAGE_PUBLIC, body, 5 + packed);
+        text = chat_huffman_unpack(guest->chat_data, guest->chat_len);
+        SELFTEST_CHECK(
+            strcmp(text, "Hi") == 0 && guest->chat_colour_effect == (14 << 8 | 1) &&
+                guest->chat_pattern[0] == 0 && guest->chat_pattern[1] == 7,
+            "a patterned, waving line keeps its text, colours and effect (0x%x \"%s\")",
+            guest->chat_colour_effect,
+            text);
+        ToriMem_Free(ToriMem_Net(), text);
+        fc_selftest_ticks(srv, 1);
+        guest->chat_len = 0;
+        selftest_handle(guest, PKTOUT_NAME_MESSAGE_PUBLIC, body, 5);
+        SELFTEST_CHECK(guest->chat_len == 0, "one that ends with its pattern is nothing");
+        fc_selftest_ticks(srv, 1);
+    }
+
     /* MESSAGE_PUBLIC type 2: the friends-chat line, packed again per member. */
     {
         char slashed[202];

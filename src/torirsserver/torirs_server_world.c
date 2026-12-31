@@ -15668,8 +15668,11 @@ handle_message_private(
 }
 
 /*
- * MESSAGE_PUBLIC: p1 colour, p1 effect, then the Huffman text -- the body a
- * wire's translator makes of OldSchool's MessagePublic (osrs239_inbound.c).
+ * MESSAGE_PUBLIC: p1 type, p1 colour, p1 effect, a byte for each colour of a
+ * pattern (colours 13-20), then the Huffman text -- the body a wire's
+ * translator makes of OldSchool's MessagePublic (wire/core/wire_in.c). The
+ * client has taken "wave:" and "green:" off the text itself; both go on to
+ * whoever sees the speaker as the numbers they came as.
  *
  * Read and packed again, as MESSAGE_PRIVATE above is. The packed bytes were
  * relayed verbatim until 2026-12-02, and the bytes bound nothing: 200 'e' are
@@ -15724,20 +15727,26 @@ handle_message_public(
     int len)
 {
     struct ToriRSServerPlayer* player = srv->active_player;
+    const uint8_t* packed;
     int type;
     int packed_len;
+    int pattern;
 
     (void)name;
     if( !player )
         return;
     /* Three header bytes (type, colour, effect: wire_in.c's normalised
-     * MessagePublic) and at least one packed byte. Under that there is no
-     * message, which is a malformed frame rather than an empty one: the
-     * client's own submit path never sends a blank line. */
+     * MessagePublic), the pattern and at least one packed byte. Under that
+     * there is no message, which is a malformed frame rather than an empty
+     * one: the client's own submit path never sends a blank line. */
     if( len < 4 )
         return;
     type = payload[0];
-    packed_len = len - 3;
+    pattern = payload[1] > 12 ? payload[1] - 12 : 0;
+    if( pattern > TORIRSSERVER_CHAT_PATTERN_MAX || len < 4 + pattern )
+        return;
+    packed = payload + 3 + pattern;
+    packed_len = len - 3 - pattern;
 
     /*
      * Type 2 is a friends-chat line: the client sends it as MESSAGE_PUBLIC
@@ -15751,7 +15760,7 @@ handle_message_public(
      */
     if( type == 2 )
     {
-        char* text = chat_huffman_unpack_max(payload + 3, packed_len, CHAT_HUFFMAN_TEXT_MAX);
+        char* text = chat_huffman_unpack_max(packed, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
         if( srv->verbose )
             fprintf(stderr, "torirsserver: <- MESSAGE_PUBLIC friendschat \"%s\"\n", text);
@@ -15763,9 +15772,10 @@ handle_message_public(
         return;
 
     {
-        char* text = chat_huffman_unpack_max(payload + 3, packed_len, CHAT_HUFFMAN_TEXT_MAX);
+        char* text = chat_huffman_unpack_max(packed, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
         player->chat_colour_effect = (payload[1] << 8) | payload[2];
+        memcpy(player->chat_pattern, payload + 3, (size_t)pattern);
         player->chat_type = player_chat_crown(player);
         player->chat_len =
             chat_huffman_pack(player->chat_data, (int)sizeof(player->chat_data), text);

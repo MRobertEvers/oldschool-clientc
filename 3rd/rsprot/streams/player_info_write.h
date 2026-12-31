@@ -183,6 +183,9 @@ struct RsprotPlayerExt
      *  wire reverses them. */
     int has_chat;
     int chat_colour_effect;
+    /** A colour 13..20 is followed by colour - 12 pattern bytes after the
+     *  text: these. Not read for any other. */
+    uint8_t const* chat_pattern;
     int chat_type;
     uint8_t const* chat_data;
     int chat_len;
@@ -279,6 +282,15 @@ rsprot_player_info_write_local(
 /** 1 when this player has an extended-info block to write this tick: an
  *  appearance, or any of `ext`'s blocks. Decides the GPI's extended bit, so
  *  every revision's tail must write exactly the players this says yes to. */
+/** The pattern bytes behind a public line: colour - 12 of a colour 13..20. */
+static inline int
+rsprot_player_chat_patterns(const struct RsprotPlayerExt* ext)
+{
+    int const colour = ext->chat_colour_effect >> 8;
+
+    return colour >= 13 && colour <= 20 ? colour - 12 : 0;
+}
+
 int
 rsprot_player_info_has_extended(
     const uint8_t* appearance,

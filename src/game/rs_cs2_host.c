@@ -9092,7 +9092,6 @@ exec_chat(
     int line,
     int uid,
     int timestamps,
-    int colour_effect,
     char const* request_name,
     char const* text)
 {
@@ -9163,8 +9162,8 @@ exec_chat(
         /* The launch client's chat_sendpublic(mes) is also its cheat path:
          * Client.java sends a line that starts "::" as a cheat, the "::"
          * stripped, and anything else as public chat. The colour and effect
-         * prefixes ("red:", "wave:") stay in the text; the rev-1 encoder
-         * reads them from there. */
+         * prefixes ("red:", "wave:") stay in the text; the packet's writer
+         * reads them from there (net_out_chat_line). */
         assert(text);
         if( !text[0] )
             return CS2VM_EXECNO_OK;
@@ -9177,7 +9176,7 @@ exec_chat(
         else
         {
             send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
-            send.colour_effect = 0;
+            send.chat_type = 0;
             snprintf(send.text, sizeof(send.text), "%s", text);
         }
         RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
@@ -9197,7 +9196,7 @@ exec_chat(
             return CS2VM_EXECNO_OK;
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
-        send.colour_effect = colour_effect;
+        send.chat_type = type;
         snprintf(send.text, sizeof(send.text), "%s", text);
         RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
@@ -10208,7 +10207,6 @@ RS_CS2Host_Exec(
             request->u.opname.line,                                            \
             request->u.opname.uid,                                             \
             request->u.opname.timestamps,                                      \
-            request->u.opname.colour_effect,                                   \
             CS2VM2_StrCStr(request->u.opname.name),                                            \
             CS2VM2_StrCStr(request->u.opname.text))
 #define RS_CS2_HIGHLIGHT_CASE(opname) \

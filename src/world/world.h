@@ -1991,6 +1991,15 @@ World_PlayerSetChat(
     int colour,
     int effect);
 
+/** After World_PlayerSetChat: the line is in a pattern of `length` colours, 1
+ *  to WORLD_ENTITY_CHAT_PATTERN_MAX of the client's table. */
+void
+World_PlayerSetChatPattern(
+    struct World* world,
+    int idx,
+    uint8_t const* pattern,
+    int length);
+
 void
 World_NpcSetChat(
     struct World* world,

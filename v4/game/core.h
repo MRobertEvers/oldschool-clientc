@@ -233,7 +233,9 @@ struct GameCore
     struct PluginObjects* plugin_objects;
     struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */
     struct ClientStatus* status;    /* plugin_exec_status.c. NULL: no page shows it */
-    int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
+    int plain_speech_varp; /* the player's "Chat effects" of today: not 0, and they are off. -1:
+                              this cache has none */
+    int cannon_varp;       /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
     struct HighlightSnapshots highlights; /* what scripts highlight in the world */
 

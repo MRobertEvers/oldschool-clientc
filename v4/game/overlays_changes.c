@@ -13,6 +13,7 @@
 #include "game/rs_friends_chat.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
+#include "game/rs_overhead_speech.h"
 #include "game/rs_social.h"
 #include "game/world_changes.h"
 #include "interface/gameframe.h"
@@ -285,11 +286,33 @@ fill_speech(
     a->speech = GameWorld_GetOverheadText(core->world, chat);
     a->speech_colour = RS_Chat_EffectColourArgb(
         chat->colour, chat->timer, GameWorld_GetRootMap(core->world)->cycle);
-    if( !Interface_HasGameframe(core->interface) )
-        return;
     a->speech_cycles_left = chat->timer;
-    a->speech_effect = k_effects[ChatRules2004_FindEffect(
-        ChatRules2004_FindByRevision(core->protocol->number), chat->effect)];
+    if( Interface_HasGameframe(core->interface) )
+    {
+        a->speech_effect = k_effects[ChatRules2004_FindEffect(
+            ChatRules2004_FindByRevision(core->protocol->number), chat->effect)];
+        return;
+    }
+    /* Today's client numbers them in v3's order (game/rs_overhead_speech.h), which is this one. */
+    if( chat->effect <= OVERLAY_EFFECT_SLIDE )
+        a->speech_effect = (enum OverlayEffect)chat->effect;
+    a->speech_letter_colours.colour = chat->colour;
+    if( chat->pattern_length > 0 &&
+        RS_OverheadSpeech_IsPattern(chat->pattern, chat->pattern_length) )
+    {
+        a->speech_letter_colours.pattern_length = chat->pattern_length;
+        memcpy(a->speech_letter_colours.pattern, chat->pattern, chat->pattern_length);
+    }
+}
+
+/* The player's setting: what is said is shown in yellow and stands still. */
+static bool
+is_speech_plain(struct GameCore* core)
+{
+    if( Interface_HasGameframe(core->interface) )
+        return PlayerData_GetSettings2004(core->player_data)->plain_speech;
+    return core->plain_speech_varp >= 0 &&
+           PlayerData_GetVarp(core->player_data, core->plain_speech_varp) != 0;
 }
 
 /* `level`: his own, of a deck. */
@@ -657,16 +680,14 @@ GameCore_PaintOverlays(struct GameCore* core)
     if( view->kind != UITREE_EMIT_WORLD || !core->picture.world_order )
         return;
     eye = GameCore_GetPictureCamera(core);
-    look =
-        (struct OverlaysSettings){ .view_x = view->x,
-                                   .view_y = view->y,
-                                   .view_width = view->w,
-                                   .view_height = view->h,
-                                   .cycle = GameWorld_GetRootMap(core->world)->cycle,
-                                   .plain_speech =
-                                       PlayerData_GetSettings2004(core->player_data)->plain_speech,
-                                   .small = get_overlay_font(core, "p11"),
-                                   .bold = get_overlay_font(core, "b12") };
+    look = (struct OverlaysSettings){ .view_x = view->x,
+                                      .view_y = view->y,
+                                      .view_width = view->w,
+                                      .view_height = view->h,
+                                      .cycle = GameWorld_GetRootMap(core->world)->cycle,
+                                      .plain_speech = is_speech_plain(core),
+                                      .small = get_overlay_font(core, "p11"),
+                                      .bold = get_overlay_font(core, "b12") };
     if( core->cs2->client.draw_player_names )
         look.names = get_overlay_font(core, "p12");
     Overlays_BeginFrame(&core->overlays, &look);

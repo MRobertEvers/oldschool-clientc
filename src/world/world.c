@@ -6221,6 +6221,7 @@ world_entity_set_chat(
     chat->text = MoverText_Put(&world->mover_text, chat->text, message, WORLD_ENTITY_CHAT_MAXLEN - 1);
     chat->colour = (uint8_t)colour;
     chat->effect = (uint8_t)effect;
+    chat->pattern_length = 0;
     chat->timer = 150;
 }
 
@@ -6378,6 +6379,25 @@ World_PlayerSetChat(
     assert(World_EntityPoolIsActive(pool, idx));
     struct WorldEntity_Player* player = World_EntityPoolAt(pool, idx);
     world_entity_set_chat(world, &player->chat, message, colour, effect);
+}
+
+void
+World_PlayerSetChatPattern(
+    struct World* world,
+    int idx,
+    uint8_t const* pattern,
+    int length)
+{
+    struct WorldEntity_Player* player;
+
+    assert(world);
+    assert(pattern);
+    assert(length > 0);
+    assert(length <= WORLD_ENTITY_CHAT_PATTERN_MAX);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    memcpy(player->chat.pattern, pattern, (size_t)length);
+    player->chat.pattern_length = (uint8_t)length;
 }
 
 void

@@ -2372,6 +2372,12 @@ app_plugin_test_tile_mark(struct App* app);
 bool
 app_overlay_chat_shown(struct WorldEntityFacet_Chat const* chat);
 
+enum
+{
+    /* The varp of the player's "Chat effects": not 0, and they are off. */
+    APP_VARP_CLIENTCODE_PLAIN_SPEECH = 6
+};
+
 /*
  * An actor, as what is shown over its head is placed: the bars, splats, icons
  * and words of one pass ask the same one.

@@ -1237,7 +1237,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_soundscape.c engine/dat2/task_dat2_soundscape_load.c \
 	game/rs_ui_slots.c game/rs_social.c game/rs_loot_store.c game/rs_clientcode.c game/rs_if1_buttons.c \
 	game/rs_idk_design.c game/rs_design_panel.c \
-	game/rs_chat.c game/rs_chat_text.c game/rs_gameproto_exec.c \
+	game/rs_chat.c game/rs_chat_text.c game/rs_overhead_speech.c game/rs_gameproto_exec.c \
 	game/rs_title.c game/rs_login_replies.c game/rs_preload.c \
 	game/rs_game_events.c \
 	game/rs_worldmap.c \
@@ -6104,6 +6104,20 @@ test-net-out-resume: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_out_resume_test \
 		net/test/net_out_resume_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/net_out_resume_test
+
+# MESSAGE_PUBLIC of a line as it was typed: "wave:" and "green:" off it.
+.PHONY: test-net-out-chat-line
+test-net-out-chat-line: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_out_chat_line_test \
+		net/test/net_out_chat_line_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/net_out_chat_line_test
+
+# Where a wave puts each letter of a line over a head, and which colour it has.
+.PHONY: test-overhead-speech
+test-overhead-speech: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/overhead_speech_test \
+		game/test/rs_overhead_speech_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/overhead_speech_test
 
 # CAM_MOVETO_ARC's path (render/cam_arc.h, deob class561): header-only.
 .PHONY: test-cam-arc
