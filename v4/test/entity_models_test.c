@@ -42,7 +42,7 @@ unlock_unused(struct EntityModels* l)
 
     while( EntityModels_TakeUnused(l, &unused) )
     {
-        CHECK(!unused.thing);
+        CHECK(!unused.is_instance);
         g_locks[unused.id]--;
         CHECK(g_locks[unused.id] >= 0);
     }

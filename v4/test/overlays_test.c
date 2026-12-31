@@ -138,7 +138,7 @@ test_player(
                                  .front = sprite(core, type->front_sprite),
                                  .back = sprite(core, type->back_sprite),
                                  .cycles_since_hit = 10,
-                                 .old_fill = -1,
+                                 .previous_fill = -1,
                                  .end_fill = 15 };
     a.speech = "a word";
     a.speech_colour = 0xffffff00u;
@@ -228,7 +228,7 @@ test_bar(
     };
 
     a.bar = (struct OverlayBar){
-        .type = &plain, .old_fill = -1, .start_fill = 30, .end_fill = 10, .cycles = 20
+        .type = &plain, .previous_fill = -1, .start_fill = 30, .end_fill = 10, .cycles = 20
     };
     for( size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++ )
     {
@@ -243,7 +243,7 @@ test_bar(
     }
     /* The blow is in the air: what was there stays. */
     a.bar.cycles_since_hit = -5;
-    a.bar.old_fill = 24;
+    a.bar.previous_fill = 24;
     Overlays_BeginFrame(o, look);
     (void)Overlays_AddActor(o, &a);
     CHECK(o->items[0].w == 24);

@@ -17,7 +17,7 @@ PluginImage_CalculateFit(
 /* Each pixel of `to` is the mean of those of `from` that it stands for. ARGB; `to` is not larger
  * than `from` in either direction. */
 void
-PluginImage_Shrink(
+PluginImage_ShrinkPixels(
     uint32_t const* from,
     int width,
     int height,

@@ -55,7 +55,7 @@ measure_percentile_us(
 
 struct FrameCost
 {
-    uint64_t own_us;
+    uint64_t work_us;
     uint64_t all_us; /* and the visits */
 };
 
@@ -69,7 +69,7 @@ fits_in_tier(
     /* Of 100 x 100 parts of the frame. */
     uint64_t const frame = (uint64_t)10000 * 1000000u / (uint64_t)settings->fps[tier];
     uint64_t const all = need->all_us * (uint64_t)(100 + spare_percent) * 100u;
-    uint64_t const own = need->own_us * (uint64_t)(100 + spare_percent) * 100u;
+    uint64_t const own = need->work_us * (uint64_t)(100 + spare_percent) * 100u;
 
     return all <= frame && own <= frame / 100u * (uint64_t)(100 - settings->free_percent);
 }
@@ -126,8 +126,8 @@ FrameTier_AddFrame(
         return switch_tier(t, 0);
     }
 
-    need.own_us = measure_percentile_us(t, settings->percentile);
-    need.all_us = need.own_us + visits_us;
+    need.work_us = measure_percentile_us(t, settings->percentile);
+    need.all_us = need.work_us + visits_us;
     t->slow_frames = fits_in_tier(settings, t->tier, &need, 0) ? 0 : t->slow_frames + 1;
     t->spare_frames =
         t->tier > 0 && fits_in_tier(settings, t->tier - 1, &need, settings->climb_spare_percent)

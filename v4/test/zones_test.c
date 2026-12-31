@@ -322,7 +322,8 @@ ends_early(
     struct MapZone const* const zone =
         x < 0 || z < 0 || x >= side || z >= side ? NULL : &map->zones[x + z * side];
 
-    return zone && zone->shown == MAP_ZONE_SHOWS_OLD_MAP && (zone->edges & ~edges_at(side, x, z));
+    return zone && zone->shown == MAP_ZONE_SHOWS_PREVIOUS_MAP &&
+           (zone->edges & ~edges_at(side, x, z));
 }
 
 static int g_seam_pictures;

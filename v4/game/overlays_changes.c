@@ -3,8 +3,8 @@
  * layers that scripts hang there. */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
+#include "game/combat_area_2004.h"
 #include "game/core.h"
-#include "game/old_combat_area.h"
 #include "game/paint.h"
 #include "game/private_messages_2004.h"
 #include "game/revision_rules.h"
@@ -190,7 +190,7 @@ fill_combat(
             .front = get_overlay_sprite(core, GameCore_LoadSprite(core, type->front_sprite), 0),
             .back = get_overlay_sprite(core, GameCore_LoadSprite(core, type->back_sprite), 0),
             .cycles_since_hit = cycle - combat->healthbar_start_cycle,
-            .old_fill = combat->healthbar_held_fill,
+            .previous_fill = combat->healthbar_held_fill,
             .start_fill = combat->healthbar_start_fill,
             .end_fill = combat->healthbar_end_fill,
             .cycles = combat->healthbar_duration,

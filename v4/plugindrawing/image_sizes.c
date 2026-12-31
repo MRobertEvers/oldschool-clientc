@@ -43,7 +43,7 @@ calculate_mean(
 }
 
 void
-PluginImage_Shrink(
+PluginImage_ShrinkPixels(
     uint32_t const* from,
     int width,
     int height,

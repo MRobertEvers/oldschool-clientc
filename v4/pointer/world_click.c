@@ -64,7 +64,7 @@ read_loc(
 {
     int view;
     struct WorldEntity_Scenery const* const loc =
-        Picked_FindLoc(&p->picked, world, pick->id, &view);
+        PointerPicks_FindLoc(&p->picked, world, pick->id, &view);
 
     if( !loc )
         return;

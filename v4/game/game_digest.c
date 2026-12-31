@@ -24,18 +24,18 @@ GameCore_CalculateDigest(
     uint64_t places = 0;
 
     assert(core);
-    Digest_Set(&digest, DIGEST_VARPS, Digest_Varps(&core->varps, dump));
-    Digest_Set(&digest, DIGEST_VARPS_SERVER, Digest_VarpsServer(&core->varps, dump));
-    Digest_Set(&digest, DIGEST_INVS, Digest_Invs(&core->invs, dump));
-    Digest_Set(&digest, DIGEST_STATS, Digest_Stats(&core->stats, dump));
+    Digest_SetDomain(&digest, DIGEST_VARPS, Digest_Varps(&core->varps, dump));
+    Digest_SetDomain(&digest, DIGEST_VARPS_SERVER, Digest_VarpsServer(&core->varps, dump));
+    Digest_SetDomain(&digest, DIGEST_INVS, Digest_Invs(&core->invs, dump));
+    Digest_SetDomain(&digest, DIGEST_STATS, Digest_Stats(&core->stats, dump));
     GameCore_DigestWorld(core, &digest, dump);
-    Digest_Set(&digest, DIGEST_CS2, Digest_Cs2(&core->varcs, dump));
+    Digest_SetDomain(&digest, DIGEST_CS2, Digest_Cs2(&core->varcs, dump));
     digest.client_clock = core->cs2->client_clock;
     if( core->interface )
     {
-        Digest_Set(
+        Digest_SetDomain(
             &digest, DIGEST_UI, Digest_Ui(Interface_GetTree(core->interface), &places, dump));
-        Digest_Set(&digest, DIGEST_UI_PLACE, places);
+        Digest_SetDomain(&digest, DIGEST_UI_PLACE, places);
     }
     return digest;
 }
@@ -47,5 +47,5 @@ GameCore_PrintDigest(
 {
     struct Digest const digest = GameCore_CalculateDigest(core, dump);
 
-    Digest_Print(&digest, core->server_tick_count);
+    Digest_PrintLine(&digest, core->server_tick_count);
 }

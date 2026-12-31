@@ -26,7 +26,7 @@ static char const k_name[] = "@whi@";
 enum
 {
     CODE_REPORTED = 600,
-    NAMES_MOST = 100, /* in a list */
+    MAX_NAMES = 100, /* in a list */
     FRIENDS_OF_A_MEMBER = 200,
     OP_DUEL = 1,
     OP_TRADE = 4
@@ -62,7 +62,7 @@ add_friend(
     struct GameCore* core,
     char const* name)
 {
-    int const most = Session_Player(core->session).member ? FRIENDS_OF_A_MEMBER : NAMES_MOST;
+    int const most = Session_Player(core->session).member ? FRIENDS_OF_A_MEMBER : MAX_NAMES;
 
     if( core->friends.friend_count >= most )
         add_game_message(
@@ -83,7 +83,7 @@ add_ignore(
     struct GameCore* core,
     char const* name)
 {
-    if( core->friends.ignore_count >= NAMES_MOST )
+    if( core->friends.ignore_count >= MAX_NAMES )
         add_game_message(core, "Your ignore list is full. Max of 100 hit");
     else if( RS_Social_IsIgnored(&core->friends, name) )
         add_name_message(core, "", name, " is already on your ignore list");

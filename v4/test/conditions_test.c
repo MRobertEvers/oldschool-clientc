@@ -8,7 +8,7 @@
  * the wrong kind, leaves a component as it was. There is a component of this test's own for each
  * opcode, for the cache may not have them all.
  *
- * The cache: test/old_cache.h.
+ * The cache: test/cache_2004.h.
  */
 #include "conditions/conditions.h"
 #include "configs/configs.h"
@@ -38,7 +38,7 @@
         }                                                                                          \
     } while( 0 )
 
-#include "test/old_game.h"
+#include "test/game_2004.h"
 
 enum
 {

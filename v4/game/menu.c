@@ -7,11 +7,11 @@
 #include "configs/configs.h"
 #include "duelisteners/due_listeners.h"
 #include "engine/torirs_types.h"
+#include "game/combat_area_2004.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
-#include "game/old_combat_area.h"
 #include "game/player_names_2004.h"
 #include "game/plugin_changes.h"
 #include "game/rs_chat.h"
@@ -236,10 +236,10 @@ build_menu(
     fill_helm_rows(core, x, y, &ctx);
     UIMinimenu_Reset(out);
     out->font_id = font;
-    Picked_UseLocPlaces(&core->pointer.picked, core->world);
+    PointerPicks_UseV3LocIds(&core->pointer.picked, core->world);
     RS_Minimenu_Build(&ctx, x, y, out);
-    Picked_RestoreLocIds(&core->pointer.picked, core->world);
-    Picked_ReplaceMenuLocIds(&core->pointer.picked, out);
+    PointerPicks_RestoreLocIds(&core->pointer.picked, core->world);
+    PointerPicks_ReplaceMenuLocIds(&core->pointer.picked, out);
     GameCore_OrderFixedPlayerRows(core, out);
     GameCore_AddSpeakerOptions(core, x, y, out);
     GameCore_FilterMenu(core, out, opening);

@@ -631,7 +631,7 @@ request_map(
 struct Task_StoreMapKeys
 {
     struct ToriRS_Task task;
-    struct ToriRS_IOAsk ask;
+    struct ToriRS_IOAsk io_request;
     struct pt pt;
     struct IoMapKeys keys; /* last: it is as long as it has squares */
 };
@@ -644,16 +644,16 @@ store_map_keys_step(
     struct Task_StoreMapKeys* const self = (struct Task_StoreMapKeys*)task;
 
     PT_BEGIN(&self->pt);
-    IoQueue_PutV4Request(pass->door, &self->ask, IO_STORE_MAP_KEYS, &self->keys);
-    TASK_AWAIT_READ(self, &self->ask);
-    ToriRS_IO_ClearItem(&self->ask.item);
+    IoQueue_PutV4Request(pass->door, &self->io_request, IO_STORE_MAP_KEYS, &self->keys);
+    TASK_AWAIT_READ(self, &self->io_request);
+    ToriRS_IO_ClearItem(&self->io_request.item);
     PT_END(&self->pt);
 }
 
 static void
 store_map_keys_free(struct ToriRS_Task* task)
 {
-    ToriRS_IO_Drop(&((struct Task_StoreMapKeys*)task)->ask, task->completed);
+    ToriRS_IO_Drop(&((struct Task_StoreMapKeys*)task)->io_request, task->completed);
     ToriMem_Free(ToriMem_Session(), task);
 }
 

@@ -2,12 +2,12 @@
  * The client in a browser. The main loop is the desktop's (platform/main.c), but nothing here ever
  * waits: main() makes the client and returns, and the page calls what follows (frames.js).
  *
- *     WebClient_Frame     from requestAnimationFrame:
+ *     WebClient_RunFrame     from requestAnimationFrame:
  *                             while( GameCore_Step(io) )
  *                                 PumpIO(io);
  *                             DrawFrame();
  *                         and the first round of Tasks, a short one
- *     WebClient_Turn      from a message, until the next frame: a pump, and a round of Tasks
+ *     WebClient_RunTasks      from a message, until the next frame: a pump, and a round of Tasks
  *
  * Each answers when the client wants its next turn: at once, later, or not at all, for then it is
  * an answer that comes in which has the page call it. Standing still there is no message.
@@ -55,7 +55,7 @@ static struct
 } g_client;
 
 struct ToriRS_CmdBus*
-WebClient_Bus(void)
+WebClient_GetCommandBus(void)
 {
     assert(g_client.loop.core);
     return GameCore_CommandBus(g_client.loop.core);
@@ -141,8 +141,8 @@ run_tasks(uint64_t most_us)
 }
 
 /* The two halves of a frame are the module's own functions, though no page calls them: else all
- * that is called once is folded into WebClient_Frame, and Safari never optimizes a function of more
- * than 100,000 bytes (docs/platform_quirks.md, WEB-WASM-001; the link tests it). */
+ * that is called once is folded into WebClient_RunFrame, and Safari never optimizes a function of
+ * more than 100,000 bytes (docs/platform_quirks.md, WEB-WASM-001; the link tests it). */
 EMSCRIPTEN_KEEPALIVE void
 WebClient_Step(void)
 {
@@ -151,7 +151,7 @@ WebClient_Step(void)
 
 /* `is_seen`: false for a hidden page. */
 EMSCRIPTEN_KEEPALIVE void
-WebClient_Draw(bool is_seen)
+WebClient_DrawFrame(bool is_seen)
 {
     FrameLoop_DrawFrame(&g_client.loop, is_seen);
 }
@@ -169,7 +169,7 @@ run_frame(bool is_seen)
     if( loop->changed_features )
         BrowserPage_TellRenderer(loop->changed_features->renderer.keeps_static_vertices);
     WebClient_Step();
-    WebClient_Draw(is_seen);
+    WebClient_DrawFrame(is_seen);
     if( hurries ) /* the rest of the frame is left out: its Tasks have their time before */
     {
         PlatformX_PumpIO(loop->px, loop->io);
@@ -184,7 +184,7 @@ run_frame(bool is_seen)
 }
 
 EMSCRIPTEN_KEEPALIVE int
-WebClient_Frame(bool is_seen)
+WebClient_RunFrame(bool is_seen)
 {
     if( PlatformX_NowUs(g_client.loop.px) + EARLY_US < g_client.loop.next_frame_us )
         return NO_FRAME;
@@ -192,7 +192,7 @@ WebClient_Frame(bool is_seen)
 }
 
 EMSCRIPTEN_KEEPALIVE int
-WebClient_Turn(void)
+WebClient_RunTasks(void)
 {
     return is_fast_forward() ? run_frame(true) : run_tasks(UINT64_MAX);
 }
@@ -213,21 +213,21 @@ WebClient_GiveUpRenderer(void)
 
 /* Bytes that are in use of the heap, which itself never shrinks. */
 EMSCRIPTEN_KEEPALIVE double
-WebClient_HeapInUse(void)
+WebClient_GetHeapInUse(void)
 {
     return (double)mallinfo().uordblks;
 }
 
 /* The most that it has ever taken of the heap, for all of them at once. */
 EMSCRIPTEN_KEEPALIVE double
-WebClient_HeapPeak(void)
+WebClient_GetHeapPeak(void)
 {
     return (double)mallinfo().usmblks;
 }
 
 /* Whose they are, as JSON. The page frees it. */
 EMSCRIPTEN_KEEPALIVE char*
-WebClient_MemoryTree(void)
+WebClient_WriteMemoryTreeJson(void)
 {
     return ToriMem_TreeJson(3, 256 * 1024);
 }
@@ -235,7 +235,7 @@ WebClient_MemoryTree(void)
 /* The page may be gone in the next moment: what the player has set last is on its way before this
  * returns. The game goes on, if the page does. */
 EMSCRIPTEN_KEEPALIVE void
-WebClient_Save(void)
+WebClient_SaveChanges(void)
 {
     GameCore_SaveLastChanges(g_client.loop.core);
     FrameLoop_RunTasks(&g_client.loop, 0);

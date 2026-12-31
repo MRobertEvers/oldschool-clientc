@@ -170,7 +170,7 @@ lock_frames(
     assert(frames);
     for( int i = 0; i < count; i++ )
         frames[i] = ToriDraw_SpriteFromToriRSFrame(&from->frames[first + i]);
-    picture = Scene_LockMadeFrames(core->scene, frames, count);
+    picture = Scene_AddLockedSpriteFrames(core->scene, frames, count);
     ToriMem_Free(ToriMem_Ui(), frames);
     return picture;
 }
@@ -296,7 +296,7 @@ struct Task_Title
     struct ToriRS_Task task;
     struct pt pt;
     struct GameCore* core;
-    struct TitleRequest asked;
+    struct TitleRequest request;
     struct TitleBuild* build; /* NULL: not now */
     int at;                   /* its picture */
 };
@@ -310,9 +310,9 @@ title_step(
     struct GameCore* const core = self->core;
 
     PT_BEGIN(&self->pt);
-    while( Title_NextRequest(&core->title, &self->asked) )
+    while( Title_NextRequest(&core->title, &self->request) )
     {
-        if( self->asked.kind == TITLE_FIND_COMPONENTS )
+        if( self->request.kind == TITLE_FIND_COMPONENTS )
         {
             self->build = begin_build(core);
             for( self->at = 0; self->at < self->build->manifest->sprite_count; self->at++ )
@@ -322,12 +322,12 @@ title_step(
             free_build(self->build);
             self->build = NULL;
         }
-        else if( self->asked.kind == TITLE_FIND_ACCOUNTS && core->accounts )
+        else if( self->request.kind == TITLE_FIND_ACCOUNTS && core->accounts )
             TASK_AWAIT_TASK(self, CreateTask_LoadAccounts(core));
-        else if( self->asked.kind == TITLE_FIND_ACCOUNTS )
+        else if( self->request.kind == TITLE_FIND_ACCOUNTS )
             Title_SetAccounts(&core->title, NULL, 0, -1);
         else
-            handle_title_request(core, &self->asked);
+            handle_title_request(core, &self->request);
     }
     PT_END(&self->pt);
 }

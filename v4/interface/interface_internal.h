@@ -38,8 +38,8 @@ struct ShownAssets
         enum InterfaceAssetKind what; /* no sprite */
         int name;
         int asset;
-        int there; /* a model: what v3's scene has, until `asset` is filled the one before it. 0:
-                      nothing yet */
+        int shown_model; /* a model: what v3's scene has, until `asset` is filled the one before it.
+                      0: nothing yet */
     }* named;
     int named_count;
     int named_cap;
@@ -92,7 +92,7 @@ struct UnpackState
 {
     int group; /* 0: none */
     struct ToriRS_ComponentPack const* components;
-    bool nodes_made; /* its nodes are */
+    bool nodes_are_created; /* its nodes are */
     struct UnpackAsset
     {
         enum InterfaceAssetKind what;

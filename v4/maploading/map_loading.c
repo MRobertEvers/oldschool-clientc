@@ -18,7 +18,7 @@ enum MapStage
     STAGE_REQUESTED,
     STAGE_RECORDS,
     STAGE_RECORDS_READ,
-    STAGE_OLD_DROPPED,
+    STAGE_PREVIOUS_RELEASED,
     STAGE_BUILD_REGION,
     STAGE_COMPARE_ZONES,
     STAGE_INSTALL,
@@ -72,7 +72,7 @@ is_outdated_edge_zone(
     struct MapView const* v,
     int zone)
 {
-    return v->zones[zone].shown == MAP_ZONE_SHOWS_OLD_MAP &&
+    return v->zones[zone].shown == MAP_ZONE_SHOWS_PREVIOUS_MAP &&
            (v->zones[zone].edges & ~find_map_edges(&v->window, zone));
 }
 
@@ -171,19 +171,19 @@ MapLoading_RequestMap(
     v->zones_building = 0;
     v->edges_built = false;
     v->player_area_shown = false;
-    v->drops_old_first = false;
+    v->releases_previous_first = false;
     MapLoading_DropOutsidePackets(m, view);
 }
 
 void
-MapLoading_DropOldMapFirst(
+MapLoading_ReleasePreviousMapFirst(
     struct MapLoading* m,
     int view)
 {
     struct MapView* const v = get_view(m, view);
 
     assert(v->stage == STAGE_REQUESTED);
-    v->drops_old_first = true;
+    v->releases_previous_first = true;
 }
 
 void
@@ -330,7 +330,7 @@ MapLoading_NextRequest(
     switch( v->stage )
     {
     case STAGE_REQUESTED:
-        if( v->drops_old_first && is_any_shown(v) )
+        if( v->releases_previous_first && is_any_shown(v) )
         {
             request->kind = MAP_READ_RECORDS;
             v->stage = STAGE_RECORDS;
@@ -340,11 +340,11 @@ MapLoading_NextRequest(
         v->stage = STAGE_BUILD_REGION;
         return true;
     case STAGE_RECORDS_READ:
-        request->kind = MAP_DROP_OLD_ZONES;
+        request->kind = MAP_RELEASE_PREVIOUS_ZONES;
         hide_all_zones(v);
-        v->stage = STAGE_OLD_DROPPED;
+        v->stage = STAGE_PREVIOUS_RELEASED;
         return true;
-    case STAGE_OLD_DROPPED:
+    case STAGE_PREVIOUS_RELEASED:
         request->kind = MAP_BUILD_REGION;
         v->stage = STAGE_BUILD_REGION;
         return true;
@@ -413,7 +413,7 @@ MapLoading_ReuseZone(
     assert(v->zones[old].shown != MAP_ZONE_NOT_SHOWN);
     is_whole = v->zones[old].shown == MAP_ZONE_SHOWN &&
                !(v->zones[old].edges & ~find_map_edges(&v->requested, zone));
-    v->requested_zones[zone].shown = all && is_whole ? MAP_ZONE_SHOWN : MAP_ZONE_SHOWS_OLD_MAP;
+    v->requested_zones[zone].shown = all && is_whole ? MAP_ZONE_SHOWN : MAP_ZONE_SHOWS_PREVIOUS_MAP;
     v->requested_zones[zone].edges = v->zones[old].edges;
 }
 
@@ -495,7 +495,7 @@ MapLoading_WouldPlayerAreaBePending(
     struct MapView const* const v = get_view(m, view);
 
     return v->is_requested &&
-           (v->drops_old_first || !are_zones_around_player_shown(v, view, player, false));
+           (v->releases_previous_first || !are_zones_around_player_shown(v, view, player, false));
 }
 
 bool

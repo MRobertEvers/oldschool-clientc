@@ -65,8 +65,8 @@ struct Session
     enum SessionEvent pending_event;
     bool reconnect_pending;
 
-    bool is_new_login; /* Session_IsNewLogin */
-    bool old_key_sent; /* the server has seen the old session's key in this login */
+    bool is_new_login;      /* Session_IsNewLogin */
+    bool previous_key_sent; /* the server has seen the old session's key in this login */
     int game_streams;
     /* Bytes of the game stream came since the last cycle. */
     bool received_bytes;
@@ -421,7 +421,7 @@ handle_link_status(
     void const* status,
     int bytes)
 {
-    bool const keeps_key = s->net.has_prev_seed && !s->old_key_sent;
+    bool const keeps_key = s->net.has_prev_seed && !s->previous_key_sent;
 
     if( keeps_key )
         s->net.has_prev_seed = 0;
@@ -461,7 +461,7 @@ reset_login(struct Session* s)
 {
     TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
     s->login_count = 0;
-    s->old_key_sent = false;
+    s->previous_key_sent = false;
     MapFiles_Clear(&s->map_files);
     s->is_new_login = !requests_lost_session(s);
     s->net.conn_status = TORIRS_NET_STATUS_CONNECTING; /* what it was is the last link's */
@@ -579,8 +579,8 @@ Session_SendOsrsLoginRequest(
     request = login_osrs_request_from(&s->net);
     request.seed = s->seed;
     request.session_id = session_id;
-    s->old_key_sent = login_osrs_can_present_seed(&s->net);
-    if( s->old_key_sent )
+    s->previous_key_sent = login_osrs_can_present_seed(&s->net);
+    if( s->previous_key_sent )
         request.prev_seed = s->net.prev_seed;
     send_login_request(s, bytes, login_osrs_write_request(&request, bytes));
 }

@@ -23,8 +23,8 @@ Ground_GetHeight(
     int x,
     int z,
     int level);
-/* What an npc stands on who is `square` wide: the highest ground of its corners and of those of the
- * tiles in it. 0: as HeightAt. */
+/* The ground under an npc that is `square` units wide: the highest of its corners and of the
+ * tile corners below it. `square` 0: the height at the point. */
 int
 Ground_GetHeightUnderSquare(
     struct World const* map,
@@ -32,20 +32,19 @@ Ground_GetHeightUnderSquare(
     int z,
     int level,
     int square);
-/* The highest in the 9 x 9 tiles round it; so near the map's edge that they are not all there: its
- * own. */
+/* The highest ground within 9 x 9 tiles. Too near to the map's edge: the height at the point. */
 int
 Ground_GetHighestAround(
     struct World const* map,
     int x,
     int z,
     int level);
-/* On a table, the table. */
+/* On a table: the table's height. */
 int
 Ground_GetItemHeight(
     struct World const* map,
     struct WorldEntity_ObjStack const* item);
-/* In the middle of all its tiles: fine units of the map. */
+/* The middle of all tiles that a loc covers, in fine units of the map. */
 struct GroundPosition
 {
     int x;
@@ -57,14 +56,15 @@ Ground_GetLocPosition(
     struct World const* map,
     struct WorldEntity_Scenery const* loc);
 
-/* The level that is walked, of the one that is seen. */
+/* Which level an actor walks on where level `seen` is drawn (bridges). */
 int
 Ground_GetWalkedLevel(
     struct World const* map,
     int x,
     int z,
     int seen);
-/* The cache's level of a loc, of the one that is walked; and of that the one it is painted with. */
+/* The level under which the cache has a loc that is met on level `walked`; the next one: the
+ * level with which it is painted. */
 int
 Ground_GetLocCacheLevel(
     struct World const* map,
@@ -77,7 +77,7 @@ Ground_GetLocPaintLevel(
     int x,
     int z,
     int level);
-/* The tile of a script's coordinate. False: it is not on this map. */
+/* Converts a script's coordinate to a tile of this map. False: it is not on this map. */
 bool
 Ground_FindTile(
     struct World const* map,

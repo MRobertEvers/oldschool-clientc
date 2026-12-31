@@ -8,6 +8,6 @@ Screenshot_SaveFile(
     void const* png,
     int size)
 {
-    BrowserReads_SaveOwnFile(path, png, size);
+    BrowserReads_SaveScreenshot(path, png, size);
     return true;
 }

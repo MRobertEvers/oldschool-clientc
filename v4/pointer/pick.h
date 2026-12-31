@@ -34,7 +34,7 @@ struct PointerPicks
     int notified_coord;            /* that scripts were told of last. -1: none */
 };
 
-/* The picture, as it was drawn. */
+/* The last picture, to test which of its models is under the pointer. */
 struct PickView
 {
     struct Scene* scene;
@@ -51,9 +51,9 @@ struct PickView
 
 /* Nothing is under it. */
 void
-Picked_Clear(struct PointerPicks* picked);
+PointerPicks_Clear(struct PointerPicks* picked);
 void
-Picked_HitTest(
+PointerPicks_HitTest(
     struct PointerPicks* picked,
     struct GameWorld* world,
     struct PickView const* view,
@@ -62,7 +62,7 @@ Picked_HitTest(
 /* A loc by its EntityId: those under the pointer are known by their place, any other is looked for.
  * `view`: whose it is. NULL: it is gone. */
 struct WorldEntity_Scenery const*
-Picked_FindLoc(
+PointerPicks_FindLoc(
     struct PointerPicks const* picked,
     struct GameWorld* world,
     int entity,
@@ -72,15 +72,15 @@ Picked_FindLoc(
  * picked, and are there still, have such a number. Then the rows of the menu that it has made have
  * the EntityIds. */
 void
-Picked_UseLocPlaces(
+PointerPicks_UseV3LocIds(
     struct PointerPicks const* picked,
     struct GameWorld* world);
 void
-Picked_RestoreLocIds(
+PointerPicks_RestoreLocIds(
     struct PointerPicks const* picked,
     struct GameWorld* world);
 void
-Picked_ReplaceMenuLocIds(
+PointerPicks_ReplaceMenuLocIds(
     struct PointerPicks const* picked,
     struct UIMinimenu* menu);
 

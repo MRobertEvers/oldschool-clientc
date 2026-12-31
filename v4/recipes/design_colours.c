@@ -1,6 +1,6 @@
 /* A COPY: v3 has these tables as statics in src/engine/entity_model_build.c (k_recol_hair, _torso,
  * _legs, _feet, _skin, k_recol2d_hair and _torso), and what is changed there has to be changed
- * here. test/bodies_test.c compares every colour with what v3's builder makes. */
+ * here. test/modelbuilder_test.c compares every colour with what v3's builder makes. */
 #include "recipes/design_colours.h"
 
 #include <assert.h>
@@ -34,7 +34,7 @@ static struct
     int const* colours;
     int shade_from; /* 0: it has none */
     int const* shades;
-} const k_parts[DESIGN_PARTS] = {
+} const k_parts[DESIGN_COLOUR_COUNT] = {
     { k_hair,  55232, k_hair_shade  },
     { k_torso, 9104,  k_torso_shade },
     { k_legs,  0,     0             },
@@ -44,8 +44,8 @@ static struct
 
 int
 DesignColours_ListRecolours(
-    int const counts[DESIGN_PARTS],
-    int const colours[DESIGN_PARTS],
+    int const counts[DESIGN_COLOUR_COUNT],
+    int const colours[DESIGN_COLOUR_COUNT],
     struct DesignRecolour out[DESIGN_RECOLOURS_MAX])
 {
     int count = 0;
@@ -53,7 +53,7 @@ DesignColours_ListRecolours(
     assert(counts);
     assert(colours);
     assert(out);
-    for( int part = 0; part < DESIGN_PARTS; part++ )
+    for( int part = 0; part < DESIGN_COLOUR_COUNT; part++ )
     {
         int const colour = colours[part];
 

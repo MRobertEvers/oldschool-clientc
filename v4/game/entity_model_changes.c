@@ -282,7 +282,7 @@ request_spotanim_model(
 struct PendingSpotanim
 {
     int graphic;
-    SceneId body;
+    SceneId shared_model;
     SceneId sequence;
 };
 
@@ -311,7 +311,7 @@ get_pending_spotanim(
     Recipe_Spotanim(&recipe, Configs_Spotanim(core->configs, graphic));
     late = &core->pending_spotanims[core->pending_spotanim_count++];
     *late = (struct PendingSpotanim){ .graphic = graphic,
-                                      .body = Scene_LockRecipe(core->scene, &recipe),
+                                      .shared_model = Scene_LockRecipe(core->scene, &recipe),
                                       .sequence =
                                           Scene_LockAsset(core->scene, SCENE_ANIMATION, sequence) };
     return late;
@@ -331,12 +331,12 @@ GameCore_FindSpotanimSequence(
     if( plays < 0 )
         return true;
     late = get_pending_spotanim(core, graphic, plays);
-    is_missing =
-        Scene_IsMissing(core->scene, late->body) || Scene_IsMissing(core->scene, late->sequence);
-    if( !is_missing &&
-        !(Scene_GetAsset(core->scene, late->body) && Scene_GetAsset(core->scene, late->sequence)) )
+    is_missing = Scene_IsMissing(core->scene, late->shared_model) ||
+                 Scene_IsMissing(core->scene, late->sequence);
+    if( !is_missing && !(Scene_GetAsset(core->scene, late->shared_model) &&
+                         Scene_GetAsset(core->scene, late->sequence)) )
         return false;
-    Scene_UnlockAsset(core->scene, late->body);
+    Scene_UnlockAsset(core->scene, late->shared_model);
     Scene_UnlockAsset(core->scene, late->sequence);
     *late = core->pending_spotanims[--core->pending_spotanim_count];
     *sequence = is_missing ? -1 : plays;
@@ -351,7 +351,7 @@ GameCore_ClearPendingSpotanims(struct GameCore* core)
         struct PendingSpotanim const* const late =
             &core->pending_spotanims[--core->pending_spotanim_count];
 
-        Scene_UnlockAsset(core->scene, late->body);
+        Scene_UnlockAsset(core->scene, late->shared_model);
         Scene_UnlockAsset(core->scene, late->sequence);
     }
 }

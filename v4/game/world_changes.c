@@ -7,10 +7,10 @@
 #include "compare/digest.h"
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
+#include "game/chat_lines_2004.h"
 #include "game/core.h"
 #include "game/entity_info_scratch.h"
 #include "game/entity_model_changes.h"
-#include "game/old_chat_lines.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
 #include "game/rs_rebuild_region.h"
@@ -232,11 +232,11 @@ answer_actor_questions(struct GameCore* core)
     {
         struct ActorAnswer answer = { 0 };
 
-        if( q.kind == ASK_SHOWN_NPC )
+        if( q.kind == QUESTION_SHOWN_NPC )
             answer.shown = resolve_npc_type(core, q.type);
-        else if( q.kind == ASK_NPC )
+        else if( q.kind == QUESTION_NPC_TYPE )
             fill_npc_type_facts(core, q.type >= 0 ? q.type : INT32_MAX, q.outer, &answer.npc);
-        else if( q.kind == ASK_HITSPLAT )
+        else if( q.kind == QUESTION_HITSPLAT )
             find_hitsplat_timing(core, q.type, &answer);
         else
             answer.duration =
@@ -870,7 +870,7 @@ GameCore_AddItem(
             .actions = actions,
             .public_at =
                 item->time_until_public > 0 ? now + item->time_until_public * CYCLES_A_TICK : -1,
-            .gone_at =
+            .removed_at =
                 item->time_until_despawn > 0 ? now + item->time_until_despawn * CYCLES_A_TICK : -1,
             .owner = item->ownership_type,
             .stays_private = item->never_becomes_public,
@@ -1159,7 +1159,7 @@ GameCore_RequestMap(
     GameWorld_RequestMap(core->world, ask);
     request_map_loading(core, view);
     if( view == WORLDVIEW_ROOT && !GameCore_HasRoomForTwoMaps(core) )
-        MapLoading_DropOldMapFirst(&core->map_loading, view);
+        MapLoading_ReleasePreviousMapFirst(&core->map_loading, view);
     GameCore_NotifyPluginsItemsRemoved(core);
     /* A deck that has moved: World has an empty map there until this one is in. */
     if( !GameWorld_HasMap(core->world, view) )
@@ -1288,10 +1288,10 @@ GameCore_DigestWorld(
 
     if( map && map->kind == WORLD_BUILD_INSTANCE )
         RS_RebuildRegion_KeepInstance(&region, map->templates, map->zone_x, map->zone_z);
-    Digest_Set(digest, DIGEST_PLAYERS, Digest_Players(v3.root, v3.sync, dump));
+    Digest_SetDomain(digest, DIGEST_PLAYERS, Digest_Players(v3.root, v3.sync, dump));
     if( rev->player_info_state_save )
-        Digest_Set(digest, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
-    Digest_Set(digest, DIGEST_NPCS, Digest_Npcs(v3.root, v3.sync, dump));
-    Digest_Set(digest, DIGEST_ZONES, Digest_Zones(v3.root, dump));
-    Digest_Set(digest, DIGEST_SCENE, Digest_Scene(v3.root, &region, map != NULL, dump));
+        Digest_SetDomain(digest, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
+    Digest_SetDomain(digest, DIGEST_NPCS, Digest_Npcs(v3.root, v3.sync, dump));
+    Digest_SetDomain(digest, DIGEST_ZONES, Digest_Zones(v3.root, dump));
+    Digest_SetDomain(digest, DIGEST_SCENE, Digest_Scene(v3.root, &region, map != NULL, dump));
 }

@@ -1,6 +1,6 @@
 /* What can change of the player's data: one function for each kind (core.h). */
+#include "game/chat_lines_2004.h"
 #include "game/core.h"
-#include "game/old_chat_lines.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_sync.h"

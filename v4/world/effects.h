@@ -12,8 +12,8 @@
 struct World_AreaSound;
 struct World_ProjectileCurves;
 
-/* On a tile. `length`: for so many cycles. It is on already for `shown` of them, or begins after
- * `delay`. Its place on its map. */
+/* A graphic on a tile. It plays for `length` cycles, of which `shown` are over already, or it
+ * begins after `delay`. */
 struct GroundGraphic
 {
     int graphic;
@@ -28,8 +28,8 @@ GameWorld_AddGroundGraphic(
     struct GameWorldTile at,
     struct GroundGraphic const* graphic);
 
-/* Tiles are absolute, whatever view they are in; times are in cycles from now; heights are over the
- * ground. */
+/* From where to where a projectile flies. Tiles count from the world's corner, times are cycles
+ * from now, heights are over the ground. */
 struct ProjectilePath
 {
     int graphic;
@@ -48,14 +48,14 @@ struct ProjectilePath
     int source; /* the server's number of who has shot, and of who is shot at */
     int target;
 };
-/* Its place. */
+/* Returns its pool index. */
 int
 GameWorld_AddProjectile(
     struct GameWorld* w,
     struct ProjectilePath const* shot);
 
-/* One that flies as three scripts say. There is one for each slot, and it stays until it has
- * ended. */
+/* A projectile whose path three scripts compute. There is at most one for each slot, until it
+ * has ended. */
 struct ProjectileScripts
 {
     int slot;
@@ -67,13 +67,13 @@ struct ProjectileScripts
     int to_offset_x;
     int to_offset_z;
 };
-/* -1: one is there in this slot. */
+/* Returns its pool index. -1: the slot has one already. */
 int
 GameWorld_AddScriptedProjectile(
     struct GameWorld* w,
     struct ProjectilePath const* shot,
     struct ProjectileScripts const* scripts);
-/* One that has ended is fine. */
+/* A new target for a scripted projectile. Does nothing if it has ended. */
 void
 GameWorld_RetargetProjectile(
     struct GameWorld* w,
@@ -87,8 +87,8 @@ GameWorld_FreezeProjectile(
     int slot,
     int cycles,
     bool then_gone);
-/* What its scripts are asked for the next cycle, one projectile after another, `*index` -1 for the
- * first; and what they have answered. */
+/* Goes over the scripted projectiles: what their scripts have to compute for the next cycle.
+ * `*at` is -1 for the first one. Hand the results to GameWorld_SetProjectileCurves. */
 bool
 GameWorld_NextScriptedProjectile(
     struct GameWorld* w,
@@ -100,7 +100,7 @@ GameWorld_SetProjectileCurves(
     int index,
     struct World_ProjectileCurves const* path);
 
-/* What the loc on this tile of the big map sounds like. NULL: like nothing. */
+/* The sound that the loc on this tile of the root map makes. NULL: none. */
 void
 GameWorld_SetLocAreaSound(
     struct GameWorld* w,

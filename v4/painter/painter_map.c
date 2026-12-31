@@ -169,7 +169,7 @@ PainterMap_ListIds(
 }
 
 void
-DrawnMap_SetZoneGround(
+PainterMap_SetZoneGround(
     struct PainterMap* map,
     int zone,
     int const tiles[PAINTER_MAP_ZONE_TILES])

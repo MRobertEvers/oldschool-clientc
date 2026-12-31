@@ -155,7 +155,7 @@ run_game(
     while( goes_on && PlatformX_IsRunning(loop->px) )
     {
         FrameLoop_BeginFrame(loop);
-        goes_on = AgentPort_Serve(agent, loop);
+        goes_on = AgentPort_HandleRequests(agent, loop);
         FrameLoop_RunStep(loop);
         finish_frame(loop, report);
     }
@@ -194,10 +194,10 @@ save_last_changes(struct FrameLoop* loop)
 {
     enum
     {
-        MOST_US = 2000000,
+        MAX_WAIT_US = 2000000,
         ROUND_US = 5000
     };
-    uint64_t const end = PlatformX_NowUs(loop->px) + MOST_US;
+    uint64_t const end = PlatformX_NowUs(loop->px) + MAX_WAIT_US;
 
     GameCore_SaveLastChanges(loop->core);
     do

@@ -48,7 +48,7 @@ struct ArchiveDownload
     uint64_t retry_ms;   /* not before then */
     bool is_requested;
     bool is_looked_up; /* among what is kept, under its sum as it is now */
-    bool is_here;
+    bool is_loaded;
     bool is_missing; /* the server has it not */
     char* bytes;     /* NULL while it is `here`: it was handed over, and is in the kept files */
     int size;
@@ -67,7 +67,7 @@ enum FileState
 {
     FILE_WANTED,
     FILE_REQUESTED,
-    FILE_HERE,
+    FILE_LOADED,
     FILE_MISSING
 };
 
@@ -92,7 +92,7 @@ struct CacheDownloadDat1
     struct ArchiveDownload checksums_download; /* /crc */
     int32_t checksums[SUMS];
     bool sums_known;
-    bool sums_asked; /* and not answered yet */
+    bool checksums_are_requested; /* and not answered yet */
     struct ArchiveDownload archives[ARCHIVES];
     struct RSCache_MapSquares* maps; /* which file is which map: in the version list */
     int32_t* file_sum[TABLES];       /* of each file: there too. NULL: it says none */
@@ -365,7 +365,7 @@ step_archive(
     bool const is_models = f->models_in_archive && number == RSCACHE_DAT1_CONFIG_VERSION_LIST;
     char path[64];
 
-    if( !a->is_requested || a->is_here || a->is_missing )
+    if( !a->is_requested || a->is_loaded || a->is_missing )
         return;
     if( !a->is_looked_up )
     {
@@ -377,8 +377,8 @@ step_archive(
             f->checksums[number],
             ToriMem_Process(),
             &a->size);
-        a->is_here = a->bytes != NULL;
-        if( a->is_here )
+        a->is_loaded = a->bytes != NULL;
+        if( a->is_loaded )
             unpack_archive(f, number);
         return;
     }
@@ -390,8 +390,8 @@ step_archive(
         (int)f->checksums[number]);
     if( !step_http_get(f, a, path) )
         return;
-    a->is_here = a->bytes != NULL;
-    if( a->is_here )
+    a->is_loaded = a->bytes != NULL;
+    if( a->is_loaded )
     {
         store_file(
             f, RSCACHE_DAT1_DISK_TABLE_CONFIGS, number, f->checksums[number], a->bytes, a->size);
@@ -550,7 +550,7 @@ finish_file(
     int32_t sum;
 
     file->size = file->size > 2 ? file->size - 2 : 0;
-    file->state = FILE_HERE;
+    file->state = FILE_LOADED;
     if( find_file_sum(f, file->table, file->file, &sum) )
         store_file(f, file->table, file->file, sum, file->bytes, file->size);
 }
@@ -793,14 +793,14 @@ answer_checksums(
     struct CacheDownloadDat1* f,
     struct ToriRS_IOItem* item)
 {
-    if( !f->sums_asked )
+    if( !f->checksums_are_requested )
     {
-        f->sums_asked = f->checksums_download.is_requested = true;
+        f->checksums_are_requested = f->checksums_download.is_requested = true;
         f->checksums_download.retry_ms = 0;
     }
     if( f->checksums_download.is_requested )
         return false;
-    f->sums_asked = false;
+    f->checksums_are_requested = false;
     set_answer(
         item,
         new_archive(
@@ -832,7 +832,7 @@ answer_archive_bytes(
             &a->size);
     if( !a->bytes )
     {
-        a->is_here = false;
+        a->is_loaded = false;
         return false;
     }
     set_answer(
@@ -864,9 +864,9 @@ answer_archive(
         return true;
     }
     a = request_archive(f, number);
-    if( a->is_here && f->models_in_archive && number == RSCACHE_DAT1_CONFIG_VERSION_LIST )
+    if( a->is_loaded && f->models_in_archive && number == RSCACHE_DAT1_CONFIG_VERSION_LIST )
         set_answer(item, f->models ? PlatformXIOJag_VersionList(f->models) : NULL);
-    else if( a->is_here )
+    else if( a->is_loaded )
         return answer_archive_bytes(f, item, number);
     else if( a->is_missing && !f->checksums_download.is_requested )
         set_answer(item, NULL);
@@ -891,7 +891,7 @@ answer_file(
         struct ArchiveDownload const* const list =
             request_archive(f, RSCACHE_DAT1_CONFIG_VERSION_LIST);
 
-        if( !list->is_here && !list->is_missing )
+        if( !list->is_loaded && !list->is_missing )
             return false;
     }
     if( !file )
@@ -900,11 +900,11 @@ answer_file(
         if( find_file_sum(f, table, number, &sum) )
             file->bytes = read_stored_file(f, table, number, sum, ToriMem_Net(), &file->size);
         if( file->bytes )
-            file->state = FILE_HERE;
+            file->state = FILE_LOADED;
     }
     if( file->state == FILE_WANTED || file->state == FILE_REQUESTED )
         return false;
-    set_answer(item, file->state == FILE_HERE ? unpack_file(file) : NULL);
+    set_answer(item, file->state == FILE_LOADED ? unpack_file(file) : NULL);
     remove_file_download(f, file);
     return true;
 }
@@ -963,7 +963,7 @@ answer_from_models(
 {
     struct ArchiveDownload const* const a = request_archive(f, RSCACHE_DAT1_CONFIG_VERSION_LIST);
 
-    if( !a->is_here && !a->is_missing )
+    if( !a->is_loaded && !a->is_missing )
         return false;
     if( f->models && table == RSCACHE_DAT1_DISK_TABLE_MODELS )
         set_answer(item, PlatformXIOJag_Model(f->models, number));

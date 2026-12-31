@@ -239,7 +239,7 @@ test_place(
     {
         CHECK(
             !before ||
-            (core->minimap.image_pixels == before->pixels_argb && core->minimap.image_is_old));
+            (core->minimap.image_pixels == before->pixels_argb && core->minimap.image_is_outdated));
         CHECK(
             !before || (core->minimap.image_tile_x == was_x - root->_base_tile_x &&
                         core->minimap.image_tile_z == was_z - root->_base_tile_z));
@@ -248,7 +248,7 @@ test_place(
     }
     settle(core);
     CHECK(
-        shown(core) && shown(core) != before && !core->minimap.image_is_old &&
+        shown(core) && shown(core) != before && !core->minimap.image_is_outdated &&
         core->minimap.image_tile_x == 0);
     CHECK(is_v3s(core, shown(core)->pixels_argb, 0));
     CHECK(old_frames >= 1);

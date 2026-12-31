@@ -96,7 +96,7 @@ GameWorld_HasMap(
 }
 
 uint64_t
-GameWorld_GetMapWantedSince(
+GameWorld_GetMapRequestCycle(
     struct GameWorld const* w,
     int view)
 {
@@ -385,7 +385,7 @@ place_waiting_actors(struct World* root)
 {
     struct Doing
     {
-        struct WorldEntityFacet_Animation* of;
+        struct WorldEntityFacet_Animation* animation;
         struct WorldEntityFacet_Animation what;
     }* doing;
     struct World_EntityPool const* const players = &root->entities.player;
@@ -413,7 +413,7 @@ place_waiting_actors(struct World* root)
     }
     (void)World_PlaceParked(root, root->_base_tile_x, root->_base_tile_z);
     for( int i = 0; i < count; i++ )
-        *doing[i].of = doing[i].what;
+        *doing[i].animation = doing[i].what;
     ToriMem_Free(ToriMem_Scene(), doing);
 }
 

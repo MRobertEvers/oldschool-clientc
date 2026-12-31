@@ -36,7 +36,7 @@ picture is made, with what has come by then.
         duelisteners pluginsnapshots pointer
         interface actors chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading
         title settingspickers recipes plugins pluginobjects pluginwindow
-        world scene bodies scripts conditions plugindrawing
+        world scene modelbuilder scripts conditions plugindrawing
         scheduler configs session mapmaking
         timing device canvas phone worker revision
 

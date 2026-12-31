@@ -153,7 +153,7 @@ add_entity(struct GameSnapshot* out)
 }
 
 static int
-playing_action(struct WorldEntityFacet_Animation const* animation)
+find_playing_sequence(struct WorldEntityFacet_Animation const* animation)
 {
     return animation->primary.anim_id > 0 ? animation->primary.anim_id : -1;
 }
@@ -220,7 +220,7 @@ list_npcs(
         e->type = npc->npc_id;
         e->level = npc->grid_position.level;
         e->width = e->depth = npc->size > 0 ? npc->size : 1;
-        e->animation = playing_action(&npc->animation);
+        e->animation = find_playing_sequence(&npc->animation);
         copy_plain_text(e->name, sizeof(e->name), npc->labels->name);
         find_true_tile(
             core, npc->view_placement.home_view, &npc->pathing, &npc->grid_position, &e->x, &e->z);
@@ -247,7 +247,7 @@ list_players(
 
         e->slot = player->server_pid;
         e->level = player->grid_position.level;
-        e->animation = playing_action(&player->animation);
+        e->animation = find_playing_sequence(&player->animation);
         copy_plain_text(e->name, sizeof(e->name), GameWorld_GetPlayerName(core->world, player));
         find_true_tile(
             core,
@@ -596,7 +596,7 @@ read_player(
     copy_plain_text(
         out->player_name, sizeof(out->player_name), GameWorld_GetPlayerName(core->world, player));
     out->player_level = player->grid_position.level;
-    out->player_animation = playing_action(&player->animation);
+    out->player_animation = find_playing_sequence(&player->animation);
     find_true_tile(
         core,
         player->view_placement.home_view,
@@ -617,7 +617,7 @@ read_player(
 }
 
 static char const*
-name_screen(struct GameCore const* core)
+get_screen_name(struct GameCore const* core)
 {
     if( core->starting )
         return "boot";
@@ -635,7 +635,7 @@ GameCore_TakeSnapshot(
     assert(core);
     assert(question);
     assert(out);
-    *out = (struct GameSnapshot){ .screen = name_screen(core),
+    *out = (struct GameSnapshot){ .screen = get_screen_name(core),
                                   .width = core->config.canvas_width,
                                   .height = core->config.canvas_height,
                                   .server_ticks = core->server_tick_count,

@@ -112,7 +112,7 @@ struct OverlayBar
     struct OverlaySprite back;
     int cycles_since_hit; /* cycles since the blow that it shows; less than 0: it is still in the
                              air */
-    int old_fill;         /* so much was full before that; -1: it was not shown */
+    int previous_fill;    /* so much was full before that; -1: it was not shown */
     int start_fill;       /* in `cycles` cycles it goes from here */
     int end_fill;
     int cycles;

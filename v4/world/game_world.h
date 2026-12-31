@@ -216,7 +216,7 @@ GameWorld_FindInstanceSource(
     int level);
 /* Since which cycle the map in use is not the server's any more. A map was wanted for this view. */
 uint64_t
-GameWorld_GetMapWantedSince(
+GameWorld_GetMapRequestCycle(
     struct GameWorld const* w,
     int view);
 /* The locs of the map in use that varps choose, one by one. False: there are not so many. */

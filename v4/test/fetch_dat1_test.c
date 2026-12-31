@@ -7,7 +7,7 @@
  *     2  the game's startup from it, and once more with answers that come late and not in their
  *        order (test/run_frame.h): what it has read is the same, and it asked for the same
  *
- * The cache: test/old_cache.h.
+ * The cache: test/cache_2004.h.
  */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
@@ -21,7 +21,7 @@
 #include "platform/config.h"
 #include "platform/platform_window.h"
 #include "platform/platform_x.h"
-#include "test/old_cache.h"
+#include "test/cache_2004.h"
 #include "test/run_frame.h"
 #include <arpa/inet.h>
 #include <sys/socket.h>
@@ -75,7 +75,7 @@ open_disk(void)
     snprintf(path, sizeof(path), "%s/main_file_cache.dat", old_cache_dir());
     g_dat = fopen(path, "rb");
     if( !g_dat )
-        printf("no cache of 2004 at %s (test/old_cache.h)\n", old_cache_dir());
+        printf("no cache of 2004 at %s (test/cache_2004.h)\n", old_cache_dir());
     CHECK(g_dat);
     for( int i = 0; i < TABLES; i++ )
     {

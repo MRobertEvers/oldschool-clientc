@@ -21,7 +21,7 @@
 struct Task_StoreServerMap
 {
     struct ToriRS_Task task;
-    struct ToriRS_IOAsk ask;
+    struct ToriRS_IOAsk io_request;
     struct pt pt;
     struct IoServerMap map; /* its bytes are the Task's */
 };
@@ -34,9 +34,9 @@ store_server_map_step(
     struct Task_StoreServerMap* const self = (struct Task_StoreServerMap*)task;
 
     PT_BEGIN(&self->pt);
-    IoQueue_PutV4Request(pass->door, &self->ask, IO_STORE_SERVER_MAP, &self->map);
-    TASK_AWAIT_READ(self, &self->ask);
-    ToriRS_IO_ClearItem(&self->ask.item);
+    IoQueue_PutV4Request(pass->door, &self->io_request, IO_STORE_SERVER_MAP, &self->map);
+    TASK_AWAIT_READ(self, &self->io_request);
+    ToriRS_IO_ClearItem(&self->io_request.item);
     PT_END(&self->pt);
 }
 
@@ -45,7 +45,7 @@ store_server_map_free(struct ToriRS_Task* task)
 {
     struct Task_StoreServerMap* const self = (struct Task_StoreServerMap*)task;
 
-    ToriRS_IO_Drop(&self->ask, task->completed);
+    ToriRS_IO_Drop(&self->io_request, task->completed);
     ToriMem_Free(ToriMem_Net(), (void*)self->map.bytes);
     ToriMem_Free(ToriMem_Net(), self);
 }
@@ -122,10 +122,10 @@ GameCore_RequestServerMaps(
         {
             int32_t const sum = map->map_crcs[2 * i + locs];
 
-            if( square->here[locs] && square->sums[locs] == sum )
+            if( square->is_loaded[locs] && square->sums[locs] == sum )
                 continue;
             square->sums[locs] = sum;
-            square->here[locs] = sum == 0;
+            square->is_loaded[locs] = sum == 0;
             if( sum == 0 )
             {
                 start_storing_map(core, (struct MapFile){ .square = square->square, .locs = locs });
@@ -157,8 +157,8 @@ GameCore_StoreServerMaps(struct GameCore* core)
         /* It is used all the same, as in the client of 2004, but asked for again with the next
          * map. */
         if( square )
-            square->here[file.locs] = square->sums[file.locs] == sum;
-        if( !square || !square->here[file.locs] )
+            square->is_loaded[file.locs] = square->sums[file.locs] == sum;
+        if( !square || !square->is_loaded[file.locs] )
             TORIRS_ERR(
                 "map %d,%d: its sum is not the one that was named\n",
                 file.square >> 8,

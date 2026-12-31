@@ -11,7 +11,7 @@
  * And of the platform's startup: load_revision(path), for GameConfig.revision; Revision_Free after
  * the game.
  *
- * Who does the requests, and V4_LATE_IO=1: test/made_platform.h.
+ * Who does the requests, and V4_LATE_IO=1: test/fake_platform.h.
  */
 #include "game/core.h"
 #include "game/game_core.h"
@@ -20,7 +20,7 @@
 #include "scene/commands.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scheduler/io_queue.h"
-#include "test/made_platform.h"
+#include "test/fake_platform.h"
 
 #include <assert.h>
 #include <stdbool.h>

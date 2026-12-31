@@ -15,6 +15,8 @@
   v3 app      nothing of src/app or src/main
   callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
               is data (AGREED_CALLS)
+  names       a function says what it does and to what: no verb alone, no `x_of`, `of_x` or `tell_of_x`, and
+              no word that says nothing (REFUSED_WORDS), in the names of files and structs either
   format      the repository's .clang-format (v4/tools/format.py writes it)
 """
 import os, re, subprocess, sys
@@ -54,14 +56,57 @@ AGREED_CALLS = {
 }
 CALL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w*)\s*\)\s*\(")
 
+# Words that leave the reader where they were.
+REFUSED_WORDS = {"thing", "things", "part", "parts", "stuff", "own", "about", "hands"}
+# After a module's name one verb is enough only if what it is done to is the module's own object: Scene_Free.
+VERBS_ALONE = set("New Free Init Reset Clear Open Close Begin End Start Stop Step Update Load Connect Reconnect Logout".split())
+VERBS = set("""accept add adjust advance allocate answer append apply arm ask assign attach bind blend block bring build calculate
+call cancel change check choose clamp classify collect come compare compute continue convert copy count create decide decode
+delete describe destroy detach disable discard dispatch do draw drop enable encode ensure escape evaluate exists expand export
+extract fade feed fetch fill filter find finish fit flush focus follow forget format forward freeze gather get give go handle
+has hear hide hit hold import insert install invalidate is join keep know launch leave lend let list listen look make mark
+match measure merge mix move need note notify offer pack paint parse pass pause peek perform pick place play poll pop pose
+post prepare present press print process produce pull pump push put queue raise read receive record recover redraw refresh
+register release reload remember remove rename replace replay report request resend resize resolve restart restore resume retry
+return revert run save say scale scan seek select send set settle share shift show skip sort spawn split store submit
+suspend swap switch sync take tell test toggle track transform translate trim try turn unload unlock unpack unregister
+use validate visit wait walk want watch weigh wipe wrap write""".split())
+FUNCTION = re.compile(r"^[A-Za-z_][\w \*]*\n(\w+)\(", re.M)
+TAG = re.compile(r"^(?:struct|enum) (\w+)\n\{", re.M)
+
+
+def words_of_name(name):
+    return [w.lower() for w in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+", name)]
+
+
+def bad_name(name):
+    """What is wrong with the name of a function, or None."""
+    words, module, rest = words_of_name(name), "", name
+    if name[0].isupper() and "_" in name:
+        module, rest = name.split("_", 1)
+    does = words_of_name(rest)
+    if not does or name == "main":
+        return None
+    if "tell_of" in name or does[-1] == "of" or does[0] == "of":
+        return "says of what, and not what is done"
+    if REFUSED_WORDS & set(words):
+        return "the word \"%s\" says nothing" % (REFUSED_WORDS & set(words)).pop()
+    if (not module and len(does) == 1) or (module and len(does) == 1 and does[0] in VERBS and rest not in VERBS_ALONE):
+        return "one word: say to what it is done"
+    return None
+
+
 SRC = os.path.join(os.path.dirname(V4), "src")
 defined = {}  # struct -> the header of v3 that has it
+theirs = set()  # functions that v3 declares or calls: their names are v3's
 for at, dirs, names in os.walk(SRC):
     dirs[:] = [x for x in dirs if not x.startswith("build") and x not in ("test", "editor", "torirsserver", "torirsmaped", "web")]
     for name in names:
         if name.endswith(".h"):
             with open(os.path.join(at, name), encoding="utf-8", errors="replace") as f:
-                for t in re.findall(r"^struct (\w+)\s*\n?\{", f.read(), re.M):
+                text = f.read()
+                theirs.update(re.findall(r"^(?:\w[\w \*]*[ \*])?(\w+)\(", text, re.M))
+                for t in re.findall(r"^struct (\w+)\s*\n?\{", text, re.M):
                     defined.setdefault(t, os.path.relpath(os.path.join(at, name), SRC))
 own = {m: re.compile("^(" + "|".join((boundaries.SHARED + " " + what).split()) + ")") for m, what in boundaries.OWN.items()}
 owed = set()
@@ -132,9 +177,6 @@ for d in sorted(os.listdir(V4)):
         for m in re.finditer(r"^struct (\w+);", text, re.M):
             if m.group(1) in defined:
                 names_v3(path, text[: m.start()].count("\n") + 1, d, defined[m.group(1)], "struct %s (%s)" % (m.group(1), defined[m.group(1)]))
-        # A file is named for what is in it: "part" says only that it belongs to something.
-        if re.search(r"(^|_)parts?[_.]", name):
-            bad.append((path, 1, "name", "a file is no \"part\""))
         for inc in INC.findall(text):
             i = text[: text.index('"%s"' % inc)].count("\n") + 1
             top = inc.split("/")[0]
@@ -149,6 +191,23 @@ for d in sorted(os.listdir(V4)):
             if d == "game" or top in MAY.get(d, ()):
                 continue
             bad.append((path, i, "layers", inc))
+for at, dirs, names in os.walk(V4):
+    dirs[:] = sorted(d for d in dirs if not (at == V4 and d in ("build", "tools", "test")))
+    for name in sorted(names):
+        if not name.endswith((".c", ".h")):
+            continue
+        path = os.path.relpath(os.path.join(at, name), V4)
+        text = strip(open(os.path.join(at, name), encoding="utf-8").read())
+        # A file is named for what is in it.
+        if REFUSED_WORDS & set(words_of_name(name)):
+            bad.append((path, 1, "name", "no file is called that"))
+        for m in FUNCTION.finditer(text):
+            wrong = bad_name(m.group(1)) if m.group(1) not in theirs else None
+            if wrong:
+                bad.append((path, text[: m.start(1)].count("\n") + 1, "name", "%s: %s" % (m.group(1), wrong)))
+        for m in TAG.finditer(text):
+            if REFUSED_WORDS & set(words_of_name(m.group(1))):
+                bad.append((path, text[: m.start(1)].count("\n") + 1, "name", m.group(1)))
 # v3's own audits: a walk of the whole interface is metered, and no switch is in a protothread.
 for tool in ("tree_walk_audit.py", "pt_switch_audit.py"):
     for d in MAY.keys() | {"game"}:

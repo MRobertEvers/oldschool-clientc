@@ -28,7 +28,7 @@ enum
 {
     TABLES = 256,
     LIST_TABLE = 255,          /* the table that the lists of the others are the groups of */
-    GROUPS_MOST = 65536,       /* what a request to the server has room for */
+    MAX_GROUPS = 65536,        /* what a request to the server has room for */
     TABLE_LIST_REQUEST = 1000, /* the numbers below are those of the tables, + 1 */
     FIRST_NUMBER = 1024        /* of the queue's requests */
 };
@@ -54,7 +54,7 @@ struct PlatformIo
     Platform_IO* store; /* v3's library asks for one, and calls it for the keys of old maps alone */
 };
 
-/* The page's to ask: WebClient_SumOfGroup. */
+/* The page's to ask: WebClient_GetGroupChecksum. */
 static struct PlatformIo* g_io;
 
 /* ---- the lists ---- */
@@ -202,13 +202,13 @@ PlatformIo_ListChecksums(
 /* For the background thread, which has asked the page for a group and has no lists. 0: the server
  * has no such group. */
 EMSCRIPTEN_KEEPALIVE uint32_t
-WebClient_SumOfGroup(
+WebClient_GetGroupChecksum(
     int table,
     int group)
 {
     struct TableList const* list;
 
-    if( !g_io || table < 0 || table >= TABLES || group < 0 || group >= GROUPS_MOST )
+    if( !g_io || table < 0 || table >= TABLES || group < 0 || group >= MAX_GROUPS )
         return 0;
     if( table == LIST_TABLE )
         return group < g_io->listed ? g_io->lists[group].crc : 0;
@@ -271,7 +271,7 @@ request_groups(
     {
         int const group = groups ? groups[i] : first + i;
 
-        if( group >= GROUPS_MOST || !RSCache_ReferenceTableHasArchive(list, group) )
+        if( group >= MAX_GROUPS || !RSCache_ReferenceTableHasArchive(list, group) )
             continue;
         wanted[kept] = group;
         crcs[kept++] = (uint32_t)RSCache_ReferenceTableCrc(list, group);
@@ -397,11 +397,11 @@ post_to_account_server(
 
 /* "files/...": what a plugin asks about the files that it has kept. */
 static void
-ask_about_own_files(
+request_screenshots(
     struct PlatformIo* io,
     struct ToriRS_IOItem* item)
 {
-    BrowserReads_StartOwnFilesRequest(
+    BrowserReads_StartScreenshotsRequest(
         assign_request_number(io, item),
         item->u.script.path + sizeof("files/") - 1,
         item->data ? item->data : "",
@@ -420,7 +420,7 @@ start_file_request(
     if( item->kind == TORIRS_IOK_SCRIPT && strncmp(item->u.script.path, "auth/", 5) == 0 )
         post_to_account_server(io, item);
     else if( item->kind == TORIRS_IOK_SCRIPT && strncmp(item->u.script.path, "files/", 6) == 0 )
-        ask_about_own_files(io, item);
+        request_screenshots(io, item);
     else if( item->kind == TORIRS_IOK_SCRIPT || item->kind == TORIRS_IOK_CONFIG_FILE )
     {
         snprintf(
@@ -433,7 +433,7 @@ start_file_request(
     }
     else if( item->kind == TORIRS_IOK_FILE_READ )
         BrowserReads_StartFile(
-            assign_request_number(io, item), BROWSER_FILE_OWN, item->u.file.path);
+            assign_request_number(io, item), BROWSER_FILE_PLAYER_DATA, item->u.file.path);
     else if( item->kind == TORIRS_IOK_WORLD_FILE )
         BrowserReads_StartFile(
             assign_request_number(io, item), BROWSER_FILE_WORLD, item->u.file.path);
@@ -443,7 +443,7 @@ start_file_request(
     else if( item->kind == TORIRS_IOK_FILE_WRITE )
         BrowserReads_StartWrite(
             assign_request_number(io, item),
-            BROWSER_FILE_OWN,
+            BROWSER_FILE_PLAYER_DATA,
             item->u.file.path,
             item->data,
             item->data_size);
@@ -534,7 +534,7 @@ answer_groups(
     assert(out);
     out[0] = count;
     for( uint32_t i = 0; list && i < count; i++ )
-        if( item->u.cache.archive_id + (int)i < GROUPS_MOST &&
+        if( item->u.cache.archive_id + (int)i < MAX_GROUPS &&
             RSCache_ReferenceTableHasArchive(list, item->u.cache.archive_id + (int)i) )
             memcpy(&out[i + 1], bytes + 4 * came++, 4);
     memcpy(out + count + 1, bytes + 4 * came, (size_t)size - 4 * came);

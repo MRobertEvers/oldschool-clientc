@@ -224,7 +224,7 @@ add_npcs(
 /* That are not of the map as it was made. */
 /* A wall is on one side of its tile, or in a corner: as v3's builder puts one of the map. */
 static void
-put_wall(
+add_wall(
     struct PainterPass const* p,
     struct WorldEntity_Scenery const* loc,
     struct EntityModel const* look,
@@ -264,7 +264,7 @@ add_changed_locs(struct PainterPass const* p)
             continue;
         level = World_LocPaintLevel(world, x, z, loc->grid_position.level);
         if( loc->shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER )
-            put_wall(p, loc, look, level);
+            add_wall(p, loc, look, level);
         else if( loc->shape == RSCACHE_LOC_SHAPE_FLOOR_DECORATION )
             painter_add_ground_decor_dynamic(
                 p->grid, x, z, level, look->number | WORLD_PAINTER_ENTITY);

@@ -97,7 +97,8 @@ is_drawn(struct WorldEntityFacet_EntitySpotanim const* graphic)
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position place;
 
-    return look && look->thing && Scene_FindInstance(g_core->scene, look->thing, &model, &place);
+    return look && look->instance &&
+           Scene_FindInstance(g_core->scene, look->instance, &model, &place);
 }
 
 static void

@@ -24,7 +24,7 @@
 struct PendingLoc
 {
     int view;
-    int old_pool_index; /* that one's place in the pool, as the map was made */
+    int replaced_pool_index; /* that one's place in the pool, as the map was made */
     struct WorldEntityFacet_GridPosition tile;
     int entity;       /* of the new one */
     bool is_same_loc; /* it is the map's own one, that is to move */
@@ -263,7 +263,7 @@ GameCore_ListPlayingLocs(
 {
     struct World const* const world = GameWorld_GetMap(core->world, view);
     struct EntityModels const* const looks = &core->world->entity_models;
-    uint64_t const from = GameWorld_GetMapWantedSince(core->world, view);
+    uint64_t const from = GameWorld_GetMapRequestCycle(core->world, view);
     int count = 0;
 
     *out = NULL;
@@ -377,10 +377,10 @@ GameCore_RemoveReplacedLocs(struct GameCore* core)
         else if( look && loc.is_same_loc )
             PainterMap_SetLocId(
                 core->painter_maps[loc.view],
-                loc.old_pool_index,
+                loc.replaced_pool_index,
                 look->number | WORLD_PAINTER_ENTITY);
         else
-            remove_from_painter_map(core, loc.view, loc.old_pool_index, &loc.tile);
+            remove_from_painter_map(core, loc.view, loc.replaced_pool_index, &loc.tile);
     }
     core->pending_loc_count = count;
 }

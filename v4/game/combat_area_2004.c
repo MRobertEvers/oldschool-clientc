@@ -1,4 +1,4 @@
-#include "game/old_combat_area.h"
+#include "game/combat_area_2004.h"
 
 #include "game/client_sprites.h"
 #include "game/core.h"

@@ -1,5 +1,5 @@
-#ifndef V4_GAME_OLD_CHAT_LINES_H
-#define V4_GAME_OLD_CHAT_LINES_H
+#ifndef V4_GAME_CHAT_LINES_2004_H
+#define V4_GAME_CHAT_LINES_2004_H
 
 /*
  * The chat lines of a client of 2004. The client writes them itself, where a newer one has scripts

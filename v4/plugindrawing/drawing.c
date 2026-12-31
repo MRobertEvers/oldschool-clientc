@@ -39,7 +39,7 @@ PluginDrawing_AddItem(
 }
 
 static int
-smaller(
+get_min(
     int a,
     int b)
 {
@@ -61,12 +61,12 @@ PluginDrawing_AddLine(
         d,
         &(struct UITreeEntityOverlay){
             .kind = UITREE_ENTITY_OVERLAY_LINE,
-            .x = smaller(x0, x1),
-            .y = smaller(y0, y1),
+            .x = get_min(x0, x1),
+            .y = get_min(y0, y1),
             .w = abs(x1 - x0),
             .h = abs(y1 - y0),
             .color = rgb | OPAQUE,
-            .line_width = (uint8_t)smaller(width, 255),
+            .line_width = (uint8_t)get_min(width, 255),
             .line_direction = (x0 < x1) != (y0 < y1),
         });
 }
@@ -95,7 +95,7 @@ PluginDrawing_AddRect(
             .w = w,
             .h = h,
             .color = rgb | OPAQUE,
-            .trans = 255 - smaller(alpha, 255),
+            .trans = 255 - get_min(alpha, 255),
         });
 }
 
@@ -116,7 +116,7 @@ fill_convex(
         &(struct UITreeEntityOverlay){
             .kind = UITREE_ENTITY_OVERLAY_POLY_BEGIN,
             .color = rgb | OPAQUE,
-            .trans = 255 - smaller(alpha, 255),
+            .trans = 255 - get_min(alpha, 255),
         });
     for( int i = 0; i < count; i++ )
         PluginDrawing_AddItem(
@@ -168,7 +168,7 @@ struct PolygonEdge
 };
 
 static double
-edge_at(
+get_edge_x(
     struct PolygonEdge const* e,
     double y)
 {
@@ -176,7 +176,7 @@ edge_at(
 }
 
 static int
-by_middle(
+compare_edge_middles(
     void const* a,
     void const* b)
 {
@@ -187,7 +187,7 @@ by_middle(
 }
 
 static int
-by_number(
+compare_ints(
     void const* a,
     void const* b)
 {
@@ -196,7 +196,7 @@ by_number(
 
 /* The edges that run through the whole strip, from left to right. */
 static int
-edges_through(
+find_edges_through_strip(
     int const* xs,
     int const* ys,
     int count,
@@ -215,16 +215,16 @@ edges_through(
 
         if( e.y0 == e.y1 || e.y0 > top || e.y1 < bottom )
             continue;
-        e.middle = edge_at(&e, (top + bottom) * 0.5);
+        e.middle = get_edge_x(&e, (top + bottom) * 0.5);
         out[n++] = e;
     }
-    qsort(out, (size_t)n, sizeof(*out), by_middle);
+    qsort(out, (size_t)n, sizeof(*out), compare_edge_middles);
     return n;
 }
 
 /* Two that cross inside it: the strip ends there. */
 static int
-first_crossing(
+find_first_crossing(
     struct PolygonEdge const* edges,
     int count,
     int top,
@@ -232,8 +232,8 @@ first_crossing(
 {
     for( int i = 0; i + 1 < count; i++ )
     {
-        double const above = edge_at(&edges[i + 1], top) - edge_at(&edges[i], top);
-        double const below = edge_at(&edges[i + 1], bottom) - edge_at(&edges[i], bottom);
+        double const above = get_edge_x(&edges[i + 1], top) - get_edge_x(&edges[i], top);
+        double const below = get_edge_x(&edges[i + 1], bottom) - get_edge_x(&edges[i], bottom);
         int row;
 
         if( above * below >= 0 )
@@ -248,7 +248,7 @@ first_crossing(
 /* In strips from corner to corner. In one there are only edges that run through it, so between the
  * first and the second, the third and the fourth, it is inside. */
 static int
-fill_any(
+fill_irregular_polygon(
     struct PluginDrawing* d,
     int const* xs,
     int const* ys,
@@ -263,27 +263,27 @@ fill_any(
 
     assert(edges);
     memcpy(rows, ys, (size_t)count * sizeof(*rows));
-    qsort(rows, (size_t)count, sizeof(*rows), by_number);
+    qsort(rows, (size_t)count, sizeof(*rows), compare_ints);
     for( int i = 0; i + 1 < count; i++ )
         for( int top = rows[i]; top < rows[i + 1]; )
         {
             int bottom = rows[i + 1];
-            int n = edges_through(xs, ys, count, top, bottom, edges);
-            int const crossing = first_crossing(edges, n, top, bottom);
+            int n = find_edges_through_strip(xs, ys, count, top, bottom, edges);
+            int const crossing = find_first_crossing(edges, n, top, bottom);
 
             if( crossing < bottom )
             {
                 bottom = crossing;
                 for( int e = 0; e < n; e++ )
-                    edges[e].middle = edge_at(&edges[e], (top + bottom) * 0.5);
-                qsort(edges, (size_t)n, sizeof(*edges), by_middle);
+                    edges[e].middle = get_edge_x(&edges[e], (top + bottom) * 0.5);
+                qsort(edges, (size_t)n, sizeof(*edges), compare_edge_middles);
             }
             for( int e = 0; e + 1 < n; e += 2 )
             {
-                int const px[4] = { (int)edge_at(&edges[e], top),
-                                    (int)edge_at(&edges[e + 1], top),
-                                    (int)edge_at(&edges[e + 1], bottom),
-                                    (int)edge_at(&edges[e], bottom) };
+                int const px[4] = { (int)get_edge_x(&edges[e], top),
+                                    (int)get_edge_x(&edges[e + 1], top),
+                                    (int)get_edge_x(&edges[e + 1], bottom),
+                                    (int)get_edge_x(&edges[e], bottom) };
                 int const py[4] = { top, top, bottom, bottom };
 
                 taken += fill_convex(d, px, py, 4, rgb, alpha);
@@ -315,7 +315,7 @@ PluginDrawing_AddPolygon(
     if( fill_alpha > 0 && count >= 3 )
         taken += count <= TORIRS_POLYGON_MAX_POINTS && is_convex(xs, ys, count)
                      ? fill_convex(d, xs, ys, count, fill_rgb, fill_alpha)
-                     : fill_any(d, xs, ys, count, fill_rgb, fill_alpha);
+                     : fill_irregular_polygon(d, xs, ys, count, fill_rgb, fill_alpha);
     if( outline_width > 0 )
         for( int i = 0; i < (count == 2 ? 1 : count) && count > 1; i++ )
             taken += PluginDrawing_AddLine(

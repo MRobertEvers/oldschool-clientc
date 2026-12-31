@@ -22,7 +22,7 @@ LAYERS = (
     (
         "world",
         "scene",
-        "bodies",
+        "modelbuilder",
         "scripts",
         "conditions",
         "plugindrawing",

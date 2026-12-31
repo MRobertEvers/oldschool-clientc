@@ -56,9 +56,9 @@ answer_questions(void)
         struct ActorAnswer a = { 0 };
 
         g_question_count[q.kind]++;
-        if( q.kind == ASK_SHOWN_NPC )
+        if( q.kind == QUESTION_SHOWN_NPC )
             a.shown = q.type == OUTER_TYPE ? SHOWN_TYPE : -1;
-        else if( q.kind == ASK_NPC )
+        else if( q.kind == QUESTION_NPC_TYPE )
         {
             CHECK(
                 q.outer == OUTER_TYPE ? q.type == SHOWN_TYPE
@@ -127,10 +127,10 @@ test_npc_added(void)
     struct ActorNote note;
 
     apply_npc_info(ops, COUNT(ops));
-    CHECK(g_question_count[ASK_SHOWN_NPC] == 1);
-    CHECK(g_question_count[ASK_NPC] == 1);
-    CHECK(g_question_count[ASK_HITSPLAT] == 2);
-    CHECK(g_question_count[ASK_HEALTH_BAR] == 1);
+    CHECK(g_question_count[QUESTION_SHOWN_NPC] == 1);
+    CHECK(g_question_count[QUESTION_NPC_TYPE] == 1);
+    CHECK(g_question_count[QUESTION_HITSPLAT] == 2);
+    CHECK(g_question_count[QUESTION_HEALTH_BAR] == 1);
     npc = GameWorld_FindNpc(g_world, SLOT);
     CHECK(npc);
     CHECK(npc->npc_id == SHOWN_TYPE);
@@ -186,7 +186,7 @@ test_npc_stances_reset(void)
     };
 
     apply_npc_info(ops, COUNT(ops));
-    CHECK(g_question_count[ASK_NPC] == 1);
+    CHECK(g_question_count[QUESTION_NPC_TYPE] == 1);
     CHECK(GameWorld_FindNpc(g_world, SLOT)->idle_animations.readyanim == HIDDEN_TYPE);
     CHECK(has_no_more_notes());
     printf("ok   the stances of an npc are its type's again\n");

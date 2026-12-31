@@ -152,7 +152,7 @@ take_due(void)
     struct RS_CS2Call call;
 
     g_call_count = 0;
-    while( DueListeners_Take(g_core->due_listeners, &call) )
+    while( DueListeners_TakeCall(g_core->due_listeners, &call) )
     {
         CHECK_QUIET(g_call_count < CALLS_MOST);
         g_calls[g_call_count++] =

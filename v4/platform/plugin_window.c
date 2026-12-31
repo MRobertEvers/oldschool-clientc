@@ -115,12 +115,12 @@ find_picture_pixels(
 {
     struct PluginWindowContent const* const s = shown;
 
-    for( int i = 0; i < s->picture_count; i++ )
-        if( s->pictures[i].id == id )
+    for( int i = 0; i < s->sprite_count; i++ )
+        if( s->sprites[i].id == id )
         {
-            *argb = s->pictures[i].argb;
-            *width = s->pictures[i].width;
-            *height = s->pictures[i].height;
+            *argb = s->sprites[i].argb;
+            *width = s->sprites[i].width;
+            *height = s->sprites[i].height;
             return *argb != NULL;
         }
     return 0;

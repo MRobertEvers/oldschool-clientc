@@ -1,10 +1,10 @@
 /* Loads the models of a body from the cache; bodies/ builds it. */
-#include "bodies/body.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/toridraw_model_from_torirs.h"
 #include "game/scene_loads.h"
 #include "mem/torirs_mem.h"
+#include "modelbuilder/model_build.h"
 #include "scene/recipe.h"
 #include "scene/scene.h"
 #include "task/asyncio.h"
@@ -20,10 +20,10 @@ struct Task_BuildModel
     struct pt pt;
     struct Scene* scene;
     struct CacheProvider* records;
-    struct Body* body;
+    struct ModelBuild* build;
     bool is_icon;
     union SceneData* out;
-    bool* is_made;
+    bool* is_built;
     int loads_running;
     int tries_left;
 };
@@ -34,7 +34,7 @@ start_missing_model_loads(struct Task_BuildModel* self)
 {
     int id;
 
-    for( int i = 0; (id = Body_GetModelId(self->body, i)) >= 0; i++ )
+    for( int i = 0; (id = ModelBuild_GetModelId(self->build, i)) >= 0; i++ )
         if( !CacheProvider_ModelHas(self->records, id) )
             (void)Task_Spawn(
                 &self->task,
@@ -49,12 +49,12 @@ set_input_models(struct Task_BuildModel* self)
 {
     int id;
 
-    for( int i = 0; (id = Body_GetModelId(self->body, i)) >= 0; i++ )
+    for( int i = 0; (id = ModelBuild_GetModelId(self->build, i)) >= 0; i++ )
         if( !CacheProvider_ModelHas(self->records, id) )
             return false;
-    for( int i = 0; (id = Body_GetModelId(self->body, i)) >= 0; i++ )
-        Body_SetModel(
-            self->body,
+    for( int i = 0; (id = ModelBuild_GetModelId(self->build, i)) >= 0; i++ )
+        ModelBuild_SetModel(
+            self->build,
             i,
             ToriDraw_ModelFromToriRSQuiet(CacheProvider_ModelGet(self->records, id)));
     return true;
@@ -65,10 +65,10 @@ set_input_models(struct Task_BuildModel* self)
 static void
 prepare_textures(struct Task_BuildModel* self)
 {
-    for( int id = Body_FindNextTexture(self->body, -1); id >= 0;
-         id = Body_FindNextTexture(self->body, id) )
+    for( int id = ModelBuild_FindNextTexture(self->build, -1); id >= 0;
+         id = ModelBuild_FindNextTexture(self->build, id) )
         if( !CacheProvider_TextureIsSd(self->records, id) )
-            Body_DisableTexture(self->body, id);
+            ModelBuild_DisableTexture(self->build, id);
         else if( self->is_icon )
             Scene_LockTextureOnce(self->scene, id);
 }
@@ -83,12 +83,12 @@ store_result(struct Task_BuildModel* self)
     {
         out->sprite.frames = TORIDRAW_MALLOC(sizeof(*out->sprite.frames)); /* v3's scene frees it */
         assert(out->sprite.frames);
-        out->sprite.frames[0] = Body_TakeIcon(self->body);
+        out->sprite.frames[0] = ModelBuild_TakeIcon(self->build);
         out->sprite.count = 1;
     }
     else
-        out->model = ToriDraw_ModelHandleOwned(Body_TakeModel(self->body));
-    *self->is_made = true;
+        out->model = ToriDraw_ModelHandleOwned(ModelBuild_TakeModel(self->build));
+    *self->is_built = true;
 }
 
 static enum ToriRS_TaskStep
@@ -118,7 +118,7 @@ build_model_step(
                 self, TORIRS_TASK_WAIT_TRIGGER, Scene_PendingTexturesTrigger(self->scene));
         TASK_YIELD_BEFORE(self, LEDGER_BODY, 1);
     }
-    while( Body_RunSteps(self->body) )
+    while( ModelBuild_RunSteps(self->build) )
         TASK_YIELD_BEFORE(self, LEDGER_BODY, 1);
     store_result(self);
     PT_END(&self->pt);
@@ -132,7 +132,7 @@ build_model_free(struct ToriRS_Task* task)
     /* Loads that are still running go on: the next body may need those models. */
     if( self->loads_running > 0 )
         Task_DropSpawned(&self->task, &self->loads_running);
-    Body_Free(self->body);
+    ModelBuild_Free(self->build);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 
@@ -159,11 +159,11 @@ CreateTask_BuildModel(
     strcpy(self->task.name, "BuildBody");
     self->scene = scene;
     self->records = records;
-    self->body =
-        Body_New(request->recipe->words, request->recipe->count, Scene_GetToriDrawScene(scene));
+    self->build = ModelBuild_New(
+        request->recipe->words, request->recipe->count, Scene_GetToriDrawScene(scene));
     self->is_icon = request->recipe->is_icon;
     self->out = out;
-    self->is_made = is_made;
+    self->is_built = is_made;
     *is_made = false;
     PT_INIT(&self->pt);
     return &self->task;

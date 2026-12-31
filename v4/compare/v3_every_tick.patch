@@ -64,19 +64,19 @@
 +        dump_tick = getenv("TORIRS_DIGEST_DUMP_TICK") ? atoi(getenv("TORIRS_DIGEST_DUMP_TICK")) : -1;
 +    if( tick == dump_tick && getenv("TORIRS_DIGEST_DUMP") )
 +        dump = fopen(getenv("TORIRS_DIGEST_DUMP"), "w");
-+    Digest_Set(&d, DIGEST_VARPS, Digest_Varps(&app->varps, dump));
-+    Digest_Set(&d, DIGEST_VARPS_SERVER, Digest_VarpsServer(&app->varps, dump));
-+    Digest_Set(&d, DIGEST_INVS, Digest_Invs(&app->invs, dump));
-+    Digest_Set(&d, DIGEST_STATS, Digest_Stats(&app->stats, dump));
-+    Digest_Set(&d, DIGEST_UI, Digest_Ui(app->tree, &d.v[DIGEST_UI_PLACE], dump));
++    Digest_SetDomain(&d, DIGEST_VARPS, Digest_Varps(&app->varps, dump));
++    Digest_SetDomain(&d, DIGEST_VARPS_SERVER, Digest_VarpsServer(&app->varps, dump));
++    Digest_SetDomain(&d, DIGEST_INVS, Digest_Invs(&app->invs, dump));
++    Digest_SetDomain(&d, DIGEST_STATS, Digest_Stats(&app->stats, dump));
++    Digest_SetDomain(&d, DIGEST_UI, Digest_Ui(app->tree, &d.v[DIGEST_UI_PLACE], dump));
 +    d.has[DIGEST_UI_PLACE] = true;
-+    Digest_Set(&d, DIGEST_CS2, Digest_Cs2(&app->varcs, dump));
-+    Digest_Set(&d, DIGEST_PLAYERS, Digest_Players(app->world, &app->esync, dump));
++    Digest_SetDomain(&d, DIGEST_CS2, Digest_Cs2(&app->varcs, dump));
++    Digest_SetDomain(&d, DIGEST_PLAYERS, Digest_Players(app->world, &app->esync, dump));
 +    if( rev->player_info_state_save )
-+        Digest_Set(&d, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
-+    Digest_Set(&d, DIGEST_NPCS, Digest_Npcs(app->world, &app->esync, dump));
-+    Digest_Set(&d, DIGEST_ZONES, Digest_Zones(app->world, dump));
-+    Digest_Set(&d, DIGEST_SCENE, Digest_Scene(app->world, &app->rebuild_region, WorldLoadState_Active(&app->world_load), dump));
++        Digest_SetDomain(&d, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
++    Digest_SetDomain(&d, DIGEST_NPCS, Digest_Npcs(app->world, &app->esync, dump));
++    Digest_SetDomain(&d, DIGEST_ZONES, Digest_Zones(app->world, dump));
++    Digest_SetDomain(&d, DIGEST_SCENE, Digest_Scene(app->world, &app->rebuild_region, WorldLoadState_Active(&app->world_load), dump));
 +    if( dump )
 +        fclose(dump);
 +    ReplayDigest_Take(app, &v3);
@@ -88,7 +88,7 @@
 +            TORIRS_ERR("replay: tick %d: v4's copy of the digest '%s' is not v3's\n", tick, Digest_Name(i));
 +            exit(3);
 +        }
-+    Digest_Print(&d, tick);
++    Digest_PrintLine(&d, tick);
 +}
 +
 +/* --replay-digest without --replay-at: a digest after every tick (v4/compare/digest.h, THE MOMENT). */

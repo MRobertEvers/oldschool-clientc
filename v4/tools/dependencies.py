@@ -25,7 +25,6 @@ V4 = pathlib.Path(__file__).resolve().parents[1]
 # On 2026-12-31, chat: v3 has split rs_chat.c, the text functions are a file of their own.
 MOST = {
     "actors": 28,
-    "bodies": 7,
     "canvas": 0,
     "chat": 16,
     "conditions": 17,
@@ -37,6 +36,7 @@ MOST = {
     "maploading": 1,
     "mapmaking": 65,
     "minimap": 9,
+    "modelbuilder": 7,
     "overlays": 6,
     "painter": 20,
     "phone": 3,

@@ -1,9 +1,9 @@
-#ifndef V4_BODIES_STEPS_H
-#define V4_BODIES_STEPS_H
+#ifndef V4_MODELBUILDER_MODEL_BUILD_STEPS_H
+#define V4_MODELBUILDER_MODEL_BUILD_STEPS_H
 
-/* The steps by which a body is built: a list of ints, each step its enum BodyStep and then its
- * arguments. GameCore writes the list (recipes/recipes.h), bodies/body.c follows it; everybody else
- * just passes it on. */
+/* The steps by which a body is built: a list of ints, each step its enum ModelBuildStep and then
+ * its arguments. GameCore writes the list (recipes/recipes.h), modelbuilder/model_build.c follows
+ * it; everybody else just passes it on. */
 
 enum SceneIconBorder
 {
@@ -14,7 +14,7 @@ enum SceneIconBorder
 };
 
 /* A step works on the model that was added last; only STEP_MERGE works on all. */
-enum BodyStep
+enum ModelBuildStep
 {
     STEP_ADD_MODEL, /* its cache id */
     STEP_MERGE,     /* merges all models. 1: even a single one, whose vertices are welded by that */

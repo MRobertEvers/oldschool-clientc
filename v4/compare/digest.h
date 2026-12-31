@@ -74,7 +74,7 @@ enum DigestDomain
     DIGEST_COUNT
 };
 
-/* Zeroed, then filled with Digest_Set. A domain that was not set is not printed. */
+/* Zeroed, then filled with Digest_SetDomain. A domain that was not set is not printed. */
 struct Digest
 {
     uint64_t v[DIGEST_COUNT];
@@ -154,7 +154,7 @@ Digest_Scene(
     FILE* dump);
 
 void
-Digest_Set(
+Digest_SetDomain(
     struct Digest* digest,
     enum DigestDomain domain,
     uint64_t value);
@@ -165,7 +165,7 @@ Digest_Name(enum DigestDomain domain);
 /* v3's line, on stderr: replay: digest tick=<T> <domain>=<hex> ... (clientclock <n>, logic cycle
  * <n>) */
 void
-Digest_Print(
+Digest_PrintLine(
     struct Digest const* digest,
     int tick);
 

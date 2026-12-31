@@ -131,7 +131,7 @@ struct Task_MiniMap
     struct ToriRS_Task task;
     struct pt pt;
     struct GameCore* core;
-    struct MiniMapRequest asked;
+    struct MiniMapRequest request;
 };
 
 /* What has to be loaded before the answer. NULL: nothing, or it is here. */
@@ -166,14 +166,14 @@ minimap_image_step(
 
     PT_BEGIN(&self->pt);
     ENDS_IF_OUTDATED(self);
-    while( MiniMap_NextRequest(&core->minimap, &self->asked) )
+    while( MiniMap_NextRequest(&core->minimap, &self->request) )
     {
-        if( self->asked.kind == MINIMAP_DRAW_COLUMNS || self->asked.kind == MINIMAP_DRAW_LOCS )
+        if( self->request.kind == MINIMAP_DRAW_COLUMNS || self->request.kind == MINIMAP_DRAW_LOCS )
             TASK_YIELD_BEFORE(self, LEDGER_SCAN, 1);
         ENDS_IF_OUTDATED(self);
-        TASK_AWAIT_TASK_IF(self, create_load_task(core, &self->asked));
+        TASK_AWAIT_TASK_IF(self, create_load_task(core, &self->request));
         ENDS_IF_OUTDATED(self);
-        handle_minimap_request(core, &self->asked);
+        handle_minimap_request(core, &self->request);
     }
     PT_END(&self->pt);
 }

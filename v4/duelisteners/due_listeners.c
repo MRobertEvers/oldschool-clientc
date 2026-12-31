@@ -466,7 +466,7 @@ needs_to_run(
 }
 
 static bool
-next_of_pass(
+find_next_in_pass(
     struct DueListeners* d,
     struct RS_CS2Call* out)
 {
@@ -498,13 +498,13 @@ next_of_pass(
 }
 
 bool
-DueListeners_Take(
+DueListeners_TakeCall(
     struct DueListeners* d,
     struct RS_CS2Call* out)
 {
     assert(d);
     assert(out);
-    while( !next_of_pass(d, out) )
+    while( !find_next_in_pass(d, out) )
     {
         struct DueCall const* due;
         bool found = true;

@@ -73,8 +73,8 @@ struct WorldPainterView
  * -1 for all others. */
 struct PaintedEntity
 {
-    enum EntityModelKind of;
-    int at;
+    enum EntityModelKind kind;
+    int pool_index;
     int worn;
     int view;
 };

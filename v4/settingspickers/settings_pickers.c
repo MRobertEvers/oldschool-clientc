@@ -50,7 +50,7 @@ allocate_block(
 }
 
 static void
-release(
+free_block(
     void* block,
     void* user)
 {
@@ -97,7 +97,7 @@ open_windows(struct SettingsPickers* p)
 
     assert(windows);
     assert(!p->windows);
-    ToriRSChrome_SetStorage(&windows->ui, allocate_block, release, NULL);
+    ToriRSChrome_SetStorage(&windows->ui, allocate_block, free_block, NULL);
     ToriRSChrome_Init(&windows->ui);
     ToriRSChrome_SetCapacity(&windows->ui, MAX_WIDGETS, MAX_PRIMS);
     for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT && i < ToriRSChromeSkin_Count(); i++ )

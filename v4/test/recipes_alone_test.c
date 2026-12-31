@@ -55,7 +55,7 @@ Configs_Obj(
 static bool
 has_step(
     struct SceneRecipe const* recipe,
-    enum BodyStep step,
+    enum ModelBuildStep step,
     ...)
 {
     for( int at = 0; at < recipe->count; at += 1 + k_body_step_numbers[recipe->words[at]] )

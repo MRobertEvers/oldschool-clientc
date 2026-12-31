@@ -3,11 +3,12 @@
 
 /*
  * The makers of recipes (scene/recipe.h): how something looks by its type in the cache and by what
- * the server said of it, in the steps of bodies/steps.h. A type is one of v3's, as Configs answers
- * it. Which npc or loc a varp makes of another is looked up before. It asks Configs for
- * the kits and items that a player wears, which must be loaded; all else is handed to it.
+ * the server said of it, in the steps of modelbuilder/model_build_steps.h. A type is one of v3's,
+ * as Configs answers it. Which npc or loc a varp makes of another is looked up before. It asks
+ * Configs for the kits and items that a player wears, which must be loaded; all else is handed to
+ * it.
  */
-#include "bodies/steps.h"
+#include "modelbuilder/model_build_steps.h"
 #include "scene/recipe.h"
 
 #include <stdbool.h>

@@ -2,8 +2,8 @@
 # release link runs). "required": it must be a function of its own.
 cs2vm2_run_script_body required
 cs2vm2_run_op_outlined required
-WebClient_Frame required
+WebClient_RunFrame required
 WebClient_Step required
-WebClient_Draw required
-WebClient_Turn required
+WebClient_DrawFrame required
+WebClient_RunTasks required
 packet_step

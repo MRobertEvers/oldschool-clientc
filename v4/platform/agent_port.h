@@ -33,7 +33,7 @@ AgentPort_Close(
 /* Once a frame, after its input was collected and before the game's step: reads what was asked,
  * pushes input, answers. False: it was told to quit. */
 bool
-AgentPort_Serve(
+AgentPort_HandleRequests(
     struct AgentPort* port,
     struct FrameLoop* loop);
 

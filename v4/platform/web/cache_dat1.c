@@ -18,15 +18,15 @@ enum
     CONFIGS = RSCACHE_DAT1_DISK_TABLE_CONFIGS, /* the table of the archives */
     SUMS = 9,                                  /* its file 0, which no cache has, is their sums */
     TABLES = RSCACHE_DAT1_DISK_TABLE_MAPS + 1,
-    FILES_MOST = 0x10000 /* what a request to the server has room for */
+    MAX_FILES = 0x10000 /* what a request to the server has room for */
 };
 
 struct CacheDat1
 {
     uint32_t sum[SUMS];
     bool sums_known;
-    bool sums_asked;
-    bool list_asked;
+    bool checksums_are_requested;
+    bool list_is_requested;
     bool list_known;
     uint32_t list_sum;               /* the one that is known */
     struct RSCache_MapSquares* maps; /* NULL: the server has none */
@@ -105,9 +105,9 @@ store_checksums(
 static bool
 request_checksums(struct CacheDat1* c)
 {
-    if( !c->sums_known && !c->sums_asked )
+    if( !c->sums_known && !c->checksums_are_requested )
     {
-        c->sums_asked = true;
+        c->checksums_are_requested = true;
         request_archive(CACHE_DAT1_SUMS, 0, 0);
     }
     return c->sums_known;
@@ -164,9 +164,9 @@ store_version_list(
 static bool
 request_version_list(struct CacheDat1* c)
 {
-    if( !c->list_known && !c->list_asked && request_checksums(c) )
+    if( !c->list_known && !c->list_is_requested && request_checksums(c) )
     {
-        c->list_asked = true;
+        c->list_is_requested = true;
         c->list_sum = c->sum[RSCACHE_DAT1_CONFIG_VERSION_LIST];
         request_archive(CACHE_DAT1_VERSION_LIST, RSCACHE_DAT1_CONFIG_VERSION_LIST, c->list_sum);
     }
@@ -183,12 +183,12 @@ CacheDat1_HandleListAnswer(
     assert(c);
     if( number == CACHE_DAT1_SUMS )
     {
-        c->sums_asked = false;
+        c->checksums_are_requested = false;
         store_checksums(c, bytes, size);
         return;
     }
     assert(number == CACHE_DAT1_VERSION_LIST);
-    c->list_asked = false;
+    c->list_is_requested = false;
     store_version_list(c, bytes, size);
 }
 
@@ -243,7 +243,7 @@ CacheDat1_FindFile(
         return CACHE_DAT1_NOT_YET;
     if( how == TORIRS_IO_CACHE_DAT1_MAP_TERRAIN || how == TORIRS_IO_CACHE_DAT1_MAP_SCENERY )
         *file = find_map_file(c, *file, how == TORIRS_IO_CACHE_DAT1_MAP_SCENERY);
-    if( *file < 0 || *file >= FILES_MOST )
+    if( *file < 0 || *file >= MAX_FILES )
         return CACHE_DAT1_MISSING;
     if( *file < c->file_sum_count[*table] )
         *sum = c->file_sum[*table][*file];

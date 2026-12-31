@@ -85,7 +85,7 @@ has_named_group(
 
 /* Else no entity with keys of these kinds has to be looked at. */
 static bool
-has_highlights_of(
+has_highlights_for(
     struct RS_HighlightState const* highlights,
     enum RS_HighlightKind type_kind,
     enum RS_HighlightKind single_kind)
@@ -157,7 +157,7 @@ search_locs(struct Search const* search)
 {
     struct WorldEntity_Scenery const* loc;
 
-    if( !has_highlights_of(search->highlights, RS_HIGHLIGHT_LOCTYPE, RS_HIGHLIGHT_LOC) )
+    if( !has_highlights_for(search->highlights, RS_HIGHLIGHT_LOCTYPE, RS_HIGHLIGHT_LOC) )
         return;
     for( int at = -1; (loc = GameWorld_NextLoc(search->map, &at)); )
     {
@@ -187,7 +187,7 @@ search_npcs(struct Search const* search)
 {
     struct WorldEntity_NPC const* npc;
 
-    if( !has_highlights_of(search->highlights, RS_HIGHLIGHT_NPCTYPE, RS_HIGHLIGHT_NPC) )
+    if( !has_highlights_for(search->highlights, RS_HIGHLIGHT_NPCTYPE, RS_HIGHLIGHT_NPC) )
         return;
     for( int at = -1; (npc = GameWorld_NextNpc(search->world, &at)); )
     {
@@ -217,7 +217,7 @@ search_ground_items(struct Search const* search)
 {
     struct WorldEntity_ObjStack const* ground_item;
 
-    if( !has_highlights_of(search->highlights, RS_HIGHLIGHT_OBJTYPE, RS_HIGHLIGHT_OBJ) )
+    if( !has_highlights_for(search->highlights, RS_HIGHLIGHT_OBJTYPE, RS_HIGHLIGHT_OBJ) )
         return;
     for( int at = -1; (ground_item = GameWorld_NextItem(search->map, &at)); )
     {

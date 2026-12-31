@@ -19,9 +19,9 @@ struct ServerMapList
     struct ServerMapSquare
     {
         int square;
-        int32_t sums[2]; /* of the ground and of the locs. 0: it has none */
-        bool here[2];    /* with that sum */
-    }* squares;          /* all that were ever named */
+        int32_t sums[2];   /* of the ground and of the locs. 0: it has none */
+        bool is_loaded[2]; /* with that sum */
+    }* squares;            /* all that were ever named */
     int count;
     int capacity;
 };

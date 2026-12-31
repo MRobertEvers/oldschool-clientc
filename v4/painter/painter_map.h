@@ -105,7 +105,7 @@ PainterMap_ListIds(
 
 /* What is drawn of the zone's ground from now on: SceneIds, 0 where there is none. */
 void
-DrawnMap_SetZoneGround(
+PainterMap_SetZoneGround(
     struct PainterMap* map,
     int zone,
     int const tiles[PAINTER_MAP_ZONE_TILES]);

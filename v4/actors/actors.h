@@ -30,6 +30,7 @@ struct RS_Social;
 struct RsprotInfoOp;
 struct WorldEntity_NPC;
 
+/* What depends on the revision, the manifest and the player's friends. */
 struct ActorsRules
 {
     struct GameProtoRevTable const* rev; /* how it writes a look and a line of chat */
@@ -40,23 +41,26 @@ struct ActorsRules
     bool formats_display_names;
 };
 
+/* What Actors has to know from the cache before it can apply a packet. GameCore answers it. */
 enum ActorQuestionKind
 {
     /* Npc `type`, as the server names it: which one is he by the varps? */
-    ASK_SHOWN_NPC,
+    QUESTION_SHOWN_NPC,
     /* Npc `type`, whom the server calls `outer`: his size, name, options and how he walks. `type`
      * -1: one of whom there is no type. */
-    ASK_NPC,
-    ASK_HITSPLAT,  /* how long it is there, and what it does if all places are taken */
-    ASK_HEALTH_BAR /* how long it stays when it has nothing more to show */
+    QUESTION_NPC_TYPE,
+    QUESTION_HITSPLAT,  /* how long it is there, and what it does if all places are taken */
+    QUESTION_HEALTH_BAR /* how long it stays when it has nothing more to show */
 };
+
+/* One question: about which npc, hitsplat or health bar. */
 struct ActorQuestion
 {
     enum ActorQuestionKind kind;
     int type;
     int outer;
 };
-/* The fields of the question's kind. */
+/* Only the fields of the question's kind are read. */
 struct ActorAnswer
 {
     int shown;                   /* -1: he is not to be seen */
@@ -65,6 +69,7 @@ struct ActorAnswer
     int policy; /* v3's WORLD_HITMARK_POLICY_* */
 };
 
+/* What has changed, for those outside World who have to know it. */
 enum ActorNoteKind
 {
     PLAYER_APPEARANCE_CHANGED, /* `text`: the name that the server says */
@@ -79,6 +84,8 @@ enum ActorNoteKind
     NPC_HEAD_OVERRIDE_CHANGED,
     NPC_REMOVED
 };
+
+/* One change. Which fields are set depends on `kind`. */
 struct ActorNote
 {
     enum ActorNoteKind kind;
@@ -98,7 +105,8 @@ Actors_New(void);
 void
 Actors_Free(struct Actors* a); /* NULL is fine */
 
-/* `ops` are read until Actors_ApplyPacket is through. */
+/* Starts a PLAYER_INFO. `ops`: the packet, decoded; it has to stay until Actors_ApplyPacket has
+ * returned. */
 void
 Actors_BeginPlayers(
     struct Actors* a,
@@ -106,6 +114,8 @@ Actors_BeginPlayers(
     struct ActorsRules const* rules,
     struct RsprotInfoOp const* ops,
     int count);
+
+/* The same for an NPC_INFO of this view. */
 void
 Actors_BeginNpcs(
     struct Actors* a,
@@ -114,25 +124,33 @@ Actors_BeginNpcs(
     int view,
     struct RsprotInfoOp const* ops,
     int count);
+
+/* The next question; answer it with Actors_SetAnswer. False: no more, and the packet can be
+ * applied. */
 bool
 Actors_NextQuestion(
     struct Actors* a,
     struct ActorQuestion* out);
-/* To the last one that was asked. */
+/* The answer to the question that Actors_NextQuestion returned last. It may lead to further
+ * questions. */
 void
 Actors_SetAnswer(
     struct Actors* a,
     struct ActorAnswer const* answer);
+
+/* Changes World as the packet says. All questions have to be answered. Afterwards read the
+ * notes. */
 void
 Actors_ApplyPacket(struct Actors* a);
-/* What it points at is good until the next one is taken. False: that was all. */
+/* The next change that the packet has made. Its pointers are valid until the next call. False:
+ * no more. */
 bool
 Actors_NextNote(
     struct Actors* a,
     struct ActorNote* out);
 
-/* A varp has made another of him, who is at this place: `type`, or for `hidden` nobody whom one
- * could see. `facts`: of that type; NULL is fine if he is it already. */
+/* A varp has changed which type the npc at pool index `at` is shown as. `hidden`: it is not
+ * shown at all. `facts`: the facts of `type`; may be NULL if the npc has that type already. */
 void
 Actors_ChangeNpcType(
     struct GameWorld* w,

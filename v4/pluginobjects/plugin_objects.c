@@ -55,7 +55,7 @@ get_geometry(struct PluginObjects const* o)
 /* ---- objects ---- */
 
 int
-PluginObjects_Create(struct PluginObjects* o)
+PluginObjects_CreateObject(struct PluginObjects* o)
 {
     return PluginGeometry_ObjectClaim(get_geometry(o));
 }
@@ -78,11 +78,11 @@ add_removed_entity(
 }
 
 bool
-PluginObjects_Destroy(
+PluginObjects_DestroyObject(
     struct PluginObjects* o,
     int handle)
 {
-    struct PluginObject const* const object = PluginObjects_Find(o, handle);
+    struct PluginObject const* const object = PluginObjects_FindObject(o, handle);
 
     if( !object )
         return false;
@@ -93,7 +93,7 @@ PluginObjects_Destroy(
 }
 
 struct PluginObject const*
-PluginObjects_Find(
+PluginObjects_FindObject(
     struct PluginObjects const* o,
     int handle)
 {
@@ -256,7 +256,7 @@ PluginObjects_GetAsset(
     struct PluginObjects const* o,
     int handle)
 {
-    assert(PluginObjects_Find(o, handle));
+    assert(PluginObjects_FindObject(o, handle));
     return o->drawn[handle].asset;
 }
 
@@ -265,7 +265,7 @@ PluginObjects_GetSequenceStart(
     struct PluginObjects const* o,
     int handle)
 {
-    assert(PluginObjects_Find(o, handle));
+    assert(PluginObjects_FindObject(o, handle));
     return o->drawn[handle].sequence_start;
 }
 
@@ -286,7 +286,7 @@ PluginObjects_NextOutdated(
         return -1;
     for( int i = after + 1; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
     {
-        struct PluginObject const* const object = PluginObjects_Find(o, i);
+        struct PluginObject const* const object = PluginObjects_FindObject(o, i);
 
         if( object && is_made_by_a_plugin(object) &&
             object->built_geometry_revision != PluginGeometry_ObjectRevision(&o->geometry, object) )
@@ -346,7 +346,7 @@ PluginObjects_BuildMeshModel(
     struct PluginObjects const* o,
     int handle)
 {
-    struct PluginObject const* const object = PluginObjects_Find(o, handle);
+    struct PluginObject const* const object = PluginObjects_FindObject(o, handle);
     struct ToriRS_PluginMesh const* mesh;
 
     assert(object);
@@ -361,7 +361,7 @@ PluginObjects_FindShippedModel(
     struct PluginObjects const* o,
     int handle)
 {
-    struct PluginObject const* const object = PluginObjects_Find(o, handle);
+    struct PluginObject const* const object = PluginObjects_FindObject(o, handle);
     struct PluginAssetModel const* shipped;
 
     assert(object);
@@ -377,7 +377,7 @@ PluginObjects_LightModel(
     int handle,
     struct ToriDraw_Model* model)
 {
-    struct PluginObject const* const object = PluginObjects_Find(o, handle);
+    struct PluginObject const* const object = PluginObjects_FindObject(o, handle);
 
     assert(object);
     assert(model);

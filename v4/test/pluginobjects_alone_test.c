@@ -33,7 +33,7 @@ static void
 says_when_the_asset_must_be_built_again(void)
 {
     struct PluginObjects* const o = PluginObjects_New();
-    int const handle = PluginObjects_Create(o);
+    int const handle = PluginObjects_CreateObject(o);
 
     CHECK(handle >= 0);
     CHECK(PluginObjects_SetModel(o, handle, TORIRS_HOST_MODEL_CACHE, 1000));
@@ -63,8 +63,8 @@ static void
 says_where_an_object_stands(void)
 {
     struct PluginObjects* const o = PluginObjects_New();
-    int const handle = PluginObjects_Create(o);
-    int const outside = PluginObjects_Create(o);
+    int const handle = PluginObjects_CreateObject(o);
+    int const outside = PluginObjects_CreateObject(o);
     struct PluginObjectPlace place = { .handle = -1 };
     int entity = 0;
 
@@ -81,12 +81,12 @@ says_where_an_object_stands(void)
     CHECK(place.level == 1 && place.height == 30 && place.yaw == 512);
     CHECK(!PluginObjects_NextPlace(o, k_area, &place));
 
-    CHECK(PluginObjects_Destroy(o, handle));
-    CHECK(!PluginObjects_Destroy(o, handle));
+    CHECK(PluginObjects_DestroyObject(o, handle));
+    CHECK(!PluginObjects_DestroyObject(o, handle));
     CHECK(PluginObjects_NextRemoved(o, &entity) && entity == 77);
     CHECK(!PluginObjects_NextRemoved(o, &entity));
     /* What is asked of one that is gone does nothing. */
-    CHECK(!PluginObjects_Find(o, handle));
+    CHECK(!PluginObjects_FindObject(o, handle));
     CHECK(!PluginObjects_SetActive(o, handle, true));
     PluginObjects_Free(o);
 }
@@ -96,7 +96,7 @@ builds_a_mesh(void)
 {
     struct PluginObjects* const o = PluginObjects_New();
     int const mesh = PluginObjects_CreateMesh(o);
-    int const handle = PluginObjects_Create(o);
+    int const handle = PluginObjects_CreateObject(o);
     struct ToriDraw_Model* model;
 
     CHECK(PluginObjects_NextOutdated(o, -1) == -1);
@@ -131,7 +131,7 @@ static void
 keeps_a_shipped_model(void)
 {
     struct PluginObjects* const o = PluginObjects_New();
-    int const handle = PluginObjects_Create(o);
+    int const handle = PluginObjects_CreateObject(o);
     struct ToriRS_Model* const first = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*first));
     struct ToriRS_Model* const second = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*second));
 

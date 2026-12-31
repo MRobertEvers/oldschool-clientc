@@ -39,13 +39,13 @@ GameCore_PickUnderPointer(struct GameCore* core)
     int const y = menu ? in->press_origin_y[TORIRSM_RIGHT] : in->curr.mouse_y;
     struct ToriRS_RenderCommand_Begin3D world;
 
-    Picked_Clear(&core->pointer.picked);
+    PointerPicks_Clear(&core->pointer.picked);
     if( !core->interface || !picture->world_order || view->kind != UITREE_EMIT_WORLD ||
         !(Device_HasPointer(&core->device) || in->curr.mouse_button_up[TORIRSM_LEFT]) ||
         x < view->x || y < view->y || x >= view->x + view->w || y >= view->y + view->h ||
         !find_world(core, &world) )
         return;
-    Picked_HitTest(
+    PointerPicks_HitTest(
         &core->pointer.picked,
         core->world,
         &(struct PickView){ .scene = core->scene,
@@ -68,5 +68,5 @@ GameCore_FindLoc(
     int entity,
     int* view)
 {
-    return Picked_FindLoc(&core->pointer.picked, core->world, entity, view);
+    return PointerPicks_FindLoc(&core->pointer.picked, core->world, entity, view);
 }

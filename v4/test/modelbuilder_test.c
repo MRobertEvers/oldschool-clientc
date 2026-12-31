@@ -1975,8 +1975,8 @@ test_life(void)
     CHECK(!Scene_GetAsset(R.scene, ids[0]));
     settle();
     CHECK(body_of(ids[0]));
-    CHECK(Scene_GetAsset(R.scene, ids[0])->body.height > 0);
-    CHECK(Scene_GetAsset(R.scene, ids[0])->body.reach > 0);
+    CHECK(Scene_GetAsset(R.scene, ids[0])->posable_model.height > 0);
+    CHECK(Scene_GetAsset(R.scene, ids[0])->posable_model.reach > 0);
 
     /* Nothing until its first sequence is here; then it stands. Its vertices are its own, its faces
      * are not. */

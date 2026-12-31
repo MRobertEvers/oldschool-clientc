@@ -82,7 +82,7 @@ PluginOutline_FindRoundBox(
 
 /* Turns the point (*a, b) and returns its new b. */
 static int64_t
-turn(
+rotate_point(
     int64_t* a,
     int64_t b,
     int angle)
@@ -126,11 +126,11 @@ PluginOutline_FindRoundModel(
         int canvas_y;
 
         if( place->roll )
-            y = turn(&x, y, place->roll);
+            y = rotate_point(&x, y, place->roll);
         if( place->pitch )
-            y = -turn(&z, -y, place->pitch);
+            y = -rotate_point(&z, -y, place->pitch);
         if( place->yaw )
-            z = turn(&x, z, place->yaw);
+            z = rotate_point(&x, z, place->yaw);
         if( !PluginProjection_FindPoint(
                 p, place->x + (int)x, place->z + (int)z, place->y + (int)y, &canvas_x, &canvas_y) )
             continue;

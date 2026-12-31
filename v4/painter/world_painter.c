@@ -33,7 +33,7 @@ WorldPainter_Free(struct WorldPainter* p)
 
 /* As long as `least`, the new end empty. */
 static void*
-grow(
+grow_array(
     void* items,
     int* count,
     int least,
@@ -59,7 +59,7 @@ WorldPainter_RecordEntity(
     int number,
     struct PaintedEntity const* where)
 {
-    p->entities = grow(p->entities, &p->entity_count, number + 1, sizeof(*p->entities));
+    p->entities = grow_array(p->entities, &p->entity_count, number + 1, sizeof(*p->entities));
     p->entities[number] = (struct RecordedEntity){ p->picture, *where };
 }
 
@@ -69,7 +69,7 @@ WorldPainter_RecordPlayer(
     int at,
     int entity)
 {
-    p->players = grow(p->players, &p->player_count, at + 1, sizeof(*p->players));
+    p->players = grow_array(p->players, &p->player_count, at + 1, sizeof(*p->players));
     p->players[at] = (struct PaintedPlayer){ p->picture, entity };
 }
 
@@ -82,7 +82,7 @@ WorldPainter_GetPaintedEntity(
     assert(look);
     if( look->number < p->entity_count && p->entities[look->number].picture == p->picture )
         return p->entities[look->number].where;
-    assert(look->kind != LOOK_OF_NOTHING);
+    assert(look->kind != ENTITY_MODEL_NONE);
     return (struct PaintedEntity){ look->kind, look->pool_index, -1, look->view };
 }
 

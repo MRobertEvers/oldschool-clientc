@@ -42,18 +42,18 @@ find_moving_entity(
     struct EntityModel const* const look = EntityModels_FindByNumber(&world->entity_models, number);
     struct PaintedEntity const where = WorldPainter_GetPaintedEntity(painter, look);
 
-    *box = where.of == ENTITY_MODEL_PLAYER || where.of == ENTITY_MODEL_ITEM;
-    if( where.of == ENTITY_MODEL_PLAYER )
-        return GameWorld_GetPlayer(world, where.at)->element_id;
-    if( where.of == ENTITY_MODEL_NPC )
+    *box = where.kind == ENTITY_MODEL_PLAYER || where.kind == ENTITY_MODEL_ITEM;
+    if( where.kind == ENTITY_MODEL_PLAYER )
+        return GameWorld_GetPlayer(world, where.pool_index)->element_id;
+    if( where.kind == ENTITY_MODEL_NPC )
     {
-        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(world, where.at);
+        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(world, where.pool_index);
 
         *box = npc->size == 1;
         return npc->element_id;
     }
-    if( where.of == ENTITY_MODEL_LOC )
-        *loc_at = where.at;
+    if( where.kind == ENTITY_MODEL_LOC )
+        *loc_at = where.pool_index;
     return look->entity;
 }
 
@@ -194,7 +194,7 @@ hit_test_draw_list(
 }
 
 struct WorldEntity_Scenery const*
-Picked_FindLoc(
+PointerPicks_FindLoc(
     struct PointerPicks const* picked,
     struct GameWorld* world,
     int entity,
@@ -218,7 +218,7 @@ Picked_FindLoc(
 }
 
 void
-Picked_UseLocPlaces(
+PointerPicks_UseV3LocIds(
     struct PointerPicks const* picked,
     struct GameWorld* world)
 {
@@ -237,7 +237,7 @@ Picked_UseLocPlaces(
 }
 
 void
-Picked_RestoreLocIds(
+PointerPicks_RestoreLocIds(
     struct PointerPicks const* picked,
     struct GameWorld* world)
 {
@@ -318,7 +318,8 @@ add_items_without_model(
 
         if( item->grid_position.x == tile->hover_tile_x &&
             item->grid_position.z == tile->hover_tile_z &&
-            item->grid_position.level == GameWorld_GetPlayerLevel(world) && !(look && look->thing) )
+            item->grid_position.level == GameWorld_GetPlayerLevel(world) &&
+            !(look && look->instance) )
             World_PickSetAdd(
                 &picked->set,
                 item->element_id,
@@ -331,7 +332,7 @@ add_items_without_model(
 }
 
 void
-Picked_Clear(struct PointerPicks* picked)
+PointerPicks_Clear(struct PointerPicks* picked)
 {
     assert(picked);
     World_PickSetReset(&picked->set);
@@ -339,7 +340,7 @@ Picked_Clear(struct PointerPicks* picked)
 }
 
 void
-Picked_HitTest(
+PointerPicks_HitTest(
     struct PointerPicks* picked,
     struct GameWorld* world,
     struct PickView const* view,
@@ -352,7 +353,7 @@ Picked_HitTest(
     assert(picked);
     assert(world);
     assert(view);
-    Picked_Clear(picked);
+    PointerPicks_Clear(picked);
     found.hits.count = 0;
     hit_test_draw_list(world, view, point, &found);
     if( view->in_no_order )
@@ -362,7 +363,7 @@ Picked_HitTest(
 }
 
 void
-Picked_ReplaceMenuLocIds(
+PointerPicks_ReplaceMenuLocIds(
     struct PointerPicks const* picked,
     struct UIMinimenu* menu)
 {

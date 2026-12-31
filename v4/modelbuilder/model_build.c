@@ -1,7 +1,7 @@
-#include "bodies/body.h"
+#include "modelbuilder/model_build.h"
 
-#include "bodies/steps.h"
 #include "mem/torirs_mem.h"
+#include "modelbuilder/model_build_steps.h"
 #include "toridraw_light_model.h"
 #include "toridraw_model.h"
 #include "toridraw_model_sprite.h"
@@ -19,7 +19,7 @@ enum
     ICON_HEIGHT = 32
 };
 
-struct Body
+struct ModelBuild
 {
     int const* steps;
     int steps_size;
@@ -60,7 +60,7 @@ int const k_body_step_numbers[STEPS] = {
 
 static int
 find_next_step(
-    struct Body const* b,
+    struct ModelBuild const* b,
     int step_at)
 {
     return step_at + 1 + k_body_step_numbers[b->steps[step_at]];
@@ -88,13 +88,13 @@ set_bit(
     bits[index / 8] |= (uint8_t)(1u << (index % 8));
 }
 
-struct Body*
-Body_New(
+struct ModelBuild*
+ModelBuild_New(
     int const* steps,
     int count,
     struct ToriDraw_Scene* drawn)
 {
-    struct Body* const b = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*b));
+    struct ModelBuild* const b = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*b));
     size_t input_models = 0;
 
     assert(b);
@@ -123,8 +123,8 @@ Body_New(
 /* ---- models and textures ---- */
 
 int
-Body_GetModelId(
-    struct Body const* b,
+ModelBuild_GetModelId(
+    struct ModelBuild const* b,
     int i)
 {
     assert(b);
@@ -133,8 +133,8 @@ Body_GetModelId(
 }
 
 void
-Body_SetModel(
-    struct Body* b,
+ModelBuild_SetModel(
+    struct ModelBuild* b,
     int i,
     struct ToriDraw_Model* model)
 {
@@ -150,8 +150,8 @@ Body_SetModel(
 }
 
 int
-Body_FindNextTexture(
-    struct Body const* b,
+ModelBuild_FindNextTexture(
+    struct ModelBuild const* b,
     int after)
 {
     assert(b);
@@ -165,8 +165,8 @@ Body_FindNextTexture(
 }
 
 void
-Body_DisableTexture(
-    struct Body* b,
+ModelBuild_DisableTexture(
+    struct ModelBuild* b,
     int texture)
 {
     assert(b);
@@ -179,7 +179,7 @@ Body_DisableTexture(
 
 static void
 add_work_model(
-    struct Body* b,
+    struct ModelBuild* b,
     struct ToriDraw_Model* model)
 {
     assert(model);
@@ -187,7 +187,7 @@ add_work_model(
 }
 
 static void
-free_work_models(struct Body* b)
+free_work_models(struct ModelBuild* b)
 {
     while( b->work_model_count > 0 )
         ToriDraw_ModelFree(b->work_models[--b->work_model_count]);
@@ -195,7 +195,7 @@ free_work_models(struct Body* b)
 
 static void
 remove_disabled_textures(
-    struct Body const* b,
+    struct ModelBuild const* b,
     struct ToriDraw_Model* model)
 {
     for( int i = 0; b->has_disabled_textures && model->face_textures && i < model->face_count; i++ )
@@ -206,7 +206,7 @@ remove_disabled_textures(
 
 static void
 merge_models(
-    struct Body* b,
+    struct ModelBuild* b,
     bool even_one)
 {
     struct ToriDraw_Model* one;
@@ -222,7 +222,7 @@ merge_models(
  * whether it has a texture. */
 static void
 light_model(
-    struct Body* b,
+    struct ModelBuild* b,
     struct ToriDraw_Model* model,
     int const* step)
 {
@@ -243,7 +243,7 @@ light_model(
 /* An icon that is there already is laid over the new one: a note shows its item over the paper. */
 static void
 draw_icon(
-    struct Body* b,
+    struct ModelBuild* b,
     struct ToriDraw_Model* model,
     int const* step)
 {
@@ -299,14 +299,14 @@ capture_rest_pose(struct ToriDraw_Model* model)
 /* Returns how many vertices the step has worked on. */
 static int
 run_step(
-    struct Body* b,
+    struct ModelBuild* b,
     int const* step)
 {
     struct ToriDraw_Model* const model =
         b->work_model_count > 0 ? b->work_models[b->work_model_count - 1] : NULL;
     int const vertices = model ? model->vertex_count : 0;
 
-    switch( (enum BodyStep)step[0] )
+    switch( (enum ModelBuildStep)step[0] )
     {
     case STEP_ADD_MODEL:
         add_work_model(b, b->input_models[b->next_input_model]);
@@ -362,7 +362,7 @@ run_step(
 }
 
 bool
-Body_RunSteps(struct Body* b)
+ModelBuild_RunSteps(struct ModelBuild* b)
 {
     assert(b);
     for( ; b->next_step < b->steps_size; b->next_step = find_next_step(b, b->next_step) )
@@ -378,7 +378,7 @@ Body_RunSteps(struct Body* b)
 }
 
 struct ToriDraw_Model*
-Body_TakeModel(struct Body* b)
+ModelBuild_TakeModel(struct ModelBuild* b)
 {
     struct ToriDraw_Model* model;
 
@@ -395,7 +395,7 @@ Body_TakeModel(struct Body* b)
 }
 
 struct ToriDraw_Sprite*
-Body_TakeIcon(struct Body* b)
+ModelBuild_TakeIcon(struct ModelBuild* b)
 {
     struct ToriDraw_Sprite* icon;
 
@@ -408,7 +408,7 @@ Body_TakeIcon(struct Body* b)
 }
 
 void
-Body_Free(struct Body* b)
+ModelBuild_Free(struct ModelBuild* b)
 {
     if( !b )
         return;

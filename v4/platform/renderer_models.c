@@ -183,7 +183,7 @@ RendererModels_GetModel(
 }
 
 void
-RendererModels_Remove(
+RendererModels_RemoveRecord(
     struct RendererModels* m,
     SceneId id)
 {
@@ -235,7 +235,7 @@ RendererModels_ApplyCommand(
     case SCENE_RELEASE_GROUP:
     case SCENE_REMOVE:
         if( RendererModels_IsKnown(m, id) )
-            RendererModels_Remove(m, id);
+            RendererModels_RemoveRecord(m, id);
         break;
     case SCENE_ADD_SPRITE:
         break;

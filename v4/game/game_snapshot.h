@@ -68,8 +68,8 @@ struct SnapshotEntity
     bool covered;   /* but under something of the interface */
     int screen_x;
     int screen_y;
-    int health; /* its bar: so much of `health_most`. -1: none was shown */
-    int health_most;
+    int health; /* its bar: so much of `max_health`. -1: none was shown */
+    int max_health;
     char options[SNAPSHOT_OPTIONS][32];
 };
 

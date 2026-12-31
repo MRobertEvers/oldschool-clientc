@@ -128,7 +128,7 @@ makes_an_image_smaller(void)
 
     PluginImage_CalculateFit(4, 2, 2, 100, &width, &height);
     CHECK(width == 2 && height == 1);
-    PluginImage_Shrink(from, 4, 2, to, width, height);
+    PluginImage_ShrinkPixels(from, 4, 2, to, width, height);
     CHECK(to[0] == 0xff000003 && to[1] == 0x10101010);
     PluginImage_CalculateFit(4, 2, 100, 100, &width, &height); /* never larger */
     CHECK(width == 4 && height == 2);

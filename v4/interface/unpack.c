@@ -149,13 +149,13 @@ advance_unpacking(struct Interface* ui)
 {
     struct UnpackState* const u = &ui->unpacking;
 
-    if( !u->nodes_made )
+    if( !u->nodes_are_created )
     {
         (void)UITree_BuildFromComponentPack(
             ui->tree, u->components, resolve_sprite, resolve_font, u);
         assert(u->used_count == u->asset_count);
         Interface_AttachGroup(ui, u->group, -1);
-        u->nodes_made = true;
+        u->nodes_are_created = true;
         u->asset_count = u->answered_count = 0;
         list_needed_models(u, ui->tree);
     }
@@ -174,7 +174,7 @@ Interface_StartUnpacking(
     assert(!Interface_IsUnpacked(ui, group));
     ui->unpacking.group = group;
     ui->unpacking.components = NULL;
-    ui->unpacking.nodes_made = false;
+    ui->unpacking.nodes_are_created = false;
     ui->unpacking.asset_count = ui->unpacking.answered_count = ui->unpacking.used_count = 0;
 }
 

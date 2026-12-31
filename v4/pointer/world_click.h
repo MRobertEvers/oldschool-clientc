@@ -55,16 +55,16 @@ Pointer_ResolveWorldRow(
     struct GameWorld* world,
     struct UIMinimenuPick const* pick);
 
-/* May the player be sent to that tile, which counts from the map in use? It has to be one of the
- * map that the server speaks of: while another map is on its way, that one. The round map shows
- * tiles of it that the one in use does not have. */
+/* Whether a walk to this tile of the current map can be sent. While another map is loading, the
+ * tile has to be on that one: the server counts from it already. The minimap can show tiles that
+ * the current map does not have. */
 bool
 WorldClick_CanWalkTo(
     struct GameWorld* world,
     int x,
     int z);
-/* No further than so many tiles from the player, which is as far as the revision lets a click on
- * the ground go. 0: any. */
+/* Brings the tile nearer, so that it is at most `most` tiles from the player: the revision's
+ * limit for a click on the ground. 0: no limit. */
 void
 WorldClick_ClampWalkDistance(
     struct GameWorld* world,
@@ -82,7 +82,8 @@ struct MiniMapClick
     int from_x; /* where the player stands, in fine units of the map */
     int from_z;
 };
-/* False: it does not lie there, or it may not be used for walking now. */
+/* Which tile a click on the minimap means. False: the click is outside, or the minimap may not
+ * be used for walking now. */
 bool
 WorldClick_ReadMiniMapClick(
     struct GameWorld* world,

@@ -136,7 +136,7 @@ add_questions_for_all_npcs(struct Actors* a)
 
     for( int at = -1; (npc = GameWorld_NextNpc(a->world, &at)); )
         if( npc->npc_id >= 0 )
-            add_question(a, ASK_NPC, npc->npc_id, npc->base_npc_id);
+            add_question(a, QUESTION_NPC_TYPE, npc->npc_id, npc->base_npc_id);
 }
 
 static void
@@ -167,22 +167,22 @@ begin_packet(
         struct RsprotInfoOp const* const op = &ops[i];
 
         if( op->kind == RSPROT_OP_NPCTYPE )
-            add_question(a, ASK_SHOWN_NPC, (int)op->value, -1);
+            add_question(a, QUESTION_SHOWN_NPC, (int)op->value, -1);
         else if( op->kind == RSPROT_OP_CHANGE_TYPE )
-            add_question(a, ASK_SHOWN_NPC, op->change_type.npc_type, -1);
+            add_question(a, QUESTION_SHOWN_NPC, op->change_type.npc_type, -1);
         else if( op->kind == RSPROT_OP_BAS_CHANGE && !all )
         {
             all = true;
             add_questions_for_all_npcs(a);
         }
         else if( op->kind == RSPROT_OP_HEADBAR && !op->headbar.remove )
-            add_question(a, ASK_HEALTH_BAR, op->headbar.type, -1);
+            add_question(a, QUESTION_HEALTH_BAR, op->headbar.type, -1);
         else if( op->kind == RSPROT_OP_DAMAGE || op->kind == RSPROT_OP_DAMAGE2 )
         {
             if( op->damage.damage_type >= 0 )
-                add_question(a, ASK_HITSPLAT, op->damage.damage_type, -1);
+                add_question(a, QUESTION_HITSPLAT, op->damage.damage_type, -1);
             if( op->damage.soaked && op->damage.soak_type >= 0 )
-                add_question(a, ASK_HITSPLAT, op->damage.soak_type, -1);
+                add_question(a, QUESTION_HITSPLAT, op->damage.soak_type, -1);
         }
     }
 }
@@ -239,8 +239,8 @@ Actors_SetAnswer(
     a->next_question++;
     f->answer = *answer;
     /* One who is not to be seen is what the server calls him. */
-    if( f->question.kind == ASK_SHOWN_NPC )
-        add_question(a, ASK_NPC, answer->shown >= 0 ? answer->shown : outer, outer);
+    if( f->question.kind == QUESTION_SHOWN_NPC )
+        add_question(a, QUESTION_NPC_TYPE, answer->shown >= 0 ? answer->shown : outer, outer);
 }
 
 static struct ActorAnswer const*
@@ -346,7 +346,7 @@ get_shown_npc(
     void* a,
     int type)
 {
-    return get_answer(a, ASK_SHOWN_NPC, type, -1)->shown;
+    return get_answer(a, QUESTION_SHOWN_NPC, type, -1)->shown;
 }
 
 static int
@@ -358,7 +358,7 @@ get_npc_type(
 {
     if( type < 0 )
         return 0;
-    *out = get_answer(a, ASK_NPC, type, outer)->npc;
+    *out = get_answer(a, QUESTION_NPC_TYPE, type, outer)->npc;
     return 1;
 }
 
@@ -369,7 +369,7 @@ get_hitsplat_timing(
     int* duration,
     int* policy)
 {
-    struct ActorAnswer const* const known = get_answer(a, ASK_HITSPLAT, type, -1);
+    struct ActorAnswer const* const known = get_answer(a, QUESTION_HITSPLAT, type, -1);
 
     *duration = known->duration;
     *policy = known->policy;
@@ -380,7 +380,7 @@ get_health_bar_linger(
     void* a,
     int type)
 {
-    return get_answer(a, ASK_HEALTH_BAR, type, -1)->duration;
+    return get_answer(a, QUESTION_HEALTH_BAR, type, -1)->duration;
 }
 
 static int
@@ -457,7 +457,8 @@ create_npc(
     struct Actors* const a = c;
     /* No type at all (-1) is one of defaults: what the server says of it later must have a
      * place. */
-    struct RS_EntityNpcType const* const facts = &get_answer(a, ASK_NPC, type, outer)->npc;
+    struct RS_EntityNpcType const* const facts =
+        &get_answer(a, QUESTION_NPC_TYPE, type, outer)->npc;
     int const at = GameWorld_AddNpc(a->world, type, outer, x, z, level, facts->size, &facts->idle);
 
     RS_EntityApply_NpcSpawned(a->world->root, at, facts);
@@ -477,7 +478,7 @@ change_npc_type(
 
     if( type >= 0 )
         RS_EntityApply_NpcRetyped(
-            a->world->root, at, type, &get_answer(a, ASK_NPC, type, outer)->npc);
+            a->world->root, at, type, &get_answer(a, QUESTION_NPC_TYPE, type, outer)->npc);
     copy_note_npc(add_note(a, NPC_TYPE_CHANGED, npc->server_slot), npc);
 }
 

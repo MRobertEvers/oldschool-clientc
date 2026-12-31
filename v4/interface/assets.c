@@ -145,7 +145,7 @@ Interface_SetNamedAsset(
         *named = (struct ShownByName){ .what = what, .name = name };
     }
     named->asset = asset;
-    assets->has_new_loaded |= what == INTERFACE_MODEL && filled && named->there != asset;
+    assets->has_new_loaded |= what == INTERFACE_MODEL && filled && named->shown_model != asset;
     return is_first;
 }
 
@@ -196,7 +196,7 @@ mark_named_used(
     if( !named )
         return;
     mark_used(assets, named->asset);
-    mark_used(assets, named->there);
+    mark_used(assets, named->shown_model);
 }
 
 /* All of a node that can be an asset: what v3's bake (ui/uitree_build.c) and the scripts' ops
@@ -271,7 +271,7 @@ release_unused_assets(struct Interface* ui)
             mark_used(assets, assets->named[i].asset);
         if( assets->by_asset_id[assets->named[i].asset].held == LOCK_IN_USE )
             assets->named[named++] = assets->named[i];
-        else if( assets->named[i].there )
+        else if( assets->named[i].shown_model )
             Interface_AddRequest(
                 ui,
                 (struct InterfaceRequest){ .kind = INTERFACE_HIDE_MODEL,
@@ -299,7 +299,7 @@ Interface_ReleaseAllAssets(struct Interface* ui)
 
     assert(ui);
     for( int i = 0; i < assets->named_count; i++ )
-        if( assets->named[i].there )
+        if( assets->named[i].shown_model )
             Interface_AddRequest(
                 ui,
                 (struct InterfaceRequest){ .kind = INTERFACE_HIDE_MODEL,
@@ -327,10 +327,10 @@ Interface_PrepareList(struct Interface* ui)
     {
         struct ShownByName* const named = &assets->named[i];
 
-        if( named->what != INTERFACE_MODEL || named->there == named->asset ||
+        if( named->what != INTERFACE_MODEL || named->shown_model == named->asset ||
             !assets->by_asset_id[named->asset].filled )
             continue;
-        named->there = named->asset;
+        named->shown_model = named->asset;
         Interface_AddRequest(
             ui,
             (struct InterfaceRequest){

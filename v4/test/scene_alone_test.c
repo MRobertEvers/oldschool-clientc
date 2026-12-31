@@ -315,8 +315,8 @@ test_body(void)
     CHECK(asked.recipe->is_icon);
     CHECK(!Scene_PendingTexturesTrigger(s));
     fill_asset(s, id, create_model_data(200));
-    CHECK(Scene_GetAsset(s, id)->body.height == 200);
-    CHECK(Scene_GetAsset(s, id)->body.reach == 200);
+    CHECK(Scene_GetAsset(s, id)->posable_model.height == 200);
+    CHECK(Scene_GetAsset(s, id)->posable_model.reach == 200);
     CHECK(Scene_TakeReadyModel(s) == id);
     CHECK(!Scene_TakeReadyModel(s));
     /* Its texture is wanted with it, and by nobody else. */

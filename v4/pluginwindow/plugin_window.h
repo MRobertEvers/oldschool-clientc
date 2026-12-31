@@ -44,9 +44,9 @@ struct PluginWindowContent
     int page_count;
     int page_width; /* for which it was laid out */
     int page_height;
-    int page_scale;                            /* TORIRS_CHROME_SCALEQ_ONE and up */
-    struct PluginWindowSprite const* pictures; /* filled when the page is another */
-    int picture_count;
+    int page_scale;                           /* TORIRS_CHROME_SCALEQ_ONE and up */
+    struct PluginWindowSprite const* sprites; /* filled when the page is another */
+    int sprite_count;
 
     /* Once, now. */
     char const* clipboard_text; /* for the clipboard. NULL: nothing */

@@ -16,7 +16,7 @@ enum
 {
     CONNECT_TIMEOUT_MS = 5000,
     RECEIVE_TIMEOUT_MS = 10000,
-    REPLY_MOST = 8192 /* an answer that is longer is none */
+    MAX_REPLY_SIZE = 8192 /* an answer that is longer is none */
 };
 
 struct HttpPost
@@ -28,7 +28,7 @@ struct HttpPost
     int size;
     int sent;
     uint64_t moved_ms; /* the last time that something did */
-    char reply[REPLY_MOST];
+    char reply[MAX_REPLY_SIZE];
     int got;
 };
 
@@ -140,12 +140,12 @@ HttpPost_Step(struct HttpPost* post)
         post->sent += count > 0 ? count : 0;
         return is_socket_error(count);
     }
-    count = sockstream_recv(post->stream, post->reply + post->got, REPLY_MOST - 1 - post->got);
+    count = sockstream_recv(post->stream, post->reply + post->got, MAX_REPLY_SIZE - 1 - post->got);
     if( count > 0 )
     {
         post->got += count;
         post->moved_ms = now;
-        return HttpPost_GetBody(post, &count) != NULL || post->got == REPLY_MOST - 1;
+        return HttpPost_GetBody(post, &count) != NULL || post->got == MAX_REPLY_SIZE - 1;
     }
     post->closed = count == SOCKSTREAM_ERROR_CLOSED;
     return is_socket_error(count);

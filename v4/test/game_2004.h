@@ -1,8 +1,8 @@
-#ifndef V4_TEST_OLD_GAME_H
-#define V4_TEST_OLD_GAME_H
+#ifndef V4_TEST_GAME_2004_H
+#define V4_TEST_GAME_2004_H
 
 /*
- * A game of 2004 for the tests, with a cache on this machine (test/old_cache.h) and no server. It
+ * A game of 2004 for the tests, with a cache on this machine (test/cache_2004.h) and no server. It
  * needs CHECK of the test that includes it.
  */
 #include "game/core.h"
@@ -10,7 +10,7 @@
 #include "platform/config.h"
 #include "platform/platform_window.h"
 #include "platform/platform_x.h"
-#include "test/old_cache.h"
+#include "test/cache_2004.h"
 #include "test/run_frame.h"
 
 static struct PlatformX* g_px;

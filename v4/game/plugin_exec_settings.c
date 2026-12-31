@@ -30,8 +30,8 @@
 
 enum
 {
-    ZOOM_LEAST = 64,
-    ZOOM_MOST = 16384
+    MIN_ZOOM = 64,
+    MAX_ZOOM = 16384
 };
 
 enum FeatureLocation
@@ -177,8 +177,8 @@ calculate_zoom_range(
     int const far =
         k_zoom_ranges[which - 1][1] ? rest * k_zoom_ranges[which - 1][1] / 100 : INT_MAX;
 
-    *out_near = near < ZOOM_LEAST ? ZOOM_LEAST : near;
-    *out_far = far > ZOOM_MOST ? ZOOM_MOST : far;
+    *out_near = near < MIN_ZOOM ? MIN_ZOOM : near;
+    *out_far = far > MAX_ZOOM ? MAX_ZOOM : far;
     if( *out_far <= *out_near )
         *out_far = *out_near + 1;
 }
@@ -333,8 +333,8 @@ static struct DisplayOption
 {
     int setting;
     int option;
-    int least;
-    int most;
+    int min;
+    int max;
 } const k_options[] = {
     { TORIRS_DISPLAY_UI_SCALE,
      RS_CS2_DEVICEOPTION_UI_SCALE,                                        RS_CS2_UI_SCALE_MIN,
@@ -469,8 +469,8 @@ display_setting(
                 : setting == TORIRS_DISPLAY_UI_SCALE_FILTER
                     ? RS_CS2Host_UiScaleMode(host)
                     : RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, option->option);
-        min = option->least;
-        max = option->most;
+        min = option->min;
+        max = option->max;
     }
     else if( setting == TORIRS_DISPLAY_DENSITY )
         value = core->features.density_percent > 0 ? core->features.density_percent : 100;

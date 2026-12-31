@@ -1,7 +1,7 @@
 #include "game/chat_changes.h"
 
+#include "game/chat_lines_2004.h"
 #include "game/core.h"
-#include "game/old_chat_lines.h"
 #include "game/player_names_2004.h"
 #include "game/plugin_changes.h"
 #include "game/private_messages_2004.h"

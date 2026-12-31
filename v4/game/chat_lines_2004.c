@@ -1,4 +1,4 @@
-#include "game/old_chat_lines.h"
+#include "game/chat_lines_2004.h"
 
 #include "chat/word_filter.h"
 #include "configs/configs.h"

@@ -27,7 +27,7 @@
 
 enum
 {
-    SOURCES_MOST = 64 /* a square is put together from at most 8 x 8 pieces */
+    MAX_SQUARE_SOURCES = 64 /* a square is put together from at most 8 x 8 pieces */
 };
 
 /* ---- the answers ---- */
@@ -243,7 +243,7 @@ struct Task_WorldMap
     struct ToriRS_Task task;
     struct pt pt;
     struct GameCore* core;
-    struct WorldMapRequest asked;
+    struct WorldMapRequest request;
 };
 
 /* What has to be loaded before the answer. NULL: nothing, or it is here. */
@@ -253,7 +253,7 @@ create_load_task(
     struct WorldMapRequest const* asked)
 {
     struct CacheProvider* const provider = Configs_Provider(core->configs);
-    struct ToriRS_WorldMapRegionSource sources[SOURCES_MOST];
+    struct ToriRS_WorldMapRegionSource sources[MAX_SQUARE_SOURCES];
     enum AssetConfigType const kind = asked->kind == WORLDMAP_FIND_ELEMENT ? ASSET_CONFIG_MAPELEMENT
                                       : asked->kind == WORLDMAP_FIND_UNDERLAY
                                           ? ASSET_CONFIG_UNDERLAY
@@ -269,7 +269,7 @@ create_load_task(
                 asked->x,
                 asked->y,
                 sources,
-                SOURCES_MOST));
+                MAX_SQUARE_SOURCES));
     if( asked->kind != WORLDMAP_FIND_ELEMENT && asked->kind != WORLDMAP_FIND_UNDERLAY &&
         asked->kind != WORLDMAP_FIND_OVERLAY )
         return NULL;
@@ -301,13 +301,13 @@ world_map_step(
     struct GameCore* const core = self->core;
 
     PT_BEGIN(&self->pt);
-    while( WorldMap_NextRequest(&core->world_map, &self->asked) )
+    while( WorldMap_NextRequest(&core->world_map, &self->request) )
     {
-        if( self->asked.kind == WORLDMAP_DRAW_COLUMNS )
+        if( self->request.kind == WORLDMAP_DRAW_COLUMNS )
             TASK_YIELD_BEFORE(self, LEDGER_SCAN, 1);
-        TASK_AWAIT_TASK_IF(self, create_load_task(core, &self->asked));
-        TASK_AWAIT_TASK_IF(self, create_texture_load_task(core, &self->asked));
-        handle_world_map_request(core, &self->asked);
+        TASK_AWAIT_TASK_IF(self, create_load_task(core, &self->request));
+        TASK_AWAIT_TASK_IF(self, create_texture_load_task(core, &self->request));
+        handle_world_map_request(core, &self->request);
     }
     PT_END(&self->pt);
 }

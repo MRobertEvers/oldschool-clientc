@@ -91,7 +91,7 @@ Scene_AddLockedSprite(
     struct ToriDraw_Sprite* sprite);
 /* The same of one with several frames; the array stays the caller's. */
 SceneId
-Scene_LockMadeFrames(
+Scene_AddLockedSpriteFrames(
     struct Scene* s,
     struct ToriDraw_Sprite* const* frames,
     int count);

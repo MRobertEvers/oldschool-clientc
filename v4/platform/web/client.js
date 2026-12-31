@@ -178,7 +178,7 @@ async function startClient() {
     client.torirsWorkerUrl = `torirs_worker.js?groups=${groups}`;
     reads.serveThread(new BroadcastChannel(groups));
   }
-  reads.sumOf = (table, group) => client._WebClient_SumOfGroup(table, group) >>> 0;
+  reads.sumOf = (table, group) => client._WebClient_GetGroupChecksum(table, group) >>> 0;
   client.torirsWorkerLanded = () => frames.wake();
   reads.onAnswer = () => frames.wake();
   frames.onEnd = () => page.say('The client has ended.');
@@ -198,9 +198,9 @@ async function startClient() {
   };
   /* A page that goes is hidden first; but not every browser says both. */
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) client._WebClient_Save();
+    if (document.hidden) client._WebClient_SaveChanges();
   });
-  addEventListener('pagehide', () => client._WebClient_Save());
+  addEventListener('pagehide', () => client._WebClient_SaveChanges());
   frames.start();
 }
 

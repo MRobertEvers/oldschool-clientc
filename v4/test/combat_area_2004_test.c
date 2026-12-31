@@ -4,10 +4,10 @@
  * (LostCity_JavaClient 245.2, Client.java: updateWorldLocation and addPlayerOptions). The map is
  * one of Lumbridge and is told to be elsewhere: only the numbers of its tiles are asked for.
  *
- * The cache: test/old_cache.h.
+ * The cache: test/cache_2004.h.
  */
+#include "game/combat_area_2004.h"
 #include "game/gameframe_changes.h"
-#include "game/old_combat_area.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -30,7 +30,7 @@
         }                                                                                          \
     } while( 0 )
 
-#include "test/old_game.h"
+#include "test/game_2004.h"
 
 /* PLAYER_INFO: the local player is placed on tile 52, 52 of the map, and nobody else is in sight.
  * In bits: 1 11 00 0110100 0110100 1 0 00000000 11111111111. */

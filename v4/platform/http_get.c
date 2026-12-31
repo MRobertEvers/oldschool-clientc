@@ -23,7 +23,7 @@ struct HttpGet
     struct SockStream* stream;
     bool connected;
     bool closed; /* by the other side: all that it had to say is here */
-    char ask[512];
+    char request_text[512];
     int size;
     int sent;
     uint64_t moved_ms; /* the last time that something did */
@@ -44,13 +44,13 @@ HttpGet_New(
     assert(host);
     assert(path);
     get->size = snprintf(
-        get->ask,
-        sizeof(get->ask),
+        get->request_text,
+        sizeof(get->request_text),
         "GET %s HTTP/1.0\r\nHost: %s:%d\r\nUser-Agent: torirs\r\nConnection: close\r\n\r\n",
         path,
         host,
         port);
-    assert(get->size < (int)sizeof(get->ask));
+    assert(get->size < (int)sizeof(get->request_text));
     get->room = FIRST_BYTES;
     get->reply = ToriMem_Calloc(ToriMem_Process(), 1, (size_t)get->room + 1);
     assert(get->reply);
@@ -148,7 +148,7 @@ HttpGet_Step(struct HttpGet* get)
     }
     if( get->sent < get->size )
     {
-        count = sockstream_send(get->stream, get->ask + get->sent, get->size - get->sent);
+        count = sockstream_send(get->stream, get->request_text + get->sent, get->size - get->sent);
         get->sent += count > 0 ? count : 0;
         if( count > 0 )
             get->moved_ms = now;

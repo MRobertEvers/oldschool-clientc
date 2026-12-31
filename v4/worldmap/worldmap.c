@@ -403,7 +403,7 @@ WorldMap_SetPlayers(
 
     assert(m->players_requested);
     m->players_requested = false;
-    Heatmap_Draw(&m->heatmap, &place, m->view.step, people, count);
+    Heatmap_DrawImage(&m->heatmap, &place, m->view.step, people, count);
 }
 
 bool

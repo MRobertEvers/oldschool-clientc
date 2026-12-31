@@ -71,7 +71,7 @@ GameCore_StartSceneTasks(struct GameCore* core)
     if( !core->scene )
         return 0;
     while( EntityModels_TakeUnused(&core->world->entity_models, &unused) )
-        if( unused.thing )
+        if( unused.is_instance )
             Scene_RemoveInstance(core->scene, unused.id);
         else
             Scene_UnlockAsset(core->scene, unused.id);
@@ -92,7 +92,10 @@ show_if_ready(
 
     if( filled )
         EntityModels_ShowLoaded(
-            &core->world->entity_models, asset, filled->body.height, filled->body.reach);
+            &core->world->entity_models,
+            asset,
+            filled->posable_model.height,
+            filled->posable_model.reach);
 }
 
 void
@@ -259,9 +262,10 @@ get_entity_pose(
     struct WorldEntityFacet_EntitySpotanims const* graphics = NULL;
 
     *pose = (struct ScenePose){ .action_sequence = -1, .base_sequence = -1 };
-    if( where->of == ENTITY_MODEL_PLAYER )
+    if( where->kind == ENTITY_MODEL_PLAYER )
     {
-        struct WorldEntity_Player const* const p = GameWorld_GetPlayer(core->world, where->at);
+        struct WorldEntity_Player const* const p =
+            GameWorld_GetPlayer(core->world, where->pool_index);
         struct WorldEntityFacet_Animation const* const anim =
             GameWorld_GetDrawnAnimation(&p->animation, &p->freeze);
 
@@ -271,9 +275,9 @@ get_entity_pose(
             core, where->view, &p->draw_position, p->orientation.yaw, p->grid_position.level, anim);
         graphics = &p->spotanims;
     }
-    else if( where->of == ENTITY_MODEL_NPC )
+    else if( where->kind == ENTITY_MODEL_NPC )
     {
-        struct WorldEntity_NPC const* const n = GameWorld_GetNpc(core->world, where->at);
+        struct WorldEntity_NPC const* const n = GameWorld_GetNpc(core->world, where->pool_index);
         struct WorldEntityFacet_Animation const* const anim =
             GameWorld_GetDrawnAnimation(&n->animation, &n->freeze);
 
@@ -288,18 +292,18 @@ get_entity_pose(
             anim);
         graphics = &n->spotanims;
     }
-    else if( where->of == ENTITY_MODEL_ITEM )
+    else if( where->kind == ENTITY_MODEL_ITEM )
     {
-        struct WorldEntity_ObjStack const* const item = GameWorld_GetItem(map, where->at);
+        struct WorldEntity_ObjStack const* const item = GameWorld_GetItem(map, where->pool_index);
 
         *place = (struct ToriDraw_Position){ .x = item->grid_position.x * 128 + 64,
                                              .y = Ground_GetItemHeight(map, item),
                                              .z = item->grid_position.z * 128 + 64 };
     }
-    else if( where->of == ENTITY_MODEL_PROJECTILE )
+    else if( where->kind == ENTITY_MODEL_PROJECTILE )
     {
         struct WorldEntity_Projectile const* const shot =
-            GameWorld_GetProjectile(core->world, where->at);
+            GameWorld_GetProjectile(core->world, where->pool_index);
 
         *place = (struct ToriDraw_Position){
             .x = (int)shot->x,
@@ -310,9 +314,9 @@ get_entity_pose(
         };
         *pose = make_spotanim_pose(core, shot->spotanim_id, shot->cycle - shot->t1 + 1);
     }
-    else if( where->of == ENTITY_MODEL_SPOTANIM )
+    else if( where->kind == ENTITY_MODEL_SPOTANIM )
     {
-        struct WorldEntity_Spotanim const* const g = GameWorld_GetGraphic(map, where->at);
+        struct WorldEntity_Spotanim const* const g = GameWorld_GetGraphic(map, where->pool_index);
 
         *place = (struct ToriDraw_Position){
             .x = (int)g->draw_position.x,
@@ -353,11 +357,11 @@ GameCore_PoseEntity(
         place.x += map->_base_tile_x * 128;
         place.z += map->_base_tile_z * 128;
     }
-    else if( where->of == ENTITY_MODEL_LOC )
+    else if( where->kind == ENTITY_MODEL_LOC )
         GameCore_PoseLoc(core, look, &pose, &place);
     else
     {
-        assert(where->of == ENTITY_MODEL_ARROW);
+        assert(where->kind == ENTITY_MODEL_ARROW);
         place = (struct ToriDraw_Position){
             .x = look->x, .y = look->y, .z = look->z, .yaw = look->yaw
         };
@@ -366,7 +370,7 @@ GameCore_PoseEntity(
     if( pose.fade >= GONE )
         return NULL; /* what he wears is still there */
     return Scene_ShowPosedModel(
-        core->scene, core->dynamic_group, &look->thing, look->shown_asset, &pose, &place);
+        core->scene, core->dynamic_group, &look->instance, look->shown_asset, &pose, &place);
 }
 
 /* Those of the list that move: each is posed only now, for it is seen; and it goes by its SceneId
@@ -385,7 +389,7 @@ pose_visible_entities(struct GameCore* core)
         look = EntityModels_FindByNumber(&core->world->entity_models, *id & ~WORLD_PAINTER_ENTITY);
         where = WorldPainter_GetPaintedEntity(core->painter, look);
         *id = GameCore_PoseEntity(core, look, &where)
-                  ? look->thing
+                  ? look->instance
                   : 0; /* its first sequence may not be here yet */
     }
 }

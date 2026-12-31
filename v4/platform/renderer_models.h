@@ -91,7 +91,7 @@ RendererModels_GetModel(
     SceneId id);
 /* A known id. With a group its models go too. */
 void
-RendererModels_Remove(
+RendererModels_RemoveRecord(
     struct RendererModels* m,
     SceneId id);
 

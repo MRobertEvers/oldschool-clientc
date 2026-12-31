@@ -49,8 +49,8 @@ struct Task_SceneLoad
     struct CacheProvider* records;
     struct SceneRequest request;
     struct StoreRead read;
-    union SceneData made;
-    bool is_made;
+    union SceneData created;
+    bool is_created;
 };
 
 static bool
@@ -118,16 +118,16 @@ fill_scene_asset(struct Task_SceneLoad* self)
     bool is_filled;
 
     if( !self->request.recipe && !is_song(self) )
-        self->is_made = SceneLoads_ConvertAsset(
+        self->is_created = SceneLoads_ConvertAsset(
             self->records,
             Scene_GetToriDrawScene(self->scene),
             self->request.kind,
             self->request.cache_id,
-            &self->made);
-    if( !self->is_made )
+            &self->created);
+    if( !self->is_created )
         return false;
-    is_filled = Scene_SetAssetData(self->scene, self->request.id, &self->made);
-    self->made.song = NULL;
+    is_filled = Scene_SetAssetData(self->scene, self->request.id, &self->created);
+    self->created.song = NULL;
     return !is_filled;
 }
 
@@ -144,15 +144,15 @@ load_step(
         TASK_AWAIT_TASK(
             self,
             CreateTask_BuildModel(
-                self->scene, records, &self->request, &self->made, &self->is_made));
+                self->scene, records, &self->request, &self->created, &self->is_created));
     else if( is_song(self) )
     {
-        self->made.song = create_song(self->request.cache_id, get_music_source(self));
+        self->created.song = create_song(self->request.cache_id, get_music_source(self));
         TASK_AWAIT_TASK_IF(
             self,
             CreateTask_MusicLoad(
-                records, self->made.song, self->request.cache_id, (int)get_music_source(self)));
-        self->is_made = self->made.song->state == TORIRS_MUSIC_PLAYING;
+                records, self->created.song, self->request.cache_id, (int)get_music_source(self)));
+        self->is_created = self->created.song->state == TORIRS_MUSIC_PLAYING;
     }
     else if( self->request.kind == SCENE_ANIMATION )
     {
@@ -193,7 +193,7 @@ load_free(struct ToriRS_Task* task)
 
     StoreRead_End(&self->read);
     if( is_song(self) )
-        free_song(self->made.song); /* one that Scene did not take */
+        free_song(self->created.song); /* one that Scene did not take */
     ToriMem_Free(ToriMem_Scene(), self);
 }
 

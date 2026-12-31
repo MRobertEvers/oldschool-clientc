@@ -497,7 +497,7 @@ push_text(struct AgentCtx* ctx)
 
 /* The next one: what the last verb did is in it. */
 static int
-step_shot(
+step_screenshot(
     struct AgentCtx* ctx,
     struct AgentOp* op)
 {
@@ -533,7 +533,7 @@ answer_shot(struct AgentCtx* ctx)
         Agent_ReplyError(ctx, "\"path\" is that of a .png");
         return AGENT_VERB_DONE;
     }
-    op = Agent_OpArm(ctx, step_shot, 0);
+    op = Agent_OpArm(ctx, step_screenshot, 0);
     op->until_frame = ctx->frame + 2;
     strcpy(op->path, path);
     return AGENT_VERB_PENDING;
@@ -592,7 +592,7 @@ AgentPort_Close(
 }
 
 bool
-AgentPort_Serve(
+AgentPort_HandleRequests(
     struct AgentPort* port,
     struct FrameLoop* loop)
 {

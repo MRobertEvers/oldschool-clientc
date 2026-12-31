@@ -19,7 +19,7 @@ struct UITreeRoleTable;
 /* The slot that `sprite=chrome:<name>` names (enum ToriRSChromeSkinSlot). -1: `sprite` is one of
  * the cache's. */
 int
-Frame_FindChromeSlot(char const* sprite);
+Gameframe_FindChromeSlot(char const* sprite);
 
 struct GameframeBuildInput
 {

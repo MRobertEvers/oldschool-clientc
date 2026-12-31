@@ -87,17 +87,17 @@ $(PAGE)/low_memory_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(addprefix $(R
 	@mkdir -p $(PAGE)
 	python3 $(HERE)/from_v3.py $(RULES) > $@ || { rm -f $@; exit 1; }
 
-$(PAGE)/own_files_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(ROOT)/src/web/torirs_hostio.js
+$(PAGE)/screenshot_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(ROOT)/src/web/torirs_hostio.js
 	@mkdir -p $(PAGE)
 	python3 $(HERE)/from_v3.py $(addprefix $(ROOT)/src/web/torirs_hostio.js:,saveDownload zipStored) > $@ || { rm -f $@; exit 1; }
 
 .PHONY: page test clean
-test: $(PAGE)/low_memory_rules.js $(PAGE)/own_files_rules.js
+test: $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js
 	node $(HERE)/test/low_memory_test.js $(PAGE)
 	node $(HERE)/test/old_server_test.js
-	node $(HERE)/test/own_files_test.js $(PAGE)
+	node $(HERE)/test/screenshots_test.js $(PAGE)
 	node $(HERE)/test/plugin_window_test.js
-page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE)/own_files_rules.js $(PAGE_FILES)
+page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js $(PAGE_FILES)
 	@cp $(PAGE_FILES) $(PAGE)/
 	@ls -l $(PAGE)/torirs4.wasm
 $(OBJ)/v4/%.o: $(ROOT)/v4/%.c

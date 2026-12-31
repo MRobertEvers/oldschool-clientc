@@ -770,7 +770,7 @@ PluginExec_Table(struct GameCore* core)
     };
 
     PluginExec_World(&t);
-    PluginExec_Draw(&t);
+    PluginExec_Drawing(&t);
     PluginExec_Settings(&t);
     PluginExec_Objects(&t);
     PluginExec_Widgets(&t);

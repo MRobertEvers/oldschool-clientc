@@ -13,11 +13,11 @@
 
 enum BrowserFile
 {
-    BROWSER_FILE_SERVED,  /* beside the page: the server's copy counts */
-    BROWSER_FILE_OWN,     /* the player's: kept in this browser and nowhere else */
-    BROWSER_FILE_DERIVED, /* made from the cache, and kept with it */
-    BROWSER_FILE_WORLD,   /* of the game server's web port, below /: a server of 2004 has the
-                             instruments of its songs there */
+    BROWSER_FILE_SERVED,      /* beside the page: the server's copy counts */
+    BROWSER_FILE_PLAYER_DATA, /* the player's: kept in this browser and nowhere else */
+    BROWSER_FILE_DERIVED,     /* made from the cache, and kept with it */
+    BROWSER_FILE_WORLD,       /* of the game server's web port, below /: a server of 2004 has the
+                                 instruments of its songs there */
 };
 
 /* The cache: `name` is what it is kept under; `url` its JS5 server's WebSocket. */
@@ -63,16 +63,16 @@ BrowserReads_StartWrite(
     char const* path,
     void const* bytes,
     int size);
-/* One of the player's own, and nobody waits for it. */
+/* A screenshot, kept in the browser. Nobody waits for it. */
 void
-BrowserReads_SaveOwnFile(
+BrowserReads_SaveScreenshot(
     char const* path,
     void const* bytes,
     int size);
-/* What a plugin asks about the files that it has kept: `verb` and what belongs to it, as v3's Task
- * has them (plugin/task_plugin_io.h, CreateTask_PluginFiles). The answer is text. */
+/* What a plugin asks about the screenshots kept in the browser: `verb` and what belongs to it, as
+ * v3's Task has them (plugin/task_plugin_io.h, CreateTask_PluginFiles). The answer is text. */
 void
-BrowserReads_StartOwnFilesRequest(
+BrowserReads_StartScreenshotsRequest(
     int number,
     char const* verb,
     char const* body,

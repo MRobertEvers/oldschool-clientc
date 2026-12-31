@@ -43,7 +43,7 @@ struct HeatmapPoint
 };
 /* Draws the image into `pixels`. */
 void
-Heatmap_Draw(
+Heatmap_DrawImage(
     struct Heatmap* h,
     struct HeatmapView const* place,
     uint64_t step,

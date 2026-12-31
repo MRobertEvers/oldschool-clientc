@@ -59,7 +59,7 @@ GameCore_CreateGameframe(struct GameCore* core)
     }
     for( int i = 0; i < says->op_count; i++ )
     {
-        int const slot = Frame_FindChromeSlot(says->ops[i].sprite_ref);
+        int const slot = Gameframe_FindChromeSlot(says->ops[i].sprite_ref);
 
         if( slot < 0 )
             continue;

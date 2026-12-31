@@ -51,7 +51,7 @@ GameWorld_AddItem(
         item->name,
         item->actions);
     World_ObjStackSetOwnership(
-        map, place, item->public_at, item->gone_at, item->owner, item->stays_private);
+        map, place, item->public_at, item->removed_at, item->owner, item->stays_private);
     return place;
 }
 

@@ -6,7 +6,7 @@
 
 enum
 {
-    DESIGN_PARTS = 5,
+    DESIGN_COLOUR_COUNT = 5,
     DESIGN_RECOLOURS_MAX = 7
 };
 
@@ -21,8 +21,8 @@ struct DesignRecolour
  * each part (v3: PlayerModel_DesignColourCount); a colour outside of that recolours nothing. */
 int
 DesignColours_ListRecolours(
-    int const counts[DESIGN_PARTS],
-    int const colours[DESIGN_PARTS],
+    int const counts[DESIGN_COLOUR_COUNT],
+    int const colours[DESIGN_COLOUR_COUNT],
     struct DesignRecolour out[DESIGN_RECOLOURS_MAX]);
 
 #endif

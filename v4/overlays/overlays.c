@@ -148,9 +148,9 @@ calculate_bar_fill(
     if( bar->cycles_since_hit < 0 )
     {
         /* The blow is still in the air: what was shown before it stays. */
-        if( bar->old_fill < 0 )
+        if( bar->previous_fill < 0 )
             return -1;
-        fill = bar->old_fill * span / bar->type->width;
+        fill = bar->previous_fill * span / bar->type->width;
     }
     else if( bar->cycles_since_hit < bar->cycles )
         fill = (end - start) * bar->cycles_since_hit / bar->cycles + start;

@@ -148,7 +148,7 @@ MiniMap_SetImage(
     m->image_pixels = m->new_pixels;
     m->new_pixels = NULL;
     m->new_is_complete = false;
-    m->image_is_old = false;
+    m->image_is_outdated = false;
     m->image_tile_x = 0;
     m->image_tile_z = 0;
     m->view.map_w = m->new_width * PIXELS_PER_TILE;
@@ -249,7 +249,7 @@ MiniMap_DrawLoc(
             0,
             lines->width * PIXELS_PER_TILE,
             lines->height * PIXELS_PER_TILE);
-    else if( m->image_pixels && !m->image_is_old )
+    else if( m->image_pixels && !m->image_is_outdated )
         for( int i = 0; i < minimap_dirty_count(lines); i++ )
             draw_loc_sprite(
                 drawing,
@@ -387,7 +387,7 @@ MiniMap_DrawChangedTiles(
          * its end. */
         if( m->new_pixels )
             draw_tile(ground, m->new_pixels, m->new_level, x, z);
-        if( !m->image_pixels || m->image_is_old )
+        if( !m->image_pixels || m->image_is_outdated )
             continue;
         draw_tile(ground, m->image_pixels, m->view.map_level, x, z);
     }
@@ -405,9 +405,9 @@ int
 MiniMap_GetLevel(struct MiniMap const* m)
 {
     assert(m);
-    return m->new_pixels                         ? m->new_level
-           : m->image_pixels && !m->image_is_old ? m->view.map_level
-                                                 : -1;
+    return m->new_pixels                              ? m->new_level
+           : m->image_pixels && !m->image_is_outdated ? m->view.map_level
+                                                      : -1;
 }
 
 /* ---- what the server says ---- */
@@ -422,7 +422,7 @@ MiniMap_MoveToMap(
     assert(m);
     if( MinimapView_HasFlag(&m->view) )
         (void)MinimapView_RebaseFlag(&m->view, tiles_x, tiles_z, size);
-    m->image_is_old = true;
+    m->image_is_outdated = true;
     m->image_tile_x -= tiles_x;
     m->image_tile_z -= tiles_z;
     discard_new_image(m);

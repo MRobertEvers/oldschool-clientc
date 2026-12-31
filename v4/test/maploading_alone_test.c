@@ -99,7 +99,8 @@ compare_row(
             continue;
         MapLoading_ReuseZone(&g_maps, l->view, zone, true);
         l->kept++;
-        l->redone += g_maps.views[l->view].requested_zones[zone].shown == MAP_ZONE_SHOWS_OLD_MAP;
+        l->redone +=
+            g_maps.views[l->view].requested_zones[zone].shown == MAP_ZONE_SHOWS_PREVIOUS_MAP;
     }
 }
 
@@ -283,7 +284,7 @@ test_old_map_dropped_first(void)
     struct MapRequest r;
 
     MapLoading_RequestMap(&g_maps, BIG_MAP, &window, 150);
-    MapLoading_DropOldMapFirst(&g_maps, BIG_MAP);
+    MapLoading_ReleasePreviousMapFirst(&g_maps, BIG_MAP);
     /* While the new map's records are read the old map is shown, zone by zone the same. */
     CHECK(next_kind(BIG_MAP) == MAP_READ_RECORDS);
     CHECK(!MapLoading_NextRequest(&g_maps, BIG_MAP, k_nobody, 1, &r));
@@ -292,7 +293,7 @@ test_old_map_dropped_first(void)
     /* Though the new map has most of the same zones, the world will be away for a while. */
     CHECK(MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, k_nobody));
     MapLoading_SetRecordsRead(&g_maps, BIG_MAP);
-    CHECK(next_kind(BIG_MAP) == MAP_DROP_OLD_ZONES);
+    CHECK(next_kind(BIG_MAP) == MAP_RELEASE_PREVIOUS_ZONES);
     CHECK(count_shown(BIG_MAP) == 0);
     CHECK(MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, (struct MapPlayer){ BIG_MAP, 52, 52 }));
     CHECK(next_kind(BIG_MAP) == MAP_BUILD_REGION);
@@ -304,13 +305,13 @@ test_old_map_dropped_first(void)
     CHECK(l.shown_count == ZONES);
     /* Wanted again before anything is shown: there is no old map to drop. */
     MapLoading_RequestMap(&g_maps, BIG_MAP, &window, 160);
-    MapLoading_DropOldMapFirst(&g_maps, BIG_MAP);
+    MapLoading_ReleasePreviousMapFirst(&g_maps, BIG_MAP);
     CHECK(next_kind(BIG_MAP) == MAP_READ_RECORDS);
     MapLoading_SetRecordsRead(&g_maps, BIG_MAP);
-    CHECK(next_kind(BIG_MAP) == MAP_DROP_OLD_ZONES);
+    CHECK(next_kind(BIG_MAP) == MAP_RELEASE_PREVIOUS_ZONES);
     MapLoading_StopLoading(&g_maps, BIG_MAP);
     MapLoading_RequestMap(&g_maps, BIG_MAP, &window, 170);
-    MapLoading_DropOldMapFirst(&g_maps, BIG_MAP);
+    MapLoading_ReleasePreviousMapFirst(&g_maps, BIG_MAP);
     CHECK(next_kind(BIG_MAP) == MAP_BUILD_REGION);
     l = (struct Loader){ .view = BIG_MAP, .zones_most = 1, .player = k_nobody };
     make_region(&l);

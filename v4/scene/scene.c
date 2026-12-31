@@ -879,17 +879,18 @@ measure_model_size(union SceneData* data)
 {
     struct ToriDraw_Model const* const model = ToriDraw_ModelRead(data->model);
 
-    data->body.height = 0;
-    data->body.reach = 0;
+    data->posable_model.height = 0;
+    data->posable_model.reach = 0;
     for( int i = 0; i < model->vertex_count; i++ )
     {
         int const x = abs(model->vertices_x[i]);
         int const z = abs(model->vertices_z[i]);
 
-        data->body.height =
-            -model->vertices_y[i] > data->body.height ? -model->vertices_y[i] : data->body.height;
-        data->body.reach = x > data->body.reach ? x : data->body.reach;
-        data->body.reach = z > data->body.reach ? z : data->body.reach;
+        data->posable_model.height = -model->vertices_y[i] > data->posable_model.height
+                                         ? -model->vertices_y[i]
+                                         : data->posable_model.height;
+        data->posable_model.reach = x > data->posable_model.reach ? x : data->posable_model.reach;
+        data->posable_model.reach = z > data->posable_model.reach ? z : data->posable_model.reach;
     }
 }
 
@@ -1068,11 +1069,11 @@ Scene_AddLockedSprite(
     struct Scene* s,
     struct ToriDraw_Sprite* sprite)
 {
-    return Scene_LockMadeFrames(s, &sprite, 1);
+    return Scene_AddLockedSpriteFrames(s, &sprite, 1);
 }
 
 SceneId
-Scene_LockMadeFrames(
+Scene_AddLockedSpriteFrames(
     struct Scene* s,
     struct ToriDraw_Sprite* const* frames,
     int count)

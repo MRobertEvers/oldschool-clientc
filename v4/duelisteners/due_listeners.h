@@ -12,7 +12,7 @@
  *     DueListeners_AddTimers(d)
  *     while( DueListeners_AddChanged(d) )
  *     {
- *         while( DueListeners_Take(d, &call) )
+ *         while( DueListeners_TakeCall(d, &call) )
  *             run that script
  *         the layout
  *     }
@@ -56,13 +56,13 @@ DueListeners_AddScript(
     struct RS_ClientOpContext const* subject);
 /* The next one, which is not due any more. False: there are no more. */
 bool
-DueListeners_Take(
+DueListeners_TakeCall(
     struct DueListeners* d,
     struct RS_CS2Call* call);
 
 /* The call that a node's hook is, `kind` enum UITreeHookKind. False: it has none. The arguments are
- * good until the next DueListeners_FindHook or DueListeners_Take; the machine reads them before the
- * script begins. */
+ * good until the next DueListeners_FindHook or DueListeners_TakeCall; the machine reads them before
+ * the script begins. */
 bool
 DueListeners_FindHook(
     struct DueListeners* d,

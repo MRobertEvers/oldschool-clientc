@@ -342,7 +342,7 @@ GameCore_RunDueScripts(struct GameCore* core)
     assert(core->step_phase == STEP_ENDED);
     for( int round = 1; DueListeners_AddChanged(core->due_listeners); round++ )
     {
-        while( DueListeners_Take(core->due_listeners, &call) )
+        while( DueListeners_TakeCall(core->due_listeners, &call) )
         {
             count_round(&call, round);
             run_script(core, &call, NULL);
@@ -375,7 +375,7 @@ scripts_step(
     while( DueListeners_AddChanged(core->due_listeners) )
     {
         self->rounds++;
-        while( DueListeners_Take(core->due_listeners, &self->call) )
+        while( DueListeners_TakeCall(core->due_listeners, &self->call) )
         {
             count_round(&self->call, self->rounds);
             run_script(core, &self->call, NULL);

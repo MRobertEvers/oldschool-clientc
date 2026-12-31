@@ -150,7 +150,7 @@ struct GameCore
     /* A client of 2004 writes these itself (chat_changes.h, component_buttons_2004.h). */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
     struct ChatBox chat_box;
-    struct WordFilter* word_filter; /* old_chat_lines.h. NULL: nothing is censored */
+    struct WordFilter* word_filter; /* chat_lines_2004.h. NULL: nothing is censored */
     struct Actors* actors;
     struct AppearanceCache*
         appearance_cache;             /* world/appearance_cache.h. NULL: a newer server, or none */

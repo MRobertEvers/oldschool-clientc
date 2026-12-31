@@ -255,7 +255,7 @@ GameCore_BindPluginEntries(
 void
 PluginExec_World(struct ToriRS_PluginEngine* table);
 void
-PluginExec_Draw(struct ToriRS_PluginEngine* table);
+PluginExec_Drawing(struct ToriRS_PluginEngine* table);
 void
 PluginExec_Settings(struct ToriRS_PluginEngine* table);
 void

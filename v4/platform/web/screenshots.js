@@ -8,13 +8,13 @@
  *     download   path=   one of them; without a path all of `dir`, as one .zip
  *
  * There is no folder to show or to choose. The first line of an answer says how it went. How a .zip is
- * made and how a page saves a file is v3's: own_files_rules.js, taken out of its page at the build.
+ * made and how a page saves a file is v3's: screenshot_rules.js, taken out of its page at the build.
  */
 'use strict';
 
 const crc32 = crcOf; /* v3's name for it */
 
-async function downloadOwnPictures(store, folder, names) {
+async function downloadScreenshots(store, folder, names) {
   const entries = [];
 
   for (const name of names) {
@@ -27,7 +27,7 @@ async function downloadOwnPictures(store, folder, names) {
   return `ok\n${entries.length}\n`;
 }
 
-async function answerOwnFilesRequest(store, verb, body) {
+async function answerScreenshotsRequest(store, verb, body) {
   const asked = Object.fromEntries(body.split('\n').filter((line) => line.includes('='))
     .map((line) => line.replace(/\r$/, '').split(/=(.*)/s)));
   const folder = asked.dir ? `${asked.dir.replace(/\/+$/, '')}/` : '';
@@ -38,7 +38,7 @@ async function answerOwnFilesRequest(store, verb, body) {
   if (verb === 'reveal' || verb === 'pick_folder')
     return 'unsupported: a browser keeps them in its own storage; download them\n';
   if (verb !== 'download') return `error: no files/${verb}\n`;
-  if (!asked.path) return downloadOwnPictures(store, folder, await listPictures());
+  if (!asked.path) return downloadScreenshots(store, folder, await listPictures());
   const bytes = await store.fileGet(`own/${asked.path}`);
   if (!bytes) return `error: ${asked.path} is not stored in this browser\n`;
   saveDownload(asked.path.slice(asked.path.lastIndexOf('/') + 1), bytes, 'image/png');

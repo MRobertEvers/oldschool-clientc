@@ -19,7 +19,7 @@ enum
     NPC_HEAD_ICONS = 8
 };
 
-/* A graphic that he wears. `id` -1: that slot is empty. */
+/* A graphic that an actor carries. `id` -1: clears the slot. */
 struct AttachedGraphic
 {
     int slot;
@@ -28,7 +28,7 @@ struct AttachedGraphic
     int delay;
 };
 
-/* A loc that rides with him, from cycle to cycle, counted from now. */
+/* A loc that moves with a player, between two cycles counted from now. */
 struct AttachedLoc
 {
     int loc;
@@ -48,7 +48,8 @@ GameWorld_AddPlayer(
     int z,
     int level,
     struct WorldEntityFacet_IdleAnimations const* walks);
-/* `type`: as he is shown; `outer`: as the server calls him, or -1. */
+/* `type`: the type that is shown; `outer`: the type that the server named, or -1 if it is the
+ * same. */
 int
 GameWorld_AddNpc(
     struct GameWorld* w,
@@ -59,7 +60,7 @@ GameWorld_AddNpc(
     int level,
     int size,
     struct WorldEntityFacet_IdleAnimations const* walks);
-/* He is there, and is not to be seen. */
+/* The npc stays in the world but is not drawn. */
 void
 GameWorld_SetNpcHidden(
     struct GameWorld* w,
@@ -68,7 +69,7 @@ GameWorld_SetNpcHidden(
 
 /* ---- what they do ---- */
 
-/* `sequence` -1: what he does ends. */
+/* `sequence` -1 stops the one that is playing. */
 void
 GameWorld_PlayPlayerSequence(
     struct GameWorld* w,
@@ -81,12 +82,12 @@ GameWorld_PlayNpcSequence(
     int slot,
     int sequence,
     int delay);
-/* Of a view: they stand and walk, and do nothing else. */
+/* All actors of the view stop their animations and only stand or walk. */
 void
 GameWorld_StopSequencesInView(
     struct GameWorld* w,
     int view);
-/* Colour and effect: the server's numbers of them; 0, 0 is plain. */
+/* `colour` and `effect` are the server's numbers; 0, 0: plain yellow text. */
 void
 GameWorld_SetPlayerOverheadText(
     struct GameWorld* w,
@@ -104,14 +105,14 @@ GameWorld_AttachLocToPlayer(
     struct GameWorld* w,
     int pid,
     struct AttachedLoc const* loc);
-/* Over his head: from now on these, and not his type's. */
+/* The icons over the npc's head, from now on instead of its type's. */
 void
 GameWorld_SetNpcHeadIcons(
     struct GameWorld* w,
     int slot,
     int const group[NPC_HEAD_ICONS],
     int const sprite[NPC_HEAD_ICONS]);
-/* All of a view. */
+/* Removes all npcs of the view. */
 void
 GameWorld_RemoveNpcsInView(
     struct GameWorld* w,
@@ -129,9 +130,10 @@ GameWorld_AttachGraphicToNpc(
     struct GameWorld* w,
     int slot,
     struct AttachedGraphic const* graphic);
-/* A graphic is an entity of its own. The next one that he (`index`: his place) has got and that is
- * none yet: which it is of those he wears, and its type. What he had there before is not to be seen
- * any more. Each is said once. False: there is no other. */
+/* A graphic that an actor carries is drawn as an entity of its own and needs an EntityId. This
+ * gives the next one of the actor at pool index `at` that has none: its position among the actor's
+ * graphics, and its type. An older graphic in the same slot is no longer drawn. Each is returned
+ * once. False: no more. */
 bool
 GameWorld_NextGraphicWithoutEntityId(
     struct GameWorld* w,
@@ -139,7 +141,7 @@ GameWorld_NextGraphicWithoutEntityId(
     int index,
     int* worn,
     int* graphic);
-/* It is to be seen: its EntityId. */
+/* Gives such a graphic an EntityId, and returns it. */
 int
 GameWorld_AssignGraphicEntityId(
     struct GameWorld* w,

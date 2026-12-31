@@ -793,8 +793,8 @@ pose_seen(
         at.z += m->side.world->_base_tile_z * 128;
         if( Scene_GetAsset(m->scene, look->shown_asset) ) /* not while all is told again */
             TOLD(CHECK(Scene_ShowPosedModel(
-                m->scene, m->moving, &look->thing, look->shown_asset, &rests, &at)));
-        list->commands[i]._element_id = look->thing;
+                m->scene, m->moving, &look->instance, look->shown_asset, &rests, &at)));
+        list->commands[i]._element_id = look->instance;
         ++*out_posed;
     }
 }
@@ -1196,8 +1196,8 @@ mine_draw(
         EntityModels_ShowLoaded(
             &m->looks,
             id,
-            Scene_GetAsset(m->scene, id)->body.height,
-            Scene_GetAsset(m->scene, id)->body.reach);
+            Scene_GetAsset(m->scene, id)->posable_model.height,
+            Scene_GetAsset(m->scene, id)->posable_model.reach);
     WorldPainter_BuildPaintOrder(
         m->painter, world, m->side.builder->paint->painter, &m->looks, &v->paint, m->side.list);
     pose_seen(m, place, &g_posed);

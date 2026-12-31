@@ -4,7 +4,7 @@
  * comes back, and the second when he comes with a new map. The original one: Client.java,
  * getPlayerPosNewVis.
  *
- * The cache: test/old_cache.h.
+ * The cache: test/cache_2004.h.
  */
 #include "configs/configs.h"
 #include "game/gameframe_changes.h"
@@ -31,7 +31,7 @@
         }                                                                                          \
     } while( 0 )
 
-#include "test/old_game.h"
+#include "test/game_2004.h"
 
 enum
 {

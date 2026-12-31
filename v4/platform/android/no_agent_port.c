@@ -16,7 +16,7 @@ AgentPort_Close(
 {}
 
 bool
-AgentPort_Serve(
+AgentPort_HandleRequests(
     struct AgentPort* port,
     struct FrameLoop* loop)
 {

@@ -20,7 +20,7 @@
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "test/run_frame.h"
-#include "title_hands.h"
+#include "title_input.h"
 #include "toridraw.h"
 #include <arpa/inet.h>
 #include <sys/resource.h>

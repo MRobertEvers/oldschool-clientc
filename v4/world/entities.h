@@ -30,12 +30,12 @@ struct WorldEntity_Scenery;
 struct WorldEntity_Spotanim;
 struct WorldNpcOverride;
 
-/* The map of a view, with what lies and stands on it. NULL: there is no such view. */
+/* The map of a view with everything on it. NULL: there is no such view. */
 struct World const*
 GameWorld_GetMap(
     struct GameWorld const* w,
     int view);
-/* That of view 0. */
+/* The map of view 0: the world, not a boat's deck. */
 struct World const*
 GameWorld_GetRootMap(struct GameWorld const* w);
 
@@ -49,7 +49,7 @@ struct WorldEntity_NPC const*
 GameWorld_FindNpc(
     struct GameWorld const* w,
     int slot);
-/* Their place; -1: he is not here. */
+/* The pool index of a player or npc by the server's number. -1: not here. */
 int
 GameWorld_FindPlayerIndex(
     struct GameWorld const* w,
@@ -58,14 +58,14 @@ int
 GameWorld_FindNpcIndex(
     struct GameWorld const* w,
     int slot);
-/* The slot of the one whom the server's list of this view has there; -1: of nobody. A packet names
- * those whom it has named before by that. */
+/* The slot of the npc at position `index` in the server's list for this view: NPC_INFO names
+ * npcs that it has sent before by that position. -1: none. */
 int
 GameWorld_GetTrackedNpcSlot(
     struct GameWorld const* w,
     int view,
     int index);
-/* Somebody else than the local player. */
+/* Any player but the local one. */
 struct WorldEntity_Player const*
 GameWorld_FindPlayerByName(
     struct GameWorld const* w,
@@ -81,7 +81,7 @@ struct WorldEntity_NPC const*
 GameWorld_FindNpcByEntityId(
     struct GameWorld const* w,
     int entity);
-/* On any map: `*view` says on which. */
+/* On all maps; `*view` says on which one it was found. */
 struct WorldEntity_ObjStack const*
 GameWorld_FindItemByEntityId(
     struct GameWorld const* w,
@@ -115,21 +115,22 @@ struct WorldEntity_Spotanim const*
 GameWorld_GetGraphic(
     struct World const* map,
     int index);
-/* NULL: the place is empty now. */
+/* NULL: nothing is at this pool index now. */
 struct WorldEntity_Scenery const*
 GameWorld_GetLoc(
     struct World const* map,
     int index);
 
-/* The tiles that he stands on are so many each way: he is drawn as an npc of that size. From his
+/* How many tiles wide the player is, because it is drawn as an npc of that size. Used from its
  * next step on. */
 void
 GameWorld_SetPlayerFootprint(
     struct GameWorld* w,
     int entity,
     int tiles);
-/* v3's picking and its menu know a loc by its place, as if that were its EntityId. While they run
- * it has that name; whoever gives it one gives it its own back. The place may be empty now. */
+/* v3's picking and its menu know a loc by its pool index, as if that were its EntityId. While
+ * they run, the loc has that number instead: the caller replaces it before and puts it back
+ * afterwards. Does nothing if the loc is gone. */
 void
 GameWorld_ReplaceLocEntityId(
     struct GameWorld* w,
@@ -167,28 +168,29 @@ GameWorld_NextGraphic(
 
 /* ---- what is said of them ---- */
 
-/* "": he has none yet. */
+/* "": the server has not sent it yet. */
 char const*
 GameWorld_GetPlayerName(
     struct GameWorld const* w,
     struct WorldEntity_Player const* player);
-/* What he does as it is drawn: one who is frozen does not go on. */
+/* The animation to draw now: a frozen actor stays at its frame. */
 struct WorldEntityFacet_Animation const*
 GameWorld_GetDrawnAnimation(
     struct WorldEntityFacet_Animation const* animation,
     struct WorldEntityFreeze const* freeze);
-/* How transparent he is in this cycle: 0 to 255, which is gone. World keeps it: the next fade
- * begins from there. */
+/* The transparency in this cycle, 0 to 255 (invisible). World remembers it, so that the next
+ * fade starts from there. */
 int
 GameWorld_UpdateTransparency(
     struct GameWorld* w,
     struct WorldEntityTransparency const* fade);
-/* What is over somebody's head. */
+/* The text over an actor's head. */
 char const*
 GameWorld_GetOverheadText(
     struct GameWorld const* w,
     struct WorldEntityFacet_Chat const* chat);
-/* How the server wants this one to look; not `active`: as its type. */
+/* The models and colours that the server has given this npc in place of its type's. Not
+ * `active`: it looks like its type. */
 struct WorldNpcOverride const*
 GameWorld_GetNpcBodyOverride(
     struct GameWorld const* w,
@@ -200,8 +202,8 @@ GameWorld_GetNpcHeadOverride(
 
 /* ---- what is on a tile of the map in use ---- */
 
-/* How many piles, and the one after `index` others. `*out` is left alone where there are not so
- * many. */
+/* How many piles are on the tile. `*out`: the pile at position `index`; unchanged if there are
+ * not so many. */
 int
 GameWorld_CountItemsOnTile(
     struct World const* map,
@@ -210,7 +212,8 @@ GameWorld_CountItemsOnTile(
     int level,
     int index,
     struct WorldEntity_ObjStack const** out);
-/* The place of the one in the layer of `shape`; -1: none is there. The level is the cache's. */
+/* The pool index of the loc in the layer of `shape` on this tile; -1: none. `level` is the
+ * cache's. */
 int
 GameWorld_FindLocIndex(
     struct World const* map,
@@ -218,7 +221,7 @@ GameWorld_FindLocIndex(
     int z,
     int level,
     int shape);
-/* In whatever layer. NULL: there is none of that type. */
+/* In any layer. NULL: the tile has no loc of this type. */
 struct WorldEntity_Scenery const*
 GameWorld_FindLocByTypeOnTile(
     struct World const* map,

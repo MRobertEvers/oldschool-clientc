@@ -359,7 +359,7 @@ close_page(void* user)
     p->shown.open = false;
     p->shown.page_change = 0;
     p->shown.page = NULL;
-    p->shown.page_count = p->shown.picture_count = 0;
+    p->shown.page_count = p->shown.sprite_count = 0;
 }
 
 static int
@@ -395,17 +395,17 @@ add_picture_once(
     struct PluginPage* p,
     int id)
 {
-    for( int i = 0; i < p->shown.picture_count; i++ )
+    for( int i = 0; i < p->shown.sprite_count; i++ )
         if( p->sprites[i].id == id )
             return;
-    if( p->shown.picture_count == p->sprite_capacity )
+    if( p->shown.sprite_count == p->sprite_capacity )
     {
         p->sprite_capacity = p->sprite_capacity ? p->sprite_capacity * 2 : 16;
         p->sprites = ToriMem_Realloc(
             ToriMem_Plugins(), p->sprites, (size_t)p->sprite_capacity * sizeof(*p->sprites));
         assert(p->sprites);
     }
-    p->sprites[p->shown.picture_count++] = (struct PluginWindowSprite){ .id = id };
+    p->sprites[p->shown.sprite_count++] = (struct PluginWindowSprite){ .id = id };
 }
 
 static void
@@ -428,11 +428,11 @@ store_page_list(
     shown->page_height = height;
     shown->page_scale = scale;
     shown->page_change = ++p->page_version;
-    shown->picture_count = p->next_sprite = 0;
+    shown->sprite_count = p->next_sprite = 0;
     for( int i = 0; i < count; i++ )
         if( list[i].kind == TORIRS_CHROME_PRIM_SPRITE && list[i].sprite_scene_id > 0 )
             add_picture_once(p, list[i].sprite_scene_id);
-    shown->pictures = p->sprites;
+    shown->sprites = p->sprites;
     p->page_is_lost = false;
 }
 
@@ -775,5 +775,5 @@ struct PluginWindowSprite*
 PluginPage_NextMissingSprite(struct PluginPage* p)
 {
     assert(p);
-    return p->next_sprite < p->shown.picture_count ? &p->sprites[p->next_sprite++] : NULL;
+    return p->next_sprite < p->shown.sprite_count ? &p->sprites[p->next_sprite++] : NULL;
 }

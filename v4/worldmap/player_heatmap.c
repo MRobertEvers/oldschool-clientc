@@ -115,7 +115,7 @@ add_spot(
 }
 
 void
-Heatmap_Draw(
+Heatmap_DrawImage(
     struct Heatmap* h,
     struct HeatmapView const* place,
     uint64_t step,

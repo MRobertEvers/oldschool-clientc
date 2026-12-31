@@ -18,7 +18,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "test/run_frame.h"
 #include "title/title.h"
-#include "title_hands.h"
+#include "title_input.h"
 #include "toridraw.h"
 
 #include <time.h>

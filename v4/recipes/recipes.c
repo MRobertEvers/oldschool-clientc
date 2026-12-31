@@ -18,7 +18,7 @@
 static void
 add_step(
     struct SceneRecipe* r,
-    enum BodyStep what,
+    enum ModelBuildStep what,
     ...)
 {
     va_list numbers;
@@ -54,7 +54,7 @@ add_models(
 static void
 add_scale(
     struct SceneRecipe* r,
-    enum BodyStep what,
+    enum ModelBuildStep what,
     int x,
     int z,
     int height)
@@ -254,9 +254,9 @@ static bool
 add_player_models(
     struct SceneRecipe* r,
     struct Configs* configs,
-    int const colour_counts[DESIGN_PARTS],
+    int const colour_counts[DESIGN_COLOUR_COUNT],
     int const slots[12],
-    int const colours[DESIGN_PARTS],
+    int const colours[DESIGN_COLOUR_COUNT],
     int gender,
     bool only_head)
 {

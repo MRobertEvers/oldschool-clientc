@@ -288,7 +288,7 @@ image_publish_fit(
         return 0;
     PluginImage_CalculateFit(w, h, max_w, max_h, out_w, out_h);
     pixels = new_pixels(*out_w, *out_h);
-    PluginImage_Shrink(decoded, w, h, pixels, *out_w, *out_h);
+    PluginImage_ShrinkPixels(decoded, w, h, pixels, *out_w, *out_h);
     ToriMem_Free(ToriMem_Frame(), decoded);
     return set_image(core, slot, *out_w, *out_h, pixels);
 }
@@ -583,7 +583,7 @@ find_entity_model(
         return false;
     look = EntityModels_FindModel(&core->world->entity_models, entity);
     if( look )
-        thing = look->thing;
+        thing = look->instance;
     else if( (at = find_loc_pool_index(core, entity)) >= 0 && map )
         thing = PainterMap_GetLocId(map, at);
     if( thing <= 0 || (thing & WORLD_PAINTER_ENTITY) ||
@@ -915,7 +915,7 @@ GameCore_GetPluginSpritePixels(
 }
 
 void
-PluginExec_Draw(struct ToriRS_PluginEngine* t)
+PluginExec_Drawing(struct ToriRS_PluginEngine* t)
 {
     t->project = project_above_ground;
     t->draw_select_canvas = select_canvas;

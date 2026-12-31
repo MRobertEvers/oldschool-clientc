@@ -30,7 +30,7 @@ enum
 struct Task_Startup
 {
     struct ToriRS_Task task;
-    struct ToriRS_IOAsk ask;
+    struct ToriRS_IOAsk io_request;
     struct pt pt;
     struct GameCore* core;
 };
@@ -143,9 +143,9 @@ startup_step(
     PT_BEGIN(&self->pt);
     /* Nothing is read of a cache that is out of date. */
     core->cache_check.changed_table = -1;
-    IoQueue_PutV4Request(pass->door, &self->ask, IO_CHECK_CACHE, &core->cache_check);
-    TASK_AWAIT_READ(self, &self->ask);
-    ToriRS_IO_ClearItem(&self->ask.item);
+    IoQueue_PutV4Request(pass->door, &self->io_request, IO_CHECK_CACHE, &core->cache_check);
+    TASK_AWAIT_READ(self, &self->io_request);
+    ToriRS_IO_ClearItem(&self->io_request.item);
     GameCore_ShareCacheWithWorker(core);
     TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(core->cache_reader, core->configs));
     TASK_AWAIT_TASK(
@@ -160,7 +160,7 @@ startup_step(
 static void
 startup_free(struct ToriRS_Task* task)
 {
-    ToriRS_IO_Drop(&((struct Task_Startup*)task)->ask, task->completed);
+    ToriRS_IO_Drop(&((struct Task_Startup*)task)->io_request, task->completed);
     ToriMem_Free(ToriMem_Process(), task);
 }
 

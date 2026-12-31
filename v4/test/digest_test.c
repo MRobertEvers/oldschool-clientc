@@ -190,13 +190,13 @@ domains(void)
     struct Digest d;
 
     memset(&d, 0, sizeof(d));
-    Digest_Set(&d, DIGEST_STATS, 7);
+    Digest_SetDomain(&d, DIGEST_STATS, 7);
     CHECK("a domain that was not set is left out", d.has[DIGEST_STATS] && !d.has[DIGEST_NPCS]);
     CHECK(
         "v3's names",
         strcmp(Digest_Name(DIGEST_PLAYER_TABLE), "ptable") == 0 &&
             strcmp(Digest_Name(DIGEST_SCENE), "scene") == 0);
-    Digest_Print(&d, 12);
+    Digest_PrintLine(&d, 12);
 }
 
 int

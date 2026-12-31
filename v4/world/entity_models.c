@@ -262,7 +262,7 @@ EntityModels_RemoveModel(
 
     if( !look )
         return;
-    add_unused(l, look->thing, true);
+    add_unused(l, look->instance, true);
     add_unused(l, look->shown_asset, false);
     if( look->requested_asset != look->shown_asset )
         add_unused(l, look->requested_asset, false);

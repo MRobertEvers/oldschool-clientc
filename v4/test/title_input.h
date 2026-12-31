@@ -2,8 +2,8 @@
  * The hands of a player at the title screen, and his eyes: mouse and keys come over the command
  * bus, and a button is found by its words. For the tests that play there.
  */
-#ifndef V4_TEST_TITLE_HANDS_H
-#define V4_TEST_TITLE_HANDS_H
+#ifndef V4_TEST_TITLE_INPUT_H
+#define V4_TEST_TITLE_INPUT_H
 
 #include "game/core.h"
 #include "game/game_core.h"

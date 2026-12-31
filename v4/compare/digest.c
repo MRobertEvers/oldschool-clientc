@@ -791,7 +791,7 @@ Digest_Scene(
 /* --- the digest ---------------------------------------------------------- */
 
 void
-Digest_Set(
+Digest_SetDomain(
     struct Digest* digest,
     enum DigestDomain domain,
     uint64_t value)
@@ -817,7 +817,7 @@ Digest_Name(enum DigestDomain domain)
 }
 
 void
-Digest_Print(
+Digest_PrintLine(
     struct Digest const* digest,
     int tick)
 {

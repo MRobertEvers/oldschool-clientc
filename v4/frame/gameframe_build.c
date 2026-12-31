@@ -29,7 +29,7 @@ struct Build
     struct UITree* tree;
     int32_t parent;
     struct GameframeBuildInput const* from;
-    int own_ids;    /* given to components that RevConfig gives none */
+    int next_id;    /* given to components that RevConfig gives none */
     int32_t* nodes; /* by the operation. NONE: not made yet, or not to be made */
 };
 
@@ -62,7 +62,7 @@ is_chrome(char const* name)
 }
 
 int
-Frame_FindChromeSlot(char const* sprite)
+Gameframe_FindChromeSlot(char const* sprite)
 {
     static struct
     {
@@ -100,7 +100,7 @@ find_sprite(
         return art;
     if( is_chrome(text) )
     {
-        art.id = b->from->chrome_sprites[Frame_FindChromeSlot(text)];
+        art.id = b->from->chrome_sprites[Gameframe_FindChromeSlot(text)];
         return art;
     }
     for( int i = 0; i < says->sprite_count; i++ )
@@ -397,7 +397,7 @@ make_node(
     fill_menu(op, &spec.menu_options);
     /* A click, and the pointer over it, name a component. */
     if( spec.component_id < 0 && (op->option[0] || op->over_color) )
-        spec.component_id = TORIRS_REVCONFIG_ID_BASE + b->own_ids++;
+        spec.component_id = TORIRS_REVCONFIG_ID_BASE + b->next_id++;
     if( op->button_type || op->client_code || op->over_color )
         spec.behavior = &does;
     spec.slot_tag = (uint8_t)find_slot(op->slot);

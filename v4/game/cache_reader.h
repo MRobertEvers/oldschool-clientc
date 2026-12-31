@@ -31,7 +31,7 @@ struct CacheLimits
 };
 
 /* Replaces the provider's table of loaders for a cache of 2004, whose files do not say all that
- * v3's loaders have to know: how a sprite that has a number is called (old_interfaces.c), and in
+ * v3's loaders have to know: how a sprite that has a number is called (interfaces_2004.c), and in
  * which file a frame of an animation is (animation_files_2004.c). */
 struct Dat1Loaders
 {

@@ -1,5 +1,5 @@
 /*
- * What a plugin asks about its kept pictures (own_files.js), with v3's rules beside it (own_files_rules.js, as
+ * What a plugin asks about its kept pictures (screenshots.js), with v3's rules beside it (screenshot_rules.js, as
  * the build has taken them out).
  *
  *     make -C v4/platform/web test
@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-async function testOwnFiles() {
+async function testScreenshots() {
   const files = new Map([
     ['own//plugin_assets/screenshot/anna/one.png', Uint8Array.of(1, 2, 3)],
     ['own//plugin_assets/screenshot/two.PNG', Uint8Array.of(4)],
@@ -32,9 +32,9 @@ async function testOwnFiles() {
       createElement: () => ({ click() { saved.push([this.download, this.href.type, this.href.bytes]); }, remove() {} }),
     },
   });
-  for (const file of [path.join(process.argv[2], 'own_files_rules.js'), path.join(__dirname, '..', 'own_files.js')])
+  for (const file of [path.join(process.argv[2], 'screenshot_rules.js'), path.join(__dirname, '..', 'screenshots.js')])
     vm.runInContext(fs.readFileSync(file, 'utf8'), world, { filename: file });
-  const ask = (verb, body) => vm.runInContext('answerOwnFilesRequest', world)(store, verb, body);
+  const ask = (verb, body) => vm.runInContext('answerScreenshotsRequest', world)(store, verb, body);
   const all = 'dir=/plugin_assets/screenshot/\n';
 
   assert.strictEqual(await ask('list', all), 'ok\nanna/one.png\t0\t0\ntwo.PNG\t0\t0\n');
@@ -51,7 +51,7 @@ async function testOwnFiles() {
   assert.strictEqual(saved.length, 0);
 }
 
-testOwnFiles().then(() => console.log('own_files_test: all passed'), (error) => {
+testScreenshots().then(() => console.log('screenshots_test: all passed'), (error) => {
   console.error(error);
   process.exit(1);
 });

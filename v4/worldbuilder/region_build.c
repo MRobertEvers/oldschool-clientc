@@ -126,16 +126,16 @@ RegionBuild_SetInstalled(
     assert(live);
     assert(!b->installed);
     b->installed = true;
-    b->old_map = b->world;
+    b->previous_map = b->world;
     b->world = live;
 }
 
 void
 RegionBuild_FreePreviousMap(struct RegionBuild* b)
 {
-    World_Free(b->installed ? b->old_map : b->world);
+    World_Free(b->installed ? b->previous_map : b->world);
     if( b->installed )
-        b->old_map = NULL;
+        b->previous_map = NULL;
 }
 
 struct RS_LocChange*

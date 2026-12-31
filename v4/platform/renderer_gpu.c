@@ -271,7 +271,7 @@ remove_zone(
     execute_zone_command(gpu, whole ? TORIRSRC_ZONE_UNBIND : TORIRSRC_ZONE_DROP, group);
     if( whole )
         remember_released_zone(gpu, group);
-    RendererModels_Remove(&gpu->models, id);
+    RendererModels_RemoveRecord(&gpu->models, id);
 }
 
 /* They are made by now. */

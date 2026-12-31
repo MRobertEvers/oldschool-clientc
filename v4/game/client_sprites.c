@@ -28,7 +28,7 @@ static enum StaticSpriteSlot const k_places[] = {
 enum
 {
     CLIENT_SPRITE_COUNT = (int)(sizeof(k_places) / sizeof(k_places[0])),
-    FONT_ICONS_MOST = 128
+    MAX_FONT_ICONS = 128
 };
 
 struct Task_ClientSprites
@@ -248,12 +248,12 @@ add_alpha_to_icons(
 void
 GameCore_InstallFontIcons(struct GameCore* core)
 {
-    struct ToriDraw_FontIcon icons[FONT_ICONS_MOST];
+    struct ToriDraw_FontIcon icons[MAX_FONT_ICONS];
     SceneId const id = GameCore_GetClientSprite(core, STATIC_SPRITE_MOD_ICONS);
     union SceneData const* const data = id ? Scene_GetAsset(core->scene, id) : NULL;
-    int const count = !data                                  ? 0
-                      : data->sprite.count < FONT_ICONS_MOST ? data->sprite.count
-                                                             : FONT_ICONS_MOST;
+    int const count = !data                                 ? 0
+                      : data->sprite.count < MAX_FONT_ICONS ? data->sprite.count
+                                                            : MAX_FONT_ICONS;
 
     if( core->client_sprites.has_font_icons )
         return;

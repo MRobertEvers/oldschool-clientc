@@ -28,7 +28,7 @@ class Frames {
       this.#posted = false;
       if (this.#ended) return;
       this.counts.messages++;
-      this.#afterTurn(this.#client._WebClient_Turn());
+      this.#afterTurn(this.#client._WebClient_RunTasks());
     };
   }
 
@@ -82,7 +82,7 @@ class Frames {
   };
 
   #frame(isSeen) {
-    const wanted = this.#client._WebClient_Frame(isSeen);
+    const wanted = this.#client._WebClient_RunFrame(isSeen);
 
     if (wanted === -3) {
       this.stop();

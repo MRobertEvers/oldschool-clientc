@@ -1,11 +1,11 @@
 #include "game/component_buttons_2004.h"
 
 #include "game/chat_changes.h"
+#include "game/combat_area_2004.h"
 #include "game/core.h"
 #include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
 #include "game/music_2004.h"
-#include "game/old_combat_area.h"
 #include "game/player_names_2004.h"
 #include "game/rs_clientcode.h"
 #include "game/rs_cs2_host.h"

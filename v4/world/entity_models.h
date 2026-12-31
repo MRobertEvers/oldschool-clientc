@@ -15,7 +15,7 @@
 
 enum EntityModelKind
 {
-    LOOK_OF_NOTHING,
+    ENTITY_MODEL_NONE,
     ENTITY_MODEL_LOC,
     ENTITY_MODEL_ITEM,
     ENTITY_MODEL_PLAYER,
@@ -43,7 +43,7 @@ struct EntityModel
     int shown_asset;     /* 0: nothing yet */
     /* The one that is drawn: its own copy of what is shown, posed (a thing of a moving group). 0:
      * none yet. */
-    int thing;
+    int instance;
     /* Of what is shown, for the Painter: how high it is, and how far it reaches from its middle. */
     int height;
     int radius;
@@ -74,7 +74,7 @@ struct EntityModels
     struct EntityModelUnused
     {
         int id;
-        bool thing; /* to be removed; else an asset, to be unlocked */
+        bool is_instance; /* to be removed; else an asset, to be unlocked */
     }* unused;
     int unused_count;
     int unused_capacity;

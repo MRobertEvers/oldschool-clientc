@@ -31,7 +31,7 @@ struct FaceTriangle
 struct FaceWalk
 {
     struct Scene const* scene;
-    SceneId const* things;
+    SceneId const* instances;
     int count;
     int at;
     int face;
@@ -45,7 +45,7 @@ next_visible_face(
 {
     for( ; f->at < f->count; f->at++, f->face = 0 )
     {
-        struct SceneSlot const* const thing = SceneSlot_GetById(f->scene, f->things[f->at]);
+        struct SceneSlot const* const thing = SceneSlot_GetById(f->scene, f->instances[f->at]);
         struct ToriDraw_Position const* const place = &thing->u.instance.place;
         int const turn_cos = ToriDraw_Cos(place->yaw & 0x7ff);
         int const turn_sin = ToriDraw_Sin(place->yaw & 0x7ff);
@@ -245,7 +245,7 @@ Scene_AddFootprint(
     int count,
     int colour)
 {
-    struct FaceWalk faces = { .scene = s, .things = things, .count = count };
+    struct FaceWalk faces = { .scene = s, .instances = things, .count = count };
     struct FaceTriangle t;
     struct CellGrid grid = { .x = INT_MAX, .z = INT_MAX, .lowest_y = INT_MIN };
     int last_x = INT_MIN;

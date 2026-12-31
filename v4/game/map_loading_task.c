@@ -416,7 +416,7 @@ reuse_zone_if_same(
             PainterMap_SetLocId(
                 drawn, RegionBuild_GetLocPoolIndex(self->build, zone, i), was->locs[k].instance);
     }
-    DrawnMap_SetZoneGround(drawn, zone, was->tiles);
+    PainterMap_SetZoneGround(drawn, zone, was->tiles);
     MapLoading_ReuseZone(&self->core->map_loading, self->view, zone, same);
 }
 
@@ -500,7 +500,7 @@ show_zone(
         if( made->locs[i].instance && (now <= 0 || !(now & WORLD_PAINTER_ENTITY)) )
             PainterMap_SetLocId(drawn, loc, made->locs[i].instance);
     }
-    DrawnMap_SetZoneGround(drawn, at, made->tiles);
+    PainterMap_SetZoneGround(drawn, at, made->tiles);
     /* At another edge of a map it may be wanted again. */
     if( zone->group )
         Scene_ReleaseGroup(core->scene, zone->group);
@@ -659,7 +659,7 @@ CreateTask_ReadRecords(struct Task_MapLoading* self)
 /* The world is not drawn from here on (MapLoading_IsPlayerAreaPending), so no list may name a model
  * of it, and none is picked. */
 static void
-forget_old_models(struct Task_MapLoading* self)
+forget_previous_models(struct Task_MapLoading* self)
 {
     struct GameCore* const core = self->core;
 
@@ -669,7 +669,7 @@ forget_old_models(struct Task_MapLoading* self)
 }
 
 static int
-count_old_zones(struct Task_MapLoading const* self)
+count_previous_zones(struct Task_MapLoading const* self)
 {
     int const side = self->core->painter_maps[self->view]->side;
 
@@ -677,7 +677,7 @@ count_old_zones(struct Task_MapLoading const* self)
 }
 
 static void
-free_old_zone(
+free_previous_zone(
     struct Task_MapLoading* self,
     int zone)
 {
@@ -738,13 +738,13 @@ map_loading_step(
                     TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
                 MapLoading_SetRecordsRead(&self->core->map_loading, self->view);
             }
-            else if( self->request.kind == MAP_DROP_OLD_ZONES )
+            else if( self->request.kind == MAP_RELEASE_PREVIOUS_ZONES )
             {
-                forget_old_models(self);
-                for( self->zone = 0; self->zone < count_old_zones(self); self->zone++ )
+                forget_previous_models(self);
+                for( self->zone = 0; self->zone < count_previous_zones(self); self->zone++ )
                 {
                     TASK_YIELD_BEFORE(self, LEDGER_FREE, ZONE_TILES);
-                    free_old_zone(self, self->zone);
+                    free_previous_zone(self, self->zone);
                 }
                 while( Scene_GetCounts(self->core->scene).deferred_frees > ENTRIES_STILL_READ )
                     TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);

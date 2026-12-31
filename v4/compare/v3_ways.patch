@@ -85,9 +85,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +#include "engine/uitree_builder/task_interface_open.h"
  #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
  #include "game/core.h"
- #include "game/recipes.h"
+ #include "game/scripts_changes.h"
 @@ -16,6 +17,9 @@
- #include "mem/torirs_mem.h"
+ #include "recipes/recipes.h"
  #include "revision/text_markup.h"
  #include "scene/scene.h"
 +#include "scripts/scripts.h"
@@ -308,22 +308,22 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  void
 --- a/game/interface_changes.h
 +++ b/game/interface_changes.h
-@@ -67,6 +67,12 @@
- GameCore_CloseInterface(
+@@ -68,6 +68,12 @@
      struct GameCore* core,
      int slot);
-+void
+ void
 +GameCore_V3RunListeners(struct GameCore* core); /* scripts_changes.c */
 +void
 +GameCore_V3KeepModel(
 +    int component,
 +    int model);
- void
++void
  GameCore_MoveInterface(
      struct GameCore* core,
+     int from_slot,
 --- a/game/packet.c
 +++ b/game/packet.c
-@@ -66,7 +66,10 @@
+@@ -67,7 +67,10 @@
          return true;
      case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
                             (platform/net_replay.h) */
@@ -382,7 +382,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          return true;
 --- a/game/script_host.c
 +++ b/game/script_host.c
-@@ -31,6 +31,25 @@
+@@ -32,6 +32,25 @@
  static bool
  is_component_request(enum CS2VM_HostRequestKind kind)
  {
@@ -408,7 +408,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( kind >= CS2VM_HOST_REQUEST_IF_SETPOSITION && kind <= CS2VM_HOST_REQUEST_IF_SCRIPT_TRIGGER )
          return kind != CS2VM_HOST_REQUEST_IF_GETTOP;
      switch( kind )
-@@ -93,6 +112,8 @@
+@@ -94,6 +113,8 @@
  {
      int32_t const node = Interface_FindNode(core->interface, component);
  
@@ -419,12 +419,10 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      switch( kind )
 --- a/game/scripts_changes.c
 +++ b/game/scripts_changes.c
-@@ -302,6 +302,55 @@
-     assert(call);
-     assert(event);
+@@ -308,6 +308,55 @@
      run_script(core, call, event);
-+}
-+
+ }
+ 
 +/* V3'S WAYS with scripts, all of them because it loads, or takes a server tick as it comes. */
 +static struct
 +{
@@ -456,8 +454,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +        *others[i] = 0;
 +    }
 +    h->inv_transmit_dirty = h->var_transmit_dirty = 1;
-+    (void)GameCore_CollectDueListeners(core);
-+    while( GameCore_NextDueListener(core, &call) )
++    (void)DueListeners_AddChanged(core->due_listeners);
++    while( DueListeners_TakeCall(core->due_listeners, &call) )
 +        run_script(core, &call, NULL);
 +    for( int i = 0; i < 6; i++ )
 +        *others[i] |= was[i];
@@ -472,10 +470,12 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +    assert(frame->length <= 64);
 +    *act = *frame;
 +    act->payload = memcpy(V3.bytes[V3.act_count++], frame->payload, (size_t)frame->length);
- }
- 
++}
++
  /* ---- the due ones ---- */
-@@ -348,29 +397,45 @@
+ 
+ static void
+@@ -361,29 +410,45 @@
      int rounds;
  };
  
@@ -484,9 +484,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +{
 +    struct RS_CS2Call call;
 +
-+    while( GameCore_CollectDueListeners(core) )
++    while( DueListeners_AddChanged(core->due_listeners) )
 +    {
-+        while( GameCore_NextDueListener(core, &call) )
++        while( DueListeners_TakeCall(core->due_listeners, &call) )
 +            run_script(core, &call, NULL);
 +        Interface_UpdateLayout(core->interface);
 +    }
@@ -509,7 +509,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +        settle(core);
 +    V3.new_top = false;
      GameCore_BeginListenerCycle(core);
--    while( GameCore_CollectDueListeners(core) )
+-    while( DueListeners_AddChanged(core->due_listeners) )
 +    settle(core);
 +    GameCore_UpdateCanvas(core);
 +    settle(core);
@@ -518,7 +518,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +    for( int i = 0; i < V3.act_count; i++ )
      {
 -        self->rounds++;
--        while( GameCore_NextDueListener(core, &self->call) )
+-        while( DueListeners_TakeCall(core->due_listeners, &self->call) )
 -        {
 -            count_round(&self->call, self->rounds);
 -            run_script(core, &self->call, NULL);
@@ -534,7 +534,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
  
  static void
-@@ -389,6 +454,11 @@
+@@ -402,6 +467,11 @@
      assert(core);
      if( !core->cs2 )
          return; /* startup */
@@ -546,14 +546,10 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( core->ground_labels_dirty )
          GameCore_QueueAllGroundLabels(core);
      self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
-@@ -461,8 +531,53 @@
-         int32_t const node = Interface_ResolveNode(core->interface, noted[i]);
+@@ -478,6 +548,51 @@
+     }
+ }
  
-         if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
-+            GameCore_RunScript(core, &call);
-+    }
-+}
-+
 +/* V3'S WAY: in the order in which they began to listen, and with the arguments that all had before
 + * the first ran. The real client walks through the components and runs each at once, so one that an
 + * earlier script has set anew runs with the new ones (rev-239 class415.method9509,
@@ -592,15 +588,17 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +            UITree_HookStrArgv(&hooks[i], strs, UITREE_HOOK_STR_ARG_MAX);
 +            call.strs = strs;
 +            call.str_count = hooks[i].str_argc;
-             GameCore_RunScript(core, &call);
++            GameCore_RunScript(core, &call);
 +        }
 +        UITree_HookClear(&hooks[i]);
-     }
++    }
 +    ToriMem_Free(ToriMem_Script(), hooks);
- }
- 
++}
++
  /* One walk through all that is open: it happens only when a slot has changed. Each runs with the
-@@ -478,11 +593,11 @@
+  * arguments that it has when its turn comes, for the reference walks and runs at once
+  * (class108.method3748). */
+@@ -491,11 +606,11 @@
          return;
      noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
      assert(noted);
@@ -619,7 +617,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  
 --- a/game/scripts_changes.h
 +++ b/game/scripts_changes.h
-@@ -229,6 +229,9 @@
+@@ -160,6 +160,9 @@
  GameCore_ReplayPlayerAction(
      struct GameCore* core,
      struct TorirsControlFrame const* frame);
@@ -679,24 +677,25 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          if( s->ticks_have_ends && !s->tick_open && gameproto_packet_latches(name) )
          {
              s->tick_open = true;
-@@ -873,3 +882,9 @@
+@@ -872,4 +881,10 @@
+         watch_link(s);
      if( s->logout_cycles_left > 0 )
          s->logout_cycles_left--;
- }
++}
 +
 +bool
 +Session_V3TickOpen(struct Session const* s)
 +{
 +    return s->tick_open;
-+}
+ }
 --- a/session/session.h
 +++ b/session/session.h
-@@ -228,6 +228,8 @@
- Session_HandleLogoutPacket(
+@@ -229,6 +229,8 @@
      struct Session* s,
      struct RevPacket const* packet);
-+bool
-+Session_V3TickOpen(struct Session const* s);
  bool
++Session_V3TickOpen(struct Session const* s);
++bool
  Session_IsInGame(struct Session const* s);
  /* Whether this game stream belongs to a new session, and not to a lost one that was resumed:
+  * then the server sends everything again. During a login: whether the login asks for a new

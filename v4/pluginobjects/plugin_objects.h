@@ -7,7 +7,7 @@
  * for, says where each object stands in an area, and makes the models that are not in the cache. It
  * draws nothing: the caller gives each object an entity and an asset, and draws that.
  *
- *     handle = PluginObjects_Create(o)
+ *     handle = PluginObjects_CreateObject(o)
  *     if( PluginObjects_SetModel(o, handle, ...) ) build its asset; PluginObjects_SetAsset(...)
  *     before a picture:
  *         while( (handle = PluginObjects_NextOutdated(o, handle)) >= 0 ) the same
@@ -34,16 +34,16 @@ PluginObjects_Free(struct PluginObjects* o); /* NULL is fine */
 
 /* Returns its handle; -1: there are too many. */
 int
-PluginObjects_Create(struct PluginObjects* o);
+PluginObjects_CreateObject(struct PluginObjects* o);
 /* Its entity stays until PluginObjects_NextRemoved, for the last picture still names it. False: it
  * was gone already. */
 bool
-PluginObjects_Destroy(
+PluginObjects_DestroyObject(
     struct PluginObjects* o,
     int handle);
 /* NULL: it is gone. `element_id` is its entity; not above 0: it has none. */
 struct PluginObject const*
-PluginObjects_Find(
+PluginObjects_FindObject(
     struct PluginObjects const* o,
     int handle);
 /* The handle of the object with this entity. -1: no object has it. */

@@ -1,5 +1,5 @@
-#ifndef V4_TEST_OLD_CACHE_H
-#define V4_TEST_OLD_CACHE_H
+#ifndef V4_TEST_CACHE_2004_H
+#define V4_TEST_CACHE_2004_H
 
 /*
  * A cache of 2004 on this machine, for the tests. $V4_OLD_CACHE and $V4_OLD_REVISION name another

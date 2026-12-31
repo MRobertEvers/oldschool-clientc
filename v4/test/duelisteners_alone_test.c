@@ -48,18 +48,18 @@ gives_scripts_in_order_and_once(void)
     DueListeners_AddScript(d, SCRIPT_TILE, &tile);
     CHECK(DueListeners_AddChanged(d));
 
-    CHECK(DueListeners_Take(d, &call));
+    CHECK(DueListeners_TakeCall(d, &call));
     CHECK(call.script_id == SCRIPT_TILE && call.component_id == -1 && call.count == 0);
     CHECK(call.subject->kind == RS_CLIENTOP_TILE && call.subject->coord == tile.coord - 1);
-    CHECK(DueListeners_Take(d, &call) && call.script_id == SCRIPT_NPC);
-    CHECK(DueListeners_Take(d, &call) && call.script_id == SCRIPT_NPC);
-    CHECK(DueListeners_Take(d, &call) && call.subject->coord == tile.coord);
-    CHECK(!DueListeners_Take(d, &call));
+    CHECK(DueListeners_TakeCall(d, &call) && call.script_id == SCRIPT_NPC);
+    CHECK(DueListeners_TakeCall(d, &call) && call.script_id == SCRIPT_NPC);
+    CHECK(DueListeners_TakeCall(d, &call) && call.subject->coord == tile.coord);
+    CHECK(!DueListeners_TakeCall(d, &call));
     CHECK(!DueListeners_AddChanged(d));
 
     DueListeners_AddScript(d, SCRIPT_NPC, &npc);
     DueListeners_Clear(d);
-    CHECK(!DueListeners_Take(d, &call));
+    CHECK(!DueListeners_TakeCall(d, &call));
     DueListeners_Free(d);
 }
 
@@ -73,7 +73,7 @@ takes_the_marks_of_what_changed(void)
     g_host->chat_transmit_dirty = 1;
     CHECK(DueListeners_AddChanged(d)); /* the varps' listeners are to be looked at */
     CHECK(!g_host->var_transmit_dirty && !g_host->chat_transmit_dirty);
-    CHECK(!DueListeners_Take(d, &call)); /* there are none */
+    CHECK(!DueListeners_TakeCall(d, &call)); /* there are none */
     CHECK(!DueListeners_AddChanged(d));
     DueListeners_Free(d);
 }

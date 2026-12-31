@@ -94,7 +94,7 @@ struct MiniMap
     int image_sprite;       /* the sprite that is shown. 0: none yet */
     int sprite_to_free;     /* one that is to be freed, or 0 */
     uint32_t* image_pixels; /* its pixels. NULL: none yet */
-    bool image_is_old;      /* it is of another map */
+    bool image_is_outdated; /* it is of another map */
     int image_tile_x;       /* the tile of the map in use that is at its corner */
     int image_tile_z;
 

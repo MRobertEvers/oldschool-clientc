@@ -39,7 +39,7 @@ enum UploadAction
 
 struct UploadRequestSlot
 {
-    struct ToriRS_IOAsk ask;
+    struct ToriRS_IOAsk io_request;
     struct SceneUploadRequest request;
 };
 
@@ -59,8 +59,8 @@ struct Task_SceneUpload
     uint8_t* vertices; /* those that are made here: so many bytes */
     size_t vertices_size;
     size_t vertices_at;
-    int instances_done;     /* of its things */
-    uint32_t vertices_next; /* how many vertices the next piece is */
+    int sent_instance_count; /* of its things */
+    uint32_t vertices_next;  /* how many vertices the next piece is */
 
     struct SceneUploadRequest next; /* that is asked for: found by choose_action */
     bool chunks_requested;          /* asked for, of a group */
@@ -194,7 +194,7 @@ prepare_vertices(struct Task_SceneUpload* self)
 
     self->prepared = true;
     self->upload.vertex_maker = self->s->needs.vertex_maker;
-    self->instances_done = 0;
+    self->sent_instance_count = 0;
     self->vertices_at = 0;
     what->instances = Scene_ListInstances(self->s, what->id, &what->instance_count);
     what->chunks =
@@ -216,7 +216,7 @@ make_instance_vertices(
     struct VertexMaker const* const maker = VertexMaker_GetByNumber(self->upload.vertex_maker);
     struct SceneUpload const* const what = &self->upload;
     uint32_t count = 0;
-    int i = self->instances_done;
+    int i = self->sent_instance_count;
 
     if( make && !self->vertices )
     {
@@ -330,7 +330,7 @@ queue_next_request(
     struct UploadRequestSlot* const ask = &self->requests[self->request_count++];
 
     ask->request = self->next;
-    IoQueue_PutUpload(door, &ask->ask, &ask->request, estimate_request_cost(self));
+    IoQueue_PutUpload(door, &ask->io_request, &ask->request, estimate_request_cost(self));
     if( self->next.step == UPLOAD_PREPARE_CHUNKS )
     {
         self->chunks_requested = true;
@@ -402,12 +402,12 @@ choose_action(struct Task_SceneUpload* self)
     if( is_group(self) && self->chunks_requested && self->upload.was_cached )
         return UPLOAD_ACTION_SEND_COMMAND;
     if( is_group(self) && self->chunks_requested &&
-        self->instances_done < self->upload.instance_count )
+        self->sent_instance_count < self->upload.instance_count )
     {
         self->vertices_next = make_instance_vertices(self, false, &end);
         if( self->vertices_next > 0 )
             return UPLOAD_ACTION_MAKE_VERTICES;
-        self->instances_done = end;
+        self->sent_instance_count = end;
     }
     if( self->request_count < MAX_PARALLEL_REQUESTS && find_next_request(self) )
         return UPLOAD_ACTION_REQUEST;
@@ -463,7 +463,7 @@ upload_step(
                 TASK_YIELD_BEFORE(self, LEDGER_BAKE, self->vertices_next);
                 if( is_still_next(self, UPLOAD_ACTION_MAKE_VERTICES) )
                 {
-                    (void)make_instance_vertices(self, true, &self->instances_done);
+                    (void)make_instance_vertices(self, true, &self->sent_instance_count);
                     self->s->counts.vertex_steps++;
                 }
             }
@@ -479,9 +479,10 @@ upload_step(
                 for( self->answered_count = 0; self->answered_count < self->request_count;
                      self->answered_count++ )
                 {
-                    if( ToriRS_Trigger_Primed(&self->requests[self->answered_count].ask.landed) )
-                        TASK_AWAIT_READ(self, &self->requests[self->answered_count].ask);
-                    ToriRS_IO_ClearItem(&self->requests[self->answered_count].ask.item);
+                    if( ToriRS_Trigger_Primed(
+                            &self->requests[self->answered_count].io_request.landed) )
+                        TASK_AWAIT_READ(self, &self->requests[self->answered_count].io_request);
+                    ToriRS_IO_ClearItem(&self->requests[self->answered_count].io_request.item);
                 }
                 clear_requests(self);
             }
@@ -496,7 +497,7 @@ upload_free(struct ToriRS_Task* task)
     struct Task_SceneUpload* const self = (struct Task_SceneUpload*)task;
 
     for( int i = 0; i < MAX_PARALLEL_REQUESTS; i++ )
-        ToriRS_IO_Drop(&self->requests[i].ask, task->completed);
+        ToriRS_IO_Drop(&self->requests[i].io_request, task->completed);
     release_slot(self);
     ToriMem_Free(ToriMem_Scene(), self);
 }

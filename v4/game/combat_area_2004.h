@@ -1,5 +1,5 @@
-#ifndef V4_GAME_OLD_COMBAT_AREA_H
-#define V4_GAME_OLD_COMBAT_AREA_H
+#ifndef V4_GAME_COMBAT_AREA_2004_H
+#define V4_GAME_COMBAT_AREA_2004_H
 
 /*
  * Where players may fight each other, in 225 and 245.2. Their servers do not say it: the client

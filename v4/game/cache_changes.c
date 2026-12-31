@@ -33,7 +33,7 @@
 struct Task_CacheChange
 {
     struct ToriRS_Task task;
-    struct ToriRS_IOAsk ask;
+    struct ToriRS_IOAsk io_request;
     struct pt pt;
     struct GameCore* core;
     struct IoCacheCheck check;
@@ -50,7 +50,7 @@ cache_change_free(struct ToriRS_Task* task)
 {
     struct Task_CacheChange* const self = (struct Task_CacheChange*)task;
 
-    ToriRS_IO_Drop(&self->ask, task->completed);
+    ToriRS_IO_Drop(&self->io_request, task->completed);
     StoreRead_End(&self->read);
     for( int i = 0; self->fresh && i < self->count; i++ )
         RSCache_Dat2DiskArchiveFree(self->fresh[i]);
@@ -166,9 +166,9 @@ fetch_cache_change_step(
 
     PT_BEGIN(&self->pt);
     self->check.changed_table = self->table;
-    IoQueue_PutV4Request(pass->door, &self->ask, IO_CHECK_CACHE, &self->check);
-    TASK_AWAIT_READ(self, &self->ask);
-    ToriRS_IO_ClearItem(&self->ask.item);
+    IoQueue_PutV4Request(pass->door, &self->io_request, IO_CHECK_CACHE, &self->check);
+    TASK_AWAIT_READ(self, &self->io_request);
+    ToriRS_IO_ClearItem(&self->io_request.item);
     /* What was read before this is not used for what is asked for after it. */
     TaskWorkers_CacheChanged(Background_Workers(core->background));
     for( self->at = 0; self->at < self->count; self->at++ )

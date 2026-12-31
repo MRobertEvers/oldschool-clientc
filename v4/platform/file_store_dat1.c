@@ -18,7 +18,7 @@ enum
     SUMS = 9,
     /* A file that is another one now is written behind the rest, and its old bytes stay. With this
      * many it begins anew; a whole cache of 2004 has a tenth. */
-    BYTES_MOST = 256 * 1024 * 1024
+    MAX_BYTES = 256 * 1024 * 1024
 };
 
 struct FileStoreDat1
@@ -102,7 +102,7 @@ FileStoreDat1_Open(char const* dir)
     assert(dir);
     snprintf(k->dir, sizeof(k->dir), "%s", dir);
     make_directories(dir);
-    if( open_files(k, false) && ftell(k->data) <= BYTES_MOST )
+    if( open_files(k, false) && ftell(k->data) <= MAX_BYTES )
         return k;
     close_files(k);
     if( open_files(k, true) )

@@ -4,7 +4,7 @@
  * v3's own reads and sealed tasks: background_test.c.
  */
 #include "scheduler/game_core_scheduler.h"
-#include "test/made_platform.h"
+#include "test/fake_platform.h"
 #include "timing/frame_tier.h"
 #include <sys/wait.h>
 

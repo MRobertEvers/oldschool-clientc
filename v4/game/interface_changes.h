@@ -11,7 +11,7 @@
  * others must know of: opening, closing, and whatever has an id in Scene.
  */
 
-#include "bodies/steps.h"
+#include "modelbuilder/model_build_steps.h"
 #include "scene/commands.h"
 #include "scene/recipe.h"
 

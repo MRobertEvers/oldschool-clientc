@@ -66,7 +66,7 @@ union SceneData
         struct ToriDraw_ModelHandle model; /* the same one */
         int height;                        /* above where it stands */
         int reach;                         /* from its middle, along x or z */
-    } body;
+    } posable_model;
     struct
     {
         struct ToriDraw_Sprite** frames;

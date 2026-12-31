@@ -244,8 +244,8 @@ get_still_instance(
         return 0;
     assert(look->shown_asset == look->requested_asset);
     (void)Scene_ShowPosedModel(
-        core->scene, core->dynamic_group, &look->thing, look->shown_asset, &still, &place);
-    return look->thing;
+        core->scene, core->dynamic_group, &look->instance, look->shown_asset, &still, &place);
+    return look->instance;
 }
 
 static void

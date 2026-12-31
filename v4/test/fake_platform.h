@@ -1,5 +1,5 @@
-#ifndef V4_TEST_MADE_PLATFORM_H
-#define V4_TEST_MADE_PLATFORM_H
+#ifndef V4_TEST_FAKE_PLATFORM_H
+#define V4_TEST_FAKE_PLATFORM_H
 
 /*
  * The platform's half of the queue of requests, for a test that has no platform: who does them, and

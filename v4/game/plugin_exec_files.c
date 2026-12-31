@@ -102,7 +102,7 @@ post_file_result(
 struct Task_PluginRead
 {
     struct ToriRS_Task task;
-    struct ToriRS_IOAsk ask;
+    struct ToriRS_IOAsk io_request;
     struct pt pt;
     struct GameCore* core;
     struct PluginFileResult answer;
@@ -114,7 +114,7 @@ struct Task_PluginRead
 static void
 take_read_data(struct Task_PluginRead* self)
 {
-    struct ToriRS_IOItem* const item = &self->ask.item;
+    struct ToriRS_IOItem* const item = &self->io_request.item;
 
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
     {
@@ -136,14 +136,14 @@ plugin_read_step(
     PT_BEGIN(&self->pt);
     if( self->file[0] )
     {
-        ToriRS_IO_QueueFileRead(pass->door, &self->ask, self->file);
-        TASK_AWAIT_READ(self, &self->ask);
+        ToriRS_IO_QueueFileRead(pass->door, &self->io_request, self->file);
+        TASK_AWAIT_READ(self, &self->io_request);
         take_read_data(self);
     }
     if( !self->answer.data && self->script[0] )
     {
-        ToriRS_IO_QueueScript(pass->door, &self->ask, self->script);
-        TASK_AWAIT_READ(self, &self->ask);
+        ToriRS_IO_QueueScript(pass->door, &self->io_request, self->script);
+        TASK_AWAIT_READ(self, &self->io_request);
         take_read_data(self);
     }
     if( !self->answer.data && self->answer.kind == PLUGIN_FILE_ASSET )
@@ -155,7 +155,7 @@ plugin_read_step(
 static void
 plugin_read_free(struct ToriRS_Task* task)
 {
-    ToriRS_IO_Drop(&((struct Task_PluginRead*)task)->ask, task->completed);
+    ToriRS_IO_Drop(&((struct Task_PluginRead*)task)->io_request, task->completed);
     ToriMem_Free(ToriMem_Plugins(), task);
 }
 

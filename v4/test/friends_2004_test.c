@@ -5,7 +5,7 @@
  * that he is here, unless a second server for friends runs: so it is tested with packets of this
  * file.
  *
- * The cache: test/old_cache.h.
+ * The cache: test/cache_2004.h.
  */
 #include "chat/chat_box.h"
 #include "configs/configs.h"
@@ -39,7 +39,7 @@
         }                                                                                          \
     } while( 0 )
 
-#include "test/old_game.h"
+#include "test/game_2004.h"
 
 enum
 {

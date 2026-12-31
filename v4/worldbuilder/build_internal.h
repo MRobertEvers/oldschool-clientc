@@ -13,7 +13,7 @@ struct RegionBuild
 {
     struct TaskParcel* parcel;
     struct World* world; /* its own, until it is put in; then the live one, which has its map now */
-    struct World* old_map;
+    struct World* previous_map;
     bool installed;
     struct WorldZoneFacts facts;
 

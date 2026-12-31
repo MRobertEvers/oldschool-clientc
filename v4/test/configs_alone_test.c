@@ -4,7 +4,7 @@
  * linked with configs/ alone and what that needs (tools/dependencies.py counts it). Every record
  * against v3's loaders: configs_test.c.
  *
- * The caches: cache.osrs243, and the one of 2004 of test/old_cache.h.
+ * The caches: cache.osrs243, and the one of 2004 of test/cache_2004.h.
  */
 #include "configs/configs.h"
 #include "cs1vm/cs1_opcode.h"
@@ -18,7 +18,7 @@
 #include "game/rs_hitsplat.h"
 #include "game/rs_soundscape.h"
 #include "mem/torirs_mem.h"
-#include "test/old_cache.h"
+#include "test/cache_2004.h"
 #include "ui/ifstore.h"
 #include "world/wev.h"
 
