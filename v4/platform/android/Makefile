@@ -29,7 +29,7 @@ V3_CC := $(NDK)/$(if $(filter armeabi-v7a,$(ABI)),armv7a-linux-androideabi21,aar
 TELEMETRY ?= 1
 # Hidden symbols: or each call of an exported function goes through the linker's table, and none is
 # built in where it is called.
-OPT := -O3 -g -DNDEBUG -flto=thin -fvisibility=hidden$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
+OPT := -O3 -gline-tables-only -DNDEBUG -flto=thin -fvisibility=hidden$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
 V3_OPT := $(OPT) -MMD -MP -w
 V3_OBJS :=
 ifneq ($(MAKECMDGOALS),$(OBJ)/v3_lib.mk)
