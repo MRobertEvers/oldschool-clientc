@@ -62,16 +62,22 @@ add_public_chat(
         });
 }
 
-/* What was said of a newcomer before this packet. NULL: he is none, or it was nothing. */
+/* What was said before this packet of a player who comes with it, or of the local one, who is made
+ * anew. NULL: `op` is about nobody new, or nothing was said. */
 static uint8_t*
 find_missing_appearance(
     struct AppearanceCache const* old,
     struct RsprotInfoOp const* op)
 {
-    if( op->kind != RSPROT_OP_ADD_NEW || op->value >= APPEARANCE_CACHE_PLAYERS ||
-        old->first_packet[op->value] == old->packet )
+    uint32_t player = op->value;
+
+    if( op->kind == RSPROT_OP_SET_LOCAL_PLAYER && old->local_player_is_new )
+        player = APPEARANCE_CACHE_LOCAL_PLAYER;
+    else if( op->kind != RSPROT_OP_ADD_NEW )
         return NULL;
-    return old->appearances[op->value];
+    if( player >= APPEARANCE_CACHE_PLAYERS || old->first_packet[player] == old->packet )
+        return NULL;
+    return old->appearances[player];
 }
 
 static int
@@ -126,8 +132,9 @@ store_packet_appearances(
             player = -1;
             break;
         case RSPROT_OP_APPEARANCE:
-            if( player >= 0 && player < APPEARANCE_CACHE_PLAYERS )
-                store_appearance(old, player, &ops[i].appearance);
+            if( player < APPEARANCE_CACHE_LOCAL_PLAYER )
+                store_appearance(
+                    old, player < 0 ? APPEARANCE_CACHE_LOCAL_PLAYER : player, &ops[i].appearance);
             break;
         case RSPROT_OP_SAY:
             if( ops[i].say.text )
@@ -197,10 +204,12 @@ AppearanceCache_CompletePacket(
     old->packet++;
     store_packet_appearances(old, players, player_count, *ops, count);
     known = count_missing_appearances(old, *ops, count);
-    if( known == 0 )
-        return count;
-    count = insert_missing_appearances(old, *ops, count, known);
-    *ops = old->ops;
+    if( known > 0 )
+    {
+        count = insert_missing_appearances(old, *ops, count, known);
+        *ops = old->ops;
+    }
+    old->local_player_is_new = false;
     return count;
 }
 
@@ -212,6 +221,13 @@ AppearanceCache_New(void)
 
     assert(old);
     return old;
+}
+
+void
+AppearanceCache_HandleWorldReset(struct AppearanceCache* old)
+{
+    assert(old);
+    old->local_player_is_new = true;
 }
 
 void

@@ -19,13 +19,15 @@
  * Behind each player who is new is then what the server said of him before; and what is said is in
  * `speeches` and not in the list.
  */
+#include <stdbool.h>
 #include <stdint.h>
 
 struct RsprotInfoOp;
 
 enum
 {
-    APPEARANCE_CACHE_PLAYERS = 2048
+    APPEARANCE_CACHE_PLAYERS = 2048,
+    APPEARANCE_CACHE_LOCAL_PLAYER = 2047 /* no player has this number: it is the local one here */
 };
 
 struct AppearanceCache
@@ -34,6 +36,7 @@ struct AppearanceCache
     uint8_t* appearances[APPEARANCE_CACHE_PLAYERS];
     uint64_t first_packet[APPEARANCE_CACHE_PLAYERS]; /* the packet in which it was said first */
     uint64_t packet;
+    bool local_player_is_new; /* the next packet makes the local player anew, without a look */
     struct RsprotInfoOp* ops; /* the list, where it is longer than the one that came */
     int capacity;
     /* In the packet that was read last: the texts are in its bytes. */
@@ -57,6 +60,10 @@ AppearanceCache_New(void);
 /* The session is over. */
 void
 AppearanceCache_Free(struct AppearanceCache* old);
+/* Everybody has gone from the world, and the session goes on (a lost link was resumed): the server
+ * thinks that the client still knows the local player, and says nothing of how he looks. */
+void
+AppearanceCache_HandleWorldReset(struct AppearanceCache* old);
 /* Remembers the appearances in this player packet, and adds the remembered one of each player
  * who comes into view without one. `players`: who was in view before, in the server's order.
  * `ops`: the packet's list; replaced by a longer one if something was added, valid until the next

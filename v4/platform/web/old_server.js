@@ -15,7 +15,8 @@
 'use strict';
 
 class OldServer {
-  static #ARCHIVES = ['crc', 'title', 'config', 'interface', 'media', 'versionlist', 'textures', 'wordenc', 'sounds'];
+  static #ARCHIVES = ['crc', 'title', 'config', 'interface', 'media', 'versionlist', 'textures', 'wordenc', 'sounds',
+    'models' /* of 225, which has it in place of the version list, with that one's sum */];
   static #HELLO_FILES = 15;
   static #HELLO_REPLY = 8;
   static #HEAD = 6;

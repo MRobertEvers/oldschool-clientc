@@ -30,6 +30,12 @@ ServerMaps_StoreFile(
     bool locs,
     void const* bytes,
     int size);
+/* False: it was not sent yet. */
+bool
+ServerMaps_HasFile(
+    struct ServerMaps const* g,
+    int square,
+    bool locs);
 /* The file, unpacked; the caller's. NULL: the server has none. False: it was not sent yet. */
 bool
 ServerMaps_ReadFile(

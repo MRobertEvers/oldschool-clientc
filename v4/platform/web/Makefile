@@ -40,7 +40,9 @@ $(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(err
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
   $(wildcard $(ROOT)/v4/platform/es3/*.c)
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
-OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS))
+# v3's page does not build this one; it reads 225's archive of models.
+JAG_OBJ := $(OBJ)/v3_platform_x_io_jag.o
+OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS)) $(JAG_OBJ)
 
 # C calls these; their bodies are JavaScript. Of v3's: its background thread, and the plugins' window.
 JS_LIBS := $(wildcard $(HERE)/lib_*.js) $(ROOT)/src/platform/platform_worker_web.js $(ROOT)/src/platform/platform_web_worker_io.js \
@@ -103,6 +105,8 @@ page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rule
 $(OBJ)/v4/%.o: $(ROOT)/v4/%.c
 	@mkdir -p $(dir $@)
 	$(V3_CC) $(CFLAGS) -c $< -o $@
+$(JAG_OBJ): $(ROOT)/src/platform/platform_x_io_jag.c
+	$(V3_CC) $(CFLAGS) -w -c $< -o $@
 $(V3_OBJS): | $(OBJ)/v3
 $(OBJ)/v3:
 	@mkdir -p $@

@@ -329,6 +329,11 @@ start_dat1_read(
         finding = CacheDat1_FindFile(io->dat1, item, &table, &file, &sum);
     if( finding == CACHE_DAT1_NOT_YET )
         item->pending = IO_IN_PROGRESS;
+    else if( finding == CACHE_DAT1_IN_MEMORY )
+    {
+        CacheDat1_AnswerFromMemory(io->dat1, item);
+        item->pending = IO_DONE;
+    }
     else if( finding == CACHE_DAT1_MISSING )
         fail_request(item);
     else
@@ -474,6 +479,14 @@ do_v4_request(
     }
     else if( (int)item->kind == IO_STORE_MAP_KEYS )
         item->pending = IO_DONE;
+    else if( (int)item->kind == IO_STORE_SERVER_MAP )
+    {
+        struct IoServerMap const* const map = item->data;
+
+        if( io->dat1 )
+            CacheDat1_StoreServerMap(io->dat1, map->square, map->locs, map->bytes, map->size);
+        item->pending = IO_DONE;
+    }
 }
 
 /* ---- what has come ---- */
@@ -709,11 +722,12 @@ open_dat1(
     char made[256];
     char name[320];
 
-    if( !manifest->cache_on_demand || manifest->cache_jag )
+    if( !manifest->cache_on_demand )
     {
         TORIRS_ERR(
-            "torirs4: a browser reads a dat1 cache only from a server that gives out its files one "
-            "by one ([cache] source=ondemand)\n");
+            "torirs4: a browser reads a dat1 cache only from its server ([cache:boot] "
+            "source=ondemand "
+            "or source=jag)\n");
         return false;
     }
     snprintf(
@@ -723,7 +737,7 @@ open_dat1(
         manifest->host,
         manifest->ws_port > 0 ? manifest->ws_port : 80);
     snprintf(name, sizeof(name), "%d %s", manifest->cache_revision, url ? url : made);
-    io->dat1 = CacheDat1_New();
+    io->dat1 = CacheDat1_New(manifest->cache_jag != 0);
     BrowserReads_OpenOldCache(name, url ? url : made);
     return true;
 }

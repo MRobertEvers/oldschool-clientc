@@ -4,6 +4,8 @@
 #include "log/torirs_log.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
+#include "platform/platform_x_io_jag.h"
+#include "platform/server_maps.h"
 #include "platform/web/browser_reads.h"
 #include <datatypes/mapsquares.h>
 #include <rscache_alloc.h>
@@ -18,11 +20,15 @@ enum
     CONFIGS = RSCACHE_DAT1_DISK_TABLE_CONFIGS, /* the table of the archives */
     SUMS = 9,                                  /* its file 0, which no cache has, is their sums */
     TABLES = RSCACHE_DAT1_DISK_TABLE_MAPS + 1,
-    MAX_FILES = 0x10000 /* what a request to the server has room for */
+    MAX_FILES = 0x10000,  /* what a request to the server has room for */
+    MODELS_ARCHIVE = SUMS /* 225's "models": it stands behind the others in old_server.js */
 };
 
 struct CacheDat1
 {
+    bool has_models_archive;       /* the server is one of 225 */
+    struct PlatformXIOJag* models; /* that archive. NULL: it is not here yet, or cannot be read */
+    struct ServerMaps server_maps;
     uint32_t sum[SUMS];
     bool sums_known;
     bool checksums_are_requested;
@@ -35,11 +41,12 @@ struct CacheDat1
 };
 
 struct CacheDat1*
-CacheDat1_New(void)
+CacheDat1_New(bool has_models_archive)
 {
     struct CacheDat1* const c = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*c));
 
     assert(c);
+    c->has_models_archive = has_models_archive;
     return c;
 }
 
@@ -48,6 +55,8 @@ free_version_list(struct CacheDat1* c)
 {
     RSCache_MapSquaresFree(c->maps);
     c->maps = NULL;
+    PlatformXIOJag_Free(c->models);
+    c->models = NULL;
     for( int i = 0; i < TABLES; i++ )
     {
         ToriMem_Free(ToriMem_Net(), c->file_sum[i]);
@@ -63,6 +72,7 @@ CacheDat1_Free(struct CacheDat1* c)
     if( !c )
         return;
     free_version_list(c);
+    ServerMaps_Free(&c->server_maps);
     ToriMem_Free(ToriMem_Net(), c);
 }
 
@@ -141,6 +151,20 @@ read_file_sums(
 }
 
 static void
+store_models_archive(
+    struct CacheDat1* c,
+    void const* bytes,
+    int size)
+{
+    free_version_list(c);
+    c->list_known = true;
+    if( bytes && size > 0 )
+        c->models = PlatformXIOJag_New((char*)bytes, size);
+    if( !c->models )
+        TORIRS_ERR("cache: the server's archive of models cannot be read\n");
+}
+
+static void
 store_version_list(
     struct CacheDat1* c,
     void const* bytes,
@@ -168,7 +192,10 @@ request_version_list(struct CacheDat1* c)
     {
         c->list_is_requested = true;
         c->list_sum = c->sum[RSCACHE_DAT1_CONFIG_VERSION_LIST];
-        request_archive(CACHE_DAT1_VERSION_LIST, RSCACHE_DAT1_CONFIG_VERSION_LIST, c->list_sum);
+        request_archive(
+            CACHE_DAT1_VERSION_LIST,
+            c->has_models_archive ? MODELS_ARCHIVE : RSCACHE_DAT1_CONFIG_VERSION_LIST,
+            c->list_sum);
     }
     return c->list_known;
 }
@@ -189,7 +216,10 @@ CacheDat1_HandleListAnswer(
     }
     assert(number == CACHE_DAT1_VERSION_LIST);
     c->list_is_requested = false;
-    store_version_list(c, bytes, size);
+    if( c->has_models_archive )
+        store_models_archive(c, bytes, size);
+    else
+        store_version_list(c, bytes, size);
 }
 
 /* ---- reads ---- */
@@ -206,6 +236,72 @@ find_map_file(
             return locs ? c->maps->squares[i].loc_archive_id
                         : c->maps->squares[i].terrain_archive_id;
     return -1;
+}
+
+static bool
+is_scenery_read(struct ToriRS_IOItem const* item)
+{
+    return item->u.cache.flags == TORIRS_IO_CACHE_DAT1_MAP_SCENERY;
+}
+
+/* Of 225: all but its other archives. */
+static enum CacheDat1Finding
+find_in_memory(
+    struct CacheDat1* c,
+    struct ToriRS_IOItem const* item)
+{
+    if( item->u.cache.table_id == RSCACHE_DAT1_DISK_TABLE_MAPS )
+        return ServerMaps_HasFile(&c->server_maps, item->u.cache.archive_id, is_scenery_read(item))
+                   ? CACHE_DAT1_IN_MEMORY
+                   : CACHE_DAT1_NOT_YET;
+    if( !request_version_list(c) )
+        return CACHE_DAT1_NOT_YET;
+    return c->models ? CACHE_DAT1_IN_MEMORY : CACHE_DAT1_MISSING;
+}
+
+void
+CacheDat1_AnswerFromMemory(
+    struct CacheDat1* c,
+    struct ToriRS_IOItem* item)
+{
+    int const file = item->u.cache.archive_id;
+    struct RSCache_Dat1DiskArchive* archive = NULL;
+
+    assert(c);
+    assert(item);
+    switch( item->u.cache.table_id )
+    {
+    case CONFIGS:
+        archive = PlatformXIOJag_VersionList(c->models);
+        break;
+    case RSCACHE_DAT1_DISK_TABLE_MODELS:
+        archive = PlatformXIOJag_Model(c->models, file);
+        break;
+    case RSCACHE_DAT1_DISK_TABLE_ANIMATIONS:
+        archive = PlatformXIOJag_AnimBase(c->models, file);
+        break;
+    case RSCACHE_DAT1_DISK_TABLE_MAPS:
+        (void)ServerMaps_ReadFile(&c->server_maps, file, is_scenery_read(item), &archive);
+        break;
+    default: /* its songs are files of the web server */
+        break;
+    }
+    item->data = archive;
+    item->data_size = archive ? (int)sizeof(*archive) : 0;
+    item->error_code = archive ? 0 : -1;
+}
+
+void
+CacheDat1_StoreServerMap(
+    struct CacheDat1* c,
+    int square,
+    bool locs,
+    void const* bytes,
+    int size)
+{
+    assert(c);
+    if( c->has_models_archive )
+        ServerMaps_StoreFile(&c->server_maps, square, locs, bytes, size);
 }
 
 enum CacheDat1Finding
@@ -226,6 +322,8 @@ CacheDat1_FindFile(
     *table = item->u.cache.table_id;
     *file = item->u.cache.archive_id;
     *sum = 0;
+    if( c->has_models_archive && (*table != CONFIGS || *file == RSCACHE_DAT1_CONFIG_VERSION_LIST) )
+        return find_in_memory(c, item);
     if( *table == CONFIGS )
     {
         if( *file < 0 || *file >= SUMS )

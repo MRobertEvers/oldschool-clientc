@@ -15,7 +15,7 @@ import argparse, http.server, json, os, re, urllib.error, urllib.parse, urllib.r
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 SERVED = ("manifests/", "revconfig/", "script/", "config/")
-WORLD = re.compile(r"/world(/(crc|(title|config|interface|media|versionlist|textures|wordenc|sounds)-?\d+|[\w/-]+\.(sf2|mid)))")
+WORLD = re.compile(r"/world(/(crc|(title|config|interface|media|versionlist|textures|wordenc|sounds|models)-?\d+|[\w/-]+\.(sf2|mid)))")
 
 
 def boot_files(manifest):

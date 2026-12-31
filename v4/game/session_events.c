@@ -48,6 +48,20 @@ reset_world(struct GameCore* core)
     GameCore_ResetMiniMap(core);
 }
 
+/* Who the local player is, and how they look, a server of 2004 has said at the login, and does not
+ * say again: Client.java (login, reply 15) forgets nothing of it. A newer one says all anew. */
+static void
+reset_world_of_resumed_session(struct GameCore* core)
+{
+    int const local_pid = GameWorld_LocalPid(core->world);
+
+    reset_world(core);
+    if( !core->appearance_cache )
+        return;
+    GameWorld_SetLocalPid(core->world, local_pid);
+    AppearanceCache_HandleWorldReset(core->appearance_cache);
+}
+
 /* A recording that is over has nobody who would log in again. */
 static void
 show_title_screen(
@@ -82,7 +96,9 @@ handle_session_event(
         /* A login and a lost session taken up again (method9200, method2968): both are sent
          * anew. */
         InvManager_Free(&core->invs);
-        if( core->connection_lost )
+        if( core->connection_lost && !Session_IsNewLogin(core->session) )
+            reset_world_of_resumed_session(core);
+        else if( core->connection_lost )
             reset_world(core);
         if( core->connection_lost && Session_IsNewLogin(core->session) )
             reset_player_data(core); /* what was open is opened anew */

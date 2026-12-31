@@ -97,6 +97,16 @@ unpack_map(struct ServerMap const* map)
 }
 
 bool
+ServerMaps_HasFile(
+    struct ServerMaps const* g,
+    int square,
+    bool locs)
+{
+    assert(g);
+    return find_map(g, square, locs) != NULL;
+}
+
+bool
 ServerMaps_ReadFile(
     struct ServerMaps const* g,
     int square,

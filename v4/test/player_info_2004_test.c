@@ -88,6 +88,12 @@ main(void)
         OP(RSPROT_OP_SET_EXT, 0),
         LOOKS("a crown"),
     };
+    /* What a server says first after a lost link was resumed: nothing of how the player looks. */
+    struct RsprotInfoOp resumed[] = {
+        OP(RSPROT_OP_COUNT_RESET, 0),
+        OP(RSPROT_OP_SET_LOCAL_PLAYER, 0),
+        OP(RSPROT_OP_DELTA_XZ, 0),
+    };
     struct RsprotInfoOp speak[] = {
         OP(RSPROT_OP_COUNT_RESET, 2),
         OP(RSPROT_OP_SET_LOCAL_PLAYER, 0),
@@ -147,8 +153,23 @@ main(void)
     CHECK(ops[1].kind == RSPROT_OP_NONE); /* v3 would show it as it came */
     printf("ok   what is said, by whom, and once\n");
 
+    ops = resumed;
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 3) == 3);
+    CHECK(ops == resumed);
+    AppearanceCache_HandleWorldReset(old);
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 3) == 4);
+    CHECK(ops[1].kind == RSPROT_OP_SET_LOCAL_PLAYER);
+    CHECK(is_look(&ops[2], "himself"));
+    CHECK(ops[3].kind == RSPROT_OP_DELTA_XZ);
+    ops = resumed;
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 3) == 3);
+    printf("ok   the local player looks as before when a session was resumed, and is told once\n");
+
     AppearanceCache_Free(old);
     old = AppearanceCache_New();
+    AppearanceCache_HandleWorldReset(old);
+    ops = resumed;
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 3) == 3);
     ops = &back[2];
     CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 1) == 1);
     AppearanceCache_Free(old);
