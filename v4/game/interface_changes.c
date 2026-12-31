@@ -6,6 +6,7 @@
 #include "engine/torirs_types.h"
 #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
 #include "game/core.h"
+#include "game/gameframe_changes.h"
 #include "game/scripts_changes.h"
 #include "game/world_changes.h"
 #include "interface/component_values.h"
@@ -435,6 +436,7 @@ GameCore_CreateInterface(struct GameCore* core)
     assert(!core->interface);
     core->interface = Interface_New(core->config.canvas_width, core->config.canvas_height);
     core->tree_host = (struct UITreeHost){ .user = core, .request = GameCore_AnswerTreeRequest };
+    GameCore_InitGameframeRoles(core);
 }
 
 void

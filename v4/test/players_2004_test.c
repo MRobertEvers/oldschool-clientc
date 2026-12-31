@@ -1,5 +1,5 @@
 /*
- * Other players in 2004, by the packets of its server: `make -C v4 test-appearance_cache`. How one
+ * Other players in 2004, by the packets of its server: `make -C v4 test-players_2004`. How one
  * looks is said once, and where he is as a distance: so the client has to know the first when he
  * comes back, and the second when he comes with a new map. The original one: Client.java,
  * getPlayerPosNewVis.
@@ -8,11 +8,14 @@
  */
 #include "configs/configs.h"
 #include "game/gameframe_changes.h"
+#include "game/pointer_changes.h"
 #include "game/world_changes.h"
+#include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/jbase37.h"
 #include "net/rev/revpacket.h"
+#include "ui/uitree.h"
 #include "world/game_world.h"
 
 #include <stdint.h>
@@ -189,6 +192,27 @@ bob_has_his_name(void)
            strcmp(World_PlayerName(g_core->world->root, bob), "Bob Smith") == 0;
 }
 
+/* By a finger, too: what marks a tap in the newer revisions is a picture that is not in this
+ * cache. */
+static void
+test_click_mark(void)
+{
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
+    int const count = (int)tree->component_count;
+    int marks = 0;
+
+    g_core->phone.has_touch = true;
+    GameCore_AddPointerNodes(g_core);
+    for( int i = count; i < (int)tree->component_count; i++ )
+    {
+        CHECK(UITree_CompType(tree, i) != UIELEM_BUILTIN_INKWELL);
+        marks += UITree_CompType(tree, i) == UIELEM_BUILTIN_CROSS;
+    }
+    CHECK(marks == 1);
+    g_core->phone.has_touch = false;
+    printf("ok   a click has its mark on a phone, too\n");
+}
+
 int
 main(void)
 {
@@ -226,6 +250,7 @@ main(void)
     CHECK(bob_is_at(ME_X - 4, ME_Z + 5));
     CHECK(bob_has_his_name());
     printf("ok   he came into sight while the map was loaded, and stands where he should\n");
+    test_click_mark();
     end_game();
     printf("old_players: PASS\n");
     return 0;

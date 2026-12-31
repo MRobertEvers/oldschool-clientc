@@ -80,7 +80,8 @@ STAMP := $(OBJ)/worker_stamp.js
 
 # v3's own JavaScript for a browser: the cache's network, the browser's store, the phone's keyboard,
 # and what the background thread runs.
-V3_PAGE := $(addprefix $(ROOT)/src/web/,torirs_js5.js torirs_idb.js torirs_pagecore.js torirs_worker.js)
+V3_PAGE := $(addprefix $(ROOT)/src/web/,torirs_js5.js torirs_idb.js torirs_pagecore.js torirs_worker.js \
+    site.webmanifest favicon.ico icon-16.png icon-32.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png)
 PAGE_FILES := $(filter-out $(HERE)/lib_%,$(wildcard $(HERE)/*.js $(HERE)/*.html $(HERE)/*.css)) $(V3_PAGE)
 
 # Rules that v3's page has already, in its own words.

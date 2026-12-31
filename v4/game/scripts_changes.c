@@ -56,6 +56,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+enum
+{
+    /* Those that ran last stay as they were prepared, some 5 KB each. A session in which 600
+     * interfaces were opened needs 850 of them. */
+    SCRIPTS_KEPT_MOST = 2048
+};
+
 /* v3's bound, of rounds of due scripts and of scripts that press each other's operations. One that
  * makes itself due again and again would hang the client with nothing to see: it ends, and names
  * them, in every build. */
@@ -93,6 +100,7 @@ GameCore_InitScripts(struct GameCore* core)
         player.stats);
     core->scripts =
         (struct Scripts){ .vms = host->vms, .exec = GameCore_HandleScriptRequest, .user = host };
+    CacheProvider_SetClientScriptBound(Configs_Provider(core->configs), SCRIPTS_KEPT_MOST);
     core->due_listeners = DueListeners_New(core->interface, core->cs2);
     GameCore_ResetMenuOptions(core);
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared

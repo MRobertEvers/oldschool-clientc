@@ -13,6 +13,7 @@
  *   menu_world.c   what a row of the world does
  */
 #include <stdbool.h>
+#include <stdint.h>
 
 struct GameCore;
 struct RS_MinimenuBuildCtx;

@@ -15,6 +15,21 @@ Interface_SetText(
     (void)UITree_SetTextAt(ui->tree, node, text);
 }
 
+char const*
+Interface_GetText(
+    struct Interface const* ui,
+    int32_t node)
+{
+    char const* text;
+
+    assert(ui);
+    assert(node >= 0);
+    text = UITree_CompType(ui->tree, node) == UIELEM_RS_TEXT
+               ? UITree_CompRsText(ui->tree, node)->text
+               : UITree_CompDataText(ui->tree, node);
+    return text ? text : "";
+}
+
 bool
 Interface_SetHidden(
     struct Interface* ui,

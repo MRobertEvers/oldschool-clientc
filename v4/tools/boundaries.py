@@ -22,7 +22,7 @@ OWN = {
     # v3's host of them writes the results into the nodes.
     "conditions": r"cs1vm/ game/rs_cs1_host ui/uitree\.h ui/uitree_host\.h",
     # What is said, and v3's view of it, which v3's walk over the tree draws.
-    "chat": r"game/rs_chat\.h input/torirs_input\.h input/torirs_keymap\.h",
+    "chat": r"game/rs_chat\.h ui/chat_line\.h input/torirs_input\.h input/torirs_keymap\.h",
     "device": r"input/ cmd/ perf/frame_clock",
     # What RevConfig says of the nodes, and v3's tree, into which they go.
     "gameframe": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",

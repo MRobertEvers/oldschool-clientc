@@ -1,21 +1,70 @@
 # Functions of v3 that its app or main called and that nobody calls in v4, each under the reason why none is needed.
 # uncalled.py reads it: a line without a space before it is a reason, those under it are its functions.
 # A new one: look at what v3's caller did with it. If a player would miss it, that is a fault, and it is mended or stands
-# under "TO COME". Looked at on 2026-12-31, by v3's file each; the reasons are for what the files do, not for every line.
+# under "MISSING". A reason says where v4 does it, in words that a player would use: a row for "v3's network" hid that a
+# page which is loaded again lost its session. All were read against v3's callers on 2026-12-31.
 
-TO COME with low memory: models, scripts and bodies are let go of sooner, and a map is made for each level
-    CacheProvider_DropModelsBegin CacheProvider_DropModelsSome CacheProvider_SetClientScriptBound
-    CacheProvider_TrimBuildInputs TorirsModelInstCache_Clear TorirsModelInstCache_CopyGet TorirsModelInstCache_Free
-    TorirsModelInstCache_Init TorirsModelInstCache_Put WorldBuilder_LowmemLevelBuilt
+MISSING, and being built apart: the login form for the browser's password manager
+    RS_Title_TakeCredentialForm PlatformWindow_SetCredentialForm
 
-TO COME with revision 225, whose maps come in the game's own packets
+MISSING, and being built apart: a page that is loaded again comes back into its session
+    ToriRS_Network_ArmResume ToriRS_Network_TakeResumeRefused RS_TitleSession_ArmResume RS_TitleSession_ResumeRefused
+
+MISSING, and being built apart: the check of the device before the start, with the renderer of flat colours, and --renderer-check, which times the software renderers for ./launch perfcheck and for the button on Android
+    ToriDraw_RasterSetCompat ToriPlatform_Soft3D_Check
+
+MISSING, and being built apart: "Status" in Client Settings, a page of the plugins' window
+    ClientMonitor_Arm ClientMonitor_Install ClientMonitor_Sample FrameHistory_Copy PlatformAudio_Stats
+    ToriPlatformSDL2_Renderer_GL3_MonitorInfo
+
+A manifest that states a light of its own. None does; the light of a revision is ToriDraw's, and what the types say of it is in recipes/
+    ToriDraw_LightSetProfiles
+
+What only v3's map editor and its test driver want of the window, the log and the lists of what has happened
+    PlatformWindow_SetCursor PlatformWindow_SetTouchGestureFrames PlatformWindow_WindowBox
+    PlatformWindow_SetWindowPosition PlatformX_IO_SetFolderPicker UITreeSceneBridge_SetChromeTextSmooth
+    UITreeSceneBridge_ChromeTextSmooth WevAboardTrace_Changed RS_EffectLog_MapAnims RS_EffectLog_NoteMapAnim
+    RS_EffectLog_NoteProjectile RS_EffectLog_Projectiles RS_EventRing_Read UITreeCmd_WriteBmp UIMinimenu_RevealOption
+    RSCache_QuirksName CmdBus_RecordClose CacheProvider_ClientScriptStatsReport ToriMem_DumpTree ToriMem_SetBigBlockHook
+    ToriRS_EnvChunkList ToriRS_EnvFovOverride ToriRS_EnvIdListHas ToriRS_EnvNamedArgOrEnv ToriRS_EnvScaleMode
+    NetOnce_CheatFires
+
+The older window of v3's plugins, in the page's own elements: its tab stood in the corner where the world map has its button. The one that is here has a handle at the edge (platform/web/plugin_surfaces_web.c)
+    CmdBus_PushCornerYield CmdBus_PushPluginChrome PlatformWindow_PluginChromeShow PlatformWindow_PluginCornerYield
+
+v3 puts up a bar while the world map is loaded, once it is opened. Here the map is loaded before the login (game/startup_dat2.c)
+    RS_WorldMapSurface_LoadingBar RS_WorldMap_LoadPercent
+
+v3's own copies of built models and bodies. Here: scene/, which keeps every body that nothing shows for a while, by one limit (Scene_New, RevisionRules_CacheLimits)
+    TorirsModelInstCache_Clear TorirsModelInstCache_CopyGet TorirsModelInstCache_Free TorirsModelInstCache_Init
+    TorirsModelInstCache_Put
+
+Low memory: which level the map was made for. Here the map in use says it, and reload_map_for_level asks for another when the player is on another one (game/world_changes.c)
+    WorldBuilder_LowmemLevelBuilt
+
+The maps of 225, and its cache over HTTP. Here: session/map_files.c, game/server_maps.c and platform/server_maps.c; platform/cache_download_dat1.c
     PlatformXIO_Dat1JagEnable PlatformXIO_Dat1JagMapChunk PlatformXIO_Dat1JagMapDone
 
-TO COME, or needed by nobody: not looked at one by one yet
-    RS_PlayerOps_SetAttackOptions RS_MouseoverReport_Changed RS_MouseoverReport_Reset UIKeyboard_PrintableKeysTaken
-    UIKeyboard_TextInputFocused net_out_opheld_component_op net_out_opheld_subop ToriRSInkwell_SetDensity
-    ToriRSInkwell_Shutdown UIInk_Frame UIHoverText_Reset RS_Chat_SetEventSink RSCache_EpochName
+The attack options as a session begins. Here: PlayerData_ResetMenuOptions (playerdata/menu_options.c)
+    RS_PlayerOps_SetAttackOptions
+
+Whether the player types into a field: then the arrows do not turn the camera. Here: GameCore_IsTextFieldFocused (game/enter_to_chat_changes.c). The second also keeps the keys of v3's own tools quiet
+    UIKeyboard_TextInputFocused UIKeyboard_PrintableKeysTaken
+
+v3's drawing of the mark of a tap, for a phone whose cache has no picture for it: that is revision 634 alone, which v4 does not play. A newer cache has one (game/phone_changes.c, phone/), and in 2004 it is the cross as with a mouse (GameCore_AddPointerNodes)
+    ToriRSInkwell_SetDensity ToriRSInkwell_Shutdown UIInk_Frame
+
+An item in the bag of a newer revision by the number of its option. There the bag's own scripts make the options, and a click on one is a click on the component (game/menu.c); only v3's test driver goes past them
+    net_out_opheld_component_op net_out_opheld_subop
+
+sets a struct to zeros, or to what it is anyway. Here: Pointer_Reset, and the calloc of its owner
+    UIHoverText_Reset
+
+Which item is held, for v3 to compare it with the last frame's. Here update_held_item says so when it is another (game/click.c)
     UIInvDrag_AddressingKey
+
+v3's lines for its log, and what its test driver is told
+    RS_MouseoverReport_Changed RS_MouseoverReport_Reset RS_Chat_SetEventSink RSCache_EpochName
 
 v3's way to a cache of 2004, its tabs, chat box, buttons, design screen and title fires. Here: platform/cache_download_dat1.c and file_store_dat1.c, configs/ and game/ startup_dat1.c, interface/gameframe.c and client_components.c, chat/, game/component_buttons_2004.c, game/title_fire.c
     CacheMounts_ArmJagCrcFromOnDemand CacheMounts_JagCrcFromOnDemand CacheMounts_SetOnDemand
@@ -23,29 +72,47 @@ v3's way to a cache of 2004, its tabs, chat box, buttons, design screen and titl
     RS_BootState_BakeStarted RS_BootState_ConfigReady RS_BootState_InterfaceId RS_BootState_MarkConfigReady
     RS_BootState_Progress RS_BootState_SetProgress RS_ClientCode_Tick RS_DesignPanel_Apply RS_DesignPanel_Arrow
     RS_IdkDesign_Init RS_IF1_ApplyButtonClick RS_UISlots_ChatRegionIface RS_UISlots_ClosingModalsBegin
-    RS_UISlots_ClosingModalsEnd RS_UISlots_CycleChatFilter RS_UISlots_ModalHost RS_UISlots_OpenChat
-    RS_UISlots_OpenMain RS_UISlots_OpenMainSide RS_UISlots_OpenOverlay RS_UISlots_OpenSide RS_UISlots_OpenTut
-    RS_UISlots_RebindTree RS_UISlots_SetChatFilter RS_UISlots_SetModalHost RS_UISlots_SetSideTab RS_UISlots_SetTab
-    RS_UISlots_TabEnabled RS_UISlots_TabFlashHidden RS_UISlots_TabGiven InvManager_SetChangeCallback
-    InvManager_SlotWantsIcon GameProtoRev_SetJagChecksums PlatformXIO_Dat1OnDemandEnable
-    PlatformXIO_Dat1OnDemandJagChecksums PlatformXIO_Dat1OnDemandJagChecksumsRefresh UIChatLine_Cover
-    UIChatLine_CoveredText UIChatLine_InputActive UIChatLine_Open UIChatLine_SetInputActive UIChatLine_SetOpen
+    RS_UISlots_ClosingModalsEnd RS_UISlots_CycleChatFilter RS_UISlots_ModalHost RS_UISlots_OpenChat RS_UISlots_OpenMain
+    RS_UISlots_OpenMainSide RS_UISlots_OpenOverlay RS_UISlots_OpenSide RS_UISlots_OpenTut RS_UISlots_RebindTree
+    RS_UISlots_SetChatFilter RS_UISlots_SetModalHost RS_UISlots_SetSideTab RS_UISlots_SetTab RS_UISlots_TabEnabled
+    RS_UISlots_TabFlashHidden RS_UISlots_TabGiven InvManager_SetChangeCallback InvManager_SlotWantsIcon
+    GameProtoRev_SetJagChecksums PlatformXIO_Dat1OnDemandEnable PlatformXIO_Dat1OnDemandJagChecksums
+    PlatformXIO_Dat1OnDemandJagChecksumsRefresh UIChatLine_InputActive UIChatLine_SetInputActive
     UITree_ObjCellDynamicSwap
 
-TO COME, for speed: what a run has learned of the models is kept for the next
+for speed, and not worth it: what a run has learned of the models' heights, kept in a file for the next. It is used only where there is no background thread, and only for the first map of a run: 80 ms from the request until the player can walk are 55 with it, 140 until all is there are 130 (243, a Mac, 2026-12-31). With the thread nothing changes, in v3 neither: its thread learns by itself
     CreateTask_Dat2ModelFacts
+
+v3's settings: its functions round the struct that v3's script operations write. Here only settings/ touches that struct (settings.c, options.c, settings_panel.c, saved_settings.c), and game/settings_changes.c says who hears of a change: a volume that a varp sets is GameCore_ApplyVolumeVarp, the colour and number windows are game/settings_pickers.c, and what a settings page shows of the renderer is answered from PlatformFeatures (game/plugin_exec_settings.c)
+    RS_CS2Host_FrameRateCapFps RS_CS2Host_RendererRequest RS_CS2Host_ScriptWriteVarp RS_CS2Host_SetRendererStatus
+    RS_CS2Host_SyncAudioVarp RS_CS2Host_TakeAudioSettings RS_CS2Host_TakeSettingsAction
+    RS_CS2Host_TakeSettingsColourRequest RS_CS2Host_TakeSettingsNumberRequest RS_CS2Host_UiScaleMode
+    RS_CS2Host_UiScalePercent RS_Prefs_ApplyToHost RS_Prefs_CaptureFromHost RS_Prefs_File RS_Prefs_SetFile
+
+How an npc looks whose models or colours the server changes. Here: recipes/recipes.c (add_npc_colours), asked for by GameCore_UpdateNpcModel whenever the server says so or the npc becomes another (npc_heads_test, by packets)
+    World_NpcBodyModelKey World_NpcOverrideRecolour World_NpcOverrideRecolourAll World_NpcOverrideRetexture
+    World_NpcRecolourAll
+
+sets a struct to zeros and nothing else. Here: GameCore_CreateInterface fills it in
+    UITree_HostInit
+
+v3's songs of 2004. Here: sound/song_2004.c, game/music_2004.c
+    RS_Audio_SetMusicLevel RS_Audio_SetOldMusic RS_Audio_TitleSong
+
+v3's list of buttons beside the plugins' window, of which there are two, in a browser: fullscreen, which is platform/web/fullscreen.js here, and "full canvas", which hides the rest of v3's page: this page has nothing but the canvas
+    ToriRSChromeItems_New
 
 v3's second try of a load that failed. Here a read does not fail for the network's sake: platform/cache_download.c and the browser's js5 ask again (fetch_test)
     Assets_BackoffNext Assets_SetClock
 
-TO COME, for speed: the software renderer shows only what has changed
+for speed, and not worth it: only that part of the software renderer's picture is brought to the window that has changed. v3 has it off, but for a developer's variable, and only its window of Windows can do it. On Windows XP it saved 1.1 to 1.4 ms of 14 while nothing moved but the world, and most of that by not drawing the rest, which v3 has taken out again: a pixel that was forgotten stays wrong, and nothing notices. On a Mac all that is not the world is 0.6 ms of 1.4 (765x503, 2026-12-31)
     PlatformWindow_SetPresentDamage PlatformWindow_SetPresentDamageRects ToriRS_DamageRegionAdd ToriRS_DamageRegionBox
     ToriRS_DamageRegionClamp ToriRS_DamageRegionRects ToriRS_DamageRegionReset
 
 v3's times for the last picture of a world. Here it stands until the new one is there, and the box is game/loading_box.c's
     ViewportBlank_BoxDue ViewportBlank_Held
 
-for speed alone, and off in v4: scripts are interpreted
+for speed, and not worth it: how a script is prepared for v3's machine, kept in a file for the next run. Here each is prepared when it runs for the first time (CacheProvider_ClientScriptJit): 900 in a session of 22 minutes took 3.5 ms in all (243, a Mac, 2026-12-31)
     CacheProvider_SetCS2Jit CS2JitCache_Free CS2JitCache_MemoryOnly CS2JitCache_New CS2JitCache_SetActive
     CS2JitCache_SetMemoryOnly CS2JitCache_SetStoreMs CS2JitCache_SetTiming CreateTask_CS2JitPackLoad
     CreateTask_CS2JitPackStore CreateTask_CS2JitPackStoreIfDue PlatformX_IO_DerivedDir PlatformX_IO_DerivedStats
@@ -89,26 +156,25 @@ v3's clocks, pacer and frame. Here: timing/, platform/frame_loop.c, session/ (wh
     BootPumpStats_NoteFrame BootPumpStats_PassBegin BootPumpStats_Pending BootPumpStats_Runnable BootPumpStats_SetMoved
     BootPumpStats_SetPending BootPumpStats_SetRunnable FrameClockFps_Fps FrameClockFps_NoteDrawn
     FrameClockSerial_NoteFrameAt FrameClockSerial_NoteLogicCycle FrameClockSerial_NoteRunOnce FrameClockStep_FrameMs
-    FrameClockStep_PayHeld FrameClockStep_Skip FrameHistory_Copy FrameHistory_NewestUs UITreeRefresh_Pending
-    UITreeRefresh_Raise UITreeRefresh_Take
+    FrameClockStep_PayHeld FrameClockStep_Skip FrameHistory_NewestUs UITreeRefresh_Pending UITreeRefresh_Raise
+    UITreeRefresh_Take
 
 v3's network, login and title. Here: session/, title/, game/login*.c, game/accounts.c, platform/transport.c, platform/net_replay.c
     RS_AccountsLoad_TakeShow RS_ClientPhase_BakeSettled RS_ClientPhase_BakeStarted RS_ClientPhase_BootBake
     RS_ClientPhase_Booting RS_ClientPhase_GameRooted RS_ClientPhase_HoldsLastFrame RS_ClientPhase_LoginSubmitted
-    RS_ClientPhase_LogoutHold RS_ClientPhase_OnTitle RS_ClientPhase_Ready RS_ClientPhase_Screen
-    RS_ClientPhase_ShowTitle RS_GameProto_PresentTree RS_ServerState_LocalPid RS_ServerState_SlotGroupLeaves
-    RS_Title_SetProgress RS_Title_TakeCredentialForm RS_TitleAccounts_OAuth RS_TitleAccounts_Path
-    RS_TitleSession_Abandon RS_TitleSession_ArmResume RS_TitleSession_LoginFailed RS_TitleSession_LoginSucceeded
-    RS_TitleSession_ResumeRefused RS_TitleSession_SetConnectTarget RS_TitleSession_SetCredentials
+    RS_ClientPhase_LogoutHold RS_ClientPhase_OnTitle RS_ClientPhase_Ready RS_ClientPhase_Screen RS_ClientPhase_ShowTitle
+    RS_GameProto_PresentTree RS_ServerState_LocalPid RS_ServerState_SlotGroupLeaves RS_Title_SetProgress
+    RS_TitleAccounts_OAuth RS_TitleAccounts_Path RS_TitleSession_Abandon RS_TitleSession_LoginFailed
+    RS_TitleSession_LoginSucceeded RS_TitleSession_SetConnectTarget RS_TitleSession_SetCredentials
     RS_TitleSession_Submit RS_TitleSession_TakeHeadlessLogin RS_TitleSession_TakePendingConnect
-    RS_TitleSession_TakePrefill RS_TitleSession_TakeResume ToriRS_Network_ArmResume ToriRS_Network_Enabled
-    ToriRS_Network_HasPacket ToriRS_Network_IsReplay ToriRS_Network_MarkReplay ToriRS_Network_TakeResumeRefused
-    NetKeepalive_Due NetKeepalive_Reset NetLinkWatch_GaveUp NetLinkWatch_NoteReconnectRefused NetOnce_CheatFires
-    NetOnce_TakeFirstPacket rsprox_recording_resolve_reconnects gameproto_packet_flushes_held_scripts SessionEnd_Cycle
-    SessionEnd_LogoutPending SessionEnd_Reset SessionEnd_Step SessionEnd_TakeHop NetTransport_EmbedClientFrameLocked
-    NetTransport_EmbedServer NetTransport_IsEmbed NetTransport_WorldClock NetTransport_IsReplay NetTransport_NewReplay
-    NetTransport_ReplayClock NetTransport_ReplayGetStatus NetTransport_ReplaySetNpcTypeLengths
-    NetTransport_ReplaySetSpeed NetTransport_ReplaySetUnlocked NetTransport_ReplayWaitClock
+    RS_TitleSession_TakePrefill RS_TitleSession_TakeResume ToriRS_Network_Enabled ToriRS_Network_HasPacket
+    ToriRS_Network_IsReplay ToriRS_Network_MarkReplay NetKeepalive_Due NetKeepalive_Reset NetLinkWatch_GaveUp
+    NetLinkWatch_NoteReconnectRefused NetOnce_TakeFirstPacket rsprox_recording_resolve_reconnects
+    gameproto_packet_flushes_held_scripts SessionEnd_Cycle SessionEnd_LogoutPending SessionEnd_Reset SessionEnd_Step
+    SessionEnd_TakeHop NetTransport_EmbedClientFrameLocked NetTransport_EmbedServer NetTransport_IsEmbed
+    NetTransport_WorldClock NetTransport_IsReplay NetTransport_NewReplay NetTransport_ReplayClock
+    NetTransport_ReplayGetStatus NetTransport_ReplaySetNpcTypeLengths NetTransport_ReplaySetSpeed
+    NetTransport_ReplaySetUnlocked NetTransport_ReplayWaitClock
 
 v3's queues, and Tasks of its App. Here: scheduler/, game/scene_loads.c, configs/
     AssetCache_HandlesKind AssetLoadTask_MarkCounted AssetLoadTask_Of Assets_Fail EntityAssets_NpcBodyResident
@@ -117,209 +183,243 @@ v3's queues, and Tasks of its App. Here: scheduler/, game/scene_loads.c, configs
     ToriRS_Clock_Advance ToriRS_Clock_Init ToriRS_Clock_Retire ToriRS_TaskWaitName ToriRS_TaskWake ToriRS_TaskWakes
     ToriRS_TriggerOwner_Name CreateTask_SealedBegun TaskWorkers_IsRead TaskWorkers_WaitedFor
 
-v3's scene elements, pictures and picks. Here: scene/, world/entity_models.c, painter/, overlays/, minimap/, game/paint.c, game/recipes.c, game/pick.c, game/click.c, game/phone.c
-    ToriDraw_BonesFree ToriDraw_LightSetProfiles ToriDraw_ModelAnimayaFree ToriDraw_ModelMergeLit
-    ToriDraw_RasterSetCompat ToriDraw_SceneAnimatedElements ToriDraw_SceneElementApplyAnimation
-    ToriDraw_SceneElementModelForWrite ToriDraw_SceneElementPool ToriDraw_SceneElementPoseInvalidate
-    ToriDraw_SceneElementSetAnimExternal ToriDraw_SceneElementSetAnimFrames ToriDraw_SceneElementSetAnimLoop
-    ToriDraw_SceneElementSetPool ToriDraw_SceneElementSetPositionPitchYaw ToriDraw_SceneElementStandsFor
-    ToriDraw_SceneElementWaits ToriDraw_SceneElementZone ToriDraw_SceneReemitRendererLoads ToriDraw_SceneRendererGone
-    ToriDraw_SceneSetWorldAwaited ToriDraw_SceneSkeletalTick ToriDraw_SceneUIAssetRevision ToriDraw_SceneZoneChange
-    ToriDraw_SceneZoneChanged ToriDraw_SceneZoneFree ToriDraw_SceneZoneIsLive ToriDraw_SceneZoneLanded
-    ToriDraw_SceneZonePair ToriDraw_SceneZoneShow ToriDraw_SceneZoneStandIn ToriDraw_SceneZoneTag trspk_host_losses
-    trspk_host_streams trspk_host_zone_held EntitySpotanim_Clear EntitySpotanim_ForgetMerge
-    EntitySpotanim_NeedsMerge EntitySpotanim_NoteMerged EntitySpotanim_SlotWant EntitySpotanim_Slots
-    EntitySpotanims_Claim EntitySpotanims_Find EntitySpotanims_Free EntitySpotanims_Init
-    CreateTask_PlayerAppearanceLoad ToriDraw_ElementSetAnim ToriDraw_ModelTextureWantsTake
-    PlayerHeadModel_CollectHeadModelIds
+MISSING, and being built apart: the graphics that an actor wears are sorted with their body as one model, where RevConfig says actor_spotanims=merged. Here each is beside it always (GameCore_UpdateActorSpotanimModels, painter/add_entities.c), as it is right from 239 on
+    EntitySpotanim_Clear EntitySpotanim_ForgetMerge EntitySpotanim_NeedsMerge EntitySpotanim_NoteMerged
+    EntitySpotanim_SlotWant EntitySpotanim_Slots EntitySpotanims_Claim EntitySpotanims_Find EntitySpotanims_Free
+    EntitySpotanims_Init ToriDraw_ModelMergeLit
+
+v3's zones in its scene, and which of them are on the GPU. Here: scene/, maploading/, game/map_loading_task.c, and platform/renderer_models.c for the renderers
+    ToriDraw_SceneZoneChange ToriDraw_SceneZoneChanged ToriDraw_SceneZoneFree ToriDraw_SceneZoneIsLive
+    ToriDraw_SceneZoneLanded ToriDraw_SceneZonePair ToriDraw_SceneZoneShow ToriDraw_SceneZoneStandIn
+    ToriDraw_SceneZoneTag ToriDraw_SceneSetWorldAwaited ToriDraw_SceneElementZone trspk_host_losses trspk_host_streams
+    trspk_host_zone_held ToriDraw_SceneReemitRendererLoads ToriDraw_SceneRendererGone
+
+v3's elements of its scene: their models, poses and sequences. Here: scene/ has the bodies, world/entity_models.c says who shows which, world/sequence_timing.c which frame, and platform/ poses them as it draws
+    ToriDraw_SceneElementApplyAnimation ToriDraw_SceneElementModelForWrite ToriDraw_SceneElementPool
+    ToriDraw_SceneElementPoseInvalidate ToriDraw_SceneElementSetAnimExternal ToriDraw_SceneElementSetAnimFrames
+    ToriDraw_SceneElementSetAnimLoop ToriDraw_SceneElementSetPool ToriDraw_SceneElementSetPositionPitchYaw
+    ToriDraw_SceneElementStandsFor ToriDraw_SceneElementWaits ToriDraw_SceneAnimatedElements ToriDraw_SceneSkeletalTick
+    ToriDraw_BonesFree ToriDraw_ModelAnimayaFree ToriDraw_ElementSetAnim WorldSeqSourceToriDraw_Animation
+    WorldSeqSourceToriDraw_Bind WorldSeqSourceToriDraw_Sync WorldSeqSourceToriDraw_TotalDuration
+    World_ObjStackSetElement World_ProjectileFind World_SpotanimFind
+
+v3's way of a picture or a model from the cache to a component. Here: game/interface_changes.c locks it in scene/, and interface/assets.c shows it when it is there; the heads are game/npc_heads_on_interface.c and player_models_on_interface.c, a plugin's own pictures game/plugin_exec_draw.c
     UITreeSceneBridge_AssetRevision UITreeSceneBridge_BuildInterfacePlayerModel UITreeSceneBridge_BuildLocalPlayerModel
-    UITreeSceneBridge_ChromeScaleQ UITreeSceneBridge_ChromeTextSmooth UITreeSceneBridge_EnsureInkwell
-    UITreeSceneBridge_EnsureNpcHeadCustom UITreeSceneBridge_EnsureObjIconBordered UITreeSceneBridge_EnsureObjIconPlain
-    UITreeSceneBridge_EnsureObjIconSelected UITreeSceneBridge_FillSprite UITreeSceneBridge_Free UITreeSceneBridge_Init
-    UITreeSceneBridge_NpcHeadCustomCount UITreeSceneBridge_NpcHeadCustomSweep UITreeSceneBridge_PublishPluginImage
-    UITreeSceneBridge_PublishTextures UITreeSceneBridge_ReadPluginImage UITreeSceneBridge_ReleasePluginImage
-    UITreeSceneBridge_ReleaseSprite UITreeSceneBridge_RewantSprites UITreeSceneBridge_ScrollbarSceneId
-    UITreeSceneBridge_SetChromeScaleQ UITreeSceneBridge_SetChromeTextSmooth UITreeSceneBridge_SetSpriteFiller
-    UITreeSceneBridge_SpriteCacheIdForScene UITreeSceneBridge_TextureResident WorldBuilder_New
-    WorldBuilder_ApplyLocChange WorldBuilder_BindLocSequence WorldBuilder_FreeViews WorldBuilder_HiddenLocSetOps
-    WorldBuilder_LocSequencesMissing WorldBuilder_ReconcileElements WorldBuilder_RegionLeave WorldBuilder_RegionSwap
-    WorldBuilder_ReleaseView WorldBuilder_SetForeignDynamicClaimFn WorldBuilder_TimingNowMs WorldBuilder_TimingOn
-    WorldRegionReader_Begin WorldRegionReader_End WorldRegionReader_Read WorldRegionReader_Units
-    WorldRegionReader_ZoneIs WorldZoneReader_Begin WorldZoneReader_End WorldZoneReader_Read
-    WorldPaint_RegisterActorSpotanims WorldPaint_RegisterDynamics WorldPaint_RegisterForeignActor
-    WorldSeqSourceToriDraw_Animation WorldSeqSourceToriDraw_Bind WorldSeqSourceToriDraw_Sync
-    WorldSeqSourceToriDraw_TotalDuration RS_EffectLog_MapAnims RS_EffectLog_NoteMapAnim RS_EffectLog_NoteProjectile
-    RS_EffectLog_Projectiles RS_EventRing_Read oploc_action_for_slot opnpc_action_for_slot opobj_action_for_slot
-    RS_SailingHud_ArrowElement RS_SailingHud_ArrowElementSet RS_SailingHud_ArrowElementsClaim ToriRS_FrameModifiersCtrl
-    ToriRS_FrameModifiersInput ToriRS_FrameModifiersLatchCtrl ToriRS_FrameModifiersParkInput LibToriRS_Input_Init
-    ToriRS_InputClaimsBeginFrame ToriRS_InputClaimsChromePointer ToriRS_InputClaimsClaimKey ToriRS_InputClaimsClearKeys
-    ToriRS_InputClaimsFrameTaken ToriRS_InputClaimsKeyClaimed ToriRS_InputClaimsLatchChromePointer
-    ToriRS_InputClaimsTakeFrame ToriRS_WorldTapClick ToriRS_WorldTapFrames ToriRS_WorldTapHeld ToriRS_WorldTapPointer
-    ToriRS_WorldTapStep ToriRS_WorldTapX ToriRS_WorldTapY painter_get_draw_distance painter_paint_world3d
-    painters_cullmap_slice_visible_count painters_cullmap_build_toridraw DeviceCaps_ScreenKeyboard
-    DeviceCaps_SetScreenKeyboard DeviceCaps_SetTouchUi DeviceCaps_TouchCamera DeviceCaps_TouchUi CamScript_Record
-    minimap_bake_argb OverlayStage_Count OverlayStage_Items OverlayStage_Open OverlayStage_OpenSurface
-    OverlayStage_Push OverlayStage_ResetCanvas OverlayStage_ResetWorld PainterCullBake_NeedsBake PainterCullBake_Note
-    PanelOverlayStage_StagedCount RenderMode_ForgetServerZbuf RenderMode_RendererAnimatesTextures
-    RenderMode_SetRendererAnimatesTextures RenderMode_SetRendererDepth RenderMode_SetServerZbuf
-    RenderMode_SetSoftwareRsZBuffer RenderMode_SetWorld RenderMode_SoftwareDepth RenderMode_SoftwareRsZBuffer
-    RenderMode_World RenderMode_WorldTestsDepth SkyboxSlot_Model SkyboxSlot_NeedsBuild SkyboxSlot_NoteBuilt
-    SkyboxSlot_Want SkyboxSlot_WantedId TileMarkPlacement_Saw TileMarkStage_Begin TileMarkStage_Count TileMarkStage_End
-    TileMarkStage_IsOpen TileMarkStage_Key TileMarkStage_Marks TileMarkStage_PlaceBegin TileMarkStage_PlaceFinish
-    TileMarkStage_Push TileMarkStage_Reset ToriRS_FrameClearViewXforms ToriRS_FrameSetViewXform
-    ToriRS_FrameSetWorldTileMarks ToriRS_SceneNextResourceCommand ToriRS_PickPass WevFlat_Free WevFlat_Init
-    WevFlat_OpsByName WorldCameraHold_Capture WorldCameraHold_Restore WorldViews_Init WorldViews_Presented
-    WorldViews_Runner MinimapView_ForgetMapLevel MinimapView_HasMap MinimapView_Invalidate MinimapView_MapHeight
-    MinimapView_MapLevel MinimapView_MapSceneId MinimapView_MapWidth MinimapView_SetFlag MinimapView_SetMap
+    UITreeSceneBridge_ChromeScaleQ UITreeSceneBridge_EnsureInkwell UITreeSceneBridge_EnsureNpcHeadCustom
+    UITreeSceneBridge_EnsureObjIconBordered UITreeSceneBridge_EnsureObjIconPlain UITreeSceneBridge_EnsureObjIconSelected
+    UITreeSceneBridge_FillSprite UITreeSceneBridge_Free UITreeSceneBridge_Init UITreeSceneBridge_NpcHeadCustomCount
+    UITreeSceneBridge_NpcHeadCustomSweep UITreeSceneBridge_PublishPluginImage UITreeSceneBridge_PublishTextures
+    UITreeSceneBridge_ReadPluginImage UITreeSceneBridge_ReleasePluginImage UITreeSceneBridge_ReleaseSprite
+    UITreeSceneBridge_RewantSprites UITreeSceneBridge_ScrollbarSceneId UITreeSceneBridge_SetChromeScaleQ
+    UITreeSceneBridge_SetSpriteFiller UITreeSceneBridge_SpriteCacheIdForScene UITreeSceneBridge_TextureResident
     UIIfModels_ClaimPlayerModel UIIfModels_Forget UIIfModels_Free UIIfModels_FreePlayerModelAt UIIfModels_HeadFor
     UIIfModels_HeadIndex UIIfModels_HeadLanded UIIfModels_LocalPlayerBuilt UIIfModels_LocalPlayerChanged
     UIIfModels_PlayerModelIndex UIIfModels_RemoveHeadAt UIIfModels_SetHead UIIfModels_SetHeadAnim
-    UIIfModels_SetPlayerModelAnim UIIntent_Hook UITree_InteractFrameWithPointerOwner UIMinimenu_OptionY
-    UIMinimenu_RevealOption WevAboardTrace_Changed Wev_DeckContainsDeckPoint Wev_DeckFromWireTarget
-    World_ClearProjectilesAndSpotanims World_NpcBodyModelKey World_NpcOverrideRecolourAll World_ObjStackSetElement
-    World_PluginObjectClear World_PluginObjectDespawn World_PluginObjectSetActive World_PluginObjectSpawn
-    World_ProjectileFind World_SpotanimFind WorldEntity_SceneryDebugSetTools World_PickSetStamp
-    WorldviewRegistry_SetActive
+    UIIfModels_SetPlayerModelAnim PlayerHeadModel_CollectHeadModelIds CreateTask_PlayerAppearanceLoad
+    ToriDraw_SceneUIAssetRevision ToriDraw_ModelTextureWantsTake
 
-v3's sounds, triggers and script calls. Here: sound/, platform/sound*.c, scripts/, game/scripts_*.c, game/listeners.c (whoever changes something tells them; the tree is cleared at a logout alone)
-    ToriRS_Music_SetExclusion ToriRS_Music_TakeLoadRequest ProcTexGenerator_Shutdown RS_CS2_RaiseTimer
-    RS_CS2_RaisedCount RS_CS2_RaisedName RS_CS2_RaisedScript RS_CS2_RunNextRaised RS_CS2_ScriptEnd RS_CS2_OutPending
-    RS_Audio_Init RS_Audio_Jingle RS_Audio_SetAmbient RS_Audio_SetBusVolume RS_Audio_SetDevicePresent
-    RS_Audio_SetLowMem RS_Audio_SetMasterVolume RS_Audio_SetSoundscapes RS_Audio_SetVolumeLevel RS_Audio_Shutdown
-    RS_Audio_Song RS_Audio_SongStop RS_Audio_SongSwap RS_Audio_SongWithSecondary RS_Audio_StopAll RS_Audio_Synth
-    RS_Audio_SynthAt RS_Audio_TakeSceneEvents RS_Audio_Tick RS_ClientTriggerRefire_Raise RS_ClientTriggerRefire_Take
+v3's builder of a world as its App used it. Here: mapmaking/ and worldbuilder/ for the map, game/loc_model_changes.c for a loc that changes
+    WorldBuilder_New WorldBuilder_ApplyLocChange WorldBuilder_BindLocSequence WorldBuilder_FreeViews
+    WorldBuilder_HiddenLocSetOps WorldBuilder_LocSequencesMissing WorldBuilder_ReconcileElements
+    WorldBuilder_RegionLeave WorldBuilder_RegionSwap WorldBuilder_ReleaseView WorldBuilder_SetForeignDynamicClaimFn
+    WorldBuilder_TimingNowMs WorldBuilder_TimingOn WorldRegionReader_Begin WorldRegionReader_End WorldRegionReader_Read
+    WorldRegionReader_Units WorldRegionReader_ZoneIs WorldZoneReader_Begin WorldZoneReader_End WorldZoneReader_Read
+
+What a frame's keys and clicks are for, once somebody has taken them. Here: device/ (Device_BlockPointer, Device_BlockKeys), pointer/, game/click.c; a finger is platform/touch.c and phone/
+    ToriRS_FrameModifiersCtrl ToriRS_FrameModifiersInput ToriRS_FrameModifiersLatchCtrl ToriRS_FrameModifiersParkInput
+    LibToriRS_Input_Init ToriRS_InputClaimsBeginFrame ToriRS_InputClaimsChromePointer ToriRS_InputClaimsClaimKey
+    ToriRS_InputClaimsClearKeys ToriRS_InputClaimsFrameTaken ToriRS_InputClaimsKeyClaimed
+    ToriRS_InputClaimsLatchChromePointer ToriRS_InputClaimsTakeFrame ToriRS_WorldTapClick ToriRS_WorldTapFrames
+    ToriRS_WorldTapHeld ToriRS_WorldTapPointer ToriRS_WorldTapStep ToriRS_WorldTapX ToriRS_WorldTapY
+    DeviceCaps_ScreenKeyboard DeviceCaps_SetScreenKeyboard DeviceCaps_SetTouchUi DeviceCaps_TouchCamera
+    DeviceCaps_TouchUi UITree_InteractFrameWithPointerOwner UIIntent_Hook
+
+What is under the pointer, and the options of its menu. Here: pointer/pick.c, pointer/world_click.c, game/pick.c, game/menu_world.c
+    ToriRS_PickPass World_PickSetStamp WorldEntity_SceneryDebugSetTools oploc_action_for_slot opnpc_action_for_slot
+    opobj_action_for_slot
+
+v3's painter as its App called it, its culling and the stage on which deck and shore are flat. Here: painter/, sailing/, picture/deck_place.c
+    painter_get_draw_distance painter_paint_world3d painters_cullmap_slice_visible_count painters_cullmap_build_toridraw
+    PainterCullBake_NeedsBake PainterCullBake_Note WorldPaint_RegisterActorSpotanims WorldPaint_RegisterDynamics
+    WorldPaint_RegisterForeignActor WevFlat_Free WevFlat_Init WevFlat_OpsByName Wev_DeckContainsDeckPoint
+    Wev_DeckFromWireTarget ToriRS_FrameClearViewXforms ToriRS_FrameSetViewXform RS_SailingHud_ArrowElement
+    RS_SailingHud_ArrowElementSet RS_SailingHud_ArrowElementsClaim WorldViews_Init WorldViews_Presented
+    WorldViews_Runner WorldviewRegistry_SetActive
+
+What is drawn over the world: bars, names, a plugin's marks on the ground. Here: overlays/, plugindrawing/, plugins/ground_marks.c
+    OverlayStage_Count OverlayStage_Items OverlayStage_Open OverlayStage_OpenSurface OverlayStage_Push
+    OverlayStage_ResetCanvas OverlayStage_ResetWorld PanelOverlayStage_StagedCount TileMarkPlacement_Saw
+    TileMarkStage_Begin TileMarkStage_Count TileMarkStage_End TileMarkStage_IsOpen TileMarkStage_Key TileMarkStage_Marks
+    TileMarkStage_PlaceBegin TileMarkStage_PlaceFinish TileMarkStage_Push TileMarkStage_Reset
+    ToriRS_FrameSetWorldTileMarks
+
+What plugins put into the world. Here: pluginobjects/
+    World_PluginObjectClear World_PluginObjectDespawn World_PluginObjectSetActive World_PluginObjectSpawn
+
+The world with a depth buffer: by the renderer, or by the server's word (ZBUF). Here: GameCore.has_depth_test and picture.h, platform/renderer_run.c
+    RenderMode_ForgetServerZbuf RenderMode_RendererAnimatesTextures RenderMode_SetRendererAnimatesTextures
+    RenderMode_SetRendererDepth RenderMode_SetServerZbuf RenderMode_SetSoftwareRsZBuffer RenderMode_SetWorld
+    RenderMode_SoftwareDepth RenderMode_SoftwareRsZBuffer RenderMode_World RenderMode_WorldTestsDepth
+
+The sky and the map in the corner. Here: GameCore_SetSky in game/paint.c; minimap/, game/minimap_changes.c
+    SkyboxSlot_Model SkyboxSlot_NeedsBuild SkyboxSlot_NoteBuilt SkyboxSlot_Want SkyboxSlot_WantedId
+    MinimapView_ForgetMapLevel MinimapView_HasMap MinimapView_Invalidate MinimapView_MapHeight MinimapView_MapLevel
+    MinimapView_MapSceneId MinimapView_MapWidth MinimapView_SetFlag MinimapView_SetMap minimap_bake_argb
+
+The camera while a new map is put in, and the server's camera for a checkpoint of a replay. Here: camera/ moves with the map (game/world_changes.c); there are no checkpoints
+    WorldCameraHold_Capture WorldCameraHold_Restore CamScript_Record
+
+What flies and burns as another map comes. Here it moves along with the map (world/window.c)
+    World_ClearProjectilesAndSpotanims
+
+Sounds and songs. Here: sound/ decides, game/sound_changes.c tells it what happened, platform/sound*.c plays
+    RS_Audio_Init RS_Audio_Jingle RS_Audio_SetAmbient RS_Audio_SetBusVolume RS_Audio_SetDevicePresent RS_Audio_SetLowMem
+    RS_Audio_SetMasterVolume RS_Audio_SetSoundscapes RS_Audio_SetVolumeLevel RS_Audio_Shutdown RS_Audio_Song
+    RS_Audio_SongStop RS_Audio_SongSwap RS_Audio_SongWithSecondary RS_Audio_StopAll RS_Audio_Synth RS_Audio_SynthAt
+    RS_Audio_TakeSceneEvents RS_Audio_Tick PlatformAudio_BlockFrames PlatformAudio_Exclusion PlatformAudio_Feedback
+    PlatformAudio_Free PlatformAudio_Init PlatformAudio_New PlatformAudio_SubmitAll PlatformAudio_Update
+    ToriRS_Music_SetExclusion ToriRS_Music_TakeLoadRequest
+
+Items on the ground whose labels are to be written again, the tile that is marked, and loot. Here: GameCore_InvalidateGroundLabels and whoever calls it, game/menu_scripts.c, scripts_world.c, minimap_changes.c; playerdata/loot.c
+    RS_GroundItemsDirty_Clear RS_GroundItemsDirty_Mark RS_GroundItemsDirty_MarkAll RS_GroundItemsDirty_TakeRefreshAll
+    RS_GroundItemsSettings_AuxChanged RS_GroundItemsSettings_Reset RS_GroundItemsSettings_Resolve
+    RS_GroundItemsSettings_Varp RS_GroundItemsSettings_VarpChanged RS_TileHighlightWatch_DestChanged
+    RS_TileHighlightWatch_HoverChanged RS_TileHighlightWatch_Reset RS_TileHighlightWatch_RouteChanged LootStore_Revision
+    LootStore_VectorRevision
+
+When a client script runs, and what it is told. Here: duelisteners/ finds who is due, game/scripts_changes.c runs them (GameCore_RunDueScripts), scripts/ has the machine; whoever changes something tells them there and then
+    ProcTexGenerator_Shutdown RS_CS2_RaiseTimer RS_CS2_RaisedCount RS_CS2_RaisedName RS_CS2_RaisedScript
+    RS_CS2_RunNextRaised RS_CS2_ScriptEnd RS_CS2_OutPending RS_ClientTriggerRefire_Raise RS_ClientTriggerRefire_Take
     RS_ClientOpContextBegin RS_ClientScriptQueue_Count RS_ClientScriptQueue_FenceOverdue RS_ClientScriptQueue_Free
     RS_ClientScriptQueue_Hold RS_ClientScriptQueue_Init RS_ClientScriptQueue_Pop RS_ClientScriptQueue_Reset
     RS_CS2_DispatchNodeHook RS_CS2_HookIsSet RS_CS2_PumpTransmits RS_CS2_RaiseResizes RS_CS2_RunScriptAsSubject
     RS_CS2_RunScriptLong RS_CS2_SetEventDragTarget RS_CS2_SetEventKey RS_CS2_SetEventMouse RS_CS2_SetEventOp
     RS_CS2_TransmitsPending RS_CS2Host_NotifyChatAdded RS_CS2Host_NotifyFriendChanged RS_CS2Host_NotifyMiscChanged
     RS_CS2Host_SetBridge RS_CS2Host_SetObjectModelLanded RS_CS2_InputFocusId RS_CS2_InputSetFocus RS_OverlayReset
-    RS_GroundItemsDirty_Clear RS_GroundItemsDirty_Mark RS_GroundItemsDirty_MarkAll RS_GroundItemsDirty_TakeRefreshAll
-    RS_GroundItemsSettings_AuxChanged RS_GroundItemsSettings_Reset RS_GroundItemsSettings_Resolve
-    RS_GroundItemsSettings_Varp RS_GroundItemsSettings_VarpChanged LootStore_Revision LootStore_VectorRevision
-    RS_TileHighlightWatch_DestChanged RS_TileHighlightWatch_HoverChanged RS_TileHighlightWatch_Reset
-    RS_TileHighlightWatch_RouteChanged PlatformAudio_BlockFrames PlatformAudio_Exclusion PlatformAudio_Feedback
-    PlatformAudio_Free PlatformAudio_Init PlatformAudio_New PlatformAudio_Stats PlatformAudio_SubmitAll
-    PlatformAudio_Update UIIfEventTable_EffectiveOf UIIfEventTable_Lookup VarPManager_SetServerUpdateCallback
+    UIIfEventTable_EffectiveOf UIIfEventTable_Lookup
 
-v3's start, window, cache and tree as its main and App used them. Here: platform/, canvas/, configs/, revision/, interface/, game/startup.c
-    PlatformWindow_ChromeDensityPercent UICanvasScale_DensityPercent UICanvasScale_HasWindow UICanvasScale_HighDpiAuto
+How large the interface is. Here: canvas/, game/canvas.c
+    UICanvasScale_DensityPercent UICanvasScale_HasWindow UICanvasScale_HighDpiAuto
     UICanvasScale_MarkNativeWindowModeSynced UICanvasScale_NativeWindowModeSynced UICanvasScale_SetDensity
     UICanvasScale_SetFixedLayout UICanvasScale_SetHighDpiAuto UICanvasScale_SetPresent UICanvasScale_SetWindow
     UICanvasScale_TakeShownPercent UITree_MeasureRightChromeStripWidth
-    RSCache_QuirksName RSCache_RevDerived BootManifest_ApplyToConfig BootManifest_ApplyToExecutorConfig
-    BootManifest_ClientRevconfigName BootManifest_ConfigRelease CfgStore_Digest CmdBus_PushCornerYield
-    CmdBus_PushFrame CmdBus_PushPluginChrome CmdBus_RecordClose CacheProvider_ArchiveReprimeTick
-    CacheProvider_ClientScriptStatsReport CacheProvider_ComponentGet CacheProvider_ObjtypeFindResident
-    CacheProvider_SetArchiveInvalidateHook CacheProvider_SetArchiveReprimeHook CacheProvider_SetMissSink
-    CacheProvider_UIAssetRevision Dat2GroupCache_Bytes CreateTask_Dat2ConfigWarm Dat2_ConfigWarmIsResident
-    CreateTask_Dat2Preload UITreeAnim_RequestMissing CreateTask_InterfaceOpenSub InterfaceOpen_BindModelNode
-    InterfaceOpen_MountGroupUnder InterfaceOpen_NodeModelWants InterfaceOpen_SetStores InterfaceOpen_SubtreeModelNodes
-    CreateTask_UITreeBuild UITreeBuilder_InitCS2 UITreeBuilder_SetActive UITreeCmd_RenderToPixelsWith
-    UITreeCmd_WriteBmp ToriRS_ExecutorConfig_Init ToriRS_ExecutorConfig_ResolveJs5 ToriRS_FeatureFacts_LightFromTable
-    ToriRS_FeatureFacts_MouseoverByCache ToriRS_FeatureFacts_NpcTypeAmbientContrast
-    ToriRS_FeatureFacts_PlayerHeadAmbient ToriRS_Features_Resolved ToriMem_DumpTree ToriMem_PoolTrim
-    ToriMem_PoolTrimSome ToriMem_SetBigBlockHook ToriPlatform_Renderer_Soft3D_LayerBegin
-    ToriPlatform_Renderer_Soft3D_LayerEnd ToriPlatform_Renderer_Soft3D_SetPick ToriPlatform_Soft3D_Check
-    PlatformWindow_ChromeHeight PlatformWindow_HasScreenKeyboard PlatformWindow_PluginChromeShow
-    PlatformWindow_PluginCornerYield PlatformWindow_PresentOnRestart PlatformWindow_RequestCapture
-    PlatformWindow_RequestRestart PlatformWindow_SetCredentialForm PlatformWindow_SetCursor
-    PlatformWindow_SetTouchGestureFrames PlatformWindow_SetWindowPosition PlatformWindow_WindowBox
-    ToriPlatformSDL2_Renderer_GL3_MonitorInfo ToriPlatformSDL2_Renderer_GL3_PickHits
-    ToriPlatformSDL2_Renderer_GL3_RenderFrame ToriPlatformSDL2_Renderer_GL3_SetPick
-    ToriPlatformSDL2_Renderer_GL3_TimingReport ToriPlatformSDL2_Renderer_GL3_Os235SailingInit
-    ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa
-    ToriPlatformSDL2_Renderer_GL3_Os241TfaInit ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame PlatformXIO_Js5Enable
-    PlatformXIO_Js5GetProgress PlatformXIO_Js5LastError PlatformXIO_Js5Pump PlatformX_IO_ArchiveInvalidateHook
-    PlatformX_IO_ArchiveReprimePendingHook PlatformX_IO_BudgetHeld PlatformX_IO_BudgetScope PlatformX_IO_BudgetStats
-    PlatformX_IO_BudgetWindow PlatformX_IO_Expedite PlatformX_IO_HasDat2Disk PlatformX_IO_InitIoServer
-    PlatformX_IO_SetFolderPicker PlatformX_IO_SetFrameSource PlatformX_IO_SetHoldFilter
-    PlatformX_IO_SetReprimeTickHook ToriRS_RendererKindDrawsWorldOverlay
-    ToriRS_RendererKindFlag ToriRS_RendererKindIsSoftware ToriRS_RendererKindTestsDepth ToriRS_RendererLaunchFallback
-    revconfig_ini_has_layout_group RevConfigProfile_CacheNpcBodiesBytes RevConfigProfile_CacheSkeletalMb
-    ToriRS_EnvChunkList ToriRS_EnvFovOverride ToriRS_EnvIdListHas ToriRS_EnvNamedArgOrEnv ToriRS_EnvScaleMode
-    UITree_ClearKeepingUnopenedGroups UITree_DebugOverlaySetUiFontIds UITree_SetMinimenuFontAt UITree_SetMountListener
+
+Which renderer, and how v3's main drives it. Here: platform/renderer_run.c and the renderers beside it
+    ToriRS_SceneNextResourceCommand ToriRS_RendererKindDrawsWorldOverlay ToriRS_RendererKindFlag
+    ToriRS_RendererKindIsSoftware ToriRS_RendererKindTestsDepth ToriRS_RendererLaunchFallback
+    ToriPlatform_Renderer_Soft3D_LayerBegin ToriPlatform_Renderer_Soft3D_LayerEnd ToriPlatform_Renderer_Soft3D_SetPick
+    ToriPlatformSDL2_Renderer_GL3_PickHits ToriPlatformSDL2_Renderer_GL3_RenderFrame
+    ToriPlatformSDL2_Renderer_GL3_SetPick ToriPlatformSDL2_Renderer_GL3_TimingReport
+    ToriPlatformSDL2_Renderer_GL3_Os235SailingInit ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame
+    ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa ToriPlatformSDL2_Renderer_GL3_Os241TfaInit
+    ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame PlatformWindow_PresentOnRestart PlatformWindow_RequestRestart
+
+v3's reads from the disk, the network and a server of files, with their share of a frame. Here: scheduler/io_queue.h, platform/io.c, platform/cache_download.c; a cache that the server has changed is game/cache_changes.c
+    PlatformXIO_Js5Enable PlatformXIO_Js5GetProgress PlatformXIO_Js5LastError PlatformXIO_Js5Pump
+    PlatformX_IO_ArchiveInvalidateHook PlatformX_IO_ArchiveReprimePendingHook PlatformX_IO_BudgetHeld
+    PlatformX_IO_BudgetScope PlatformX_IO_BudgetStats PlatformX_IO_BudgetWindow PlatformX_IO_Expedite
+    PlatformX_IO_HasDat2Disk PlatformX_IO_InitIoServer PlatformX_IO_SetFrameSource PlatformX_IO_SetHoldFilter
+    PlatformX_IO_SetReprimeTickHook CacheProvider_ArchiveReprimeTick CacheProvider_ComponentGet
+    CacheProvider_ObjtypeFindResident CacheProvider_SetArchiveInvalidateHook CacheProvider_SetArchiveReprimeHook
+    CacheProvider_SetMissSink CacheProvider_UIAssetRevision Dat2GroupCache_Bytes ToriRS_ExecutorConfig_Init
+    ToriRS_ExecutorConfig_ResolveJs5 CfgStore_Digest RevConfigProfile_CacheNpcBodiesBytes
+    RevConfigProfile_CacheSkeletalMb ToriMem_PoolTrimSome
+
+v3's loads before the first picture. Here: game/startup.c, startup_dat2.c, startup_dat1.c
+    CreateTask_Dat2ConfigWarm CreateTask_Dat2Preload Dat2_ConfigWarmIsResident RSCache_RevDerived
+    BootManifest_ApplyToConfig BootManifest_ApplyToExecutorConfig BootManifest_ClientRevconfigName
+    BootManifest_ConfigRelease revconfig_ini_has_layout_group ToriRS_Features_Resolved
+    ToriRS_FeatureFacts_LightFromTable ToriRS_FeatureFacts_MouseoverByCache ToriRS_FeatureFacts_NpcTypeAmbientContrast
+    ToriRS_FeatureFacts_PlayerHeadAmbient
+
+An interface is opened, moved and kept, as v3's App did it. Here: Interface_Open and Interface_MoveToSlot (interface/interface.c), which leave alone what was only unpacked; packets_interface.c
+    InterfaceOpen_BindModelNode InterfaceOpen_MountGroupUnder InterfaceOpen_NodeModelWants InterfaceOpen_SetStores
+    InterfaceOpen_SubtreeModelNodes CreateTask_InterfaceOpenSub CreateTask_UITreeBuild UITreeBuilder_InitCS2
+    UITreeBuilder_SetActive UITreeKeptMounts_Add UITreeKeptMounts_At UITreeKeptMounts_Clear UITreeKeptMounts_Count
+    UITreeKeptMounts_Detach UITreeKeptMounts_Take UITree_ClearKeepingUnopenedGroups UITree_SetMountListener
+    UITreeAnim_RequestMissing UIIfIntStore_Free UIIfIntStore_Update UIIfTextStore_Free UIIfTextStore_Update
+
+Whether the interface has to be listed again, and what is drawn of it. Here: Interface_BuildDrawList, whom the writers tell (interface/drawn_values.h)
     UITree_EmitOverlayMotionBegin UITree_EmitOverlayMotionEnd UITree_EmitOverlayMotionRefresh
-    UITree_EmitRetainGateRetained UITree_EmitRetainGateSetRetained UITree_HostPublishInputSignature UIIfIntStore_Free
-    UIIfIntStore_Update UIIfTextStore_Free UIIfTextStore_Update UITreeKeptMounts_Add UITreeKeptMounts_At
-    UITreeKeptMounts_Clear UITreeKeptMounts_Count UITreeKeptMounts_Detach UITreeKeptMounts_Take UITree_LayoutPanY
+    UITree_EmitRetainGateRetained UITree_EmitRetainGateSetRetained UITree_HostPublishInputSignature
+    UITreeCmd_RenderToPixelsWith UITree_DebugOverlaySetUiFontIds UITree_SetMinimenuFontAt UITree_LayoutPanY
+
+v3's start, window, cache and tree as its main and App used them. Here: platform/, canvas/, configs/, revision/, interface/, game/startup.c
+    PlatformWindow_ChromeDensityPercent CmdBus_PushFrame PlatformWindow_ChromeHeight PlatformWindow_HasScreenKeyboard
+    PlatformWindow_RequestCapture
+
+v3 does not draw every frame of a replay that hurries. Here a replay runs with --renderer null
+    RenderSkip_CatchUp RenderSkip_Enabled RenderSkip_Frame RenderSkip_FramesCaughtUp RenderSkip_FramesDrawn
+    RenderSkip_FramesSkipped RenderSkip_Held RenderSkip_Hold RenderSkip_NoteCaughtUp RenderSkip_NoteEmit
+    RenderSkip_NoteStateLost RenderSkip_NoteTree RenderSkip_RequestDraw RenderSkip_RequestPick RenderSkip_Reset
+    RenderSkip_Set
 
 v3's tools: editor, developers' panels, test driver, measurements, replays that jump
-    RS_CS2Host_QueueSettingsMirror
-    ToriDraw_EipSampleStart ToriDraw_EipSampleStop ToriDraw_FrameAbDump ToriDraw_SceneTextureMapOrNull
-    ToriDraw_TextureAverageHsl16 trspk_bake_host_world_bytes ToriRS_BootTelemetry_MarkAt
+    RS_CS2Host_QueueSettingsMirror ToriDraw_EipSampleStart ToriDraw_EipSampleStop ToriDraw_FrameAbDump
+    ToriDraw_SceneTextureMapOrNull ToriDraw_TextureAverageHsl16 trspk_bake_host_world_bytes ToriRS_BootTelemetry_MarkAt
     ToriRS_BootTelemetry_MarkCount ToriRS_BootTelemetry_Markf ToriRS_BootTelemetry_Report GameClock_Hold
     GameClock_SeekCyclesPerFrame GameClock_SetCyclesPerFrame GameClock_SetSeekCyclesPerFrame GameClock_SetSource
     GameClock_SetSpeed GameClock_SetWorldStallCap GameClock_SetWorldStep GameClock_SetWorldWatched GameClock_Unlocked
-    CmdBus_PushSafeArea CmdBus_RecordOpen ToriRS_MapTerrainSetTile UITreeSceneBridge_CollectMissingTextures
-    UITreeSceneBridge_SetChromeUiFonts WorldBuilder_LocModelsMissing WorldBuilder_PreviewLoc
-    WorldBuilder_PreviewLocEnd WorldBuilder_ResolveLocId WorldLoadState_Attempt WorldLoadState_ForgetAttempt
-    WorldEdits_Add WorldEdits_AddLoc ContentTest_Begin ContentTest_DrawRequested ContentTest_Enabled ContentTest_End
-    CS2Harness_Run ToriRSPreviewState_ApplyFileOutcome ToriRSPreviewState_OutcomeFailed
-    ToriRSPreviewState_OutcomeStatMask RS_WorldMapOverview_Icons RS_WorldMapOverview_IconsAll RS_WorldMapOverview_New
-    RS_WorldMapOverview_Poll RS_WorldMapOverview_PollAll RS_WorldMapOverview_RenderTile
-    RS_WorldMapOverview_RenderTileAll RS_WorldMapOverview_Serial ToriRS_SimGestureCapacity ToriRS_SimGestureParse
-    ToriRS_SimGestureStateInit ToriRS_SimGestureStep ToriRS_InputGestures ToriRS_InputLastWasTouch
-    LibToriRS_KeyCodeName ToriMem_DumpSites painter_pool_name painter_refused_count BootPumpStats_BootFramesCapped
-    BootPumpStats_BootSteps BootPumpStats_BusyFrames BootPumpStats_BusySteps ClientMonitor_Arm ClientMonitor_Install
-    ClientMonitor_Sample FrameHistory_MeanUs FrameHistory_Reset LaunchSessions_Answer LaunchSessions_Free
+    CmdBus_RecordOpen ToriRS_MapTerrainSetTile UITreeSceneBridge_CollectMissingTextures
+    UITreeSceneBridge_SetChromeUiFonts WorldBuilder_LocModelsMissing WorldBuilder_PreviewLoc WorldBuilder_PreviewLocEnd
+    WorldBuilder_ResolveLocId WorldLoadState_Attempt WorldLoadState_ForgetAttempt WorldEdits_Add WorldEdits_AddLoc
+    ContentTest_Begin ContentTest_DrawRequested ContentTest_Enabled ContentTest_End CS2Harness_Run
+    ToriRSPreviewState_ApplyFileOutcome ToriRSPreviewState_OutcomeFailed ToriRSPreviewState_OutcomeStatMask
+    RS_WorldMapOverview_Icons RS_WorldMapOverview_IconsAll RS_WorldMapOverview_New RS_WorldMapOverview_Poll
+    RS_WorldMapOverview_PollAll RS_WorldMapOverview_RenderTile RS_WorldMapOverview_RenderTileAll
+    RS_WorldMapOverview_Serial ToriRS_SimGestureCapacity ToriRS_SimGestureParse ToriRS_SimGestureStateInit
+    ToriRS_SimGestureStep ToriRS_InputGestures ToriRS_InputLastWasTouch ToriMem_DumpSites painter_pool_name
+    painter_refused_count BootPumpStats_BootFramesCapped BootPumpStats_BootSteps BootPumpStats_BusyFrames
+    BootPumpStats_BusySteps FrameHistory_MeanUs FrameHistory_Reset LaunchSessions_Answer LaunchSessions_Free
     LaunchSessions_MonotonicMs LaunchSessions_New LaunchSessions_OwnBinaryPath LaunchSessions_PartyUnsupportedReason
-    LaunchSessions_Reap LaunchSessions_SystemSpawner NetTransport_ReplayClientBusy
-    NetTransport_ReplayClientFrameLocked NetTransport_ReplayClientTicks NetTransport_ReplayHold
-    NetTransport_ReplayHoldAt NetTransport_ReplayRun NetTransport_ReplaySeek NetTransport_ReplaySeekTimes
-    NetTransport_ReplaySeeking NetTransport_ReplaySpeed NetTransport_ReplayUnlocked PlatformMacDialog_PickFolder
-    PlatformX_IO_SetLaunchAnswer PluginFrameBinding_Invalidate CreateTask_PluginLaunch
-    PluginHost_IsRunning RenderSkip_CatchUp RenderSkip_Enabled RenderSkip_Frame RenderSkip_FramesCaughtUp
-    RenderSkip_FramesDrawn RenderSkip_FramesSkipped RenderSkip_Held RenderSkip_Hold RenderSkip_NoteCaughtUp
-    RenderSkip_NoteEmit RenderSkip_NoteStateLost RenderSkip_NoteTree RenderSkip_RequestDraw RenderSkip_RequestPick
-    RenderSkip_Reset RenderSkip_Set ToriRS_Frame_PaintLimitGet ToriRS_Frame_PaintLimitSet ToriRS_WedgeCameraPathEval
-    ToriRS_WedgeCameraPathParse SideApps_BuildChrome SideApps_Free SideApps_New SideApps_UnresolvedAt
-    SideApps_UnresolvedCount ToriTelemetry_AliasValue ToriTelemetry_FrameBeginUs DevOverlay_Create
+    LaunchSessions_Reap LaunchSessions_SystemSpawner NetTransport_ReplayClientBusy NetTransport_ReplayClientFrameLocked
+    NetTransport_ReplayClientTicks NetTransport_ReplayHold NetTransport_ReplayHoldAt NetTransport_ReplayRun
+    NetTransport_ReplaySeek NetTransport_ReplaySeekTimes NetTransport_ReplaySeeking NetTransport_ReplaySpeed
+    NetTransport_ReplayUnlocked PlatformMacDialog_PickFolder PlatformX_IO_SetLaunchAnswer PluginFrameBinding_Invalidate
+    CreateTask_PluginLaunch PluginHost_IsRunning ToriRS_Frame_PaintLimitGet ToriRS_Frame_PaintLimitSet
+    ToriRS_WedgeCameraPathEval ToriRS_WedgeCameraPathParse SideApps_BuildChrome SideApps_Free SideApps_New
+    SideApps_UnresolvedAt SideApps_UnresolvedCount ToriTelemetry_AliasValue ToriTelemetry_FrameBeginUs DevOverlay_Create
     DevOverlay_FrameTimeText DevOverlay_Free ToriRSChromeBake_SetTextSmooth ToriRSChromeBake_Shutdown
-    ToriRSChromeExec_ForKind ToriRSChromeExec_NativeActive ToriRSChromeExec_NativeSetBlocked
-    ToriRSChromeExec_NativeShutdown ToriRSChromeExec_NativeWantsBlocked ToriRSChromeExec_NativeWindowSize
-    ToriRSChromeExec_BrowserShutdown UITree_ScanMeterFrameSites ToriRSChrome_CheckStyle ToriRSChrome_CopyConfig
-    ToriRSChrome_Gesture ToriRSChrome_HitTest ToriRSChrome_MenuItem ToriRSChrome_ModelViewBox
-    ToriRSChrome_ModelViewSet ToriRSChrome_ModelViewSetSprite ToriRSChrome_PanelBodyRect ToriRSChrome_SecondaryClick
-    ToriRSChrome_SetCheckStyle ToriRSChrome_SetModifiers ToriRSChrome_SetPageScale ToriRSChrome_SkinAvailable
-    ToriRSChrome_ThemeUsesUiFonts ToriRSChrome_Usage ToriRSChrome_ViewReset ToriRSChrome_WheelFrame
-    torirs_chrome_theme_default torirs_chrome_theme_editor UIIfEventTable_CheckpointCopy
+    ToriRSChromeExec_ForKind ToriRSChromeExec_NativeActive ToriRSChromeExec_BrowserShutdown UITree_ScanMeterFrameSites
+    ToriRSChrome_CheckStyle ToriRSChrome_CopyConfig ToriRSChrome_Gesture ToriRSChrome_HitTest ToriRSChrome_MenuItem
+    ToriRSChrome_ModelViewBox ToriRSChrome_ModelViewSet ToriRSChrome_ModelViewSetSprite ToriRSChrome_PanelBodyRect
+    ToriRSChrome_SecondaryClick ToriRSChrome_SetCheckStyle ToriRSChrome_SetModifiers ToriRSChrome_SetPageScale
+    ToriRSChrome_SkinAvailable ToriRSChrome_ThemeUsesUiFonts ToriRSChrome_Usage ToriRSChrome_ViewReset
+    ToriRSChrome_WheelFrame torirs_chrome_theme_default torirs_chrome_theme_editor UIIfEventTable_CheckpointCopy
     UIIfEventTable_CheckpointEqual UIIfModels_RestoreHeads UIIfModels_RestorePlayerModels UIIfIntStore_CheckpointCopy
     UIIfIntStore_CheckpointEqual UIIfTextStore_CheckpointBytes UIIfTextStore_CheckpointCopy
     UIIfTextStore_CheckpointEqual UITreeSnapshot_WriteJson VarPManager_SetPreview collision_map_bfs_path
-    collision_map_can_travel_typed ProjSpawnLatch_Press ProjSpawnLatch_Reset World_NpcAddHitmark
-    World_PlayerAddHitmark
+    collision_map_can_travel_typed ProjSpawnLatch_Press ProjSpawnLatch_Reset World_NpcAddHitmark World_PlayerAddHitmark
 
 v3's way to a new map and a changed loc. Here: maploading/, game/map_loading_task.c, world/window.c, world/locs.c
     RebuildFrameStats_AfterPending RebuildFrameStats_Arm RebuildFrameStats_ClearMarks RebuildFrameStats_CountOver
     RebuildFrameStats_Drop RebuildFrameStats_Finished RebuildFrameStats_FormatMarks RebuildFrameStats_FormatSeries
     RebuildFrameStats_Mark RebuildFrameStats_Note RebuildFrameStats_Open RebuildFrameStats_Reset
     RebuildFrameStats_SeriesCount RebuildFrameStats_SetCommit RebuildFrameStats_SetTail RebuildFrameStats_WantsMark
-    WorldAsk_Again WorldAsk_Rules WorldAsk_Squares WorldLoadState_Acknowledged WorldLoadState_Attempted
-    WorldLoadState_BeginLocal WorldLoadState_BeginRebuild WorldLoadState_BeginRepeat WorldLoadState_Cancel
-    WorldLoadState_Complete WorldLoadState_Fail WorldLoadState_Inflight WorldLoadState_Land WorldLoadState_ServerDriven
+    WorldAsk_Rules WorldAsk_Squares WorldLoadState_Acknowledged WorldLoadState_Attempted WorldLoadState_BeginLocal
+    WorldLoadState_BeginRebuild WorldLoadState_BeginRepeat WorldLoadState_Cancel WorldLoadState_Complete
+    WorldLoadState_Fail WorldLoadState_Inflight WorldLoadState_Land WorldLoadState_ServerDriven
     WorldLoadState_ServerLoadBlanking WorldLoadState_Stall WorldPatch_Apply WorldPatch_Ask WorldPatch_Plan
     RS_LocChangeContinuation RS_LocChange_Carry RS_LocChange_OfView RS_LocChange_Pending RS_LocChange_Take
     RS_LocMergeContinuation RS_LocMerge_Pending RS_LocTasks_CancelAll RS_LocTasks_CancelZone RS_LocTasks_ZoneReset
     RS_Pending_CountScope RS_Pending_Earlier RS_Pending_Free RS_Pending_List RS_Pending_Listed RS_Pending_New
     RS_Pending_NoteTurnWait RS_Pending_Stats RS_Pending_Unlist RS_RebuildRegion_Force RS_RebuildRegion_ForgetCentre
-    RS_RebuildRegion_InstanceTemplate RS_RebuildRegion_SceneBaseX RS_RebuildRegion_SceneBaseZ
-    RS_RebuildRegion_SetCentre RS_SceneFrame_AbsToWireX RS_SceneFrame_AbsToWireZ RS_SceneFrame_DeltaX
-    RS_SceneFrame_DeltaZ RS_SceneFrame_DrawnToAbsX RS_SceneFrame_DrawnToAbsZ RS_SceneFrame_InScene
-    RS_SceneFrame_PlaceWireFineX RS_SceneFrame_PlaceWireFineZ RS_SceneFrame_PlacedBaseX RS_SceneFrame_PlacedBaseZ
-    World_SceneSummaryOf WorldStream_Bytes WorldStream_Carried WorldStream_Facing WorldStream_Failed WorldStream_Frame
-    WorldStream_GpuLost WorldStream_Held WorldStream_Idle WorldStream_Init WorldStream_Leave WorldStream_Near
-    WorldStream_Next WorldStream_PartUp WorldStream_Parts WorldStream_PartsHeld WorldStream_PlayerAt WorldStream_Region
+    RS_RebuildRegion_InstanceTemplate RS_RebuildRegion_SceneBaseX RS_RebuildRegion_SceneBaseZ RS_RebuildRegion_SetCentre
+    RS_SceneFrame_AbsToWireX RS_SceneFrame_AbsToWireZ RS_SceneFrame_DeltaX RS_SceneFrame_DeltaZ
+    RS_SceneFrame_DrawnToAbsX RS_SceneFrame_DrawnToAbsZ RS_SceneFrame_InScene RS_SceneFrame_PlaceWireFineX
+    RS_SceneFrame_PlaceWireFineZ RS_SceneFrame_PlacedBaseX RS_SceneFrame_PlacedBaseZ World_SceneSummaryOf
+    WorldStream_Bytes WorldStream_Carried WorldStream_Facing WorldStream_Failed WorldStream_Frame WorldStream_GpuLost
+    WorldStream_Held WorldStream_Idle WorldStream_Init WorldStream_Leave WorldStream_Near WorldStream_Next
+    WorldStream_PartUp WorldStream_Parts WorldStream_PartsHeld WorldStream_PlayerAt WorldStream_Region
     WorldStream_RegionMade WorldStream_Renderer WorldStream_Shown WorldStream_Slot WorldStream_Slots WorldStream_Stats
     WorldStream_Unwant WorldStream_Walkable WorldStream_Want WorldStream_Whole WorldStream_ZoneChanged
     WorldStream_ZoneFailed WorldStream_ZoneMade ZoneOwners_Add ZoneOwners_Begin ZoneOwners_LetGo ZoneOwners_Own
     ZoneOwners_Remove
 
 v3's world map, and its map editor's. Here: worldmap/
-    RS_WorldMap_LoadPercent UIWorldMapDrag_Tick RS_WorldMapRender_Clear RS_WorldMapRender_RegionIcons
-    RS_WorldMapRender_RegionSprite RS_WorldMapSurface_BoxContains
-    RS_WorldMapSurface_HeatmapBuilt RS_WorldMapSurface_HeatmapOff RS_WorldMapSurface_HeatmapOn
-    RS_WorldMapSurface_HeatmapStale RS_WorldMapSurface_SetHeatmap RS_WorldMapSurface_Init RS_WorldMapSurface_LoadingBar
+    UIWorldMapDrag_Tick RS_WorldMapRender_Clear RS_WorldMapRender_RegionIcons RS_WorldMapRender_RegionSprite
+    RS_WorldMapSurface_BoxContains RS_WorldMapSurface_HeatmapBuilt RS_WorldMapSurface_HeatmapOff
+    RS_WorldMapSurface_HeatmapOn RS_WorldMapSurface_HeatmapStale RS_WorldMapSurface_SetHeatmap RS_WorldMapSurface_Init
     RS_WorldMapSurface_ScreenToDisplay RS_WorldMapSurface_SetBox RS_WorldMapSurface_TakeRender RS_WorldMapTiles_Push
     RS_WorldMapTiles_Reset
 

@@ -51,7 +51,10 @@ struct PlatformFeatures
     bool is_phone;  /* what this client is, unless a manifest or a recording says otherwise */
     bool has_touch; /* the pointer is a finger, and no mouse */
     bool has_screen_keyboard; /* it can raise one */
-    int density_percent;      /* of the display's pixels for one point: 100 on an ordinary one */
+    /* F1 to F12 are its own, and the game never hears of them: the digits stand for them, and the
+     * chat's line has to be opened (chat/enter_to_chat.h). */
+    bool keeps_function_keys;
+    int density_percent; /* of the display's pixels for one point: 100 on an ordinary one */
     /* What the setting "High DPI: automatic" means here: 100 % of interface scaling is a point of
      * the window, and not a pixel. */
     bool percent_of_points;

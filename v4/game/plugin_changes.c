@@ -48,7 +48,6 @@ create_host(
         PluginRegistry_RegisterAll(core->plugins->host);
     else
         PluginRegistry_RegisterBuiltins(core->plugins->host);
-    GameCore_InitGameframeRoles(core);
     GameCore_ConnectPluginsToScripts(core);
 }
 

@@ -30,6 +30,7 @@ reset_player_data(struct GameCore* core)
     core->appearance_cache = NULL;
     PlayerSpeeches_Clear(&core->player_speeches);
     ChatBox_ForgetLines(&core->chat_box);
+    EnterToChat_SetOpen(&core->enter_to_chat, false);
     GameCore_ResetMenuOptions(core);
     WorldMap_SetHeatmapOn(&core->world_map, false);
     if( core->scene )

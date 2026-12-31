@@ -5,6 +5,7 @@
  */
 #include "chat/chat_box.h"
 #include "chat/chat_rules_2004.h"
+#include "chat/enter_to_chat.h"
 #include "chat/report.h"
 #include "game/rs_social.h"
 #include "input/torirs_input.h"
@@ -393,6 +394,53 @@ test_report(void)
     CHECK(!Report_HandleKeys(&r, &g_input));
 }
 
+/* ---- "Press Enter to chat" of a newer revision, in a browser ---- */
+
+static void
+test_enter_to_chat(void)
+{
+    struct EnterToChat chat = { 0 };
+    static struct LibToriRS_Input in;
+
+    LibToriRS_Input_PushKeyEvent(&in, -1, '2', 0);
+    LibToriRS_Input_PushKeyEvent(&in, -1, '=', 0);
+    LibToriRS_Input_PushKeyEvent(&in, -1, '2', 1); /* it is held */
+    LibToriRS_Input_PushKeyEvent(&in, -1, 'h', 0);
+    LibToriRS_Input_PushKeyEvent(&in, TORIRS_OSRSKEY_BACKSPACE, 0, 0);
+    LibToriRS_Input_PushKeyEvent(&in, TORIRS_OSRSKEY_ESCAPE, 0, 0);
+    CHECK(!EnterToChat_TranslateKeys(&chat, &in));
+    CHECK(in.key_event_count == 3);
+    CHECK(in.key_events[0].key_typed == LibToriRS_OsrsKeyFromName("f2"));
+    CHECK(in.key_events[0].key_pressed == 0);
+    CHECK(in.key_events[1].key_typed == LibToriRS_OsrsKeyFromName("f12"));
+    CHECK(in.key_events[2].key_typed == TORIRS_OSRSKEY_ESCAPE);
+    CHECK(in.osrs_key_pressed[LibToriRS_OsrsKeyFromName("f2")]);
+
+    /* A whole message in one frame: nobody hears of the first Enter, and the last sends it. */
+    memset(&in, 0, sizeof(in));
+    LibToriRS_Input_PushKeyEvent(&in, TORIRS_OSRSKEY_ENTER, 0, 0);
+    LibToriRS_Input_PushKeyEvent(&in, -1, '2', 0);
+    LibToriRS_Input_PushKeyEvent(&in, TORIRS_OSRSKEY_ENTER, 0, 0);
+    LibToriRS_Input_PushKeyEvent(&in, -1, '3', 0);
+    CHECK(!EnterToChat_TranslateKeys(&chat, &in));
+    CHECK(in.key_event_count == 3);
+    CHECK(in.key_events[0].key_pressed == '2');
+    CHECK(in.key_events[1].key_typed == TORIRS_OSRSKEY_ENTER);
+    CHECK(in.key_events[2].key_typed == LibToriRS_OsrsKeyFromName("f3"));
+
+    memset(&in, 0, sizeof(in));
+    LibToriRS_Input_PushKeyEvent(&in, TORIRS_OSRSKEY_ENTER, 0, 0);
+    CHECK(EnterToChat_TranslateKeys(&chat, &in));
+    CHECK(in.key_event_count == 0);
+    EnterToChat_SetOpen(&chat, true);
+    LibToriRS_Input_PushKeyEvent(&in, -1, '1', 0);
+    CHECK(EnterToChat_TranslateKeys(&chat, &in));
+    CHECK(in.key_events[0].key_pressed == '1');
+    LibToriRS_Input_PushKeyEvent(&in, TORIRS_OSRSKEY_ESCAPE, 0, 0);
+    CHECK(!EnterToChat_TranslateKeys(&chat, &in));
+    printf("ok   in a browser the digits are F1 to F12 until Enter opens the line\n");
+}
+
 int
 main(void)
 {
@@ -410,6 +458,7 @@ main(void)
     test_text_markup_escape();
     test_rules_by_revision();
     test_report();
+    test_enter_to_chat();
     printf("chat_alone: PASS\n");
     return 0;
 }

@@ -285,9 +285,6 @@ int
 GameCore_GetEntityHeight(
     struct GameCore* core,
     int entity);
-/* From now on components can be found by role. Only plugins need it. */
-void
-GameCore_InitGameframeRoles(struct GameCore* core);
 /* No component shows it any more. */
 void
 GameCore_RemovePluginSprite(

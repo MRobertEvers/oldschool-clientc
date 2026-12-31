@@ -1,6 +1,7 @@
 /* The interface's part of the CommandList, and what v3's walk over the tree asks for it. */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
+#include "game/chat_changes.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
@@ -178,6 +179,7 @@ GameCore_BuildInterfaceList(struct GameCore* core)
         return;
     }
     GameCore_UpdateChatBox(core);
+    GameCore_CoverClosedChatLine(core);
     Interface_PrepareList(ui);
     GameCore_HandleInterfaceRequests(core);
     list = Interface_BuildDrawList(

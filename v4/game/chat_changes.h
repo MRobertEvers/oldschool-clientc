@@ -2,8 +2,8 @@
 #define V4_GAME_CHAT_CHANGES_H
 
 /* The chat box of 2004 (chat/chat_box.h) in the game: whose keys they are, and what is said goes to
- * the server. Nothing of it is there where the cache's own scripts write the chat. Included by
- * game/ alone. */
+ * the server. Where the cache's own scripts write the chat nothing of it is there, but for whose
+ * keys they are. Included by game/ alone. */
 #include <stdbool.h>
 
 struct GameCore;
@@ -47,6 +47,16 @@ bool
 GameCore_HandleChatBoxInput(
     struct GameCore* core,
     struct UIInteractOut const* out);
+/* Whether the player types into a field: of an interface or of a plugin's window. Then the keys
+ * that turn the camera are the field's. The chat box is none: there they are not. */
+bool
+GameCore_IsTextFieldFocused(struct GameCore const* core);
+/* "Press Enter to chat", in a browser: before anybody reads this frame's keys. */
+void
+GameCore_TranslateKeysBesideChat(struct GameCore* core);
+/* The same, before the draw list is made: the prompt over a line that is closed. */
+void
+GameCore_CoverClosedChatLine(struct GameCore* core);
 /* Packet P_COUNTDIALOG. */
 void
 GameCore_OpenAmountPrompt(struct GameCore* core);

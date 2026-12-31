@@ -18,6 +18,11 @@ Interface_SetText(
     struct Interface* ui,
     int32_t node,
     char const* text);
+/* "": it has none. It is the tree's, until somebody writes another. */
+char const*
+Interface_GetText(
+    struct Interface const* ui,
+    int32_t node);
 /* True: it was hidden and is visible now. */
 bool
 Interface_SetHidden(

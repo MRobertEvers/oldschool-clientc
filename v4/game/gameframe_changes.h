@@ -15,6 +15,10 @@ struct UITreeHostRequest;
  * makes the gameframe, the chat and other parts. */
 bool
 GameCore_Is2004Interface(struct GameCore const* core);
+/* From now on components can be found by the names of their roles (interface/component_roles.h),
+ * as plugins do. */
+void
+GameCore_InitGameframeRoles(struct GameCore* core);
 /* At a login, before the first packet: makes the gameframe of a 2004 revision. Does nothing in
  * others. */
 void

@@ -14,6 +14,14 @@
 struct Interface;
 struct UITreeHost;
 
+/* Whether the point is in its box, whatever lies over it. */
+bool
+Interface_IsPointInNode(
+    struct Interface const* ui,
+    int32_t node,
+    int x,
+    int y);
+
 /* ---- text fields: the one that is typed into has the focus. A component; -1: none ---- */
 
 /* The field at this point, if nothing lies over it. */

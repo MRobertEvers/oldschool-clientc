@@ -5,6 +5,23 @@
 
 #include <assert.h>
 
+bool
+Interface_IsPointInNode(
+    struct Interface const* ui,
+    int32_t node,
+    int x,
+    int y)
+{
+    int left = 0;
+    int top = 0;
+    int width = 0;
+    int height = 0;
+
+    assert(ui);
+    UITree_LayoutGetBounds(ui->tree, node, &left, &top, &width, &height);
+    return x >= left && x < left + width && y >= top && y < top + height;
+}
+
 int
 Interface_FindTextFieldAt(
     struct Interface const* ui,

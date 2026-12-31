@@ -7,6 +7,7 @@
 #include "actors/actors.h"
 #include "canvas/canvas.h"
 #include "chat/chat_box.h"
+#include "chat/enter_to_chat.h"
 #include "chat/player_speeches.h"
 #include "chat/report.h"
 #include "conditions/conditions.h"
@@ -135,6 +136,7 @@ struct GameCore
     struct PlayerData* player_data; /* playerdata/: varps, stats, inventories, friends ... */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
     struct ChatBox chat_box; /* what was said; and the box itself, in 2004 (chat_changes.h) */
+    struct EnterToChat enter_to_chat; /* the line of a newer one, in a browser (chat_changes.h) */
     struct PlayerSpeeches player_speeches; /* in 2004: chat_lines_2004.h */
     struct WordFilter* word_filter;        /* chat_lines_2004.h. NULL: nothing is censored */
     struct Actors* actors;

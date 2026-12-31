@@ -289,7 +289,6 @@ GameCore_HandleScriptRequest(
     case CS2VM_HOST_REQUEST_SETFEEDBACKSPRITE:
         host->client.feedback_sprite = request->u.SETFEEDBACKSPRITE.args.ints[0];
         host->client.feedback_fade = request->u.SETFEEDBACKSPRITE.args.ints[1] == 1;
-        /* step 8: its Scene id, by who draws the mark of a click */
         return CS2VM_EXECNO_OK;
 
     case CS2VM_HOST_REQUEST_CC_TRIGGEROP:

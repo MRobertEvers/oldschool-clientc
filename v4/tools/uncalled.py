@@ -9,7 +9,7 @@ v4 replaces src/app and src/main and keeps the rest of v3. When a caller goes, a
 be forgotten: nothing fails to link, no picture differs, and what the call did is not done any more. That is how zones
 were never freed, settings did nothing, and the orb of oculus could not be left.
 
-Each function that needs no call has its reason in uncalled.txt. One that is to come stands there too, under "TO COME".
+Each function that needs no call has its reason in uncalled.txt. What is missing stands there too, under "MISSING".
 Who removes the last call of such a function, or takes over a new version of v3, is told here of what he has let go.
 
 It reads symbols (nm). v3's callers are the object files of build/v3_reference (tools/build_v3_reference.sh); without
@@ -112,8 +112,8 @@ def main():
     called_now = sorted(set(known) - set(found))
     if called_now:
         print("uncalled: of uncalled.txt, called by now or gone from v3: %s" % " ".join(called_now))
-    to_come = sum(r.startswith("TO COME") for n, r in known.items() if n in found)
-    print("uncalled: %d functions, %d of them to come; %s" % (len(found), to_come, "%d NEW" % len(new) if new else "PASS"))
+    missing = sum(r.startswith("MISSING") for n, r in known.items() if n in found)
+    print("uncalled: %d functions, %d of them for something that is missing; %s" % (len(found), missing, "%d NEW" % len(new) if new else "PASS"))
     return 1 if new else 0
 
 

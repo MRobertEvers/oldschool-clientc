@@ -1,6 +1,8 @@
 /*
- * The head of an npc on a component: IF_SETNPCHEAD_ACTIVE, and what the server changes of him
- * afterwards. With a recording's world and the real cache: `make -C v4 test-npc_heads`.
+ * What the server changes of how an npc looks: his head on a component (IF_SETNPCHEAD_ACTIVE, and
+ * HEAD_CUSTOM afterwards), and his body in the world, by the bytes of an NPC_INFO of revision 243
+ * (BODY_CUSTOMISATION_V4, TRANSFORMATION). With a recording's world and the real cache: `make -C v4
+ * test-npc_heads`.
  */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
@@ -15,12 +17,14 @@
 #include "interface/interface.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
+#include "rsprot_buf.h"
 #include "scene/scene.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_scene.h"
 #include "world/entities.h"
+#include "world/entity_models.h"
 #include "world/game_world.h"
 
 #include <rscache.h>
@@ -158,6 +162,231 @@ test_active_head(void)
     OK("something else is put there: it stays, whatever he looks like");
 }
 
+/* ---- the body ---- */
+
+enum
+{
+    FLAGS_GO_ON = 0x4, /* the next byte has more of them */
+    FLAGS_GO_ON_AGAIN = 0x2000,
+    NPC_TRANSFORMATION = 0x1,
+    NPC_BODY_CUSTOMISATION_V4 = 0x4000,
+    BODY_RESET = 0x1,
+    BODY_HAS_COLOURS = 0x4,
+    COLOUR_OF_ALL = 1234,
+    COLOUR_OF_LIST = 4321
+};
+
+/* All that we see of an NPC_INFO which keeps every npc where he is, and says something of one:
+ * his blocks are to follow. */
+static void
+begin_npc_info(
+    RsprotBuf* out,
+    uint8_t* bytes,
+    int size,
+    int slot,
+    int flags)
+{
+    int const all = flags | (flags > 0xff ? FLAGS_GO_ON : 0);
+    int count = 0;
+    int bit = 8;
+    int at = -1;
+
+    memset(bytes, 0, (size_t)size);
+    while( GameWorld_GetTrackedNpcSlot(g_core->world, WORLDVIEW_ROOT, count) >= 0 )
+    {
+        if( GameWorld_GetTrackedNpcSlot(g_core->world, WORLDVIEW_ROOT, count) == slot )
+            at = count;
+        count++;
+    }
+    CHECK(at >= 0);
+    CHECK(count < 256);
+    bytes[0] = (uint8_t)count;
+    for( int i = 0; i < count; i++, bit++ )
+        if( i == at )
+        {
+            bytes[bit / 8] |= (uint8_t)(0x80 >> bit % 8);
+            bit += 2; /* he does not walk */
+        }
+    for( int i = 0; i < 16; i++, bit++ ) /* nobody is added */
+        bytes[bit / 8] |= (uint8_t)(0x80 >> bit % 8);
+    rsprot_buf_wrap(out, bytes + (bit + 7) / 8, size - (bit + 7) / 8);
+    rsprot_p1(out, all & 0xff);
+    if( all > 0xff )
+        rsprot_p1(out, all >> 8);
+}
+
+static void
+send_npc_info(
+    uint8_t const* bytes,
+    RsprotBuf const* blocks)
+{
+    int const opcode = g_core->protocol->packetin_wire(PKT_NAME_NPC_INFO);
+
+    CHECK(blocks->err == 0);
+    send_packet(&g_server, opcode, bytes, (int)(blocks->data - bytes) + (int)blocks->wpos);
+    for( int i = 0; i < 20; i++ )
+        frame();
+}
+
+/* `colour_of_all`: 65535 is none, and then the list follows. */
+static void
+send_body_colours(
+    int slot,
+    int colour_of_all)
+{
+    uint8_t bytes[128];
+    RsprotBuf b;
+
+    begin_npc_info(&b, bytes, sizeof(bytes), slot, NPC_BODY_CUSTOMISATION_V4);
+    rsprot_p1_sub128(&b, BODY_HAS_COLOURS);
+    rsprot_p1_neg(&b, 1);
+    rsprot_p2_21(&b, colour_of_all);
+    if( colour_of_all == 65535 )
+    {
+        rsprot_p1_neg(&b, 1);
+        rsprot_p2_21_add128(&b, COLOUR_OF_LIST);
+    }
+    send_npc_info(bytes, &b);
+}
+
+static void
+send_body_reset(int slot)
+{
+    uint8_t bytes[128];
+    RsprotBuf b;
+
+    begin_npc_info(&b, bytes, sizeof(bytes), slot, NPC_BODY_CUSTOMISATION_V4);
+    rsprot_p1_sub128(&b, BODY_RESET);
+    send_npc_info(bytes, &b);
+}
+
+static void
+send_transformation(
+    int slot,
+    int type)
+{
+    uint8_t bytes[128];
+    RsprotBuf b;
+
+    begin_npc_info(&b, bytes, sizeof(bytes), slot, NPC_TRANSFORMATION);
+    rsprot_p2_21(&b, type);
+    send_npc_info(bytes, &b);
+}
+
+static struct ToriDraw_Model const*
+get_body(int slot)
+{
+    struct WorldEntity_NPC const* const npc = GameWorld_FindNpc(g_core->world, slot);
+    struct EntityModel const* const model =
+        npc ? EntityModels_FindModel(&g_core->world->entity_models, npc->element_id) : NULL;
+
+    CHECK(model);
+    CHECK(model->requested_asset == model->shown_asset);
+    CHECK(Scene_GetAsset(g_core->scene, model->shown_asset)->model.kind == TORIDRAWMK_MODEL);
+    return Scene_GetAsset(g_core->scene, model->shown_asset)->model.u.model.model;
+}
+
+static int
+count_faces(
+    int slot,
+    int colour)
+{
+    struct ToriDraw_Model const* const body = get_body(slot);
+    int count = 0;
+
+    for( int i = 0; i < body->face_count; i++ )
+        count += body->face_colors[i] == colour;
+    return count;
+}
+
+/* A type of which the cache recolours something, and which no varp makes another. */
+static int
+find_recoloured_type(int from)
+{
+    for( int id = from;; id++ )
+    {
+        struct ToriRS_Npctype const* const type = Configs_Npc(g_core->configs, id);
+
+        CHECK(id < 16000);
+        if( type->recolor_count > 0 && type->models_count > 0 && type->transform_count == 0 &&
+            !type->has_recolor_all && type->recolors_to[0] != type->recolors_from[0] )
+            return id;
+    }
+}
+
+/* One that is another as soon as its varbit or varp is 1, and which is shown at 0 too. */
+static int
+find_type_of_varp(void)
+{
+    for( int id = 0;; id++ )
+    {
+        struct ToriRS_Npctype const* const type = Configs_Npc(g_core->configs, id);
+
+        CHECK(id < 16000);
+        if( type->transform_count > 2 && type->transform_varp >= 0 && type->transform_varbit < 0 &&
+            type->transforms[0] >= 0 && type->transforms[1] >= 0 &&
+            type->transforms[0] != type->transforms[1] &&
+            Configs_Npc(g_core->configs, type->transforms[0])->models_count > 0 &&
+            Configs_Npc(g_core->configs, type->transforms[1])->models_count > 0 )
+            return id;
+    }
+}
+
+static void
+test_body(void)
+{
+    int const slot = somebody()->server_slot;
+    int const first = find_recoloured_type(0);
+    int const second = find_recoloured_type(first + 1);
+    int const of_varp = find_type_of_varp();
+    struct ToriRS_Npctype const* type = Configs_Npc(g_core->configs, first);
+    struct ToriDraw_Model const* plain;
+    int face_count;
+    int recoloured;
+
+    send_transformation(slot, first);
+    CHECK(GameWorld_FindNpc(g_core->world, slot)->npc_id == first);
+    plain = get_body(slot);
+    face_count = plain->face_count;
+    recoloured = count_faces(slot, type->recolors_to[0]);
+    CHECK(recoloured > 0);
+    OK("an npc becomes one whose type changes a colour");
+
+    send_body_colours(slot, 65535);
+    CHECK(count_faces(slot, COLOUR_OF_LIST) >= recoloured);
+    CHECK(count_faces(slot, COLOUR_OF_LIST) < face_count);
+    OK("the server gives him another in its place: his body has it");
+    send_body_colours(slot, COLOUR_OF_ALL);
+    CHECK(count_faces(slot, COLOUR_OF_ALL) == face_count);
+    OK("one colour for all of him");
+
+    send_transformation(slot, second);
+    CHECK(GameWorld_FindNpc(g_core->world, slot)->npc_id == second);
+    CHECK(get_body(slot) != plain);
+    CHECK(count_faces(slot, COLOUR_OF_ALL) == get_body(slot)->face_count);
+    OK("he becomes another: that one has the server's colour too");
+    send_body_reset(slot);
+    CHECK(count_faces(slot, COLOUR_OF_ALL) == 0);
+    CHECK(count_faces(slot, Configs_Npc(g_core->configs, second)->recolors_to[0]) > 0);
+    OK("the server takes it back: he looks like his type");
+    send_transformation(slot, first);
+    CHECK(count_faces(slot, type->recolors_to[0]) == recoloured);
+    CHECK(count_faces(slot, COLOUR_OF_LIST) == 0);
+    OK("and so does the one that he was at first");
+
+    type = Configs_Npc(g_core->configs, of_varp);
+    GameCore_SetVarp(g_core, type->transform_varp, 0);
+    send_transformation(slot, of_varp);
+    send_body_colours(slot, COLOUR_OF_ALL);
+    CHECK(GameWorld_FindNpc(g_core->world, slot)->npc_id == type->transforms[0]);
+    GameCore_SetVarp(g_core, type->transform_varp, 1);
+    for( int i = 0; i < 20; i++ )
+        frame();
+    CHECK(GameWorld_FindNpc(g_core->world, slot)->npc_id == type->transforms[1]);
+    CHECK(count_faces(slot, COLOUR_OF_ALL) == get_body(slot)->face_count);
+    OK("a varp makes him another: that one has the server's colour as well");
+}
+
 int
 main(void)
 {
@@ -200,6 +429,7 @@ main(void)
     CHECK(g_core->picture.world_order);
     CHECK(GameWorld_LocalPlayer(g_core->world));
     test_active_head();
+    test_body();
     free_game(g_core);
     Revision_Free(revision);
     server_stop(&g_server);

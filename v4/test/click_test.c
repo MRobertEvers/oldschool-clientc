@@ -12,6 +12,9 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_player_ops.h"
 #include "game/world_changes.h"
+#include "input/torirs_keymap.h"
+#include "interface/component_roles.h"
+#include "interface/component_values.h"
 #include "interface/interface.h"
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
@@ -611,6 +614,93 @@ test_tabs(
     OK("a tab that is opened is whole in its first picture");
 }
 
+static char const*
+get_chat_line(struct GameCore* core)
+{
+    int32_t const node = Interface_FindRegion(core->interface, "chat_input");
+
+    CHECK(node >= 0);
+    return Interface_GetText(core->interface, node);
+}
+
+/* A character, or with `key` one of the keys that have none. */
+static void
+type_key(
+    struct GameCore* core,
+    struct Server* server,
+    int key,
+    int character)
+{
+    (void)CmdBus_PushKeyEvent(GameCore_CommandBus(core), key, character, 0);
+    for( int i = 0; i < 3; i++ )
+        frame(core, server);
+}
+
+/* In a browser: F1 to F12 are its own. */
+static void
+test_enter_to_chat(
+    struct GameCore* core,
+    struct Server* server)
+{
+    char const* const prompt = "Click here or press Enter to chat...";
+    unsigned long long before;
+
+    type_key(core, server, -1, 'z');
+    CHECK(strstr(get_chat_line(core), ">z<"));
+    CHECK(!strstr(get_chat_line(core), prompt));
+    core->features.keeps_function_keys = true;
+    type_key(core, server, -1, 'y');
+    CHECK(strstr(get_chat_line(core), prompt));
+    before = sum_of_interface(core);
+    type_key(core, server, -1, '2'); /* the skills */
+    CHECK(sum_of_interface(core) != before);
+    type_key(core, server, -1, '4'); /* the inventory again */
+    CHECK(strstr(get_chat_line(core), prompt));
+
+    type_key(core, server, TORIRS_OSRSKEY_ENTER, 0);
+    CHECK(strstr(get_chat_line(core), ">z<"));
+    type_key(core, server, -1, '2');
+    CHECK(strstr(get_chat_line(core), ">z2<"));
+    type_key(core, server, TORIRS_OSRSKEY_ESCAPE, 0);
+    CHECK(strstr(get_chat_line(core), prompt));
+    type_key(core, server, TORIRS_OSRSKEY_ENTER, 0);
+    type_key(core, server, TORIRS_OSRSKEY_ENTER, 0); /* it is sent */
+    CHECK(strstr(get_chat_line(core), prompt));
+    type_key(core, server, TORIRS_OSRSKEY_ENTER, 0);
+    CHECK(!strstr(get_chat_line(core), prompt));
+    CHECK(!strstr(get_chat_line(core), "z2"));
+    core->features.keeps_function_keys = false;
+    OK("in a browser the digits open the tabs, until Enter opens the chat's line");
+}
+
+/* An arrow turns the camera, but not while a field of an interface has the keys. */
+static void
+test_camera_while_typing(
+    struct GameCore* core,
+    struct Server* server)
+{
+    enum
+    {
+        VARC_FIELD_HAS_KEYS = 11
+    };
+    int const was = PlayerData_GetVarc(core->player_data, VARC_FIELD_HAS_KEYS);
+    int yaw = core->camera.player.yaw;
+
+    PlayerData_SetVarc(core->player_data, VARC_FIELD_HAS_KEYS, 1);
+    (void)CmdBus_PushKey(GameCore_CommandBus(core), TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_LEFT);
+    for( int i = 0; i < 10; i++ )
+        frame(core, server);
+    CHECK(core->camera.player.yaw == yaw);
+    PlayerData_SetVarc(core->player_data, VARC_FIELD_HAS_KEYS, was);
+    for( int i = 0; i < 10; i++ )
+        frame(core, server);
+    CHECK(core->camera.player.yaw != yaw);
+    (void)CmdBus_PushKey(GameCore_CommandBus(core), TORIRS_CMD_INPUT_KEY_UP, TORIRSK_LEFT);
+    for( int i = 0; i < 40; i++ )
+        frame(core, server);
+    OK("an arrow turns the camera, but not while a search field is typed into");
+}
+
 /* The varp that the client reads as one of its settings. */
 static int
 varp_with_code(
@@ -984,6 +1074,8 @@ main(void)
     test_unseen_item(core, &server);
     test_attack_options(core);
     test_tabs(core, &server);
+    test_enter_to_chat(core, &server);
+    test_camera_while_typing(core, &server);
     test_stale_menu(core, &server);
     test_held_item_goes(core, &server);
     test_click_by_number(core, &server);

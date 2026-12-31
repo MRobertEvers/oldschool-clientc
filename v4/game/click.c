@@ -7,6 +7,7 @@
  * A script may take away what the next one was for: so each is looked at again before it runs.
  */
 #include "duelisteners/due_listeners.h"
+#include "game/chat_changes.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
@@ -383,7 +384,8 @@ turn_camera(
     struct Camera* const camera = &core->camera;
     bool const by_server = CamScript_IsScripted(&camera->server);
     int const controls = core->rules.camera.controls;
-    bool const arrows = controls & REVCONFIG_CAMERA_CONTROL_ARROW_KEYS;
+    bool const is_typing = GameCore_IsTextFieldFocused(core);
+    bool const arrows = !is_typing && (controls & REVCONFIG_CAMERA_CONTROL_ARROW_KEYS);
     /* The revision's list is of a desktop's controls. A finger has no other. */
     bool const by_hand = core->phone.has_touch || (controls & REVCONFIG_CAMERA_CONTROL_MMB);
     struct CameraDrag hand;
@@ -394,7 +396,8 @@ turn_camera(
         .up = arrows && Device_IsKeyHeld(&core->device, TORIRSK_UP),
         .down = arrows && Device_IsKeyHeld(&core->device, TORIRSK_DOWN),
     };
-    update_free_camera(core);
+    if( !is_typing )
+        update_free_camera(core);
     hand = Pointer_ReadCameraDrag(
         &core->pointer,
         core->device.input,
@@ -469,6 +472,7 @@ handle_game_input(struct GameCore* core)
 
     assert(core->interface);
     GameCore_CloseStaleMenu(core);
+    GameCore_TranslateKeysBesideChat(core);
     RS_CS2_SyncKeyState(host, in);
     GameCore_NotifyScriptsPointer(core);
     begin_picked_up_drag(core);
@@ -523,7 +527,9 @@ GameCore_AddPointerNodes(struct GameCore* core)
 
     Pointer_Reset(&core->pointer, GameCore_LockComponentFont(core, font));
     (void)GameCore_LoadFont(core, font); /* that the menu is measured with */
-    Interface_AddClickMarkNode(core->interface, core->phone.has_touch);
+    /* What marks a tap is a picture of the newer caches, which their scripts name. */
+    Interface_AddClickMarkNode(
+        core->interface, core->phone.has_touch && !GameCore_Is2004Interface(core));
     Interface_AddSettingsPickersNode(core->interface);
     Interface_AddMenuNode(core->interface, core->pointer.interaction.minimenu.font_id);
 }
