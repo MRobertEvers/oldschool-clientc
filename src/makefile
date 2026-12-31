@@ -10452,6 +10452,22 @@ test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_uni
 		$(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/wide_ids_wire_test
 
+# The Grand Exchange's offer slot goes out under the number of the body that is
+# written, on every wire the server has.
+.PHONY: test-wire-stockmarket-slot
+test-wire-stockmarket-slot: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wire_stockmarket_slot_test $(TORIMEM_SRCS) \
+		torirsserver/test/wire_stockmarket_slot_test.c \
+		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
+		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/wire_stockmarket_slot_test
+
 test-content-register: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/content_register_test $(TORIMEM_SRCS) \
 		content/test/content_register_test.c content/content_register.c $(INI_SRC)
@@ -10524,6 +10540,17 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_LoginIndexTest
+
+# The login's answer is the first thing a session hears, whatever the save
+# holds: a character aboard a boat, in an instance or in a house logs in fresh
+# and by GAMERECONNECT through the real client login machine.
+.PHONY: test-torirsserver-login-answer-first
+test-torirsserver-login-answer-first: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginAnswerFirstTest \
+		torirsserver/test/login_answer_first_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		net/net_out.c \
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_LoginAnswerFirstTest
 
 # The server revconfig (torirs_server_revconfig.h): its parser, the boot's
 # pack-revconfig check, and the login CRC check it turns on (game updated).

@@ -411,6 +411,13 @@ ToriRSServer_SessionTakeLogin(struct ToriRSServerSession* session);
 int
 ToriRSServer_SessionSendLoginOk(struct ToriRSServerSession* session);
 
+/** 1 when no login answer is owed any more. While it is 0 the client reads the
+ *  login stream, and the only bytes this session may be sent are the answer:
+ *  RECONNECT_OK for a reconnect, LoginResponse.Ok for a login that waits for
+ *  its pool slot. */
+int
+ToriRSServer_SessionLoginAnswered(const struct ToriRSServerSession* session);
+
 /** Frame-level write. Bytes are already scrambled and framed by the encoder. */
 int
 ToriRSServer_SessionSend(

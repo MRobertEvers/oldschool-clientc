@@ -16484,33 +16484,27 @@ ToriRSServer_WorldMarkVarp(
     if( !def || !def->transmit )
         return;
     /*
-     * A reconnecting session has not been told the login verdict yet.
+     * A session whose login is not answered yet is told nothing.
      *
-     * `session->reconnect` is set by the GAMERECONNECT handshake and cleared in
-     * ToriRSServer_WorldLogin the instant ToriRSServer_SendReconnectOk returns,
-     * so while it is true this client is still reading the LOGIN stream and has
-     * not started framing game packets. RECONNECT_OK is deferred that far on
-     * purpose: it carries the player-info init block, and the block states
-     * where the player is, which is not known until the save has been read.
+     * Both answers wait for the world (ToriRSServer_WorldLogin): RECONNECT_OK
+     * for where the save puts the player, LoginResponse.Ok for the slot they
+     * got. Until then the client reads the LOGIN stream, and the first byte it
+     * is sent is the verdict.
      *
-     * What was not accounted for is that the read itself SENDS. A save that
-     * puts the player on a boat runs the deck reconstruction
-     * (ToriRSServer_VesselLogin -> vessel_deck_built -> ToriRSServer_VarbitSet),
-     * and each of those varbits lands here, four or more packets ahead of the
-     * response. The client is in OSRS239_AWAIT_REPLY, so it reads the first
-     * ISAAC-scrambled byte of the first one as the login verdict and dies with
-     * "osrs239 login: rejected reply=<n>" -- n being whatever the keystream
-     * produced, which is why the same failure was reported as 195, 239 and 16
-     * on three different runs and looked intermittent. Measured: an ASHORE save
-     * writes no varps in this window and reconnects cleanly every time.
+     * The load itself writes varps. A save that puts the player aboard runs
+     * the deck's reconstruction (ToriRSServer_VesselLogin ->
+     * [proc,sailing_deck_furnished] -> `%varbit_... =`), four or more of them,
+     * and each lands here. Sent, the first one's ISAAC-scrambled opcode is the
+     * verdict the client reads -- "Unexpected server response", at every login
+     * for as long as the save says aboard. This asked only for a reconnect
+     * until 2026-12-31, while the fresh login's answer had waited just as long
+     * since 836517bb50.
      *
-     * Holding them costs nothing. Step 4b of ToriRSServer_WorldLoginFinish
-     * restates every non-zero transmitted varp in full precisely because the
-     * loader writes player->varps[] directly and marks nothing, so the values
-     * dropped here are sent a few lines later by the code that already exists
-     * for exactly this reason.
+     * Holding them loses nothing: step 4b of ToriRSServer_WorldLoginFinish
+     * states every non-zero transmitted varp in full, because the loader
+     * writes player->varps[] directly and marks nothing.
      */
-    if( player->session && player->session->reconnect )
+    if( player->session && !ToriRSServer_SessionLoginAnswered(player->session) )
         return;
     /*
      * VARP_SMALL's value is a single signed byte. Special attack energy is in

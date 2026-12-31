@@ -96,8 +96,11 @@ vessel_forget_instance(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
         ToriRSServer_WorldSetVarpOn(srv, player, varp, 0);
 }
 
+/* Off the deck and onto a shore tile: the player's place, and nothing told. */
 static void
-vessel_evacuate_player(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
+vessel_evacuate_place(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
 {
     assert(srv);
     assert(player);
@@ -134,6 +137,16 @@ vessel_evacuate_player(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
     player->navigating_vessel_serial = 0;
     player->sailing.aboard_slot = 0;
     ToriRSServer_WorldInteractionClearAt(player);
+}
+
+static void
+vessel_evacuate_player(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    assert(srv);
+    assert(player);
+    vessel_evacuate_place(srv, player);
     ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_evacuated]", NULL, 0);
 }
 
@@ -299,5 +312,8 @@ ToriRSServer_VesselLogin(struct ToriRSServer* srv, struct ToriRSServerPlayer* pl
     ToriRSServer_WorldTeleport(srv, shore_level, shore_x, shore_z);
     if( ToriRSServer_SceneWalkBlocked(shore_level, shore_x, shore_z) ||
         ToriRSServer_VesselTileSailable(shore_level, shore_x, shore_z) )
-        vessel_evacuate_player(srv, player);
+        /* The place alone: [proc,sailing_evacuated] closes the boat's panels,
+         * and this login has mounted none -- it is not even answered yet, so
+         * the script's IF_OPENSUB would be read as the login response. */
+        vessel_evacuate_place(srv, player);
 }
