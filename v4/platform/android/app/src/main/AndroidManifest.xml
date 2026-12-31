@@ -7,16 +7,31 @@
         android:allowBackup="false"
         android:label="ToriRS v4"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <!-- Signs in (v3's own screen, android/src/prod), then starts the other one. -->
         <activity
-            android:name=".MainActivity"
+            android:name=".StartActivity"
             android:exported="true"
-            android:launchMode="singleTask"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|keyboard|navigation|uiMode|density|mcc|mnc|locale|layoutDirection|fontScale">
+            android:screenOrientation="fullSensor"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".SignInActivity"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize" />
+        <!-- phone.sh starts it by its name. adjustResize: Android does not move the picture over its keyboard, for the
+             client does that itself. -->
+        <activity
+            android:name="com.torirs.v4.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|keyboard|navigation|uiMode|density|mcc|mnc|locale|layoutDirection|fontScale" />
     </application>
 </manifest>

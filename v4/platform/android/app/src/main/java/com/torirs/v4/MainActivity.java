@@ -42,6 +42,11 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         System.loadLibrary("torirs4");
     }
 
+    /** The file with the client's arguments in the files directory, and the extra that names the other one. */
+    public static final String ARGUMENTS = "args.txt";
+    /** The one that StartActivity writes after a sign-in. */
+    public static final String START_ARGUMENTS = "start.txt";
+
     /* PlatformAndroid_TouchAction. */
     private static final int DOWN = 0;
     private static final int MOVE = 1;
@@ -57,7 +62,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private Glass glass;
     private BroadcastReceiver battery;
 
-    private native void nativeStart(String directory);
+    private native void nativeStart(String directory, String argumentsFile);
     private native void nativeStop();
     private native void nativeSurface(Surface surface, int width, int height);
     private native void nativeDensity(int density);
@@ -166,9 +171,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     public void surfaceChanged(SurfaceHolder holder, int format, int width, int height)
     {
         File directory = getExternalFilesDir(null);
+        String arguments = getIntent().getStringExtra(ARGUMENTS);
         nativeSurface(holder.getSurface(), width, height);
         if (!started && directory != null)
-            nativeStart(directory.getAbsolutePath());
+            nativeStart(directory.getAbsolutePath(), START_ARGUMENTS.equals(arguments) ? START_ARGUMENTS : ARGUMENTS);
         started = true;
     }
 

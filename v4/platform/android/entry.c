@@ -2,9 +2,9 @@
  * The Android app's door to main(): v3's platform_android_jni.c for v4's own Activity
  * (app/src/main/java/com/torirs/v4/MainActivity.java), and no more than a measurement needs.
  *
- * All is read from the app's own files directory: args.txt, one argument a line; env.txt, one
- * NAME=VALUE a line. What the client prints goes to the log (adb logcat -s
- * torirs4) and to v4.log there.
+ * All is read from the app's own files directory: args.txt, or the file that StartActivity names,
+ * one argument a line; env.txt, one NAME=VALUE a line. What the client prints goes to the log (adb
+ * logcat -s torirs4) and to v4.log there.
  */
 #include "platform/platform_android.h"
 #include <android/log.h>
@@ -135,9 +135,11 @@ JNIEXPORT void JNICALL
 Java_com_torirs_v4_MainActivity_nativeStart(
     JNIEnv* env,
     jobject self,
-    jstring directory)
+    jstring directory,
+    jstring arguments_file)
 {
     char const* const path = (*env)->GetStringUTFChars(env, directory, NULL);
+    char const* arguments;
     pthread_attr_t attributes;
 
     assert(path);
@@ -151,7 +153,10 @@ Java_com_torirs_v4_MainActivity_nativeStart(
     read_environment();
     (*env)->GetJavaVM(env, &g_vm);
     g_activity = (*env)->NewGlobalRef(env, self); /* for good: a process has one run */
-    g_arg_count = read_lines("args.txt", g_lines) + 1;
+    arguments = (*env)->GetStringUTFChars(env, arguments_file, NULL);
+    assert(arguments);
+    g_arg_count = read_lines(arguments, g_lines) + 1;
+    (*env)->ReleaseStringUTFChars(env, arguments_file, arguments);
     g_args[0] = TAG;
     for( int i = 1; i < g_arg_count; i++ )
         g_args[i] = g_lines[i - 1];

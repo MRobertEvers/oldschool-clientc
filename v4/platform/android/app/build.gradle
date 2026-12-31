@@ -4,11 +4,16 @@ plugins {
 }
 
 def out = project.property('out')
+/* v3's sign-in, for StartActivity. A test names a server of its own: -PiapOrigin, -PserverHost, and -PsignInRes, a
+ * directory with the certificate to trust. */
+def signIn = "${projectDir}/../../../../android/src/prod"
 
 buildDir = "${out}/gradle"
 
 android {
-    namespace 'com.torirs.v4'
+    /* Of R and BuildConfig alone, which v3's classes name so. */
+    namespace 'com.torirs.client'
+    buildFeatures.buildConfig = true
     compileSdk 34
     defaultConfig {
         /* Never v3's com.torirs.client or com.torirs.client.live: installed beside them. */
@@ -17,8 +22,12 @@ android {
         targetSdk 34
         versionCode 1
         versionName '4'
+        buildConfigField 'String', 'IAP_ORIGIN', "\"${project.findProperty('iapOrigin') ?: 'https://auth.mrobertevers.com'}\""
+        buildConfigField 'String', 'SERVER_HOST', "\"${project.findProperty('serverHost') ?: 'torirs.mrobertevers.com'}\""
         ndk.abiFilters.addAll(project.property('abis').split(' '))
     }
+    sourceSets.main.java.srcDirs += "${out}/sign_in"
+    sourceSets.main.res.srcDirs = [project.findProperty('signInRes') ?: "${signIn}/res"]
     sourceSets.main.jniLibs.srcDirs = ["${out}/jniLibs"]
     packagingOptions.jniLibs.keepDebugSymbols += ['**/*.so']
     compileOptions {
@@ -27,3 +36,12 @@ android {
     }
     lint.abortOnError false
 }
+
+/* Its launcher and its game pack are left out: v4 has neither. */
+def copySignIn = tasks.register('copySignIn', Sync) {
+    from("${signIn}/java") {
+        include(['Session', 'SignInActivity', 'Http', 'Tls', 'IapTunnel', 'ProdManifest'].collect { "**/${it}.java" })
+    }
+    into "${out}/sign_in"
+}
+preBuild.dependsOn copySignIn
