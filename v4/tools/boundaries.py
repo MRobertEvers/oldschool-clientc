@@ -148,6 +148,16 @@ V3_TREE_USERS = {
     "pointer/pointer.c": "v3's walk (UITree_InteractFrame)",
 }
 
+# WHAT THE PLAYER HAS SET of the client lies in v3's struct for its script operations. settings/ alone reads and writes those
+# fields; v3's functions for them, and for their file, nobody calls.
+SETTINGS_FIELD = r"(?<!manifest)->\s*(game_options|device_options|volume_(?:music|sounds|area_sounds)|audio_settings_dirty|(?:default_)?window_mode(?:_\w+)?|client_layout_\w+|client_scale_dirty|renderer_(?:active|available|refused|default|launch_flagged|picked|page_request)|settings_(?:action|colour|number)_\w+)\b"
+SETTINGS_CALL = r"\b(RS_CS2Host_(?:GetOption|SetOption|Option\w+|UiScale\w+|FrameRateCapFps|SetRendererStatus|RendererRequest|TakeAudioSettings|SyncAudioVarp|TakeSettings\w+|Settings\w+)|RS_Prefs_\w+)\s*\("
+# These hand v3's structs in or out, each in one place.
+SETTINGS_FOR_V3 = {
+    "Settings_ConnectToScripts": "game/scripts_changes.c",
+    "Settings_GetSavedRows": "game/settings_changes.c",  # v3's two Tasks, which read and write the file
+}
+
 # WHAT THE PLAYER HAS is changed and asked by the functions of v4/playerdata/. GameCore calls none of v3's for it, but for
 # these: they have no state, or it is not the player's.
 PLAYER_DATA_CALL = r"\b((?:VarPManager_|VarCManager_|InvManager_|RS_PlayerStats_|RS_Social_|RS_PlayerOps_|RS_InteractionMode_|RS_AttackOption_|LootStore_)[A-Za-z]\w*)\s*\("

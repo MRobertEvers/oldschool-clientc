@@ -14,6 +14,8 @@
   read only   painter/ writes nothing of World (tools/boundaries.py, READ_ONLY)
   world       only World calls v3's functions of the world, and reads what it has inside (boundaries.py, WORLD_CALLERS)
   player data GameCore calls none of v3's functions for what playerdata/ has (boundaries.py, PLAYER_DATA_CALL)
+  settings    only settings/ touches what the player has set where v3's script operations have it (boundaries.py,
+              SETTINGS_FIELD); and whoever may have changed one calls GameCore_HandleSettingsChanges directly behind it
   varps       whoever lets a varp be written calls GameCore_HandleVarpChanges directly behind it, in the same function
   tree        only Interface calls v3's functions of the component tree, and those that boundaries.py lists
               with the reason (TREE_CALLERS); nobody reads what is in its tree past it (V3_TREE_USERS)
@@ -70,6 +72,9 @@ CALL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w*)\s*\)\s*\(")
 
 # What may write a varp: playerdata/ notes it, and GameCore has to take the note there and then.
 VARP_WRITE = re.compile(r"\b(PlayerData_(?:Set|Sync|Reset)Varps?(?:Long|Optimistic)?|RS_CS2Host_ScriptWriteVar\w+|RS_CS2Host_Exec)\s*\([^;]*;")
+
+# What may change a setting that somebody has to be told of.
+SETTINGS_WRITE = re.compile(r"\b(Settings_(?:SetVolume|ToggleTitleMusic|ApplySavedRows|NoteScriptRequest))\s*\([^;]*;")
 
 # Words that leave the reader where they were.
 REFUSED_WORDS = {"thing", "things", "part", "parts", "stuff", "own", "about", "hands"}
@@ -219,6 +224,12 @@ for d in sorted(os.listdir(V4)):
                     bad.append((path, i, "player data", "%s: a function of v4/playerdata/ does this" % m.group(1)))
             if "PlayerData_GetV3Data" in code and d != "playerdata" and path not in boundaries.V3_PLAYER_DATA_USERS:
                 bad.append((path, i, "player data", "PlayerData_GetV3Data is for v3's own functions (V3_PLAYER_DATA_USERS)"))
+            if d not in ("settings", "platform"):
+                for m in list(re.finditer(boundaries.SETTINGS_FIELD, code)) + list(re.finditer(boundaries.SETTINGS_CALL, code)):
+                    bad.append((path, i, "settings", "%s: a function of v4/settings/ does this" % m.group(1)))
+                for call, only in boundaries.SETTINGS_FOR_V3.items():
+                    if call + "(" in code and path != only:
+                        bad.append((path, i, "settings", "%s is for %s alone" % (call, only)))
             if RAW_SAY.search(code) and path not in SAYS_AND_ASKS:
                 bad.append((path, i, "telemetry", line.strip()))
         if name.endswith(".h") and d != "platform":
@@ -231,6 +242,9 @@ for d in sorted(os.listdir(V4)):
         for m in VARP_WRITE.finditer(text) if d == "game" else ():
             if not re.match(r"\s*GameCore_HandleVarpChanges\(", text[m.end() :]):
                 bad.append((path, text[: m.start()].count("\n") + 1, "varps", "%s: GameCore_HandleVarpChanges has to be next" % m.group(1)))
+        for m in SETTINGS_WRITE.finditer(text) if d == "game" else ():
+            if not re.match(r"\s*GameCore_HandleSettingsChanges\(", text[m.end() :]):
+                bad.append((path, text[: m.start()].count("\n") + 1, "settings", "%s: GameCore_HandleSettingsChanges has to be next" % m.group(1)))
         for m in IO_CALL.finditer(text) if d != "platform" else ():
             bad.append((path, text[: m.start()].count("\n") + 1, "io", " ".join(m.group(0).split())))
         for inc in OUTSIDE.findall(text) if d != "platform" else ():

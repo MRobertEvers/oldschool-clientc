@@ -10,6 +10,7 @@
 #include "settings/saved_settings.h"
 #include "settings/settings.h"
 #include "settings/settings_internal.h"
+#include "settings/settings_panel.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -164,6 +165,16 @@ test_picture(void)
     CHECK(min == 100 && max == 400);
     Settings_SetDisplayOption(settings, DISPLAY_FIT, CLIENT_SCALE_FIT_INTEGER);
     CHECK(Settings_GetDisplayOption(settings, DISPLAY_FIT) == CLIENT_SCALE_FIT_INTEGER);
+    Settings_SetDisplayOption(settings, DISPLAY_INTERFACE_FILTER, CLIENT_SCALE_FILTER_BICUBIC);
+    CHECK(Settings_GetPictureFilter(settings) == CLIENT_SCALE_FILTER_BICUBIC);
+    Settings_SetDisplayOption(settings, DISPLAY_PICTURE_FILTER, 1 + CLIENT_SCALE_FILTER_LINEAR);
+    CHECK(Settings_GetPictureFilter(settings) == CLIENT_SCALE_FILTER_LINEAR);
+    CHECK(
+        Settings_IsPercentOfPoints(settings, true) && !Settings_IsPercentOfPoints(settings, false));
+    Settings_SetDisplayOption(settings, DISPLAY_HIGH_DPI, RS_CS2_HIGH_DPI_DEVICE_PIXELS);
+    CHECK(!Settings_IsPercentOfPoints(settings, true));
+    Settings_SetDisplayOption(settings, DISPLAY_HIGH_DPI, RS_CS2_HIGH_DPI_WINDOW_POINTS);
+    CHECK(Settings_IsPercentOfPoints(settings, false));
     Settings_SetDisplayOption(settings, DISPLAY_MAX_HEIGHT, 12);
     CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_HEIGHT) == 360);
 
@@ -226,6 +237,39 @@ test_window(void)
     Settings_Free(settings);
     free(host);
     OK("the window's mode at the start, and the choice of a gameframe");
+}
+
+static void
+test_panel(void)
+{
+    struct RS_CS2Host* const host = new_host();
+    struct Settings* const settings = new_settings(host);
+    int row;
+    int value;
+
+    CHECK(!Settings_TakePressedRow(settings, &row, &value));
+    CHECK(!Settings_TakeColourRequest(settings) && !Settings_TakeNumberRequest(settings));
+    for( int i = 0; i < 3; i++ ) /* the interface's size, the layout, a button */
+    {
+        host->settings_action_id[i] = (int const[]){ 79, 12, 343 }[i];
+        host->settings_action_value[i] = (int const[]){ 150, 2, -1 }[i];
+    }
+    host->settings_action_count = 3;
+    CHECK(Settings_TakePressedRow(settings, &row, &value) && row == 79 && value == 150);
+    CHECK(Settings_TakePressedRow(settings, &row, &value) && row == 12 && value == 2);
+    CHECK(Settings_TakePressedRow(settings, &row, &value) && row == 343 && value == -1);
+    CHECK(!Settings_TakePressedRow(settings, &row, &value));
+    host->settings_colour_request.colour = 0x00ffff;
+    host->settings_colour_pending = true;
+    CHECK(Settings_TakeColourRequest(settings)->colour == 0x00ffff);
+    CHECK(!Settings_TakeColourRequest(settings));
+    host->settings_number_request.value = 20000;
+    host->settings_number_pending = true;
+    CHECK(Settings_TakeNumberRequest(settings)->value == 20000);
+    CHECK(!Settings_TakeNumberRequest(settings));
+    Settings_Free(settings);
+    free(host);
+    OK("the rows of \"All settings\", in their order and once");
 }
 
 /* How many steps from `step` on it takes until the file is to be written. */
@@ -307,6 +351,7 @@ main(void)
     test_volumes();
     test_picture();
     test_window();
+    test_panel();
     test_saved();
     printf("settings_alone_test: PASS\n");
     return 0;

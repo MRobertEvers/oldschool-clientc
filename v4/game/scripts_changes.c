@@ -179,7 +179,10 @@ run_in_vm(
     struct RS_CS2Host* const h = core->cs2;
     int32_t const node = Interface_FindNode(core->interface, call->component_id);
     struct ScriptsWindow const window = {
-        h->viewport_w, h->viewport_h, h->window_mode, h->default_window_mode
+        h->viewport_w,
+        h->viewport_h,
+        Settings_GetWindowMode(core->settings),
+        Settings_GetDefaultWindowMode(core->settings),
     };
     struct CS2VM2_Script* script;
     struct CS2VM2* vm;

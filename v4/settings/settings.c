@@ -197,6 +197,26 @@ Settings_AreRoofsHidden(struct Settings const* settings)
 /* ---- the picture ---- */
 
 int
+Settings_GetPictureFilter(struct Settings const* settings)
+{
+    int const chosen = Settings_GetDisplayOption(settings, DISPLAY_PICTURE_FILTER);
+
+    return chosen == RS_CS2_OUTPUT_FILTER_SAME_AS_INTERFACE
+               ? Settings_GetDisplayOption(settings, DISPLAY_INTERFACE_FILTER)
+               : chosen - 1;
+}
+
+bool
+Settings_IsPercentOfPoints(
+    struct Settings const* settings,
+    bool by_default)
+{
+    int const chosen = Settings_GetDisplayOption(settings, DISPLAY_HIGH_DPI);
+
+    return chosen == RS_CS2_HIGH_DPI_AUTO ? by_default : chosen == RS_CS2_HIGH_DPI_WINDOW_POINTS;
+}
+
+int
 Settings_GetMaxFps(struct Settings const* settings)
 {
     int const fps = Settings_GetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP);

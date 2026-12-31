@@ -9,7 +9,6 @@
 #include "game/core.h"
 #include "game/game_host.h"
 #include "game/revision_rules.h"
-#include "game/rs_cs2_host.h"
 #include "game/scene_loads.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
@@ -19,6 +18,7 @@
 #include "sailing/boats.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "settings/settings.h"
 #include "toridraw_scene.h"
 #include "world/entities.h"
 #include "world/game_world.h"
@@ -124,12 +124,9 @@ show_ready_models(struct GameCore* core)
 static int
 get_draw_distance(struct GameCore* core)
 {
-    int const set =
-        RS_CS2Host_GetOption(core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE);
+    int const chosen = Settings_GetDrawDistance(core->settings);
 
-    return set >= TORIRS_PAINTER_DRAW_DISTANCE_MIN && set <= TORIRS_PAINTER_DRAW_DISTANCE_MAX
-               ? set
-               : ToriRS_Features_PainterDrawDistance(&core->rules.features);
+    return chosen > 0 ? chosen : ToriRS_Features_PainterDrawDistance(&core->rules.features);
 }
 
 static struct WorldPainterView
@@ -145,8 +142,7 @@ make_painter_view(struct GameCore* core)
         .distance = get_draw_distance(core),
         .projectiles_on_all_levels =
             core->rules.features.projectile_model == TORIRS_PROJECTILE_MODEL_REV239,
-        .hides_roofs =
-            RS_CS2Host_GetOption(core->cs2, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) != 0,
+        .hides_roofs = Settings_AreRoofsHidden(core->settings),
         .boats = core->world,
         .boat_footprints = core->boats.footprints,
         .has_depth_test = core->features.renderer.has_depth_test,

@@ -108,10 +108,10 @@ GameCore_GetMaxFps(struct GameCore const* core)
 
     if( core->config.max_fps > 0 )
         return core->config.max_fps;
-    if( !core->cs2 )
+    if( !Settings_AreInUse(core->settings) )
         return 0;
     if( frame->cap_source == REVCONFIG_FRAME_CAP_CS2 )
-        chosen = RS_CS2Host_FrameRateCapFps(core->cs2);
+        chosen = Settings_GetMaxFps(core->settings);
     return chosen > 0 ? chosen : frame->cap_fps;
 }
 

@@ -16,8 +16,16 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 
 --- a/game/canvas.c
 +++ b/game/canvas.c
-@@ -15,6 +15,8 @@
- #include "session/session.h"
+@@ -7,6 +7,7 @@
+ 
+ #include "game/core.h"
+ #include "game/interface_changes.h"
++#include "game/rs_cs2_host.h"
+ #include "interface/interface.h"
+ #include "net/net_out.h"
+ #include "revision/revision.h"
+@@ -14,6 +15,8 @@
+ #include "settings/settings.h"
  
  #include <assert.h>
 +#include <stdio.h>
@@ -25,7 +33,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  #include <string.h>
  
  /* A script chose the frame's layout. The server lays the interfaces out by it. */
-@@ -103,6 +105,42 @@
+@@ -91,6 +94,42 @@
      core->picture_dirty = true;
  }
  
@@ -68,14 +76,14 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  void
  GameCore_UpdateCanvas(struct GameCore* core)
  {
-@@ -123,6 +161,7 @@
+@@ -111,6 +150,7 @@
              &canvas.height);
      else
          canvas = calculate_desktop_canvas(core);
 +    v3_canvas(core, &canvas.width, &canvas.height);
-     set_picture_canvas(core, &canvas, RS_CS2Host_UiScaleMode(core->cs2));
+     set_picture_canvas(
+         core, &canvas, Settings_GetDisplayOption(core->settings, DISPLAY_INTERFACE_FILTER));
      if( canvas.width != core->config.canvas_width || canvas.height != core->config.canvas_height )
-     {
 --- a/game/interface_changes.c
 +++ b/game/interface_changes.c
 @@ -4,6 +4,7 @@

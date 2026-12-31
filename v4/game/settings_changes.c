@@ -13,6 +13,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "settings/saved_settings.h"
 #include "settings/settings.h"
+#include "settings/settings_panel.h"
 #include "telemetry/telemetry.h"
 
 #include <assert.h>
@@ -150,14 +151,14 @@ handle_clear_buttons(struct GameCore* core)
     struct RevConfigRefs const* const refs = &core->revision->refs;
     int const tiles = RevConfigRefs_Get(refs, "setting", "clear_tile_markers");
     int const npcs = RevConfigRefs_Get(refs, "setting", "clear_npc_tags");
-    int setting;
+    int row;
     int value;
 
-    while( core->cs2 && RS_CS2Host_TakeSettingsAction(core->cs2, &setting, &value) )
-        if( setting == tiles && tiles >= 0 )
+    while( Settings_TakePressedRow(core->settings, &row, &value) )
+        if( row == tiles && tiles >= 0 )
             RS_HighlightClear(
                 &core->cs2->tables->highlight, RS_HIGHLIGHT_TILE, RS_HIGHLIGHT_GROUP_TILE_MARKERS);
-        else if( setting == npcs && npcs >= 0 )
+        else if( row == npcs && npcs >= 0 )
             RS_HighlightClear(
                 &core->cs2->tables->highlight, RS_HIGHLIGHT_NPC, RS_HIGHLIGHT_GROUP_NPC_TAGS);
 }
@@ -165,6 +166,8 @@ handle_clear_buttons(struct GameCore* core)
 void
 GameCore_StepSettings(struct GameCore* core)
 {
+    if( !Settings_AreInUse(core->settings) )
+        return;
     handle_clear_buttons(core);
     if( is_saving_settings(core) && Settings_IsSaveDue(core->settings, core->step_count) )
         post_settings_save(core);

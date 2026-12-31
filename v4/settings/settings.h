@@ -4,7 +4,8 @@
 /*
  * Settings owns what the player has set of this client: the volumes, the size and the sharpness of
  * the picture, the window's mode, the frame rate, the renderer. No server knows them; they are kept
- * in a file of this machine (saved_settings.h). (What a server keeps are varps: playerdata/.)
+ * in a file of this machine (saved_settings.h). (What a server keeps are varps: playerdata/.) What
+ * is pressed in the interface "All settings" is in settings_panel.h.
  *
  * Scripts read and write most of them, and v3's op code does so in its own struct. So the values
  * are in there, and nobody but settings/ reads or writes those fields.
@@ -121,6 +122,17 @@ Settings_GetDisplayOptionRange(
     enum SettingsDisplayOption option,
     int* min,
     int* max);
+
+/* DISPLAY_PICTURE_FILTER as the canvas wants it (enum ClientScaleFilter): the interface's, until
+ * the player chooses another one. */
+int
+Settings_GetPictureFilter(struct Settings const* settings);
+/* DISPLAY_HIGH_DPI: whether DISPLAY_INTERFACE_PERCENT is of the window's points, and not of the
+ * screen's pixels. `by_default`: what this platform does until the player chooses. */
+bool
+Settings_IsPercentOfPoints(
+    struct Settings const* settings,
+    bool by_default);
 
 /* 0: no limit. */
 int

@@ -5,13 +5,13 @@
 
 #include "game/client_sprites.h"
 #include "game/core.h"
-#include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
 #include "interface/client_nodes.h"
 #include "interface/drawn_values.h"
 #include "interface/interface.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
+#include "settings/settings_panel.h"
 #include "toridraw_sprite.h"
 #include "ui/torirs_chrome_skin.h"
 #include "ui/uitree.h"
@@ -57,24 +57,24 @@ provide_missing_sprites(struct GameCore* core)
 void
 GameCore_OpenSettingsPickers(struct GameCore* core)
 {
-    struct RS_CS2SettingsColourRequest colour;
-    struct RS_CS2SettingsNumberRequest number;
-    bool const wants_colour = RS_CS2Host_TakeSettingsColourRequest(core->cs2, &colour);
-    bool const wants_number = RS_CS2Host_TakeSettingsNumberRequest(core->cs2, &number);
+    struct RS_CS2SettingsColourRequest const* const colour =
+        Settings_TakeColourRequest(core->settings);
+    struct RS_CS2SettingsNumberRequest const* const number =
+        Settings_TakeNumberRequest(core->settings);
 
-    if( wants_colour || wants_number )
+    if( colour || number )
     {
         set_picker_fonts(core);
         if( !core->settings_pickers )
             core->settings_pickers = SettingsPickers_New();
     }
-    if( wants_colour )
+    if( colour )
         SettingsPickers_OpenColour(
-            core->settings_pickers, Interface_GetTree(core->interface), &colour);
-    if( wants_number )
+            core->settings_pickers, Interface_GetTree(core->interface), colour);
+    if( number )
         SettingsPickers_OpenNumber(
-            core->settings_pickers, Interface_GetTree(core->interface), &number);
-    if( wants_colour || wants_number )
+            core->settings_pickers, Interface_GetTree(core->interface), number);
+    if( colour || number )
         Interface_NotifySettingsPickersChanged(&core->tree_host);
     if( core->settings_pickers )
         provide_missing_sprites(core);
@@ -100,10 +100,7 @@ GameCore_HandleSettingsPickersInput(struct GameCore* core)
         Device_BlockKeys(&core->device);
     /* The row's own scripts listen for it, and what the setting is for. */
     while( SettingsPickers_TakeChoice(core->settings_pickers, &varp, &value) )
-    {
-        RS_CS2Host_ScriptWriteVarp(core->cs2, varp, value);
-        GameCore_HandleVarpChanges(core);
-    }
+        GameCore_SetVarpOptimistic(core, varp, value);
     if( taken.changed )
         Interface_NotifySettingsPickersChanged(&core->tree_host);
 }

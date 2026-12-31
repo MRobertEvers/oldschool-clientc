@@ -33,6 +33,7 @@
 #include "revision/revision.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
+#include "settings/settings.h"
 #include "toridraw.h"
 #include "ui/uitree_debug_overlay.h"
 #include "varc/varc_manager.h"
@@ -666,7 +667,10 @@ script_run(
     CS2VM2_BindHost(vm, host, GameCore_HandleScriptRequest);
     thread = CS2VM2_ThreadMain(vm);
     CS2VM2_ThreadSetCanvas(thread, host->viewport_w, host->viewport_h);
-    CS2VM2_ThreadSetWindowMode(thread, host->window_mode, host->default_window_mode);
+    CS2VM2_ThreadSetWindowMode(
+        thread,
+        Settings_GetWindowMode(core->settings),
+        Settings_GetDefaultWindowMode(core->settings));
     CS2VM2_ThreadStart(thread, script);
     for( int i = 0; i < count; i++ )
         if( args[i].is_string )

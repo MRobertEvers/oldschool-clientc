@@ -225,8 +225,8 @@ draws with the processor: that is decided before RevConfig is read (`platform/re
    than a request. What has state of its own is a module; a calculation without state may be called by anyone.
 
    What a module has inside is its own. GameCore asks and changes the components through `interface/*.h`, not by a
-   `UITree_` function of v3's, the world through `world/*.h`, and what the player has
-   through `playerdata/*.h`; what those find is handed out as `const`. v3's own code that
+   `UITree_` function of v3's, the world through `world/*.h`, what the player has
+   through `playerdata/*.h`, and what the player has set through `settings/*.h`; what those find is handed out as `const`. v3's own code that
    wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`,
    `PlayerData_GetV3Data`). `make check` refuses these calls elsewhere; the
    few exceptions are in `tools/boundaries.py`, each with its reason.
