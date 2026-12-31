@@ -15,7 +15,7 @@ struct World;
 struct WorldPainter
 {
     uint32_t picture; /* its number: what is of an older one is over */
-    /* The picture in which somebody stood on this tile of the big map. */
+    /* The picture in which somebody stood on this tile of the root map. */
     uint32_t* occupied_in;
     int side;
     /* By their place, the players that were painted. */
@@ -25,24 +25,24 @@ struct WorldPainter
         int entity;
     }* players;
     int player_count;
-    /* By a look's number, where it was met. */
+    /* By the number of an entity model: which entity of World that was, and on which map. */
     struct RecordedEntity
     {
         uint32_t picture;
         struct PaintedEntity where;
-    }* met;
-    int met_count;
+    }* entities;
+    int entity_count;
 };
 
 struct PainterPass
 {
     struct WorldPainter* painter;
     struct World const* world;  /* the map of this grid */
-    struct World const* actors; /* who has all players, npcs and projectiles: the big map */
+    struct World const* actors; /* who has all players, npcs and projectiles: the root map */
     struct Painter* grid;
     struct EntityModels const* entity_models;
     int view;
-    int level;      /* of the big map: the one that the player is on. On a deck each has his own */
+    int level;      /* of the root map: the one that the player is on. On a deck each has his own */
     int deck_level; /* that of a deck's npcs */
     struct WorldPainterView const* view_settings;
 };
@@ -52,7 +52,7 @@ void
 WorldPainter_RecordEntity(
     struct WorldPainter* painter,
     int number,
-    struct PaintedEntity const* met);
+    struct PaintedEntity const* where);
 void
 WorldPainter_RecordPlayer(
     struct WorldPainter* painter,

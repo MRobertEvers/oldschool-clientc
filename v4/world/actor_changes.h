@@ -63,7 +63,7 @@ GameWorld_AddNpc(
 void
 GameWorld_SetNpcHidden(
     struct GameWorld* w,
-    int at,
+    int index,
     bool hidden);
 
 /* ---- what they do ---- */
@@ -129,14 +129,14 @@ GameWorld_AttachGraphicToNpc(
     struct GameWorld* w,
     int slot,
     struct AttachedGraphic const* graphic);
-/* A graphic is an entity of its own. The next one that he (`at`: his place) has got and that is
+/* A graphic is an entity of its own. The next one that he (`index`: his place) has got and that is
  * none yet: which it is of those he wears, and its type. What he had there before is not to be seen
  * any more. Each is said once. False: there is no other. */
 bool
 GameWorld_NextGraphicWithoutEntityId(
     struct GameWorld* w,
     bool npc,
-    int at,
+    int index,
     int* worn,
     int* graphic);
 /* It is to be seen: its EntityId. */
@@ -144,7 +144,7 @@ int
 GameWorld_AssignGraphicEntityId(
     struct GameWorld* w,
     bool npc,
-    int at,
+    int index,
     int worn);
 
 #endif

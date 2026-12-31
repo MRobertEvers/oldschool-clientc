@@ -87,17 +87,17 @@ GameWorld_FreezeProjectile(
     int slot,
     int cycles,
     bool then_gone);
-/* What its scripts are asked for the next cycle, one projectile after another, `*at` -1 for the
+/* What its scripts are asked for the next cycle, one projectile after another, `*index` -1 for the
  * first; and what they have answered. */
 bool
 GameWorld_NextScriptedProjectile(
     struct GameWorld* w,
-    int* at,
+    int* index,
     struct World_ProjectileCurves* out);
 void
 GameWorld_SetProjectileCurves(
     struct GameWorld* w,
-    int at,
+    int index,
     struct World_ProjectileCurves const* path);
 
 /* What the loc on this tile of the big map sounds like. NULL: like nothing. */

@@ -14,8 +14,8 @@ GameWorld_AddPlayer(
     struct WorldEntityFacet_IdleAnimations const* walks)
 {
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(w);
-    int const at = World_PlayerSpawn(w->root, GameWorld_NewEntityId(w), level, x, z, *walks);
-    struct WorldEntity_Player* const player = World_EntityPoolAt(&w->root->entities.player, at);
+    int const index = World_PlayerSpawn(w->root, GameWorld_NewEntityId(w), level, x, z, *walks);
+    struct WorldEntity_Player* const player = World_EntityPoolAt(&w->root->entities.player, index);
 
     player->server_pid = -1;
     /* A server of 2004 says how far from him the newcomer is, and no more. While his map loads
@@ -26,7 +26,7 @@ GameWorld_AddPlayer(
         player->view_placement.abs_z = me->view_placement.abs_z;
         player->view_placement.has_abs = 1;
     }
-    return at;
+    return index;
 }
 
 int
@@ -40,22 +40,22 @@ GameWorld_AddNpc(
     int size,
     struct WorldEntityFacet_IdleAnimations const* walks)
 {
-    int const at =
+    int const index =
         World_NpcSpawn(w->root, GameWorld_NewEntityId(w), type, level, x, z, size, *walks);
 
     if( outer >= 0 )
-        ((struct WorldEntity_NPC*)World_EntityPoolAt(&w->root->entities.npc, at))->base_npc_id =
+        ((struct WorldEntity_NPC*)World_EntityPoolAt(&w->root->entities.npc, index))->base_npc_id =
             outer;
-    return at;
+    return index;
 }
 
 void
 GameWorld_SetNpcHidden(
     struct GameWorld* w,
-    int at,
+    int index,
     bool hidden)
 {
-    ((struct WorldEntity_NPC*)World_EntityPoolAt(&w->root->entities.npc, at))->multinpc_hidden =
+    ((struct WorldEntity_NPC*)World_EntityPoolAt(&w->root->entities.npc, index))->multinpc_hidden =
         hidden;
 }
 
@@ -66,10 +66,10 @@ GameWorld_PlayPlayerSequence(
     int sequence,
     int delay)
 {
-    int const at = GameWorld_FindPlayerIndex(w, pid);
+    int const index = GameWorld_FindPlayerIndex(w, pid);
 
-    if( at >= 0 )
-        World_PlayerSetPrimaryAnimation(w->root, at, sequence, delay);
+    if( index >= 0 )
+        World_PlayerSetPrimaryAnimation(w->root, index, sequence, delay);
 }
 
 void
@@ -79,10 +79,10 @@ GameWorld_PlayNpcSequence(
     int sequence,
     int delay)
 {
-    int const at = GameWorld_FindNpcIndex(w, slot);
+    int const index = GameWorld_FindNpcIndex(w, slot);
 
-    if( at >= 0 )
-        World_NpcSetPrimaryAnimation(w->root, at, sequence, delay);
+    if( index >= 0 )
+        World_NpcSetPrimaryAnimation(w->root, index, sequence, delay);
 }
 
 void
@@ -93,12 +93,12 @@ GameWorld_StopSequencesInView(
     struct WorldEntity_Player const* player;
     struct WorldEntity_NPC const* npc;
 
-    for( int at = -1; (player = GameWorld_NextPlayer(w, &at)); )
+    for( int index = -1; (player = GameWorld_NextPlayer(w, &index)); )
         if( player->view_placement.home_view == view )
-            World_PlayerSetPrimaryAnimation(w->root, at, -1, 0);
-    for( int at = -1; (npc = GameWorld_NextNpc(w, &at)); )
+            World_PlayerSetPrimaryAnimation(w->root, index, -1, 0);
+    for( int index = -1; (npc = GameWorld_NextNpc(w, &index)); )
         if( npc->view_placement.home_view == view )
-            World_NpcSetPrimaryAnimation(w->root, at, -1, 0);
+            World_NpcSetPrimaryAnimation(w->root, index, -1, 0);
 }
 
 void
@@ -109,11 +109,11 @@ GameWorld_SetPlayerOverheadText(
     int colour,
     int effect)
 {
-    int const at = GameWorld_FindPlayerIndex(w, pid);
+    int const index = GameWorld_FindPlayerIndex(w, pid);
 
     assert(text);
-    if( at >= 0 )
-        World_PlayerSetChat(w->root, at, text, colour, effect);
+    if( index >= 0 )
+        World_PlayerSetChat(w->root, index, text, colour, effect);
 }
 
 void
@@ -122,11 +122,11 @@ GameWorld_SetPlayerName(
     int pid,
     char const* name)
 {
-    int const at = GameWorld_FindPlayerIndex(w, pid);
+    int const index = GameWorld_FindPlayerIndex(w, pid);
 
     assert(name);
-    if( at >= 0 )
-        World_PlayerSetName(w->root, World_EntityPoolAt(&w->root->entities.player, at), name);
+    if( index >= 0 )
+        World_PlayerSetName(w->root, World_EntityPoolAt(&w->root->entities.player, index), name);
 }
 
 void
@@ -135,13 +135,13 @@ GameWorld_AttachLocToPlayer(
     int pid,
     struct AttachedLoc const* loc)
 {
-    int const at = GameWorld_FindPlayerIndex(w, pid);
+    int const index = GameWorld_FindPlayerIndex(w, pid);
     struct WorldEntity_Player* player;
 
     assert(loc);
-    if( at < 0 )
+    if( index < 0 )
         return;
-    player = World_EntityPoolAt(&w->root->entities.player, at);
+    player = World_EntityPoolAt(&w->root->entities.player, index);
     player->loc_start_cycle = w->root->cycle + loc->from;
     player->loc_stop_cycle = w->root->cycle + loc->until;
     player->loc_merge_id = loc->loc;
@@ -156,11 +156,11 @@ GameWorld_SetNpcHeadIcons(
     int const group[NPC_HEAD_ICONS],
     int const sprite[NPC_HEAD_ICONS])
 {
-    int const at = GameWorld_FindNpcIndex(w, slot);
+    int const index = GameWorld_FindNpcIndex(w, slot);
 
     _Static_assert((int)NPC_HEAD_ICONS == WORLD_NPC_HEADICON_SLOTS, "v3's number of them");
-    if( at >= 0 )
-        World_NpcSetHeadiconCustom(w->root, at, true, group, sprite);
+    if( index >= 0 )
+        World_NpcSetHeadiconCustom(w->root, index, true, group, sprite);
 }
 
 void
@@ -187,11 +187,11 @@ GameWorld_AttachGraphicToPlayer(
     int pid,
     struct AttachedGraphic const* g)
 {
-    int const at = GameWorld_FindPlayerIndex(w, pid);
+    int const index = GameWorld_FindPlayerIndex(w, pid);
 
     assert(g);
-    if( at >= 0 )
-        World_PlayerSetSpotanim(w->root, at, g->slot, g->id, g->height, g->delay, false);
+    if( index >= 0 )
+        World_PlayerSetSpotanim(w->root, index, g->slot, g->id, g->height, g->delay, false);
 }
 
 void
@@ -200,34 +200,34 @@ GameWorld_AttachGraphicToNpc(
     int slot,
     struct AttachedGraphic const* g)
 {
-    int const at = GameWorld_FindNpcIndex(w, slot);
+    int const index = GameWorld_FindNpcIndex(w, slot);
 
     assert(g);
-    if( at >= 0 )
-        World_NpcSetSpotanim(w->root, at, g->slot, g->id, g->height, g->delay, false);
+    if( index >= 0 )
+        World_NpcSetSpotanim(w->root, index, g->slot, g->id, g->height, g->delay, false);
 }
 
 static struct WorldEntityFacet_EntitySpotanims*
 get_attached_graphics(
     struct GameWorld* w,
     bool npc,
-    int at)
+    int index)
 {
     struct World_EntityList* const all = &w->root->entities;
 
-    return npc ? &((struct WorldEntity_NPC*)World_EntityPoolAt(&all->npc, at))->spotanims
-               : &((struct WorldEntity_Player*)World_EntityPoolAt(&all->player, at))->spotanims;
+    return npc ? &((struct WorldEntity_NPC*)World_EntityPoolAt(&all->npc, index))->spotanims
+               : &((struct WorldEntity_Player*)World_EntityPoolAt(&all->player, index))->spotanims;
 }
 
 bool
 GameWorld_NextGraphicWithoutEntityId(
     struct GameWorld* w,
     bool npc,
-    int at,
+    int index,
     int* worn,
     int* graphic)
 {
-    struct WorldEntityFacet_EntitySpotanims* const all = get_attached_graphics(w, npc, at);
+    struct WorldEntityFacet_EntitySpotanims* const all = get_attached_graphics(w, npc, index);
 
     for( int i = 0; i < all->count; i++ )
     {
@@ -254,11 +254,11 @@ int
 GameWorld_AssignGraphicEntityId(
     struct GameWorld* w,
     bool npc,
-    int at,
+    int index,
     int worn)
 {
     struct WorldEntityFacet_EntitySpotanim* const it =
-        &get_attached_graphics(w, npc, at)->items[worn];
+        &get_attached_graphics(w, npc, index)->items[worn];
 
     it->element_id = GameWorld_NewEntityId(w);
     (void)World_SeqSpotanim(w->root, it->id); /* asked for now, not when it is due */

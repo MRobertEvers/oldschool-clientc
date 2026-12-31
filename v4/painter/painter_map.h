@@ -82,9 +82,9 @@ PainterMap_ReadStep(struct PainterMap* map);
 void
 PainterMap_ClearIds(struct PainterMap* map);
 /* The models of its zones are about to be freed: as after PainterMap_ClearIds nothing is drawn of
- * any loc or tile, but for the locs that play a sequence. */
+ * any loc or tile, but for the locs that play a sequence. One that has its grid. */
 void
-DrawnMap_ForgetModels(struct PainterMap* map);
+PainterMap_ClearModelIds(struct PainterMap* map);
 /* The map is replaced: only its zones are still used. */
 void
 PainterMap_FreeGrid(struct PainterMap* map);

@@ -24,12 +24,12 @@ WorldPainter_Free(struct WorldPainter* p)
         return;
     ToriMem_Free(ToriMem_Render(), p->occupied_in);
     ToriMem_Free(ToriMem_Render(), p->players);
-    ToriMem_Free(ToriMem_Render(), p->met);
+    ToriMem_Free(ToriMem_Render(), p->entities);
     ToriMem_Free(ToriMem_Render(), p);
     WorldPainter_FreeScratch();
 }
 
-/* ---- whom it has met ---- */
+/* ---- which entities it has painted, and where ---- */
 
 /* As long as `least`, the new end empty. */
 static void*
@@ -57,10 +57,10 @@ void
 WorldPainter_RecordEntity(
     struct WorldPainter* p,
     int number,
-    struct PaintedEntity const* met)
+    struct PaintedEntity const* where)
 {
-    p->met = grow(p->met, &p->met_count, number + 1, sizeof(*p->met));
-    p->met[number] = (struct RecordedEntity){ p->picture, *met };
+    p->entities = grow(p->entities, &p->entity_count, number + 1, sizeof(*p->entities));
+    p->entities[number] = (struct RecordedEntity){ p->picture, *where };
 }
 
 void
@@ -80,8 +80,8 @@ WorldPainter_GetPaintedEntity(
 {
     assert(p);
     assert(look);
-    if( look->number < p->met_count && p->met[look->number].picture == p->picture )
-        return p->met[look->number].where;
+    if( look->number < p->entity_count && p->entities[look->number].picture == p->picture )
+        return p->entities[look->number].where;
     assert(look->kind != LOOK_OF_NOTHING);
     return (struct PaintedEntity){ look->kind, look->pool_index, -1, look->view };
 }

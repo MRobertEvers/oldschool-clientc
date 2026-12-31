@@ -8,10 +8,11 @@
  * All of a kind, in World's order (`map`: GameWorld_GetMap; players, npcs and projectiles are the
  * big map's):
  *
- *     for( int at = -1; (npc = GameWorld_NextNpc(w, &at)); )
+ *     for( int index = -1; (npc = GameWorld_NextNpc(w, &index)); )
  *
- * `at` is its place. It stays the same as long as the entity is there; the place of a loc, of an
- * item and of a graphic is good until its map changes. Looks (entity_models.h) name entities by it.
+ * `index` is its place in World's pool of its kind. It stays the same as long as the entity is
+ * there; the place of a loc, of an item and of a graphic is good until its map changes. Looks
+ * (entity_models.h) name entities by it.
  */
 #include <stdbool.h>
 
@@ -97,28 +98,28 @@ GameWorld_FindLocByEntityId(
 struct WorldEntity_Player const*
 GameWorld_GetPlayer(
     struct GameWorld const* w,
-    int at);
+    int index);
 struct WorldEntity_NPC const*
 GameWorld_GetNpc(
     struct GameWorld const* w,
-    int at);
+    int index);
 struct WorldEntity_Projectile const*
 GameWorld_GetProjectile(
     struct GameWorld const* w,
-    int at);
+    int index);
 struct WorldEntity_ObjStack const*
 GameWorld_GetItem(
     struct World const* map,
-    int at);
+    int index);
 struct WorldEntity_Spotanim const*
 GameWorld_GetGraphic(
     struct World const* map,
-    int at);
+    int index);
 /* NULL: the place is empty now. */
 struct WorldEntity_Scenery const*
 GameWorld_GetLoc(
     struct World const* map,
-    int at);
+    int index);
 
 /* The tiles that he stands on are so many each way: he is drawn as an npc of that size. From his
  * next step on. */
@@ -133,36 +134,36 @@ void
 GameWorld_ReplaceLocEntityId(
     struct GameWorld* w,
     int view,
-    int at,
+    int index,
     int entity,
     int name);
 
-/* ---- all of them, `*at` -1 for the first. NULL: there is no more ---- */
+/* ---- all of them, `*index` -1 for the first. NULL: there is no more ---- */
 
 struct WorldEntity_Player const*
 GameWorld_NextPlayer(
     struct GameWorld const* w,
-    int* at);
+    int* index);
 struct WorldEntity_NPC const*
 GameWorld_NextNpc(
     struct GameWorld const* w,
-    int* at);
+    int* index);
 struct WorldEntity_Projectile const*
 GameWorld_NextProjectile(
     struct GameWorld const* w,
-    int* at);
+    int* index);
 struct WorldEntity_Scenery const*
 GameWorld_NextLoc(
     struct World const* map,
-    int* at);
+    int* index);
 struct WorldEntity_ObjStack const*
 GameWorld_NextItem(
     struct World const* map,
-    int* at);
+    int* index);
 struct WorldEntity_Spotanim const*
 GameWorld_NextGraphic(
     struct World const* map,
-    int* at);
+    int* index);
 
 /* ---- what is said of them ---- */
 

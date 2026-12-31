@@ -141,7 +141,7 @@ get_element_id(
 
 /* What stands in the grid for a loc of which nothing is drawn: a number that no other loc has. */
 static int
-nothing_drawn(int loc)
+get_empty_element_id(int loc)
 {
     return -2 - loc;
 }
@@ -235,25 +235,28 @@ PainterMap_ClearIds(struct PainterMap* map)
         assert(loc < map->loc_count);
         assert(map->loc_elements[loc] < 0);
         map->loc_elements[loc] = i;
-        *drawn = nothing_drawn(loc);
+        *drawn = get_empty_element_id(loc);
     }
 }
 
 void
-DrawnMap_ForgetModels(struct PainterMap* map)
+PainterMap_ClearModelIds(struct PainterMap* map)
 {
-    int const side = map->side * 8;
-    int const tiles = side * side * WORLD_MAP_TERRAIN_LEVELS;
+    int side;
 
+    assert(map);
+    assert(map->grid);
+    assert(map->ground);
+    side = map->side * 8;
     for( int loc = 0; loc < map->loc_count; loc++ )
     {
         int* const drawn =
             map->loc_elements[loc] >= 0 ? get_element_id(map, map->loc_elements[loc]) : NULL;
 
         if( drawn && *drawn > 0 && !(*drawn & WORLD_PAINTER_ENTITY) )
-            *drawn = nothing_drawn(loc);
+            *drawn = get_empty_element_id(loc);
     }
-    for( int i = 0; i < tiles; i++ )
+    for( int i = 0; i < side * side * WORLD_MAP_TERRAIN_LEVELS; i++ )
         if( map->ground[i] >= 0 )
             map->ground[i] = 0;
 }

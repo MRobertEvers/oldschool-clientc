@@ -644,7 +644,7 @@ forget_old_models(struct Task_MapLoading* self)
 {
     struct GameCore* const core = self->core;
 
-    DrawnMap_ForgetModels(core->painter_maps[self->view]);
+    PainterMap_ClearModelIds(core->painter_maps[self->view]);
     core->picture.world_order = NULL;
     core->picture_dirty = true;
 }

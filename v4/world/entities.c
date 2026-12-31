@@ -59,9 +59,9 @@ GameWorld_FindPlayer(
     struct GameWorld const* w,
     int pid)
 {
-    int const at = GameWorld_FindPlayerIndex(w, pid);
+    int const index = GameWorld_FindPlayerIndex(w, pid);
 
-    return at >= 0 ? GameWorld_GetPlayer(w, at) : NULL;
+    return index >= 0 ? GameWorld_GetPlayer(w, index) : NULL;
 }
 
 struct WorldEntity_NPC const*
@@ -69,9 +69,9 @@ GameWorld_FindNpc(
     struct GameWorld const* w,
     int slot)
 {
-    int const at = GameWorld_FindNpcIndex(w, slot);
+    int const index = GameWorld_FindNpcIndex(w, slot);
 
-    return at >= 0 ? GameWorld_GetNpc(w, at) : NULL;
+    return index >= 0 ? GameWorld_GetNpc(w, index) : NULL;
 }
 
 int
@@ -130,7 +130,7 @@ GameWorld_FindItemByEntityId(
         struct World const* const map = GameWorld_GetMap(w, *view);
         struct WorldEntity_ObjStack const* item;
 
-        for( int at = -1; map && (item = GameWorld_NextItem(map, &at)); )
+        for( int index = -1; map && (item = GameWorld_NextItem(map, &index)); )
             if( item->element_id == entity )
                 return item;
     }
@@ -149,7 +149,7 @@ GameWorld_FindLocByEntityId(
         struct World const* const map = GameWorld_GetMap(w, *view);
         struct WorldEntity_Scenery const* loc;
 
-        for( int at = -1; map && (loc = GameWorld_NextLoc(map, &at)); )
+        for( int index = -1; map && (loc = GameWorld_NextLoc(map, &index)); )
             if( loc->element_id == entity )
                 return loc;
     }
@@ -161,62 +161,63 @@ GameWorld_FindLocByEntityId(
 static void const*
 next_entity(
     struct World_EntityPool const* pool,
-    int* at)
+    int* index)
 {
-    *at = *at < 0 ? World_EntityPoolHead(pool) : World_EntityPoolNext(pool, *at);
-    return *at != WORLD_ENTITY_NIL ? World_EntityPoolAt(pool, *at) : NULL;
+    *index = *index < 0 ? World_EntityPoolHead(pool) : World_EntityPoolNext(pool, *index);
+    return *index != WORLD_ENTITY_NIL ? World_EntityPoolAt(pool, *index) : NULL;
 }
 
 struct WorldEntity_Player const*
 GameWorld_GetPlayer(
     struct GameWorld const* w,
-    int at)
+    int index)
 {
-    return World_EntityPoolAt(&w->root->entities.player, at);
+    return World_EntityPoolAt(&w->root->entities.player, index);
 }
 
 struct WorldEntity_NPC const*
 GameWorld_GetNpc(
     struct GameWorld const* w,
-    int at)
+    int index)
 {
-    return World_EntityPoolAt(&w->root->entities.npc, at);
+    return World_EntityPoolAt(&w->root->entities.npc, index);
 }
 
 struct WorldEntity_Projectile const*
 GameWorld_GetProjectile(
     struct GameWorld const* w,
-    int at)
+    int index)
 {
-    return World_EntityPoolAt(&w->root->entities.projectile, at);
+    return World_EntityPoolAt(&w->root->entities.projectile, index);
 }
 
 struct WorldEntity_ObjStack const*
 GameWorld_GetItem(
     struct World const* map,
-    int at)
+    int index)
 {
-    return World_EntityPoolAt(&map->entities.obj_stack, at);
+    return World_EntityPoolAt(&map->entities.obj_stack, index);
 }
 
 struct WorldEntity_Spotanim const*
 GameWorld_GetGraphic(
     struct World const* map,
-    int at)
+    int index)
 {
-    return World_EntityPoolAt(&map->entities.spotanim, at);
+    return World_EntityPoolAt(&map->entities.spotanim, index);
 }
 
 struct WorldEntity_Scenery const*
 GameWorld_GetLoc(
     struct World const* map,
-    int at)
+    int index)
 {
     struct World_EntityPool const* const locs = &map->entities.scenery;
 
     /* A map may have fewer places than the one before. */
-    return at < locs->count && World_EntityPoolIsActive(locs, at) ? World_EntityPoolAt(locs, at)
-                                                                  : NULL;
+    return index < locs->count && World_EntityPoolIsActive(locs, index)
+               ? World_EntityPoolAt(locs, index)
+               : NULL;
 }
 
 void
@@ -236,13 +237,13 @@ void
 GameWorld_ReplaceLocEntityId(
     struct GameWorld* w,
     int view,
-    int at,
+    int index,
     int entity,
     int name)
 {
     struct World const* const map = GameWorld_GetMap(w, view);
     struct WorldEntity_Scenery* const loc =
-        map ? (struct WorldEntity_Scenery*)GameWorld_GetLoc(map, at) : NULL;
+        map ? (struct WorldEntity_Scenery*)GameWorld_GetLoc(map, index) : NULL;
 
     if( loc && loc->element_id == entity )
         loc->element_id = name;
@@ -251,49 +252,49 @@ GameWorld_ReplaceLocEntityId(
 struct WorldEntity_Player const*
 GameWorld_NextPlayer(
     struct GameWorld const* w,
-    int* at)
+    int* index)
 {
-    return next_entity(&w->root->entities.player, at);
+    return next_entity(&w->root->entities.player, index);
 }
 
 struct WorldEntity_NPC const*
 GameWorld_NextNpc(
     struct GameWorld const* w,
-    int* at)
+    int* index)
 {
-    return next_entity(&w->root->entities.npc, at);
+    return next_entity(&w->root->entities.npc, index);
 }
 
 struct WorldEntity_Projectile const*
 GameWorld_NextProjectile(
     struct GameWorld const* w,
-    int* at)
+    int* index)
 {
-    return next_entity(&w->root->entities.projectile, at);
+    return next_entity(&w->root->entities.projectile, index);
 }
 
 struct WorldEntity_Scenery const*
 GameWorld_NextLoc(
     struct World const* map,
-    int* at)
+    int* index)
 {
-    return next_entity(&map->entities.scenery, at);
+    return next_entity(&map->entities.scenery, index);
 }
 
 struct WorldEntity_ObjStack const*
 GameWorld_NextItem(
     struct World const* map,
-    int* at)
+    int* index)
 {
-    return next_entity(&map->entities.obj_stack, at);
+    return next_entity(&map->entities.obj_stack, index);
 }
 
 struct WorldEntity_Spotanim const*
 GameWorld_NextGraphic(
     struct World const* map,
-    int* at)
+    int* index)
 {
-    return next_entity(&map->entities.spotanim, at);
+    return next_entity(&map->entities.spotanim, index);
 }
 
 /* ---- what is said of them ---- */

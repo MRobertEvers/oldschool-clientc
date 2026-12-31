@@ -3,7 +3,8 @@
 
 /*
  * What of the World is seen, and in which order it is drawn: v3's painter. It is run on the World
- * for one picture, and only reads it. What it remembers is its own: whom it has met, and where.
+ * for one picture, and only reads it. What it remembers is its own: which entities it has painted,
+ * and where.
  *
  * THE GRID, what stands on which tile, is v3's Painter, one per map (painter_map.h). What stands
  * still is in it from the time it was made, under its SceneId: the ground in
@@ -67,9 +68,9 @@ struct WorldPainterView
     bool has_depth_test;
 };
 
-/* Where it met an entity: World's pool of this kind, its place there, and the map that it stands
- * on. A graphic that an actor wears is met with him: `worn` is which of his it is, and -1 for all
- * others. */
+/* An entity that was painted: World's pool of this kind, its index there, and the view on whose map
+ * it stands. A graphic that an actor wears is painted with them: `worn` is which of his it is, and
+ * -1 for all others. */
 struct PaintedEntity
 {
     enum EntityModelKind of;
@@ -92,7 +93,7 @@ WorldPainter_BuildPaintOrder(
     struct WorldPainterView const* view,
     struct PaintersBuffer* list);
 /* Of an entity in the list. A loc of the map as it was made is in the grid from the start and is
- * not met again: its look says where it is. */
+ * not recorded: its entity model says which it is. */
 struct PaintedEntity
 WorldPainter_GetPaintedEntity(
     struct WorldPainter const* painter,

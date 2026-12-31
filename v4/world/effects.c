@@ -159,20 +159,20 @@ GameWorld_FreezeProjectile(
 bool
 GameWorld_NextScriptedProjectile(
     struct GameWorld* w,
-    int* at,
+    int* index,
     struct World_ProjectileCurves* out)
 {
-    *at = World_ProjectileCurvesNext(w->root, 1, *at < 0 ? WORLD_ENTITY_NIL : *at, out);
-    return *at != WORLD_ENTITY_NIL;
+    *index = World_ProjectileCurvesNext(w->root, 1, *index < 0 ? WORLD_ENTITY_NIL : *index, out);
+    return *index != WORLD_ENTITY_NIL;
 }
 
 void
 GameWorld_SetProjectileCurves(
     struct GameWorld* w,
-    int at,
+    int index,
     struct World_ProjectileCurves const* path)
 {
-    World_ProjectileCurvesGive(w->root, at, path);
+    World_ProjectileCurvesGive(w->root, index, path);
 }
 
 void
