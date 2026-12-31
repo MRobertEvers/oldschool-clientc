@@ -28,6 +28,14 @@
  * is shared and nothing waits. What comes back is sorted by channel. The
  * worker's memory cap (PLATFORM_WORKER_HEAP_MAX, 128 MB) covers the whole
  * thread, every subsystem together. Game thread only.
+ *
+ * TWO WAYS TO USE IT, and the thread waits for both in one place:
+ *
+ *   mailbox    _Post, _Take      the block changes owner, nothing is shared, nobody
+ *                                waits. Every platform that has a thread.
+ *   signal     _Signal, _Join    shared memory, now. The thread looks at this first.
+ *                                Where the chart has TORIPLATFORM_WORKER_SIGNAL
+ *                                (platform_features.h).
  */
 
 #include "platform/platform_worker.h"
@@ -155,16 +163,25 @@ int
 ToriPlatform_WorkerThread_Allowed(struct ToriPlatform_WorkerThread const* thread);
 
 /*
- * A renderer's work, on a platform whose thread takes it
- * (TORIPLATFORM_WORKER_USE_RENDERER, platform_features.h): work(argument, 0) here
- * and, if the worker is free to come, work(argument, 1) there at the same time;
- * back when both are. Here alone when the run may not use the worker this frame
- * (ToriPlatform_WorkerThread_SetAllowed) or it has died.
+ * Ask the thread to call work(argument) now, in this thread's memory
+ * (TORIPLATFORM_WORKER_SIGNAL). Returns at once. The thread comes if it is
+ * free before the Join, and does not otherwise, so the caller goes on with the
+ * same work itself and is held up by nothing the thread is busy with. It does
+ * not come at all when the run may not use it this frame
+ * (ToriPlatform_WorkerThread_SetAllowed), it was not started, or it has died.
+ *
+ * Until the Join, `argument` stays where it is, and the two write no place in
+ * common (platform_worker_share.h). One signal at a time, each with its Join.
  */
 void
-ToriPlatform_WorkerThread_DrawTogether(
+ToriPlatform_WorkerThread_Signal(
     struct ToriPlatform_WorkerThread* thread,
-    void (*work)(void* argument, int worker),
+    void (*work)(void* argument),
     void* argument);
+
+/* 1: it came, and is done. 0: it did not, and comes no more. Waits only for a
+ * thread that has come. */
+int
+ToriPlatform_WorkerThread_Join(struct ToriPlatform_WorkerThread* thread);
 
 #endif

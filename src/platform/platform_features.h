@@ -13,20 +13,21 @@
  * startup's (main/main_boot_worker.c).
  */
 
-/** What the platform's one background thread is good for. */
-enum ToriPlatform_WorkerUse
+/** What the platform's one background thread can do. Not who uses it: that is startup's. */
+enum ToriPlatform_WorkerAbility
 {
-    /** Sealed tasks: messages that change owner, nothing shared (platform_worker.h). */
-    TORIPLATFORM_WORKER_USE_ENGINE = 1u << 0,
-    /** Drawing a frame with the game thread, in its memory (platform_worker_share.h). */
-    TORIPLATFORM_WORKER_USE_RENDERER = 1u << 1,
+    /** Messages that change owner, nothing shared: ToriPlatform_WorkerThread_Post, _Take. */
+    TORIPLATFORM_WORKER_MAILBOX = 1u << 0,
+    /** Work in the game thread's own memory, at once: ToriPlatform_WorkerThread_Signal,
+     *  _Join. */
+    TORIPLATFORM_WORKER_SIGNAL = 1u << 1,
 };
 
 struct ToriPlatform_Features
 {
     char const* name;
-    /** ToriPlatform_WorkerUse bits. */
-    unsigned worker_uses;
+    /** ToriPlatform_WorkerAbility bits. */
+    unsigned worker_abilities;
 };
 
 /** This build's row. */

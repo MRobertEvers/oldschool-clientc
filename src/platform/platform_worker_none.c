@@ -79,11 +79,12 @@ Platform_WorkerShare_Open(
     assert(0 && "no worker on this platform");
 }
 
-void
+int
 Platform_WorkerShare_Close(struct Platform_Worker* worker)
 {
     (void)worker;
     assert(0 && "no worker on this platform");
+    return 0;
 }
 
 void

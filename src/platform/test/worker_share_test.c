@@ -1,10 +1,10 @@
 /*
  * The platform chart (platform_features.h), and this build's row held to its word: a
- * platform whose thread takes renderer work has one that sees the game thread's memory,
- * comes when asked, is waited for when it came, and still does its engine work.
+ * platform whose thread takes a signal has one that sees the game thread's memory,
+ * comes when asked, is waited for when it came, and still answers its messages.
  *
- *   - DrawTogether always calls worker 0 here, worker 1 at most once and elsewhere, and
- *     returns with everything both wrote in place;
+ *   - after Signal, this thread's part and Join, everything both wrote is in place; the
+ *     thread came at most once, and Join says whether it did;
  *   - messages posted between shares are answered;
  *   - not started, not allowed and dead: this thread alone.
  */
@@ -69,22 +69,32 @@ draw(void* argument, int worker)
     }
 }
 
+static void
+draw_there(void* argument)
+{
+    draw(argument, 1);
+}
+
 /* One frame. How many threads drew it. */
 static int
 frame(struct ToriPlatform_WorkerThread* thread, unsigned colour, int wait_for_both)
 {
     static struct Picture picture;
     int wrong = 0;
+    int came;
 
     memset(&picture, 0, sizeof(picture));
     picture.colour = colour;
     picture.wait_for_both = wait_for_both;
-    ToriPlatform_WorkerThread_DrawTogether(thread, draw, &picture);
+    ToriPlatform_WorkerThread_Signal(thread, draw_there, &picture);
+    draw(&picture, 0);
+    came = ToriPlatform_WorkerThread_Join(thread);
     for( int i = 0; i < ITEMS; i++ )
         wrong += picture.item[i] != colour + (unsigned)i;
     CHECK(wrong == 0, "%d of %d items are missing from the picture", wrong, ITEMS);
     CHECK(picture.calls[0] == 1, "worker 0 was called %d times", picture.calls[0]);
-    CHECK(picture.calls[1] <= 1, "worker 1 was called %d times", picture.calls[1]);
+    CHECK(picture.calls[1] == came, "worker 1 was called %d times, and Join says %d",
+        picture.calls[1], came);
     return picture.calls[0] + picture.calls[1];
 }
 
@@ -127,13 +137,13 @@ main(void)
     {
         int const web = strcmp(chart[i].name, "web") == 0;
 
-        printf("%-16s background thread: engine %s, renderer %s%s\n", chart[i].name,
-            chart[i].worker_uses & TORIPLATFORM_WORKER_USE_ENGINE ? "yes" : "no",
-            chart[i].worker_uses & TORIPLATFORM_WORKER_USE_RENDERER ? "yes" : "no",
+        printf("%-16s background thread: mailbox %s, signal %s%s\n", chart[i].name,
+            chart[i].worker_abilities & TORIPLATFORM_WORKER_MAILBOX ? "yes" : "no",
+            chart[i].worker_abilities & TORIPLATFORM_WORKER_SIGNAL ? "yes" : "no",
             &chart[i] == ToriPlatform_Features_Here() ? "   (this build)" : "");
-        CHECK(chart[i].worker_uses & TORIPLATFORM_WORKER_USE_ENGINE, "%s: no engine work", chart[i].name);
-        CHECK(((chart[i].worker_uses & TORIPLATFORM_WORKER_USE_RENDERER) == 0) == (web != 0),
-            "%s: a renderer's work needs the game thread's memory", chart[i].name);
+        CHECK(chart[i].worker_abilities & TORIPLATFORM_WORKER_MAILBOX, "%s: no mailbox", chart[i].name);
+        CHECK(((chart[i].worker_abilities & TORIPLATFORM_WORKER_SIGNAL) == 0) == (web != 0),
+            "%s: a signal needs the game thread's memory", chart[i].name);
         here += &chart[i] == ToriPlatform_Features_Here();
     }
     CHECK(here == 1, "this build has %d rows", here);

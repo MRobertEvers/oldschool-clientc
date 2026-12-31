@@ -43,6 +43,9 @@ struct ToriPlatform_WorkerThread
     /* Died (or could not start): never started again this session. */
     int lost;
     int allowed;
+    /* Between a Signal and its Join; and whether the thread was offered it. */
+    int signalled;
+    int offered;
 };
 
 static void
@@ -105,6 +108,7 @@ ToriPlatform_WorkerThread_New(void)
 static void
 thread_stop(struct ToriPlatform_WorkerThread* thread)
 {
+    assert(!thread->signalled);
     if( !thread->worker )
         return;
     Platform_Worker_Stop(thread->worker);
@@ -296,37 +300,33 @@ ToriPlatform_WorkerThread_Allowed(struct ToriPlatform_WorkerThread const* thread
     return thread->allowed;
 }
 
-/* What the worker is offered: its half of the call. */
-struct DrawTogether
-{
-    void (*work)(void* argument, int worker);
-    void* argument;
-};
-
-static void
-draw_together_there(void* argument)
-{
-    struct DrawTogether const* const together = argument;
-
-    together->work(together->argument, 1);
-}
-
 void
-ToriPlatform_WorkerThread_DrawTogether(
+ToriPlatform_WorkerThread_Signal(
     struct ToriPlatform_WorkerThread* thread,
-    void (*work)(void* argument, int worker),
+    void (*work)(void* argument),
     void* argument)
 {
-    struct DrawTogether together = { work, argument };
-    int shared;
-
     assert(thread);
     assert(work);
-    assert(ToriPlatform_Features_Here()->worker_uses & TORIPLATFORM_WORKER_USE_RENDERER);
-    shared = thread->allowed && ToriPlatform_WorkerThread_Running(thread);
-    if( shared )
-        Platform_WorkerShare_Open(thread->worker, draw_together_there, &together);
-    work(argument, 0);
-    if( shared )
-        Platform_WorkerShare_Close(thread->worker);
+    assert(!thread->signalled);
+    assert(!thread->offered);
+    assert(ToriPlatform_Features_Here()->worker_abilities & TORIPLATFORM_WORKER_SIGNAL);
+    thread->signalled = 1;
+    thread->offered = thread->allowed && ToriPlatform_WorkerThread_Running(thread);
+    if( thread->offered )
+        Platform_WorkerShare_Open(thread->worker, work, argument);
+}
+
+int
+ToriPlatform_WorkerThread_Join(struct ToriPlatform_WorkerThread* thread)
+{
+    int came = 0;
+
+    assert(thread);
+    assert(thread->signalled);
+    if( thread->offered )
+        came = Platform_WorkerShare_Close(thread->worker);
+    thread->signalled = 0;
+    thread->offered = 0;
+    return came;
 }
