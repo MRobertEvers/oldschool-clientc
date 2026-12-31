@@ -273,7 +273,7 @@ open_with(
     g_services = 0;
     g_disk_us = 0;
     g_clock_reads = 0;
-    g_s = GameCoreScheduler_New(host, frame_locked);
+    g_s = GameCoreScheduler_New(GameHost_ForScheduler(host), frame_locked);
 }
 
 static void

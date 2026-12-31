@@ -149,8 +149,8 @@ rig_open(void)
     struct GameConfig const config = { .manifest_path = MANIFEST };
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
-    R.scheduler = GameCoreScheduler_New(&k_host, false);
-    R.revision = Revision_New(&config);
+    R.scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    R.revision = Revision_New(GameConfig_RevisionSource(&config));
     R.configs =
         Configs_New(GameCoreScheduler_Queue(R.scheduler), GameCoreScheduler_Workers(R.scheduler));
     task->task.vtable = &k_startup;

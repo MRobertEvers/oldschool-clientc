@@ -91,10 +91,8 @@ static struct VertexMaker const k_makers[VERTICES_COUNT] = {
     [VERTICES_ES3] = { .face_bytes = 3 * sizeof(Es3Vertex), .bytes = es3_bytes, .make = es3_make },
 };
 
-struct VertexMaker const*
-VertexMaker_Get(int number)
+void
+Vertices_SetMakers(void)
 {
-    assert(number > VERTICES_NONE);
-    assert(number < VERTICES_COUNT);
-    return &k_makers[number];
+    VertexMakers_Set(k_makers, VERTICES_COUNT);
 }

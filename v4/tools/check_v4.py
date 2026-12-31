@@ -11,18 +11,6 @@ import os, re, subprocess, sys
 
 V4 = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # What a directory may include of v4 besides itself. game/ sees all; platform/ sees game/.
-# The layers, from below. A module may call those in a lower layer, and none beside or above it. GameCore (game/) is over
-# all of them and coordinates; the platform is over GameCore.
-LAYERS = (
-    ("timing", "device", "worker", "revision", "compare"),
-    ("scheduler", "configs", "session"),
-    ("world", "scene", "scripts"),
-    ("interface", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "maploading", "title", "plugins"),
-)
-MAY = {}
-for i, layer in enumerate(LAYERS):
-    MAY.update((module, tuple(sum(LAYERS[:i], ()))) for module in layer)
-MAY["platform"] = ("game", "scene", "plugins", "worker")
 RAW_MEM = re.compile(r"(?<![\w.>])(malloc|calloc|realloc|strdup|strndup|free)\s*\(")
 RAW_SAY = re.compile(r"(?<!\w)(printf|puts|perror|getenv|clock_gettime|gettimeofday)\s*\(|fprintf\s*\(\s*(stderr|stdout)|fputs\s*\([^;]*(stderr|stdout)")
 INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
@@ -31,6 +19,7 @@ INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 OUTSIDE = re.compile(r'^\s*#\s*include\s+["<]((?:core/|render/trspk_|es3/|gl[0-9]/|gles[0-9]/|webgl[0-9]?/|d3d[0-9]*/|metal/|opengl\w*/|GL/|GLES[0-9]/|EGL/|OpenGL/|SDL|platform/)[^">]*)[">]', re.M)
 PLAIN = ("platform/platform_worker_thread.h", "platform/platform_worker_io.h", "platform/platform_io.h", "platform/device_caps.h", "platform/text_input_gate.h")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from layers import MAY
 import boundaries
 
 SRC = os.path.join(os.path.dirname(V4), "src")
@@ -95,7 +84,7 @@ for d in sorted(os.listdir(V4)):
                 bad.append((path, i, "v3 app", inc))
             if not os.path.exists(os.path.join(V4, inc)) or top == d:
                 continue
-            if d == "game" or inc in ("game/game_host.h", "game/game_config.h") or top in MAY.get(d, ()):
+            if d == "game" or top in MAY.get(d, ()):
                 continue
             bad.append((path, i, "layers", inc))
 # v3's own audits: a walk of the whole interface is metered, and no switch is in a protothread.

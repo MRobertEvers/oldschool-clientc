@@ -1,6 +1,8 @@
 #ifndef V4_GAME_GAME_CONFIG_H
 #define V4_GAME_GAME_CONFIG_H
 
+#include "revision/revision.h"
+
 #include <stdbool.h>
 
 enum GamePlugins
@@ -40,5 +42,13 @@ struct GameConfig
     bool strict_lookups;         /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */
     int zoom;                    /* and how far back it sits; 0: as the game has it */
 };
+
+static inline struct RevisionSource
+GameConfig_RevisionSource(struct GameConfig const* config)
+{
+    return (struct RevisionSource){ .manifest_path = config->manifest_path,
+                                    .recorded_protocol = config->recorded_protocol,
+                                    .recorded_revision = config->recorded_revision };
+}
 
 #endif

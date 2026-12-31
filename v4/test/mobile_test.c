@@ -331,7 +331,7 @@ main(void)
     ToriMem_Init();
     ToriMem_InstallAll();
     core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core));
-    core->revision = Revision_New(&config);
+    core->revision = Revision_New(GameConfig_RevisionSource(&config));
     server = RevisionRules_Server(core->revision);
     core->session = Session_New(&server);
     who_it_is(core);

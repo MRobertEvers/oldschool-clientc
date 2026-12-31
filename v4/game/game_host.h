@@ -7,6 +7,7 @@
 
 #include "game/platform_features.h"
 #include "platform/platform_io.h"
+#include "scheduler/scheduler_host.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -18,11 +19,6 @@ struct SceneRenderer;
 struct ToriDraw_Scene;
 struct ToriRS_IODoor;
 struct ToriRS_IOItem;
-
-/* ToriRS_IOItem::pending of a read that has to come over the network first. It is offered again to
- * service_io before each GameCore_Step and in every nap, until it is answered. The platform keeps
- * no pointer to it: the Task that asked may go. */
-#define IO_NOT_YET (-1)
 
 struct GameHost
 {
@@ -81,5 +77,16 @@ struct GameHost
     /* What plays the sounds (scene/scene_host.h). NULL: nobody, and none is loaded. */
     struct SceneMixer const* mixer;
 };
+
+/* What of it is the scheduler's. */
+static inline struct SchedulerHost
+GameHost_ForScheduler(struct GameHost const* host)
+{
+    return (struct SchedulerHost){ .user = host->user,
+                                   .service_io = host->service_io,
+                                   .read_waits = host->read_waits,
+                                   .now_us = host->now_us,
+                                   .worker = host->worker };
+}
 
 #endif

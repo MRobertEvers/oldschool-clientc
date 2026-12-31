@@ -25,7 +25,8 @@ OWN = {
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay ui/uitree_role render/panel_overlay_stage render/torirs_polygon",
     # contour_ground bends a model over heights that it is told, and knows no World.
     "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",
-    "scheduler": r"task/ platform/platform_worker_thread",
+    # It runs the queue of reads.
+    "scheduler": r"task/ platform/platform_worker_thread io/io_door io/io_item",
     "scripts": r"cs2vm2/ game/cs2_call",
     # v3's network, which takes its bytes as records of the bus (ToriRS_Network_HandleCmd), and the login's messages. Of
     # the revisions only what a table is: the tables are Revision's, and one of them is handed over.

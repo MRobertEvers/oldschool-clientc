@@ -146,9 +146,9 @@ rig_open(struct Rig* r)
 
     memset(r, 0, sizeof(*r));
     VarPManager_Init(&r->varps);
-    r->scheduler = GameCoreScheduler_New(&k_host, false);
+    r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
     r->strand = Strand_New(r->scheduler, "startup", STRAND_NO_GUARANTEE);
-    r->revision = Revision_New(&config);
+    r->revision = Revision_New(GameConfig_RevisionSource(&config));
     r->configs =
         Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
     task->task.vtable = &k_startup;

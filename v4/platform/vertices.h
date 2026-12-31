@@ -13,6 +13,9 @@ enum
     VERTICES_ES3,  /* struct Es3Vertex */
     VERTICES_COUNT
 };
+/* The worker is told of the makers: before the thread starts, and in a run without one too. */
+void
+Vertices_SetMakers(void);
 
 /* v3's vertex of WebGL and OpenGL ES (TRSPK_VERTEX_FORMAT_GLES2_V16), three for each face. But for
  * `tile`: 0 on a face without a texture, as v3 has it; else 1 + the texture's number. Where that is

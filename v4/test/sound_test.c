@@ -1257,8 +1257,8 @@ rig_open(struct Rig* r)
     r->host = (struct GameHost){ .user = r->io,
                                  .service_io = PlatformIo_ServeRequests,
                                  .now_us = now_us };
-    r->scheduler = GameCoreScheduler_New(&r->host, false);
-    r->revision = Revision_New(&r->config.game);
+    r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&r->host), false);
+    r->revision = Revision_New(GameConfig_RevisionSource(&r->config.game));
     r->configs =
         Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
     task->task.vtable = &k_rig_startup;

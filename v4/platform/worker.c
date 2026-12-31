@@ -9,6 +9,7 @@
 #include "platform/platform_worker_share.h"
 #include "platform/platform_worker_thread.h"
 #include "platform/renderer.h"
+#include "platform/vertices.h"
 #include "revconfig/revconfig_profile.h"
 #include "telemetry/telemetry.h"
 #include "toridraw_frame_kernel.h"
@@ -77,6 +78,7 @@ Worker_Start(
     assert(config);
     assert(out);
     *out = (struct WorkerFeatures){ 0 };
+    Vertices_SetMakers();
     why = why_not(config);
     if( why )
     {

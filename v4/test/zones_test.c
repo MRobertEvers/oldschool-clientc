@@ -400,7 +400,7 @@ rig_open(
     VarPManager_Init(&r->varps);
     r->revision = core->revision;
     g_kinds_are_v3s = true;
-    r->scheduler = GameCoreScheduler_New(&k_alone, false);
+    r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_alone), false);
     g_kinds_are_v3s = false;
     r->provider = CacheMounts_OpenDat2BuildCache(&r->mounts);
     CacheProvider_SetProfile(r->provider, &r->revision->cache);
@@ -1108,6 +1108,7 @@ main(
     setvbuf(stdout, NULL, _IOLBF, 0);
     if( !getenv("V4_WORKER") )
         return run_all_ways(argv[0]);
+    Vertices_SetMakers();
     g_dies_in = getenv("V4_WORKER") ? atoi(getenv("V4_WORKER")) : 0;
     g_switches_in = getenv("V4_SWITCH") ? atoi(getenv("V4_SWITCH")) : 0;
     ToriMem_Init();

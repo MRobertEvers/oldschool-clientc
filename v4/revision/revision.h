@@ -6,7 +6,7 @@
  * changed after. The fields are read directly. The manifest is there at once; before the Task has
  * ended nothing else in it may be read but `percent`.
  *
- *     r = Revision_New(config);
+ *     r = Revision_New(source);
  *     TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(r));
  *     Configs' startup, which is told r->cache and r->profile.memory
  *
@@ -26,9 +26,16 @@
 
 #include <rscache.h>
 
-struct GameConfig;
 struct GameProtoRevTable;
 struct ToriRS_Task;
+
+struct RevisionSource
+{
+    char const* manifest_path;
+    /* A recording's own protocol and cache, if they are not the manifest's. NULL, 0: they are. */
+    char const* recorded_protocol;
+    int recorded_revision;
+};
 
 struct Revision
 {
@@ -64,7 +71,7 @@ struct Revision
 };
 
 struct Revision*
-Revision_New(struct GameConfig const* config);
+Revision_New(struct RevisionSource from);
 void
 Revision_Free(struct Revision* r); /* NULL is fine */
 struct ToriRS_Task*

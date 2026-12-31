@@ -1,7 +1,7 @@
 #include "scheduler/game_core_scheduler.h"
 
-#include "game/game_host.h"
 #include "platform/platform_worker_thread.h"
+#include "scheduler/scheduler_host.h"
 #include "task/workers/task_workers.h"
 #include "telemetry/telemetry.h"
 #include "worker/kinds.h"
@@ -49,7 +49,7 @@ struct Strand
 
 struct GameCoreScheduler
 {
-    struct GameHost const* host;
+    struct SchedulerHost host;
     bool frame_locked;
     bool running;
     struct ToriRS_TaskQueue* tasks;
@@ -97,13 +97,12 @@ unpack_when(
 
 struct GameCoreScheduler*
 GameCoreScheduler_New(
-    struct GameHost const* host,
+    struct SchedulerHost host,
     bool frame_locked)
 {
     struct GameCoreScheduler* const s = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*s));
 
     assert(s);
-    assert(host);
     s->host = host;
     s->frame_locked = frame_locked;
     s->may_use_worker = true;
@@ -112,7 +111,7 @@ GameCoreScheduler_New(
     ToriRS_TriggerState_Init(&s->triggers);
     s->tasks = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(s->tasks, &s->triggers);
-    s->workers = TaskWorkers_New(s->tasks, s->tasks, frame_locked ? NULL : host->worker);
+    s->workers = TaskWorkers_New(s->tasks, s->tasks, frame_locked ? NULL : host.worker);
     TaskWorkers_SetPatience(s->workers, unpack_when, NULL);
     /* The one that waits longest goes first, among the sealed ones too. */
     s->tasks->sealed->small_first = 0;
@@ -270,7 +269,7 @@ Strand_Post(
 static uint64_t
 now_us(struct GameCoreScheduler const* s)
 {
-    return s->frame_locked ? 0 : s->host->now_us(s->host->user);
+    return s->frame_locked ? 0 : s->host.now_us(s->host.user);
 }
 
 /* Tasks that post each other, one after the other, would hold the picture back for ever. A login's
@@ -487,7 +486,7 @@ read_now(
         return;
     item = &ask->item;
     item->pending = 0;
-    s->host->service_io(s->host->user, &one);
+    s->host.service_io(s->host.user, &one);
     ToriRS_IO_Settle(s->pass->door);
 }
 
@@ -548,17 +547,17 @@ hand_over(
     bool const away = s->reads_away && s->may_use_worker;
 
     if( !away )
-        s->host->service_io(s->host->user, door);
+        s->host.service_io(s->host.user, door);
     for( int i = 0; away && i < door->active_count; i++ )
     {
-        if( s->host->read_waits(s->host->user, door->active[i]) )
+        if( s->host.read_waits(s->host.user, door->active[i]) )
             send_away(s, door->active[i]);
         else
             now[count++] = door->active[i];
         if( count == READS_TOGETHER || (count > 0 && i == door->active_count - 1) )
         {
-            s->host->service_io(
-                s->host->user, &(struct ToriRS_IODoor){ .active = now, .active_count = count });
+            s->host.service_io(
+                s->host.user, &(struct ToriRS_IODoor){ .active = now, .active_count = count });
             count = 0;
         }
     }
@@ -569,7 +568,7 @@ void
 GameCoreScheduler_ReadOnWorker(struct GameCoreScheduler* s)
 {
     assert(s);
-    s->reads_away = !s->frame_locked && s->host->worker && s->host->read_waits;
+    s->reads_away = !s->frame_locked && s->host.worker && s->host.read_waits;
 }
 
 void
@@ -578,10 +577,10 @@ GameCoreScheduler_AllowWorker(
     bool allowed)
 {
     assert(s);
-    if( s->may_use_worker == allowed || !s->host->worker )
+    if( s->may_use_worker == allowed || !s->host.worker )
         return;
     s->may_use_worker = allowed;
-    ToriPlatform_WorkerThread_SetAllowed(s->host->worker, allowed); /* for who draws with it */
+    ToriPlatform_WorkerThread_SetAllowed(s->host.worker, allowed); /* for who draws with it */
 }
 
 /* What was asked for goes to the platform, and who waits for what it answered at once can go on. A
@@ -763,7 +762,7 @@ GameCoreScheduler_HasOutsideWork(struct GameCoreScheduler const* s)
 {
     assert(s);
     return s->pass->door->first ||
-           (!s->frame_locked && s->host->worker && TaskWorkers_Busy(s->workers));
+           (!s->frame_locked && s->host.worker && TaskWorkers_Busy(s->workers));
 }
 
 /* What had to come over the network first. */
@@ -779,7 +778,7 @@ offer_again(struct GameCoreScheduler* s)
             again[some.active_count++] = &ask->item;
         if( some.active_count == READS_TOGETHER || (some.active_count > 0 && !ask->next) )
         {
-            s->host->service_io(s->host->user, &some);
+            s->host.service_io(s->host.user, &some);
             some.active_count = 0;
         }
     }
@@ -792,7 +791,7 @@ GameCoreScheduler_TakeResults(struct GameCoreScheduler* s)
     assert(!s->running);
     offer_again(s);
     ToriRS_IO_Settle(s->pass->door);
-    if( !s->frame_locked && s->host->worker )
+    if( !s->frame_locked && s->host.worker )
         TaskWorkers_Pump(s->workers, s->may_use_worker);
 }
 
@@ -907,7 +906,7 @@ GameCoreScheduler_PrintPieces(struct GameCoreScheduler const* s)
                 price->longest_name,
                 price->over_1ms);
     }
-    if( s->host->worker )
+    if( s->host.worker )
     {
         struct TaskWorkersStats const stats = TaskWorkers_Stats(s->workers);
 

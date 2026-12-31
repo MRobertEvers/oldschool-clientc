@@ -8,7 +8,8 @@
  * maker for so many bytes; and the bytes come back to the renderer through Scene (scene_host.h,
  * `baked`). Nobody in between knows a format.
  *
- * The makers are written in platform/ (platform/vertices.c), beside the renderers.
+ * The makers are written in platform/ (platform/vertices.c), beside the renderers, and handed in
+ * before the thread starts.
  */
 #include "toridraw_types.h"
 
@@ -29,7 +30,11 @@ struct VertexMaker
         void* out);
 };
 
-/* 1 and up. The platform's. */
+/* By number; 0 is none. The table is constant, and outlives all. */
+void
+VertexMakers_Set(
+    struct VertexMaker const* makers,
+    int count);
 struct VertexMaker const*
 VertexMaker_Get(int number);
 

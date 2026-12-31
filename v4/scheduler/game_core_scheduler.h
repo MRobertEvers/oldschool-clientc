@@ -38,20 +38,20 @@
  * One thread. From inside a Task only Start, Strand_Post and the TASK_* macros are called.
  */
 
+#include "scheduler/scheduler_host.h"
 #include "task/asyncio.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
 struct GameCoreScheduler;
-struct GameHost;
 struct Strand;
 struct TaskWorkers;
 
 /* `frame_locked`: a replay or a test. No clock is read; a slice ends when no Task can go on. */
 struct GameCoreScheduler*
 GameCoreScheduler_New(
-    struct GameHost const* host,
+    struct SchedulerHost host,
     bool frame_locked);
 /* Frees every Task, on strands too. Before the modules that the Tasks use; nothing is posted
  * after. */
@@ -109,7 +109,7 @@ Strand_Count(struct Strand const* strand); /* not ended */
 /* The answers of the platform to reads are given out, and TASK_AWAIT_NEXT_FRAME has come. */
 void
 GameCoreScheduler_BeginFrame(struct GameCoreScheduler* s);
-/* Turns until `until_us` (GameHost's clock), or until no Task can go on. `last`: no other slice
+/* Turns until `until_us` (the host's clock), or until no Task can go on. `last`: no other slice
  * comes in this frame, so whoever was not visited yet is, first. Returns the number of turns. */
 int
 GameCoreScheduler_RunSlice(
@@ -158,7 +158,7 @@ GameCoreScheduler_HadWork(struct GameCoreScheduler const* s);
 struct ToriRS_TaskQueue*
 GameCoreScheduler_Queue(struct GameCoreScheduler* s);
 /* v3's sealed tasks (task/workers/task_workers.h), done on the background thread if there is one
- * (GameHost.worker), else here in turns like any other. NULL after GameCoreScheduler_Clear. */
+ * (SchedulerHost.worker), else here in turns like any other. NULL after GameCoreScheduler_Clear. */
 struct TaskWorkers*
 GameCoreScheduler_Workers(struct GameCoreScheduler* s);
 /* The player lets the background thread be used, or not: from the next frame on. What it has at
@@ -167,8 +167,9 @@ void
 GameCoreScheduler_AllowWorker(
     struct GameCoreScheduler* s,
     bool allowed);
-/* From here on what GameHost.read_waits says of is brought into memory by the background thread
- * first, and no Task's read waits for the disk: SHELF_CACHE is on the shelf (worker/kinds.h). */
+/* From here on what SchedulerHost.read_waits says of is brought into memory by the background
+ * thread first, and no Task's read waits for the disk: SHELF_CACHE is on the shelf
+ * (worker/kinds.h). */
 void
 GameCoreScheduler_ReadOnWorker(struct GameCoreScheduler* s);
 

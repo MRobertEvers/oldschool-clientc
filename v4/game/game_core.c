@@ -47,11 +47,11 @@ GameCore_New(
     core->loading_percent = -1;
     core->seen_changed = true;
 
-    core->scheduler = GameCoreScheduler_New(host, config->frame_locked);
+    core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(host), config->frame_locked);
     core->main = Strand_New(core->scheduler, "main", STRAND_BEFORE_FRAME);
     core->startup = Strand_New(core->scheduler, "startup", STRAND_NO_GUARANTEE);
 
-    core->revision = Revision_New(config);
+    core->revision = Revision_New(GameConfig_RevisionSource(config));
     core->configs = Configs_New(
         GameCoreScheduler_Queue(core->scheduler), GameCoreScheduler_Workers(core->scheduler));
     server = RevisionRules_Server(core->revision);

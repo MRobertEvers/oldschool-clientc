@@ -733,8 +733,8 @@ rig_open(struct Rig* r)
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     memset(r, 0, sizeof(*r));
-    r->scheduler = GameCoreScheduler_New(&k_host, false);
-    r->revision = Revision_New(&config);
+    r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+    r->revision = Revision_New(GameConfig_RevisionSource(&config));
     r->configs =
         Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
     task->task.vtable = &k_startup;

@@ -2,7 +2,6 @@
 
 #include "cache/cache_wide_ids.h"
 #include "engine/uitree_role_load.h"
-#include "game/game_config.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/proto/proto_adapt.h"
@@ -41,16 +40,15 @@ find_protocol(
 static void
 read_manifest(
     struct Revision* r,
-    struct GameConfig const* config)
+    struct RevisionSource const* from)
 {
     struct BootManifest const* const bm = &r->manifest;
 
-    if( BootManifest_LoadFile(&r->manifest, config->manifest_path) != 0 )
-        refuse("the manifest does not load", config->manifest_path);
-    if( config->recorded_protocol )
+    if( BootManifest_LoadFile(&r->manifest, from->manifest_path) != 0 )
+        refuse("the manifest does not load", from->manifest_path);
+    if( from->recorded_protocol )
     {
-        snprintf(
-            r->manifest.rev_name, sizeof(r->manifest.rev_name), "%s", config->recorded_protocol);
+        snprintf(r->manifest.rev_name, sizeof(r->manifest.rev_name), "%s", from->recorded_protocol);
         r->manifest.client_version = 0; /* its table's own */
     }
     if( r->recorded_revision > 0 )
@@ -58,7 +56,7 @@ read_manifest(
     r->cache = RSCache_ProfileForIdentity(
         bm->cache_game, bm->cache_epoch, bm->cache_revision, bm->cache_quirks);
     if( !r->cache.rev )
-        refuse("[cache:boot] names a revision that no table describes", config->manifest_path);
+        refuse("[cache:boot] names a revision that no table describes", from->manifest_path);
     if( !bm->rev_name[0] )
         return;
     r->protocol = find_protocol(r, bm->rev_name);
@@ -67,19 +65,18 @@ read_manifest(
 }
 
 struct Revision*
-Revision_New(struct GameConfig const* config)
+Revision_New(struct RevisionSource from)
 {
     struct Revision* const r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
 
     assert(r);
-    assert(config);
-    assert(config->manifest_path);
-    r->recorded_revision = config->recorded_revision;
+    assert(from.manifest_path);
+    r->recorded_revision = from.recorded_revision;
     RevConfigRefs_Init(&r->refs);
     RS_LoginReplies_Init(&r->words);
     RS_Preload_Init(&r->preload);
     RevConfigProfile_Init(&r->profile);
-    read_manifest(r, config);
+    read_manifest(r, &from);
     return r;
 }
 

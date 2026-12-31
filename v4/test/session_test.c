@@ -55,11 +55,11 @@ rig_new(char const* manifest)
     struct SessionServer server;
 
     r->core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r->core));
-    r->core->revision = Revision_New(&config);
+    r->core->revision = Revision_New(GameConfig_RevisionSource(&config));
     server = RevisionRules_Server(r->core->revision);
     r->session = Session_New(&server);
     r->core->session = r->session;
-    r->core->scheduler = GameCoreScheduler_New(&host, true);
+    r->core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
     GameCore_OpenLogin(r->core);
     server_start(&r->server, r->core);
     return r;

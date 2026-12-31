@@ -103,7 +103,7 @@ open_all(bool thread)
     g_host.worker = NULL;
     if( thread )
         start_thread();
-    g_s = GameCoreScheduler_New(&g_host, false);
+    g_s = GameCoreScheduler_New(GameHost_ForScheduler(&g_host), false);
 }
 
 static void

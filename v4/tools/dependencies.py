@@ -13,6 +13,8 @@ import pathlib
 import subprocess
 import sys
 
+from layers import MAY
+
 # v3's files, all that they pull in included, on 2026-12-30.
 MOST = {
     "configs": 230, "device": 4, "interface": 17, "maploading": 1, "minimap": 9, "overlays": 6, "painter": 20,
@@ -20,12 +22,6 @@ MOST = {
     "title": 15, "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 2,
 }
 
-# Other modules of v4: the Painter reads the World by rule 1.
-MODULES = {
-    "painter": {"world"},
-    "worker": {"platform"},
-    "worldbuilder": {"worker"},
-}
 
 
 def read_symbols(files):
@@ -78,10 +74,10 @@ def main():
         direct = {home[s] for s in needs[module] if s in home and s not in module_of}
         count = len(close_over(direct, v3, home))
         others = {module_of[s] for s in needs[module] if s in module_of} - {module}
-        wrong = others - MODULES.get(module, set())
+        wrong = others - set(MAY[module])
         note = ""
         if wrong:
-            note += "  FAULT: it may not call " + " ".join(sorted(wrong))
+            note += "  FAULT: it may not call (tools/layers.py) " + " ".join(sorted(wrong))
         if count > most:
             note += f"  FAULT: {most} until now"
         elif count < most:

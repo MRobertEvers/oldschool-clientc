@@ -47,9 +47,10 @@ static struct Revision*
 started(char const* manifest)
 {
     struct GameConfig const config = { .manifest_path = manifest };
-    struct GameCoreScheduler* const s = GameCoreScheduler_New(&k_host, false);
+    struct GameCoreScheduler* const s =
+        GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
     struct Strand* const strand = Strand_New(s, "startup", STRAND_NO_GUARANTEE);
-    struct Revision* const r = Revision_New(&config);
+    struct Revision* const r = Revision_New(GameConfig_RevisionSource(&config));
     uint64_t longest = 0;
     uint64_t sum = 0;
     int percent = 0;
@@ -303,8 +304,9 @@ main(void)
     {
         struct GameConfig const config = { .manifest_path =
                                                "manifests/manifest_osrs243_replay.ini" };
-        struct GameCoreScheduler* const s = GameCoreScheduler_New(&k_host, false);
-        struct Revision* const r = Revision_New(&config);
+        struct GameCoreScheduler* const s =
+            GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
+        struct Revision* const r = Revision_New(GameConfig_RevisionSource(&config));
 
         GameCoreScheduler_Start(s, CreateTask_RevisionStartup(r));
         for( int i = 0; i < 4; i++ )

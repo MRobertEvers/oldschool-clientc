@@ -12,7 +12,7 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
 ## The rules
 
 1. **The modules are in layers, and GameCore is the layer that coordinates them.** From below
-   (`LAYERS` in `tools/check_v4.py`, checked):
+   (`tools/layers.py`; checked by the includes, and by what the compiled files call):
 
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
