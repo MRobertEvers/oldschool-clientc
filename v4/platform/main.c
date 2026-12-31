@@ -211,6 +211,7 @@ run_game(
     struct GameCore* core,
     struct CrashReport* report)
 {
+    PlatformX_SetFastForward(px, false); /* --seconds counts from here */
     for( uint64_t number = 0; PlatformX_IsRunning(px); number++ )
     {
         struct Frame const frame = begin_frame(px, core);
