@@ -35,9 +35,7 @@ send_private(
 
     SESSION_SEND(core->session, net_out_message_private(OUT, name, s->text));
     RS_Social_DisplayName(s->name, shown, (int)sizeof(shown));
-    RS_Chat_AddMessage(
-        &core->chat, RS_CHAT_TYPE_PRIVATE_TO, shown, s->name, s->text, core->cs2->client_clock);
-    core->cs2->chat_transmit_dirty = 1;
+    GameCore_AddChatLine(core, RS_CHAT_TYPE_PRIVATE_TO, shown, s->name, s->text);
 }
 
 static void

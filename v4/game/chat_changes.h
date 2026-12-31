@@ -13,6 +13,14 @@ struct UIInteractOut;
 struct UIMinimenuOption;
 struct UITreeHostRequest;
 
+/* Something is said, by whomever: enum RS_ChatMessageType, and as ChatBox_AddLine has it. */
+void
+GameCore_AddChatLine(
+    struct GameCore* core,
+    int type,
+    char const* shown_name,
+    char const* sender,
+    char const* text);
 /* A line was said, or a filter or a list of names is another. */
 void
 GameCore_InvalidateChatBox(struct GameCore* core);

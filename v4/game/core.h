@@ -135,10 +135,8 @@ struct GameCore
         int seconds_shown;                 /* by the title. -1: it does not count them */
     } login;
     struct PlayerData* player_data; /* playerdata/: varps, stats, inventories, friends ... */
-    struct RS_Chat chat;
-    /* A client of 2004 writes these itself (chat_changes.h, component_buttons_2004.h). */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
-    struct ChatBox chat_box;
+    struct ChatBox chat_box; /* what was said; and the box itself, in 2004 (chat_changes.h) */
     struct WordFilter* word_filter; /* chat_lines_2004.h. NULL: nothing is censored */
     struct Actors* actors;
     struct AppearanceCache*

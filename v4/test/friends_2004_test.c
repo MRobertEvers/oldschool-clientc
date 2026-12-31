@@ -126,9 +126,9 @@ last_line_is(
 {
     struct RS_ChatMessage const* last = NULL;
 
-    for( int i = 0; i < g_core->chat.message_count; i++ )
-        if( !last || g_core->chat.messages[i].serial > last->serial )
-            last = &g_core->chat.messages[i];
+    for( int i = 0; i < g_core->chat_box.lines.message_count; i++ )
+        if( !last || g_core->chat_box.lines.messages[i].serial > last->serial )
+            last = &g_core->chat_box.lines.messages[i];
     if( last && last->type == type && strcmp(last->sender, who) == 0 &&
         strcmp(last->text, text) == 0 )
         return true;
@@ -151,7 +151,7 @@ test_rows(void)
     CHECK(row_says(1, "Bob Smith", "@yel@World-2"));
     CHECK(row_says(2, "Late Riser", "@red@Offline"));
     CHECK(row_says(3, "", ""));
-    CHECK(g_core->chat.message_count == 0);
+    CHECK(g_core->chat_box.lines.message_count == 0);
     printf(
         "ok   who is on this world comes first, then who is on another; a new friend says "
         "nothing\n");
@@ -165,7 +165,7 @@ test_who_came(void)
     hear_friend("Ann", 0);
     CHECK(last_line_is(RS_CHAT_TYPE_PRIVATE_SYSTEM, "", "Ann has logged out."));
     hear_friend("Ann", 0);
-    CHECK(g_core->chat.message_count == 2);
+    CHECK(g_core->chat_box.lines.message_count == 2);
     run_one_step();
     CHECK(row_says(0, "Late Riser", "@gre@World-1"));
     CHECK(row_says(1, "Bob Smith", "@yel@World-2"));
@@ -173,7 +173,7 @@ test_who_came(void)
     /* He is back before Old School would have said that he had left. */
     hear_friend("Ann", HERE);
     CHECK(last_line_is(RS_CHAT_TYPE_PRIVATE_SYSTEM, "", "Ann has logged in."));
-    CHECK(g_core->chat.message_count == 3);
+    CHECK(g_core->chat_box.lines.message_count == 3);
     printf("ok   who comes and who goes is said at once, and once\n");
 }
 

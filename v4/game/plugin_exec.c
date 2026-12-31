@@ -576,8 +576,7 @@ chat_add(
     struct GameCore* const core = user;
     char const* const who = sender[0] ? sender : NULL;
 
-    RS_Chat_AddMessage(&core->chat, type, who, who, text, core->cs2->client_clock);
-    core->cs2->chat_transmit_dirty = 1;
+    GameCore_AddChatLine(core, type, who, who, text);
 }
 
 static void

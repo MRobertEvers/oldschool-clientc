@@ -5,7 +5,6 @@
 #include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
 #include "game/private_messages_2004.h"
-#include "game/rs_cs2_host.h"
 #include "game/rs_social.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
@@ -37,9 +36,7 @@ add_game_message(
     struct GameCore* core,
     char const* line)
 {
-    RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_GAME, NULL, NULL, line, core->cs2->client_clock);
-    core->cs2->chat_transmit_dirty = 1;
-    GameCore_InvalidateChatBox(core);
+    GameCore_AddChatLine(core, RS_CHAT_TYPE_GAME, NULL, NULL, line);
 }
 
 /* ---- friends ---- */
@@ -63,7 +60,10 @@ add_friend(
     char const* name)
 {
     switch( PlayerData_AddFriend2004(
-        core->player_data, name, core->chat.username, Session_Player(core->session).member) )
+        core->player_data,
+        name,
+        core->chat_box.lines.username,
+        Session_Player(core->session).member) )
     {
     case NAME_ADDED:
         SESSION_SEND(core->session, net_out_friendlist_add(OUT, (int64_t)strtobase37(name)));
@@ -150,7 +150,7 @@ open_message_prompt(
     char const* const friend = PlayerData_FindOnlineFriend(core->player_data, name);
 
     if( friend )
-        ChatBox_OpenMessagePrompt(&core->chat_box, &core->chat, friend);
+        ChatBox_OpenMessagePrompt(&core->chat_box, friend);
 }
 
 /* ---- a player by his name ---- */
@@ -284,7 +284,7 @@ GameCore_AddSpeakerOptions(
     if( !GameCore_FindSpeaker(core, x, y, shown, &type) )
         return;
     name = RS_Chat_Uncrowned(shown);
-    if( RS_Social_SameName(name, core->chat.username) )
+    if( RS_Social_SameName(name, core->chat_box.lines.username) )
         return;
     if( type == RS_CHAT_TYPE_TRADEREQ )
         add_name_option(menu, "Accept trade", name, REVCONFIG_MINIMENU_OPPLAYER_TRADEREQ);

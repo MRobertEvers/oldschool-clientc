@@ -76,7 +76,7 @@ GameCore_InitScripts(struct GameCore* core)
         &core->revision->refs);
     RS_CS2Host_MakeTables(host);
     RS_CS2Host_SetStats(host, player.stats);
-    RS_CS2Host_SetChat(host, &core->chat);
+    RS_CS2Host_SetChat(host, &core->chat_box.lines);
     RS_CS2Host_SetSocial(host, player.friends, player.chat_filters, player.friends->node_id);
     host->loot = player.loot;
     host->world_user = core;
@@ -659,8 +659,7 @@ add_clan_message(
         type = own ? RS_CHAT_TYPE_CLAN_MESSAGE : RS_CHAT_TYPE_CLAN_GUEST_MESSAGE;
     else
         type = own ? RS_CHAT_TYPE_CLAN_CHAT : RS_CHAT_TYPE_CLAN_GUEST_CHAT;
-    RS_Chat_AddMessage(&core->chat, type, name, channel->name, shown, core->cs2->client_clock);
-    core->cs2->chat_transmit_dirty = 1;
+    GameCore_AddChatLine(core, type, name, channel->name, shown);
     GameCore_NotifyPluginsChatLine(core, type, system ? channel->name : p->sender, text);
 }
 

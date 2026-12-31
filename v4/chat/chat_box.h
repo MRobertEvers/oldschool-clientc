@@ -8,13 +8,15 @@
  *
  * It has what is typed, where it is scrolled to, and whether the keys are its own. They are when it
  * was clicked, or after Enter; until the line is sent, or Escape, or a click elsewhere. In between
- * the keys select tabs. What was said is a list of its own, for others add to it too: it is handed
- * over (v3's struct RS_Chat, which also has the typed lines).
+ * the keys select tabs.
  *
- *     ChatBox_HandleInput(box, chat, ...);        the frame's keys, wheel and presses
+ * What was said it has for every revision, also where the cache's scripts write the chat: they read
+ * the lines in v3's struct RS_Chat, which also has the typed lines.
+ *
+ *     ChatBox_HandleInput(box, ...);              the frame's keys, wheel and presses
  *     while( ChatBox_TakeRequest(box, &said) )    a line is to be sent, an amount, a name
  *         ...
- *     ChatBox_BuildView(box, chat, ...)            what is drawn, when it is another
+ *     ChatBox_BuildView(box, ...)                 what is drawn, when it is another
  */
 #include "game/rs_chat.h"
 
@@ -59,6 +61,7 @@ struct ChatRequest
 
 struct ChatBox
 {
+    struct RS_Chat lines; /* that were said. Others read it, and add by ChatBox_AddLine */
     bool has_focus;
     bool changed; /* since the last view */
     bool has_request;
@@ -69,42 +72,56 @@ struct ChatBox
     struct UIChatView view;
 };
 
-/* Closes any prompt and forgets what was typed. */
 void
-ChatBox_Reset(struct ChatBox* box);
+ChatBox_Init(
+    struct ChatBox* box,
+    char const* player_name); /* NULL: nobody has said it */
+void
+ChatBox_Free(struct ChatBox* box);
+/* `type`: enum RS_ChatMessageType. `shplayer_name`: with a crown and the like. `sender`: whom the
+ * line's menu is about. Both NULL: nobody. `cycle`: the client's, which scripts read. */
+void
+ChatBox_AddLine(
+    struct ChatBox* box,
+    int type,
+    char const* shplayer_name,
+    char const* sender,
+    char const* text,
+    int cycle);
+/* Another player logs in. */
+void
+ChatBox_ForgetLines(struct ChatBox* box);
+/* Before the line that is typed. */
+void
+ChatBox_SetPlayerName(
+    struct ChatBox* box,
+    char const* name);
 /* A line was added, a filter was changed, or something covers the chat: ChatBox_BuildView has to
  * do its work again. */
 void
 ChatBox_MarkChanged(struct ChatBox* box);
 /* "Enter amount": the server asks for a number. */
 void
-ChatBox_OpenAmountPrompt(
-    struct ChatBox* box,
-    struct RS_Chat* chat);
+ChatBox_OpenAmountPrompt(struct ChatBox* box);
 /* Asks for a player's name, for the friend and ignore lists. `words`: the line above it. */
 void
 ChatBox_OpenNamePrompt(
     struct ChatBox* box,
-    struct RS_Chat* chat,
     enum RS_ChatSocialInput name_for,
     char const* words);
 void
 ChatBox_OpenMessagePrompt(
     struct ChatBox* box,
-    struct RS_Chat* chat,
     char const* to);
 /* The server closes the prompt it had opened. */
 void
-ChatBox_CloseAmountPrompt(
-    struct ChatBox* box,
-    struct RS_Chat* chat);
+ChatBox_CloseAmountPrompt(struct ChatBox* box);
 
 /* `pressed`: a click of this frame may be for the chat. True: the chat has used this frame's
  * keys. */
 bool
 ChatBox_HandleInput(
     struct ChatBox* box,
-    struct RS_Chat* chat,
     struct RS_ChatFilters const* filters,
     struct ChatBoxLayout const* place,
     struct LibToriRS_Input* input,
@@ -119,7 +136,7 @@ ChatBox_TakeRequest(
  * without a name. */
 bool
 ChatBox_FindSpeaker(
-    struct RS_Chat const* chat,
+    struct ChatBox const* box,
     struct RS_ChatFilters const* filters,
     struct ChatBoxLayout const* place,
     int x,
@@ -141,7 +158,6 @@ Chat_FormatSentenceCase(
 struct UIChatView const*
 ChatBox_BuildView(
     struct ChatBox* box,
-    struct RS_Chat const* chat,
     struct RS_ChatFilters const* filters,
     struct ChatBoxLayout const* place,
     struct UITreeHost const* measure);

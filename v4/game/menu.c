@@ -477,16 +477,13 @@ GameCore_AddExamineText(
     else
         snprintf(line, sizeof(line), "It's a %s.", name[0] ? name : "mystery");
     TextMarkup_EscapeAll(line, escaped, sizeof(escaped));
-    RS_Chat_AddMessage(
-        &core->chat,
+    GameCore_AddChatLine(
+        core,
         RS_CHAT_TYPE_GAME,
         NULL,
         NULL,
         Interface_HasGameframe(core->interface) ? escaped
-                                                : line, /* only 2004 has no markup in it */
-        core->cs2->client_clock);
-    core->cs2->chat_transmit_dirty = 1;
-    GameCore_InvalidateChatBox(core);
+                                                : line); /* only 2004 has no markup in it */
 }
 
 /* An item says it itself; of a loc and an npc the server does. */

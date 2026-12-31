@@ -562,14 +562,14 @@ read_chat(
     struct GameCore const* core,
     struct GameSnapshot* out)
 {
-    int const count = core->chat.message_count;
+    int const count = core->chat_box.lines.message_count;
 
     out->chat_count = count < SNAPSHOT_CHAT_LINES ? count : SNAPSHOT_CHAT_LINES;
     out->chat = ToriMem_Calloc(ToriMem_Process(), (size_t)out->chat_count + 1, sizeof(*out->chat));
     assert(out->chat);
     for( int i = 0; i < out->chat_count; i++ )
     {
-        struct RS_ChatMessage const* const said = &core->chat.messages[i];
+        struct RS_ChatMessage const* const said = &core->chat_box.lines.messages[i];
 
         out->chat[i].serial = said->serial;
         out->chat[i].type = said->type;

@@ -8,7 +8,6 @@
 #include "game/music_2004.h"
 #include "game/player_names_2004.h"
 #include "game/rs_clientcode.h"
-#include "game/rs_cs2_host.h"
 #include "game/rs_social.h"
 #include "game/sound_changes.h"
 #include "interface/client_components.h"
@@ -46,7 +45,7 @@ open_name_prompt(
     enum RS_ChatSocialInput name_for,
     char const* words)
 {
-    ChatBox_OpenNamePrompt(&core->chat_box, &core->chat, name_for, words);
+    ChatBox_OpenNamePrompt(&core->chat_box, name_for, words);
 }
 
 /* True: the server is told of the click, too. */

@@ -201,7 +201,7 @@ test_each_kind(void)
     struct Rig* const r = rig_logged_in();
     struct GameCore* const core = r->core;
     struct VarPManager* const varps = PlayerData_GetV3Data(core->player_data).varps;
-    int const lines = core->chat.message_count;
+    int const lines = core->chat_box.lines.message_count;
     int objs[] = { 995, -1, 4151 };
     int counts[] = { 1000, 0, 1 };
 
@@ -302,10 +302,10 @@ test_each_kind(void)
     CHECK(PlayerData_GetFriends(core->player_data)->friend_count == 1);
     CHECK(PlayerData_IsFriend(core->player_data, "zezima"));
     post_line(r, NULL, "Welcome.");
-    CHECK(core->chat.message_count == lines + 1);
+    CHECK(core->chat_box.lines.message_count == lines + 1);
     PlayerData_AddIgnored2004(core->player_data, "Nuisance");
     post_line(r, "Nuisance", "Buy my things.");
-    CHECK(core->chat.message_count == lines + 1);
+    CHECK(core->chat_box.lines.message_count == lines + 1);
     post(
         r,
         (struct RevPacket){
@@ -439,7 +439,7 @@ test_lost_in_tick(void)
     frame(r);
     CHECK(Session_IsReconnecting(core->session));
     CHECK(same(state_of(core), before));
-    CHECK(core->chat.message_count > 0);
+    CHECK(core->chat_box.lines.message_count > 0);
     OK("a link lost in the middle of a tick: what came is done, and what the player has stays on "
        "the screen");
 
@@ -451,7 +451,7 @@ test_lost_in_tick(void)
     CHECK(PlayerData_GetInventories(core->player_data)->container_count == 0);
     CHECK(VarPManager_GetVarp(PlayerData_GetVarps(core->player_data), VARP) == 5);
     CHECK(state_of(core).stats == before.stats);
-    CHECK(core->chat.message_count > 0);
+    CHECK(core->chat_box.lines.message_count > 0);
     play(r, again);
     CHECK(again[TICKS - 1].invs == whole[TICKS - 1].invs);
     CHECK(again[TICKS - 1].stats == whole[TICKS - 1].stats);
@@ -470,7 +470,7 @@ nothing_left(struct GameCore* core)
             return false;
     return PlayerData_GetFriends(core->player_data)->friend_count == 0 &&
            PlayerData_GetFriends(core->player_data)->ignore_count == 0 &&
-           core->chat.message_count == 0 && !core->chat.newest &&
+           core->chat_box.lines.message_count == 0 && !core->chat_box.lines.newest &&
            !PlayerData_GetPlayerOptions(core->player_data)->text[2][0] &&
            Session_GetServerInfo(core->session)->pid == -1;
 }

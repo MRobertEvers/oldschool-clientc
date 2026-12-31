@@ -102,7 +102,7 @@ GameCore_New(
     core->session = Session_New(&server);
     GameCore_InitLogin(core);
     core->player_data = PlayerData_New();
-    RS_Chat_Init(&core->chat, config->user);
+    ChatBox_Init(&core->chat_box, config->user);
     MiniMap_Reset(&core->minimap);
     Overlays_Init(&core->overlays);
     HighlightSnapshots_Init(&core->highlights);
@@ -215,7 +215,7 @@ GameCore_Free(struct GameCore* core)
     painter_buffer_free(core->world_paint_order);
     WorldPainter_Free(core->painter);
     EntityInfoScratch_Free(&core->info_lists);
-    RS_Chat_Free(&core->chat);
+    ChatBox_Free(&core->chat_box);
     PlayerData_Free(core->player_data);
     Session_Free(core->session);
     ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */

@@ -8,7 +8,6 @@
 #include "game/core.h"
 #include "game/plugin_changes.h"
 #include "game/revision_rules.h"
-#include "game/rs_cs2_host.h"
 #include "game/rs_social.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
@@ -195,8 +194,7 @@ add_plain_line(
     char escaped[RS_CHAT_TEXT_LEN];
 
     TextMarkup_EscapeAll(text, escaped, sizeof(escaped));
-    RS_Chat_AddMessage(&core->chat, type, shown_name, name, escaped, core->cs2->client_clock);
-    GameCore_InvalidateChatBox(core);
+    GameCore_AddChatLine(core, type, shown_name, name, escaped);
 }
 
 /* ---- received ---- */
@@ -380,7 +378,7 @@ GameCore_SendPublicChat(
     struct GameCore* core,
     struct ChatRequest const* request)
 {
-    char const* const name = core->chat.username;
+    char const* const name = core->chat_box.lines.username;
     char shown[RS_CHAT_TEXT_LEN];
     char crowned[RS_CHAT_SENDER_LEN];
 

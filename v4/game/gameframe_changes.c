@@ -208,7 +208,7 @@ set_slot_interface(
 static void
 close_amount_prompt(struct GameCore* core)
 {
-    ChatBox_CloseAmountPrompt(&core->chat_box, &core->chat);
+    ChatBox_CloseAmountPrompt(&core->chat_box);
 }
 
 /* The server's 16 bits, of which 65535 is none. */

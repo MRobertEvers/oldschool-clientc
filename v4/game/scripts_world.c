@@ -449,7 +449,7 @@ GameCore_NotifyScriptsPlayerName(
     struct RS_CS2Host* const host = core->cs2;
 
     /* As v3: the chat box's line begins with it. */
-    snprintf(core->chat.username, sizeof(core->chat.username), "%s", name);
+    ChatBox_SetPlayerName(&core->chat_box, name);
     snprintf(host->local_player_name, sizeof(host->local_player_name), "%s", name);
 }
 

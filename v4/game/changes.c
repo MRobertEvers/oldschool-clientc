@@ -263,7 +263,7 @@ apply_with_v3(
         .varps = player.varps,
         .stats = player.stats,
         .invs = player.inventories,
-        .chat = &core->chat,
+        .chat = &core->chat_box.lines,
         .chat_clock = &clock,
         .social = player.friends,
         .chat_filter_mode = player.chat_filters,

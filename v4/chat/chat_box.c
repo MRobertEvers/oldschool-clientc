@@ -11,10 +11,54 @@
 #include <strings.h>
 
 void
-ChatBox_Reset(struct ChatBox* box)
+ChatBox_Init(
+    struct ChatBox* box,
+    char const* player_name)
 {
     assert(box);
     memset(box, 0, sizeof(*box));
+    RS_Chat_Init(&box->lines, player_name);
+    box->changed = true;
+}
+
+void
+ChatBox_Free(struct ChatBox* box)
+{
+    if( box )
+        RS_Chat_Free(&box->lines);
+}
+
+void
+ChatBox_AddLine(
+    struct ChatBox* box,
+    int type,
+    char const* shplayer_name,
+    char const* sender,
+    char const* text,
+    int cycle)
+{
+    assert(box);
+    RS_Chat_AddMessage(&box->lines, type, shplayer_name, sender, text, cycle);
+    box->changed = true;
+}
+
+void
+ChatBox_ForgetLines(struct ChatBox* box)
+{
+    assert(box);
+    RS_Chat_Free(&box->lines);
+    box->lines.message_count = 0;
+    box->changed = true;
+}
+
+void
+ChatBox_SetPlayerName(
+    struct ChatBox* box,
+    char const* name)
+{
+    assert(box);
+    assert(name);
+    snprintf(box->lines.username, sizeof(box->lines.username), "%s", name);
     box->changed = true;
 }
 
@@ -32,12 +76,11 @@ is_prompt_open(struct RS_Chat const* chat)
 }
 
 void
-ChatBox_OpenAmountPrompt(
-    struct ChatBox* box,
-    struct RS_Chat* chat)
+ChatBox_OpenAmountPrompt(struct ChatBox* box)
 {
+    struct RS_Chat* const chat = &box->lines;
+
     assert(box);
-    assert(chat);
     chat->social_input_open = 0;
     chat->dialog_input_open = 1;
     chat->dialog_input[0] = '\0';
@@ -47,12 +90,12 @@ ChatBox_OpenAmountPrompt(
 void
 ChatBox_OpenNamePrompt(
     struct ChatBox* box,
-    struct RS_Chat* chat,
     enum RS_ChatSocialInput name_for,
     char const* words)
 {
+    struct RS_Chat* const chat = &box->lines;
+
     assert(box);
-    assert(chat);
     assert(words);
     chat->dialog_input_open = 0;
     chat->social_input_open = 1;
@@ -66,26 +109,24 @@ ChatBox_OpenNamePrompt(
 void
 ChatBox_OpenMessagePrompt(
     struct ChatBox* box,
-    struct RS_Chat* chat,
     char const* to)
 {
     char words[RS_CHAT_SENDER_LEN + 32];
 
     assert(to);
     snprintf(words, sizeof(words), "Enter message to send to %s", to);
-    ChatBox_OpenNamePrompt(box, chat, RS_CHAT_SOCIAL_NONE, words);
+    ChatBox_OpenNamePrompt(box, RS_CHAT_SOCIAL_NONE, words);
     box->writes_message = true;
     box->message[0] = '\0';
     snprintf(box->message_to, sizeof(box->message_to), "%s", to);
 }
 
 void
-ChatBox_CloseAmountPrompt(
-    struct ChatBox* box,
-    struct RS_Chat* chat)
+ChatBox_CloseAmountPrompt(struct ChatBox* box)
 {
+    struct RS_Chat* const chat = &box->lines;
+
     assert(box);
-    assert(chat);
     box->changed |= chat->dialog_input_open != 0;
     chat->dialog_input_open = 0;
 }
@@ -256,16 +297,15 @@ handle_key(
 bool
 ChatBox_HandleInput(
     struct ChatBox* box,
-    struct RS_Chat* chat,
     struct RS_ChatFilters const* filters,
     struct ChatBoxLayout const* place,
     struct LibToriRS_Input* input,
     bool pressed)
 {
+    struct RS_Chat* const chat = &box->lines;
     bool own;
 
     assert(box);
-    assert(chat);
     assert(filters);
     assert(place);
     assert(input);
@@ -332,7 +372,7 @@ escape_typed_text(struct UIChatViewLine* line)
 
 bool
 ChatBox_FindSpeaker(
-    struct RS_Chat const* chat,
+    struct ChatBox const* box,
     struct RS_ChatFilters const* filters,
     struct ChatBoxLayout const* place,
     int x,
@@ -340,7 +380,9 @@ ChatBox_FindSpeaker(
     char name[RS_CHAT_SENDER_LEN],
     int* type)
 {
-    assert(chat);
+    struct RS_Chat const* const chat = &box->lines;
+
+    assert(box);
     assert(filters);
     assert(place);
     assert(name);
@@ -360,13 +402,13 @@ ChatBox_FindSpeaker(
 struct UIChatView const*
 ChatBox_BuildView(
     struct ChatBox* box,
-    struct RS_Chat const* chat,
     struct RS_ChatFilters const* filters,
     struct ChatBoxLayout const* place,
     struct UITreeHost const* measure)
 {
+    struct RS_Chat const* const chat = &box->lines;
+
     assert(box);
-    assert(chat);
     assert(filters);
     assert(place);
     if( !box->changed )

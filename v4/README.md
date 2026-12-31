@@ -49,7 +49,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 | Folder | What it does | What it does not |
 |---|---|---|
 | `platform/` | The main loop, the window and its input, files, sockets, sound devices, renderers, the one background thread. `web/` and `android/` have what those two do in another way, `es3/` what they share | Does not know the rules of the game |
-| `game/` | GameCore. The order of a frame, one function for each packet and each kind of change, the Tasks, and the answers to what modules, scripts and plugins ask for. It holds the lines of the chat in v3's struct. It decides who controls the camera and whom it follows | Calls no function of the platform that does IO or can wait |
+| `game/` | GameCore. The order of a frame, one function for each packet and each kind of change, the Tasks, and the answers to what modules, scripts and plugins ask for. It decides who controls the camera and whom it follows | Calls no function of the platform that does IO or can wait |
 
 ### Modules that ask several of the layer below
 
@@ -65,7 +65,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 |---|---|---|
 | `interface/` | Has the components: what is open and where, their values, the layout, the list that is drawn | Loads nothing and runs no script |
 | `gameframe/` | Builds the frame round the game for a client of 2004, from RevConfig | Does nothing with it afterwards: `interface/` does |
-| `chat/` | The chat box of 2004 with the line that is typed, the report screen, the word filter | Keeps no list of what was said, and sends nothing |
+| `chat/` | The lines that were said; the chat box of 2004 with the line that is typed, the report screen, the word filter | Sends nothing |
 | `title/` | The screens before the game: menu, login form, saved accounts, the message of a refused login | Does not log in |
 | `settingspickers/` | The two windows in which a colour or a number is chosen in "All settings" | Does not set the varp |
 | `painter/` | Finds what of the world is seen, and in which order it is drawn | Writes nothing into the world, and draws nothing |

@@ -35,7 +35,6 @@ enum
 };
 
 static struct ChatBox g_box;
-static struct RS_Chat g_chat;
 static struct RS_Social g_friends;
 static struct RS_ChatFilters g_filters = { .social = &g_friends };
 static struct LibToriRS_Input g_input;
@@ -71,7 +70,7 @@ frame(void)
     bool own;
 
     LibToriRS_Input_End(&g_input);
-    own = ChatBox_HandleInput(&g_box, &g_chat, &g_filters, &g_place, &g_input, true);
+    own = ChatBox_HandleInput(&g_box, &g_filters, &g_place, &g_input, true);
     return own;
 }
 
@@ -138,7 +137,7 @@ says_nothing(void)
 static struct UIChatView const*
 view(void)
 {
-    return ChatBox_BuildView(&g_box, &g_chat, &g_filters, &g_place, &g_measure);
+    return ChatBox_BuildView(&g_box, &g_filters, &g_place, &g_measure);
 }
 
 /* ---- */
@@ -235,7 +234,7 @@ test_what_is_asked(void)
 {
     struct ChatRequest is;
 
-    ChatBox_OpenAmountPrompt(&g_box, &g_chat);
+    ChatBox_OpenAmountPrompt(&g_box);
     CHECK(view()->centered);
     CHECK(strcmp(view()->center_lines[0].spans[0].text, "Enter amount:") == 0);
     CHECK(type("1a2k"));
@@ -245,18 +244,18 @@ test_what_is_asked(void)
     CHECK(is.kind == CHAT_AMOUNT && strcmp(is.text, "12") == 0);
     CHECK(!view()->centered);
 
-    ChatBox_OpenAmountPrompt(&g_box, &g_chat);
-    ChatBox_CloseAmountPrompt(&g_box, &g_chat);
+    ChatBox_OpenAmountPrompt(&g_box);
+    ChatBox_CloseAmountPrompt(&g_box);
     CHECK(!view()->centered);
 
-    ChatBox_OpenNamePrompt(&g_box, &g_chat, RS_CHAT_SOCIAL_DEL_IGNORE, "Who?");
+    ChatBox_OpenNamePrompt(&g_box, RS_CHAT_SOCIAL_DEL_IGNORE, "Who?");
     CHECK(type("bob"));
     CHECK(key(TORIRS_OSRSKEY_ENTER));
     is = said();
     CHECK(is.kind == CHAT_NAME && is.name_for == RS_CHAT_SOCIAL_DEL_IGNORE);
     CHECK(strcmp(is.text, "bob") == 0);
 
-    ChatBox_OpenMessagePrompt(&g_box, &g_chat, "Bob Smith");
+    ChatBox_OpenMessagePrompt(&g_box, "Bob Smith");
     CHECK(strcmp(view()->center_lines[0].spans[0].text, "Enter message to send to Bob Smith") == 0);
     CHECK(type("a line that is longer than a name can be, and than v3's field for names is"));
     CHECK(key(TORIRS_OSRSKEY_ENTER));
@@ -297,19 +296,18 @@ test_who_said_it(void)
     char name[RS_CHAT_SENDER_LEN];
     int type_of;
 
-    RS_Chat_AddMessage(&g_chat, RS_CHAT_TYPE_GAME, NULL, NULL, "a word", 1);
-    RS_Chat_AddMessage(
-        &g_chat, RS_CHAT_TYPE_TRADEREQ, "Bob", "Bob", "wishes to trade with you.", 2);
-    RS_Chat_AddMessage(&g_chat, RS_CHAT_TYPE_PUBLIC, "Ann", "Ann", "hello", 3);
+    ChatBox_AddLine(&g_box, RS_CHAT_TYPE_GAME, NULL, NULL, "a word", 1);
+    ChatBox_AddLine(&g_box, RS_CHAT_TYPE_TRADEREQ, "Bob", "Bob", "wishes to trade with you.", 2);
+    ChatBox_AddLine(&g_box, RS_CHAT_TYPE_PUBLIC, "Ann", "Ann", "hello", 3);
     ChatBox_MarkChanged(&g_box);
     CHECK(view()->line_count == 3);
     /* The newest is the lowest: at 70, and each older one 14 over it. */
-    CHECK(ChatBox_FindSpeaker(&g_chat, &g_filters, &g_place, LEFT + 9, TOP + 68, name, &type_of));
+    CHECK(ChatBox_FindSpeaker(&g_box, &g_filters, &g_place, LEFT + 9, TOP + 68, name, &type_of));
     CHECK(strcmp(name, "Ann") == 0 && type_of == RS_CHAT_TYPE_PUBLIC);
-    CHECK(ChatBox_FindSpeaker(&g_chat, &g_filters, &g_place, LEFT + 9, TOP + 54, name, &type_of));
+    CHECK(ChatBox_FindSpeaker(&g_box, &g_filters, &g_place, LEFT + 9, TOP + 54, name, &type_of));
     CHECK(strcmp(name, "Bob") == 0 && type_of == RS_CHAT_TYPE_TRADEREQ);
-    CHECK(!ChatBox_FindSpeaker(&g_chat, &g_filters, &g_place, LEFT + 9, TOP + 40, name, &type_of));
-    CHECK(!ChatBox_FindSpeaker(&g_chat, &g_filters, &g_place, LEFT - 9, TOP + 68, name, &type_of));
+    CHECK(!ChatBox_FindSpeaker(&g_box, &g_filters, &g_place, LEFT + 9, TOP + 40, name, &type_of));
+    CHECK(!ChatBox_FindSpeaker(&g_box, &g_filters, &g_place, LEFT - 9, TOP + 68, name, &type_of));
 }
 
 static void
@@ -383,8 +381,7 @@ main(void)
     setvbuf(stdout, NULL, _IOLBF, 0);
     ToriMem_Init();
     LibToriRS_Input_Init(&g_input, 0);
-    ChatBox_Reset(&g_box);
-    snprintf(g_chat.username, sizeof(g_chat.username), "Me");
+    ChatBox_Init(&g_box, "Me");
     test_a_line();
     test_colours();
     test_what_is_asked();

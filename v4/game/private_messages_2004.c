@@ -65,9 +65,9 @@ next_visible_message(
     bool const reboots = RS_SessionInfo_RebootTimerText(
                              &Session_GetServerInfo(core->session)->info, CYCLES_A_SECOND) != NULL;
 
-    while( *at < core->chat.message_count && *row < MAX_VISIBLE_MESSAGES - reboots )
+    while( *at < core->chat_box.lines.message_count && *row < MAX_VISIBLE_MESSAGES - reboots )
     {
-        struct RS_ChatMessage const* const said = &core->chat.messages[(*at)++];
+        struct RS_ChatMessage const* const said = &core->chat_box.lines.messages[(*at)++];
 
         if( !is_private_message(said->type) || !RS_Chat_MessagePasses(&filters, said) )
             continue;
