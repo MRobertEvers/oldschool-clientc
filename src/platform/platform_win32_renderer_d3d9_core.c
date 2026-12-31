@@ -7140,18 +7140,19 @@ d3d9_pose_table_bytes(const struct TRSPK_PoseTable* table)
 static uint64_t
 d3d9_core_ibochain_bytes(const struct TRSPK_IBOChain* chain, uint32_t* out_nodes)
 {
-    uint64_t bytes = 0u;
+    uint64_t bytes;
     uint32_t nodes = 0u;
     const struct TRSPK_IBOChainNode* node;
     assert(chain);
+    bytes = (uint64_t)chain->capacity * sizeof(uint16_t);
     for( node = chain->head; node; node = node->next )
     {
-        bytes += sizeof(*node) + (uint64_t)node->capacity * sizeof(uint16_t);
+        bytes += sizeof(*node);
         nodes++;
     }
     for( node = chain->free_head; node; node = node->next )
     {
-        bytes += sizeof(*node) + (uint64_t)node->capacity * sizeof(uint16_t);
+        bytes += sizeof(*node);
         nodes++;
     }
     if( out_nodes )

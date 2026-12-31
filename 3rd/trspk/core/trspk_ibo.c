@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const uint32_t TRSPK_IBOCHAIN_INITIAL_CAPACITY = 64;
+static const uint32_t TRSPK_IBOCHAIN_INITIAL_CAPACITY = 4096;
 
 static void
 trspk_ibo_free_indices(struct TRSPK_IBO* ibo)
@@ -93,14 +93,9 @@ trspk_ibochain_node_create(
 
     memset(node, 0, sizeof(struct TRSPK_IBOChainNode));
 
-    node->capacity = TRSPK_IBOCHAIN_INITIAL_CAPACITY;
     node->group = group;
     node->ibo.offset = offset;
     node->ibo.index_format = index_format;
-    node->ibo.index_count = 0;
-
-    const bool allocated = trspk_ibo_alloc_indices(&node->ibo, node->capacity);
-    assert(allocated);
 
     return node;
 }
@@ -168,6 +163,11 @@ trspk_ibochain_create(enum TRSPK_IndexFormat index_format)
 
     memset(chain, 0, sizeof(struct TRSPK_IBOChain));
     chain->index_format = index_format;
+    chain->all.index_format = index_format;
+    chain->capacity = TRSPK_IBOCHAIN_INITIAL_CAPACITY;
+
+    const bool allocated = trspk_ibo_alloc_indices(&chain->all, chain->capacity);
+    assert(allocated);
 
     return chain;
 }
@@ -182,7 +182,6 @@ trspk_ibochain_free(struct TRSPK_IBOChain* chain)
     while( node != NULL )
     {
         struct TRSPK_IBOChainNode* next = node->next;
-        trspk_ibo_free_indices(&node->ibo);
         TRSPK_FREE(node);
         node = next;
     }
@@ -191,11 +190,11 @@ trspk_ibochain_free(struct TRSPK_IBOChain* chain)
     while( node != NULL )
     {
         struct TRSPK_IBOChainNode* next = node->next;
-        trspk_ibo_free_indices(&node->ibo);
         TRSPK_FREE(node);
         node = next;
     }
 
+    trspk_ibo_free_indices(&chain->all);
     TRSPK_FREE(chain);
 }
 
@@ -211,6 +210,7 @@ trspk_ibochain_reset(struct TRSPK_IBOChain* chain)
     chain->free_head = chain->head;
     chain->head = NULL;
     chain->tail = NULL;
+    chain->all.index_count = 0u;
 }
 
 static struct TRSPK_IBOChainNode*
@@ -233,6 +233,19 @@ trspk_ibochain_acquire_node(
     return trspk_ibochain_node_create(chain->index_format, group, offset);
 }
 
+/* A node's piece of `all`, which begins at `first`. */
+static void
+trspk_ibochain_node_set_indices(
+    struct TRSPK_IBOChain const* chain,
+    struct TRSPK_IBOChainNode* node,
+    uint32_t first)
+{
+    if( chain->index_format == TRSPK_INDEX_FORMAT_U16 )
+        node->ibo.indices.as_u16 = chain->all.indices.as_u16 + first;
+    else
+        node->ibo.indices.as_u32 = chain->all.indices.as_u32 + first;
+}
+
 static void
 trspk_ibochain_ensure_tail_node(
     struct TRSPK_IBOChain* chain,
@@ -243,6 +256,7 @@ trspk_ibochain_ensure_tail_node(
         return;
 
     struct TRSPK_IBOChainNode* node = trspk_ibochain_acquire_node(chain, group, offset);
+    trspk_ibochain_node_set_indices(chain, node, chain->all.index_count);
 
     if( chain->tail != NULL )
         chain->tail->next = node;
@@ -254,24 +268,32 @@ trspk_ibochain_ensure_tail_node(
 
 static void
 trspk_ibochain_ensure_capacity(
-    struct TRSPK_IBOChainNode* tail,
+    struct TRSPK_IBOChain* chain,
     uint32_t index_count)
 {
-    const uint32_t needed = tail->ibo.index_count + index_count;
-    if( needed <= tail->capacity )
+    const uint32_t needed = chain->all.index_count + index_count;
+    if( needed <= chain->capacity )
     {
         return;
     }
 
-    uint32_t new_capacity = tail->capacity;
+    uint32_t new_capacity = chain->capacity;
     while( new_capacity < needed )
     {
         new_capacity *= 2u;
     }
 
-    const bool grown = trspk_ibo_grow_indices(&tail->ibo, new_capacity);
+    const bool grown = trspk_ibo_grow_indices(&chain->all, new_capacity);
     assert(grown);
-    tail->capacity = new_capacity;
+    chain->capacity = new_capacity;
+
+    /* It may lie elsewhere now. */
+    uint32_t first = 0u;
+    for( struct TRSPK_IBOChainNode* node = chain->head; node != NULL; node = node->next )
+    {
+        trspk_ibochain_node_set_indices(chain, node, first);
+        first += node->ibo.index_count;
+    }
 }
 
 static void
@@ -292,13 +314,13 @@ trspk_ibochain_append_u16(
     }
 
     trspk_ibochain_ensure_tail_node(chain, group, offset);
+    trspk_ibochain_ensure_capacity(chain, index_count);
 
     struct TRSPK_IBOChainNode* tail = chain->tail;
-    trspk_ibochain_ensure_capacity(tail, index_count);
-
     memcpy(
         tail->ibo.indices.as_u16 + tail->ibo.index_count, indices, sizeof(uint16_t) * index_count);
     tail->ibo.index_count += index_count;
+    chain->all.index_count += index_count;
 }
 
 static void
@@ -319,13 +341,13 @@ trspk_ibochain_append_u32(
     }
 
     trspk_ibochain_ensure_tail_node(chain, group, offset);
+    trspk_ibochain_ensure_capacity(chain, index_count);
 
     struct TRSPK_IBOChainNode* tail = chain->tail;
-    trspk_ibochain_ensure_capacity(tail, index_count);
-
     memcpy(
         tail->ibo.indices.as_u32 + tail->ibo.index_count, indices, sizeof(uint32_t) * index_count);
     tail->ibo.index_count += index_count;
+    chain->all.index_count += index_count;
 }
 
 void
