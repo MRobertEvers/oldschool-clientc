@@ -629,6 +629,12 @@ login_lc225_poll(void* handle)
             h->state = LOGIN_LC225_DONE;
             return LOGINPROTO_SUCCESS;
         }
+        /* The session goes on (client.login, `== 15`): nothing is restated. */
+        if( reply == 15 )
+        {
+            h->state = LOGIN_LC225_DONE;
+            return LOGINPROTO_SUCCESS;
+        }
         TORIRS_ERR("loginproto: login rejected, reply=%d\n", reply);
         h->reply_code = reply;
         h->state = LOGIN_LC225_ERR;

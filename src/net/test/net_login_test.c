@@ -5,6 +5,7 @@
  */
 #include "net/isaac.h"
 #include "net/login/login_lc.h"
+#include "net/net.h"
 #include "net/packetbuffer.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
@@ -736,6 +737,47 @@ test_control_replay_frames(void)
     printf("ok - the replay's control frames through the escape (%d bytes)\n", total);
 }
 
+/* 225's own driver, up to its answer to a reconnect. */
+static int
+poll_225_after(int answer)
+{
+    static struct ToriRS_Network net;
+    struct NetLoginVTable const* const login = GameProtoRev_RS225()->login;
+    uint8_t const seed[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    uint8_t const code = (uint8_t)answer;
+    uint8_t block[512];
+    void* h;
+    int state;
+
+    memset(&net, 0, sizeof(net));
+    net.rev = GameProtoRev_RS225();
+    net.reconnect = 1;
+    net.seed_fn = fixed_seed;
+    net.random_in = isaac_new(NULL, 0);
+    net.random_out = isaac_new(NULL, 0);
+    TEST_CHECK(rsa_init(&net.rsa, TEST_RSA_E, TEST_RSA_N) == 0);
+    h = login->new_(&net, "testuser", "testpass");
+    TEST_CHECK(login->recv(h, seed, 8) == 8);
+    TEST_CHECK(login->poll(h) == LOGINPROTO_AWAIT_SEND);
+    TEST_CHECK(login->send(h, block, sizeof(block)) > 0);
+    TEST_CHECK(block[0] == 18);
+    TEST_CHECK(login->recv(h, &code, 1) == 1);
+    state = login->poll(h);
+    login->free_(h);
+    isaac_free(net.random_in);
+    isaac_free(net.random_out);
+    return state;
+}
+
+static void
+test_reconnect_225(void)
+{
+    TEST_CHECK(poll_225_after(15) == LOGINPROTO_SUCCESS);
+    TEST_CHECK(poll_225_after(2) == LOGINPROTO_SUCCESS);
+    TEST_CHECK(poll_225_after(5) == LOGINPROTO_ERROR);
+    printf("ok - 225: a session that goes on (response 15)\n");
+}
+
 int
 main(void)
 {
@@ -745,6 +787,7 @@ main(void)
     test_login_rejected();
     test_reconnect_opcode_creds();
     test_reconnect_opcode_none();
+    test_reconnect_225();
     test_packet_framing();
     test_packet_varu16();
     test_control_escape();
