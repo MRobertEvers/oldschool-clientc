@@ -10522,6 +10522,17 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_LoginIndexTest
 
+# The login's answer is the first thing a session hears, whatever the save
+# holds: a character aboard a boat, in an instance or in a house logs in fresh
+# and by GAMERECONNECT through the real client login machine.
+.PHONY: test-torirsserver-login-answer-first
+test-torirsserver-login-answer-first: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_LoginAnswerFirstTest \
+		torirsserver/test/login_answer_first_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		net/net_out.c \
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_LoginAnswerFirstTest
+
 # The server revconfig (torirs_server_revconfig.h): its parser, the boot's
 # pack-revconfig check, and the login CRC check it turns on (game updated).
 .PHONY: test-torirsserver-revconfig

@@ -150,6 +150,13 @@ ToriRSServer_SessionSend(
 }
 
 int
+ToriRSServer_SessionLoginAnswered(const struct ToriRSServerSession* session)
+{
+    assert(session);
+    return !session->reconnect && !session->login_ok_pending;
+}
+
+int
 ToriRSServer_SessionTakeLogin(struct ToriRSServerSession* session)
 {
     int raised = session->login_raised;

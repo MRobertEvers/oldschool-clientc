@@ -351,6 +351,49 @@ ToriRSServer_SendLogout(
         ToriRSServer_Send(player, PKT_NAME_LOGOUT, NULL, 0, 0);
 }
 
+/*
+ * Does a packet for this player go out? The one gate in front of every game
+ * packet, before the cipher is stepped for it.
+ *
+ * No session is a world with no client: the selftest, a scriptrun bot.
+ *
+ * `cipher_out` is asked, not just the state: a session is "alive" from the
+ * moment it is accepted, but its ISAAC pair does not exist until the login
+ * block is parsed, so anything the world emits in that window would otherwise
+ * scramble its opcode against a null cipher. With one player that window was
+ * invisible because nothing was addressed to a half-logged-in session; with a
+ * pool, every tick's PLAYER_INFO is.
+ *
+ * And the login is answered. Before that the client takes the first byte it is
+ * sent for the login response, so a packet here ends the login, and does so
+ * again at every try while the save stays the same. Whoever sent it has to
+ * wait for ToriRSServer_WorldLoginFinish, which states the player in full:
+ * that is the assert. A release build is compiled without it, and there the
+ * packet is withheld and named, because one packet less is a player who logs
+ * in and one packet more is a player who never does.
+ */
+static int
+player_takes_packets(
+    const struct ToriRSServerPlayer* player,
+    const char* packet)
+{
+    const struct ToriRSServerSession* session = player->session;
+
+    if( !session || !ToriRSServer_SessionAlive(session) || !session->cipher_out )
+        return 0;
+    if( !ToriRSServer_SessionLoginAnswered(session) )
+    {
+        fprintf(
+            stderr,
+            "torirsserver: BUG: %s for %s before the login was answered; withheld\n",
+            packet,
+            player->display_name);
+        assert(!"a game packet before the login answer");
+        return 0;
+    }
+    return 1;
+}
+
 void
 ToriRSServer_Send(
     struct ToriRSServerPlayer* player,
@@ -538,19 +581,8 @@ ToriRSServer_Send(
     if( player->recording && !player->session )
         ToriRSServer_RecordingServerPacket(player->recording, opcode, payload, len, var);
 
-    /*
-     * No session is a world with no client — the selftest. Everything above
-     * this point still ran, so the capture saw the packet.
-     *
-     * `cipher_out` is checked, not just the state: a session is "alive" from
-     * the moment it is accepted, but its ISAAC pair does not exist until the
-     * login block is parsed, so anything the world emits in that window would
-     * otherwise scramble its opcode against a null cipher. With one player
-     * that window was invisible because nothing was addressed to a
-     * half-logged-in session; with a pool, every tick's PLAYER_INFO is.
-     */
-    if( !player->session || !ToriRSServer_SessionAlive(player->session) ||
-        !player->session->cipher_out )
+    /* Everything above this point still ran, so the capture saw the packet. */
+    if( !player_takes_packets(player, ToriRSServer_WirePktName(pkt_name)) )
         return;
     /* Only what reaches a client: past the session check, before the cipher. */
     if( player->recording )
@@ -658,8 +690,7 @@ ToriRSServer_SendControl(
     if( srv && srv->control_sink )
         srv->control_sink(player, type, payload, len, srv->packet_sink_ctx);
 
-    if( !player->session || !ToriRSServer_SessionAlive(player->session) ||
-        !player->session->cipher_out )
+    if( !player_takes_packets(player, torirs_control_type_name(type)) )
         return srv && srv->control_sink ? 1 : 0;
     /* A stock client would read the escape as an unknown opcode and lose the
      * stream: only a login that carried the ToriRS flag is sent one. */
