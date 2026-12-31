@@ -1,7 +1,8 @@
 #!/bin/sh
 # Tests under ASan and UBSan, side by side:   v4/tools/test_asan.sh "scheduler configs" scheduler configs
-# First the directories to compile (MODS), then the tests. B=name: your own object directory (it holds
-# v3's modules built so too: 30 s the first time). T=seconds: how long a test may take (60).
+# First the directories to compile (MODS; "all": every one but the platform), then the tests.
+# B=name: your own object directory (it holds v3's modules built so too: 30 s the first time).
+# T=seconds: how long a test may take (60).
 # SAN=thread: under TSan instead, for what runs beside the background thread (B: another directory).
 #
 # Three things a test needs here, each learned by a run that hung before main() or by an alert box on the
@@ -10,6 +11,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 mods=$1; shift
+[ "$mods" = all ] && mods=$(cd v4 && ls -d */ | tr -d / | grep -vxE "build|test|tools|platform" | tr "\n" " ")
 san=${SAN:-address,undefined}
 obj=$PWD/v4/build/${B:-asan}
 mkdir -p "$obj"
@@ -19,8 +21,9 @@ printf '#include <stdint.h>\n#include <time.h>\n#include <unistd.h>\nuint64_t Pl
 printf 'int PlatformClipboard_SetText(char const* t){(void)t;return 0;}\nint PlatformClipboard_GetText(char* o,int n){(void)o;(void)n;return 0;}\nvoid ToriRSChromeExec_Browser(void){__builtin_trap();}\nvoid ToriRSChromeExec_BrowserShutdown(void){}\n' >> "$obj/clock.c"
 cc -c "$obj/clock.c" -o "$obj/clock.o"
 targets=; for t in "$@"; do targets="$targets $obj/test/$t"; done
-# Of the platform only what touches no machine: that window, the renderers' vertices, and the account server.
-case " $mods " in *" game "*) some='$(ROOT)/v4/platform/plugin_window.c $(ROOT)/v4/platform/vertices.c $(ROOT)/v4/platform/account_server.c $(ROOT)/v4/platform/http_post.c';; *) some=;; esac
+# Of the platform only what touches no machine: that window, the renderers' vertices, the table of the thread's work, and
+# the account server.
+case " $mods " in *" game "*) some='$(ROOT)/v4/platform/plugin_window.c $(ROOT)/v4/platform/vertices.c $(ROOT)/v4/platform/worker_kinds.c $(ROOT)/v4/platform/read_kind.c $(ROOT)/v4/platform/account_server.c $(ROOT)/v4/platform/http_post.c';; *) some=;; esac
 make -C v4 -s -j4 B="${B:-asan}" MODS="$mods" PLATFORM_SRCS="$some" OPT="-O1 -g -fsanitize=$san" LIBS="$obj/clock.o -lpthread -lm -lz" $targets
 # The arenas' lock would order the two threads, and hide what is not ordered.
 [ "$san" = thread ] && export TORIRS_ARENAS=0

@@ -46,7 +46,8 @@ o = $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(1))
 LIBV3 := $(OBJ)/libv3.a
 LIBGAME := $(OBJ)/libgame4.a
 # For tests: the platform without its main(), as an archive, so that a test may have one of its files itself.
-LIBPLATFORM := $(OBJ)/libplatform4.a
+# None with MODS that leave out the platform.
+LIBPLATFORM := $(if $(PLATFORM_SRCS),$(OBJ)/libplatform4.a)
 TESTS := $(patsubst $(ROOT)/v4/test/%_test.c,test-%,$(wildcard $(ROOT)/v4/test/*_test.c))
 
 .PHONY: FORCE all check commands dependencies uncalled test clean v3 $(TESTS)
@@ -63,7 +64,7 @@ $(OBJ)/v4/%.o: $(ROOT)/v4/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 $(LIBGAME): $(call o,$(GAME_SRCS)) $(OBJ)/.mods
 	@rm -f $@ && ar rcs $@ $(filter %.o,$^)
-$(LIBPLATFORM): $(filter-out $(call o,$(MAIN_SRC)),$(call o,$(PLATFORM_SRCS))) $(OBJ)/.mods
+$(OBJ)/libplatform4.a: $(filter-out $(call o,$(MAIN_SRC)),$(call o,$(PLATFORM_SRCS))) $(OBJ)/.mods
 	@rm -f $@ && ar rcs $@ $(filter %.o,$^)
 # Relinked when MODS changes.
 $(OBJ)/.mods: FORCE

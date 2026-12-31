@@ -17,7 +17,7 @@ enum
     FIRST_US = 500,
     PRICE_READINGS = 16,
     /* The number of a slow read, in its `pending`: none of the platform's. */
-    SLOW_READS_FROM = IO_PLATFORM_NUMBERS
+    FIRST_BLOCKED_READ_NUMBER = IO_PLATFORM_NUMBERS
 };
 
 /* What a kind of piece costs: the second largest of its last readings, so that one outlier changes
@@ -86,11 +86,11 @@ struct GameCoreScheduler
     /* The turn of a sealed Task, which GameCore gives. Then the loop goes on as if it had not
      * stopped: with the kinds that did not fit. */
     struct Turn sealed_turn;
-    bool sealed_turn_is_out;
+    bool sealed_turn_is_pending;
     uint32_t refused;
     struct Strand* strands;
-    bool asks_if_fast; /* GameCoreScheduler_AskIfFast */
-    int last_slow;     /* the number of the last read that was slow: its item's `pending` */
+    bool reads_are_non_blocking; /* GameCoreScheduler_SetNonBlockingReads */
+    int last_blocked_read; /* the number of the last read that was slow: its item's `pending` */
 
     struct ToriRS_Trigger next_frame;
     struct ToriRS_TriggerOwner frames;
@@ -155,7 +155,7 @@ GameCoreScheduler_Clear(struct GameCoreScheduler* s)
     }
     free_tasks(s->tasks);
     s->tasks->sealed = NULL;
-    s->sealed_turn_is_out = false;
+    s->sealed_turn_is_pending = false;
     s->cleared = true;
     s->busy = false;
 }
@@ -457,19 +457,19 @@ tally_turn(
 /* ---- reads that would wait for the disk ---- */
 
 void
-GameCoreScheduler_AskIfFast(
+GameCoreScheduler_SetNonBlockingReads(
     struct GameCoreScheduler* s,
     bool on)
 {
     assert(s);
     assert(!on || !s->frame_locked);
-    s->asks_if_fast = on;
+    s->reads_are_non_blocking = on;
 }
 
 bool
-GameCoreScheduler_NextSlowRead(
+GameCoreScheduler_NextBlockedRead(
     struct GameCoreScheduler* s,
-    struct SlowRead* out)
+    struct BlockedRead* out)
 {
     assert(s);
     assert(out);
@@ -479,8 +479,8 @@ GameCoreScheduler_NextSlowRead(
 
         if( item->pending != IO_WOULD_BLOCK )
             continue;
-        item->pending = SLOW_READS_FROM + ++s->last_slow;
-        *out = (struct SlowRead){
+        item->pending = FIRST_BLOCKED_READ_NUMBER + ++s->last_blocked_read;
+        *out = (struct BlockedRead){
             .number = item->pending,
             .table = item->u.cache.table_id,
             .first = item->u.cache.archive_id,
@@ -492,7 +492,7 @@ GameCoreScheduler_NextSlowRead(
 }
 
 void
-GameCoreScheduler_AskAgain(
+GameCoreScheduler_RetryRead(
     struct GameCoreScheduler* s,
     int number)
 {
@@ -579,7 +579,7 @@ ask_platform(struct GameCoreScheduler* s)
     s->asked = (struct ToriRS_Unit){ LEDGER_READ, (uint32_t)s->asked_again };
     for( int i = 0; i < door->active_count; i++ )
     {
-        door->active[i]->pending = s->asks_if_fast ? IO_DO_IF_FAST : IO_DO;
+        door->active[i]->pending = s->reads_are_non_blocking ? IO_DO_IF_FAST : IO_DO;
         add_asked(s, door->active[i]);
     }
     s->weighed = 0;
@@ -616,7 +616,7 @@ static void
 take_answers(struct GameCoreScheduler* s)
 {
     for( struct ToriRS_IOAsk* ask = s->pass->door->first; ask; ask = ask->next )
-        assert(ask->item.pending != IO_WOULD_BLOCK && "GameCoreScheduler_NextSlowRead has them");
+        assert(ask->item.pending != IO_WOULD_BLOCK && "GameCoreScheduler_NextBlockedRead has them");
     ToriRS_IO_Settle(s->pass->door);
 }
 
@@ -761,9 +761,9 @@ GameCoreScheduler_RunUntil(
     assert(!s->cleared && "nothing runs after GameCoreScheduler_Clear");
     assert(!s->running && "a Task runs no Tasks");
     use_queue(s, io);
-    if( s->sealed_turn_is_out )
+    if( s->sealed_turn_is_pending )
     {
-        s->sealed_turn_is_out = false;
+        s->sealed_turn_is_pending = false;
         refused = s->refused;
         now = end_turn(s, &s->sealed_turn);
     }
@@ -795,9 +795,9 @@ GameCoreScheduler_RunUntil(
         }
         if( !piece.place )
         {
-            why = GameCoreScheduler_WaitsForPlatform(s) ? TASKS_WAIT_OUTSIDE
-                  : refused                             ? TASKS_HAVE_NO_TIME
-                                                        : TASKS_HAVE_NOTHING_TO_DO;
+            why = GameCoreScheduler_HasPendingIo(s) ? TASKS_WAIT_OUTSIDE
+                  : refused                         ? TASKS_HAVE_NO_TIME
+                                                    : TASKS_HAVE_NOTHING_TO_DO;
             break;
         }
         if( !s->visit_to && !s->frame_locked &&
@@ -809,7 +809,7 @@ GameCoreScheduler_RunUntil(
         begin_turn(s, piece.sealed ? &s->sealed_turn : &turn, &piece, now);
         if( piece.sealed )
         {
-            s->sealed_turn_is_out = true;
+            s->sealed_turn_is_pending = true;
             s->refused = refused;
             why = TASKS_HAVE_SEALED_TURN;
             break;
@@ -823,22 +823,22 @@ GameCoreScheduler_RunUntil(
 }
 
 struct TaskReady*
-GameCoreScheduler_SealedTurn(struct GameCoreScheduler* s)
+GameCoreScheduler_GetSealedTurn(struct GameCoreScheduler* s)
 {
     assert(s);
-    assert(s->sealed_turn_is_out);
+    assert(s->sealed_turn_is_pending);
     return s->sealed_turn.piece.place;
 }
 
 bool
-GameCoreScheduler_WaitsForPlatform(struct GameCoreScheduler const* s)
+GameCoreScheduler_HasPendingIo(struct GameCoreScheduler const* s)
 {
     assert(s);
     return s->pass->door->first != NULL;
 }
 
 void
-GameCoreScheduler_TakeAnswers(struct GameCoreScheduler* s)
+GameCoreScheduler_CollectIoAnswers(struct GameCoreScheduler* s)
 {
     assert(s);
     assert(!s->running);
@@ -852,7 +852,7 @@ GameCoreScheduler_BeginFrame(
 {
     assert(s);
     assert(!s->running);
-    assert(!s->sealed_turn_is_out && "it is given first");
+    assert(!s->sealed_turn_is_pending && "it is given first");
     use_queue(s, io);
     s->frame++;
     s->visit_to = 0;

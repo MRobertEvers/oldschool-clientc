@@ -1,6 +1,6 @@
 /*
- * The background thread and its mailboxes: `make -C v4 test-worker`; `v4/tools/test_asan.sh "worker
- * scheduler" worker` under ASan and UBSan, and with SAN=thread before it under TSan.
+ * The background thread and its mailboxes: `make -C v4 test-worker`; `v4/tools/test_asan.sh all
+ * worker` under ASan and UBSan, and with SAN=thread before it under TSan.
  *
  *     Blocks:  some thousand sealed tasks through the scheduler, of 1 byte to 200 KB, whose answer
  *              is known; some are let go on the way. First as fast as it goes, then with this end
@@ -458,7 +458,7 @@ shelve_cache(void)
     snprintf(cache.dir, sizeof(cache.dir), "%s", CACHE);
     TaskParcel_Write(parcel, at, &cache, sizeof(cache));
     TaskWorkers_Shelve(Background_Workers(g_b), SHELF_CACHE, parcel);
-    Background_TakeSlowReads(g_b);
+    Background_EnableCachePrefetch(g_b);
 }
 
 #define READS 400

@@ -199,7 +199,7 @@ GameCore_StepLongFrame(
     assert(core);
     assert(!core->config.frame_locked);
     from = now_us(core);
-    Background_TakeResults(core->background);
+    Background_CollectResults(core->background);
     handle_network_commands(core);
     run_main_strand(core);
     run_steps(core, at_us);
@@ -248,7 +248,7 @@ begin_frame(
     FrameTiming_BeginFrame(&core->timing, began_us, next_frame_us, now_us(core));
 
     GameCore_CheckWorkerSetting(core);
-    Background_TakeResults(core->background);
+    Background_CollectResults(core->background);
     GameCoreScheduler_BeginFrame(core->scheduler, core->io);
     handle_commands(core);
     GameCore_PluginsFrame(core);
@@ -335,7 +335,7 @@ GameCore_RunUntilDeadline(
     assert(io);
     core->io = io;
     if( core->tasks_stopped != TASKS_ASK_FOR_IO )
-        Background_TakeResults(core->background);
+        Background_CollectResults(core->background);
     if( run_tasks(core, deadline_us) )
         return true;
     close_frame(core);

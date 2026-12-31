@@ -139,27 +139,27 @@ GameCoreScheduler_RunUntil(
 /* TASKS_HAVE_SEALED_TURN: one unit of this one is to be done now, or if frame_locked all that it
  * can. It may be gone then. */
 struct TaskReady*
-GameCoreScheduler_SealedTurn(struct GameCoreScheduler* s);
+GameCoreScheduler_GetSealedTurn(struct GameCoreScheduler* s);
 
 /* A request of a Task is in the queue, and not answered yet. */
 bool
-GameCoreScheduler_WaitsForPlatform(struct GameCoreScheduler const* s);
+GameCoreScheduler_HasPendingIo(struct GameCoreScheduler const* s);
 /* What the platform has answered: who waited for it can go on. GameCoreScheduler_BeginFrame and
  * GameCoreScheduler_RunUntil do it too. */
 void
-GameCoreScheduler_TakeAnswers(struct GameCoreScheduler* s);
+GameCoreScheduler_CollectIoAnswers(struct GameCoreScheduler* s);
 
 /* ---- reads that would wait for the disk ---- */
 
 /* From here on the platform is asked to say so (IO_DO_IF_FAST), and not to wait. */
 void
-GameCoreScheduler_AskIfFast(
+GameCoreScheduler_SetNonBlockingReads(
     struct GameCoreScheduler* s,
     bool on);
 /* One of which it has said so: these groups of the cache. Who asked for it waits until
- * GameCoreScheduler_AskAgain. False: there is no more. Taken before GameCoreScheduler_RunUntil,
- * _TakeAnswers and _BeginFrame. */
-struct SlowRead
+ * GameCoreScheduler_RetryRead. False: there is no more. Taken before GameCoreScheduler_RunUntil,
+ * _CollectIoAnswers and _BeginFrame. */
+struct BlockedRead
 {
     int number;
     int table;
@@ -167,12 +167,12 @@ struct SlowRead
     int count;
 };
 bool
-GameCoreScheduler_NextSlowRead(
+GameCoreScheduler_NextBlockedRead(
     struct GameCoreScheduler* s,
-    struct SlowRead* out);
+    struct BlockedRead* out);
 /* It waits for no disk now. It may be that nobody wants it any more. */
 void
-GameCoreScheduler_AskAgain(
+GameCoreScheduler_RetryRead(
     struct GameCoreScheduler* s,
     int number);
 

@@ -32,8 +32,8 @@ struct Background
     struct ToriPlatform_WorkerThread* thread;
     bool frame_locked;
     bool allowed;
-    bool takes_slow_reads;
-    int slow_reads; /* so far */
+    bool prefetches_cache;
+    int prefetch_count; /* so far */
 };
 
 /* It does sealed tasks. */
@@ -45,7 +45,7 @@ has_thread(struct Background const* b)
 
 /* An archive that was read is unpacked in pieces. */
 static int
-unpack_when(
+choose_unpack_time(
     void* user,
     struct ToriRS_Task const* read)
 {
@@ -67,7 +67,7 @@ Background_New(
     b->frame_locked = frame_locked;
     b->allowed = true;
     b->workers = TaskWorkers_New(tasks, tasks, has_thread(b) ? thread : NULL);
-    TaskWorkers_SetPatience(b->workers, unpack_when, NULL);
+    TaskWorkers_SetPatience(b->workers, choose_unpack_time, NULL);
     /* The one that waits longest goes first, among the sealed ones too. */
     tasks->sealed->small_first = 0;
     return b;
@@ -93,17 +93,17 @@ Background_Workers(struct Background* b)
 
 /* The thread has the system bring it into its memory, and then the platform is asked for it again.
  * Who asked notices nothing: its answer comes later. */
-struct Task_SlowRead
+struct Task_CachePrefetch
 {
     struct ToriRS_Task task;
     struct pt pt;
     struct Background* b;
-    struct SlowRead read;
+    struct BlockedRead read;
     struct SealedAnswer answer;
 };
 
 static struct TaskParcel*
-read_parcel(struct SlowRead const* read)
+make_prefetch_parcel(struct BlockedRead const* read)
 {
     struct ReadKindIn const what = { .table = read->table,
                                      .first = read->first,
@@ -117,64 +117,65 @@ read_parcel(struct SlowRead const* read)
 }
 
 static enum ToriRS_TaskStep
-slow_read_step(
+cache_prefetch_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
-    struct Task_SlowRead* const self = (struct Task_SlowRead*)task;
+    struct Task_CachePrefetch* const self = (struct Task_CachePrefetch*)task;
 
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TASK(
         self,
-        CreateTask_Sealed(self->b->workers, KIND_READ, 0, read_parcel(&self->read), &self->answer));
-    GameCoreScheduler_AskAgain(self->b->scheduler, self->read.number);
+        CreateTask_Sealed(
+            self->b->workers, KIND_READ, 0, make_prefetch_parcel(&self->read), &self->answer));
+    GameCoreScheduler_RetryRead(self->b->scheduler, self->read.number);
     PT_END(&self->pt);
 }
 
 static void
-slow_read_free(struct ToriRS_Task* task)
+cache_prefetch_free(struct ToriRS_Task* task)
 {
     ToriMem_Free(ToriMem_Process(), task);
 }
 
 static void
-start_slow_reads(struct Background* b)
+start_cache_prefetches(struct Background* b)
 {
-    static struct ToriRS_TaskVTable const k_slow_read = { .step = slow_read_step,
-                                                          .free = slow_read_free };
-    struct SlowRead read;
+    static struct ToriRS_TaskVTable const k_cache_prefetch = { .step = cache_prefetch_step,
+                                                               .free = cache_prefetch_free };
+    struct BlockedRead read;
 
-    while( b->takes_slow_reads && GameCoreScheduler_NextSlowRead(b->scheduler, &read) )
+    while( b->prefetches_cache && GameCoreScheduler_NextBlockedRead(b->scheduler, &read) )
     {
-        struct Task_SlowRead* const self = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*self));
+        struct Task_CachePrefetch* const self = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*self));
 
         assert(self);
-        self->task.vtable = &k_slow_read;
-        strcpy(self->task.name, "SlowRead");
+        self->task.vtable = &k_cache_prefetch;
+        strcpy(self->task.name, "CachePrefetch");
         self->b = b;
         self->read = read;
         PT_INIT(&self->pt);
         GameCoreScheduler_Start(b->scheduler, &self->task);
-        b->slow_reads++;
+        b->prefetch_count++;
     }
 }
 
 static void
-choose_slow_reads(struct Background* b)
+update_non_blocking_reads(struct Background* b)
 {
-    GameCoreScheduler_AskIfFast(b->scheduler, b->takes_slow_reads && b->allowed);
+    GameCoreScheduler_SetNonBlockingReads(b->scheduler, b->prefetches_cache && b->allowed);
 }
 
 void
-Background_TakeSlowReads(struct Background* b)
+Background_EnableCachePrefetch(struct Background* b)
 {
     assert(b);
-    b->takes_slow_reads = has_thread(b);
-    choose_slow_reads(b);
+    b->prefetches_cache = has_thread(b);
+    update_non_blocking_reads(b);
 }
 
 void
-Background_Allow(
+Background_SetThreadAllowed(
     struct Background* b,
     bool allowed)
 {
@@ -183,14 +184,14 @@ Background_Allow(
         return;
     b->allowed = allowed;
     ToriPlatform_WorkerThread_SetAllowed(b->thread, allowed); /* for who draws with it */
-    choose_slow_reads(b);
+    update_non_blocking_reads(b);
 }
 
 /* ---- turns ---- */
 
 /* One unit of it; frame_locked, all until it waits or ends. */
 static void
-give_sealed_turn(struct Background* b)
+run_sealed_turn(struct Background* b)
 {
     struct ToriRS_TaskQueue* const tasks = GameCoreScheduler_Queue(b->scheduler);
     /* v3's words for "no more than one fits". */
@@ -200,14 +201,14 @@ give_sealed_turn(struct Background* b)
     if( b->frame_locked )
         memset(&slice, 0, sizeof(slice));
     tasks->sealed_turn(
-        tasks->sealed_user, GameCoreScheduler_SealedTurn(b->scheduler), &slice, 1, &refused);
+        tasks->sealed_user, GameCoreScheduler_GetSealedTurn(b->scheduler), &slice, 1, &refused);
 }
 
 bool
-Background_HasOutsideWork(struct Background const* b)
+Background_HasPendingWork(struct Background const* b)
 {
     assert(b);
-    return GameCoreScheduler_WaitsForPlatform(b->scheduler) ||
+    return GameCoreScheduler_HasPendingIo(b->scheduler) ||
            (has_thread(b) && TaskWorkers_Busy(b->workers));
 }
 
@@ -220,25 +221,25 @@ Background_RunTasks(
     enum TasksReturn why;
 
     assert(b);
-    start_slow_reads(b);
+    start_cache_prefetches(b);
     while( (why = GameCoreScheduler_RunUntil(b->scheduler, io, until_us)) ==
            TASKS_HAVE_SEALED_TURN )
-        give_sealed_turn(b);
-    return why != TASKS_ASK_FOR_IO && Background_HasOutsideWork(b) ? TASKS_WAIT_OUTSIDE : why;
+        run_sealed_turn(b);
+    return why != TASKS_ASK_FOR_IO && Background_HasPendingWork(b) ? TASKS_WAIT_OUTSIDE : why;
 }
 
 void
-Background_TakeResults(struct Background* b)
+Background_CollectResults(struct Background* b)
 {
     assert(b);
-    start_slow_reads(b);
-    GameCoreScheduler_TakeAnswers(b->scheduler);
+    start_cache_prefetches(b);
+    GameCoreScheduler_CollectIoAnswers(b->scheduler);
     if( has_thread(b) )
         TaskWorkers_Pump(b->workers, b->allowed);
 }
 
 void
-Background_Print(struct Background const* b)
+Background_PrintJobCounts(struct Background const* b)
 {
     struct TaskWorkersStats stats;
 
@@ -251,7 +252,7 @@ Background_Print(struct Background const* b)
         "background thread: %d sealed tasks, %d of them reads for the system's memory; %d were "
         "done here, %d again\n",
         stats.worker,
-        b->slow_reads,
+        b->prefetch_count,
         stats.here,
         stats.run_again);
 }
@@ -299,7 +300,7 @@ GameCore_HasWorker(struct GameCore const* core)
 void
 GameCore_CheckWorkerSetting(struct GameCore* core)
 {
-    Background_Allow(core->background, !is_switched_off(core));
+    Background_SetThreadAllowed(core->background, !is_switched_off(core));
 }
 
 void
@@ -318,7 +319,7 @@ GameCore_ShareCacheWithWorker(struct GameCore* core)
     TaskWorkers_Shelve(workers, SHELF_CACHE, parcel);
     if( core->revision->cache.epoch == RSCACHE_EPOCH_DAT2 )
     {
-        Background_TakeSlowReads(core->background);
+        Background_EnableCachePrefetch(core->background);
         return;
     }
     /* That thread reads an Old School cache alone. What this one has read, it still unpacks. */

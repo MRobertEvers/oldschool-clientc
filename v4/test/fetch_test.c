@@ -711,7 +711,7 @@ struct Run
 static int
 waiting(struct GameCore const* core)
 {
-    return Background_HasOutsideWork(core->background);
+    return Background_HasPendingWork(core->background);
 }
 
 static struct PlatformIo* g_platform_io;

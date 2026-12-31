@@ -44,23 +44,23 @@ Background_RunTasks(
 /* What the platform and the thread have finished: who waited for it can go on. Also before each
  * GameCoreScheduler_BeginFrame. */
 void
-Background_TakeResults(struct Background* b);
+Background_CollectResults(struct Background* b);
 /* The platform or the thread is at work for a Task. */
 bool
-Background_HasOutsideWork(struct Background const* b);
+Background_HasPendingWork(struct Background const* b);
 /* The player lets the thread be used, or not. What it has at that moment is begun again here, and
  * what it says of it later is not heard. */
 void
-Background_Allow(
+Background_SetThreadAllowed(
     struct Background* b,
     bool allowed);
 /* From here on what the platform says of that it would wait for the disk is brought into memory by
  * the thread first: SHELF_CACHE is on the shelf (worker/kinds.h). */
 void
-Background_TakeSlowReads(struct Background* b);
+Background_EnableCachePrefetch(struct Background* b);
 /* What was done where, for the telemetry. */
 void
-Background_Print(struct Background const* b);
+Background_PrintJobCounts(struct Background const* b);
 
 /* ---- the game's ---- */
 

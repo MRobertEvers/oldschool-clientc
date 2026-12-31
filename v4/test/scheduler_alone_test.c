@@ -270,7 +270,7 @@ static struct TaskReadyList g_sealed;
 static int g_sealed_turns;
 
 static void
-start_sealed(
+start_sealed_task(
     struct MadeSealed* made,
     int kind)
 {
@@ -280,9 +280,9 @@ start_sealed(
 }
 
 static void
-give_sealed_turn(void)
+run_sealed_turn(void)
 {
-    struct MadeSealed* const made = (struct MadeSealed*)GameCoreScheduler_SealedTurn(g_s);
+    struct MadeSealed* const made = (struct MadeSealed*)GameCoreScheduler_GetSealedTurn(g_s);
 
     g_sealed_turns++;
     g_now += made->us;
@@ -297,7 +297,7 @@ give_sealed_turn(void)
 
 /* Tasks, sealed ones and requests, until none can go on or it is `until_us`. How many turns. */
 static int
-run_made_tasks(uint64_t until_us)
+run_test_tasks(uint64_t until_us)
 {
     uint32_t const before = GameCoreScheduler_TurnCount(g_s);
     enum TasksReturn why;
@@ -307,7 +307,7 @@ run_made_tasks(uint64_t until_us)
         if( why == TASKS_ASK_FOR_IO )
             pump_io();
         else
-            give_sealed_turn();
+            run_sealed_turn();
     return (int)(GameCoreScheduler_TurnCount(g_s) - before);
 }
 
@@ -334,7 +334,7 @@ slice(
 {
     if( last )
         GameCoreScheduler_VisitAll(g_s);
-    return run_made_tasks(until_us);
+    return run_test_tasks(until_us);
 }
 
 static void
@@ -1092,9 +1092,9 @@ test_sealed_turns(void)
     teach(LEDGER_DECODE, 5000);
     teach(LEDGER_CONFIG, 6000);
     start_pieces('1', LEDGER_DECODE, 5000, -1);
-    start_sealed(&a, LEDGER_UNPACK);
+    start_sealed_task(&a, LEDGER_UNPACK);
     start_pieces('2', LEDGER_CONFIG, 6000, -1);
-    start_sealed(&b, LEDGER_BUILD);
+    start_sealed_task(&b, LEDGER_BUILD);
     start_pieces('3', LEDGER_DECODE, 5000, -1);
     g_sealed_turns = 0;
     CHECK(frame(0) == 5);
@@ -1121,7 +1121,7 @@ test_sealed_turns(void)
 
 /* And no turn is begun that would not be over by then, before one was given or after it. */
 static void
-test_sealed_and_the_clock(void)
+test_sealed_turns_keep_the_deadline(void)
 {
     struct MadeSealed a = { .us = 300, .units = -1 };
     struct MadeSealed b = { .us = 700, .units = -1 };
@@ -1131,8 +1131,8 @@ test_sealed_and_the_clock(void)
     memset(&g_sealed, 0, sizeof(g_sealed));
     teach(LEDGER_DECODE, 400);
     start_pieces(0, LEDGER_DECODE, 400, -1);
-    start_sealed(&a, LEDGER_UNPACK);
-    start_sealed(&b, LEDGER_BUILD);
+    start_sealed_task(&a, LEDGER_UNPACK);
+    start_sealed_task(&b, LEDGER_BUILD);
     frame(10000);
     for( int i = 0; i < 1000; i++ )
     {
@@ -1156,7 +1156,7 @@ test_sealed_and_the_clock(void)
 static struct ToriRS_IOItem* g_blocked;
 
 static void
-block_first(
+block_first_read(
     void* user,
     struct ToriRS_IODoor* door)
 {
@@ -1171,35 +1171,35 @@ block_first(
 }
 
 static void
-test_slow_ones_go_away(void)
+test_blocked_read_is_retried(void)
 {
-    struct SlowRead read;
+    struct BlockedRead read;
 
     begin();
-    g_serves = block_first;
+    g_serves = block_first_read;
     g_blocked = NULL;
-    GameCoreScheduler_AskIfFast(g_s, true);
+    GameCoreScheduler_SetNonBlockingReads(g_s, true);
     GameCoreScheduler_Start(g_s, &make(&k_reads, "Reads", 'A')->task);
     start_pieces('p', LEDGER_DECODE, 100, -1);
     GameCoreScheduler_BeginFrame(g_s, the_queue());
     GameCoreScheduler_VisitAll(g_s);
     CHECK(GameCoreScheduler_RunUntil(g_s, the_queue(), g_now) == TASKS_ASK_FOR_IO);
     pump_io();
-    CHECK(GameCoreScheduler_NextSlowRead(g_s, &read));
+    CHECK(GameCoreScheduler_NextBlockedRead(g_s, &read));
     CHECK(read.number > 0);
-    CHECK(!GameCoreScheduler_NextSlowRead(g_s, &read));
+    CHECK(!GameCoreScheduler_NextBlockedRead(g_s, &read));
     CHECK(said("A"));
     for( int i = 0; i < 10; i++ )
     {
         CHECK(frame(0) == 1);
         CHECK(said("p"));
-        CHECK(GameCoreScheduler_WaitsForPlatform(g_s));
+        CHECK(GameCoreScheduler_HasPendingIo(g_s));
     }
-    GameCoreScheduler_AskAgain(g_s, read.number);
+    GameCoreScheduler_RetryRead(g_s, read.number);
     CHECK(frame(0) == 2);
     CHECK(said("pa"));
-    CHECK(!GameCoreScheduler_WaitsForPlatform(g_s));
-    GameCoreScheduler_AskAgain(g_s, read.number); /* nobody wants it any more */
+    CHECK(!GameCoreScheduler_HasPendingIo(g_s));
+    GameCoreScheduler_RetryRead(g_s, read.number); /* nobody wants it any more */
     end();
     g_serves = fake_service;
 }
@@ -1297,8 +1297,8 @@ main(void)
     test_clear();
     test_frame_locked();
     test_sealed_turns();
-    test_sealed_and_the_clock();
-    test_slow_ones_go_away();
+    test_sealed_turns_keep_the_deadline();
+    test_blocked_read_is_retried();
     print_costs();
     ToriMem_PagePoolRelease();
     CHECK(ToriMem_LiveTotal() == 0);

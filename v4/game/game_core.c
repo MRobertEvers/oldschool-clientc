@@ -143,7 +143,7 @@ print_run_summary(struct GameCore const* core)
     if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
     {
         GameCoreScheduler_PrintPieces(core->scheduler);
-        Background_Print(core->background);
+        Background_PrintJobCounts(core->background);
     }
     if( ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER) > 0 )
         TORI_TELEM_LINE(

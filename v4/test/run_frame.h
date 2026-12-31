@@ -54,7 +54,7 @@ has_rules_of_revision(struct GameCore const* core)
 
 /* The same with sealed Tasks among them: v3's loaders start some. */
 static inline int
-run_tasks_behind(
+run_tasks_with_background(
     struct GameCoreScheduler* s,
     struct Background* b,
     uint64_t until_us)
@@ -74,10 +74,10 @@ run_frame_alone(
     uint64_t until_us)
 {
     pump_io();
-    Background_TakeResults(b);
+    Background_CollectResults(b);
     GameCoreScheduler_BeginFrame(s, the_queue());
     GameCoreScheduler_VisitAll(s);
-    return run_tasks_behind(s, b, until_us);
+    return run_tasks_with_background(s, b, until_us);
 }
 
 /* ---- the game ---- */
