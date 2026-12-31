@@ -238,10 +238,9 @@ test_held_while_it_loads(struct GameCore* core)
 int
 main(void)
 {
-    static struct GameConfig const config = { .manifest_path = MANIFEST,
-                                              .canvas_width = 765,
-                                              .canvas_height = 503 };
+    struct GameConfig config = { .canvas_width = 765, .canvas_height = 503 };
     static struct GameHost host = { .now_us = now_us };
+    struct Revision* revision;
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct Server server;
@@ -262,6 +261,8 @@ main(void)
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
     host.store = g_px;
+    revision = load_revision(MANIFEST);
+    config.revision = revision;
     core = GameCore_New(&config, &host);
     server_start(&server, core);
     test_comes(core);
@@ -273,6 +274,7 @@ main(void)
     core = GameCore_New(&config, &host);
     test_held_while_it_loads(core);
     free_game(core);
+    Revision_Free(revision);
     RsproxRecording_Free(&g_rec);
     PlatformX_IO_Free(g_px);
     printf("title: ok\n");

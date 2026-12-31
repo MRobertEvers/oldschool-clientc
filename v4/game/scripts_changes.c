@@ -101,7 +101,7 @@ GameCore_OpenScripts(struct GameCore* core)
     /* What idletimer_get counts down from (click.c). */
     host->client.last_input_ms = (int64_t)core->steps * 20;
     host->client.idle_timeout_ms =
-        (int64_t)ToriRS_Features_IdleLogoutCycles(&core->revision->features) *
+        (int64_t)ToriRS_Features_IdleLogoutCycles(&core->rules.features) *
         TORIRS_IDLE_LOGOUT_CYCLE_MS;
     GameCore_SetScriptWorldFields(core);
     VarPManager_SetChangeCallback(&core->varps, varp_written, core);

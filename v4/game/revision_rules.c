@@ -33,6 +33,7 @@ RevisionRules_Server(struct Revision const* r)
 
     return (struct SessionServer){
         .rev = r->protocol,
+        .pack = r->pack,
         .host = said->host,
         .port = said->port,
         .key_exponent = said->rsa_exp,

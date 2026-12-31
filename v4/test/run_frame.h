@@ -13,11 +13,15 @@
  *                                                   Scene has written, in every turn
  *     static UploadServer g_uploads = ...;          and does an upload. True: it is done
  *
+ * And of the platform's startup: load_revision(path), for GameConfig.revision; Revision_Free after
+ * the game.
+ *
  * V4_LATE_IO=1: as in a browser. No request is answered in the call that takes it, but one to three
  * rounds later, and not in their order. What a test checks has to hold then too, but for what it
  * says of when something is there.
  */
 #include "game/game_core.h"
+#include "revision/revision.h"
 #include "scene/commands.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scheduler/io_queue.h"
@@ -58,6 +62,12 @@ free_queue(void)
 {
     IoQueue_Free(g_io);
     g_io = NULL;
+}
+
+static inline struct Revision*
+load_revision(char const* manifest)
+{
+    return Revision_Load((struct RevisionSource){ .manifest_path = manifest });
 }
 
 /* ---- a platform that answers later ---- */

@@ -78,7 +78,7 @@ GameCore_AnswerTitle(struct GameCore* core)
 /* While they are made. */
 struct TitleBuild
 {
-    struct UIBuilderManifest wanted; /* what the revision says */
+    struct UIBuilderManifest const* wanted; /* what the revision says */
     struct UITreeBuilder builder;
     struct InvManager nothing; /* the builder insists on one: the title shows no items */
     struct UITreeRoleTable roles;
@@ -88,14 +88,6 @@ struct TitleBuild
 static struct TitleBuild*
 begin_build(struct GameCore* core)
 {
-    struct BootManifest const* const files = &core->revision->manifest;
-    struct UIBuilderManifestSources const from = {
-        .ui_ini_path = files->revconfig_ui,
-        .cache_ini_path = files->revconfig_cache,
-        .inline_ini_path = files->revconfig_inline,
-        .root_interface_id = -1,
-        .layout_group = APP_TITLE_LAYOUT_GROUP,
-    };
     struct TitleBuild* const b = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*b));
 
     assert(b);
@@ -107,12 +99,12 @@ begin_build(struct GameCore* core)
         Configs_Provider(core->configs),
         b->made.tree,
         &b->nothing,
-        files->revconfig_ui,
-        files->revconfig_cache);
+        NULL, /* it is told what is in the files */
+        NULL);
     b->builder.roles = &b->roles;
-    uibuilder_manifest_init(&b->wanted);
-    (void)uibuilder_manifest_from_sources(&b->wanted, &from);
-    b->made.sprites = ToriMem_Calloc(ToriMem_Ui(), (size_t)b->wanted.sprite_count + 1, sizeof(int));
+    b->wanted = &core->revision->title;
+    b->made.sprites =
+        ToriMem_Calloc(ToriMem_Ui(), (size_t)b->wanted->sprite_count + 1, sizeof(int));
     assert(b->made.sprites);
     return b;
 }
@@ -121,7 +113,6 @@ begin_build(struct GameCore* core)
 static void
 free_build(struct TitleBuild* b)
 {
-    uibuilder_manifest_free(&b->wanted);
     UITree_RoleTableFree(&b->roles);
     UITreeBuilder_Free(&b->builder);
     InvManager_Free(&b->nothing);
@@ -234,15 +225,15 @@ finish_build(
     struct GameCore* core,
     struct TitleBuild* b)
 {
-    for( int i = 0; i < b->wanted.sprite_count; i++ )
-        take_picture(core, b, &b->wanted.sprites[i]);
-    for( int i = 0; i < b->wanted.font_count; i++ )
+    for( int i = 0; i < b->wanted->sprite_count; i++ )
+        take_picture(core, b, &b->wanted->sprites[i]);
+    for( int i = 0; i < b->wanted->font_count; i++ )
         UITreeBuilder_RegisterFont(
             &b->builder,
-            b->wanted.fonts[i].name,
-            b->wanted.fonts[i].archive_id,
-            b->wanted.fonts[i].cache_font_id);
-    uitree_builder_bake(b->made.tree, &b->builder, &b->wanted, &b->nothing);
+            b->wanted->fonts[i].name,
+            b->wanted->fonts[i].archive_id,
+            b->wanted->fonts[i].cache_font_id);
+    uitree_builder_bake(b->made.tree, &b->builder, b->wanted, &b->nothing);
     UITree_LayoutInvalidate(b->made.tree);
     find_nodes(b);
     Title_SetComponents(&core->title, &b->made);
@@ -275,11 +266,11 @@ title_step(
         if( self->asked.kind == TITLE_FIND_COMPONENTS )
         {
             self->build = begin_build(core);
-            for( self->at = 0; self->at < self->build->wanted.sprite_count; self->at++ )
+            for( self->at = 0; self->at < self->build->wanted->sprite_count; self->at++ )
                 TASK_AWAIT_TASK_IF(
                     self,
                     load_picture(
-                        Configs_Provider(core->configs), &self->build->wanted.sprites[self->at]));
+                        Configs_Provider(core->configs), &self->build->wanted->sprites[self->at]));
             finish_build(core, self->build);
             free_build(self->build);
             self->build = NULL;

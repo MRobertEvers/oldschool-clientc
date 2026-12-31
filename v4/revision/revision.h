@@ -2,19 +2,20 @@
 #define V4_REVISION_H
 
 /*
- * What this client is: all that the manifest and RevConfig say, read once at startup and never
- * changed after. The fields are read directly. The manifest is there at once; before the Task has
- * ended nothing else in it may be read but `percent`.
+ * What this client is: all that the manifest and RevConfig say. The platform reads it, once, before
+ * there is a game, and nothing changes it after. The fields are read directly.
  *
- *     r = Revision_New(source);
- *     TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(r));
- *     Configs' startup, which is told r->cache and r->profile.memory
+ *     r = Revision_Load(source);        platform/config.c
+ *     GameConfig.revision = r;          the game has it to read
+ *     Revision_Free(r);                 when the game is gone
  *
- * A manifest or a RevConfig that is wrong ends the client, with a sentence for whoever can mend it.
+ * It is the only one that opens these files, v3's readers taking a path and no bytes. A manifest or
+ * a RevConfig that is wrong ends the client, with a sentence for whoever can mend it.
  */
 
 #include "bootmanifest/bootmanifest.h"
 #include "engine/torirs_lowmem.h"
+#include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "features/feature_facts.h"
 #include "features/features.h"
 #include "game/rs_login_replies.h"
@@ -27,12 +28,11 @@
 #include <rscache.h>
 
 struct GameProtoRevTable;
-struct ToriRS_Task;
 
 struct RevisionSource
 {
     char const* manifest_path;
-    /* A recording's own protocol and cache, if they are not the manifest's. NULL, 0: they are. */
+    /* A recording's: they go before the manifest's. NULL, 0: none is played. */
     char const* recorded_protocol;
     int recorded_revision;
 };
@@ -63,18 +63,15 @@ struct Revision
     struct RS_LoginReplyTable words;
     /* What is read before the title screen. */
     struct RS_PreloadTable preload;
-
-    /* 0..100, of the startup. */
-    int percent;
-
-    int recorded_revision; /* GameConfig's: it goes before the manifest's */
+    /* The title screen's components, and the pictures and fonts that they need: for v3's
+     * builder. */
+    struct UIBuilderManifest title;
 };
 
+/* A few milliseconds: each of v3's readers parses all the files anew. */
 struct Revision*
-Revision_New(struct RevisionSource from);
+Revision_Load(struct RevisionSource from);
 void
 Revision_Free(struct Revision* r); /* NULL is fine */
-struct ToriRS_Task*
-CreateTask_RevisionStartup(struct Revision* r);
 
 #endif

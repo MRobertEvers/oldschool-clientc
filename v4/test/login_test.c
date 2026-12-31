@@ -8,6 +8,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/revision_rules.h"
 #include "game/rs_login_replies.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/login/login_osrs_block.h"
@@ -541,12 +542,17 @@ test_left_another_world(struct Server* server)
     static uint8_t const before[17] = { 0 };
     static uint8_t const hop[2] = { 21, 2 };
     struct GameCore* const core = server->core;
-    struct Revision* const revision = core->revision;
-    struct GameProtoRevTable const* const own = revision->protocol;
+    struct Revision const* const own = core->revision;
+    struct Session* const own_session = core->session;
+    struct Revision of_2004 = *own;
+    struct SessionServer its_server;
     char line[64];
 
-    revision->protocol = GameProtoRev_ByName("rs289");
-    Session_SetRevision(core->session, revision->protocol, revision->pack);
+    of_2004.protocol = GameProtoRev_ByName("rs289");
+    its_server = RevisionRules_Server(&of_2004);
+    core->revision = &of_2004;
+    core->session = Session_New(&its_server);
+    ToriRS_Network_SetSeedFn(GameCore_Network(core), seed_fn, server);
     GameCore_LogIn(core, NAME, PASSWORD);
     frames(core, 1);
     link_status(server, TORIRS_NET_STATUS_CONNECTED);
@@ -573,8 +579,9 @@ test_left_another_world(struct Server* server)
     CHECK(!GameCore_IsLoggingIn(core));
     CHECK(!shows(core, "onnecting"));
     listen_to(server);
-    revision->protocol = own;
-    Session_SetRevision(core->session, own, revision->pack);
+    Session_Free(core->session);
+    core->session = own_session;
+    core->revision = own;
     OK("just left another world (2004): the title counts the seconds, and it is dialled again");
 }
 
@@ -674,20 +681,30 @@ test_v3(void)
 
 /* ---- */
 
+static struct Revision* g_revision;
+
 static struct GameCore*
 start_client(struct Server* server)
 {
-    static struct GameConfig const config = { .manifest_path = MANIFEST,
-                                              .canvas_width = 765,
-                                              .canvas_height = 503 };
+    struct GameConfig config = { .canvas_width = 765, .canvas_height = 503 };
     static struct GameHost host = { .now_us = now_us };
     struct GameCore* core;
 
     host.store = g_px;
+    g_revision = load_revision(MANIFEST);
+    config.revision = g_revision;
     core = GameCore_New(&config, &host);
     server_start(server, core);
     wait_for_title(core);
     return core;
+}
+
+static void
+stop_client(struct Server* server)
+{
+    free_game(server->core);
+    server_stop(server);
+    Revision_Free(g_revision);
 }
 
 int
@@ -696,7 +713,6 @@ main(void)
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct Server server;
-    struct GameCore* core;
     intptr_t before;
 
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -716,7 +732,7 @@ main(void)
 
     (void)serve; /* the server that answers by itself */
     test_v3();
-    core = start_client(&server);
+    (void)start_client(&server);
     test_picture_goes_on(&server);
     test_accepted(&server);
     test_refused(&server);
@@ -726,20 +742,17 @@ main(void)
     test_taken_up_again(&server);
     test_no_solution(&server);
     test_left_another_world(&server);
-    free_game(core);
-    server_stop(&server);
+    stop_client(&server);
 
     /* The disk keeps some of what it has read. */
-    core = start_client(&server);
-    free_game(core);
-    server_stop(&server);
+    (void)start_client(&server);
+    stop_client(&server);
     before = ToriMem_LiveTotal();
     for( int stage = 0; stage < STAGES; stage++ )
     {
-        core = start_client(&server);
+        (void)start_client(&server);
         bring_to(&server, stage);
-        free_game(core);
-        server_stop(&server);
+        stop_client(&server);
         if( ToriMem_LiveTotal() != before )
             printf("     closed while %s\n", k_stages[stage]);
         CHECK(ToriMem_LiveTotal() == before);

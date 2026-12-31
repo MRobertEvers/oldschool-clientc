@@ -1,16 +1,15 @@
 #ifndef V4_PLATFORM_CONFIG_H
 #define V4_PLATFORM_CONFIG_H
 
-/* The boot manifest and the command line, read once, before anything is made. */
+/* The command line, and what its manifest names: read once, before anything is made. */
 #include "cmd/cmdbus.h"
 #include "game/game_config.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
-struct BootManifest;
-struct GameProtoRevTable;
 struct Renderer;
+struct Revision;
 struct RsproxRecording;
 
 struct PlatformConfig
@@ -19,8 +18,7 @@ struct PlatformConfig
     char
         plugin_settings[512]; /* GameConfig::plugin_settings, from the root: a plugin may show it */
     struct GameConfig game;
-    struct BootManifest* manifest;
-    struct GameProtoRevTable const* rev;
+    struct Revision* revision; /* the manifest is in it. GameConfig has it to read */
     /* --replay: the server is this recording. NULL: the manifest's. */
     struct RsproxRecording* recording;
     char const* play_path; /* --play: the session is this one, by platform/input_replay.h. NULL: it
@@ -70,7 +68,7 @@ struct PlatformConfig
 int
 PlatformConfig_SavedOption(int option);
 
-/* False: it said what is wrong. PlatformConfig_Free either way. */
+/* False: it said what is wrong. PlatformConfig_Free either way, and after the game. */
 bool
 PlatformConfig_Read(
     struct PlatformConfig* config,

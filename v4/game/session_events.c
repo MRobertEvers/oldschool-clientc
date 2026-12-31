@@ -47,7 +47,7 @@ show_title(
     struct GameCore* core,
     enum SessionEvent event)
 {
-    if( core->config.recorded_protocol || !core->cs2 )
+    if( core->config.is_recording || !core->cs2 )
         return;
     GameCore_ShowTitle(core);
     GameCore_ShowLoginMessage(core, event);

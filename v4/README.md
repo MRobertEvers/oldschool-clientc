@@ -97,9 +97,11 @@ picture is made, with what has come by then.
    `GameCore_SetMemoryUsed`); what the game wants of it is data that the platform takes: the queue, the
    picture, `GameCore_TakePageToOpen`. The platform is yielded to several times a frame, until the time is
    out or there is nothing to do.
-   ONE EXCEPTION is left: `revision/revision.c` reads the manifest and the revision's files itself, at the
-   start (`Revision_New`, and the first Task). v3 reads those by their path alone; it needs a reader for
-   bytes first. No other file may call those readers (`tools/check_v4.py`).
+   **The files that say what this client is are the platform's to load**, before there is a game: the
+   manifest and RevConfig (`Revision_Load`, called in `platform/config.c`). v3's readers take a path, so
+   `revision/revision.c` alone may call them (`tools/check_v4.py`), and what the game wants of these files
+   is a field of the Revision. The game has it to read, `struct Revision const*`; the two parts that a
+   plugin may change while it runs are the game's own copy, `GameCore.rules`.
 
 And the repository's `CLAUDE.md`: assert contracts, no `switch` between PT_BEGIN and PT_END, all
 memory from ToriMem on the right group, all printing through telemetry or the log.

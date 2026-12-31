@@ -5,6 +5,7 @@
  * platform's side is game_core.h. */
 
 #include "device/device.h"
+#include "features/features.h"
 #include "game/boats_part.h"
 #include "game/camera_part.h"
 #include "game/client_sprites.h"
@@ -38,6 +39,7 @@
 #include "minimap/minimap.h"
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
+#include "revconfig/revconfig_profile.h"
 #include "scene/scene.h"
 #include "scheduler/io_queue.h"
 #include "scripts/scripts.h"
@@ -99,7 +101,14 @@ struct GameCore
     struct Strand* saves; /* what is written of the player's: GameCore_HasSaved */
 
     /* ---- the modules ---- */
-    struct Revision* revision;
+    struct Revision const* revision; /* the platform's */
+    /* The two parts of it that a plugin may change while the game runs (plugin_exec_settings.c):
+     * who wants to know them asks here. */
+    struct
+    {
+        struct ToriRS_FeatureTable features;
+        struct RevConfigCameraItem camera;
+    } rules;
     struct Configs* configs;
     struct Session* session;
     /* login.h */

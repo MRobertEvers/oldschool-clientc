@@ -2080,7 +2080,6 @@ startup_step(
     struct Startup* const self = (struct Startup*)task;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(R.revision));
     TASK_AWAIT_TASK(
         self,
         CreateTask_ConfigsStartup(
@@ -2115,12 +2114,11 @@ v3_textures(void)
 static void
 rig_open(void)
 {
-    struct GameConfig const config = { .manifest_path = MANIFEST };
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     VarPManager_Init(&R.varps);
     R.scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
-    R.revision = Revision_New(GameConfig_RevisionSource(&config));
+    R.revision = load_revision(MANIFEST);
     R.configs =
         Configs_New(GameCoreScheduler_Queue(R.scheduler), GameCoreScheduler_Workers(R.scheduler));
     task->task.vtable = &k_startup;

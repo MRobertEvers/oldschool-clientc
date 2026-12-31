@@ -2,12 +2,12 @@
 
 #include "cache/cache_wide_ids.h"
 #include "engine/uitree_role_load.h"
+#include "game/rs_title.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/proto/proto_adapt.h"
 #include "net/rev/gameproto_revisions.h"
 #include "revconfig/revconfig_load.h"
-#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -37,12 +37,49 @@ find_protocol(
     return table;
 }
 
-static void
+/* What was recorded names the types of its own revision's cache, which the manifest says where to
+ * find. False: the manifest's cache is it. */
+static bool
+use_recorded_cache(
+    struct BootManifest* manifest,
+    int revision)
+{
+    char const* const dir = manifest->cache_dir_for_revision;
+    char const* const hole = strstr(dir, "{revision}");
+    char why[128];
+
+    if( revision <= 0 || revision == manifest->cache_revision )
+        return false;
+    if( !hole )
+    {
+        snprintf(
+            why,
+            sizeof(why),
+            "the recording is of %d, the manifest's cache is of %d",
+            revision,
+            manifest->cache_revision);
+        refuse("[cache:boot] has no dir_for_revision", why);
+    }
+    snprintf(
+        manifest->cache_dir,
+        sizeof(manifest->cache_dir),
+        "%.*s%d%s",
+        (int)(hole - dir),
+        dir,
+        revision,
+        hole + strlen("{revision}"));
+    manifest->cache_revision = revision;
+    return true;
+}
+
+/* False: the cache is another than the manifest's own. */
+static bool
 read_manifest(
     struct Revision* r,
     struct RevisionSource const* from)
 {
     struct BootManifest const* const bm = &r->manifest;
+    bool is_own;
 
     if( BootManifest_LoadFile(&r->manifest, from->manifest_path) != 0 )
         refuse("the manifest does not load", from->manifest_path);
@@ -51,46 +88,18 @@ read_manifest(
         snprintf(r->manifest.rev_name, sizeof(r->manifest.rev_name), "%s", from->recorded_protocol);
         r->manifest.client_version = 0; /* its table's own */
     }
-    if( r->recorded_revision > 0 )
-        r->manifest.cache_revision = r->recorded_revision;
+    is_own = !use_recorded_cache(&r->manifest, from->recorded_revision);
     r->cache = RSCache_ProfileForIdentity(
         bm->cache_game, bm->cache_epoch, bm->cache_revision, bm->cache_quirks);
     if( !r->cache.rev )
         refuse("[cache:boot] names a revision that no table describes", from->manifest_path);
-    if( !bm->rev_name[0] )
-        return;
-    r->protocol = find_protocol(r, bm->rev_name);
-    if( !r->protocol )
-        refuse("[net:boot] rev names a protocol that no table describes", bm->rev_name);
-}
-
-struct Revision*
-Revision_New(struct RevisionSource from)
-{
-    struct Revision* const r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
-
-    assert(r);
-    assert(from.manifest_path);
-    r->recorded_revision = from.recorded_revision;
-    RevConfigRefs_Init(&r->refs);
-    RS_LoginReplies_Init(&r->words);
-    RS_Preload_Init(&r->preload);
-    RevConfigProfile_Init(&r->profile);
-    read_manifest(r, &from);
-    return r;
-}
-
-void
-Revision_Free(struct Revision* r)
-{
-    if( !r )
-        return;
-    UITree_RoleTableFree(&r->roles);
-    RS_Preload_Free(&r->preload);
-    RS_LoginReplies_Free(&r->words);
-    RevConfigRefs_Free(&r->refs);
-    ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
-    ToriMem_Free(ToriMem_Process(), r);
+    if( bm->rev_name[0] )
+    {
+        r->protocol = find_protocol(r, bm->rev_name);
+        if( !r->protocol )
+            refuse("[net:boot] rev names a protocol that no table describes", bm->rev_name);
+    }
+    return is_own;
 }
 
 /* [lowmem] says what the mode does on this revision; ToriRS_LowMem is what the parts that do it
@@ -180,9 +189,6 @@ settle_packs(struct Revision* r)
     char why[1024];
     char bad[64];
 
-    /* What was recorded was Jagex's. */
-    if( r->recorded_revision > 0 )
-        return;
     if( said[0] && strcmp(said, "none") != 0 && !RSCache_WideParse(said, &mask, bad, sizeof(bad)) )
         refuse("[features] wide_ids names what has no wide form", bad);
     if( pack[0] && !RSCache_PackStampNameOf(pack, r->pack, sizeof(r->pack)) )
@@ -257,71 +263,71 @@ settle_features(struct Revision* r)
         refuse("[features] mouseover_text is not client or cache", rc->mouseover_text);
 }
 
-/* ---- the Task: each reads the RevConfig files anew, about a millisecond apiece ---- */
-
-struct Task_RevisionStartup
+/* The title is a group of its own among RevConfig's components. */
+static void
+read_title(struct Revision* r)
 {
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct Revision* r;
-};
+    struct UIBuilderManifestSources const from = {
+        .ui_ini_path = r->manifest.revconfig_ui,
+        .cache_ini_path = r->manifest.revconfig_cache,
+        .inline_ini_path = r->manifest.revconfig_inline,
+        .root_interface_id = -1,
+        .layout_group = APP_TITLE_LAYOUT_GROUP,
+    };
 
-#define NEXT_AT(self, percent_)                                                                    \
-    do                                                                                             \
-    {                                                                                              \
-        (self)->r->percent = (percent_);                                                           \
-        TASK_YIELD_BEFORE(self, LEDGER_SMALL, 1);                                                  \
-    } while( 0 )
+    uibuilder_manifest_init(&r->title);
+    (void)uibuilder_manifest_from_sources(&r->title, &from);
+}
 
-static enum ToriRS_TaskStep
-startup_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
+/* One reader after the other: each opens and parses the files for itself. */
+static void
+read_revconfig(struct Revision* r)
 {
-    struct Task_RevisionStartup* const self = (struct Task_RevisionStartup*)task;
-    struct Revision* const r = self->r;
     char const* const ui = r->manifest.revconfig_ui;
     char const* const cache = r->manifest.revconfig_cache;
     char const* const in_manifest = r->manifest.revconfig_inline;
 
-    PT_BEGIN(&self->pt);
-    NEXT_AT(self, 10);
+    RevConfigRefs_Init(&r->refs);
     RevConfigRefs_LoadSources(&r->refs, ui, cache, in_manifest);
-    NEXT_AT(self, 30);
+    RS_LoginReplies_Init(&r->words);
     RS_LoginReplies_LoadSources(&r->words, ui, cache, in_manifest);
-    NEXT_AT(self, 50);
+    RS_Preload_Init(&r->preload);
     RS_Preload_LoadSources(&r->preload, ui, cache, in_manifest);
-    NEXT_AT(self, 65);
+    RevConfigProfile_Init(&r->profile);
     RevConfigProfile_LoadSources(&r->profile, ui, cache, in_manifest);
-    NEXT_AT(self, 80);
     /* After the refs: a role may name an interface by its name. */
     UITreeRoleLoad_LoadSources(&r->roles, &r->refs, ui, cache, in_manifest);
+    read_title(r);
+}
+
+struct Revision*
+Revision_Load(struct RevisionSource from)
+{
+    struct Revision* const r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
+    bool has_own_cache;
+
+    assert(r);
+    assert(from.manifest_path);
+    has_own_cache = read_manifest(r, &from);
+    read_revconfig(r);
     check_profile(r);
-    settle_packs(r);
+    if( has_own_cache ) /* another is Jagex's, and no pack is in it */
+        settle_packs(r);
     settle_lowmem(r);
     settle_features(r);
-    r->percent = 100;
-    PT_END(&self->pt);
+    return r;
 }
 
-static void
-startup_free(struct ToriRS_Task* task)
+void
+Revision_Free(struct Revision* r)
 {
-    ToriMem_Free(ToriMem_Process(), task);
-}
-
-static struct ToriRS_TaskVTable const k_startup = { .step = startup_step, .free = startup_free };
-
-struct ToriRS_Task*
-CreateTask_RevisionStartup(struct Revision* r)
-{
-    struct Task_RevisionStartup* const self = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*self));
-
-    assert(self);
-    assert(r);
-    self->task.vtable = &k_startup;
-    strcpy(self->task.name, "RevisionStartup");
-    self->r = r;
-    PT_INIT(&self->pt);
-    return &self->task;
+    if( !r )
+        return;
+    uibuilder_manifest_free(&r->title);
+    UITree_RoleTableFree(&r->roles);
+    RS_Preload_Free(&r->preload);
+    RS_LoginReplies_Free(&r->words);
+    RevConfigRefs_Free(&r->refs);
+    ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
+    ToriMem_Free(ToriMem_Process(), r);
 }

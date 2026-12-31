@@ -1,9 +1,9 @@
 #ifndef V4_GAME_GAME_CONFIG_H
 #define V4_GAME_GAME_CONFIG_H
 
-#include "revision/revision.h"
-
 #include <stdbool.h>
+
+struct Revision;
 
 enum GamePlugins
 {
@@ -12,15 +12,13 @@ enum GamePlugins
     GAME_PLUGINS_ALL
 };
 
-/* Read from the manifest by the platform before the game is made. Strings outlive it. */
+/* Made by the platform before the game. What it points to is freed after the game. */
 struct GameConfig
 {
-    char const* manifest_path;
+    struct Revision const* revision;
     char const* user;
     char const* password;
-    /* A recording's own protocol and cache, if they are not the manifest's. NULL, 0: they are. */
-    char const* recorded_protocol;
-    int recorded_revision;
+    bool is_recording; /* what is played was recorded: there is no server */
     /* What the recorder's client was, for the server wrote to that one. 0: not said. */
     int recorded_client_type;
     int recorded_on_mobile;   /* 1: yes, -1: no */
@@ -42,13 +40,5 @@ struct GameConfig
     bool strict_lookups;         /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */
     int zoom;                    /* and how far back it sits; 0: as the game has it */
 };
-
-static inline struct RevisionSource
-GameConfig_RevisionSource(struct GameConfig const* config)
-{
-    return (struct RevisionSource){ .manifest_path = config->manifest_path,
-                                    .recorded_protocol = config->recorded_protocol,
-                                    .recorded_revision = config->recorded_revision };
-}
 
 #endif

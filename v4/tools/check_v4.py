@@ -4,6 +4,9 @@
   memory      no malloc, calloc, realloc, strdup or free: ToriMem, on the right group
   io          the game asks for IO in the queue (scheduler/io_queue.h): it opens no file, is handed no
               function that does IO, and calls no executor (README rule 8)
+  startup     the files that say what this client is are opened by revision/revision.c alone, for the
+              platform: Revision_Load is called in platform/ (and by tests)
+  rules       the game reads what a plugin can change from GameCore.rules, not from the Revision
   telemetry   no print, getenv or clock of one's own: a source of src/telemetry
   layers      a module includes no other module (README rule 1)
   v3 app      nothing of src/app or src/main
@@ -20,8 +23,12 @@ RAW_SAY = re.compile(r"(?<!\w)(printf|puts|perror|getenv|clock_gettime|gettimeof
 RAW_FILE = re.compile(r"(?<!\w)(fopen|freopen|opendir|mkdir|unlink|rename)\s*\(")
 # A pointer to a function that is given requests, and v3's executor called by its name.
 IO_CALL = re.compile(r"\(\s*\*\s*\w+\s*\)\s*\([^;{]*?\b(?:IoQueue|ToriRS_IO\w+|Platform\w*_IO)\b|(?<!\w)Platform\w*_IO_\w+\s*\(", re.S)
-# v3's readers that open files by their path. THE ONE EXCEPTION, revision/revision.c, is to go (README rule 8).
-PATH_READER = re.compile(r"(?<!\w)(BootManifest_LoadFile|\w+_LoadSources|revconfig_load_fields_from_ini(?:_prefixed)?)\s*\(")
+# v3's readers that open files by their path.
+PATH_READER = re.compile(r"(?<!\w)(BootManifest_LoadFile|\w+_LoadSources|uibuilder_manifest_from_(?:sources|revconfig_inis?)|CreateTask_UITreeBuild\w*|revconfig_load_fields_from_ini(?:_prefixed)?)\s*\(")
+LOADS_REVISION = re.compile(r"(?<!\w)Revision_Load\s*\(")
+# Their copies in GameCore.rules hold; only what makes the copies, or goes back to them, reads these.
+CHANGEABLE = re.compile(r"revision->(features\b|profile\.camera\b)")
+MAKES_RULES = ("game/game_core.c", "game/plugin_exec_settings.c")
 INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 # What draws, and what a machine is, are the platform's alone. The core may have v3's plain data and rules
 # (left), but no graphics library, no vertex format, no window and no renderer.
@@ -88,8 +95,12 @@ for d in sorted(os.listdir(V4)):
             code = re.sub(r'"(\\.|[^"\\])*"', '""', line)
             if RAW_MEM.search(code):
                 bad.append((path, i, "memory", line.strip()))
-            if d != "platform" and (RAW_FILE.search(code) or (PATH_READER.search(code) and path != "revision/revision.c")):
+            if d != "platform" and RAW_FILE.search(code):
                 bad.append((path, i, "io", line.strip()))
+            if (PATH_READER.search(code) and path != "revision/revision.c") or (LOADS_REVISION.search(code) and d not in ("platform", "revision")):
+                bad.append((path, i, "startup", line.strip()))
+            if d == "game" and CHANGEABLE.search(code) and path not in MAKES_RULES:
+                bad.append((path, i, "rules", line.strip()))
             # A usage error before the client exists is the command line's own.
             if RAW_SAY.search(code) and path != "platform/config.c":
                 bad.append((path, i, "telemetry", line.strip()))

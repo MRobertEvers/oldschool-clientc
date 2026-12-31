@@ -26,6 +26,22 @@
 #include <stdio.h>
 #include <string.h>
 
+/* [frame] work_slice_*: the owner's, by revision. */
+static void
+set_tiers(
+    struct FrameTiming* timing,
+    struct WorkSliceRule const* rule)
+{
+    struct FrameTierSettings tiers = FrameTier_Defaults();
+
+    assert(rule->step_count <= FRAME_TIER_MAX);
+    tiers.fps_count = rule->step_count;
+    for( int i = 0; i < rule->step_count; i++ )
+        tiers.fps[i] = rule->step_fps[i];
+    tiers.free_percent = rule->free_percent;
+    FrameTiming_SetTiers(timing, &tiers);
+}
+
 struct GameCore*
 GameCore_New(
     struct GameConfig const* config,
@@ -36,8 +52,12 @@ GameCore_New(
 
     assert(core);
     assert(config);
+    assert(config->revision);
     assert(host);
     core->config = *config;
+    core->revision = config->revision;
+    core->rules.features = core->revision->features;
+    core->rules.camera = core->revision->profile.camera;
     core->window_width = config->canvas_width;
     core->window_height = config->canvas_height;
     core->host = host;
@@ -46,6 +66,7 @@ GameCore_New(
     assert(core->bus);
     CmdBus_Init(core->bus);
     FrameTiming_Init(&core->timing, config->frame_locked, config->steps_by_clock);
+    set_tiers(&core->timing, &core->revision->profile.frame.work_slice);
     core->loading_percent = -1;
     core->seen_changed = true;
 
@@ -54,7 +75,6 @@ GameCore_New(
     core->startup = Strand_New(core->scheduler, "startup", STRAND_NO_GUARANTEE);
     core->saves = Strand_New(core->scheduler, "saves", STRAND_NO_GUARANTEE);
 
-    core->revision = Revision_New(GameConfig_RevisionSource(config));
     core->configs = Configs_New(
         GameCoreScheduler_Queue(core->scheduler), GameCoreScheduler_Workers(core->scheduler));
     server = RevisionRules_Server(core->revision);
@@ -72,9 +92,10 @@ GameCore_New(
     Overlays_Init(&core->overlays);
     Device_Init(&core->device);
     core->world = GameWorld_New();
+    GameWorld_SetRules(core->world, RevisionRules_World(&core->rules.features));
     MapLoading_Init(&core->maps, GameCore_WaitingPacketSize());
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
-    World_SetFeatures(core->world->root, &core->revision->features); /* read later */
+    World_SetFeatures(core->world->root, &core->rules.features);
 
     core->tasks_stopped = TASKS_HAVE_NOTHING_TO_DO;
     core->sound_dice = 0x9e3779b9u;
@@ -173,7 +194,6 @@ GameCore_Free(struct GameCore* core)
     Session_Free(core->session);
     Device_Free(&core->device);
     Configs_Free(core->configs);
-    Revision_Free(core->revision);
 
     GameCoreScheduler_Free(core->scheduler);
     ToriMem_Free(ToriMem_Session(), core->hands);

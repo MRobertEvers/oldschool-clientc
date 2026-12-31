@@ -424,6 +424,8 @@ no_clock(void* user)
 
 static struct GameHost g_host = { .now_us = no_clock };
 
+static struct Revision* g_revision; /* of all the games here */
+
 static void
 frames(int count)
 {
@@ -444,7 +446,7 @@ start(
     char const* settings)
 {
     struct GameConfig const config = {
-        .manifest_path = MANIFEST,
+        .revision = g_revision,
         .user = "replay",
         .password = "replay",
         .canvas_width = 1066,
@@ -852,6 +854,31 @@ look(void)
 {
     g_core->interface->assets.closed = true;
     frames(2);
+}
+
+/* What the revision says of the client's behaviour, a player has otherwise: in the game's own copy,
+ * and he can go back. */
+static void
+test_rules(void)
+{
+    struct ToriRS_ClientApi const* const client = g_api->client;
+    int const said = g_revision->features.painter_draw_distance;
+    int const nearest = g_revision->profile.camera.zoom_closest;
+    int const other = said == 40 ? 50 : 40;
+    int value = 0;
+
+    client->feature_set(g_api, "draw_distance", other);
+    client->feature_set(g_api, "camera_zoom_band", 3);
+    CHECK(client->feature_get(g_api, "draw_distance", &value) && value == other);
+    CHECK(g_core->rules.features.painter_draw_distance == other);
+    CHECK(g_core->rules.camera.zoom_closest < nearest);
+    CHECK(g_revision->features.painter_draw_distance == said);
+    CHECK(g_revision->profile.camera.zoom_closest == nearest);
+    client->feature_set(g_api, "draw_distance", TORIRS_FEATURE_UNSET);
+    client->feature_set(g_api, "camera_zoom_band", TORIRS_FEATURE_UNSET);
+    CHECK(g_core->rules.features.painter_draw_distance == said);
+    CHECK(g_core->rules.camera.zoom_closest == nearest);
+    OK("a rule of the revision is another one for this player, and the revision's again");
 }
 
 static void
@@ -1376,6 +1403,7 @@ main(void)
     test_settings_say(); /* and the last run's are gone */
 
     before = (long long)ToriMem_LiveTotal();
+    g_revision = load_revision(MANIFEST);
     for( int i = 0; recording_open(i); i++ )
     {
         start(GAME_PLUGINS_ALL, true, settings);
@@ -1389,6 +1417,7 @@ main(void)
         test_menu();
         test_items();
         test_does();
+        test_rules();
         end();
         RsproxRecording_Free(&g_rec);
     }
@@ -1409,6 +1438,7 @@ main(void)
     OK("a client without plugins has nothing of them");
 
     RsproxRecording_Free(&g_rec);
+    Revision_Free(g_revision);
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");

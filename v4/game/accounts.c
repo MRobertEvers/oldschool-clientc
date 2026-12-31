@@ -20,7 +20,7 @@ void
 GameCore_OpenAccounts(struct GameCore* core)
 {
     assert(!core->accounts);
-    if( !core->revision->manifest.auth_oauth || core->config.recorded_protocol )
+    if( !core->revision->manifest.auth_oauth || core->config.is_recording )
         return;
     core->accounts = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core->accounts));
     assert(core->accounts);

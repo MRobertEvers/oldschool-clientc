@@ -278,6 +278,7 @@ write_accounts_file(char const* text)
 
 struct Run
 {
+    struct Revision* revision;
     struct GameCore* core;
     struct Server server;
 };
@@ -289,13 +290,14 @@ start_client(
     char const* user)
 {
     static struct GameHost host = { .now_us = now_us };
-    struct GameConfig const config = { .manifest_path = manifest,
-                                       .user = user,
-                                       .password = PASSWORD,
-                                       .canvas_width = 765,
-                                       .canvas_height = 503,
-                                       .accounts = g_file };
+    struct GameConfig config = { .user = user,
+                                 .password = PASSWORD,
+                                 .canvas_width = 765,
+                                 .canvas_height = 503,
+                                 .accounts = g_file };
 
+    r->revision = load_revision(manifest);
+    config.revision = r->revision;
     host.store = g_px;
     r->core = GameCore_New(&config, &host);
     server_start(&r->server, r->core);
@@ -305,6 +307,7 @@ static void
 stop_client(struct Run* r)
 {
     free_game(r->core);
+    Revision_Free(r->revision);
     server_stop(&r->server);
 }
 

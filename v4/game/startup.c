@@ -15,7 +15,6 @@
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scheduler/io_queue.h"
-#include "session/session.h"
 #include "telemetry/telemetry.h"
 
 #include <assert.h>
@@ -25,10 +24,9 @@
 /* Of the bar. */
 enum
 {
-    REVISION_PART = 5,
-    CACHE_PART = 10,
-    CONFIGS_PART = 45,
-    INTERFACES_PART = 25,
+    CACHE_PART = 5,
+    CONFIGS_PART = 60,
+    INTERFACES_PART = 20,
     REST_PART = 15
 };
 /* Of the rest: GameCore.startup_rest. */
@@ -85,26 +83,21 @@ int
 GameCore_StartupPercent(struct GameCore const* core)
 {
     assert(core);
-    if( core->revision->percent < 100 )
-        return core->revision->percent * REVISION_PART / 100;
-    return REVISION_PART +
-           (core->cache_check.percent * CACHE_PART +
+    return (core->cache_check.percent * CACHE_PART +
             Configs_StartupPercent(core->configs) * CONFIGS_PART +
             interfaces_percent(core) * INTERFACES_PART + core->startup_rest * REST_PART) /
-               100;
+           100;
 }
 
 /* What is being loaded: a row of the revision's [preload:], by its archive, and how much of it is
  * there. Which files, and when, v4 decides itself: a type or a picture is loaded when it is first
- * shown. NULL: the revision is not read yet. */
+ * shown. */
 static char const*
 stage(
     struct GameCore const* core,
     int* percent)
 {
     *percent = core->cache_check.percent;
-    if( core->revision->percent < 100 )
-        return NULL;
     if( *percent < 100 )
         return ""; /* the lists of all */
     *percent = Configs_StartupPercent(core->configs);
@@ -127,7 +120,7 @@ GameCore_ShowStartup(struct GameCore* core)
     struct RS_PreloadStep const* step = NULL;
     char const* words = NULL;
 
-    for( int i = 0; archive && i < core->revision->preload.count; i++ )
+    for( int i = 0; i < core->revision->preload.count; i++ )
     {
         step = RS_Preload_At(&core->revision->preload, i);
         if( !archive[0] || strcmp(step->archive, archive) == 0 )
@@ -152,21 +145,6 @@ load_font(
     return Dat2Resident_Has(fonts_of(core), id)
                ? CreateTask_Dat2FontLoad(Configs_Provider(core->configs), id)
                : NULL;
-}
-
-/* [frame] work_slice_*: the owner's, by revision. */
-static void
-take_tiers(struct GameCore* core)
-{
-    struct WorkSliceRule const* const rule = &core->revision->profile.frame.work_slice;
-    struct FrameTierSettings tiers = FrameTier_Defaults();
-
-    assert(rule->step_count <= FRAME_TIER_MAX);
-    tiers.fps_count = rule->step_count;
-    for( int i = 0; i < rule->step_count; i++ )
-        tiers.fps[i] = rule->step_fps[i];
-    tiers.free_percent = rule->free_percent;
-    FrameTiming_SetTiers(&core->timing, &tiers);
 }
 
 static void
@@ -201,11 +179,6 @@ startup_step(
     struct GameCore* const core = self->core;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(core->revision));
-    take_tiers(core);
-    GameWorld_SetRules(core->world, RevisionRules_World(&core->revision->features));
-    if( core->revision->protocol )
-        Session_SetRevision(core->session, core->revision->protocol, core->revision->pack);
     /* Nothing is read of a cache that is out of date. */
     core->cache_check.changed_table = -1;
     IoQueue_PutOwn(pass->door, &self->ask, IO_CHECK_CACHE, &core->cache_check);

@@ -82,6 +82,7 @@ struct SessionClient
 struct SessionServer
 {
     struct GameProtoRevTable const* rev; /* the client's version, which the login says, is in it */
+    char const* pack;                    /* as Revision.pack: the login says it. "": none */
     char const* host;                    /* "": none, a recording is played */
     int port;                            /* 0: the platform's */
     char const* key_exponent;            /* the login's */
@@ -89,13 +90,11 @@ struct SessionServer
 };
 struct Session*
 Session_New(struct SessionServer const* server); /* read here and now */
-/* When it is known which it is: a world of ours may have a protocol derived from Jagex's. `pack`:
- * as Revision.pack. Before the login. */
+/* Of the cache's nine archives of 2004, which its login says. Before the login. */
 void
-Session_SetRevision(
+Session_SetChecksums(
     struct Session* s,
-    struct GameProtoRevTable const* rev,
-    char const* pack);
+    int32_t const checksums[9]);
 /* Before the login. */
 void
 Session_SetClient(

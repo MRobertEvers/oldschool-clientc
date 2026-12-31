@@ -68,6 +68,9 @@ for speed alone, and off in v4: scripts are interpreted
     CS2JitCache_SetMemoryOnly CS2JitCache_SetStoreMs CS2JitCache_SetTiming CreateTask_CS2JitPackLoad
     CreateTask_CS2JitPackStore CreateTask_CS2JitPackStoreIfDue PlatformX_IO_DerivedDir PlatformX_IO_DerivedStats
 
+what a plugin changes of the revision's rules. Here: GameCore.rules, a copy, and the Revision to go back to
+    PluginBootConfig_CaptureFeatures RevConfigProfile_CameraClampZoom
+
 v3's bridge to its plugins, and its side apps. Here: plugins/, game/plugin_*.c
     PluginBootConfig_FeatureCamera PluginBootConfig_FeatureTable PluginBootConfig_PrefsPath
     PluginBootConfig_SetPrefsPath PluginBootConfig_UserPlugins PluginFrameBinding_BeginSidetabNodes

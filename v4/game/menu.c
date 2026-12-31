@@ -153,7 +153,7 @@ selection_of(struct GameCore* core)
         s.mode = RS_MINIMENU_SELECT_TARGET;
         snprintf(s.target_op, sizeof(s.target_op), "%s", armed->target.op);
         s.target_mask = armed->target.mask;
-        s.target_mask_held_bit = core->revision->features.target_mask_held;
+        s.target_mask_held_bit = core->rules.features.target_mask_held;
     }
     RS_Minimenu_SetInteractionModes(
         &s,
@@ -185,7 +185,7 @@ build(
         .player_ops_primary = ops->primary,
         .player_attack_option = ops->player_attack_option,
         .npc_attack_option = ops->npc_attack_option,
-        .attack_option_model = core->revision->features.attack_option_model,
+        .attack_option_model = core->rules.features.attack_option_model,
         .world = core->world->root,
         .world_pickset = in_world ? &core->picked.set : NULL,
         .click_in_world = in_world,

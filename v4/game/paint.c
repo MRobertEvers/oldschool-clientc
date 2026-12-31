@@ -54,7 +54,7 @@ GameCore_OpenScene(struct GameCore* core)
     Scene_GroupEnd(core->scene, core->movers);
     Scene_GroupShow(core->scene, core->movers);
     core->listed = painter_buffer_new();
-    CameraPart_Reset(&core->camera, &core->revision->profile.camera);
+    CameraPart_Reset(&core->camera, &core->rules.camera);
 }
 
 int
@@ -121,7 +121,7 @@ draw_distance(struct GameCore* core)
 
     return set >= TORIRS_PAINTER_DRAW_DISTANCE_MIN && set <= TORIRS_PAINTER_DRAW_DISTANCE_MAX
                ? set
-               : ToriRS_Features_PainterDrawDistance(&core->revision->features);
+               : ToriRS_Features_PainterDrawDistance(&core->rules.features);
 }
 
 static struct WorldPainterView
@@ -136,7 +136,7 @@ view_of(struct GameCore* core)
         .height = core->picture.view.h,
         .distance = draw_distance(core),
         .shots_of_all_levels =
-            core->revision->features.projectile_model == TORIRS_PROJECTILE_MODEL_REV239,
+            core->rules.features.projectile_model == TORIRS_PROJECTILE_MODEL_REV239,
         .hides_roofs =
             RS_CS2Host_GetOption(core->cs2, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) != 0,
         .boats = core->world,

@@ -62,6 +62,7 @@ struct Rig
     int logins;
     int lost;
     enum SessionEvent last_lost;
+    struct Revision* loaded; /* but for its protocol, which is `table` */
 };
 
 static struct Rig R;
@@ -87,25 +88,32 @@ service_io(
 static IoServer g_serves = service_io;
 
 static void
-open_rig(int revision)
+open_rig(
+    int revision,
+    bool reconnects)
 {
     static struct GameHost const host = { 0 };
-    struct GameConfig const config = { .manifest_path = "manifests/manifest_rs289lc.ini",
-                                       .frame_locked = true };
-    struct SessionServer server = { .host = "nowhere",
-                                    .key_exponent = KEY_EXPONENT,
-                                    .key_modulus = KEY_MODULUS };
+    int32_t checksums[9];
+    struct SessionServer server = {
+        .host = "nowhere", .pack = "", .key_exponent = KEY_EXPONENT, .key_modulus = KEY_MODULUS
+    };
 
     memset(&R, 0, sizeof(R));
     R.revision = revision;
     R.table = *GameProtoRev_ByName(k_revisions[revision]);
+    if( !reconnects )
+        R.table.reconnect_kind = NET_RECONNECT_NONE;
     for( int i = 0; i < 9; i++ )
-        R.table.jag_checksum[i] = 0x1000001 * i;
+        checksums[i] = 0x1000001 * i;
     server.rev = &R.table;
     R.core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*R.core));
-    R.core->revision = Revision_New(GameConfig_RevisionSource(&config));
-    R.core->revision->protocol = &R.table;
+    R.loaded = load_revision("manifests/manifest_rs289lc.ini");
+    R.loaded->protocol = &R.table;
+    R.core->revision = R.loaded;
     R.core->session = Session_New(&server);
+    /* They come after the session is there: a server of 2004 says them. */
+    Session_SetChecksums(R.core->session, checksums);
+    memcpy(R.table.jag_checksum, checksums, sizeof(checksums)); /* v3 is told the same */
     R.core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
     GameCore_OpenLogin(R.core);
     ToriRS_Network_SetSeedFn(Session_Network(R.core->session), make_seed, &R);
@@ -122,7 +130,7 @@ close_rig(void)
     GameCoreScheduler_Free(R.core->scheduler);
     free_queue();
     Session_Free(R.core->session);
-    Revision_Free(R.core->revision);
+    Revision_Free(R.loaded);
     ToriMem_Free(ToriMem_Process(), R.core);
     ToriRS_Network_Free(&R.v3);
     isaac_free(R.to_client);
@@ -881,8 +889,6 @@ test_lost_link(void)
 static void
 test_no_reconnect(void)
 {
-    R.table.reconnect_kind = NET_RECONNECT_NONE;
-    Session_SetRevision(R.core->session, &R.table, "");
     enter_and_lose();
     new_seed();
     for( int i = 0; i < 1000 && !GameCore_IsLoggingIn(R.core); i++ )
@@ -914,7 +920,7 @@ main(void)
     for( int revision = 0; revision < REVISIONS; revision++ )
     {
         srand((unsigned)revision + 1);
-        open_rig(revision);
+        open_rig(revision, true);
         test_accepted();
         test_refused();
         test_hello_refused();
@@ -922,18 +928,20 @@ main(void)
         test_closed_everywhere();
         test_given_up_everywhere();
         test_lost_link();
+        close_rig();
+        open_rig(revision, false);
         test_no_reconnect();
         close_rig();
         OK("%s: accepted, every refusal, pauses, a link that closes, given up, a lost session",
            k_revisions[revision]);
     }
-    open_rig(0);
+    open_rig(0, true);
     close_rig();
     before = ToriMem_LiveTotal();
     for( int revision = 0; revision < REVISIONS; revision++ )
         for( int stage = 0; stage < STAGES; stage++ )
         {
-            open_rig(revision);
+            open_rig(revision, true);
             bring_to(stage);
             close_rig();
             CHECK(ToriMem_LiveTotal() == before);

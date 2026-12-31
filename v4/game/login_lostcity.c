@@ -124,7 +124,7 @@ report_failure(struct Task_LoginLostCity* self)
         return;
     }
     if( self->answer.code == 6 )
-        explain_out_of_date(self->core->revision->protocol);
+        explain_out_of_date(Session_Writer(self->core->session)->rev);
     Session_FailLogin(self->core->session, self->answer.code);
 }
 

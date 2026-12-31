@@ -432,14 +432,14 @@ test_close(void)
 int
 main(void)
 {
-    static struct GameConfig const config = {
-        .manifest_path = "manifests/manifest_osrs243_replay.ini",
+    struct GameConfig config = {
         .user = "somebody", /* or the title is there, over all */
         .password = "something",
         .canvas_width = 1066,
         .canvas_height = 523,
         .frame_locked = true,
     };
+    struct Revision* revision;
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     long long before;
@@ -460,6 +460,8 @@ main(void)
     g_host.store = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
+    revision = load_revision("manifests/manifest_osrs243_replay.ini");
+    config.revision = revision;
     g_core = GameCore_New(&config, &g_host);
     for( int i = 0; i < 400 && (i == 0 || g_core->starting); i++ )
         frame();
@@ -469,6 +471,7 @@ main(void)
     test_old_ones();
     test_close();
     free_game(g_core);
+    Revision_Free(revision);
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");

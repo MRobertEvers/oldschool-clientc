@@ -111,7 +111,7 @@ GameCore_UpdatePlayerModel(
     if( player->transmog_npc_id < 0 )
         dressed(core, player, &recipe);
     else if( npc >= 0 )
-        Recipe_Npc(&recipe, Configs_Npc(core->configs, npc), NULL, &core->revision->features, true);
+        Recipe_Npc(&recipe, Configs_Npc(core->configs, npc), NULL, &core->rules.features, true);
     want(core, player->element_id, &recipe);
     if( player == GameWorld_LocalPlayer(core->world) )
         look_mirrors(core);
@@ -237,7 +237,7 @@ GameCore_UpdateNpcModel(
             &recipe,
             Configs_Npc(core->configs, npc->npc_id),
             custom->active ? custom : NULL,
-            &core->revision->features,
+            &core->rules.features,
             false);
     want(core, npc->element_id, &recipe);
 }

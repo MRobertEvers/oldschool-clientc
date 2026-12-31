@@ -1387,8 +1387,8 @@ GameCore_WantWorldWindow(
     /* Of a deck every level is built. */
     ask->lowmem.build_current_level &= view == WORLDVIEW_ROOT;
     ask->lowmem_level = me ? me->grid_position.level : 0;
-    ask->loc_occluders_off = core->revision->features.loc_occluders_off;
-    ask->ground_decor_blocks_inactive = core->revision->features.ground_decor_blocks_inactive;
+    ask->loc_occluders_off = core->rules.features.loc_occluders_off;
+    ask->ground_decor_blocks_inactive = core->rules.features.ground_decor_blocks_inactive;
     WorldAsk_TakeVarps(ask, &core->varps);
     GameCore_SnapshotItemsForPlugins(core);
     GameWorld_RequestMap(core->world, ask);
@@ -1497,9 +1497,9 @@ GameCore_ClearWorld(struct GameCore* core)
     MapLoading_Clear(&core->maps);
     GameWorld_Clear(core->world);
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
-    World_SetFeatures(core->world->root, &core->revision->features);
+    World_SetFeatures(core->world->root, &core->rules.features);
     if( core->scene )
-        CameraPart_Reset(&core->camera, &core->revision->profile.camera);
+        CameraPart_Reset(&core->camera, &core->rules.camera);
 }
 
 void

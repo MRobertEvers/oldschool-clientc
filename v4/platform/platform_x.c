@@ -1,7 +1,6 @@
 #include "platform/platform_x.h"
 
 #include "bmp.h"
-#include "bootmanifest/bootmanifest.h"
 #include "game/game_host.h"
 #include "game/picture.h"
 #include "log/torirs_log.h"
@@ -23,6 +22,7 @@
 #include "platform/touch.h"
 #include "platform/wire.h"
 #include "platform/worker.h"
+#include "revision/revision.h"
 #include "scene/commands.h"
 #include "telemetry/telemetry.h"
 #include "ui/canvas_scale.h"
@@ -91,7 +91,7 @@ host_now_us(void* user)
 static bool
 open_window(struct PlatformX* px)
 {
-    PlatformWindow_SetWantHighDPI(px->config->manifest->hidpi > 0);
+    PlatformWindow_SetWantHighDPI(px->config->revision->manifest.hidpi > 0);
     px->window = PlatformWindow_New();
     assert(px->window);
     px->drawer.commands = SceneCommands_New();
@@ -121,7 +121,7 @@ PlatformX_Open(struct PlatformConfig const* config)
     assert(config);
     px->config = config;
     px->loading = true;
-    px->io = PlatformIo_New(config->manifest, config->game.frame_locked);
+    px->io = PlatformIo_New(&config->revision->manifest, config->game.frame_locked);
     if( px->io )
         PlatformIo_SetAccountServer(px->io, config->account_server, config->gate_ticket);
     if( config->play_path )
@@ -149,7 +149,7 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->mixer_commands = MixerCommands_New();
     px->sound = !config->silent ? PlatformSound_Open(px->mixer_commands) : NULL;
     px->features.sound = px->sound != NULL;
-    px->features.fetches = config->manifest->js5_enabled > 0;
+    px->features.fetches = config->revision->manifest.js5_enabled > 0;
     px->features.density_percent = PlatformWindow_DisplayDensityPercent(px->window);
     if( config->mobile.density_percent > 0 )
     {
@@ -163,7 +163,7 @@ PlatformX_Open(struct PlatformConfig const* config)
         .now_us = host_now_us,
         .plugin_window = px->plugin_window ? PluginWindow_Callbacks(px->plugin_window) : NULL,
         .worker = px->worker,
-        .cache_dir = config->manifest->cache_dir,
+        .cache_dir = config->revision->manifest.cache_dir,
         .store = PlatformIo_Store(px->io),
         .renderer_commands = px->drawer.renderer->handle ? px->drawer.commands : NULL,
         .mixer_commands = px->sound ? px->mixer_commands : NULL,

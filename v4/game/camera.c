@@ -463,6 +463,17 @@ find_focus(
     return true;
 }
 
+int
+CameraPart_ClampZoom(
+    struct RevConfigCameraItem const* rules,
+    int zoom)
+{
+    assert(rules);
+    if( zoom < rules->zoom_closest )
+        zoom = rules->zoom_closest;
+    return zoom > rules->zoom_furthest ? rules->zoom_furthest : zoom;
+}
+
 struct WorldCameraLimits
 GameCore_CameraLimits(struct GameCore const* core)
 {
@@ -470,7 +481,7 @@ GameCore_CameraLimits(struct GameCore const* core)
 
     return CameraPart_Limits(
         &core->camera,
-        &core->revision->profile.camera,
+        &core->rules.camera,
         said->viewport_zoom,
         said->viewport_zoom_max,
         core->picture.view.h);
@@ -500,7 +511,7 @@ apply_script_camera(struct GameCore* core)
     struct ToriRS_ViewportProjection const projection = ToriRS_ProjectionForViewport(
         TORIRS_ENV_SCALE_AUTO,
         -1,
-        core->revision->profile.camera.viewport_zoom,
+        core->rules.camera.viewport_zoom,
         true,
         core->picture.view.w,
         core->picture.view.h,
@@ -560,11 +571,11 @@ GameCore_WheelCamera(
     struct GameCore* core,
     int notches)
 {
-    struct RevConfigCameraItem const* const rules = &core->revision->profile.camera;
+    struct RevConfigCameraItem const* const rules = &core->rules.camera;
 
     if( rules->wheel == REVCONFIG_CAMERA_WHEEL_LIVE && rules->zoom_closest < rules->zoom_furthest )
-        core->camera.zoom = RevConfigProfile_CameraClampZoom(
-            &core->revision->profile, core->camera.zoom - notches * rules->wheel_step);
+        core->camera.zoom =
+            CameraPart_ClampZoom(rules, core->camera.zoom - notches * rules->wheel_step);
 }
 
 void

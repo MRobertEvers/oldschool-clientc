@@ -63,6 +63,11 @@ CameraPart_Limits(
     int near,
     int far,
     int height);
+/* How far back it may sit. */
+int
+CameraPart_ClampZoom(
+    struct RevConfigCameraItem const* rules,
+    int zoom);
 /* 20 ms. `focus` NULL: nobody is here to be followed, and it stays unless the server moves it. */
 void
 CameraPart_Step(

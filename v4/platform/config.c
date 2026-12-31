@@ -1,6 +1,5 @@
 #include "platform/config.h"
 
-#include "bootmanifest/bootmanifest.h"
 #include "game/rs_accounts.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_prefs.h"
@@ -11,6 +10,7 @@
 #include "plugin/plugin_boot_config.h"
 #include "plugin/task_plugin_io.h"
 #include "plugins/plugins.h"
+#include "revision/revision.h"
 #include "ui/canvas_scale.h"
 
 #include <assert.h>
@@ -126,8 +126,6 @@ read_mobile(
     safe->width = game->canvas_width;
     safe->height = game->canvas_height;
     config->mobile.density_percent = density * 100;
-    /* v3's RevConfig reads a phone's [..@mobile] sections by the machine that it was built for. */
-    setenv("TORIRS_REVCONFIG_PLATFORM", "mobile", 1);
     return (read == 3 || read == 7) && game->canvas_width > 0 && game->canvas_height > 0 &&
            density >= 1 && density <= 4;
 }
@@ -158,52 +156,17 @@ read_bmp(
     return !at || read_count(at + 1, &config->bmp_frame);
 }
 
-/* Its packets name the types of its own revision's cache, which the manifest says where to find. */
-static bool
-use_recorded_revision(
-    struct PlatformConfig* config,
-    char const* path)
-{
-    struct BootManifest* const manifest = config->manifest;
-    int const revision = config->recording->revision;
-    char const* const hole = strstr(manifest->cache_dir_for_revision, "{revision}");
-
-    if( revision == manifest->cache_revision )
-        return true;
-    if( !hole )
-    {
-        fprintf(
-            stderr,
-            "torirs4: %s is of revision %d; the manifest's cache is of %d, and it has no "
-            "dir_for_revision\n",
-            path,
-            revision,
-            manifest->cache_revision);
-        return false;
-    }
-    snprintf(
-        manifest->cache_dir,
-        sizeof(manifest->cache_dir),
-        "%.*s%d%s",
-        (int)(hole - manifest->cache_dir_for_revision),
-        manifest->cache_dir_for_revision,
-        revision,
-        hole + strlen("{revision}"));
-    manifest->cache_revision = revision;
-    config->game.recorded_revision = revision;
-    return true;
-}
-
-/* The recording speaks its own protocol: a phone's is another than the desktop's. */
+/* It speaks its own protocol, a phone's being another than the desktop's, and names the types of
+ * its own revision's cache: `from` is told both. */
 static bool
 open_recording(
     struct PlatformConfig* config,
-    char const* path)
+    char const* path,
+    struct RevisionSource* from)
 {
     struct RsproxRecording* const recording =
         ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*recording));
     char why[256] = "";
-    char const* name;
 
     assert(recording);
     config->recording = recording;
@@ -212,30 +175,37 @@ open_recording(
         fprintf(stderr, "torirs4: %s: %s\n", path, why);
         return false;
     }
-    name = RsproxRecording_RevName(recording);
-    if( !name )
-    {
+    from->recorded_protocol = RsproxRecording_RevName(recording);
+    from->recorded_revision = recording->revision;
+    if( !from->recorded_protocol )
         fprintf(
             stderr,
             "torirs4: %s is of revision %d, which nothing here reads\n",
             path,
             recording->revision);
-        return false;
-    }
-    if( !use_recorded_revision(config, path) )
-        return false;
-    config->game.recorded_protocol = name;
-    config->rev = RsproxRecording_Rev(recording);
-    if( RsproxRecording_Index(recording, config->rev, why, sizeof(why)) != 0 )
+    return from->recorded_protocol != NULL;
+}
+
+/* Once the revision is there: its packets are looked through. */
+static bool
+use_recording(
+    struct PlatformConfig* config,
+    char const* path)
+{
+    struct RsproxRecording* const recording = config->recording;
+    struct GameProtoRevTable const* const rev = RsproxRecording_Rev(recording);
+    char why[256] = "";
+
+    if( RsproxRecording_Index(recording, rev, why, sizeof(why)) != 0 )
     {
         fprintf(stderr, "torirs4: %s: %s\n", path, why);
         return false;
     }
+    config->game.is_recording = true;
     config->game.recorded_client_type = recording->client_type;
     config->game.recorded_on_mobile = RsproxRecording_Mobile(recording) ? 1 : -1;
     if( !RsproxRecording_Mobile(recording) ) /* a phone's is always resizable */
-        config->game.recorded_window_mode =
-            RsproxRecording_WindowModeBefore(recording, config->rev, 0);
+        config->game.recorded_window_mode = RsproxRecording_WindowModeBefore(recording, rev, 0);
     config->game.user = "replay";
     config->game.password = "replay";
     return true;
@@ -300,6 +270,7 @@ decide_plugins(
     bool recorded)
 {
     struct PluginBootConfig decided = { 0 };
+    int const said = config->revision->manifest.plugins;
     char const* path = PluginPrefs_Path();
     char const* const asked = getenv("TORIRS_PLUGINS");
     char const* const window = getenv("TORIRS_CHROME_EXECUTOR");
@@ -308,11 +279,7 @@ decide_plugins(
     char* text;
 
     PluginBootConfig_Decide(
-        &decided,
-        config->manifest->plugins == MANIFEST_NO_PLUGINS,
-        config->manifest->plugins >= 0,
-        recorded && !asked ? "0" : asked,
-        0);
+        &decided, said == MANIFEST_NO_PLUGINS, said >= 0, recorded && !asked ? "0" : asked, 0);
     if( recorded && !getenv("TORIRS_PLUGIN_PREFS") )
         path = NULL;
     config->game.plugins = decided.none           ? GAME_PLUGINS_NONE
@@ -341,23 +308,20 @@ decide_plugins(
 }
 
 static bool
-read_manifest(
+load_revision(
     struct PlatformConfig* config,
-    char const* path)
+    struct RevisionSource from)
 {
-    struct BootManifest* const manifest = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*manifest));
+    struct BootManifest const* manifest;
 
-    assert(manifest);
-    config->manifest = manifest;
-    if( BootManifest_LoadFile(manifest, path) != 0 )
-        return false;
-    config->rev = GameProtoRev_ByName(manifest->rev_name);
-    if( !config->rev )
+    config->revision = Revision_Load(from);
+    config->game.revision = config->revision;
+    manifest = &config->revision->manifest;
+    if( !config->revision->protocol )
     {
-        fprintf(stderr, "torirs4: %s: no revision is called \"%s\"\n", path, manifest->rev_name);
+        fprintf(stderr, "torirs4: %s: [net:boot] rev names no protocol\n", from.manifest_path);
         return false;
     }
-    config->game.manifest_path = path;
     config->game.user = manifest->user;
     config->game.password = manifest->pass;
     if( manifest->window_w > 0 && manifest->window_h > 0 )
@@ -374,7 +338,7 @@ PlatformConfig_Read(
     int argc,
     char** argv)
 {
-    char const* manifest = NULL;
+    struct RevisionSource from = { .manifest_path = NULL };
     char const* replay = NULL;
     char const* window = NULL;
     char const* mobile = NULL;
@@ -424,7 +388,7 @@ PlatformConfig_Read(
         if( !value )
             good = false;
         else if( strcmp(name, "--manifest") == 0 )
-            manifest = value;
+            from.manifest_path = value;
         else if( strcmp(name, "--replay") == 0 )
             replay = value;
         else if( strcmp(name, "--window") == 0 )
@@ -474,7 +438,7 @@ PlatformConfig_Read(
     }
     if( config->bmp_path[0] && !config->bmp_frame )
         config->bmp_frame = config->frames;
-    if( !manifest || (config->digest && !replay) )
+    if( !from.manifest_path || (config->digest && !replay) )
     {
         fputs(k_usage, stderr);
         return false;
@@ -482,7 +446,10 @@ PlatformConfig_Read(
     config->game.steps_by_clock = config->play_path != NULL && !config->play_live;
     config->game.frame_locked |= config->game.steps_by_clock;
     config->game.settings = config->game.frame_locked ? NULL : RS_Prefs_Path();
-    if( !read_manifest(config, manifest) )
+    /* v3's RevConfig reads a phone's [..@mobile] sections by the machine that it was built for. */
+    if( mobile )
+        setenv("TORIRS_REVCONFIG_PLATFORM", "mobile", 1);
+    if( (replay && !open_recording(config, replay, &from)) || !load_revision(config, from) )
         return false;
     decide_plugins(config, replay != NULL || config->play_path != NULL);
     if( user )
@@ -510,7 +477,7 @@ PlatformConfig_Read(
                   config->bmp_path[0]));
     config->game.strict_lookups = number_from("TORIRS_SCAN_METER_STRICT") == 1;
     config->renderer_failed = number_from("TORIRS_RENDERER_FAILED") == 1;
-    config->report_to = report_to(config->manifest);
+    config->report_to = report_to(&config->revision->manifest);
     config->account_server = getenv("TORIRS_AUTH_URL");
     config->gate_ticket = getenv("TORIRS_GATE_COOKIE");
     config->game.accounts = RS_Accounts_Path();
@@ -520,7 +487,7 @@ PlatformConfig_Read(
     config->dump_path = getenv("TORIRS_DIGEST_DUMP");
     config->dump_tick = number_from("TORIRS_DIGEST_DUMP_TICK");
     config->last_tick = number_from("TORIRS_DIGEST_LAST_TICK");
-    return !replay || open_recording(config, replay);
+    return !replay || use_recording(config, replay);
 }
 
 void
@@ -530,7 +497,8 @@ PlatformConfig_Free(struct PlatformConfig* config)
     if( config->recording )
         RsproxRecording_Free(config->recording);
     ToriMem_Free(ToriMem_Process(), config->recording);
-    ToriMem_Free(ToriMem_Process(), config->manifest);
+    Revision_Free(config->revision);
     config->recording = NULL;
-    config->manifest = NULL;
+    config->revision = NULL;
+    config->game.revision = NULL;
 }

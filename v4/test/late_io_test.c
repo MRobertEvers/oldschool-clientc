@@ -349,11 +349,9 @@ test_save_at_the_end(void)
     static struct RS_Prefs is;
     static char text[65536];
     char file[512];
-    struct GameConfig config = { .manifest_path = MANIFEST,
-                                 .canvas_width = 1066,
-                                 .canvas_height = 523,
-                                 .frame_locked = true,
-                                 .settings = file };
+    struct GameConfig config = {
+        .canvas_width = 1066, .canvas_height = 523, .frame_locked = true, .settings = file
+    };
     char recording[1024]; /* whose player this is not */
     char* argv[] = { "late_io", "--manifest", MANIFEST, "--replay",
                      recording, "--renderer", "null",   "--digest" };
@@ -370,6 +368,7 @@ test_save_at_the_end(void)
     CHECK(g_px);
     g_answers = LATER;
     g_late_answer_count = g_frame = g_silent_until = 0;
+    config.revision = g_config.revision;
     core = GameCore_New(&config, PlatformX_GetHost(g_px));
     for( int i = 0; i < 20000 && core->starting; i++, at += 20000 )
         frame(core, at, NULL);

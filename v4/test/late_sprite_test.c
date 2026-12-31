@@ -70,6 +70,8 @@ no_clock(void* user)
 static IoServer g_serves = service_io;
 static struct GameHost g_host = { .now_us = no_clock };
 
+static struct Revision* g_revision; /* of all the games here */
+
 static void
 frames(int count)
 {
@@ -87,7 +89,7 @@ static void
 log_in(void)
 {
     struct GameConfig const config = {
-        .manifest_path = MANIFEST,
+        .revision = g_revision,
         .user = "replay",
         .password = "replay",
         .canvas_width = 1066,
@@ -261,6 +263,7 @@ main(void)
     CHECK(recording_open(0));
 
     before = (long long)ToriMem_LiveTotal();
+    g_revision = load_revision(MANIFEST);
     log_in();
     GameCore_OpenInterface(g_core, -1, TOP, 0);
     frames(50);
@@ -268,6 +271,7 @@ main(void)
     test_nothing_before();
     free_game(g_core);
     server_stop(&g_server);
+    Revision_Free(g_revision);
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");

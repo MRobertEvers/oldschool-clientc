@@ -1,11 +1,8 @@
 /* What the manifests of this repository make of a Revision: `make -C v4 test-revision`. */
-#include "game/game_config.h"
-#include "game/game_host.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "revision/revision.h"
-#include "scheduler/game_core_scheduler.h"
 #include "test/run_frame.h"
 #include <sys/wait.h>
 
@@ -26,7 +23,7 @@
     } while( 0 )
 
 static uint64_t
-now_us(void* user)
+now_us(void)
 {
     struct timespec t;
 
@@ -34,64 +31,31 @@ now_us(void* user)
     return (uint64_t)t.tv_sec * 1000000u + (uint64_t)t.tv_nsec / 1000u;
 }
 
-static void
-no_reads(
-    void* user,
-    struct ToriRS_IODoor* door)
+/* `name`: of the manifest. */
+static struct Revision*
+load(char const* name)
 {
-    CHECK(!"a Revision reads through the door");
+    uint64_t const began = now_us();
+    struct Revision* const r = load_revision(name);
+
+    printf("revision: %s in %.1f ms\n", name, (double)(now_us() - began) / 1000);
+    return r;
 }
 
-static IoServer g_serves = no_reads;
-
-static struct GameHost const k_host = { .now_us = now_us };
-
-static struct Revision*
-started(char const* manifest)
+static bool
+ends_with(
+    char const* text,
+    char const* end)
 {
-    struct GameConfig const config = { .manifest_path = manifest };
-    struct GameCoreScheduler* const s =
-        GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
-    struct Strand* const strand = Strand_New(s, "startup", STRAND_NO_GUARANTEE);
-    struct Revision* const r = Revision_New(GameConfig_RevisionSource(&config));
-    uint64_t longest = 0;
-    uint64_t sum = 0;
-    int percent = 0;
-    int moves = 0;
+    size_t const length = strlen(text);
 
-    Strand_Post(strand, CreateTask_RevisionStartup(r));
-    while( Strand_Count(strand) > 0 )
-    {
-        uint64_t const began = now_us(NULL);
-        uint64_t took;
-
-        /* No time at all: a piece a frame. */
-        run_frame_alone(s, 0);
-        took = now_us(NULL) - began;
-        sum += took;
-        longest = took > longest ? took : longest;
-        CHECK(r->percent >= percent);
-        moves += r->percent > percent;
-        percent = r->percent;
-    }
-    CHECK(percent == 100);
-    CHECK(moves >= 5);
-    printf(
-        "revision: %s in %.1f ms, the longest piece %.1f ms\n",
-        manifest,
-        (double)sum / 1000,
-        (double)longest / 1000);
-    GameCoreScheduler_Clear(s);
-    Strand_Free(strand);
-    GameCoreScheduler_Free(s);
-    free_queue();
-    return r;
+    return length >= strlen(end) && strcmp(text + length - strlen(end), end) == 0;
 }
 
 static void
 test_243(void)
 {
-    struct Revision* const r = started("manifests/manifest_osrs243_replay.ini");
+    struct Revision* const r = load("manifests/manifest_osrs243_replay.ini");
 
     CHECK(r->cache.epoch == RSCACHE_EPOCH_DAT2);
     CHECK(r->cache.revision == 243);
@@ -112,6 +76,32 @@ test_243(void)
     CHECK(strcmp(RS_LoginReplies_String(&r->words, "loading_config"), "Loading config") == 0);
     CHECK(RS_LoginReplies_Get(&r->words, 3));
     CHECK(r->preload.count > 5);
+    CHECK(r->title.sprite_count > 5);
+    CHECK(r->title.font_count > 0);
+    CHECK(ends_with(r->manifest.cache_dir, "/cache.osrs243"));
+    Revision_Free(r);
+}
+
+/* A recording's protocol and cache go before the manifest's. */
+static void
+test_recorded(void)
+{
+    struct RevisionSource from = { .manifest_path = "manifests/manifest_osrs243_replay.ini",
+                                   .recorded_protocol = "osrsm241",
+                                   .recorded_revision = 241 };
+    struct Revision* r = Revision_Load(from);
+
+    CHECK(strcmp(r->protocol->name, "osrsm241") == 0);
+    CHECK(r->cache.revision == 241);
+    CHECK(r->manifest.cache_revision == 241);
+    CHECK(ends_with(r->manifest.cache_dir, "/cache.osrs241"));
+    Revision_Free(r);
+
+    from.recorded_protocol = "osrs243";
+    from.recorded_revision = 243;
+    r = Revision_Load(from);
+    CHECK(r->cache.revision == 243);
+    CHECK(ends_with(r->manifest.cache_dir, "/cache.osrs243"));
     Revision_Free(r);
 }
 
@@ -119,7 +109,7 @@ test_243(void)
 static void
 test_289(void)
 {
-    struct Revision* const r = started("manifests/manifest_rs289lc.ini");
+    struct Revision* const r = load("manifests/manifest_rs289lc.ini");
 
     CHECK(r->cache.epoch == RSCACHE_EPOCH_DAT1);
     CHECK(r->cache.revision == 289);
@@ -135,7 +125,7 @@ test_289(void)
 static void
 test_289_low_memory(void)
 {
-    struct Revision* const r = started("manifests/manifest_rs289lc_64mb.ini");
+    struct Revision* const r = load("manifests/manifest_rs289lc_64mb.ini");
 
     CHECK(r->lowmem.on);
     CHECK(r->lowmem.texture_size_max == 64);
@@ -233,7 +223,7 @@ make_world(
     write_text(dir, "pack.stamp", line);
 }
 
-/* The client that refuses its world ends itself. */
+/* The client that refuses its world ends itself, before there is a game. */
 static bool
 is_refused(char const* manifest)
 {
@@ -243,7 +233,7 @@ is_refused(char const* manifest)
     CHECK(child >= 0);
     if( child == 0 )
     {
-        (void)started(manifest);
+        (void)load(manifest);
         _exit(0);
     }
     CHECK(waitpid(child, &status, 0) == child);
@@ -266,13 +256,13 @@ test_packs(void)
     snprintf(manifest, sizeof(manifest), "%s/manifest.ini", dir);
 
     make_world(dir, "none", "wide=");
-    r = started(manifest);
+    r = load(manifest);
     CHECK(strcmp(r->pack, "pack_revconfig_osrs243") == 0);
     CHECK(strcmp(r->protocol->name, "osrs243") == 0);
     Revision_Free(r);
 
     make_world(dir, "all", "wide=loc npc obj seq varp varbit");
-    r = started(manifest);
+    r = load(manifest);
     CHECK(strcmp(r->protocol->name, "osrs243_loc_npc_obj_seq_varp_varbit") == 0);
     CHECK(strcmp(r->cache.rev->name, r->protocol->name) == 0);
     CHECK(r->cache.revision == 243);
@@ -282,6 +272,14 @@ test_packs(void)
     CHECK(is_refused(manifest));
     make_world(dir, "all", "wide=");
     CHECK(is_refused(manifest));
+
+    write_text(
+        dir,
+        "manifest.ini",
+        "[cache:boot]\nepoch=dat2\ngame=oldschool\nrevision=243\nquirks=none\ndir=.\n"
+        "[net:boot]\nrev=osrs9999\n");
+    CHECK(is_refused(manifest));
+    CHECK(is_refused("manifests/there_is_none.ini"));
 
     for( size_t i = 0; i < sizeof(files) / sizeof(files[0]); i++ )
     {
@@ -300,28 +298,10 @@ main(void)
     ToriMem_InstallAll();
     before = ToriMem_LiveTotal();
     test_243();
+    test_recorded();
     test_289();
     test_289_low_memory();
     test_packs();
-    /* The scheduler's Task is freed in the middle of it. */
-    {
-        struct GameConfig const config = { .manifest_path =
-                                               "manifests/manifest_osrs243_replay.ini" };
-        struct GameCoreScheduler* const s =
-            GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
-        struct Revision* const r = Revision_New(GameConfig_RevisionSource(&config));
-
-        GameCoreScheduler_Start(s, CreateTask_RevisionStartup(r));
-        for( int i = 0; i < 4; i++ )
-        {
-            run_frame_alone(s, 0);
-        }
-        CHECK(r->percent > 0);
-        CHECK(r->percent < 100);
-        GameCoreScheduler_Free(s);
-        free_queue();
-        Revision_Free(r);
-    }
     if( ToriMem_LiveTotal() != before )
     {
         ToriMem_DumpTree(stdout);

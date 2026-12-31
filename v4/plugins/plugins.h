@@ -18,7 +18,6 @@
  * a Task; its answer is told on the main strand.
  */
 #include "game/rs_save_debounce.h"
-#include "plugin/plugin_boot_config.h"
 #include "plugin/plugin_geometry.h"
 #include "plugin/torirs_plugin_host.h"
 #include "ui/uitree_emit.h"
@@ -109,7 +108,6 @@ struct Plugins
     int loc_anim_count;
     struct ToriRS_GroundItemSnapshot* items; /* GameCore_SnapshotItemsForPlugins. NULL: none */
     int item_count;
-    struct PluginBootConfig said; /* what the revision said of the features that plugins change */
     struct ToriTelemetrySnapshot* telemetry; /* when one asked last. NULL: none has */
     uint64_t telemetry_at_us;
     uint64_t telemetry_asked; /* so often */

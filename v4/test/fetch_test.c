@@ -860,7 +860,7 @@ open_game(
 
     snprintf(recording, sizeof(recording), "%s/%s", getenv("HOME"), RECORDING);
     CHECK(PlatformConfig_Read(&g->config, 6, argv));
-    manifest = g->config.manifest;
+    manifest = &g->config.revision->manifest;
     if( from_network )
     {
         snprintf(manifest->cache_dir, sizeof(manifest->cache_dir), "%s", g_dir);

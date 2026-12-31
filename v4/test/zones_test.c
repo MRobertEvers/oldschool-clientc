@@ -223,6 +223,8 @@ static CommandReader g_reads_commands = read_commands;
 static UploadServer g_uploads = do_upload;
 static struct GameHost g_host = { .now_us = now_us };
 
+static struct Revision* g_revision; /* of all the games here */
+
 /* ---- the game, with nobody to serve it ---- */
 
 static int g_dies_in; /* 0: there is no thread; 1: it lives */
@@ -231,7 +233,7 @@ static int g_dead;
 static struct GameCore*
 game_open(void)
 {
-    struct GameConfig const config = { .manifest_path = MANIFEST,
+    struct GameConfig const config = { .revision = g_revision,
                                        .canvas_width = 765,
                                        .canvas_height = 503 };
     static struct GameConfig kept;
@@ -1286,6 +1288,7 @@ main(
     if( !only || !only[0] )
         play_all(&asked);
 #endif
+    g_revision = load_revision(MANIFEST);
     core = game_open();
     rig_open(&rig, core);
     for( int i = 0; i < PLACES; i++ )
@@ -1320,6 +1323,7 @@ main(
     }
     rig_close(&rig);
     free_game(core);
+    Revision_Free(g_revision);
     SceneCommands_Free(g_commands);
     ToriPlatform_WorkerThread_Free(g_host.worker);
     PlatformX_IO_Free(g_px);

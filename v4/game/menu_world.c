@@ -121,9 +121,9 @@ walk(
     struct WorldEntity_Player const* const me = walker(core, x, z);
 
     /* Later: an old protocol's client finds the way itself. */
-    if( !me || core->revision->features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
+    if( !me || core->rules.features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
         return false;
-    keep_near(core->revision->features.ground_click_clamp_tiles, me, &x, &z);
+    keep_near(core->rules.features.ground_click_clamp_tiles, me, &x, &z);
     send_walk(core, core->world->root, x, z);
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, x, z);
     return true;
@@ -153,7 +153,7 @@ GameCore_ClickMiniMap(
     tile_x = ((int)me->draw_position.x + right) >> 7;
     tile_z = ((int)me->draw_position.z - down) >> 7;
     me = walker(core, tile_x, tile_z);
-    if( !me || core->revision->features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
+    if( !me || core->rules.features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
         return;
     SESSION_SEND(
         core->session,

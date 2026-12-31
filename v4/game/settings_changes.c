@@ -105,7 +105,7 @@ GameCore_StepSettings(struct GameCore* core)
     struct RS_Prefs* const settings = core->settings;
 
     clear_highlights(core);
-    if( !settings || !core->cs2 || core->config.recorded_protocol )
+    if( !settings || !core->cs2 || core->config.is_recording )
         return;
     if( RS_Prefs_CaptureFromHost(settings, core->cs2) )
         RS_SaveDebounce_Mark(&settings->save, core->steps);
@@ -119,7 +119,7 @@ GameCore_StepSettings(struct GameCore* core)
 void
 GameCore_SaveLastSettings(struct GameCore* core)
 {
-    if( core->settings && core->cs2 && !core->config.recorded_protocol &&
+    if( core->settings && core->cs2 && !core->config.is_recording &&
         RS_SaveDebounce_Take(
             &core->settings->save, RS_Prefs_CaptureFromHost(core->settings, core->cs2)) )
         save(core);

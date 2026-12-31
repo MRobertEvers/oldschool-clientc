@@ -680,7 +680,6 @@ startup_step(
     struct Rig* const r = self->rig;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(r->revision));
     TASK_AWAIT_TASK(
         self,
         CreateTask_ConfigsStartup(
@@ -749,12 +748,11 @@ v3_close(struct Rig* r)
 static void
 rig_open(struct Rig* r)
 {
-    struct GameConfig const config = { .manifest_path = MANIFEST };
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     memset(r, 0, sizeof(*r));
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
-    r->revision = Revision_New(GameConfig_RevisionSource(&config));
+    r->revision = load_revision(MANIFEST);
     r->configs =
         Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
     task->task.vtable = &k_startup;

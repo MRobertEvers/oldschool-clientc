@@ -78,7 +78,7 @@ GameCore_LockPlayerHead(struct GameCore* core)
         player->appearance.slots,
         player->appearance.colors,
         player->gender,
-        &core->revision->features);
+        &core->rules.features);
     return GameCore_BodyForComponent(core, UITREE_SCENE_PLAYER_HEAD_ID, &recipe);
 }
 

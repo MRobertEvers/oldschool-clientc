@@ -106,7 +106,7 @@ struct Rig
     struct VarPManager varps;
 };
 
-/* As GameCore's startup: the revision, then the types it says how to read. */
+/* As GameCore's startup: the types, which the revision says how to read. */
 struct Startup
 {
     struct ToriRS_Task task;
@@ -123,7 +123,6 @@ startup_step(
     struct Rig* const r = self->rig;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(r->revision));
     TASK_AWAIT_TASK(
         self,
         CreateTask_ConfigsStartup(
@@ -144,14 +143,13 @@ static struct ToriRS_TaskVTable const k_startup = { .step = startup_step, .free 
 static void
 rig_open(struct Rig* r)
 {
-    struct GameConfig const config = { .manifest_path = MANIFEST };
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     memset(r, 0, sizeof(*r));
     VarPManager_Init(&r->varps);
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
     r->strand = Strand_New(r->scheduler, "startup", STRAND_NO_GUARANTEE);
-    r->revision = Revision_New(GameConfig_RevisionSource(&config));
+    r->revision = load_revision(MANIFEST);
     r->configs =
         Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
     task->task.vtable = &k_startup;

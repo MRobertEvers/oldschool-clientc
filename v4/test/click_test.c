@@ -775,17 +775,19 @@ no_tick_end(int name)
 static void
 test_ticks_without_end(struct GameCore* core)
 {
-    struct GameProtoRevTable const* const now = core->revision->protocol;
-    struct GameProtoRevTable older = *now;
+    struct Revision const* const now = core->revision;
+    struct Revision of_2004 = *now;
+    struct GameProtoRevTable older = *now->protocol;
     struct RevPacket packet = { .packet_type = PKT_NAME_PLAYER_INFO };
     int const ticks = GameCore_ServerTickCount(core);
 
     CHECK(GameCore_HandleWorldPacket(core, &packet));
     CHECK(GameCore_ServerTickCount(core) == ticks);
     older.packetin_wire = no_tick_end;
-    core->revision->protocol = &older;
+    of_2004.protocol = &older;
+    core->revision = &of_2004;
     CHECK(GameCore_HandleWorldPacket(core, &packet));
-    core->revision->protocol = now;
+    core->revision = now;
     CHECK(GameCore_ServerTickCount(core) == ticks + 1);
     OK("a tick of a server that does not say its end");
 }
@@ -818,12 +820,11 @@ test_idle(
 int
 main(void)
 {
-    static struct GameConfig const config = { .manifest_path = MANIFEST,
-                                              .user = "somebody",
-                                              .password = "something",
-                                              .canvas_width = 765,
-                                              .canvas_height = 503 };
+    struct GameConfig config = {
+        .user = "somebody", .password = "something", .canvas_width = 765, .canvas_height = 503
+    };
     static struct GameHost host = { .now_us = now_us };
+    struct Revision* revision;
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct Server server;
@@ -845,6 +846,8 @@ main(void)
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
     host.store = g_px;
+    revision = load_revision(MANIFEST);
+    config.revision = revision;
     core = GameCore_New(&config, &host);
     server_start(&server, core);
     for( int i = 0; i < 2000 && !server.logged_in_as; i++ )
@@ -873,6 +876,7 @@ main(void)
     test_ticks_without_end(core);
     test_idle(core, &server);
     free_game(core);
+    Revision_Free(revision);
     server_stop(&server);
     RsproxRecording_Free(&g_rec);
     PlatformX_IO_Free(g_px);

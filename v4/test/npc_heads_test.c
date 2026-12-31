@@ -166,11 +166,10 @@ test_active_head(void)
 int
 main(void)
 {
-    static struct GameConfig const config = { .manifest_path = MANIFEST,
-                                              .user = "somebody",
-                                              .password = "something",
-                                              .canvas_width = 765,
-                                              .canvas_height = 503 };
+    struct GameConfig config = {
+        .user = "somebody", .password = "something", .canvas_width = 765, .canvas_height = 503
+    };
+    struct Revision* revision;
     static struct GameHost host = { .now_us = now_us };
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
@@ -191,6 +190,8 @@ main(void)
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
     host.store = g_px;
+    revision = load_revision(MANIFEST);
+    config.revision = revision;
     g_core = GameCore_New(&config, &host);
     server_start(&g_server, g_core);
     for( int i = 0; i < 2000 && !g_server.logged_in_as; i++ )
@@ -206,6 +207,7 @@ main(void)
     CHECK(GameWorld_LocalPlayer(g_core->world));
     test_active_head();
     free_game(g_core);
+    Revision_Free(revision);
     server_stop(&g_server);
     RsproxRecording_Free(&g_rec);
     PlatformX_IO_Free(g_px);

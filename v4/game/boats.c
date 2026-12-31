@@ -155,7 +155,7 @@ GameCore_ApplyBoats(
         added = GameWorld_AddDeck(w, boat->id, boat->size_x_tiles, boat->size_z_tiles);
         if( added < 0 )
             continue;
-        World_SetFeatures(w->views.views[added].world, &core->revision->features);
+        World_SetFeatures(w->views.views[added].world, &core->rules.features);
         /* Its place counts from the corner of the map that the server speaks of. */
         GameWorld_ServerBase(w, view, &base_x, &base_z);
         Wevs_Spawn(

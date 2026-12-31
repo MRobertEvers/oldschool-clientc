@@ -52,11 +52,13 @@ static IoServer g_serves = service_io;
 
 static struct GameHost g_host = { .now_us = now_us };
 
+static struct Revision* g_revision; /* of all the games here */
+
 static struct GameCore*
 fresh(bool frame_locked)
 {
     struct GameConfig const config = {
-        .manifest_path = "manifests/manifest_osrs243_replay.ini",
+        .revision = g_revision,
         .canvas_width = 765,
         .canvas_height = 503,
         .frame_locked = frame_locked,
@@ -427,11 +429,13 @@ main(void)
     g_host.store = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
+    g_revision = load_revision("manifests/manifest_osrs243_replay.ini");
     test_steps();
     test_between();
     test_order();
     test_picture();
     test_locked();
+    Revision_Free(g_revision);
     ToriMem_PagePoolRelease();
     left = (long long)ToriMem_LiveTotal() - before;
     PlatformX_IO_Free(g_px);

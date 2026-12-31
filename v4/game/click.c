@@ -460,7 +460,7 @@ turn_camera(
     struct CameraPart* const camera = &core->camera;
     bool const by_server = CamScript_IsScripted(&camera->server);
     struct LibToriRS_Input* const in = core->device.input;
-    int const controls = core->revision->profile.camera.controls;
+    int const controls = core->rules.camera.controls;
     bool const arrows = controls & REVCONFIG_CAMERA_CONTROL_ARROW_KEYS;
 
     camera->keys = (struct WorldCameraKeys){

@@ -1,10 +1,11 @@
 #include "platform/wire.h"
 
-#include "bootmanifest/bootmanifest.h"
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
+#include "net/rsprox_recording.h"
 #include "platform/config.h"
 #include "platform/net_replay.h"
+#include "revision/revision.h"
 
 #include <assert.h>
 #include <string.h>
@@ -26,11 +27,12 @@ NetTransport_NewEmbed(
 struct NetTransport*
 Wire_New(struct PlatformConfig const* config)
 {
-    struct BootManifest const* const manifest = config->manifest;
-    int kind = config->rev->transport_kind;
+    struct BootManifest const* const manifest = &config->revision->manifest;
+    struct GameProtoRevTable const* const protocol = config->revision->protocol;
+    int kind = protocol->transport_kind;
 
     if( config->recording )
-        return NetReplay_New(config->recording, config->rev);
+        return NetReplay_New(config->recording, RsproxRecording_Rev(config->recording));
     if( strcmp(manifest->transport, "embed") == 0 )
         kind = NET_TRANSPORT_EMBED;
     else if( strcmp(manifest->transport, "ws") == 0 )
@@ -38,7 +40,7 @@ Wire_New(struct PlatformConfig const* config)
     else if( strcmp(manifest->transport, "tcp") == 0 )
         kind = NET_TRANSPORT_TCP;
     return NetTransport_New(
-        kind, manifest->port > 0 ? manifest->port : DEFAULT_PORT, config->rev->name);
+        kind, manifest->port > 0 ? manifest->port : DEFAULT_PORT, protocol->name);
 }
 
 void

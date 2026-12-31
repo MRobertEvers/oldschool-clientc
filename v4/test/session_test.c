@@ -19,6 +19,7 @@ struct Rig
 {
     struct GameCore* core;   /* of it only what a login needs */
     struct Session* session; /* its */
+    struct Revision* revision;
     struct Server server;
     uint64_t cycle;
 
@@ -52,12 +53,12 @@ rig_new(char const* manifest)
 {
     static struct GameHost const host = { 0 };
     struct Rig* r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
-    struct GameConfig const config = { .manifest_path = manifest, .frame_locked = true };
     struct SessionServer server;
 
     r->core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r->core));
-    r->core->revision = Revision_New(GameConfig_RevisionSource(&config));
-    server = RevisionRules_Server(r->core->revision);
+    r->revision = load_revision(manifest);
+    r->core->revision = r->revision;
+    server = RevisionRules_Server(r->revision);
     r->session = Session_New(&server);
     r->core->session = r->session;
     r->core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
@@ -76,7 +77,7 @@ rig_free(struct Rig* r)
     GameCoreScheduler_Free(r->core->scheduler);
     free_queue();
     Session_Free(r->session);
-    Revision_Free(r->core->revision);
+    Revision_Free(r->revision);
     ToriMem_Free(ToriMem_Process(), r->core);
     server_stop(&r->server);
     ToriMem_Free(ToriMem_Process(), r->names);

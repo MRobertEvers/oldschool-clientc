@@ -39,6 +39,8 @@ no_clock(void* user)
 
 static struct GameHost g_host = { .now_us = no_clock };
 
+static struct Revision* g_revision; /* of all the games here */
+
 /* ---- a game and its server ---- */
 
 struct Rig
@@ -73,7 +75,7 @@ rig_logged_in(void)
 {
     static struct Rig r;
     struct GameConfig const config = {
-        .manifest_path = MANIFEST,
+        .revision = g_revision,
         .user = "replay",
         .password = "replay",
         .canvas_width = 765,
@@ -573,7 +575,7 @@ test_map_in_slow_login(bool dropped)
 {
     struct GameHost host = g_host;
     struct GameConfig const config = {
-        .manifest_path = MANIFEST,
+        .revision = g_revision,
         .user = "replay",
         .password = "replay",
         .canvas_width = 765,
@@ -646,6 +648,7 @@ main(void)
     CHECK(g_rec.tick_count > TICKS);
 
     before = (long long)ToriMem_LiveTotal();
+    g_revision = load_revision(MANIFEST);
     test_each_kind();
     test_whole_ticks();
     test_lost_in_tick();
@@ -655,6 +658,7 @@ main(void)
     test_map_in_slow_login(true);
     /* What the process keeps for the next model or archive. */
     ToriDraw_NormalsPoolDrain();
+    Revision_Free(g_revision);
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");

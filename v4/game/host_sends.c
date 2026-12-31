@@ -194,7 +194,7 @@ GameCore_OpenPage(struct GameCore* core)
 {
     char* const url = core->cs2->client.pending_open_url;
 
-    if( !core->config.recorded_protocol )
+    if( !core->config.is_recording )
         snprintf(core->page_to_open, sizeof(core->page_to_open), "%s", url);
     url[0] = '\0';
 }
@@ -226,7 +226,7 @@ send_setting(
     int length;
 
     if( !Session_IsInGame(core->session) || !net->rev->opcode_smart2 ||
-        net->rev->opcode_plaintext || core->config.recorded_protocol )
+        net->rev->opcode_plaintext || core->config.is_recording )
         return;
     torirs_control_put_u32(
         payload,

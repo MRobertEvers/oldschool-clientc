@@ -25,7 +25,7 @@ void
 GameCore_ForgetPlayerOps(struct GameCore* core)
 {
     int const option =
-        core->revision->features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS
+        core->rules.features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS
             ? RS_ATTACK_OPTION_DEFAULT
             : RS_ATTACK_OPTION_DEPENDS;
 
@@ -43,7 +43,7 @@ set_attack_option(
     int const code = VarPManager_GetClientcode(&core->varps, varp);
     int const option = RS_AttackOption_FromVarp(VarPManager_GetVarp(&core->varps, varp));
 
-    if( core->revision->features.attack_option_model != TORIRS_ATTACK_OPTION_MODEL_SETTINGS )
+    if( core->rules.features.attack_option_model != TORIRS_ATTACK_OPTION_MODEL_SETTINGS )
         return;
     if( code == RS_ATTACK_OPTION_CLIENTCODE_PLAYER )
         RS_PlayerOps_SetPlayerAttackOption(&core->player_ops, option);

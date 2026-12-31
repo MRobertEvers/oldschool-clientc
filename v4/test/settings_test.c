@@ -77,18 +77,22 @@ frames(int count)
     }
 }
 
+static struct Revision* g_revision;
+
 static struct RS_CS2Host*
 start(char const* recorded)
 {
-    struct GameConfig const config = {
-        .manifest_path = MANIFEST,
+    struct GameConfig config = {
         .canvas_width = 1066,
         .canvas_height = 523,
         .frame_locked = true,
         .settings = g_file,
-        .recorded_protocol = recorded,
+        .is_recording = recorded != NULL,
     };
 
+    g_revision = Revision_Load(
+        (struct RevisionSource){ .manifest_path = MANIFEST, .recorded_protocol = recorded });
+    config.revision = g_revision;
     g_writes = 0;
     g_core = GameCore_New(&config, &g_host);
     for( int i = 0; i < 2000 && g_core->starting; i++ )
@@ -101,6 +105,7 @@ static void
 stop(void)
 {
     free_game(g_core);
+    Revision_Free(g_revision);
     g_core = NULL;
 }
 

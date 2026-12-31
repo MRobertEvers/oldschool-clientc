@@ -300,9 +300,8 @@ test_npc_and_arrow(
 int
 main(void)
 {
-    static struct GameConfig const config = { .manifest_path = MANIFEST,
-                                              .canvas_width = 765,
-                                              .canvas_height = 503 };
+    struct GameConfig config = { .canvas_width = 765, .canvas_height = 503 };
+    struct Revision* revision;
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct GameCore* core;
@@ -323,6 +322,8 @@ main(void)
     g_px = PlatformX_IO_New();
     g_host.store = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
+    revision = load_revision(MANIFEST);
+    config.revision = revision;
     core = GameCore_New(&config, &g_host);
     while( core->starting )
         frame(core);
@@ -333,6 +334,7 @@ main(void)
     test_bar(core, &look);
     test_npc_and_arrow(core, &look);
     free_game(core);
+    Revision_Free(revision);
     PlatformX_IO_Free(g_px);
     printf("overlays: ok\n");
     return 0;

@@ -2,9 +2,9 @@
  * PluginExec, of the client's own settings and of what is measured of it.
  *
  * THE FEATURES are what the revision says this client does (Revision), and a player may want it
- * otherwise. Such a wish is written where the revision's word stands, for everybody reads it there;
- * what the revision said is kept beside it, to go back to. Only those that the server need not
- * agree to are here.
+ * otherwise. Such a wish is written into the game's own copy (GameCore.rules), where everybody
+ * reads them; the Revision keeps its word, to go back to. Only those that the server need not agree
+ * to are here.
  *
  * THE DISPLAY's are options that scripts have too (RS_CS2Host_SetOption, v3's): each is one option,
  * whoever sets it.
@@ -183,37 +183,23 @@ zoom_range(
         *out_far = *out_near + 1;
 }
 
-/* What the revision said, or what holds now. */
+/* What the revision says, or what holds now. */
 struct Said
 {
-    struct ToriRS_FeatureTable* features;
-    struct RevConfigCameraItem* camera;
+    struct ToriRS_FeatureTable const* features;
+    struct RevConfigCameraItem const* camera;
 };
 
 static struct Said
-now(struct GameCore* core)
+now(struct GameCore const* core)
 {
-    return (struct Said){ &core->revision->features, &core->revision->profile.camera };
+    return (struct Said){ &core->rules.features, &core->rules.camera };
 }
 
 static struct Said
-first(struct GameCore* core)
+of_revision(struct GameCore const* core)
 {
-    struct PluginBootConfig* const kept = &core->plugins->said;
-
-    if( !kept->feature_boot_valid )
-        (void)PluginBootConfig_CaptureFeatures(kept, now(core).features, now(core).camera);
-    return (struct Said){ &kept->feature_boot, &kept->feature_boot_camera };
-}
-
-static int*
-cell_of(
-    struct Said said,
-    struct Feature const* f)
-{
-    return f->at == IN_FEATURES ? (int*)((char*)said.features + f->offset)
-           : f->at == IN_CAMERA ? (int*)((char*)said.camera + f->offset)
-                                : &said.camera->controls;
+    return (struct Said){ &core->revision->features, &core->revision->profile.camera };
 }
 
 static int
@@ -222,9 +208,11 @@ value_of(
     struct Feature const* f)
 {
     if( f->at == CAMERA_BIT )
-        return (*cell_of(said, f) & (int)f->offset) != 0;
-    if( f->at != ZOOM_RANGE )
-        return *cell_of(said, f);
+        return (said.camera->controls & (int)f->offset) != 0;
+    if( f->at == IN_FEATURES )
+        return *(int const*)((char const*)said.features + f->offset);
+    if( f->at == IN_CAMERA )
+        return *(int const*)((char const*)said.camera + f->offset);
     for( int which = 1; which <= 3; which++ )
     {
         int near;
@@ -255,7 +243,7 @@ feature_next(
     struct GameCore* const core = user;
     int const at = iterator < 0 ? 0 : iterator + 1;
     struct Feature const* const f = &k_features[at < FEATURES ? at : 0];
-    struct Said const was = first(core);
+    struct Said const was = of_revision(core);
 
     if( at >= FEATURES )
         return -1;
@@ -309,8 +297,8 @@ feature_set(
 {
     struct GameCore* const core = user;
     struct Feature const* const f = feature_of(key);
-    struct Said const was = first(core);
-    struct RevConfigCameraItem* const camera = now(core).camera;
+    struct Said const was = of_revision(core);
+    struct RevConfigCameraItem* const camera = &core->rules.camera;
 
     if( !f || (value != TORIRS_FEATURE_UNSET && !may_be(f, value)) )
         return 0;
@@ -326,13 +314,14 @@ feature_set(
     else if( f->at == CAMERA_BIT )
         camera->controls =
             value ? camera->controls | (int)f->offset : camera->controls & ~(int)f->offset;
+    else if( f->at == IN_CAMERA )
+        *(int*)((char*)camera + f->offset) = value;
     else
-        *cell_of(now(core), f) = value;
+        *(int*)((char*)&core->rules.features + f->offset) = value;
     if( strcmp(key, "camera_zoom") == 0 && value == REVCONFIG_CAMERA_WHEEL_PINNED )
         core->camera.zoom = camera->rest;
     if( f->at != IN_FEATURES )
-        core->camera.zoom =
-            RevConfigProfile_CameraClampZoom(&core->revision->profile, core->camera.zoom);
+        core->camera.zoom = CameraPart_ClampZoom(camera, core->camera.zoom);
     core->seen_changed = true;
     return 1;
 }

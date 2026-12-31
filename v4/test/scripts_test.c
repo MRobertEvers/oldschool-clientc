@@ -613,12 +613,12 @@ test_endless(void)
 int
 main(void)
 {
-    struct GameConfig const config = {
-        .manifest_path = "manifests/manifest_osrs243_replay.ini",
+    struct GameConfig config = {
         .canvas_width = 1066,
         .canvas_height = 523,
         .frame_locked = true,
     };
+    struct Revision* revision;
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     long long before;
@@ -638,6 +638,8 @@ main(void)
     g_host.store = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
+    revision = load_revision("manifests/manifest_osrs243_replay.ini");
+    config.revision = revision;
     g_core = GameCore_New(&config, &g_host);
     while( !g_core->cs2 || GameCoreScheduler_Count(g_core->scheduler) > 0 )
         frame();
@@ -651,6 +653,7 @@ main(void)
     test_forget();
     test_endless();
     free_game(g_core);
+    Revision_Free(revision);
     ToriMem_PagePoolRelease();
     left = (long long)ToriMem_LiveTotal() - before;
     PlatformX_IO_Free(g_px);

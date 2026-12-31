@@ -856,7 +856,7 @@ play_recording(
     int bytes_most = 0;
 
     CHECK(PlatformConfig_Read(&config, 6, (char**)argv));
-    io = PlatformIo_New(config.manifest, false);
+    io = PlatformIo_New(&config.revision->manifest, false);
     CHECK(io);
     g_platform_io = io;
     host.store = PlatformIo_Store(io);
@@ -1169,7 +1169,7 @@ struct Rig
     struct PlatformIo* io;
     struct GameHost host;
     struct GameCoreScheduler* scheduler;
-    struct Revision* revision;
+    struct Revision const* revision; /* the config's */
     struct Configs* configs;
     uint32_t longest_us; /* one turn of all Tasks */
 };
@@ -1190,7 +1190,6 @@ startup_step_of_rig(
     struct Rig* const r = self->rig;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(self, CreateTask_RevisionStartup(r->revision));
     TASK_AWAIT_TASK(
         self,
         CreateTask_ConfigsStartup(
@@ -1241,12 +1240,12 @@ rig_open(struct Rig* r)
 
     memset(r, 0, sizeof(*r));
     CHECK(PlatformConfig_Read(&r->config, 3, (char**)argv));
-    r->io = PlatformIo_New(r->config.manifest, false);
+    r->io = PlatformIo_New(&r->config.revision->manifest, false);
     CHECK(r->io);
     g_platform_io = r->io;
     r->host = (struct GameHost){ .now_us = now_us };
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&r->host), false);
-    r->revision = Revision_New(GameConfig_RevisionSource(&r->config.game));
+    r->revision = r->config.revision;
     r->configs =
         Configs_New(GameCoreScheduler_Queue(r->scheduler), GameCoreScheduler_Workers(r->scheduler));
     task->task.vtable = &k_rig_startup;
@@ -1261,7 +1260,6 @@ rig_close(struct Rig* r)
 {
     GameCoreScheduler_Clear(r->scheduler);
     Configs_Free(r->configs);
-    Revision_Free(r->revision);
     GameCoreScheduler_Free(r->scheduler);
     PlatformIo_Free(r->io);
     PlatformConfig_Free(&r->config);

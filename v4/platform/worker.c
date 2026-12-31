@@ -1,6 +1,5 @@
 #include "platform/worker.h"
 
-#include "bootmanifest/bootmanifest.h"
 #include "game/rs_cs2_host.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -10,7 +9,7 @@
 #include "platform/platform_worker_thread.h"
 #include "platform/renderer.h"
 #include "platform/vertices.h"
-#include "revconfig/revconfig_profile.h"
+#include "revision/revision.h"
 #include "telemetry/telemetry.h"
 #include "toridraw_frame_kernel.h"
 
@@ -20,18 +19,10 @@
 
 /* RevConfig's word: the most it may hold. 0: none for this revision. */
 static int
-heap_mb(struct BootManifest const* manifest)
+heap_mb(struct Revision const* revision)
 {
-    struct RevConfigProfile* const profile = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*profile));
-    int mb;
+    int const mb = revision->profile.memory.worker_heap_mb;
 
-    assert(profile);
-    RevConfigProfile_Init(profile);
-    RevConfigProfile_LoadSources(
-        profile, manifest->revconfig_ui, manifest->revconfig_cache, manifest->revconfig_inline);
-    RevConfigProfile_RequireMemory(profile, manifest->revconfig_ui, manifest->revconfig_cache);
-    mb = profile->memory.worker_heap_mb;
-    ToriMem_Free(ToriMem_Process(), profile);
     if( mb < 0 || (size_t)mb << 20 > PLATFORM_WORKER_HEAP_MAX )
     {
         TORIRS_ERR("torirs4: [memory] worker_heap_mb=%d: 0 to 128\n", mb);
@@ -63,7 +54,7 @@ why_not(struct PlatformConfig const* config)
         return "this platform has none";
     if( PlatformConfig_SavedOption(RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF) != 0 )
         return "the player has switched it off";
-    return heap_mb(config->manifest) == 0 ? "this revision gives it no memory" : NULL;
+    return heap_mb(config->revision) == 0 ? "this revision gives it no memory" : NULL;
 }
 
 struct ToriPlatform_WorkerThread*
@@ -87,7 +78,7 @@ Worker_Start(
     }
     make_groups();
     worker = ToriPlatform_WorkerThread_New();
-    ToriPlatform_WorkerThread_SetHeapLimit(worker, (size_t)heap_mb(config->manifest) << 20);
+    ToriPlatform_WorkerThread_SetHeapLimit(worker, (size_t)heap_mb(config->revision) << 20);
     if( !ToriPlatform_WorkerThread_Start(worker) )
     {
         ToriPlatform_WorkerThread_Free(worker);

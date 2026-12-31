@@ -169,6 +169,7 @@ Session_New(struct SessionServer const* server)
 
     assert(s);
     assert(server->rev);
+    assert(server->pack);
     ToriRS_Network_Init(&s->net, server->rev, server->key_exponent, server->key_modulus);
     assert(s->net.rsa_ready);
     /* The network takes an empty host for "never logged in". */
@@ -178,28 +179,26 @@ Session_New(struct SessionServer const* server)
         snprintf(s->host, sizeof(s->host), "%s", server->host[0] ? server->host : "replay");
     ToriRS_Network_Enable(&s->net);
     s->writer = (struct SessionWriter){ .rev = &s->table, .random_out = s->net.random_out };
+    s->table = *server->rev;
+    s->table.login = &k_login;
+    s->net.rev = &s->table;
     /* Asked of the table, not learned from the first end: the login's tick is a tick too. */
-    Session_SetRevision(s, server->rev, "");
+    s->ticks_have_ends = s->table.packetin_wire(PKT_NAME_SERVER_TICK_END) >= 0;
+    ToriRS_Network_SetPackRevconfig(&s->net, server->pack[0] ? server->pack : OSRS_LOGIN_PACK_NONE);
     NetLinkWatch_Reset(&s->link);
     forget_records(s);
     return s;
 }
 
 void
-Session_SetRevision(
+Session_SetChecksums(
     struct Session* s,
-    struct GameProtoRevTable const* rev,
-    char const* pack)
+    int32_t const checksums[9])
 {
     assert(s);
-    assert(rev);
-    assert(pack);
+    assert(checksums);
     assert(s->net.state == TORIRS_NET_DISCONNECTED);
-    s->table = *rev;
-    s->table.login = &k_login;
-    s->net.rev = &s->table;
-    s->ticks_have_ends = rev->packetin_wire(PKT_NAME_SERVER_TICK_END) >= 0;
-    ToriRS_Network_SetPackRevconfig(&s->net, pack[0] ? pack : OSRS_LOGIN_PACK_NONE);
+    memcpy(s->table.jag_checksum, checksums, sizeof(s->table.jag_checksum));
 }
 
 void

@@ -14,6 +14,7 @@
 #include "platform/touch.h"
 #include "revision/revision.h"
 #include "session/session.h"
+#include "test/run_frame.h"
 #include "ui/uitree_layout.h"
 
 #include <stdio.h>
@@ -76,12 +77,13 @@ is_mobile(int type)
 }
 
 static void
-who_it_is(struct GameCore* core)
+who_it_is(
+    struct GameCore* core,
+    struct Revision* r)
 {
     for( size_t i = 0; i < sizeof(k_who) / sizeof(k_who[0]); i++ )
     {
         struct Who const* const w = &k_who[i];
-        struct Revision* const r = core->revision;
 
         core->features.is_phone = core->features.fingers = w->phone;
         r->profile.features.clienttype = w->of_revision;
@@ -122,10 +124,12 @@ static struct
 };
 
 static void
-canvas(struct GameCore* core)
+canvas(
+    struct GameCore* core,
+    struct Revision* r)
 {
-    core->revision->profile.frame.canvas_w = 765;
-    core->revision->profile.frame.canvas_h = 503;
+    r->profile.frame.canvas_w = 765;
+    r->profile.frame.canvas_h = 503;
     for( size_t i = 0; i < sizeof(k_canvas) / sizeof(k_canvas[0]); i++ )
     {
         int width = 0;
@@ -324,22 +328,23 @@ fingers(void)
 int
 main(void)
 {
-    struct GameConfig const config = { .manifest_path = MANIFEST };
+    struct Revision* revision; /* its words are another's from case to case */
     struct SessionServer server;
     struct GameCore* core;
 
     ToriMem_Init();
     ToriMem_InstallAll();
     core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core));
-    core->revision = Revision_New(GameConfig_RevisionSource(&config));
-    server = RevisionRules_Server(core->revision);
+    revision = load_revision(MANIFEST);
+    core->revision = revision;
+    server = RevisionRules_Server(revision);
     core->session = Session_New(&server);
-    who_it_is(core);
-    canvas(core);
+    who_it_is(core, revision);
+    canvas(core, revision);
     keyboard(core);
     fingers();
     Session_Free(core->session);
-    Revision_Free(core->revision);
+    Revision_Free(revision);
     ToriMem_Free(ToriMem_Process(), core);
     printf("mobile_test: PASS, %d checks\n", g_checks);
     return g_checks > 60 ? 0 : 1;

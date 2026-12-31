@@ -429,6 +429,7 @@ main(void)
     struct SessionServer const server = {
         .rev = &g_table,
         .host = "nowhere",
+        .pack = "",
         .key_exponent = "1",
         .key_modulus = F32 F32 F32 F32,
     };
