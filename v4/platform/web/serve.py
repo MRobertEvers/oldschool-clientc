@@ -6,7 +6,8 @@
   /             the page (v4/build/web/page)
   /boot         ?manifest=...: which files the client opens by name before it runs, as JSON
   /files/...    those, and what the client asks for as it runs: manifests, revconfigs, scripts
-  /recording    the file of --recording. It holds a player's name: nobody else is given it
+  /recording    the file of --recording. It holds a player's name: nobody else is given it, and no
+                browser keeps it, for the next one has the same address
 """
 import argparse, http.server, json, os, re, urllib.parse
 
@@ -56,7 +57,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-cache")
+        is_recording = urllib.parse.urlsplit(self.path).path == "/recording"
+        self.send_header("Cache-Control", "no-store" if is_recording else "no-cache")
         super().end_headers()
 
     def log_message(self, form, *values):

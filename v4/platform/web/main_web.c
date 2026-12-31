@@ -11,6 +11,9 @@
  *
  * Each answers when the client wants its next turn: at once, later, or not at all, for then it is
  * an answer that comes in which has the page call it. Standing still there is no message.
+ *
+ * A recording goes quickly up to --replay-from: until then a turn is a frame too, and the next one
+ * is due at once, or when what was asked for is here.
  */
 #include "core/trspk_vbo.h"
 #include "game/game_core.h"
@@ -58,6 +61,14 @@ WebClient_Bus(void)
     return GameCore_CommandBus(g_client.loop.core);
 }
 
+/* A recording, before --replay-from. */
+static bool
+is_hurrying(void)
+{
+    return g_client.config.recording &&
+           GameCore_ServerTickCount(g_client.loop.core) < g_client.config.replay_from;
+}
+
 int
 main(
     int argc,
@@ -73,8 +84,13 @@ main(
         px = PlatformX_Open(&g_client.config);
     if( !px )
         return 1;
+    if( g_client.config.digest )
+    {
+        fputs("torirs4: --digest: not in a browser\n", stderr);
+        return 1;
+    }
     FrameLoop_Open(&g_client.loop, px, &g_client.config);
-    PlatformX_SetFastForward(px, false);
+    PlatformX_SetFastForward(px, is_hurrying());
     BrowserPage_TellRenderer(PlatformX_GetHost(px)->features.renderer.keeps_zones);
     return 0;
 }
@@ -124,12 +140,6 @@ run_round(uint64_t most_us)
     return until < loop->next_us ? (int)((until - now) / 1000u) + 1 : TURN_WHEN_CALLED;
 }
 
-EMSCRIPTEN_KEEPALIVE int
-WebClient_Turn(void)
-{
-    return run_round(UINT64_MAX);
-}
-
 /* The two halves of a frame are the module's own functions, though no page calls them: else all
  * that is called once is folded into WebClient_Frame, and Safari never optimizes a function of more
  * than 100,000 bytes (docs/platform_quirks.md, WEB-WASM-001; the link tests it). */
@@ -146,22 +156,44 @@ WebClient_Draw(bool is_seen)
     FrameLoop_Draw(&g_client.loop, is_seen);
 }
 
-EMSCRIPTEN_KEEPALIVE int
-WebClient_Frame(bool is_seen)
+static int
+run_frame(bool is_seen)
 {
     struct FrameLoop* const loop = &g_client.loop;
+    bool const hurries = is_hurrying();
 
-    if( PlatformX_NowUs(loop->px) + EARLY_US < loop->next_us )
-        return NO_FRAME;
     if( !PlatformX_IsRunning(loop->px) )
         return CLIENT_ENDED;
     FrameLoop_Begin(loop);
+    PlatformX_SetFastForward(loop->px, hurries);
     if( loop->changed )
         BrowserPage_TellRenderer(loop->changed->renderer.keeps_zones);
     WebClient_Step();
     WebClient_Draw(is_seen);
+    if( hurries ) /* the rest of the frame is left out: its Tasks have their time before */
+    {
+        PlatformX_PumpIO(loop->px, loop->io);
+        FrameLoop_RunTasks(loop, loop->next_us);
+    }
     PlatformX_EndFrame(loop->px, loop->next_us);
-    return run_round(FIRST_ROUND_US);
+    if( !hurries )
+        return run_round(FIRST_ROUND_US);
+    /* Not away from what is being read for it: a desktop has that before its next frame. */
+    return GameCore_WhyTasksStopped(loop->core) == TASKS_WAIT_OUTSIDE ? TURN_WHEN_CALLED : TURN_NOW;
+}
+
+EMSCRIPTEN_KEEPALIVE int
+WebClient_Frame(bool is_seen)
+{
+    if( PlatformX_NowUs(g_client.loop.px) + EARLY_US < g_client.loop.next_us )
+        return NO_FRAME;
+    return run_frame(is_seen);
+}
+
+EMSCRIPTEN_KEEPALIVE int
+WebClient_Turn(void)
+{
+    return is_hurrying() ? run_frame(true) : run_round(UINT64_MAX);
 }
 
 /* The page has found out that its GPU is not to be trusted. */

@@ -26,6 +26,10 @@ const LISTS = 255;
  * whole table. Of the models, of which there may be a hundred megabytes, nobody does. */
 const MANY = 64;
 const WHOLE_IN = 40;
+/* So many groups are asked for at once, as v3's client on a desktop does (JS5_MAX_INFLIGHT_PER_LANE):
+ * a server that is asked for more closes the connection. It has two queues: for what somebody waits
+ * for, and for what is only to be here. */
+const ASKED_AT_ONCE = 200;
 
 /* `count` sizes, then the containers. */
 function packGroups(parts) {
@@ -48,6 +52,7 @@ class Reads {
   #cache = '';
   #present = new Map(); /* table -> which groups the store has: a miss costs no transaction */
   #whole = new Map(); /* table -> all of its groups, while many of them are asked for */
+  #queues = [{ asked: 0, waiting: [] }, { asked: 0, waiting: [] }]; /* the second: what is waited for */
   #versions = new Map(); /* table -> how often its list has changed since */
   #newLists = new Set(); /* tables whose list has come from the server */
   #told = false;
@@ -113,7 +118,21 @@ class Reads {
     return kept || this.#store.groupGet(this.#cache, table, group, 0);
   }
 
-  async #groupOf(table, group, crc, many) {
+  async #askServer(table, group, isWaitedFor) {
+    const queue = this.#queues[isWaitedFor ? 1 : 0];
+
+    if (queue.asked < ASKED_AT_ONCE) queue.asked++;
+    else await new Promise((go) => queue.waiting.push(go)); /* in the place of one that is answered */
+    try {
+      return await this.#js5.group(table, group, isWaitedFor);
+    } finally {
+      const go = queue.waiting.shift();
+      if (go) go();
+      else queue.asked--;
+    }
+  }
+
+  async #groupOf(table, group, crc, many, isWaitedFor) {
     const version = this.#versions.get(table);
     if (crc !== 0 && (await this.#groupsPresent(table)).has(group)) {
       const kept = await this.#keptGroup(table, group, many);
@@ -124,7 +143,7 @@ class Reads {
       this.counts.wrong++;
     }
     for (let tries = 0; tries < 3; tries++) {
-      const bytes = await this.#js5.group(table, group);
+      const bytes = await this.#askServer(table, group, isWaitedFor);
       if (!bytes) return null;
       this.counts.network++;
       this.counts.bytes += bytes.length;
@@ -144,12 +163,14 @@ class Reads {
 
   /* Brought here from the server, if it is not: what is here is tested by who reads it. */
   async #bringGroup(table, group, crc) {
-    return (await this.#groupsPresent(table)).has(group) || (await this.#groupOf(table, group, crc, false)) !== null;
+    return (await this.#groupsPresent(table)).has(group) ||
+      (await this.#groupOf(table, group, crc, false, false)) !== null;
   }
 
   /* What is here of the table, and has another checksum now, comes anew. */
   async #renewGroup(table, group, crc) {
-    return (await this.#groupsPresent(table)).has(group) && (await this.#groupOf(table, group, crc, true)) !== null;
+    return (await this.#groupsPresent(table)).has(group) &&
+      (await this.#groupOf(table, group, crc, true, false)) !== null;
   }
 
   /* `how`: enum BrowserGroups. */
@@ -159,7 +180,7 @@ class Reads {
     if (how === 0) {
       const read = async () => {
         const many = groups.length >= MANY && groups.length * WHOLE_IN >= (await this.#groupsPresent(table)).size;
-        return packGroups(await all((group, crc) => this.#groupOf(table, group, crc, many)));
+        return packGroups(await all((group, crc) => this.#groupOf(table, group, crc, many, true)));
       };
       this.#start(number, read(),
         () => (table === LISTS && this.#newLists.has(groups[0]) ? 1 : 0));
