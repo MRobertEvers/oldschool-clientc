@@ -481,6 +481,26 @@ add_obj_cell_rows(
     return menu->option_count - before;
 }
 
+/* Whether a script-made cell has a row of its own to offer. One that the server armed nothing on, and
+ * whose verbs are nobody's hook, has none: it is a picture on its container, whose own rows are then
+ * still the container's (the anvil's window: `Smith` is armed on each item's box, and the item is
+ * drawn on it by cc_setobject). */
+static bool
+dynamic_cell_offers_rows(
+    struct RS_MinimenuBuildCtx const* ctx,
+    struct UITreeObjCell const* cell)
+{
+    /* Bits 1..10 are the numbered ops, 11..16 what its target verb may be used on. */
+    enum { ARMED_OPS_OR_TARGETS = 0x1FFFE };
+    int const events =
+        ctx->events_for_component
+            ? ctx->events_for_component(ctx->events_user, cell->component_id, cell->slot)
+            : 0;
+
+    return ctx->selection.mode != RS_MINIMENU_SELECT_NONE || (events & ARMED_OPS_OR_TARGETS) != 0 ||
+           (UITree_HookMask(ctx->tree, cell->ops_node_index) & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) != 0;
+}
+
 /* Item cell under the click, of either shape. The grid's obj lives in
  * InvManager; a CS2 cell carries its own. */
 static int
@@ -1224,7 +1244,8 @@ RS_Minimenu_Build(
     {
         struct UITreeObjCell cell;
         if( UITree_ObjCellForNode(ctx->tree, hits[i], click_x, click_y, &cell) &&
-            cell.ops_node_index != hits[i] )
+            cell.ops_node_index != hits[i] &&
+            (cell.kind != UITREE_OBJ_CELL_DYNAMIC || dynamic_cell_offers_rows(ctx, &cell)) )
             claimed[claimed_count++] = cell.ops_node_index;
     }
 
