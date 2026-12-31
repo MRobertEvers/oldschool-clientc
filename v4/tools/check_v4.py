@@ -11,7 +11,18 @@ import os, re, subprocess, sys
 
 V4 = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # What a directory may include of v4 besides itself. game/ sees all; platform/ sees game/.
-MAY = {"title": (), "device": (), "worker": (), "scheduler": ("worker",), "timing": (), "session": (), "compare": (), "configs": (), "revision": (), "world": (), "worldbuilder": ("worker",), "scene": (), "interface": (), "scripts": (), "sound": (), "minimap": (), "overlays": (), "worldmap": (), "plugins": (), "painter": ("world", "scene"), "platform": ("game", "scene", "plugins", "worker")}
+# The layers, from below. A module may call those in a lower layer, and none beside or above it. GameCore (game/) is over
+# all of them and coordinates; the platform is over GameCore.
+LAYERS = (
+    ("timing", "device", "worker", "revision", "compare"),
+    ("scheduler", "configs", "session"),
+    ("world", "scene", "scripts"),
+    ("interface", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "title", "plugins"),
+)
+MAY = {}
+for i, layer in enumerate(LAYERS):
+    MAY.update((module, tuple(sum(LAYERS[:i], ()))) for module in layer)
+MAY["platform"] = ("game", "scene", "plugins", "worker")
 RAW_MEM = re.compile(r"(?<![\w.>])(malloc|calloc|realloc|strdup|strndup|free)\s*\(")
 RAW_SAY = re.compile(r"(?<!\w)(printf|puts|perror|getenv|clock_gettime|gettimeofday)\s*\(|fprintf\s*\(\s*(stderr|stdout)|fputs\s*\([^;]*(stderr|stdout)")
 INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)

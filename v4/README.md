@@ -11,17 +11,26 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
 
 ## The rules
 
-1. **GameCore owns every module and is the only one that calls them.** A module is one struct and
-   plain functions. It includes no other module, calls nobody above it, is given no table of
-   functions to call up with, and starts no work. What it has to say it returns, or it is asked.
-   (Two exceptions: the Painter reads the World; Scene tells the renderer and the mixer.)
+1. **The modules are in layers, and GameCore is the layer that coordinates them.** From below
+   (`LAYERS` in `tools/check_v4.py`, checked):
+
+        platform/      the machine: window, files, sockets, renderers
+        game/          GameCore: owns every module, and says who does what, and when
+        interface painter worldbuilder sound minimap overlays worldmap title plugins
+        world scene scripts
+        scheduler configs session
+        timing device worker revision compare
+
+   A module may call those in a lower layer, never one beside or above it. It is one struct and plain
+   functions, calls nobody back, is given no table of functions to call up with, and starts no
+   work. What it has to say it returns, or it is asked. (Scene tells the renderer and the mixer: the
+   one exception.) What concerns several modules is GameCore's to decide: no module coordinates.
    **A module that needs something done asks for it with data:** GameCore takes its requests one by
    one (`Session_TakeEvent`, `Scene_NextLoad`, `WorldMap_NextRequest`, `Title_NextRequest`), does
    each, and hands the result back. A request has plain values in it, and ids that mean nothing to the
    module. So every call goes from GameCore to a module, and the order of things is read in one place.
-   **A module has no dependency that matters:** it is linked and tested with what is its own. It does
-   not look things up in the cache and starts no loading: it asks, and is handed the answer.
-   `make -C v4 dependencies` counts what each one needs, and the number only goes down.
+   **It uses few others,** so that it can be read and tested by itself; `make -C v4 dependencies`
+   counts what each one needs. A lower module is used where that is simpler than a request.
    What has state of its own is a module; a module that holds several of those and coordinates them is
    a second GameCore. The coordinating is written in `game/`, and the systems stand side by side
    (`game/camera.c`: the server's camera and the player's). A calculation without state may be
