@@ -39,7 +39,7 @@ MOST = {
     "phone": 3,
     "pickers": 15,
     "pluginpage": 38,
-    "plugins": 35,
+    "plugins": 10,
     "pointer": 36,
     "revision": 32,
     "scene": 198,

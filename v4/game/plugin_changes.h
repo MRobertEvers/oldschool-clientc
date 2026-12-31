@@ -220,6 +220,9 @@ void
 GameCore_CollectPluginRequests(struct GameCore* core);
 /* What they have put into the world, for the Painter; and what such a thing plays. */
 struct WorldPainterView;
+/* After the plugins are stopped. */
+void
+GameCore_FreePluginObjects(struct GameCore* core);
 void
 GameCore_PutPluginObjects(
     struct GameCore* core,

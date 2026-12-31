@@ -18,7 +18,6 @@
  * a Task; its answer is told on the main strand.
  */
 #include "game/rs_save_debounce.h"
-#include "plugin/plugin_geometry.h"
 #include "plugin/torirs_plugin_host.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_entity_overlay.h"
@@ -70,24 +69,6 @@ struct PluginMarked
     int cap;
 };
 
-/* What plugins have put into the world, by v3's handles. Large, so only once
- * one has. */
-struct PluginShapes
-{
-    struct PluginGeometry of; /* an object's `element_id` is its EntityId; -1: it has none yet */
-    /* By the object: what of it is shown. */
-    struct
-    {
-        int asset;      /* Scene's id, that is locked by its look */
-        uint64_t since; /* World's cycle in which its sequence began */
-    } shown[PLUGIN_GEOMETRY_OBJECTS_MAX];
-    /* EntityIds that are to go with the next picture: the last one still names
-     * them, and the pointer is held against that. */
-    int* gone;
-    int gone_count;
-    int gone_cap;
-};
-
 struct Plugins
 {
     struct ToriRS_PluginHost* host;
@@ -102,7 +83,6 @@ struct Plugins
     /* The pictures of plugins, by the host's number for them: Scene's ids. 0:
      * none. */
     int images[TORIRS_PLUGIN_IMAGES_MAX];
-    struct PluginShapes* shapes; /* NULL: nothing yet */
 
     struct ToriRS_LocAnimSnapshot loc_anims[PLUGIN_LOC_ANIMS];
     int loc_anim_count;
@@ -146,14 +126,11 @@ struct Plugins
 bool
 Plugins_HasSavedSettings(char const* text);
 
-/* `all`: the player's own as well; else only those that the client's settings
- * switch (nxt_highlight and the like). None is started before the Task of the
- * settings has ended: CreateTask_PluginBoot. `settings` NULL: nothing is kept.
- */
+/* A host without plugins: GameCore registers those that there are
+ * (PluginRegistry_RegisterAll). `settings` NULL: nothing is kept. */
 struct Plugins*
 Plugins_New(
     struct ToriRS_PluginEngine const* answers,
-    bool all,
     char const* settings);
 void
 Plugins_Free(struct Plugins* p); /* NULL is fine */

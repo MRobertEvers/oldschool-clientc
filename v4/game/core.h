@@ -86,6 +86,7 @@ struct Pickers;
 struct PktUpdateInvPartialEntry;
 struct PluginPage;
 struct Plugins;
+struct PluginWorldObjects;
 struct Revision;
 struct RS_Prefs;
 struct RS_TitleAccounts;
@@ -262,6 +263,8 @@ struct GameCore
     SceneId
         picker_pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
     struct Plugins* plugins;                            /* plugin_changes.h. NULL: none is on */
+    /* What they have put into the world (plugin_exec_objects.c). NULL: nothing. */
+    struct PluginWorldObjects* plugin_objects;
     struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */
     int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;

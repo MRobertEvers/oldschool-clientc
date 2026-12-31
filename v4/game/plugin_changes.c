@@ -16,6 +16,7 @@
 #include "net/rev/revpacket.h"
 #include "plugin/native_script_hooks.gen.h"
 #include "plugin/task_plugin_io.h"
+#include "plugin/torirs_plugin_registry.h"
 #include "pluginpage/plugin_page.h"
 #include "plugins/plugins.h"
 #include "render/panel_overlay_stage.h"
@@ -27,6 +28,9 @@
 #include <assert.h>
 #include <string.h>
 
+/* `all`: the player's own as well; else only those that the client's settings switch (nxt_highlight
+ * and the like). None is started before the Task of the settings has ended: CreateTask_PluginBoot.
+ */
 static void
 make_host(
     struct GameCore* core,
@@ -34,7 +38,11 @@ make_host(
 {
     struct ToriRS_PluginEngine const table = PluginExec_Table(core);
 
-    core->plugins = Plugins_New(&table, all, all ? core->config.plugin_settings : NULL);
+    core->plugins = Plugins_New(&table, all ? core->config.plugin_settings : NULL);
+    if( all )
+        PluginRegistry_RegisterAll(core->plugins->host);
+    else
+        PluginRegistry_RegisterBuiltins(core->plugins->host);
     GameCore_NameInterfaceParts(core);
     GameCore_ConnectPluginsToScripts(core);
 }
@@ -140,8 +148,10 @@ GameCore_ClosePlugins(struct GameCore* core)
         return;
     if( core->plugins->on_panel.wells )
         PluginPage_SetPlugins(core->plugin_page, NULL, NULL);
+    /* Each plugin stops first, and removes its objects from the world. */
     Plugins_Free(core->plugins);
     core->plugins = NULL;
+    GameCore_FreePluginObjects(core);
 }
 
 void

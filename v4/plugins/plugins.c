@@ -1,11 +1,9 @@
 #include "plugins/plugins.h"
 
-#include "engine/torirs_types.h"
 #include "mem/torirs_mem.h"
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "plugin/task_plugin_io.h"
 #include "plugin/torirs_plugin_drive.h"
-#include "plugin/torirs_plugin_registry.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -37,7 +35,6 @@ Plugins_HasSavedSettings(char const* text)
 struct Plugins*
 Plugins_New(
     struct ToriRS_PluginEngine const* answers,
-    bool all,
     char const* settings)
 {
     struct Plugins* const p = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*p));
@@ -50,10 +47,6 @@ Plugins_New(
     p->marked_locs_of = -1;
     p->host = PluginHost_New(answers);
     PluginHost_SetPorcelain(ToriRS_PorcelainApiTable());
-    if( all )
-        PluginRegistry_RegisterAll(p->host);
-    else
-        PluginRegistry_RegisterBuiltins(p->host);
     return p;
 }
 
@@ -63,15 +56,6 @@ Plugins_Free(struct Plugins* p)
     if( !p )
         return;
     PluginHost_Free(p->host); /* each stops first, and lets go of what it holds */
-    if( p->shapes )
-        for( int i = 0; i < PLUGIN_GEOMETRY_MODELS_MAX; i++ )
-            ToriRS_ModelFree(p->shapes->of.models[i].model);
-    if( p->shapes )
-        for( int i = 0; i < PLUGIN_GEOMETRY_MESHES_MAX; i++ )
-            ToriRS_PluginMeshRelease(&p->shapes->of.meshes[i]);
-    if( p->shapes )
-        ToriMem_Free(ToriMem_Plugins(), p->shapes->gone);
-    ToriMem_Free(ToriMem_Plugins(), p->shapes);
     PluginDrawing_Free(&p->over_world);
     PluginDrawing_Free(&p->over_all);
     ToriMem_Free(ToriMem_Plugins(), p->on_panel.wells);
