@@ -453,6 +453,7 @@ GameCore_FreeInterface(struct GameCore* core)
     }
     Interface_Free(core->interface);
     ToriMem_Free(ToriMem_Ui(), core->figures.items);
+    ToriMem_Free(ToriMem_Ui(), core->heads.items);
 }
 
 void
@@ -463,6 +464,7 @@ GameCore_ForgetInterface(struct GameCore* core)
         return;
     Interface_Clear(core->interface);
     core->figures.count = 0;
+    core->heads.count = 0;
 }
 
 void

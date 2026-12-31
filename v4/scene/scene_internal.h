@@ -149,7 +149,11 @@ struct Scene
     /* Textures apart: others wait for them, and they for nobody. So they are not among those that
      * may run at once. */
     struct SceneList wanted_textures;
-    int loads_running;
+    /* What is of use at one moment only, sequences and sounds, waits for no bank full of icons
+     * either: an attack is over in a second. */
+    struct SceneList wanted_now;
+    int loads_running; /* of the others */
+    int now_running;   /* of wanted_now: as many again */
     struct SceneList wanted;
     struct SceneList unlocked; /* the longest first */
     size_t unlocked_bytes;

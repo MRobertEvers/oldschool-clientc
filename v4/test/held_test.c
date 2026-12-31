@@ -17,7 +17,7 @@
 #include "scheduler/game_core_scheduler.h"
 
 #define RECORDING "idx4684.bin"
-#define TICK 20 /* its map is the same until tick 260 */
+#define TICK 75 /* the world map is closed by then, and the map is the same until tick 260 */
 #define SIDE 104
 
 #define CHECK_QUIET(is)                                                                            \
@@ -188,6 +188,7 @@ compare_picture(struct Run const* r)
     for( int i = 0; i < WIDTH * HEIGHT; i++ )
         lit += (now[i] & 0xffffff) != 0;
     CHECK_QUIET(lit > WIDTH * HEIGHT / 2);
+    CHECK_QUIET(GameCore_Picture(r->core)->world);
     if( g_holds )
     {
         g_pictures[at] = now;

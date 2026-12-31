@@ -261,10 +261,17 @@ GameCore_UpdateChangedNpcModels(
         if( ops[i].kind == RSPROT_OP_SET_EXT )
             at = (int)ops[i].value;
         else if(
-            ops[i].kind == RSPROT_OP_BODY_CUSTOM && at >= 0 && at < *listed &&
-            RS_EntitySync_FindNpc(sync, list[at], &index, NULL) )
-            GameCore_UpdateNpcModel(
-                core, World_EntityPoolGet(&core->world->root->entities.npc, index));
+            (ops[i].kind == RSPROT_OP_BODY_CUSTOM || ops[i].kind == RSPROT_OP_HEAD_CUSTOM) &&
+            at >= 0 && at < *listed && RS_EntitySync_FindNpc(sync, list[at], &index, NULL) )
+        {
+            struct WorldEntity_NPC const* const npc =
+                World_EntityPoolGet(&core->world->root->entities.npc, index);
+
+            if( ops[i].kind == RSPROT_OP_BODY_CUSTOM )
+                GameCore_UpdateNpcModel(core, npc);
+            else
+                GameCore_UpdateActiveNpcHeads(core, npc);
+        }
 }
 
 /* ---- items ---- */

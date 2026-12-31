@@ -181,6 +181,7 @@ struct GameCore
     struct Interface* interface; /* NULL until Configs has started */
     struct UITreeHost tree_asks;
     struct ComponentFigures figures;
+    struct FollowedHeads heads;
     /* In its list, those that are filled anew for every picture. NULL: the list has it not. Good
      * until another list is made. */
     struct
@@ -373,6 +374,10 @@ GameCore_SetMenuRules(
 /* What Session has to tell, there and then: what goes with a session is forgotten here. */
 void
 GameCore_SessionEvents(struct GameCore* core);
+/* All of a tick of the server has been taken: it said so (SERVER_TICK_END), or, before revisions
+ * that say it, its PLAYER_INFO is taken, of which there is one in each. */
+void
+GameCore_EndServerTick(struct GameCore* core);
 /* Takes what is in `packet`. For the main strand, and it ends in its first step (packet.c). */
 struct ToriRS_Task*
 CreateTask_Packet(

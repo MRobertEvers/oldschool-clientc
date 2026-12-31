@@ -46,26 +46,6 @@ set_object(
             (type->zoom2d > 0 ? type->zoom2d : 2000) * 100 / p->zoom);
 }
 
-/* step 8: v3 has his head follow him: another type, a varp or the server's changes of his head turn
- * it. */
-static void
-show_active_npc(
-    struct GameCore* core,
-    int32_t node,
-    int slot)
-{
-    int at;
-
-    if( RS_EntitySync_FindNpc(&core->world->sync, slot, &at, NULL) )
-        GameCore_ShowModelOnComponent(
-            core,
-            node,
-            COMPONENT_SHOWS_NPC_HEAD,
-            ((struct WorldEntity_NPC const*)World_EntityPoolGet(
-                 &core->world->root->entities.npc, at))
-                ->npc_id);
-}
-
 /* What is shown on a component. False: it is none of these. */
 static bool
 show_packet(
@@ -92,7 +72,7 @@ show_packet(
         GameCore_ShowModelOnComponent(
             core, node, COMPONENT_SHOWS_NPC_HEAD, packet->_if_setnpchead.npc_id);
     else if( name == PKT_NAME_IF_SETNPCHEAD_ACTIVE )
-        show_active_npc(core, node, packet->_if_setnpchead_active.index);
+        GameCore_ShowActiveNpcHead(core, node, packet->_if_setnpchead_active.index);
     else if( name == PKT_NAME_IF_SETPLAYERHEAD )
         GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_OWN_HEAD, 0);
     else if( name == PKT_NAME_IF_SETANIM )

@@ -486,6 +486,28 @@ Scene_Free(struct Scene* s)
 
 /* ---- lock and unlock ---- */
 
+/* Where one waits that is wanted. */
+static struct SceneList*
+wanted_list(
+    struct Scene* s,
+    enum SceneKind kind)
+{
+    return kind == SCENE_TEXTURE                            ? &s->wanted_textures
+           : kind == SCENE_ANIMATION || kind == SCENE_SOUND ? &s->wanted_now
+                                                            : &s->wanted;
+}
+
+/* NULL: there is no bound. */
+static int*
+running(
+    struct Scene* s,
+    struct SceneList const* list)
+{
+    return list == &s->wanted_textures ? NULL
+           : list == &s->wanted_now    ? &s->now_running
+                                       : &s->loads_running;
+}
+
 static bool
 same_recipe(
     struct SceneRecipe const* a,
@@ -544,7 +566,7 @@ lock(
     if( kind == SCENE_TEXTURE )
         texture_comes(s, slot);
     *row = id;
-    list_add(s, kind == SCENE_TEXTURE ? &s->wanted_textures : &s->wanted, id);
+    list_add(s, wanted_list(s, kind), id);
     return id;
 }
 
@@ -657,12 +679,15 @@ Scene_NextLoad(struct Scene* s)
         return CreateTask_SceneResend(s);
     for( ;; )
     {
-        bool const texture = s->wanted_textures.first != 0;
-        struct SceneList* const wanted = texture ? &s->wanted_textures : &s->wanted;
+        struct SceneList* const wanted =
+            s->wanted_textures.first                                      ? &s->wanted_textures
+            : s->wanted_now.first && s->now_running < SCENE_LOADS_AT_ONCE ? &s->wanted_now
+                                                                          : &s->wanted;
+        int* const runs = running(s, wanted);
         SceneId const id = wanted->first;
         struct SceneSlot* slot;
 
-        if( !id || (!texture && s->loads_running == SCENE_LOADS_AT_ONCE) )
+        if( !id || (runs && *runs == SCENE_LOADS_AT_ONCE) )
             return NULL;
         slot = SceneSlot_Get(s, id);
 
@@ -673,7 +698,8 @@ Scene_NextLoad(struct Scene* s)
             continue;
         }
         slot->u.asset.load = LOAD_RUNS;
-        s->loads_running += !texture;
+        if( runs )
+            ++*runs;
         return CreateTask_SceneLoad(s, id);
     }
 }
@@ -934,10 +960,12 @@ Scene_LoadEnded(
     SceneId id)
 {
     struct SceneSlot* const slot = slot_used(s, id, SLOT_ASSET);
+    int* const runs = running(s, wanted_list(s, slot->u.asset.kind));
 
     assert(slot->u.asset.load == LOAD_RUNS);
     slot->u.asset.load = LOAD_ENDED;
-    s->loads_running -= slot->u.asset.kind != SCENE_TEXTURE;
+    if( runs )
+        --*runs;
     if( !slot->u.asset.here )
     {
         texture_came(s, slot);

@@ -375,6 +375,8 @@ npc_turned(
     if( npc_facts(core, id, outer, &facts) )
         RS_EntityApply_NpcRetyped(core->world->root, index, id, &facts);
     GameCore_UpdateNpcModel(core, World_EntityPoolGet(&core->world->root->entities.npc, index));
+    GameCore_UpdateActiveNpcHeads(
+        core, World_EntityPoolGet(&core->world->root->entities.npc, index));
     GameCore_TellPluginsNpcAdded(
         core, World_EntityPoolGet(&core->world->root->entities.npc, index));
 }

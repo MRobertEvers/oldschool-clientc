@@ -89,6 +89,11 @@ struct InterfacePose
     int roll;
     int zoom; /* 0: as it is */
 };
+/* What was written there last. -1: nothing, or it is no component for a model. */
+int
+Interface_ShownModel(
+    struct Interface const* ui,
+    int32_t node);
 void
 Interface_SetPose(
     struct Interface* ui,

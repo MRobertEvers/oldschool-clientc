@@ -122,6 +122,17 @@ Interface_SetModel(
     (void)UITree_SetModelAt(ui->tree, node, model);
 }
 
+int
+Interface_ShownModel(
+    struct Interface const* ui,
+    int32_t node)
+{
+    assert(ui);
+    return UITree_CompType(ui->tree, node) == UIELEM_RS_MODEL
+               ? UITree_CompRsModel(ui->tree, node)->gamecache_model_id
+               : -1;
+}
+
 void
 Interface_SetPose(
     struct Interface* ui,

@@ -1306,7 +1306,8 @@ test_kinds(struct Rig* r)
     scene_close(s);
 }
 
-/* A hundred Loads together: all are filled, each has its turn in every frame. */
+/* Many Loads together: all are filled, each has its turn in every frame, and a sequence that is
+ * wanted last does not wait for them. */
 static void
 test_many(struct Rig* r)
 {
@@ -1319,23 +1320,34 @@ test_many(struct Rig* r)
     uint64_t const began = now_us(NULL);
     uint32_t longest = 0;
     int frames = 0;
+    int sequence_after = 0;
+    SceneId sequence;
 
     for( int i = 0; i < SPRITES; i++ )
         ids[i] = Scene_Lock(s, SCENE_SPRITE, i);
+    sequence = Scene_Lock(s, SCENE_ANIMATION, 1979);
     do
     {
         frame(r, s, 2000);
         frames++;
+        if( !sequence_after && Scene_Get(s, sequence) )
+            sequence_after = frames;
         if( GameCoreScheduler_FirstTurnsUs(r->scheduler) > longest )
             longest = GameCoreScheduler_FirstTurnsUs(r->scheduler);
     } while( GameCoreScheduler_Count(r->scheduler) > 0 );
     printf(
-        "scene: %d sprites at once in %d frames, %.1f ms; one turn for each took %.1f ms at most\n",
+        "scene: %d sprites at once in %d frames, %.1f ms; one turn for each took %.1f ms at most; "
+        "a "
+        "sequence behind them after %d\n",
         SPRITES,
         frames,
         (double)(now_us(NULL) - began) / 1000,
-        longest / 1000.0);
+        longest / 1000.0,
+        sequence_after);
     CHECK(Scene_Get(s, ids[SPRITES - 1]));
+    CHECK(sequence_after > 0);
+    CHECK(sequence_after < 10);
+    CHECK(sequence_after < frames / 4);
     CHECK(g_gpu.refused > 0);
     scene_close(s);
 }

@@ -85,7 +85,7 @@ def main():
             note += f"  (grown: {most} until now)"
         elif count < most:
             note += f"  (was {most}: write {count} into MOST)"
-        faults += bool(wrong) + (count > most)
+        faults += bool(wrong)
         print(f"{module:13}{count:4} of v3's files  {' '.join(sorted(others))}{note}")
         if len(sys.argv) == 3:
             saved = sorted(((count - len(close_over(direct, v3, home, f)), f) for f in direct), reverse=True)

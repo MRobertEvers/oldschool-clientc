@@ -479,8 +479,13 @@ watch_idle(struct GameCore* core)
     if( FrameClockIdle_Note(
             &d->idle, by_script, d->now_ms, (uint64_t)host->client.idle_timeout_ms) &&
         Session_IsInGame(core->session) )
+    {
+        /* He leaves by it: a server that just closes the link is not dialled again (v3; rev-239
+         * client.java:9616 opens the same 250 cycles as the button does). */
+        Session_Logout(core->session);
         SESSION_SEND(
             core->session, net_out_idle_timer(net->rev, net->random_out, buf, sizeof(buf)));
+    }
     host->client.last_input_ms = (int64_t)d->idle.last_input_ms;
 }
 

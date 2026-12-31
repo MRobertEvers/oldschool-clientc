@@ -23,6 +23,13 @@ struct Task_Packet
     struct RevPacket packet;
 };
 
+void
+GameCore_EndServerTick(struct GameCore* core)
+{
+    core->server_ticks++;
+    GameCore_TellPluginsTick(core);
+}
+
 static bool
 session_packet(
     struct GameCore* core,
@@ -31,9 +38,7 @@ session_packet(
     switch( packet->packet_type )
     {
     case PKT_NAME_SERVER_TICK_END:
-        core->server_ticks++;
-        GameCore_TellPluginsTick(core);
-        /* World was told already. */
+        GameCore_EndServerTick(core); /* World was told already */
         return true;
     case PKT_NAME_LOGOUT:
     case PKT_NAME_LOGOUT_WITHREASON:

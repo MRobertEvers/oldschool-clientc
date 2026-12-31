@@ -1,5 +1,6 @@
 /* A session begins or ends: what goes with it. */
 #include "game/core.h"
+#include "game/paint_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
@@ -20,6 +21,8 @@ forget_player(struct GameCore* core)
     RS_Chat_Free(&core->chat);
     core->chat.message_count = 0;
     GameCore_ForgetPlayerOps(core);
+    if( core->scene )
+        GameCore_SetSky(core, -1); /* nobody says that there is none */
     RS_InteractionMode_Reset(&core->interaction_modes);
     memset(&core->hidden_ops, 0, sizeof(core->hidden_ops));
     GameCore_ForgetInterface(core);

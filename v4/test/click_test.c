@@ -7,6 +7,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/paint_part.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_part.h"
@@ -660,6 +661,56 @@ test_held_item_goes(
     OK("an item that goes while it is held is held no more");
 }
 
+static int
+no_tick_end(int name)
+{
+    return name == PKT_NAME_SERVER_TICK_END ? -1 : 1;
+}
+
+/* A server of 2004 does not say when its tick ends: the PLAYER_INFO is counted. */
+static void
+test_ticks_without_end(struct GameCore* core)
+{
+    struct GameProtoRevTable const* const now = core->revision->protocol;
+    struct GameProtoRevTable older = *now;
+    struct RevPacket packet = { .packet_type = PKT_NAME_PLAYER_INFO };
+    int const ticks = GameCore_ServerTickCount(core);
+
+    CHECK(GameCore_HandleWorldPacket(core, &packet));
+    CHECK(GameCore_ServerTickCount(core) == ticks);
+    older.packetin_wire = no_tick_end;
+    core->revision->protocol = &older;
+    CHECK(GameCore_HandleWorldPacket(core, &packet));
+    core->revision->protocol = now;
+    CHECK(GameCore_ServerTickCount(core) == ticks + 1);
+    OK("a tick of a server that does not say its end");
+}
+
+/* Nobody at it for a while: the client says so, and the server closes the link. That is a logout.
+ * What was of the session goes with it. Last, for he is at the title then. */
+static void
+test_idle(
+    struct GameCore* core,
+    struct Server* server)
+{
+    int const connects = server->connects;
+
+    GameCore_SetSky(core, 1000);
+    core->cs2->client.idle_timeout_ms = 1000;
+    for( int i = 0; i < 60; i++ )
+        frame(core, server);
+    CHECK(Session_IsInGame(core->session));
+    link_status(server, TORIRS_NET_STATUS_DISCONNECTED);
+    for( int i = 0; i < 200; i++ )
+        frame(core, server);
+    CHECK(!Session_IsInGame(core->session));
+    CHECK(server->connects == connects);
+    CHECK(Title_IsOpen(&core->title));
+    OK("he was away: logged out, and not dialled again");
+    CHECK(core->sky_wanted == 0);
+    OK("the sky of the last session is gone");
+}
+
 int
 main(void)
 {
@@ -712,6 +763,8 @@ main(void)
     test_stale_menu(core, &server);
     test_held_item_goes(core, &server);
     test_click_by_number(core, &server);
+    test_ticks_without_end(core);
+    test_idle(core, &server);
     free_game(core);
     server_stop(&server);
     RsproxRecording_Free(&g_rec);

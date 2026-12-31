@@ -18,15 +18,24 @@
 #include <stdint.h>
 
 struct ComponentFigure;
+struct FollowedHead;
 struct GameCore;
 struct RevPacket;
 struct ToriRS_ComponentPack;
 struct UITreeHostRequest;
+struct WorldEntity_NPC;
 
 /* Players whom the server dresses, on components of theirs (interface_figures.c). */
 struct ComponentFigures
 {
     struct ComponentFigure* items;
+    int count;
+    int cap;
+};
+/* interface_heads.c */
+struct FollowedHeads
+{
+    struct FollowedHead* items;
     int count;
     int cap;
 };
@@ -250,6 +259,20 @@ int
 GameCore_LockNpcHead(
     struct GameCore* core,
     int npc);
+
+/* ---- interface_heads.c: npcs that are there ---- */
+
+/* Nobody of that number is here: the component stays as it is. */
+void
+GameCore_ShowActiveNpcHead(
+    struct GameCore* core,
+    int32_t node,
+    int slot);
+/* He is of another type, or the server gave him another head, or took his. */
+void
+GameCore_UpdateActiveNpcHeads(
+    struct GameCore* core,
+    struct WorldEntity_NPC const* npc);
 
 /* ---- interface_figures.c: players on components ---- */
 
