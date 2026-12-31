@@ -19,6 +19,7 @@
 #include "toridraw_sprite.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_host.h"
+#include "world/entities.h"
 
 #include <assert.h>
 #include <string.h>
@@ -38,7 +39,7 @@ enum
 static struct MiniMapGround
 ground_of(struct GameCore const* core)
 {
-    struct World const* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
 
     return (struct MiniMapGround){ .lines = world->minimap,
                                    .flags = world->tile_flags,
@@ -54,7 +55,7 @@ draw_things(
     bool coming)
 {
     struct MiniMapGround const ground = ground_of(core);
-    struct World const* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
 
     for( int i = 0; i < world->mapscene_count; i++ )
     {
@@ -209,7 +210,7 @@ GameCore_ShiftMiniMap(
     int tiles_x,
     int tiles_z)
 {
-    struct World const* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
 
     MiniMap_Shift(&core->minimap, tiles_x, tiles_z, world->_scene_size);
     for( int i = 0; i < world->mapfunc_count; i++ )
@@ -294,7 +295,7 @@ GameCore_SetMapFlag(
     int z)
 {
     struct RS_CS2Host* const host = core->cs2;
-    struct World const* const world = core->world->views.views[view].world;
+    struct World const* const world = GameWorld_Map(core->world, view);
     struct RS_ClientOpContext it = { .kind = RS_CLIENTOP_TILE,
                                      .script_id = -1,
                                      .uid = -1,
@@ -436,22 +437,21 @@ is_on_floor(
 static void
 mark_everybody(
     struct GameCore* core,
-    struct World* world,
+    struct World const* world,
     struct WorldEntity_Player const* self,
     int level)
 {
     SceneId const dots = GameCore_ClientSprite(core, STATIC_SPRITE_MAPDOTS);
-    struct World_EntityPool const* pool = &world->entities.obj_stack;
+    struct WorldEntity_ObjStack const* item;
+    struct WorldEntity_NPC const* npc;
+    struct WorldEntity_Player const* player;
     struct MiniMapMark mark;
     int x;
     int z;
 
     if( mark_of(core, dots, DOT_ITEM, &mark) )
-        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pool, i) )
+        for( int at = -1; (item = GameWorld_NextItem(world, &at)); )
         {
-            struct WorldEntity_ObjStack const* const item = World_EntityPoolGet(pool, i);
-
             if( item->grid_position.level == level )
                 MiniMap_AddMark(
                     &core->minimap,
@@ -459,13 +459,9 @@ mark_everybody(
                     tile_middle(item->grid_position.z),
                     &mark);
         }
-    pool = &world->entities.npc;
     if( mark_of(core, dots, DOT_NPC, &mark) )
-        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pool, i) )
+        for( int at = -1; (npc = GameWorld_NextNpc(core->world, &at)); )
         {
-            struct WorldEntity_NPC const* const npc = World_EntityPoolGet(pool, i);
-
             if( !npc->multinpc_hidden && npc->minimap_visible && npc->interactable &&
                 is_on_floor(
                     core,
@@ -477,13 +473,9 @@ mark_everybody(
                     &z) )
                 MiniMap_AddMark(&core->minimap, x, z, &mark);
         }
-    pool = &world->entities.player;
     if( mark_of(core, dots, DOT_PLAYER, &mark) )
-        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pool, i) )
+        for( int at = -1; (player = GameWorld_NextPlayer(core->world, &at)); )
         {
-            struct WorldEntity_Player const* const player = World_EntityPoolGet(pool, i);
-
             if( player != self && !player->hidden &&
                 is_on_floor(
                     core,
@@ -501,7 +493,7 @@ mark_everybody(
 static bool
 hint_place(
     struct GameCore* core,
-    struct World* world,
+    struct World const* world,
     int* out_x,
     int* out_z)
 {
@@ -509,7 +501,7 @@ hint_place(
     struct WorldEntity_NPC const* npc;
     struct WorldEntity_Player const* player;
 
-    if( hint->type == RS_HINT_ARROW_NPC && (npc = World_NpcGetByServerSlot(world, hint->target)) )
+    if( hint->type == RS_HINT_ARROW_NPC && (npc = GameWorld_FindNpc(core->world, hint->target)) )
     {
         *out_x = (int)npc->draw_position.x;
         *out_z = (int)npc->draw_position.z;
@@ -517,7 +509,7 @@ hint_place(
         return true;
     }
     if( hint->type == RS_HINT_ARROW_PLAYER &&
-        (player = World_PlayerGetByServerPid(world, hint->target)) )
+        (player = GameWorld_FindPlayer(core->world, hint->target)) )
     {
         *out_x = (int)player->draw_position.x;
         *out_z = (int)player->draw_position.z;
@@ -534,7 +526,7 @@ hint_place(
 static void
 mark_hint(
     struct GameCore* core,
-    struct World* world)
+    struct World const* world)
 {
     struct MiniMapMark mark;
     struct MiniMapMark edge;
@@ -552,7 +544,7 @@ GameCore_PaintMiniMap(struct GameCore* core)
 {
     struct UITreeEmitDesc* const entry = core->entries.minimap;
     struct UITreeEmitDesc* const compass = core->entries.compass;
-    struct World* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
     struct WorldEntity_Player const* const self = GameWorld_LocalPlayer(core->world);
     struct MiniMapMark mark;
     int x = self ? (int)self->draw_position.x : core->camera.eye.x;

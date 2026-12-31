@@ -3,7 +3,9 @@
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
+#include "world/entities.h"
 #include "world/game_world.h"
+#include "world/ground.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -89,7 +91,7 @@ GameCore_RunScriptMenuRow(
     enum RS_ClientOpKind const kind = RS_MINIMENU_CLIENTOP_KIND(row->action_index);
     struct RS_ClientOpSlot const* const op = RS_ClientOpGet(
         &core->cs2->tables->clientop, kind, RS_MINIMENU_CLIENTOP_SLOT(row->action_index));
-    struct World const* const world = core->world->views.views[row->pick.view_id].world;
+    struct World const* const world = GameWorld_Map(core->world, row->pick.view_id);
     struct RS_ClientOpContext about = {
         .kind = RS_CLIENTOP_TILE, .uid = -1, .type = -1, .count = -1, .layer = -1
     };
@@ -221,7 +223,7 @@ GameCore_TellScriptsHoveredTile(
     bool over_world)
 {
     struct ToriRS_PickResult const* const at = &core->picked.tile;
-    struct World* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
     int const script = core->cs2->script_highlight_hover_tile;
     struct RS_ClientOpContext tile = { .kind = RS_CLIENTOP_TILE,
                                        .script_id = script,
@@ -233,9 +235,7 @@ GameCore_TellScriptsHoveredTile(
 
     if( over_world && at->hover_tile_valid )
         tile.coord = RS_CLIENTOP_COORD(
-            World_TerrainWalkLevel(
-                world, at->hover_tile_x, at->hover_tile_z, at->hover_tile_level) &
-                3,
+            Ground_WalkedLevel(world, at->hover_tile_x, at->hover_tile_z, at->hover_tile_level) & 3,
             world->_base_tile_x + at->hover_tile_x,
             world->_base_tile_z + at->hover_tile_z);
     if( tile.coord == core->picked.told_coord )

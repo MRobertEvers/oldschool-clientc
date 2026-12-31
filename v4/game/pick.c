@@ -9,6 +9,7 @@
 #include "scene/scene.h"
 #include "toridraw_raster_kernel.h"
 #include "toridraw_scene.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -38,15 +39,13 @@ entity_of_look(
     bool* box)
 {
     struct WorldLook const* const look = Looks_ByNumber(&core->world->looks, number);
-    struct World_EntityList* const all = &core->world->root->entities;
 
     *box = look->of == LOOK_OF_PLAYER || look->of == LOOK_OF_ITEM;
     if( look->of == LOOK_OF_PLAYER )
-        return ((struct WorldEntity_Player*)World_EntityPoolGet(&all->player, look->at))
-            ->element_id;
+        return GameWorld_GetPlayer(core->world, look->at)->element_id;
     if( look->of == LOOK_OF_NPC )
     {
-        struct WorldEntity_NPC const* const npc = World_EntityPoolGet(&all->npc, look->at);
+        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(core->world, look->at);
 
         *box = npc->size == 1;
         return npc->element_id;
@@ -56,18 +55,15 @@ entity_of_look(
     return look->entity;
 }
 
-static struct WorldEntity_Scenery*
+static struct WorldEntity_Scenery const*
 loc_at(
     struct GameCore const* core,
     int view,
     int at)
 {
-    struct World* const world = core->world->views.views[view].world;
-    struct World_EntityPool* const locs = world ? &world->entities.scenery : NULL;
+    struct World const* const map = GameWorld_Map(core->world, view);
 
-    return locs && at < locs->count && World_EntityPoolIsActive(locs, at)
-               ? World_EntityPoolAt(locs, at)
-               : NULL;
+    return map ? GameWorld_GetLoc(map, at) : NULL;
 }
 
 static int
@@ -222,17 +218,7 @@ GameCore_FindLoc(
         *view = item->view_id;
         return loc && loc->element_id == entity ? loc : NULL;
     }
-    for( *view = 0; *view < WORLDVIEW_MAX; ++*view )
-    {
-        struct World* const world = core->world->views.views[*view].world;
-
-        for( int i = world ? World_EntityPoolHead(&world->entities.scenery) : WORLD_ENTITY_NIL;
-             i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(&world->entities.scenery, i) )
-            if( (loc = World_EntityPoolAt(&world->entities.scenery, i))->element_id == entity )
-                return loc;
-    }
-    return NULL;
+    return GameWorld_LocById(core->world, entity, view);
 }
 
 void
@@ -243,13 +229,14 @@ GameCore_BeginPickedLocs(struct GameCore* core)
     for( int i = 0; i < picked->set.count; i++ )
     {
         struct World_Picked const* const item = &picked->set.items[i];
-        struct WorldEntity_Scenery* const loc =
-            item->type == WORLD_PICK_SCENERY
-                ? loc_at(core, item->view_id, ToriDraw_ElementIndexOfRaw(item->element_id))
-                : NULL;
 
-        if( loc && loc->element_id == picked->locs[i] )
-            loc->element_id = item->element_id;
+        if( item->type == WORLD_PICK_SCENERY )
+            GameWorld_RenameLoc(
+                core->world,
+                item->view_id,
+                ToriDraw_ElementIndexOfRaw(item->element_id),
+                picked->locs[i],
+                item->element_id);
     }
 }
 
@@ -261,13 +248,14 @@ GameCore_EndPickedLocs(struct GameCore* core)
     for( int i = 0; i < picked->set.count; i++ )
     {
         struct World_Picked const* const item = &picked->set.items[i];
-        struct WorldEntity_Scenery* const loc =
-            item->type == WORLD_PICK_SCENERY
-                ? loc_at(core, item->view_id, ToriDraw_ElementIndexOfRaw(item->element_id))
-                : NULL;
 
-        if( loc && loc->element_id == item->element_id )
-            loc->element_id = picked->locs[i];
+        if( item->type == WORLD_PICK_SCENERY )
+            GameWorld_RenameLoc(
+                core->world,
+                item->view_id,
+                ToriDraw_ElementIndexOfRaw(item->element_id),
+                item->element_id,
+                picked->locs[i]);
     }
 }
 
@@ -283,11 +271,12 @@ name_them(
 
     for( int i = 0; i < found->hits.count; i++ )
         if( found->locs[i] )
-            loc_at(
-                core,
+            GameWorld_RenameLoc(
+                core->world,
                 found->hits.items[i].view_id,
-                ToriDraw_ElementIndexOfRaw(found->hits.items[i].element_id))
-                ->element_id = found->hits.items[i].element_id;
+                ToriDraw_ElementIndexOfRaw(found->hits.items[i].element_id),
+                found->locs[i],
+                found->hits.items[i].element_id);
     ToriRS_PickHitsClassifyViews(
         core->world->root,
         &core->world->views,
@@ -304,11 +293,12 @@ name_them(
                 picked->locs[i] = found->locs[j];
     for( int i = 0; i < found->hits.count; i++ )
         if( found->locs[i] )
-            loc_at(
-                core,
+            GameWorld_RenameLoc(
+                core->world,
                 found->hits.items[i].view_id,
-                ToriDraw_ElementIndexOfRaw(found->hits.items[i].element_id))
-                ->element_id = found->locs[i];
+                ToriDraw_ElementIndexOfRaw(found->hits.items[i].element_id),
+                found->hits.items[i].element_id,
+                found->locs[i]);
 }
 
 /* An item whose picture is not here yet can be taken all the same: it lies on the tile that is
@@ -317,14 +307,13 @@ static void
 add_unseen_items(struct GameCore* core)
 {
     struct ToriRS_PickResult const* const tile = &core->picked.tile;
-    struct World_EntityPool* const all = &core->world->root->entities.obj_stack;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_ObjStack const* item;
 
     if( !tile->hover_tile_valid )
         return;
-    for( int i = World_EntityPoolHead(all); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(all, i) )
+    for( int at = -1; (item = GameWorld_NextItem(map, &at)); )
     {
-        struct WorldEntity_ObjStack const* const item = World_EntityPoolAt(all, i);
         struct WorldLook const* const look = Looks_Find(&core->world->looks, item->element_id);
 
         if( item->grid_position.x == tile->hover_tile_x &&

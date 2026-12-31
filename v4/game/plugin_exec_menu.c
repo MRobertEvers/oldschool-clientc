@@ -8,6 +8,7 @@
 #include "plugins/plugins.h"
 #include "revconfig/revconfig.h"
 #include "ui/uitree_minimenu.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -151,8 +152,7 @@ fill_row(
     row->type = runelite_type(core, row->action, true);
     if( pick->kind == UI_MINIMENU_PICK_NPC )
     {
-        struct WorldEntity_NPC const* const npc =
-            World_NpcGetByElementId(core->world->root, pick->id, NULL);
+        struct WorldEntity_NPC const* const npc = GameWorld_NpcById(core->world, pick->id);
 
         row->npc_slot = npc ? npc->server_slot : -1;
         row->target_id = pick->secondary_id;

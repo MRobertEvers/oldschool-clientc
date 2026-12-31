@@ -24,7 +24,7 @@ struct WorldEntity_Spotanim;
 void
 GameCore_UpdatePlayerModel(
     struct GameCore* core,
-    struct WorldEntity_Player* player,
+    struct WorldEntity_Player const* player,
     int npc);
 /* A sequence was given to him (server's number `pid`). Some put something in his hands, as long as
  * they play: those few are asked in every step whether they do. */

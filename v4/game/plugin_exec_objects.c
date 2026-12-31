@@ -23,7 +23,9 @@
 #include "plugins/plugins.h"
 #include "scene/scene.h"
 #include "toridraw.h"
+#include "world/entities.h"
 #include "world/game_world.h"
+#include "world/ground.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -180,7 +182,7 @@ GameCore_PutPluginObjects(
     struct WorldPainterView* view)
 {
     static struct WorldPainterArrow placed[PLUGIN_GEOMETRY_OBJECTS_MAX];
-    struct World const* const root = core->world->root;
+    struct World const* const root = GameWorld_BigMap(core->world);
     struct PluginGeometry* all;
 
     if( !core->plugins || !core->plugins->shapes )
@@ -204,7 +206,7 @@ GameCore_PutPluginObjects(
             continue;
         look->x = x + root->_base_tile_x * 128;
         look->z = z + root->_base_tile_z * 128;
-        look->y = World_HeightAt(root, x, z, object->level) - object->height;
+        look->y = Ground_HeightAt(root, x, z, object->level) - object->height;
         look->yaw = object->yaw;
         placed[view->object_count++] = (struct WorldPainterArrow){
             .entity = object->element_id, .x = x, .z = z, .level = object->level

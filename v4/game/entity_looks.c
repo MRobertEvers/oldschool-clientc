@@ -11,6 +11,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "streams/rsprot_info.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -82,32 +83,29 @@ dressed(
 static void
 look_mirrors(struct GameCore* core)
 {
-    struct World_EntityPool const* const npcs = &core->world->root->entities.npc;
+    struct WorldEntity_NPC const* npc;
 
-    for( int i = World_EntityPoolHead(npcs); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(npcs, i) )
-    {
-        struct WorldEntity_NPC const* const npc = World_EntityPoolGet(npcs, i);
-
-        if( World_NpcBodyCustom(core->world->root, npc)->mirror )
+    for( int at = -1; (npc = GameWorld_NextNpc(core->world, &at)); )
+        if( GameWorld_NpcBody(core->world, npc)->mirror )
             GameCore_UpdateNpcModel(core, npc);
-    }
 }
 
 void
 GameCore_UpdatePlayerModel(
     struct GameCore* core,
-    struct WorldEntity_Player* player,
+    struct WorldEntity_Player const* player,
     int npc)
 {
     struct SceneRecipe recipe = { .count = 0 };
 
     assert(player);
-    /* The tiles that he stands on from his next step on. */
-    player->transmog_size = 1;
-    if( player->transmog_npc_id >= 0 &&
-        Configs_Npc(core->configs, player->transmog_npc_id)->size > 1 )
-        player->transmog_size = (uint8_t)Configs_Npc(core->configs, player->transmog_npc_id)->size;
+    GameWorld_SetPlayerSize(
+        core->world,
+        player->element_id,
+        player->transmog_npc_id >= 0 &&
+                Configs_Npc(core->configs, player->transmog_npc_id)->size > 1
+            ? Configs_Npc(core->configs, player->transmog_npc_id)->size
+            : 1);
     if( player->transmog_npc_id < 0 )
         dressed(core, player, &recipe);
     else if( npc >= 0 )
@@ -154,13 +152,10 @@ GameCore_StepHeldItems(struct GameCore* core)
     for( int i = core->hands_count - 1; i >= 0; i-- )
     {
         struct FilledHands* const h = &core->hands[i];
-        struct WorldEntity_Player* player = NULL;
+        struct WorldEntity_Player const* const player = GameWorld_FindPlayer(core->world, h->pid);
         struct WorldEntityFacet_Animation const* anim;
-        int index;
         bool given;
 
-        if( RS_EntitySync_FindPlayer(&core->world->sync, h->pid, &index, NULL) )
-            player = World_EntityPoolGet(&core->world->root->entities.player, index);
         anim = player ? &player->animation : NULL;
         given = anim && anim->primary.anim_id == h->sequence;
         if( player && h->filled != (given && acts(anim)) )
@@ -220,7 +215,7 @@ GameCore_UpdateNpcModel(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
-    struct WorldNpcOverride const* const custom = World_NpcBodyCustom(core->world->root, npc);
+    struct WorldNpcOverride const* const custom = GameWorld_NpcBody(core->world, npc);
     struct SceneRecipe recipe = { .count = 0 };
 
     if( custom->active && custom->mirror )

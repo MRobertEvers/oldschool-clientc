@@ -14,6 +14,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "sound/sound.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -259,14 +260,11 @@ sounds_of_graphics(
     struct GameCore* core,
     int view)
 {
-    struct World_EntityPool const* const graphics =
-        &core->world->views.views[view].world->entities.spotanim;
+    struct World const* const map = GameWorld_Map(core->world, view);
+    struct WorldEntity_Spotanim const* g;
 
-    for( int i = World_EntityPoolHead(graphics); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(graphics, i) )
+    for( int at = -1; (g = GameWorld_NextGraphic(map, &at)); )
     {
-        struct WorldEntity_Spotanim const* const g = World_EntityPoolGet(graphics, i);
-
         sound_of_sequence(
             core,
             Configs_Spotanim(core->configs, g->spotanim_id)->seq,
@@ -282,17 +280,14 @@ static void
 sounds_of_things(struct GameCore* core)
 {
     struct WorldviewRegistry const* const views = &core->world->views;
-    struct World_EntityPool const* const projectiles = &core->world->root->entities.projectile;
+    struct WorldEntity_Projectile const* p;
     struct Looks const* const looks = &core->world->looks;
 
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
         if( WorldviewRegistry_IsLive(views, view) )
             sounds_of_graphics(core, view);
-    for( int i = World_EntityPoolHead(projectiles); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(projectiles, i) )
+    for( int at = -1; (p = GameWorld_NextProjectile(core->world, &at)); )
     {
-        struct WorldEntity_Projectile const* const p = World_EntityPoolGet(projectiles, i);
-
         sound_of_sequence(
             core,
             Configs_Spotanim(core->configs, p->spotanim_id)->seq,

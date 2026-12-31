@@ -15,6 +15,7 @@
 #include "net/torirs_control.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "world/entities.h"
 
 #include <assert.h>
 #include <string.h>
@@ -219,7 +220,7 @@ GameCore_ApplyZonePacket(
                     .level = zone.level,
                     .shape = p->_loc_anim.info >> 2,
                     .seq_id = p->_loc_anim.seq_id,
-                    .cycle = core->world->root->cycle,
+                    .cycle = GameWorld_BigMap(core->world)->cycle,
                 });
         break;
     case PKT_NAME_SOUND_AREA:

@@ -27,6 +27,7 @@
 #include "toridraw.h"
 #include "ui/uitree_debug_overlay.h"
 #include "varc/varc_manager.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -57,7 +58,7 @@ screen(void* user)
 static int
 world_cycle(void* user)
 {
-    return ((struct GameCore*)user)->world->root->cycle;
+    return GameWorld_BigMap(((struct GameCore*)user)->world)->cycle;
 }
 
 static uint64_t

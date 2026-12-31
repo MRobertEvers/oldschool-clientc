@@ -12,6 +12,7 @@
 #include "game/rs_highlight.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -150,18 +151,16 @@ find_locs(
     struct GameCore* core,
     struct PluginMarked* onto)
 {
-    struct World* const root = core->world->root;
-    struct World_EntityPool* const pool = &root->entities.scenery;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_Scenery const* loc;
 
     onto->count = 0;
     if( !may_be_marked(marks_of(core), RS_HIGHLIGHT_LOCTYPE, RS_HIGHLIGHT_LOC) )
         return;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    for( int at = -1; (loc = GameWorld_NextLoc(map, &at)); )
     {
-        struct WorldEntity_Scenery const* const loc = World_EntityPoolGet(pool, i);
         struct ToriRS_HighlightItem item = item_at(
-            root, TORIRS_HIGHLIGHT_LOC, loc->element_id, &loc->grid_position, loc->info->name);
+            map, TORIRS_HIGHLIGHT_LOC, loc->element_id, &loc->grid_position, loc->info->name);
 
         item.size_x = loc->size_x > 0 ? loc->size_x : 1;
         item.size_z = loc->size_z > 0 ? loc->size_z : 1;
@@ -179,17 +178,15 @@ find_npcs(
     struct GameCore* core,
     struct PluginMarked* onto)
 {
-    struct World* const root = core->world->root;
-    struct World_EntityPool* const pool = &root->entities.npc;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_NPC const* npc;
 
     if( !may_be_marked(marks_of(core), RS_HIGHLIGHT_NPCTYPE, RS_HIGHLIGHT_NPC) )
         return;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    for( int at = -1; (npc = GameWorld_NextNpc(core->world, &at)); )
     {
-        struct WorldEntity_NPC const* const npc = World_EntityPoolGet(pool, i);
         struct ToriRS_HighlightItem item = item_at(
-            root, TORIRS_HIGHLIGHT_NPC, npc->element_id, &npc->grid_position, npc->labels->name);
+            map, TORIRS_HIGHLIGHT_NPC, npc->element_id, &npc->grid_position, npc->labels->name);
 
         item.fine_x = (int)npc->draw_position.x;
         item.fine_z = (int)npc->draw_position.z;
@@ -212,17 +209,15 @@ find_items(
     struct GameCore* core,
     struct PluginMarked* onto)
 {
-    struct World* const root = core->world->root;
-    struct World_EntityPool* const pool = &root->entities.obj_stack;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_ObjStack const* it;
 
     if( !may_be_marked(marks_of(core), RS_HIGHLIGHT_OBJTYPE, RS_HIGHLIGHT_OBJ) )
         return;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    for( int at = -1; (it = GameWorld_NextItem(map, &at)); )
     {
-        struct WorldEntity_ObjStack const* const it = World_EntityPoolGet(pool, i);
         struct ToriRS_HighlightItem const item =
-            item_at(root, TORIRS_HIGHLIGHT_OBJ, it->element_id, &it->grid_position, it->name);
+            item_at(map, TORIRS_HIGHLIGHT_OBJ, it->element_id, &it->grid_position, it->name);
 
         add_if_marked(
             core,
@@ -239,27 +234,22 @@ find_players(
     struct PluginMarked* onto)
 {
     struct RS_HighlightState const* const marks = marks_of(core);
-    struct World* const root = core->world->root;
-    struct World_EntityPool* const pool = &root->entities.player;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_Player const* player;
 
     if( !any_named(marks, RS_HIGHLIGHT_PLAYER) )
         return;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    for( int at = -1; (player = GameWorld_NextPlayer(core->world, &at)); )
     {
-        struct WorldEntity_Player const* const player = World_EntityPoolGet(pool, i);
-        struct ToriRS_HighlightItem item = item_at(
-            root,
-            TORIRS_HIGHLIGHT_PLAYER,
-            player->element_id,
-            &player->grid_position,
-            World_PlayerName(root, player));
+        char const* const name = GameWorld_PlayerName(core->world, player);
+        struct ToriRS_HighlightItem item =
+            item_at(map, TORIRS_HIGHLIGHT_PLAYER, player->element_id, &player->grid_position, name);
 
         item.fine_x = (int)player->draw_position.x;
         item.fine_z = (int)player->draw_position.z;
         for( int m = 0; m < marks->named_count; m++ )
             if( marks->named[m].kind == RS_HIGHLIGHT_PLAYER &&
-                strcmp(marks->named[m].name, World_PlayerName(root, player)) == 0 )
+                strcmp(marks->named[m].name, name) == 0 )
                 add(core, onto, &item, RS_HIGHLIGHT_PLAYER, marks->named[m].group, 0);
     }
 }
@@ -270,7 +260,7 @@ find_tiles(
     struct PluginMarked* onto)
 {
     struct RS_HighlightState const* const marks = marks_of(core);
-    struct World const* const root = core->world->root;
+    struct World const* const root = GameWorld_BigMap(core->world);
 
     for( int i = 0; i < marks->member_count[RS_HIGHLIGHT_TILE]; i++ )
     {
@@ -375,13 +365,13 @@ static bool
 any_loc_is_marked(struct GameCore* core)
 {
     struct RS_HighlightState const* const marks = marks_of(core);
-    struct World_EntityPool* const pool = &core->world->root->entities.scenery;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_Scenery const* loc;
     bool any = false;
 
     if( any_live(marks, RS_HIGHLIGHT_LOC) || any_live(marks, RS_HIGHLIGHT_LOCTYPE) )
-        for( int i = World_EntityPoolHead(pool); !any && i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pool, i) )
-            any = loc_is_marked(marks, World_EntityPoolGet(pool, i));
+        for( int at = -1; !any && (loc = GameWorld_NextLoc(map, &at)); )
+            any = loc_is_marked(marks, loc);
     return any;
 }
 

@@ -8,7 +8,9 @@
 #include "game/rs_hint_arrow.h"
 #include "net/jbase37.h"
 #include "plugins/plugins.h"
+#include "world/entities.h"
 #include "world/game_world.h"
+#include "world/ground.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -18,29 +20,6 @@ static bool
 has_map(struct GameCore const* core)
 {
     return GameWorld_HasMap(core->world, WORLDVIEW_ROOT);
-}
-
-/* From `iterator` (less than 0: from the beginning) on. NULL: there is no more. */
-static void*
-next_of(
-    struct World_EntityPool* pool,
-    int iterator,
-    int* out_at)
-{
-    int at = iterator < 0 ? World_EntityPoolHead(pool) : World_EntityPoolNext(pool, iterator);
-
-    for( ; at != WORLD_ENTITY_NIL; at = World_EntityPoolNext(pool, at) )
-    {
-        void* const entity = World_EntityPoolGet(pool, at);
-
-        if( entity )
-        {
-            *out_at = at;
-            return entity;
-        }
-    }
-    *out_at = -1;
-    return NULL;
 }
 
 /* ---- actors ---- */
@@ -90,13 +69,13 @@ fill_player(
     struct WorldEntity_Player const* player,
     struct ToriRS_PlayerSnapshot* out)
 {
-    struct World* const root = core->world->root;
+    struct World const* const root = GameWorld_BigMap(core->world);
     int const home = player->view_placement.home_view;
     struct Worldview const* const deck =
         home != WORLDVIEW_ROOT && WorldviewRegistry_IsLive(&core->world->views, home)
             ? &core->world->views.views[home]
             : NULL;
-    char const* const name = World_PlayerName(root, player);
+    char const* const name = GameWorld_PlayerName(core->world, player);
 
     *out = (struct ToriRS_PlayerSnapshot){
         .level = player->grid_position.level,
@@ -133,10 +112,10 @@ fill_player(
 void
 GameCore_PluginNpc(
     struct GameCore* core,
-    struct World const* world,
     struct WorldEntity_NPC const* npc,
     struct ToriRS_NpcSnapshot* out)
 {
+    struct World const* const world = GameWorld_BigMap(core->world);
     int const bar = npc->combat.healthbar_type;
 
     *out = (struct ToriRS_NpcSnapshot){
@@ -195,8 +174,7 @@ player_next(
     struct ToriRS_PlayerSnapshot* out)
 {
     struct GameCore* const core = user;
-    struct WorldEntity_Player const* const player =
-        next_of(&core->world->root->entities.player, iterator, &iterator);
+    struct WorldEntity_Player const* const player = GameWorld_NextPlayer(core->world, &iterator);
 
     if( player )
         fill_player(core, player, out);
@@ -210,11 +188,10 @@ npc_next(
     struct ToriRS_NpcSnapshot* out)
 {
     struct GameCore* const core = user;
-    struct World* const root = core->world->root;
-    struct WorldEntity_NPC const* const npc = next_of(&root->entities.npc, iterator, &iterator);
+    struct WorldEntity_NPC const* const npc = GameWorld_NextNpc(core->world, &iterator);
 
     if( npc )
-        GameCore_PluginNpc(core, root, npc, out);
+        GameCore_PluginNpc(core, npc, out);
     return iterator;
 }
 
@@ -225,12 +202,10 @@ npc_by_slot(
     struct ToriRS_NpcSnapshot* out)
 {
     struct GameCore* const core = user;
-    struct World* const root = core->world->root;
-    struct WorldEntity_NPC const* const npc =
-        slot >= 0 ? World_NpcGetByServerSlot(root, slot) : NULL;
+    struct WorldEntity_NPC const* const npc = GameWorld_FindNpc(core->world, slot);
 
     if( npc )
-        GameCore_PluginNpc(core, root, npc, out);
+        GameCore_PluginNpc(core, npc, out);
     return npc != NULL;
 }
 
@@ -239,10 +214,11 @@ npc_by_slot(
 void
 GameCore_PluginItem(
     struct GameCore* core,
-    struct World const* world,
     struct WorldEntity_ObjStack const* item,
     struct ToriRS_GroundItemSnapshot* out)
 {
+    struct World const* const world = GameWorld_BigMap(core->world);
+
     *out = (struct ToriRS_GroundItemSnapshot){
         .obj_id = item->obj_id,
         .count = item->count,
@@ -262,23 +238,21 @@ item_next(
     struct ToriRS_GroundItemSnapshot* out)
 {
     struct GameCore* const core = user;
-    struct World* const root = core->world->root;
     struct WorldEntity_ObjStack const* const item =
-        next_of(&root->entities.obj_stack, iterator, &iterator);
+        GameWorld_NextItem(GameWorld_BigMap(core->world), &iterator);
 
     if( item )
-        GameCore_PluginItem(core, root, item, out);
+        GameCore_PluginItem(core, item, out);
     return iterator;
 }
 
 static int
 loc_of(
-    struct World* world,
+    struct World const* world,
     int iterator,
     struct ToriRS_ScenerySnapshot* out)
 {
-    struct WorldEntity_Scenery const* const loc =
-        next_of(&world->entities.scenery, iterator, &iterator);
+    struct WorldEntity_Scenery const* const loc = GameWorld_NextLoc(world, &iterator);
 
     if( !loc )
         return -1;
@@ -307,7 +281,7 @@ loc_next(
     int iterator,
     struct ToriRS_ScenerySnapshot* out)
 {
-    return loc_of(((struct GameCore*)user)->world->root, iterator, out);
+    return loc_of(GameWorld_BigMap(((struct GameCore*)user)->world), iterator, out);
 }
 
 static int
@@ -337,8 +311,8 @@ scene_origin(
 
     if( !has_map(core) )
         return false;
-    *x = core->world->root->_base_tile_x;
-    *z = core->world->root->_base_tile_z;
+    *x = GameWorld_BigMap(core->world)->_base_tile_x;
+    *z = GameWorld_BigMap(core->world)->_base_tile_z;
     return true;
 }
 
@@ -419,8 +393,8 @@ boat_loc_next(
 {
     struct GameWorld* const w = ((struct GameCore*)user)->world;
 
-    return boat_of(w, view) && w->views.views[view].world
-               ? loc_of(w->views.views[view].world, iterator, out)
+    return boat_of(w, view) && GameWorld_Map(w, view)
+               ? loc_of(GameWorld_Map(w, view), iterator, out)
                : -1;
 }
 
@@ -460,7 +434,7 @@ hover_tile(
     bool const deck =
         at->hover_view_valid && WorldviewRegistry_IsLive(&core->world->views, at->hover_view);
     struct World const* const world =
-        core->world->views.views[deck ? at->hover_view : WORLDVIEW_ROOT].world;
+        GameWorld_Map(core->world, deck ? at->hover_view : WORLDVIEW_ROOT);
     int const x = deck ? at->hover_view_x : at->hover_tile_x;
     int const z = deck ? at->hover_view_z : at->hover_tile_z;
 
@@ -469,7 +443,7 @@ hover_tile(
     *out_x = world->_base_tile_x + x;
     *out_z = world->_base_tile_z + z;
     *out_level =
-        World_TerrainWalkLevel(world, x, z, deck ? at->hover_view_level : at->hover_tile_level);
+        Ground_WalkedLevel(world, x, z, deck ? at->hover_view_level : at->hover_tile_level);
     return 1;
 }
 
@@ -497,7 +471,7 @@ hover_entity(
     struct ToriRS_HoverTarget* out)
 {
     struct GameCore* const core = user;
-    struct World const* const root = core->world->root;
+    struct World const* const root = GameWorld_BigMap(core->world);
 
     for( int i = 0; i < core->picked.set.count; i++ )
     {
@@ -511,7 +485,7 @@ hover_entity(
             .element_id = kind == TORIRS_HOVER_SCENERY ? core->picked.locs[i] : hit->element_id,
             .tile_x = root->_base_tile_x + hit->tile_x,
             .tile_z = root->_base_tile_z + hit->tile_z,
-            .level = World_TerrainWalkLevel(root, hit->tile_x, hit->tile_z, hit->tile_level),
+            .level = Ground_WalkedLevel(root, hit->tile_x, hit->tile_z, hit->tile_level),
         };
         return 1;
     }
@@ -538,7 +512,7 @@ hint_arrow_set(
     else
     {
         assert(kind == TORIRS_HINT_ARROW_NPC);
-        if( !World_NpcGetByServerSlot(core->world->root, a) )
+        if( !GameWorld_FindNpc(core->world, a) )
             return 0;
         RS_HintArrow_Set(arrow, RS_HINT_ARROW_NPC, a, 0, 0);
     }

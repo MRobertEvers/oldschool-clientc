@@ -30,7 +30,9 @@
 #include "toridraw_font.h"
 #include "toridraw_sprite.h"
 #include "ui/minimap_view.h"
+#include "world/entities.h"
 #include "world/game_world.h"
+#include "world/ground.h"
 
 #include <assert.h>
 #include <limits.h>
@@ -102,7 +104,8 @@ project(
         core,
         x,
         z,
-        World_HeightAt(core->world->root, x, z, GameWorld_PlayerFloor(core->world)) - height,
+        Ground_HeightAt(GameWorld_BigMap(core->world), x, z, GameWorld_PlayerFloor(core->world)) -
+            height,
         out_x,
         out_y);
 }
@@ -537,7 +540,7 @@ draw_tile(
 {
     struct GameCore* const core = user;
     struct Plugins* const p = core->plugins;
-    struct World const* const root = core->world->root;
+    struct World const* const root = GameWorld_BigMap(core->world);
     int xs[4];
     int ys[4];
     int hull_x[4];
@@ -597,21 +600,18 @@ loc_by_id(
     struct GameCore* core,
     int entity)
 {
-    struct World_EntityPool* const locs = &core->world->root->entities.scenery;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct WorldEntity_Scenery const* loc;
     int* const known = &core->plugins->locs[entity & (PLUGIN_LOCS_KNOWN - 1)].entity;
     int* const at = &core->plugins->locs[entity & (PLUGIN_LOCS_KNOWN - 1)].at;
 
     if( *known == entity &&
-        (*at < 0 ||
-         (*at < locs->count && World_EntityPoolIsActive(locs, *at) &&
-          ((struct WorldEntity_Scenery*)World_EntityPoolAt(locs, *at))->element_id == entity)) )
+        (*at < 0 || ((loc = GameWorld_GetLoc(map, *at)) && loc->element_id == entity)) )
         return *at;
     *known = entity;
-    *at = -1;
-    for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL && *at < 0;
-         i = World_EntityPoolNext(locs, i) )
-        if( ((struct WorldEntity_Scenery*)World_EntityPoolAt(locs, i))->element_id == entity )
-            *at = i;
+    for( *at = -1; (loc = GameWorld_NextLoc(map, at)); )
+        if( loc->element_id == entity )
+            break;
     return *at;
 }
 
@@ -639,8 +639,8 @@ thing_of(
     if( thing <= 0 || (thing & WORLD_PAINTER_ENTITY) ||
         !Scene_FindThing(core->scene, thing, model, place) )
         return false;
-    place->x -= core->world->root->_base_tile_x * 128;
-    place->z -= core->world->root->_base_tile_z * 128;
+    place->x -= GameWorld_BigMap(core->world)->_base_tile_x * 128;
+    place->z -= GameWorld_BigMap(core->world)->_base_tile_z * 128;
     return true;
 }
 

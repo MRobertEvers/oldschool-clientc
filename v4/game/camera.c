@@ -13,8 +13,9 @@
 #include "toridraw.h"
 #include "toridraw_scene.h"
 #include "torirs_viewport_letterbox.h"
+#include "world/entities.h"
 #include "world/game_world.h"
-#include "world/map/heightmap.h"
+#include "world/ground.h"
 #include "world/wev.h"
 
 #include <assert.h>
@@ -195,14 +196,14 @@ move_by_server(
     if( CamScript_MoveCyclesAt(&c->server, map->cycle, &x, &z, &up, &ignores_ground) )
     {
         c->eye = (struct ToriDraw_Position){
-            .x = x, .y = ignores_ground ? up : World_HeightAt(map, x, z, level) - up, .z = z
+            .x = x, .y = ignores_ground ? up : Ground_HeightAt(map, x, z, level) - up, .z = z
         };
         return;
     }
     CamScript_MoveTarget(&c->server, &x, &z, &up);
     x = tile_middle(x);
     z = tile_middle(z);
-    walk_toward(c, x, World_HeightAt(map, x, z, level) - up, z);
+    walk_toward(c, x, Ground_HeightAt(map, x, z, level) - up, z);
 }
 
 static void
@@ -232,7 +233,7 @@ turn_by_server(
         x = tile_middle(x);
         z = tile_middle(z);
     }
-    angles_to(c, limits, x, World_HeightAt(map, x, z, level) - up, z, true, &pitch, &yaw);
+    angles_to(c, limits, x, Ground_HeightAt(map, x, z, level) - up, z, true, &pitch, &yaw);
     turn_toward(c, pitch, yaw);
 }
 
@@ -260,31 +261,6 @@ move_freely(
         c->player.anchor_x += (float)(step * sin(radians));
         c->player.anchor_z += (float)(step * cos(radians));
     }
-}
-
-/* The highest ground of the 9 x 9 tiles round it. At the map's edge: its own. */
-static int
-highest_round(
-    struct World const* map,
-    int level,
-    int x,
-    int z)
-{
-    struct Heightmap* const heights = map->heightmap;
-    int const at_x = x >> 7;
-    int const at_z = z >> 7;
-    int highest = World_HeightAt(map, x, z, level);
-
-    if( at_x <= 3 || at_z <= 3 || at_x >= heights->size_x - 4 || at_z >= heights->size_z - 4 )
-        return highest;
-    for( int dx = -4; dx <= 4; dx++ )
-        for( int dz = -4; dz <= 4; dz++ )
-        {
-            int const height = heightmap_get(heights, at_x + dx, at_z + dz, level);
-
-            highest = height < highest ? height : highest; /* up is less */
-        }
-    return highest;
 }
 
 /* Behind whom it follows; or, after CAM_SMOOTHRESET, a step on the way there. */
@@ -316,7 +292,7 @@ follow(
     WorldCameraOrbit_EaseTerrainClamp(
         &c->player,
         limits,
-        (World_HeightAt(map, x, z, level) - highest_round(map, level, x, z)) * 192 / 256);
+        (Ground_HeightAt(map, x, z, level) - Ground_HighestRound(map, x, z, level)) * 192 / 256);
     yaw = c->player.yaw & 0x7ff;
     pitch = WorldCameraOrbit_EffectivePitch(&c->player);
     if( pitch < CamScript_ShakePitchFloor(&c->server) )
@@ -407,12 +383,11 @@ find_focus(
         player->grid_position.level);
     if( CamScript_Target(&core->camera.server, &type, &which) )
     {
-        if( type == CAM_SCRIPT_TARGET_PLAYER &&
-            RS_EntitySync_FindPlayer(&w->sync, which, &at, NULL) )
-        {
-            struct WorldEntity_Player const* const other =
-                World_EntityPoolGet(&w->root->entities.player, at);
+        struct WorldEntity_Player const* other;
+        struct WorldEntity_NPC const* npc;
 
+        if( type == CAM_SCRIPT_TARGET_PLAYER && (other = GameWorld_FindPlayer(w, which)) )
+        {
             *focus = focus_at(
                 w,
                 other->view_placement.view_id,
@@ -420,12 +395,8 @@ find_focus(
                 (int)other->draw_position.z,
                 other->grid_position.level);
         }
-        else if(
-            type == CAM_SCRIPT_TARGET_NPC && RS_EntitySync_FindNpc(&w->sync, which, &at, NULL) )
+        else if( type == CAM_SCRIPT_TARGET_NPC && (npc = GameWorld_FindNpc(w, which)) )
         {
-            struct WorldEntity_NPC const* const npc =
-                World_EntityPoolGet(&w->root->entities.npc, at);
-
             *focus = focus_at(
                 w,
                 npc->view_placement.view_id,
@@ -542,11 +513,11 @@ GameCore_StepCamera(struct GameCore* core)
     core->seen_changed = true;
     apply_script_camera(core);
     limits = GameCore_CameraLimits(core);
-    follows = find_focus(core, core->world->root, &focus);
+    follows = find_focus(core, GameWorld_BigMap(core->world), &focus);
     GameCamera_Step(
         &core->camera,
         &limits,
-        core->world->root,
+        GameWorld_BigMap(core->world),
         GameWorld_PlayerFloor(core->world),
         follows ? &focus : NULL);
 }

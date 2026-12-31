@@ -9,6 +9,8 @@
 #include "net/rev/revpacket.h"
 #include "revision/revision.h"
 #include "ui/uitree_host.h"
+#include "world/entities.h"
+#include "world/ground.h"
 
 #include <assert.h>
 #include <math.h>
@@ -38,7 +40,7 @@ ground_at(
 {
     if( !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return 0;
-    return World_HeightAt(core->world->root, x, z, GameWorld_PlayerFloor(core->world));
+    return Ground_HeightAt(GameWorld_BigMap(core->world), x, z, GameWorld_PlayerFloor(core->world));
 }
 
 /* `absolute`: else it counts from the map that the server speaks of. */
@@ -101,7 +103,7 @@ move_in(
         tile_middle(at.z),
         to,
         ignores_ground,
-        core->world->root->cycle,
+        GameWorld_BigMap(core->world)->cycle,
         how.cycles,
         how.easing);
 }
@@ -127,7 +129,7 @@ turn_to_tile(
         camera->still.yaw,
         (int)(atan2(dx, dz) * -325.949) & 0x7ff,
         up,
-        core->world->root->cycle,
+        GameWorld_BigMap(core->world)->cycle,
         how.cycles,
         how.easing);
 }
@@ -142,7 +144,7 @@ turn_axes(
     struct CamScript* const server = &core->camera.server;
     struct ToriDraw_Camera const* const still = &core->camera.still;
     struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
-    int const cycle = core->world->root->cycle;
+    int const cycle = GameWorld_BigMap(core->world)->cycle;
 
     if( by && p->yaw != 0 )
         CamScript_StartYaw(server, still->yaw, still->yaw + p->yaw, cycle, p->cycles, p->easing);
@@ -203,7 +205,7 @@ timed_packet(
             at.z,
             look->height,
             look->height_relative,
-            core->world->root->cycle,
+            GameWorld_BigMap(core->world)->cycle,
             look->cycles,
             look->easing);
         return true;

@@ -16,6 +16,7 @@
 #include "scene/scene.h"
 #include "toridraw_animation.h"
 #include "toridraw_math.h"
+#include "world/entities.h"
 
 #include <assert.h>
 #include <math.h>
@@ -281,25 +282,15 @@ note_actors(
     struct WevActorFootprint* out)
 {
     struct GameWorld const* const w = core->world;
-    struct World_EntityPool const* const players = &w->root->entities.player;
-    struct World_EntityPool const* const npcs = &w->root->entities.npc;
+    struct WorldEntity_Player const* p;
+    struct WorldEntity_NPC const* n;
     int count = 0;
 
-    for( int i = World_EntityPoolHead(players); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(players, i) )
-    {
-        struct WorldEntity_Player const* const p = World_EntityPoolGet(players, i);
-
+    for( int at = -1; (p = GameWorld_NextPlayer(w, &at)); )
         out[count++] = footprint(w, &p->view_placement, &p->draw_position, 1);
-    }
-    for( int i = World_EntityPoolHead(npcs); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(npcs, i) )
-    {
-        struct WorldEntity_NPC const* const n = World_EntityPoolGet(npcs, i);
-
+    for( int at = -1; (n = GameWorld_NextNpc(w, &at)); )
         if( !n->multinpc_hidden && has_an_option(Configs_Npc(core->configs, n->npc_id)) )
             out[count++] = footprint(w, &n->view_placement, &n->draw_position, n->size);
-    }
     return count;
 }
 
@@ -310,14 +301,12 @@ changed_locs(
     int view,
     int* out)
 {
-    struct World_EntityPool const* const locs =
-        &core->world->views.views[view].world->entities.scenery;
+    struct World const* const deck = GameWorld_Map(core->world, view);
+    struct WorldEntity_Scenery const* loc;
     int count = 0;
 
-    for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(locs, i) )
+    for( int at = -1; (loc = GameWorld_NextLoc(deck, &at)); )
     {
-        struct WorldEntity_Scenery const* const loc = World_EntityPoolGet(locs, i);
         struct WorldLook const* const look =
             loc->runtime_spawn ? Looks_Find(&core->world->looks, loc->element_id) : NULL;
 
@@ -357,7 +346,7 @@ make_patch(
     struct Wev const* boat)
 {
     int const view = boat->id;
-    struct World const* const deck = core->world->views.views[view].world;
+    struct World const* const deck = GameWorld_Map(core->world, view);
     int const count = DrawnMap_ListIds(core->drawn[view], deck, NULL);
     int const changed = changed_locs(core, view, NULL);
     int* const things =
@@ -428,7 +417,7 @@ place_decks(
     for( int i = 0; i < Wevs_ViewListCount(&w->boats, view); i++ )
     {
         struct Wev const* const boat = Wevs_ViewListAt(&w->boats, view, i);
-        struct World const* const map = w->views.views[boat->id].world;
+        struct World const* const map = GameWorld_Map(w, boat->id);
         struct PictureDeck* const deck = &core->picture.decks[boat->id];
         float const height = boat->flattened ? 0.01f : 1.0f;
         int const down = boat->flattened ? -1200 : 0;
@@ -458,7 +447,7 @@ place_decks(
 void
 GameCore_PlaceDecks(struct GameCore* core)
 {
-    struct World const* const map = core->world->root;
+    struct World const* const map = GameWorld_BigMap(core->world);
     struct PictureDeck const root = { .x = map->_base_tile_x * 128,
                                       .z = map->_base_tile_z * 128,
                                       .height = 1.0f };

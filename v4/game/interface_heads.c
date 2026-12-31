@@ -13,6 +13,7 @@
 #include "interface/nodes.h"
 #include "interface/values.h"
 #include "mem/torirs_mem.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -25,18 +26,6 @@ struct FollowedHead
     int name; /* of the head that it has from here */
 };
 
-static struct WorldEntity_NPC const*
-npc_there(
-    struct GameCore* core,
-    int slot)
-{
-    int at;
-
-    return RS_EntitySync_FindNpc(&core->world->sync, slot, &at, NULL)
-               ? World_EntityPoolGet(&core->world->root->entities.npc, at)
-               : NULL;
-}
-
 /* -1: he has none. */
 static int
 lock_head(
@@ -44,7 +33,7 @@ lock_head(
     struct WorldEntity_NPC const* npc)
 {
     static struct SceneRecipe recipe;
-    struct WorldNpcOverride const* const custom = World_NpcHeadCustom(core->world->root, npc);
+    struct WorldNpcOverride const* const custom = GameWorld_NpcHead(core->world, npc);
 
     if( custom->active && custom->mirror )
         return GameCore_LockPlayerHead(core);
@@ -67,7 +56,7 @@ GameCore_ShowActiveNpcHead(
     int slot)
 {
     struct FollowedHeads* const heads = &core->heads;
-    struct WorldEntity_NPC const* const npc = npc_there(core, slot);
+    struct WorldEntity_NPC const* const npc = GameWorld_FindNpc(core->world, slot);
     struct FollowedHead head;
 
     assert(node >= 0);
@@ -77,7 +66,7 @@ GameCore_ShowActiveNpcHead(
                                   .npc = slot,
                                   .spawn_serial = npc->spawn_serial,
                                   .name = lock_head(core, npc) };
-    if( head.name < 0 && !World_NpcHeadCustom(core->world->root, npc)->active )
+    if( head.name < 0 && !GameWorld_NpcHead(core->world, npc)->active )
         return; /* his type has none */
     Interface_SetModel(core->interface, node, head.name);
     for( int i = heads->count - 1; i >= 0; i-- )

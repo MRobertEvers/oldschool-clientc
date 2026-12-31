@@ -6,6 +6,7 @@
 #include "painter/world_painter.h"
 #include "scene/scene.h"
 #include "session/session.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 static bool
@@ -22,7 +23,7 @@ GameCore_HeadingAt(
     int* out_heading)
 {
     struct UITreeEmitDesc const* const view = &core->picture.view;
-    struct World const* const map = core->world->root;
+    struct World const* const map = GameWorld_BigMap(core->world);
     struct WorldPictureCamera eye;
 
     if( view->kind != UITREE_EMIT_WORLD || !can_steer(core) )
@@ -62,7 +63,7 @@ put_arrow(
     struct WorldPainterView* view,
     struct HelmArrow const* arrow)
 {
-    struct World const* const map = core->world->root;
+    struct World const* const map = GameWorld_BigMap(core->world);
     int* const entity = &core->boats.arrows[arrow->which];
     struct WorldLook* look = *entity ? Looks_Find(&core->world->looks, *entity) : NULL;
 

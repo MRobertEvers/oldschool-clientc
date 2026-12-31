@@ -18,7 +18,9 @@
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "toridraw_scene.h"
+#include "world/entities.h"
 #include "world/game_world.h"
+#include "world/ground.h"
 #include "world/map/heightmap.h"
 
 #include <assert.h>
@@ -192,14 +194,14 @@ colour_pose(
     struct GameCore* core,
     struct ScenePose* pose,
     struct WorldEntityTint const* tint,
-    struct WorldEntityTransparency* fade)
+    struct WorldEntityTransparency const* fade)
 {
-    int const cycle = core->world->root->cycle;
+    int const cycle = GameWorld_BigMap(core->world)->cycle;
 
     if( WorldEntityTint_Active(tint, cycle) )
         pose->tint =
             (struct SceneTint){ tint->hue, tint->saturation, tint->lightness, tint->weight };
-    pose->fade = WorldEntityTransparency_Alpha(fade, cycle);
+    pose->fade = GameWorld_Fade(core->world, fade);
 }
 
 /* A graphic plays its sequence from when it began, over and over. */
@@ -236,7 +238,7 @@ actor_place(
 
     if( look->view == WORLDVIEW_ROOT )
         level = GameWorld_PlayerFloor(core->world);
-    place.y = World_HeightAt(core->world->views.views[look->view].world, place.x, place.z, level) -
+    place.y = Ground_HeightAt(GameWorld_Map(core->world, look->view), place.x, place.z, level) -
               GameCore_SequenceHeight(core, anim);
     return place;
 }
@@ -250,16 +252,15 @@ pose_of(
     struct ScenePose* pose,
     struct ToriDraw_Position* place)
 {
-    struct World const* const map = core->world->views.views[look->view].world;
-    struct World_EntityList const* const actors = &core->world->root->entities;
+    struct World const* const map = GameWorld_Map(core->world, look->view);
     struct WorldEntityFacet_EntitySpotanims const* graphics = NULL;
 
     *pose = (struct ScenePose){ .action = -1, .move = -1 };
     if( look->of == LOOK_OF_PLAYER )
     {
-        struct WorldEntity_Player* const p = World_EntityPoolGet(&actors->player, look->at);
+        struct WorldEntity_Player const* const p = GameWorld_GetPlayer(core->world, look->at);
         struct WorldEntityFacet_Animation const* const anim =
-            World_EntityDrawnAnimation(&p->animation, &p->freeze);
+            GameWorld_DrawnAnimation(&p->animation, &p->freeze);
 
         *pose = actor_pose(anim, &p->idle_animations);
         colour_pose(core, pose, &p->tint, &p->transparency);
@@ -269,9 +270,9 @@ pose_of(
     }
     else if( look->of == LOOK_OF_NPC )
     {
-        struct WorldEntity_NPC* const n = World_EntityPoolGet(&actors->npc, look->at);
+        struct WorldEntity_NPC const* const n = GameWorld_GetNpc(core->world, look->at);
         struct WorldEntityFacet_Animation const* const anim =
-            World_EntityDrawnAnimation(&n->animation, &n->freeze);
+            GameWorld_DrawnAnimation(&n->animation, &n->freeze);
 
         *pose = actor_pose(anim, &n->idle_animations);
         colour_pose(core, pose, &n->tint, &n->transparency);
@@ -286,20 +287,16 @@ pose_of(
     }
     else if( look->of == LOOK_OF_ITEM )
     {
-        struct WorldEntity_ObjStack const* const item =
-            World_EntityPoolGet(&map->entities.obj_stack, look->at);
-        int const x = item->grid_position.x;
-        int const z = item->grid_position.z;
-        int const level = item->grid_position.level;
+        struct WorldEntity_ObjStack const* const item = GameWorld_GetItem(map, look->at);
 
-        *place = (struct ToriDraw_Position){ .x = x * 128 + 64, .z = z * 128 + 64 };
-        place->y =
-            World_HeightAt(map, place->x, place->z, level) - World_ObjRaiseGet(map, x, z, level);
+        *place = (struct ToriDraw_Position){ .x = item->grid_position.x * 128 + 64,
+                                             .y = Ground_HeightOfItem(map, item),
+                                             .z = item->grid_position.z * 128 + 64 };
     }
     else if( look->of == LOOK_OF_PROJECTILE )
     {
         struct WorldEntity_Projectile const* const shot =
-            World_EntityPoolGet(&actors->projectile, look->at);
+            GameWorld_GetProjectile(core->world, look->at);
 
         *place = (struct ToriDraw_Position){
             .x = (int)shot->x,
@@ -312,8 +309,7 @@ pose_of(
     }
     else if( look->of == LOOK_OF_GRAPHIC )
     {
-        struct WorldEntity_Spotanim const* const g =
-            World_EntityPoolGet(&map->entities.spotanim, look->at);
+        struct WorldEntity_Spotanim const* const g = GameWorld_GetGraphic(map, look->at);
 
         *place = (struct ToriDraw_Position){
             .x = (int)g->draw_position.x,
@@ -341,7 +337,7 @@ GameCore_PoseEntity(
     struct GameCore* core,
     struct WorldLook* look)
 {
-    struct World const* const map = core->world->views.views[look->view].world;
+    struct World const* const map = GameWorld_Map(core->world, look->view);
     struct ScenePose pose;
     struct ToriDraw_Position place;
 

@@ -17,6 +17,7 @@
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
 #include "session/session.h"
+#include "world/entities.h"
 
 #include <assert.h>
 
@@ -95,8 +96,8 @@ GameCore_StepFrame(struct GameCore* core)
         take_flag_down(core, me);
     if( me && Conditions_Read(&core->conditions, CONDITION_PLACE) )
     {
-        int const x = ((int)me->draw_position.x >> 7) + core->world->root->_base_tile_x;
-        int const z = ((int)me->draw_position.z >> 7) + core->world->root->_base_tile_z;
+        int const x = ((int)me->draw_position.x >> 7) + GameWorld_BigMap(core->world)->_base_tile_x;
+        int const z = ((int)me->draw_position.z >> 7) + GameWorld_BigMap(core->world)->_base_tile_z;
 
         if( x != core->stats.coord_x || z != core->stats.coord_z )
             Conditions_Tell(&core->conditions, CONDITION_PLACE);

@@ -298,13 +298,11 @@ GameCore_ReleasePluginImage(
 void
 GameCore_PluginNpc(
     struct GameCore* core,
-    struct World const* world,
     struct WorldEntity_NPC const* npc,
     struct ToriRS_NpcSnapshot* out);
 void
 GameCore_PluginItem(
     struct GameCore* core,
-    struct World const* world,
     struct WorldEntity_ObjStack const* item,
     struct ToriRS_GroundItemSnapshot* out);
 

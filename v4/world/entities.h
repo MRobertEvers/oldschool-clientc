@@ -1,0 +1,222 @@
+#ifndef V4_WORLD_ENTITIES_H
+#define V4_WORLD_ENTITIES_H
+
+/*
+ * A part of GameWorld: WHO AND WHAT IS THERE. To read: what changes one of them is a function of
+ * World, too.
+ *
+ * All of a kind, in World's order (`map`: GameWorld_Map; players, npcs and projectiles are the big
+ * map's):
+ *
+ *     for( int at = -1; (npc = GameWorld_NextNpc(w, &at)); )
+ *
+ * `at` is its place. It stays the same as long as the entity is there; the place of a loc, of an
+ * item and of a graphic is good until its map changes. Looks (looks.h) name entities by it.
+ */
+#include <stdbool.h>
+
+struct GameWorld;
+struct World;
+struct WorldEntityFacet_Animation;
+struct WorldEntityFacet_Chat;
+struct WorldEntityFreeze;
+struct WorldEntityTransparency;
+struct WorldEntity_NPC;
+struct WorldEntity_ObjStack;
+struct WorldEntity_Player;
+struct WorldEntity_Projectile;
+struct WorldEntity_Scenery;
+struct WorldEntity_Spotanim;
+struct WorldNpcOverride;
+
+/* The map of a view, with what lies and stands on it. NULL: there is no such view. */
+struct World const*
+GameWorld_Map(
+    struct GameWorld const* w,
+    int view);
+/* That of view 0. */
+struct World const*
+GameWorld_BigMap(struct GameWorld const* w);
+
+/* ---- by the server's number, -1: nobody ---- */
+
+struct WorldEntity_Player const*
+GameWorld_FindPlayer(
+    struct GameWorld const* w,
+    int pid);
+struct WorldEntity_NPC const*
+GameWorld_FindNpc(
+    struct GameWorld const* w,
+    int slot);
+/* Their place; -1: he is not here. */
+int
+GameWorld_PlaceOfPlayer(
+    struct GameWorld const* w,
+    int pid);
+int
+GameWorld_PlaceOfNpc(
+    struct GameWorld const* w,
+    int slot);
+/* Somebody else than the local player. */
+struct WorldEntity_Player const*
+GameWorld_FindPlayerByName(
+    struct GameWorld const* w,
+    char const* name);
+
+/* ---- by EntityId. NULL: it is gone ---- */
+
+struct WorldEntity_Player const*
+GameWorld_PlayerById(
+    struct GameWorld const* w,
+    int entity);
+struct WorldEntity_NPC const*
+GameWorld_NpcById(
+    struct GameWorld const* w,
+    int entity);
+/* On any map: `*view` says on which. */
+struct WorldEntity_ObjStack const*
+GameWorld_ItemById(
+    struct GameWorld const* w,
+    int entity,
+    int* view);
+struct WorldEntity_Scenery const*
+GameWorld_LocById(
+    struct GameWorld const* w,
+    int entity,
+    int* view);
+
+/* ---- by its place, where one is ---- */
+
+struct WorldEntity_Player const*
+GameWorld_GetPlayer(
+    struct GameWorld const* w,
+    int at);
+struct WorldEntity_NPC const*
+GameWorld_GetNpc(
+    struct GameWorld const* w,
+    int at);
+struct WorldEntity_Projectile const*
+GameWorld_GetProjectile(
+    struct GameWorld const* w,
+    int at);
+struct WorldEntity_ObjStack const*
+GameWorld_GetItem(
+    struct World const* map,
+    int at);
+struct WorldEntity_Spotanim const*
+GameWorld_GetGraphic(
+    struct World const* map,
+    int at);
+/* NULL: the place is empty now. */
+struct WorldEntity_Scenery const*
+GameWorld_GetLoc(
+    struct World const* map,
+    int at);
+
+/* The tiles that he stands on are so many each way: he is drawn as an npc of that size. From his
+ * next step on. */
+void
+GameWorld_SetPlayerSize(
+    struct GameWorld* w,
+    int entity,
+    int tiles);
+/* v3's picking and its menu know a loc by its place, as if that were its EntityId. While they run
+ * it has that name; whoever gives it one gives it its own back. The place may be empty now. */
+void
+GameWorld_RenameLoc(
+    struct GameWorld* w,
+    int view,
+    int at,
+    int entity,
+    int name);
+
+/* ---- all of them, `*at` -1 for the first. NULL: there is no more ---- */
+
+struct WorldEntity_Player const*
+GameWorld_NextPlayer(
+    struct GameWorld const* w,
+    int* at);
+struct WorldEntity_NPC const*
+GameWorld_NextNpc(
+    struct GameWorld const* w,
+    int* at);
+struct WorldEntity_Projectile const*
+GameWorld_NextProjectile(
+    struct GameWorld const* w,
+    int* at);
+struct WorldEntity_Scenery const*
+GameWorld_NextLoc(
+    struct World const* map,
+    int* at);
+struct WorldEntity_ObjStack const*
+GameWorld_NextItem(
+    struct World const* map,
+    int* at);
+struct WorldEntity_Spotanim const*
+GameWorld_NextGraphic(
+    struct World const* map,
+    int* at);
+
+/* ---- what is said of them ---- */
+
+/* "": he has none yet. */
+char const*
+GameWorld_PlayerName(
+    struct GameWorld const* w,
+    struct WorldEntity_Player const* player);
+/* What he does as it is drawn: one who is frozen does not go on. */
+struct WorldEntityFacet_Animation const*
+GameWorld_DrawnAnimation(
+    struct WorldEntityFacet_Animation const* animation,
+    struct WorldEntityFreeze const* freeze);
+/* How transparent he is in this cycle: 0 to 255, which is gone. World keeps it: the next fade
+ * begins from there. */
+int
+GameWorld_Fade(
+    struct GameWorld* w,
+    struct WorldEntityTransparency const* fade);
+/* What is over somebody's head. */
+char const*
+GameWorld_Speech(
+    struct GameWorld const* w,
+    struct WorldEntityFacet_Chat const* chat);
+/* How the server wants this one to look; not `active`: as its type. */
+struct WorldNpcOverride const*
+GameWorld_NpcBody(
+    struct GameWorld const* w,
+    struct WorldEntity_NPC const* npc);
+struct WorldNpcOverride const*
+GameWorld_NpcHead(
+    struct GameWorld const* w,
+    struct WorldEntity_NPC const* npc);
+
+/* ---- what is on a tile of the map in use ---- */
+
+/* How many piles, and the one after `index` others. `*out` is left alone where there are not so
+ * many. */
+int
+GameWorld_ItemsOnTile(
+    struct World const* map,
+    int x,
+    int z,
+    int level,
+    int index,
+    struct WorldEntity_ObjStack const** out);
+/* The place of the one in the layer of `shape`; -1: none is there. The level is the cache's. */
+int
+GameWorld_PlaceOfLocAt(
+    struct World const* map,
+    int x,
+    int z,
+    int level,
+    int shape);
+/* In whatever layer. NULL: there is none of that type. */
+struct WorldEntity_Scenery const*
+GameWorld_LocOfTypeOnTile(
+    struct World const* map,
+    int x,
+    int z,
+    int level,
+    int type);
+
+#endif

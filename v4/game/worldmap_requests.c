@@ -19,6 +19,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "task/asyncio.h"
 #include "toridraw_sprite.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -81,27 +82,23 @@ list_people(
 {
     struct ToriRS_WorldMapArea const* const area = RS_WorldMap_Area(core->cs2->worldmap, area_id);
     struct World const* const world =
-        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? core->world->root : NULL;
+        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? GameWorld_BigMap(core->world) : NULL;
     struct HeatPoint* const people = ToriMem_Alloc(
         ToriMem_Ui(), (size_t)(world ? world->entities.player.count + 1 : 1) * sizeof(*people));
+    struct WorldEntity_Player const* player;
     int count = 0;
 
     assert(people);
 
-    for( int i = world ? World_EntityPoolHead(&world->entities.player) : WORLD_ENTITY_NIL;
-         i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(&world->entities.player, i) )
+    for( int at = -1; world && (player = GameWorld_NextPlayer(core->world, &at)); )
     {
-        struct WorldEntity_Player const* const player =
-            World_EntityPoolGet(&world->entities.player, i);
-
-        if( player && ToriRS_WorldMapArea_Position(
-                          area,
-                          player->grid_position.level,
-                          world->_base_tile_x + ((int)player->draw_position.x >> 7),
-                          world->_base_tile_z + ((int)player->draw_position.z >> 7),
-                          &people[count].x,
-                          &people[count].y) )
+        if( ToriRS_WorldMapArea_Position(
+                area,
+                player->grid_position.level,
+                world->_base_tile_x + ((int)player->draw_position.x >> 7),
+                world->_base_tile_z + ((int)player->draw_position.z >> 7),
+                &people[count].x,
+                &people[count].y) )
             count++;
     }
     WorldMap_SetPeople(&core->world_map, people, count);

@@ -57,7 +57,7 @@ struct PlatformX
     bool introduced; /* the network was told of this machine */
     struct Touch* touch;
     bool keyboard; /* of --mobile: it covers a part of the window */
-    int told_covered;
+    int last_keyboard_height;
     uint64_t slept_ms; /* all in all */
     bool away;         /* a phone's glass is another app's */
     bool came_back;    /* and the renderer missed something */
@@ -313,20 +313,22 @@ attach_network(
     px->introduced = true;
 }
 
-/* What a phone's window tells by itself. */
+/* --mobile makes this desktop window behave like a phone's. On a real phone Android reports how
+ * many rows of the canvas the on-screen keyboard covers; here nobody does, so it is reported from
+ * here. */
 static void
-tell_of_mobile(
+push_simulated_keyboard_height(
     struct PlatformX* px,
     struct ToriRS_CmdBus* bus)
 {
-    /* As much of it as Android's covers of a phone on its side. */
+    /* Android's keyboard takes about 45 % of the height of a phone in landscape. */
     int const covered = px->keyboard ? px->shown_height * 45 / 100 : 0;
 
     if( px->config->mobile.density_percent == 0 )
         return;
-    if( covered != px->told_covered )
+    if( covered != px->last_keyboard_height )
         (void)CmdBus_PushKeyboardInset(bus, covered);
-    px->told_covered = covered;
+    px->last_keyboard_height = covered;
 }
 
 /* A frame has other things to do than the network, but for those of the loading bar. */
@@ -430,7 +432,7 @@ PlatformX_CollectInput(
         PlatformWindow_SetCanvasFollowsWindow(
             px->window, bus, true, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
     px->followed = true;
-    tell_of_mobile(px, bus);
+    push_simulated_keyboard_height(px, bus);
     MousePoints_Begin(px->window);
     PlatformWindow_PollCommands(px->window, Touch_InputBus(px->touch, bus));
     MousePoints_End(px->window);

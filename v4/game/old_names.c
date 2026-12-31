@@ -12,6 +12,7 @@
 #include "net/net_out.h"
 #include "session/session.h"
 #include "ui/uitree_minimenu.h"
+#include "world/entities.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -148,16 +149,12 @@ answer_player(
     char const* name,
     int op)
 {
-    struct World const* const world = core->world->root;
-    struct World_EntityPool const* const all = &world->entities.player;
+    struct WorldEntity_Player const* player;
 
-    for( int i = World_EntityPoolHead(all); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(all, i) )
+    for( int at = -1; (player = GameWorld_NextPlayer(core->world, &at)); )
     {
-        struct WorldEntity_Player const* const player = World_EntityPoolGet(all, i);
-
         if( player->server_pid >= 0 && player->server_pid != GameWorld_LocalPid(core->world) &&
-            RS_Social_SameName(World_PlayerName(world, player), name) )
+            RS_Social_SameName(GameWorld_PlayerName(core->world, player), name) )
         {
             GameCore_WalkToPlayer(core, player);
             SESSION_SEND(core->session, net_out_opplayer(OUT, op, player->server_pid));

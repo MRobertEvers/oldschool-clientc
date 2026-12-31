@@ -17,6 +17,7 @@
 #include "session/session.h"
 #include "toridraw.h"
 #include "ui/minimap_view.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 #include "world/routes.h"
 #include "world/world.h"
@@ -60,7 +61,7 @@ walker(
     int x,
     int z)
 {
-    struct World const* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
     int const of_server_x = x - world->window_dx;
     int const of_server_z = z - world->window_dz;
@@ -118,7 +119,7 @@ walk_beside(
     struct GameCore* core,
     struct WorldGoal const* goal)
 {
-    struct World const* const map = core->world->root;
+    struct World const* const map = GameWorld_BigMap(core->world);
     struct WorldRoute way;
 
     if( !GameWorld_FindRoute(core->world, goal, &way) )
@@ -154,7 +155,7 @@ walk_own_way(
     int x,
     int z)
 {
-    struct World const* const map = core->world->root;
+    struct World const* const map = GameWorld_BigMap(core->world);
     struct WorldGoal const goal = GameWorld_GroundGoal(x, z);
     struct WorldRoute way;
 
@@ -187,7 +188,7 @@ walk(
     if( finds_the_way(core) )
         return walk_own_way(core, x, z);
     keep_near(core->rules.features.ground_click_clamp_tiles, me, &x, &z);
-    send_walk(core, core->world->root, x, z);
+    send_walk(core, GameWorld_BigMap(core->world), x, z);
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, x, z);
     return true;
 }
@@ -201,7 +202,7 @@ GameCore_ClickMiniMap(
     struct MinimapView const* const view = &core->minimap.view;
     int const yaw = MinimapView_Yaw(view);
     struct MinimapRotation const turned = { .sin = ToriDraw_Sin(yaw), .cos = ToriDraw_Cos(yaw) };
-    struct World const* const world = core->world->root;
+    struct World const* const world = GameWorld_BigMap(core->world);
     struct WorldEntity_Player const* me = GameWorld_LocalPlayer(core->world);
     int at_x;
     int at_y;
@@ -275,8 +276,7 @@ go_to_somebody(
 static void
 on_npc(struct Click const* c)
 {
-    struct WorldEntity_NPC const* const npc =
-        World_NpcGetByElementId(c->core->world->root, c->pick->id, NULL);
+    struct WorldEntity_NPC const* const npc = GameWorld_NpcById(c->core->world, c->pick->id);
     struct WorldGoal goal;
 
     if( !npc || npc->server_slot < 0 )
@@ -297,7 +297,7 @@ static void
 on_player(struct Click const* c)
 {
     struct WorldEntity_Player const* const player =
-        World_PlayerGetByElementId(c->core->world->root, c->pick->id);
+        GameWorld_PlayerById(c->core->world, c->pick->id);
     struct WorldGoal goal;
 
     if( !player || player->server_pid < 0 ||
@@ -469,7 +469,7 @@ GameCore_RunWorldMenuRow(
                            .pick = &row->pick,
                            .op = row->action_index + 1,
                            .armed = true,
-                           .map = core->world->views.views[row->pick.view_id].world };
+                           .map = GameWorld_Map(core->world, row->pick.view_id) };
 
     if( !click.map )
         return; /* the boat went while the menu was open */
