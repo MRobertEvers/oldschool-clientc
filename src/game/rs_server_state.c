@@ -82,32 +82,6 @@ RS_ServerState_Rs15ToRgb(int c)
     return ((r << 3) << 16) | ((g << 3) << 8) | (b << 3);
 }
 
-void
-RS_ServerState_EscapeTags(
-    char const* text,
-    char* out,
-    size_t cap)
-{
-    size_t written = 0;
-
-    assert(text);
-    assert(out);
-    assert(cap > 0);
-    for( ; *text; text++ )
-    {
-        char const* piece = *text == '<' ? "<lt>" : *text == '>' ? "<gt>" : NULL;
-        size_t const piece_len = piece ? 4 : 1;
-        if( written + piece_len >= cap )
-            break;
-        if( piece )
-            memcpy(out + written, piece, piece_len);
-        else
-            out[written] = *text;
-        written += piece_len;
-    }
-    out[written] = '\0';
-}
-
 int
 RS_ServerState_LocalPid(struct RS_EntitySync const* esync)
 {

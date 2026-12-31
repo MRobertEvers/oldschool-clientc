@@ -42,6 +42,7 @@
  * pointers it writes; a family whose pointer is not bound is a caller bug.
  */
 
+#include "game/rs_chat_text.h"
 #include "game/rs_event_ring.h"
 
 #include <stdbool.h>
@@ -216,14 +217,6 @@ RS_ServerState_FriendNotices(
     struct RS_Social* social,
     struct RS_Chat* chat,
     int clock);
-
-/** Escape a player's text for display (class2.method12): `<` and `>` become
- *  `<lt>` and `<gt>`, truncated to fit `cap`. */
-void
-RS_ServerState_EscapeTags(
-    char const* text,
-    char* out,
-    size_t cap);
 
 /** The pid ANIM_SPECIFIC addresses: the server-named local pid, or the slot
  *  player info files the local player under until it has one (2047). */
