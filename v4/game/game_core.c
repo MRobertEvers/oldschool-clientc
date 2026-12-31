@@ -14,6 +14,7 @@
 #include "mem/torirs_mem.h"
 #include "painter/world_painter.h"
 #include "painters/painters.h"
+#include "pickers/pickers.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -172,6 +173,7 @@ GameCore_Free(struct GameCore* core)
 
     GameCore_CloseScripts(core);
     GameCore_CloseTitle(core);
+    Pickers_Free(core->pickers);
     GameCore_FreeInterface(core);
     GameCore_FreeLoadingBox(core);
     Sound_Free(core->sound);

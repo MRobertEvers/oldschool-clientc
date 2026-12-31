@@ -18,6 +18,7 @@
 
 struct GameCore;
 struct ToriRS_Task;
+struct UITreeHostRequest;
 
 /* NULL: none are kept. */
 struct ToriRS_Task*
@@ -33,5 +34,21 @@ GameCore_StepSettings(struct GameCore* core);
 /* What was not written yet. */
 void
 GameCore_SaveLastSettings(struct GameCore* core);
+
+/* ---- settings_pickers.c: a colour or a number is chosen in a window of the client's own ---- */
+
+/* v3's node for them, in every new tree. */
+void
+GameCore_PushPickersNode(struct GameCore* core);
+/* After the scripts and before the list: a row's button was pressed. */
+void
+GameCore_OpenPickers(struct GameCore* core);
+/* A frame's hands, before anybody else has them. */
+void
+GameCore_GivePickersInput(struct GameCore* core);
+int
+GameCore_AnswerTreePickers(
+    struct GameCore* core,
+    struct UITreeHostRequest* request);
 
 #endif

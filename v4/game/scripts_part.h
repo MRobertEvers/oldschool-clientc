@@ -241,7 +241,9 @@ GameCore_SendOperation(
 /* v3's ops of the world ask through these fields of its host. */
 void
 GameCore_SetScriptWorldFields(struct GameCore* core);
-/* Before each script: where the player stands, where the camera looks, the canvas. */
+void
+GameCore_TellScriptsPointer(struct GameCore* core);
+/* Before each script: where the player stands, where the camera looks, the canvas, the pointer. */
 void
 GameCore_RefreshScriptInputs(struct GameCore* core);
 

@@ -13,6 +13,8 @@ SHARED = r"""mem/ telemetry/ log/ toridraw rscache task/asyncio\.h torirs_viewpo
 engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
 
 OWN = {
+    # v3's rules, which are functions in a header and know no window.
+    "canvas": r"platform/client_scale\.h",
     "configs": r"engine/ cfgstore/ cs1vm/cs1_opcode\.h ui/ifstore\.h datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
     "device": r"input/ cmd/ perf/frame_clock",
     # v3's builder, which makes nodes of what RevConfig says.
@@ -24,6 +26,8 @@ OWN = {
     "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
     # It reads the World while it paints: the one exception of rule 1.
     "painter": r"painters/ render/world_picture_camera game/sailing_paint_order world/world\.h world/map/heightmap engine/world_builder/world_paint",
+    # v3's two windows, which are handed what the scripts' host has written down of a row.
+    "pickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
     # contour_ground bends a model over heights that it is told, and knows no World.
     "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",

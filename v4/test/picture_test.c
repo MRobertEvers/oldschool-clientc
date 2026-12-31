@@ -150,6 +150,14 @@ PlatformWindow_Pixels(struct PlatformWindow* w)
 void
 PlatformWindow_Present(struct PlatformWindow* w)
 {}
+void
+PlatformWindow_GameAreaPixels(
+    struct PlatformWindow* w,
+    int* width,
+    int* height)
+{
+    *width = *height = 0; /* not known: the picture is not scaled */
+}
 bool
 PlatformWindow_Resize(
     struct PlatformWindow* w,
@@ -171,6 +179,7 @@ window_open(bool gl)
     struct PlatformWindow* const window = PlatformWindow_New();
 
 #ifndef NO_WINDOW
+    PlatformWindow_SetWantHighDPI(false); /* v3's picture and v4's are compared pixel by pixel */
     CHECK(
         gl ? PlatformWindow_InitForOpenGL3(window, WIDTH, HEIGHT, "v4")
            : PlatformWindow_Init(window, WIDTH, HEIGHT, "v4"));

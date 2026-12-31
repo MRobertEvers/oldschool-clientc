@@ -130,8 +130,8 @@ say_error(
             thread->frames[f]->pc);
 }
 
-void
-Scripts_Run(
+struct CS2VM2*
+Scripts_Begin(
     struct Scripts* s,
     struct CS2VM2_Script* script,
     struct RS_CS2Call const* call,
@@ -140,7 +140,6 @@ Scripts_Run(
 {
     struct CS2VM2* const vm = CS2VM2_Acquire(s->vms);
     struct CS2VM2_Thread* const thread = CS2VM2_ThreadMain(vm);
-    struct CS2VM2_ThreadError error;
 
     assert(script);
     assert(call);
@@ -153,6 +152,18 @@ Scripts_Run(
     CS2VM2_SetActiveAndDotComponentId(thread, call->component_id);
     thread->dot_component_id =
         call->dot_component_id >= 0 ? call->dot_component_id : call->component_id;
+    return vm;
+}
+
+void
+Scripts_Run(
+    struct Scripts* s,
+    struct CS2VM2* vm,
+    struct RS_CS2Call const* call)
+{
+    struct CS2VM2_Thread* const thread = CS2VM2_ThreadMain(vm);
+    struct CS2VM2_ThreadError error;
+
     if( CS2VM2_ThreadRun(thread, &error) == CS2VM2_THREAD_ERROR )
     {
         stop_if_endless(thread, call);

@@ -16,17 +16,17 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 
 --- a/game/canvas.c
 +++ b/game/canvas.c
-@@ -16,6 +16,8 @@
+@@ -15,6 +15,8 @@
  #include "session/session.h"
  
  #include <assert.h>
 +#include <stdio.h>
 +#include <stdlib.h>
+ #include <string.h>
  
  /* A script chose the frame's layout. The server lays the interfaces out by it. */
- static void
-@@ -38,6 +40,42 @@
-             core->config.canvas_height));
+@@ -103,6 +105,42 @@
+     core->seen_changed = true;
  }
  
 +/* V3'S WAY: 765x503 until some cycles behind the first top, and then what its window's many rules
@@ -68,16 +68,16 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  void
  GameCore_FitCanvas(struct GameCore* core)
  {
-@@ -59,6 +97,7 @@
-         width = core->window_width > width ? core->window_width : width;
-         height = core->window_height > height ? core->window_height : height;
-     }
-+    v3_canvas(core, &width, &height);
-     if( width != core->config.canvas_width || height != core->config.canvas_height )
+@@ -117,6 +155,7 @@
+         GameCore_ChoosePhoneCanvasSize(core, &canvas.width, &canvas.height);
+     else
+         canvas = fit_window(core);
++    v3_canvas(core, &canvas.width, &canvas.height);
+     show_canvas(core, &canvas, RS_CS2Host_UiScaleMode(core->cs2));
+     if( canvas.width != core->config.canvas_width || canvas.height != core->config.canvas_height )
      {
-         core->config.canvas_width = width;
---- a/game/host_exec.c
-+++ b/game/host_exec.c
+--- a/game/host_exec.c	2026-12-31 03:02:19
++++ b/game/host_exec.c	2026-12-31 06:38:34
 @@ -31,6 +31,25 @@
  static bool
  names_component(enum CS2VM_HostRequestKind kind)
@@ -113,8 +113,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( node < 0 )
          return;
      switch( kind )
---- a/game/interface_changes.c
-+++ b/game/interface_changes.c
+--- a/game/interface_changes.c	2026-12-31 05:06:14
++++ b/game/interface_changes.c	2026-12-31 06:38:34
 @@ -4,6 +4,7 @@
  
  #include "configs/configs.h"
@@ -350,9 +350,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
  
  void
---- a/game/interface_changes.h
-+++ b/game/interface_changes.h
-@@ -58,6 +58,12 @@
+--- a/game/interface_changes.h	2026-12-31 05:24:01
++++ b/game/interface_changes.h	2026-12-31 06:38:34
+@@ -67,6 +67,12 @@
      struct GameCore* core,
      int slot);
  void
@@ -365,9 +365,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  GameCore_MoveInterface(
      struct GameCore* core,
      int from_slot,
---- a/game/packet.c
-+++ b/game/packet.c
-@@ -61,7 +61,10 @@
+--- a/game/packet.c	2026-12-31 05:24:01
++++ b/game/packet.c	2026-12-31 06:38:34
+@@ -66,7 +66,10 @@
          return true;
      case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
                             (platform/net_replay.h) */
@@ -379,9 +379,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          return true;
      default:
          return false;
---- a/game/packets_interface.c
-+++ b/game/packets_interface.c
-@@ -219,6 +219,33 @@
+--- a/game/packets_interface.c	2026-12-31 05:24:01
++++ b/game/packets_interface.c	2026-12-31 06:38:34
+@@ -199,6 +199,33 @@
              (int)(p->events[i].events1 | (p->events[i].events2 & 0x3ffu) << 1));
  }
  
@@ -415,7 +415,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  bool
  GameCore_HandleInterfacePacket(
      struct GameCore* core,
-@@ -226,6 +253,8 @@
+@@ -206,6 +233,8 @@
  {
      assert(core);
      assert(packet);
@@ -424,9 +424,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( set_packet(core, packet) || show_packet(core, packet) ||
          GameCore_HandlePlayerModelPacket(core, packet) )
          return true;
---- a/game/scripts_changes.c
-+++ b/game/scripts_changes.c
-@@ -282,6 +282,55 @@
+--- a/game/scripts_changes.c	2026-12-31 06:33:28
++++ b/game/scripts_changes.c	2026-12-31 06:38:34
+@@ -287,6 +287,55 @@
      run(core, call, event);
  }
  
@@ -482,7 +482,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  /* ---- the due ones ---- */
  
  static void
-@@ -326,29 +375,45 @@
+@@ -331,29 +380,45 @@
      int rounds;
  };
  
@@ -541,7 +541,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  }
  
  static void
-@@ -367,6 +432,11 @@
+@@ -372,6 +437,11 @@
      assert(core);
      if( !core->cs2 )
          return; /* startup */
@@ -553,7 +553,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      if( core->all_piles )
          GameCore_RequestAllItems(core);
      self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
-@@ -443,6 +513,51 @@
+@@ -448,6 +518,51 @@
      }
  }
  
@@ -605,7 +605,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  /* One walk through all that is open: it happens only when a slot has changed. Each runs with the
   * arguments that it has when its turn comes, for the reference walks and runs at once
   * (class108.method3748). */
-@@ -456,11 +571,11 @@
+@@ -461,11 +576,11 @@
          return;
      noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
      assert(noted);
@@ -622,8 +622,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      ToriMem_Free(ToriMem_Script(), noted);
  }
  
---- a/game/scripts_part.h
-+++ b/game/scripts_part.h
+--- a/game/scripts_part.h	2026-12-31 06:33:28
++++ b/game/scripts_part.h	2026-12-31 06:38:34
 @@ -215,6 +215,9 @@
  GameCore_ReplayPlayerAction(
      struct GameCore* core,
@@ -634,8 +634,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  /* The session has ended. */
  void
  GameCore_ForgetScripts(struct GameCore* core);
---- a/game/step.c
-+++ b/game/step.c
+--- a/game/step.c	2026-12-31 06:33:28
++++ b/game/step.c	2026-12-31 06:38:34
 @@ -91,6 +91,10 @@
              GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
          else
@@ -645,8 +645,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +    if( GameCore_IsLoggingIn(core) )
 +        (void)run_tasks(core, 0);
      Device_End(&core->device);
+     GameCore_GivePickersInput(core);
      GameCore_Pick(core);
- }
 --- a/session/session.c
 +++ b/session/session.c
 @@ -47,6 +47,7 @@
@@ -657,7 +657,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      uint64_t tick_opened;
      /* The last one seen ends the session. */
      bool logout_seen;
-@@ -347,6 +348,14 @@
+@@ -346,6 +347,14 @@
          s->last_seen = item;
          s->seen++;
          s->logout_seen = ends_session(name);
@@ -672,7 +672,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
          if( s->ticks_have_ends && !s->tick_open && gameproto_packet_latches(name) )
          {
              s->tick_open = true;
-@@ -839,4 +848,10 @@
+@@ -838,4 +847,10 @@
          watch_link(s);
      if( s->logout_wait > 0 )
          s->logout_wait--;

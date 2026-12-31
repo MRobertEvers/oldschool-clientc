@@ -123,6 +123,13 @@ draw_list(
         TORIDRAW_TEXTURE_ANIM_SCRATCH_INTS);
     self->scrolled = textures->scroll_cycles;
     ToriRS_FrameSetScene(&frame, self->scene);
+    /* Text alone is scaled in ToriDraw itself, which is told it for as long as this list is
+     * drawn. */
+    ToriDraw2D_FontSetOutputScale(
+        PlatformWindow_Width(self->window),
+        picture->width,
+        PlatformWindow_Height(self->window),
+        picture->height);
     ToriRS_FrameBegin(&frame);
     while( ToriRS_FrameNextCommand(&frame, &command) )
     {
@@ -136,6 +143,7 @@ draw_list(
         ToriPlatform_Renderer_Soft3D_Execute(self->soft, &command);
     }
     ToriRS_FrameEnd(&frame);
+    ToriDraw2D_FontSetOutputScale(1, 1, 1, 1);
 }
 
 /* v3's baked font, for the cache's own are not there yet. */
@@ -166,21 +174,43 @@ draw_words(
         pixels);
 }
 
+/* So many pixels it fills for this picture: the window scales them to its own size. The loading bar
+ * has no more than the canvas has. */
+static void
+size_buffer(
+    struct RendererSoft* self,
+    struct Picture const* picture,
+    bool loads)
+{
+    struct ClientScalePresent placed = { .render_w = picture->width, .render_h = picture->height };
+    int width;
+    int height;
+
+    PlatformWindow_GameAreaPixels(self->window, &width, &height);
+    if( !loads )
+        ClientScale_Present(
+            &picture->scaling, picture->width, picture->height, width, height, &placed);
+    PlatformWindow_Resize(self->window, placed.render_w, placed.render_h);
+}
+
 static void
 soft_draw(
     void* user,
     struct Picture const* picture)
 {
     struct RendererSoft* const self = user;
-    int const width = picture->width;
-    int const height = picture->height;
     int const background = (int)TORIRS_SOFT3D_BG;
+    bool const loads = picture->loading_percent >= 0 || picture->loading_words;
+    int width;
+    int height;
     int* pixels;
 
-    PlatformWindow_Resize(self->window, width, height);
+    size_buffer(self, picture, loads);
+    width = PlatformWindow_Width(self->window);
+    height = PlatformWindow_Height(self->window);
     pixels = PlatformWindow_Pixels(self->window);
     assert(pixels);
-    if( picture->loading_percent >= 0 || picture->loading_words )
+    if( loads )
     {
         if( picture->loading_percent >= 0 )
             BootBar_Draw((uint32_t*)pixels, width, height, picture->loading_percent);
@@ -194,6 +224,8 @@ soft_draw(
         for( int i = 0; i < width * height; i++ )
             pixels[i] = background;
         ToriPlatform_Renderer_Soft3D_Init(self->soft, self->scene, pixels, width, height);
+        ToriPlatform_Renderer_Soft3D_SetLayout(self->soft, picture->width, picture->height);
+        ToriPlatform_Renderer_Soft3D_SetInterfaceScaleMode(self->soft, picture->interface_filter);
         ToriPlatform_Renderer_Soft3D_SetRsZBuffer(self->soft, picture->with_depth);
         draw_list(self, picture);
     }
@@ -208,14 +240,16 @@ soft_read(
     int height)
 {
     struct RendererSoft* const self = user;
+    int const* const from = PlatformWindow_Pixels(self->window);
+    int const from_width = PlatformWindow_Width(self->window);
+    int const from_height = PlatformWindow_Height(self->window);
 
-    if( PlatformWindow_Width(self->window) != width ||
-        PlatformWindow_Height(self->window) != height )
+    if( !from )
         return false;
-    memcpy(
-        pixels,
-        PlatformWindow_Pixels(self->window),
-        (size_t)width * (size_t)height * sizeof(*pixels));
+    for( int y = 0; y < height; y++ )
+        for( int x = 0; x < width; x++ )
+            pixels[y * width + x] =
+                from[y * from_height / height * from_width + x * from_width / width];
     return true;
 }
 

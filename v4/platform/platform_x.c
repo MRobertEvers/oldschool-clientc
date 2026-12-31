@@ -12,6 +12,7 @@
 #include "platform/frame_report.h"
 #include "platform/input_replay.h"
 #include "platform/io.h"
+#include "platform/mouse_points.h"
 #include "platform/net_replay.h"
 #include "platform/platform_memory.h"
 #include "platform/platform_window.h"
@@ -74,6 +75,8 @@ struct PlatformX
     bool drew;
     int shown_width; /* of the last picture; 0: none yet */
     int shown_height;
+    int filled_width; /* the renderer's pixels for it */
+    int filled_height;
 };
 
 static uint64_t
@@ -91,7 +94,14 @@ host_now_us(void* user)
 static bool
 open_window(struct PlatformX* px)
 {
-    PlatformWindow_SetWantHighDPI(px->config->revision->manifest.hidpi > 0);
+    struct PlatformConfig const* const config = px->config;
+    /* A phone that is only made up, and a session that was recorded, have the window's points for
+     * pixels. */
+    bool const made_up =
+        config->mobile.density_percent > 0 || (config->play_path && !config->play_live);
+
+    PlatformWindow_SetWantHighDPI(
+        Features_OfThisMachine().all_pixels ? !made_up : config->revision->manifest.hidpi > 0);
     px->window = PlatformWindow_New();
     assert(px->window);
     px->drawer.commands = SceneCommands_New();
@@ -152,6 +162,7 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->features.fetches = config->revision->manifest.js5_enabled > 0 ||
                            config->revision->manifest.cache_on_demand > 0;
     px->features.density_percent = PlatformWindow_DisplayDensityPercent(px->window);
+    px->features.scales_points = Features_OfThisMachine().all_pixels && config->scales_points;
     if( config->mobile.density_percent > 0 )
     {
         px->features.is_phone = px->features.fingers = px->features.screen_keyboard = true;
@@ -208,10 +219,23 @@ PlatformX_Close(struct PlatformX* px)
     ToriMem_Free(ToriMem_Process(), px);
 }
 
+/* The window may have been drawn onto another display: no event says so. */
+static void
+check_display(struct PlatformX* px)
+{
+    int const density = PlatformWindow_DisplayDensityPercent(px->window);
+
+    if( px->config->mobile.density_percent > 0 || density == px->features.density_percent )
+        return;
+    px->features.density_percent = density;
+    px->new_features = true;
+}
+
 struct PlatformFeatures const*
 PlatformX_TakeChangedFeatures(struct PlatformX* px)
 {
     assert(px);
+    check_display(px);
     if( px->worker && Worker_TakeDied(px->worker, &px->features.worker) )
         px->new_features = true;
     if( !px->new_features )
@@ -387,7 +411,9 @@ PlatformX_CollectInput(
             px->window, bus, true, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
     px->followed = true;
     tell_of_mobile(px, bus);
+    MousePoints_Begin(px->window);
     PlatformWindow_PollCommands(px->window, Touch_InputBus(px->touch, bus));
+    MousePoints_End(px->window);
     if( px->played && !px->loading )
         InputReplay_PushInput(px->played, bus, px->began_us);
     Touch_PushInput(px->touch, bus, PlatformWindow_Ticks64(), px->loading);
@@ -404,8 +430,8 @@ PlatformX_CollectInput(
 static void
 write_bmp(struct PlatformX* px)
 {
-    int const width = px->shown_width;
-    int const height = px->shown_height;
+    int const width = px->filled_width;
+    int const height = px->filled_height;
     size_t const count = (size_t)width * (size_t)height;
     int* pixels;
 
@@ -458,24 +484,44 @@ PlatformX_ReadPicture(
     return px->drawer.renderer->read(px->drawer.self, pixels, width, height);
 }
 
+/* As large as the picture wants it, as far as the display has room. */
 static void
 size_window(
     struct PlatformX* px,
     struct Picture const* picture)
 {
-    int const width = picture->fixed ? picture->width : 0;
-    int const height = picture->fixed ? picture->height : 0;
+    int const width = picture->fixed ? picture->window_width : 0;
+    int const height = picture->fixed ? picture->window_height : 0;
 
-    if( width == px->fixed_width && height == px->fixed_height )
-        return;
-    PlatformWindow_SetCanvasFollowsWindow(
-        px->window,
-        px->bus,
-        !picture->fixed,
-        picture->fixed ? width : APP_CANVAS_MIN_W,
-        picture->fixed ? height : APP_CANVAS_MIN_H);
+    if( width != px->fixed_width || height != px->fixed_height )
+        PlatformWindow_SetCanvasFollowsWindow(
+            px->window,
+            px->bus,
+            !picture->fixed,
+            picture->fixed ? width : APP_CANVAS_MIN_W,
+            picture->fixed ? height : APP_CANVAS_MIN_H);
     px->fixed_width = width;
     px->fixed_height = height;
+    if( !picture->fixed && picture->window_width > 0 )
+        PlatformWindow_SetGameAreaFloor(px->window, picture->window_width, picture->window_height);
+}
+
+/* How many pixels the renderer has filled: --present-bmp has them all. */
+static void
+note_shown_size(
+    struct PlatformX* px,
+    struct Picture const* picture)
+{
+    struct ClientScalePresent placed;
+    int width = 0;
+    int height = 0;
+
+    px->shown_width = picture->width;
+    px->shown_height = picture->height;
+    PlatformWindow_GameAreaPixels(px->window, &width, &height);
+    ClientScale_Present(&picture->scaling, picture->width, picture->height, width, height, &placed);
+    px->filled_width = placed.render_w;
+    px->filled_height = placed.render_h;
 }
 
 /* Android takes the window of an app that is left, and gives another one later. */
@@ -510,11 +556,12 @@ PlatformX_Present(
     if( px->drew )
     {
         size_window(px, picture);
-        /* A click is of the picture's own places, whatever the window's size. */
+        /* A click is of the picture's own places, whatever the window's size: the window finds them
+         * by the same rules as the renderer. */
+        PlatformWindow_SetClientScaling(px->window, &picture->scaling);
         PlatformWindow_SetLayoutSize(px->window, picture->width, picture->height);
         px->drawer.renderer->draw(px->drawer.self, picture);
-        px->shown_width = picture->width;
-        px->shown_height = picture->height;
+        note_shown_size(px, picture);
         keep_shots(px, picture);
         Touch_SetWorld(
             px->touch,

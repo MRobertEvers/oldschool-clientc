@@ -246,6 +246,7 @@ renderer_es3_draw(
         return; /* the next frame begins with another */
     RendererGpu_FreeUnusedZones();
     TRSPK_Renderer_ES3_SetViewport(self->es3, picture->width, picture->height);
+    TRSPK_Renderer_ES3_SetClientScaling(self->es3, &picture->scaling); /* a phone's has none */
     if( picture->loading_percent >= 0 || picture->loading_words )
         TRSPK_Renderer_ES3_ZBufferDrawBootBar(
             self->es3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_words);

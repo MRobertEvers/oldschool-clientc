@@ -289,7 +289,8 @@ Interface_Resize(
 /* Something that the layout asks for is another one: the edges that are not to be used. */
 void
 Interface_LayOutAnew(struct Interface* ui);
-/* How wide the strip is that scripts lay at the right edge, beside the frame. */
+/* How wide the strip is that scripts lay at the right edge, beside the frame. 0: nothing is in
+ * it. */
 int
 Interface_MeasureRightStrip(struct Interface const* ui);
 /* Where the text is that is typed into, from the upper edge of what is laid out. False: there is

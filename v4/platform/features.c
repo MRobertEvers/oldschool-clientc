@@ -40,5 +40,6 @@ Features_OfThisMachine(void)
         .lane = TORIRS_RENDERER_LANE_DESKTOP,
 #endif
         .late_wake_us = 5000,
+        .all_pixels = true,
     };
 }

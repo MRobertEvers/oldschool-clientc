@@ -8,6 +8,7 @@
  */
 #include "game/core.h"
 #include "game/interface_changes.h"
+#include "game/settings_part.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
@@ -58,6 +59,7 @@ GameCore_InitPointerInput(struct GameCore* core)
     else
         mark.u.sprite.scene_id = -1;
     (void)UITree_Push(tree, -1, &mark);
+    GameCore_PushPickersNode(core);
     (void)UITree_Push(tree, -1, &menu);
     core->pointer.minimenu.font_id = menu_font;
     core->left_click.font_id = menu_font;

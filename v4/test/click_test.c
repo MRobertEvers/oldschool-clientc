@@ -452,6 +452,68 @@ sum_of_interface(struct GameCore* core)
     return sum;
 }
 
+static bool
+says(
+    struct GameCore const* core,
+    char const* words)
+{
+    struct UITreeEmitBuffer const* const list = core->picture.interface;
+
+    for( int i = 0; list && i < list->count; i++ )
+        if( list->cmds[i].kind == UITREE_EMIT_TEXT && list->cmds[i].text &&
+            strstr(list->cmds[i].text, words) )
+            return true;
+    return false;
+}
+
+/* "Chop down Tree / 6 more options" at the top left, by a script of the cache. It is armed at the
+ * login, when the pointer has not been anywhere yet: the first thing that is done here is to move
+ * it. */
+static void
+test_hover_text(
+    struct GameCore* core,
+    struct Server* server)
+{
+    struct UITreeEmitDesc const view = core->picture.view;
+    struct RS_ClientOpState const* const told = &core->cs2->tables->clientop;
+    char words[64];
+    int x = 0;
+    int y = 0;
+
+    for( int at = 0; at < view.w * view.h && told->mouseover_opcount < 3; at += 40 )
+    {
+        x = view.x + at % view.w;
+        y = view.y + at / view.w * 24;
+        CHECK(y < view.y + view.h);
+        (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), (int16_t)x, (int16_t)y);
+        frame(core, server);
+    }
+    CHECK(told->mouseover_opcount >= 3);
+    snprintf(words, sizeof(words), "%d more options", told->mouseover_opcount - 1);
+    for( int i = 0; i < 4; i++ )
+        frame(core, server);
+    CHECK(says(core, words));
+    (void)CmdBus_PushMouseButton(
+        GameCore_CommandBus(core),
+        TORIRS_CMD_INPUT_MOUSE_DOWN,
+        TORIRSM_RIGHT,
+        (int16_t)x,
+        (int16_t)y);
+    (void)CmdBus_PushMouseButton(
+        GameCore_CommandBus(core),
+        TORIRS_CMD_INPUT_MOUSE_UP,
+        TORIRSM_RIGHT,
+        (int16_t)x,
+        (int16_t)y);
+    for( int i = 0; i < 4; i++ )
+        frame(core, server);
+    CHECK(core->pointer.minimenu.visible);
+    CHECK(!says(core, words)); /* the menu says it all */
+    GameCore_CloseMenu(core);
+    frame(core, server);
+    OK("the pointer on something says what a click does: \"... / %s\"", words);
+}
+
 /* The first picture of a tab has what its listeners put there, not what it showed when it was open
  * last. */
 static void
@@ -821,7 +883,7 @@ int
 main(void)
 {
     struct GameConfig config = {
-        .user = "somebody", .password = "something", .canvas_width = 765, .canvas_height = 503
+        .user = "somebody", .password = "something", .canvas_width = 807, .canvas_height = 503
     };
     static struct GameHost host = { .now_us = now_us };
     struct Revision* revision;
@@ -861,6 +923,7 @@ main(void)
     }
     CHECK(core->picture.world);
     CHECK(core->picture.view.kind == UITREE_EMIT_WORLD);
+    test_hover_text(core, &server);
     test_picks(core);
     test_no_order(core);
     test_actions_stop(core);

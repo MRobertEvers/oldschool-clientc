@@ -4,6 +4,7 @@
 #include "game/core.h"
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
+#include "game/settings_part.h"
 #include "interface/frame.h"
 #include "interface/interface.h"
 #include "revconfig/revconfig_refs.h"
@@ -117,6 +118,8 @@ GameCore_AnswerTreeRequest(
         return GameCore_AnswerTreeOverlays(core, request);
     case UITREE_HOST_GET_INKWELL:
         return GameCore_AnswerTreeTap(core, request);
+    case UITREE_HOST_GET_DEBUG_OVERLAY: /* v3 keeps its own windows in the same list */
+        return GameCore_AnswerTreePickers(core, request);
     case UITREE_HOST_GET_CANVAS_OVERLAYS:
         return GameCore_AnswerTreePlugins(core, request);
     case UITREE_HOST_GET_STATIC_SPRITE_SCENE:
@@ -163,6 +166,7 @@ GameCore_ListInterface(struct GameCore* core)
     picture->interface = NULL;
     if( title || core->logging_in || !ui || Interface_TopGroup(ui) < 0 )
     {
+        core->strip_width = 0;
         if( ui )
             Interface_ListNothing(ui);
         if( title )
@@ -181,6 +185,7 @@ GameCore_ListInterface(struct GameCore* core)
     picture->view.kind = UITREE_EMIT_NONE; /* its size stays: the camera has it */
     if( Interface_WorldEntry(ui) )
         picture->view = *Interface_WorldEntry(ui);
+    core->strip_width = Interface_MeasureRightStrip(ui);
     GameCore_BindMiniMapEntries(core, list);
     GameCore_BindOverlaysEntry(core, list);
     GameCore_BindPluginEntries(core, list);

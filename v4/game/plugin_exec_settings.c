@@ -393,6 +393,59 @@ renderer_setting(
     return host->renderer_active >= 0;
 }
 
+/* What the settings show of the canvas. False: not one of these. */
+static bool
+size_setting(
+    struct GameCore const* core,
+    int setting,
+    int* value)
+{
+    struct Canvas const* const canvas = &core->canvas;
+    /* A fixed window follows the picture, and nobody tells its size. */
+    int const density = core->features.density_percent > 0 ? core->features.density_percent : 100;
+    bool const fixed = core->picture.fixed;
+    struct ClientScalePresent placed;
+
+    if( canvas->width == 0 )
+        return false; /* nothing was laid out yet */
+    placed = Canvas_PlaceInWindow(
+        canvas,
+        fixed ? canvas->window_width * density / 100 : core->window_width,
+        fixed ? canvas->window_height * density / 100 : core->window_height);
+    switch( setting )
+    {
+    case TORIRS_DISPLAY_EFFECTIVE_UI_SCALE:
+        *value = canvas->shown_percent > 0 ? canvas->shown_percent : 100;
+        return true;
+    case TORIRS_DISPLAY_LAYOUT_WIDTH:
+        *value = canvas->width;
+        return true;
+    case TORIRS_DISPLAY_LAYOUT_HEIGHT:
+        *value = canvas->height;
+        return true;
+    case TORIRS_DISPLAY_RENDER_WIDTH:
+        *value = placed.render_w;
+        return true;
+    case TORIRS_DISPLAY_RENDER_HEIGHT:
+        *value = placed.render_h;
+        return true;
+    case TORIRS_DISPLAY_OUTPUT_WIDTH:
+        *value = placed.output.w;
+        return true;
+    case TORIRS_DISPLAY_OUTPUT_HEIGHT:
+        *value = placed.output.h;
+        return true;
+    case TORIRS_DISPLAY_SCALE_ADJUSTED:
+        *value = (canvas->rounded ? TORIRS_DISPLAY_ADJUSTED_INTEGER_ROUNDED : 0) |
+                 (canvas->limited ? TORIRS_DISPLAY_ADJUSTED_LIMIT_RAISED : 0) |
+                 (canvas->lowered_to_fit ? TORIRS_DISPLAY_ADJUSTED_LOWERED_TO_FIT : 0) |
+                 (placed.integer_fell_back ? TORIRS_DISPLAY_ADJUSTED_INTEGER_FELL_BACK : 0);
+        return true;
+    default:
+        return false;
+    }
+}
+
 /* That another thread helps is the platform's own affair here: a plugin is told that there is no
  * such setting, and leaves its row out. */
 static int
@@ -426,15 +479,8 @@ display_setting(
         value = host->window_mode == CS2VM_WINDOW_MODE_FIXED;
         max = 1;
     }
-    else if( setting == TORIRS_DISPLAY_LAYOUT_WIDTH || setting == TORIRS_DISPLAY_RENDER_WIDTH )
-        value = core->config.canvas_width;
-    else if( setting == TORIRS_DISPLAY_LAYOUT_HEIGHT || setting == TORIRS_DISPLAY_RENDER_HEIGHT )
-        value = core->config.canvas_height;
-    else if( setting == TORIRS_DISPLAY_OUTPUT_WIDTH )
-        value = core->window_width;
-    else if( setting == TORIRS_DISPLAY_OUTPUT_HEIGHT )
-        value = core->window_height;
-    else if( !renderer_setting(host, setting, &value, &max) )
+    else if(
+        !size_setting(core, setting, &value) && !renderer_setting(host, setting, &value, &max) )
         return 0;
     if( out_value )
         *out_value = value;

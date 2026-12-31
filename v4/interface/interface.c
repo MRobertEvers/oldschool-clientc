@@ -3,9 +3,9 @@
 #include "interface/interface.h"
 
 #include "interface/interface_own.h"
+#include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "ui/uitree_canvas_floor.h"
 #include "ui/uitree_host.h"
 #include "ui/uitree_if_events.h"
 #include "ui/uitree_layout.h"
@@ -456,11 +456,39 @@ Interface_LayOutAnew(struct Interface* ui)
     UITree_LayoutInvalidate(ui->tree);
 }
 
+/* At the right edge from top to bottom, and of a width of its own. */
+static bool
+is_strip(
+    struct UITree const* tree,
+    int32_t node)
+{
+    return UITree_CompWidthMode(tree, node) == 0 && UITree_CompHeightMode(tree, node) == 1 &&
+           UITree_CompXMode(tree, node) == 2 && UITree_CompAbsX(tree, node) > 0 &&
+           UITree_CompAbsX(tree, node) + UITree_CompAbsW(tree, node) == UITREE_LAYOUT_ROOT_W &&
+           UITree_CompAbsH(tree, node) >= UITREE_LAYOUT_ROOT_H - 2;
+}
+
+/* (v3's UITree_MeasureRightChromeStripWidth looks at the slot alone. With the strip switched off in
+ * the settings that is 300 wide and what is in it is hidden: v3's window grew by that at a login.)
+ */
 int
 Interface_MeasureRightStrip(struct Interface const* ui)
 {
+    int width = 0;
+
     assert(ui);
-    return UITree_MeasureRightChromeStripWidth(ui->tree);
+    for( int i = 0; i < ui->tree->interface_parent_count; i++ )
+    {
+        int const group = ui->tree->interface_parents[i].group_id;
+        int32_t const slot = Interface_FindNode(ui, ui->tree->interface_parents[i].container_uid);
+        int32_t const inside = Interface_FindNode(ui, group << 16);
+
+        if( slot >= 0 && inside >= 0 && is_strip(ui->tree, slot) &&
+            UITree_CompAbsW(ui->tree, slot) > width &&
+            !UITree_ComponentHiddenOrOrphaned(ui->tree, inside) )
+            width = UITree_CompAbsW(ui->tree, slot);
+    }
+    return width;
 }
 
 bool

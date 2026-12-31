@@ -16,6 +16,7 @@
 
 #include <stdint.h>
 
+struct CS2VM2;
 struct CS2VM2_Runtime;
 struct CS2VM2_Script;
 
@@ -54,14 +55,21 @@ struct ScriptsWindow
     int default_mode;
 };
 
-/* `call`, which is one of `script`, now and to its end. Never from inside a script. */
-void
-Scripts_Run(
+/* `call`, which is one of `script`, up to before its first op: its arguments are in their places.
+ * Never from inside a script. */
+struct CS2VM2*
+Scripts_Begin(
     struct Scripts* s,
     struct CS2VM2_Script* script,
     struct RS_CS2Call const* call,
     struct ScriptsEvent const* event,
     struct ScriptsWindow const* window);
+/* And now, to its end. */
+void
+Scripts_Run(
+    struct Scripts* s,
+    struct CS2VM2* vm,
+    struct RS_CS2Call const* call);
 /* One that only computes: `value` in, a number out. It asks nothing but for scripts that it
  * calls. */
 int

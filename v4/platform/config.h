@@ -33,6 +33,7 @@ struct PlatformConfig
         int density_percent;
         struct ToriRS_CmdSafeArea safe_area;
     } mobile;
+    bool scales_points; /* PlatformFeatures: the manifest's hidpi=0, but not TORIRS_HIDPI=1 */
     struct Renderer const* renderer; /* --renderer. NULL: not named */
     bool renderer_failed; /* the GPU's, the last time: TORIRS_RENDERER_FAILED, which the page of a
                              browser says. The software renderer starts, until another is chosen */

@@ -92,6 +92,7 @@ handle_commands(struct GameCore* core)
         else
             (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
     Device_End(&core->device);
+    GameCore_GivePickersInput(core);
     GameCore_Pick(core);
 }
 
@@ -254,6 +255,8 @@ begin_frame(
     run_steps(core, began_us);
     GameCore_PluginWindowFrame(core);
     GameCore_Input(core);
+    if( core->cs2 )
+        GameCore_OpenPickers(core);
     GameCore_FitCanvas(core);
     GameCore_KeepFieldInSight(core);
     GameCore_PluginsLayout(core);

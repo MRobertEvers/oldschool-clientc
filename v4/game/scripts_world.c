@@ -5,6 +5,7 @@
 #include "game/core.h"
 #include "game/rs_client_trigger.h"
 #include "game/rs_clientop.h"
+#include "game/rs_cs2_dispatch.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_apply.h"
 #include "game/scripts_part.h"
@@ -296,6 +297,19 @@ GameCore_SetScriptWorldFields(struct GameCore* core)
     host->worldentity_config_name = boat_name;
 }
 
+/* Before any script runs, those of a login too: the one that arms the hover text gives up, for the
+ * whole session, if the pointer is nowhere at that moment (torirs_mouseover_tooltip_draw). One that
+ * has not moved since the start is at 0,0, as in v3. */
+void
+GameCore_TellScriptsPointer(struct GameCore* core)
+{
+    struct RS_CS2Host* const host = core->cs2;
+
+    RS_CS2_SyncMouseState(host, core->device.input);
+    if( core->device.input->curr.mouse_x < 0 && !core->device.hidden_pointer.is )
+        host->mouse_x = host->mouse_y = 0;
+}
+
 void
 GameCore_RefreshScriptInputs(struct GameCore* core)
 {
@@ -308,6 +322,7 @@ GameCore_RefreshScriptInputs(struct GameCore* core)
     host->viewport_w = core->config.canvas_width;
     host->viewport_h = core->config.canvas_height;
     host->client.now_ms = (int64_t)core->steps * STEP_MS;
+    GameCore_TellScriptsPointer(core);
     RS_CS2Host_SetCameraAngles(host, core->camera.player.pitch, core->camera.player.yaw);
 }
 

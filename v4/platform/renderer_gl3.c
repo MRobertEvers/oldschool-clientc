@@ -202,6 +202,11 @@ gl3_draw(
 
     RendererGpu_FreeUnusedZones();
     ToriPlatformSDL2_Renderer_GL3_SetViewport(self->gl3, picture->width, picture->height);
+    ToriPlatformSDL2_Renderer_GL3_SetClientScaling(self->gl3, &picture->scaling);
+    ToriPlatformSDL2_Renderer_GL3_SetInterfaceScaleMode(self->gl3, picture->interface_filter);
+    /* What of the window is not the game's: the plugins' part. */
+    ToriPlatformSDL2_Renderer_GL3_SetHostRightInset(
+        self->gl3, PlatformWindow_ChromeWidth(self->window));
     if( picture->loading_percent >= 0 || picture->loading_words )
         ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
             self->gl3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_words);

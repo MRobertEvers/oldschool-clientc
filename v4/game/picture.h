@@ -14,6 +14,7 @@
  * v3's frame has the world in it as well; but it looks each element up in v3's scene, and poses it
  * there.
  */
+#include "platform/client_scale.h"
 #include "render/torirs_frame.h"
 #include "ui/uitree_emit.h"
 #include "world/worldview.h"
@@ -60,8 +61,14 @@ struct Picture
 {
     int width;
     int height;
-    bool fixed; /* the window is to be as large as the picture; else the picture followed the window
-                 */
+    /* How it is put into the window, which is the same for who draws it and for who maps the mouse
+     * (canvas/canvas.h). */
+    struct ClientScaleSettings scaling;
+    int interface_filter; /* with which it is scaled for that; enum ClientScaleFilter */
+    /* The window has this size, in points, and else it may not be smaller. 0: no matter. */
+    bool fixed;
+    int window_width;
+    int window_height;
     int loading_percent;       /* of the loading bar, 0..100. -1: none */
     char const* loading_words; /* on it, or alone on black. NULL: none */
 

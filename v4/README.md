@@ -33,10 +33,10 @@ picture is made, with what has come by then.
 
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
-        interface frame painter worldbuilder sound minimap overlays worldmap maploading title plugins
+        interface frame painter worldbuilder sound minimap overlays worldmap maploading title pickers plugins
         world scene scripts
         scheduler configs session
-        timing device worker revision compare
+        timing device canvas worker revision compare
 
    A module may call those in a lower layer, never one beside or above it. It is one struct and plain
    functions, calls nobody back, is given no table of functions to call up with, and starts no

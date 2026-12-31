@@ -15,6 +15,7 @@
  * cam_angle_*, viewport_w, viewport_h (the canvas), client.now_ms.
  */
 #include "configs/configs.h"
+#include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/cache_provider.h"
@@ -194,6 +195,7 @@ run_machine(
         h->viewport_w, h->viewport_h, h->window_mode, h->default_window_mode
     };
     struct CS2VM2_Script* script;
+    struct CS2VM2* vm;
 
     assert(!h->script_running);
     if( call->component_id >= 0 && node < 0 )
@@ -212,7 +214,10 @@ run_machine(
     h->close_at_end =
         false; /* as the reference: one by an operation's script is not the picker's */
     h->trace_script_id = script->script_id;
-    Scripts_Run(&core->scripts, script, call, &event, &window);
+    vm = Scripts_Begin(&core->scripts, script, call, &event, &window);
+    /* What it is given says which row of "All settings" was pressed (GameCore_OpenPickers). */
+    RS_CS2Host_ScriptStarted(h, CS2VM2_ThreadMain(vm), call->component_id);
+    Scripts_Run(&core->scripts, vm, call);
     h->trace_script_id = -1;
     h->script_running = false;
 }

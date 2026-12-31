@@ -556,7 +556,7 @@ play(struct GameCore* core)
     assert(core->interface);
     GameCore_CloseStaleMenu(core);
     RS_CS2_SyncKeyState(host, in);
-    RS_CS2_SyncMouseState(host, in);
+    GameCore_TellScriptsPointer(core);
     begin_picked_up_drag(core);
     core->pointer.touch_scroll = core->phone.fingers; /* a finger moves the list itself */
     core->pointer.client_cycle = core->steps; /* onMouseRepeat goes with the timers of that step */

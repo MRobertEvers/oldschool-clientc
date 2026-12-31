@@ -4,6 +4,7 @@
 /* What GameCore is made of, and what the parts of game/ tell it. Included by game/ alone; the
  * platform's side is game_core.h. */
 
+#include "canvas/canvas.h"
 #include "device/device.h"
 #include "features/features.h"
 #include "game/boats_part.h"
@@ -50,6 +51,7 @@
 #include "title/title.h"
 #include "ui/inv_drag.h"
 #include "ui/target_select.h"
+#include "ui/torirs_chrome_skin.h"
 #include "ui/uitree_cross.h"
 #include "ui/uitree_host.h"
 #include "ui/uitree_interact.h"
@@ -73,6 +75,7 @@ struct Interface;
 struct LateGraphic;
 struct LocToCome;
 struct PaintersBuffer;
+struct Pickers;
 struct PktUpdateInvPartialEntry;
 struct Plugins;
 struct Revision;
@@ -91,6 +94,8 @@ struct GameCore
     struct GameConfig config;
     int window_width; /* the canvas is config.canvas_width (canvas.c) */
     int window_height;
+    struct Canvas canvas; /* and how it came to that */
+    int strip_width;      /* that scripts lay beside the gameframe, as it is seen now */
     struct GameHost const* host;
     struct IoQueue* io;               /* the main loop's. NULL before the first GameCore_Step */
     uint64_t memory_used;             /* bytes, as the platform said last. 0: it is not known */
@@ -229,7 +234,10 @@ struct GameCore
     int sound_places;    /* World's count of changes to what sounds by itself, as Sound was told */
 
     struct RS_Prefs* settings; /* settings_part.h. NULL: none are kept */
-    struct Plugins* plugins;   /* plugin_part.h. NULL: none is on */
+    struct Pickers* pickers;   /* settings_part.h. NULL until one was open */
+    SceneId
+        picker_pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
+    struct Plugins* plugins;                            /* plugin_part.h. NULL: none is on */
     int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
     /* A script marks something in the world, if it is there. Until there are plugins, which look by

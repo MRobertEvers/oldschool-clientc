@@ -269,6 +269,7 @@ GameCore_TellScriptsMenuEntry(
     ops->mouseover_opcount = count > 1 ? count - 1 : 0;
     ops->mouseover_component = type == RS_MINIMENU_TYPE_COMPONENT ? pick->id : -1;
     RS_ClientOpMouseoverSet(ops, &about, type);
+    ops->menu_open = shown->visible; /* then the hover text is not drawn */
     ops->menu_entry_count = rows ? rows->option_count : 0;
     ops->menu_hovered_index = shown->visible ? shown->hovered_option : -1;
     for( int i = 0; i < ops->menu_entry_count; i++ )

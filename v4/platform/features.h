@@ -26,6 +26,9 @@ struct PlatformMachine
     /* Woken up so late, a frame counts from when it was to begin: else each would push all later
      * ones back, and 50 a second would be 48. */
     uint32_t late_wake_us;
+    /* A window here always has all the display's pixels, and the player says what is made of them.
+     * In a browser it has them if the manifest asks for it: there they cost a phone too much. */
+    bool all_pixels;
 };
 struct PlatformMachine
 Features_OfThisMachine(void);

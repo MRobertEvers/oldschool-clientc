@@ -4,6 +4,7 @@
 #include "input/torirs_input_cmd.h"
 
 #include <assert.h>
+#include <string.h>
 
 void
 Device_Init(struct Device* d)
@@ -31,6 +32,12 @@ Device_Begin(
 {
     assert(d);
     d->now_ms = now_ms;
+    if( d->hidden_pointer.is )
+    {
+        d->input->curr.mouse_x = d->hidden_pointer.x;
+        d->input->curr.mouse_y = d->hidden_pointer.y;
+    }
+    d->hidden_pointer.is = false;
     if( d->ignored && (LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_LEFT) ||
                        LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_MIDDLE) ||
                        LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_RIGHT)) )
@@ -76,4 +83,36 @@ Device_HasPointer(struct Device const* d)
     assert(d);
     return !d->input->mouse_pointer_absent && d->input->curr.mouse_x >= 0 &&
            d->input->curr.mouse_y >= 0;
+}
+
+void
+Device_HidePointer(struct Device* d)
+{
+    struct LibToriRS_Input* const in = d->input;
+    struct LibToriRS_Input_State const now = in->curr;
+
+    assert(d);
+    assert(!d->hidden_pointer.is);
+    d->hidden_pointer.is = true;
+    d->hidden_pointer.x = now.mouse_x;
+    d->hidden_pointer.y = now.mouse_y;
+    in->curr = (struct LibToriRS_Input_State){ .time = now.time, .mouse_x = -1, .mouse_y = -1 };
+    memcpy(in->curr.key_down, now.key_down, sizeof(now.key_down));
+    memcpy(in->curr.key_up, now.key_up, sizeof(now.key_up));
+    /* Not in the frames to come either: its release will be hidden too. */
+    memset(in->mouse_button_held, 0, sizeof(in->mouse_button_held));
+    memset(in->drag_active, 0, sizeof(in->drag_active));
+    memset(in->is_click, 0, sizeof(in->is_click));
+    memset(in->is_double_click, 0, sizeof(in->is_double_click));
+    memset(in->is_dragging, 0, sizeof(in->is_dragging));
+    memset(in->drag_start, 0, sizeof(in->drag_start));
+    memset(in->drag_end, 0, sizeof(in->drag_end));
+    in->gesture_count = 0;
+}
+
+void
+Device_HideKeys(struct Device* d)
+{
+    assert(d);
+    LibToriRS_Input_ClearKeys(d->input);
 }

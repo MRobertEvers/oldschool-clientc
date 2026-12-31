@@ -33,7 +33,7 @@ INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 # What draws, and what a machine is, are the platform's alone. The core may have v3's plain data and rules
 # (left), but no graphics library, no vertex format, no window and no renderer.
 OUTSIDE = re.compile(r'^\s*#\s*include\s+["<]((?:core/|render/trspk_|es3/|gl[0-9]/|gles[0-9]/|webgl[0-9]?/|d3d[0-9]*/|metal/|opengl\w*/|GL/|GLES[0-9]/|EGL/|OpenGL/|SDL|platform/)[^">]*)[">]', re.M)
-PLAIN = ("platform/platform_worker_thread.h", "platform/platform_worker_io.h", "platform/platform_io.h", "platform/device_caps.h", "platform/text_input_gate.h")
+PLAIN = ("platform/client_scale.h", "platform/platform_worker_thread.h", "platform/platform_worker_io.h", "platform/platform_io.h", "platform/device_caps.h", "platform/text_input_gate.h")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layers import MAY
 import boundaries

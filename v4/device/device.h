@@ -24,6 +24,12 @@ struct Device
     uint64_t now_ms;
     struct FrameClockIdle idle; /* since when no hand was at it */
     bool ignored;               /* the last frame's: nobody was there yet to take it */
+    struct
+    {
+        bool is;
+        int x; /* where it really is */
+        int y;
+    } hidden_pointer; /* in this frame */
 };
 
 void
@@ -49,6 +55,12 @@ bool
 Device_IsKeyHeld(
     struct Device const* d,
     enum LibToriRS_KeyCode key);
+/* A window that lies over the game has them in this frame: for all who ask from now on the pointer
+ * is nowhere, and no button was pressed or let go; no key was typed, and none is down. */
+void
+Device_HidePointer(struct Device* d);
+void
+Device_HideKeys(struct Device* d);
 /* A finger that has left the glass is nowhere, and so is a mouse that has left the window. */
 bool
 Device_HasPointer(struct Device const* d);

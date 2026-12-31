@@ -50,6 +50,9 @@ struct PlatformFeatures
     bool fingers;         /* the pointer is a finger, and no mouse */
     bool screen_keyboard; /* it can raise one */
     int density_percent;  /* of the display's pixels for one point: 100 on an ordinary one */
+    /* What the setting "High DPI: automatic" means here: 100 % of interface scaling is a point of
+     * the window, and not a pixel. */
+    bool scales_points;
     struct ToriRS_CmdSafeArea safe_area; /* all 0: every edge can be used */
 };
 
