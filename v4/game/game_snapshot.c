@@ -4,6 +4,7 @@
 #include "game/core.h"
 #include "game/pointer_changes.h"
 #include "game/rs_player_stats.h"
+#include "interface/component_roles.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "interface/widgets.h"
@@ -445,16 +446,10 @@ list_components(
     int group,
     struct GameSnapshot* out)
 {
-    struct UITree const* const tree = Interface_GetTree(core->interface);
-
-    /* tree-walk-exempt: a program outside has asked for the list; no frame of a player's does */
-    for( int32_t node = 0; node < (int32_t)tree->component_count; node++ )
+    for( int32_t node = -1; (node = Interface_NextNode(core->interface, node)) >= 0; )
     {
-        struct InterfaceNode is;
+        struct InterfaceNode const is = Interface_DescribeNode(core->interface, node);
 
-        if( UITree_CompFreed(tree, node) )
-            continue;
-        is = Interface_DescribeNode(core->interface, node);
         if( group < 0 || (is.child >= 0 ? is.parent : is.component) >> 16 == group )
             add_component(core, node, out);
     }
@@ -470,7 +465,7 @@ read_named_text(
 {
     /* The interface itself has these names only while there are plugins (gameframe_roles.c). */
     struct UITreeRoleTable names = core->revision->component_roles;
-    int32_t const node = UITree_RoleNodeByName(Interface_GetTree(core->interface), &names, name);
+    int32_t const node = Interface_FindNodeByRole(core->interface, &names, name);
     struct InterfaceWidgetDetail detail;
 
     if( node < 0 || !Interface_IsNodeShown(core->interface, node) ||

@@ -10,6 +10,7 @@
 #include "game/core.h"
 #include "game/rs_client_trigger.h"
 #include "game/rs_cs2_host.h"
+#include "interface/drawn_values.h"
 #include "net/net_out.h"
 #include "net/rev/pktnames.h"
 #include "pointer/menu.h"
@@ -36,7 +37,7 @@ show_click_mark(
 {
     Phone_StartTapMark(&core->phone, words, x, y);
     UICross_Show(&core->pointer.click_mark, mode, x, y);
-    UITree_HostInputsChanged(&core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+    Interface_NotifyPointerChanged(&core->tree_host);
 }
 
 /* ---- the way there ---- */

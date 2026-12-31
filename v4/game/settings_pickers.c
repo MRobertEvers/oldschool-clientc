@@ -7,6 +7,8 @@
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
+#include "interface/client_nodes.h"
+#include "interface/drawn_values.h"
 #include "interface/interface.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -16,21 +18,6 @@
 
 #include <assert.h>
 #include <string.h>
-
-void
-GameCore_AddSettingsPickersNode(struct GameCore* core)
-{
-    struct UITreeNodeSpec windows = {
-        .type = UIELEM_BUILTIN_DEBUG_OVERLAY,
-        .component_id = -1,
-        .has_position = 1,
-        .position = { .kind = UIPOS_XY },
-        .always_dirty = 1,
-    };
-
-    memset(&windows.u.debug_overlay, -1, sizeof(windows.u.debug_overlay)); /* no font, no picture */
-    (void)UITree_Push(Interface_GetTree(core->interface), -1, &windows);
-}
 
 static SceneId
 get_font_id(
@@ -44,11 +31,11 @@ get_font_id(
 static void
 set_picker_fonts(struct GameCore* core)
 {
-    UITree_DebugOverlaySetFontIds(
-        Interface_GetTree(core->interface),
-        get_font_id(core, "p11"),
-        get_font_id(core, "b12"),
-        get_font_id(core, "p12"));
+    Interface_SetSettingsPickersFonts(
+        core->interface,
+        (struct SettingsPickersFonts){ .small = get_font_id(core, "p11"),
+                                       .menu = get_font_id(core, "b12"),
+                                       .body = get_font_id(core, "p12") });
 }
 
 static void
@@ -63,8 +50,7 @@ provide_missing_sprites(struct GameCore* core)
         if( !Scene_GetAsset(core->scene, picture) )
             continue;
         SettingsPickers_SetSprite(core->settings_pickers, slot, picture);
-        UITree_HostInputsChanged(
-            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
+        Interface_NotifySettingsPickersChanged(&core->tree_host);
     }
 }
 
@@ -89,8 +75,7 @@ GameCore_OpenSettingsPickers(struct GameCore* core)
         SettingsPickers_OpenNumber(
             core->settings_pickers, Interface_GetTree(core->interface), &number);
     if( wants_colour || wants_number )
-        UITree_HostInputsChanged(
-            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
+        Interface_NotifySettingsPickersChanged(&core->tree_host);
     if( core->settings_pickers )
         provide_missing_sprites(core);
 }
@@ -120,8 +105,7 @@ GameCore_HandleSettingsPickersInput(struct GameCore* core)
         GameCore_HandleVarpChanges(core);
     }
     if( taken.changed )
-        UITree_HostInputsChanged(
-            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
+        Interface_NotifySettingsPickersChanged(&core->tree_host);
 }
 
 int
@@ -129,15 +113,11 @@ GameCore_AnswerTreeSettingsPickers(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
-    struct UITreeDebugOverlayConfig const* const drawn = UITree_DebugOverlay(
-        Interface_GetTree(core->interface),
-        Interface_GetTree(core->interface)->debug_overlays.slots[0]);
+    struct SettingsPickersFonts const fonts = Interface_GetSettingsPickersFonts(core->interface);
 
     /* The fonts are here as soon as anything of the interface is; but nothing waits for them. */
-    if( !core->settings_pickers || drawn->font_id_small <= 0 ||
-        !Scene_GetAsset(core->scene, drawn->font_id_small) ||
-        !Scene_GetAsset(core->scene, drawn->font_id_menu) ||
-        !Scene_GetAsset(core->scene, drawn->font_id_body) )
+    if( !core->settings_pickers || fonts.small <= 0 || !Scene_GetAsset(core->scene, fonts.small) ||
+        !Scene_GetAsset(core->scene, fonts.menu) || !Scene_GetAsset(core->scene, fonts.body) )
         return 0;
     return SettingsPickers_GetDrawList(
         core->settings_pickers, request->u.get_debug_overlay.out_prims);

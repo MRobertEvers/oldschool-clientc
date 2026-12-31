@@ -20,6 +20,7 @@
 #include "game/rs_minimenu_build.h"
 #include "game/rs_player_ops.h"
 #include "interface/component_values.h"
+#include "interface/drawn_values.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "interface/item_cells.h"
@@ -52,10 +53,8 @@ enum
 static void
 invalidate_menu(struct GameCore* core)
 {
-    UITree_HostInputsChanged(
-        &core->tree_host,
-        UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER) |
-            UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
+    Interface_NotifyPointerChanged(&core->tree_host);
+    Interface_NotifyInventoriesChanged(&core->tree_host);
 }
 
 /* ---- what is armed ---- */
@@ -307,8 +306,7 @@ GameCore_BuildHoverText(
     if( Interface_HasGameframe(core->interface) &&
         Pointer_WriteHoverText(
             &core->pointer, points ? menu : NULL, &core->picture.world_entry.clip) )
-        UITree_HostInputsChanged(
-            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+        Interface_NotifyPointerChanged(&core->tree_host);
     /* Where the boat would go with a click. */
     core->picture_dirty |= SailingHelm_SetHoveredHeading(
         &core->sailing_helm, Menu_FindDefaultHeading(points ? menu : NULL));

@@ -14,6 +14,7 @@
 #include "game/scripts_changes.h"
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
+#include "interface/drawn_values.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
 #include "playerdata/inventories.h"
@@ -210,7 +211,7 @@ GameCore_NotifyInventoryChanged(
 {
     RS_CS2Host_NotifyInvChanged(core->cs2, inv);
     Conditions_MarkChanged(&core->conditions, CONDITION_INVENTORIES);
-    UITree_HostInputsChanged(&core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
+    Interface_NotifyInventoriesChanged(&core->tree_host);
     GameCore_NotifyPluginsInventoryChanged(core, inv);
 }
 

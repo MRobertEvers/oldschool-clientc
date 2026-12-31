@@ -4,6 +4,7 @@
 #include "game/paint.h"
 #include "game/rs_scene_frame.h"
 #include "game/world_changes.h"
+#include "interface/drawn_values.h"
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
@@ -363,8 +364,7 @@ GameCore_HandleCameraPacket(
     {
     case PKT_NAME_MINIMAP_TOGGLE:
         if( MinimapView_SetToggleState(&core->minimap.view, packet->_minimap_toggle.state) )
-            UITree_HostInputsChanged(
-                &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_WORLD));
+            Interface_NotifyMiniMapChanged(&core->tree_host);
         return true;
     case PKT_NAME_SET_HEATMAP_ENABLED:
         WorldMap_SetHeatmapOn(&core->world_map, packet->_int_value.value != 0);

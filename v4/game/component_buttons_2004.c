@@ -238,8 +238,9 @@ GameCore_AnswerTreeRequest2004(
     int* answer)
 {
     struct RS_SessionInfo* const said = &Session_GetServerInfo(core->session)->info;
-    int32_t node;
 
+    if( Conditions_AnswerTree(request, answer) )
+        return true;
     switch( request->kind )
     {
     case UITREE_HOST_GET_INV_SOURCE_SLOT:
@@ -252,18 +253,6 @@ GameCore_AnswerTreeRequest2004(
     case UITREE_HOST_SET_SELECTED_TAB:
         GameCore_SelectTab(core, request->u.set_selected_tab.tabno);
         *answer = 1;
-        return true;
-    /* Conditions_Update has written both into the node. */
-    case UITREE_HOST_IS_ACTIVE:
-        node = request->u.is_active.node;
-        *answer = node >= 0 && UITree_CompCs1Active(request->u.is_active.tree, node);
-        return true;
-    case UITREE_HOST_EVAL_TEXT_PLACEHOLDER:
-        node = request->u.eval_text_placeholder.node;
-        assert(request->u.eval_text_placeholder.script_idx < UITREE_CS1_VALUE_MAX);
-        *answer = UITree_CompCs1Values(
-            request->u.eval_text_placeholder.tree,
-            node)[request->u.eval_text_placeholder.script_idx];
         return true;
     case UITREE_HOST_GET_MULTIWAY:
         *answer = RS_SessionInfo_Multiway(said) == 1 && !GameCore_HasCombatAreaSign(core);

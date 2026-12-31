@@ -20,7 +20,7 @@ OWN = {
     # v3's rules, which are functions in a header and know no window.
     "canvas": r"platform/client_scale\.h",
     # v3's host of them writes the results into the nodes.
-    "conditions": r"cs1vm/ game/rs_cs1_host ui/uitree\.h",
+    "conditions": r"cs1vm/ game/rs_cs1_host ui/uitree\.h ui/uitree_host\.h",
     # What is said, and v3's view of it, which v3's walk over the tree draws.
     "chat": r"game/rs_chat\.h input/torirs_input\.h input/torirs_keymap\.h",
     "device": r"input/ cmd/ perf/frame_clock",
@@ -67,7 +67,7 @@ OWN = {
     # The types of the cache, and what the server said of an npc, a player or an item.
     "recipes": r"engine/torirs_types\.h features/features\.h net/rev/packets/pkt_player_appearance\.h world/entity_npc\.h world/entity_objstack\.h",
     # Its form, and a tree of components of its own, which it is handed built.
-    "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",
+    "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout ui/uitree_role",
     "worker": r"task/",
     # v3's World asks the table of the revision's rules itself: it is handed on, and not read.
     "world": r"world/ features/features\.h engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
@@ -112,4 +112,41 @@ V3_WORLD_USERS = {
     "game/menu.c": "v3's menu (RS_Minimenu_Build)",
     "game/world_changes.c": "v3's builder, which goes on in the installed World; the digest of the comparison",
     "pointer/pick.c": "v3's picking (ToriRS_PickHitsClassifyViews)",
+}
+
+# WHO MAY CALL v3's FUNCTIONS OF THE COMPONENT TREE. The components of the interface are asked and changed by the functions of
+# v4/interface/ alone. All others are refused, GameCore above all, but for these: with what they may call, and why.
+TREE_CALL = r"\b(UITree_[A-Za-z]\w*)\s*\("
+TREE_CALLERS = {
+    "interface": (r".*", "they are its own"),
+    "title": (r".*", "its components are a tree of its own, no node of which is the interface's"),
+    "compare": (r".*", "it reads both clients"),
+    # They are beside the interface or below it, so they cannot call it: GameCore hands them the tree.
+    "gameframe": (r"UITree_(Push|RoleFind|StringSetC|HotkeyEffectFromName|CompHotkeyEffects)",
+                  "it builds the nodes of 2004's frame into a new tree, before the interface has them"),
+    "conditions": (r"UITree_Comp(Scripts|ScriptsCount|ScriptsLengths|Cs1Active|Cs1Values)",
+                   "it reads the conditions of a node, and the results that v3's host writes into the node"),
+    "revision": (r"UITree_RoleTableFree", "it owns the table of names, which is no tree"),
+    # The walk keeps its state in the pointer's struct UIInteraction, and gives the clicks and drags in one struct. With it
+    # in interface/, that module would need two more files of v3, and the function would only pass on eight arguments.
+    "pointer": (r"UITree_(InteractFrame|InteractConsumePendingDragPickup|ResolveClickHook)",
+                "v3's walk over what is under the pointer, which it runs"),
+}
+# Files that hand the whole tree to a function of v3 which wants that, or to a module of TREE_CALLERS (Interface_GetTree). What
+# is in it nobody else reads.
+V3_TREE_USERS = {
+    "game/game_digest.c": "the digest of the comparison",
+    "game/gameframe_changes.c": "gameframe/, which builds the frame into it",
+    "game/menu.c": "v3's menu (RS_Minimenu_Build)",
+    "game/player_models_on_interface.c": "v3's animation of the models in components",
+    "game/scripts_changes.c": "v3's host of the scripts; conditions/",
+    "game/settings_pickers.c": "v3's two windows (UISettingsPickers_...), which measure with it",
+    "pointer/pointer.c": "v3's walk (UITree_InteractFrame)",
+}
+
+# v3's executor of IO, which no game file calls: IO is a request in the queue. v3's library of the cache wants it (GameHost.v3_io
+# says for what), so it is handed on in one place. It goes when v3's library asks for the map keys by a request.
+V3_IO_USERS = {
+    "game/game_host.h": "GameHost has it",
+    "game/background_tasks.c": "CacheLibrary_NewClient",
 }

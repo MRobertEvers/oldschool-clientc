@@ -9,6 +9,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
 #include "game/rs_social.h"
+#include "interface/drawn_values.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
@@ -170,8 +171,7 @@ GameCore_SetChatFilter(
             PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_PRIVATE),
             PlayerData_GetChatFilter(core->player_data, RS_UI_CHAT_FILTER_TRADE)));
     GameCore_InvalidateChatBox(core);
-    UITree_HostInputsChanged(
-        &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
+    Interface_NotifyClientStateChanged(&core->tree_host);
 }
 
 void
@@ -319,8 +319,7 @@ GameCore_UpdateChatBox(struct GameCore* core)
     filters = begin_chat_box_filter(core);
     (void)ChatBox_BuildView(&core->chat_box, &core->chat, &filters, &place, &core->tree_host);
     end_chat_box_filter(core);
-    UITree_HostInputsChanged(
-        &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
+    Interface_NotifyClientStateChanged(&core->tree_host);
 }
 
 static int

@@ -20,15 +20,12 @@
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "task/asyncio.h"
-#include "ui/uitree.h"
-#include "ui/uitree_layout.h"
+#include "title/title_components.h"
 #include "ui/uitree_role.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-
-#define NODES_AT_FIRST 128
 
 static void
 handle_title_request(
@@ -93,7 +90,7 @@ begin_build(struct GameCore* core)
     struct TitleBuild* const b = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*b));
 
     assert(b);
-    b->components.tree = UITree_New(NODES_AT_FIRST);
+    TitleComponents_Init(&b->components, core->revision->title.sprite_count);
     InvManager_Init(&b->nothing);
     /* It has no scripts of its own: so v3's other sort of builder, which needs no script host. */
     UITreeBuilder_InitCS1(
@@ -105,17 +102,13 @@ begin_build(struct GameCore* core)
         NULL);
     b->builder.roles = &b->roles;
     b->manifest = &core->revision->title;
-    b->components.sprites =
-        ToriMem_Calloc(ToriMem_Ui(), (size_t)b->manifest->sprite_count + 1, sizeof(int));
-    assert(b->components.sprites);
     return b;
 }
 
-/* What the title has got is not freed. */
 static void
 free_build(struct TitleBuild* b)
 {
-    UITree_RoleTableFree(&b->roles);
+    TitleComponents_Free(&b->components); /* nothing, if the title has got them */
     UITreeBuilder_Free(&b->builder);
     InvManager_Free(&b->nothing);
     ToriMem_Free(ToriMem_Ui(), b);
@@ -207,51 +200,6 @@ register_sprite(
     UITreeBuilder_RegisterSprite(&b->builder, wanted->name, id, frame, wanted->atlas_count);
 }
 
-/* By what the revision calls them; the fields by what they are. */
-static void
-find_title_nodes(struct TitleBuild* b)
-{
-    static char const* const k_roles[TITLE_NODE_COUNT] = {
-        [TITLE_NODE_MENU_PAGE] = "title_menu_group",
-        [TITLE_NODE_FORM_PAGE] = "title_form_group",
-        [TITLE_NODE_INFO_PAGE] = "title_info_group",
-        [TITLE_NODE_ACCOUNTS_PAGE] = "title_accounts_group",
-        [TITLE_NODE_CHARACTERS_PAGE] = "title_characters_group",
-        [TITLE_NODE_LINK_PAGE] = "title_link_group",
-        [TITLE_NODE_PROGRESS_PAGE] = "title_progress_group",
-        [TITLE_NODE_FORM_BUTTONS] = "title_form_buttons",
-        [TITLE_NODE_CHOSEN_NAME] = "title_chosen_name",
-        [TITLE_NODE_ACCOUNTS_ICON] = "title_form_accounts_icon",
-        [TITLE_NODE_ACCOUNT] = "title_account_0",
-        "title_account_1",
-        "title_account_2",
-        "title_account_3",
-        [TITLE_NODE_ACCOUNT_NAME] = "title_account_name_0",
-        "title_account_name_1",
-        "title_account_name_2",
-        "title_account_name_3",
-    };
-    struct UITree const* const tree = b->components.tree;
-    int32_t* const nodes = b->components.nodes;
-    uint16_t roles[TITLE_NODE_FIELD];
-
-    for( int i = 0; i < TITLE_NODE_COUNT; i++ )
-        nodes[i] = -1;
-    for( int i = 0; i < TITLE_NODE_FIELD; i++ )
-        roles[i] = UITree_RoleFind(&b->roles, k_roles[i]);
-    /* tree-walk-exempt: once, when the title is made; nothing is added to its tree later */
-    for( int32_t node = (int32_t)tree->component_count - 1; node >= 0; node-- )
-    {
-        if( UITree_CompFreed(tree, node) )
-            continue;
-        if( UITree_CompType(tree, node) == UIELEM_BUILTIN_LOGIN_INPUT )
-            nodes[TITLE_NODE_FIELD + UITree_LoginInput(tree, node)->field] = node;
-        for( int i = 0; i < TITLE_NODE_FIELD; i++ )
-            if( roles[i] && UITree_CompRoleId(tree, node) == roles[i] )
-                nodes[i] = node;
-    }
-}
-
 /* Before the pictures are Scene's. */
 static void
 create_fire(struct GameCore* core)
@@ -284,8 +232,7 @@ finish_build(
             b->manifest->fonts[i].archive_id,
             b->manifest->fonts[i].cache_font_id);
     uitree_builder_bake(b->components.tree, &b->builder, b->manifest, &b->nothing);
-    UITree_LayoutInvalidate(b->components.tree);
-    find_title_nodes(b);
+    TitleComponents_FindNodes(&b->components, &b->roles);
     Title_SetComponents(&core->title, &b->components);
     b->components = (struct TitleComponents){ .tree = NULL };
 }
@@ -339,11 +286,7 @@ title_free(struct ToriRS_Task* task)
     struct Task_Title* const self = (struct Task_Title*)task;
 
     if( self->build )
-    {
-        UITree_Free(self->build->components.tree);
-        ToriMem_Free(ToriMem_Ui(), self->build->components.sprites); /* none is locked yet */
-        free_build(self->build);
-    }
+        free_build(self->build); /* no sprite of it is locked yet */
     ToriMem_Free(ToriMem_Ui(), self);
 }
 

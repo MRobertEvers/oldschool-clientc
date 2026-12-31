@@ -10,14 +10,15 @@
 #include "game/interface_changes.h"
 #include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
+#include "interface/drawn_values.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
+#include "interface/keyboard_space.h"
 #include "pointer/menu.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
 #include "toridraw_font.h"
-#include "ui/uitree_layout.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -200,7 +201,7 @@ GameCore_HandlePhoneCommand(
         memcpy(&covered, payload, sizeof(covered));
         if( !Phone_SetKeyboardHeight(phone, covered.bottom) )
             return true;
-        UITree_LayoutSetSafeBottomInset(covered.bottom);
+        KeyboardSpace_SetHeight(covered.bottom);
         request_relayout(core);
     }
     else if( type == TORIRS_CMD_SAFE_AREA )
@@ -258,8 +259,8 @@ GameCore_ScrollAboveKeyboard(struct GameCore* core)
     /* The page of the plugins ends above the keyboard by itself. */
     if( Phone_IsKeyboardUp(&core->phone) && !GameCore_IsTypingToPlugins(core) &&
         find_focused_field_rows(core, &top, &bottom) )
-        lift = Phone_ComputeKeyboardLift(top, bottom, UITree_LayoutSafeBottomEdge());
-    if( UITree_LayoutSetPanY(lift) )
+        lift = Phone_ComputeKeyboardLift(top, bottom, KeyboardSpace_GetTopEdge());
+    if( KeyboardSpace_SetLift(lift) )
         request_relayout(core);
 }
 
@@ -273,7 +274,7 @@ GameCore_StepPhone(struct GameCore* core)
 
     if( !has_tap && !has_row )
         return;
-    UITree_HostInputsChanged(&core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+    Interface_NotifyPointerChanged(&core->tree_host);
     core->picture_dirty = true;
 }
 

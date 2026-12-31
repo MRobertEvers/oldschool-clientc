@@ -29,10 +29,12 @@ struct GameHost
     /* The door to the one background thread, which the platform has started (platform/worker.h).
      * NULL: this run has none. */
     struct ToriPlatform_WorkerThread* worker;
-    /* What that one reads by itself: where the cache is, and v3's executor, which only v3's library
-     * may use: before revision 237 it writes there the keys of maps that the thread lacks. NULL
-     * without a cache, as in a test. */
+    /* Where the cache is, for that one to read by itself. NULL without a cache, as in a test. */
     char const* cache_dir;
+    /* v3's executor, for v3's CacheLibrary_NewClient alone (background_tasks.c), which takes no
+     * queue. Of all IO it does one thing by a call: when the background thread lacks the key of a
+     * map square, it writes that key to the disk for it. Only an Old School cache before revision
+     * 237 has such keys; with any other the call returns at once. */
     Platform_IO* v3_io;
 
     /* What the renderer and the mixer have to know, written by Scene (scene/commands.h) and read by

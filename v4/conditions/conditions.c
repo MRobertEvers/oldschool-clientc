@@ -2,6 +2,7 @@
 
 #include "cs1vm/cs1_opcode.h"
 #include "ui/uitree.h"
+#include "ui/uitree_host.h"
 
 #include <assert.h>
 #include <string.h>
@@ -119,4 +120,31 @@ Conditions_Update(struct Conditions* c)
     told = c->changed_inputs & (c->used_inputs | CONDITION_COMPONENTS);
     c->changed_inputs = 0;
     return told && RS_CS1Host_EvalTree(&c->host);
+}
+
+bool
+Conditions_AnswerTree(
+    struct UITreeHostRequest const* request,
+    int* answer)
+{
+    int32_t node;
+
+    assert(request);
+    assert(answer);
+    switch( request->kind )
+    {
+    case UITREE_HOST_IS_ACTIVE:
+        node = request->u.is_active.node;
+        *answer = node >= 0 && UITree_CompCs1Active(request->u.is_active.tree, node);
+        return true;
+    case UITREE_HOST_EVAL_TEXT_PLACEHOLDER:
+        node = request->u.eval_text_placeholder.node;
+        assert(request->u.eval_text_placeholder.script_idx < UITREE_CS1_VALUE_MAX);
+        *answer = UITree_CompCs1Values(
+            request->u.eval_text_placeholder.tree,
+            node)[request->u.eval_text_placeholder.script_idx];
+        return true;
+    default:
+        return false;
+    }
 }

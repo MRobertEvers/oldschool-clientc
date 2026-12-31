@@ -30,6 +30,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+struct UITreeHostRequest;
+
 enum ConditionInput
 {
     CONDITION_STATS = 1 << 0,
@@ -76,5 +78,12 @@ Conditions_DependOn(
  * result. */
 bool
 Conditions_Update(struct Conditions* c);
+/* Answers v3's component tree when it asks for a result: is the component active, and what is in
+ * place of "%1" in its text. The nodes have them since the last Conditions_Update. False: the
+ * request is about something else. */
+bool
+Conditions_AnswerTree(
+    struct UITreeHostRequest const* request,
+    int* answer);
 
 #endif

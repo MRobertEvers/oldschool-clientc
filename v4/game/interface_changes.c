@@ -434,9 +434,7 @@ GameCore_CreateInterface(struct GameCore* core)
     assert(core);
     assert(!core->interface);
     core->interface = Interface_New(core->config.canvas_width, core->config.canvas_height);
-    UITree_HostInit(&core->tree_host);
-    core->tree_host.user = core;
-    core->tree_host.request = GameCore_AnswerTreeRequest;
+    core->tree_host = (struct UITreeHost){ .user = core, .request = GameCore_AnswerTreeRequest };
 }
 
 void

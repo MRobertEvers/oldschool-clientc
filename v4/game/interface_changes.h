@@ -208,8 +208,7 @@ GameCore_StepInterface(struct GameCore* core);
 void
 GameCore_BuildInterfaceList(struct GameCore* core);
 /* v3's walk over the tree asks this for what is not in the tree: UITreeHost.request. Whoever
- * changes an answer says so with UITree_HostInputsChanged(&core->tree_host,
- * UITREE_HOST_INPUT_BIT(its domain)). */
+ * changes an answer says so (interface/drawn_values.h). */
 int
 GameCore_AnswerTreeRequest(
     void* core,

@@ -37,9 +37,6 @@ GameCore_SavePendingSettings(struct GameCore* core);
 
 /* ---- settings_pickers.c: a colour or a number is chosen in a window of the client's own ---- */
 
-/* v3's node for them, in every new tree. */
-void
-GameCore_AddSettingsPickersNode(struct GameCore* core);
 /* After the scripts and before the list: a row's button was pressed. */
 void
 GameCore_OpenSettingsPickers(struct GameCore* core);

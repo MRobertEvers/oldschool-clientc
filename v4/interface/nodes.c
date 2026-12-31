@@ -122,6 +122,20 @@ Interface_GetNodeOption(
     return UITree_MenuOption(ui->tree, node).text;
 }
 
+int32_t
+Interface_NextNode(
+    struct Interface const* ui,
+    int32_t node)
+{
+    assert(ui);
+    assert(node >= -1);
+    /* tree-walk-exempt: a program outside has asked for all nodes; no frame of a player's does */
+    for( node++; node < (int32_t)ui->tree->component_count; node++ )
+        if( !UITree_CompFreed(ui->tree, node) )
+            return node;
+    return -1;
+}
+
 /* Which tree this is (a new one after a logout), and how often nodes were added or removed. */
 struct InterfaceTreeVersion
 Interface_GetTreeVersion(struct Interface const* ui)

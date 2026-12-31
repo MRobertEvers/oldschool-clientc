@@ -54,16 +54,6 @@ void
 Pointer_Reset(
     struct Pointer* p,
     int menu_font);
-/* Adds the component that shows the mark of the last click; for a finger it is another mark.
- * Call Pointer_AddMenuNode after it: the menu is above everything. */
-void
-Pointer_AddMarkNode(
-    struct Interface* ui,
-    bool by_finger);
-void
-Pointer_AddMenuNode(
-    struct Pointer const* p,
-    struct Interface* ui);
 /* Answers v3's component tree when it asks about the mark, the menu, the held item or the hover
  * text. False: the request is about something else. */
 bool
@@ -132,9 +122,6 @@ Pointer_FocusClickedField(
     struct UIInteractOut const* out,
     int* lost);
 
-/* The text field that has the cursor. -1: none. */
-int
-Pointer_FindFocusedField(struct Interface* ui);
 /* The component whose click script runs for a click on `node`: that one, or its nearest parent
  * with such a script. -1: none. */
 int32_t

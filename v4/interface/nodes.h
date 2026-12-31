@@ -89,6 +89,13 @@ Interface_GetNodeOption(
     struct Interface const* ui,
     int32_t node);
 
+/* Goes over all nodes: the one after `node` (-1: the first). -1: no more. It is a walk over the
+ * whole tree: for who writes all of it down (game/game_snapshot.c), and for nothing in a frame. */
+int32_t
+Interface_NextNode(
+    struct Interface const* ui,
+    int32_t node);
+
 /* Which tree this is, another one after a logout; and the count of changes to who is in it. */
 struct InterfaceTreeVersion
 {

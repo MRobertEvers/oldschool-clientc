@@ -18,6 +18,12 @@ void
 Interface_SetRoleNames(
     struct Interface* ui,
     struct UITreeRoleTable const* names);
+/* By a table that is not the interface's own. A role's name alone: no region. -1: none now. */
+int32_t
+Interface_FindNodeByRole(
+    struct Interface const* ui,
+    struct UITreeRoleTable* names,
+    char const* role);
 /* The component with this role or region name. -1: none now. */
 int32_t
 Interface_FindRegion(

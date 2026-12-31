@@ -4,6 +4,7 @@
   memory      no malloc, calloc, realloc, strdup or free: ToriMem, on the right group
   io          the game asks for IO in the queue (scheduler/io_queue.h): it opens no file, is handed no
               function that does IO, and calls no executor (README rule 8)
+              v3's executor (GameHost.v3_io) is handed on in one place (boundaries.py, V3_IO_USERS)
   startup     the files that say what this client is are opened by revision/revision.c alone, for the
               platform: Revision_Load is called in platform/ (and by tests)
   rules       the game reads what a plugin can change from GameCore.rules, not from the Revision
@@ -14,6 +15,8 @@
   read only   painter/ writes nothing of World (tools/boundaries.py, READ_ONLY)
   world       only World calls v3's functions of the world, and reads what it has inside (boundaries.py, WORLD_CALLERS)
   varps       whoever lets a varp be written calls GameCore_HandleVarpChanges directly behind it, in the same function
+  tree        only Interface calls v3's functions of the component tree, and those that boundaries.py lists
+              with the reason (TREE_CALLERS); nobody reads what is in its tree past it (V3_TREE_USERS)
   v3 app      nothing of src/app or src/main
   callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
               is data (AGREED_CALLS)
@@ -170,6 +173,15 @@ for d in sorted(os.listdir(V4)):
                     bad.append((path, i, "world", "GameWorld.%s is World's own" % m.group(1)))
                 if "GameWorld_GetV3World" in code and path not in boundaries.V3_WORLD_USERS:
                     bad.append((path, i, "world", "GameWorld_GetV3World is for v3's own functions (V3_WORLD_USERS)"))
+            for m in re.finditer(boundaries.TREE_CALL, code):
+                if not re.fullmatch(boundaries.TREE_CALLERS.get(d, (r"(?!)",))[0], m.group(1)):
+                    bad.append((path, i, "tree", "%s: a function of v4/interface/ does this" % m.group(1)))
+            if d != "interface" and "Interface_GetTree(" in code and path not in boundaries.V3_TREE_USERS:
+                bad.append((path, i, "tree", "Interface_GetTree is for v3's own functions (V3_TREE_USERS)"))
+            if d != "interface" and re.search(r"Interface_GetTree\([^;]*?\)\s*->|\btree->\w", code) and d not in boundaries.TREE_CALLERS:
+                bad.append((path, i, "tree", "what is in the interface's tree is its own"))
+            if d != "platform" and re.search(r"\bv3_io\b|\bPlatform\w*_IO\b", code) and path not in boundaries.V3_IO_USERS:
+                bad.append((path, i, "io", "v3's executor is for v3's library alone (V3_IO_USERS)"))
             if RAW_SAY.search(code) and path not in SAYS_AND_ASKS:
                 bad.append((path, i, "telemetry", line.strip()))
         if name.endswith(".h") and d != "platform":

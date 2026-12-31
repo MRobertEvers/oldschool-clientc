@@ -4,6 +4,7 @@
 #include "interface/interface.h"
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
+#include "interface/pointer_input.h"
 #include "ui/uitree.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_host.h"
@@ -18,13 +19,9 @@ enum
     /* v3's, as the mouse's middle button turns the camera. */
     YAW_A_PIXEL = 4,
     PITCH_A_PIXEL = 2,
-    CROSS_SIZE = 16,
-    TAP_SIZE = 64,
     HOVER_TEXT_X = 4, /* from the corner of the world */
     HOVER_TEXT_Y = 2
 };
-
-/* ---- its nodes ---- */
 
 void
 Pointer_Reset(
@@ -39,49 +36,6 @@ Pointer_Reset(
     UIMinimenu_Reset(&p->left_click);
     p->interaction.minimenu.font_id = menu_font;
     p->left_click.font_id = menu_font;
-}
-
-void
-Pointer_AddMarkNode(
-    struct Interface* ui,
-    bool by_finger)
-{
-    struct UITreeNodeSpec mark = {
-        .type = by_finger ? UIELEM_BUILTIN_INKWELL : UIELEM_BUILTIN_CROSS,
-        .component_id = -1,
-        .width = by_finger ? TAP_SIZE : CROSS_SIZE,
-        .height = by_finger ? TAP_SIZE : CROSS_SIZE,
-        .has_position = 1,
-        .position = { .kind = UIPOS_XY },
-        .always_dirty = 1,
-    };
-
-    if( by_finger )
-    {
-        mark.u.inkwell.scene_id = mark.u.inkwell.style = -1;
-        mark.u.inkwell.walk_color = mark.u.inkwell.interact_color = -1;
-    }
-    else
-        mark.u.sprite.scene_id = -1;
-    (void)UITree_Push(Interface_GetTree(ui), -1, &mark);
-}
-
-void
-Pointer_AddMenuNode(
-    struct Pointer const* p,
-    struct Interface* ui)
-{
-    struct UITreeNodeSpec const menu = {
-        .type = UIELEM_BUILTIN_MINIMENU,
-        .component_id = -1,
-        .has_position = 1,
-        .position = { .kind = UIPOS_XY },
-        .always_dirty = 1,
-        .u.minimenu.font_id = p->interaction.minimenu.font_id,
-    };
-
-    assert(p);
-    (void)UITree_Push(Interface_GetTree(ui), -1, &menu);
 }
 
 /* v3's walk gives NULL for what it does not ask. */
@@ -176,18 +130,11 @@ Pointer_BeginScriptDrag(
     struct LibToriRS_Input* input,
     struct UIInteractOut* out)
 {
-    struct UITree* const tree = Interface_GetTree(ui);
-    int32_t node;
-
     assert(p);
     assert(out);
-    if( !tree->pending_drag_pickup )
-        return false;
-    node = Interface_ResolveNode(ui, tree->pending_drag_pickup_ref);
-    if( node >= 0 && Interface_IsNodeShown(ui, node) )
-        return UITree_InteractConsumePendingDragPickup(&p->interaction, tree, asks, input, out) > 0;
-    tree->pending_drag_pickup = 0;
-    return false;
+    return Interface_HasScriptDragRequest(ui) &&
+           UITree_InteractConsumePendingDragPickup(
+               &p->interaction, Interface_GetTree(ui), asks, input, out) > 0;
 }
 
 static bool
@@ -276,25 +223,16 @@ Pointer_FocusClickedField(
     struct UIInteractOut const* out,
     int* lost)
 {
-    struct UITree* const tree = Interface_GetTree(ui);
     int const field = out->clicked_com_id >= 0
-                          ? UITree_InputHitTest(tree, asks, out->clicked_x, out->clicked_y)
+                          ? Interface_FindTextFieldAt(ui, asks, out->clicked_x, out->clicked_y)
                           : -1;
 
     assert(lost);
     *lost = -1;
     if( out->clicked_com_id < 0 && out->clicked_node < 0 && !out->left_click_miss )
         return false;
-    *lost = UITree_InputSetFocusId(tree, field);
-    if( *lost == field )
-        *lost = -1;
+    *lost = Interface_FocusTextField(ui, field);
     return field >= 0;
-}
-
-int
-Pointer_FindFocusedField(struct Interface* ui)
-{
-    return UITree_InputFocusId(Interface_GetTree(ui));
 }
 
 int32_t
@@ -320,12 +258,13 @@ hold_item_at(
     int x,
     int y)
 {
-    struct UITree* const tree = Interface_GetTree(ui);
     struct UITreeObjCell cell;
     struct UIInvDragPress press;
+    struct DragThreshold threshold;
 
     if( !Interface_FindItemAt(ui, asks, x, y, &cell) )
         return;
+    threshold = Interface_GetDragThreshold(ui, cell.node_index);
     press = (struct UIInvDragPress){
         .component_id = cell.component_id,
         .node_index = cell.node_index,
@@ -334,11 +273,11 @@ hold_item_at(
         .slot = cell.slot,
         .inv_source_id = cell.inv_source_id,
         .obj_id = cell.obj_id,
-        .dead_zone = (uint8_t)UITree_CompDragDeadZone(tree, cell.node_index),
-        .dead_time = (uint8_t)UITree_CompDragDeadTime(tree, cell.node_index),
+        .dead_zone = (uint8_t)threshold.distance,
+        .dead_time = (uint8_t)threshold.time,
     };
     UIInvDrag_Arm(&p->held, &press, x, y);
-    tree->anti_drag = 1; /* no component under it takes the same press for a drag of its own */
+    Interface_SetComponentDragBlocked(ui, true);
 }
 
 /* The cell is there, and has that item still. */
@@ -394,7 +333,7 @@ Pointer_ReleaseHeldItem(
 {
     assert(p);
     UIInvDrag_Reset(&p->held);
-    Interface_GetTree(ui)->anti_drag = 0;
+    Interface_SetComponentDragBlocked(ui, false);
 }
 
 bool

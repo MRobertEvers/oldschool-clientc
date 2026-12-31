@@ -14,10 +14,13 @@
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
+#include "interface/client_nodes.h"
+#include "interface/drawn_values.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
+#include "interface/pointer_input.h"
 #include "net/net_out.h"
 #include "render/world_camera_orbit.h"
 #include "revision/revision.h"
@@ -170,10 +173,8 @@ update_held_item(
 
     if( is == HELD_ITEM_NONE )
         return;
-    UITree_HostInputsChanged(
-        &core->tree_host,
-        UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER) |
-            UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
+    Interface_NotifyPointerChanged(&core->tree_host);
+    Interface_NotifyInventoriesChanged(&core->tree_host);
     if( is == HELD_ITEM_DRAGGING )
         return;
     if( is == HELD_ITEM_DROPPED )
@@ -281,7 +282,7 @@ send_key_to_field(
 {
     struct ScriptsEvent const event = { .op = 1, .key_code = -1 };
     struct RS_CS2Host* const host = core->cs2;
-    int const field = Pointer_FindFocusedField(core->interface);
+    int const field = Interface_GetFocusedTextField(core->interface);
     bool const enter = key->key_typed == TORIRS_OSRSKEY_ENTER;
     struct TaskRunner no_queue = { 0 };
     bool taken;
@@ -300,7 +301,7 @@ send_key_to_field(
         RS_CS2Records_Drop(&host->raised);
     if( !listens )
         return true;
-    if( Pointer_FindFocusedField(core->interface) == field )
+    if( Interface_GetFocusedTextField(core->interface) == field )
         (void)run_hook(
             core, Interface_FindNode(core->interface, field), UITREE_HOOK_ON_INPUT_UPDATE, &event);
     else
@@ -437,8 +438,7 @@ GameCore_StepInput(struct GameCore* core)
         return;
     GameCore_StepPhone(core);
     if( Pointer_AdvanceClickMark(&core->pointer) )
-        UITree_HostInputsChanged(
-            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+        Interface_NotifyPointerChanged(&core->tree_host);
 }
 
 /* The scripts that ran just now have made others due, and one may have taken hold of its
@@ -482,8 +482,7 @@ handle_game_input(struct GameCore* core)
         core->phone.has_touch,
         &out);
     if( out.need_redraw || out.minimenu_closed )
-        UITree_HostInputsChanged(
-            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+        Interface_NotifyPointerChanged(&core->tree_host);
     points = Device_HasPointer(&core->device) && !core->pointer.interaction.minimenu.visible;
     GameCore_BuildHoverText(core, x, y, points);
     if( out.chat_button_filter >= 0 )
@@ -524,7 +523,7 @@ GameCore_AddPointerNodes(struct GameCore* core)
 
     Pointer_Reset(&core->pointer, GameCore_LockComponentFont(core, font));
     (void)GameCore_LoadFont(core, font); /* that the menu is measured with */
-    Pointer_AddMarkNode(core->interface, core->phone.has_touch);
-    GameCore_AddSettingsPickersNode(core);
-    Pointer_AddMenuNode(&core->pointer, core->interface);
+    Interface_AddClickMarkNode(core->interface, core->phone.has_touch);
+    Interface_AddSettingsPickersNode(core->interface);
+    Interface_AddMenuNode(core->interface, core->pointer.interaction.minimenu.font_id);
 }

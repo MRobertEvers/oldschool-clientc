@@ -14,6 +14,7 @@
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_changes.h"
+#include "interface/drawn_values.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -284,7 +285,7 @@ GameCore_ResetMiniMap(struct GameCore* core)
     if( core->scene )
     {
         handle_quick_requests(core);
-        UITree_HostInputsChanged(&core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_WORLD));
+        Interface_NotifyMiniMapChanged(&core->tree_host);
     }
 }
 

@@ -208,8 +208,9 @@ with a key where v3 does something else, or less:
    than a request. What has state of its own is a module; a calculation without state may be called by anyone.
 
    What a module has inside is its own. GameCore asks and changes the components through `interface/*.h`, not by a
-   `UITree_` function, and the world through `world/*.h`; what those find is handed out as `const`. v3's own code that
-   wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`).
+   `UITree_` function of v3's, and the world through `world/*.h`; what those find is handed out as `const`. v3's own code that
+   wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`). `make check` refuses both kinds of calls elsewhere; the
+   few exceptions are in `tools/boundaries.py`, each with its reason.
 2. **Who changes something calls one GameCore function, and that function tells whom it concerns, there and then.**
    Nothing finds a change by comparing with what was.
 3. **What takes time is a Task** (v3's `struct ToriRS_Task`). It has no guarantee of when it ends, but every Task that can
@@ -239,6 +240,9 @@ with a key where v3 does something else, or less:
 8. **The game calls no function of the platform that does IO or can wait.** What the platform knows it tells
    (`struct PlatformFeatures`, `GameCore_SetMemoryUsed`). What the game wants of it is data that the platform takes: the
    queue, the picture, `GameCore_TakePageToOpen`.
+
+   One exception is left, in v3's library of the cache: `GameHost.v3_io`. It is used for the keys of maps in Old School
+   caches before revision 237, and `make check` holds it to one place.
 
    The files that say what this client is, the manifest and RevConfig, are loaded by the platform before there is a game
    (`Revision_Load`). After that the Revision is only read. The two parts of it that a plugin may change while the client

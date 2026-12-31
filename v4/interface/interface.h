@@ -42,6 +42,10 @@
  *     item_cells.h     what is in it at a place, for whoever clicks there
  *     widgets.h   what plugins make and change, and what they ask of a node
  *     component_roles.h     its parts by name
+ *     client_nodes.h   the menu, the mark of a click, the settings windows, over all else
+ *     drawn_values.h   what of them, and of the client's state, is drawn otherwise from now on
+ *     pointer_input.h  text fields and drags, for the pointer
+ *     keyboard_space.h  what a phone's keyboard covers
  *     gameframe.h     the frame round the game, where that is the client's own: 2004
  *     layers.h    the layers of scripts over the world
  */
@@ -135,7 +139,8 @@ void
 Interface_ReleaseAllAssets(struct Interface* ui);
 
 /* v3's component tree. Only for v3's own code that takes the whole tree: script instructions,
- * the walk under the pointer, the menu builder, model animation, the digest. */
+ * the walk under the pointer, the menu builder, model animation, the digest. Who hands it on is
+ * listed in tools/boundaries.py (V3_TREE_USERS). */
 struct UITree*
 Interface_GetTree(struct Interface* ui);
 
@@ -334,7 +339,7 @@ enum InterfaceListChange
     INTERFACE_LIST_NEW
 };
 /* The draw list, back to front. The last one is kept if neither the tree nor an answer of `host`
- * has changed (UITree_HostInputsChanged). A component whose sprite is not loaded shows the one of
+ * has changed (drawn_values.h). A component whose sprite is not loaded shows the one of
  * the last list, or nothing. `hovered`: the component under the pointer, or -1. */
 struct UITreeEmitBuffer*
 Interface_BuildDrawList(

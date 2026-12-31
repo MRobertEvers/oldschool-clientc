@@ -26,6 +26,18 @@ find_role_node(
 }
 
 int32_t
+Interface_FindNodeByRole(
+    struct Interface const* ui,
+    struct UITreeRoleTable* names,
+    char const* role)
+{
+    assert(ui);
+    assert(names);
+    assert(role);
+    return UITree_RoleNodeByName(ui->tree, names, role);
+}
+
+int32_t
 Interface_FindRegionMember(
     struct Interface* ui,
     int part,

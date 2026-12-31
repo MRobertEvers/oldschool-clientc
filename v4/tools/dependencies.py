@@ -23,6 +23,8 @@ V4 = pathlib.Path(__file__).resolve().parents[1]
 # seven (the 2004 songs and their SoundFont hang on the loaders of the old cache), scene one (the zones that are held).
 # One a line: several people change this list at once.
 # On 2026-12-31, chat: v3 has split rs_chat.c, the text functions are a file of their own.
+# On 2026-12-31, title: one more, v3's table of names (ui/uitree_role.c). It finds its components by their names itself, which
+# GameCore did until then.
 MOST = {
     "actors": 28,
     "camera": 8,
@@ -59,7 +61,7 @@ MOST = {
     "settingspickers": 15,
     "sound": 3,
     "timing": 1,
-    "title": 15,
+    "title": 16,
     "worker": 0,
     "world": 27,
     "worldbuilder": 17,
