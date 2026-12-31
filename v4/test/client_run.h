@@ -111,7 +111,7 @@ frame(struct Run* r)
     r->host.use_scene = PlatformX_GetHost(r->px)->use_scene;
     if( anew )
         GameCore_ResendToRenderer(r->core);
-    GameCore_Turn(r->core, began, next);
+    GameCore_Step(r->core, began, next);
     PlatformX_Present(r->px, GameCore_Picture(r->core));
     GameCore_EndFrame(r->core, next);
     PlatformX_WaitUntil(r->px, next);

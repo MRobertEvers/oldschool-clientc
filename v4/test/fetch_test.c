@@ -812,7 +812,7 @@ until_quiet(
         CHECK(i < 20000);
         serve();
         PlatformIo_PumpCacheDownload(io, 1000);
-        GameCore_Turn(core, at, at + 20000);
+        GameCore_Step(core, at, at + 20000);
         GameCore_EndFrame(core, at + 20000);
         made |= core->world_windows[0] != NULL;
         quiet = waiting(core) || cache_percent(io) < 100 || core->world_windows[0] ? 0 : quiet + 1;
@@ -922,7 +922,7 @@ play(bool from_network)
         if( from_network )
             serve();
         PlatformIo_PumpCacheDownload(game.host.user, 1000);
-        GameCore_Turn(core, at, at + 20000);
+        GameCore_Step(core, at, at + 20000);
         GameCore_EndFrame(core, at + 20000);
         took_us = PlatformWindow_TicksUs() - began_us;
         if( !core->starting && took_us > run.longest_us )
@@ -1045,7 +1045,7 @@ test_late_maps(void)
             g.wire, GameCore_Network(g.core), GameCore_CommandBus(g.core), GameCore_Cycle(g.core));
         serve();
         PlatformIo_PumpCacheDownload(g.host.user, 1000);
-        GameCore_Turn(g.core, at, at + 20000);
+        GameCore_Step(g.core, at, at + 20000);
         GameCore_EndFrame(g.core, at + 20000);
         if( g.core->starting || (!g_s.no_maps && waiting(g.core)) )
             PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);

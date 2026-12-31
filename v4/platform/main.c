@@ -42,8 +42,8 @@ init_process(void)
     TRSPK_SetStorageHook(log_storage_growth);
 }
 
-/* After the Turn in which a server tick ended (compare/digest.h: THE MOMENT). False: it was the
- * last one asked for. */
+/* After GameCore_Step in which a server tick ended (compare/digest.h: THE MOMENT). False: it was
+ * the last one asked for. */
 static bool
 print_digest(
     struct PlatformConfig const* config,
@@ -110,7 +110,7 @@ run_tasks_until(
  * every 20 ms, with the packets that have come by then, and nothing is drawn. In a frame of 20 ms
  * no step is due before the next picture. */
 static void
-run_steps_between_pictures(
+run_steps_long_frame(
     struct PlatformX* px,
     struct GameCore* core,
     uint64_t next_frame)
@@ -130,7 +130,7 @@ run_steps_between_pictures(
                 next_step,
                 next_frame) )
             return;
-        GameCore_StepBetweenPictures(core, next_step);
+        GameCore_StepLongFrame(core, next_step);
     }
 }
 
@@ -167,36 +167,82 @@ apply_platform_changes(
     handle_phone_events(px, core);
 }
 
+struct Frame
+{
+    uint64_t began;
+    uint64_t next; /* when the one after it begins */
+};
+
+static struct Frame
+begin_frame(
+    struct PlatformX* px,
+    struct GameCore* core)
+{
+    struct Frame frame;
+
+    frame.began = PlatformX_CollectInput(
+        px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+    frame.next = frame.began + GameCore_FrameDurationUs(core);
+    apply_platform_changes(px, core);
+    return frame;
+}
+
+/* The picture, and then what the time until the next frame is good for. */
 static void
-run(
+finish_frame(
+    struct PlatformX* px,
+    struct GameCore* core,
+    struct CrashReport* report,
+    struct Frame frame,
+    uint64_t number)
+{
+    PlatformX_Present(px, GameCore_Picture(core));
+    GameCore_EndFrame(core, frame.next);
+    run_steps_long_frame(px, core, frame.next);
+    run_tasks_until(px, core, frame.next);
+    update_crash_report(report, core, number);
+    PlatformX_WaitUntil(px, frame.next);
+}
+
+/* With a server that is there. */
+static void
+run_game(
+    struct PlatformX* px,
+    struct GameCore* core,
+    struct CrashReport* report)
+{
+    for( uint64_t number = 0; PlatformX_IsRunning(px); number++ )
+    {
+        struct Frame const frame = begin_frame(px, core);
+
+        GameCore_Step(core, frame.began, frame.next);
+        finish_frame(px, core, report, frame, number);
+    }
+}
+
+/* A recording is the server (--replay). Up to --replay-from it goes as fast as it can, with few
+ * pictures. With --digest a line is printed after each server tick, and it may end after one. */
+static void
+run_replay(
     struct PlatformConfig const* config,
     struct PlatformX* px,
     struct GameCore* core,
     struct CrashReport* report)
 {
-    uint64_t frame = 0;
     int printed_tick = 0;
-    bool keep_running = true;
+    bool goes_on = true;
 
-    PlatformX_SetTouchHitTest(px, is_touch_on_interface, core);
-    while( keep_running && PlatformX_IsRunning(px) )
+    for( uint64_t number = 0; goes_on && PlatformX_IsRunning(px); number++ )
     {
-        uint64_t const began = PlatformX_CollectInput(
-            px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
-        uint64_t const next_frame = began + GameCore_FrameDurationUs(core);
+        struct Frame const frame = begin_frame(px, core);
 
-        apply_platform_changes(px, core);
         PlatformX_SetFastForward(px, GameCore_ServerTickCount(core) < config->replay_from);
-        GameCore_Turn(core, began, next_frame);
-        keep_running = !config->digest || print_digest(config, core, &printed_tick);
-        if( !keep_running )
+        GameCore_Step(core, frame.began, frame.next);
+        if( config->digest )
+            goes_on = print_digest(config, core, &printed_tick);
+        if( !goes_on )
             PlatformX_SetFastForward(px, false); /* the last picture is to be seen */
-        PlatformX_Present(px, GameCore_Picture(core));
-        GameCore_EndFrame(core, next_frame);
-        run_steps_between_pictures(px, core, next_frame);
-        run_tasks_until(px, core, next_frame);
-        update_crash_report(report, core, frame++);
-        PlatformX_WaitUntil(px, next_frame);
+        finish_frame(px, core, report, frame, number);
     }
 }
 
@@ -219,7 +265,11 @@ main(
     {
         struct GameCore* const core = GameCore_New(&config.game, PlatformX_GetHost(px));
 
-        run(&config, px, core, report);
+        PlatformX_SetTouchHitTest(px, is_touch_on_interface, core);
+        if( config.recording )
+            run_replay(&config, px, core, report);
+        else
+            run_game(px, core, report);
         GameCore_Free(core);
     }
     PlatformX_Close(px);

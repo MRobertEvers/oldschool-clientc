@@ -53,7 +53,7 @@ frame(
     serve(server);
     server_give(server, 1 << 20);
     g_now += 20000;
-    GameCore_Turn(core, g_now, g_now + 20000);
+    GameCore_Step(core, g_now, g_now + 20000);
     GameCore_EndFrame(core, g_now + 20000);
 }
 

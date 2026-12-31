@@ -70,7 +70,7 @@ static struct GameHost g_host = {
 static void
 frame(struct GameCore* core)
 {
-    GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1000000);
+    GameCore_Step(core, now_us(NULL), now_us(NULL) + 1000000);
     GameCore_EndFrame(core, now_us(NULL) + 1000000);
 }
 

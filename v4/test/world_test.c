@@ -502,7 +502,7 @@ leave(
     {
         g_cycle = core->steps;
         tell_reads();
-        GameCore_Turn(core, now, now + 20000);
+        GameCore_Step(core, now, now + 20000);
         GameCore_EndFrame(core, now + 20000);
         CHECK(!GameWorld_HasMap(core->world, WORLDVIEW_ROOT));
         CHECK(!GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT));
@@ -557,7 +557,7 @@ play(
         g_cycle = core->steps;
         g_in_game = Session_IsInGame(core->session);
         tell_reads();
-        GameCore_Turn(core, began, began + 20000);
+        GameCore_Step(core, began, began + 20000);
         /* All that came in this cycle is done in it. */
         CHECK(Strand_Count(core->main) == 0);
         if( GameCore_ServerTickCount(core) > run.count )

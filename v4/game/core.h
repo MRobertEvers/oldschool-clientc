@@ -80,7 +80,7 @@ struct RunTally
     uint32_t late; /* over after the next one was to begin */
     uint32_t turns;
     uint32_t tier_changes;
-    uint32_t between; /* so often steps were done between two pictures */
+    uint32_t long_frame_steps; /* done in a frame longer than 20 ms, before its next picture */
     uint64_t longest_us;
     uint32_t steady; /* in the world, and nothing of the interface changed (scan_meter.c) */
 };
@@ -220,13 +220,13 @@ struct GameCore
 
     struct FrameTierSettings tier_settings;
     struct FrameTier tier;
-    uint64_t frame_us;   /* how long this frame is to be */
-    uint64_t began_us;   /* this frame */
-    uint64_t between_us; /* what the steps since the last picture took */
-    uint64_t turn_us;    /* when its Turn began; 0 in a frame-locked run, which reads no clock */
-    uint64_t work_us;    /* of the frame before: what is not Tasks' */
-    uint64_t slice_us;   /* of it, what Tasks took before the picture */
-    uint64_t draw_us;    /* when it was over, and the renderer had its turn */
+    uint64_t frame_us;            /* how long this frame is to be */
+    uint64_t began_us;            /* this frame */
+    uint64_t long_frame_steps_us; /* what the steps since the last picture took */
+    uint64_t turn_us;  /* when GameCore_Step began; 0 in a frame-locked run, which reads no clock */
+    uint64_t work_us;  /* of the frame before: what is not Tasks' */
+    uint64_t slice_us; /* of it, what Tasks took before the picture */
+    uint64_t draw_us;  /* when it was over, and the renderer had its turn */
 
     bool starting;    /* the startup Task has not ended: the loading bar is its */
     int startup_rest; /* of what startup does after the configs and the interfaces, in percent */
@@ -234,7 +234,7 @@ struct GameCore
     char loading_words[96]; /* on the bar, or alone after a login; "": none */
     /* Set by whoever changes something that is seen; the next Paint clears it. */
     bool seen_changed;
-    bool painted; /* by the last Turn */
+    bool painted; /* by the last GameCore_Step */
     struct Picture picture;
     struct LoadingBox loading_box;
 
@@ -254,7 +254,7 @@ GameCore_SetLoading(
     int percent);
 /* A picture of these words alone. "": the usual one again. */
 void
-GameCore_ShowWords(
+GameCore_ShowTextScreen(
     struct GameCore* core,
     char const* words);
 /* canvas.c. The game area of the window, in its pixels. */

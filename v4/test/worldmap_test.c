@@ -74,7 +74,7 @@ half_frame(void)
 {
     uint64_t const at = 1 + (uint64_t)g_frame * 20000;
 
-    GameCore_Turn(g_core, at, at + 20000);
+    GameCore_Step(g_core, at, at + 20000);
 }
 
 static void

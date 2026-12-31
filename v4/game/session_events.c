@@ -70,7 +70,7 @@ session_event(
         GameCore_CloseTitle(core);
         core->logging_in = !core->config.frame_locked && Interface_TopGroup(core->interface) < 0;
         if( core->logging_in )
-            GameCore_ShowWords(core, "Loading - please wait.");
+            GameCore_ShowTextScreen(core, "Loading - please wait.");
         core->cs2->staff_mod_level = Session_Network(core->session)->staff_mod_level;
         core->cs2->member = Session_Network(core->session)->member;
         break;

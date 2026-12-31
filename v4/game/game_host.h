@@ -20,8 +20,8 @@ struct ToriRS_IODoor;
 struct ToriRS_IOItem;
 
 /* ToriRS_IOItem::pending of a read that has to come over the network first. It is offered again to
- * service_io before each Turn and in every nap, until it is answered. The platform keeps no pointer
- * to it: the Task that asked may go. */
+ * service_io before each GameCore_Step and in every nap, until it is answered. The platform keeps
+ * no pointer to it: the Task that asked may go. */
 #define IO_NOT_YET (-1)
 
 struct GameHost

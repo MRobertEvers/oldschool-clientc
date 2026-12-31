@@ -90,13 +90,13 @@ print_run_summary(struct GameCore const* core)
         TORI_TELEM_LINE(
             PACER,
             "run: %u frames, the longest %.1f ms, %u later than their length, %u turns of Tasks, "
-            "%u tier changes, steps between two pictures %u times, %d fps at the end\n",
+            "%u tier changes, steps during long frames %u times, %d fps at the end\n",
             t->frames,
             (double)t->longest_us / 1000.0,
             t->late,
             t->turns,
             t->tier_changes,
-            t->between,
+            t->long_frame_steps,
             core->tier_settings.fps[core->tier.tier]);
     if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
         GameCoreScheduler_PrintPieces(core->scheduler);
@@ -267,7 +267,7 @@ GameCore_SetLoading(
 }
 
 void
-GameCore_ShowWords(
+GameCore_ShowTextScreen(
     struct GameCore* core,
     char const* words)
 {

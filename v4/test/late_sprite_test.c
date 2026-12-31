@@ -76,7 +76,7 @@ frames(int count)
 
         serve(&g_server);
         server_give(&g_server, server_waiting(&g_server));
-        GameCore_Turn(g_core, at, at + 20000);
+        GameCore_Step(g_core, at, at + 20000);
         GameCore_EndFrame(g_core, at + 20000);
     }
 }

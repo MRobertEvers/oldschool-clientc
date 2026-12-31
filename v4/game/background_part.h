@@ -14,8 +14,8 @@ struct GameCore;
 /* The platform has a thread that takes sealed tasks, and the player lets it be used. */
 bool
 GameCore_HasWorker(struct GameCore const* core);
-/* First in a Turn: the player's switch, which a script or a plugin may have set. Off, it holds at
- * once. On, for a client that was started without a thread, only at the next start. */
+/* First in a GameCore_Step: the player's switch, which a script or a plugin may have set. Off, it
+ * holds at once. On, for a client that was started without a thread, only at the next start. */
 void
 GameCore_CheckWorkerSetting(struct GameCore* core);
 

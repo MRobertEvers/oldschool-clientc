@@ -72,7 +72,7 @@ frame(
     uint64_t const next = at_us + GameCore_FrameDurationUs(core);
 
     g_now = at_us;
-    GameCore_Turn(core, at_us, next);
+    GameCore_Step(core, at_us, next);
     GameCore_EndFrame(core, next);
 }
 
@@ -216,7 +216,7 @@ test_between(void)
         uint64_t before = at;
 
         g_now = at;
-        GameCore_Turn(core, at, next);
+        GameCore_Step(core, at, next);
         GameCore_EndFrame(core, next);
         while( GameCore_NextStepUs(core) + 3000 < next )
         {
@@ -226,7 +226,7 @@ test_between(void)
             longest = step - before > longest ? step - before : longest;
             before = step;
             g_now = step;
-            GameCore_StepBetweenPictures(core, step);
+            GameCore_StepLongFrame(core, step);
             CHECK(core->steps == steps + 1, "one step at a time");
         }
         longest = next - before > longest ? next - before : longest;
@@ -234,7 +234,10 @@ test_between(void)
     }
     CHECK(core->steps >= 248 && core->steps <= 250, "5 s: %d steps", (int)core->steps);
     CHECK(longest <= 20000, "never %d us without a look at the server", (int)longest);
-    CHECK(core->tally.between > 100, "%u of them between two pictures", core->tally.between);
+    CHECK(
+        core->tally.long_frame_steps > 100,
+        "%u of them between two pictures",
+        core->tally.long_frame_steps);
     core->config.most_fps = 50;
     frame(core, at);
     CHECK(GameCore_NextStepUs(core) == UINT64_MAX, "50 pictures a second: each step has its own");
@@ -251,7 +254,7 @@ test_order(void)
     Strand_Post(core->main, says(core, 'a', 'b', 0, 0));
     GameCoreScheduler_Start(core->scheduler, says(core, 'c', 'd', 40, 0));
     g_now = at;
-    GameCore_Turn(core, at, at + 20000);
+    GameCore_Step(core, at, at + 20000);
     CHECK(
         strcmp(g_log, "abcd") == 0,
         "the main strand and what it adds, a Task in the small slice, what that adds to the "
@@ -280,7 +283,7 @@ test_order(void)
     GameCoreScheduler_Start(core->scheduler, says(core, 'y', 0, 0, 30000));
     frame(core, at); /* in which it says what its piece is */
     g_now = at += 20000;
-    GameCore_Turn(core, at, at + 20000);
+    GameCore_Step(core, at, at + 20000);
     CHECK(g_log[0] == '\0', "the next of its kind does not run before the picture");
     GameCore_EndFrame(core, at + 20000);
     CHECK(strcmp(g_log, "y") == 0, "but after it");

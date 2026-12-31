@@ -93,7 +93,7 @@ static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock }
 static void
 frame(void)
 {
-    GameCore_Turn(g_core, g_at, g_at + 20000);
+    GameCore_Step(g_core, g_at, g_at + 20000);
     GameCore_EndFrame(g_core, g_at + 20000);
     g_at += 20000;
 }

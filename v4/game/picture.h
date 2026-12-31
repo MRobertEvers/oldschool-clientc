@@ -2,7 +2,8 @@
 #define V4_GAME_PICTURE_H
 
 /*
- * One picture: painted by the Turn, drawn by PlatformX_Present, good to the next Turn.
+ * One picture: painted by GameCore_Step, drawn by PlatformX_Present, good to the next
+ * GameCore_Step.
  *
  * THE COMMAND LIST. Whoever draws walks it from the first to the last, and asks the game nothing:
  *     `frame`   v3's ToriRS_Frame over the interface's own list, in which the world is one entry:

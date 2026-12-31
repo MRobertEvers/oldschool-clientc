@@ -1,4 +1,4 @@
-/* One frame of the game: before the picture (GameCore_Turn), and after it (GameCore_EndFrame). */
+/* One frame of the game: before the picture (GameCore_Step), and after it (GameCore_EndFrame). */
 #include "cmd/cmdbus.h"
 #include "game/background_part.h"
 #include "game/core.h"
@@ -75,7 +75,7 @@ run_short_slice(struct GameCore* core)
     core->slice_us = now_us(core) - from;
 }
 
-/* What the server sent, and nothing else: no hand has moved since the Turn. */
+/* What the server sent, and nothing else: no hand has moved since GameCore_Step. */
 static void
 handle_network_commands(struct GameCore* core)
 {
@@ -91,7 +91,7 @@ handle_network_commands(struct GameCore* core)
     }
 }
 
-/* First in the Turn, or all that the server sends would be a frame late. */
+/* First in GameCore_Step, or all that the server sends would be a frame late. */
 static void
 handle_commands(struct GameCore* core)
 {
@@ -170,7 +170,7 @@ finish_step(struct GameCore* core)
     if( core->logging_in && Interface_TopGroup(core->interface) >= 0 )
     {
         core->logging_in = false;
-        GameCore_ShowWords(core, "");
+        GameCore_ShowTextScreen(core, "");
     }
     return true;
 }
@@ -213,7 +213,7 @@ GameCore_NextStepUs(struct GameCore const* core)
     return (core->clock.last_ms + (uint64_t)ceil(left_ms)) * 1000u;
 }
 
-/* A step between two pictures that ended after the next picture was due. */
+/* A step during a long frame that ended after the next picture was due. */
 static void
 count_late_step(
     struct GameCore* core,
@@ -230,14 +230,14 @@ count_late_step(
     if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
         TORI_TELEM_LINE(
             PACER,
-            "late: after frame %u, %.1f ms: steps between two pictures %.1f\n",
+            "late: after frame %u, %.1f ms: steps during long frames %.1f\n",
             core->tally.frames,
             (double)(end_us - core->began_us) / 1000.0,
             (double)(end_us - from_us) / 1000.0);
 }
 
 void
-GameCore_StepBetweenPictures(
+GameCore_StepLongFrame(
     struct GameCore* core,
     uint64_t at_us)
 {
@@ -250,12 +250,12 @@ GameCore_StepBetweenPictures(
     run_main_strand(core);
     run_steps(core, at_us);
     count_late_step(core, from, now_us(core));
-    core->between_us += now_us(core) - from;
-    core->tally.between++;
+    core->long_frame_steps_us += now_us(core) - from;
+    core->tally.long_frame_steps++;
 }
 
 void
-GameCore_Turn(
+GameCore_Step(
     struct GameCore* core,
     uint64_t began_us,
     uint64_t next_frame_us)
@@ -330,7 +330,7 @@ log_late_frame(
 
     TORI_TELEM_LINE(
         PACER,
-        "late: frame %u, %.1f ms: before its Turn %.1f, Turn %.1f with %.1f of Tasks, draw %.1f, "
+        "late: frame %u, %.1f ms: before the step %.1f, step %.1f with %.1f of Tasks, draw %.1f, "
         "Tasks %.1f; "
         "the longest turn %.2f ms, %s, %s %u\n",
         core->tally.frames,
@@ -369,8 +369,8 @@ GameCore_EndFrame(
 
     assert(core);
     drawn_us = now_us(core);
-    core->work_us = drawn_us - core->turn_us - core->slice_us + core->between_us;
-    core->between_us = 0;
+    core->work_us = drawn_us - core->turn_us - core->slice_us + core->long_frame_steps_us;
+    core->long_frame_steps_us = 0;
     run_tasks(
         core,
         GameCore_NextStepUs(core) < next_frame_us ? GameCore_NextStepUs(core) : next_frame_us,

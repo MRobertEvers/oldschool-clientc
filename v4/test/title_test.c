@@ -58,7 +58,7 @@ frames(
     for( ; count > 0; count-- )
     {
         now += 20000;
-        GameCore_Turn(core, now, now + 20000);
+        GameCore_Step(core, now, now + 20000);
         GameCore_EndFrame(core, now + 20000);
     }
 }

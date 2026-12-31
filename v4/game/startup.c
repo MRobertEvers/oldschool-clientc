@@ -232,7 +232,7 @@ startup_step(
     /* All interface files and all scripts: neither of them ever waits. */
     TASK_AWAIT_TASK(self, CreateTask_Dat2ResidentLoad(Configs_Provider(core->configs)));
     /* And the fonts. Without one v3 unpacks its widths anew each time that a script measures a
-     * text: 7 ms of the login's one Turn. */
+     * text: 7 ms of the login's one GameCore_Step. */
     self->held = ToriMem_LiveTotal();
     core->startup_rest = 1;
     for( int font = 0; font < fonts_of(core)->id_count; font++ )

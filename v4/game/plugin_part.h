@@ -57,15 +57,15 @@ GameCore_ClosePlugins(struct GameCore* core);
 void
 GameCore_LoadBuiltInPlugins(struct GameCore* core);
 
-/* Their window, if there is one (plugin_window.h), in each Turn before the game has the hands'
- * input.
+/* Their window, if there is one (plugin_window.h), in each GameCore_Step before the game has the
+ * hands' input.
  */
 void
 GameCore_PluginWindowFrame(struct GameCore* core);
 
 /* ---- when they run ---- */
 
-/* At the start of the Turn, after the bus: what was queued since, and on_frame_start. */
+/* At the start of GameCore_Step, after the bus: what was queued since, and on_frame_start. */
 void
 GameCore_PluginsFrame(struct GameCore* core);
 /* 20 ms. */

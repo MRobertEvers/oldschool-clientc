@@ -6,13 +6,13 @@
  * than one of them. The platform calls it so, once a frame:
  *
  *     PlatformX_CollectInput                   input and bytes onto GameCore_CommandBus
- *     GameCore_Turn(began, next_frame)    the game, a short slice of Tasks, and Paint
+ *     GameCore_Step(began, next_frame)    the game, a short slice of Tasks, and Paint
  *     PlatformX_Present                   the renderer walks the CommandList of GameCore_Picture
  *     GameCore_EndFrame(next_frame)       Tasks, up to the next frame; each that can go on has its
  *                                         turn, even if that makes the frame longer
  *     GameCore_RunUntilDeadline           again after each short sleep, while the disk, the network
  *                                         or the background thread works for a Task
- *     GameCore_StepBetweenPictures        when a frame is longer than 20 ms: each time that a step
+ *     GameCore_StepLongFrame        when a frame is longer than 20 ms: each time that a step
  *                                         is due before the next picture (after
  *                                         PlatformX_WaitForStep)
  *
@@ -54,11 +54,12 @@ GameCore_Network(struct GameCore* core);
 uint64_t
 GameCore_Cycle(struct GameCore const* core);
 void
-GameCore_Turn(
+GameCore_Step(
     struct GameCore* core,
     uint64_t began_us,
     uint64_t next_frame_us);
-/* What the last Turn painted; NULL: nothing that is seen has changed, the last picture stands. */
+/* What the last GameCore_Step painted; NULL: nothing that is seen has changed, the last picture
+ * stands. */
 struct Picture const*
 GameCore_Picture(struct GameCore const* core);
 void
@@ -75,7 +76,7 @@ GameCore_RunUntilDeadline(
 /* A packet waits for no picture: under a cap, or in a slower tier, the game's steps are done when
  * they are due, with what the server has sent until then. Nothing is painted. */
 void
-GameCore_StepBetweenPictures(
+GameCore_StepLongFrame(
     struct GameCore* core,
     uint64_t at_us);
 uint64_t

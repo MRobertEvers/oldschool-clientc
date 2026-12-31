@@ -51,7 +51,7 @@ frame(struct Rig* r)
 
     serve(&r->server);
     server_give(&r->server, server_waiting(&r->server));
-    GameCore_Turn(r->core, at, at + 20000);
+    GameCore_Step(r->core, at, at + 20000);
     GameCore_EndFrame(r->core, at + 20000);
 }
 

@@ -91,7 +91,7 @@ frame(struct GameCore* core)
 {
     uint64_t const began = now_us(NULL);
 
-    GameCore_Turn(core, began, began + 1);
+    GameCore_Step(core, began, began + 1);
     GameCore_EndFrame(core, now_us(NULL) + 1);
 }
 
@@ -102,7 +102,7 @@ settle(struct GameCore* core)
     {
         uint64_t const began = now_us(NULL);
 
-        GameCore_Turn(core, began, began + 1);
+        GameCore_Step(core, began, began + 1);
         GameCore_EndFrame(core, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(core->scheduler) > 0 );
 }
@@ -653,7 +653,7 @@ main(void)
     core = GameCore_New(&config, &g_host);
     while( core->starting )
     {
-        GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1000000);
+        GameCore_Step(core, now_us(NULL), now_us(NULL) + 1000000);
         GameCore_EndFrame(core, now_us(NULL) + 1000000);
     }
     CHECK(core->minimap.drawing_count > 50);

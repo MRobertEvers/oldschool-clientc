@@ -51,7 +51,7 @@ GameCore_RunEvent(
 /* ---- who is due: listeners.c ----
  * Who changes something says so to v3's host (core->cs2): RS_CS2Host_NotifyVarChanged and the like
  * mark it, and so do its `..._transmit_dirty`. That only marks. The due ones run at one place in
- * the Turn: ten changes of a varp in one server tick are one run.
+ * GameCore_Step: ten changes of a varp in one server tick are one run.
  *
  *     GameCore_BeginListenerCycle(core)             20 ms are over: the clock, the timers
  *     while( GameCore_AddListener(core) )            and who listens to what has changed, behind

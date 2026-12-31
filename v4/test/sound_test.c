@@ -818,7 +818,7 @@ frame(
     if( wire )
         Wire_Poll(wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
     PlatformIo_PumpCacheDownload(io, 1000);
-    GameCore_Turn(core, 1, 2);
+    GameCore_Step(core, 1, 2);
     GameCore_EndFrame(core, 2);
 }
 

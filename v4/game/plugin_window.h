@@ -27,7 +27,7 @@ struct PluginWindowDoor
         struct GameCore* core,
         struct ToriRS_PluginHost* plugins,
         struct PanelOverlayStage* drawn);
-    /* In each Turn, before the game has the hands' input. `step`: of 20 ms. */
+    /* In each GameCore_Step, before the game has the hands' input. `step`: of 20 ms. */
     void (*frame)(
         void* user,
         struct LibToriRS_Input* input,

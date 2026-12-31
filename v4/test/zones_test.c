@@ -232,7 +232,7 @@ game_open(void)
     core = GameCore_New(&kept, &g_host);
     while( core->starting )
     {
-        GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1000000);
+        GameCore_Step(core, now_us(NULL), now_us(NULL) + 1000000);
         GameCore_EndFrame(core, now_us(NULL) + 1000000);
     }
     return core;
@@ -314,7 +314,7 @@ turn_switch(struct GameCore* core)
         return;
     RS_CS2Host_SetOption(
         host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, off ? 0 : 1);
-    GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1);
+    GameCore_Step(core, now_us(NULL), now_us(NULL) + 1);
     if( !off )
         CHECK(!TaskWorkers_Busy(GameCoreScheduler_Workers(core->scheduler)));
     g_switched_off += !off;
@@ -334,8 +334,8 @@ settle(struct GameCore* core)
             kill_thread(core);
         if( g_switches_in > 0 && ++frames % g_switches_in == 0 )
             turn_switch(core);
-        /* No spare time before the picture: what is in the Turn is on the main strand. */
-        GameCore_Turn(core, began, began + 1);
+        /* No spare time before the picture: what is in GameCore_Step is on the main strand. */
+        GameCore_Step(core, began, began + 1);
         if( now_us(NULL) - began > g_longest_turn )
             g_longest_turn = now_us(NULL) - began;
         GameCore_EndFrame(core, now_us(NULL) + g_spare);
@@ -769,7 +769,7 @@ say(
     printf(
         "%s %-24s %6d models the same, %4d better, %3d without one, %3d locs move; %3d zones made "
         "in %5.1f ms, "
-        "longest Turn %.2f ms, %.1f MB\n",
+        "longest GameCore_Step %.2f ms, %.1f MB\n",
         t->differ ? "FAIL" : "ok  ",
         name,
         t->models - t->differ - t->better,
@@ -981,7 +981,7 @@ play(
         uint64_t const began = PlatformX_CollectInput(
             px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
 
-        GameCore_Turn(core, began, began + 20000);
+        GameCore_Step(core, began, began + 20000);
         GameCore_EndFrame(core, began + 20000);
         note_asks(core, asked);
         /* No Task that can go on is left at the end of a frame of this run. A map that was put in

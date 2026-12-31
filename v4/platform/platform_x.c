@@ -301,7 +301,7 @@ PlatformX_IsRunning(struct PlatformX const* px)
     if( px->config->seconds && px->since_us &&
         now_us(px) - px->since_us > (uint64_t)px->config->seconds * 1000000u )
         return false;
-    /* A recording that is over: the game has had its last packet in the last Turn. */
+    /* A recording that is over: the game has had its last packet in the last GameCore_Step. */
     if( px->played && InputReplay_IsOver(px->played) )
         return false;
     if( px->wire && NetReplay_IsReplay(px->wire) && NetReplay_Ended(px->wire) )

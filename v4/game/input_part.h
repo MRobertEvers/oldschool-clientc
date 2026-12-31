@@ -13,9 +13,9 @@
  *   menu_world.c   what a row of the world does
  *
  * UNDER THE POINTER is what the player saw there: the CommandList of the last picture is walked
- * once more, at the start of the Turn, before a packet or a step changes anything. Then the models
- * still stand as they were drawn. What is found is kept by EntityId, which is never used again: so
- * what is gone by the time that the click has its turn is simply not found.
+ * once more, at the start of GameCore_Step, before a packet or a step changes anything. Then the
+ * models still stand as they were drawn. What is found is kept by EntityId, which is never used
+ * again: so what is gone by the time that the click has its turn is simply not found.
  */
 #include "render/torirs_pick.h"
 #include "world/world_pickset.h"
@@ -39,7 +39,7 @@ struct Picked
     int told_coord;                /* that scripts were told of last. -1: none */
 };
 
-/* At the start of the Turn: `points` is where the pointer is. */
+/* At the start of GameCore_Step: `points` is where the pointer is. */
 void
 GameCore_Pick(struct GameCore* core);
 /* After the steps. */
