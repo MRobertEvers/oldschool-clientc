@@ -8,6 +8,7 @@
 #include "game/core.h"
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/player_data.h"
 #include "task/asyncio.h"
 #include "telemetry/telemetry.h"
 
@@ -77,8 +78,14 @@ startup_dat2_step(
 
     PT_BEGIN(&self->pt);
     /* Varps first: their types make the values anew. */
-    TASK_AWAIT_TASK(self, CreateTask_Dat2VarpLoad(Configs_Provider(core->configs), &core->varps));
-    TASK_AWAIT_TASK(self, CreateTask_Dat2VarbitLoad(Configs_Provider(core->configs), &core->varps));
+    TASK_AWAIT_TASK(
+        self,
+        CreateTask_Dat2VarpLoad(
+            Configs_Provider(core->configs), PlayerData_GetV3Data(core->player_data).varps));
+    TASK_AWAIT_TASK(
+        self,
+        CreateTask_Dat2VarbitLoad(
+            Configs_Provider(core->configs), PlayerData_GetV3Data(core->player_data).varps));
     /* All interface files and all scripts: neither of them ever waits. */
     TASK_AWAIT_TASK(self, CreateTask_Dat2ResidentLoad(Configs_Provider(core->configs)));
     /* And the fonts. Without one v3 unpacks its widths anew each time that a script measures a

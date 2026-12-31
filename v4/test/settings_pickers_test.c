@@ -9,6 +9,7 @@
 #include "input/torirs_keymap.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
+#include "playerdata/variables.h"
 #include "settingspickers/settings_pickers.h"
 #include "test/client_run.h"
 #include "ui/uitree_debug_overlay.h"
@@ -154,7 +155,7 @@ test_with(struct Renderer const* renderer)
     CHECK(changed_pixels(before, after, x, y) > 3000, "it is seen");
     click_words(&run, "Default");
     CHECK(
-        VarPManager_GetVarp(&run.core->varps, varp) == GREEN + 1,
+        PlayerData_GetVarp(run.core->player_data, varp) == GREEN + 1,
         "\"Default\" is the row's own colour, and one more");
     click_words(&run, "Done");
     CHECK(!SettingsPickers_IsOpen(run.core->settings_pickers), "\"Done\" closes it");
@@ -165,7 +166,7 @@ test_with(struct Renderer const* renderer)
     run_script(&run, host->script_settings_number_get, 1, TIER_PRICE, 0, -1);
     varp = RS_CS2Host_SettingsNumberVarp(host, TIER_PRICE);
     CHECK(varp > 0, "varp %d is the row's", varp);
-    VarPManager_SetVarpOptimistic(&run.core->varps, varp, 7);
+    GameCore_SetVarpOptimistic(run.core, varp, 7);
     run_script(&run, host->script_settings_number_click, 2, TIER_PRICE_ROW, 1, component);
     frames(&run, 2);
     click_words(&run, "7");
@@ -174,10 +175,10 @@ test_with(struct Renderer const* renderer)
     (void)CmdBus_PushKeyEvent(GameCore_CommandBus(run.core), -1, '2', 0);
     frames(&run, 1);
     CHECK(find_words(&run, "42", &x, &y), "it is typed into");
-    CHECK(VarPManager_GetVarp(&run.core->varps, varp) != 42, "but not taken yet");
+    CHECK(PlayerData_GetVarp(run.core->player_data, varp) != 42, "but not taken yet");
     (void)CmdBus_PushKeyEvent(GameCore_CommandBus(run.core), TORIRS_OSRSKEY_ENTER, 0, 0);
     frames(&run, 1);
-    CHECK(VarPManager_GetVarp(&run.core->varps, varp) == 42, "Enter takes it as it is");
+    CHECK(PlayerData_GetVarp(run.core->player_data, varp) == 42, "Enter takes it as it is");
     CHECK(SettingsPickers_IsOpen(run.core->settings_pickers), "and the window stays");
 
     /* Its panel is closed: no such interface is open. */

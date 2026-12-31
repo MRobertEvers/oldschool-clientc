@@ -115,7 +115,10 @@ GameCore_HandleSettingsPickersInput(struct GameCore* core)
         Device_BlockKeys(&core->device);
     /* The row's own scripts listen for it, and what the setting is for. */
     while( SettingsPickers_TakeChoice(core->settings_pickers, &varp, &value) )
+    {
         RS_CS2Host_ScriptWriteVarp(core->cs2, varp, value);
+        GameCore_HandleVarpChanges(core);
+    }
     if( taken.changed )
         UITree_HostInputsChanged(
             &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));

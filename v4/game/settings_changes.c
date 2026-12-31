@@ -5,6 +5,7 @@
 #include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "telemetry/telemetry.h"
@@ -59,11 +60,14 @@ init_volume_varps(struct GameCore* core)
     if( GameCore_Is2004Interface(core) )
         return; /* the server has them, and these numbers are other things there */
     for( size_t i = 0; i < sizeof(volumes) / sizeof(volumes[0]); i++ )
-        if( VarPManager_Slot(&core->varps, volumes[i].varp) >= 0 )
-            VarPManager_SetVarpOptimistic(
-                &core->varps,
+        if( PlayerData_HasVarp(core->player_data, volumes[i].varp) )
+        {
+            PlayerData_SetVarpOptimistic(
+                core->player_data,
                 volumes[i].varp,
                 RS_CS2Host_GetOption(host, volumes[i].kind, volumes[i].option));
+            GameCore_HandleVarpChanges(core);
+        }
 }
 
 void

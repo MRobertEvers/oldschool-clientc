@@ -1,0 +1,178 @@
+/*
+ * The player's data without a game: `make -C v4 test-playerdata_alone`. What the server and a
+ * script write, what is left of it, and what is told of it.
+ */
+#include "playerdata/player_data.h"
+#include "playerdata/variables.h"
+#include "varp/varp_manager.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(is)                                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        if( !(is) )                                                                                \
+        {                                                                                          \
+            printf("FAIL line %d: %s\n", __LINE__, #is);                                           \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while( 0 )
+#define OK(what) printf("ok: %s\n", what)
+
+/* Of the cache of revision 230: the varbits 0 to 4 are the lowest five bits of varp 318, and varp
+ * 173 says whether the player runs. */
+enum
+{
+    VARP_COUNT = 400,
+    VARP_RUN = 173,
+    VARP_WITH_BITS = 318,
+    VARBIT_COUNT = 5
+};
+
+static struct PlayerData*
+new_data(void)
+{
+    static struct VarPType const types[VARP_COUNT] = { 0 };
+    struct VarBitType varbits[VARBIT_COUNT];
+    struct PlayerData* const data = PlayerData_New();
+    struct VarPManager* const varps = PlayerData_GetV3Data(data).varps;
+
+    for( int i = 0; i < VARBIT_COUNT; i++ )
+        varbits[i] = (struct VarBitType){ .basevar = VARP_WITH_BITS, .startbit = i, .endbit = i };
+    CHECK(VarPManager_SetVarpTypes(varps, types, VARP_COUNT));
+    CHECK(VarPManager_SetVarbitTypes(varps, varbits, VARBIT_COUNT));
+    return data;
+}
+
+static void
+expect_change(
+    struct PlayerData* data,
+    enum VarpChangeKind kind,
+    int varp)
+{
+    struct VarpChange change;
+
+    CHECK(PlayerData_TakeVarpChange(data, &change));
+    CHECK(change.kind == kind);
+    CHECK(change.varp == varp);
+}
+
+static void
+test_varps(void)
+{
+    struct PlayerData* const data = new_data();
+    struct VarpChange none;
+
+    CHECK(!PlayerData_HasVarpChange(data));
+    PlayerData_SetVarp(data, VARP_RUN, 1);
+    CHECK(PlayerData_GetVarp(data, VARP_RUN) == 1);
+    expect_change(data, VARP_HAS_NEW_VALUE, VARP_RUN);
+    expect_change(data, VARP_SENT_BY_SERVER, VARP_RUN);
+    CHECK(!PlayerData_TakeVarpChange(data, &none));
+    PlayerData_SetVarp(data, VARP_RUN, 1);
+    expect_change(data, VARP_SENT_BY_SERVER, VARP_RUN);
+    CHECK(!PlayerData_HasVarpChange(data));
+    OK("a varp that is sent again with its value is told of as sent, and not as new");
+
+    PlayerData_SetVarpOptimistic(data, VARP_RUN, 0);
+    expect_change(data, VARP_HAS_NEW_VALUE, VARP_RUN);
+    PlayerData_SetVarpOptimistic(data, VARP_RUN, 0);
+    CHECK(!PlayerData_HasVarpChange(data));
+    PlayerData_SyncVarps(data);
+    CHECK(PlayerData_GetVarp(data, VARP_RUN) == 1);
+    expect_change(data, VARP_HAS_NEW_VALUE, VARP_RUN);
+    expect_change(data, VARP_SENT_BY_SERVER, VARP_RUN);
+    CHECK(!PlayerData_HasVarpChange(data));
+    OK("a click that the server does not confirm is taken back, and that is told of");
+
+    /* As a script does it, inside v3's code. */
+    VarPManager_SetVarbitOptimistic(PlayerData_GetV3Data(data).varps, 3, 1);
+    expect_change(data, VARP_HAS_NEW_VALUE, VARP_WITH_BITS);
+    CHECK(PlayerData_GetVarp(data, VARP_WITH_BITS) == 8);
+    CHECK(PlayerData_GetVarbit(data, 3) == 1);
+    CHECK(PlayerData_GetVarbit(data, 2) == 0);
+    CHECK(PlayerData_FindVarpOfVarbit(data, 3) == VARP_WITH_BITS);
+    CHECK(PlayerData_FindVarpOfVarbit(data, VARBIT_COUNT) == -1);
+    OK("a varbit is its bits of a varp, and it is the varp that is told of");
+
+    PlayerData_SetVarpLong(data, 20, 5000000000ll);
+    PlayerData_ResetVarps(data);
+    expect_change(data, VARP_HAS_NEW_VALUE, 20);
+    expect_change(data, VARP_SENT_BY_SERVER, 20);
+    expect_change(data, VARP_HAS_NEW_VALUE, VARP_RUN);
+    expect_change(data, VARP_HAS_NEW_VALUE, VARP_WITH_BITS);
+    expect_change(data, VARP_HAS_NEW_VALUE, 20);
+    expect_change(data, VARP_SENT_BY_SERVER, -1);
+    CHECK(PlayerData_GetVarp(data, VARP_RUN) == 0);
+    CHECK(!PlayerData_HasVarp(data, VARP_COUNT));
+    CHECK(PlayerData_GetVarp(data, VARP_COUNT) == 0);
+    OK("a new login: those that were not 0, then every one at once");
+    PlayerData_Free(data);
+}
+
+/* More than there is room for at first, and some are taken before the others come. */
+static void
+test_many_changes(void)
+{
+    struct PlayerData* const data = new_data();
+
+    for( int varp = 0; varp < 100; varp++ )
+        PlayerData_SetVarpOptimistic(data, varp, 1);
+    for( int varp = 0; varp < 50; varp++ )
+        expect_change(data, VARP_HAS_NEW_VALUE, varp);
+    for( int varp = 100; varp < VARP_COUNT; varp++ )
+        PlayerData_SetVarpOptimistic(data, varp, 1);
+    for( int varp = 50; varp < VARP_COUNT; varp++ )
+        expect_change(data, VARP_HAS_NEW_VALUE, varp);
+    CHECK(!PlayerData_HasVarpChange(data));
+    PlayerData_Free(data);
+    OK("none of many changes is lost, and they are told of in their order");
+}
+
+/* A loc that is one of two by a varbit, and not there by any other value. */
+static void
+test_transforms(void)
+{
+    static int const ids[] = { 1524, 1525, -1 };
+    struct PlayerData* const data = new_data();
+    struct VarpTransform const by_varbit = { .ids = ids, .count = 3, .varbit = 2, .varp = -1 };
+    struct VarpTransform const by_varp = { .ids = ids, .count = 3, .varbit = -1, .varp = VARP_RUN };
+    struct VarpTransform const none = { .varbit = -1, .varp = -1 };
+
+    CHECK(PlayerData_ResolveTransform(data, &by_varbit) == 1524);
+    PlayerData_SetVarp(data, VARP_WITH_BITS, 4);
+    CHECK(PlayerData_ResolveTransform(data, &by_varbit) == 1525);
+    CHECK(PlayerData_IsTransformOfVarp(data, &by_varbit, VARP_WITH_BITS));
+    CHECK(!PlayerData_IsTransformOfVarp(data, &by_varbit, VARP_RUN));
+    PlayerData_SetVarp(data, VARP_RUN, 7);
+    CHECK(PlayerData_ResolveTransform(data, &by_varp) == -1);
+    CHECK(PlayerData_ResolveTransform(data, &none) == -1);
+    PlayerData_Free(data);
+    OK("which loc it is now, by a varbit and by a varp");
+}
+
+static void
+test_varcs(void)
+{
+    struct PlayerData* const data = new_data();
+
+    PlayerData_SetVarc(data, 65, 200);
+    PlayerData_SetVarcText(data, 335, "hello");
+    PlayerData_ResetVarps(data);
+    CHECK(PlayerData_GetVarc(data, 65) == 200);
+    CHECK(strcmp(PlayerData_GetVarcText(data, 335), "hello") == 0);
+    PlayerData_Free(data);
+    OK("varcs: numbers and texts, which a new login does not clear");
+}
+
+int
+main(void)
+{
+    test_varps();
+    test_many_changes();
+    test_transforms();
+    test_varcs();
+    return 0;
+}

@@ -16,6 +16,7 @@
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
+#include "playerdata/variables.h"
 #include "session/session.h"
 #include "ui/uitree_minimenu.h"
 
@@ -114,7 +115,7 @@ set_button_varp(
     if( !Interface_FindButtonVarp(core->interface, node, toggles, &of) )
         return;
     GameCore_SetVarpOptimistic(
-        core, of.varp, toggles ? 1 - VarPManager_GetVarp(&core->varps, of.varp) : of.target);
+        core, of.varp, toggles ? 1 - PlayerData_GetVarp(core->player_data, of.varp) : of.target);
 }
 
 bool
@@ -327,9 +328,9 @@ GameCore_ApplyClientVarp(
     struct GameCore* core,
     int varp)
 {
-    int const value = VarPManager_GetVarp(&core->varps, varp);
+    int const value = PlayerData_GetVarp(core->player_data, varp);
 
-    switch( VarPManager_GetClientcode(&core->varps, varp) )
+    switch( PlayerData_GetVarpClientCode(core->player_data, varp) )
     {
     case VARP_MUSIC_VOLUME:
         core->client_varps.music = value;

@@ -20,6 +20,7 @@
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "playerdata/player_data.h"
 #include "ui/uitree.h"
 
 #include <stdint.h>
@@ -193,7 +194,7 @@ test_what_is_read(void)
             tree,
             Configs_Provider(g_core->configs),
             &g_core->invs,
-            &g_core->varps,
+            PlayerData_GetV3Data(g_core->player_data).varps,
             &g_core->stats);
         for( unsigned kind = 1; kind < CONDITION_COMPONENTS; kind <<= 1 )
             CHECK(Conditions_DependOn(&alone, kind) == (k_reads[op] == kind));
@@ -352,7 +353,7 @@ main(void)
         Interface_GetTree(g_core->interface),
         Configs_Provider(g_core->configs),
         &g_core->invs,
-        &g_core->varps,
+        PlayerData_GetV3Data(g_core->player_data).varps,
         &g_core->stats);
     test_changes();
     end_game();

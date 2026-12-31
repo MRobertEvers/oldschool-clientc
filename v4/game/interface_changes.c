@@ -7,6 +7,7 @@
 #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
 #include "game/core.h"
 #include "game/scripts_changes.h"
+#include "game/world_changes.h"
 #include "interface/component_values.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
@@ -355,32 +356,6 @@ GameCore_SetItemModelPose(
 
 /* ---- on a component of the kind "model" ---- */
 
-/* What npc it is by the varps. */
-static int
-resolve_npc_by_varps(
-    struct GameCore* core,
-    int id)
-{
-    for( int i = 0; i < TORIRS_NPC_MULTI_MAX_DEPTH && id >= 0; i++ )
-    {
-        struct ToriRS_Npctype const* const type = Configs_Npc(core->configs, id);
-        int next;
-
-        if( type->transform_count <= 0 )
-            return id;
-        next = VarPManager_ResolveTransform(
-            &core->varps,
-            type->transforms,
-            type->transform_count,
-            type->transform_varbit,
-            type->transform_varp);
-        if( next == id )
-            return id;
-        id = next;
-    }
-    return id;
-}
-
 int
 GameCore_LockNpcHeadModel(
     struct GameCore* core,
@@ -389,7 +364,7 @@ GameCore_LockNpcHeadModel(
     static struct SceneRecipe recipe;
     struct ToriRS_Npctype const* type;
 
-    id = resolve_npc_by_varps(core, id);
+    id = GameCore_ResolveNpcTransform(core, id);
     if( id < 0 )
         return -1;
     type = Configs_Npc(core->configs, id);

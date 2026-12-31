@@ -14,6 +14,7 @@
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/variables.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
 
@@ -149,6 +150,8 @@ continue_step(struct GameCore* core)
     GameCore_StepCamera(core);
     GameCore_StepInput(core);
     GameCore_StepSettings(core);
+    /* Whatever has let v3's code write one has told whom it concerns. */
+    assert(!PlayerData_HasVarpChange(core->player_data));
     core->step_phase = STEP_ENDED;
     if( core->logging_in && Interface_TopGroup(core->interface) >= 0 )
     {

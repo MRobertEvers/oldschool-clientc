@@ -1,0 +1,32 @@
+#include "playerdata/player_data.h"
+
+#include "mem/torirs_mem.h"
+#include "playerdata/player_data_internal.h"
+
+#include <assert.h>
+
+struct PlayerData*
+PlayerData_New(void)
+{
+    struct PlayerData* const data = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*data));
+
+    assert(data);
+    PlayerData_InitVariables(data);
+    return data;
+}
+
+void
+PlayerData_Free(struct PlayerData* data)
+{
+    if( !data )
+        return;
+    PlayerData_FreeVariables(data);
+    ToriMem_Free(ToriMem_Session(), data);
+}
+
+struct V3PlayerData
+PlayerData_GetV3Data(struct PlayerData* data)
+{
+    assert(data);
+    return (struct V3PlayerData){ .varps = &data->varps, .varcs = &data->varcs };
+}

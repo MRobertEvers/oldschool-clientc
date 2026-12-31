@@ -17,6 +17,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "painters/painters.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/variables.h"
 #include "recorded_server.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -615,7 +616,7 @@ varp_with_code(
     int code)
 {
     for( int id = 0; id < 10000; id++ )
-        if( VarPManager_GetClientcode(&core->varps, id) == code )
+        if( PlayerData_GetVarpClientCode(core->player_data, id) == code )
             return id;
     CHECK(!"the cache has it");
     return -1;

@@ -26,6 +26,7 @@
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
+#include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -95,23 +96,16 @@ resolve_npc_transform(
     for( int i = 0; i < TORIRS_NPC_MULTI_MAX_DEPTH && id >= 0; i++ )
     {
         struct ToriRS_Npctype const* const type = Configs_Npc(core->configs, id);
+        struct VarpTransform const transform = { .ids = type->transforms,
+                                                 .count = type->transform_count,
+                                                 .varbit = type->transform_varbit,
+                                                 .varp = type->transform_varp };
         int next;
 
         if( type->transform_count <= 0 )
             return id;
-        *turns |= varp < 0 || VarPManager_TransformDependsOnVarp(
-                                  &core->varps,
-                                  type->transforms,
-                                  type->transform_count,
-                                  type->transform_varbit,
-                                  type->transform_varp,
-                                  varp);
-        next = VarPManager_ResolveTransform(
-            &core->varps,
-            type->transforms,
-            type->transform_count,
-            type->transform_varbit,
-            type->transform_varp);
+        *turns |= varp < 0 || PlayerData_IsTransformOfVarp(core->player_data, &transform, varp);
+        next = PlayerData_ResolveTransform(core->player_data, &transform);
         if( next == id )
             return id;
         id = next < 0 ? -1 : next;
@@ -129,23 +123,16 @@ resolve_loc_transform(
     for( int i = 0; i < CHAIN_MOST; i++ )
     {
         struct ToriRS_Location const* const type = Configs_Loc(core->configs, id);
+        struct VarpTransform const transform = { .ids = type->transforms,
+                                                 .count = type->transform_count,
+                                                 .varbit = type->transform_varbit,
+                                                 .varp = type->transform_varp };
         int next;
 
         if( type->transform_count <= 0 )
             return id;
-        *turns |= varp < 0 || VarPManager_TransformDependsOnVarp(
-                                  &core->varps,
-                                  type->transforms,
-                                  type->transform_count,
-                                  type->transform_varbit,
-                                  type->transform_varp,
-                                  varp);
-        next = VarPManager_ResolveTransform(
-            &core->varps,
-            type->transforms,
-            type->transform_count,
-            type->transform_varbit,
-            type->transform_varp);
+        *turns |= varp < 0 || PlayerData_IsTransformOfVarp(core->player_data, &transform, varp);
+        next = PlayerData_ResolveTransform(core->player_data, &transform);
         if( next < 0 || next == id )
             return next;
         id = next;
@@ -199,8 +186,8 @@ fill_npc_type_facts(
         out->actions[i] = type->actions[i];
 }
 
-static int
-resolve_npc_type(
+int
+GameCore_ResolveNpcTransform(
     struct GameCore* core,
     int id)
 {
@@ -217,7 +204,8 @@ find_hitsplat_timing(
     struct ActorAnswer* out)
 {
     struct RS_Hitsplats const* const splats = Configs_Hitsplats(core->configs);
-    int const drawn = RS_Hitsplats_ResolveType(splats, &core->varps, type);
+    int const drawn =
+        RS_Hitsplats_ResolveType(splats, PlayerData_GetVarps(core->player_data), type);
 
     out->duration = RS_Hitsplats_DurationFor(splats, drawn >= 0 ? drawn : type);
     out->policy = RS_Hitsplats_SlotPolicyFor(splats, drawn >= 0 ? drawn : type);
@@ -233,7 +221,7 @@ answer_actor_questions(struct GameCore* core)
         struct ActorAnswer answer = { 0 };
 
         if( q.kind == QUESTION_SHOWN_NPC )
-            answer.shown = resolve_npc_type(core, q.type);
+            answer.shown = GameCore_ResolveNpcTransform(core, q.type);
         else if( q.kind == QUESTION_NPC_TYPE )
             fill_npc_type_facts(core, q.type >= 0 ? q.type : INT32_MAX, q.outer, &answer.npc);
         else if( q.kind == QUESTION_HITSPLAT )
@@ -252,7 +240,8 @@ request_player_model(
     struct GameCore* core,
     struct WorldEntity_Player const* player)
 {
-    GameCore_UpdatePlayerModel(core, player, resolve_npc_type(core, player->transmog_npc_id));
+    GameCore_UpdatePlayerModel(
+        core, player, GameCore_ResolveNpcTransform(core, player->transmog_npc_id));
 }
 
 static void
@@ -1172,7 +1161,7 @@ GameCore_RequestMap(
     ask->lowmem_level = me ? me->grid_position.level : 0;
     ask->loc_occluders_off = core->rules.features.loc_occluders_off;
     ask->ground_decor_blocks_inactive = core->rules.features.ground_decor_blocks_inactive;
-    WorldAsk_TakeVarps(ask, &core->varps);
+    WorldAsk_TakeVarps(ask, PlayerData_GetVarps(core->player_data));
     GameCore_SnapshotItemsForPlugins(core);
     GameWorld_RequestMap(core->world, ask);
     request_map_loading(core, view);

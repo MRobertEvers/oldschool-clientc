@@ -23,6 +23,7 @@
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
+#include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "revision/text_markup.h"
 #include "scene/scene.h"
@@ -152,11 +153,12 @@ fill_helm_rows(
     int y,
     struct RS_MinimenuBuildCtx* ctx)
 {
-    bool const is_held = SailingHelm_IsPlayerAtHelm(&core->sailing_helm, &core->varps);
+    bool const is_held =
+        SailingHelm_IsPlayerAtHelm(&core->sailing_helm, PlayerData_GetVarps(core->player_data));
 
     ctx->sailing_navigating = SailingHelm_CanSteer(
         &core->sailing_helm,
-        &core->varps,
+        PlayerData_GetVarps(core->player_data),
         GameWorld_GetBoat(core->world, GameWorld_GetPlayerBoat(core->world)));
     for( int i = 0; !is_held && i < core->pointer.picked.set.count; i++ )
         if( core->pointer.picked.set.items[i].type == WORLD_PICK_TERRAIN &&

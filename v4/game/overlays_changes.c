@@ -18,6 +18,7 @@
 #include "interface/interface.h"
 #include "interface/layers.h"
 #include "painter/world_painter.h"
+#include "playerdata/variables.h"
 #include "render/torirs_world_projection.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
@@ -206,7 +207,8 @@ fill_combat(
         if( combat->damage_start_cycles[i] > cycle || combat->damage_cycles[i] <= cycle )
             continue;
         /* What it looks like varps choose, also while it is shown. */
-        type = RS_Hitsplats_ResolveType(types, &core->varps, combat->damage_types[i]);
+        type = RS_Hitsplats_ResolveType(
+            types, PlayerData_GetVarps(core->player_data), combat->damage_types[i]);
         if( type < 0 )
             continue;
         a->hits[i].sprite = get_overlay_sprite(

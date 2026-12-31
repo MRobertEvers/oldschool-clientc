@@ -12,6 +12,7 @@
 #include "net/rev/revpacket.h"
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
+#include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "sailing/boats.h"
 #include "scene/scene.h"
@@ -311,7 +312,8 @@ find_boarded_boat(struct GameCore* core)
 static bool
 can_steer(struct GameCore* core)
 {
-    return SailingHelm_CanSteer(&core->sailing_helm, &core->varps, find_boarded_boat(core));
+    return SailingHelm_CanSteer(
+        &core->sailing_helm, PlayerData_GetVarps(core->player_data), find_boarded_boat(core));
 }
 
 bool
@@ -394,7 +396,7 @@ GameCore_AddHelmArrows(
     struct SailingArrow arrows[RS_SAILING_HUD_ARROWS];
     int const count = SailingHelm_ListArrows(
         &core->sailing_helm,
-        &core->varps,
+        PlayerData_GetVarps(core->player_data),
         find_boarded_boat(core),
         &view->eye.camera,
         view->height,

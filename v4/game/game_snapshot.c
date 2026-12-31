@@ -7,6 +7,7 @@
 #include "interface/nodes.h"
 #include "interface/widgets.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/variables.h"
 #include "render/torirs_world_projection.h"
 #include "revision/revision.h"
 #include "session/session.h"
@@ -651,9 +652,9 @@ GameCore_TakeSnapshot(
         out->skill_xp[i] = core->stats.xp[i];
     }
     if( question->varp >= 0 )
-        out->varp_value = VarPManager_GetVarp(&core->varps, question->varp);
+        out->varp_value = PlayerData_GetVarp(core->player_data, question->varp);
     if( question->varbit >= 0 )
-        out->varbit_value = VarPManager_GetVarbit(&core->varps, question->varbit);
+        out->varbit_value = PlayerData_GetVarbit(core->player_data, question->varbit);
     if( !core->interface )
         return;
     read_menu(core, out);

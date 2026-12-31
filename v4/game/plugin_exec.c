@@ -20,6 +20,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/variables.h"
 #include "plugins/plugins.h"
 #include "pluginsnapshots/definition_snapshots.h"
 #include "pluginsnapshots/player_snapshots.h"
@@ -219,7 +220,7 @@ get_varp(
     void* user,
     int id)
 {
-    return VarPManager_GetVarp(&((struct GameCore*)user)->varps, id);
+    return PlayerData_GetVarp(((struct GameCore*)user)->player_data, id);
 }
 
 static int
@@ -227,7 +228,7 @@ get_varbit(
     void* user,
     int id)
 {
-    return VarPManager_GetVarbit(&((struct GameCore*)user)->varps, id);
+    return PlayerData_GetVarbit(((struct GameCore*)user)->player_data, id);
 }
 
 /* v3's host reads all of them once in a server tick, if a plugin that is on listens for them. */
@@ -236,7 +237,8 @@ varp_values(
     void* user,
     int32_t const** out)
 {
-    struct VarPManager const* const varps = &((struct GameCore*)user)->varps;
+    struct VarPManager const* const varps =
+        PlayerData_GetVarps(((struct GameCore*)user)->player_data);
 
     *out = varps->var;
     return varps->var ? varps->varp_count : 0;
@@ -251,50 +253,45 @@ set_varbit(
 {
     struct GameCore* const core = user;
 
-    if( VarPManager_VarbitBaseVar(&core->varps, id) < 0 )
+    if( PlayerData_FindVarpOfVarbit(core->player_data, id) < 0 )
         return 0;
     RS_CS2Host_ScriptWriteVarbit(core->cs2, id, value);
+    GameCore_HandleVarpChanges(core);
     return 1;
-}
-
-static struct VarCManager*
-get_varcs(struct GameCore* core)
-{
-    return core->cs2->varcs;
 }
 
 static int
 varc_int(
-    void* core,
+    void* user,
     int id)
 {
-    return VarCManager_GetInt(get_varcs(core), id);
+    return PlayerData_GetVarc(((struct GameCore*)user)->player_data, id);
 }
 
 static char const*
 varc_str(
-    void* core,
+    void* user,
     int id)
 {
-    return VarCManager_GetString(get_varcs(core), id);
+    return PlayerData_GetVarcText(((struct GameCore*)user)->player_data, id);
 }
 
 static void
 set_varc_int(
-    void* core,
+    void* user,
     int id,
     int value)
 {
-    VarCManager_SetInt(get_varcs(core), id, value);
+    PlayerData_SetVarc(((struct GameCore*)user)->player_data, id, value);
 }
 
 static void
 set_varc_str(
-    void* core,
+    void* user,
     int id,
     char const* value)
 {
-    VarCManager_SetString(get_varcs(core), id, value);
+    PlayerData_SetVarcText(((struct GameCore*)user)->player_data, id, value);
 }
 
 static int
@@ -442,8 +439,10 @@ find_impostor(
     int varbit,
     int varp)
 {
-    return count > 0 ? VarPManager_ResolveTransform(&core->varps, transforms, count, varbit, varp)
-                     : -1;
+    return PlayerData_ResolveTransform(
+        core->player_data,
+        &(struct VarpTransform){
+            .ids = transforms, .count = count, .varbit = varbit, .varp = varp });
 }
 
 static int

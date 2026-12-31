@@ -62,8 +62,6 @@
 #include "ui/torirs_chrome_skin.h"
 #include "ui/uitree_host.h"
 #include "ui/uitree_minimenu.h"
-#include "varc/varc_manager.h"
-#include "varp/varp_manager.h"
 #include "world/game_world.h"
 #include "worldmap/worldmap.h"
 
@@ -85,6 +83,7 @@ struct PendingLoc;
 struct PaintersBuffer;
 struct SettingsPickers;
 struct PktUpdateInvPartialEntry;
+struct PlayerData;
 struct PluginPage;
 struct Plugins;
 struct PluginObjects;
@@ -141,7 +140,7 @@ struct GameCore
         uint64_t paused_until;             /* a step: then the Task dials again */
         int seconds_shown;                 /* by the title. -1: it does not count them */
     } login;
-    struct VarPManager varps;
+    struct PlayerData* player_data; /* playerdata/: varps, varcs */
     struct RS_PlayerStats stats;
     struct InvManager invs;
     struct RS_Chat chat;
@@ -174,7 +173,6 @@ struct GameCore
     struct Scripts scripts; /* the machine */
     struct Conditions conditions; /* what an interface of 2004 has instead */
     struct DueListeners* due_listeners;
-    struct VarCManager varcs; /* the variables that only scripts have */
     int script_depth;         /* one presses the operation of another */
     bool ground_labels_dirty; /* every label of what lies on the ground is to be made anew */
     /* What another player's menu offers: SET_PLAYER_OP. */
@@ -358,8 +356,11 @@ GameCore_ShowStartupProgress(struct GameCore* core);
 /* What the server has said of the options of other players' menus. */
 void
 GameCore_ResetPlayerOps(struct GameCore* core);
-/* The server's value. (A script's own write is one that the server has not confirmed: v3's op does
- * it, and varp_written in scripts_changes.c tells.) */
+/* Tells whom the varps concern that were written since the last call: directly behind whatever may
+ * have written one by v3's code (a script's request). The functions below do it themselves. */
+void
+GameCore_HandleVarpChanges(struct GameCore* core);
+/* The server's value. */
 void
 GameCore_SetVarp(
     struct GameCore* core,

@@ -11,6 +11,8 @@
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/player_data.h"
+#include "playerdata/variables.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/packet_names.h"
 #include "test/recorded_server.h"
@@ -112,7 +114,7 @@ struct State
 static struct State
 state_of(struct GameCore const* core)
 {
-    return (struct State){ Digest_Varps(&core->varps, NULL),
+    return (struct State){ Digest_Varps(PlayerData_GetVarps(core->player_data), NULL),
                            Digest_Invs(&core->invs, NULL),
                            Digest_Stats(&core->stats, NULL) };
 }
@@ -189,7 +191,7 @@ test_each_kind(void)
 {
     struct Rig* const r = rig_logged_in();
     struct GameCore* const core = r->core;
-    struct VarPManager* const varps = &core->varps;
+    struct VarPManager* const varps = PlayerData_GetV3Data(core->player_data).varps;
     int const lines = core->chat.message_count;
     int objs[] = { 995, -1, 4151 };
     int counts[] = { 1000, 0, 1 };
@@ -437,7 +439,7 @@ test_lost_in_tick(void)
     CHECK(Session_IsInGame(core->session));
     CHECK(r->server.logged_in_as == 18);
     CHECK(core->invs.container_count == 0);
-    CHECK(VarPManager_GetVarp(&core->varps, VARP) == 5);
+    CHECK(VarPManager_GetVarp(PlayerData_GetVarps(core->player_data), VARP) == 5);
     CHECK(state_of(core).stats == before.stats);
     CHECK(core->chat.message_count > 0);
     play(r, again);
@@ -451,7 +453,7 @@ test_lost_in_tick(void)
 static bool
 nothing_left(struct GameCore* core)
 {
-    struct VarPManager const* const v = &core->varps;
+    struct VarPManager const* const v = PlayerData_GetVarps(core->player_data);
 
     for( int i = 0; i < v->varp_count; i++ )
         if( v->var[i] || v->var_serv[i] )
@@ -493,7 +495,7 @@ test_logout(void)
 
     play(r, first);
     fill(r);
-    varps = core->varps.varp_count;
+    varps = PlayerData_GetVarps(core->player_data)->varp_count;
     /* A tick that says goodbye, and one more behind it. */
     send_named(&r->server, PKT_NAME_UPDATE_RUNENERGY, 0x12, 0x34);
     send_packet(&r->server, core->protocol->packetin_wire(PKT_NAME_LOGOUT), NULL, 0);
@@ -502,7 +504,7 @@ test_logout(void)
     CHECK(!Session_IsInGame(core->session));
     CHECK(core->stats.run_energy_raw == 0x1234);
     CHECK(nothing_left(core));
-    CHECK(core->varps.varp_count == varps);
+    CHECK(PlayerData_GetVarps(core->player_data)->varp_count == varps);
     frames(r, 500);
     CHECK(r->server.connects == 1);
     OK("LOGOUT: in its own frame all that the player had is gone; nothing behind it is read, "

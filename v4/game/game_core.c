@@ -18,6 +18,7 @@
 #include "net/proto/proto_adapt.h"
 #include "painter/world_painter.h"
 #include "painters/painters.h"
+#include "playerdata/player_data.h"
 #include "pluginwindow/plugin_page.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -97,8 +98,7 @@ GameCore_New(
     server = RevisionRules_MakeSessionServer(core->revision, core->protocol);
     core->session = Session_New(&server);
     GameCore_InitLogin(core);
-    VarPManager_Init(&core->varps);
-    VarCManager_Init(&core->varcs);
+    core->player_data = PlayerData_New();
     RS_PlayerStats_Init(&core->stats);
     InvManager_Init(&core->invs);
     RS_Chat_Init(&core->chat, config->user);
@@ -220,8 +220,7 @@ GameCore_Free(struct GameCore* core)
     RS_Chat_Free(&core->chat);
     LootStore_Free(&core->loot);
     InvManager_Free(&core->invs);
-    VarPManager_Free(&core->varps);
-    VarCManager_Free(&core->varcs);
+    PlayerData_Free(core->player_data);
     Session_Free(core->session);
     ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
     Device_Free(&core->device);

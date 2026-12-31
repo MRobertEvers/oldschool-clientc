@@ -71,6 +71,11 @@ GameCore_GetDeferredPacketSize(void);
 /* 20 ms. After the packets. */
 void
 GameCore_StepWorld(struct GameCore* core);
+/* The npc that `id` is now, by the varps. -1: it is not to be seen. */
+int
+GameCore_ResolveNpcTransform(
+    struct GameCore* core,
+    int id);
 /* A varp has changed: locs, npcs and players that look different by it. -1: any varp. */
 void
 GameCore_UpdateWorldForVarp(

@@ -41,6 +41,7 @@ MOST = {
     "overlays": 6,
     "painter": 20,
     "phone": 3,
+    "playerdata": 3,
     "plugindrawing": 8,
     "pluginobjects": 10,
     "plugins": 8,

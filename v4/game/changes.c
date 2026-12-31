@@ -1,5 +1,6 @@
 /* What can change of the player's data: one function for each kind (core.h). */
 #include "game/chat_lines_2004.h"
+#include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
@@ -9,9 +10,13 @@
 #include "game/rs_npc_update_origin.h"
 #include "game/rs_server_state.h"
 #include "game/rs_server_tick.h"
+#include "game/scripts_changes.h"
+#include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
+#include "playerdata/player_data.h"
+#include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "session/session.h"
 #include "ui/uitree_if_events.h"
@@ -41,8 +46,8 @@ set_attack_option(
     struct GameCore* core,
     int varp)
 {
-    int const code = VarPManager_GetClientcode(&core->varps, varp);
-    int const option = RS_AttackOption_FromVarp(VarPManager_GetVarp(&core->varps, varp));
+    int const code = PlayerData_GetVarpClientCode(core->player_data, varp);
+    int const option = RS_AttackOption_FromVarp(PlayerData_GetVarp(core->player_data, varp));
 
     if( core->rules.features.attack_option_model != TORIRS_ATTACK_OPTION_MODEL_SETTINGS )
         return;
@@ -52,18 +57,54 @@ set_attack_option(
         RS_PlayerOps_SetNpcAttackOption(&core->player_ops, option);
 }
 
-/* `id` -1: any of them. */
+/* It has another value, whoever wrote it: a script, too. */
 static void
-notify_varp_changed(
-    void* core,
-    int id)
+handle_new_varp_value(
+    struct GameCore* core,
+    int varp)
 {
-    if( id >= 0 )
-        set_attack_option(core, id);
-    /* World is told by the write itself (scripts_changes.c, varp_written): a script's writes,
-     * too. */
-    RS_CS2Host_NotifyVarChanged(((struct GameCore*)core)->cs2, id);
-    Conditions_MarkChanged(&((struct GameCore*)core)->conditions, CONDITION_VARPS);
+    struct RS_CS2Host* const host = core->cs2;
+
+    if( GameCore_Is2004Interface(core) )
+        GameCore_ApplyClientVarp(core, varp); /* the cache says which are the volumes */
+    else
+        RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes, by their numbers */
+    GameCore_ApplyVolumeSettings(core);
+    Conditions_MarkChanged(&core->conditions, CONDITION_VARPS);
+    GameCore_UpdateWorldForVarp(core, varp);
+    if( varp == core->cannon_varp && varp > 0 && PlayerData_GetVarp(core->player_data, varp) > 0 )
+        GameCore_LoadBuiltInPlugins(core);
+    /* No listener of the labels' script names the two that turn them on. */
+    if( varp == PlayerData_FindVarpOfVarbit(core->player_data, host->varbit_ground_items_enabled) ||
+        varp ==
+            PlayerData_FindVarpOfVarbit(core->player_data, host->varbit_ground_items_modifier_key) )
+        GameCore_InvalidateGroundLabels(core);
+}
+
+/* The server has sent it, or a click has set it before the server does: scripts listen for that.
+ * (For those that a script writes v3's op does it.) `varp` -1: any of them. */
+static void
+notify_varp_listeners(
+    struct GameCore* core,
+    int varp)
+{
+    if( varp >= 0 )
+        set_attack_option(core, varp);
+    RS_CS2Host_NotifyVarChanged(core->cs2, varp);
+    Conditions_MarkChanged(&core->conditions, CONDITION_VARPS);
+}
+
+void
+GameCore_HandleVarpChanges(struct GameCore* core)
+{
+    struct VarpChange change;
+
+    assert(core);
+    while( PlayerData_TakeVarpChange(core->player_data, &change) )
+        if( change.kind == VARP_SENT_BY_SERVER )
+            notify_varp_listeners(core, change.varp);
+        else
+            handle_new_varp_value(core, change.varp);
 }
 
 void
@@ -73,8 +114,8 @@ GameCore_SetVarp(
     int value)
 {
     assert(core);
-    if( VarPManager_ApplyLarge(&core->varps, id, value) )
-        notify_varp_changed(core, id);
+    PlayerData_SetVarp(core->player_data, id, value);
+    GameCore_HandleVarpChanges(core);
 }
 
 void
@@ -84,10 +125,11 @@ GameCore_SetVarpOptimistic(
     int value)
 {
     assert(core);
-    if( VarPManager_GetVarp(&core->varps, id) == value )
+    if( PlayerData_GetVarp(core->player_data, id) == value )
         return;
-    VarPManager_SetVarpOptimistic(&core->varps, id, value);
-    notify_varp_changed(core, id);
+    PlayerData_SetVarpOptimistic(core->player_data, id, value);
+    GameCore_HandleVarpChanges(core);
+    notify_varp_listeners(core, id);
 }
 
 void
@@ -97,23 +139,24 @@ GameCore_SetVarpLong(
     int64_t value)
 {
     assert(core);
-    if( VarPManager_ApplyLong(&core->varps, id, value) )
-        notify_varp_changed(core, id);
+    PlayerData_SetVarpLong(core->player_data, id, value);
+    GameCore_HandleVarpChanges(core);
 }
 
 void
 GameCore_SyncVarps(struct GameCore* core)
 {
     assert(core);
-    VarPManager_ApplySyncEach(&core->varps, notify_varp_changed, core);
+    PlayerData_SyncVarps(core->player_data);
+    GameCore_HandleVarpChanges(core);
 }
 
 void
 GameCore_ResetVarps(struct GameCore* core)
 {
     assert(core);
-    VarPManager_ResetAll(&core->varps);
-    notify_varp_changed(core, -1);
+    PlayerData_ResetVarps(core->player_data);
+    GameCore_HandleVarpChanges(core);
 }
 
 /* ---- stats ---- */
@@ -241,7 +284,7 @@ apply_with_v3(
     int const clock = core->cs2->client_clock;
     struct V3World const world = GameWorld_GetV3World(core->world);
     struct RS_ServerState const state = {
-        .varps = &core->varps,
+        .varps = PlayerData_GetV3Data(core->player_data).varps,
         .stats = &core->stats,
         .invs = &core->invs,
         .chat = &core->chat,

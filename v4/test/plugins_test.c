@@ -18,6 +18,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "platform/plugin_window.h"
+#include "playerdata/variables.h"
 #include "plugin/torirs_plugin_api.h"
 #include "plugins/plugins.h"
 #include "pluginsnapshots/widget_snapshots.h"
@@ -544,7 +545,7 @@ check_book(void)
     CHECK(items == g_book.item_count);
     for( int i = 0; i < VARPS; i++ )
         if( g_book.varp_told[i] )
-            CHECK(VarPManager_GetVarp(&g_core->varps, i) == g_book.varp_value[i]);
+            CHECK(PlayerData_GetVarp(g_core->player_data, i) == g_book.varp_value[i]);
 }
 
 static void

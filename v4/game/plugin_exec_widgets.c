@@ -17,6 +17,7 @@
 #include "interface/nodes.h"
 #include "interface/widgets.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/variables.h"
 #include "plugins/plugins.h"
 #include "pluginsnapshots/widget_snapshots.h"
 #include "revision/revision.h"
@@ -52,13 +53,13 @@ read_gameframe_state(struct GameCore const* core)
     int const special = RevConfigRefs_Get(refs, "varp", "varp301_special_attack_armed");
 
     return (struct GameframeState){
-        .in_cutscene = cutscene >= 0 && VarPManager_GetVarbit(&core->varps, cutscene),
+        .in_cutscene = cutscene >= 0 && PlayerData_GetVarbit(core->player_data, cutscene),
         .flashing_tab =
-            flashing_tab >= 0 ? VarPManager_GetVarbit(&core->varps, flashing_tab) - 1 : -1,
+            flashing_tab >= 0 ? PlayerData_GetVarbit(core->player_data, flashing_tab) - 1 : -1,
         .shows_minimap = MiniMap_IsMapVisible(&core->minimap),
         .shows_compass = MiniMap_IsCompassVisible(&core->minimap),
-        .is_running = run_mode >= 0 && VarPManager_GetVarp(&core->varps, run_mode),
-        .is_special_attack_armed = special >= 0 && VarPManager_GetVarp(&core->varps, special),
+        .is_running = run_mode >= 0 && PlayerData_GetVarp(core->player_data, run_mode),
+        .is_special_attack_armed = special >= 0 && PlayerData_GetVarp(core->player_data, special),
     };
 }
 

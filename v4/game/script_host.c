@@ -317,6 +317,7 @@ GameCore_HandleScriptRequest(
 #undef SET_OBJECT
 #undef SET_MODEL
     answer = RS_CS2Host_Exec(thread, request);
+    GameCore_HandleVarpChanges(core);
     if( host->outbox.count > 0 )
         GameCore_HandleScriptOutbox(core);
     if( host->client.pending_open_url[0] )

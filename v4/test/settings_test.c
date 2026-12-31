@@ -12,6 +12,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "scripts/scripts.h"
 #include "test/run_frame.h"
@@ -178,7 +179,7 @@ test_kept(void)
         RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE) == 77);
     CHECK(host->window_mode == 1 && host->default_window_mode == 1);
     /* The slider is where the volume is. */
-    CHECK(VarPManager_GetVarp(&g_core->varps, RS_CS2_VARP_MUSIC_VOLUME) == 60);
+    CHECK(PlayerData_GetVarp(g_core->player_data, RS_CS2_VARP_MUSIC_VOLUME) == 60);
     frames(SETTLES * 3);
     stop();
     CHECK(g_writes == 0);

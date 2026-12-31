@@ -40,6 +40,7 @@
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
 #include "net/torirs_control.h"
+#include "playerdata/player_data.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scripts/scripts.h"
@@ -56,34 +57,11 @@
  * them, in every build. */
 #define ROUNDS_MOST 256
 
-/* A varp has another value, whoever wrote it: v3's writers all say so here. */
-static void
-handle_varp_written(
-    void* user,
-    int varp)
-{
-    struct GameCore* const core = user;
-    struct RS_CS2Host* const host = core->cs2;
-
-    if( GameCore_Is2004Interface(core) )
-        GameCore_ApplyClientVarp(core, varp); /* the cache says which are the volumes */
-    else
-        RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes, by their numbers */
-    GameCore_ApplyVolumeSettings(core);
-    Conditions_MarkChanged(&core->conditions, CONDITION_VARPS);
-    GameCore_UpdateWorldForVarp(core, varp);
-    if( varp == core->cannon_varp && varp > 0 && VarPManager_GetVarp(&core->varps, varp) > 0 )
-        GameCore_LoadBuiltInPlugins(core);
-    /* No listener of the labels' script names the two that turn them on. */
-    if( varp == VarPManager_VarbitBaseVar(&core->varps, host->varbit_ground_items_enabled) ||
-        varp == VarPManager_VarbitBaseVar(&core->varps, host->varbit_ground_items_modifier_key) )
-        GameCore_InvalidateGroundLabels(core);
-}
-
 void
 GameCore_InitScripts(struct GameCore* core)
 {
     struct RS_CS2Host* const host = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*host));
+    struct V3PlayerData const player = PlayerData_GetV3Data(core->player_data);
 
     assert(host);
     RS_CS2Host_Init(
@@ -91,8 +69,8 @@ GameCore_InitScripts(struct GameCore* core)
         Interface_GetTree(core->interface), /* v3's op code works on it directly */
         Configs_Provider(core->configs),
         &core->invs,
-        &core->varps,
-        &core->varcs,
+        player.varps,
+        player.varcs,
         &core->revision->refs);
     RS_CS2Host_MakeTables(host);
     RS_CS2Host_SetStats(host, &core->stats);
@@ -106,7 +84,7 @@ GameCore_InitScripts(struct GameCore* core)
         Interface_GetTree(core->interface),
         Configs_Provider(core->configs),
         &core->invs,
-        &core->varps,
+        player.varps,
         &core->stats);
     core->scripts =
         (struct Scripts){ .vms = host->vms, .exec = GameCore_HandleScriptRequest, .user = host };
@@ -122,7 +100,6 @@ GameCore_InitScripts(struct GameCore* core)
         (int64_t)ToriRS_Features_IdleLogoutCycles(&core->rules.features) *
         TORIRS_IDLE_LOGOUT_CYCLE_MS;
     GameCore_ConnectScriptsToWorld(core);
-    VarPManager_SetChangeCallback(&core->varps, handle_varp_written, core);
     GameCore_StartTrackingSettings(core);
 }
 

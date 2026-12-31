@@ -22,6 +22,7 @@ LAYERS = (
     ),
     (
         "world",
+        "playerdata",
         "scene",
         "modelbuilder",
         "scripts",

@@ -12,6 +12,7 @@
 #include "game/rs_social.h"
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/player_data.h"
 #include "revision/revision.h"
 #include "session/session.h"
 #include "task/asyncio.h"
@@ -81,8 +82,14 @@ startup_dat1_step(
     init_friend_order(&core->friends);
     TASK_AWAIT_TASK(self, CreateTask_LoadWordFilter(core));
     /* Varps first: their types make the values anew. */
-    TASK_AWAIT_TASK(self, CreateTask_Dat1VarpLoad(Configs_Provider(core->configs), &core->varps));
-    TASK_AWAIT_TASK(self, CreateTask_Dat1VarbitLoad(Configs_Provider(core->configs), &core->varps));
+    TASK_AWAIT_TASK(
+        self,
+        CreateTask_Dat1VarpLoad(
+            Configs_Provider(core->configs), PlayerData_GetV3Data(core->player_data).varps));
+    TASK_AWAIT_TASK(
+        self,
+        CreateTask_Dat1VarbitLoad(
+            Configs_Provider(core->configs), PlayerData_GetV3Data(core->player_data).varps));
     core->final_startup_percent = 1;
     for( self->at = 0; self->at < core->revision->gameframe.font_count; self->at++ )
         TASK_AWAIT_TASK_IF(
