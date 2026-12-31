@@ -55,25 +55,40 @@ static char const k_usage[] =
     "  --digest-by-clock  the same without --unlocked: with the background thread "
     "(v4/tools/by_clock.py)\n";
 
-int
-PlatformConfig_SavedOption(int option)
+/* The whole of a file of settings, and a 0 behind it. For ToriMem_Free. NULL: there is none. */
+static char*
+read_text_file(
+    char const* path,
+    int* size)
 {
     enum
     {
         MOST = 64 * 1024
     };
-    char const* const path = RS_Prefs_Path();
     FILE* const file = path ? fopen(path, "rb") : NULL;
+    char* text;
+
+    *size = 0;
+    if( !file )
+        return NULL;
+    text = ToriMem_Alloc(ToriMem_Process(), MOST + 1);
+    assert(text);
+    *size = (int)fread(text, 1, MOST, file);
+    text[*size] = '\0';
+    fclose(file);
+    return text;
+}
+
+int
+PlatformConfig_SavedOption(int option)
+{
     struct RS_Prefs* const saved = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*saved));
-    char* const text = ToriMem_Alloc(ToriMem_Process(), MOST);
-    size_t const size = file ? fread(text, 1, MOST, file) : 0;
+    int size;
+    char* const text = read_text_file(RS_Prefs_Path(), &size);
     int value;
 
     assert(saved);
-    assert(text);
-    if( file )
-        fclose(file);
-    (void)RS_Prefs_Decode(saved, text, (int)size); /* of nothing: the defaults */
+    (void)RS_Prefs_Decode(saved, text ? text : "", size); /* of nothing: the defaults */
     value = saved->options[RS_CS2_OPTION_DEVICE][option];
     ToriMem_Free(ToriMem_Process(), saved);
     ToriMem_Free(ToriMem_Process(), text);
@@ -289,6 +304,8 @@ decide_plugins(
     char const* const asked = getenv("TORIRS_PLUGINS");
     char const* const window = getenv("TORIRS_CHROME_EXECUTOR");
     size_t length;
+    int size;
+    char* text;
 
     PluginBootConfig_Decide(
         &decided,
@@ -318,7 +335,9 @@ decide_plugins(
         length ? "/" : "",
         path);
     config->game.plugin_settings = config->plugin_settings;
-    config->game.plugins_are_on |= Plugins_HasSavedSettings(config->plugin_settings);
+    text = read_text_file(config->plugin_settings, &size);
+    config->game.plugins_are_on |= text && Plugins_HasSavedSettings(text);
+    ToriMem_Free(ToriMem_Process(), text);
 }
 
 static bool

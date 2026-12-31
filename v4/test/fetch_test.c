@@ -22,6 +22,7 @@
 #include "platform/platform_window.h"
 #include "platform/wire.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include <arpa/inet.h>
 #include <sys/socket.h>
 
@@ -713,27 +714,15 @@ waiting(struct GameCore const* core)
     return GameCoreScheduler_HasOutsideWork(core->scheduler);
 }
 
-static void
-service_io(
-    void* io,
-    struct ToriRS_IODoor* requests)
-{
-    PlatformIo_ServeRequests(io, requests);
-}
-
-static int
-cache_percent(void* io)
-{
-    return PlatformIo_CheckedPercent(io);
-}
+static struct PlatformIo* g_platform_io;
 
 static void
-cache_changed(
-    void* io,
-    int table)
+pump(struct IoQueue* io)
 {
-    PlatformIo_InvalidateCache(io, table);
+    PlatformIo_PumpIO(g_platform_io, io);
 }
+
+static IoPump g_pumps = pump;
 
 static uint64_t
 no_clock(void* user)
@@ -812,10 +801,11 @@ until_quiet(
         CHECK(i < 20000);
         serve();
         PlatformIo_PumpCacheDownload(io, 1000);
-        GameCore_Step(core, at, at + 20000);
-        GameCore_EndFrame(core, at + 20000);
+        run_frame(core, at, at + 20000);
         made |= core->world_windows[0] != NULL;
-        quiet = waiting(core) || cache_percent(io) < 100 || core->world_windows[0] ? 0 : quiet + 1;
+        quiet = waiting(core) || PlatformIo_CheckedPercent(io) < 100 || core->world_windows[0]
+                    ? 0
+                    : quiet + 1;
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
     }
     return made;
@@ -846,13 +836,14 @@ change_cache(
     next_version(MAPS, SQUARE, stored(g_s.disk, MAPS, SQUARE + 1));
     tell_of_change(core, MAPS, SQUARE);
     CHECK(until_quiet(core, io));
-    CHECK(cache_percent(io) == 100);
+    CHECK(PlatformIo_CheckedPercent(io) == 100);
     printf("ok   the server made groups anew: the new ones are used, and the map was made again\n");
 }
 
 struct Game
 {
     struct PlatformConfig config;
+    struct PlatformIo* io;
     struct GameHost host;
     struct GameCore* core;
     struct NetTransport* wire;
@@ -877,13 +868,10 @@ open_game(
         manifest->js5_port = g_s.port;
         manifest->js5_enabled = 1;
     }
-    g->host = (struct GameHost){ .service_io = service_io,
-                                 .cache_percent = cache_percent,
-                                 .cache_changed = cache_changed,
-                                 .now_us = no_clock };
-    g->host.user = PlatformIo_New(manifest, false);
-    CHECK(g->host.user);
-    g->host.store = PlatformIo_Store(g->host.user);
+    g->host = (struct GameHost){ .now_us = no_clock, .features.fetches = from_network };
+    g_platform_io = g->io = PlatformIo_New(manifest, false);
+    CHECK(g->io);
+    g->host.store = PlatformIo_Store(g->io);
     g->wire = Wire_New(&g->config);
     g->core = GameCore_New(&g->config.game, &g->host);
 }
@@ -891,9 +879,9 @@ open_game(
 static void
 close_game(struct Game* g)
 {
-    GameCore_Free(g->core);
+    free_game(g->core);
     NetTransport_Free(g->wire);
-    PlatformIo_Free(g->host.user);
+    PlatformIo_Free(g->io);
     PlatformConfig_Free(&g->config);
 }
 
@@ -921,9 +909,8 @@ play(bool from_network)
                 game.wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
         if( from_network )
             serve();
-        PlatformIo_PumpCacheDownload(game.host.user, 1000);
-        GameCore_Step(core, at, at + 20000);
-        GameCore_EndFrame(core, at + 20000);
+        PlatformIo_PumpCacheDownload(game.io, 1000);
+        run_frame(core, at, at + 20000);
         took_us = PlatformWindow_TicksUs() - began_us;
         if( !core->starting && took_us > run.longest_us )
             run.longest_us = took_us;
@@ -940,7 +927,7 @@ play(bool from_network)
     GameCore_PrintDigest(core, dump);
     fclose(dump);
     if( from_network )
-        change_cache(core, game.host.user);
+        change_cache(core, game.io);
     close_game(&game);
     return run;
 }
@@ -1044,9 +1031,8 @@ test_late_maps(void)
         Wire_Poll(
             g.wire, GameCore_Network(g.core), GameCore_CommandBus(g.core), GameCore_Cycle(g.core));
         serve();
-        PlatformIo_PumpCacheDownload(g.host.user, 1000);
-        GameCore_Step(g.core, at, at + 20000);
-        GameCore_EndFrame(g.core, at + 20000);
+        PlatformIo_PumpCacheDownload(g.io, 1000);
+        run_frame(g.core, at, at + 20000);
         if( g.core->starting || (!g_s.no_maps && waiting(g.core)) )
             PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
         if( wanted < 0 && g.core->world_windows[0] )

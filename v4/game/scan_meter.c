@@ -28,7 +28,7 @@ GameCore_CloseScanMeter(struct GameCore* core)
     if( !core->interface || !g_uitree_scan_meter_armed )
         return;
     over = Interface_EndMeterFrame(core->interface, &r);
-    core->tally.steady += r.steady && core->picture.world;
+    core->steady_frames += r.steady && core->picture.world;
     if( trace && r.scans > 0 )
         TORI_TELEM_LINE(
             SCAN_METER,

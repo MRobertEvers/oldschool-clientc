@@ -649,7 +649,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +    /* V3'S WAY: it goes on with the login while it takes the bytes, and not later in the same frame
 +     * as our Task does. So its game begins a frame earlier. */
 +    if( GameCore_IsLoggingIn(core) )
-+        run_tasks(core, 0, false);
++        (void)run_tasks(core, 0);
      Device_End(&core->device);
      GameCore_Pick(core);
  }

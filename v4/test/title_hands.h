@@ -9,6 +9,7 @@
 #include "game/game_core.h"
 #include "input/torirs_keymap.h"
 #include "recorded_server.h"
+#include "test/run_frame.h"
 #include "title/title.h"
 #include "ui/uitree_emit.h"
 
@@ -27,8 +28,7 @@ frames(
         if( g_each_frame )
             g_each_frame();
         now += 20000;
-        GameCore_Step(core, now, now + 20000);
-        GameCore_EndFrame(core, now + 20000);
+        run_frame(core, now, now + 20000);
     }
 }
 

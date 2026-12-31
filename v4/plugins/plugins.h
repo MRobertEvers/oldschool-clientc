@@ -143,10 +143,10 @@ struct Plugins
     } locs[PLUGIN_LOCS_KNOWN];
 };
 
-/* Does the file switch one of the player's plugins on, or set how the client is to behave (v3's
- * feature-flags, which is one of them)? False too if there is no such file. */
+/* Do these settings, as the file has them, switch one of the player's plugins on, or set how the
+ * client is to behave (v3's feature-flags, which is one of them)? */
 bool
-Plugins_HasSavedSettings(char const* path);
+Plugins_HasSavedSettings(char const* text);
 
 /* `all`: the player's own as well; else only those that the client's settings
  * switch (nxt_highlight and the like). None is started before the Task of the

@@ -4,7 +4,7 @@
 /*
  * Is a group of a dat2 cache in the system's memory? Then reading it is a copy, and it is read at
  * once; else it is worth a way to the background thread, which waits for the disk instead
- * (GameHost.read_waits).
+ * (IO_WOULD_BLOCK, scheduler/io_queue.h).
  */
 #include <stdbool.h>
 

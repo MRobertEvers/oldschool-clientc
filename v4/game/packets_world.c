@@ -7,13 +7,14 @@
  * took.
  */
 #include "game/core.h"
-#include "game/game_host.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
 #include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
 #include "net/torirs_control.h"
 #include "revision/revision.h"
+#include "scheduler/game_core_scheduler.h"
 
 #include <assert.h>
 #include <string.h>
@@ -626,20 +627,53 @@ want(
     GameCore_WantWorldWindow(core, &ask);
 }
 
+struct Task_KeepMapKeys
+{
+    struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
+    struct pt pt;
+    struct IoMapKeys keys; /* last: it is as long as it has squares */
+};
+
+static enum ToriRS_TaskStep
+keep_keys_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
+{
+    struct Task_KeepMapKeys* const self = (struct Task_KeepMapKeys*)task;
+
+    PT_BEGIN(&self->pt);
+    IoQueue_PutOwn(pass->door, &self->ask, IO_KEEP_MAP_KEYS, &self->keys);
+    TASK_AWAIT_READ(self, &self->ask);
+    ToriRS_IO_ClearItem(&self->ask.item);
+    PT_END(&self->pt);
+}
+
+static void
+keep_keys_free(struct ToriRS_Task* task)
+{
+    ToriRS_IO_Drop(&((struct Task_KeepMapKeys*)task)->ask, task->completed);
+    ToriMem_Free(ToriMem_Session(), task);
+}
+
 /* Before revision 237 the locs of a map square are encrypted, and the packet has a key for each
- * square of its map, in the order of name_squares. The platform keeps them beside the cache. */
+ * square of its map, in the order of name_squares. The platform keeps them beside the cache. This
+ * Task is older than the map's, so its request stands before those for what is encrypted. */
 static void
 keep_keys(
     struct GameCore* core,
     struct PktMapRebuild const* p)
 {
+    static struct ToriRS_TaskVTable const k_keep = { .step = keep_keys_step,
+                                                     .free = keep_keys_free };
     enum
     {
         SIDE = 104 /* of the server's map, in tiles, however large ours is */
     };
     struct WorldAsk ask = { .zone_x = p->zonex, .zone_z = p->zonez };
+    struct Task_KeepMapKeys* self;
 
-    if( !p->region_keys || !core->host->store )
+    if( !p->region_keys )
         return;
     name_squares(&ask, SIDE, p->zones);
     if( ask.square_count != p->region_count )
@@ -650,9 +684,23 @@ keep_keys(
             ask.square_count);
         return;
     }
+    self = ToriMem_Calloc(
+        ToriMem_Session(),
+        1,
+        sizeof(*self) + (size_t)ask.square_count * sizeof(self->keys.squares[0]));
+    assert(self);
+    self->task.vtable = &k_keep;
+    strcpy(self->task.name, "KeepMapKeys");
+    PT_INIT(&self->pt);
+    self->keys.count = ask.square_count;
     for( int i = 0; i < ask.square_count; i++ )
-        (void)Platform_IO_MapKeyPut(
-            core->host->store, ask.squares[i * 2], ask.squares[i * 2 + 1], &p->region_keys[i * 4]);
+    {
+        self->keys.squares[i].map_x = ask.squares[i * 2];
+        self->keys.squares[i].map_z = ask.squares[i * 2 + 1];
+        memcpy(
+            self->keys.squares[i].key, &p->region_keys[i * 4], sizeof(self->keys.squares[i].key));
+    }
+    GameCoreScheduler_Start(core->scheduler, &self->task);
 }
 
 struct WorldAsk const*

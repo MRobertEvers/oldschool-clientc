@@ -13,6 +13,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
 #include "test/recorded_server.h"
+#include "test/run_frame.h"
 
 struct Rig
 {
@@ -49,7 +50,7 @@ service_io(
 static struct Rig*
 rig_new(char const* manifest)
 {
-    static struct GameHost const host = { .service_io = service_io };
+    static struct GameHost const host = { 0 };
     struct Rig* r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
     struct GameConfig const config = { .manifest_path = manifest, .frame_locked = true };
     struct SessionServer server;
@@ -65,12 +66,15 @@ rig_new(char const* manifest)
     return r;
 }
 
+static IoServer g_serves = service_io;
+
 static void
 rig_free(struct Rig* r)
 {
     GameCoreScheduler_Clear(r->core->scheduler);
     GameCore_CloseLogin(r->core);
     GameCoreScheduler_Free(r->core->scheduler);
+    free_queue();
     Session_Free(r->session);
     Revision_Free(r->core->revision);
     ToriMem_Free(ToriMem_Process(), r->core);
@@ -108,8 +112,7 @@ note(
 static void
 run_tasks(struct Rig* r)
 {
-    GameCoreScheduler_BeginFrame(r->core->scheduler);
-    (void)GameCoreScheduler_RunSlice(r->core->scheduler, 0, true);
+    run_frame_alone(r->core->scheduler, 0);
 }
 
 static void

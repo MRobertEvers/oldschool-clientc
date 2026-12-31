@@ -74,8 +74,7 @@ GameCore_BeginSettings(struct GameCore* core)
 static void
 save(struct GameCore* core)
 {
-    GameCoreScheduler_Start(
-        core->scheduler, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
+    Strand_Post(core->saves, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
 }
 
 void
@@ -95,17 +94,10 @@ GameCore_StepSettings(struct GameCore* core)
 }
 
 void
-GameCore_CloseSettings(struct GameCore* core)
+GameCore_SaveLastSettings(struct GameCore* core)
 {
-    if( !core->settings )
-        return;
-    if( core->cs2 && !core->config.recorded_protocol &&
+    if( core->settings && core->cs2 && !core->config.recorded_protocol &&
         RS_SaveDebounce_Take(
             &core->settings->save, RS_Prefs_CaptureFromHost(core->settings, core->cs2)) )
-    {
         save(core);
-        (void)GameCoreScheduler_RunSlice(core->scheduler, 0, true);
-    }
-    ToriMem_Free(ToriMem_Process(), core->settings);
-    core->settings = NULL;
 }

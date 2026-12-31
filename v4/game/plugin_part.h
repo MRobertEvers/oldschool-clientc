@@ -47,6 +47,8 @@ struct WorldEntity_Scenery;
 void
 GameCore_OpenPlugins(struct GameCore* core);
 void
+GameCore_SaveLastPluginSettings(struct GameCore* core);
+void
 GameCore_ClosePlugins(struct GameCore* core);
 
 /* No plugin is on, and so there is no host: core->plugins is NULL, and none of this costs a thing.

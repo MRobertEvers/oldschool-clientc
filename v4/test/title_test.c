@@ -15,6 +15,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "title/title.h"
 #include "title_hands.h"
 #include "toridraw.h"
@@ -40,6 +41,8 @@ service_io(
 {
     PlatformX_IO_Process(g_px, door);
 }
+
+static IoServer g_serves = service_io;
 
 static void
 use_scene(
@@ -186,9 +189,7 @@ main(void)
                                               .canvas_width = 765,
                                               .canvas_height = 503 };
     static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = {
-        .service_io = service_io, .now_us = now_us, .renderer = &nobody, .use_scene = use_scene
-    };
+    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct Server server;
@@ -214,11 +215,11 @@ main(void)
     test_comes(core);
     test_refused(core, &server);
     test_login_and_logout(core, &server);
-    GameCore_Free(core);
+    free_game(core);
     server_stop(&server);
     core = GameCore_New(&config, &host);
     test_held_while_it_loads(core);
-    GameCore_Free(core);
+    free_game(core);
     RsproxRecording_Free(&g_rec);
     PlatformX_IO_Free(g_px);
     printf("title: ok\n");

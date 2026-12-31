@@ -6,6 +6,7 @@
 #include "net/rev/gameproto_revisions.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include <sys/wait.h>
 
 #include <stdio.h>
@@ -41,7 +42,9 @@ no_reads(
     CHECK(!"a Revision reads through the door");
 }
 
-static struct GameHost const k_host = { .service_io = no_reads, .now_us = now_us };
+static IoServer g_serves = no_reads;
+
+static struct GameHost const k_host = { .now_us = now_us };
 
 static struct Revision*
 started(char const* manifest)
@@ -63,8 +66,7 @@ started(char const* manifest)
         uint64_t took;
 
         /* No time at all: a piece a frame. */
-        GameCoreScheduler_BeginFrame(s);
-        GameCoreScheduler_RunSlice(s, 0, true);
+        run_frame_alone(s, 0);
         took = now_us(NULL) - began;
         sum += took;
         longest = took > longest ? took : longest;
@@ -82,6 +84,7 @@ started(char const* manifest)
     GameCoreScheduler_Clear(s);
     Strand_Free(strand);
     GameCoreScheduler_Free(s);
+    free_queue();
     return r;
 }
 
@@ -311,12 +314,12 @@ main(void)
         GameCoreScheduler_Start(s, CreateTask_RevisionStartup(r));
         for( int i = 0; i < 4; i++ )
         {
-            GameCoreScheduler_BeginFrame(s);
-            GameCoreScheduler_RunSlice(s, 0, true);
+            run_frame_alone(s, 0);
         }
         CHECK(r->percent > 0);
         CHECK(r->percent < 100);
         GameCoreScheduler_Free(s);
+        free_queue();
         Revision_Free(r);
     }
     if( ToriMem_LiveTotal() != before )

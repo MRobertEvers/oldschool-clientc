@@ -21,6 +21,7 @@
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scripts/scripts.h"
+#include "test/run_frame.h"
 #include "ui/uitree.h"
 #include "ui/uitree_layout.h"
 #include <sys/wait.h>
@@ -88,13 +89,14 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+static IoServer g_serves = service_io;
+
+static struct GameHost g_host = { .now_us = no_clock };
 
 static void
 frame(void)
 {
-    GameCore_Step(g_core, g_at, g_at + 20000);
-    GameCore_EndFrame(g_core, g_at + 20000);
+    run_frame(g_core, g_at, g_at + 20000);
     g_at += 20000;
 }
 
@@ -648,7 +650,7 @@ main(void)
     test_every_interface();
     test_forget();
     test_endless();
-    GameCore_Free(g_core);
+    free_game(g_core);
     ToriMem_PagePoolRelease();
     left = (long long)ToriMem_LiveTotal() - before;
     PlatformX_IO_Free(g_px);

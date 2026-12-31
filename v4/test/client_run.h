@@ -12,6 +12,7 @@
 #include "platform/config.h"
 #include "platform/platform_x.h"
 #include "platform/renderer.h"
+#include "test/run_frame.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,16 +82,27 @@ open_client(
     r->host = *PlatformX_GetHost(r->px);
 }
 
+static struct PlatformX* g_run_px;
+
+static void
+pump_client(struct IoQueue* io)
+{
+    PlatformX_PumpIO(g_run_px, io);
+}
+
+static IoPump g_pumps = pump_client;
+
 static void
 begin_client(struct Run* r)
 {
+    g_run_px = r->px;
     r->core = GameCore_New(&r->config.game, &r->host);
 }
 
 static void
 close_client(struct Run* r)
 {
-    GameCore_Free(r->core);
+    free_game(r->core);
     PlatformX_Close(r->px);
     PlatformConfig_Free(&r->config);
 }
@@ -111,9 +123,9 @@ frame(struct Run* r)
     r->host.use_scene = PlatformX_GetHost(r->px)->use_scene;
     if( anew )
         GameCore_ResendToRenderer(r->core);
-    GameCore_Step(r->core, began, next);
+    run_step(r->core, began, next);
     PlatformX_Present(r->px, GameCore_Picture(r->core));
-    GameCore_EndFrame(r->core, next);
+    end_frame(r->core, next);
     PlatformX_WaitUntil(r->px, next);
     return anew;
 }

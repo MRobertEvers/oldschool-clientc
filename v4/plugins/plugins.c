@@ -17,26 +17,21 @@
 #define SAVE_SETTLES 100
 
 bool
-Plugins_HasSavedSettings(char const* path)
+Plugins_HasSavedSettings(char const* text)
 {
     static char const flags[] = "[plugin:feature-flags]";
-    char line[1024];
     bool of_flags = false;
-    bool any = false;
-    FILE* file;
 
-    assert(path);
-    file = fopen(path, "r");
-    while( file && !any && fgets(line, sizeof(line), file) )
+    assert(text);
+    for( char const* line = text; *line; line += strcspn(line, "\n"), line += *line == '\n' )
         if( line[0] == '[' )
             of_flags = strncmp(line, flags, strlen(flags)) == 0;
-        else if( strncmp(line, "enabled=", 8) == 0 )
-            any = atoi(line + 8) != 0;
-        else
-            any = of_flags && line[0] != ';' && strchr(line, '=');
-    if( file )
-        fclose(file);
-    return any;
+        else if(
+            strncmp(line, "enabled=", 8) == 0
+                ? atoi(line + 8) != 0
+                : of_flags && line[0] != ';' && memchr(line, '=', strcspn(line, "\n")) )
+            return true;
+    return false;
 }
 
 struct Plugins*

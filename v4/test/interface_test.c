@@ -23,6 +23,7 @@
 #include "platform/platform_x_io.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_scene.h"
 #include "ui/uitree_host.h"
@@ -97,7 +98,9 @@ serve(
     PlatformX_IO_Process(R.px, door);
 }
 
-static struct GameHost const k_host = { .service_io = serve, .now_us = now_us };
+static IoServer g_serves = serve;
+
+static struct GameHost const k_host = { .now_us = now_us };
 
 /* ---- startup ---- */
 
@@ -159,8 +162,7 @@ rig_open(void)
     GameCoreScheduler_Start(R.scheduler, &task->task);
     do
     {
-        GameCoreScheduler_BeginFrame(R.scheduler);
-        GameCoreScheduler_RunSlice(R.scheduler, now_us(NULL) + 1000000, true);
+        run_frame_alone(R.scheduler, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(R.scheduler) > 0 );
     R.provider = Configs_Provider(R.configs);
     R.v3_scene = ToriDraw_SceneNew(TORIDRAW_SCENE_SMALL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
@@ -177,6 +179,7 @@ rig_close(void)
     Configs_Free(R.configs);
     Revision_Free(R.revision);
     GameCoreScheduler_Free(R.scheduler);
+    free_queue();
 }
 
 /* ---- ours ---- */

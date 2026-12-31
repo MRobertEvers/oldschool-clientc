@@ -18,6 +18,7 @@
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "scripts/scripts.h"
+#include "test/run_frame.h"
 #include "ui/uitree_layout.h"
 #include "worldmap/worldmap.h"
 
@@ -60,6 +61,8 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = service_io;
+
 static uint64_t
 no_clock(void* user)
 {
@@ -67,7 +70,7 @@ no_clock(void* user)
     return 0;
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+static struct GameHost g_host = { .now_us = no_clock };
 
 /* The picture is painted; the Tasks have not had the rest of the frame. */
 static void
@@ -75,13 +78,13 @@ half_frame(void)
 {
     uint64_t const at = 1 + (uint64_t)g_frame * 20000;
 
-    GameCore_Step(g_core, at, at + 20000);
+    run_step(g_core, at, at + 20000);
 }
 
 static void
 rest_of_frame(void)
 {
-    GameCore_EndFrame(g_core, 1 + (uint64_t)++g_frame * 20000);
+    end_frame(g_core, 1 + (uint64_t)++g_frame * 20000);
 }
 
 static void
@@ -465,7 +468,7 @@ main(void)
     test_as_v3();
     test_old_ones();
     test_close();
-    GameCore_Free(g_core);
+    free_game(g_core);
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");

@@ -25,6 +25,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
 #include "task/asyncio.h"
+#include "test/run_frame.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,62 +48,60 @@
 
 /* ---- late reads ---- */
 
-static struct GameHost g_platform;
+static struct PlatformX* g_px;
 static uint64_t g_cycle;
 static uint64_t g_late; /* cycles */
 static bool g_in_game;
-/* Read already, and not told. */
-/* Not the map alone: every model and sprite that is wanted meanwhile is late too. */
+/* Read already, and not told. Not the map alone: every model and sprite that is wanted meanwhile
+ * is late too. */
 #define LATE_MOST 16384
 static struct
 {
-    struct ToriRS_IOItem* item;
+    int number;
     uint64_t due;
 } g_told_later[LATE_MOST];
 static int g_later;
 static int g_late_reads;
-static struct ToriRS_IODoor* g_door;
 
 static void
-service_io(
-    void* user,
-    struct ToriRS_IODoor* door)
+pump(struct IoQueue* io)
 {
-    int const count = door->active_count;
+    static struct ToriRS_IOItem* asked[LATE_MOST];
+    int count = 0;
 
-    g_door = door;
-    g_platform.service_io(g_platform.user, door);
+    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_Next(io, item)); )
+    {
+        CHECK(count < LATE_MOST);
+        asked[count++] = item;
+    }
+    PlatformX_PumpIO(g_px, io);
     for( int i = 0; g_late > 0 && g_in_game && i < count; i++ )
     {
-        door->active[i]->pending = 1;
         CHECK(g_later < LATE_MOST);
-        g_told_later[g_later].item = door->active[i];
+        asked[i]->pending = 1 + g_late_reads++;
+        g_told_later[g_later].number = asked[i]->pending;
         g_told_later[g_later++].due = g_cycle + g_late;
-        g_late_reads++;
     }
 }
 
+static IoPump g_pumps = pump;
+
 /* Who asked may have been dropped meanwhile. */
-static bool
-is_asked_still(struct ToriRS_IOItem const* item)
-{
-    struct ToriRS_IOAsk const* ask = g_door->first;
-
-    while( ask && &ask->item != item )
-        ask = ask->next;
-    return ask != NULL;
-}
-
 static void
 tell_reads(void)
 {
     int kept = 0;
 
     for( int i = 0; i < g_later; i++ )
+    {
+        struct ToriRS_IOItem* const item =
+            g_told_later[i].due > g_cycle ? NULL : IoQueue_Find(g_io, g_told_later[i].number);
+
         if( g_told_later[i].due > g_cycle )
             g_told_later[kept++] = g_told_later[i];
-        else if( is_asked_still(g_told_later[i].item) )
-            g_told_later[i].item->pending = 0;
+        else if( item )
+            item->pending = IO_DONE;
+    }
     g_later = kept;
 }
 
@@ -504,8 +503,7 @@ leave(
     {
         g_cycle = core->steps;
         tell_reads();
-        GameCore_Step(core, now, now + 20000);
-        GameCore_EndFrame(core, now + 20000);
+        run_frame(core, now, now + 20000);
         CHECK(!GameWorld_HasMap(core->world, WORLDVIEW_ROOT));
         CHECK(!GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT));
     }
@@ -541,16 +539,14 @@ play(
     CHECK(PlatformConfig_Read(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
     px = PlatformX_Open(&config);
     CHECK(px);
-    g_platform = *PlatformX_GetHost(px);
-    host = (struct GameHost){ .service_io = service_io,
-                              .now_us = g_platform.now_us,
-                              .user = g_platform.user,
-                              .store = g_platform.store };
+    g_px = px;
+    host = (struct GameHost){ .now_us = PlatformX_GetHost(px)->now_us,
+                              .user = PlatformX_GetHost(px)->user,
+                              .store = PlatformX_GetHost(px)->store };
     g_late = late;
     g_later = 0;
     g_late_reads = 0;
     g_in_game = false;
-    g_door = NULL;
     core = GameCore_New(&config.game, &host);
     while( PlatformX_IsRunning(px) )
     {
@@ -559,7 +555,7 @@ play(
         g_cycle = core->steps;
         g_in_game = Session_IsInGame(core->session);
         tell_reads();
-        GameCore_Step(core, began, began + 20000);
+        run_step(core, began, began + 20000);
         /* All that came in this cycle is done in it. */
         CHECK(Strand_Count(core->main) == 0);
         if( GameCore_ServerTickCount(core) > run.count )
@@ -581,7 +577,7 @@ play(
         run.kept_most =
             core->maps.packet_count > run.kept_most ? core->maps.packet_count : run.kept_most;
         run.unwanted += count_unwanted(core, was);
-        GameCore_EndFrame(core, began + 20000);
+        end_frame(core, began + 20000);
         if( g_later > 0 && (ending == SINKS_AT_A_LATE_DECK
                                 ? deck_is_late(core)
                                 : ending != ENDS_WITH_THE_RECORDING &&
@@ -598,7 +594,7 @@ play(
     }
     if( ending == LEAVES_AT_A_LATE_MAP || run.sank )
         leave(core, began + 20000);
-    GameCore_Free(core);
+    free_game(core);
     PlatformX_Close(px);
     PlatformConfig_Free(&config);
     if( ToriMem_Scene()->live_bytes != bytes )

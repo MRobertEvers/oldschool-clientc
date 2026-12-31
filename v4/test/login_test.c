@@ -16,6 +16,7 @@
 #include "recorded_server.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "title/title.h"
 #include "title_hands.h"
 #include "toridraw.h"
@@ -46,6 +47,8 @@ service_io(
 {
     PlatformX_IO_Process(g_px, door);
 }
+
+static IoServer g_serves = service_io;
 
 static void
 use_scene(
@@ -610,8 +613,7 @@ test_picture_goes_on(struct Server* server)
         uint64_t const began = next;
 
         next = began + 20000;
-        GameCore_Step(core, began, next);
-        GameCore_EndFrame(core, next);
+        run_frame(core, began, next);
         if( now_us(NULL) - began > longest && count > 5 )
             longest = now_us(NULL) - began;
         late += count > 5 && now_us(NULL) > next + 1000;
@@ -685,9 +687,7 @@ start_client(struct Server* server)
                                               .canvas_width = 765,
                                               .canvas_height = 503 };
     static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = {
-        .service_io = service_io, .now_us = now_us, .renderer = &nobody, .use_scene = use_scene
-    };
+    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
     struct GameCore* core;
 
     host.store = g_px;
@@ -733,19 +733,19 @@ main(void)
     test_taken_up_again(&server);
     test_no_solution(&server);
     test_left_another_world(&server);
-    GameCore_Free(core);
+    free_game(core);
     server_stop(&server);
 
     /* The disk keeps some of what it has read. */
     core = start_client(&server);
-    GameCore_Free(core);
+    free_game(core);
     server_stop(&server);
     before = ToriMem_LiveTotal();
     for( int stage = 0; stage < STAGES; stage++ )
     {
         core = start_client(&server);
         bring_to(&server, stage);
-        GameCore_Free(core);
+        free_game(core);
         server_stop(&server);
         if( ToriMem_LiveTotal() != before )
             printf("     closed while %s\n", k_stages[stage]);

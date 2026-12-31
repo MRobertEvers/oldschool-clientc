@@ -4,8 +4,8 @@
  * next use has the new one. What things that live hold (scripts, the values' types) changes with
  * the next login.
  *
- *     the packet       the platform is told, and asks the server for the table's new list
- *     a Task           waits for that, then for the new bytes of the config groups, for these are
+ *     a Task           tells the platform, which asks the server for the table's new list, and
+ *                      waits for that; then for the new bytes of the config groups, for these are
  *                      asked for without waiting
  *     the main strand  puts them in the old ones' place, and has the map made again if it was made
  *                      of them. The server's own REBUILD behind the packet comes too early for it
@@ -17,12 +17,12 @@
 #include "engine/store_read.h"
 #include "engine/world_builder/world_builder.h"
 #include "game/core.h"
-#include "game/game_host.h"
 #include "game/world_part.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/torirs_control.h"
 #include "scheduler/game_core_scheduler.h"
+#include "scheduler/io_queue.h"
 #include "task/workers/task_workers.h"
 
 #include <assert.h>
@@ -32,8 +32,10 @@
 struct Task_CacheChange
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct GameCore* core;
+    struct IoCacheCheck check;
     int table;
     int count;
     int* groups;
@@ -47,6 +49,7 @@ change_free(struct ToriRS_Task* task)
 {
     struct Task_CacheChange* const self = (struct Task_CacheChange*)task;
 
+    ToriRS_IO_Drop(&self->ask, task->completed);
     StoreRead_End(&self->read);
     for( int i = 0; self->fresh && i < self->count; i++ )
         RSCache_Dat2DiskArchiveFree(self->fresh[i]);
@@ -157,14 +160,13 @@ wait_step(
 {
     struct Task_CacheChange* const self = (struct Task_CacheChange*)task;
     struct GameCore* const core = self->core;
-    struct GameHost const* const host = core->host;
     struct Task_CacheChange* put;
 
     PT_BEGIN(&self->pt);
-    if( host->cache_changed )
-        host->cache_changed(host->user, self->table);
-    while( host->cache_percent && host->cache_percent(host->user) < 100 )
-        TASK_AWAIT_NEXT_FRAME(self, core->scheduler);
+    self->check.changed_table = self->table;
+    IoQueue_PutOwn(pass->door, &self->ask, IO_CHECK_CACHE, &self->check);
+    TASK_AWAIT_READ(self, &self->ask);
+    ToriRS_IO_ClearItem(&self->ask.item);
     /* What was read before this is not used for what is asked for after it. */
     TaskWorkers_CacheChanged(GameCoreScheduler_Workers(core->scheduler));
     for( self->at = 0; self->at < self->count; self->at++ )

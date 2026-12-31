@@ -51,6 +51,7 @@
 /* v3's "world for a program with no client". */
 #include "engine/world_builder/test/world_whole.c"
 #include "test/both_kinds.h"
+#include "test/run_frame.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -106,7 +107,9 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost const k_host = { .service_io = serve, .now_us = now_us };
+static IoServer g_serves = serve;
+
+static struct GameHost const k_host = { .now_us = now_us };
 
 /* ---- no window: the few calls that the software renderer makes ---- */
 
@@ -237,8 +240,7 @@ settle(
         {
             while( s && (load = Scene_NextLoad(s)) )
                 GameCoreScheduler_Start(r->scheduler, load);
-            GameCoreScheduler_BeginFrame(r->scheduler);
-            GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + 1000000, true);
+            run_frame_alone(r->scheduler, now_us(NULL) + 1000000);
         } while( GameCoreScheduler_Count(r->scheduler) > 0 );
 }
 
@@ -287,6 +289,7 @@ rig_close(struct Rig* r)
     Revision_Free(r->revision);
     VarPManager_Free(&r->varps);
     GameCoreScheduler_Free(r->scheduler);
+    free_queue();
 }
 
 /* ---- a place, as v3's builder makes it ---- */

@@ -38,6 +38,7 @@
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
 #include "scene/scene.h"
+#include "scheduler/io_queue.h"
 #include "scripts/scripts.h"
 #include "task/task_trigger.h"
 #include "timing/frame_timing.h"
@@ -79,25 +80,21 @@ struct Strand;
 struct ToriRS_CmdBus;
 struct ToriRS_Task;
 
-/* For the lines at the end of a run, with what `timing` counts. */
-struct RunTally
-{
-    uint32_t turns;  /* of Tasks */
-    uint32_t steady; /* frames in the world in which nothing of the interface changed */
-};
-
 struct GameCore
 {
     struct GameConfig config;
     int window_width; /* the canvas is config.canvas_width (canvas.c) */
     int window_height;
     struct GameHost const* host;
+    struct IoQueue* io;               /* the main loop's. NULL before the first GameCore_Step */
+    uint64_t memory_used;             /* bytes, as the platform said last. 0: it is not known */
     struct PlatformFeatures features; /* as the platform said last (GameCore_SetFeatures) */
     struct ToriRS_CmdBus* bus;
 
     struct GameCoreScheduler* scheduler;
     struct Strand* main;
     struct Strand* startup;
+    struct Strand* saves; /* what is written of the player's: GameCore_HasSaved */
 
     /* ---- the modules ---- */
     struct Revision* revision;
@@ -223,6 +220,12 @@ struct GameCore
 
     struct FrameTiming timing; /* timing/: how long a frame is, and what is due in it */
     uint64_t steps;            /* since the start: 20 ms each */
+    /* Of the frame: step.c. */
+    bool runs_short_slice; /* GameCore_Step is at its Tasks, and is to be called again */
+    uint64_t short_slice_end_us;
+    enum TasksReturn tasks_stopped; /* why, when they ran last */
+    bool frame_is_open;             /* the picture is shown, and not every Task has had its turn */
+    uint64_t next_frame_us;
     /* Of the step that is being done: step.c. */
     enum GameStepPart
     {
@@ -236,17 +239,20 @@ struct GameCore
     bool logging_in;
     int server_ticks; /* ended, since the start */
 
-    bool starting;    /* the startup Task has not ended: the loading bar is its */
+    bool starting;                   /* the startup Task has not ended: the loading bar is its */
+    struct IoCacheCheck cache_check; /* startup's */
     int startup_rest; /* of what startup does after the configs and the interfaces, in percent */
     int loading_percent;
     char loading_words[96]; /* on the bar, or alone after a login; "": none */
     /* Set by whoever changes something that is seen; the next Paint clears it. */
     bool seen_changed;
-    bool painted; /* by the last GameCore_Step */
+    bool painted;           /* by the last GameCore_Step */
+    char page_to_open[512]; /* in the browser of this machine. "": none */
     struct Picture picture;
     struct LoadingBox loading_box;
 
-    struct RunTally tally;
+    /* For the lines at the end: in the world, and nothing of the interface changed. */
+    uint32_t steady_frames;
     char const* worst_lookup; /* that has been complained of. NULL: none */
     /* By name: those that no part of the game takes yet. */
     uint32_t packets_untaken[PKT_NAME_COUNT];

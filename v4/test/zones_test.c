@@ -76,6 +76,7 @@
 #ifndef NO_PLATFORM
 #include "platform/config.h"
 #include "platform/platform_x.h"
+#include "test/run_frame.h"
 #endif
 
 #define MANIFEST "manifests/manifest_osrs243_replay.ini"
@@ -107,6 +108,8 @@ serve(
 {
     PlatformX_IO_Process(g_px, door);
 }
+
+static IoServer g_serves = serve;
 
 /* ---- the renderer: what it was told ---- */
 
@@ -200,9 +203,7 @@ use_scene(
     struct ToriDraw_Scene* scene)
 {}
 
-static struct GameHost g_host = {
-    .service_io = serve, .now_us = now_us, .renderer = &k_told, .use_scene = use_scene
-};
+static struct GameHost g_host = { .now_us = now_us, .renderer = &k_told, .use_scene = use_scene };
 
 /* ---- the game, with nobody to serve it ---- */
 
@@ -232,8 +233,7 @@ game_open(void)
     core = GameCore_New(&kept, &g_host);
     while( core->starting )
     {
-        GameCore_Step(core, now_us(NULL), now_us(NULL) + 1000000);
-        GameCore_EndFrame(core, now_us(NULL) + 1000000);
+        run_frame(core, now_us(NULL), now_us(NULL) + 1000000);
     }
     return core;
 }
@@ -326,7 +326,7 @@ turn_switch(struct GameCore* core)
         return;
     RS_CS2Host_SetOption(
         host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, off ? 0 : 1);
-    GameCore_Step(core, now_us(NULL), now_us(NULL) + 1);
+    run_step(core, now_us(NULL), now_us(NULL) + 1);
     if( !off )
         CHECK(!TaskWorkers_Busy(GameCoreScheduler_Workers(core->scheduler)));
     g_switched_off += !off;
@@ -347,10 +347,10 @@ settle(struct GameCore* core)
         if( g_switches_in > 0 && ++frames % g_switches_in == 0 )
             turn_switch(core);
         /* No spare time before the picture: what is in GameCore_Step is on the main strand. */
-        GameCore_Step(core, began, began + 1);
+        run_step(core, began, began + 1);
         if( now_us(NULL) - began > g_longest_turn )
             g_longest_turn = now_us(NULL) - began;
-        GameCore_EndFrame(core, now_us(NULL) + g_spare);
+        end_frame(core, now_us(NULL) + g_spare);
         watch_seams(core);
     } while( GameCoreScheduler_Count(core->scheduler) > 0 );
 }
@@ -369,7 +369,7 @@ want(
 
 /* ---- v3 ---- */
 
-static struct GameHost const k_alone = { .service_io = serve, .now_us = now_us };
+static struct GameHost const k_alone = { .now_us = now_us };
 
 struct Rig
 {
@@ -460,8 +460,7 @@ side_open(
         r->scheduler, CreateTask_WorldWhole(r->provider, s->builder, &ask, &s->whole));
     do
     {
-        GameCoreScheduler_BeginFrame(r->scheduler);
-        GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + 1000000, true);
+        run_frame_alone(r->scheduler, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(r->scheduler) > 0 );
     CHECK(s->world->load_complete);
 }
@@ -996,8 +995,7 @@ play(
         uint64_t const began = PlatformX_CollectInput(
             px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
 
-        GameCore_Step(core, began, began + 20000);
-        GameCore_EndFrame(core, began + 20000);
+        run_frame(core, began, began + 20000);
         note_asks(core, asked);
         /* No Task that can go on is left at the end of a frame of this run. A map that was put in
          * in this one has its zones in the next. */
@@ -1007,7 +1005,7 @@ play(
         CHECK(g_groups == zones + 1);
     }
     CHECK(zones > 0);
-    GameCore_Free(core);
+    free_game(core);
     PlatformX_Close(px);
     PlatformConfig_Free(&config);
     CHECK(ToriMem_Scene()->live_bytes == bytes);
@@ -1161,7 +1159,7 @@ main(
         WorldAsk_Clear(&asked.asks[i]);
     }
     rig_close(&rig);
-    GameCore_Free(core);
+    free_game(core);
     ToriPlatform_WorkerThread_Free(g_host.worker);
     PlatformX_IO_Free(g_px);
     CHECK(g_dies_in <= 1 || g_dead > 0);

@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 struct GameHost;
+struct IoQueue;
 struct Picture;
 struct PlatformConfig;
 struct PlatformFeatures;
@@ -20,7 +21,7 @@ struct ToriRS_Network;
 /* NULL: no cache, no window, no renderer; it has said which. `config` outlives it. */
 struct PlatformX*
 PlatformX_Open(struct PlatformConfig const* config);
-/* After the game is gone, which calls the host to its end. */
+/* After the game is gone, which has the host to its end. */
 void
 PlatformX_Close(struct PlatformX* px); /* NULL is fine */
 struct GameHost const*
@@ -42,9 +43,19 @@ PlatformX_SwitchRenderer(
     struct PlatformX* px,
     int choice);
 
-/* Input and what came over the wire go onto the bus; reads that landed, into their items; what
- * the client has to send, out. `network` NULL: the game has no session, and nothing is sent or
- * received. `cycle`: the client's, which a replay plays by. Returns when the frame began. */
+/* The clock of its deadlines. */
+uint64_t
+PlatformX_NowUs(struct PlatformX const* px);
+
+/* Does what is in the queue (scheduler/io_queue.h), as far as it can now, and returns. */
+void
+PlatformX_PumpIO(
+    struct PlatformX* px,
+    struct IoQueue* io);
+
+/* Input and what came over the wire go onto the bus; what the client has to send, out. `network`
+ * NULL: the game has no session, and nothing is sent or received. `cycle`: the client's, which a
+ * replay plays by. Returns when the frame began. */
 uint64_t
 PlatformX_CollectInput(
     struct PlatformX* px,
@@ -67,6 +78,14 @@ PlatformX_SetTouchHitTest(
         int x,
         int y),
     void* user);
+/* In this machine's browser. */
+void
+PlatformX_OpenPage(
+    struct PlatformX* px,
+    char const* url);
+/* Bytes, by this process. 0: it is not known. */
+uint64_t
+PlatformX_MemoryUsed(void);
 void
 PlatformX_ShowKeyboard(
     struct PlatformX* px,
@@ -85,11 +104,13 @@ PlatformX_SetFastForward(
     struct PlatformX* px,
     bool hurries);
 
-/* A millisecond, and what was read in it lands. False: the next frame is too near. In a hurry too:
- * whoever is waited for has the machine's time, and is not skipped over. */
+/* A millisecond, and then PlatformX_PumpIO: what has come in it is an answer. False: the next frame
+ * is too near, or this run has no clock. In a hurry too: whoever is waited for has the machine's
+ * time, and is not skipped over. */
 bool
 PlatformX_SleepBriefly(
     struct PlatformX* px,
+    struct IoQueue* io,
     uint64_t when_us);
 
 /* Sleeps until then, if that is before the next picture's time by more than a moment; and what the

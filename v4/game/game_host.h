@@ -1,12 +1,14 @@
 #ifndef V4_GAME_GAME_HOST_H
 #define V4_GAME_GAME_HOST_H
 
-/* All that the game may call of the platform, and the facts of it (platform_features.h). Handed
- * over once, at GameCore_New. Everything else crosses as data: in by the command bus, out by the
- * picture and the send ring. */
+/* The facts of the platform (platform_features.h), and the little that the game calls of it.
+ * Handed over once, at GameCore_New. NOTHING HERE DOES IO OR WAITS. All else crosses as data: input
+ * by the command bus, IO by the queue (scheduler/io_queue.h), the picture, the send ring, and what
+ * the platform takes with GameCore_Take... after a step. */
 
 #include "game/platform_features.h"
 #include "platform/platform_io.h"
+#include "scheduler/io_queue.h"
 #include "scheduler/scheduler_host.h"
 
 #include <stdbool.h>
@@ -17,8 +19,6 @@ struct SceneMixer;
 struct ToriPlatform_WorkerThread;
 struct SceneRenderer;
 struct ToriDraw_Scene;
-struct ToriRS_IODoor;
-struct ToriRS_IOItem;
 
 struct GameHost
 {
@@ -26,40 +26,14 @@ struct GameHost
     /* What it is at the start. */
     struct PlatformFeatures features;
 
-    /* Do the queued IO requests now. What can be answered at once is in its item on return; the
-     * rest is IO_NOT_YET. It calls nothing in the game. A read fails only if the cache has it not:
-     * for want of a network it is tried again in here. */
-    void (*service_io)(
-        void* user,
-        struct ToriRS_IODoor* requests);
-    /* Would this one wait for the disk? NULL: this platform does not say, and each is done at
-     * once. */
-    bool (*read_waits)(
-        void* user,
-        struct ToriRS_IOItem const* item);
-    /* How much of the cache is known to be as the server has it: startup reads nothing before that
-     * is 100. NULL: all of it. */
-    int (*cache_percent)(void* user);
-    /* The server has made this table of the cache anew (CACHE_INVALIDATE). Until its new list is
-     * here cache_percent is less than 100. NULL: nobody needs to know. */
-    void (*cache_changed)(
-        void* user,
-        int table);
     uint64_t (*now_us)(void* user);
-    /* What this process has. NULL, or false: it is not known. */
-    bool (*memory_bytes)(
-        void* user,
-        uint64_t* out);
-    /* In the browser of this machine. NULL: it has none. */
-    void (*open_page)(
-        void* user,
-        char const* url);
 
     /* The door to the one background thread, which the platform has started (platform/worker.h).
      * NULL: this run has none. */
     struct ToriPlatform_WorkerThread* worker;
-    /* What that one reads by itself: where the cache is, and v3's executor, by which this thread
-     * writes there what it lacks. NULL without a cache, as in a test. */
+    /* What that one reads by itself: where the cache is, and v3's executor, which only v3's library
+     * may use: before revision 237 it writes there the keys of maps that the thread lacks. NULL
+     * without a cache, as in a test. */
     char const* cache_dir;
     Platform_IO* store;
 
@@ -82,11 +56,8 @@ struct GameHost
 static inline struct SchedulerHost
 GameHost_ForScheduler(struct GameHost const* host)
 {
-    return (struct SchedulerHost){ .user = host->user,
-                                   .service_io = host->service_io,
-                                   .read_waits = host->read_waits,
-                                   .now_us = host->now_us,
-                                   .worker = host->worker };
+    return (
+        struct SchedulerHost){ .user = host->user, .now_us = host->now_us, .worker = host->worker };
 }
 
 #endif

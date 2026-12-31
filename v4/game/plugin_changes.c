@@ -89,25 +89,24 @@ GameCore_OpenPlugins(struct GameCore* core)
         tell_window(core);
 }
 
-void
-GameCore_LoadAllPlugins(struct GameCore* core)
-{
-    GameCore_ClosePlugins(core); /* the client's own four are among them */
-    make_host(core, true);
-    tell_window(core);
-    /* It ends by starting those that are on. Not on the main strand, for it waits; like the rest of
-     * the startup. */
-    Strand_Post(
-        core->startup,
-        CreateTask_PluginBoot(
-            core->plugins->host, PluginManifest_Path(), core->config.plugin_settings));
-}
-
 static void
 save(struct GameCore* core)
 {
-    GameCoreScheduler_Start(
-        core->scheduler, CreateTask_PluginSave(core->plugins->host, core->plugins->settings));
+    Strand_Post(core->saves, CreateTask_PluginSave(core->plugins->host, core->plugins->settings));
+}
+
+/* What was set in the last seconds and is not written. */
+static bool
+has_unsaved_settings(struct Plugins const* p)
+{
+    return p && p->settings[0] && (PluginHost_ConfigDirty(p->host) || p->save.dirty_cycle > 0);
+}
+
+void
+GameCore_SaveLastPluginSettings(struct GameCore* core)
+{
+    if( has_unsaved_settings(core->plugins) )
+        save(core);
 }
 
 void
@@ -119,15 +118,24 @@ GameCore_ClosePlugins(struct GameCore* core)
         return;
     if( window && core->plugins->on_panel.wells )
         window->show(window->user, core, NULL, NULL);
-    /* What was set in the last seconds. */
-    if( core->plugins->settings[0] &&
-        (PluginHost_ConfigDirty(core->plugins->host) || core->plugins->save.dirty_cycle > 0) )
-    {
-        save(core);
-        (void)GameCoreScheduler_RunSlice(core->scheduler, 0, true);
-    }
     Plugins_Free(core->plugins);
     core->plugins = NULL;
+}
+
+void
+GameCore_LoadAllPlugins(struct GameCore* core)
+{
+    /* The client's own four are among them, and those keep no settings. */
+    assert(!has_unsaved_settings(core->plugins));
+    GameCore_ClosePlugins(core);
+    make_host(core, true);
+    tell_window(core);
+    /* It ends by starting those that are on. Not on the main strand, for it waits; like the rest of
+     * the startup. */
+    Strand_Post(
+        core->startup,
+        CreateTask_PluginBoot(
+            core->plugins->host, PluginManifest_Path(), core->config.plugin_settings));
 }
 
 void

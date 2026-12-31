@@ -246,7 +246,7 @@ asset_write(
 
     if( !Plugins_FilePath(core->plugins, plugin, name, path, sizeof(path)) )
         return 0;
-    GameCoreScheduler_Start(core->scheduler, CreateTask_PluginAssetWrite(path, data, size));
+    Strand_Post(core->saves, CreateTask_PluginAssetWrite(path, data, size));
     return 1;
 }
 

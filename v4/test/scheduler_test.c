@@ -9,6 +9,7 @@
 #include "task/kinds/task_archive_bytes.h"
 #include "task/kinds/task_archive_read.h"
 #include "task/workers/task_workers.h"
+#include "test/run_frame.h"
 #include "timing/frame_tier.h"
 #include <sys/wait.h>
 
@@ -72,7 +73,7 @@ answer_reads(void)
     g_asked_count = 0;
 }
 
-static struct GameHost const k_host = { .service_io = fake_service, .now_us = fake_now };
+static struct GameHost const k_host = { .now_us = fake_now };
 
 /* ---- the Tasks --------------------------------------------------------------------------- */
 
@@ -273,7 +274,19 @@ open_with(
     g_services = 0;
     g_disk_us = 0;
     g_clock_reads = 0;
+    g_serves = host == &k_host ? fake_service : g_serves;
     g_s = GameCoreScheduler_New(GameHost_ForScheduler(host), frame_locked);
+}
+
+/* Tasks and requests in turns. `last`: each that had no turn in this frame has one. How many. */
+static int
+slice(
+    uint64_t until_us,
+    bool last)
+{
+    if( last )
+        GameCoreScheduler_VisitAll(g_s);
+    return run_tasks_alone(g_s, until_us);
 }
 
 static void
@@ -286,6 +299,7 @@ static void
 end(void)
 {
     GameCoreScheduler_Free(g_s);
+    free_queue();
     g_s = NULL;
     g_asked_count = 0;
     CHECK(g_alive == 0);
@@ -295,8 +309,8 @@ end(void)
 static int
 frame(uint32_t room_us)
 {
-    GameCoreScheduler_BeginFrame(g_s);
-    return GameCoreScheduler_RunSlice(g_s, g_now + room_us, true);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    return slice(g_now + room_us, true);
 }
 
 /* The price of `kind` learned: two pieces of it, and the Task ends. */
@@ -455,9 +469,9 @@ test_never_overrun(void)
         uint64_t const until =
             g_now + 1400 + (uint32_t)(i * 37 % 4000); /* each slice has room for one of 700 */
 
-        GameCoreScheduler_BeginFrame(g_s);
-        turns += GameCoreScheduler_RunSlice(g_s, until - (until - g_now) / 2, false);
-        turns += GameCoreScheduler_RunSlice(g_s, until, false); /* no visits, that need not fit */
+        GameCoreScheduler_BeginFrame(g_s, the_queue());
+        turns += slice(until - (until - g_now) / 2, false);
+        turns += slice(until, false); /* no visits, that need not fit */
         CHECK(g_now <= until);
         /* And no less than there is room for. */
         CHECK(g_now + 300 > until);
@@ -479,7 +493,7 @@ test_never_overrun(void)
         made->amount = 20;
     }
     for( int i = 0; i < 20; i++ )
-        GameCoreScheduler_RunSlice(g_s, g_now + 1999, false);
+        slice(g_now + 1999, false);
     CHECK(said(""));
     frame(20000);
     CHECK(said("b"));
@@ -500,27 +514,27 @@ test_every_task_is_visited(void)
     {
         uint64_t const now = g_now;
 
-        GameCoreScheduler_BeginFrame(g_s);
-        CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 4999, false) == 0);
+        GameCoreScheduler_BeginFrame(g_s, the_queue());
+        CHECK(slice(g_now + 4999, false) == 0);
         CHECK(g_now == now);
-        CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 4999, true) == 3);
+        CHECK(slice(g_now + 4999, true) == 3);
         CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 16000);
         /* No second visit, nor in one more slice. */
-        CHECK(GameCoreScheduler_RunSlice(g_s, g_now, true) == 0);
+        CHECK(slice(g_now, true) == 0);
     }
     /* The longest waiting first, whatever its price. */
     CHECK(said("123123123"));
     /* One had its turn before the picture: the other two are visited after it. */
-    GameCoreScheduler_BeginFrame(g_s);
-    CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 6000, false) == 1);
-    CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 4999, true) == 2);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    CHECK(slice(g_now + 6000, false) == 1);
+    CHECK(slice(g_now + 4999, true) == 2);
     CHECK(said("123"));
     /* What is left when all are visited goes to who waits longest. */
     CHECK(frame(16000 + 5000) == 4);
     CHECK(said("1231"));
     /* A slice that is over long ago is no different. */
-    GameCoreScheduler_BeginFrame(g_s);
-    CHECK(GameCoreScheduler_RunSlice(g_s, 0, true) == 3);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    CHECK(slice(0, true) == 3);
     CHECK(said("231"));
     end();
 }
@@ -573,12 +587,12 @@ whole_frame(uint32_t frame_us)
     uint64_t const next = g_now + frame_us;
     uint64_t began;
 
-    GameCoreScheduler_BeginFrame(g_s);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
     g_now += 3000;
-    GameCoreScheduler_RunSlice(g_s, g_now + 1000, false);
+    slice(g_now + 1000, false);
     g_now += 5000;
     began = g_now;
-    GameCoreScheduler_RunSlice(g_s, next, true);
+    slice(next, true);
     began = g_now - began;
     if( g_now < next )
         g_now = next;
@@ -747,11 +761,11 @@ test_next_frame(void)
     CHECK(GameCoreScheduler_HadWork(g_s));
     for( int i = 1; i <= 5; i++ )
     {
-        GameCoreScheduler_BeginFrame(g_s);
+        GameCoreScheduler_BeginFrame(g_s, the_queue());
         CHECK(GameCoreScheduler_HadWork(g_s));
-        GameCoreScheduler_RunSlice(g_s, g_now + 1000, false);
+        slice(g_now + 1000, false);
         CHECK(GameCoreScheduler_HadWork(g_s)); /* it had a turn */
-        GameCoreScheduler_RunSlice(g_s, g_now + 1000, true);
+        slice(g_now + 1000, true);
         CHECK(said("f"));
     }
     end();
@@ -773,14 +787,11 @@ test_reads(void)
     CHECK(said("RC"));
     CHECK(g_services == 2); /* the two were asked for together */
     CHECK(GameCoreScheduler_HadWork(g_s));
-    GameCoreScheduler_BeginFrame(g_s);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
     CHECK(!GameCoreScheduler_HadWork(g_s)); /* they wait for their reads */
     CHECK(frame(1000) == 0);
     answer_reads();
-    CHECK(
-        GameCoreScheduler_RunSlice(g_s, g_now + 1000, true) ==
-        0); /* it is given out by BeginFrame */
-    CHECK(frame(1000) == 2);
+    CHECK(slice(g_now + 1000, true) == 2); /* in the next round, and not only in the next frame */
     CHECK(said("rcA"));
     CHECK(GameCoreScheduler_Count(g_s) == 0);
     end();
@@ -891,8 +902,8 @@ test_startup_strand(void)
     CHECK(frame(5000) == 4);
     CHECK(said("1AC"));
     CHECK(Strand_Count(g_strand) == 4);
-    GameCoreScheduler_BeginFrame(g_s);
-    CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 100, false) == 0);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    CHECK(slice(g_now + 100, false) == 0);
     /* The first piece of `2`; then the reads are answered, and P has not begun yet. */
     CHECK(frame(5000) == 1);
     CHECK(said("2"));
@@ -927,10 +938,10 @@ test_startup_strand_woken(void)
     frame(100);
     CHECK(said("A"));
     Strand_Post(g_strand, &make(&k_plain, "Plain", 'B')->task);
-    GameCoreScheduler_BeginFrame(g_s);
-    CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 100, false) == 1);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    CHECK(slice(g_now + 100, false) == 1);
     CHECK(said(""));
-    CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 5000, true) == 2);
+    CHECK(slice(g_now + 5000, true) == 2);
     CHECK(said("aB"));
     Strand_Free(g_strand);
     end();
@@ -967,7 +978,7 @@ test_clear(void)
         if( answered )
         {
             answer_reads();
-            GameCoreScheduler_BeginFrame(g_s);
+            GameCoreScheduler_BeginFrame(g_s, the_queue());
         }
         Strand_Post(startup, &make(&k_reads, "Reads", 'R')->task);
         GameCoreScheduler_Start(g_s, &make(&k_plain, "Plain", 'x')->task);
@@ -1005,8 +1016,8 @@ test_frame_locked(void)
             GameCoreScheduler_Start(g_s, &made->task);
             GameCoreScheduler_Start(g_s, &make(&k_awaits, "Awaits", 'A')->task);
         }
-        GameCoreScheduler_BeginFrame(g_s);
-        GameCoreScheduler_RunSlice(g_s, 0, false);
+        GameCoreScheduler_BeginFrame(g_s, the_queue());
+        slice(0, false);
         CHECK(GameCoreScheduler_Count(g_s) == 0);
         CHECK(g_clock_reads == 0);
         if( again )
@@ -1039,7 +1050,7 @@ real_service(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost const k_real = { .service_io = real_service, .now_us = real_now };
+static struct GameHost const k_real = { .now_us = real_now };
 
 struct Unpacked
 {
@@ -1113,6 +1124,7 @@ test_v3_reads(void)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
+    g_serves = real_service;
     /* 0: in slices; 1: frame-locked; 2: freed in the middle. */
     for( int how = 0; how < 3; how++ )
     {
@@ -1128,8 +1140,8 @@ test_v3_reads(void)
             uint64_t const until = real_now(NULL) + 1000;
             uint64_t now;
 
-            GameCoreScheduler_BeginFrame(g_s);
-            turns += GameCoreScheduler_RunSlice(g_s, until, true);
+            GameCoreScheduler_BeginFrame(g_s, the_queue());
+            turns += slice(until, true);
             now = real_now(NULL);
             if( now > until && now - until > longest )
                 longest = now - until;
@@ -1191,7 +1203,7 @@ print_costs(void)
     {
         GameCoreScheduler_Start(g_s, &make(&k_empty, "Empty", 0)->task);
         if( i % FRAME == FRAME - 1 )
-            GameCoreScheduler_RunSlice(g_s, UINT64_MAX, true);
+            slice(UINT64_MAX, true);
     }
     printf(", %.3f us in a slice", (double)(real_now(NULL) - began) / TASKS);
     began = real_now(NULL);
@@ -1209,8 +1221,8 @@ test_slow_reads(void)
     g_disk_us = 100;
     for( int i = 0; i < 40; i++ )
         GameCoreScheduler_Start(g_s, &make(&k_reads, "Reader", 'R')->task);
-    GameCoreScheduler_BeginFrame(g_s);
-    GameCoreScheduler_RunSlice(g_s, g_now + 1000, true);
+    GameCoreScheduler_BeginFrame(g_s, the_queue());
+    slice(g_now + 1000, true);
     CHECK(g_services == 2);
     CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 4000);
     end();

@@ -99,7 +99,7 @@ finish_item(
     int size = 0;
     char const* const body = post ? HttpPost_GetBody(post, &size) : NULL;
 
-    item->pending = 0;
+    item->pending = IO_DONE;
     item->error_code = body ? 0 : -1;
     item->data = NULL;
     item->data_size = body ? size : 0;

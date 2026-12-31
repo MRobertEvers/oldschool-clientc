@@ -6,6 +6,7 @@
 #include "game/background_part.h"
 #include "game/core.h"
 #include "game/game_host.h"
+#include "game/plugin_part.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_part.h"
@@ -23,6 +24,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 struct GameCore*
 GameCore_New(
@@ -50,6 +52,7 @@ GameCore_New(
     core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(host), config->frame_locked);
     core->main = Strand_New(core->scheduler, "main", STRAND_BEFORE_FRAME);
     core->startup = Strand_New(core->scheduler, "startup", STRAND_NO_GUARANTEE);
+    core->saves = Strand_New(core->scheduler, "saves", STRAND_NO_GUARANTEE);
 
     core->revision = Revision_New(GameConfig_RevisionSource(config));
     core->configs = Configs_New(
@@ -73,6 +76,7 @@ GameCore_New(
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
     World_SetFeatures(core->world->root, &core->revision->features); /* read later */
 
+    core->tasks_stopped = TASKS_HAVE_NOTHING_TO_DO;
     core->sound_dice = 0x9e3779b9u;
     core->starting = true;
     Strand_Post(core->startup, CreateTask_Startup(core));
@@ -83,7 +87,7 @@ static void
 print_run_summary(struct GameCore const* core)
 {
     struct FrameTiming const* const t = &core->timing;
-    uint32_t const turns = core->tally.turns;
+    uint32_t const turns = GameCoreScheduler_TurnCount(core->scheduler);
 
     if( core->config.frame_locked )
         TORI_TELEM_LINE(
@@ -106,7 +110,25 @@ print_run_summary(struct GameCore const* core)
         TORI_TELEM_LINE(
             SCAN_METER,
             "scan_meter: %u frames in the world in which nothing of the interface changed\n",
-            core->tally.steady);
+            core->steady_frames);
+}
+
+void
+GameCore_SaveLastChanges(struct GameCore* core)
+{
+    assert(core);
+    GameCore_SaveLastSettings(core);
+    GameCore_SaveLastToken(core);
+    GameCore_SaveLastPluginSettings(core);
+    /* And whatever else can go on has a turn. */
+    GameCoreScheduler_VisitAll(core->scheduler);
+}
+
+bool
+GameCore_HasSaved(struct GameCore const* core)
+{
+    assert(core);
+    return Strand_Count(core->saves) == 0;
 }
 
 void
@@ -118,11 +140,10 @@ GameCore_Free(struct GameCore* core)
     GameCore_PrintPacketNames(core);
     TORI_TELEM_LINE(
         MEM, "run: %.1f MB held at its end\n", (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
-    GameCore_CloseSettings(core);
-    GameCore_CloseAccounts(core);
     GameCore_ClosePlugins(core); /* they let go of what they hold, everywhere */
     GameCore_CloseLibrary(core);
     GameCoreScheduler_Clear(core->scheduler); /* the Tasks first: they point into all the rest */
+    Strand_Free(core->saves);
     Strand_Free(core->startup);
     Strand_Free(core->main);
     GameCore_CloseLogin(core);
@@ -157,6 +178,7 @@ GameCore_Free(struct GameCore* core)
     GameCoreScheduler_Free(core->scheduler);
     ToriMem_Free(ToriMem_Session(), core->hands);
     ToriMem_Free(ToriMem_Process(), core->accounts);
+    ToriMem_Free(ToriMem_Process(), core->settings);
     ToriMem_Free(ToriMem_Process(), core->bus);
     ToriMem_Free(ToriMem_Process(), core);
 }
@@ -222,6 +244,28 @@ GameCore_FrameDurationUs(struct GameCore const* core)
 {
     assert(core);
     return FrameTiming_FrameDurationUs(&core->timing, GameCore_MaxFps(core));
+}
+
+void
+GameCore_SetMemoryUsed(
+    struct GameCore* core,
+    uint64_t bytes)
+{
+    assert(core);
+    core->memory_used = bytes;
+}
+
+char const*
+GameCore_TakePageToOpen(struct GameCore* core)
+{
+    static char page[sizeof(core->page_to_open)];
+
+    assert(core);
+    if( !core->page_to_open[0] )
+        return NULL;
+    memcpy(page, core->page_to_open, sizeof(page));
+    core->page_to_open[0] = '\0';
+    return page;
 }
 
 void

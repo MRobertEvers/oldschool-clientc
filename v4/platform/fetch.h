@@ -6,8 +6,8 @@
  * somebody reads it and it is not there, or not as the server has it. After that it is read like
  * any other.
  *
- *     a read whose groups are not all here     is left waiting (IO_NOT_YET, game/game_host.h) and
- *                                              what it lacks is asked for, once
+ *     a read whose groups are not all here     is left waiting (IO_NOT_YET, scheduler/io_queue.h)
+ *                                              and what it lacks is asked for, once
  *     Fetch_PumpDownload                               what came is tested against the server's
  *                                                      list
  *                                                     and

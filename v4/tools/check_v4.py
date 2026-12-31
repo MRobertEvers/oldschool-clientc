@@ -2,6 +2,8 @@
 """The rules of v4/README.md that a machine can check. `make -C v4 check`.
 
   memory      no malloc, calloc, realloc, strdup or free: ToriMem, on the right group
+  io          the game asks for IO in the queue (scheduler/io_queue.h): it opens no file, is handed no
+              function that does IO, and calls no executor (README rule 8)
   telemetry   no print, getenv or clock of one's own: a source of src/telemetry
   layers      a module includes no other module (README rule 1)
   v3 app      nothing of src/app or src/main
@@ -13,6 +15,14 @@ V4 = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # What a directory may include of v4 besides itself. game/ sees all; platform/ sees game/.
 RAW_MEM = re.compile(r"(?<![\w.>])(malloc|calloc|realloc|strdup|strndup|free)\s*\(")
 RAW_SAY = re.compile(r"(?<!\w)(printf|puts|perror|getenv|clock_gettime|gettimeofday)\s*\(|fprintf\s*\(\s*(stderr|stdout)|fputs\s*\([^;]*(stderr|stdout)")
+RAW_FILE = re.compile(r"(?<!\w)(fopen|freopen|opendir|mkdir|unlink|rename)\s*\(")
+# A pointer to a function that is given requests, and v3's executor called by its name.
+IO_CALL = re.compile(r"\(\s*\*\s*\w+\s*\)\s*\([^;{]*?\b(?:IoQueue|ToriRS_IO\w+|Platform\w*_IO)\b|(?<!\w)Platform\w*_IO_\w+\s*\(", re.S)
+# v3's readers that open files by their path. THE ONE EXCEPTION, revision/revision.c, is to go (README rule 8).
+PATH_READER = re.compile(r"(?<!\w)(BootManifest_LoadFile|\w+_LoadSources|revconfig_load_fields_from_ini(?:_prefixed)?)\s*\(")
+# The functions that the platform hands to the game: none of these does IO or waits. A new one is written here
+# with its reason, or it becomes data.
+HOST_CALLS = {"game/game_host.h": {"now_us", "use_scene"}, "scheduler/scheduler_host.h": {"now_us"}}
 INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 # What draws, and what a machine is, are the platform's alone. The core may have v3's plain data and rules
 # (left), but no graphics library, no vertex format, no window and no renderer.
@@ -66,9 +76,16 @@ for d in sorted(os.listdir(V4)):
             code = re.sub(r'"(\\.|[^"\\])*"', '""', line)
             if RAW_MEM.search(code):
                 bad.append((path, i, "memory", line.strip()))
+            if d != "platform" and (RAW_FILE.search(code) or (PATH_READER.search(code) and path != "revision/revision.c")):
+                bad.append((path, i, "io", line.strip()))
             # A usage error before the client exists is the command line's own.
             if RAW_SAY.search(code) and path != "platform/config.c":
                 bad.append((path, i, "telemetry", line.strip()))
+        for m in IO_CALL.finditer(text) if d != "platform" else ():
+            bad.append((path, text[: m.start()].count("\n") + 1, "io", " ".join(m.group(0).split())))
+        for call in re.findall(r"\(\s*\*\s*(\w+)\s*\)\s*\(", text) if path in HOST_CALLS else ():
+            if call not in HOST_CALLS[path]:
+                bad.append((path, text[: text.index(call)].count("\n") + 1, "io", "%s is a function of the platform: HOST_CALLS" % call))
         for inc in OUTSIDE.findall(text) if d != "platform" else ():
             if inc not in PLAIN and not os.path.exists(os.path.join(V4, inc)):
                 bad.append((path, text[: text.index(inc)].count("\n") + 1, "platform's", inc))

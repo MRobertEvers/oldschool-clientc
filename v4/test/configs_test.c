@@ -26,6 +26,7 @@
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "streams/rsprot_info.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_animation.h"
 #include "toridraw_scene.h"
@@ -90,7 +91,9 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost const k_host = { .service_io = serve, .now_us = now_us };
+static IoServer g_serves = serve;
+
+static struct GameHost const k_host = { .now_us = now_us };
 
 /* ---- startup ---- */
 
@@ -167,6 +170,7 @@ rig_close(struct Rig* r)
     Revision_Free(r->revision);
     VarPManager_Free(&r->varps);
     GameCoreScheduler_Free(r->scheduler);
+    free_queue();
 }
 
 static void
@@ -174,8 +178,7 @@ frame(
     struct Rig* r,
     uint64_t us)
 {
-    GameCoreScheduler_BeginFrame(r->scheduler);
-    GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + us, true);
+    run_frame_alone(r->scheduler, now_us(NULL) + us);
 }
 
 /* Until the scheduler has nothing: for v3's loaders, which the test compares with. */

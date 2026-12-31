@@ -1,7 +1,6 @@
 /* What v3's op code wrote down for the server, the sounds and the platform (game/cs2_outbox.h). */
 #include "game/core.h"
 #include "game/cs2_outbox.h"
-#include "game/game_host.h"
 #include "game/interface_changes.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_host.h"
@@ -18,6 +17,7 @@
 #include "session/session.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #define OUT net->rev, net->random_out, buf, sizeof(buf)
@@ -194,8 +194,8 @@ GameCore_OpenPage(struct GameCore* core)
 {
     char* const url = core->cs2->client.pending_open_url;
 
-    if( core->host->open_page && !core->config.recorded_protocol )
-        core->host->open_page(core->host->user, url);
+    if( !core->config.recorded_protocol )
+        snprintf(core->page_to_open, sizeof(core->page_to_open), "%s", url);
     url[0] = '\0';
 }
 

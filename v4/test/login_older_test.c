@@ -16,6 +16,7 @@
 #include "net/rev/gameproto_revisions.h"
 #include "recorded_server.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "xteas.h"
 
 #define NAME "somebody"
@@ -76,16 +77,19 @@ make_seed(
     seed[1] = r->seed[1];
 }
 
+/* A login reads nothing. */
 static void
 service_io(
     void* user,
     struct ToriRS_IODoor* door)
 {}
 
+static IoServer g_serves = service_io;
+
 static void
 open_rig(int revision)
 {
-    static struct GameHost const host = { .service_io = service_io };
+    static struct GameHost const host = { 0 };
     struct GameConfig const config = { .manifest_path = "manifests/manifest_rs289lc.ini",
                                        .frame_locked = true };
     struct SessionServer server = { .host = "nowhere",
@@ -116,6 +120,7 @@ close_rig(void)
     GameCoreScheduler_Clear(R.core->scheduler);
     GameCore_CloseLogin(R.core);
     GameCoreScheduler_Free(R.core->scheduler);
+    free_queue();
     Session_Free(R.core->session);
     Revision_Free(R.core->revision);
     ToriMem_Free(ToriMem_Process(), R.core);
@@ -146,8 +151,7 @@ frames(int count)
                 R.lost++;
                 R.last_lost = e;
             }
-        GameCoreScheduler_BeginFrame(R.core->scheduler);
-        (void)GameCoreScheduler_RunSlice(R.core->scheduler, 0, true);
+        run_frame_alone(R.core->scheduler, 0);
     }
 }
 

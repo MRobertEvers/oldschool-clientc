@@ -26,6 +26,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "task/kinds/task_archive_bytes.h"
 #include "task/workers/task_workers.h"
+#include "test/run_frame.h"
 #include "worker/kinds.h"
 #include <sys/stat.h>
 
@@ -76,18 +77,25 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
-static bool
-waits(
-    void* user,
-    struct ToriRS_IOItem const* item)
+/* A machine that has nothing in its memory: whatever is to be fast would wait for the disk. */
+static void
+pump(struct IoQueue* io)
 {
-    g_said_waits++;
-    return true;
+    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_Next(io, item)); )
+        if( item->pending == IO_DO_IF_FAST )
+        {
+            g_said_waits++;
+            item->pending = IO_WOULD_BLOCK;
+        }
+        else
+        {
+            item->pending = IO_DONE;
+            serve(NULL, &(struct ToriRS_IODoor){ .active = &item, .active_count = 1 });
+        }
 }
 
-static struct GameHost g_host = {
-    .service_io = serve, .read_waits = waits, .now_us = now_us, .cache_dir = CACHE
-};
+static IoPump g_pumps = pump;
+static struct GameHost g_host = { .now_us = now_us, .cache_dir = CACHE };
 static struct GameCoreScheduler* g_s;
 
 static void
@@ -110,6 +118,7 @@ static void
 close_all(void)
 {
     GameCoreScheduler_Free(g_s);
+    free_queue();
     ToriPlatform_WorkerThread_Free(g_host.worker);
     g_host.worker = NULL;
 }
@@ -117,8 +126,7 @@ close_all(void)
 static void
 frame(void)
 {
-    GameCoreScheduler_BeginFrame(g_s);
-    (void)GameCoreScheduler_RunSlice(g_s, now_us(NULL) + 2000, true);
+    run_frame_alone(g_s, now_us(NULL) + 2000);
 }
 
 /* ---- blocks ---- */

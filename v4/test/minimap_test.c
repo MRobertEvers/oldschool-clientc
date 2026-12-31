@@ -19,6 +19,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_sprite.h"
 #include "ui/uitree_emit.h"
@@ -74,15 +75,15 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = serve;
+
 static void
 use_scene(
     void* user,
     struct ToriDraw_Scene* scene)
 {}
 static struct SceneRenderer const k_nobody = { 0 };
-static struct GameHost g_host = {
-    .service_io = serve, .now_us = now_us, .renderer = &k_nobody, .use_scene = use_scene
-};
+static struct GameHost g_host = { .now_us = now_us, .renderer = &k_nobody, .use_scene = use_scene };
 
 /* One piece of each Task a frame. */
 static void
@@ -90,8 +91,8 @@ frame(struct GameCore* core)
 {
     uint64_t const began = now_us(NULL);
 
-    GameCore_Step(core, began, began + 1);
-    GameCore_EndFrame(core, now_us(NULL) + 1);
+    run_step(core, began, began + 1);
+    end_frame(core, now_us(NULL) + 1);
 }
 
 static void
@@ -101,8 +102,8 @@ settle(struct GameCore* core)
     {
         uint64_t const began = now_us(NULL);
 
-        GameCore_Step(core, began, began + 1);
-        GameCore_EndFrame(core, now_us(NULL) + 1000000);
+        run_step(core, began, began + 1);
+        end_frame(core, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(core->scheduler) > 0 );
 }
 
@@ -679,8 +680,7 @@ main(void)
     core = GameCore_New(&config, &g_host);
     while( core->starting )
     {
-        GameCore_Step(core, now_us(NULL), now_us(NULL) + 1000000);
-        GameCore_EndFrame(core, now_us(NULL) + 1000000);
+        run_frame(core, now_us(NULL), now_us(NULL) + 1000000);
     }
     CHECK(core->minimap.drawing_count > 50);
     for( int slot = 0; slot < STATIC_SPRITE_COUNT; slot++ )
@@ -697,7 +697,7 @@ main(void)
     GameCore_ForgetMiniMap(core);
     CHECK(!core->minimap.unused && !core->minimap.icon_count);
     CHECK(!shown(core) && !core->minimap.shown && !MinimapView_HasFlag(&core->minimap.view));
-    GameCore_Free(core);
+    free_game(core);
     PlatformX_IO_Free(g_px);
     printf("minimap: ok\n");
     return 0;

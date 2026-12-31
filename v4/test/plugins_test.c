@@ -21,6 +21,7 @@
 #include "plugins/plugins.h"
 #include "scripts/scripts.h"
 #include "test/recorded_server.h"
+#include "test/run_frame.h"
 #include "ui/torirs_chrome_exec.h"
 #include "ui/torirs_chrome_shell.h"
 #include "world/game_world.h"
@@ -412,6 +413,8 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = service_io;
+
 static uint64_t
 no_clock(void* user)
 {
@@ -419,7 +422,7 @@ no_clock(void* user)
     return 0;
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+static struct GameHost g_host = { .now_us = no_clock };
 
 static void
 frames(int count)
@@ -430,8 +433,7 @@ frames(int count)
 
         serve(&g_server);
         server_give(&g_server, server_waiting(&g_server));
-        GameCore_Step(g_core, at, at + 20000);
-        GameCore_EndFrame(g_core, at + 20000);
+        run_frame(g_core, at, at + 20000);
     }
 }
 
@@ -475,7 +477,7 @@ start(
 static void
 end(void)
 {
-    GameCore_Free(g_core);
+    free_game(g_core);
     server_stop(&g_server);
     CHECK(!g_api);
 }
@@ -1271,6 +1273,18 @@ click_switch_of(char const* title)
     CHECK(!"the page has no such line");
 }
 
+static char const*
+read_settings(void)
+{
+    static char text[65536];
+    FILE* const file = fopen(SETTINGS, "r");
+
+    CHECK(file);
+    text[fread(text, 1, sizeof(text) - 1, file)] = '\0';
+    fclose(file);
+    return text;
+}
+
 static void
 test_window(void)
 {
@@ -1310,33 +1324,20 @@ test_window(void)
 
     end();
     CHECK(!g_surface.begun);
-    CHECK(Plugins_HasSavedSettings(SETTINGS));
+    CHECK(Plugins_HasSavedSettings(read_settings()));
     g_host.plugin_window = NULL;
     PluginWindow_Free(window);
     OK("the client is closed, and so is the page; the settings say that it is on");
 }
 
 static void
-write_settings(char const* text)
-{
-    FILE* const file = fopen(SETTINGS, "w");
-
-    CHECK(file);
-    fputs(text, file);
-    fclose(file);
-}
-
-static void
 test_settings_say(void)
 {
-    (void)unlink(SETTINGS);
-    CHECK(!Plugins_HasSavedSettings(SETTINGS));
-    write_settings("; a comment, camera=1\n[plugin:a]\nenabled=0\ncolour=#FF0000\n");
-    CHECK(!Plugins_HasSavedSettings(SETTINGS));
-    write_settings("[plugin:a]\nenabled=0\n\n[plugin:b]\nenabled=1\n");
-    CHECK(Plugins_HasSavedSettings(SETTINGS));
-    write_settings("[plugin:feature-flags]\ncamera_zoom=Off\n");
-    CHECK(Plugins_HasSavedSettings(SETTINGS));
+    CHECK(!Plugins_HasSavedSettings(""));
+    CHECK(!Plugins_HasSavedSettings(
+        "; a comment, camera=1\n[plugin:a]\nenabled=0\ncolour=#FF0000\n"));
+    CHECK(Plugins_HasSavedSettings("[plugin:a]\nenabled=0\n\n[plugin:b]\nenabled=1\n"));
+    CHECK(Plugins_HasSavedSettings("[plugin:feature-flags]\ncamera_zoom=Off\n"));
     (void)unlink(SETTINGS);
     OK("only settings in which one is on, or of how the client behaves, call for plugins");
 }

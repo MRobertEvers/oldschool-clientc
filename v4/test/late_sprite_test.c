@@ -12,6 +12,7 @@
 #include "platform/platform_x_io.h"
 #include "scene/scene.h"
 #include "test/recorded_server.h"
+#include "test/run_frame.h"
 
 #include <rscache.h>
 
@@ -66,7 +67,8 @@ no_clock(void* user)
     return 0;
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+static IoServer g_serves = service_io;
+static struct GameHost g_host = { .now_us = no_clock };
 
 static void
 frames(int count)
@@ -77,8 +79,7 @@ frames(int count)
 
         serve(&g_server);
         server_give(&g_server, server_waiting(&g_server));
-        GameCore_Step(g_core, at, at + 20000);
-        GameCore_EndFrame(g_core, at + 20000);
+        run_frame(g_core, at, at + 20000);
     }
 }
 
@@ -265,7 +266,7 @@ main(void)
     frames(50);
     test_late();
     test_nothing_before();
-    GameCore_Free(g_core);
+    free_game(g_core);
     server_stop(&g_server);
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);

@@ -22,6 +22,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_alloc.h"
 #include "toridraw_animation.h"
@@ -83,7 +84,9 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost const k_host = { .service_io = serve, .now_us = now_us };
+static IoServer g_serves = serve;
+
+static struct GameHost const k_host = { .now_us = now_us };
 
 /* ---- the made-up GPU ---- */
 
@@ -683,9 +686,8 @@ frame(
 
     while( s && (load = Scene_NextLoad(s)) )
         GameCoreScheduler_Start(r->scheduler, load);
-    GameCoreScheduler_BeginFrame(r->scheduler);
     g_gpu.in_slice = true;
-    GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + us, true);
+    run_frame_alone(r->scheduler, now_us(NULL) + us);
     g_gpu.in_slice = false;
 }
 
@@ -755,6 +757,7 @@ rig_close(struct Rig* r)
     Configs_Free(r->configs);
     Revision_Free(r->revision);
     GameCoreScheduler_Free(r->scheduler);
+    free_queue();
 }
 
 static struct Scene*

@@ -27,15 +27,6 @@ GameCore_OpenAccounts(struct GameCore* core)
     RS_TitleAccounts_Init(core->accounts, true, core->config.accounts);
 }
 
-void
-GameCore_CloseAccounts(struct GameCore* core)
-{
-    if( !core->accounts )
-        return;
-    /* A token that has just come is written. */
-    (void)GameCoreScheduler_RunSlice(core->scheduler, 0, true);
-}
-
 /* On the strand, so that two saves are written in the order in which they were posted. */
 static void
 save_accounts(struct GameCore* core)
@@ -43,7 +34,7 @@ save_accounts(struct GameCore* core)
     struct RS_TitleAccounts const* const a = core->accounts;
 
     if( a->path )
-        Strand_Post(core->startup, CreateTask_AccountsSave(&a->device, a->path));
+        Strand_Post(core->saves, CreateTask_AccountsSave(&a->device, a->path));
 }
 
 /* From the list alone. True: it was in it. */
@@ -136,6 +127,13 @@ save_refresh_token(struct GameCore* core)
     save_accounts(core);
     update_title_accounts(core, in->name);
     return true;
+}
+
+void
+GameCore_SaveLastToken(struct GameCore* core)
+{
+    if( GameCore_IsSigningIn(core) )
+        (void)save_refresh_token(core);
 }
 
 static void

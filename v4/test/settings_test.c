@@ -12,6 +12,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "scripts/scripts.h"
+#include "test/run_frame.h"
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -52,6 +53,8 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = service_io;
+
 static uint64_t
 no_clock(void* user)
 {
@@ -59,7 +62,7 @@ no_clock(void* user)
     return 0;
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+static struct GameHost g_host = { .now_us = no_clock };
 
 static void
 frames(int count)
@@ -68,8 +71,7 @@ frames(int count)
     {
         uint64_t const at = 1 + (uint64_t)g_frame++ * 20000;
 
-        GameCore_Step(g_core, at, at + 20000);
-        GameCore_EndFrame(g_core, at + 20000);
+        run_frame(g_core, at, at + 20000);
     }
 }
 
@@ -96,7 +98,7 @@ start(char const* recorded)
 static void
 stop(void)
 {
-    GameCore_Free(g_core);
+    free_game(g_core);
     g_core = NULL;
 }
 

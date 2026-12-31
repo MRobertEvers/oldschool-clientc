@@ -224,7 +224,8 @@ GameCore_HostExec(
 /* What v3's op code wrote down in this op. */
 void
 GameCore_ApplyScriptRequest(struct GameCore* core);
-/* v3's `client.pending_open_url`: a script's, or a packet's. */
+/* v3's `client.pending_open_url`: a script's, or a packet's. The platform takes it after the
+ * step. */
 void
 GameCore_OpenPage(struct GameCore* core);
 /* IF_BUTTON<op>, for an operation that a script picked. */

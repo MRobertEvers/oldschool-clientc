@@ -23,6 +23,7 @@ struct PlatformIo
     struct PageCache* page_cache; /* NULL: nobody can say */
     struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
     bool waits;                   /* for it */
+    bool tries_again;             /* what is IO_NOT_YET: something may have come since */
     struct AccountServer* accounts;
 };
 
@@ -164,7 +165,7 @@ serve_ready_reads(
     {
         struct ToriRS_IOItem* const item = requests->active[i];
 
-        item->pending = Fetch_Has(io->fetch, item) ? 0 : IO_NOT_YET;
+        item->pending = Fetch_Has(io->fetch, item) ? IO_DONE : IO_NOT_YET;
     }
     for( int i = 0; i < requests->active_count; i++ )
     {
@@ -173,34 +174,32 @@ serve_ready_reads(
         while( io->waits && item->pending == IO_NOT_YET )
         {
             sleep_briefly(io);
-            item->pending = Fetch_Has(io->fetch, item) ? 0 : IO_NOT_YET;
+            item->pending = Fetch_Has(io->fetch, item) ? IO_DONE : IO_NOT_YET;
         }
-        if( item->pending == 0 )
+        if( item->pending == IO_DONE )
             Platform_IO_Process(
                 io->px,
                 &(struct ToriRS_IODoor){ .active = &requests->active[i], .active_count = 1 });
     }
 }
 
-void
-PlatformIo_ServeRequests(
-    void* user,
-    struct ToriRS_IODoor* requests)
+static void
+serve(
+    struct PlatformIo* io,
+    struct ToriRS_IOItem** items,
+    int count)
 {
-    struct PlatformIo* const io = user;
-    struct ToriRS_IODoor rest = { .active = requests->active };
+    struct ToriRS_IODoor rest = { .active = items };
 
-    assert(io);
-    assert(requests);
     /* To the front with what is not for the account server. */
-    for( int i = 0; i < requests->active_count; i++ )
+    for( int i = 0; i < count; i++ )
     {
-        struct ToriRS_IOItem* const item = requests->active[i];
+        struct ToriRS_IOItem* const item = items[i];
 
         if( AccountServer_HandleItem(io->accounts, item) )
             continue;
-        requests->active[i] = requests->active[rest.active_count];
-        requests->active[rest.active_count++] = item;
+        items[i] = items[rest.active_count];
+        items[rest.active_count++] = item;
     }
     if( io->fetch )
         serve_ready_reads(io, &rest);
@@ -208,8 +207,8 @@ PlatformIo_ServeRequests(
         Platform_IO_Process(io->px, &rest);
 }
 
-bool
-PlatformIo_WouldBlock(
+static bool
+would_block(
     struct PlatformIo const* io,
     struct ToriRS_IOItem const* item)
 {
@@ -229,6 +228,74 @@ PlatformIo_WouldBlock(
                io->page_cache, table, item->u.cache.archive_id, range ? item->u.cache.count : 1);
 }
 
+/* v4's own kinds. One that is not known here is somebody else's to do. */
+static void
+do_own(
+    struct PlatformIo* io,
+    struct ToriRS_IOItem* item)
+{
+    if( (int)item->kind == IO_CHECK_CACHE )
+    {
+        struct IoCacheCheck* const check = item->data;
+
+        if( item->pending != IO_NOT_YET && check->changed_table >= 0 && io->fetch )
+            Fetch_TableChanged(io->fetch, check->changed_table);
+        check->percent = PlatformIo_CheckedPercent(io);
+        item->pending = check->percent < 100 ? IO_NOT_YET : IO_DONE;
+    }
+    else if( (int)item->kind == IO_KEEP_MAP_KEYS )
+    {
+        struct IoMapKeys* const keys = item->data;
+
+        for( int i = 0; i < keys->count; i++ )
+            (void)Platform_IO_MapKeyPut(
+                io->px, keys->squares[i].map_x, keys->squares[i].map_z, keys->squares[i].key);
+        item->pending = IO_DONE;
+    }
+}
+
+void
+PlatformIo_PumpIO(
+    struct PlatformIo* io,
+    struct IoQueue* queue)
+{
+    enum
+    {
+        TOGETHER = 32
+    };
+    struct ToriRS_IOItem* now[TOGETHER];
+    struct ToriRS_IOItem* item = NULL;
+    int count = 0;
+
+    assert(io);
+    assert(queue);
+    while( (item = IoQueue_Next(queue, item)) )
+    {
+        if( item->pending == IO_NOT_YET && !io->tries_again )
+            continue;
+        if( IoQueue_IsOwn(item) )
+        {
+            do_own(io, item);
+            continue;
+        }
+        if( item->pending == IO_DO_IF_FAST && would_block(io, item) )
+        {
+            item->pending = IO_WOULD_BLOCK;
+            continue;
+        }
+        if( item->pending != IO_NOT_YET )
+            item->pending = IO_DONE; /* unless it is said otherwise */
+        now[count++] = item;
+        if( count == TOGETHER )
+        {
+            serve(io, now, count);
+            count = 0;
+        }
+    }
+    serve(io, now, count);
+    io->tries_again = false;
+}
+
 void
 PlatformIo_PumpCacheDownload(
     struct PlatformIo* io,
@@ -238,6 +305,7 @@ PlatformIo_PumpCacheDownload(
     if( io->fetch )
         Fetch_PumpDownload(io->fetch, us);
     Platform_IO_Pump(io->px);
+    io->tries_again = true;
 }
 
 int
@@ -245,16 +313,6 @@ PlatformIo_CheckedPercent(struct PlatformIo const* io)
 {
     assert(io);
     return io->fetch ? Fetch_CheckedPercent(io->fetch) : 100;
-}
-
-void
-PlatformIo_InvalidateCache(
-    struct PlatformIo* io,
-    int table)
-{
-    assert(io);
-    if( io->fetch )
-        Fetch_TableChanged(io->fetch, table);
 }
 
 Platform_IO*

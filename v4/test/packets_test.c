@@ -13,6 +13,7 @@
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
 #include "test/recorded_server.h"
+#include "test/run_frame.h"
 #include <toridraw_model.h>
 
 #include <rscache.h>
@@ -27,6 +28,8 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = service_io;
+
 static uint64_t
 no_clock(void* user)
 {
@@ -34,7 +37,7 @@ no_clock(void* user)
     return 0;
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = no_clock };
+static struct GameHost g_host = { .now_us = no_clock };
 
 /* ---- a game and its server ---- */
 
@@ -53,8 +56,7 @@ frame(struct Rig* r)
 
     serve(&r->server);
     server_give(&r->server, server_waiting(&r->server));
-    GameCore_Step(r->core, at, at + 20000);
-    GameCore_EndFrame(r->core, at + 20000);
+    run_frame(r->core, at, at + 20000);
 }
 
 static void
@@ -93,7 +95,7 @@ rig_logged_in(void)
 static void
 rig_free(struct Rig* r)
 {
-    GameCore_Free(r->core);
+    free_game(r->core);
     server_stop(&r->server);
 }
 
@@ -561,8 +563,7 @@ slow_frame(
 
     serve(server);
     server_give(server, server_waiting(server));
-    GameCore_Step(core, at, at + 20000);
-    GameCore_EndFrame(core, at + 20000);
+    run_frame(core, at, at + 20000);
 }
 
 /* The map is ready before the packets of the login's first tick are done. So it is put in frames
@@ -615,7 +616,7 @@ test_map_in_slow_login(bool dropped)
      * here. */
     for( int i = 0; i < 6000 && GameCoreScheduler_Count(core->scheduler) > 0; i++ )
         slow_frame(&server, core);
-    GameCore_Free(core);
+    free_game(core);
     server_stop(&server);
 }
 

@@ -82,62 +82,10 @@ now_us(struct PlatformX const* px)
     return PlatformWindow_TicksUs() * (uint64_t)px->config->slower + px->hurried_us;
 }
 
-static bool
-host_memory_bytes(
-    void* user,
-    uint64_t* out)
-{
-    (void)user;
-    return PlatformMemory_FootprintBytes(out);
-}
-
 static uint64_t
 host_now_us(void* user)
 {
     return now_us(user);
-}
-
-static void
-host_service_io(
-    void* user,
-    struct ToriRS_IODoor* requests)
-{
-    PlatformIo_ServeRequests(((struct PlatformX*)user)->io, requests);
-}
-
-static int
-host_cache_percent(void* user)
-{
-    return PlatformIo_CheckedPercent(((struct PlatformX*)user)->io);
-}
-
-static void
-host_cache_changed(
-    void* user,
-    int table)
-{
-    PlatformIo_InvalidateCache(((struct PlatformX*)user)->io, table);
-}
-
-static bool
-host_read_waits(
-    void* user,
-    struct ToriRS_IOItem const* item)
-{
-    return PlatformIo_WouldBlock(((struct PlatformX*)user)->io, item);
-}
-
-/* A run that nobody watches opens nothing on somebody's screen. */
-static void
-host_open_page(
-    void* user,
-    char const* url)
-{
-    struct PlatformX* const px = user;
-
-    TORIRS_LOG("page: %s\n", url);
-    if( !px->config->hidden && !px->config->game.frame_locked )
-        PlatformWindow_OpenUrl(px->window, url);
 }
 
 static bool
@@ -210,14 +158,8 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->plugin_window = config->plugin_window ? PluginWindow_OpenSurfaces(px->window) : NULL;
     px->host = (struct GameHost){
         .user = px,
-        .service_io = host_service_io,
-        .open_page = host_open_page,
-        .read_waits = host_read_waits,
-        .cache_percent = host_cache_percent,
-        .cache_changed = host_cache_changed,
         .now_us = host_now_us,
         .plugin_window = px->plugin_window ? PluginWindow_Callbacks(px->plugin_window) : NULL,
-        .memory_bytes = host_memory_bytes,
         .worker = px->worker,
         .cache_dir = config->manifest->cache_dir,
         .store = PlatformIo_Store(px->io),
@@ -348,6 +290,43 @@ static void
 pump_cache_download(struct PlatformX* px)
 {
     PlatformIo_PumpCacheDownload(px->io, px->loading ? 8000 : 1000);
+}
+
+void
+PlatformX_PumpIO(
+    struct PlatformX* px,
+    struct IoQueue* io)
+{
+    assert(px);
+    PlatformIo_PumpIO(px->io, io);
+}
+
+/* A run that nobody watches opens nothing on somebody's screen. */
+void
+PlatformX_OpenPage(
+    struct PlatformX* px,
+    char const* url)
+{
+    assert(px);
+    assert(url);
+    TORIRS_LOG("page: %s\n", url);
+    if( !px->config->hidden && !px->config->game.frame_locked )
+        (void)PlatformWindow_OpenUrl(px->window, url);
+}
+
+uint64_t
+PlatformX_MemoryUsed(void)
+{
+    uint64_t bytes = 0;
+
+    return PlatformMemory_FootprintBytes(&bytes) ? bytes : 0;
+}
+
+uint64_t
+PlatformX_NowUs(struct PlatformX const* px)
+{
+    assert(px);
+    return now_us(px);
 }
 
 uint64_t
@@ -579,13 +558,16 @@ PlatformX_SetFastForward(
 bool
 PlatformX_SleepBriefly(
     struct PlatformX* px,
+    struct IoQueue* io,
     uint64_t when_us)
 {
     assert(px);
-    if( now_us(px) + 2000u * (uint64_t)px->config->slower >= when_us )
+    if( px->config->game.frame_locked ||
+        now_us(px) + 2000u * (uint64_t)px->config->slower >= when_us )
         return false;
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
     pump_cache_download(px);
+    PlatformX_PumpIO(px, io);
     return true;
 }
 

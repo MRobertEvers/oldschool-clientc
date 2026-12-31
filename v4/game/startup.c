@@ -7,7 +7,6 @@
 #include "game/account_part.h"
 #include "game/background_part.h"
 #include "game/core.h"
-#include "game/game_host.h"
 #include "game/paint_part.h"
 #include "game/revision_rules.h"
 #include "game/settings_part.h"
@@ -15,6 +14,7 @@
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "scheduler/io_queue.h"
 #include "session/session.h"
 #include "telemetry/telemetry.h"
 
@@ -41,6 +41,7 @@ enum
 struct Task_Startup
 {
     struct ToriRS_Task task;
+    struct ToriRS_IOAsk ask;
     struct pt pt;
     struct GameCore* core;
     int fonts;   /* that are not here yet */
@@ -59,12 +60,6 @@ static struct Dat2ResidentTable const*
 fonts_of(struct GameCore const* core)
 {
     return table_of(core, RSCACHE_DAT2_TABLE_FONTS);
-}
-
-static int
-cache_percent(struct GameCore const* core)
-{
-    return core->host->cache_percent ? core->host->cache_percent(core->host->user) : 100;
 }
 
 /* All interface files and all scripts. */
@@ -93,7 +88,7 @@ GameCore_StartupPercent(struct GameCore const* core)
     if( core->revision->percent < 100 )
         return core->revision->percent * REVISION_PART / 100;
     return REVISION_PART +
-           (cache_percent(core) * CACHE_PART +
+           (core->cache_check.percent * CACHE_PART +
             Configs_StartupPercent(core->configs) * CONFIGS_PART +
             interfaces_percent(core) * INTERFACES_PART + core->startup_rest * REST_PART) /
                100;
@@ -107,7 +102,7 @@ stage(
     struct GameCore const* core,
     int* percent)
 {
-    *percent = cache_percent(core);
+    *percent = core->cache_check.percent;
     if( core->revision->percent < 100 )
         return NULL;
     if( *percent < 100 )
@@ -212,8 +207,10 @@ startup_step(
     if( core->revision->protocol )
         Session_SetRevision(core->session, core->revision->protocol, core->revision->pack);
     /* Nothing is read of a cache that is out of date. */
-    while( cache_percent(core) < 100 )
-        TASK_AWAIT_NEXT_FRAME(self, core->scheduler);
+    core->cache_check.changed_table = -1;
+    IoQueue_PutOwn(pass->door, &self->ask, IO_CHECK_CACHE, &core->cache_check);
+    TASK_AWAIT_READ(self, &self->ask);
+    ToriRS_IO_ClearItem(&self->ask.item);
     GameCore_ShareCacheWithWorker(core);
     TASK_AWAIT_TASK(
         self,
@@ -253,6 +250,7 @@ startup_step(
 static void
 startup_free(struct ToriRS_Task* task)
 {
+    ToriRS_IO_Drop(&((struct Task_Startup*)task)->ask, task->completed);
     ToriMem_Free(ToriMem_Process(), task);
 }
 

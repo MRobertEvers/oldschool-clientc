@@ -19,6 +19,7 @@
 #include "recorded_server.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "title_hands.h"
 #include "toridraw.h"
 #include <arpa/inet.h>
@@ -246,6 +247,8 @@ service_io(
                 g_px, &(struct ToriRS_IODoor){ .active = &door->active[i], .active_count = 1 });
 }
 
+static IoServer g_serves = service_io;
+
 static void
 use_scene(
     void* user,
@@ -292,9 +295,7 @@ start_client(
     char const* user)
 {
     static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = {
-        .service_io = service_io, .now_us = now_us, .renderer = &nobody, .use_scene = use_scene
-    };
+    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
     struct GameConfig const config = { .manifest_path = manifest,
                                        .user = user,
                                        .password = PASSWORD,
@@ -310,7 +311,7 @@ start_client(
 static void
 stop_client(struct Run* r)
 {
-    GameCore_Free(r->core);
+    free_game(r->core);
     server_stop(&r->server);
 }
 

@@ -8,9 +8,8 @@
 #include <stdint.h>
 
 struct BootManifest;
+struct IoQueue;
 struct PlatformIo;
-struct ToriRS_IODoor;
-struct ToriRS_IOItem;
 
 /* NULL: the manifest's cache is not there; it has said so. With [js5:boot] enabled what is missing
  * of it comes over the network (platform/fetch.h), all of it if need be. */
@@ -28,17 +27,13 @@ PlatformIo_SetAccountServer(
 void
 PlatformIo_Free(struct PlatformIo* io); /* NULL is fine */
 
-/* GameHost.service_io. A disk read is answered here; what has to come over the network first is
- * IO_NOT_YET. */
+/* Does what is in it (scheduler/io_queue.h). A disk read is answered here, unless it is to be fast
+ * and is not in the system's memory (page_cache.h): IO_WOULD_BLOCK. What has to come over the
+ * network first is IO_NOT_YET, and is tried again after each PlatformIo_PumpCacheDownload. */
 void
-PlatformIo_ServeRequests(
-    void* io,
-    struct ToriRS_IODoor* requests);
-/* GameHost.read_waits: it is not in the system's memory (page_cache.h). */
-bool
-PlatformIo_WouldBlock(
-    struct PlatformIo const* io,
-    struct ToriRS_IOItem const* item);
+PlatformIo_PumpIO(
+    struct PlatformIo* io,
+    struct IoQueue* queue);
 /* v3's executor. */
 Platform_IO*
 PlatformIo_Store(struct PlatformIo* io);
@@ -47,13 +42,9 @@ void
 PlatformIo_PumpCacheDownload(
     struct PlatformIo* io,
     uint32_t us);
-/* GameHost.cache_percent, .cache_changed. */
+/* How much of the cache is known to be as the server has it. */
 int
 PlatformIo_CheckedPercent(struct PlatformIo const* io);
-void
-PlatformIo_InvalidateCache(
-    struct PlatformIo* io,
-    int table);
 /* The sum of each reference table of the cache, for the login block. Returns how many. */
 int
 PlatformIo_ArchiveSums(

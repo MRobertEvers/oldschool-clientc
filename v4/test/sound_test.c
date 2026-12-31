@@ -524,6 +524,7 @@ both_step(
 #define Sound_Step both_step
 #define listen listen_there /* a socket's, under the sanitizers */
 #include "game/sound_changes.c"
+#include "test/run_frame.h"
 #undef listen
 #undef Sound_Play
 #undef Sound_PlaySong
@@ -617,8 +618,7 @@ v3_load_song(
     GameCoreScheduler_Start(scheduler, CreateTask_MusicLoad(provider, player, song, (int)source));
     while( player->has_request && player->request_song == song )
     {
-        GameCoreScheduler_BeginFrame(scheduler);
-        GameCoreScheduler_RunSlice(scheduler, now_us(NULL) + 1000000, true);
+        run_frame_alone(scheduler, now_us(NULL) + 1000000);
     }
 }
 
@@ -809,6 +809,16 @@ clip_bytes(
     return bytes;
 }
 
+static struct PlatformIo* g_platform_io;
+
+static void
+pump_platform(struct IoQueue* io)
+{
+    PlatformIo_PumpIO(g_platform_io, io);
+}
+
+static IoPump g_pumps = pump_platform;
+
 static void
 frame(
     struct GameCore* core,
@@ -818,8 +828,7 @@ frame(
     if( wire )
         Wire_Poll(wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
     PlatformIo_PumpCacheDownload(io, 1000);
-    GameCore_Step(core, 1, 2);
-    GameCore_EndFrame(core, 2);
+    run_frame(core, 1, 2);
 }
 
 /* All that the cold run has met is here before the first packet, and stays. */
@@ -867,15 +876,13 @@ play_recording(
     struct PlatformIo* io;
     struct NetTransport* wire;
     struct GameCore* core;
-    struct GameHost host = { .service_io = PlatformIo_ServeRequests,
-                             .now_us = now_us,
-                             .mixer = &k_told };
+    struct GameHost host = { .now_us = now_us, .mixer = &k_told };
     int bytes_most = 0;
 
     CHECK(PlatformConfig_Read(&config, 6, (char**)argv));
     io = PlatformIo_New(config.manifest, false);
     CHECK(io);
-    host.user = io;
+    g_platform_io = io;
     host.store = PlatformIo_Store(io);
     wire = Wire_New(&config);
     core = GameCore_New(&config.game, &host);
@@ -944,7 +951,7 @@ play_recording(
         g.mix_ns / (double)g.blocks / 1000.0,
         g.mix_ns_most / 1000.0);
 
-    GameCore_Free(core);
+    free_game(core);
     MadeSound_Close(g.made);
     NetTransport_Free(wire);
     PlatformIo_Free(io);
@@ -1229,8 +1236,7 @@ rig_frame(
     while( s && (load = Scene_NextLoad(s)) )
         GameCoreScheduler_Start(r->scheduler, load);
     PlatformIo_PumpCacheDownload(r->io, 1000);
-    GameCoreScheduler_BeginFrame(r->scheduler);
-    GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + us, true);
+    run_frame_alone(r->scheduler, now_us(NULL) + us);
 }
 
 static void
@@ -1254,9 +1260,8 @@ rig_open(struct Rig* r)
     CHECK(PlatformConfig_Read(&r->config, 3, (char**)argv));
     r->io = PlatformIo_New(r->config.manifest, false);
     CHECK(r->io);
-    r->host = (struct GameHost){ .user = r->io,
-                                 .service_io = PlatformIo_ServeRequests,
-                                 .now_us = now_us };
+    g_platform_io = r->io;
+    r->host = (struct GameHost){ .now_us = now_us };
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&r->host), false);
     r->revision = Revision_New(GameConfig_RevisionSource(&r->config.game));
     r->configs =
@@ -1471,6 +1476,7 @@ test_song_dropped(void)
         size_t const before = live_bytes();
         size_t left;
 
+        struct PlatformIo* const outer = g_platform_io;
         struct Rig other;
         struct Scene* s;
 
@@ -1483,6 +1489,7 @@ test_song_dropped(void)
         GameCoreScheduler_Clear(other.scheduler);
         Scene_Free(s);
         rig_close(&other);
+        g_platform_io = outer;
         g_said[0] = '\0';
         left = live_bytes() - before;
         g_left_by_v3 += left;
@@ -1939,6 +1946,7 @@ test_songs(void)
     test_thread(&rig);
     test_sdl(&rig);
     rig_close(&rig);
+    free_queue();
 }
 
 /* How long a song's load is, and its pieces: a turn a frame. */
@@ -1992,6 +2000,7 @@ test_song_loads(void)
         sizeof(ids) / sizeof(ids[0]));
     Scene_Free(s);
     rig_close(&rig);
+    free_queue();
 }
 
 int

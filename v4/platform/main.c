@@ -1,5 +1,6 @@
 #include "core/trspk_vbo.h"
 #include "game/game_core.h"
+#include "game/game_host.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/config.h"
@@ -94,16 +95,20 @@ handle_phone_events(
         PlatformX_ShowKeyboard(px, shown);
 }
 
-/* The spare time of a frame. Tasks that wait for the disk, a download or the background thread go
- * on as soon as the answer is here, and not only in the next frame. */
+/* After the picture. Tasks that wait for the disk, a download or the background thread go on as
+ * soon as the answer is here, and not only in the next frame. */
 static void
 run_tasks_until(
     struct PlatformX* px,
     struct GameCore* core,
+    struct IoQueue* io,
     uint64_t deadline)
 {
-    while( GameCore_RunUntilDeadline(core, deadline) && PlatformX_SleepBriefly(px, deadline) )
-        ;
+    do
+        while( GameCore_RunUntilDeadline(core, io, deadline) )
+            PlatformX_PumpIO(px, io);
+    while( GameCore_WhyTasksStopped(core) == TASKS_WAIT_OUTSIDE &&
+           PlatformX_SleepBriefly(px, io, deadline) );
 }
 
 /* A frame that is longer than 20 ms (30 or 12 pictures a second, or a cap): the game still steps
@@ -113,6 +118,7 @@ static void
 run_steps_long_frame(
     struct PlatformX* px,
     struct GameCore* core,
+    struct IoQueue* io,
     uint64_t next_frame)
 {
     for( ;; )
@@ -121,7 +127,7 @@ run_steps_long_frame(
 
         if( next_step >= next_frame )
             return;
-        run_tasks_until(px, core, next_step);
+        run_tasks_until(px, core, io, next_step);
         if( !PlatformX_WaitForStep(
                 px,
                 GameCore_CommandBus(core),
@@ -167,6 +173,16 @@ apply_platform_changes(
     handle_phone_events(px, core);
 }
 
+/* Twice a second: Android has it in a file. */
+static void
+tell_memory_used(
+    struct GameCore* core,
+    uint64_t frame)
+{
+    if( frame % 25 == 0 )
+        GameCore_SetMemoryUsed(core, PlatformX_MemoryUsed());
+}
+
 struct Frame
 {
     uint64_t began;
@@ -176,15 +192,31 @@ struct Frame
 static struct Frame
 begin_frame(
     struct PlatformX* px,
-    struct GameCore* core)
+    struct GameCore* core,
+    struct IoQueue* io,
+    uint64_t number)
 {
     struct Frame frame;
 
     frame.began = PlatformX_CollectInput(
         px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+    PlatformX_PumpIO(px, io); /* what has come since the last frame */
     frame.next = frame.began + GameCore_FrameDurationUs(core);
     apply_platform_changes(px, core);
+    tell_memory_used(core, number);
     return frame;
+}
+
+/* The game never calls the platform for IO, and never waits: it returns, and is called again. */
+static void
+run_step(
+    struct PlatformX* px,
+    struct GameCore* core,
+    struct IoQueue* io,
+    struct Frame frame)
+{
+    while( GameCore_Step(core, io, frame.began, frame.next) )
+        PlatformX_PumpIO(px, io);
 }
 
 /* The picture, and then what the time until the next frame is good for. */
@@ -192,14 +224,19 @@ static void
 finish_frame(
     struct PlatformX* px,
     struct GameCore* core,
+    struct IoQueue* io,
     struct CrashReport* report,
     struct Frame frame,
     uint64_t number)
 {
+    char const* page;
+
     PlatformX_Present(px, GameCore_Picture(core));
     GameCore_EndFrame(core, frame.next);
-    run_steps_long_frame(px, core, frame.next);
-    run_tasks_until(px, core, frame.next);
+    if( (page = GameCore_TakePageToOpen(core)) )
+        PlatformX_OpenPage(px, page);
+    run_steps_long_frame(px, core, io, frame.next);
+    run_tasks_until(px, core, io, frame.next);
     update_crash_report(report, core, number);
     PlatformX_WaitUntil(px, frame.next);
 }
@@ -209,15 +246,16 @@ static void
 run_game(
     struct PlatformX* px,
     struct GameCore* core,
+    struct IoQueue* io,
     struct CrashReport* report)
 {
     PlatformX_SetFastForward(px, false); /* --seconds counts from here */
     for( uint64_t number = 0; PlatformX_IsRunning(px); number++ )
     {
-        struct Frame const frame = begin_frame(px, core);
+        struct Frame const frame = begin_frame(px, core, io, number);
 
-        GameCore_Step(core, frame.began, frame.next);
-        finish_frame(px, core, report, frame, number);
+        run_step(px, core, io, frame);
+        finish_frame(px, core, io, report, frame, number);
     }
 }
 
@@ -228,6 +266,7 @@ run_replay(
     struct PlatformConfig const* config,
     struct PlatformX* px,
     struct GameCore* core,
+    struct IoQueue* io,
     struct CrashReport* report)
 {
     int printed_tick = 0;
@@ -235,16 +274,37 @@ run_replay(
 
     for( uint64_t number = 0; goes_on && PlatformX_IsRunning(px); number++ )
     {
-        struct Frame const frame = begin_frame(px, core);
+        struct Frame const frame = begin_frame(px, core, io, number);
 
         PlatformX_SetFastForward(px, GameCore_ServerTickCount(core) < config->replay_from);
-        GameCore_Step(core, frame.began, frame.next);
+        run_step(px, core, io, frame);
         if( config->digest )
             goes_on = print_digest(config, core, &printed_tick);
         if( !goes_on )
             PlatformX_SetFastForward(px, false); /* the last picture is to be seen */
-        finish_frame(px, core, report, frame, number);
+        finish_frame(px, core, io, report, frame, number);
     }
+}
+
+/* What the player has set last is written before the client is gone. Not for ever: a disk that does
+ * not answer keeps no window open. */
+static void
+save_last_changes(
+    struct PlatformX* px,
+    struct GameCore* core,
+    struct IoQueue* io)
+{
+    enum
+    {
+        MOST_US = 2000000,
+        ROUND_US = 5000
+    };
+    uint64_t const end = PlatformX_NowUs(px) + MOST_US;
+
+    GameCore_SaveLastChanges(core);
+    do
+        run_tasks_until(px, core, io, PlatformX_NowUs(px) + ROUND_US);
+    while( !GameCore_HasSaved(core) && PlatformX_SleepBriefly(px, io, end) );
 }
 
 int
@@ -264,14 +324,17 @@ main(
     }
     if( px )
     {
+        struct IoQueue* const io = IoQueue_New();
         struct GameCore* const core = GameCore_New(&config.game, PlatformX_GetHost(px));
 
         PlatformX_SetTouchHitTest(px, is_touch_on_interface, core);
         if( config.recording )
-            run_replay(&config, px, core, report);
+            run_replay(&config, px, core, io, report);
         else
-            run_game(px, core, report);
+            run_game(px, core, io, report);
+        save_last_changes(px, core, io);
         GameCore_Free(core);
+        IoQueue_Free(io);
     }
     PlatformX_Close(px);
     CrashReport_End(report);

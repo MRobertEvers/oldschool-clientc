@@ -8,6 +8,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 
 #include <rscache.h>
 #include <stdio.h>
@@ -47,7 +48,9 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost g_host = { .service_io = service_io, .now_us = now_us };
+static IoServer g_serves = service_io;
+
+static struct GameHost g_host = { .now_us = now_us };
 
 static struct GameCore*
 fresh(bool frame_locked)
@@ -72,8 +75,7 @@ frame(
     uint64_t const next = at_us + GameCore_FrameDurationUs(core);
 
     g_now = at_us;
-    GameCore_Step(core, at_us, next);
-    GameCore_EndFrame(core, next);
+    run_frame(core, at_us, next);
 }
 
 /* Past the startup and its last picture. Returns when the next frame is to begin. */
@@ -195,7 +197,7 @@ test_steps(void)
     n = steps_of(core, at += 600u * 1000000u);
     CHECK(n == 5, "after a pause of ten minutes: %d, and no more", n);
     CHECK(steps_of(core, at += 20000) == 1, "and then it goes on as before");
-    GameCore_Free(core);
+    free_game(core);
 }
 
 /* A cap of 20 pictures a second: the steps are done when they are due, and what the server sends is
@@ -216,8 +218,7 @@ test_between(void)
         uint64_t before = at;
 
         g_now = at;
-        GameCore_Step(core, at, next);
-        GameCore_EndFrame(core, next);
+        run_frame(core, at, next);
         while( GameCore_NextStepUs(core) + 3000 < next )
         {
             uint64_t const step = GameCore_NextStepUs(core);
@@ -241,7 +242,7 @@ test_between(void)
     core->config.most_fps = 50;
     frame(core, at);
     CHECK(GameCore_NextStepUs(core) == UINT64_MAX, "50 pictures a second: each step has its own");
-    GameCore_Free(core);
+    free_game(core);
 }
 
 static void
@@ -254,7 +255,7 @@ test_order(void)
     Strand_Post(core->main, says(core, 'a', 'b', 0, 0));
     GameCoreScheduler_Start(core->scheduler, says(core, 'c', 'd', 40, 0));
     g_now = at;
-    GameCore_Step(core, at, at + 20000);
+    run_step(core, at, at + 20000);
     CHECK(
         strcmp(g_log, "abcd") == 0,
         "the main strand and what it adds, a Task in the small slice, what that adds to the "
@@ -263,7 +264,7 @@ test_order(void)
     CHECK(
         GameCore_Picture(core) && GameCore_Picture(core)->loading_percent == 40,
         "and what it changed is in this picture");
-    GameCore_EndFrame(core, at + 20000);
+    end_frame(core, at + 20000);
 
     /* What no frame has room for; the scheduler believes it when it has measured two. */
     at += 20000;
@@ -283,11 +284,11 @@ test_order(void)
     GameCoreScheduler_Start(core->scheduler, says(core, 'y', 0, 0, 30000));
     frame(core, at); /* in which it says what its piece is */
     g_now = at += 20000;
-    GameCore_Step(core, at, at + 20000);
+    run_step(core, at, at + 20000);
     CHECK(g_log[0] == '\0', "the next of its kind does not run before the picture");
-    GameCore_EndFrame(core, at + 20000);
+    end_frame(core, at + 20000);
     CHECK(strcmp(g_log, "y") == 0, "but after it");
-    GameCore_Free(core);
+    free_game(core);
 }
 
 static void
@@ -348,7 +349,7 @@ test_picture(void)
         "the window has another size: a picture");
     frame(core, at + 20000);
     CHECK(!GameCore_Picture(core), "nothing has changed: none");
-    GameCore_Free(core);
+    free_game(core);
 }
 
 /* What a frame-locked run did, frame by frame; the clock runs as `frame_us` says. */
@@ -380,7 +381,7 @@ locked_run(
             GameCore_Picture(core) ? GameCore_Picture(core)->loading_percent : -2);
         g_log[0] = '\0';
     }
-    GameCore_Free(core);
+    free_game(core);
 }
 
 static void

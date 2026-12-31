@@ -18,6 +18,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_font.h"
 #include "toridraw_sprite.h"
@@ -57,21 +58,20 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = serve;
+
 static void
 use_scene(
     void* user,
     struct ToriDraw_Scene* scene)
 {}
 static struct SceneRenderer const k_nobody = { 0 };
-static struct GameHost g_host = {
-    .service_io = serve, .now_us = now_us, .renderer = &k_nobody, .use_scene = use_scene
-};
+static struct GameHost g_host = { .now_us = now_us, .renderer = &k_nobody, .use_scene = use_scene };
 
 static void
 frame(struct GameCore* core)
 {
-    GameCore_Step(core, now_us(NULL), now_us(NULL) + 1000000);
-    GameCore_EndFrame(core, now_us(NULL) + 1000000);
+    run_frame(core, now_us(NULL), now_us(NULL) + 1000000);
 }
 
 static struct OverlaySprite
@@ -338,7 +338,7 @@ main(void)
     test_player(core, &look);
     test_bar(core, &look);
     test_npc_and_arrow(core, &look);
-    GameCore_Free(core);
+    free_game(core);
     PlatformX_IO_Free(g_px);
     printf("overlays: ok\n");
     return 0;

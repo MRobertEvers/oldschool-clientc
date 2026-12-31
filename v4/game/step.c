@@ -1,4 +1,5 @@
-/* One frame of the game: before the picture (GameCore_Step), and after it (GameCore_EndFrame). */
+/* One frame of the game: before the picture (GameCore_Step), and after it (GameCore_EndFrame,
+ * GameCore_RunUntilDeadline). */
 #include "cmd/cmdbus.h"
 #include "game/background_part.h"
 #include "game/core.h"
@@ -33,30 +34,20 @@ now_us(struct GameCore const* core)
     return core->config.frame_locked ? 0 : core->host->now_us(core->host->user);
 }
 
-/* Loads that end make room for the next, in the same slice: there are only so many at once. */
-static void
+/* Loads that end make room for the next, in the same time: there are only so many at once. None
+ * begins while the platform is asked for something. True: it is. */
+static bool
 run_tasks(
     struct GameCore* core,
-    uint64_t until_us,
-    bool last)
+    uint64_t until_us)
 {
-    GameCore_StartLoads(core);
-    core->tally.turns += (uint32_t)GameCoreScheduler_RunSlice(core->scheduler, until_us, last);
-    while( now_us(core) < until_us + core->config.frame_locked && GameCore_StartLoads(core) > 0 )
-        core->tally.turns += (uint32_t)GameCoreScheduler_RunSlice(core->scheduler, until_us, false);
-}
-
-/* Before the picture. */
-static void
-run_short_slice(struct GameCore* core)
-{
-    uint64_t const from = now_us(core);
-
-    run_tasks(
-        core,
-        FrameTiming_BeginShortSlice(&core->timing, from, GameCore_FrameDurationUs(core)),
-        false);
-    FrameTiming_EndShortSlice(&core->timing, now_us(core));
+    if( core->tasks_stopped != TASKS_ASK_FOR_IO )
+        GameCore_StartLoads(core);
+    do
+        core->tasks_stopped = GameCoreScheduler_RunUntil(core->scheduler, core->io, until_us);
+    while( core->tasks_stopped != TASKS_ASK_FOR_IO &&
+           now_us(core) < until_us + core->config.frame_locked && GameCore_StartLoads(core) > 0 );
+    return core->tasks_stopped == TASKS_ASK_FOR_IO;
 }
 
 /* What the server sent, and nothing else: no hand has moved since GameCore_Step. */
@@ -213,56 +204,6 @@ GameCore_StepLongFrame(
     FrameTiming_AddLongFrameStep(&core->timing, now_us(core) - from);
 }
 
-void
-GameCore_Step(
-    struct GameCore* core,
-    uint64_t began_us,
-    uint64_t next_frame_us)
-{
-    assert(core);
-    ToriMem_FrameEnd();
-    FrameTiming_BeginFrame(&core->timing, began_us, next_frame_us, now_us(core));
-
-    GameCore_CheckWorkerSetting(core);
-    GameCoreScheduler_BeginFrame(core->scheduler);
-    handle_commands(core);
-    GameCore_PluginsFrame(core);
-    /* The main strand is emptied, however long it takes: here of what Tasks have posted since the
-     * last picture, such as "put the new map in". */
-    run_main_strand(core);
-    run_steps(core, began_us);
-    GameCore_PluginWindowFrame(core);
-    GameCore_Input(core);
-    GameCore_FitCanvas(core);
-    GameCore_KeepFieldInSight(core);
-    GameCore_PluginsLayout(core);
-    GameCore_ListInterface(
-        core);             /* so that what it shows for the first time can be filled in time */
-    run_short_slice(core); /* Tasks, for a limited time */
-    /* What those Tasks have posted just now, so that it is in this picture and not in the next. */
-    run_main_strand(core);
-    if( core->starting )
-        GameCore_ShowStartup(core);
-    GameCore_PlaceScriptLayers(core);
-    GameCore_ListInterface(core);
-    GameCore_RemoveReplacedLocs(core);
-    GameCore_Paint(core);
-    FrameTiming_BeginDrawing(&core->timing, now_us(core));
-}
-
-bool
-GameCore_RunUntilDeadline(
-    struct GameCore* core,
-    uint64_t deadline_us)
-{
-    assert(core);
-    if( core->config.frame_locked )
-        return false;
-    GameCoreScheduler_TakeResults(core->scheduler);
-    run_tasks(core, deadline_us, false);
-    return GameCoreScheduler_HasOutsideWork(core->scheduler);
-}
-
 static void
 choose_frame_tier(struct GameCore* core)
 {
@@ -275,20 +216,127 @@ choose_frame_tier(struct GameCore* core)
         GameCore_LogTierChange(core, was_fps);
 }
 
+/* Every Task had its turn after the picture, or the next frame has come before that. */
+static void
+close_frame(struct GameCore* core)
+{
+    struct FrameParts parts;
+
+    if( !core->frame_is_open )
+        return;
+    core->frame_is_open = false;
+    GameCore_CloseScanMeter(core);
+    if( FrameTiming_EndFrame(&core->timing, now_us(core), core->next_frame_us, &parts) )
+        GameCore_LogLateFrame(core, &parts);
+    choose_frame_tier(core);
+}
+
+/* Input, packets and scripts, up to the first list of the interface. */
+static void
+begin_frame(
+    struct GameCore* core,
+    uint64_t began_us,
+    uint64_t next_frame_us)
+{
+    close_frame(core);
+    ToriMem_FrameEnd();
+    FrameTiming_BeginFrame(&core->timing, began_us, next_frame_us, now_us(core));
+
+    GameCore_CheckWorkerSetting(core);
+    GameCoreScheduler_BeginFrame(core->scheduler, core->io);
+    handle_commands(core);
+    GameCore_PluginsFrame(core);
+    /* The main strand is emptied, however long it takes: here of what Tasks have posted since the
+     * last picture, such as "put the new map in". */
+    run_main_strand(core);
+    run_steps(core, began_us);
+    GameCore_PluginWindowFrame(core);
+    GameCore_Input(core);
+    GameCore_FitCanvas(core);
+    GameCore_KeepFieldInSight(core);
+    GameCore_PluginsLayout(core);
+    GameCore_ListInterface(
+        core); /* so that what it shows for the first time can be filled in time */
+}
+
+/* Lists the interface once more, and paints. */
+static void
+make_picture(struct GameCore* core)
+{
+    /* What those Tasks have posted just now, so that it is in this picture and not in the next. */
+    run_main_strand(core);
+    if( core->starting )
+        GameCore_ShowStartup(core);
+    GameCore_PlaceScriptLayers(core);
+    GameCore_ListInterface(core);
+    GameCore_RemoveReplacedLocs(core);
+    GameCore_Paint(core);
+}
+
+bool
+GameCore_Step(
+    struct GameCore* core,
+    struct IoQueue* io,
+    uint64_t began_us,
+    uint64_t next_frame_us)
+{
+    assert(core);
+    assert(io);
+    core->io = io;
+    if( !core->runs_short_slice )
+    {
+        uint64_t from;
+
+        begin_frame(core, began_us, next_frame_us);
+        from = now_us(core);
+        core->short_slice_end_us =
+            FrameTiming_BeginShortSlice(&core->timing, from, GameCore_FrameDurationUs(core));
+        core->runs_short_slice = true;
+    }
+    /* Tasks, for a limited time. What the platform has now is in this picture, and what it has not
+     * is in a later one. */
+    if( run_tasks(core, core->short_slice_end_us) )
+        return true;
+    core->runs_short_slice = false;
+    FrameTiming_EndShortSlice(&core->timing, now_us(core));
+    make_picture(core);
+    FrameTiming_BeginDrawing(&core->timing, now_us(core));
+    return false;
+}
+
 void
 GameCore_EndFrame(
     struct GameCore* core,
     uint64_t next_frame_us)
 {
-    uint64_t next_step_us;
-    struct FrameParts parts;
-
     assert(core);
+    assert(!core->runs_short_slice);
     FrameTiming_EndDrawing(&core->timing, now_us(core));
-    next_step_us = GameCore_NextStepUs(core);
-    run_tasks(core, next_step_us < next_frame_us ? next_step_us : next_frame_us, true);
-    GameCore_CloseScanMeter(core);
-    if( FrameTiming_EndFrame(&core->timing, now_us(core), next_frame_us, &parts) )
-        GameCore_LogLateFrame(core, &parts);
-    choose_frame_tier(core);
+    GameCoreScheduler_VisitAll(core->scheduler);
+    core->next_frame_us = next_frame_us;
+    core->frame_is_open = true;
+}
+
+bool
+GameCore_RunUntilDeadline(
+    struct GameCore* core,
+    struct IoQueue* io,
+    uint64_t deadline_us)
+{
+    assert(core);
+    assert(io);
+    core->io = io;
+    if( core->tasks_stopped != TASKS_ASK_FOR_IO )
+        GameCoreScheduler_TakeResults(core->scheduler);
+    if( run_tasks(core, deadline_us) )
+        return true;
+    close_frame(core);
+    return false;
+}
+
+enum TasksReturn
+GameCore_WhyTasksStopped(struct GameCore const* core)
+{
+    assert(core);
+    return core->tasks_stopped;
 }

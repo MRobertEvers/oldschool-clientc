@@ -15,6 +15,7 @@
 #include "recorded_server.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "world/game_world.h"
 
@@ -39,6 +40,8 @@ service_io(
     PlatformX_IO_Process(g_px, door);
 }
 
+static IoServer g_serves = service_io;
+
 static void
 use_scene(
     void* user,
@@ -53,8 +56,7 @@ frame(
     serve(server);
     server_give(server, 1 << 20);
     g_now += 20000;
-    GameCore_Step(core, g_now, g_now + 20000);
-    GameCore_EndFrame(core, g_now + 20000);
+    run_frame(core, g_now, g_now + 20000);
 }
 
 /* Without a frame: the world stands still. */
@@ -387,9 +389,7 @@ main(void)
                                               .canvas_width = 765,
                                               .canvas_height = 503 };
     static struct SceneRenderer const nobody = { 0 };
-    static struct GameHost host = {
-        .service_io = service_io, .now_us = now_us, .renderer = &nobody, .use_scene = use_scene
-    };
+    static struct GameHost host = { .now_us = now_us, .renderer = &nobody, .use_scene = use_scene };
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct Server server;
@@ -428,7 +428,7 @@ main(void)
     test_no_order(core);
     test_clicks(core, &server);
     test_unseen_item(core, &server);
-    GameCore_Free(core);
+    free_game(core);
     server_stop(&server);
     RsproxRecording_Free(&g_rec);
     PlatformX_IO_Free(g_px);

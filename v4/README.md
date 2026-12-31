@@ -9,6 +9,21 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
     make -C v4 -j8 B=mine MODS="timing" test-frame_tier     compile only those directories
     make -C v4 check                   the rules below that a machine can check
 
+## The main loop
+
+It is this, once a frame, on every platform (`platform/main.c`; `game/game_core.h`):
+
+    while( GameCore_Step(core, io, ...) )
+        PlatformX_PumpIO(px, io);
+    PlatformX_Present(px, GameCore_Picture(core));
+    /* Tasks until the next frame, in the same shape: while( GameCore_RunUntilDeadline(core, io, ...) ) ... */
+    PlatformX_WaitUntil(px, next_frame);
+
+`io` is the queue of requests (`scheduler/io_queue.h`) and nothing else. The game writes into it what it
+wants, and returns; the platform does what it can, and returns; the game reads what is done, and goes on
+where it was. `true`: there is something new in the queue that is wanted for this picture. `false`: the
+picture is made, with what has come by then.
+
 ## The rules
 
 1. **The modules are in layers, and GameCore is the layer that coordinates them.** From below
@@ -51,6 +66,16 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    What takes long the Task sends away as a parcel (`worker/kinds.h`) and sleeps until the answer is
    here: to the background thread, if this run has one (`platform/worker.h`), else it is done here,
    in pieces. The Task does not know which. Only the software renderer uses that thread otherwise.
+   **A Task never calls anybody for IO.** It puts a request into the queue and sleeps until the answer is
+   here. (The owner: "GameCore should NEVER be using a callback to make blocking io calls, that is a
+   massive violation of the entire philosophy of the cooperative multitasking design. IO is only done by
+   the game by putting the request into the IO Queue, and if it needs to resolve that now, it should yield
+   up to the platform, let the platform pump, then continue.") What v3 has no kind for is a kind of v4's own
+   in the same queue (`enum IoOwnKind`): there is no second way.
+   **Whoever writes a Task or the scheduler thinks of the browser.** There no request is answered before
+   everything has returned to the page's event loop; answers come frames later and not in their order, and
+   the loop cannot sleep. So nothing may count on an answer when the platform has had its turn
+   (`test/late_io_test.c`; any test with `V4_LATE_IO=1`).
 4. **Nothing on the main strand waits.** To show an asset, lock its id and go on; it is filled later,
    and until then the old one is drawn, or nothing. To compute with something, have it in memory
    since startup.
@@ -60,6 +85,14 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    here uses (packet, Task, frame, map, model). `GameCore_RunUntilDeadline`, `handle_phone_events`; not
    "GoesOn", "be_a_phone". A question reads as one: `Scene_IsMissing`, `Session_IsInGame`.
 7. **`platform/` alone names an operating system, a window, a file, a socket or a renderer.**
+8. **The game calls no function of the platform that does IO or can wait**, and `struct GameHost` hands it
+   none (`tools/check_v4.py` refuses a new one). What the platform knows it tells (`PlatformFeatures`,
+   `GameCore_SetMemoryUsed`); what the game wants of it is data that the platform takes: the queue, the
+   picture, `GameCore_TakePageToOpen`. The platform is yielded to several times a frame, until the time is
+   out or there is nothing to do.
+   ONE EXCEPTION is left: `revision/revision.c` reads the manifest and the revision's files itself, at the
+   start (`Revision_New`, and the first Task). v3 reads those by their path alone; it needs a reader for
+   bytes first. No other file may call those readers (`tools/check_v4.py`).
 
 And the repository's `CLAUDE.md`: assert contracts, no `switch` between PT_BEGIN and PT_END, all
 memory from ToriMem on the right group, all printing through telemetry or the log.

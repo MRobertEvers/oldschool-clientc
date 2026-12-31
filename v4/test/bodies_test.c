@@ -39,6 +39,7 @@
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "streams/rsprot_info.h"
+#include "test/run_frame.h"
 #include "toridraw.h"
 #include "toridraw_animation.h"
 #include "toridraw_light_model.h"
@@ -95,7 +96,9 @@ serve(
     PlatformX_IO_Process(g_px, door);
 }
 
-static struct GameHost const k_host = { .service_io = serve, .now_us = now_us };
+static IoServer g_serves = serve;
+
+static struct GameHost const k_host = { .now_us = now_us };
 
 /* ---- the rig: Scene, and v3's code beside it, over the same types and models ---- */
 
@@ -134,8 +137,7 @@ frame(uint64_t us)
 
     while( R.scene && (load = Scene_NextLoad(R.scene)) )
         GameCoreScheduler_Start(R.scheduler, load);
-    GameCoreScheduler_BeginFrame(R.scheduler);
-    GameCoreScheduler_RunSlice(R.scheduler, now_us(NULL) + us, true);
+    run_frame_alone(R.scheduler, now_us(NULL) + us);
     if( GameCoreScheduler_FirstTurnsUs(R.scheduler) > g_most_us )
         g_most_us = GameCoreScheduler_FirstTurnsUs(R.scheduler);
 }
@@ -2203,6 +2205,7 @@ main(
     Revision_Free(R.revision);
     VarPManager_Free(&R.varps);
     GameCoreScheduler_Free(R.scheduler);
+    free_queue();
     ToriDraw_NormalsPoolDrain();
     ToriMem_PagePoolRelease();
     if( ToriMem_LiveTotal() != before )

@@ -15,8 +15,8 @@ GameCore_ServerTickCount(struct GameCore const* core)
     return core->server_ticks;
 }
 
-void
-GameCore_PrintDigest(
+struct Digest
+GameCore_TakeDigest(
     struct GameCore const* core,
     FILE* dump)
 {
@@ -36,5 +36,15 @@ GameCore_PrintDigest(
         Digest_Set(&digest, DIGEST_UI, Digest_Ui(Interface_Tree(core->interface), &places, dump));
         Digest_Set(&digest, DIGEST_UI_PLACE, places);
     }
+    return digest;
+}
+
+void
+GameCore_PrintDigest(
+    struct GameCore const* core,
+    FILE* dump)
+{
+    struct Digest const digest = GameCore_TakeDigest(core, dump);
+
     Digest_Print(&digest, core->server_ticks);
 }

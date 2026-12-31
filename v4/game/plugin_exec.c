@@ -12,7 +12,6 @@
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/game_host.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_game_events.h"
@@ -80,9 +79,8 @@ memory_bytes(
     void* user,
     uint64_t* out)
 {
-    struct GameHost const* const host = ((struct GameCore*)user)->host;
-
-    return host->memory_bytes && host->memory_bytes(host->user, out);
+    *out = ((struct GameCore*)user)->memory_used;
+    return *out > 0;
 }
 
 static int

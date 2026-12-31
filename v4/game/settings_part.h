@@ -30,7 +30,8 @@ void
 GameCore_BeginSettings(struct GameCore* core);
 void
 GameCore_StepSettings(struct GameCore* core);
+/* What was not written yet. */
 void
-GameCore_CloseSettings(struct GameCore* core);
+GameCore_SaveLastSettings(struct GameCore* core);
 
 #endif

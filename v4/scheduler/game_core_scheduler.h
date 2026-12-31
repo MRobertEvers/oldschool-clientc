@@ -11,33 +11,42 @@
  *                         done before the picture. So a Task on it may not wait, or the client
  *                         stops and names it. It may have several steps (TORIRS_STEP_MORE): between
  *                         two of them Strand_RunUntil may stop.
- *   STRAND_NO_GUARANTEE   startup. A Task on it may wait, and has its turns in the slices, as one
- *                         that is on no strand. While it waits, the next one on the strand may
+ *   STRAND_NO_GUARANTEE   startup. A Task on it may wait, and has its turns among all others, as
+ *                         one that is on no strand. While it waits, the next one on the strand may
  *                         begin.
  *
  * No guarantee does not mean late: such a Task may well end before the next picture.
  *
- * SLICES. GameCore says until when Tasks may run. A Task cannot be interrupted, so it says what its
+ * NOTHING HERE WAITS, AND NOTHING CALLS THE PLATFORM. GameCoreScheduler_RunUntil gives turns to
+ * Tasks and then returns, and says why. IO is asked for in a queue (scheduler/io_queue.h): the
+ * platform does what is in it, and it is called again at once: the time until then is what those
+ * requests cost. It asks once for each request, so whoever
+ * calls it for as long as it asks comes to an end, with an answer or without: in a browser none is
+ * here before the game has returned.
+ *
+ * TIME. GameCore says until when Tasks may run. A Task cannot be interrupted, so it says what its
  * next piece is (TASK_YIELD_BEFORE: a kind and an amount, ledger/ledger_kinds.h). The scheduler
  * learns what each kind costs and starts a piece only if it fits.
  *
  * EVERY TASK THAT CAN GO ON IS VISITED IN EVERY FRAME: it has at least one turn, one piece, whether
- * that fits or not. Those that had none before the picture have it when the last slice begins, the
- * longest waiting first; only then is what is left of the slice given out. So no Task ever waits
- * for another. The strands' rule stays: one that may not begin yet is not visited. The price: a
- * frame is as long as one piece of each together. So pieces are small, and the frame tier counts
- * the visits (timing/frame_tier.h).
+ * that fits or not. Those that had none before the picture have it after
+ * GameCoreScheduler_VisitAll, the longest waiting first; only then is what is left of the time
+ * given out. So no Task ever waits for another. The strands' rule stays: one that may not begin yet
+ * is not visited. The price: a frame is as long as one piece of each together. So pieces are small,
+ * and the frame tier counts the visits (timing/frame_tier.h).
  *
  * A frame:
- *     GameCoreScheduler_BeginFrame(s);
+ *     GameCoreScheduler_BeginFrame(s, io);
  *     ... Strand_Post(main, ...), Strand_Run(main), as often as there is something new ...
- *     GameCoreScheduler_RunSlice(s, soon, false);          small, before the picture
+ *     GameCoreScheduler_RunUntil(s, io, soon);             and the platform, in turns
  *     ... the picture is made and drawn ...
- *     GameCoreScheduler_RunSlice(s, next_frame, true);     the last of this frame
+ *     GameCoreScheduler_VisitAll(s);
+ *     GameCoreScheduler_RunUntil(s, io, next_frame);       and the platform, in turns
  *
  * One thread. From inside a Task only Start, Strand_Post and the TASK_* macros are called.
  */
 
+#include "scheduler/io_queue.h"
 #include "scheduler/scheduler_host.h"
 #include "task/asyncio.h"
 
@@ -48,7 +57,7 @@ struct GameCoreScheduler;
 struct Strand;
 struct TaskWorkers;
 
-/* `frame_locked`: a replay or a test. No clock is read; a slice ends when no Task can go on. */
+/* `frame_locked`: a replay or a test. No clock is read; Tasks run until none can go on. */
 struct GameCoreScheduler*
 GameCoreScheduler_New(
     struct SchedulerHost host,
@@ -66,7 +75,7 @@ GameCoreScheduler_Start(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task);
 /* Frees one that was started and has not ended. Also from a Task on the main strand, but not from
- * one that has its turn in a slice. */
+ * one that is no Task of a strand and has its turn. */
 void
 GameCoreScheduler_Cancel(
     struct GameCoreScheduler* s,
@@ -106,22 +115,28 @@ Strand_Count(struct Strand const* strand); /* not ended */
 
 /* ---- a frame ---- */
 
-/* The answers of the platform to reads are given out, and TASK_AWAIT_NEXT_FRAME has come. */
+/* The answers that are here are given out, and TASK_AWAIT_NEXT_FRAME has come. */
 void
-GameCoreScheduler_BeginFrame(struct GameCoreScheduler* s);
-/* Turns until `until_us` (the host's clock), or until no Task can go on. `last`: no other slice
- * comes in this frame, so whoever was not visited yet is, first. Returns the number of turns. */
-int
-GameCoreScheduler_RunSlice(
+GameCoreScheduler_BeginFrame(
     struct GameCoreScheduler* s,
-    uint64_t until_us,
-    bool last);
+    struct IoQueue* io); /* the main loop's one queue, always the same */
+/* From here on, until the frame ends: whoever was not visited yet is, first. */
+void
+GameCoreScheduler_VisitAll(struct GameCoreScheduler* s);
 
-/* Somebody else is at work for a Task: the platform reads, or the background thread decodes. What
- * they have finished meanwhile, _TakeResults takes, and who waited for it can go on. Between two
- * frames. */
+/* Takes the platform's answers, and gives turns until `until_us` (the host's clock), until the
+ * platform is to look at the queue, or until no Task can go on. */
+enum TasksReturn
+GameCoreScheduler_RunUntil(
+    struct GameCoreScheduler* s,
+    struct IoQueue* io,
+    uint64_t until_us);
+
+/* Somebody else is at work for a Task: the platform, or the background thread. */
 bool
 GameCoreScheduler_HasOutsideWork(struct GameCoreScheduler const* s);
+/* What those have finished: who waited for it can go on. GameCoreScheduler_BeginFrame does it too,
+ * and GameCoreScheduler_RunUntil for the platform alone. */
 void
 GameCoreScheduler_TakeResults(struct GameCoreScheduler* s);
 
@@ -167,13 +182,16 @@ void
 GameCoreScheduler_AllowWorker(
     struct GameCoreScheduler* s,
     bool allowed);
-/* From here on what SchedulerHost.read_waits says of is brought into memory by the background
- * thread first, and no Task's read waits for the disk: SHELF_CACHE is on the shelf
+/* From here on what the platform says of that it would wait for the disk (IO_WOULD_BLOCK) is
+ * brought into memory by the background thread first: SHELF_CACHE is on the shelf
  * (worker/kinds.h). */
 void
 GameCoreScheduler_ReadOnWorker(struct GameCoreScheduler* s);
 
 /* ---- looking ---- */
+
+uint32_t
+GameCoreScheduler_TurnCount(struct GameCoreScheduler const* s); /* since the start */
 
 int
 GameCoreScheduler_Count(struct GameCoreScheduler const* s); /* not ended, strands included */
