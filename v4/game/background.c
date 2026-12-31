@@ -72,13 +72,21 @@ GameCore_ShareCacheWithWorker(struct GameCore* core)
     struct TaskLayout layout = { 0 };
     TaskOffset const at = TaskLayout_Add(&layout, sizeof(*cache));
     struct TaskParcel* const parcel = TaskParcel_New(&layout);
+    struct TaskWorkers* const workers = GameCoreScheduler_Workers(core->scheduler);
 
     cache->profile = TaskCacheProfile_Of(&core->revision->cache);
     if( core->host->cache_dir )
         snprintf(cache->dir, sizeof(cache->dir), "%s", core->host->cache_dir);
     TaskParcel_Write(parcel, at, cache, sizeof(*cache));
-    TaskWorkers_Shelve(GameCoreScheduler_Workers(core->scheduler), SHELF_CACHE, parcel);
-    GameCoreScheduler_ReadOnWorker(core->scheduler);
+    TaskWorkers_Shelve(workers, SHELF_CACHE, parcel);
+    if( core->revision->cache.epoch == RSCACHE_EPOCH_DAT2 )
+    {
+        GameCoreScheduler_ReadOnWorker(core->scheduler);
+        return;
+    }
+    /* That thread reads an Old School cache alone. What this one has read, it still unpacks. */
+    TaskWorkers_KeepHere(workers, KIND_WORLD);
+    TaskWorkers_KeepHere(workers, KIND_READ);
 }
 
 /* v3's library says of a sequence whether its scene has it, for its builder to pose a loc with.
@@ -93,7 +101,8 @@ GameCore_OpenLibrary(struct GameCore* core)
     assert(!core->library);
     /* v3's table of what is being loaded: who asks for the same waits for the same. */
     core->loading = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_Queue(core->scheduler)));
-    Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)provider, core->loading);
+    if( core->revision->cache.epoch == RSCACHE_EPOCH_DAT2 )
+        Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)provider, core->loading);
     AssetCache_RegisterLoaders(core->loading, provider);
     core->library = CacheLibrary_NewClient(
         provider, core->host->store, &k_no_scene, GameCoreScheduler_Queue(core->scheduler));

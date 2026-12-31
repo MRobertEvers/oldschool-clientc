@@ -415,7 +415,7 @@ GameCore_DrawTapText(struct GameCore* core)
     struct RS_CS2ClientState const* const client = &core->cs2->client;
     struct UIInk const* const ink = &core->phone.ink;
     int const cycle = ink->cycle / CYCLE_MS;
-    int const name = RevConfigRefs_FontCacheId(&core->revision->refs, "b12", false);
+    int const name = Revision_FindFont(core->revision, "b12");
     SceneId const id = GameCore_LoadFont(core, name);
     union SceneData const* const font = Scene_Get(core->scene, id);
     union SceneData const* const sprite =

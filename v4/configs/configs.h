@@ -35,6 +35,7 @@ struct RS_Hitsplats;
 struct RS_Soundscapes;
 struct TaskWorkers;
 struct ToriRS_GroupTypes;
+struct ToriRS_ComponentPack;
 struct ToriRS_Idk;
 struct ToriRS_Location;
 struct ToriRS_Npctype;
@@ -122,7 +123,27 @@ Configs_Seq(
     struct Configs* c,
     int id);
 
-/* Enums, structs, params, invs, db rows, map elements, and what scripts ask of objs and npcs. */
+/* An interface as the cache has it, with its hooks or its conditions. NULL: there is none. */
+struct ToriRS_ComponentPack const*
+Configs_Components(
+    struct Configs* c,
+    int group);
+/* Here a component's number is its interface << 16 | its place there. That is what a server of
+ * today says too; one of 2004 counts all of them in one row. -1: there is none by `number`. */
+int
+Configs_ComponentNumber(
+    struct Configs* c,
+    int number);
+
+/* The interface of 2004 in which the client itself writes what `code` says (v3's enum
+ * RS_ClientCodeId). It looks at each component: for a click. -1: none. */
+int
+Configs_FindInterfaceFor(
+    struct Configs const* c,
+    int code);
+
+/* NULL: this cache has none of them, it is of 2004. Enums, structs, params, invs, db rows, map
+ * elements, and what scripts ask of objs and npcs. */
 struct CfgStore const*
 Configs_Store(struct Configs const* c);
 struct RS_Hitsplats const*

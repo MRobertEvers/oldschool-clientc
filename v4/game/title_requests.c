@@ -128,11 +128,15 @@ is_own(struct UIBuilderSpriteReq const* wanted)
 /* v3's loaders, each by the way in which the revision names a picture. NULL: it is here. */
 static struct ToriRS_Task*
 load_picture(
-    struct CacheProvider* provider,
+    struct GameCore* core,
     struct UIBuilderSpriteReq const* wanted)
 {
+    struct CacheProvider* const provider = Configs_Provider(core->configs);
+
     if( !is_own(wanted) )
         return NULL;
+    if( wanted->data_filename[0] )
+        return CreateTask_NamedSprite(core, wanted);
     if( wanted->archive_id >= 0 )
         return CreateTask_SpriteLoad(provider, wanted->archive_id);
     if( wanted->defaults_slot >= 0 && strcmp(wanted->table, "defaults") == 0 )
@@ -268,9 +272,7 @@ title_step(
             self->build = begin_build(core);
             for( self->at = 0; self->at < self->build->wanted->sprite_count; self->at++ )
                 TASK_AWAIT_TASK_IF(
-                    self,
-                    load_picture(
-                        Configs_Provider(core->configs), &self->build->wanted->sprites[self->at]));
+                    self, load_picture(core, &self->build->wanted->sprites[self->at]));
             finish_build(core, self->build);
             free_build(self->build);
             self->build = NULL;

@@ -81,12 +81,14 @@ packet_step(
     struct Task_Packet* const self = (struct Task_Packet*)task;
 
     PT_BEGIN(&self->pt);
+    GameCore_NumberComponents(self->core, &self->packet);
     if( !GameCore_HandleWorldPacket(self->core, &self->packet) &&
         !GameCore_HandleSoundPacket(self->core, &self->packet) &&
         !GameCore_HandleCameraPacket(self->core, &self->packet) &&
         !session_packet(self->core, &self->packet) &&
         !GameCore_HandleDataPacket(self->core, &self->packet) &&
         !GameCore_HandleInterfacePacket(self->core, &self->packet) &&
+        !GameCore_HandleFramePacket(self->core, &self->packet) &&
         !GameCore_HandleScriptPacket(self->core, &self->packet) )
         if( self->core->packets_untaken[self->packet.packet_type]++ == 0 )
             TORIRS_ERR("packets: nobody takes %s\n", PacketName(self->packet.packet_type));

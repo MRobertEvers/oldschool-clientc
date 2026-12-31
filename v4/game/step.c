@@ -133,6 +133,7 @@ finish_step(struct GameCore* core)
     }
     if( !Strand_RunUntil(core->main, until_us) )
         return false;
+    GameCore_StepFrame(core);
     GameCore_StepInterface(core);
     GameCore_StepWorld(core);
     GameCore_StepTitle(core);

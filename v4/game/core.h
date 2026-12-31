@@ -10,6 +10,7 @@
 #include "game/camera_part.h"
 #include "game/client_sprites.h"
 #include "game/entity_info_scratch.h"
+#include "game/frame_changes.h"
 #include "game/game_config.h"
 #include "game/input_part.h"
 #include "game/interface_changes.h"

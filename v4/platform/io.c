@@ -7,6 +7,7 @@
 #include "mem/torirs_mem.h"
 #include "platform/account_server.h"
 #include "platform/fetch.h"
+#include "platform/fetch_dat1.h"
 #include "platform/page_cache.h"
 #include "platform/platform_io.h"
 #include "platform/platform_window.h"
@@ -22,6 +23,7 @@ struct PlatformIo
     struct CacheMounts mounts;
     struct PageCache* page_cache; /* NULL: nobody can say */
     struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
+    struct FetchDat1* fetch_dat1; /* a server of 2004: nothing is on the disk. NULL: it is none */
     bool waits;                   /* for it */
     bool tries_again;             /* what is IO_NOT_YET: something may have come since */
     struct AccountServer* accounts;
@@ -79,27 +81,27 @@ sleep_briefly(struct PlatformIo* io)
         ALL_US = 8000
     };
 
-    Fetch_PumpDownload(io->fetch, ALL_US);
+    if( io->fetch )
+        Fetch_PumpDownload(io->fetch, ALL_US);
+    else
+        FetchDat1_PumpDownload(io->fetch_dat1);
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
 }
 
-struct PlatformIo*
-PlatformIo_New(
-    struct BootManifest const* manifest,
-    bool waits)
+/* Of Old School. False: it is not there; it has said so. */
+static bool
+open_dat2(
+    struct PlatformIo* io,
+    struct BootManifest const* manifest)
 {
-    struct PlatformIo* const io = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*io));
     bool const fetches = manifest->js5_enabled > 0;
     struct RSCache profile;
 
-    assert(io);
-    assert(manifest);
     if( (fetches && !make_cache(manifest->cache_dir)) ||
         !CacheMounts_OpenDat2Disk(&io->mounts, manifest->cache_dir) )
     {
         TORIRS_ERR("torirs4: no dat2 cache at %s\n", manifest->cache_dir);
-        ToriMem_Free(ToriMem_Process(), io);
-        return NULL;
+        return false;
     }
     /* Which table is which, and whether maps are encrypted, is the revision's to say. */
     profile = RSCache_ProfileForIdentity(
@@ -108,8 +110,56 @@ PlatformIo_New(
         manifest->cache_revision,
         manifest->cache_quirks);
     RSCache_Dat2DiskSetProfile(CacheMounts_Dat2Disk(&io->mounts), &profile);
-    io->px = Platform_IO_New();
     Platform_IO_InitDat2Disk(io->px, CacheMounts_Dat2Disk(&io->mounts));
+    io->page_cache = PageCache_New(manifest->cache_dir);
+    if( fetches )
+        io->fetch = open_fetch(CacheMounts_Dat2Disk(&io->mounts), manifest);
+    return !fetches || io->fetch;
+}
+
+/* Of 2004: a copy on this machine, or the server's own. */
+static bool
+open_dat1(
+    struct PlatformIo* io,
+    struct BootManifest const* manifest)
+{
+    if( manifest->cache_on_demand )
+    {
+        io->fetch_dat1 = FetchDat1_New(&(struct FetchDat1From){
+            .host = manifest->host,
+            .game_port = manifest->port,
+            .web_port = manifest->ws_port,
+            .models_in_archive = manifest->cache_jag != 0,
+        });
+        return true;
+    }
+    if( !CacheMounts_OpenDat1Disk(&io->mounts, manifest->cache_dir) )
+    {
+        TORIRS_ERR("torirs4: no dat1 cache at %s\n", manifest->cache_dir);
+        return false;
+    }
+    Platform_IO_InitDat1Disk(io->px, CacheMounts_Dat1Disk(&io->mounts));
+    return true;
+}
+
+struct PlatformIo*
+PlatformIo_New(
+    struct BootManifest const* manifest,
+    bool waits)
+{
+    struct PlatformIo* const io = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*io));
+
+    assert(io);
+    assert(manifest);
+    io->px = Platform_IO_New();
+    Platform_IO_InitConfigPath(io->px, "config");
+    Platform_IO_InitScriptPath(io->px, "script");
+    if( manifest->cache_epoch == RSCACHE_EPOCH_DAT2 ? !open_dat2(io, manifest)
+                                                    : !open_dat1(io, manifest) )
+    {
+        PlatformIo_Free(io);
+        return NULL;
+    }
     Platform_IO_InitCacheId(
         io->px,
         manifest->cache_epoch,
@@ -117,17 +167,9 @@ PlatformIo_New(
         manifest->cache_revision,
         manifest->cache_quirks,
         manifest->cache_dir);
-    Platform_IO_InitConfigPath(io->px, "config");
-    Platform_IO_InitScriptPath(io->px, "script");
-    io->page_cache = PageCache_New(manifest->cache_dir);
-    if( fetches && !(io->fetch = open_fetch(CacheMounts_Dat2Disk(&io->mounts), manifest)) )
-    {
-        PlatformIo_Free(io);
-        return NULL;
-    }
     io->accounts = AccountServer_New(NULL, NULL);
-    io->waits = waits && io->fetch;
-    while( io->waits && Fetch_CheckedPercent(io->fetch) < 100 )
+    io->waits = waits && (io->fetch || io->fetch_dat1);
+    while( io->waits && PlatformIo_CheckedPercent(io) < 100 )
         sleep_briefly(io);
     return io;
 }
@@ -150,10 +192,25 @@ PlatformIo_Free(struct PlatformIo* io)
         return;
     AccountServer_Free(io->accounts);
     Fetch_Free(io->fetch);
+    FetchDat1_Free(io->fetch_dat1);
     PageCache_Free(io->page_cache);
     Platform_IO_Free(io->px);
     CacheMounts_CloseDisks(&io->mounts);
     ToriMem_Free(ToriMem_Process(), io);
+}
+
+/* False: what it reads has to come over the network first, and is on its way. */
+static bool
+is_ready(
+    struct PlatformIo* io,
+    struct ToriRS_IOItem* item)
+{
+    bool const ready = item->kind != TORIRS_IOK_CACHE || !io->fetch_dat1
+                           ? !io->fetch || Fetch_Has(io->fetch, item)
+                           : FetchDat1_AnswerItem(io->fetch_dat1, item);
+
+    item->pending = ready ? IO_DONE : IO_NOT_YET;
+    return ready;
 }
 
 static void
@@ -162,11 +219,7 @@ serve_ready_reads(
     struct ToriRS_IODoor* requests)
 {
     for( int i = 0; i < requests->active_count; i++ )
-    {
-        struct ToriRS_IOItem* const item = requests->active[i];
-
-        item->pending = Fetch_Has(io->fetch, item) ? IO_DONE : IO_NOT_YET;
-    }
+        (void)is_ready(io, requests->active[i]);
     for( int i = 0; i < requests->active_count; i++ )
     {
         struct ToriRS_IOItem* const item = requests->active[i];
@@ -174,9 +227,10 @@ serve_ready_reads(
         while( io->waits && item->pending == IO_NOT_YET )
         {
             sleep_briefly(io);
-            item->pending = Fetch_Has(io->fetch, item) ? IO_DONE : IO_NOT_YET;
+            (void)is_ready(io, item);
         }
-        if( item->pending == IO_DONE )
+        /* A server of 2004 has answered it already. */
+        if( item->pending == IO_DONE && !(io->fetch_dat1 && item->kind == TORIRS_IOK_CACHE) )
             Platform_IO_Process(
                 io->px,
                 &(struct ToriRS_IODoor){ .active = &requests->active[i], .active_count = 1 });
@@ -201,7 +255,7 @@ serve(
         items[i] = items[rest.active_count];
         items[rest.active_count++] = item;
     }
-    if( io->fetch )
+    if( io->fetch || io->fetch_dat1 )
         serve_ready_reads(io, &rest);
     else if( rest.active_count > 0 )
         Platform_IO_Process(io->px, &rest);
@@ -304,6 +358,8 @@ PlatformIo_PumpCacheDownload(
     assert(io);
     if( io->fetch )
         Fetch_PumpDownload(io->fetch, us);
+    if( io->fetch_dat1 )
+        FetchDat1_PumpDownload(io->fetch_dat1);
     Platform_IO_Pump(io->px);
     io->tries_again = true;
 }
@@ -330,5 +386,5 @@ PlatformIo_ArchiveSums(
 {
     assert(io);
     assert(out);
-    return PlatformX_IO_ArchiveCrcs(io->px, out, capacity);
+    return CacheMounts_Dat2Disk(&io->mounts) ? PlatformX_IO_ArchiveCrcs(io->px, out, capacity) : 0;
 }

@@ -149,7 +149,8 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->mixer_commands = MixerCommands_New();
     px->sound = !config->silent ? PlatformSound_Open(px->mixer_commands) : NULL;
     px->features.sound = px->sound != NULL;
-    px->features.fetches = config->revision->manifest.js5_enabled > 0;
+    px->features.fetches = config->revision->manifest.js5_enabled > 0 ||
+                           config->revision->manifest.cache_on_demand > 0;
     px->features.density_percent = PlatformWindow_DisplayDensityPercent(px->window);
     if( config->mobile.density_percent > 0 )
     {

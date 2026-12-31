@@ -72,6 +72,7 @@ session_event(
             forget_player(core); /* what was open is opened anew */
         core->link_lost = false;
         GameCore_CloseTitle(core);
+        GameCore_OpenFrame(core);
         core->logging_in = !core->config.frame_locked && Interface_TopGroup(core->interface) < 0;
         if( core->logging_in )
             GameCore_ShowTextScreen(core, "Loading - please wait.");

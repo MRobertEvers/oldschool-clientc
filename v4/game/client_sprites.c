@@ -6,6 +6,7 @@
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
 #include "engine/toridraw_sprite_from_torirs.h"
+#include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "game/core.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene.h"
@@ -63,17 +64,16 @@ sprites_step(
     struct CacheProvider* const provider = Configs_Provider(self->core->configs);
 
     PT_BEGIN(&self->pt);
-    for( int i = 0; i < STATIC_SPRITE_COUNT; i++ )
-        own->graphics[i] = -1;
     for( int at = 0; at < PLACES; at++ )
         (void)Task_Spawn(
             task,
             CreateTask_DefaultsSpriteLoad(provider, at, StaticSprite_SlotName(k_places[at])),
             &self->pending);
     TASK_AWAIT_TASKS(self, self->pending);
-    for( int at = 0; at < PLACES; at++ )
-        own->graphics[k_places[at]] =
-            CacheProvider_SpriteIdByName(provider, StaticSprite_SlotName(k_places[at]));
+    /* A cache of 2004 has no such list: there RevConfig named them all, and they are here. */
+    for( int i = 0; i < STATIC_SPRITE_COUNT; i++ )
+        own->graphics[i] =
+            CacheProvider_SpriteIdByName(provider, StaticSprite_SlotName((enum StaticSpriteSlot)i));
     take_drawings(self->core);
     PT_END(&self->pt);
 }
@@ -98,6 +98,31 @@ CreateTask_ClientSprites(struct GameCore* core)
     self->core = core;
     PT_INIT(&self->pt);
     return &self->task;
+}
+
+struct ToriRS_Task*
+CreateTask_NamedSprite(
+    struct GameCore* core,
+    struct UIBuilderSpriteReq const* wanted)
+{
+    struct CacheProviderSpriteSource const source = {
+        .name = wanted->name,
+        .format = wanted->format,
+        .data_filename = wanted->data_filename,
+        .index_filename = wanted->index_filename,
+        .archive = wanted->archive,
+        .atlas_index = wanted->atlas_index,
+        .atlas_count = wanted->atlas_count,
+        .crop_x = wanted->crop_x,
+        .crop_y = wanted->crop_y,
+        .crop_width = wanted->crop_width,
+        .crop_height = wanted->crop_height,
+        .transform = wanted->transform,
+        .transform_count = wanted->transform_count,
+    };
+
+    assert(core);
+    return CreateTask_SpriteLoadFromSource(Configs_Provider(core->configs), &source);
 }
 
 static SceneId

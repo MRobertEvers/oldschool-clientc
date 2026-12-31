@@ -22,7 +22,7 @@ void
 GameCore_InitPointerInput(struct GameCore* core)
 {
     struct UITree* const tree = Interface_Tree(core->interface);
-    int const font = RevConfigRefs_FontCacheId(&core->revision->refs, "b12", false);
+    int const font = Revision_FindFont(core->revision, "b12");
     int const menu_font = GameCore_FontForComponent(core, font);
     struct UITreeNodeSpec mark = {
         .type = UIELEM_BUILTIN_CROSS,

@@ -14,7 +14,6 @@
 #include "interface/interface.h"
 #include "interface/layers.h"
 #include "render/torirs_world_projection.h"
-#include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "toridraw_model.h"
@@ -176,7 +175,7 @@ font_of(
     struct GameCore* core,
     char const* name)
 {
-    int const font = RevConfigRefs_FontCacheId(&core->revision->refs, name, false);
+    int const font = Revision_FindFont(core->revision, name);
     int const id = font >= 0 ? GameCore_LoadFont(core, font) : 0;
     union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
 

@@ -571,7 +571,7 @@ GameCore_ReleasePluginImage(
     if( !core->interface )
         return;
     Interface_ForgetPicture(core->interface, image);
-    GameCore_LendPluginPicture(core, image, false);
+    GameCore_LendPicture(core, image, false);
 }
 
 /* v3's modes of the number on an icon, from the contract's. */
@@ -607,7 +607,7 @@ set_picture(
     bool const sized = r->kind == PLUGIN_WIDGET_SET_IMAGE;
 
     if( picture > 0 )
-        GameCore_LendPluginPicture(core, picture, true);
+        GameCore_LendPicture(core, picture, true);
     return result_of(Interface_ChangeWidget(
         core->interface,
         &(struct InterfaceWidgetChange){ .kind = r->kind == PLUGIN_WIDGET_SET_MASK ? WIDGET_SET_MASK
@@ -757,8 +757,7 @@ create(
                                           : r->kind == PLUGIN_WIDGET_CREATE_MODEL ? WIDGET_MODEL
                                                                                   : WIDGET_IMAGE;
     int const font = kind == WIDGET_TEXT
-                         ? GameCore_FontForComponent(
-                               core, RevConfigRefs_FontCacheId(&core->revision->refs, "p11", false))
+                         ? GameCore_FontForComponent(core, Revision_FindFont(core->revision, "p11"))
                          : -1;
     int32_t const made =
         Interface_MakeWidget(core->interface, node_ref(r->ref), owner, kind, r->name, font);

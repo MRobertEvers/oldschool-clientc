@@ -105,6 +105,18 @@ struct Unpacking
     int used;     /* and written into nodes */
 };
 
+/* The frame of a client of 2004 (frame.c). */
+struct Frame
+{
+    bool made;
+    int tab;      /* that is seen */
+    int flashing; /* that is pointed at. -1: none */
+    bool flash_hidden;
+    bool changed; /* since the last list */
+    bool asking;  /* something is asked for in the chat box */
+    int32_t chat; /* the node of the chat box; -1: none */
+};
+
 struct Interface
 {
     /* Its `interface_parents` are the slots: a component, and the group in it. */
@@ -127,6 +139,7 @@ struct Interface
     int request_cap;
     int requests_given;
     struct UITreeRoleTable part_names; /* names.c */
+    struct Frame frame;
     /* Of the hook that was given out last (hooks.c). */
     int hook_ints[UITREE_HOOK_ARG_MAX];
     char const* hook_texts[UITREE_HOOK_STR_ARG_MAX];
@@ -142,6 +155,17 @@ Interface_Hang(
     struct Interface* ui,
     int group,
     int32_t parent);
+/* frame.c */
+void
+Frame_Clear(struct Interface* ui);
+/* A slot was filled or emptied. */
+void
+Frame_HandleSlot(
+    struct Interface* ui,
+    int slot);
+/* True, once: something of it is drawn in another way. */
+bool
+Frame_TakeChanged(struct Interface* ui);
 /* requests.c */
 void
 Interface_Ask(

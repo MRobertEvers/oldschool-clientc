@@ -1,0 +1,270 @@
+/* The frame of a client of 2004 in the game: the packets that open something in it, and its
+ * steps. */
+#include "game/frame_changes.h"
+
+#include "configs/configs.h"
+#include "engine/cache_provider.h"
+#include "engine/uitree_builder/uitree_builder_manifest.h"
+#include "frame/frame_build.h"
+#include "game/core.h"
+#include "game/interface_changes.h"
+#include "interface/frame.h"
+#include "interface/interface.h"
+#include "mem/torirs_mem.h"
+#include "net/net_out.h"
+#include "net/rev/revpacket.h"
+#include "revconfig/revconfig_refs.h"
+#include "revision/revision.h"
+#include "session/session.h"
+
+#include <assert.h>
+
+enum
+{
+    /* LAST_LOGIN_INFO: the server does not say when the recovery questions were changed. */
+    RECOVERY_NOT_SAID = 201
+};
+
+bool
+GameCore_HasOldInterfaces(struct GameCore const* core)
+{
+    assert(core);
+    return core->revision->frame.op_count > 0;
+}
+
+void
+GameCore_OpenFrame(struct GameCore* core)
+{
+    struct UIBuilderManifest const* const says = &core->revision->frame;
+    int* pictures;
+
+    if( !GameCore_HasOldInterfaces(core) || Interface_HasFrame(core->interface) )
+        return;
+    pictures = ToriMem_Calloc(ToriMem_Ui(), (size_t)says->sprite_count + 1, sizeof(*pictures));
+    assert(pictures);
+    for( int i = 0; i < says->sprite_count; i++ )
+    {
+        pictures[i] = GameCore_LoadGraphic(
+            core,
+            CacheProvider_SpriteIdByName(Configs_Provider(core->configs), says->sprites[i].name));
+        if( pictures[i] > 0 )
+            GameCore_LendPicture(core, pictures[i], true);
+    }
+    for( int i = 0; i < says->font_count; i++ )
+        (void)GameCore_FontForComponent(
+            core, Revision_FindFont(core->revision, says->fonts[i].name));
+    Frame_Build(
+        Interface_Tree(core->interface),
+        Interface_PlaceOfTop(core->interface),
+        &(struct FrameBuildFrom){ .says = says,
+                                  .provider = Configs_Provider(core->configs),
+                                  .names = &core->revision->roles,
+                                  .pictures = pictures });
+    ToriMem_Free(ToriMem_Ui(), pictures);
+    Interface_OpenFrame(core->interface);
+    Interface_Layout(core->interface);
+}
+
+void
+GameCore_StepFrame(struct GameCore* core)
+{
+    if( core->interface && Interface_HasFrame(core->interface) )
+        core->seen_changed |= Interface_StepFrame(core->interface, core->steps);
+}
+
+/* ---- packets ---- */
+
+void
+GameCore_NumberComponents(
+    struct GameCore* core,
+    struct RevPacket* packet)
+{
+    int* component = NULL;
+
+    /* Whoever opens something names an interface, which has the same number here. */
+    switch( packet->packet_type )
+    {
+    case PKT_NAME_IF_SETTEXT:
+        component = &packet->_if_settext.component_id;
+        break;
+    case PKT_NAME_IF_SETHIDE:
+        component = &packet->_if_sethide.component_id;
+        break;
+    case PKT_NAME_IF_SETCOLOUR:
+        component = &packet->_if_setcolour.component_id;
+        break;
+    case PKT_NAME_IF_SETPOSITION:
+        component = &packet->_if_setposition.component_id;
+        break;
+    case PKT_NAME_IF_SETSCROLLPOS:
+        component = &packet->_if_setscrollpos.component_id;
+        break;
+    case PKT_NAME_IF_SETMODEL:
+        component = &packet->_if_setmodel.component_id;
+        break;
+    case PKT_NAME_IF_SETOBJECT:
+        component = &packet->_if_setobject.component_id;
+        break;
+    case PKT_NAME_IF_SETNPCHEAD:
+        component = &packet->_if_setnpchead.component_id;
+        break;
+    case PKT_NAME_IF_SETPLAYERHEAD:
+        component = &packet->_if_setplayerhead.component_id;
+        break;
+    case PKT_NAME_IF_SETANIM:
+        component = &packet->_if_setanim.component_id;
+        break;
+    case PKT_NAME_UPDATE_INV_FULL:
+        component = &packet->_update_inv_full.component_id;
+        break;
+    case PKT_NAME_UPDATE_INV_PARTIAL:
+        component = &packet->_update_inv_partial.component_id;
+        break;
+    case PKT_NAME_UPDATE_INV_STOP_TRANSMIT:
+        component = &packet->_update_inv_stop_transmit.component_id;
+        break;
+    default:
+        return;
+    }
+    if( *component >= 0 )
+        *component = Configs_ComponentNumber(core->configs, *component);
+}
+
+/* `interface` less than 1: it is emptied. */
+static void
+fill(
+    struct GameCore* core,
+    int slot,
+    int interface)
+{
+    if( interface > 0 )
+        GameCore_OpenInterface(core, Interface_FrameSlot(slot), interface, 0);
+    else
+        GameCore_CloseInterface(core, Interface_FrameSlot(slot));
+}
+
+/* The server's 16 bits, of which 65535 is none. */
+static int
+signed_number(int number)
+{
+    return number == 0xffff ? -1 : number;
+}
+
+/* The screen after a login, by the revision's names for its two sorts. */
+static void
+open_welcome(
+    struct GameCore* core,
+    struct PktLastLoginInfo const* p)
+{
+    struct RS_SessionWelcome* const said = &Session_Records(core->session)->info.welcome;
+    bool const notice = p->days_since_recovery != RECOVERY_NOT_SAID || p->member_warning == 1;
+
+    *said = (struct RS_SessionWelcome){
+        .last_ip = p->last_ip,
+        .days_since_login = p->days_since_login,
+        .days_since_recovery = p->days_since_recovery,
+        .unread_messages = p->unread_messages,
+        .member_warning = p->member_warning,
+    };
+    if( p->last_ip == 0 || GameCore_IsWorldCovered(core) )
+        return;
+    GameCore_CloseFrameModals(core);
+    fill(
+        core,
+        FRAME_SLOT_MAIN,
+        RevConfigRefs_Get(
+            &core->revision->refs, "iface", notice ? "welcome_screen_notice" : "welcome_screen"));
+}
+
+bool
+GameCore_HandleFramePacket(
+    struct GameCore* core,
+    struct RevPacket const* packet)
+{
+    int tab;
+
+    switch( packet->packet_type )
+    {
+    case PKT_NAME_IF_OPENMAIN:
+        fill(core, FRAME_SLOT_SIDE, -1);
+        fill(core, FRAME_SLOT_CHAT, -1);
+        fill(core, FRAME_SLOT_MAIN, packet->_if_openmain.component_id);
+        return true;
+    case PKT_NAME_IF_OPENMAIN_SIDE:
+        fill(core, FRAME_SLOT_CHAT, -1);
+        fill(core, FRAME_SLOT_MAIN, packet->_if_openmain_side.main_component_id);
+        fill(core, FRAME_SLOT_SIDE, packet->_if_openmain_side.side_component_id);
+        return true;
+    case PKT_NAME_IF_OPENSIDE:
+        fill(core, FRAME_SLOT_CHAT, -1);
+        fill(core, FRAME_SLOT_MAIN, -1);
+        fill(core, FRAME_SLOT_SIDE, packet->_if_openside.component_id);
+        return true;
+    case PKT_NAME_IF_OPENCHAT:
+        fill(core, FRAME_SLOT_SIDE, -1);
+        fill(core, FRAME_SLOT_MAIN, -1);
+        fill(core, FRAME_SLOT_CHAT, packet->_if_openchat.component_id);
+        return true;
+    case PKT_NAME_IF_OPENOVERLAY:
+        fill(core, FRAME_SLOT_OVERLAY, signed_number(packet->_if_openoverlay.component_id));
+        return true;
+    case PKT_NAME_IF_CLOSE:
+        fill(core, FRAME_SLOT_SIDE, -1);
+        fill(core, FRAME_SLOT_CHAT, -1);
+        fill(core, FRAME_SLOT_MAIN, -1);
+        return true;
+    case PKT_NAME_IF_SETTAB:
+        tab = packet->_if_settab.tab_id;
+        if( tab >= 0 && tab < FRAME_TABS )
+            fill(core, FRAME_SLOT_TAB + tab, signed_number(packet->_if_settab.component_id));
+        return true;
+    case PKT_NAME_IF_SETTAB_ACTIVE:
+        tab = packet->_if_settab_active.tab_id;
+        if( tab >= 0 && tab < FRAME_TABS )
+            GameCore_SelectTab(core, tab);
+        return true;
+    case PKT_NAME_TUT_FLASH:
+        Interface_FlashTab(core->interface, packet->_tut_flash.tab);
+        return true;
+    case PKT_NAME_TUT_OPEN:
+        fill(core, FRAME_SLOT_TUTORIAL, signed_number(packet->_tut_open.component_id));
+        return true;
+    case PKT_NAME_LAST_LOGIN_INFO:
+        open_welcome(core, &packet->_last_login_info);
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* ---- */
+
+void
+GameCore_SelectTab(
+    struct GameCore* core,
+    int tab)
+{
+    bool const was_pointed_at = Interface_SelectTab(core->interface, tab);
+
+    if( was_pointed_at )
+        SESSION_SEND(
+            core->session, net_out_tut_clickside(net->rev, net->random_out, buf, sizeof(buf), tab));
+}
+
+void
+GameCore_CloseFrameModals(struct GameCore* core)
+{
+    assert(core);
+    SESSION_SEND(core->session, net_out_close_modal(net->rev, net->random_out, buf, sizeof(buf)));
+    fill(core, FRAME_SLOT_SIDE, -1);
+    fill(core, FRAME_SLOT_CHAT, -1);
+    fill(core, FRAME_SLOT_MAIN, -1);
+}
+
+bool
+GameCore_IsWorldCovered(struct GameCore const* core)
+{
+    assert(core);
+    return Interface_HasFrame(core->interface) &&
+           Interface_GroupInSlot(core->interface, Interface_FrameSlot(FRAME_SLOT_MAIN)) >= 0;
+}

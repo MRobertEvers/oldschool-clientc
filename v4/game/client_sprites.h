@@ -10,6 +10,7 @@
 
 struct GameCore;
 struct ToriRS_Task;
+struct UIBuilderSpriteReq;
 
 struct ClientSprites
 {
@@ -30,6 +31,12 @@ struct ClientSprites
 /* In startup: which they are. */
 struct ToriRS_Task*
 CreateTask_ClientSprites(struct GameCore* core);
+/* One that RevConfig names by the file that it is in: a cache of 2004 has no numbers for them. It
+ * is the provider's under its section's name. NULL: it is here. */
+struct ToriRS_Task*
+CreateTask_NamedSprite(
+    struct GameCore* core,
+    struct UIBuilderSpriteReq const* wanted);
 /* 0: the cache has it not. */
 SceneId
 GameCore_ClientSprite(

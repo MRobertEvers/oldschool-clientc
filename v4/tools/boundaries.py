@@ -13,8 +13,10 @@ SHARED = r"""mem/ telemetry/ log/ toridraw rscache task/asyncio\.h torirs_viewpo
 engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
 
 OWN = {
-    "configs": r"engine/ cfgstore/ datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
+    "configs": r"engine/ cfgstore/ cs1vm/cs1_opcode\.h ui/ifstore\.h datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
     "device": r"input/ cmd/ perf/frame_clock",
+    # v3's builder, which makes nodes of what RevConfig says.
+    "frame": r"engine/uitree_builder/ engine/uitree_from_component inv/inv_manager\.h ui/",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component",
     # Zones, ids and numbers.
     "maploading": r"",

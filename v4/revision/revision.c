@@ -102,6 +102,15 @@ read_manifest(
     return is_own;
 }
 
+int
+Revision_FindFont(
+    struct Revision const* r,
+    char const* name)
+{
+    assert(r);
+    return RevConfigRefs_FontCacheId(&r->refs, name, r->cache.epoch == RSCACHE_EPOCH_DAT1);
+}
+
 /* [lowmem] says what the mode does on this revision; ToriRS_LowMem is what the parts that do it
  * read. */
 static void
@@ -263,6 +272,27 @@ settle_features(struct Revision* r)
         refuse("[features] mouseover_text is not client or cache", rc->mouseover_text);
 }
 
+/* The frame that the client makes for a cache which has none. */
+static void
+read_frame(struct Revision* r)
+{
+    enum
+    {
+        LOGIC_CS1 = 1 /* app.h's: the cache's interfaces have conditions, and no scripts */
+    };
+    struct UIBuilderManifestSources const from = {
+        .ui_ini_path = r->manifest.revconfig_ui,
+        .cache_ini_path = r->manifest.revconfig_cache,
+        .inline_ini_path = r->manifest.revconfig_inline,
+        .root_interface_id = -1,
+        .layout_group = "fixed",
+    };
+
+    uibuilder_manifest_init(&r->frame);
+    if( r->manifest.ui_logic == LOGIC_CS1 )
+        (void)uibuilder_manifest_from_sources(&r->frame, &from);
+}
+
 /* The title is a group of its own among RevConfig's components. */
 static void
 read_title(struct Revision* r)
@@ -298,6 +328,7 @@ read_revconfig(struct Revision* r)
     /* After the refs: a role may name an interface by its name. */
     UITreeRoleLoad_LoadSources(&r->roles, &r->refs, ui, cache, in_manifest);
     read_title(r);
+    read_frame(r);
 }
 
 struct Revision*
@@ -324,6 +355,7 @@ Revision_Free(struct Revision* r)
     if( !r )
         return;
     uibuilder_manifest_free(&r->title);
+    uibuilder_manifest_free(&r->frame);
     UITree_RoleTableFree(&r->roles);
     RS_Preload_Free(&r->preload);
     RS_LoginReplies_Free(&r->words);

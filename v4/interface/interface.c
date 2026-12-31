@@ -57,6 +57,7 @@ Interface_New(
     UITree_EmitBufferInit(&ui->list);
     ui->world_entry = -1;
     make_top_place(ui);
+    Frame_Clear(ui);
     return ui;
 }
 
@@ -65,6 +66,7 @@ Interface_Free(struct Interface* ui)
 {
     if( !ui )
         return;
+    Frame_Clear(ui);
     UIIfEventTable_Free(&ui->events);
     UITree_EmitBufferFree(&ui->list);
     UITree_Free(ui->tree);
@@ -86,6 +88,7 @@ Interface_Clear(struct Interface* ui)
     UIIfEventTable_Clear(&ui->events);
     ui->assets.closed = true;
     ui->unpacking.group = 0;
+    Frame_Clear(ui);
     make_top_place(ui);
 }
 
@@ -207,8 +210,13 @@ empty_slot(
         return false;
     UIIfEventTable_DropGroup(&ui->events, group);
     UITree_InterfaceParentClear(ui->tree, slot);
-    if( group != incoming )
+    /* A server of 2004 counts on it that what he has put on a component stays there for the
+     * session, open or not: in that client all of them are always there. */
+    if( group != incoming && ui->frame.made )
+        Interface_Hang(ui, group, -1);
+    else if( group != incoming )
         unload(ui, group, closed);
+    Frame_HandleSlot(ui, slot);
     return true;
 }
 
@@ -266,6 +274,7 @@ put_in_slot(
     (void)UITree_InterfaceParentSet(tree, slot, group, type);
     Interface_Hang(ui, group, UITree_FindByComponentId(tree, slot));
     hang_inside(ui, group);
+    Frame_HandleSlot(ui, slot);
 }
 
 /* ---- sizes ---- */
@@ -520,7 +529,7 @@ Interface_List(
     assert(change);
     assert(ui->requests_given == ui->request_count);
     Interface_Layout(ui);
-    made = ui->list.volatile_unrefreshable ||
+    made = Frame_TakeChanged(ui) || ui->list.volatile_unrefreshable ||
            !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->listed) ||
            !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->listed);
     if( made )

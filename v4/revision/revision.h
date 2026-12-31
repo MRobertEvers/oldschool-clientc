@@ -61,6 +61,10 @@ struct Revision
     struct UITreeRoleTable roles;
     /* [login_reply:] and [string:]. */
     struct RS_LoginReplyTable words;
+    /* The frame round the game that the client itself makes, for a cache that has none ([ui:boot]
+     * logic=cs1), with every picture and font that it names. No operations: the cache brings
+     * one. */
+    struct UIBuilderManifest frame;
     /* What is read before the title screen. */
     struct RS_PreloadTable preload;
     /* The title screen's components, and the pictures and fonts that they need: for v3's
@@ -73,5 +77,10 @@ struct Revision*
 Revision_Load(struct RevisionSource from);
 void
 Revision_Free(struct Revision* r); /* NULL is fine */
+/* What the cache calls the font that RevConfig calls "b12". -1: this revision has none. */
+int
+Revision_FindFont(
+    struct Revision const* r,
+    char const* name);
 
 #endif

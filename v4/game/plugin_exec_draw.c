@@ -164,7 +164,7 @@ draw_polygon(
 static SceneId
 font_id(struct GameCore* core)
 {
-    int const font = RevConfigRefs_FontCacheId(&core->revision->refs, "p11", false);
+    int const font = Revision_FindFont(core->revision, "p11");
 
     return font >= 0 ? GameCore_LoadFont(core, font) : 0;
 }

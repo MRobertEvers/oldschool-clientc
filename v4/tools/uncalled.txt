@@ -9,9 +9,9 @@ TO COME with low memory: models, scripts and bodies are let go of sooner, and a 
     TorirsModelInstCache_Init TorirsModelInstCache_Put WorldBuilder_LowmemLevelBuilt
 
 TO COME with the caches of 2004 (their interfaces, tabs, held items, routes and on-demand cache)
-    RSCache_EpochName CacheMounts_ArmJagCrcFromOnDemand CacheMounts_Dat1Disk CacheMounts_JagCrcFromOnDemand
-    CacheMounts_OpenDat1BuildCache CacheMounts_OpenDat1Disk CacheMounts_SetOnDemand CacheMounts_TakeDat1Prefetch
-    CreateTask_Dat1Preload CreateTask_Dat1VarbitLoad CreateTask_Dat1VarpLoad TitleFlames_Advance
+    RSCache_EpochName CacheMounts_ArmJagCrcFromOnDemand CacheMounts_JagCrcFromOnDemand
+    CacheMounts_SetOnDemand CacheMounts_TakeDat1Prefetch
+    CreateTask_Dat1Preload TitleFlames_Advance
     TitleFlames_ElapsedSince TitleFlames_Free TitleFlames_Init TitleFlames_Pixels TitleFlames_SetBlur
     TitleFlames_SetGeometry RS_Audio_SetFeatures RS_BootState_BakeStarted RS_BootState_ConfigReady
     RS_BootState_InterfaceId RS_BootState_MarkConfigReady RS_BootState_Progress RS_BootState_SetProgress
@@ -27,7 +27,7 @@ TO COME with the caches of 2004 (their interfaces, tabs, held items, routes and 
     net_out_if_button net_out_inv_button net_out_move_opclick net_out_opheld net_out_opheld_component_op
     net_out_opheld_subop GameProtoRev_SetJagChecksums PlatformXIO_Dat1JagEnable PlatformXIO_Dat1JagMapChunk
     PlatformXIO_Dat1JagMapDone PlatformXIO_Dat1OnDemandEnable PlatformXIO_Dat1OnDemandJagChecksums
-    PlatformXIO_Dat1OnDemandJagChecksumsRefresh PlatformX_IO_InitDat1Disk UIChatLine_Cover UIChatLine_CoveredText
+    PlatformXIO_Dat1OnDemandJagChecksumsRefresh UIChatLine_Cover UIChatLine_CoveredText
     UIChatLine_InputActive UIChatLine_Open UIChatLine_SetInputActive UIChatLine_SetOpen UIInvDrag_AddressingKey
     UITargetSelect_SetTargetOpClassic ToriRSInkwell_SetDensity ToriRSInkwell_Shutdown UITree_MenuTargetBase
     UIHoverText_Compose UIHoverText_Reset UIInk_Frame UIKeyboard_PrintableKeysTaken UIKeyboard_TextInputFocused

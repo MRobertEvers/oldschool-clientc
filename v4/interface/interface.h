@@ -41,6 +41,7 @@
  *     cells.h     what is in it at a place, for whoever clicks there
  *     widgets.h   what plugins make and change, and what they ask of a node
  *     names.h     its parts by name
+ *     frame.h     the frame round the game, where that is the client's own: 2004
  *     layers.h    the layers of scripts over the world
  */
 

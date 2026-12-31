@@ -65,7 +65,7 @@ GameCore_PaintLoadingBox(struct GameCore* core)
     struct Picture* const picture = &core->picture;
     struct UITreeEmitBuffer* const list = &core->loading_box.list;
     char* const words = words_of(core);
-    int const name = RevConfigRefs_FontCacheId(&core->revision->refs, "p12", false);
+    int const name = Revision_FindFont(core->revision, "p12");
     SceneId const id = words && name >= 0 ? GameCore_LoadFont(core, name) : 0;
     union SceneData const* const font = id ? Scene_Get(core->scene, id) : NULL;
     int const count = picture->interface ? picture->interface->count : 0;

@@ -1,12 +1,8 @@
-/* The module, and its answers. configs_startup.c fills it. */
+/* The module, and its answers. configs_startup.c opens it, startup_dat1.c and startup_dat2.c fill
+ * it; its records are read by read_dat1.c and read_dat2.c. */
 #include "cfgstore/cfgstore.h"
 #include "configs/configs_internal.h"
 #include "datatypes/dat2_config_sequence.h"
-#include "engine/torirs_idk_from_rscache.h"
-#include "engine/torirs_location_from_rscache.h"
-#include "engine/torirs_npctype_from_rscache.h"
-#include "engine/torirs_objtype_from_rscache.h"
-#include "engine/torirs_spotanimtype_from_rscache.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -52,33 +48,13 @@ Configs_Free(struct Configs* c)
     RS_Soundscapes_Free(&c->soundscapes);
     RS_Healthbars_Free(&c->healthbars);
     RS_Hitsplats_Free(&c->hitsplats);
+    Dat1Records_Free(&c->dat1);
     CacheMounts_CloseBuildCaches(&c->mounts);
     ToriMem_Free(ToriMem_Assets(), c);
 }
 
-/* ---- a record ---- */
-
-struct Record
-{
-    char* bytes;
-    int size;
-};
-
-/* The cache of groups keeps them: all there are take 14 MB in 243, and it lets none go before
- * 24. */
-static struct Dat2Group const*
-group_of(
-    struct Configs* c,
-    int kind)
-{
-    struct Dat2Group const* group;
-
-    assert(c);
-    assert(c->percent == 100 && "asked before the startup's end");
-    group = Dat2GroupCache_Get(c->mounts.dat2_bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS, kind);
-    assert(group);
-    return group;
-}
+/* ---- a record ----
+ * Read when it is asked for the first time, and kept by v3's provider. */
 
 bool
 Configs_Has(
@@ -86,25 +62,10 @@ Configs_Has(
     int kind,
     int id)
 {
+    assert(c);
+    assert(c->percent == 100 && "asked before the startup's end");
     assert(id >= 0);
-    return Dat2Group_IndexOf(group_of(c, kind), id) >= 0;
-}
-
-/* An id that the cache has not is a record that states nothing: it decodes to the defaults. */
-static struct Record
-record_of(
-    struct Configs* c,
-    int kind,
-    int id)
-{
-    static char nothing[1] = { 0 };
-    struct Dat2Group const* const group = group_of(c, kind);
-    int const at = Dat2Group_IndexOf(group, id);
-
-    assert(id >= 0);
-    if( at < 0 )
-        return (struct Record){ nothing, 1 };
-    return (struct Record){ Dat2Group_Member(group, at), Dat2Group_MemberSize(group, at) };
+    return c->is_dat1 ? Dat1Records_Has(c, kind, id) : Dat2Records_Has(c, kind, id);
 }
 
 struct ToriRS_Npctype const*
@@ -113,17 +74,10 @@ Configs_Npc(
     int id)
 {
     struct ToriRS_Npctype* npc = CacheProvider_NpctypeGet(Configs_Provider(c), id);
-    struct RSCache_Dat2ConfigNpc* decoded;
-    struct Record from;
 
     if( npc )
         return npc;
-    from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_NPC, id);
-    decoded = RSCache_Dat2ConfigNpcNewDecodeProfile(
-        CacheProvider_Profile(c->provider), from.bytes, from.size);
-    assert(decoded);
-    npc = ToriRS_NpctypeFromRSCacheDat2(id, decoded);
-    RSCache_Dat2ConfigNpcFree(decoded);
+    npc = c->is_dat1 ? Dat1Records_Npc(c, id) : Dat2Records_Npc(c, id);
     CacheProvider_NpctypeAdd(c->provider, id, npc);
     return npc;
 }
@@ -134,18 +88,10 @@ Configs_Obj(
     int id)
 {
     struct ToriRS_Objtype* obj = CacheProvider_ObjtypeGet(Configs_Provider(c), id);
-    struct RSCache_Dat2ConfigObj* decoded;
-    struct Record from;
 
     if( obj )
         return obj;
-    from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_OBJECT, id);
-    decoded = RSCache_Dat2ConfigObjNewDecodeProfile(
-        CacheProvider_Profile(c->provider), from.bytes, from.size);
-    assert(decoded);
-    decoded->_id = id;
-    obj = ToriRS_ObjtypeFromRSCacheDat2(id, decoded);
-    RSCache_Dat2ConfigObjFree(decoded);
+    obj = c->is_dat1 ? Dat1Records_Obj(c, id) : Dat2Records_Obj(c, id);
     CacheProvider_ObjtypeAdd(c->provider, id, obj);
     /* The provider gives it the name when both are there. */
     if( obj->cert_template > 0 && obj->cert_link >= 0 )
@@ -165,18 +111,10 @@ Configs_Loc(
     int id)
 {
     struct ToriRS_Location* loc = CacheProvider_LocationGet(Configs_Provider(c), id);
-    struct RSCache_Dat2ConfigLoc* decoded;
-    struct Record from;
 
     if( loc )
         return loc;
-    from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, id);
-    decoded = RSCache_Dat2ConfigLocNewDecodeProfile(
-        CacheProvider_Profile(c->provider), from.bytes, from.size);
-    assert(decoded);
-    decoded->_id = id;
-    loc = ToriRS_LocationFromRSCacheDat2(id, decoded);
-    RSCache_Dat2ConfigLocFree(decoded);
+    loc = c->is_dat1 ? Dat1Records_Loc(c, id) : Dat2Records_Loc(c, id);
     CacheProvider_LocationAdd(c->provider, id, loc);
     return loc;
 }
@@ -187,17 +125,10 @@ Configs_Spotanim(
     int id)
 {
     struct ToriRS_Spotanimtype* spotanim = CacheProvider_SpotanimtypeGet(Configs_Provider(c), id);
-    struct RSCache_Dat2ConfigSpotanim* decoded;
-    struct Record from;
 
     if( spotanim )
         return spotanim;
-    from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, id);
-    decoded = RSCache_Dat2ConfigSpotanimNewDecodeProfile(
-        CacheProvider_Profile(c->provider), from.bytes, from.size);
-    assert(decoded);
-    spotanim = ToriRS_SpotanimtypeFromRSCacheDat2(id, decoded);
-    RSCache_Dat2ConfigSpotanimFree(decoded);
+    spotanim = c->is_dat1 ? Dat1Records_Spotanim(c, id) : Dat2Records_Spotanim(c, id);
     CacheProvider_SpotanimtypeAdd(c->provider, id, spotanim);
     return spotanim;
 }
@@ -208,17 +139,10 @@ Configs_Idk(
     int id)
 {
     struct ToriRS_Idk* idk = CacheProvider_IdkGet(Configs_Provider(c), id);
-    struct RSCache_Dat2ConfigIdk* decoded;
-    struct Record from;
 
     if( idk )
         return idk;
-    from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, id);
-    decoded = RSCache_Dat2ConfigIdkNewDecode(from.bytes, from.size);
-    assert(decoded);
-    decoded->_id = id;
-    idk = ToriRS_IdkFromRSCacheDat2(id, decoded);
-    RSCache_Dat2ConfigIdkFree(decoded);
+    idk = c->is_dat1 ? Dat1Records_Idk(c, id) : Dat2Records_Idk(c, id);
     CacheProvider_IdkAdd(c->provider, id, idk);
     return idk;
 }
@@ -226,13 +150,9 @@ Configs_Idk(
 /* As v3 has it of an animation whose frames are here (task_sequence_decode.c finish and
  * make_skeletal, world_seq_source_toridraw.c). */
 static struct ConfigsSeq*
-make_seq(
-    struct Record from,
-    struct RSCache const* cache)
+make_seq(struct RSCache_Dat2ConfigSequence* s)
 {
     struct ConfigsSeq* const seq = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*seq));
-    struct RSCache_Dat2ConfigSequence* const s =
-        RSCache_Dat2ConfigSequenceNewDecodeProfile(cache, from.bytes, from.size);
     struct World_SeqInfo* info;
     int unstated;
 
@@ -285,10 +205,41 @@ Configs_Seq(
     /* The last is the defaults, for every id past the cache's. */
     at = &c->seqs[id < c->seq_count ? id : c->seq_count];
     if( !*at )
-        *at = make_seq(
-            record_of(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, id),
-            CacheProvider_Profile(c->provider));
+        *at = make_seq(c->is_dat1 ? Dat1Records_Sequence(c, id) : Dat2Records_Sequence(c, id));
     return *at;
+}
+
+struct ToriRS_ComponentPack const*
+Configs_Components(
+    struct Configs* c,
+    int group)
+{
+    assert(c);
+    assert(c->provider);
+    return c->is_dat1 ? Dat1Components_Find(c, group)
+                      : CacheProvider_ComponentPackRequire(c->provider, group);
+}
+
+int
+Configs_ComponentNumber(
+    struct Configs* c,
+    int number)
+{
+    assert(c);
+    assert(c->provider);
+    return c->is_dat1 ? Dat1Components_NumberOf(c, number) : number;
+}
+
+void
+Configs_MakeSequenceTable(
+    struct Configs* c,
+    int count)
+{
+    assert(count >= 0);
+    assert(!c->seqs);
+    c->seq_count = count;
+    c->seqs = ToriMem_Calloc(ToriMem_Assets(), (size_t)count + 1, sizeof(*c->seqs));
+    assert(c->seqs);
 }
 
 /* ---- whole tables ---- */

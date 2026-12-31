@@ -1,9 +1,5 @@
 /* The startup Task: on its own strand, for it waits. */
 #include "configs/configs.h"
-#include "engine/cache_provider.h"
-#include "engine/dat2/dat2_buildcache.h"
-#include "engine/dat2/dat2_resident.h"
-#include "engine/dat2/dat2_tasks.h"
 #include "game/account_part.h"
 #include "game/background_part.h"
 #include "game/core.h"
@@ -11,6 +7,7 @@
 #include "game/revision_rules.h"
 #include "game/settings_part.h"
 #include "game/sound_part.h"
+#include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
@@ -29,12 +26,6 @@ enum
     INTERFACES_PART = 20,
     REST_PART = 15
 };
-/* Of the rest: GameCore.startup_rest. */
-enum
-{
-    FONTS_HERE = 50,
-    MAP_HERE = 80
-};
 
 struct Task_Startup
 {
@@ -42,41 +33,19 @@ struct Task_Startup
     struct ToriRS_IOAsk ask;
     struct pt pt;
     struct GameCore* core;
-    int fonts;   /* that are not here yet */
-    size_t held; /* before the fonts, for the telemetry */
 };
 
-static struct Dat2ResidentTable const*
-table_of(
-    struct GameCore const* core,
-    enum RSCache_Dat2Table table)
+static bool
+has_old_cache(struct GameCore const* core)
 {
-    return ((struct Dat2BuildCache const*)Configs_Provider(core->configs))->resident[table];
+    return core->revision->cache.epoch != RSCACHE_EPOCH_DAT2;
 }
 
-static struct Dat2ResidentTable const*
-fonts_of(struct GameCore const* core)
-{
-    return table_of(core, RSCACHE_DAT2_TABLE_FONTS);
-}
-
-/* All interface files and all scripts. */
 static int
 interfaces_percent(struct GameCore const* core)
 {
-    struct Dat2ResidentTable const* interfaces;
-    struct Dat2ResidentTable const* scripts;
-
-    if( core->startup_rest > 0 )
-        return 100;
-    if( Configs_StartupPercent(core->configs) < 100 )
-        return 0;
-    interfaces = table_of(core, RSCACHE_DAT2_TABLE_INTERFACES);
-    scripts = table_of(core, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
-    if( !interfaces || !scripts )
-        return 0;
-    return (interfaces->held_groups + scripts->held_groups) * 100 /
-           (interfaces->id_count + scripts->id_count);
+    return has_old_cache(core) ? GameCore_Dat1InterfacesPercent(core)
+                               : GameCore_Dat2InterfacesPercent(core);
 }
 
 int
@@ -97,19 +66,21 @@ stage(
     struct GameCore const* core,
     int* percent)
 {
+    struct StartupWords const* const words = has_old_cache(core) ? &k_words_dat1 : &k_words_dat2;
+
     *percent = core->cache_check.percent;
     if( *percent < 100 )
         return ""; /* the lists of all */
     *percent = Configs_StartupPercent(core->configs);
     if( *percent < 100 )
-        return "configs";
+        return words->configs;
     *percent = interfaces_percent(core);
     if( *percent < 100 )
-        return "interfaces";
+        return words->interfaces;
     *percent = core->startup_rest;
-    return core->startup_rest < FONTS_HERE ? "fontmetrics"
-           : core->startup_rest < MAP_HERE ? "worldmap"
-                                           : "sprites";
+    return core->startup_rest < STARTUP_FONTS_HERE ? words->fonts
+           : core->startup_rest < STARTUP_MAP_HERE ? words->map
+                                                   : words->sprites;
 }
 
 void
@@ -134,17 +105,6 @@ GameCore_ShowStartup(struct GameCore* core)
     if( words && words[0] )
         snprintf(core->loading_words, sizeof(core->loading_words), "%s - %d%%", words, percent);
     GameCore_SetLoading(core, GameCore_StartupPercent(core));
-}
-
-/* NULL: the cache has none by this number, or it is here. */
-static struct ToriRS_Task*
-load_font(
-    struct GameCore const* core,
-    int id)
-{
-    return Dat2Resident_Has(fonts_of(core), id)
-               ? CreateTask_Dat2FontLoad(Configs_Provider(core->configs), id)
-               : NULL;
 }
 
 static void
@@ -191,30 +151,10 @@ startup_step(
             core->configs,
             &core->revision->cache,
             RevisionRules_ConfigsKeep(&core->revision->profile)));
-    /* Varps first: their types make the values anew. */
-    TASK_AWAIT_TASK(self, CreateTask_Dat2VarpLoad(Configs_Provider(core->configs), &core->varps));
-    TASK_AWAIT_TASK(self, CreateTask_Dat2VarbitLoad(Configs_Provider(core->configs), &core->varps));
-    /* All interface files and all scripts: neither of them ever waits. */
-    TASK_AWAIT_TASK(self, CreateTask_Dat2ResidentLoad(Configs_Provider(core->configs)));
-    /* And the fonts. Without one v3 unpacks its widths anew each time that a script measures a
-     * text: 7 ms of the login's one GameCore_Step. */
-    self->held = ToriMem_LiveTotal();
-    core->startup_rest = 1;
-    for( int font = 0; font < fonts_of(core)->id_count; font++ )
-        (void)Task_Spawn(task, load_font(core, font), &self->fonts);
-    TASK_AWAIT_TASKS(self, self->fonts);
-    TORI_TELEM_LINE(
-        MEM,
-        "startup: %d fonts hold %.0f KB\n",
-        fonts_of(core)->held_groups,
-        (double)(ToriMem_LiveTotal() - self->held) / 1024.0);
-    /* The world map's areas, which scripts ask about, and its icons and picture (v3: a script that
-     * opens it may list them at once). */
-    core->startup_rest = FONTS_HERE;
-    TASK_AWAIT_TASK_IF(self, CreateTask_WorldMapAreasLoad(Configs_Provider(core->configs)));
-    TASK_AWAIT_TASK_IF(self, CreateTask_WorldMapLoad(Configs_Provider(core->configs)));
+    TASK_AWAIT_TASK(
+        self, has_old_cache(core) ? CreateTask_ReadDat1(core) : CreateTask_ReadDat2(core));
     TASK_AWAIT_TASK_IF(self, GameCore_ReadSettings(core));
-    core->startup_rest = MAP_HERE;
+    core->startup_rest = STARTUP_MAP_HERE;
     TASK_AWAIT_TASK(self, CreateTask_ClientSprites(core));
     finish(core);
     PT_END(&self->pt);

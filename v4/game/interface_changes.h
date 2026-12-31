@@ -248,7 +248,7 @@ GameCore_LockComponentAnimation(
 /* A picture that a plugin puts on a node, and holds itself. `lent` false: it is the plugin's alone
  * again. */
 void
-GameCore_LendPluginPicture(
+GameCore_LendPicture(
     struct GameCore* core,
     SceneId id,
     bool lent);

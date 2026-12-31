@@ -4,6 +4,7 @@
 #include "game/core.h"
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
+#include "interface/frame.h"
 #include "interface/interface.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
@@ -81,7 +82,8 @@ GameCore_AnswerTreeRequest(
     struct GameCore* const core = user;
     int answer;
 
-    if( GameCore_AnswerTreePointer(core, request, &answer) )
+    if( GameCore_AnswerTreePointer(core, request, &answer) ||
+        Interface_AnswerFrame(core->interface, request, &answer) )
         return answer;
     switch( request->kind )
     {
@@ -100,8 +102,7 @@ GameCore_AnswerTreeRequest(
             request->u.get_obj_icon_bordered.count,
             SCENE_ICON_BLACK);
     case UITREE_HOST_GET_INV_COUNT_FONT:
-        return GameCore_FontForComponent(
-            core, RevConfigRefs_FontCacheId(&core->revision->refs, "p11", false));
+        return GameCore_FontForComponent(core, Revision_FindFont(core->revision, "p11"));
     case UITREE_HOST_GET_IF_EVENTS:
         return (int)Interface_Events(core->interface, request->u.get_if_events.com_id);
     case UITREE_HOST_GET_WORLD_LETTERBOX:

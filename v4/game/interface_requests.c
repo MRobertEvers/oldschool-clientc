@@ -20,7 +20,7 @@ GameCore_FindComponentPack(
 {
     assert(core);
     assert(group >= 0);
-    return CacheProvider_ComponentPackRequire(Configs_Provider(core->configs), group);
+    return Configs_Components(core->configs, group);
 }
 
 static bool
@@ -173,7 +173,7 @@ GameCore_LockComponentAnimation(
 }
 
 void
-GameCore_LendPluginPicture(
+GameCore_LendPicture(
     struct GameCore* core,
     SceneId id,
     bool lent)
